@@ -1,0 +1,2665 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================
+    // SHARED HELPERS
+    // ==========================================
+
+    // A teacher is an authenticated user whose /teachers doc is activated, or
+    // whose doc has isAdmin set. Existence of the doc is not enough: any
+    // session, including the anonymous one every student opens, can create its
+    // own teachers/{uid}, and the client-side PIN gate cannot be checked in
+    // rules. Only an admin may set `activated` or `isAdmin` (see the teachers
+    // write rule), so a self-created doc does not pass. `request.auth != null`
+    // is no substitute: it is also true for anonymous student sessions. Use
+    // isTeacher() for operations only the teacher console (hub.html) performs.
+    function isTeacher() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/teachers/$(request.auth.uid)) &&
+        (
+          get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.get('activated', false) == true ||
+          get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.get('isAdmin', false) == true
+        );
+    }
+
+    // Does the calling teacher own the team being written?
+    //
+    // True for a team stamped with their own uid, and for a legacy team with
+    // no real owner (createdBy missing, null or the literal 'teacher'), so
+    // classes created before ownership stamping stay manageable. Mirrors the
+    // classSessions null-teacherId escape. See /teams for why reads stay
+    // broad while writes are bound.
+    function teamOwnedByCaller() {
+      return request.auth != null && (
+        !('createdBy' in resource.data) ||
+        resource.data.createdBy == null ||
+        resource.data.createdBy == 'teacher' ||
+        resource.data.createdBy == request.auth.uid
+      );
+    }
+
+    // May the teacher `uid` see the student document in a LIST?
+    //
+    // Two cases, and the second is the one that makes the panel work:
+    //   - the student has joined one of the teacher's classes, which stamps
+    //     the teacher's uid onto `teacherUids` (js/session-join.js);
+    //   - nobody owns the student yet. Teachers build teams BEFORE students
+    //     join, so at that moment `teacherUids` is empty and the student would
+    //     otherwise be invisible to the teacher about to place them.
+    //
+    // Two idioms are avoided here; both were checked against the emulator and
+    // the rules tests pin the behaviour:
+    //
+    //   1. No `resource.data.get('teacherUids', [])`. Defaulting a missing
+    //      field to `[]` makes a document without `teacherUids` look
+    //      unclaimed, so it passes, and an unfiltered list over such
+    //      documents succeeds, which is the enumeration this rule exists to
+    //      stop. Reading the field directly makes a field-less document raise,
+    //      and a raised rule denies. That is why student-login.html
+    //      initialises the field: a student without it is invisible, not
+    //      public.
+    //
+    //   2. No `is list` type guard. `resource.data.teacherUids is list` is
+    //      true under `get` and false under `list`, even for a genuine
+    //      array, so with the guard a teacher's own students cannot be
+    //      listed.
+    //
+    // Without the guard, a student who writes a string into their own doc
+    // (they have write access to it) gets that document denied: `.size()` on
+    // a string returns a length and `in` raises. Neither client query can
+    // return such a document anyway (`array-contains` does not match a string
+    // field, and `== []` does not match a non-empty one).
+    function studentIsListableBy(uid) {
+      return resource.data.teacherUids.size() == 0 ||
+        uid in resource.data.teacherUids;
+    }
+
+    // A signed-in account that is not an anonymous student session. It is
+    // defined for rules that need "has a real credential" but is not called
+    // anywhere in this file at the moment.
+    //
+    // `request.auth != null` does not distinguish staff from students, since
+    // every student signs in anonymously. This predicate is weaker than
+    // isTeacher(): it also covers an account with a real credential that is
+    // not yet activated, as in the teacher-activation flow where the PIN is
+    // checked before anyone has approved the teacher.
+    function isNonAnonymousAccount() {
+      return request.auth != null &&
+        request.auth.token.get('firebase', {}).get('sign_in_provider', 'anonymous') != 'anonymous';
+    }
+
+    // An already-verified admin teacher: the /teachers doc exists and has
+    // isAdmin set.
+    function isExistingAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/teachers/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // The single designated admin account. Admin is bootstrapped from the
+    // verified auth-token email (Google or email/password sign-in), never
+    // from a field the client sets itself; see the /teachers rule.
+    function isDesignatedAdmin() {
+      return request.auth != null &&
+        request.auth.token.email == 'achristop.info@gmail.com' &&
+        // The email claim alone is not proof. Email/password sign-up is
+        // open, so anyone can register the admin address and get a token with
+        // email_verified:false. Without this check that token could create
+        // /teachers/{uid} with isAdmin:true through the create branch of the
+        // teachers rule, and isExistingAdmin() would then stay true from the
+        // stored doc.
+        //
+        // Google tokens always carry email_verified:true, which is how the
+        // designated admin signs in. A sign_in_provider == 'google.com' check
+        // would harden this further but would break if the owner changes
+        // provider, so only email_verified is required.
+        request.auth.token.email_verified == true;
+    }
+
+    // A string field capped at `max`, tolerating the null our own clients
+    // write.
+    //
+    // `data.get(f, '').size() < max` fails for a field a client may send as
+    // null: the default only applies when the key is absent, a present key
+    // with value null returns null, and `.size()` on null is an evaluation
+    // error that denies the whole write. strUnder() lets null pass, still
+    // measures a string, and still errors (denies) on any other type such as
+    // a number, list or map.
+    //
+    // Fields that are legitimately null:
+    //   - deletionRequests: app.js files a uid-only request when no pseudonym
+    //     resolves (`pseudonym: null`), the right-to-erasure path.
+    //   - help-requests: index.html's "Need help?" writes teamCode/classId/role
+    //     as `x || null`, so a student not yet in a live class session or
+    //     without a claimed role can still reach their teacher.
+    function strUnder(data, field, max) {
+      return data.get(field, null) == null || data.get(field, '').size() < max;
+    }
+
+    // A signed-in person: an e-mail or Google account. An anonymous session
+    // carries no e-mail, and only e-mail and Google students are ever placed
+    // on a team (roster auto-placement); "Continue as guest" signs out.
+    function isSignedInPerson() {
+      return request.auth != null && request.auth.token.get('email', null) is string;
+    }
+
+    // A signed-in person whose e-mail is verified: Google verifies it, and
+    // student-login.html sends e-mail/password students a verification link.
+    // Roster access keys on the token's e-mail and e-mail sign-up is open, so
+    // without this check anyone could register a rostered classmate's address
+    // first and read or write that team's work.
+    //
+    // Accounts created before the verification link existed are
+    // grandfathered, because they were never asked to verify. A students doc
+    // whose createdAt (the server's clock; the students rule allows no other
+    // value) is before 11:47 UTC on 19 Nov 2026 marks one. The cutoff must
+    // not be moved later, or a new account's own stamp would pass it. A
+    // verified token short-circuits, so only a grandfathered account pays the
+    // read.
+    function verifiedPerson() {
+      return isSignedInPerson() && (
+        request.auth.token.get('email_verified', false) == true ||
+        legacyStudentAccount());
+    }
+    function legacyStudentAccount() {
+      return exists(/databases/$(database)/documents/students/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/students/$(request.auth.uid)).data.get('createdAt', null) is timestamp &&
+        get(/databases/$(database)/documents/students/$(request.auth.uid)).data.createdAt < timestamp.value(1795088820000); // 2026-11-19T11:47:00Z
+    }
+
+    // The caller is on the team's roster, by the token's e-mail. The roster is
+    // written by teachers only (js/team-manager.js), so it is the one list a
+    // student cannot put themselves on. The gradingDecisions read uses the
+    // same check.
+    //
+    // A teamId with no /teams doc is a legacy channel ('code_MARS-XXXX', or an
+    // old 'team_<ts>_<rand>' id) that any signed-in person may use. A T###
+    // id is excluded: every current team has a doc, so a missing one was
+    // deleted, and work left behind under its id must stay closed.
+    //
+    // The roster match needs a verified e-mail (verifiedPerson). A legacy
+    // channel has no roster to impersonate onto, so it does not.
+    function onTeamRoster(teamId) {
+      return isSignedInPerson() && teamId is string &&
+        teamId.matches('^[A-Za-z0-9_-]{1,128}$') && (
+          (!teamId.matches('^T[0-9]{3,}$') && !exists(/databases/$(database)/documents/teams/$(teamId))) ||
+          (verifiedPerson() &&
+            request.auth.token.email.lower() in
+              get(/databases/$(database)/documents/teams/$(teamId)).data.get('roster', []))
+        );
+    }
+
+    // May the calling TEACHER reach this team's records? Its owner may, and
+    // so may any teacher for a team with no real owner: `createdBy` missing,
+    // null or the legacy literal 'teacher' (team-manager.js still writes it
+    // when auth has not restored), the same escape the /teams rule keeps.
+    // A legacy channel (a non-T### id with no team doc: `code_ABCD`,
+    // `team_<ts>_…`) has no owner to ask either. A T### id whose team is
+    // gone is admin-only.
+    //
+    // Two document reads (the caller's teachers doc, the team doc), so an
+    // `in` query passes for at most 9 teams at once: the rules engine stops
+    // at 10 reads per request. attention-queue.js chunks by 9.
+    function teacherOwnsTeam(teamId) {
+      return isTeacher() && teamId is string &&
+        teamId.matches('^[A-Za-z0-9_-]{1,128}$') && (
+          (!teamId.matches('^T[0-9]{3,}$') &&
+            !exists(/databases/$(database)/documents/teams/$(teamId))) ||
+          (exists(/databases/$(database)/documents/teams/$(teamId)) &&
+            get(/databases/$(database)/documents/teams/$(teamId)).data.get('createdBy', null)
+              in [null, 'teacher', request.auth.uid])
+        );
+    }
+    function teamStaff(teamId) {
+      return isExistingAdmin() || teacherOwnsTeam(teamId);
+    }
+    // A student who may read a team's teacher messages: a rostered,
+    // verified account (onTeamRoster), or, on a legacy channel that has no
+    // roster to check, any signed-in session (anonymous included).
+    function channelMember(teamId) {
+      return request.auth != null && teamId is string &&
+        teamId.matches('^[A-Za-z0-9_-]{1,128}$') && (
+          (!teamId.matches('^T[0-9]{3,}$') &&
+            !exists(/databases/$(database)/documents/teams/$(teamId))) ||
+          onTeamRoster(teamId)
+        );
+    }
+
+    // The owning teacher's uid on a research response a student writes
+    // (questionnaires, paper_micro_surveys). Optional: an answer given outside
+    // any class carries no owner and is admin-only, like an older answer
+    // written before the stamp existed. When present it must be a non-empty
+    // string no longer than a Firebase uid can be. Read directly after the
+    // `in` test rather than through strUnder: strUnder lets a list through
+    // (a list has size()), and a list here would be an owner nobody can match.
+    function ownerUidOk(data) {
+      return !('teacherUid' in data) ||
+        (data.teacherUid is string && data.teacherUid.size() > 0 && data.teacherUid.size() <= 128);
+    }
+
+    // May the caller read a research response stamped with an owner?
+    // The owning teacher (an activated one: the stamp is written by a
+    // student's device, so a student who stamped their own uid must not read
+    // it back), or an admin. An older response with no `teacherUid` makes the
+    // first comparison an error, which the `||` leaves to isExistingAdmin(), so
+    // older answers are ADMIN-ONLY. Non-admin LIST queries must carry
+    // where('teacherUid', '==', uid): rules are not filters.
+    function ownsResponseOrAdmin() {
+      return (isTeacher() && resource.data.teacherUid == request.auth.uid) ||
+        isExistingAdmin();
+    }
+
+    // Validates the exact document shape the Recorder writes to
+    // pendingSubmissions (js/session-lock.js writePendingSubmission) — a fixed
+    // 14-field literal, no spread. Locks the key set so junk fields can't be
+    // injected and caps the guaranteed-string fields (the free-text
+    // responseText is the only real size vector). recorderStudentId is a
+    // string or null, so it is capped through strUnder. Used for both the
+    // initial create and a resubmit overwrite. See the pendingSubmissions
+    // match block for the full rationale.
+    function isValidPendingSubmission() {
+      return request.resource.data.keys().hasOnly(
+          ['teamId', 'recorderStudentId', 'scenarioId', 'locationIndex',
+           'responseText', 'userText', 'wordCount', 'timeSpentSec', 'vocabUsed',
+           'recordedAt', 'pendingUntilMs', 'status', 'version',
+           // Which role pressed Submit, so the undo strip on every device can
+           // name the submitter. Capped at 64 like the same-named field on
+           // isValidTeamDraft below. An unlisted key fails hasOnly and denies
+           // the whole write, so it has to be listed here.
+           'submittedByRole']
+        ) &&
+        strUnder(request.resource.data, 'teamId', 256) &&
+        strUnder(request.resource.data, 'recorderStudentId', 256) &&
+        strUnder(request.resource.data, 'submittedByRole', 64) &&
+        strUnder(request.resource.data, 'scenarioId', 256) &&
+        strUnder(request.resource.data, 'responseText', 50000) &&
+        strUnder(request.resource.data, 'userText', 50000) &&
+        // session-lock.js submitDraft's values. vocabUsed is the location's
+        // vocabulary terms found in the text (app.js), so a few dozen short
+        // strings; the caps keep it to that.
+        (!('vocabUsed' in request.resource.data) || request.resource.data.vocabUsed == null ||
+          (request.resource.data.vocabUsed is list &&
+           request.resource.data.vocabUsed.size() <= 300 &&
+           request.resource.data.vocabUsed.join('|').size() <= 20000)) &&
+        request.resource.data.get('status', 'pending') in ['pending', 'final'] &&
+        (!('locationIndex' in request.resource.data) ||
+          (request.resource.data.locationIndex is int && request.resource.data.locationIndex >= 0 &&
+           request.resource.data.locationIndex < 100)) &&
+        request.resource.data.get('wordCount', 0) is number &&
+        request.resource.data.get('timeSpentSec', 0) is number &&
+        request.resource.data.get('pendingUntilMs', 0) is number &&
+        request.resource.data.get('version', 0) is number;
+    }
+
+    // Validates the live team-draft doc the Recorder broadcasts while typing
+    // (app.js _publishDraft) AND the finalized shape the acting writer's
+    // device overwrites it with on a successful submission
+    // (app.js _finalizeTeamDraft): the same 6 live fields plus
+    //   submitted (bool), wordCount (number), integrationScore (0..1 | null),
+    //   submittedByRole (size-capped string), submittedAt (number) and an
+    //   optional teamMetrics map that mirrors the writer device's
+    //   collaboration tile numbers, so teammates' completion summaries can
+    //   show the team's numbers instead of device-local 0s. teamMetrics is
+    //   key-locked to the four tile fields; a non-map value makes .keys()
+    //   error out, which safely denies the write.
+    // Free-text size-capped — same defense-in-depth pattern as
+    // isValidPendingSubmission: a client can't inject junk keys or an
+    // oversized payload. `writerUid` is the account that sent this version;
+    // the teamDrafts rule pins it to the caller and uses it to skip the
+    // roster read while the same writer keeps typing.
+    function isValidTeamDraft() {
+      return request.resource.data.keys().hasOnly(
+          ['teamId', 'scenarioId', 'locationIndex', 'text', 'role', 'updatedAt',
+           'submitted', 'wordCount', 'integrationScore', 'submittedByRole',
+           'submittedAt', 'teamMetrics',
+           // When a team taps Undo inside the 30s window,
+           // _retractTeamSubmission merges {submitted:false, wordCount:0,
+           // retractedAt, updatedAt} onto the finalized draft. For a merge,
+           // request.resource.data is the merged document, so retractedAt
+           // must be listed here or the whole retraction is denied and the
+           // shared doc keeps submitted:true. It is kept so the record
+           // distinguishes a report a team took back from one never written.
+           'retractedAt',
+           // Per-field mirror of the structured template (values/checkbox
+           // states in template order) so watchers render the Recorder's
+           // draft inside their own read-only form.
+           'fields', 'checks', 'fieldCount', 'checkCount',
+           'writerUid']
+        ) &&
+        request.resource.data.get('writerUid', null) == request.auth.uid &&
+        strUnder(request.resource.data, 'teamId', 256) &&
+        strUnder(request.resource.data, 'scenarioId', 256) &&
+        strUnder(request.resource.data, 'text', 50000) &&
+        strUnder(request.resource.data, 'submittedByRole', 64) &&
+        strUnder(request.resource.data, 'role', 64) &&
+        request.resource.data.get('fields', []).size() < 200 &&
+        request.resource.data.get('checks', []).size() < 400 &&
+        // app.js _publishDraft: one string per template input (each <= 2000),
+        // one boolean per checklist item. Both the counts and the contents
+        // are capped.
+        (!('fields' in request.resource.data) ||
+          (request.resource.data.fields is list && request.resource.data.fields.join('|').size() <= 60000)) &&
+        (!('checks' in request.resource.data) ||
+          (request.resource.data.checks is list && request.resource.data.checks.hasOnly([true, false]))) &&
+        request.resource.data.get('teamMetrics', {}).keys().hasOnly(
+          ['interdependenceScore', 'integrationScore',
+           'totalSharingEvents', 'totalContributions']
+        );
+    }
+
+    // Validates the shared team-decision doc (decision-system.js): teammates
+    // merge advisory `suggestions.<role>` picks in, and the Recorder (or the
+    // no-Recorder fallback member) merges the official `optionId` +
+    // `submittedByRole` on top. Merge writes are validated on the MERGED
+    // result, so one key lock covers both write shapes. Same key-locked +
+    // size-capped checks as isValidTeamDraft; the teamDecisions rule adds the
+    // roster check.
+    function isValidTeamDecision() {
+      return request.resource.data.keys().hasOnly(
+          ['teamId', 'scenarioId', 'locationIndex', 'decisionId',
+           'optionId', 'submittedByRole', 'suggestions', 'updatedAt']
+        ) &&
+        strUnder(request.resource.data, 'teamId', 256) &&
+        strUnder(request.resource.data, 'scenarioId', 256) &&
+        strUnder(request.resource.data, 'decisionId', 256) &&
+        strUnder(request.resource.data, 'optionId', 256) &&
+        strUnder(request.resource.data, 'submittedByRole', 64);
+    }
+
+    // ==========================================
+    // USER & AUTH COLLECTIONS
+    // ==========================================
+
+    // Users collection - users can read/write their own profile.
+    // `request.auth != null` is not a privilege boundary: every student signs
+    // in anonymously, so it is true for every session, and the profile holds
+    // currentRole, currentTeam and a roleHistory of team names with
+    // timestamps. Reads are scoped to the owner, plus teachers for any future
+    // console use, as elsewhere in the file.
+    //
+    // Nothing writes /users today: FirebaseService has createUserProfile,
+    // getUserProfile and updateRoleHistory, but no code calls them, so the
+    // collection is empty in practice. The rules are in place for when those
+    // methods are wired up.
+    match /users/{userId} {
+      // Only `get` is allowed, no `list`. A teacher who could list /users
+      // could collect every auth uid and `get` students/{uid} one at a time,
+      // which is the enumeration the scoped /students list exists to stop.
+      // Nothing lists /users: `analytics/firebase-service.js` is its only
+      // client and every access is by document id (`.doc(userId)`).
+      allow get: if isTeacher() ||
+        (request.auth != null && request.auth.uid == userId);
+      // The only writer is firebase-service.js (createUserProfile,
+      // updateRoleHistory), which nothing calls today; the key list is
+      // theirs. Sizes are capped so an account cannot park ~1 MiB here.
+      allow create, update: if request.auth != null && request.auth.uid == userId &&
+        request.resource.data.keys().hasOnly(['email', 'displayName', 'createdAt', 'updatedAt',
+          'currentRole', 'currentTeam', 'roleHistory']) &&
+        strUnder(request.resource.data, 'email', 320) &&
+        strUnder(request.resource.data, 'displayName', 200) &&
+        strUnder(request.resource.data, 'currentRole', 64) &&
+        strUnder(request.resource.data, 'currentTeam', 200) &&
+        (!('roleHistory' in request.resource.data) ||
+          (request.resource.data.roleHistory is list && request.resource.data.roleHistory.size() <= 200));
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Teachers collection - authenticated teachers only, admin can verify.
+    //
+    // A teacher may create / update their own profile but may not grant
+    // themselves admin: the post-write doc's `isAdmin` may only be true if the
+    // caller is the designated admin (by verified token e-mail) or an
+    // existing admin; otherwise it must be absent or false. Otherwise any
+    // registered teacher could write `{ isAdmin: true }` to their own doc and
+    // unlock admin-only operations (research-data deletion, secureSettings).
+    // Existing admins can promote others via the second `update` rule below.
+    match /teachers/{teacherId} {
+      // The fields a teacher writes on their own doc: teacher-login.html
+      // (register, Google sign-in, activation request, the designated
+      // admin's bootstrap) and the hub (pseudonym stamps, school, isAdmin).
+      // A CREATE may hold only these. An UPDATE may change only these, so a
+      // legacy field an older build left on the doc does not block the next
+      // sign-in. The admin rule below is not bound by the list.
+      function teacherSelfKeys() {
+        return ['name', 'email', 'uid', 'activated', 'createdAt', 'activatedAt', 'role',
+          'activationRequested', 'activationRequestedAt', 'activationProof',
+          'pseudonymousTeacherId', 'pseudonymousSchoolId', 'school', 'isAdmin'];
+      }
+      // The profile fields the hub writes for the research export's school
+      // and teacher levels: the school as the teacher typed it (the doc is
+      // self-or-admin readable; only its SCH# pseudonym is ever exported) and
+      // the two pseudonyms the hub reserves (js/pseudonymised-ids.js
+      // ensureSchoolId / ensureTeacherId). Absent is fine; present must be the
+      // right type and size, so a self-write cannot plant a long free-text
+      // field or a malformed pseudonym the export would carry.
+      function teacherProfileFieldsOk() {
+        let d = request.resource.data;
+        return strUnder(d, 'name', 200) && strUnder(d, 'email', 320) && strUnder(d, 'uid', 129) &&
+          strUnder(d, 'role', 32) && strUnder(d, 'activationProof', 129)
+          && (!('school' in d) || (d.school is string && d.school.size() <= 120))
+          && (!('pseudonymousSchoolId' in d)
+              || (d.pseudonymousSchoolId is string && d.pseudonymousSchoolId.matches('^SCH[0-9]{1,2}$')))
+          && (!('pseudonymousTeacherId' in d)
+              || (d.pseudonymousTeacherId is string && d.pseudonymousTeacherId.matches('^TCH[0-9]{1,2}$')));
+      }
+      // Read is self-or-admin. Teacher docs hold e-mail addresses, so an
+      // `auth != null` read would let any session, anonymous students
+      // included, harvest them with one collection query. `get` is limited to
+      // the teacher's own doc or an existing admin; `list` (the
+      // activated-teachers roster query) is admin-only. isExistingAdmin()
+      // reads the caller's own doc through a rules-context get(), which
+      // these read rules do not affect.
+      allow get: if request.auth != null &&
+        (request.auth.uid == teacherId || isExistingAdmin());
+      allow list: if isExistingAdmin();
+      // The activation request needs the PIN, checked here rather than in the
+      // browser, where a client-side compare would expose the stored hash to
+      // any self-registered account for offline reversal. The client sends
+      // activationProof = SHA-256(pinHash + ':' + uid) in hex, and the rule
+      // recomputes it from the stored hash (only an admin can read that). The
+      // proof is bound to the account, so one copied from another doc proves
+      // nothing.
+      //
+      // The request also needs no students/{uid} doc, because the app refuses
+      // dual-role accounts (teacher-login.html says why).
+      //
+      // If no PIN is configured (no doc), get() fails and the request is
+      // denied, so nobody can request activation until a PIN is set.
+      function activationRequestOk() {
+        return !exists(/databases/$(database)/documents/students/$(request.auth.uid)) &&
+          request.resource.data.get('activationProof', '') ==
+            hashing.sha256(
+              get(/databases/$(database)/documents/secureSettings/teacherActivation).data.pinHash
+                + ':' + request.auth.uid
+            ).toHexString().lower();
+      }
+      // Only the TRANSITION into a request needs it. Google sign-in's
+      // profile merge, the hub's pseudonym stamps and the isAdmin bootstrap
+      // are self-writes on docs that may already carry
+      // activationRequested:true, and must not need the PIN again.
+      function startsActivationRequest(wasRequested) {
+        return request.resource.data.get('activationRequested', false) == true &&
+          wasRequested != true;
+      }
+      // A teacher owns their profile, with two field locks: they may not
+      // self-grant `isAdmin` or `activated`. Only an admin may set
+      // activated:true: the designated admin bootstraps themselves, an
+      // existing admin approves others. Registration and the activation
+      // request are ordinary self-writes (activated stays false). create and
+      // update are split so `create` never dereferences the (null) `resource`.
+      allow create: if request.auth != null &&
+        request.auth.uid == teacherId &&
+        (
+          request.resource.data.get('isAdmin', false) == false ||
+          isDesignatedAdmin() ||
+          isExistingAdmin()
+        ) &&
+        (
+          request.resource.data.get('activated', false) == false ||
+          isDesignatedAdmin() ||
+          isExistingAdmin()
+        ) &&
+        (
+          !startsActivationRequest(false) ||
+          isDesignatedAdmin() ||
+          activationRequestOk()
+        ) &&
+        request.resource.data.keys().hasOnly(teacherSelfKeys()) &&
+        teacherProfileFieldsOk();
+      allow update: if request.auth != null &&
+        request.auth.uid == teacherId &&
+        (
+          request.resource.data.get('isAdmin', false) == false ||
+          isDesignatedAdmin() ||
+          isExistingAdmin()
+        ) &&
+        (
+          request.resource.data.get('activated', false) == false ||
+          isDesignatedAdmin() ||
+          isExistingAdmin() ||
+          // An already-activated doc may keep the flag on idempotent re-writes.
+          resource.data.get('activated', false) == true
+        ) &&
+        (
+          !startsActivationRequest(resource.data.get('activationRequested', false)) ||
+          isDesignatedAdmin() ||
+          isExistingAdmin() ||
+          activationRequestOk()
+        ) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(teacherSelfKeys()) &&
+        teacherProfileFieldsOk();
+      // An existing admin may edit / promote / ACTIVATE any teacher (the
+      // Admin-tab Approve action writes activated:true through the rule).
+      allow update: if isExistingAdmin();
+    }
+
+    // Students collection - holds minors' PII (name + email). Only the student
+    // themselves or a teacher may read — NOT every anonymous student (every
+    // student signs in anonymously, so request.auth != null is true for all of
+    // them and would let any student enumerate the whole cohort's PII). The
+    // student app never reads the collection (roster auto-placement queries
+    // `teams`); only the hub lists it, as a teacher, through the pair of
+    // queries below — so locking `list` to isTeacher() breaks nothing. (The
+    // research export's getStudents() still issues an unfiltered list that
+    // the rule denies; nothing in the app calls it.)
+    match /students/{studentId} {
+      // A teacher reads a student's doc (a real name and e-mail) on the same
+      // terms as deleting it: their own student, an unclaimed one, or as an
+      // admin. Every teacher read the hub makes is the scoped list below or a
+      // self-get, so nothing more is needed. This stops a teacher from taking
+      // a writerUid from a draft and reading the name and e-mail behind it.
+      allow get: if (request.auth != null && request.auth.uid == studentId) ||
+      isExistingAdmin() ||
+      (isTeacher() && (resource == null ||
+      resource.data.get('teacherUids', []).size() == 0 ||
+      request.auth.uid in resource.data.get('teacherUids', [])));
+      // A teacher may list the students they own, plus the ones nobody
+      // owns yet. /students holds real names and e-mail addresses, so an
+      // unscoped `isTeacher()` list would let any teacher enumerate every
+      // student in the study.
+      //
+      // Firestore refuses a list whose results could include a document the
+      // rule denies, so the scoping forces the client into two queries:
+      //
+      //     where('teacherUids', 'array-contains', <my uid>)   mine
+      //     where('teacherUids', '==', [])                     unclaimed
+      //
+      // The second one is required. Teachers build teams before students
+      // join a class, and the owning teacher is stamped on the student doc at
+      // join time, so at team-building time a student has an empty
+      // `teacherUids` and would otherwise be invisible to the teacher about
+      // to put them in a team.
+      //
+      // The predicate reads `teacherUids` directly rather than through
+      // `.get(field, default)`; see studentIsListableBy for why that matters
+      // here and nowhere else in the file.
+      allow list: if isTeacher() && studentIsListableBy(request.auth.uid);
+      // A student owns their doc, but not while a teacher-written removal
+      // tombstone exists (see /deletedStudents below). Without that guard a
+      // still-signed-in session would recreate the doc after a teacher
+      // removes it, because student-login.html upserts students/{uid} on
+      // every auth-state resolution.
+      // Self-writes come from e-mail and Google accounts only (every writer:
+      // student-login.html's upserts, session-join.js _stampOwningTeacher),
+      // and the stored e-mail must be the account's own. Otherwise any
+      // session, anonymous included, could plant a students doc with a
+      // made-up name and e-mail and `teacherUids: []`, and appear in every
+      // teacher's unclaimed-students list.
+      allow create, update: if request.auth != null && request.auth.uid == studentId &&
+        !exists(/databases/$(database)/documents/deletedStudents/$(studentId)) &&
+        isSignedInPerson() &&
+        request.resource.data.get('uid', studentId) == studentId &&
+        request.resource.data.get('role', 'student') == 'student' &&
+        (!('email' in request.resource.data) || (request.resource.data.email is string &&
+          request.resource.data.email.lower() == request.auth.token.email.lower())) &&
+        strUnder(request.resource.data, 'name', 200) &&
+        (!('teacherUids' in request.resource.data) ||
+          (request.resource.data.teacherUids is list && request.resource.data.teacherUids.size() <= 50)) &&
+        // createdAt is the server's clock, never the client's: it decides
+        // whether the account predates e-mail verification
+        // (legacyStudentAccount). It may only be set to now, kept, or dropped.
+        (!('createdAt' in request.resource.data) ||
+          request.resource.data.createdAt == request.time ||
+          (resource != null && request.resource.data.createdAt == resource.data.get('createdAt', null)));
+      allow delete: if request.auth != null && request.auth.uid == studentId &&
+        !exists(/databases/$(database)/documents/deletedStudents/$(studentId));
+      // A teacher may REMOVE a student record (Students tab → Remove). The
+      // student still owns create/update of their own doc (the write rule
+      // above); only delete is extended to teachers so they can clean up the
+      // roster. Scoped to delete so a teacher can't rewrite a student's PII.
+      // And only a student the teacher owns or an unclaimed one (the two
+      // lists the hub shows); an admin removes anyone. A doc already gone (a
+      // stale tab re-removing) is a no-op and allowed.
+      allow delete: if isExistingAdmin() || (isTeacher() && (resource == null ||
+        resource.data.get('teacherUids', []).size() == 0 ||
+        request.auth.uid in resource.data.get('teacherUids', [])));
+    }
+
+    // Removal tombstones for student accounts — the client-side substitute
+    // for an Admin-SDK account delete (Cloud Functions are not deployed on
+    // the Spark plan). The teacher's Students-tab Remove writes
+    // deletedStudents/{authUid}; from then on:
+    //   - the students/{uid} write rule above refuses to re-create the
+    //     record, and
+    //   - the student client checks its own tombstone at login / app entry
+    //     and signs the session out.
+    // A student may `get` ONLY their own tombstone (that's how their client
+    // learns they were removed); list stays teacher-only so the collection
+    // can't be enumerated by anonymous sessions. Delete = teacher "Restore"
+    // for an accidental removal (the student doc self-heals on the
+    // student's next sign-in once the tombstone is gone).
+    match /deletedStudents/{studentId} {
+      // The tombstone keeps the name and e-mail: read by the removed
+      // account itself (the sign-in block), the teacher who removed them, or
+      // an admin, like the list below.
+      allow get: if (request.auth != null && request.auth.uid == studentId) ||
+      isExistingAdmin() ||
+      (isTeacher() && (resource == null || resource.data.get('deletedBy', '') == request.auth.uid));
+      // Scoped to the removing teacher, like /students beside it. Tombstones
+      // carry the same real names and e-mail addresses that make /students
+      // teacher-scoped, so one teacher must not see another's removed
+      // students in the Students -> Removed tab.
+      //
+      // Strict: every tombstone carries `deletedBy`, so there is no unowned
+      // legacy population to allow, unlike /students, where
+      // studentIsListableBy must allow an empty teacherUids because teams are
+      // built before students join. `get` is open to any teacher so one who
+      // knows the uid can still Restore, and so the student's own client can
+      // learn it was removed.
+      //
+      // Rules are not filters, so the hub carries the clause (see
+      // MCAllStudents._subscribe).
+      allow list: if isTeacher() &&
+        resource.data.get('deletedBy', '') == request.auth.uid;
+      // update as well as create: the hub writes the tombstone with
+      // set(...,{merge:true}), so re-removing an already-tombstoned student
+      // (a stale tab, or a second teacher) is an idempotent update, not a
+      // rejected create that would fail the students delete in the same
+      // batch. Restore is the delete.
+      // Never a tombstone on a teacher's account: scripts/purge-auth-accounts.mjs
+      // deletes the Auth account behind every tombstone, so this keeps a
+      // teacher from getting another teacher's (or the admin's) login
+      // deleted. A teacher tombstones only a student they own or an unclaimed one, read
+      // from the students doc BEFORE the hub's batch deletes it; once that doc
+      // is gone, only the teacher who removed the student re-writes the
+      // tombstone. Restore (delete) is the remover's or an admin's; the admin
+      // Purge is an admin update.
+      allow create, update: if isTeacher() &&
+        !exists(/databases/$(database)/documents/teachers/$(studentId)) && (
+          isExistingAdmin() ||
+          (exists(/databases/$(database)/documents/students/$(studentId)) && (
+            get(/databases/$(database)/documents/students/$(studentId)).data.get('teacherUids', []).size() == 0 ||
+            request.auth.uid in get(/databases/$(database)/documents/students/$(studentId)).data.get('teacherUids', []))) ||
+          (!exists(/databases/$(database)/documents/students/$(studentId)) &&
+            (resource == null || resource.data.get('deletedBy', '') == request.auth.uid)));
+      allow delete: if isExistingAdmin() ||
+        (isTeacher() && (resource == null || resource.data.get('deletedBy', '') == request.auth.uid));
+    }
+
+    // ==========================================
+    // SESSION & EVENT COLLECTIONS (research data)
+    // ==========================================
+
+    // Sessions - anonymous create/update for learner data collection;
+    // teacher-scoped read (server-side per-teacher isolation).
+    //
+    // OWNERSHIP MODEL: the student app stamps each session with the owning
+    // teacher's uid (`teacherUid`), resolved from the classSessions doc at
+    // class-join time (session-join.js stores it; la-module.js +
+    // firebase-service.js stamp it on every write). A teacher may read only
+    // sessions stamped with their own uid; verified admins read everything.
+    //
+    //   - `request.auth != null` is not a teacher check: every student signs
+    //     in anonymously. The owner check below means an anonymous student's
+    //     uid never equals a teacher's uid, and another teacher's uid never
+    //     matches the stamp.
+    //   - LEGACY DOCS (written before stamping) have no teacherUid: the owner
+    //     comparison errors → denied, so they are ADMIN-ONLY by design. A
+    //     backfill (Admin SDK bypasses rules) can attribute them later.
+    //   - LIST QUERIES must carry `where('teacherUid','==',uid)` for
+    //     non-admins or the whole query is denied (rules are not filters);
+    //     admins may query unfiltered.
+    //   - Unattributed data (student never joined a class session, e.g.
+    //     solo/sandbox practice without a code) is stamped teacherUid:null
+    //     and is likewise admin-only.
+    //
+    // No client deletes a session, admins included. The LA Dashboard's
+    // "Clear Data" button only clears the dashboard's copy on the device,
+    // because the event stream is append-only (see /events below). The right
+    // to erasure removes sessions through the Admin SDK processor, which
+    // rules do not govern.
+    // Writes need a signed-in caller and a session-shaped document. Same
+    // reasoning as events below: the student app writes behind its sign-in
+    // gate and queues a refused write for replay; userId, when present, is
+    // the writer.
+    // The key list is every writer's: la-module.js sessionData plus the
+    // heartbeat's lastActivityAt / live-progress fields (and `_truncated`
+    // on a localStorage replay), firebase-service.js saveSession (userId,
+    // savedAt), condition-system.js (conditionSetAt, conditionSetBy), and the
+    // erasure processor's tags, which a later merge re-sends. A key-count cap
+    // would let unnamed keys of any size through, so the keys are listed.
+    function isValidSession() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['sessionId', 'participantId', 'startTime', 'endTime', 'teamName',
+          'role', 'scenarioId', 'specialization', 'classCode', 'className', 'teamId', 'classId',
+          'teacherUid', 'condition', 'device', 'weekNumber', 'scaffoldingLevelPerSession',
+          'cefrLevelPerSession', 'scaffoldingIntensityDelivered', 'lastActivityAt',
+          'currentLocationIndex', 'progressPercentage', 'collaborationMetrics', '_truncated',
+          'userId', 'savedAt', 'conditionSetAt', 'conditionSetBy',
+          '_erasurePending', '_erasureRequestId', '_erasureMarkedAt']) &&
+        (!('device' in d) || d.device == null || (d.device is map && d.device.keys().hasOnly(
+          ['userAgent', 'platform', 'language', 'screenWidth', 'screenHeight', 'touchSupport']) &&
+          strUnder(d.device, 'userAgent', 1024) && strUnder(d.device, 'platform', 128) &&
+          strUnder(d.device, 'language', 64))) &&
+        (!('collaborationMetrics' in d) || d.collaborationMetrics == null ||
+          (d.collaborationMetrics is map && d.collaborationMetrics.keys().hasOnly(
+            ['interdependenceScore', 'infoSharingEvents', 'interdependenceComponents']))) &&
+        // One entry per scaffold shown (la-module.js
+        // trackScaffoldingIntensity); the client keeps the latest 300.
+        (!('scaffoldingIntensityDelivered' in d) || d.scaffoldingIntensityDelivered == null ||
+          (d.scaffoldingIntensityDelivered is list && d.scaffoldingIntensityDelivered.size() <= 400)) &&
+        // Server time on this write, or the stored value a partial merge
+        // (condition-system.js) carries through unchanged.
+        (!('savedAt' in d) || d.savedAt == request.time ||
+          (resource != null && d.savedAt == resource.data.get('savedAt', null))) &&
+        strUnder(d, 'scaffoldingLevelPerSession', 64) &&
+        strUnder(d, 'conditionSetBy', 64) &&
+        strUnder(d, 'sessionId', 128) &&
+        strUnder(d, 'participantId', 64) &&
+        strUnder(d, 'teacherUid', 129) &&
+        strUnder(d, 'teamName', 200) &&
+        strUnder(d, 'role', 64) &&
+        strUnder(d, 'scenarioId', 128) &&
+        strUnder(d, 'specialization', 128) &&
+        strUnder(d, 'classCode', 64) &&
+        strUnder(d, 'className', 200) &&
+        strUnder(d, 'teamId', 128) &&
+        strUnder(d, 'classId', 64) &&
+        strUnder(d, 'condition', 64) &&
+        strUnder(d, 'conditionSetBy', 64) &&
+        strUnder(d, 'conditionSetAt', 64) &&
+        strUnder(d, 'cefrLevelPerSession', 16) &&
+        strUnder(d, 'startTime', 64) &&
+        strUnder(d, 'endTime', 64) &&
+        strUnder(d, 'lastActivityAt', 64) &&
+        d.get('userId', null) in [null, request.auth.uid];
+    }
+    match /sessions/{sessionId} {
+      allow read: if (request.auth != null &&
+          request.auth.uid == resource.data.teacherUid) ||
+        isExistingAdmin();
+      allow create: if request.auth != null && isValidSession();
+      // Anonymous ingest is allowed, but the ownership stamp is write-once:
+      // it may be set while absent/null (covers the legacy backfill written
+      // by the same student's later saves) and is never changed once set.
+      // Otherwise a malicious signed-in client could re-stamp another class's
+      // session with its own uid and read it.
+      //
+      // The participant and the start are write-once as well: set while
+      // absent (condition-system.js may create the doc with only its
+      // condition fields), never changed after. Otherwise anyone who knew a
+      // session id could move the session to another participant; session
+      // ids reach every teacher through client_errors.sessionId. The one
+      // legitimate change is a device-provisional id (S001-ab12c) upgraded
+      // to its reserved S### by a resumed session (pseudonymised-ids.js).
+      // teamId/classId stay writable: a session resumed after a team switch
+      // re-sends them.
+      allow update: if request.auth != null && isValidSession() && (
+        resource.data.get('teacherUid', null) == null ||
+        request.resource.data.get('teacherUid', null) == resource.data.teacherUid) &&
+        writeOnce('sessionId') && writeOnce('startTime') && (
+          writeOnce('participantId') ||
+          (resource.data.participantId is string &&
+           resource.data.participantId.matches('^S[0-9]{3,}-[a-z0-9]+$') &&
+           request.resource.data.get('participantId', '') is string &&
+           request.resource.data.get('participantId', '').matches('^S[0-9]{3,}$')));
+    }
+    // A field that may be set while absent or null, and never changed after.
+    function writeOnce(k) {
+      return resource.data.get(k, null) == null ||
+        request.resource.data.get(k, null) == resource.data.get(k, null);
+    }
+
+    // Class sessions - the teacher console manages class-level sessions
+    // (scenario + timer + lock state). Written ONLY by the authenticated
+    // teacher hub; the student app only ever reads the sessions (to resolve a class
+    // code and follow timer/lock state). Gated to real teachers so an
+    // anonymous student can't rewrite a class's scenario, timer or lock.
+    // Writes are owner-scoped: classroom pseudo-ids are device-local (Teacher
+    // A's first class and Teacher B's first class are both C01), so without
+    // an owner check the hub's prior-session sweep could end a different
+    // teacher's live session mid-task. The hub scopes its sweep by teacherId;
+    // the rule backs that up if a client query is mis-scoped.
+    //
+    // create: the doc must claim its author. update/delete: only its owner,
+    // and the owner cannot be reassigned, otherwise a teacher could take
+    // over someone else's session in one write and end it in the next.
+    // Legacy docs with no teacherId stay updatable by any teacher. Real
+    // sessions always carry the field, so this covers hand-made fixtures, and
+    // refusing them would strand a class nobody could end.
+    match /classSessions/{sessionId} {
+      // A session BY ID: the student app follows the one it joined
+      // (session-lock.js, ar-session-guard.js, session-resume.js).
+      allow get: if request.auth != null;
+      // A list must name what it is looking for, so one query cannot return
+      // every teacher's class sessions with their join codes. Allowed:
+      //   - one class code, the thing a teacher hands out (session-join.js,
+      //     app.js _looksLikeSessionCode);
+      //   - one teacher's sessions for one class id, or that teacher's
+      //     sandbox 'Default Class' (app.js _subscribeLiveSession, which
+      //     scopes by the team's owner; class ids alone are C01, C02, ... on
+      //     every teacher's device, so a class id alone named everyone's);
+      //   - a teacher's own sessions; an admin's queries.
+      // The student clause comes first: it needs no document read.
+      allow list: if (request.auth != null && (
+          resource.data.classCode is string ||
+          (resource.data.teacherId is string &&
+            (resource.data.classId is string || resource.data.className == 'Default Class')))) ||
+        (isTeacher() && resource.data.teacherId == request.auth.uid) ||
+        isExistingAdmin();
+      allow create: if isTeacher() &&
+        request.resource.data.teacherId == request.auth.uid;
+      allow update: if isTeacher() &&
+        (!('teacherId' in resource.data) || resource.data.teacherId == null ||
+         resource.data.teacherId == request.auth.uid) &&
+        (!('teacherId' in request.resource.data) ||
+         request.resource.data.teacherId == resource.data.teacherId ||
+         request.resource.data.teacherId == request.auth.uid);
+      allow delete: if isTeacher() &&
+        (!('teacherId' in resource.data) || resource.data.teacherId == null ||
+         resource.data.teacherId == request.auth.uid);
+    }
+
+    // Events - anonymous create for analytics logging; teacher-scoped read.
+    // Same ownership model as /sessions above: each event is stamped with
+    // the owning `teacherUid` at write time (la-module.js logEvent +
+    // firebase-service.js saveEvent/saveEventsBatch); a teacher reads only
+    // their own stamp, admins read everything, legacy/unattributed events
+    // (no stamp) are admin-only. Non-admin list queries MUST carry
+    // `where('teacherUid','==',uid)`.
+    // Append-only for every client: there is no update rule and no delete
+    // rule. The behavioural telemetry is an immutable event stream, so an
+    // analysis can audit and replay it, and nothing a client sends, an
+    // admin's included, can change or remove an event once written (which
+    // also makes the stamp tamper-proof). The LA Dashboard's Clear Data
+    // button only clears the dashboard's copy on the device. The one path
+    // that removes events is the right to erasure, run by the deletion
+    // processor with the Admin SDK (functions/index.js,
+    // scripts/process-deletion-requests.mjs), which rules do not govern. The
+    // grading overlay is its own collection (see gradingDecisions below).
+    // Create needs a signed-in caller and an event-shaped document, so a
+    // stranger cannot post events of any shape and size stamped with a
+    // teacher's uid into that teacher's research export and dashboard. The
+    // student app writes only behind its sign-in gate, and a write refused
+    // before sign-in is queued and replayed (firebase-service.js
+    // _enqueueOffline / processOfflineQueue), so requiring auth loses no
+    // event. userId, when present, must be the writer, which stamps every
+    // row with the account that sent it.
+    //
+    // A student can still forge events into their own teacher's stream: the
+    // student device is the writer by design, and only server-side ingestion
+    // (Cloud Functions, Blaze plan) or App Check enforcement would narrow
+    // that. There is no get() here: events are the highest-volume write, and
+    // on the Spark plan every rules read counts against the daily quota.
+    // savedAt and a Timestamp `timestamp` must be server time (the writers
+    // use serverTimestamp()): scripts/backup-firestore.mjs reads events
+    // incrementally by those two fields. There is no key list: a list would
+    // make every event fail to save when a writer adds a field
+    // (tests/unit/team-stuck-event-join.test.mjs).
+    function isValidEvent() {
+      let d = request.resource.data;
+      return d.keys().size() <= 24 &&
+        (!('savedAt' in d) || d.savedAt == request.time) &&
+        d.get('eventType', null) is string &&
+        d.eventType.size() > 0 && d.eventType.size() <= 96 &&
+        d.eventType.matches('^[A-Za-z0-9_.:-]+$') &&
+        strUnder(d, 'eventId', 128) &&
+        strUnder(d, 'sessionId', 128) &&
+        strUnder(d, 'participantId', 64) &&
+        strUnder(d, 'teacherUid', 129) &&
+        strUnder(d, 'classSessionId', 128) &&
+        strUnder(d, 'teamId', 128) &&
+        strUnder(d, 'className', 200) &&
+        strUnder(d, 'condition', 64) &&
+        strUnder(d, 'assignedBy', 129) &&
+        (!('timestamp' in d) || d.timestamp == request.time ||
+          (d.timestamp is string && d.timestamp.size() <= 64)) &&
+        (!('data' in d) || d.data == null || (d.data is map && d.data.keys().size() <= 80)) &&
+        d.get('userId', null) in [null, request.auth.uid];
+    }
+    match /events/{eventId} {
+      allow read: if (request.auth != null &&
+          request.auth.uid == resource.data.teacherUid) ||
+        isExistingAdmin();
+      allow create: if request.auth != null && isValidEvent();
+    }
+
+    // Conditions - experimental condition tracking.
+    //
+    // `read` is teacher-only, and read covers LIST. Students sign in
+    // anonymously on the session-join path, so an `auth != null` read would
+    // let any student pull the whole cohort's arm assignments, each with the
+    // team's real name. In a 2x2 trial that is the allocation schedule, and
+    // a student seeing which teams got AR and which got paper is a demand
+    // characteristic the design tries to avoid.
+    //
+    // Nothing in the client tree reads the collection: condition-system.js
+    // only `add()`s to it, and the querying is the researcher's, done from
+    // the teacher surfaces.
+    // Create needs a signed-in caller and a condition-shaped document. Every
+    // setCondition() path runs in the student app behind its sign-in gate:
+    // the roster paths need an e-mail or Google session, and class_assignment
+    // follows the gate too.
+    match /conditions/{conditionId} {
+      allow read: if isTeacher();
+      // The key list is condition-system.js setCondition's: its own fields
+      // plus the metadata its four callers in app.js pass (setBy, teamId,
+      // teamName, specialization), and the server `timestamp`.
+      allow create: if request.auth != null &&
+        request.resource.data.keys().hasOnly(['condition', 'setAt', 'teamName', 'setBy',
+          'sessionId', 'teamId', 'specialization', 'timestamp']) &&
+        (!('timestamp' in request.resource.data) || request.resource.data.timestamp == request.time) &&
+        request.resource.data.get('condition', null) is string &&
+        request.resource.data.condition.matches('^[A-Za-z_]{1,32}$') &&
+        strUnder(request.resource.data, 'setAt', 64) &&
+        strUnder(request.resource.data, 'teamName', 200) &&
+        strUnder(request.resource.data, 'setBy', 64) &&
+        strUnder(request.resource.data, 'sessionId', 128) &&
+        strUnder(request.resource.data, 'teamId', 128) &&
+        strUnder(request.resource.data, 'specialization', 128);
+    }
+
+    // ==========================================
+    // TEACHER DASHBOARD & ORCHESTRATION
+    // ==========================================
+
+    // NOTE: the legacy `sessionControl` collection (the retired 6-char-code
+    // session model) has no match block. The dashboard and hub drive
+    // `classSessions` (see above) and nothing reads or writes sessionControl,
+    // so it falls through to the default deny. scripts/wipe-firestore.mjs
+    // still lists it for cleanup of old data.
+
+    // Interventions - teacher actions (scaffolding bump, etc.).
+    // Read is public so the student app can consume them: a team's app may be
+    // running unauthenticated (the AR viewer loads no auth SDK, and the main
+    // app only signs in anonymously on the session-join path). Same
+    // public-read / teacher-only-create pattern as the hints & nudges
+    // channels below. Docs carry only { teamId, kind, delta, createdAt } —
+    // no PII — so a public read exposes nothing sensitive.
+    // Create is gated to real teachers: the docs are written only by the
+    // orchestration dashboard, which runs under the teacher's real session
+    // (see dashboard.js), so an anonymous student cannot forge a scaffolding
+    // intervention.
+    match /interventions/{interventionId} {
+      allow read: if true;
+      // Only the team's own teacher pushes one (teacherOwnsTeam). Read stays
+      // open: the docs are {teamId, kind, delta, createdAt}, nothing more.
+      allow create: if teamStaff(request.resource.data.get('teamId', ''));
+    }
+
+    // NOTE: the `messages` collection (teacher-to-group messaging) has no
+    // match block. The dashboard delivers through `hints`, so reads and
+    // writes of `messages` fall through to the default deny.
+
+    // Writing submissions - a legacy collection with no live client. Grading
+    // reads `events` and writes `gradingDecisions` (see hub.html), and no
+    // module under ar-app/ references the collection. Historical docs may
+    // still exist (the erasure cascade still covers them via the Admin SDK,
+    // which bypasses rules), so teacher read stays; everything else is denied.
+    match /writingSubmissions/{submissionId} {
+      allow read: if isTeacher();
+    }
+
+    // Pending submissions - transactional submit window.
+    // The Recorder writes a doc here on confirm; all four teammates see
+    // it via onSnapshot. Any teammate's Undo (delete) reverts the
+    // submission. After 30 s of no undo, any device flips status from
+    // 'pending' → 'final' via a transaction (guards single-flip).
+    //
+    // Doc id is deterministic: `{teamId}__{scenarioId}__loc{N}`, so
+    // resubmits are idempotent.
+    //
+    // Team-scoped: reads and writes need the caller on the team's roster
+    // (onTeamRoster), and the teamId in the data must be the one in the doc
+    // id, so another team cannot read, delete or force-finalize a pending
+    // submission by guessing its deterministic id. Teachers keep their
+    // reads (teamStaff). Writes also have shape checks:
+    //   - create / overwrite are key-locked to the 14-field shape the
+    //     Recorder writes (js/session-lock.js writePendingSubmission) and the
+    //     free-text fields are size-capped, so a client can't inject junk
+    //     keys or an oversized payload.
+    //   - updates are either a full valid overwrite (a resubmit to the same
+    //     deterministic id; `.set()` rewrites all 14 fields) or a
+    //     control-field-only diff: the commit transaction's
+    //     {status,finalizedAt,finalizedBy}. No other path mutates the docs.
+    //     pendingUntilMs is written at create as part of the 14-field shape.
+    //   - delete only while not final: any rostered teammate's Undo deletes a
+    //     pending doc; a 'final' doc cannot be deleted.
+    // Caps are generous (responseText is a few KB in practice) so a
+    // legitimate write can't break. Same key-lock + size-cap pattern as
+    // client_errors.
+    //
+    // Cleanup of finalised docs older than 24 h would need a Cloud Function;
+    // the project is on Spark, so none exists.
+    match /pendingSubmissions/{submissionId} {
+      allow get: if teamStaff(submissionId.split('__')[0]) || onTeamRoster(submissionId.split('__')[0]);
+      allow list: if teamStaff(resource.data.teamId) || onTeamRoster(resource.data.teamId);
+
+      // Initial submission (doc does not yet exist).
+      allow create: if isValidPendingSubmission()
+        && request.resource.data.get('status', '') == 'pending'
+        && request.resource.data.get('teamId', '') == submissionId.split('__')[0]
+        && onTeamRoster(request.resource.data.teamId);
+
+      // Update = resubmit overwrite (full valid doc) OR control-field flip.
+      //
+      // A finalised submission cannot have its content rewritten: the
+      // overwrite branch checks the stored status as well as the incoming
+      // one, so a doc at status:'final' cannot be replaced by a fresh
+      // 'pending' doc. The client already refuses this (the scenario picker
+      // will not re-start a completed scenario, and session-lock's
+      // undoSubmission refuses with 'already-final'); this enforces the study
+      // rule on the server: once a week is formally complete, revision only,
+      // with no new entries and no edits.
+      //
+      // Legitimate flows still work: undoSubmission deletes a pending doc
+      // rather than reverting a final one, and the control-field branch
+      // below covers finalize, regrade and the pendingUntilMs clock.
+      allow update: if onTeamRoster(resource.data.get('teamId', ''))
+        && request.resource.data.get('teamId', '') == submissionId.split('__')[0]
+        && (
+        ( resource.data.get('status', '') != 'final'
+          && isValidPendingSubmission()
+          && request.resource.data.get('status', '') == 'pending' )
+        ||
+        ( request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+            ['status', 'finalizedAt', 'finalizedBy']
+          )
+          // The diff must land on 'final'. A status-only flip back to
+          // 'pending' would re-open the full-overwrite branch above and allow
+          // a two-step rewrite of a finalised submission.
+          && request.resource.data.get('status', '') == 'final'
+          // The committing teammate's S### (session-lock.js commitSubmission).
+          && strUnder(request.resource.data, 'finalizedBy', 64) ));
+
+      // Delete stays open until the doc is final: it is the undo.
+      //
+      // `session-lock.js` `undoSubmission()` deletes the doc (that is how the
+      // 30-second undo strip works), and app.js `_localSubmitFallback`'s
+      // offline Undo sends the same delete as a plain, queueable write. A final
+      // doc is not deletable: delete-then-recreate at the same deterministic
+      // id would rewrite a finalised report in two steps, which the week-lock
+      // above refuses in one. Nothing legitimate needs it: undoSubmission
+      // refuses a final doc as 'already-final', and the erasure cascade runs
+      // on the Admin SDK. The check uses the stored status. `resource == null`
+      // passes so the offline Undo of a write that never landed stays a no-op,
+      // and a refusal means one thing: the report is final and has already
+      // been logged as submitted.
+      allow delete: if resource == null || (resource.data.get('status', '') != 'final'
+        && onTeamRoster(resource.data.get('teamId', '')));
+    }
+
+    // Live team drafts - the Recorder's in-progress response, broadcast to
+    // teammates so non-recorder roles watch it update in real time (read-only).
+    // On a successful submission the acting writer's device overwrites the
+    // same doc with the finalized shape (submitted:true + final text +
+    // integration/word-count/tile mirrors) so every teammate's completion
+    // summary can render the TEAM's submitted work instead of local blanks.
+    // Doc id is deterministic: `{teamId}__{scenarioId}__loc{N}`, so the Recorder
+    // overwrites one doc and every teammate's onSnapshot follows it. Same
+    // roster-scoped, key-locked + size-capped checks as pendingSubmissions.
+    match /teamDrafts/{draftId} {
+      // Reads are team-scoped like pendingSubmissions.
+      allow get: if teamStaff(draftId.split('__')[0]) || onTeamRoster(draftId.split('__')[0]);
+      allow list: if teamStaff(resource.data.teamId) || onTeamRoster(resource.data.teamId);
+      // Writes are team-scoped too, without a roster read per keystroke. The
+      // Recorder broadcasts a draft 350 ms after each pause in typing, so a
+      // get() on every write would cost a quota read per burst on the Spark
+      // plan. Instead each version names its writer (writerUid, pinned to the
+      // caller by isValidTeamDraft), and:
+      //   - creating the draft, or taking it over from another writer (or
+      //     from a draft written before writerUid existed), needs the caller
+      //     on the roster: one read, once per writer;
+      //   - the same writer carrying on needs nothing more: the stored
+      //     writerUid already proves they passed that check.
+      // So a stranger who knows a team's id cannot overwrite its live
+      // draft. A writer removed from the roster mid-session keeps typing
+      // until a teammate takes over, which is the trade for the quota.
+      allow create: if isValidTeamDraft() && isSignedInPerson()
+        && request.resource.data.get('teamId', '') == draftId.split('__')[0]
+        && onTeamRoster(draftId.split('__')[0]);
+      allow update: if isValidTeamDraft() && isSignedInPerson()
+        && request.resource.data.get('teamId', '') == draftId.split('__')[0]
+        && (resource.data.get('writerUid', null) == request.auth.uid
+            || onTeamRoster(draftId.split('__')[0]));
+      // Delete is limited to the team's staff. The shape validators above do
+      // not apply to a delete (there is no incoming document), so an open
+      // delete would let any client erase a team's work. No client code
+      // deletes from this collection (the sandbox reset clears
+      // `classSessions` only). Erasure is unaffected: the cascade runs through
+      // the Admin SDK, which bypasses rules.
+      allow delete: if teamStaff(draftId.split('__')[0]);
+    }
+
+    // Shared team decision answers - Decision Point recorder gate
+    // (decision-system.js). Teammates merge advisory suggestions in; the
+    // Recorder (or the no-Recorder fallback member) merges the official
+    // optionId on top, and every teammate's onSnapshot mirrors it. Doc id is
+    // deterministic: `{teamId}__{scenarioId}__{decisionId}` (see
+    // _teamDecisionDocId in decision-system.js — no location segment; readers
+    // query by where('teamId', …), never by reconstructing the id). Same
+    // roster-scoped, key-locked + size-capped checks as teamDrafts.
+    match /teamDecisions/{decisionDocId} {
+      // Team-scoped: reads and writes need the caller on the team's roster
+      // (or team staff for reads). A vote is a handful of writes per decision
+      // point, so the roster read costs little.
+      allow get: if teamStaff(decisionDocId.split('__')[0]) || onTeamRoster(decisionDocId.split('__')[0]);
+      allow list: if teamStaff(resource.data.teamId) || onTeamRoster(resource.data.teamId);
+      allow create, update: if isValidTeamDecision()
+        && request.resource.data.get('teamId', '') == decisionDocId.split('__')[0]
+        && onTeamRoster(request.resource.data.teamId);
+      // Delete is limited to the team's staff. The shape validators above do
+      // not apply to a delete (there is no incoming document), so an open
+      // delete would let any client erase a team's work. No client code
+      // deletes from this collection (the sandbox reset clears
+      // `classSessions` only). Erasure is unaffected: the cascade runs through
+      // the Admin SDK, which bypasses rules.
+      allow delete: if teamStaff(decisionDocId.split('__')[0]);
+    }
+
+    // Published class standings - the PII-free leaderboard snapshot the
+    // student progress page reads for its Standings tab. Students cannot
+    // read sessions/events (scoped to the owning teacher's uid above), so
+    // the LA dashboard — which CAN — publishes one compact doc per class:
+    // team display names + metric percentages, no student identity
+    // (LeaderboardSystem.publishClassSnapshots). Doc id is
+    // `{teacherUid}__{class}` so teachers never clobber each other's snapshot.
+    // Public read matches the progress page's unauthenticated reads — the
+    // same posture as teamDrafts above, which already exposes more (actual
+    // submission text).
+    //
+    // create/update are split from delete: the write validators dereference
+    // request.resource.data, which is null on a delete and would error the
+    // condition (making the doc undeletable — stale standings for a renamed
+    // class would live forever). create/update are teacher-only, key-locked,
+    // team-array capped, and pin publishedBy to the caller's uid so
+    // attribution can't be forged. delete is teacher-only (Exit Demo / class
+    // cleanup / wipe script).
+    match /classLeaderboards/{classId} {
+      // Read BY ID, or one teacher's at a time. The doc id is
+      // {teacherUid}__{class}, which the student has from their class link
+      // (leaderboard-system.js _snapshotDocId); the paper arm's progress page
+      // reads it without signing in. A signed-in student may also list ONE
+      // teacher's snapshots (where publishedBy == that teacher), which is how
+      // a class renamed after they joined is still found. An open list would
+      // expose every teacher's classes and teams to anyone.
+      allow get: if true;
+      allow list: if (request.auth != null && resource.data.publishedBy is string) ||
+        isExistingAdmin();
+      // The doc id is {teacherUid}__{class}, so binding its first segment to
+      // the caller's uid keeps teachers from writing or deleting each
+      // other's snapshots. publishedBy == uid is checked as well: it stops a
+      // valid-id write carrying someone else's name into the payload.
+      allow create, update: if isTeacher() &&
+        classId.split('__')[0] == request.auth.uid &&
+        request.resource.data.keys().hasOnly(
+          ['className', 'teams', 'updatedAt', 'publishedBy']) &&
+        request.resource.data.get('teams', []).size() <= 200 &&
+        request.resource.data.get('publishedBy', '') == request.auth.uid;
+      // Admins keep a cleanup path; a teacher may only delete their own.
+      allow delete: if (isTeacher() && classId.split('__')[0] == request.auth.uid)
+        || isExistingAdmin();
+    }
+
+    // Grading decisions - teacher-only overlay on writing_submission events.
+    // Doc id === the event's eventId so there's a natural 1:1 join with the
+    // events collection without touching the immutable research data.
+    // Written only by the authenticated teacher hub, so writes are gated to
+    // real teachers. Reads are not `request.auth != null`: every student
+    // signs in anonymously, so that would let every student device read every
+    // team's grades, free-text feedback and rubric decisions. The teacher
+    // readers are hub.html and analytics/teacher-dashboard.html.
+    //
+    // isTeacher() alone would still let any activated teacher read, overwrite
+    // or delete a colleague's grades. Decisions are owned through the
+    // `teacherUid` stamp the hub's gradeTeamReport writes, the same model as
+    // /sessions and /events above:
+    //   read    a teacher reads their own stamp; an admin reads everything,
+    //           which keeps the researcher's views (and decisions with no
+    //           stamp) whole.
+    //   create  must carry the caller's own uid.
+    //   update, delete  the caller's own doc, or an unstamped legacy one.
+    //
+    // The teacher read compares the field directly instead of using
+    // `resource.data.get('teacherUid', null) in [null, request.auth.uid]`.
+    // Checked on the emulator: with the default, an unfiltered list by any
+    // teacher succeeds and returns every colleague's grades, because for a
+    // list the default stands in for the field the query does not constrain
+    // (`null in [null, uid]` is true). This is the same trap
+    // studentIsListableBy() documents, on another field. Reading the field
+    // directly makes that list raise, and a raised rule denies. Rules are not
+    // filters, so a teacher's list must carry where('teacherUid', '==', uid);
+    // the hub's Grading tab and the analytics dashboard both do.
+    //
+    // Writes are single-document, so the default is safe there: a re-grade of
+    // a report whose decision has no stamp must not be refused (a refused
+    // grade is a lost one), and the hub's merge-set stamps the caller's uid
+    // onto it as it lands.
+    //
+    // An unstamped decision stays readable to an admin only, so a teacher's
+    // own Grading tab does not show a grade saved without a stamp.
+    match /gradingDecisions/{eventId} {
+      // A student may read their own team's grades, once a weekly class is
+      // complete (recorded decision on publishing grades to students).
+      //
+      // Scoped through the same anchor the /teams rule trusts: the roster,
+      // matched against the caller's verified token email. A student can
+      // therefore read a decision only for a team they are actually on, and
+      // the query the client issues (where teamId == ours) is what makes the
+      // list evaluable; a broad read returns a doc whose team roster lacks
+      // their email and is denied, as on /teams.
+      //
+      // teamId is checked for presence first because some decisions carry
+      // none. get() on /teams/null is an evaluation error that would deny
+      // the whole read rather than that one doc. exists() before get() is for
+      // the same reason: a team deleted after grading would otherwise take
+      // the student's other grades down with it.
+      //
+      // Every returned doc shares one teamId (the client scopes the query to
+      // it), so the exists()/get() pair resolves to a single cached document
+      // access rather than one per grade.
+      //
+      // `gradedBy` is the grading teacher's e-mail, and the rule exposes it
+      // to a student on a decision for their own team, so it is their own
+      // teacher's school address. The roster scope keeps a colleague's from
+      // being exposed.
+      allow read: if (isTeacher() && resource.data.teacherUid == request.auth.uid)
+        || isExistingAdmin()
+        || (request.auth != null
+            && request.auth.token.email != null && verifiedPerson() // a verified address, as on /teams
+            && resource.data.get('teamId', null) != null
+            && exists(/databases/$(database)/documents/teams/$(resource.data.teamId))
+            && request.auth.token.email in
+                 get(/databases/$(database)/documents/teams/$(resource.data.teamId))
+                   .data.get('roster', []));
+      allow create: if isTeacher() &&
+        request.resource.data.teacherUid == request.auth.uid;
+      allow update, delete: if isTeacher() &&
+        resource.data.get('teacherUid', null) in [null, request.auth.uid];
+    }
+
+    // Custom scenarios - per-teacher copies of (or additions to) the built-in
+    // scenarios. Each doc is keyed `${ownerUid}__${baseId}` and stamped
+    // `ownerUid`, so the built-in stock scenarios are never mutated and one
+    // teacher's copy cannot clobber another teacher's. Visibility is scoped
+    // client-side: the hub overlays only the signed-in teacher's docs and the
+    // student app overlays only the joined class's teacher's docs
+    // (where('ownerUid','==', teacherUid)). Read stays open because students
+    // join anonymously and must read their own teacher's copies; scenario
+    // content is not sensitive, and the per-teacher visibility comes from the
+    // owner-scoped query, not from hiding the docs.
+    //
+    // Writes are owner-stamped and an update/delete requires that the caller
+    // already owns the doc. Legacy docs without an ownerUid are frozen
+    // (admin-only) and do not apply, since the overlays are owner-scoped.
+    // The doc id is `${ownerUid}__${scenarioId}` (hub.html customScenarioDocId,
+    // the only id every authoring path uses). Create binds that prefix to the
+    // caller, so a teacher cannot create `<colleague uid>__hvac-01` and block
+    // the colleague's hub from saving to that id.
+    match /customScenarios/{scenarioId} {
+      allow read: if true;
+      allow create: if isTeacher() &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        scenarioId.size() > request.auth.uid.size() + 2 &&
+        scenarioId.split('__')[0] == request.auth.uid;
+      allow update: if (isTeacher() &&
+        resource.data.get('ownerUid', '') == request.auth.uid &&
+        request.resource.data.ownerUid == request.auth.uid) ||
+        isExistingAdmin();
+      allow delete: if (isTeacher() &&
+        resource.data.get('ownerUid', '') == request.auth.uid) ||
+        isExistingAdmin();
+    }
+
+    // Asset index — provenance / listing for teacher Storage uploads
+    // (ar-app/firebase-config.js → MARSVET_uploadImageAsset). The image bytes
+    // live in Firebase Storage (storage.rules); each doc is just the owner-stamped
+    // record. Read is open (the URLs are public download links anyway); a
+    // teacher may only create/own records stamped with their OWN uid and may
+    // only modify/delete records they already own.
+    match /assets/{assetId} {
+      allow read: if true;
+      allow create: if isTeacher() &&
+        request.resource.data.ownerUid == request.auth.uid;
+      allow update: if (isTeacher() &&
+        resource.data.get('ownerUid', '') == request.auth.uid &&
+        request.resource.data.ownerUid == request.auth.uid) ||
+        isExistingAdmin();
+      allow delete: if (isTeacher() &&
+        resource.data.get('ownerUid', '') == request.auth.uid) ||
+        isExistingAdmin();
+    }
+
+    // Subjects registry - teacher-created specializations (Phase 1 of the
+    // low-code authoring model). Read is open: the student app builds its
+    // subject picker from the collection before any sign-in. Create/update
+    // by any teacher (owner-stamped via createdBy in the client); the two
+    // built-in ids are reserved — js/subjects-registry.js hardcodes them as
+    // the offline fallback, so a Firestore doc must never shadow them with
+    // different content. Field shape is validated on write so a poisoned
+    // doc can't break every student's boot path.
+    match /subjects/{subjectId} {
+      allow read: if true;
+      // A new id must be what the hub mints (SubjectsRegistry.slugifyId:
+      // 'subj-' + [a-z0-9-], at most 40). The id reaches the hub's markup, so
+      // a quote in it could run as script in other teachers' hubs. Existing
+      // docs keep their ids, so the check is on create only.
+      function subjectFieldsOk() {
+        return isTeacher()
+          && !(subjectId in ['hvac-refrigeration', 'tourism'])
+          && request.resource.data.name.en is string
+          && request.resource.data.name.el is string
+          && request.resource.data.name.en.size() <= 200
+          && request.resource.data.name.el.size() <= 200
+          && request.resource.data.shortCode is string
+          && request.resource.data.shortCode.size() >= 2
+          && request.resource.data.shortCode.size() <= 6
+          && request.resource.data.trackColor is string
+          && request.resource.data.trackColor.matches('#[0-9A-Fa-f]{6}');
+      }
+      allow create: if subjectId.matches('^subj-[a-z0-9-]{1,40}$') && subjectFieldsOk();
+      allow update: if subjectFieldsOk();
+      allow delete: if isTeacher()
+        && !(subjectId in ['hvac-refrigeration', 'tourism']);
+    }
+
+    // Custom AR scenes - teacher-authored illustrated observation scenes
+    // (Phase 2 of the low-code authoring model: workplace photo + numbered
+    // role-gated hotspots). Read is open: the student app loads the scene
+    // image + hotspot layer pre-auth, exactly like customScenarios.
+    // Write is teacher-only with a shape gate; `image` is a client-side
+    // downscaled JPEG data-URL embedded in the doc (no Firebase Storage is
+    // configured for the project), capped well under Firestore's 1 MiB doc
+    // limit. Deleting the scene doc therefore deletes its image with it —
+    // that is the GDPR retention story, keep it that way.
+    match /customScenes/{sceneId} {
+      allow read: if true;
+      // A teacher may only write a scene whose doc id carries their own uid
+      // (`cs__<uid>__<scenarioId>__<locationId>`). Scenario and location ids
+      // are shipped constants shared by every teacher, and the Scene Builder
+      // saves with a full .set(), so an id without the uid would let two
+      // teachers authoring the same built-in location overwrite or delete each
+      // other's image, hotspots and role gating.
+      //
+      // Ownership is decided by the uid prefix and the `createdBy` field, not
+      // by guessing the id's shape from its segments. Location ids on the
+      // project contain underscores (calibration_office, walk_in_cooler), and
+      // so can a uid, so a regex over `__`-separated segments does not
+      // reliably tell whether the id has a uid segment.
+      //
+      // create/update require the owned id outright: the Scene Builder writes
+      // no other id (sbBuildSceneDoc owner-keys, and sbSaveScene refuses a doc
+      // id that is not prefixed with the author's uid).
+      //
+      // Delete also accepts a legacy doc with a global id, keyed on
+      // `createdBy` so only its author can remove it. Admins can always
+      // delete, so a doc with a missing or malformed `createdBy` is never
+      // stuck.
+      allow create, update: if isTeacher()
+        && sceneId.matches('^cs__' + request.auth.uid + '__.*')
+        && request.resource.data.get('createdBy', '') == request.auth.uid
+        && request.resource.data.subjectId is string
+        && request.resource.data.scenarioId is string
+        && request.resource.data.image is string
+        && request.resource.data.image.size() < 400000
+        && request.resource.data.hotspots is list
+        && request.resource.data.hotspots.size() <= 8;
+      allow delete: if (isTeacher()
+          && (sceneId.matches('^cs__' + request.auth.uid + '__.*')
+              || resource.data.get('createdBy', '') == request.auth.uid))
+        || isExistingAdmin();
+    }
+
+    // ==========================================
+    // TEAMS & GROUPS
+    // ==========================================
+
+    // Teams collection - readable by the team's rostered students and by
+    // teachers (scoped below); writes are owner-bound.
+    match /teams/{teamId} {
+      // A student may read only teams they are rostered onto: their verified
+      // auth-token email must be in the team's roster. The check both
+      // authorises the auto-placement query
+      // (where('roster','array-contains', <their email>) returns only their own
+      // teams, each of which satisfies the rule) and blocks enumerating the
+      // collection to scrape other teams' rosters (a broad or other-email read
+      // returns a doc whose roster lacks their email and is denied). Roster
+      // and token email are both lowercase-normalised (addToRoster +
+      // Firebase). The rule does not support anonymous "join by code": codes
+      // are a shared secret rules can't validate on a query, so students join
+      // by login + roster auto-placement.
+      // A teacher reads their own teams and legacy unowned ones (createdBy
+      // 'teacher'), not every team: a team holds its students' names and
+      // e-mails. The T### mint counter counts the contentless id registry in
+      // pseudonymised_ids (team-manager.js syncTeamCounterFromCloud), so it
+      // does not need to read teams. A teacher's list must therefore filter on
+      // createdBy (their uid, or 'teacher'); a get of a free id stays allowed,
+      // since a missing doc reveals nothing. Admins read every team.
+      allow get: if (verifiedPerson()
+            && request.auth.token.email in resource.data.get('roster', []))
+        || (isTeacher() && (resource == null ||
+            resource.data.get('createdBy', null) in [null, 'teacher', request.auth.uid]))
+        || isExistingAdmin();
+      allow list: if (verifiedPerson()
+            && request.auth.token.email in resource.data.get('roster', []))
+        || (isTeacher() && resource.data.createdBy in ['teacher', request.auth.uid])
+        || isExistingAdmin();
+
+      // Team ownership. Class pseudo-ids are minted from a device-local
+      // counter: two teachers' first classes are both C01 and every sandbox
+      // is C00. classId therefore cannot scope a team, and without an owner
+      // check one teacher's hub could rename, re-roster, or delete a
+      // colleague's teams. Teams carry the owning uid in `createdBy`
+      // (team-manager createTeam) and writes are bound to it, mirroring the
+      // classSessions teacherId model.
+      //
+      // Legacy escape: docs with the literal 'teacher' or no `createdBy`
+      // (written before owner stamping, or by a cached PWA client that has
+      // not picked it up) stay writable by any teacher, since locking them
+      // would strand existing classes. Same shape as the classSessions
+      // null-teacherId escape.
+      //
+      // Ownership is enforced on writes as on reads (above). A set() onto
+      // another teacher's team id is refused by the update rule, which reads
+      // the stored doc itself; no client read of a colleague's team is needed.
+      allow create: if isTeacher()
+        && (!('createdBy' in request.resource.data)
+            || request.resource.data.createdBy == 'teacher'
+            || request.resource.data.createdBy == request.auth.uid);
+
+      allow delete: if isTeacher() && teamOwnedByCaller();
+
+      // The roster is the trust anchor for auto-placement. A student (any
+      // authenticated non-teacher) joining or leaving may change ONLY the
+      // membership-related fields — never roster / code / classId / name /
+      // condition / isActive / createdBy. Teachers may change anything on
+      // teams they own (or legacy/unowned teams).
+      // The student client writes exactly the fields below (syncMembershipToFirebase).
+      allow update: if (isTeacher() && teamOwnedByCaller()
+            && (!('createdBy' in request.resource.data)
+                || request.resource.data.createdBy == resource.data.get('createdBy', 'teacher')
+                || request.resource.data.createdBy == request.auth.uid))
+        // The student branch (joining, claiming a role) needs the caller on
+        // this team's roster, so an anonymous session cannot rewrite a team's
+        // members (names and e-mails), captain or size. The roster is
+        // teacher-written, and only rostered e-mail/Google students are ever
+        // placed on a team.
+        || (verifiedPerson()
+            && request.auth.token.email.lower() in resource.data.get('roster', [])
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['members', 'captainId', 'maxSize', 'isConfigured', 'isFull', 'updatedAt']));
+    }
+
+    // Role rotation history - tracking learner role assignments. One doc per
+    // team+week ({teamId}_w{week}) holding a `roles` map (role → studentId);
+    // written by the student app's claim transaction (app.js _claimRole).
+    // Students may create claim docs and add or release entries, but an
+    // EXISTING role's holder can never be rewritten by a student — the
+    // server-side guard behind the client transaction, so two students who
+    // pick the same role simultaneously can't both keep it. (Rules can't
+    // bind the anonymous auth uid to a claim's S### student id, so a hostile
+    // client could still release an entry and re-add it in two writes —
+    // accepted for MARS-VET, a supervised classroom app.) Teachers may correct or
+    // clear anything.
+    // Team-scoped: the caller must be on the team's roster (so another team's
+    // role -> S### map is not listable); the doc id must be
+    // `{teamId}_w{week|pending}`.
+    // A get of a doc that does not exist yet reveals nothing and is allowed,
+    // so a claim's first transaction read still works.
+    match /roleRotationHistory/{docId} {
+      allow get: if resource == null || teamStaff(resource.data.get('teamId', '')) ||
+      onTeamRoster(resource.data.get('teamId', ''));
+      allow list: if teamStaff(resource.data.teamId) || onTeamRoster(resource.data.teamId);
+      allow create: if onTeamRoster(request.resource.data.get('teamId', ''))
+        && docId.matches(request.resource.data.teamId + '_w([0-9]+|pending)');
+      allow update: if (teamStaff(resource.data.get('teamId', '')) &&
+      request.resource.data.get('teamId', '') == resource.data.get('teamId', ''))
+        || (onTeamRoster(resource.data.get('teamId', ''))
+            && request.resource.data.get('teamId', '') == resource.data.get('teamId', '')
+            && request.resource.data.get('roles', {})
+                 .diff(resource.data.get('roles', {}))
+                 .changedKeys().size() == 0);
+      allow delete: if teamStaff(resource.data.get('teamId', ''));
+    }
+
+    // Cross-device share sync for the asymmetric briefing ("Mark shared with
+    // my team"). One doc per team+scenario+location
+    // ({teamId}__{scenarioId}__loc{N}) holding a `shares` map
+    // (role → {method, at, by}); each student's device merges its own roles
+    // in (app.js _publishTeamShares) and every teammate's listener ungreys
+    // those roles in the Story Timeline in real time (_armTeamShareSync).
+    // A share, once recorded, can't be retracted by a student — the same
+    // add-only guard roleRotationHistory uses (existing keys of the map may
+    // not change), because a hostile client clearing the map would grey out
+    // the whole team's timeline. Teachers may correct or clear anything.
+    // Team-scoped like roleRotationHistory. The doc id is
+    // `{teamId}__{scenarioId}__loc{N}`.
+    match /teamShares/{docId} {
+      allow get: if resource == null || teamStaff(resource.data.get('teamId', '')) ||
+      onTeamRoster(resource.data.get('teamId', ''));
+      allow list: if teamStaff(resource.data.teamId) || onTeamRoster(resource.data.teamId);
+      allow create: if onTeamRoster(request.resource.data.get('teamId', ''))
+        // `${teamId}__${scenarioId}__loc${n}` (app.js _teamShareDocId). A
+        // single-underscore id would let a stranger create `T005_hvac-01_loc0`
+        // with teamId 'T005_hvac-01', which onTeamRoster passes as a legacy
+        // channel, and T005's devices would then read that doc. Splitting on
+        // `__` binds the id to the real team. Docs with older ids keep their
+        // update rule.
+        && docId.split('__').size() == 3
+        && docId.split('__')[0] == request.resource.data.teamId;
+      // A recorded share can't be retracted by a student. The guard checks
+      // removedKeys() as well as changedKeys(), because MapDiff treats a
+      // removed key as removed, not changed:
+      // `update({'shares.recorder': FieldValue.delete()})` gives
+      // changedKeys()=={}. The client only merges additions
+      // (set({shares}, {merge: true})), which produce addedKeys and nothing
+      // else, so forbidding removals blocks no real write.
+      allow update: if (teamStaff(resource.data.get('teamId', '')) &&
+      request.resource.data.get('teamId', '') == resource.data.get('teamId', ''))
+        || (onTeamRoster(resource.data.get('teamId', ''))
+            && request.resource.data.get('teamId', '') == resource.data.get('teamId', '')
+            && request.resource.data.get('shares', {})
+                 .diff(resource.data.get('shares', {}))
+                 .changedKeys().size() == 0
+            && request.resource.data.get('shares', {})
+                 .diff(resource.data.get('shares', {}))
+                 .removedKeys().size() == 0);
+      allow delete: if teamStaff(resource.data.get('teamId', ''));
+    }
+
+    // ==========================================
+    // CEFR DIAGNOSTICS & LEARNER MODELS
+    // ==========================================
+
+    // Diagnostic quizzes - templates for CEFR level assessment.
+    // Public read (the student app may load a quiz unauthenticated). Write
+    // gated to real teachers: the docs are hand-authored CEFR templates set up by
+    // staff (see scripts/wipe-firestore.mjs), never written by the student app
+    // (no client web-SDK writer), so an anonymous student cannot poison the
+    // quiz templates the whole cohort loads. Same public-read / teacher-write
+    // pattern as settings.
+    match /diagnosticQuizzes/{quizId} {
+      allow read: if true;
+      allow write: if isTeacher();
+    }
+
+    // RESEARCH RESPONSE COLLECTIONS. diagnosticResults, consents,
+    // pretest_surveys, posttest_surveys, paper_micro_surveys and
+    // questionnaires hold respondents' age, gender, L1, years_english and
+    // S-FLCAS / WTC / cognitive-load scores, keyed by a pseudonym that joins
+    // across all of them. Every student signs in anonymously, so an
+    // `auth != null` read would be effectively public. Reads are
+    // teacher-gated, matching the /paperProgress rule below.
+    //
+    // No shipped client writes diagnosticResults, consents, pretest_surveys,
+    // posttest_surveys or team_metrics: the only module referencing the
+    // survey collections (analytics/research-analytics-export.js) is loaded
+    // by no page, and leaderboard-system.js records that its team_metrics
+    // writer was removed, so those collections have no create rule and writes
+    // to them are denied.
+    // The two collections with real client readers (questionnaires,
+    // paper_micro_surveys) are read only by hub.html and
+    // analytics/research-analytics-export.js, both teacher surfaces, and only
+    // by the teacher stamped on the answer or an admin (ownsResponseOrAdmin,
+    // above).
+
+    // Diagnostic results - quiz result storage
+    // No client writes it, so there is no create rule; an open create would
+    // only admit forged rows. Historical docs stay teacher-readable (the
+    // erasure cascade reaches them through the Admin SDK).
+    match /diagnosticResults/{resultId} {
+      allow read: if isTeacher();
+    }
+
+    // Learner profiles - CEFR learner model data.
+    // The docs are keyed by a learner's (lightly-masked) email and hold their
+    // CEFR level + level history, so an open read would expose
+    // identity-linked assessment data, the opposite of the pseudonymisation
+    // the rest of the app enforces.
+    // Write is gated to real teachers: CEFR levels are teacher-set (see
+    // scenarios-shared.js, "CEFR levels are set by TEACHERS, not estimated
+    // from student writing"), and there is no client web-SDK writer. An
+    // `auth != null` write would let any anonymous student overwrite any
+    // learner's profile (doc id = sanitised email).
+    match /learnerProfiles/{profileId} {
+      // Read is teacher-only. `auth != null` is true for the entire cohort
+      // because every student signs in anonymously, and `read` grants list
+      // on a collection keyed by sanitised email, so one listing would hand
+      // back student email addresses without reading a field.
+      //
+      // The collection is not populated: no reader or writer exists in the
+      // repo, and both copies of the erasure cascade document it as excluded
+      // for that reason. The rule keeps it closed for when something starts
+      // writing it.
+      allow read: if isTeacher();
+      allow write: if isTeacher();
+    }
+
+    // ==========================================
+    // RESEARCH & SURVEYS
+    // ==========================================
+
+    // Consents - research consent tracking
+    // No client writes it, so there is no create rule; an open create would
+    // only admit forged rows. Historical docs stay teacher-readable (the
+    // erasure cascade reaches them through the Admin SDK).
+    match /consents/{consentId} {
+      allow read: if isTeacher();
+    }
+
+    // Pre-test surveys
+    // No client writes it, so there is no create rule; an open create would
+    // only admit forged rows. Historical docs stay teacher-readable (the
+    // erasure cascade reaches them through the Admin SDK).
+    match /pretest_surveys/{surveyId} {
+      allow read: if isTeacher();
+    }
+
+    // Post-test surveys
+    // No client writes it, so there is no create rule; an open create would
+    // only admit forged rows. Historical docs stay teacher-readable (the
+    // erasure cascade reaches them through the Admin SDK).
+    match /posttest_surveys/{surveyId} {
+      allow read: if isTeacher();
+    }
+
+    // Paper micro-surveys - in-session quick feedback (create by any signed-in
+    // caller, anonymous included; owner-or-admin read). Unlike the
+    // events/sessions ingest collections, which spread varying payloads and
+    // so can't be key-restricted, the
+    // survey component (components/paper-micro-survey.js) builds a fixed
+    // 7-field response literal with no spread:
+    //   { id, stationId, studentId, timestamp,
+    //     selfSharedInfo, speakingAmount, teamDiscussed }
+    // plus the owner stamp `teacherUid`, so the key set is locked (hasOnly)
+    // and the string fields are capped against oversized or arbitrary
+    // ingest. hasOnly permits a subset, so omitted optional fields still pass;
+    // booleans/number are key-restricted but otherwise unconstrained. Caps are
+    // generous (real values are a few dozen chars) so a legitimate write can't
+    // break. Same pattern as client_errors / help-requests above.
+    //
+    // Records are isolated per teacher: the kiosk stamps `teacherUid` (the
+    // teacher who runs it), and only that teacher or an admin reads the
+    // answer. See ownsResponseOrAdmin().
+    match /paper_micro_surveys/{surveyId} {
+      allow read: if ownsResponseOrAdmin();
+      // A signed-in caller, anonymous included: paper-survey.html signs in
+      // before it writes (js/kiosk-auth.js), so an unauthenticated create
+      // can only come from outside the app.
+      allow create: if request.auth != null &&
+        request.resource.data.keys().hasOnly(
+          ['id', 'stationId', 'studentId', 'timestamp',
+           'selfSharedInfo', 'speakingAmount', 'teamDiscussed', 'teacherUid']
+        ) &&
+        strUnder(request.resource.data, 'id', 256) &&
+        strUnder(request.resource.data, 'stationId', 256) &&
+        strUnder(request.resource.data, 'studentId', 256) &&
+        strUnder(request.resource.data, 'timestamp', 64) &&
+        ownerUidOk(request.resource.data) &&
+        // The values, as components/paper-micro-survey.js builds them: two
+        // yes/no answers and a 1–5 rating.
+        (!('selfSharedInfo' in request.resource.data) || request.resource.data.selfSharedInfo is bool) &&
+        (!('teamDiscussed' in request.resource.data) || request.resource.data.teamDiscussed is bool) &&
+        intIn(request.resource.data, 'speakingAmount', 1, 5);
+    }
+
+    // Research questionnaires — the T1/T2/T3 psychometric waves (S-FLCAS,
+    // WTC, cognitive load, condition checks, demographics) filled in on
+    // research-questionnaire.html by BOTH the AR and the paper arms, so the
+    // create takes any signed-in caller, anonymous included, like
+    // paper_micro_surveys above. The page builds a FIXED-key literal (item
+    // codes match the analysis datasets), so the key set is locked with
+    // hasOnly, the wave is whitelisted, and every string field is capped.
+    // Likert values are key-restricted numbers.
+    //
+    // Records are isolated per teacher: the page stamps `teacherUid` (the
+    // student's class owner), and only that teacher or an admin reads the
+    // answer. See ownsResponseOrAdmin().
+    match /questionnaires/{responseId} {
+      allow read: if ownsResponseOrAdmin();
+      // `paperStudentId` is the paper arm's bridge: a paper student who
+      // signed in is keyed S### here but P_hex8 in paper_micro_surveys, and
+      // the key links the two. It must be in the allowlist, since an unlisted
+      // key rejects the whole document.
+      //
+      // Create and update share one validator, and both need a signed-in
+      // caller, anonymous included: the page signs in before it writes
+      // (js/kiosk-auth.js), so an unauthenticated write can only come from
+      // outside the app.
+      //
+      // The writer uses a deterministic doc id and .set(), so a retry
+      // rewrites the same document rather than filing a second copy
+      // (research-questionnaire.html saveDoc). That retry is an update, so
+      // update has to be allowed: if it were denied, the caller would treat
+      // the wave as unsent and re-queue it, the app would keep offering a
+      // form the student already completed, and a second fill-in (with a new
+      // id) would put two contradictory rows for one participant and
+      // timepoint in the export, which does not dedupe on
+      // (student_id, timepoint).
+      //
+      // The update is identity-pinned: a retry may rewrite its own content but
+      // may not move the row to another student, another wave or another
+      // teacher (nor claim an older, owner-less row for one). Same
+      // create-and-update-share-a-validator shape as isValidTeamDraft and
+      // isValidTeamDecision above.
+      allow update: if request.auth != null && isValidQuestionnaire() &&
+        request.resource.data.get('studentId', '') == resource.data.get('studentId', '') &&
+        request.resource.data.get('timepoint', '') == resource.data.get('timepoint', '') &&
+        request.resource.data.get('id', '') == resource.data.get('id', '') &&
+        request.resource.data.get('teacherUid', null) == resource.data.get('teacherUid', null);
+      allow create: if request.auth != null && isValidQuestionnaire();
+    }
+
+    function isValidQuestionnaire() {
+      return request.resource.data.keys().hasOnly(
+          ['id', 'timepoint', 'studentId', 'paperStudentId', 'classId', 'condition', 'timestamp',
+           'teacherUid',
+           'sflcas_1', 'sflcas_2', 'sflcas_3', 'sflcas_4',
+           'sflcas_5', 'sflcas_6', 'sflcas_7', 'sflcas_8',
+           'wtc_meaning_1', 'wtc_meaning_2', 'wtc_meaning_3',
+           'wtc_meaning_4', 'wtc_meaning_5',
+           'wtc_form_1', 'wtc_form_2', 'wtc_form_3',
+           'wtc_form_4', 'wtc_form_5',
+           'icl_1', 'icl_2', 'ecl_1', 'ecl_2', 'ecl_3', 'gcl_1', 'gcl_2',
+           'manip_asymmetry', 'manip_sharing', 'manip_role_clarity',
+           'age', 'gender', 'l1', 'years_english',
+           'prior_ar_experience', 'prior_vr_experience']
+        ) &&
+        request.resource.data.get('timepoint', '') in ['T1', 'T2', 'T3'] &&
+        strUnder(request.resource.data, 'id', 256) &&
+        strUnder(request.resource.data, 'studentId', 256) &&
+        strUnder(request.resource.data, 'paperStudentId', 256) &&
+        strUnder(request.resource.data, 'classId', 128) &&
+        strUnder(request.resource.data, 'timestamp', 64) &&
+        // condition, gender and l1 are enumerated in questionnaireValuesOk,
+        // which bounds their size too.
+        ownerUidOk(request.resource.data) &&
+        questionnaireValuesOk(request.resource.data);
+    }
+    // Every answer is the type and range the page produces
+    // (research-questionnaire.html: Number(radio.value) for the scales and
+    // the numeric demographics, fixed option values for the rest). Checking
+    // values, not only keys, keeps a ~1 MiB string or a 9 on a five-point
+    // scale out of the study's primary outcomes.
+    //
+    // Written as one list membership test per scale (an absent item reads as
+    // a valid default) because a request may evaluate at most 1000
+    // expressions and the key list above already spends most of them; a
+    // per-item range check runs out of budget on a plain T2 wave.
+    // tests/firestore-rules/survey-teacher-scope.test.mjs holds the headroom.
+    function intIn(d, k, lo, hi) {
+      return !(k in d) || (d[k] is int && d[k] >= lo && d[k] <= hi);
+    }
+    function questionnaireValuesOk(d) {
+      return [d.get('sflcas_1', 1), d.get('sflcas_2', 1), d.get('sflcas_3', 1), d.get('sflcas_4', 1),
+              d.get('sflcas_5', 1), d.get('sflcas_6', 1), d.get('sflcas_7', 1), d.get('sflcas_8', 1),
+              d.get('wtc_meaning_1', 1), d.get('wtc_meaning_2', 1), d.get('wtc_meaning_3', 1),
+              d.get('wtc_meaning_4', 1), d.get('wtc_meaning_5', 1),
+              d.get('wtc_form_1', 1), d.get('wtc_form_2', 1), d.get('wtc_form_3', 1),
+              d.get('wtc_form_4', 1), d.get('wtc_form_5', 1),
+              d.get('manip_asymmetry', 1), d.get('manip_sharing', 1), d.get('manip_role_clarity', 1)]
+          .hasOnly([1, 2, 3, 4, 5]) &&
+        [d.get('icl_1', 1), d.get('icl_2', 1), d.get('ecl_1', 1), d.get('ecl_2', 1), d.get('ecl_3', 1),
+         d.get('gcl_1', 1), d.get('gcl_2', 1)].hasOnly([1, 2, 3, 4, 5, 6, 7]) &&
+        [d.get('prior_ar_experience', 0), d.get('prior_vr_experience', 0)].hasOnly([0, 1]) &&
+        d.get('gender', 'male') in ['male', 'female', 'other', 'no_answer'] &&
+        d.get('l1', 'greek') in ['greek', 'other'] &&
+        d.get('condition', null) in [null, 'AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'] &&
+        d.get('age', 16) is number && d.get('age', 16) >= 10 && d.get('age', 16) <= 99 &&
+        d.get('years_english', 0) is number && d.get('years_english', 0) >= 0 && d.get('years_english', 0) <= 20;
+    }
+
+    // Paper-class progress log - the teacher's hand-entered per-student,
+    // per-week record for paper classes (hub Grading pane). Contains real
+    // student names, so it is teacher-only in both directions; research
+    // exports pseudonymise before anything leaves the hub.
+    // The doc id is owner-keyed ({uid}__{classId}), for the same colliding
+    // classId reason as /teams above: both teachers' first paper class
+    // resolves to C01, so a shared paperProgress/C01 doc would merge two
+    // teachers' rosters and attendance. Legacy bare-{classId} docs stay
+    // teacher-readable/writable so recorded data stays reachable; the hub
+    // migrates a legacy doc into the owner-keyed id on first load and never
+    // writes the bare id again.
+    //
+    // `read` is split into `get` and `list`. On a query there is no document
+    // id, so `docId` is null and `docId.matches(...)` raises "Null value
+    // error": the rule fails to evaluate and the query is denied. The list
+    // rule therefore gates on the document's owner stamp instead, which keeps
+    // these queries working: leaderboard-system._fetchPaperTeamEntries, the
+    // hub's paper_progress research CSV, and the analysis dataset's paper
+    // attendance join.
+    match /paperProgress/{docId} {
+      // Direct read of one document: the id is bound, so the owner-keyed id
+      // is checked here. A legacy bare-{classId} doc (C01 …) is readable
+      // only while it is unowned or the caller's own: it holds a class's
+      // attendance, grades and the teacher's notes, and every teacher has a
+      // C01. That is what lets the hub adopt it into the owner-keyed id on
+      // first load; the hub treats a refusal as "nothing to adopt".
+      allow get: if (isTeacher()
+        && (docId.matches('.*__.*') ? docId.split('__')[0] == request.auth.uid
+            : (resource == null || resource.data.get('teacherUid', null) in [null, request.auth.uid])))
+        || isExistingAdmin();
+      // Query: gate on the document's own owner stamp instead. Rules are not
+      // filters — one foreign document in the result set fails the whole
+      // query — so callers must query `where('teacherUid', '==', uid)`.
+      // An unstamped legacy doc has teacherUid == null here and so is not
+      // listable; it is still reachable by id, and the hub stamps it the
+      // first time that class's Grading pane is opened.
+      allow list: if isTeacher() && resource.data.teacherUid == request.auth.uid;
+      allow write: if isTeacher()
+        && (docId.matches('.*__.*') ? docId.split('__')[0] == request.auth.uid
+            : (resource == null || resource.data.get('teacherUid', null) in [null, request.auth.uid]))
+        && (!('teacherUid' in request.resource.data)
+            || request.resource.data.teacherUid == request.auth.uid);
+    }
+
+    // Observer coding for the paper arm (js/observer-codes.js, which lists the
+    // same keys). One document per team x station x week, typed in by the
+    // teacher from the printed coding sheet (hub Grading pane, PAPER
+    // classes) and exported as data_source OBSERVER_CODED.
+    //
+    // Owner-scoped like paperProgress: the id starts with the owner's uid, so
+    // a single-document read is checked on the id (a missing document reads
+    // as missing rather than as an error), and a query on the owner stamp.
+    // An admin reads and corrects everyone's. The key list is strict and every
+    // value bounded, because the document holds tallies and nothing else:
+    // no student identifier, no free text.
+    function ocInt(d, k, max) {
+      return !(k in d) || (d[k] is int && d[k] >= 0 && d[k] <= max);
+    }
+    function ocBool(d, k) {
+      return !(k in d) || d[k] is bool;
+    }
+    function observerCodeOk(docId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['teacherUid', 'classId', 'teamId', 'scenarioId', 'week',
+            'station', 'condition', 'coder', 'updatedAt',
+            'turns_navigator', 'turns_narrator', 'turns_recorder', 'turns_critic',
+            'shared_navigator', 'shared_narrator', 'shared_recorder', 'shared_critic',
+            'voted_navigator', 'voted_narrator', 'voted_recorder', 'voted_critic',
+            'hints_asked', 'consensus', 'report_words'])
+        && d.keys().hasAll(['teacherUid', 'classId', 'teamId', 'week', 'station', 'coder', 'updatedAt'])
+        && d.teacherUid is string
+        && d.classId is string && d.classId.matches('^[A-Za-z0-9_-]{1,64}$')
+        && d.teamId is string && d.teamId.matches('^[A-Za-z0-9_-]{1,64}$')
+        && d.week is int && d.week >= 0 && d.week <= 12
+        && d.station is int && d.station >= 1 && d.station <= 6
+        && docId == d.teacherUid + '__' + d.classId + '__' + d.teamId
+              + '__W' + string(d.week) + '__S' + string(d.station)
+        && d.coder in ['teacher', 'observer']
+        && d.updatedAt is string && d.updatedAt.size() <= 40
+        && (!('scenarioId' in d) || (d.scenarioId is string && d.scenarioId.matches('^[A-Za-z0-9_.-]{1,120}$')))
+        && (!('condition' in d) || (d.condition is string && d.condition.matches('^[A-Z_]{1,40}$')))
+        && ocInt(d, 'turns_navigator', 99) && ocInt(d, 'turns_narrator', 99)
+        && ocInt(d, 'turns_recorder', 99) && ocInt(d, 'turns_critic', 99)
+        && ocBool(d, 'shared_navigator') && ocBool(d, 'shared_narrator')
+        && ocBool(d, 'shared_recorder') && ocBool(d, 'shared_critic')
+        && ocBool(d, 'voted_navigator') && ocBool(d, 'voted_narrator')
+        && ocBool(d, 'voted_recorder') && ocBool(d, 'voted_critic')
+        && ocInt(d, 'hints_asked', 99) && ocBool(d, 'consensus')
+        && ocInt(d, 'report_words', 5000);
+    }
+    match /observer_codes/{docId} {
+      allow get: if isTeacher()
+        && (docId.split('__')[0] == request.auth.uid || isExistingAdmin());
+      allow list: if isTeacher()
+        && (resource.data.teacherUid == request.auth.uid || isExistingAdmin());
+      allow create: if isTeacher()
+        && request.resource.data.teacherUid == request.auth.uid
+        && observerCodeOk(docId);
+      allow update: if isTeacher()
+        && (resource.data.teacherUid == request.auth.uid || isExistingAdmin())
+        && request.resource.data.teacherUid == resource.data.teacherUid
+        && observerCodeOk(docId);
+      allow delete: if isTeacher()
+        && (resource.data.teacherUid == request.auth.uid || isExistingAdmin());
+    }
+
+    // ==========================================
+    // ANALYTICS & METRICS
+    // ==========================================
+
+    // Aggregates - real-time aggregated statistics. Dormant: nothing in
+    // ar-app/ writes this collection (its writer is loaded by no page under ar-app/),
+    // and the only reader (analytics/data-export.js getAggregates) is reachable only through
+    // DataExport.exportAll, which no page or script calls (see that file's
+    // header), so the collection is dormant on both sides. The student app
+    // never writes aggregates. Writes are gated to
+    // real teachers so an anonymous student can't forge or corrupt the
+    // dashboard's aggregate stats.
+    match /aggregates/{docId} {
+      allow read: if request.auth != null;
+      allow write: if isTeacher();
+    }
+
+    // Team metrics - leaderboard performance data. No client writes or reads
+    // it (the leaderboard's team_metrics writer is gone; see
+    // leaderboard-system.js), so there is no create rule and only teachers
+    // can read what is left. `auth != null` would admit every anonymous
+    // session.
+    match /team_metrics/{metricId} {
+      allow read: if isTeacher();
+    }
+
+    // Session flags - data-export QA annotations on sessions. Written only by
+    // the teacher hub's data-export tool (loaded only in hub.html). Gate to
+    // real teachers so an anonymous student can't annotate/flag research data.
+    match /session_flags/{sessionId} {
+      allow read: if request.auth != null;
+      allow write: if isTeacher();
+    }
+
+    // ==========================================
+    // SCHOOL & CLASS MANAGEMENT
+    // ==========================================
+
+    // Schools collection - staff-managed school records. Write gated to real
+    // teachers: grep confirms no client web-SDK writer (the student app reads
+    // school pseudonym mappings from localStorage, not the collection; only
+    // the teacher research export reads it), so an anonymous student cannot
+    // create or rewrite school records.
+    match /schools/{schoolId} {
+      allow read: if request.auth != null;
+      allow write: if isTeacher();
+    }
+
+    // Classes collection (legacy; no client writes it today and the research
+    // export reads it in teacher context). Writes are locked to real teachers
+    // like the sibling staff collections, so an anonymous student cannot
+    // create or overwrite class docs.
+    match /classes/{classId} {
+      allow read: if request.auth != null;
+      allow write: if isTeacher();
+    }
+
+    // Per-teacher class lists. One doc per teacher (doc id == teacher uid), so
+    // a teacher's save cannot overwrite another teacher's classes, which a
+    // single shared settings/classes array would allow.
+    //
+    // Read is public for the same reason settings/{*} is: the student app
+    // resolves its class week from the docs (app.js refreshClassWeek) and may
+    // be running unauthenticated (guest mode). Docs hold class names + week
+    // numbers + pseudonymised spec ids, no student PII.
+    //
+    // Write is owner-only (a real teacher writing their own doc) or admin.
+    // The legacy settings/classes doc remains readable for old cached clients
+    // and as the one-time hydration source (see hub.html), but the hub no
+    // longer writes it.
+    //
+    // Four optional per-class settings ride inside each class entry,
+    // written by the hub's Settings tab: deliberationSeconds (an integer from
+    // 10 to 60, the group-decision discussion window), infoMode ('role' or
+    // 'shared'), leaderboardWeights (the leaderboard scoring preset:
+    // 'default', 'writing' or 'collaboration') and cefrLevel (the class's
+    // CEFR level: 'A1', 'A2', 'B1' or 'B2'). Only those four fields are
+    // validated, and only when present: the doc's other keys and the
+    // entries' other fields keep exactly the shape every shipped hub writes,
+    // so an older cached client is never refused.
+    //
+    // Rules cannot iterate a list, so entries are checked by index, and only
+    // entries 0..9. Every request has a budget of 1000 evaluated expressions
+    // and going past it refuses the whole write. Checking 30 indices would
+    // refuse a teacher with around fifteen classes, and because saveClasses
+    // is fire-and-forget, later week changes and renames would then stop
+    // reaching the cloud without any error. Ten indices leave headroom at any
+    // list length: measured on the emulator, the costliest valid list (60
+    // entries, every one carrying all four settings) still passes with three
+    // ten-comparison calls appended to the condition and is refused at four
+    // (class-settings-fields.test.mjs holds two). A fifth setting needs the
+    // budget re-measured before it ships. Past index 9 both clients clamp:
+    // saveClasses drops an out-of-range value before writing, and the
+    // student app ignores one in _applyClassSettings. Delete carries no
+    // validation because there is no request.resource to read.
+    function validClassSettingsValues(seconds, mode, preset, cefr) {
+      return seconds is int && seconds >= 10 && seconds <= 60 &&
+        mode in ['role', 'shared'] &&
+        preset in ['default', 'writing', 'collaboration'] &&
+        cefr in ['A1', 'A2', 'B1', 'B2'];
+    }
+
+    // There is no keys test first: the defaults are valid values, so an entry
+    // without any setting, which is every entry an older hub writes, passes
+    // the same check. A hasAny() short-circuit would make such an entry
+    // cheaper but make the costliest one, which sets the budget, dearer by
+    // the keys test itself.
+    function validClassEntrySettings(c) {
+      return !(c is map) ||
+        validClassSettingsValues(c.get('deliberationSeconds', 30),
+          c.get('infoMode', 'role'), c.get('leaderboardWeights', 'default'),
+          c.get('cefrLevel', 'B1'));
+    }
+
+    function validClassAt(l, i) {
+      return l.size() <= i || validClassEntrySettings(l[i]);
+    }
+
+    function validClassSettingsList(d) {
+      return !('classes' in d) || !(d.classes is list) ||
+        (validClassAt(d.classes, 0) && validClassAt(d.classes, 1) &&
+          validClassAt(d.classes, 2) && validClassAt(d.classes, 3) &&
+          validClassAt(d.classes, 4) && validClassAt(d.classes, 5) &&
+          validClassAt(d.classes, 6) && validClassAt(d.classes, 7) &&
+          validClassAt(d.classes, 8) && validClassAt(d.classes, 9));
+    }
+
+    match /teacherClasses/{teacherUid} {
+      allow read: if true;
+      allow create, update: if ((isTeacher() && request.auth.uid == teacherUid) || isExistingAdmin()) && validClassSettingsList(request.resource.data);
+      allow delete: if (isTeacher() && request.auth.uid == teacherUid) || isExistingAdmin();
+    }
+
+    // The class -> research-arm pins, per teacher (doc id == teacher uid).
+    //
+    // The pins decide which cell of the 2x2 a class sits in. Keeping them in
+    // a per-teacher doc lets a teacher's second device hydrate the same map on
+    // sign-in, so the Teams picker stays locked and teams are not minted into
+    // the wrong arm. Same per-teacher shape as teacherClasses above.
+    //
+    // Read is teacher-only, unlike teacherClasses: the student app never
+    // needs the map (a student's arm reaches them through their team
+    // document), and the pins map the teacher's whole class list to study
+    // arms, which is research design, not app config.
+    match /teacherConditions/{teacherUid} {
+      allow read: if (isTeacher() && request.auth.uid == teacherUid) ||
+        isExistingAdmin();
+      allow write: if (isTeacher() && request.auth.uid == teacherUid) ||
+        isExistingAdmin();
+    }
+
+    // ==========================================
+    // APP SETTINGS
+    // ==========================================
+
+    // Settings - public read (clients load app-wide config at startup),
+    // teacher write. Written only by the teacher hub. Gate writes to real
+    // teachers: every client reads the settings, so an anonymous student writing
+    // here could poison app-wide config for the whole cohort.
+    //
+    // Exception: conditionAssignments (the research-arm pin per class) is
+    // readable by teachers only. Students learn their arm exclusively via
+    // their team doc (the hub stamps team.condition and reconciles it
+    // against the pin), and the pin doc also carries the assigning
+    // teacher's email, which must not be world-readable. The rule enforces
+    // the invariant that students cannot read the pin.
+    match /settings/{settingId} {
+      allow read: if settingId != 'conditionAssignments' || isTeacher();
+      allow write: if isTeacher();
+    }
+
+    // ==========================================
+    // PSEUDONYMISED ID MAPPINGS
+    // ==========================================
+
+    // Pseudonymised ID mappings - cross-device consistency for spec-format
+    // IDs, AND the student-ID reservation contract.
+    //
+    // Reservation contract: final student ids are allocated by a client-side
+    // Firestore transaction (PseudonymisedIds.reserveStudentId) that creates
+    // the `student_S###` mapping doc together with a forward-only bump of
+    // `pseudonymised_ids_meta/studentCounter`. The mapping doc is the
+    // reservation: create-once wins the number. To make that hold
+    // server-side, a mapping's identity fields (entityType / internalId /
+    // pseudoId) are immutable from students: a non-teacher update may only
+    // re-stamp the timestamp fields (the idempotent consent-time re-sync in
+    // persistAllMappingsToFirestore rewrites identical values + a fresh
+    // assignedAt, and an identical-value write is not an "affected key").
+    // Teachers retain full amend/remove for corrections (audit trail
+    // preserved); the GDPR erasure processor uses the Admin SDK and bypasses
+    // rules.
+    // The collection is the pseudonym map, so a readable copy is a reverse
+    // lookup table, and every student signs in anonymously, so reads are
+    // teacher-gated. The client writes only the pseudonym into `internalId`
+    // (js/pseudonymised-ids.js _syncToFirebase), but docs written by older
+    // clients may still carry names.
+    //
+    // Create stays open, because a student reserving their own S### is
+    // unauthenticated at that moment, but nothing written here may look like
+    // free text.
+    //
+    // `get` is open to any signed-in client (the id reservation needs it) and
+    // the doc ids are `student_S001`, `student_S002`, ..., which can be
+    // enumerated one at a time even though `list` is closed. So the write
+    // guard is the control that makes an open `get` safe. It is an allowlist
+    // in both dimensions: the key set is fixed, and every identifier must
+    // match one of the shapes the client can mint. A shape guard like
+    // `!(x is string) || ...` would skip the check for any non-string, would
+    // let `realName` / `email` ride along beside an opaque `internalId`, and a
+    // `.matches('.*[ @].*')` content test would pass a single-token surname.
+    function isOpaqueToken(v) {
+      return v is string && (
+        v.matches('^S[0-9]{3,}$') ||
+        // `#33b` - the paper arm's namespace. The kiosks are unauthenticated,
+        // so they cannot use the central S### reservation and mint from a
+        // device-local counter starting at 1, so a kiosk's S001 could collide
+        // with an AR student's reserved S001. Paper students are P###, which
+        // cannot collide. The client and this line must change together: a
+        // P### the rule rejects makes the pseudonym write fail on a kiosk
+        // with no teacher watching.
+        v.matches('^P[0-9]{3,}$') ||
+        // The other paper shape, and the one kiosks mint today: a pseudonym
+        // derived from the identity hash, `'P_' + internalId.slice(2)` of a
+        // `k_<hex8>` key, i.e. `P_<hex8>`. The digest is already
+        // non-identifying (same argument as `k_<hex8>` below); a fixed 8 hex
+        // chars cannot become free text.
+        v.matches('^P_[0-9a-f]{8}$') ||
+        v.matches('^T[0-9]{3,}$') ||
+        v.matches('^C[0-9]{2,}$') ||
+        v.matches('^SCH[0-9]+$') ||
+        v.matches('^TCH[0-9]+$') ||
+        // Provisional student id, minted when the central reservation is
+        // unreachable: 'S001-k3f9x2q'.
+        v.matches('^S[0-9]{3,}-[a-z0-9]{4,}$') ||
+        // The device-local digest of a typed name — already non-identifying
+        // before it is written.
+        v.matches('^k_[0-9a-f]{8}$')
+      );
+    }
+
+    // Digit counts are open-ended (`{3,}`, not `{3}`). The JS side pads to a
+    // fixed width, but a counter that runs past its padding must not turn
+    // into a write the rules refuse mid-study. The aim is to block free text
+    // and names; pinning the exact width would risk denying a whole cohort
+    // their pseudonyms.
+    function pseudonymMapValueIsOpaque() {
+      return request.resource.data.keys().hasOnly(
+          ['entityType', 'internalId', 'pseudoId', 'assignedAt', 'updatedAt']
+        ) &&
+        isOpaqueToken(request.resource.data.get('internalId', '')) &&
+        isOpaqueToken(request.resource.data.get('pseudoId', '')) &&
+        request.resource.data.get('entityType', '')
+          .matches('^(student|team|classroom|school|teacher)$') &&
+        strUnder(request.resource.data, 'internalId', 128) &&
+        strUnder(request.resource.data, 'pseudoId', 128) &&
+        pseudonymTimesOk();
+    }
+    // assignedAt / updatedAt are ISO strings (pseudonymised-ids.js); they are
+    // the only two keys a student may change, so they get a size cap.
+    function pseudonymTimesOk() {
+      let d = request.resource.data;
+      return (!('assignedAt' in d) || d.assignedAt is timestamp || (d.assignedAt is string && d.assignedAt.size() <= 64)) &&
+        (!('updatedAt' in d) || d.updatedAt is timestamp || (d.updatedAt is string && d.updatedAt.size() <= 64));
+    }
+    // ONE STUDENT ID PER ACCOUNT. studentIdClaims/{uid} records the S###
+    // an account reserved, and is created in the SAME transaction as the
+    // reservation doc it names (reserveStudentId). Without it a single
+    // signed-in client could create student_S001..S500 in a loop, or nudge the
+    // shared counter past the id space, and every later student would be
+    // left on a provisional id. With it, each reservation costs a fresh
+    // account, and the counter moves only with the reservation it records.
+    function newStudentIdClaim() {
+      return request.auth != null &&
+        !exists(/databases/$(database)/documents/studentIdClaims/$(request.auth.uid)) &&
+        existsAfter(/databases/$(database)/documents/studentIdClaims/$(request.auth.uid));
+    }
+    function claimedStudentId() {
+      return getAfter(/databases/$(database)/documents/studentIdClaims/$(request.auth.uid)).data.pseudoId;
+    }
+    // A student moves studentCounter only with a new claim, to the claimed
+    // number + 1, and only within the window the client probes (40 slots
+    // past the hint, RESERVE_PROBES in pseudonymised-ids.js); a hint already
+    // past the id space may be healed from anywhere.
+    function counterMovedByClaim() {
+      return newStudentIdClaim() &&
+        request.resource.data.get('next', 0) == int(claimedStudentId().replace('S', '')) + 1 &&
+        (resource == null
+          ? int(claimedStudentId().replace('S', '')) < 41
+          : (resource.data.get('next', 0) > 500 ||
+             int(claimedStudentId().replace('S', '')) < resource.data.get('next', 0) + 40));
+    }
+    match /pseudonymised_ids/{docId} {
+      // `get` must stay open to signed-in clients: reserveStudentId probes
+      // `tx.get(student_S###)` inside its transaction to find a free slot, and
+      // denying it would fail every new student's ID reservation — no S###,
+      // no correctly-keyed research data. A single get reveals only a doc whose
+      // id you already knew, and its internalId is the pseudonym itself.
+      //
+      // `list` would return the whole map in one query, so it is
+      // teacher-only. reserveStudentId's pre-transaction seed
+      // query is a list; it already runs in a try/catch documented as
+      // non-fatal, and falls back to the shared counter in
+      // pseudonymised_ids_meta, which stays readable.
+      allow get: if request.auth != null;
+      allow list: if isTeacher();
+      // Auth is required as well as shape: the client always signs in before
+      // reserving (reserveStudentId returns null unless ensureAuth yields a
+      // user, and the reservation transaction's counter update below demands
+      // auth anyway), so an unauthenticated create could never complete the
+      // flow and would only serve drive-by writes.
+      // The doc id is `${entityType}_${pseudoId}` for every writer, and a
+      // teacher_ / school_ id is created only by a teacher: the hub reserves
+      // TCH# / SCH# from its gate, after activation (hub.html
+      // gateEnsureTeacherPseudonym). A student device's consent-time resync
+      // (persistAllMappingsToFirestore) may still UPDATE one it holds in
+      // shared localStorage, which changes only assignedAt.
+      allow create: if request.auth != null && pseudonymMapValueIsOpaque() &&
+        docId.split('_')[0] == request.resource.data.entityType &&
+        (!(request.resource.data.entityType in ['teacher', 'school']) || isTeacher()) &&
+        // A student id (student_S###) is created only with the account's
+        // claim on it, in the same transaction; the other entity types
+        // (team, classroom, school, teacher, the paper arm's P ids) need no
+        // claim.
+        (!docId.matches('^student_S[0-9]{3}$') ||
+         (request.resource.data.get('pseudoId', '') == docId.split('_')[1] &&
+          newStudentIdClaim() && claimedStudentId() == docId.split('_')[1]) ||
+         isTeacher());
+      allow update: if isTeacher() ||
+        (request.auth != null &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['assignedAt', 'updatedAt']) &&
+         pseudonymTimesOk());
+      allow delete: if isTeacher();
+    }
+
+    // Pseudonymised ID summary + the shared student-ID counter.
+    //
+    // `studentCounter` holds { next: <int> }, the low-water mark for the
+    // reservation transaction above. Students may only move it forward
+    // (strictly increasing int): rewinding it would make the transaction
+    // re-probe (and, on old clients, re-mint) numbers that are already
+    // reserved. Other docs in the collection (e.g. `latest`, the
+    // consent-time snapshot) take any auth-gated update. Deletes are
+    // teacher-only, since an anonymous student deleting the counter would
+    // reset the allocation floor.
+    //
+    // `next` also has an upper bound. reserveStudentId probes only while
+    // `next <= MAX_STUDENTS` (500), so a single write of `{next: 100000}` by
+    // any signed-in client would make every later reservation throw
+    // 'student-id-space-exhausted' and return null, leaving no new student
+    // with a canonical S### until a teacher deleted the doc.
+    //
+    // `next` is therefore clamped to the id space it indexes: 501 is the
+    // resting value after S500 has been reserved. The last clause lets a
+    // client heal a counter already past the usable range (> 500) by pulling
+    // it back inside. That is the only rewind permitted, and only from a
+    // value the reservation loop can no longer start at. It is safe because
+    // the counter is a low-water hint, not the reservation: the
+    // `pseudonymised_ids/student_S###` doc is, and the transaction probes it
+    // before claiming a number, so a rewind can never hand out a taken id.
+    // `keys` is the doc's keys on a create, the changed keys on an update,
+    // so a field an older build left on the live counter cannot wedge every
+    // reservation behind this check.
+    function pseudonymMetaShapeOk(docId, keys) {
+      let d = request.resource.data;
+      return (!('updatedAt' in d) || d.updatedAt is timestamp ||
+          (d.updatedAt is string && d.updatedAt.size() <= 64)) && (
+        (docId == 'studentCounter' && keys.hasOnly(['next', 'updatedAt'])) ||
+        (docId == 'latest' && keys.hasOnly(['updatedAt', 'counts']) &&
+          (!('counts' in d) || (d.counts is map &&
+            d.counts.keys().hasOnly(['students', 'teams', 'classrooms']) &&
+            d.counts.get('students', 0) is int && d.counts.get('teams', 0) is int &&
+            d.counts.get('classrooms', 0) is int))));
+    }
+    match /pseudonymised_ids_meta/{docId} {
+      allow read: if request.auth != null;
+      // Counter creation must start with a well-formed positive int `next`,
+      // otherwise a malformed first write (e.g. a string) would wedge every
+      // later student update behind the is-int guard below. The same upper
+      // bound applies, so a hostile first write cannot brick allocation.
+      //
+      // Signed-in only, like the update below and every client writer
+      // (reserveStudentId and persistAllMappingsToFirestore both call
+      // ensureAuth first): without the auth clause an unauthenticated
+      // drive-by could plant `latest`, a first-write `studentCounter`, or any
+      // other doc id into a collection every student device reads.
+      // Two docs exist, and pseudonymised-ids.js writes only these:
+      // `studentCounter` {next, updatedAt} and `latest` {updatedAt, counts}.
+      // pseudonymMetaShapeOk rejects any other id.
+      allow create: if request.auth != null &&
+        (docId != 'studentCounter' ||
+         (request.resource.data.get('next', 0) is int &&
+          request.resource.data.get('next', 0) >= 1 &&
+          request.resource.data.get('next', 0) <= 501 &&
+          (counterMovedByClaim() || isTeacher()))) &&
+        pseudonymMetaShapeOk(docId, request.resource.data.keys());
+      allow update: if request.auth != null &&
+        pseudonymMetaShapeOk(docId, request.resource.data.diff(resource.data).affectedKeys()) &&
+        (docId != 'studentCounter' ||
+         (request.resource.data.get('next', 0) is int &&
+          resource.data.get('next', 0) is int &&
+          request.resource.data.get('next', 0) >= 1 &&
+          request.resource.data.get('next', 0) <= 501 &&
+          (request.resource.data.get('next', 0) > resource.data.get('next', 0) ||
+           resource.data.get('next', 0) > 500) &&
+          // Only the reservation it records may move it (see
+          // counterMovedByClaim). An arbitrary write of {next: 501} would
+          // send every client back to probing from S001, and a cohort past
+          // S040 would get no id at all.
+          (counterMovedByClaim() || isTeacher())));
+      allow delete: if isTeacher();
+    }
+
+    // An account's one student-id reservation (see newStudentIdClaim above).
+    // { pseudoId: 'S###', claimedAt }. Created once, by the account, in the
+    // transaction that creates the reservation doc it names: never pointing
+    // at an id someone else already holds, which would hand that student's
+    // pseudonym to another account. The owner reads it back to reuse the id
+    // on a second device; it links an account to a pseudonym, so nobody else
+    // reads it but an admin. Never changed or deleted by a client; the
+    // erasure cascade removes it with the account's other uid-keyed docs.
+    match /studentIdClaims/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || isExistingAdmin());
+      allow list: if isExistingAdmin();
+      allow create: if request.auth != null && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['pseudoId', 'claimedAt']) &&
+        request.resource.data.get('pseudoId', '') is string &&
+        request.resource.data.pseudoId.matches('^S[0-9]{3}$') &&
+        request.resource.data.get('claimedAt', null) == request.time &&
+        !exists(/databases/$(database)/documents/pseudonymised_ids/$('student_' + request.resource.data.pseudoId)) &&
+        existsAfter(/databases/$(database)/documents/pseudonymised_ids/$('student_' + request.resource.data.pseudoId));
+      allow update, delete: if false;
+    }
+
+    // ==========================================
+    // SECURE SETTINGS (auth-gated config)
+    // ==========================================
+
+    // Holds the teacher activation PIN hash, at
+    // `secureSettings/teacherActivation` as `{ pinHash: <sha256-hex>, updatedAt,
+    // updatedBy }` (updatedBy is the admin's e-mail when set from the hub).
+    // Set from the hub's Admin tab or scripts/set-teacher-pin.mjs.
+    //
+    // Read is admin-only. The hash must not reach the browser: e-mail
+    // sign-up is open, so anyone could register an account, read the hash and
+    // reverse a numeric PIN offline in seconds. The PIN is verified in the
+    // rules instead: the teachers/{uid} rule above recomputes the request's
+    // activationProof from this doc with a rules-context get(), which reads a
+    // document the caller cannot. Nothing outside the Admin tab needs to
+    // read it.
+    match /secureSettings/{docId} {
+      allow read: if isExistingAdmin() || isDesignatedAdmin();
+      allow write: if request.auth != null &&
+        exists(/databases/$(database)/documents/teachers/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // ==========================================
+    // DATA ERASURE REQUESTS (GDPR right-to-erasure)
+    // ==========================================
+
+    // When a learner withdraws consent and asks for their data to be
+    // deleted, the client files a request here. The admin processor
+    // (Cloud Function or scripts/process-deletion-requests.mjs) consumes
+    // the requests and cascades the actual deletes across events / sessions /
+    // surveys / pseudonymised_ids. The request itself is intentionally
+    // narrow: pseudonym + optional authUid + ISO timestamp + status.
+    // No PII flows through the collection.
+    //
+    // Create requires `request.auth != null`. The erasure cascade deletes by
+    // `pseudonym`, and nothing in rules can prove a caller owns a given
+    // pseudonym, so without auth a client could file an erasure request for
+    // any learner it could name. Requiring auth only ties a request to a
+    // session, and an anonymous session costs nothing, so the real defence is
+    // the admin review below: the processor marks nothing until an admin
+    // approves the request, and its soft-delete + grace window leaves an
+    // approved mistake recoverable before data is purged. The legitimate
+    // client runs after an anonymous sign-in (and queues locally + retries if
+    // Firebase/auth isn't ready yet; see js/data-erasure.js), so the auth
+    // requirement does not block real withdrawals.
+    //
+    // Reads are admin-only. The queue pairs a learner's pseudonym with their
+    // authUid, so a readable queue is a re-identification table for the whole
+    // cohort, and `read` covers `list`, so any signed-in student could
+    // enumerate it. No student client needs it: js/data-erasure.js only ever
+    // calls .add(), and every consumer (the Cloud Function, the processor
+    // script, the wipe script) uses the Admin SDK, which bypasses the rules.
+    // The one client reader is the hub's Erasure requests section
+    // (js/erasure-requests.js), which reads as an admin and writes nothing.
+    match /deletionRequests/{requestId} {
+      allow read: if isExistingAdmin();
+      allow create: if request.auth != null &&
+        request.resource.data.keys().hasOnly(
+          ['pseudonym', 'authUid', 'requestedAt', 'requestedAtIso',
+           'status', 'source']
+        ) &&
+        strUnder(request.resource.data, 'pseudonym', 256) &&
+        strUnder(request.resource.data, 'authUid', 256) &&
+        strUnder(request.resource.data, 'source', 64) &&
+        request.resource.data.get('status', '') == 'pending' &&
+        // `authUid` names the account whose students/{uid} and users/{uid}
+        // documents (the learner's real name and email) the cascade erases.
+        // Only that account may name it, so nobody can erase another
+        // learner's profile by uid.
+        request.resource.data.get('authUid', null) in [null, request.auth.uid];
+      // Review. Nothing in the rules can prove that a caller owns the
+      // pseudonym on a request: S### ids are sequential, so an anonymous
+      // script could file one request per id and erase the whole cohort's
+      // research data. The processor therefore acts ONLY on requests an admin
+      // has approved (status 'approved'); a new request stays 'pending' until
+      // then. This is the one client update allowed: an admin moving a
+      // pending request to approved or rejected, stamping who and when, and
+      // touching nothing else.
+      //
+      // Every other client update stays denied. Flipping a request to `done`
+      // before the processor runs would make it skip the request forever; flipping
+      // a `marked` request would strand its data tagged _erasurePending but
+      // never purged. The processor itself is the Admin SDK (Cloud Function
+      // and scripts/process-deletion-requests.mjs), which bypasses the rules.
+      allow update: if isExistingAdmin() &&
+        resource.data.get('status', '') == 'pending' &&
+        request.resource.data.get('status', '') in ['approved', 'rejected'] &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'reviewedBy', 'reviewedAt']) &&
+        request.resource.data.get('reviewedBy', '') == request.auth.uid &&
+        request.resource.data.get('reviewedAt', null) == request.time;
+      // Deletes are not allowed — keep an immutable audit trail of who
+      // requested erasure and when. Operationally, after the cascade is
+      // confirmed, the request can stay (status=done) for compliance.
+      allow delete: if false;
+    }
+
+    // Erasure audit log. The erasure processor (Admin SDK — bypasses the
+    // rules) writes one doc per request recording what was marked/purged,
+    // counts per collection, the grace deadline, and the eventual outcome.
+    // The log is the record that makes a malicious or mistaken erasure request
+    // recoverable during the grace window. No client may WRITE it (only the
+    // privileged processor does); reads are limited to verified admins for
+    // compliance review — it is keyed by pseudonym/requestId, never raw PII.
+    // The hub's Erasure requests section reads it to list the completed
+    // requests and to build the downloadable erasure record.
+    match /erasureAudit/{auditId} {
+      allow read: if isExistingAdmin();
+      allow write: if false;
+    }
+
+    // Hints (teacher attention queue).
+    // Teacher writes a hint doc; the student client subscribes by teamId
+    // and surfaces the hint in-app. Doc id pattern: `{teamId}__{ts}`.
+    // Writes are by team staff only; reads are team-scoped (see the rules below).
+    // Written only by the dashboard's attention queue, which runs as the
+    // real teacher; gated to real teachers so a student can't push hints to
+    // their own (or another) team.
+    match /hints/{hintId} {
+      // A team's teacher messages are its own: read by the team (rostered
+      // members, or any signed-in session on a legacy channel) and its teacher,
+      // written by that teacher. An open read would let anyone list every
+      // team's hints. The student app arms its listener once a user has
+      // restored (app.js _initTeacherHintsListener).
+      allow read: if teamStaff(resource.data.teamId) || channelMember(resource.data.teamId);
+      allow create: if teamStaff(request.resource.data.get('teamId', ''));
+      allow update, delete: if teamStaff(resource.data.get('teamId', ''));
+    }
+
+    // Nudges (teacher attention queue).
+    // Teacher-issued "keep going" pings to a Recorder. Same rules as hints:
+    // team and team-teacher read, team-staff write.
+    match /nudges/{nudgeId} {
+      // Same as hints.
+      allow read: if teamStaff(resource.data.teamId) || channelMember(resource.data.teamId);
+      allow create: if teamStaff(request.resource.data.get('teamId', ''));
+      allow update, delete: if teamStaff(resource.data.get('teamId', ''));
+    }
+
+    // Help requests (teacher attention queue).
+    // A student taps "Need help?" and the client writes a doc here with
+    // their team, class, and a one-line note. The teacher dashboard
+    // subscribes by classCode and renders each doc as a help-requested
+    // card in the attention queue. Teachers delete the doc (or flip
+    // resolved=true) when they handle the request — open create for the
+    // anonymous student client, teacher-only delete/update.
+    match /help-requests/{requestId} {
+      // Reads are limited to the teacher who owns the class. The doc carries
+      // `studentId`, `teamId`, `classCode` and `note`, and the note is free
+      // text a student types when stuck, written candidly because the
+      // audience is assumed to be their teacher. The student stamps
+      // `teacherUid` from the class session it joined (index.html
+      // studentRequestHelp), and the attention queue
+      // (teacher-dashboard/attention-queue.js) asks for
+      // where('teacherUid', '==', uid). The student side only calls .add()
+      // and never reads back. A request with no stamp is admin-only, as
+      // ownsResponseOrAdmin() treats older answers.
+      allow read: if ownsResponseOrAdmin();
+      // `note` is free text a student types, on a collection any anonymous
+      // client may write to, so it is the field that needs a cap; the other
+      // fields are ids or flags with a natural length.
+      //
+      // It is a map ({en, el}; index.html fills whichever side matches the
+      // student's language), so each side is capped as a string. CEL's
+      // .size() on a map counts keys, not bytes, so capping `note` itself
+      // would measure the wrong thing.
+      //
+      // 1024 characters is far above any real help request and far below a
+      // payload worth sending.
+      // Signed in (anonymous included): index.html studentRequestHelp signs
+      // a signed-out student in before it writes.
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(
+          ['teamId', 'teamCode', 'classCode', 'classId', 'studentId',
+           'role', 'note', 'createdAt', 'resolved', 'teacherUid']
+        ) &&
+        strUnder(request.resource.data, 'teamId', 128) &&
+        strUnder(request.resource.data, 'teamCode', 64) &&
+        strUnder(request.resource.data, 'classCode', 64) &&
+        strUnder(request.resource.data, 'classId', 64) &&
+        strUnder(request.resource.data, 'studentId', 128) &&
+        strUnder(request.resource.data, 'role', 64) &&
+        ownerUidOk(request.resource.data) &&
+        // `createdAt` is an ISO string or a server timestamp: .size() on a
+        // timestamp denies the write, so only a string is held to a date's
+        // length.
+        (!('createdAt' in request.resource.data) ||
+          request.resource.data.createdAt is timestamp ||
+          (request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40)) &&
+        strUnder(request.resource.data.get('note', {}), 'en', 1024) &&
+        strUnder(request.resource.data.get('note', {}), 'el', 1024) &&
+        // The note map holds the two languages and nothing else (other keys
+        // under it would be unbounded), and a new request is unresolved.
+        (!('note' in request.resource.data) ||
+          (request.resource.data.note is map && request.resource.data.note.keys().hasOnly(['en', 'el']))) &&
+        request.resource.data.get('resolved', false) == false;
+      // Owner-or-admin, not `request.auth != null`: every student holds an
+      // anonymous session, so an auth-only grant would let any student that
+      // learned a doc id delete or rewrite another team's request before the
+      // teacher saw it. The only writer is the attention queue's
+      // mark-handled delete (teacher-dashboard/attention-queue.js), which
+      // runs as the owning teacher, the same gate the read rule above
+      // requires to see the card.
+      allow update, delete: if ownsResponseOrAdmin();
+    }
+
+    // ==========================================
+    // CLIENT ERROR REPORTS (observability)
+    // ==========================================
+
+    // Signed-in clients (anonymous included) can submit error reports for
+    // triage. Per-field size caps prevent abuse via oversized payloads (CEL
+    // has no whole-doc byte counter, so each field is capped individually).
+    // Each doc is one error event; no updates allowed (immutable error log).
+    // Read is teacher-only. `request.auth != null` covers `list`, so any
+    // signed-in student could dump the whole crash log: message, stack,
+    // userAgent, the LA sessionId, and the crashing page's full href. Every AR
+    // round trip navigates to scene-viewer.html with `role` and `condition` in
+    // the query string (app.js builds them a few lines apart), so the AR-surface
+    // reports disclose per-session role and study arm, which the study keeps
+    // off student screens.
+    //
+    // A client_errors doc carries no studentId, teamId, team code or class
+    // code, so nothing here joins an arm back to a person, unlike /conditions,
+    // whose docs carry the team's name beside the condition.
+    //
+    // The only reader in the tree is the teacher dashboard
+    // (teacher-dashboard/attention-queue.js, the NotAllowedError feed), which
+    // runs as an activated teacher. Students only create.
+    match /client_errors/{errorId} {
+      allow read: if isTeacher();
+      // Signed in (anonymous included): js/error-reporting.js keeps a report
+      // in its local buffer until the page has a user, and flushes it then.
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(
+          ['message', 'stack', 'url', 'userAgent', 'timestamp',
+           'sessionId', 'language', 'errorType', 'appVersion']
+        ) &&
+        strUnder(request.resource.data, 'message', 2048) &&
+        strUnder(request.resource.data, 'stack', 8192) &&
+        // error-reporting.js writes an ISO string; a client may also send a
+        // serverTimestamp. A string is capped at 64 characters and a
+        // Timestamp is allowed as is. This is typed rather than done through
+        // strUnder because .size() on a Timestamp is an evaluation error that
+        // would deny the write.
+        (!('timestamp' in request.resource.data) || request.resource.data.timestamp is timestamp ||
+          (request.resource.data.timestamp is string && request.resource.data.timestamp.size() <= 64)) &&
+        strUnder(request.resource.data, 'url', 1024) &&
+        strUnder(request.resource.data, 'userAgent', 1024) &&
+        // The remaining fields are short identifiers. Capping them as well
+        // bounds the whole document, since hasOnly() already fixes the key
+        // set.
+        strUnder(request.resource.data, 'sessionId', 128) &&
+        strUnder(request.resource.data, 'language', 16) &&
+        strUnder(request.resource.data, 'errorType', 64) &&
+        strUnder(request.resource.data, 'appVersion', 64);
+      allow update, delete: if false;
+    }
+
+    // The research archive: the records of finished studies kept as a
+    // historical record (researchArchive/PX, the teacher evaluation, with its
+    // participants, tasks, open answers, coding and codebook beneath it).
+    // scripts/import-research-archive.mjs writes it with the Admin SDK, which
+    // the rules do not bind; no client writes any of it, an admin's
+    // included. Its one reader is the designated admin, on the hub's Admin tab
+    // (js/research-archive.js): the owner asked to see the archive in the
+    // platform with their own account only, so not a teacher, and not an
+    // admin they promote either (isExistingAdmin is not enough). The match
+    // covers paths under researchArchive only, so a collection-group query
+    // (over every `tasks` collection in the database, say) matches no rule
+    // and stays refused for everyone. Access is granted when ANY matching
+    // rule allows it, so a wildcard added later could still open the archive;
+    // tests/firestore-rules/research-archive-access.test.mjs fails if one
+    // does. docs/RESEARCH_ARCHIVE.md.
+    match /researchArchive/{document=**} {
+      allow read: if isDesignatedAdmin();
+      allow write: if false;
+    }
+
+    // How the designated admin lays the research out on that page: which
+    // stages show, in what order, under what name and with what note. One
+    // document per stage, written only from the page (js/research-archive.js
+    // stageDocument), and holding the admin's own names, notes, days and
+    // choices, never research data:
+    //   - a study in the archive: kind 'archive', the study id as the
+    //     document id (PX), and the tables the page leaves out (no days);
+    //   - a stage the platform recorded itself, such as a pilot run on
+    //     MARS-VET: kind 'platform', id `stage-` and up to 24 letters or
+    //     digits, a name, and optional first and last days (YYYY-MM-DD), and
+    //     no tables.
+    // Rules cannot walk a list, so hiddenTables is bounded in length but its
+    // entries are not typed here; the page reads only the strings in it.
+    // Same reader as the archive, and the only writer. A wipe keeps it with
+    // the archive (scripts/wipe-firestore.mjs ARCHIVE_COLLECTIONS).
+    function isValidResearchStage(stageId, d) {
+      return d.keys().hasOnly(['kind', 'label', 'note', 'from', 'to', 'order',
+            'visible', 'hiddenTables', 'updatedAt', 'updatedBy']) &&
+        d.keys().hasAll(['kind', 'label', 'note', 'order', 'visible', 'updatedAt', 'updatedBy']) &&
+        d.label is string && d.label.size() <= 120 &&
+        d.note is string && d.note.size() <= 2000 &&
+        ((d.kind == 'archive' && stageId.matches('^[A-Za-z0-9]{1,32}$') &&
+          !('from' in d) && !('to' in d)) ||
+         (d.kind == 'platform' &&
+          // A study the owner adds, or one of the research programme's
+          // (PROGRAMME in ar-app/js/research-archive.js), under its fixed id.
+          (stageId.matches('^stage-[a-z0-9]{1,24}$') ||
+           stageId in ['formative-evaluation', 'classroom-evaluation-1', 'classroom-evaluation-2']) &&
+          d.label.size() > 0 && !('hiddenTables' in d))) &&
+        d.order is int && d.order >= 0 && d.order <= 999 &&
+        d.visible is bool &&
+        (!('from' in d) || (d.from is string && d.from.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))) &&
+        (!('to' in d) || (d.to is string && d.to.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))) &&
+        (!('hiddenTables' in d) || (d.hiddenTables is list && d.hiddenTables.size() <= 50)) &&
+        d.updatedAt == request.time &&
+        d.updatedBy == request.auth.uid;
+    }
+
+    match /researchStages/{stageId} {
+      allow read, delete: if isDesignatedAdmin();
+      allow create, update: if isDesignatedAdmin() &&
+        isValidResearchStage(stageId, request.resource.data);
+    }
+  }
+}

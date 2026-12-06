@@ -1,0 +1,316 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Depot yard — new condensing unit on its plinth</title>
+  <defs>
+    <linearGradient id="cu-sky" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#9cc3e4"/>
+      <stop offset="1" stop-color="#cfe2f0"/>
+    </linearGradient>
+    <linearGradient id="cu-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#cfd8d3"/>
+      <stop offset="1" stop-color="#b3beb8"/>
+    </linearGradient>
+    <linearGradient id="cu-ground" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#a7acb1"/>
+      <stop offset="1" stop-color="#7a8086"/>
+    </linearGradient>
+    <linearGradient id="cu-body" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f1f3f5"/>
+      <stop offset="1" stop-color="#c3c9cf"/>
+    </linearGradient>
+    <linearGradient id="cu-plinth" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#c4c8cc"/>
+      <stop offset="1" stop-color="#9da2a7"/>
+    </linearGradient>
+    <linearGradient id="cu-brass" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#8a6a1e"/>
+      <stop offset="0.45" stop-color="#e0c060"/>
+      <stop offset="1" stop-color="#6a4e14"/>
+    </linearGradient>
+    <!-- refrigerant cylinder: pale grey-green body, lit centre -->
+    <linearGradient id="cu-cyl" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#7d8c84"/>
+      <stop offset="0.35" stop-color="#b6c4bc"/>
+      <stop offset="0.55" stop-color="#d3ddd7"/>
+      <stop offset="0.8" stop-color="#9eada5"/>
+      <stop offset="1" stop-color="#6e7c75"/>
+    </linearGradient>
+    <linearGradient id="cu-pump" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f08a36"/>
+      <stop offset="1" stop-color="#c2621c"/>
+    </linearGradient>
+    <radialGradient id="cu-dial" cx="0.45" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e0e4e8"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sky and the depot's back wall -->
+  <rect width="1200" height="104" fill="url(#cu-sky)"/>
+  <rect y="90" width="1200" height="14" fill="#7d8780"/>
+  <rect y="104" width="1200" height="396" fill="url(#cu-wall)"/>
+  <g stroke="#a3afa8" stroke-width="3">
+    <line x1="12" y1="104" x2="12" y2="500"/>
+    <line x1="36" y1="104" x2="36" y2="500"/>
+    <line x1="60" y1="104" x2="60" y2="500"/>
+    <line x1="84" y1="104" x2="84" y2="500"/>
+    <line x1="108" y1="104" x2="108" y2="500"/>
+    <line x1="132" y1="104" x2="132" y2="500"/>
+    <line x1="156" y1="104" x2="156" y2="500"/>
+    <line x1="180" y1="104" x2="180" y2="500"/>
+    <line x1="204" y1="104" x2="204" y2="500"/>
+    <line x1="228" y1="104" x2="228" y2="500"/>
+    <line x1="252" y1="104" x2="252" y2="500"/>
+    <line x1="276" y1="104" x2="276" y2="500"/>
+    <line x1="300" y1="104" x2="300" y2="500"/>
+    <line x1="324" y1="104" x2="324" y2="500"/>
+    <line x1="348" y1="104" x2="348" y2="500"/>
+    <line x1="372" y1="104" x2="372" y2="500"/>
+    <line x1="396" y1="104" x2="396" y2="500"/>
+    <line x1="420" y1="104" x2="420" y2="500"/>
+    <line x1="444" y1="104" x2="444" y2="500"/>
+    <line x1="468" y1="104" x2="468" y2="500"/>
+    <line x1="492" y1="104" x2="492" y2="500"/>
+    <line x1="516" y1="104" x2="516" y2="500"/>
+    <line x1="540" y1="104" x2="540" y2="500"/>
+    <line x1="564" y1="104" x2="564" y2="500"/>
+    <line x1="588" y1="104" x2="588" y2="500"/>
+    <line x1="612" y1="104" x2="612" y2="500"/>
+    <line x1="636" y1="104" x2="636" y2="500"/>
+    <line x1="660" y1="104" x2="660" y2="500"/>
+    <line x1="684" y1="104" x2="684" y2="500"/>
+    <line x1="708" y1="104" x2="708" y2="500"/>
+    <line x1="732" y1="104" x2="732" y2="500"/>
+    <line x1="756" y1="104" x2="756" y2="500"/>
+    <line x1="780" y1="104" x2="780" y2="500"/>
+    <line x1="804" y1="104" x2="804" y2="500"/>
+    <line x1="828" y1="104" x2="828" y2="500"/>
+    <line x1="852" y1="104" x2="852" y2="500"/>
+    <line x1="876" y1="104" x2="876" y2="500"/>
+    <line x1="900" y1="104" x2="900" y2="500"/>
+    <line x1="924" y1="104" x2="924" y2="500"/>
+    <line x1="948" y1="104" x2="948" y2="500"/>
+    <line x1="972" y1="104" x2="972" y2="500"/>
+    <line x1="996" y1="104" x2="996" y2="500"/>
+    <line x1="1020" y1="104" x2="1020" y2="500"/>
+    <line x1="1044" y1="104" x2="1044" y2="500"/>
+    <line x1="1068" y1="104" x2="1068" y2="500"/>
+    <line x1="1092" y1="104" x2="1092" y2="500"/>
+    <line x1="1116" y1="104" x2="1116" y2="500"/>
+    <line x1="1140" y1="104" x2="1140" y2="500"/>
+    <line x1="1164" y1="104" x2="1164" y2="500"/>
+    <line x1="1188" y1="104" x2="1188" y2="500"/>
+  </g>
+  <!-- Yard -->
+  <rect y="500" width="1200" height="300" fill="url(#cu-ground)"/>
+  <line x1="0" y1="500" x2="1200" y2="500" stroke="#5c6268" stroke-width="3"/>
+  <g stroke="#62686e" stroke-width="1.5" opacity="0.5">
+    <line x1="0" y1="660" x2="1200" y2="660"/>
+    <line x1="160" y1="500" x2="110" y2="800"/>
+    <line x1="840" y1="500" x2="870" y2="800"/>
+  </g>
+  <!-- Wall lamp -->
+  <g transform="translate(560,130)">
+    <rect x="-22" y="0" width="44" height="12" rx="3" fill="#3a4046"/>
+    <path d="M-20 12 H20 L14 26 H-14 Z" fill="#f6e7b0"/>
+  </g>
+
+  <!-- Commissioning sheet on a clipboard -->
+  <g>
+    <rect x="70" y="170" width="150" height="200" rx="6" fill="#8a5a2c" stroke="#5e3c1c" stroke-width="2"/>
+    <rect x="80" y="186" width="130" height="176" fill="#fdfdfa"/>
+    <rect x="122" y="162" width="46" height="20" rx="4" fill="#b8bec4" stroke="#7d848a" stroke-width="1.5"/>
+    <text x="88" y="204" font-family="sans-serif" font-size="10" font-weight="bold" fill="#2a3138">CP-7</text>
+    <g stroke="#aab2b9" stroke-width="1">
+      <line x1="88" y1="216" x2="202" y2="216"/>
+      <line x1="88" y1="236" x2="202" y2="236"/>
+      <line x1="88" y1="256" x2="202" y2="256"/>
+      <line x1="88" y1="276" x2="202" y2="276"/>
+      <line x1="88" y1="296" x2="202" y2="296"/>
+      <line x1="88" y1="316" x2="202" y2="316"/>
+      <line x1="88" y1="342" x2="202" y2="342"/>
+    </g>
+    <g fill="#c9ced3">
+      <rect x="88" y="222" width="40" height="8"/>
+      <rect x="88" y="242" width="46" height="8"/>
+      <rect x="88" y="262" width="36" height="8"/>
+      <rect x="88" y="282" width="44" height="8"/>
+      <rect x="88" y="302" width="38" height="8"/>
+      <rect x="88" y="324" width="34" height="8"/>
+    </g>
+    <g stroke="#1f4f9a" stroke-width="2" fill="none" stroke-linecap="round">
+      <path d="M146 228 q6 -6 12 0 t12 0 t10 -2"/>
+      <path d="M146 248 q5 -5 10 0 t10 0 t14 0"/>
+      <path d="M146 268 q6 -5 12 0 t12 0"/>
+    </g>
+    <g fill="none" stroke="#7d848a" stroke-width="1.5">
+      <rect x="146" y="280" width="50" height="12"/>
+      <rect x="146" y="300" width="50" height="12"/>
+      <rect x="146" y="322" width="50" height="14"/>
+    </g>
+  </g>
+
+  <!-- Pipe run down the wall to the service valves -->
+  <rect x="770" y="100" width="76" height="40" rx="4" fill="#9aa2a9" stroke="#6d757c" stroke-width="2"/>
+  <path d="M800 140 V470 Q800 492 778 492 H712" fill="none" stroke="#22262b" stroke-width="22"/>
+  <path d="M800 140 V470" fill="none" stroke="#3a4046" stroke-width="4" transform="translate(-6,0)" opacity="0.7"/>
+  <path d="M830 140 V523 Q830 545 808 545 H732" fill="none" stroke="#a85f33" stroke-width="10"/>
+  <path d="M830 140 V523" fill="none" stroke="#e6a676" stroke-width="2.5" transform="translate(-3,0)"/>
+  <g fill="#5d656d">
+    <rect x="786" y="200" width="58" height="10" rx="2"/>
+    <rect x="786" y="330" width="58" height="10" rx="2"/>
+  </g>
+
+  <!-- Condensing unit CU-1 -->
+  <g>
+    <rect x="280" y="330" width="460" height="250" rx="8" fill="url(#cu-body)" stroke="#8d959c" stroke-width="2"/>
+    <rect x="280" y="330" width="460" height="16" rx="6" fill="#aeb5bc"/>
+    <!-- fan grille -->
+    <circle cx="430" cy="458" r="98" fill="#20252b"/>
+    <g fill="none" stroke="#4a5158" stroke-width="2">
+      <circle cx="430" cy="458" r="86"/>
+      <circle cx="430" cy="458" r="66"/>
+      <circle cx="430" cy="458" r="46"/>
+      <circle cx="430" cy="458" r="26"/>
+      <line x1="344" y1="458" x2="516" y2="458"/>
+      <line x1="430" y1="372" x2="430" y2="544"/>
+    </g>
+    <g fill="#3a4148" opacity="0.9">
+      <path d="M430 458 C 446 420, 470 404, 486 412 C 478 438, 456 456, 430 458 Z"/>
+      <path d="M430 458 C 392 474, 376 498, 384 514 C 410 506, 428 484, 430 458 Z"/>
+      <path d="M430 458 C 414 420, 390 404, 374 410 C 382 436, 404 454, 430 458 Z" opacity="0.6"/>
+    </g>
+    <circle cx="430" cy="458" r="12" fill="#5a636b"/>
+    <!-- louvres -->
+    <g stroke="#9aa2a9" stroke-width="3">
+      <line x1="560" y1="370" x2="720" y2="370"/>
+      <line x1="560" y1="386" x2="720" y2="386"/>
+      <line x1="560" y1="402" x2="720" y2="402"/>
+      <line x1="560" y1="418" x2="720" y2="418"/>
+      <line x1="560" y1="434" x2="720" y2="434"/>
+    </g>
+    <!-- data plate and unit tag -->
+    <rect x="566" y="510" width="60" height="40" rx="2" fill="#e9edf0" stroke="#8d959c" stroke-width="1.2"/>
+    <g stroke="#9aa2a9" stroke-width="1.5">
+      <line x1="572" y1="520" x2="618" y2="520"/>
+      <line x1="572" y1="528" x2="610" y2="528"/>
+      <line x1="572" y1="536" x2="614" y2="536"/>
+      <line x1="572" y1="544" x2="604" y2="544"/>
+    </g>
+    <rect x="300" y="354" width="48" height="20" rx="2" fill="#ffffff" stroke="#8d959c" stroke-width="1.2"/>
+    <text x="324" y="369" font-family="sans-serif" font-size="12" font-weight="bold" fill="#2a3138" text-anchor="middle">CU-1</text>
+    <!-- service-valve bay -->
+    <rect x="640" y="452" width="96" height="122" rx="3" fill="#d4d9de" stroke="#9aa2a9" stroke-width="1.5"/>
+  </g>
+  <!-- Suction service valve -->
+  <g>
+    <rect x="686" y="478" width="28" height="28" rx="3" fill="url(#cu-brass)" stroke="#5b4510" stroke-width="1.2"/>
+    <rect x="694" y="462" width="12" height="16" fill="#3a3f45"/>
+    <rect x="708" y="506" width="10" height="14" fill="url(#cu-brass)"/>
+  </g>
+  <!-- Liquid service valve and its flare nut -->
+  <g>
+    <rect x="690" y="534" width="22" height="22" rx="3" fill="url(#cu-brass)" stroke="#5b4510" stroke-width="1.2"/>
+    <rect x="695" y="522" width="12" height="12" fill="#3a3f45"/>
+    <rect x="696" y="556" width="10" height="12" fill="url(#cu-brass)"/>
+    <path d="M714 536 h12 l5 4 v10 l-5 4 h-12 z" fill="#c9a24a" stroke="#5b4510" stroke-width="1.2"/>
+  </g>
+  <!-- Spray bubbles on the liquid-valve flare nut -->
+  <g>
+    <ellipse cx="722" cy="545" rx="13" ry="10" fill="#eef7fa" stroke="#9fc7d6" stroke-width="1.2" opacity="0.92"/>
+    <g fill="#ffffff" stroke="#8fbdcd" stroke-width="1.1">
+      <circle cx="716" cy="539" r="3.5"/>
+      <circle cx="726" cy="537" r="4"/>
+      <circle cx="733" cy="545" r="3"/>
+      <circle cx="719" cy="551" r="3"/>
+      <circle cx="729" cy="553" r="3.5"/>
+    </g>
+  </g>
+
+  <!-- Feet bolted straight onto the plinth -->
+  <g fill="#4c5359" stroke="#2f3439" stroke-width="1.2">
+    <path d="M292 566 h38 v16 h-38 z M300 566 v-8 h22 v8"/>
+    <path d="M400 566 h38 v16 h-38 z M408 566 v-8 h22 v8"/>
+    <path d="M584 566 h38 v16 h-38 z M592 566 v-8 h22 v8"/>
+    <path d="M692 566 h38 v16 h-38 z M700 566 v-8 h22 v8"/>
+  </g>
+  <!-- Concrete plinth -->
+  <rect x="250" y="580" width="520" height="48" fill="url(#cu-plinth)" stroke="#888d92" stroke-width="1.5"/>
+  <rect x="250" y="580" width="520" height="8" fill="#d2d6d9"/>
+  <g fill="#2f3439">
+    <circle cx="311" cy="584" r="3"/>
+    <circle cx="419" cy="584" r="3"/>
+    <circle cx="603" cy="584" r="3"/>
+    <circle cx="711" cy="584" r="3"/>
+  </g>
+  <ellipse cx="510" cy="634" rx="270" ry="8" fill="#000" opacity="0.14"/>
+
+  <!-- Manifold gauge set on a wall hook -->
+  <g>
+    <rect x="922" y="226" width="24" height="10" rx="2" fill="#5d656d"/>
+    <path d="M934 236 V252" stroke="#3a3f45" stroke-width="4"/>
+    <rect x="860" y="304" width="148" height="26" rx="5" fill="#3a4046"/>
+    <rect x="864" y="306" width="68" height="22" rx="4" fill="#2f62a8"/>
+    <rect x="936" y="306" width="68" height="22" rx="4" fill="#b3261e"/>
+    <g>
+      <circle cx="890" cy="280" r="30" fill="#2f62a8"/>
+      <circle cx="890" cy="280" r="25" fill="url(#cu-dial)"/>
+      <line x1="890" y1="280" x2="875" y2="270" stroke="#1d2024" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="890" cy="280" r="3" fill="#1d2024"/>
+      <circle cx="978" cy="280" r="30" fill="#b3261e"/>
+      <circle cx="978" cy="280" r="25" fill="url(#cu-dial)"/>
+      <line x1="978" y1="280" x2="963" y2="270" stroke="#1d2024" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="978" cy="280" r="3" fill="#1d2024"/>
+    </g>
+    <rect x="872" y="330" width="14" height="10" fill="#2f62a8"/>
+    <rect x="927" y="330" width="14" height="10" fill="#d9b43a"/>
+    <rect x="982" y="330" width="14" height="10" fill="#b3261e"/>
+  </g>
+  <!-- Hoses -->
+  <path d="M879 340 C 860 420, 760 430, 716 506" fill="none" stroke="#2f62a8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M989 340 C 1000 470, 820 600, 701 570" fill="none" stroke="#b3261e" stroke-width="6" stroke-linecap="round"/>
+  <path d="M934 340 C 934 360, 860 380, 864 470 C 868 560, 890 610, 900 642" fill="none" stroke="#d9b43a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M1112 452 C 1090 420, 1040 410, 1008 330" fill="none" stroke="#5d656d" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Digital micron gauge -->
+  <g transform="translate(880,380)">
+    <rect width="100" height="72" rx="8" fill="#2a2f35" stroke="#15181b" stroke-width="2"/>
+    <rect x="10" y="10" width="80" height="34" rx="3" fill="#c9d8b8"/>
+    <text x="50" y="35" font-family="Courier New,monospace" font-size="22" font-weight="bold" fill="#1d2a16" text-anchor="middle">920</text>
+    <circle cx="28" cy="58" r="6" fill="#5a636b"/>
+    <circle cx="50" cy="58" r="6" fill="#5a636b"/>
+    <circle cx="72" cy="58" r="6" fill="#1f7a4d"/>
+  </g>
+  <path d="M930 452 C 930 470, 900 474, 880 468" fill="none" stroke="#2a2f35" stroke-width="3"/>
+
+  <!-- Vacuum pump -->
+  <g>
+    <ellipse cx="950" cy="722" rx="80" ry="8" fill="#000" opacity="0.18"/>
+    <rect x="880" y="660" width="140" height="58" rx="8" fill="url(#cu-pump)"/>
+    <rect x="896" y="642" width="104" height="22" rx="6" fill="#5a636b"/>
+    <path d="M904 642 V628 H992 V642" fill="none" stroke="#2a2f35" stroke-width="5"/>
+    <g stroke="#7d868e" stroke-width="2">
+      <line x1="906" y1="647" x2="906" y2="660"/>
+      <line x1="918" y1="647" x2="918" y2="660"/>
+      <line x1="930" y1="647" x2="930" y2="660"/>
+      <line x1="942" y1="647" x2="942" y2="660"/>
+    </g>
+    <circle cx="990" cy="690" r="9" fill="#2a2f35"/>
+    <circle cx="990" cy="690" r="6" fill="#e6c96a"/>
+  </g>
+
+  <!-- R-448A cylinder (single valve) standing on the charging scale -->
+  <g>
+    <ellipse cx="1106" cy="726" rx="74" ry="8" fill="#000" opacity="0.18"/>
+    <rect x="1040" y="702" width="132" height="22" rx="4" fill="#5d656d"/>
+    <rect x="1078" y="706" width="54" height="15" rx="2" fill="#c9d8b8"/>
+    <text x="1105" y="718" font-family="Courier New,monospace" font-size="12" font-weight="bold" fill="#1d2a16" text-anchor="middle">0.00</text>
+    <rect x="1072" y="500" width="68" height="200" rx="12" fill="url(#cu-cyl)"/>
+    <path d="M1072 512 Q1072 476 1106 470 Q1140 476 1140 512 Z" fill="url(#cu-cyl)"/>
+    <rect x="1098" y="452" width="16" height="20" fill="url(#cu-brass)"/>
+    <ellipse cx="1106" cy="450" rx="16" ry="5" fill="#7d868e" stroke="#4a5158" stroke-width="1.5"/>
+    <rect x="1080" y="586" width="52" height="40" rx="2" fill="#ffffff" stroke="#9aa3ab" stroke-width="1"/>
+    <text x="1106" y="604" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1d5c8f" text-anchor="middle">R-448A</text>
+    <line x1="1086" y1="614" x2="1126" y2="614" stroke="#b9c0c6" stroke-width="2"/>
+    <line x1="1086" y1="620" x2="1118" y2="620" stroke="#b9c0c6" stroke-width="2"/>
+  </g>
+</svg>

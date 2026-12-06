@@ -1,0 +1,988 @@
+# Student flow
+
+The complete student path, from the login page to the AR scene and back,
+including the guest and demo variants. All paths are repo-relative; the
+deployed app root is `ar-app/`. Line numbers are indicative — grep the
+symbol, not the line.
+
+## Cast of files
+
+| Piece | File(s) |
+|---|---|
+| Identity / login | `ar-app/student-login.html`, `ar-app/firebase-config.js` |
+| App shell (all student screens) | `ar-app/index.html` + `ar-app/app.js` (class `MARSVETApp`) |
+| Consent | `ConsentManager` in `ar-app/app.js`, `ar-app/js/guest-mode.js`, `ar-app/js/data-erasure.js` |
+| Class/session link | `ar-app/js/session-join.js`, `ar-app/js/session-resume.js`, `ar-app/js/session-lock.js`, `ar-app/js/session-timer.js` |
+| Teams & roles | `ar-app/js/team-manager.js`, `ar-app/js/role-rotation.js`, `ar-app/js/team-size.js`, `ar-app/js/team-composition.js` |
+| Role briefing UI | `ar-app/js/briefing-v2.js` (+ `briefing-v2.css`) |
+| Decisions | `ar-app/js/decision-system.js` (UI hosted by `scene-viewer.html`) |
+| AR scene | `ar-app/scene-viewer.html`, `ar-app/js/ar-hotspots.js`, `ar-app/js/ar-session-guard.js` |
+| Progress / grades / leaderboard | `ar-app/student-progress.html`, `ar-app/js/leaderboard-system.js`, `ar-app/js/leaderboard-ui.js` |
+| Guest / demo | `ar-app/demo.html`, `ar-app/js/demo-mode.js`, `ar-app/js/guest-mode.js` |
+| Research identity | `ar-app/js/pseudonymised-ids.js`, `ar-app/analytics/la-module.js`, `ar-app/js/condition-system.js`, `ar-app/js/research-config.js` |
+| Server rules | `firestore.rules` |
+| PWA | `ar-app/sw.js`, `ar-app/manifest.json`, `ar-app/offline.html`, `ar-app/js/boot-watchdog.js` |
+
+## Sign-in: student-login.html
+
+`ar-app/student-login.html` is self-contained (its own CSS, no
+`app-styles.css`). It loads the Firebase v9 **compat** SDKs synchronously
+(`firebase-app`, `firebase-app-check`, `firebase-auth`, `firebase-firestore`,
+9.22.0) after `js/boot-watchdog.js`, then `firebase-config.js`,
+`js/error-reporting.js`, `js/login-i18n.js`, `js/session-join.js`,
+`js/ms-states.js`.
+
+Three entry methods on the main screen — the older class-session-code and
+name-only routes were removed:
+
+1. **Email + password** — `handleLogin()` (student-login.html) calls
+   `auth.signInWithEmailAndPassword`; everything else happens in
+   `onAuthStateChanged`.
+2. **Google** — `handleGoogleLogin()` (student-login.html) uses
+   `signInWithPopup`, blocks activated teachers (`teachers/{uid}.activated`),
+   blocks removed accounts (`deletedStudents/{uid}` tombstone), then merges a
+   profile into `students/{uid}`.
+3. **Continue as Guest** — `continueAsGuest()` (student-login.html)
+   signs out any lingering account, calls `window.MARSVET_clearStudentState()`
+   (shared-device sweep, `ar-app/firebase-config.js`), sets
+   `sessionStorage.isGuest='true'` and `sessionStorage['marsvet-entered']='1'`,
+   clears the Firestore IndexedDB cache (`MARSVET_clearFirestoreCache`,
+   `firebase-config.js`), and `location.replace('index.html')`.
+
+Secondary screens: **Create account** (`handleRegister`,
+student-login.html — validates the name and email, creates the account,
+`updateProfile({displayName})`, merge-writes `students/{uid}`) and **Forgot
+password** (`handlePasswordReset`, student-login.html).
+
+`onAuthStateChanged` (student-login.html) drives every signed-in
+non-anonymous session:
+
+- Anonymous sessions return early (student-login.html), so a persisted
+  guest session cannot hide the login form.
+- An **activated teacher** gets `showTeacherNotice()` (student-login.html)
+  with "Go to your hub" / "Sign out to use the student app" — no hard
+  redirect. A failed `teachers/{uid}` read fails **open** as "not a teacher".
+- A **`deletedStudents/{uid}` tombstone** signs the session out with "Your
+  account has been removed by your teacher".
+- Otherwise it claims the device for the signed-in account (`MARSVET_claimDeviceFor`,
+  `firebase-config.js` — also called from `goToApp()`) and **upserts
+  `students/{uid}`** with `{email, uid, role:'student', lastSeen}`, adding
+  `name` only when `displayName` exists. It seeds `teacherUids: []` only after
+  reading the doc and finding the field absent — a blanket merge would clobber
+  the stamp and un-claim every student. The empty array is what makes the
+  student match the teacher hub's unclaimed query
+  `where('teacherUids','==',[])`. All profile writes race a 10 s deadline
+  (`withWriteDeadline`, student-login.html).
+- Finally the **Welcome screen** ("Welcome!" for a fresh account, "Welcome
+  back!" otherwise). Its Start Learning button `goToApp()`
+  (student-login.html) claims the device (`MARSVET_claimDeviceFor`),
+  sets `sessionStorage['marsvet-entered']='1'` and
+  `location.replace('index.html')`; the app identifies the student from
+  `firebase.auth().currentUser`, not from anything handed over here.
+
+No pseudonym or consent UI lives on the login page — both are in the app shell.
+`js/session-join.js`'s typed-code `join()` is retired here (the code box was
+removed); the module survives because the live-session admission path in
+`app.js` calls `SessionJoin.linkFromLiveSession()`.
+
+## Boot: index.html + app.js
+
+`ar-app/index.html` is a single-page shell whose screens are `div.screen`
+elements toggled by an `active` class.
+
+1. **`js/boot-watchdog.js`** — first script in `<head>` (index.html);
+   paints a recovery bar if a synchronous CDN script hangs the parser.
+2. **Pre-paint consent guard** (index.html): defines
+   `window.MARSVET_hasDecidedConsent()` (reads `localStorage
+   marsvet_research_consent` OR `marsvet_guest_mode`) and, when decided,
+   stamps `<html class="consent-already-given">` so scoped CSS hides
+   `#consent-screen` before it can paint.
+3. **Body parses.** `#consent-screen` (index.html) ships as the active
+   screen. The others: `#landing-screen`, `#waiting-room-screen`,
+   `#scenario-screen`, `#me-panel` dialog, `#ar-screen`,
+   `#ar-camera-screen`, `#writing-screen`, `#completion-screen`.
+   Inline body scripts define the Me panel (including
+   `window.logoutStudent`, index.html), the "Need help?" writer (writes
+   `help-requests` docs the teacher attention queue listens on), and
+   font-scale persistence (`marsvet-font-scale`). The scale multiplies a
+   viewport-scaled root (`app-styles.css` `html`: `clamp(1rem, 0.94rem +
+   0.3vw, 1.125rem)`, never below the reader's default size); small type holds
+   a 0.75rem (12 px) floor, written `max(0.75rem, …)` where the design size is
+   smaller, and the 480 px query no longer shrinks text. The scene viewer
+   applies the same stored scale and root. `tests/unit/learner-text-floor.test.mjs`
+   scans every learner page's CSS for a size under the floor.
+4. **Firebase compat SDKs**, then **`firebase-config.js`** (index.html).
+   That file holds the real `FIREBASE_CONFIG` for project **ar-vet**, App
+   Check plumbing (`MARSVET_initAppCheck`, currently parked — see
+   [APPCHECK.md](../APPCHECK.md)), the shared-device sweep helpers, and Firestore
+   offline persistence. If `sessionStorage['marsvet-demo-mode']==='1'` it
+   `document.write`s **`js/demo-mode.js`** here (after **`js/demo-storage.js`**,
+   the tab's own localStorage namespace, unless `js/boot-watchdog.js` already
+   installed it), replacing the whole Firebase surface.
+5. **Student login gate** (inline, index.html): if
+   `sessionStorage['marsvet-entered']!=='1'` and the kill switch
+   (`localStorage marsvet-disable-gate='1'`) is off, it initialises Firebase
+   itself, hides consent and landing by visibility, and waits up to 4 s for
+   `onAuthStateChanged`. A persisted **non-anonymous** user passes after a 3 s
+   fail-open check of `deletedStudents/{uid}` (removed → sign out + bounce)
+   and `teachers/{uid}.activated` (teacher → bounce to `student-login.html`
+   without signing the teacher out). Anonymous or no user →
+   `location.replace('student-login.html')`. Any thrown error fails **open**.
+6. **Module scripts, in load order** (index.html):
+   `error-reporting`, `guest-mode`, `analytics/erasure-filter`,
+   `analytics/firebase-service`, `pseudonymised-ids`, `contribution-types`,
+   `analytics/la-module`, `research-config`, `scenarios-shared.js`,
+   `scenarios-hvac.js`, `scenarios-tourism.js`, `scenario-normalize`,
+   `subjects-registry`, `ar-hotspots`, `custom-scenes`, `role-marker`,
+   `condition-system`, `answer-match`, `answer-key`, `cases-framework`,
+   `collaboration-ui`, `narrative-branching`, `decision-text`,
+   `decision-system`, `rashomon-narrative`, `living-story`, `session-timer`,
+   `session-lock`, `phase-timer`, `team-composition`, `team-size`,
+   `role-rotation`, `role-compliance`, `writing-task-timer`,
+   `offline-manager`, `team-manager`, `data-erasure`, `session-join`,
+   `login-i18n`, `session-resume`, `ms-states`, `vocab-popup`, `vocab`,
+   `tour`, `tour-steps`, `ui-dialogs`, **`app.js`**, **`briefing-v2.js`**
+   (which overrides one app method). The page loads the split scenario
+   catalogue, never `scenarios-data.js`. `ar-hotspots` is loaded here for
+   scene illustrations only — its observation gate is inert on `index.html`
+   behind `window.MARSVET_INDEX_OBSERVATION_GATE` (app.js).
+7. **`MARSVET_bootApp()`** (app.js, fired via
+   readystatechange/DOMContentLoaded): `checkConsentOnLoad()` → `window.app =
+   new MARSVETApp()` → expose `window.ConsentManager` →
+   `wireBackButtonNavigation()` (app.js — a history-sentinel Back trap
+   with a parent map, routing scenario-screen through the `_exitToScenarios`
+   gate).
+8. **`MARSVETApp.init()`** (app.js), in order: `setupEventListeners()`;
+   `checkURLParams()` (captures `?scenario/location/resume/writing/view`);
+   `loadSavedData()` (rehydrates the `marsvet-team` blob, restores
+   role/subject selections, arms the pending-submission listener and role
+   coordination); session-window bookkeeping and `_restoreSessionEndedLock`;
+   adopt `_liveClassId` from a still-open `marsvet-live-cache`; paper-arm
+   routing (`maybeShowPaperNotice`, `_routeToPaperLanding` — a PAPER_*
+   student is ejected before any AR content); `_resolveConditionAuthoritative()`
+   and only then `maybeResumeARScene()`; `_initConditionWatch()`;
+   `_attemptRosterAutoPlace()` (for a restored team its auth callback arms
+   the team-doc watch instead of the roster listener); `_initWeekWatch()`;
+   CASES init; `refreshGuestLandingState()`; `_renderResumeBanner()`;
+   `populateSubjectPicker()` and `SubjectsRegistry.load()`; language UI; vocab
+   spec load; LivingStory init (AR_ASYMMETRIC only); finally
+   `window.__marsvetAlive = true`.
+9. **Inline boot watchdog** (index.html): if `__marsvetAlive` is not
+   set within 15 s, show a Reload / "Reset & reload" bar (unregisters the SW,
+   clears caches and storage).
+
+## Consent and the research pseudonym
+
+`#consent-screen` is the first screen a fresh device sees **after** the login
+gate passes. It requires two checkboxes (data collection, anonymized
+publication; audio is optional) and offers **I Agree & Continue**
+(`acceptConsent`, app.js) or **Continue as Guest** (`declineConsent`,
+app.js).
+
+- **Accept** stores `{dataCollection, anonymizedPublication, audioRecording,
+  timestamp, version:'1.0'}` under `localStorage marsvet_research_consent`
+  (`ConsentManager.storeConsent`, app.js), clears `marsvet_guest_mode`,
+  re-enables `FirebaseService` writes, and **mints the S### pseudonym**:
+  `LA.ensurePseudonymisedId()`, then `FirebaseService.ensureAuth()` (the
+  `pseudonymised_ids` rules require `request.auth != null`) followed by
+  `PseudonymisedIds.persistAllMappingsToFirestore()`, so T1/T2/T3 survey joins
+  need no external mapping file. Then it swaps to the landing screen and arms
+  the first-run tour (`localStorage 'mars-vet:tour-seen-v1'`, `js/tour.js`).
+- **Decline** stores a declined record, sets `marsvet_guest_mode='true'`,
+  `LA.isActive=false` and `FirebaseService.guestMode=true`, and proceeds in
+  guest-solo mode.
+- On later loads `checkConsentOnLoad()` (app.js) skips the wall when
+  either key exists. The landing screen's consent strip
+  (`updateConsentManagementUI`, app.js) offers **Withdraw Consent**
+  (`ConsentManager.revokeConsent(clearData)`, app.js — optionally files
+  `deletionRequests` per device-known id via `js/data-erasure.js`, filters
+  the student's rows out of the shared offline queues, then sweeps every
+  `marsvet*`/`mvet*`/`la_*` localStorage key except the withdrawal record,
+  guest flag, erasure queue and shared survey queues) or **Give Consent**.
+- `js/guest-mode.js` is the single cross-page answer to "has the person
+  declined?" (`window.MARSVET_isGuestMode`), loaded by every page so analytics
+  on `scene-viewer.html` obey the same answer.
+
+### Identity model
+
+The research identity is a spec-format pseudonym `S###`
+(`STUDENT_ID_REGEX /^S\d{3}$/`, `MAX_STUDENTS: 500`; teams `T###` cap 150,
+classes `C##` cap 30, default sandbox class `C00` —
+`js/pseudonymised-ids.js`). `_resolveStudentIdAsync()` (app.js)
+prefers an id already adopted from the team roster, else a central Firestore
+reservation (`LA.ensureReservedParticipantId()`), else `generateStudentId()`,
+which can mint a device-suffixed **provisional** id
+(`PROVISIONAL_STUDENT_ID_REGEX`, `js/pseudonymised-ids.js`) upgraded on
+first sync. It persists at `localStorage marsvet-student-id` and mirrors to
+`LA.participantId` / `marsvet-participant-id`. The Firebase uid is a separate
+thing, read from `firebase.auth().currentUser` — the login page hands over no
+id of its own.
+
+## Landing screen: subject, role, team
+
+`#landing-screen` ("Team Setup") holds a subject `<select>`
+(`hvac-refrigeration`, `tourism`, plus registry and teacher-created subjects
+overlaid by `populateSubjectPicker`), a role `<select>` (navigator / narrator
+/ recorder / critic), the note that the teacher will add the student to a team
+(the manual team-code box was removed from the markup; `app.js` keeps guarded
+legacy handlers for it - the "Manual team-code entry" block), a hidden team-info panel with the captain
+size-selector, the disabled **Start Learning Experience** button, consent
+management, tour replay and a font-size control.
+
+`updateStartButton()` (app.js) enables Start only when
+`currentSpecialization && currentRole && ((teamVerified && teamName) ||
+_isGuestSolo())`. `_isGuestSolo()` (app.js) is `!teamId && !teamVerified
+&& ConsentManager.isGuestMode()`.
+
+### Roster auto-placement
+
+1. `_attemptRosterAutoPlace()` (app.js) arms a kept-alive
+   `onAuthStateChanged`; with a real email account and no team it calls
+   `_armRosterWatch(email)` (app.js), which subscribes
+   `teams.where('roster','array-contains', email)` — no compound index.
+   The `teams` read rule in `firestore.rules` authorises exactly the roster query: a student reads only
+   teams whose roster contains their token email, which also blocks
+   enumerating the collection.
+2. `_onRosterSnapshot` (app.js) ignores cache-served snapshots.
+   `_pickRosterTeam` (app.js) picks the single active team, tie-breaking
+   multi-class rosters by the live class, or returns an `AMBIGUOUS` sentinel →
+   error toast and keep listening. A full team also keeps listening. On a real
+   match it caches the Firestore team into TeamManager's localStorage, detects
+   **PAPER_\*** conditions (records membership via `_paperSilentJoin`,
+   app.js, then `_routeToPaperLanding`, app.js →
+   `student-progress.html?tab=research&paper=1`), adopts an existing member id
+   for rejoin continuity, and then either:
+   - **first member** (no members and no `captainId`; a team the teacher made
+     with "Form teams" carries `captainId: 'teacher'` and its size, so it never
+     comes here, decision 12) → `showTeamSizeSelector`
+     (app.js): the captain picks the size from
+     `TeamManager.getSizeDescriptions(team.condition)`
+     (`js/team-manager.js`); a live watch on the team doc demotes the
+     device to plain member if someone else claims captaincy first; confirm →
+     `joinTeamAsCaptain(team, size)`;
+   - otherwise → `joinTeamAsNonCaptain(team)`.
+3. Both join paths (`joinTeamAsCaptain` / `joinTeamAsNonCaptain` in app.js) resolve the S### id, then call
+   `TeamManager.joinTeamTransactional(...)` — the cloud team doc arbitrates
+   the captaincy race. On success: set
+   `teamName/teamCode/teamId/teamVerified/isCaptain`, `_initConditionWatch()`,
+   `_assignPseudonymisedIds()`, `showVerifiedTeamInfo()`, `saveTeamData()`
+   (app.js, persisting the **`marsvet-team`** blob),
+   `_initPendingSubmissionsListener()`, `_initRoleCoordination()`.
+4. The `teams` update rule (`firestore.rules`, `match /teams`) lets a non-teacher
+   write only `members`, `captainId`, `maxSize`, `isConfigured`, `isFull`,
+   `updatedAt` — never roster, code, classId, name, condition, isActive or
+   createdBy.
+
+The sandbox team **MARS-1234** (`TeamManager.TEST_TEAM_CODE`,
+`js/team-manager.js`) belongs to the Default Class `C00` and matches its
+live session by `className === 'Default Class'` rather than classId
+(app.js). It follows the teacher's week pointer like any real class.
+
+### Role claims
+
+Roles are claimed transactionally per team and week in the
+**`roleRotationHistory`** collection, doc id `{teamId}_w{week}` — or
+`{teamId}_wpending` when the class week is not confirmed from the shared class
+record (`_roleCoordDocId`, app.js) — holding a `roles` map of
+role → studentId.
+
+- Four roles operate in every team of two, three or four, in every arm. The
+  seats (`TeamComposition.seatsFor`): a team of four has one role per
+  student; a team of three seats one student on Navigator+Narrator and keeps
+  a Recorder and a Critic seat; a team of two pairs Navigator+Narrator and
+  Recorder+Critic. A paired seat holds both roles: both briefings
+  (`_getEffectiveRoles`), both roles' hotspots and rings in an asymmetric AR
+  arm, both shares on "Mark shared".
+- `_claimRole(role)` refuses a standalone Critic in a team of two, where the
+  Critic goes with the Recorder (`TeamSize.usesStandaloneCritic`, toast
+  `onboard.role.criticWithRecorderToast`), refuses roles marked out by
+  rotation, and runs a transaction that releases any role the student held
+  and claims the new one, throwing `role-taken` if a teammate holds it
+  (revert + toast). Inside the same transaction, against the fresh claims,
+  `_rotationSeatCheck` asks `RoleRotation.checkClaim` whether the claim keeps
+  every rostered, still-unclaimed teammate able to take a role they have not
+  played (a small matching over the team's history docs); if not it throws
+  `role-reserved` (revert + the bilingual `onboard.role.reservedToast`). In a
+  team of two or three the other half of a held pair counts as taken. The
+  claims doc records `teamSize` (the gating size), so the history credits
+  both roles of a paired seat. A claim the
+  picker's safety valve let through as a repeat is logged as
+  `role_repeat_forced` (`_logForcedRepeat`). Clearing the picker releases the
+  claim. Successful claims mirror onto `team.members[].role`
+  (`_syncMemberRole`).
+- `_initRoleCoordination()` (app.js) agrees the week first
+  (`refreshClassWeek`), subscribes the claims doc, pulls the team's earlier
+  weeks and computes `_myPastRoles` via `RoleRotation.buildRoleHistory` (week
+  0 practice never counts). `_applyRoleAvailability()` greys
+  options as taken by a teammate / already played / (team of two) the Critic
+  held with the Recorder, and labels an open paired option with the role
+  that comes with it (`onboard.role.pairWith`, "— together with the Narrator
+  role").
+- `js/role-rotation.js` holds the pure rules: teams fixed for 6 weeks, roles
+  rotate weekly until every slot is visited, then the cycle resets; a
+  3-member team seats Navigator+Narrator together, rotating weekly like any
+  seat; 2-member teams pair Navigator+Narrator and Recorder+Critic; a slot of
+  two roles counts as one slot and visiting it covers both roles; a safety
+  valve never lets marks disable everything.
+  `checkClaim` / `slotClaims` / `freshSeatCount` are the team-level half: with
+  full attendance nobody repeats a role inside the cycle whatever order the
+  team picks in, and a repeat only happens when no unplayed role was open
+  (tests/unit/role-rotation-balance.test.mjs).
+- The Start button re-claims the role (`_finalizeRoleClaim`, app.js) so
+  two students who raced the listener can never both enter.
+- Server-side, `firestore.rules` (`match /roleRotationHistory`) lets a student create claim docs and
+  add or release entries but never rewrite an existing role's holder.
+
+## Start: the live-session gate and the waiting room
+
+Start runs `enterAfterTeamSetup()` (app.js):
+
+- **Guest solo** or **demo** → straight to `scenario-screen` (free browsing).
+- Otherwise the teacher's live session decides. With a db and a classId (or
+  the sandbox), `_subscribeLiveSession(classId, db)` (app.js) shows the
+  waiting room, ensures auth (anonymous if needed), and subscribes
+  `classSessions.where('classId'=='C##')` — or `className=='Default Class'`
+  for the sandbox.
+- With no db or no classId the student passes only if
+  `_wasClassCachedActive(classId)` (app.js — a `marsvet-live-cache` whose
+  `endMs` is still in the future); otherwise they wait.
+
+`_onLiveSessionSnapshot` (app.js) is the state machine:
+
+1. **Admission** — the newest session still on its clock (with a stale grace
+   for clock skew) and `state==='active'` wins. `_cacheActiveSession()`
+   (app.js) writes **`marsvet-live-cache`** `{classId, sessionId,
+   classCode, liveStartTimeMs, durationMs, endMs}` and clears the ended
+   marker. `SessionJoin.linkFromLiveSession()` (`js/session-join.js`)
+   writes **`marsvet-active-class-session`** `{sessionId, classCode,
+   scenarioId, className, teacherUid, joinedAt}` and arrayUnions the owning
+   `teacherUid` onto `students/{uid}` (`_stampOwningTeacher`,
+   `js/session-join.js`). That stamp is what the analytics layer copies
+   onto every `sessions`/`events` write, and the `match /sessions/{sessionId}` and `match /events/{eventId}` blocks of `firestore.rules`
+   scope teacher reads to `resource.data.teacherUid`. `SessionLock.adoptSession`
+   and `SessionResume.adoptSession` re-point; a stale "Session Complete" modal
+   comes down; then `_dropIntoLiveScenario(live)` (app.js) aligns
+   `currentSpecialization` to the teacher's scenario, retries via
+   `loadCustomScenarios()` if the scenario is not in the catalogue yet, refuses
+   re-entry to an already-completed scenario, resumes at the saved station from
+   `marsvet-active-scenario`, and calls `loadScenarioById(scenarioId,
+   resumeAt)`. The clock is the shared teacher clock
+   (`SessionTimer.startShared(liveStartTimeMs, durationMs)` in
+   `_startSessionClock`, app.js).
+2. **Lock-out** — if the device was in a run and no live session remains,
+   `_lockOutLiveSession` (app.js) deletes `marsvet-live-cache`, writes the
+   ended marker **`marsvet-live-session-ended`** (`MV_LIVE_ENDED_KEY`,
+   app.js), runs the deadline capture (`SessionTimer.handleExpiration()`
+   when the lock *is* the deadline), closes the phase log, stops the timer and
+   raises the non-dismissable "Session Complete" modal.
+   `_followClassAfterLockout` (app.js) keeps a `classSessions` listener
+   alive so a teacher Unlock re-admits.
+3. **`ended-stale`** — an 'active' doc past its clock (teacher tab closed
+   before auto-lock) shows the "Session ended" waiting room with a
+   check-your-device-clock hint.
+4. **Revision (class)** — any `state:'revision'` doc opens free untimed
+   browsing.
+5. **Revision (per student)** — `_courseComplete()` (app.js) is true for
+   a non-guest who has completed at least one scenario in *every* non-practice,
+   positive-numbered week of their track, with at least two such weeks
+   required, using device-local evidence in `marsvet-completed-scenarios`. It
+   enters `_enterRevisionMode()` (app.js): untimed, writing surfaces
+   read-only, "Review mode" banner, and the writing screen renders **model
+   answers** from the authored answer key (`_renderRevisionAnswers`,
+   app.js, via `js/answer-key.js`). Submissions are refused with an
+   explanatory toast.
+6. Otherwise → waiting room.
+
+The **waiting room** (`#waiting-room-screen`; `_renderWaitingRoom`,
+app.js) has states `waiting` / `blocked` (the gate redirected a picker
+request) / `ended` / `ended-stale`, and offers: back to your scenario, the
+always-open Week 0 training mission, the leaderboard
+(`student-progress.html?focus=leaderboard`), change role, and a diagnostic
+behind `localStorage marsvet-debug='1'`.
+
+Session-window locks are triple-redundant and all localStorage-backed so F5
+cannot reset a timed research window: `marsvet-local-session-window`
+(per-device window, `_localSessionEnded`, app.js),
+`marsvet-live-cache.endMs` (`_liveWindowSpent`, app.js) and
+`marsvet-live-session-ended` (`_liveSessionEnded`, app.js) — all checked
+in `_startSessionClock`.
+
+## Scenario picker and week gating
+
+`showScreen('scenario-screen')` always re-runs `loadScenarioList()`
+(app.js). Scenarios come from `SCENARIOS_DATA[specialization].scenarios`
+(built-ins from `scenarios-hvac.js` / `scenarios-tourism.js` merged with
+`scenarios-shared.js`, plus teacher-authored `customScenarios`). Each card
+shows subject eyebrow, week label, name, description, duration and group size.
+
+**Week gating** compares `scenario.week` to `getCurrentWeek()` (app.js —
+`localStorage marsvet-current-week`, default `1`; demo returns 6). The week is
+teacher-controlled: `refreshClassWeek()` (app.js) and `_initWeekWatch()`
+(app.js) read the teacher's `teacherClasses` doc, scoped by the class
+link's `teacherUid` when known, and `_applyClassWeek` (app.js) writes the
+matched week to `marsvet-current-week`. Before the week's two early returns it
+calls `_applyClassSettings(matched)`, which caches the class's per-class
+settings for pages that do not run `app.js`: `deliberationSeconds` (10–60) as
+`marsvet-deliberation-seconds`, `infoMode === 'shared'` as
+`marsvet-class-info-mode` and a `leaderboardWeights` of `writing` or
+`collaboration` as `marsvet-leaderboard-weights` (read by
+`LeaderboardSystem.resolveClassPreset` on `student-progress.html`), and a
+`cefrLevel` of `A1`, `A2` or `B2` as `marsvet-class-cefr-level` (read by
+`getStudentCEFRLevel` and the LA session; B1 is the absence), removing
+each key when the class has no valid value so a shared tablet never carries
+another class's setting. No deliberation value and no scoring preset is cached
+for a team that carries a research arm; the CEFR level is cached in every arm. When the device has no team, or no
+class matches its team (including a match refused as ambiguous), it calls
+`_applyClassSettings(null)`, which removes all four keys: the 30-second
+window, role-divided information, the default leaderboard weights and the B1
+level. An empty class list changes nothing. Week-0
+`practice:true` scenarios are never locked. Locked cards alert "locked until
+Week N"; completed cards open a read-only state card that deep-links `student-progress.html?scenario=<id>`;
+open cards call `startScenario(scenario)`. With nothing unlocked, an empty
+state explains that the teacher unlocks scenarios in class. All cards are
+keyboard-accessible buttons. A library extension scenario (`extension: true`,
+no week) is never unlocked by a week: its card, labelled *Library*, is listed
+after the weeks only when it can be opened (the live session names it, or a
+guest, demo or revision device), its writing runs at the class week's
+scaffolding level, and `_courseComplete()` does not count it.
+
+Header buttons: progress (`student-progress.html`) and the **Me panel**
+(profile dialog with name, team, role, progress, a link to the progress page,
+and **Log out** — `window.logoutStudent`, index.html, which removes
+`marsvet-entered`, sweeps student state, clears the Firestore cache and
+replaces to `student-login.html`).
+
+## In a scenario: ar-screen, briefing, sharing
+
+`startScenario()` (app.js) resumes position for the same scenario (from
+the in-memory index or the `marsvet-active-scenario` pointer), initialises
+CASES (`_initCasesForScenario`, app.js, registers per-location required-
+info terms mined from `roleExclusiveInfo`), CollabUI, NarrativeBranch and
+RashomonNarrative, starts LivingStory for AR_ASYMMETRIC, shows `ar-screen`,
+renders, and starts the clock. `loadScenarioById()` (app.js) is the
+equivalent entry for live drop-ins, resume URLs and QR; it additionally
+self-heals LA session start, LivingStory and NarrativeBranch, clamps the
+location index, and requires a role.
+
+`renderCurrentLocation()` (app.js) per station: closes the previous
+station's duration and phase logs (persisted station clock
+`marsvet-station-clock`), writes the resume pointer `marsvet-active-scenario`
+`{scenarioId, locationIndex, role, ts}`, re-keys the `teamShares` listener,
+renders the Week-0 training guide when `scenario.practice`, tracks the visit,
+paints header and badge, the scene illustration
+(`ARHotspots.renderSceneIllustration` — spec scenes or teacher `customScenes`),
+the narrative with tappable vocab spans, Key Information, "What to Observe",
+Vocabulary, nav buttons and dots, then `showRoleActions()` and
+`_placeRoleCard()`.
+
+**The page's order** (decision 27 of review/REPORT.md; user test of 2 Dec
+2026): in the demo and in a class without a research arm (`_hasResearchArm`:
+no arm in `ConditionSystem`, none on the team record) `_placeRoleCard` moves
+the student's own card (`#role-actions`) to the top of `#ar-content`, after the
+training guide that points to it, so the student's piece, job and share button
+come before the scene, "Your Scenario", "Key Information" and the word list;
+the training guide is in full at the first station and one folded line
+(`details.training-guide--folded`) after it. A class with an arm keeps its
+page: the card after the content, the guide at every station. On a phone the
+shared brief folds "All Perspectives" and "Team Tasks" (`details.symc-fold`)
+in the demo and in a class without an arm, and each role's piece there is
+worded for the whole team (`MARSVETApp._teamWordedPiece`: "The torn piece of
+the calibration report reads: …", without "Share this with your team.");
+the study's shared arm keeps all of it in view, in the words it had
+(decision 11). Layout and wording only.
+
+**Role content is the study's core manipulation** (`showRoleActions`,
+app.js). The branch is `app._sharedInformation(condition)` on
+`ConditionSystem.getCondition()`, and it has no rule of its own: it asks the
+one visibility predicate the hotspots and the overlay rings ask
+(`ARHotspots.isVisibleTo`, see 05-ar-runtime.md) whether the seat sees every
+role's briefing under the value `_visibilityCondition` resolves. With an arm
+the value is the arm: `AR_SYMMETRIC` → symmetric path, `AR_ASYMMETRIC` →
+asymmetric path (a paper arm, which never reaches the briefing, or an unknown
+string reads the `AR_ASYM` default). With no arm (a null condition, and no arm
+on the team record either) the class's **Information** setting decides:
+`localStorage['marsvet-class-info-mode'] === 'shared'` gives `CLASS_SHARED`,
+the symmetric path, anything else the asymmetric one, as before. The research
+arm always wins. The station event logs `condition ||
+'not_assigned'` on both branches, so class-shared content is never labelled
+with an arm. The Week-0 training guide asks the same function, so its copy
+matches the card.
+
+**The training scenario is identical across conditions** (a recorded
+decision, following the manuscript). `ConditionSystem.isPracticeScenario`
+(the standings' rule: `practice === true`, week 0, or a `week0-` id) comes
+before the arm in `_visibilityCondition` (`PRACTICE_SHARED`): on the practice scenario every role
+sees the full information in every arm, so the symmetric arm is never exposed
+to the asymmetry manipulation, and the training guide reads the same,
+shared-brief wording for every arm. The same rule gives the scene viewer the
+full hotspot and ring set (`visibilityCondition = 'PRACTICE_SHARED'`), keeps
+`LivingStory` from starting, and drops the writing prompt's
+missing-perspective nudge; the arm still tags the telemetry (hotspot events
+log `visibility: 'shared'`). The training scenario is excluded from all
+scoring: the standings, the hub's Grading lists (`mcLoadPendingSubmissions`)
+and the LA dashboard's scoring panels and gradebook export
+(`scoredSessions`) skip it, while the research export keeps its rows as week 0.
+
+- **Asymmetric (default branch)** → `renderAsymmetricConditionContent`
+  (app.js), overridden by `ar-app/js/briefing-v2.js`: a two-tab card —
+  "Read" (the role's private Rashomon perspective: timeframe, witness
+  account, report, the emotional-tone line and the AR-overlay chips, KEY
+  DETAIL box) and "Your job" (tasks plus what to share),
+  with a **"Mark shared with my team"** button wired to
+  `window.app.markInfoShared()` (`js/briefing-v2.js`). Combined roles in
+  small teams render both roles' chips. Solo and guest students get solo copy.
+  The tone and overlay are authoring keys (`emotionalTone`,
+  `arVisuals.overlays`); `js/perspective-facets.js` labels them in EN/EL for
+  the card and for the fallback card in app.js.
+- **AR_SYMMETRIC** → `renderSymmetricConditionContent`: every
+  role's evidence on one card, with "NAVIGATOR ONLY:" style headers stripped
+  by `js/role-marker.js`, then **All Perspectives** — every role's timeframe,
+  witness, scene, key detail, tone and overlay chips, read from the
+  location's `narrativePerspectives` (the printed symmetric kit prints every
+  role's key detail on each slip) — then the team tasks.
+
+**Sharing**: `markInfoShared()` (app.js) tracks the share in CASES per
+held role, marks the Rashomon perspective shared, and publishes to the
+Firestore **`teamShares`** doc `{teamId}_{scenarioId}_loc{N}` (app.js)
+holding a `shares` map. Every teammate's listener (`_armTeamShareSync`,
+app.js) applies remote shares via `RashomonNarrative.applyRemoteShare`, so
+timeline assembly and completeness converge across devices without
+double-logging. When all perspectives are in, the asymmetric arm renders the
+timeline assembly panel (`renderTimelineAssembly`, app.js). The panel's
+**Story Timeline** shows each shared role as its name and a tick. It never
+shows the shared perspective's timeframe or key detail: in the asymmetric arm
+that is the sharer's private piece, and the panel is on every teammate's
+device.
+
+Navigation is Previous/Next plus swipe. **Next is disabled until the current
+location's writing task has a saved response**, with an on-screen reason line
+(`#next-blocked-hint`, index.html).
+
+## The AR handoff: scene-viewer.html and back
+
+The **AR View** button and the hidden screen's **Scene** button do not open the
+in-page `#ar-camera-screen`; nothing calls `showScreen('ar-camera-screen')`
+anywhere, so that screen is unreachable and its markup is dead. Its labels and
+the AR View button's spoken label ("Open AR View") name no camera or marker.
+`openARCameraView()` and `launchARMarkerScanner()` (both in `app.js`,
+near the end of the file) both eject paper-arm students, log `ar_view_opened` /
+`ar_markers_launched`, and set `window.location.href` to
+`scene-viewer.html?scenario&location&lang&role&condition` (`condition` only
+when `ConditionSystem.getCondition()` returns one).
+
+`ar-app/scene-viewer.html` is a separate page and does not load `app.js`:
+
+- **Paper gate** (defence in depth, from scene-viewer.html): a
+  synchronous read of `localStorage marsvet-condition` and an authoritative
+  async re-read of the team doc both eject PAPER_* students to
+  `student-progress.html?tab=research&paper=1`.
+- **URL params are reconciled against stored state**
+  (scene-viewer.html): a stored AR condition and the stored team role
+  override `?condition=` and `?role=`, so a student cannot flip arm or role by
+  editing the address bar. The URL value survives only when no stored state
+  exists (guest/demo deep links).
+- It renders the 2D scene image with hotspots via `ARHotspots.loadLocation`
+  (role/condition-filtered `visibleSubset`), an observation tracker, the
+  Inspection Findings band (findings persist at `localStorage
+  'marsvet:findings:<key>'`, scene-viewer.html; observation marks at
+  `mvet:tapped:<locationKey>`, `js/ar-hotspots.js`), the dialogue system,
+  vocabulary self-initialised from `js/vocab-spec.json`, and the **Decide**
+  button.
+- **`js/ar-session-guard.js`** is the page's miniature session gate: every 5 s
+  (`POLL_MS`) it re-reads `marsvet-live-cache.endMs`,
+  `marsvet-local-session-window` and `marsvet-live-session-ended` → a
+  non-dismissable "Session Complete" overlay plus
+  `window.MARSVET_SESSION_OVER=true` (which `decision-system`'s submit check
+  and `la-module.logEvent` consult). It also follows the linked `classSessions`
+  doc, so a teacher Lock or End mid-clock `location.replace`s the student into
+  `index.html` and the standard lockout.
+- **Exits all use `location.replace`** (`leaveViewer`, scene-viewer.html):
+  `goBackSmart()` → `index.html?resume=ar&scenario&location&lang&role`;
+  `backToScenarios()` → `index.html?view=scenarios&lang`; and the "Begin inspection
+  report" CTA `goToReport()` (scene-viewer.html) →
+  `index.html?resume=ar&…&writing=1`.
+
+Back in the shell, `checkURLParams()` (app.js) and `maybeResumeARScene()`
+(app.js) handle the return: `view=scenarios` shows the picker through
+`_mayRunScenario`; a `resume=ar` URL (or a saved pointer while the session
+window is live) re-enters via `loadScenarioById`, re-arms the `classSessions`
+follow (`_rearmLiveFollowAfterNavigation`, app.js — otherwise a Lock or
+End would never reach a page that booted from the AR round-trip), refuses ended
+sessions and completed scenarios, and with `writing=1` opens `showWritingTask()`
+immediately. Findings logged in AR appear read-only above the report form
+(`renderSceneObservations`, app.js).
+
+## Decisions
+
+`DecisionSystem` (`ar-app/js/decision-system.js`, instantiated as
+`window.decisionSystem`) only completes `init()` on a page with
+`#decision-container`, i.e. `scene-viewer.html`. `index.html` loads the file
+anyway: `DecisionSystem.RECORDER_QUIET_MS` (decision-system.js, 90 s) is
+the authoritative constant for both surfaces, and `app.js` reads it back off
+the class (app.js) so the writing gate and the decision gate cannot drift.
+
+- **Content** — a built-in HVAC Week-1 set over two stations (dp1–dp6; `type`
+  is `diagnostic`, `communication`, `diagnostic`, `procedural`,
+  `communication`, `professional_judgment` in that order; four options each
+  with `points`, `isOptimal`, a `consequence` tag and a bilingual
+  `npcResponse`), replaced
+  wholesale by the active scenario's authored `decisionPoints` via
+  `normalizeScenarioDecisionPoints` (decision-system.js).
+- **Trigger** — the viewer's Decide button calls `triggerDecision(next.id)`
+  for the next unanswered decision (scene-viewer.html). In team mode
+  (`teamId` and team size > 1) a **discussion window** holds even the
+  submitter's options disabled; the hold lifts when the timer ends or every
+  teammate's suggestion is in. The window is 30 seconds
+  (`DISCUSSION_WINDOW_SECONDS`) unless the class sets its own deliberation
+  time (10–60 s, hub Settings): `app.js _applyClassSettings` caches the matched
+  class's `deliberationSeconds` as `localStorage['marsvet-deliberation-seconds']`
+  (removing it when the class has none), and
+  `DecisionSystem.resolveDiscussionWindowSeconds()` reads it once per fresh
+  decision, falling back to 30 for anything missing or out of range. A device
+  that carries a research arm always gets 30, whatever is cached: the resolver
+  asks `ConditionSystem.getCondition()` and the persisted `marsvet-condition`
+  blob first (`_deviceResearchArm`, read-only), and any `AR_*` or `PAPER_*`
+  value means the study's window, which is part of its timed manipulation.
+  `decision_made` records the window in force, so 30 for those decisions. The
+  AR page has no live listener, so a teacher's change applies from the next
+  scene load.
+  Minimising and reopening the panel resumes the clock rather than restarting
+  it, capped at the window the decision opened with.
+- **Recorder gate** — only the Recorder, or a device unlocked by the fallback
+  after the claimed Recorder has been silent for `RECORDER_QUIET_MS`, submits
+  the **official team answer**; other roles' taps are advisory suggestions.
+  Both go to the Firestore **`teamDecisions`** doc
+  `{teamId}__{scenarioId}__{decisionId}` (`_teamDecisionDocId`,
+  decision-system.js): suggestions merge into a `suggestions` map of
+  role → optionId (`_publishSuggestion`); the official pick writes
+  `optionId` and `submittedByRole` (`_publishOfficialAnswer`).
+- **Live sync** — every teammate subscribes the doc (`_subscribeTeamDecision`). Suggestions stream into per-member vote telemetry and the on-screen
+  summary; an arriving official answer is mirrored by `_applyRemoteAnswer`, which locks the options, shows the same NPC feedback, records
+  history with `remote:true`, cancels an open confirm dialog on a would-be
+  second submitter, and dispatches `decision-made`.
+- **Selection** — `selectOption` runs a styled confirm, guards the
+  remote-answer race, records the submitter's vote, computes
+  consensus/voting-pattern research fields, shows feedback with points, and
+  publishes the official answer.
+
+## Writing task, drafts, submission
+
+`showWritingTask()` (app.js) opens `#writing-screen` for
+`location.writingTask`: progress strip, task-type badge, the authored
+bilingual instruction (with a Rashomon "still to gather" nudge in the
+asymmetric arm while incomplete), the AR-findings box, the hotspot checklist,
+and **scaffolding**:
+
+- Level is week-based — `ResearchConfig.getScaffoldingLevel`
+  (`js/research-config.js`): week 0 HIGH, weeks 1–3 HIGH, weeks 4–6 LOW,
+  anything out of range HIGH. There is no MEDIUM. A teacher "Add scaffolding"
+  intervention can raise it per team (`_getScaffoldOverride`, app.js).
+- **HIGH** renders a fill-in-the-blank structured template; **LOW** shows the
+  guided freeform textarea plus a checklist distilled from the high template.
+  A mid-task bump preserves in-progress work (`switchScaffoldLevel` with
+  `preserveWork`).
+- **Writing supports** (`_resolveWritingSupports`, `_renderWritingSupports`):
+  a toggle per support the week's level allows — word bank, sentence starters,
+  worked example, hints — each starting as the class's CEFR level says
+  (`getStudentCEFRLevel`, the scenario's `cefrVariants`). HIGH: word bank
+  visible, worked example available; LOW: word bank hidden (revealable), no
+  example. A word-bank or starter chip inserts through `insertStarter` into the
+  blank last written in (HIGH) or the textarea (LOW), never into a watcher's
+  read-only form. Toggles are logged (`writing_support_toggled`), the delivery
+  once per task (`scaffolding_intensity_delivered`).
+- **Layout** (every class, since the user test of 2 Dec 2026): the form comes
+  first and flows in the page; `renderStructuredTemplate` puts each line in a
+  `.tpl-line` block, each blank in a `label.tpl-field` with the words before
+  it and each checkbox in a `label.tpl-check` with its option
+  (`MARSVETApp._groupTemplateParts`), and app-styles.css ("The report form,
+  every class") gives every blank 44 px and, on a phone, a row of its own.
+  The wrappers add no text: `_serializeStructuredTemplate` returns the same
+  report as before, which the hub's answer key relies on. The Submit bar
+  (`#writing-actions`) stays at the foot of the screen with the report's own
+  clock ("Report time", `WritingTaskTimer` mounted in `#writing-status`) and
+  "4 of 10 blanks filled" (`_updateFillCount`); where they do not fit beside
+  the button (Greek on a phone) the button takes a row of its own below them,
+  and on a wider screen "Need help?" and the phase notices sit just above the
+  bar at its measured height (`_trackWritingBar`, `--mv-writing-bar`) until
+  the report is sent. Up to 900 px wide "Need help?" is not floating at all:
+  `_relocateChromeIntoScreen` puts it at the end of each screen's content
+  (here the end of `.writing-content`, ahead of the room kept for the bar),
+  where it covers nothing, 44 px tall; the open demo's DEMO bar is at the top
+  of the page. The writing supports follow
+  it in "Help me write" (`<details id="scaffolding-section">`), open on
+  arrival in a class with a research arm (`_hasResearchArm`), so every support
+  the week shows on arrival is shown there as before, and folded in a class
+  without one and in the demo (`_setWritingHelpOnArrival`); a teacher's live
+  "Add scaffolding" opens it. In the Greek app «Γράψε στα αγγλικά» stands over
+  an English form (`_applyWriteInEnglishNote`). The lesson clock in the header
+  is labelled "Lesson" and is the quiet one on this screen.
+- **Autosave**: 1 s debounce on both surfaces → `saveDraft(true)` →
+  `this.responses[scenarioId][key]` and `localStorage marsvet-responses`.
+- **Recorder-only writing** (`_applyWritingRoleGate`, app.js): the
+  designated writer is whoever effectively holds Recorder
+  (`_isDesignatedWriter`, app.js — merged roles count; solo and `noteam`
+  channels are always writable). Everyone else sees the same form read-only,
+  mirroring the Recorder's keystrokes live through the Firestore
+  **`teamDrafts`** doc `{channel}__{scenarioId}__loc{N}`, where the channel is
+  the teamId, else `code_<TEAMCODE>`, else `noteam` (`marsvetTeamChannelKey`,
+  app.js; `_publishDraft` / `_subscribeTeamDraft`). Watchers get a status
+  banner and a takeover link, hidden while the Recorder's broadcast is fresher
+  than `RECORDER_QUIET_MS` (`_recorderRecentlyActive`, app.js). A
+  watcher's Submit is relabelled Continue and just advances.
+- A per-task `WritingTaskTimer` auto-submits on expiry, guarded so it fires
+  only while the writing screen is up and never during an in-flight submit.
+  Its length is the Integrated Output phase (`App._writingTimeLimitMs`): the
+  `output` entry of the station's or the scenario's `phases` (5 min in every
+  shipped scenario), an explicit numeric `writingTask.timeLimit` (minutes) if
+  one is authored, else `WritingTaskTimer.defaultTimeLimit` (5 min).
+
+**Submission** — `submitWritingTask` (app.js) guards re-entry and
+delegates to `_submitWritingTaskInner` (app.js), which runs, in order:
+
+| Gate | Behaviour |
+|---|---|
+| Revision refusal | `_revisionReadOnly()` refuses the submit and shows the revision notice |
+| Auto-submit dedupe | an auto-submit for a location already in `_submittedLocations` is skipped; a manual re-submit is still allowed. The re-entry guard for a submit already in flight is `_submitting`, in `submitWritingTask` (app.js) |
+| Completed-scenario refusal | a finished scenario cannot be re-submitted |
+| Non-writer advance | watchers continue without submitting |
+| Hotspot observation gate | manual submits blocked while `ARHotspots.getObservationState()` reports `total > 0 && !complete` (a location with no hotspots never blocks); logged via `LA.logHotspotSubmissionBlocked`. Auto-submit bypasses it so end-of-phase data is still captured |
+| `SessionLock.canSubmit()` | a locked session refuses manual submits, logs the attempt, and lets the timer's deadline capture through |
+| Empty-submission gate | reads live `<input>`s (`_getWritingResponseStats`), not serialized prose; logs `empty_submission_blocked`. Auto-submit bypasses it |
+| Review sheet | `MarsStates.showSubmitReview`, titled "Review before sending" for every role — vocabulary used (`_vocabularyUsed`: the scenario's word lists and the scene's Finding Builder words, in any form of the word; display only, the pending submission's `vocabUsed` is counted as before), roles taken in the team, and on a fill-in slip its blanks filled (free writing keeps the recommended length). With blanks still empty it asks "6 blanks are still empty. Send anyway?"; "Keep editing" aborts cleanly |
+
+Then the transactional pending submit: `SessionLock.writePendingSubmission`
+(`js/session-lock.js`) creates
+`pendingSubmissions/{teamId__scenarioId__locN}` with `status:'pending'` and
+`pendingUntilMs = now + PENDING_WINDOW_MS` (30 s, `js/session-lock.js`).
+Every teammate's listener renders the undo strip and locks the form; on
+finalize the transaction winner fires `LA.trackWritingSubmission` (→
+`writingSubmissions` / `events`) and consensus tracking; an Undo restores
+drafts everywhere. If the write is not acknowledged within
+`MARSVETApp.OFFLINE_SUBMIT_TIMEOUT_MS` (6 s, app.js), rejects, or resolves
+`null` (refused: no Firestore handle, consent withdrawn, missing field or a
+failed `set()`), `_localSubmitFallback` commits locally so offline work is
+never lost. CASES
+then grades info-integration (`validateInfoIntegration`), CollabUI shows the
+feedback panel (`createIntegrationFeedback`: "Report check: 3 of 5 checked
+answers match" on a report graded against its answer key, a low score in a
+neutral colour, and each checked blank as matching, not matching or left
+empty from `_checkedBlanks`, graded by the same `CASES.gradeAnswerBlank`;
+never the expected answer), and `_finalizeTeamDraft` (app.js) overwrites the shared
+`teamDrafts` doc with the finalized text and scores — the "team truth" every
+teammate's completion summary reads.
+
+`proceedAfterWriting()` (app.js) advances to the next location, or —
+before completing — sends the team back to any skipped report
+(`_firstUnfinishedWritingLocation`, fail-open on degraded reads).
+
+## Completion and student-progress.html
+
+`showCompletion()` (app.js) flushes duration and phase logs, calls
+`trackScenarioCompletion`, ends LivingStory, appends the id to `localStorage
+marsvet-completed-scenarios`, clears the resume pointer, renders the completion
+stamp and a team-truth summary fetched from the shared docs (so non-recorders
+see the real submitted work, not their empty local copy), and offers "View the
+weekly leaderboard" (`student-progress.html?focus=leaderboard`) and "Start New
+Scenario" (`_exitToScenarios`, which re-applies the live-session gate).
+
+`ar-app/student-progress.html` is a standalone page with five tabs — Growth,
+Journey, Standings, Feedback, Research (`?tab=` deep-linkable;
+`?focus=leaderboard` opens Standings; `?scenario=` opens Journey):
+
+- **Grades and feedback** read Firestore `gradingDecisions`
+  `where('teamId','==', <marsvet-team blob teamId>)`, skip any doc without
+  `graded === true`, and map `grade` (a number out of 100, rendered as the
+  display string), `feedback` and `gradedAt` (student-progress.html).
+  Server-side, the `gradingDecisions` read is scoped through the team roster —
+  the same anchor the `/teams` rule trusts (the roster clause of the
+  `gradingDecisions` read rule in `firestore.rules`), pinned by
+  `tests/firestore-rules/student-reads-own-grades.test.mjs`. There is
+  deliberately no extra client-side "week finished" gate: a grade exists only
+  after the teacher graded. Competency bars keep computing from local evidence.
+- **Standings** — `LeaderboardSystem` / `LeaderboardUI` render a weekly-snapshot
+  view (`weeklySnapshot: true`, student-progress.html) so rankings do not
+  shuffle mid-grading. A student sees their own team and the two teams adjacent
+  to it (±1, `getAdjacentTeams`), the others pseudonymised; paper-arm students
+  get the same ±1 window from the class standings resolved by class name and
+  owning `teacherUid` from `marsvet-active-class-session`.
+- **Research** — links the T1/T2/T3 questionnaire waves
+  (`research-questionnaire.html?t=N`), with done-state from `localStorage
+  marsvet_questionnaire_done`.
+- **Paper-arm students** (`?paper=1` or a persisted PAPER condition): Growth,
+  Journey and Feedback are hidden and Research is the default tab.
+- Growth and Journey are computed from local evidence (`la_session_*` archives,
+  `marsvet-completed-scenarios`, words written).
+
+## Guest and demo
+
+**Guest** — declined consent, or "Continue as Guest" on the login page.
+`marsvet_guest_mode='true'` shuts off LA and FirebaseService writes everywhere,
+and `js/guest-mode.js` is consulted on every page including
+`scene-viewer.html`. `_isGuestSolo()` (app.js) makes the flow solo: Start
+needs only subject and role; `enterAfterTeamSetup` skips the live-session gate;
+the team channel is `noteam` so the writing and decision gates degrade open;
+the landing copy switches to guest wording (`refreshGuestLandingState`). Guests
+are excluded from roster placement, from the owning-teacher stamp
+(`_stampOwningTeacher` skips anonymous users) and from `_courseComplete`
+revision.
+
+**Demo** — `ar-app/demo.html`'s "Enter as a student" sets the per-tab flag
+`sessionStorage['marsvet-demo-mode']='1'` and opens `index.html`.
+`firebase-config.js` then `document.write`s `js/demo-mode.js`, which replaces
+the Firebase compat surface with a localStorage-backed stand-in (`__fakefs`,
+`js/demo-mode.js`), pre-passes the entry gates, puts a DEMO bar with an exit
+at the top of every page (in the page's flow, so it covers nothing), and seeds the class "Demo · HVAC & Refrigeration" (`C00`, track
+`hvac`, Week 1, 10 s deliberation) with eleven sample students already placed
+in three teams of four: `T001` "Team Demo" (code `MARS-DEMO`: the visitor's
+own account plus Students A–C on the roster, a sample captain and size four,
+so the visitor joins as a member with no size question and can pick any
+role), `T002` "Team Phoenix" and `T003` "Team Odyssey". The open demo carries no research arm (no pin, no
+team condition), so its Information, Deliberation and Leaderboard settings can
+be changed; the research controls sit behind the hub's research mode. A
+`DEMO_SEED_VERSION` in `js/demo-storage.js` empties an older open-demo
+namespace once, so returning browsers get the current sample data. In the app, `_isDemoMode()` (app.js) opens everything: the week
+is always 6, the live-session lobby and every session-window lock are bypassed,
+and `_mayBrowseScenarios` always allows the picker. Everything the demo stores
+sits in the tab's own localStorage namespace (`js/demo-storage.js`, prefix
+`demo-open:`, installed by `js/boot-watchdog.js` before the page's head
+scripts), which the exit link empties. Where a browser cannot set up the
+namespace, the demo writes the shared keys as before, and its residue is swept on
+exit or on the next real visit (`marsvet-demo-touched` →
+`MARSVET_clearDemoResidue`). "Enter as a teacher" also puts a class at work
+beside it, "Demo · Tourism & Hospitality" (four simulated teams in a running
+session, for the live dashboard; see 04-collab-realtime.md, Demo mode).
+
+The open demo's student entry (`installOpenDemoStudent` in `js/demo-mode.js`,
+only under the `demo-open:` namespace, never in the walkthrough or the camera
+demo) adds six things:
+- **Consent.** It passes the research consent form through the form's own
+  "I agree", in the demo's namespace, and Team Setup says so
+  (`app.consentStatus.demo`, `updateConsentManagementUI`).
+- **Week 0 follows the class's Information setting.** `window.
+  MARSVET_DEMO_FOLLOWS_CLASS_INFO` lets `_visibilityCondition` (app.js) and
+  scene-viewer.html skip the training rule ("everyone sees everything") when
+  the device has no arm; with no arm, `ConditionSystem.isAsymmetric()` /
+  `isSymmetric()` answer from `marsvet-class-info-mode` (a real arm always
+  wins, and `getCondition()` is untouched, so nothing records an arm).
+- **Simulated teammates.** When a station's `teamShares` record is watched,
+  `MARSVET_DEMO_ON_SHARE_WATCH` shares the other three roles of Team Demo about
+  15, 30 and 45 s later, as teammates' devices would. The visitor's roles come
+  from `window.app`, or on the AR page from `?role=` and `marsvet-team`; with
+  no known role nothing is simulated. A teammate never holds the visitor's
+  role (a share of it they made is taken back before the first snapshot) and
+  never rewrites a role already shared.
+- **A simulated Recorder at the decision point.** On the student pages it
+  watches Team Demo's `teamDecisions` records; about 5 s after a visitor who
+  is not the Recorder suggests an option (and not inside the decision's
+  discussion window), it writes the suggestion as the team's answer with
+  `submittedByRole: 'recorder'` and `demoSimulated: true`. The decision
+  system mirrors it as any Recorder's answer and says "Your Recorder
+  (simulated in the demo) confirmed your suggestion: B."
+- **One story for the visitor** (decisions 17 and 20 of review/REPORT.md, and
+  the user test of 2 Dec 2026; all behind the flag below): the Story Timeline
+  writes each shared piece under its role (in class the row is the role and a
+  tick, the piece being spoken), with a line saying so; the writing task is
+  the visitor's from the start in every role (`_demoVisitorWrites`), so the
+  demo note's button is no longer a takeover: "Go to the form" moves to the
+  form's first blank (`_demoGoToForm`); "What your team shared" above the form
+  lists the pieces in time order with what each teammate's role found in the
+  scene (`_renderDemoTeamShared`); the simulated teammates' shares
+  count in the visitor's teamwork score (`_trackDemoTeammateShares`); and
+  Scenario Complete lists the whole team and takes "Times you shared something"
+  and "Contributions" (pieces shared, reports sent, decisions taken part in)
+  from the run's own records (`_demoRunCounts`).
+- **Every class** (the report-form work of the same day): the station's
+  phase notices stop once its report is sent, from this device or a
+  teammate's (`_reportSentHere`, `_noteTeamReportSent` from the
+  pending-submission listener; the phases are logged as before), and
+  Scenario Complete closes with each station's report score from the team's
+  records ("You completed …. Report scores: Station 1: 21% · Station 2: 36%",
+  "Great work!" only when every report scored 80 % or more, the plain line
+  when no score can be read: `_renderClosingLine`) instead of "Great work,
+  {team}!" whatever the scores. The stamp counts stations and the scenario's
+  "new words", and its route has a stop per station (`routeSvg`,
+  js/ms-states.js).
+  The progress page says its numbers are a sample, and its leaderboard is an
+  example class, where a sample team is marked "(You)" only under the
+  visitor's own team name. Real classes run none of it.
+- **What the simulated team changes in the app** (`window.
+  MARSVET_DEMO_SIMULATED_TEAM`): Team Setup says "Members: 1/4 · 3 more are
+  simulated in this demo"; the writing task tells a visitor who is not the
+  Recorder that nobody else types, with a "Write it yourself" button (the same
+  takeover as `_unlockWriting`); and the review before sending counts the
+  simulated seats.
+- **After a report** ("Continue →", `proceedAfterWriting`) the next station
+  starts with its own sharing state in every class: `_advanceNarrativeToStation`
+  moves `RashomonNarrative` as Next and Previous do. Before that fix (decision
+  1 of `review/REPORT.md`) only the demo did; see `docs/px/STATION_SHARE_FAULT.md`.
+
+## PWA notes
+
+`ar-app/sw.js` precaches the whole student path — `index.html`, `app.js`,
+`scene-viewer.html`, `student-progress.html`, `student-login.html`,
+`research-questionnaire.html`, `paper-survey.html`, the split scenario bundles,
+the `js/` modules and `offline.html`. It serves navigations network-first with
+a timeout, falling back to the cache and then `offline.html`. `CACHE_NAME`
+(`sw.js`) is stamped with the git short-SHA at deploy by the hosting
+predeploy hook `node scripts/bump-version.mjs` (`firebase.json`). Hosting
+rewrites unmatched paths to `index.html`, which is why every page names its
+favicon explicitly.
+
+## Where state lives
+
+### Page memory — lost on any navigation, including the AR round-trip
+
+`window.app` fields: `currentScenario`, `currentLocationIndex`, `currentRole`,
+`teamId` / `teamName` / `teamCode` / `teamVerified` / `isCaptain`,
+`_liveSession`, `_inLiveScenario`, `_liveClassId`, `_revisionMode`,
+`_roleClaims`, `_submittedLocations`, `_writerUnlocked`, and all listeners. The
+AR handoff is a real navigation, so anything that must survive it is mirrored
+to localStorage.
+
+### sessionStorage (per tab)
+
+| Key | Written by | Meaning |
+|---|---|---|
+| `marsvet-entered` | login page / gate / demo | passed the student login gate in the current tab |
+| `isGuest` | `student-login.html` guest button | guest entry marker; nothing reads it (the app uses `ConsentManager.isGuestMode()`) |
+| `marsvet-demo-mode` | `demo.html` | per-tab demo flag; drives `demo-mode.js` injection |
+| `marsvet-teacher-entered` | demo bootstrap | passes the hub gate in demo |
+
+### localStorage (per device/browser)
+
+| Group | Keys |
+|---|---|
+| Identity & consent | `marsvet_research_consent`, `marsvet_guest_mode`, `marsvet-student-id`, `marsvet-participant-id`, `marsvet_pseudonymised_ids`, `marsvet-owner-uid`, `mars-vet:tour-seen-v1` |
+| Team & class | `marsvet-team`, `marsvet-team-name`, `marsvet-active-class-session`, `marsvet-condition`, `marsvet-condition-assignments`, `marsvet-current-week`, `marsvet-deliberation-seconds`, `marsvet-class-info-mode` (the specialization lives inside the `marsvet-team` blob; nothing writes a `marsvet-specialization` key) |
+| Session clocks & locks | `marsvet-live-cache`, `marsvet-live-session-ended`, `marsvet-local-session-window`, `marsvet-session-timer`, `marsvet-station-clock` |
+| Progress & work | `marsvet-active-scenario`, `marsvet-completed-scenarios`, `marsvet-responses`, `marsvet:findings:<key>`, `mvet:tapped:<locationKey>`, `la_session_*`, `marsvet_questionnaire_done` |
+| Prefs & ops | `marsvet_language`, `marsvet-font-scale`, `marsvet-disable-gate`, `marsvet-debug` |
+| Offline queues | `marsvet-erasure-queue`, `marsvet-fb-offline-queue`, `marsvet_questionnaire_queue`, `marsvet-paper-micro-surveys` |
+| Demo | `__fakefs`, `marsvet-demo-touched` |
+
+### Firestore (project `ar-vet`; rules in `firestore.rules`)
+
+| Collection / doc id | Student-side use |
+|---|---|
+| `students/{uid}` | own profile; `teacherUids` arrayUnion stamp |
+| `deletedStudents/{uid}` | own tombstone read (removed account) |
+| `teachers/{uid}` | gate read (activated teacher) |
+| `classSessions` | live-session gate (auth read) |
+| `teams` | roster-scoped read; membership-field writes only |
+| `roleRotationHistory/{teamId}_w{N}` | role claims |
+| `teamDrafts/{channel}__{scenario}__loc{N}` | live draft mirror + finalized team truth |
+| `teamDecisions/{teamId}__{scenario}__{dpId}` | suggestions + official answer |
+| `teamShares/{teamId}_{scenario}_loc{N}` | perspective shares |
+| `pendingSubmissions/{teamId}__{scenario}__loc{N}` | 30 s transactional submit window |
+| `writingSubmissions`, `sessions`, `events` | analytics, stamped with `teacherUid` for teacher-scoped reads |
+| `gradingDecisions` | roster-scoped student read of grade + feedback |
+| `help-requests` | student "Need help?" notes |
+| `conditions` | create-only from students |
+| `pseudonymised_ids` | mapping persistence at consent |
+| `deletionRequests` | erasure requests (processed by `scripts/process-deletion-requests.mjs`) |
+| `teacherClasses` | week-unlock reads |
+| `subjects`, `customScenarios`, `customScenes` | teacher-authored content reads |
+
+---
+
+[← Architecture index](../ARCHITECTURE.md) · [Firestore data model](../DATA_MODEL.md)

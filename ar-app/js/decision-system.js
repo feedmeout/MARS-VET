@@ -1,0 +1,2520 @@
+/**
+ * MARS-VET Decision Point System
+ * Complete decision points for HVAC Week 1 - 2 stations
+ * 6 decision points total (3 per station)
+ */
+
+// The default discuss window, in seconds. A class may set its own (hub
+// Settings, "Deliberation time before group decisions"), which
+// resolveDiscussionWindowSeconds() reads at each fresh decision; the default is the
+// value whenever there is none or it is unusable, and always on a device that
+// carries a research arm. The window resolved for a decision is the one source
+// for that decision: the countdown seeds from it, the resume path counts down
+// from what is left of it and never past it, and the analytics "time spent
+// discussing" is measured against it.
+const DISCUSSION_WINDOW_SECONDS = 30;
+// The range a class setting may take: the hub's select offers exactly the
+// two bounds below and firestore.rules refuses anything outside them.
+const DISCUSSION_WINDOW_MIN_SECONDS = 10;
+const DISCUSSION_WINDOW_MAX_SECONDS = 60;
+
+class DecisionSystem {
+    constructor() {
+        this.language = 'en';
+        this.currentDecision = null;
+        this.decisionHistory = [];
+        this.isActive = false;
+        this.discussionTimer = null;
+        this.discussionTime = DISCUSSION_WINDOW_SECONDS;
+        // The window in force for the current decision (see
+        // resolveDiscussionWindowSeconds); set again by each fresh trigger.
+        this.discussionWindowSeconds = DISCUSSION_WINDOW_SECONDS;
+        this.teamSize = 3;
+        this.locationIndex = null; // set by the viewer so per-location analytics can attribute votes
+
+        // RECORDER GATE: only the Recorder submits the official team answer
+        // (mirrors the collaborative-writing gate in app.js). The host page
+        // supplies the student's role + team context; without them the gate
+        // stays open so solo/guest/legacy flows are never blocked.
+        this.currentRole = null;        // the student's fixed team role
+        this.submitUnlocked = false;    // manual no-Recorder fallback (session-scoped)
+        this.teamId = null;             // shared team-answer context (setTeamContext)
+        this.scenarioId = null;
+        // DISCUSS HOLD (Minor 6): in team mode the SUBMITTER (Recorder or the
+        // unlocked fallback) is held to the same discussion window as
+        // everyone else — the official submit stays disabled until the timer
+        // reaches 0 or every teammate's suggestion is in.
+        this._discussHold = false;
+        // No-Recorder fallback gating (Minor 7): true/false once the weekly
+        // claims doc resolves, null = unknown (fail open).
+        this._recorderClaimed = null;
+        this._recorderClaimChecked = false;
+        this._teamDecisionUnsub = null; // live subscription to the shared team answer
+        this._remoteSuggestions = {};   // teammates' advisory picks {role: optionId}
+        this._suggestionSelection = null; // the student's advisory pick (optionId)
+        this._dismissActiveConfirm = null; // cancels an OPEN confirm dialog (remote-answer race)
+
+        // RESEARCH ENHANCEMENT: Voting and consensus tracking
+        this.votingEnabled = true;
+        this.currentVotes = {}; // {role: optionId}
+        this.votingStartTime = null;
+        this.discussionStartTime = null;
+
+        // Complete decision points for HVAC Week 1 - 2 stations
+        this.decisionPoints = {
+            // ========== LOCATION 1: WALK-IN COOLER (2 decisions) ==========
+
+            'dp1': {
+                id: 'dp1',
+                locationId: 'walk_in_cooler',
+                trigger: 'after_initial_inspection',
+                type: 'diagnostic',
+                question: {
+                    en: "You've noticed ice on the evaporator coils and the temperature is 6°C (target: 2-4°C). What do you check first?",
+                    el: "Παρατηρήσατε πάγο στα πηνία εξατμιστή και η θερμοκρασία είναι 6°C (στόχος: 2-4°C). Τι ελέγχετε πρώτα;"
+                },
+                discussionPrompt: {
+                    en: "Discuss: What could cause BOTH ice buildup AND high temperature? Think about the refrigeration cycle.",
+                    el: "Συζητήστε: Τι θα μπορούσε να προκαλέσει ΚΑΙ συσσώρευση πάγου ΚΑΙ υψηλή θερμοκρασία;"
+                },
+                options: [
+                    {
+                        id: 'opt1',
+                        text: {
+                            en: "Check the door gasket for wear or gaps",
+                            el: "Ελέγξτε το λάστιχο πόρτας για φθορά ή κενά"
+                        },
+                        consequence: 'reveals_gasket_first',
+                        npcResponse: {
+                            en: "Excellent thinking! A worn door gasket is the most likely culprit here. Warm, humid air entering through gaps causes moisture to freeze on the cold coils, while also raising the overall temperature. Let's inspect it - look at the bottom edge especially.",
+                            el: "Εξαιρετική σκέψη! Ένα φθαρμένο λάστιχο πόρτας είναι πιθανότατα ο ένοχος εδώ. Ο θερμός, υγρός αέρας που εισέρχεται μέσω κενών προκαλεί την υγρασία να παγώσει στα κρύα πηνία, ενώ επίσης αυξάνει τη συνολική θερμοκρασία."
+                        },
+                        points: 10,
+                        isOptimal: true
+                    },
+                    {
+                        id: 'opt2',
+                        text: {
+                            en: "Check the thermostat settings",
+                            el: "Ελέγξτε τις ρυθμίσεις του θερμοστάτη"
+                        },
+                        consequence: 'reveals_thermostat_first',
+                        npcResponse: {
+                            en: "That's a reasonable place to start. The thermostat shows it's set correctly to 3°C. Since the setting is fine but temperature is high, we need to look elsewhere. Think about what else could let warm air enter the system.",
+                            el: "Αυτό είναι λογικό σημείο για να ξεκινήσετε. Ο θερμοστάτης δείχνει ότι είναι ρυθμισμένος σωστά στους 3°C. Αφού η ρύθμιση είναι σωστή αλλά η θερμοκρασία είναι υψηλή, πρέπει να κοιτάξουμε αλλού."
+                        },
+                        points: 5,
+                        isOptimal: false
+                    },
+                    {
+                        id: 'opt3',
+                        text: {
+                            en: "Check if the defrost cycle is working",
+                            el: "Ελέγξτε αν ο κύκλος απόψυξης λειτουργεί"
+                        },
+                        consequence: 'reveals_defrost_first',
+                        npcResponse: {
+                            en: "Interesting thought, but here's the puzzle: if the defrost cycle was the ONLY problem, we'd expect low temperature with ice - not high temperature. The ice combined with high temp suggests warm air infiltration from somewhere. Where might that warm air be entering?",
+                            el: "Ενδιαφέρουσα σκέψη, αλλά ιδού το παζλ: αν ο κύκλος απόψυξης ήταν το ΜΟΝΟ πρόβλημα, θα περιμέναμε χαμηλή θερμοκρασία με πάγο - όχι υψηλή. Ο πάγος σε συνδυασμό με υψηλή θερμοκρασία υποδηλώνει διείσδυση θερμού αέρα."
+                        },
+                        points: 5,
+                        isOptimal: false
+                    },
+                    {
+                        id: 'opt4',
+                        text: {
+                            en: "Call for backup - this looks serious",
+                            el: "Καλέστε για ενίσχυση - αυτό φαίνεται σοβαρό"
+                        },
+                        consequence: 'premature_escalation',
+                        npcResponse: {
+                            en: "Hold on - let's not escalate yet. These are common symptoms with a straightforward diagnosis. A professional technician should be able to identify the cause before calling for help. What basic inspection can we do right now?",
+                            el: "Περιμένετε - ας μην κλιμακώσουμε ακόμα. Αυτά είναι κοινά συμπτώματα με απλή διάγνωση. Ένας επαγγελματίας τεχνικός πρέπει να μπορεί να εντοπίσει την αιτία πριν καλέσει βοήθεια."
+                        },
+                        points: 0,
+                        isOptimal: false
+                    }
+                ]
+            },
+
+            'dp2': {
+                id: 'dp2',
+                locationId: 'walk_in_cooler',
+                trigger: 'customer_communication',
+                type: 'communication',
+                question: {
+                    en: "Restaurant manager Nikos asks: 'How serious is this? Can we keep using the cooler during lunch service?' How do you respond?",
+                    el: "Ο διευθυντής Νίκος ρωτά: 'Πόσο σοβαρό είναι αυτό; Μπορούμε να συνεχίσουμε να χρησιμοποιούμε το ψυγείο κατά τη διάρκεια του γεύματος;' Πώς απαντάτε;"
+                },
+                discussionPrompt: {
+                    en: "Consider: How do you balance honesty about the issue with not causing unnecessary alarm? What does the manager need to know?",
+                    el: "Σκεφτείτε: Πώς εξισορροπείτε την ειλικρίνεια με το να μην προκαλέσετε περιττό συναγερμό; Τι πρέπει να γνωρίζει ο διευθυντής;"
+                },
+                options: [
+                    {
+                        id: 'opt1',
+                        text: {
+                            en: "Explain clearly: 'Temperature is above safe range but manageable short-term. We'll fix the gasket issue today.'",
+                            el: "Εξηγήστε καθαρά: 'Η θερμοκρασία είναι πάνω από το ασφαλές εύρος αλλά διαχειρίσιμη βραχυπρόθεσμα. Θα διορθώσουμε το πρόβλημα σήμερα.'"
+                        },
+                        consequence: 'professional_communication',
+                        npcResponse: {
+                            en: "Perfect response! You acknowledged the concern honestly, provided context about the timeline, and gave a clear plan. That's professional communication that builds trust. The manager knows what to expect without panicking.",
+                            el: "Τέλεια απάντηση! Αναγνωρίσατε την ανησυχία ειλικρινά, παρείχατε πλαίσιο για το χρονοδιάγραμμα, και δώσατε ένα σαφές σχέδιο. Αυτή είναι επαγγελματική επικοινωνία που χτίζει εμπιστοσύνη."
+                        },
+                        points: 10,
+                        isOptimal: true
+                    },
+                    {
+                        id: 'opt2',
+                        text: {
+                            en: "Downplay it: 'It's nothing major, just keep using it normally.'",
+                            el: "Υποβαθμίστε το: 'Δεν είναι τίποτα σοβαρό, συνεχίστε να το χρησιμοποιείτε κανονικά.'"
+                        },
+                        consequence: 'unprofessional_downplay',
+                        npcResponse: {
+                            en: "I understand wanting to avoid alarm, but this approach can backfire. If food spoils or an inspector visits, the customer loses trust in us. Always be honest while staying calm. Can you give a more accurate assessment?",
+                            el: "Καταλαβαίνω ότι θέλετε να αποφύγετε τον συναγερμό, αλλά αυτή η προσέγγιση μπορεί να αντεπιστρέψει. Αν τα τρόφιμα χαλάσουν ή έρθει επιθεωρητής, ο πελάτης χάνει την εμπιστοσύνη. Να είστε πάντα ειλικρινείς."
+                        },
+                        points: 2,
+                        isOptimal: false
+                    },
+                    {
+                        id: 'opt3',
+                        text: {
+                            en: "Use technical jargon: 'The evaporator is experiencing thermal load issues due to gasket degradation affecting the subcooling.'",
+                            el: "Χρησιμοποιήστε τεχνική ορολογία: 'Ο εξατμιστής αντιμετωπίζει προβλήματα θερμικού φορτίου λόγω υποβάθμισης λάστιχου που επηρεάζει την υποψύξη.'"
+                        },
+                        consequence: 'poor_communication',
+                        npcResponse: {
+                            en: "While technically accurate, that went right over his head - did you see his expression? Effective communication means explaining technical issues in terms the customer can understand and act on. Try again in plain language.",
+                            el: "Αν και τεχνικά ακριβές, αυτό πέρασε ακριβώς πάνω από το κεφάλι του - είδατε την έκφρασή του; Αποτελεσματική επικοινωνία σημαίνει να εξηγείτε τεχνικά ζητήματα με όρους που ο πελάτης μπορεί να καταλάβει."
+                        },
+                        points: 3,
+                        isOptimal: false
+                    },
+                    {
+                        id: 'opt4',
+                        text: {
+                            en: "Alarm them: 'You need to throw out all the food immediately! This is a major health hazard!'",
+                            el: "Τρομάξτε τους: 'Πρέπει να πετάξετε όλα τα τρόφιμα αμέσως! Αυτός είναι μεγάλος κίνδυνος για την υγεία!'"
+                        },
+                        consequence: 'unnecessary_alarm',
+                        npcResponse: {
+                            en: "That's an overreaction that will damage our relationship with the customer. While food safety is important, 6°C for a short period doesn't require throwing everything away. We need measured, professional responses that match the actual risk.",
+                            el: "Αυτή είναι υπερβολική αντίδραση που θα βλάψει τη σχέση μας με τον πελάτη. Αν και η ασφάλεια τροφίμων είναι σημαντική, οι 6°C για μικρό διάστημα δεν απαιτούν να πετάξουμε τα πάντα."
+                        },
+                        points: 1,
+                        isOptimal: false
+                    }
+                ]
+            },
+
+            // ========== LOCATION 2: CONDENSER UNIT (2 decisions) ==========
+
+            'dp3': {
+                id: 'dp3',
+                locationId: 'condenser_unit',
+                trigger: 'after_condenser_inspection',
+                type: 'diagnostic',
+                question: {
+                    en: "The condenser coils are dirty and high-pressure reading is 22 bar (normal: 16-18 bar). What's the correct diagnosis?",
+                    el: "Τα πηνία συμπυκνωτή είναι βρώμικα και η ένδειξη υψηλής πίεσης είναι 22 bar (κανονικό: 16-18 bar). Ποια είναι η σωστή διάγνωση;"
+                },
+                discussionPrompt: {
+                    en: "Think about: How do dirty coils affect heat rejection? What happens to system pressure when heat can't escape?",
+                    el: "Σκεφτείτε: Πώς επηρεάζουν τα βρώμικα πηνία την απόρριψη θερμότητας; Τι συμβαίνει στην πίεση όταν η θερμότητα δεν μπορεί να διαφύγει;"
+                },
+                options: [
+                    {
+                        id: 'opt1',
+                        text: {
+                            en: "Dirty coils are reducing heat rejection, causing high head pressure and making the compressor work harder",
+                            el: "Τα βρώμικα πηνία μειώνουν την απόρριψη θερμότητας, προκαλώντας υψηλή πίεση και κάνοντας τον συμπιεστή να δουλεύει σκληρότερα"
+                        },
+                        consequence: 'correct_diagnosis',
+                        npcResponse: {
+                            en: "Exactly right! You've connected the dots: dirt blocks airflow → heat can't escape → pressure rises → compressor struggles → less cooling capacity → higher temperatures inside. This is textbook refrigeration troubleshooting. Cleaning the coils is our immediate action.",
+                            el: "Ακριβώς σωστό! Συνδέσατε τις τελείες: βρωμιά μπλοκάρει ροή αέρα → θερμότητα δεν διαφεύγει → πίεση αυξάνεται → συμπιεστής δυσκολεύεται → λιγότερη ψυκτική ικανότητα → υψηλότερες θερμοκρασίες μέσα."
+                        },
+                        points: 10,
+                        isOptimal: true
+                    },
+                    {
+                        id: 'opt2',
+                        text: {
+                            en: "The compressor is failing and needs to be replaced",
+                            el: "Ο συμπιεστής αποτυγχάνει και πρέπει να αντικατασταθεί"
+                        },
+                        consequence: 'misdiagnosis_compressor',
+                        npcResponse: {
+                            en: "Careful with that diagnosis - replacing a compressor is expensive! The compressor sounds labored because it's fighting against the high pressure, not because it's failing. Always rule out simpler causes first. What could we do to test if the compressor is actually the problem?",
+                            el: "Προσοχή με αυτή τη διάγνωση - η αντικατάσταση συμπιεστή είναι ακριβή! Ο συμπιεστής ακούγεται βεβαρημένος επειδή παλεύει ενάντια στην υψηλή πίεση, όχι επειδή αποτυγχάνει. Πάντα αποκλείστε πρώτα απλούστερες αιτίες."
+                        },
+                        points: 3,
+                        isOptimal: false
+                    },
+                    {
+                        id: 'opt3',
+                        text: {
+                            en: "The system is overcharged with refrigerant",
+                            el: "Το σύστημα έχει υπερφορτωθεί με ψυκτικό"
+                        },
+                        consequence: 'misdiagnosis_overcharge',
+                        npcResponse: {
+                            en: "That's a possibility with high pressure, but look at the evidence: we have visible dirt on the coils and debris blocking airflow. Before suspecting refrigerant charge, we should address the obvious maintenance issue. Clean the coils first, then reassess.",
+                            el: "Αυτή είναι μια πιθανότητα με υψηλή πίεση, αλλά κοιτάξτε τα στοιχεία: έχουμε ορατή βρωμιά στα πηνία και υπολείμματα που μπλοκάρουν τη ροή αέρα. Πριν υποπτευτούμε τη φόρτιση ψυκτικού, πρέπει να αντιμετωπίσουμε το προφανές πρόβλημα συντήρησης."
+                        },
+                        points: 4,
+                        isOptimal: false
+                    },
+                    {
+                        id: 'opt4',
+                        text: {
+                            en: "The fan motor is broken",
+                            el: "Ο κινητήρας ανεμιστήρα είναι χαλασμένος"
+                        },
+                        consequence: 'misdiagnosis_fan',
+                        npcResponse: {
+                            en: "Look again - the fan is actually running normally. The problem isn't the fan motor, it's what the fan is trying to cool: dirty coils can't reject heat efficiently even with normal airflow. What maintenance action would help?",
+                            el: "Κοιτάξτε ξανά - ο ανεμιστήρας λειτουργεί κανονικά. Το πρόβλημα δεν είναι ο κινητήρας, είναι αυτό που ο ανεμιστήρας προσπαθεί να ψύξει: τα βρώμικα πηνία δεν μπορούν να απορρίψουν θερμότητα αποτελεσματικά."
+                        },
+                        points: 2,
+                        isOptimal: false
+                    }
+                ]
+            },
+
+            'dp4': {
+                id: 'dp4',
+                locationId: 'condenser_unit',
+                trigger: 'cleaning_decision',
+                type: 'procedural',
+                question: {
+                    en: "You need to clean the condenser coils. What's the proper procedure?",
+                    el: "Πρέπει να καθαρίσετε τα πηνία συμπυκνωτή. Ποια είναι η σωστή διαδικασία;"
+                },
+                discussionPrompt: {
+                    en: "Consider safety and effectiveness: What order of steps makes sense? What could go wrong if you skip steps?",
+                    el: "Σκεφτείτε ασφάλεια και αποτελεσματικότητα: Ποια σειρά βημάτων έχει νόημα; Τι θα μπορούσε να πάει στραβά αν παραλείψετε βήματα;"
+                },
+                options: [
+                    {
+                        id: 'opt1',
+                        text: {
+                            en: "Turn off power, remove debris, apply coil cleaner, rinse with water, let dry, restore power",
+                            el: "Κλείστε ρεύμα, αφαιρέστε υπολείμματα, εφαρμόστε καθαριστικό, ξεπλύνετε με νερό, αφήστε να στεγνώσει, επαναφέρετε ρεύμα"
+                        },
+                        consequence: 'correct_procedure',
+                        npcResponse: {
+                            en: "Perfect procedure! You've covered all the essential steps: safety first (power off), then mechanical removal, chemical cleaning, rinsing, drying, and safe restart. Following this order prevents damage and ensures thorough cleaning.",
+                            el: "Τέλεια διαδικασία! Καλύψατε όλα τα βασικά βήματα: πρώτα ασφάλεια (κλείσιμο ρεύματος), μετά μηχανική αφαίρεση, χημικός καθαρισμός, ξέπλυμα, στέγνωμα, και ασφαλής επανεκκίνηση."
+                        },
+                        points: 10,
+                        isOptimal: true
+                    },
+                    {
+                        id: 'opt2',
+                        text: {
+                            en: "Just spray water on the coils while the unit is running",
+                            el: "Απλά ψεκάστε νερό στα πηνία ενώ η μονάδα λειτουργεί"
+                        },
+                        consequence: 'unsafe_procedure',
+                        npcResponse: {
+                            en: "That's dangerous! Water and running electrical equipment don't mix - you risk electrocution. Also, water alone won't remove oil and grease buildup. Always turn off power first, and use proper coil cleaner for effective cleaning.",
+                            el: "Αυτό είναι επικίνδυνο! Το νερό και ο ηλεκτρικός εξοπλισμός σε λειτουργία δεν ταιριάζουν - κινδυνεύετε από ηλεκτροπληξία. Επίσης, το νερό μόνο του δεν αφαιρεί λάδι και γράσο. Πάντα κλείστε πρώτα το ρεύμα."
+                        },
+                        points: 0,
+                        isOptimal: false
+                    },
+                    {
+                        id: 'opt3',
+                        text: {
+                            en: "Use high-pressure washer to blast the dirt off quickly",
+                            el: "Χρησιμοποιήστε πιστόλι υψηλής πίεσης για να διώξετε τη βρωμιά γρήγορα"
+                        },
+                        consequence: 'damaging_procedure',
+                        npcResponse: {
+                            en: "High pressure can damage the delicate aluminum fins on the coils - they'll bend and block airflow even worse than the dirt! Use a garden hose with moderate pressure, not a pressure washer. What's the proper tool for this job?",
+                            el: "Η υψηλή πίεση μπορεί να καταστρέψει τα λεπτά πτερύγια αλουμινίου στα πηνία - θα λυγίσουν και θα μπλοκάρουν τη ροή αέρα χειρότερα από τη βρωμιά! Χρησιμοποιήστε λάστιχο κήπου με μέτρια πίεση."
+                        },
+                        points: 2,
+                        isOptimal: false
+                    },
+                    {
+                        id: 'opt4',
+                        text: {
+                            en: "Skip cleaning and just add more refrigerant",
+                            el: "Παραλείψτε τον καθαρισμό και απλά προσθέστε περισσότερο ψυκτικό"
+                        },
+                        consequence: 'wrong_solution',
+                        npcResponse: {
+                            en: "That would make things worse! Adding refrigerant to a system with dirty coils just increases pressure further without fixing the root cause. Always address the actual problem - dirty coils need cleaning, not more refrigerant.",
+                            el: "Αυτό θα έκανε τα πράγματα χειρότερα! Η προσθήκη ψυκτικού σε σύστημα με βρώμικα πηνία απλά αυξάνει την πίεση περαιτέρω χωρίς να διορθώνει τη βασική αιτία. Πάντα αντιμετωπίστε το πραγματικό πρόβλημα."
+                        },
+                        points: 0,
+                        isOptimal: false
+                    }
+                ]
+            },
+
+            // ========== STATION 2 CONTINUED: CUSTOMER COMMUNICATION (2 decisions) ==========
+
+            'dp5': {
+                id: 'dp5',
+                locationId: 'condenser_unit',
+                trigger: 'customer_explanation',
+                type: 'communication',
+                question: {
+                    en: "Owner Elena asks: 'I want to understand what caused this problem. Can you explain it to me?' How do you explain the technical issues to a non-technical customer?",
+                    el: "Η ιδιοκτήτρια Έλενα ρωτά: 'Θέλω να καταλάβω τι προκάλεσε αυτό το πρόβλημα. Μπορείτε να μου το εξηγήσετε;' Πώς εξηγείτε τα τεχνικά ζητήματα σε μη τεχνικό πελάτη;"
+                },
+                discussionPrompt: {
+                    en: "How do you translate technical concepts into everyday language while still being accurate?",
+                    el: "Πώς μεταφράζετε τεχνικές έννοιες σε καθημερινή γλώσσα ενώ παραμένετε ακριβείς;"
+                },
+                options: [
+                    {
+                        id: 'opt1',
+                        text: {
+                            en: "Use an analogy: 'Think of it like a car radiator - when it gets dusty, the engine runs hot. Same principle with your cooler.'",
+                            el: "Χρησιμοποιήστε αναλογία: 'Σκεφτείτε το σαν ψυγείο αυτοκινήτου - όταν σκονίζεται, ο κινητήρας ζεσταίνεται. Ίδια αρχή με τον ψύκτη σας.'"
+                        },
+                        consequence: 'excellent_explanation',
+                        npcResponse: {
+                            en: "That's excellent customer communication! Using a familiar analogy helps the customer understand without overwhelming them with jargon. She's nodding - she gets it. Now she can make informed decisions about maintenance.",
+                            el: "Αυτή είναι εξαιρετική επικοινωνία με πελάτη! Η χρήση οικείας αναλογίας βοηθά τον πελάτη να κατανοήσει χωρίς να τον κατακλύζετε με ορολογία. Κουνάει το κεφάλι - κατάλαβε. Τώρα μπορεί να πάρει ενημερωμένες αποφάσεις."
+                        },
+                        points: 10,
+                        isOptimal: true
+                    },
+                    {
+                        id: 'opt2',
+                        text: {
+                            en: "Use full technical terms: 'The subcooling was insufficient due to condenser fouling affecting the heat rejection coefficient.'",
+                            el: "Χρησιμοποιήστε πλήρεις τεχνικούς όρους: 'Η υποψύξη ήταν ανεπαρκής λόγω ρύπανσης συμπυκνωτή που επηρέασε τον συντελεστή απόρριψης θερμότητας.'"
+                        },
+                        consequence: 'confusing_explanation',
+                        npcResponse: {
+                            en: "Look at her face - she's completely lost. Technical accuracy is important in reports, but with customers, clarity matters more. Can you try explaining the same thing in words she'd use at home?",
+                            el: "Κοιτάξτε το πρόσωπό της - χάθηκε εντελώς. Η τεχνική ακρίβεια είναι σημαντική στις αναφορές, αλλά με τους πελάτες, η σαφήνεια μετράει περισσότερο. Μπορείτε να εξηγήσετε το ίδιο πράγμα με λέξεις που θα χρησιμοποιούσε στο σπίτι;"
+                        },
+                        points: 3,
+                        isOptimal: false
+                    },
+                    {
+                        id: 'opt3',
+                        text: {
+                            en: "Oversimplify: 'It just needed cleaning, no big deal.'",
+                            el: "Υπεραπλοποιήστε: 'Απλά χρειαζόταν καθάρισμα, τίποτα σοβαρό.'"
+                        },
+                        consequence: 'dismissive_explanation',
+                        npcResponse: {
+                            en: "That's too vague and dismissive. She needs to understand enough to value the maintenance work and make decisions about future service. Can you give her a bit more context about why the cleaning matters?",
+                            el: "Αυτό είναι πολύ ασαφές και απορριπτικό. Χρειάζεται να καταλάβει αρκετά ώστε να εκτιμήσει τη συντήρηση και να πάρει αποφάσεις για μελλοντική υπηρεσία. Μπορείτε να της δώσετε λίγο περισσότερο πλαίσιο;"
+                        },
+                        points: 3,
+                        isOptimal: false
+                    },
+                    {
+                        id: 'opt4',
+                        text: {
+                            en: "Blame the customer: 'Well, someone should have been cleaning the outdoor unit regularly.'",
+                            el: "Κατηγορήστε τον πελάτη: 'Λοιπόν, κάποιος έπρεπε να καθάριζε την εξωτερική μονάδα τακτικά.'"
+                        },
+                        consequence: 'unprofessional_blame',
+                        npcResponse: {
+                            en: "Never blame the customer! Even if maintenance was neglected, our job is to help them understand what's needed going forward, not to make them feel guilty. How could you frame this constructively?",
+                            el: "Ποτέ μην κατηγορείτε τον πελάτη! Ακόμα κι αν η συντήρηση παραμελήθηκε, η δουλειά μας είναι να τους βοηθήσουμε να κατανοήσουν τι χρειάζεται στο μέλλον, όχι να τους κάνουμε να νιώσουν ένοχοι."
+                        },
+                        points: 0,
+                        isOptimal: false
+                    }
+                ]
+            },
+
+            'dp6': {
+                id: 'dp6',
+                locationId: 'condenser_unit',
+                trigger: 'maintenance_recommendation',
+                type: 'professional_judgment',
+                question: {
+                    en: "Elena asks: 'What maintenance schedule do you recommend to prevent these problems in the future?' What do you suggest?",
+                    el: "Η Έλενα ρωτά: 'Τι πρόγραμμα συντήρησης προτείνετε για να αποφύγουμε αυτά τα προβλήματα στο μέλλον;' Τι προτείνετε;"
+                },
+                discussionPrompt: {
+                    en: "Balance proper maintenance with practical costs. Consider: What's industry standard for a restaurant? What are the trade-offs?",
+                    el: "Εξισορροπήστε τη σωστή συντήρηση με τα πρακτικά κόστη. Σκεφτείτε: Ποιο είναι το πρότυπο του κλάδου για εστιατόριο; Ποιοι είναι οι συμβιβασμοί;"
+                },
+                options: [
+                    {
+                        id: 'opt1',
+                        text: {
+                            en: "Quarterly maintenance with annual deep cleaning - industry standard for commercial kitchens",
+                            el: "Τριμηνιαία συντήρηση με ετήσιο βαθύ καθαρισμό - πρότυπο κλάδου για εμπορικές κουζίνες"
+                        },
+                        consequence: 'appropriate_recommendation',
+                        npcResponse: {
+                            en: "That's the professional recommendation for a busy restaurant. Quarterly visits catch problems early, and annual deep cleaning maintains efficiency. You've balanced proper care with reasonable costs - that's what builds long-term customer relationships.",
+                            el: "Αυτή είναι η επαγγελματική σύσταση για ένα πολυάσχολο εστιατόριο. Οι τριμηνιαίες επισκέψεις εντοπίζουν προβλήματα νωρίς, και ο ετήσιος βαθύς καθαρισμός διατηρεί την απόδοση. Εξισορροπήσατε τη σωστή φροντίδα με λογικά κόστη."
+                        },
+                        points: 10,
+                        isOptimal: true
+                    },
+                    {
+                        id: 'opt2',
+                        text: {
+                            en: "Monthly maintenance visits for maximum protection",
+                            el: "Μηνιαίες επισκέψεις συντήρησης για μέγιστη προστασία"
+                        },
+                        consequence: 'overselling',
+                        npcResponse: {
+                            en: "Monthly visits would be excessive for this equipment and might look like overselling. For a typical commercial cooler, quarterly is industry standard and cost-effective. We want to build trust, not pad our service tickets.",
+                            el: "Οι μηνιαίες επισκέψεις θα ήταν υπερβολικές για αυτόν τον εξοπλισμό και μπορεί να φαίνονται σαν υπερπώληση. Για τυπικό εμπορικό ψύκτη, το τρίμηνο είναι πρότυπο κλάδου και οικονομικά αποδοτικό."
+                        },
+                        points: 4,
+                        isOptimal: false
+                    },
+                    {
+                        id: 'opt3',
+                        text: {
+                            en: "Annual service only - call us if there's a problem",
+                            el: "Μόνο ετήσια υπηρεσία - καλέστε μας αν υπάρχει πρόβλημα"
+                        },
+                        consequence: 'insufficient_maintenance',
+                        npcResponse: {
+                            en: "Annual-only is risky for commercial equipment used daily. Problems like today's would go unnoticed, potentially causing food safety issues or expensive emergency repairs. We want to prevent problems, not just react to them.",
+                            el: "Η μόνο ετήσια υπηρεσία είναι επικίνδυνη για εμπορικό εξοπλισμό που χρησιμοποιείται καθημερινά. Προβλήματα όπως τα σημερινά θα περνούσαν απαρατήρητα, πιθανώς προκαλώντας ζητήματα ασφάλειας τροφίμων ή ακριβές επείγουσες επισκευές."
+                        },
+                        points: 3,
+                        isOptimal: false
+                    },
+                    {
+                        id: 'opt4',
+                        text: {
+                            en: "No scheduled maintenance needed - modern equipment takes care of itself",
+                            el: "Δεν χρειάζεται προγραμματισμένη συντήρηση - ο σύγχρονος εξοπλισμός φροντίζει τον εαυτό του"
+                        },
+                        consequence: 'negligent_advice',
+                        npcResponse: {
+                            en: "That's not true and could be seen as negligent advice. All mechanical equipment needs maintenance. What we just fixed today is exactly what happens when maintenance is skipped. Professional technicians always recommend appropriate preventive care.",
+                            el: "Αυτό δεν είναι αλήθεια και θα μπορούσε να θεωρηθεί αμελής συμβουλή. Όλος ο μηχανικός εξοπλισμός χρειάζεται συντήρηση. Αυτό που μόλις διορθώσαμε σήμερα είναι ακριβώς αυτό που συμβαίνει όταν παραλείπεται η συντήρηση."
+                        },
+                        points: 0,
+                        isOptimal: false
+                    }
+                ]
+            }
+        };
+
+        // DOM elements
+        this.container = null;
+        this.questionElement = null;
+        this.optionsElement = null;
+        this.timerElement = null;
+        this.feedbackElement = null;
+    }
+
+    /**
+     * Initialize the decision system.
+     *
+     * @param {Array} [scenarioDecisionPoints] - the active scenario's authored
+     *   `decisionPoints` array. When provided (non-empty), it REPLACES the
+     *   built-in HVAC fallback set so each scenario shows its own decisions
+     *   instead of the generic walk-in-cooler/condenser questions. Callers that
+     *   pass nothing (e.g. the legacy camera viewer) keep the built-in set.
+     */
+    init(scenarioDecisionPoints) {
+        console.log('[Decision] Initializing...');
+
+        if (Array.isArray(scenarioDecisionPoints) && scenarioDecisionPoints.length) {
+            const normalized = this.normalizeScenarioDecisionPoints(scenarioDecisionPoints);
+            if (Object.keys(normalized).length) {
+                this.decisionPoints = normalized;
+                this.decisionHistory = [];
+                this.currentDecision = null;
+            }
+        }
+
+        this.container = document.getElementById('decision-container');
+        this.questionElement = document.getElementById('decision-question');
+        this.optionsElement = document.getElementById('decision-options');
+        this.timerElement = document.getElementById('decision-timer');
+        this.feedbackElement = document.getElementById('decision-feedback');
+
+        if (!this.container) {
+            // Expected on pages that don't host the decision UI (e.g. the
+            // student-login or hub pages where decision-system.js loads but
+            // its container is absent). Demoted from error to debug so it
+            // doesn't pollute the `client_errors` triage stream.
+            console.debug('[Decision] No #decision-container on this page; skipping init');
+            return false;
+        }
+
+        console.log('[Decision] Initialized with', Object.keys(this.decisionPoints).length, 'decision points');
+        return true;
+    }
+
+    show() {
+        if (this.container) {
+            this.container.classList.add('active');
+            this.isActive = true;
+        }
+    }
+
+    hide() {
+        if (this.container) {
+            this.container.classList.remove('active');
+            this.isActive = false;
+        }
+        this.stopTimer();
+    }
+
+    /**
+     * R20 — REOPEN a decision that is still open, from wherever.
+     *
+     * The re-arm below used to live only inside triggerDecision's resume
+     * branch, and the pulsing "Decision pending" button in scene-viewer.html
+     * did not go through it: its handler poked the DOM directly
+     * (closeAllPanels + classList.add('active')). So the one control whose
+     * whole purpose is "come back to the decision you minimised" was the one
+     * path that skipped the fix — and the R12 comment inside triggerDecision
+     * describes exactly what then happens: "onTimerEnd() never fires,
+     * _liftDiscussHold() is never reached, and the submitter's options stay
+     * disabled for the rest of the session with no way to answer the decision
+     * at all."
+     *
+     * Minimise, open Vocab (closeAllPanels → hide → stopTimer), close it, tap
+     * the pulsing button: a frozen countdown and every option greyed out. The
+     * only escape was tapping Decide in the bottom bar again, which nothing
+     * tells the student to do.
+     *
+     * The clock RESUMES rather than restarts — a team does not earn a fresh
+     * thirty seconds by opening a panel — and the re-arm is gated on the hold
+     * still being up, so an already-timed-out decision is not armed into a
+     * second `decision-timeout`.
+     */
+    reopen() {
+        if (this._discussHoldActive() && !this.discussionTimer && this.teamSize > 1) {
+            this.startTimer(this.discussionTime);
+        }
+        this.show();
+    }
+
+    triggerDecision(decisionId) {
+        const decision = this.decisionPoints[decisionId];
+        if (!decision) {
+            console.error('[Decision] Decision not found:', decisionId);
+            return;
+        }
+
+        // FIX: Check if the decision is already currently active (just minimized)
+        // If so, just show it again without restarting timer
+        if (this.currentDecision && this.currentDecision.id === decisionId && !this.answerSelected) {
+            console.log('[Decision] Resuming active decision:', decisionId);
+            // R12 — MINIMIZE keeps its interval running, so it never lands
+            // here with a dead clock. closeAllPanels() does: opening Vocab,
+            // Info or Characters — or walking to the next location — calls
+            // hide(), which stopTimer()s. Without re-arming, onTimerEnd()
+            // never fires, _liftDiscussHold() is never reached, and the
+            // submitter's options stay disabled for the rest of the session
+            // with no way to answer the decision at all.
+            // Resume from where the clock stopped; the team does not get a
+            // fresh 30 seconds for having opened a panel. Gated on the hold
+            // still being up, so an already-timed-out decision is not re-armed
+            // into a second `decision-timeout`.
+            // R20 — one implementation, so the pulsing reminder in
+            // scene-viewer.html cannot skip it. See reopen().
+            this.reopen();
+            return;
+        }
+
+        // Check if the decision was already answered
+        const alreadyAnswered = this.decisionHistory.find(
+            entry => entry.decisionId === decisionId && entry.selectedOption
+        );
+        if (alreadyAnswered) {
+            console.log('[Decision] Already answered:', decisionId);
+            // Try to trigger next unanswered decision
+            const nextDecision = this.getNextUnansweredDecision();
+            if (nextDecision) {
+                this.triggerDecision(nextDecision.id);
+            } else {
+                // FIX: Don't show alert, handled by UI (button will be faded)
+                console.log('[Decision] All decisions completed');
+            }
+            return;
+        }
+
+        this.currentDecision = decision;
+        this.answerSelected = false;  // Reset for new decision
+        this._suggestionSelection = null;  // advisory pick is per-decision
+        this._remoteSuggestions = {};
+        // #75 — re-resolve at the moment the decision opens. The team join is
+        // async, so a size captured at init can predate the roster landing,
+        // and a hold sized from a stale roster lifts before the team has
+        // actually discussed.
+        //
+        // The re-resolve DOES override a value passed to setTeamSize earlier, and that
+        // is deliberate: the only caller was scene-viewer.html reading the
+        // same `marsvet-team` blob the resolver reads, just earlier and
+        // without the capacity fallback. It no longer passes one.
+        this.teamSize = this._resolveTeamSize();
+        // DISCUSS HOLD: team mode only (a solo/guest session has no window to
+        // hold for). Mirrors the timer condition below plus a real team.
+        this._discussHold = !!(this.teamId && this.teamSize > 1);
+
+        if (this.questionElement) {
+            this.questionElement.textContent = this.getText(decision.question);
+        }
+
+        if (this.feedbackElement) {
+            this.feedbackElement.classList.remove('active');
+            // showFeedback force-shows with an inline display:block; clearing
+            // only the class left the PREVIOUS decision's feedback text (and
+            // its live Continue button) painted under the new question.
+            this.feedbackElement.style.display = '';
+        }
+
+        this.renderOptions(decision.options);
+
+        // The class's window, read once per fresh decision so a resume keeps
+        // the window the decision opened with.
+        this.discussionWindowSeconds = DecisionSystem.resolveDiscussionWindowSeconds();
+        if (this.teamSize > 1) {
+            this.startTimer();
+        } else if (this.timerElement) {
+            this.timerElement.style.display = 'none';
+        }
+
+        this.show();
+
+        // RESEARCH ENHANCEMENT: Track discussion start time and clear votes
+        this.discussionStartTime = Date.now();
+        this.clearVotes();
+        // P04 — the voting clock starts HERE, when the team can first see the
+        // decision, not on the first vote.
+        //
+        // recordVote set it on the first vote, and selectOption calls
+        // recordVote for the submitter immediately before reading
+        // checkConsensus(). So in the ordinary case — the Recorder confirms
+        // without anyone having voted separately — votingStartTime was set an
+        // instant earlier and timeToConsensusSeconds came out 0. Wiring the
+        // decision_made bridge without the open-time start would have filled the
+        // research dataset's time-to-consensus column with zeros.
+        //
+        // clearVotes() nulls it (it also runs on reset), so the assignment must come
+        // after.
+        this.votingStartTime = Date.now();
+
+        this.decisionHistory.push({
+            decisionId,
+            triggered: Date.now(),
+            teamSize: this.teamSize,
+            // RESEARCH ENHANCEMENT: Initialize voting pattern tracking
+            votingPattern: null,
+            consensusReached: null,
+            timeToConsensusSeconds: null,
+            discussionDurationSeconds: null,
+            dissenterRoles: []
+        });
+
+        // Live team answer: follow the shared team doc so a teammate's official
+        // submission (and their advisory suggestions) show up on the local device in
+        // real time. No-ops without a team / connection.
+        this._subscribeTeamDecision(decisionId);
+
+        window.dispatchEvent(new CustomEvent('decision-triggered', {
+            detail: { decision }
+        }));
+    }
+
+    renderOptions(options) {
+        if (!this.optionsElement) return;
+
+        this.optionsElement.innerHTML = '';
+        // The suggestion summary belongs to the previous render — the live
+        // subscription re-adds it as teammate suggestions arrive.
+        const priorSuggestions = document.getElementById('decision-suggestions');
+        if (priorSuggestions) priorSuggestions.remove();
+
+        const letters = ['A', 'B', 'C', 'D'];
+        const canSubmit = this._canSubmit();
+        const held = canSubmit && this._discussHoldActive();
+        this._renderGateNote(canSubmit);
+
+        options.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'decision-option';
+            btn.dataset.optionId = option.id;
+            // Options are teacher-entered free text in custom scenarios —
+            // built via textContent (the question at renderQuestion already
+            // does the same), never interpolated into markup.
+            const letterSpan = document.createElement('span');
+            letterSpan.className = 'option-letter';
+            letterSpan.textContent = letters[index];
+            const textSpan = document.createElement('span');
+            textSpan.textContent = this.getText(option.text);
+            btn.appendChild(letterSpan);
+            btn.appendChild(textSpan);
+            if (canSubmit && held) {
+                // DISCUSS HOLD: same window as everyone else — the official
+                // submit unlocks when the timer ends or all suggestions land
+                // (_liftDiscussHold re-renders the options enabled).
+                btn.disabled = true;
+                btn.classList.add('decision-option-hold');
+                btn.setAttribute('aria-describedby', 'decision-gate-note');
+            } else if (canSubmit) {
+                btn.onclick = () => this.selectOption(option, btn);
+            } else {
+                // RECORDER GATE: the student doesn't submit the official team
+                // answer. The option stays tappable as an ADVISORY suggestion
+                // shared with the Recorder — visually read-only for submission.
+                // Not aria-disabled: the control still does something (suggest),
+                // so assistive tech is pointed at the gate note instead.
+                btn.classList.add('decision-option-readonly');
+                btn.setAttribute('aria-describedby', 'decision-gate-note');
+                if (this._suggestionSelection === option.id) btn.classList.add('suggested');
+                btn.onclick = () => this.suggestOption(option, btn);
+            }
+            this.optionsElement.appendChild(btn);
+        });
+    }
+
+    async selectOption(option, buttonElement) {
+        // FIX: Prevent multiple selections with stronger guards
+        if (this.answerSelected) {
+            console.log('[Decision] Answer already selected, ignoring');
+            return;
+        }
+
+        // DISCUSS HOLD: defense in depth — held options carry no onclick,
+        // but any stray path into here during the window is refused too.
+        if (this._discussHoldActive()) {
+            console.log('[Decision] Discussion window still open — submit is held');
+            return;
+        }
+
+        // Styled in-app confirmation (replaces the native confirm() dialog,
+        // which broke the immersive design — it showed the raw "ar-vet.web.app
+        // says…" browser chrome). Resolves true on confirm, false on "choose
+        // again". Localised EN/EL inside _styledConfirm.
+        const answerText = this.getText(option.text);
+        const confirmChoice = await this._styledConfirm(answerText);
+        if (!confirmChoice) {
+            return;
+        }
+
+        // RACE GUARD: while the confirm dialog was open, the official team
+        // answer may have mirrored in via _applyRemoteAnswer() — possible when
+        // two devices can submit (Recorder + a fallback-unlocked teammate).
+        // That path already locked the UI, recorded the answer and dispatched
+        // decision-made(remote:true); completing a second official submission
+        // here would overwrite the shared team doc and split the team.
+        // (_applyRemoteAnswer also dismisses the open dialog, but re-checking
+        // after the await keeps the submit safe regardless of resolution order.)
+        if (this.answerSelected) {
+            console.log('[Decision] Team answer arrived while confirming — keeping it');
+            return;
+        }
+
+        // Set flag immediately before any async operations
+        this.answerSelected = true;
+        this.stopTimer();
+
+        const buttons = this.optionsElement.querySelectorAll('.decision-option');
+        // FIX: Disable all buttons AND remove onclick handlers to truly prevent further clicks
+        buttons.forEach(btn => {
+            btn.disabled = true;
+            btn.style.pointerEvents = 'none';
+            btn.onclick = null;  // Remove onclick handler completely
+            btn.classList.remove('selected');
+            btn.style.opacity = '0.6';  // Dim unselected buttons
+        });
+        // Then mark the selected one
+        buttonElement.classList.add('selected');
+        buttonElement.style.opacity = '1';
+
+        // The fallback submitter's "You can submit the team answer from your
+        // device" banner has served its purpose — the selected option and the
+        // feedback below say the rest.
+        this._finalizeGateNote(null);
+
+        this.showFeedback(option);
+
+        // Fold the submitter's own pick into the per-member vote telemetry —
+        // teammates' advisory suggestions already streamed into currentVotes
+        // via the shared team doc, so votingPattern/consensus carry real data.
+        if (this.currentRole) {
+            this.recordVote(this.currentRole, option.id);
+        }
+
+        // RESEARCH ENHANCEMENT: Get voting pattern and consensus data
+        const votingPattern = this.getVotingPattern(option.id);
+        const consensusResult = this.checkConsensus();
+
+        const lastEntry = this.decisionHistory[this.decisionHistory.length - 1];
+        if (lastEntry && lastEntry.decisionId === this.currentDecision.id) {
+            lastEntry.selectedOption = option.id;
+            lastEntry.points = option.points;
+            lastEntry.isOptimal = option.isOptimal;
+            lastEntry.decidedAt = Date.now();
+            lastEntry.timeToDecide = lastEntry.decidedAt - lastEntry.triggered;
+
+            // RESEARCH ENHANCEMENT: Store voting and consensus metadata
+            lastEntry.votingPattern = votingPattern?.votes || {};
+            lastEntry.consensusReached = consensusResult.consensusReached;
+            lastEntry.isUnanimous = consensusResult.isUnanimous;
+            lastEntry.isMajority = consensusResult.isMajority;
+            lastEntry.timeToConsensusSeconds = consensusResult.timeToConsensusSeconds;
+            lastEntry.discussionDurationSeconds = votingPattern?.discussionDurationSeconds || null;
+            lastEntry.dissenterRoles = votingPattern?.dissenterRoles || [];
+            lastEntry.totalVotes = consensusResult.totalVotes;
+            lastEntry.voteCounts = consensusResult.voteCounts;
+            // RECORDER GATE: who logged the official team answer on the local device
+            lastEntry.submittedByRole = this.currentRole || null;
+            lastEntry.remote = false;
+        }
+
+        // Broadcast the official team answer so every teammate's device shows
+        // the same result in real time (no-op offline / without a team).
+        this._publishOfficialAnswer(option);
+
+        // P04 — the bridge that was never built.
+        //
+        // Everything below was computed and thrown away. The one consumer that
+        // touched the consensus payload was story-flow.js, copying four fields
+        // into an in-memory log that was never persisted — and R38 deleted it
+        // as unreachable, so now nothing reads the payload at all.
+        // la-module's trackDecisionWithConsensus — the
+        // SOLE emitter of the `decision_made` event — had zero callers
+        // anywhere in the repo.
+        //
+        // Meanwhile both consumers were already wired FOR it:
+        // teacher-dashboard's activity feed lists 'decision_made' with its own
+        // icon, and research-data-export filters on it to build
+        // consensus_rate, avg_time_to_consensus_sec, optimal_decision_rate,
+        // total_decisions and unanimous_decisions. Those columns were null or
+        // 0 for 100% of AR participants — the core RQ2 decision-quality
+        // outcome, never captured for a single real session.
+        //
+        // Logged on the SUBMITTING device only. The mirrored copies on
+        // teammates' devices carry remote=true (see _publishOfficialAnswer);
+        // logging there too would multiply every team's decision count by its
+        // size. The selectOption() path is the submitter by construction, and the
+        // guard states that rather than relying on it.
+        //
+        // Reachable at last: window.LA exists on scene-viewer as of P29, and
+        // its session is armed there — before that, the call would have been
+        // one more silent no-op.
+        if (window.LA && typeof window.LA.trackDecisionWithConsensus === 'function') {
+            window.LA.trackDecisionWithConsensus({
+                decisionId: this.currentDecision.id,
+                // this.locationIndex — set by the viewer so per-location
+                // analytics can attribute votes. `currentLocationIndex` is
+                // app.js's field name and does not exist on the DecisionSystem object;
+                // it would have written null into every row.
+                locationIndex: this.locationIndex ?? null,
+                selectedOption: option.id,
+                points: option.points,
+                isOptimal: option.isOptimal,
+                // Open-ended deliberations have no "best" answer, so every
+                // option carries isOptimal:false. Without the reflection flag the export
+                // could not tell "the team missed it" from "there was nothing
+                // to miss", and a scenario built entirely of reflections
+                // exported optimal_decision_rate = 0%.
+                reflection: !!this.currentDecision.reflection,
+                discussionDurationSeconds: votingPattern?.discussionDurationSeconds ?? null,
+                // The discuss window in force for the decision (30 unless
+                // the class sets its own). With a team it bounds how long the
+                // hold could keep the submit closed, so an analysis of the
+                // timing and consensus fields can condition on it.
+                discussionWindowSeconds: this.discussionWindowSeconds || DISCUSSION_WINDOW_SECONDS,
+                timeToDecideSeconds: lastEntry?.timeToDecide != null
+                    ? Math.round(lastEntry.timeToDecide / 1000) : null,
+                consensusReached: consensusResult.consensusReached,
+                isUnanimous: consensusResult.isUnanimous,
+                isMajority: consensusResult.isMajority,
+                timeToConsensusSeconds: consensusResult.timeToConsensusSeconds,
+                votingPattern: votingPattern?.votes || {},
+                voteCounts: consensusResult.voteCounts,
+                totalVotes: consensusResult.totalVotes,
+                // R15 — the quorum the consensus was judged against. It was
+                // computed and then discarded, so an analyst could not tell a
+                // 4-of-4 unanimity from a 2-of-4 one.
+                expectedVotes: consensusResult.expectedVotes,
+                dissenterRoles: votingPattern?.dissenterRoles || [],
+                // Carried through so an analysis can exclude the decisions
+                // whose "winner" was picked by a tiebreak rather than by the
+                // team.
+                isTie: consensusResult.isTie,
+                tiedOptions: consensusResult.tiedOptions
+            });
+        }
+
+        window.dispatchEvent(new CustomEvent('decision-made', {
+            detail: {
+                decision: this.currentDecision,
+                option,
+                points: option.points,
+                isOptimal: option.isOptimal,
+                // Unscored deliberation — see the note on the LA payload above.
+                reflection: !!this.currentDecision.reflection,
+                // RECORDER GATE: remote=false marks the submitting device — the
+                // mirrored copies on teammates' devices carry remote=true, so
+                // downstream analytics can de-duplicate to one answer per team.
+                remote: false,
+                submittedByRole: this.currentRole || null,
+                // RESEARCH ENHANCEMENT: Include voting/consensus data in event
+                votingPattern: votingPattern?.votes,
+                consensusReached: consensusResult.consensusReached,
+                isUnanimous: consensusResult.isUnanimous,
+                isMajority: consensusResult.isMajority,
+                timeToConsensusSeconds: consensusResult.timeToConsensusSeconds,
+                discussionDurationSeconds: votingPattern?.discussionDurationSeconds,
+                dissenterRoles: votingPattern?.dissenterRoles,
+                totalVotes: consensusResult.totalVotes,
+                voteCounts: consensusResult.voteCounts
+            }
+        }));
+    }
+
+    /**
+     * Styled in-app confirmation, replacing the native confirm() that rendered
+     * the browser's "<site> says…" chrome and broke the immersive design.
+     * Returns a Promise<boolean> — true = confirm, false = choose again.
+     */
+    _styledConfirm(answerText) {
+        return new Promise((resolve) => {
+            const el = this.language === 'el';
+            this._injectConfirmStyles();
+            // Any previous dialog is stale (defensive — one confirm at a time).
+            if (this._dismissActiveConfirm) this._dismissActiveConfirm();
+            // R11 — the option button that opened the confirm. Focus goes back to it
+            // on "Choose again", so the student resumes where they were.
+            const opener = document.activeElement;
+            const overlay = document.createElement('div');
+            overlay.className = 'decision-confirm-overlay';
+            // R11 — an id, because MarsArDialogs' stack is keyed on one. The confirm
+            // card is appended to <body>, so it is a SIBLING of the decision
+            // modal, not a child: the AR dialog manager's capture-phase
+            // keydown owned Tab and Escape and applied the MODAL's trap to
+            // them. Tab pulled the student out of the confirm and back into
+            // the modal it covers; Escape closed that modal instead of the confirm
+            // card. Registering it below puts it on top, where it belongs.
+            overlay.id = 'decision-confirm';
+            overlay.innerHTML = `
+                <div class="decision-confirm-card" role="dialog" aria-modal="true" aria-labelledby="dc-head">
+                    <div class="decision-confirm-head" id="dc-head">${el ? 'Επιβεβαίωση επιλογής' : 'Confirm your answer'}</div>
+                    <div class="decision-confirm-body">
+                        <p class="decision-confirm-q">${el ? 'Θέλεις να διαλέξεις αυτή την απάντηση;' : 'Do you want to select the answer below?'}</p>
+                        <div class="decision-confirm-answer"></div>
+                        <div class="decision-confirm-actions">
+                            <button type="button" class="decision-confirm-cancel">${el ? 'Διάλεξε ξανά' : 'Choose again'}</button>
+                            <button type="button" class="decision-confirm-ok">${el ? 'Επιβεβαίωση' : 'Confirm'}</button>
+                        </div>
+                    </div>
+                </div>`;
+            // textContent (not innerHTML) for the answer — never inject markup.
+            overlay.querySelector('.decision-confirm-answer').textContent = answerText;
+            const done = (val) => {
+                if (this._dismissActiveConfirm === dismiss) this._dismissActiveConfirm = null;
+                const dialogs = window.MarsArDialogs;
+                if (dialogs && dialogs.popTransient) dialogs.popTransient(overlay);
+                try { overlay.remove(); } catch (e) {}
+                if (opener && opener.isConnected && typeof opener.focus === 'function') {
+                    try { opener.focus(); } catch (e) { /* best effort */ }
+                }
+                resolve(val);
+            };
+            // Exposed so _applyRemoteAnswer can cancel an open dialog when the
+            // official team answer lands mid-confirmation (see selectOption).
+            const dismiss = () => done(false);
+            this._dismissActiveConfirm = dismiss;
+            overlay.querySelector('.decision-confirm-ok').addEventListener('click', () => done(true));
+            overlay.querySelector('.decision-confirm-cancel').addEventListener('click', () => done(false));
+            // Tap the dim backdrop = choose again.
+            overlay.addEventListener('click', (e) => { if (e.target === overlay) done(false); });
+            document.body.appendChild(overlay);
+            // Guarded: index.html loads decision-system.js with no #decision-container
+            // and no MarsArDialogs at all.
+            const dialogs = window.MarsArDialogs;
+            if (dialogs && dialogs.pushTransient) dialogs.pushTransient(overlay, dismiss);
+            // After the push, so today's initial focus is preserved —
+            // focusInto would otherwise land on "Choose again".
+            const ok = overlay.querySelector('.decision-confirm-ok');
+            if (ok && ok.focus) ok.focus();
+        });
+    }
+
+    _injectConfirmStyles() {
+        if (document.getElementById('decision-confirm-styles')) return;
+        const s = document.createElement('style');
+        s.id = 'decision-confirm-styles';
+        s.textContent = `
+            .decision-confirm-overlay{position:fixed;inset:0;background:rgba(8,12,20,.6);z-index:100001;display:flex;align-items:center;justify-content:center;padding:20px;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);font-family:'Commissioner',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+            .decision-confirm-card{background:#fff;border-radius:14px;max-width:380px;width:100%;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.4);animation:dcfin .18s ease-out;}
+            @keyframes dcfin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+            .decision-confirm-head{background:#0D5DC1;color:#fff;font-weight:700;font-size:1rem;padding:14px 18px;}
+            .decision-confirm-body{padding:18px;}
+            .decision-confirm-q{margin:0 0 10px;color:#3E4A57;font-size:.95rem;}
+            .decision-confirm-answer{background:#EEF2F6;border-left:4px solid #0D5DC1;border-radius:8px;padding:12px 14px;color:#121A24;font-weight:600;font-size:1rem;line-height:1.4;margin-bottom:18px;}
+            .decision-confirm-actions{display:flex;gap:10px;}
+            .decision-confirm-actions button{flex:1;padding:13px;border-radius:8px;font-size:.95rem;font-weight:700;cursor:pointer;}
+            .decision-confirm-cancel{background:#fff;color:#3E4A57;border:1.5px solid #D0D7DE;}
+            .decision-confirm-ok{background:#0D5DC1;color:#fff;border:none;}
+            .decision-confirm-ok:active,.decision-confirm-cancel:active{transform:scale(.98);}
+        `;
+        document.head.appendChild(s);
+    }
+
+    showFeedback(option) {
+        // FIX: Defensively re-fetch feedbackElement if null (first-time initialization issue)
+        if (!this.feedbackElement) {
+            this.feedbackElement = document.getElementById('decision-feedback');
+        }
+        if (!this.feedbackElement) {
+            console.error('[Decision] Feedback element not found');
+            return;
+        }
+
+        const feedbackText = document.getElementById('feedback-text');
+        const feedbackPoints = document.getElementById('feedback-points');
+
+        if (feedbackText) {
+            feedbackText.textContent = this.getText(option.npcResponse);
+        }
+
+        if (feedbackPoints) {
+            // Open-ended (reflection) decisions have no single correct answer, so
+            // they are not scored — hide the points chip rather than implying a
+            // miss with "No points earned".
+            const isReflection = this.currentDecision && this.currentDecision.reflection;
+            if (isReflection || option.points === null) {
+                feedbackPoints.textContent = '';
+                feedbackPoints.style.display = 'none';
+            } else if (option.points > 0) {
+                feedbackPoints.style.display = '';
+                const pointsLabel = (typeof window.i18nT === 'function')
+                    ? window.i18nT('decision.points', 'points')
+                    : 'points';
+                feedbackPoints.textContent = `+${option.points} ${pointsLabel}`;
+                feedbackPoints.style.color = option.isOptimal ? '#11657D' : '#0D5DC1';
+            } else {
+                feedbackPoints.style.display = '';
+                feedbackPoints.textContent = (typeof window.i18nT === 'function')
+                    ? window.i18nT('decision.noPoints', 'No points earned')
+                    : 'No points earned';
+                feedbackPoints.style.color = '#3E4A57';
+            }
+        }
+
+        // FIX: Ensure the feedback panel becomes visible
+        this.feedbackElement.style.display = 'block';
+        this.feedbackElement.classList.add('active');
+        this._revealContinue();
+    }
+
+    /**
+     * N2 (user test, round 2): the feedback opens below the card's own scroll
+     * fold, so on a phone (and on a 1280x800 laptop) Continue sat under the
+     * card's bottom edge, a thin strip of it showing beside the tab bar.
+     * Scroll the card itself (it is the scroller: max-height 85vh, overflow
+     * auto), never the page, until Continue is in full view.
+     */
+    _revealContinue() {
+        if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+        const card = document.getElementById('decision-container');
+        const btn = document.getElementById('decision-continue-btn');
+        if (!card || !btn || typeof btn.getBoundingClientRect !== 'function'
+            || typeof card.getBoundingClientRect !== 'function') return;
+        const go = () => {
+            const c = card.getBoundingClientRect();
+            const b = btn.getBoundingClientRect();
+            if (!b.height) return;   // hidden: nothing to bring into view
+            const below = b.bottom + 12 - c.bottom;
+            if (below > 0) card.scrollTop += below;
+        };
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go);
+        else go();
+    }
+
+    /**
+     * Arm the discuss countdown.
+     *
+     * @param {number} [seconds] Seconds to count down from. Omit for a fresh
+     *   full window; the resume path passes the remaining seconds. Either way
+     *   the count is capped at the window in force for the current decision
+     *   (discussionWindowSeconds), so a 45 s remainder in a 60 s class
+     *   resumes at 45 and no resume can exceed the class's window.
+     *
+     * R15 — startTimer() took no argument and hard-reset to 30, so the R12 resume in
+     * triggerDecision (`startTimer(this.discussionTime)`) silently handed the
+     * team a brand-new 30 seconds. Its own comment says the opposite, and the
+     * consequence was worse than a slow clock: opening Vocab, Info or
+     * Characters re-armed the full window each time, so a team could hold the
+     * submitter's options disabled indefinitely and never reach onTimerEnd().
+     */
+    startTimer(seconds) {
+        // Never leave a previous interval running: triggerDecision arms a new
+        // decision without hiding the old one, so two intervals would share
+        // one counter and burn the window at double speed.
+        this.stopTimer();
+
+        const full = this.discussionWindowSeconds || DISCUSSION_WINDOW_SECONDS;
+        const n = Number(seconds);
+        this.discussionTime = (Number.isFinite(n) && n > 0)
+            ? Math.min(full, Math.ceil(n))
+            : full;
+
+        if (this.timerElement) {
+            this.timerElement.style.display = 'inline-block';
+            this.updateTimerDisplay();
+        }
+
+        this.discussionTimer = setInterval(() => {
+            this.discussionTime--;
+            this.updateTimerDisplay();
+
+            if (this.discussionTime <= 0) {
+                this.onTimerEnd();
+            }
+        }, 1000);
+    }
+
+    stopTimer() {
+        if (this.discussionTimer) {
+            clearInterval(this.discussionTimer);
+            this.discussionTimer = null;
+        }
+    }
+
+    updateTimerDisplay() {
+        if (this.timerElement) {
+            this.timerElement.textContent = (typeof window.i18nT === 'function')
+                ? window.i18nT('decision.discussTimer', '⏱️ Discuss: {n}s').replace('{n}', this.discussionTime)
+                : `⏱️ Discuss: ${this.discussionTime}s`;
+
+            // The last stretch turns red: ten seconds, or the last third of a
+            // shorter window, so a 10 s class is not red from its first second.
+            const full = this.discussionWindowSeconds || DISCUSSION_WINDOW_SECONDS;
+            if (this.discussionTime <= Math.min(10, Math.floor(full / 3))) {
+                this.timerElement.style.background = 'rgba(252, 129, 129, 0.3)';
+            } else {
+                this.timerElement.style.background = 'rgba(255,255,255,0.2)';
+            }
+        }
+    }
+
+    onTimerEnd() {
+        this.stopTimer();
+
+        if (this.timerElement) {
+            this.timerElement.textContent = (typeof window.i18nT === 'function')
+                ? window.i18nT('decision.timeToDecide', '⏱️ Time to decide!')
+                : '⏱️ Time to decide!';
+        }
+
+        const buttons = this.optionsElement.querySelectorAll('.decision-option');
+        buttons.forEach(btn => {
+            btn.style.animation = 'pulse 0.5s ease-in-out 3';
+        });
+
+        // Log timeout event for analytics
+        const lastEntry = this.decisionHistory[this.decisionHistory.length - 1];
+        if (lastEntry && lastEntry.decisionId === this.currentDecision?.id && !lastEntry.timedOut) {
+            lastEntry.timedOut = true;
+            lastEntry.timedOutAt = Date.now();
+        }
+
+        // Dispatch timeout event for analytics tracking
+        window.dispatchEvent(new CustomEvent('decision-timeout', {
+            detail: {
+                decision: this.currentDecision,
+                discussionTime: (this.discussionWindowSeconds || DISCUSSION_WINDOW_SECONDS) - this.discussionTime, // Time spent discussing
+                teamSize: this.teamSize
+            }
+        }));
+
+        // DISCUSS HOLD: window over — the submitter's options unlock now.
+        this._liftDiscussHold();
+
+        console.log('[Decision] Timer ended - logged timeout for analytics');
+    }
+
+    // Is the shared discussion window still holding the official submit?
+    _discussHoldActive() {
+        return !!this._discussHold && !this.answerSelected;
+    }
+
+    // Every teammate other than the local student has an advisory suggestion in.
+    _allSuggestionsIn() {
+        const need = Math.max(0, (Number(this.teamSize) || 1) - 1);
+        if (!need) return true;
+        const got = Object.keys(this._remoteSuggestions || {})
+            .filter((r) => r !== this.currentRole).length;
+        return got >= need;
+    }
+
+    // End the discuss hold (timer hit 0, or all suggestions arrived) and
+    // re-render the open decision so the submitter's options become live.
+    _liftDiscussHold() {
+        if (!this._discussHold) return;
+        this._discussHold = false;
+        if (this.currentDecision && !this.answerSelected) {
+            this.renderOptions(this.currentDecision.options);
+            this._renderSuggestionSummary();
+        }
+    }
+
+    continue() {
+        this.hide();
+        this._unsubscribeTeamDecision();
+        this.currentDecision = null;
+        window.dispatchEvent(new CustomEvent('decision-complete'));
+        // Don't auto-show transition dialogue - decision feedback was already shown
+        // Students can click Talk button if they want more from Maria
+    }
+
+    /**
+     * #75/#79 — the device-local team size was the whole bug.
+     *
+     * `this.teamSize` defaulted to 3 and was set only from scene-viewer.html's
+     * inline read of `marsvet-team`. So a device with no blob, an empty
+     * roster, or a stale one ran the discuss hold and CONSENSUS maths against
+     * 3 regardless of the real team: a four-person team "reached majority" on
+     * two votes, and the hold released before the team had discussed.
+     *
+     * Both are GATES, so they take presence — and presence that cannot be read
+     * falls back to capacity rather than to a number nobody chose. A caller
+     * passing an explicit size still wins, so the scene viewer's own read is
+     * honoured when it has one.
+     */
+    setTeamSize(size) {
+        const explicit = parseInt(size, 10);
+        if (isFinite(explicit) && explicit > 0) { this.teamSize = explicit; return; }
+        this.teamSize = this._resolveTeamSize();
+    }
+
+    /**
+     * The gating size for the team: presence when knowable, capacity
+     * otherwise, and only then the pre-existing default.
+     * @private
+     */
+    _resolveTeamSize() {
+        try {
+            if (window.TeamSize) {
+                return window.TeamSize.forGating(
+                    Array.isArray(this.teamMembers) ? this.teamMembers : null, this.teamId);
+            }
+        } catch (e) { /* fall through */ }
+        const roster = this._teamSizeForRoles();
+        return roster || this.teamSize || 3;
+    }
+
+    setLanguage(lang) {
+        this.language = lang;
+        // A mid-decision EN/EL toggle repaints the OPEN decision (question,
+        // options, gate note, suggestion summary) in the new language — before
+        // the change, setLanguage only affected the next render.
+        if (this.currentDecision && !this.answerSelected) {
+            if (this.questionElement) {
+                this.questionElement.textContent = this.getText(this.currentDecision.question);
+            }
+            this.renderOptions(this.currentDecision.options);
+            this._renderSuggestionSummary();
+        }
+    }
+
+    getText(obj) {
+        if (typeof obj === 'string') return obj;
+        if (obj && typeof obj === 'object') {
+            return obj[this.language] || obj['en'] || '';
+        }
+        return '';
+    }
+
+    getTotalPoints() {
+        return this.decisionHistory.reduce((sum, entry) => sum + (entry.points || 0), 0);
+    }
+
+    getOptimalCount() {
+        return this.decisionHistory.filter(entry => entry.isOptimal).length;
+    }
+
+    getHistory() {
+        return this.decisionHistory;
+    }
+
+    reset() {
+        if (this._dismissActiveConfirm) {
+            try { this._dismissActiveConfirm(); } catch (e) {}
+            this._dismissActiveConfirm = null;
+        }
+        this.decisionHistory = [];
+        this.currentDecision = null;
+        this.currentVotes = {};
+        this.votingStartTime = null;
+        this.discussionStartTime = null;
+        this._unsubscribeTeamDecision();
+        this._suggestionSelection = null;
+        this._remoteSuggestions = {};
+        this._discussHold = false;
+        this.hide();
+    }
+
+    // ==========================================
+    // RECORDER GATE + SHARED TEAM ANSWER
+    // ==========================================
+    // Mirrors the collaborative-writing Recorder gate (app.js): after the team
+    // discussion, only the Recorder logs the official team answer. Teammates
+    // see the options read-only-for-submission, tap one to SUGGEST it to the
+    // Recorder (that suggestion is also the per-member vote telemetry the
+    // research export consumes), and watch the official answer land in real
+    // time via a shared team doc. A manual fallback lets another member submit
+    // when the team has no Recorder present. Everything degrades gracefully:
+    // no role / no team / offline → the local student can always answer.
+
+    /** The host page tells the system which fixed team role the student holds. */
+    setRole(role) {
+        this.currentRole = role || null;
+    }
+
+    /** Team context for the shared team-answer doc ({teamId, scenarioId}). */
+    setTeamContext(ctx) {
+        ctx = ctx || {};
+        this.teamId = ctx.teamId || null;
+        this.scenarioId = ctx.scenarioId || null;
+        // Kick off the recorder-claim lookup now so the answer is usually in
+        // before the first gate note renders (Minor 7).
+        this._checkRecorderClaim();
+    }
+
+    // Is the LOCAL student allowed to log the official team answer?
+    _canSubmit() {
+        // Session over (ar-session-guard on the AR surface): nothing submits
+        // after the deadline, whatever the seat. Checked FIRST — the manual
+        // fallback below must not reopen an expired session either.
+        if (window.MARSVET_SESSION_OVER === true) return false;
+        if (this.submitUnlocked) return true;   // manual fallback (no Recorder present)
+        // No team context → solo/guest/cleared-storage/direct-link session.
+        // There is no Recorder to wait for and no shared team doc to sync
+        // through (_subscribeTeamDecision/_publishSuggestion no-op without a
+        // teamId), so gating here would dead-end the student. The gate only
+        // applies when a real team is known. NOTE: host pages coerce a missing
+        // role to 'navigator', so checking currentRole alone is not enough.
+        if (!this.teamId) return true;
+        if (!this.currentRole) return true;     // no role assigned → don't block (degenerate)
+        return this._holdsRecorderSeat();
+    }
+
+    /**
+     * #43 — does the student hold the Recorder seat, counting COMBINED roles?
+     *
+     * The check was `this.currentRole === 'recorder'`, a bare comparison, while the
+     * writing gate (app.js _isDesignatedWriter) resolves the same question
+     * through TeamComposition.getCombinedRoles(). In a 2-member symmetric
+     * dyad getCombinedRoles('critic', 2) returns ['recorder', 'critic'], so
+     * the two gates disagreed: the student could write and submit the team's
+     * written response but was stuck on every Decision point behind
+     * "Waiting for your Recorder…" — waiting for themselves, with no Recorder
+     * to arrive. Broken for a normal team with no adversary involved.
+     *
+     * Team size is resolved the same way the writing gate resolves it, from
+     * the persisted team blob, because getCombinedRoles only merges seats
+     * below a full team of four and a wrong size silently re-splits them.
+     */
+    _holdsRecorderSeat() {
+        const role = String(this.currentRole || '').toLowerCase();
+        if (role === 'recorder') return true;
+        const TC = (typeof window !== 'undefined') && window.TeamComposition;
+        if (!TC || typeof TC.getCombinedRoles !== 'function') return false;
+        try {
+            const combined = TC.getCombinedRoles(role, this._teamSizeForRoles());
+            return Array.isArray(combined) && combined.indexOf('recorder') !== -1;
+        } catch (e) {
+            // A composition failure must not hand the seat to everyone, nor
+            // deadlock the team: fall back to the literal role, which is the
+            // behaviour that shipped before the #43 fix.
+            return role === 'recorder';
+        }
+    }
+
+    /** #43 — team size for combined-role resolution; null lets TC decide. */
+    _teamSizeForRoles() {
+        if (Array.isArray(this.teamMembers) && this.teamMembers.length > 0) {
+            return this.teamMembers.length;
+        }
+        try {
+            const saved = localStorage.getItem('marsvet-team');
+            if (saved) {
+                const members = (JSON.parse(saved) || {}).teamMembers || [];
+                if (members.length > 0) return members.length;
+            }
+        } catch (e) { /* storage unavailable — let TeamComposition decide */ }
+        return null;
+    }
+
+    // Manual fallback mirroring the writing gate: if the team has no Recorder
+    // present, another member may submit the answer from their device.
+    _unlockSubmission() {
+        this.submitUnlocked = true;
+        try {
+            if (window.LA && window.LA.logEvent) {
+                window.LA.logEvent('decision_recorder_gate_unlocked', {
+                    role: this.currentRole,
+                    decisionId: this.currentDecision ? this.currentDecision.id : null,
+                    locationIndex: this.locationIndex
+                });
+            }
+        } catch (e) { /* analytics must never break the quiz */ }
+        if (this.currentDecision && !this.answerSelected) {
+            this.renderOptions(this.currentDecision.options);
+            this._renderSuggestionSummary();
+        }
+    }
+
+    // Localised gate copy: routed through window.i18nT ('decision.*' keys on
+    // pages with an i18n table or shim), with inline EN/EL fallbacks so the
+    // gate stays bilingual on pages without one.
+    _t(key, en, el) {
+        const fallback = (this.language === 'el' && el) ? el : en;
+        if (typeof window.i18nT === 'function') {
+            return window.i18nT(key, fallback) || fallback;
+        }
+        return fallback;
+    }
+
+    _roleLabel(role) {
+        const map = (this.language === 'el')
+            ? { navigator: 'Πλοηγός', narrator: 'Αφηγητής', recorder: 'Καταγραφέας', critic: 'Κριτικός' }
+            : { navigator: 'Navigator', narrator: 'Narrator', recorder: 'Recorder', critic: 'Critic' };
+        return map[role] || (role ? role.charAt(0).toUpperCase() + role.slice(1) : '');
+    }
+
+    /** Display letter (A/B/C/D…) for an option of the current decision. */
+    _optionLetter(optionId) {
+        if (!this.currentDecision) return '';
+        const idx = (this.currentDecision.options || []).findIndex(o => o.id === optionId);
+        if (idx < 0) return '';
+        return ['A', 'B', 'C', 'D', 'E', 'F'][idx] || String(idx + 1);
+    }
+
+    // Gate note above the options for non-submitters: explains who submits,
+    // carries the live status line, and offers the no-Recorder fallback. When
+    // the device CAN submit via the fallback, a short confirmation banner
+    // replaces it; the Recorder sees nothing extra.
+    _renderGateNote(canSubmit) {
+        const prior = document.getElementById('decision-gate-note');
+        if (prior) prior.remove();
+        if (!this.optionsElement || !this.optionsElement.parentNode) return;
+        if (canSubmit) {
+            // DISCUSS HOLD: while the shared window runs, the submitter sees
+            // why their options are disabled instead of a silent lockout.
+            if (this._discussHoldActive()) {
+                this._injectGateStyles();
+                const banner = document.createElement('div');
+                banner.id = 'decision-gate-note';
+                banner.className = 'decision-gate-note';
+                const lead = document.createElement('div');
+                lead.className = 'decision-gate-lead';
+                lead.textContent = this._t('decision.discussHold',
+                    'Discuss with your team first — you can submit when the timer ends or every teammate has made a suggestion.',
+                    'Συζήτησε πρώτα με την ομάδα σου — μπορείς να στείλεις την απάντηση όταν τελειώσει ο χρόνος ή όταν όλοι οι συμπαίκτες έχουν κάνει πρόταση.');
+                banner.appendChild(lead);
+                this.optionsElement.parentNode.insertBefore(banner, this.optionsElement);
+                return;
+            }
+            if (this.submitUnlocked && this.currentRole && this.currentRole !== 'recorder') {
+                this._injectGateStyles();
+                const banner = document.createElement('div');
+                banner.id = 'decision-gate-note';
+                banner.className = 'decision-gate-note';
+                const lead = document.createElement('div');
+                lead.className = 'decision-gate-lead';
+                lead.textContent = this._t('decision.submitUnlocked',
+                    'You can submit the team answer from your device.',
+                    'Μπορείς να στείλεις την απάντηση της ομάδας από αυτή τη συσκευή.');
+                banner.appendChild(lead);
+                this.optionsElement.parentNode.insertBefore(banner, this.optionsElement);
+            }
+            return;
+        }
+        this._injectGateStyles();
+
+        const note = document.createElement('div');
+        note.id = 'decision-gate-note';
+        note.className = 'decision-gate-note';
+
+        const lead = document.createElement('div');
+        lead.className = 'decision-gate-lead';
+        lead.textContent = this._t('decision.gateNote',
+            "Discuss with your team. The Recorder submits the team's answer. Tap an option to suggest it.",
+            'Συζήτησε με την ομάδα σου. Την απάντηση της ομάδας τη στέλνει ο Καταγραφέας. Πάτα μια επιλογή για να την προτείνεις.');
+        note.appendChild(lead);
+
+        const status = document.createElement('div');
+        status.id = 'decision-gate-status';
+        status.className = 'decision-gate-status';
+        status.textContent = this._t('decision.waitingForRecorder',
+            'Waiting for your Recorder to submit the team answer…',
+            'Περιμένουμε τον Καταγραφέα να στείλει την απάντηση της ομάδας…');
+        note.appendChild(status);
+
+        const unlock = document.createElement('button');
+        unlock.type = 'button';
+        unlock.id = 'decision-gate-unlock';   // #68/#69 — found by the reveal
+        unlock.className = 'decision-gate-unlock';
+        unlock.textContent = this._t('decision.gateUnlock',
+            'No Recorder in your team? Submit the answer yourself.',
+            'Δεν υπάρχει Καταγραφέας στην ομάδα σου; Στείλε εσύ την απάντηση.');
+        unlock.onclick = () => this._unlockSubmission();
+        // #68/#69 — the code here used to be `if (this._recorderClaimed === true)
+        // unlock.style.display = 'none';` and nothing ever put it back. A team
+        // whose Recorder was absent, offline, or whose phone died sat on
+        // "Waiting for your Recorder…" with no escape, and lost the decision
+        // activity for the whole session — the deadlock half of the same
+        // mechanism #15 got wrong in the other direction by always offering it.
+        //
+        // Now: hidden while a claimed Recorder might still be coming, revealed
+        // once they have stayed silent past the grace window. Presence, not
+        // enrolment — the same rule as the writing gate, off the same constant.
+        //
+        // Unknown still fails OPEN: a genuinely recorder-less team is never
+        // dead-ended, and never has to wait for a timer either.
+        // R22 — one implementation, shared with the async path. See
+        // _applyGateUnlockState: the render used to be the only place that armed the
+        // reveal, and the claim usually arrives after the render has run.
+        this._applyGateUnlockState(unlock);
+        note.appendChild(unlock);
+        this._checkRecorderClaim();
+
+        this.optionsElement.parentNode.insertBefore(note, this.optionsElement);
+        if (this._suggestionSelection) this._showSuggestionStatus(this._suggestionSelection);
+    }
+
+    // ── No-Recorder fallback gating (Minor 7) ───────────────────────────────
+    // Resolve whether a teammate holds the Recorder role in the current week.
+    // Sources, in order:
+    //   1. the on-device mirror of the claims map — team members[].role,
+    //      which app.js _syncMemberRole keeps in step with the weekly claims
+    //      doc. Readable with NO auth, so it works on the scene viewer
+    //      (which loads no auth SDK at all);
+    //   2. the weekly claims doc itself (roleRotationHistory/{teamId}_w{week})
+    //      for pages that do carry an auth context.
+    // One-shot per page; any failure (offline, rules, missing doc) leaves
+    // the state unknown, which KEEPS the fallback visible (fail open — it
+    // must stay a true fallback for genuinely recorder-less teams).
+    _recorderClaimedFromLocalTeam() {
+        // #43 — combined-role aware, like _holdsRecorderSeat above. A bare
+        // role === 'recorder' scan reports "no Recorder claimed" for a
+        // 2-member dyad whose critic-seat holder actually HOLDS the recorder
+        // seat. Left alone, that would pair with the _canSubmit fix to produce
+        // exactly the two-submitter clash #15 describes: the dyad's recorder
+        // could submit, while their teammate still saw an unlock fallback and
+        // could submit too. Unknown state still fails OPEN — a genuinely
+        // recorder-less team must keep its fallback.
+        const hasRecorder = (members) => {
+            if (!Array.isArray(members) || members.length === 0) return false;
+            const TC = (typeof window !== 'undefined') && window.TeamComposition;
+            return members.some((m) => {
+                if (!m || typeof m !== 'object') return false;
+                const role = String(m.role || '').toLowerCase();
+                if (role === 'recorder') return true;
+                if (!TC || typeof TC.getCombinedRoles !== 'function') return false;
+                try {
+                    const combined = TC.getCombinedRoles(role, members.length);
+                    return Array.isArray(combined) && combined.indexOf('recorder') !== -1;
+                } catch (e) { return false; }
+            });
+        };
+        try {
+            const blob = JSON.parse(localStorage.getItem('marsvet-team') || 'null');
+            if (blob && hasRecorder(blob.teamMembers)) return true;
+        } catch (e) { /* keep looking */ }
+        try {
+            const stored = JSON.parse(localStorage.getItem('marsvet_teams') || 'null');
+            const t = (stored && Array.isArray(stored.teams))
+                ? stored.teams.find((x) => x && x.id === this.teamId) : null;
+            if (t && hasRecorder(t.members)) return true;
+        } catch (e) { /* unknown */ }
+        return false;
+    }
+
+    _checkRecorderClaim() {
+        if (this._recorderClaimChecked) return;
+        this._recorderClaimChecked = true;
+        if (!this.teamId) return;
+        if (this._recorderClaimedFromLocalTeam()) {
+            this._recorderClaimed = true;
+            this._refreshGateUnlockVisibility();
+            return;
+        }
+        const db = this._getDb();
+        if (!db) return;
+        let week = 1;
+        try {
+            // Preserve week 0 (the training session): `|| 1` would collapse
+            // a stored "0" to 1 and read the wrong roleRotationHistory doc
+            // ({teamId}_w1 instead of _w0), breaking the Recorder gate check
+            // exactly during onboarding.
+            const parsed = parseInt(localStorage.getItem('marsvet-current-week') || '1', 10);
+            week = Number.isFinite(parsed) ? parsed : 1;
+        } catch (e) { /* week 1 */ }
+        try {
+            // R22 — BOTH DOC IDS, because the writer picks between them and
+            // the reader cannot tell which it chose.
+            //
+            // app.js's _roleCoordDocId writes {teamId}_w{week} only when
+            // _classWeekConfirmed === true — the class record matched the
+            // student's team AND was served fresh — and {teamId}_wpending
+            // otherwise. Offline, a cache-served class record, or a team name
+            // that did not match all leave it unconfirmed, so _wpending is a
+            // normal state, not an edge case.
+            //
+            // The reader hardcoded _w{week} and had no way to do better:
+            // _classWeekConfirmed lives on window.app, and decision-system
+            // also runs on scene-viewer.html, which does not load app.js. So
+            // for every unconfirmed team the read found no document, roles was
+            // {}, _recorderClaimed stayed false, and the "No Recorder in your
+            // team? Submit the answer yourself." link appeared IMMEDIATELY —
+            // with none of the RECORDER_QUIET_MS grace it exists to enforce.
+            // The Recorder gate is a study manipulation, so any teammate
+            // bypassing it on the first decision contaminates the condition
+            // and misattributes submittedByRole.
+            //
+            // Reading both is strictly better than guessing: a claim in
+            // EITHER document is a real claim made by a real teammate, so
+            // reading both adds no false positives — and a false positive is the
+            // direction that matters, since it would hide the escape hatch
+            // from a team whose Recorder really is absent.
+            const ids = [this.teamId + '_w' + week, this.teamId + '_wpending'];
+            Promise.all(ids.map((id) => db.collection('roleRotationHistory').doc(id).get()
+                .then((snap) => !!((snap && snap.exists && snap.data() && snap.data().roles) || {}).recorder)
+                .catch(() => false)))
+                .then((found) => {
+                    this._recorderClaimed = found.some(Boolean);
+                    this._refreshGateUnlockVisibility();
+                })
+                .catch(() => { /* unknown — fail open */ });
+        } catch (e) { /* unknown — fail open */ }
+    }
+
+    /**
+     * R22 — hiding the escape hatch has to arm its reveal, not just hide it.
+     *
+     * _renderGateNote hides the unlock button AND schedules the
+     * RECORDER_QUIET_MS reveal, so a claimed Recorder who then goes silent
+     * does not dead-end their team. But it can only do that when the claim is
+     * already known, and _checkRecorderClaim — which it calls on its LAST
+     * line — resolves asynchronously off a Firestore read.
+     *
+     * So on the first render of every decision the claim is unknown, the
+     * button correctly shows (unknown fails open), and then the method hid
+     * it again with no timer behind it. The reveal that the grace window
+     * exists to produce never happened, and the team waited for the next
+     * renderOptions() — which _liftDiscussHold only fires at the end of the
+     * 30-second discussion. A team whose Recorder had left was told to wait
+     * for them with no way out for the whole of that window.
+     *
+     * Both paths now go through one place, so they cannot drift again.
+     * @private
+     */
+    _applyGateUnlockState(btn) {
+        if (!btn) return;
+        this._clearGateRevealTimer();
+        if (this._recorderClaimed !== true) {
+            btn.style.display = '';       // unknown, or nobody claimed — fail open
+            return;
+        }
+        btn.style.display = 'none';
+        this._gateRevealTimer = setTimeout(() => {
+            this._gateRevealTimer = null;
+            // Re-read the node: the gate may have been re-rendered or torn
+            // down while the window elapsed, and writing to a detached
+            // element would silently do nothing.
+            const live = document.getElementById('decision-gate-unlock');
+            if (live) live.style.display = '';
+        }, DecisionSystem.RECORDER_QUIET_MS);
+    }
+
+    _refreshGateUnlockVisibility() {
+        this._applyGateUnlockState(
+            document.querySelector('#decision-gate-note .decision-gate-unlock'));
+    }
+
+    _setGateStatus(text) {
+        const status = document.getElementById('decision-gate-status');
+        if (status) status.textContent = text;
+    }
+
+    // Once the official answer is in, every pre-answer affordance in the gate
+    // note — "Tap an option to suggest it", "Waiting for your Recorder…", the
+    // no-Recorder unlock link — invites an action that can no longer happen.
+    // Collapse the note to just the answered status (or remove it when there
+    // is nothing left to say) and stop any pending unlock reveal.
+    _finalizeGateNote(statusText) {
+        this._clearGateRevealTimer();
+        const note = document.getElementById('decision-gate-note');
+        if (!note) return;
+        if (!statusText) { note.remove(); return; }
+        note.textContent = '';
+        const status = document.createElement('div');
+        status.id = 'decision-gate-status';
+        status.className = 'decision-gate-status';
+        status.textContent = statusText;
+        note.appendChild(status);
+    }
+
+    _showSuggestionStatus(optionId) {
+        this._setGateStatus(this._t('decision.suggestionSent',
+            'Your suggestion for the Recorder: {opt}',
+            'Η πρότασή σου για τον Καταγραφέα: {opt}').replace('{opt}', this._optionLetter(optionId)));
+    }
+
+    // Advisory pick for non-submitters: highlights the choice, records it as
+    // the member's vote (the research telemetry recordVote was built for) and
+    // shares it with the Recorder. It is NOT the official team answer — no
+    // confirm dialog, no feedback, no decisionHistory entry.
+    suggestOption(option, buttonElement) {
+        if (this.answerSelected) return;
+        this._suggestionSelection = option.id;
+        if (this.optionsElement) {
+            this.optionsElement.querySelectorAll('.decision-option').forEach(btn => btn.classList.remove('suggested'));
+        }
+        if (buttonElement) buttonElement.classList.add('suggested');
+        if (this.currentRole) this.recordVote(this.currentRole, option.id);
+        this._publishSuggestion(option.id);
+        this._showSuggestionStatus(option.id);
+    }
+
+    // Small "Team suggestions" line above the options on the SUBMITTER's view,
+    // so the Recorder sees what teammates proposed before answering.
+    _renderSuggestionSummary() {
+        if (!this.optionsElement || !this.optionsElement.parentNode) return;
+        const prior = document.getElementById('decision-suggestions');
+        if (!this._canSubmit() || this.answerSelected) {
+            if (prior) prior.remove();
+            return;
+        }
+        const suggestions = this._remoteSuggestions || {};
+        const entries = Object.keys(suggestions)
+            .filter(role => role !== this.currentRole)
+            .map(role => this._roleLabel(role) + ' — ' + (this._optionLetter(suggestions[role]) || '?'));
+        if (!entries.length) {
+            if (prior) prior.remove();
+            return;
+        }
+        this._injectGateStyles();
+        let box = prior;
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'decision-suggestions';
+            box.className = 'decision-suggestions';
+            this.optionsElement.parentNode.insertBefore(box, this.optionsElement);
+        }
+        box.textContent = this._t('decision.teamSuggestions',
+            'Team suggestions:', 'Προτάσεις ομάδας:') + ' ' + entries.join(' · ');
+    }
+
+    _injectGateStyles() {
+        if (document.getElementById('decision-gate-styles')) return;
+        const s = document.createElement('style');
+        s.id = 'decision-gate-styles';
+        s.textContent = `
+            .decision-gate-note{background:#E4EEF3;border-left:4px solid #11657D;border-radius:8px;padding:12px 14px;margin-bottom:12px;color:#1F4A55;}
+            .decision-gate-lead{font-size:0.88rem;line-height:1.45;font-weight:600;}
+            .decision-gate-status{font-size:0.82rem;margin-top:6px;color:#3E4A57;}
+            .decision-gate-unlock{margin-top:8px;background:none;border:none;padding:0;color:#0D5DC1;font-weight:600;font-size:0.8rem;text-decoration:underline;cursor:pointer;}
+            .decision-suggestions{background:#F2F5F8;border-left:4px solid #0D5DC1;border-radius:8px;padding:10px 12px;margin-bottom:12px;color:#3E4A57;font-size:0.85rem;}
+            .decision-option-readonly{opacity:0.8;border-style:dashed;}
+            .decision-option-readonly.suggested{opacity:1;border-style:solid;border-color:#0D5DC1;background:#E4EEF3;}
+            .decision-option-readonly.suggested .option-letter{background:#0D5DC1;}
+            .decision-option-hold{opacity:0.55;cursor:not-allowed;}
+        `;
+        document.head.appendChild(s);
+    }
+
+    // ── Shared team-answer doc (Firestore) ──────────────────────────────────
+    // Deterministic id per (team, scenario, location, decision) — mirrors the
+    // collaborative-writing teamDrafts broadcast/subscribe pattern in app.js.
+    // Every access no-ops silently when the team or the connection is absent,
+    // so solo/guest/offline flows (and the legacy camera viewer) keep working.
+
+    _getDb() {
+        try {
+            if (typeof firebase === 'undefined' || !firebase.firestore) return null;
+            if (!firebase.apps.length) {
+                if (!window.IS_FIREBASE_CONFIGURED || !window.FIREBASE_CONFIG) return null;
+                firebase.initializeApp(window.FIREBASE_CONFIG);
+            }
+            return firebase.firestore();
+        } catch (e) {
+            return null;
+        }
+    }
+
+    /**
+     * #63 — the shared doc id for a decision, keyed by the DECISION, not by
+     * whoever is looking at it.
+     *
+     * The doc id used to embed `this.locationIndex`, which scene-viewer sets to the
+     * viewing DEVICE's current location:
+     *
+     *     window.decisionSystem.locationIndex = currentLocation;
+     *
+     * But a decision is selected globally — getNextUnansweredDecision() scans
+     * Object.values(this.decisionPoints) with no location filter at all. So
+     * two teammates paced differently computed DIFFERENT doc ids for the SAME
+     * decision: the Recorder still on location 0 published to
+     * `team__scen__loc0__dp1` while a teammate who had walked ahead to
+     * location 1 subscribed to `team__scen__loc1__dp1`. The teammate waited on
+     * "Waiting for your Recorder…" forever, watching a document nobody would
+     * ever write. Non-writers advance faster precisely because they have
+     * nothing to type, so the mismatch is the common case, not the edge case.
+     *
+     * Dropping the segment is safe because decisionId is already unique within
+     * a scenario: decisionPoints is one object per scenario and the
+     * next-unanswered lookup matches dp.id across all of it, which only works
+     * if ids do not repeat. Deriving loc from the decision's authored location
+     * would also work, but adds a second thing to keep in sync for no gain.
+     *
+     * Transition note: a team with a suggestion in flight at the moment the change
+     * ships sees that one suggestion reset and re-taps it. The research record
+     * is unaffected — _fetchTeamCompletionTruth reads teamDecisions by
+     * where('teamId', ...), not by doc id, so answers already written under
+     * the old key are still counted.
+     */
+    _teamDecisionDocId(decisionId) {
+        const team = this.teamId || 'noteam';
+        const scen = this.scenarioId || 'noscen';
+        return `${team}__${scen}__${decisionId}`;
+    }
+
+    _publishSuggestion(optionId) {
+        const db = this._getDb();
+        if (!db || !this.teamId || !this.currentDecision || !this.currentRole) return;
+        const suggestions = {};
+        suggestions[this.currentRole] = String(optionId);
+        try {
+            db.collection('teamDecisions').doc(this._teamDecisionDocId(this.currentDecision.id)).set({
+                teamId: String(this.teamId),
+                scenarioId: String(this.scenarioId || ''),
+                locationIndex: this.locationIndex || 0,
+                decisionId: String(this.currentDecision.id),
+                suggestions: suggestions,
+                updatedAt: Date.now()
+            }, { merge: true }).catch(() => {});
+        } catch (e) { /* offline / no db — non-fatal */ }
+    }
+
+    _publishOfficialAnswer(option) {
+        const db = this._getDb();
+        if (!db || !this.teamId || !this.currentDecision) return;
+        try {
+            db.collection('teamDecisions').doc(this._teamDecisionDocId(this.currentDecision.id)).set({
+                teamId: String(this.teamId),
+                scenarioId: String(this.scenarioId || ''),
+                locationIndex: this.locationIndex || 0,
+                decisionId: String(this.currentDecision.id),
+                optionId: String(option.id),
+                submittedByRole: String(this.currentRole || 'recorder'),
+                updatedAt: Date.now()
+            }, { merge: true }).catch(() => {});
+        } catch (e) { /* offline / no db — non-fatal */ }
+    }
+
+    _subscribeTeamDecision(decisionId) {
+        this._unsubscribeTeamDecision();
+        const db = this._getDb();
+        if (!db || !this.teamId) return;
+        try {
+            this._teamDecisionUnsub = db.collection('teamDecisions').doc(this._teamDecisionDocId(decisionId))
+                .onSnapshot(
+                    (snap) => {
+                        const data = (snap && snap.exists) ? (snap.data() || {}) : null;
+                        if (!data || data.decisionId !== decisionId) return;
+                        // Teammate suggestions → per-member vote telemetry (the
+                        // submitter folds them into votingPattern/consensus).
+                        if (data.suggestions && typeof data.suggestions === 'object') {
+                            this._remoteSuggestions = data.suggestions;
+                            Object.keys(data.suggestions).forEach((role) => {
+                                if (role !== this.currentRole) {
+                                    this.currentVotes[role] = data.suggestions[role];
+                                }
+                            });
+                            this._renderSuggestionSummary();
+                            // DISCUSS HOLD: every teammate has weighed in —
+                            // no reason to keep the submitter waiting out the
+                            // clock. Stop the timer and unlock the options.
+                            if (this._discussHoldActive() && this._allSuggestionsIn()) {
+                                this.stopTimer();
+                                if (this.timerElement) {
+                                    this.timerElement.textContent = (typeof window.i18nT === 'function')
+                                        ? window.i18nT('decision.timeToDecide', '⏱️ Time to decide!')
+                                        : '⏱️ Time to decide!';
+                                }
+                                this._liftDiscussHold();
+                            }
+                        }
+                        if (data.optionId) this._applyRemoteAnswer(data);
+                    },
+                    () => { /* listener error — the local flow keeps working */ }
+                );
+        } catch (e) { /* no db — the quiz stays local-only */ }
+    }
+
+    _unsubscribeTeamDecision() {
+        if (typeof this._teamDecisionUnsub === 'function') {
+            try { this._teamDecisionUnsub(); } catch (e) {}
+        }
+        this._teamDecisionUnsub = null;
+        this._clearGateRevealTimer();   // #68/#69 — never outlive the gate
+    }
+
+    /**
+     * #68/#69 — how long a claimed Recorder may stay silent before the rest of
+     * the team may submit the answer themselves.
+     *
+     * THE AUTHORITATIVE VALUE FOR BOTH SURFACES. It lives here rather than in
+     * app.js because scene-viewer.html — the page decisions actually happen on
+     * — loads decision-system.js and does NOT load app.js. app.js reads it back
+     * off DecisionSystem, and a test asserts app.js carries no second literal, so
+     * the writing gate and the decision gate cannot drift apart.
+     *
+     * TUNABLE ASSUMPTION, and pedagogical rather than technical: it trades "a
+     * teammate submits while the Recorder is still reading" against "the team
+     * loses the decision activity because a phone died".
+     */
+    static get RECORDER_QUIET_MS() { return 90 * 1000; }
+
+    /**
+     * The discuss window the next decision on the device should use.
+     *
+     * The class's teacher may set it in the hub (Settings, "Deliberation time
+     * before group decisions", 10 to 60 seconds). It reaches the AR page through
+     * localStorage because scene-viewer.html does not run app.js: app.js
+     * caches the matched class's value as `marsvet-deliberation-seconds` when
+     * the class record arrives (_applyClassSettings), the same way the week
+     * reaches _checkRecorderClaim. Every teammate's device resolves the same
+     * class record, so their clocks agree. Missing, unreadable, non-integer
+     * or out-of-range is the 30-second default, so stale or hand-edited
+     * storage can never produce a 0 s or 999 s hold.
+     *
+     * A device that carries a research arm always gets the 30 seconds: the
+     * window is part of the study's timed manipulation, so the class setting
+     * yields to the arm exactly as the class's Information setting does
+     * (app.js _sharedInformation, scene-viewer.html visibilityCondition).
+     * The resolver is the authority on every page, whatever the cache holds: a value
+     * cached before the class was pinned, or before the team got its arm,
+     * never reaches a research student.
+     */
+    static resolveDiscussionWindowSeconds() {
+        if (DecisionSystem._deviceResearchArm()) return DISCUSSION_WINDOW_SECONDS;
+        let raw = null;
+        try { raw = localStorage.getItem('marsvet-deliberation-seconds'); } catch (e) { raw = null; }
+        if (raw == null || !/^\d+$/.test(String(raw))) return DISCUSSION_WINDOW_SECONDS;
+        const n = parseInt(raw, 10);
+        return (n >= DISCUSSION_WINDOW_MIN_SECONDS && n <= DISCUSSION_WINDOW_MAX_SECONDS)
+            ? n : DISCUSSION_WINDOW_SECONDS;
+    }
+
+    /**
+     * The research arm the device carries (any AR_* or PAPER_* value), or
+     * null. ConditionSystem's in-memory arm first, then the copy it persists
+     * as marsvet-condition, which is what scene-viewer.html's stored-arm
+     * reconcile reads too: ConditionSystem can still be uninitialised when a
+     * page asks. Reads only; never sets or changes a condition.
+     */
+    static _deviceResearchArm() {
+        const isArm = (c) => typeof c === 'string' && /^(AR|PAPER)_/.test(c);
+        try {
+            const cs = window.ConditionSystem;
+            const live = (cs && typeof cs.getCondition === 'function') ? cs.getCondition() : null;
+            if (isArm(live)) return live;
+        } catch (e) { /* no ConditionSystem here — the stored copy decides */ }
+        try {
+            const stored = JSON.parse(localStorage.getItem('marsvet-condition') || 'null');
+            if (stored && isArm(stored.condition)) return stored.condition;
+        } catch (e) { /* unreadable or corrupt — no arm */ }
+        return null;
+    }
+
+    /** #68/#69 — stop the pending reveal. Safe to call when none is armed. */
+    _clearGateRevealTimer() {
+        if (this._gateRevealTimer) {
+            clearTimeout(this._gateRevealTimer);
+            this._gateRevealTimer = null;
+        }
+    }
+
+    // A teammate (normally the Recorder) logged the official team answer:
+    // mirror it on the local device — stop the timer, lock + highlight the chosen
+    // option, show the feedback, and record it in decisionHistory so the
+    // Decide button state / areAllDecisionsComplete() agree on every device.
+    _applyRemoteAnswer(data) {
+        if (this.answerSelected) return;   // the local device answered (it is the submitter) or already mirrored
+        if (!this.currentDecision || this.currentDecision.id !== data.decisionId) return;
+        const option = (this.currentDecision.options || []).find(o => o.id === data.optionId);
+        if (!option) return;
+
+        this.answerSelected = true;
+        this.stopTimer();
+
+        // If the local device had a confirm dialog open (a would-be second
+        // submitter — e.g. the fallback unlock), cancel it: the team's answer
+        // is already decided, and selectOption re-checks answerSelected after
+        // its await so it can never complete a second official submission.
+        if (this._dismissActiveConfirm) {
+            try { this._dismissActiveConfirm(); } catch (e) {}
+            this._dismissActiveConfirm = null;
+        }
+
+        if (this.optionsElement) {
+            this.optionsElement.querySelectorAll('.decision-option').forEach(btn => {
+                btn.disabled = true;
+                btn.style.pointerEvents = 'none';
+                btn.onclick = null;
+                btn.classList.remove('selected');
+                btn.style.opacity = '0.6';
+                if (btn.dataset && btn.dataset.optionId === String(option.id)) {
+                    btn.classList.add('selected');
+                    btn.style.opacity = '1';
+                }
+            });
+        }
+
+        const submittedByRole = data.submittedByRole || 'recorder';
+        this._finalizeGateNote(submittedByRole === 'recorder'
+            ? this._t('decision.answeredByRecorder', 'Answered by your Recorder.', 'Απάντησε ο Καταγραφέας της ομάδας σου.')
+            : this._t('decision.answeredByTeam', 'Answered by your team.', 'Απάντησε η ομάδα σου.'));
+
+        this.showFeedback(option);
+        this._noteDemoRecorderConfirmed(data, option);
+
+        const lastEntry = this.decisionHistory[this.decisionHistory.length - 1];
+        if (lastEntry && lastEntry.decisionId === this.currentDecision.id) {
+            lastEntry.selectedOption = option.id;
+            lastEntry.points = option.points;
+            lastEntry.isOptimal = option.isOptimal;
+            lastEntry.decidedAt = Date.now();
+            lastEntry.timeToDecide = lastEntry.decidedAt - lastEntry.triggered;
+            lastEntry.submittedByRole = submittedByRole;
+            lastEntry.remote = true;
+        }
+
+        this._unsubscribeTeamDecision();
+
+        // remote:true marks the mirrored copies so downstream listeners and the
+        // research export can de-duplicate to ONE official answer per team.
+        window.dispatchEvent(new CustomEvent('decision-made', {
+            detail: {
+                decision: this.currentDecision,
+                option,
+                points: option.points,
+                isOptimal: option.isOptimal,
+                remote: true,
+                submittedByRole
+            }
+        }));
+    }
+
+    /**
+     * The open demo's simulated Recorder (js/demo-mode.js) answered with the
+     * visitor's own suggestion: the status says so in so many words, so the
+     * visitor knows why the answer came in and that it was theirs, instead of
+     * "Answered by your Recorder." Only when the record says the simulation
+     * wrote it, the demo flag is set, and the option is the one the visitor
+     * suggested. Real classes never get here past the first test.
+     * @private
+     */
+    _noteDemoRecorderConfirmed(data, option) {
+        if (!data || data.demoSimulated !== true || !option) return;
+        if (typeof window === 'undefined' || window.MARSVET_DEMO_SIMULATED_TEAM !== true) return;
+        if (this._suggestionSelection == null || String(this._suggestionSelection) !== String(option.id)) return;
+        this._finalizeGateNote(this._t('decision.demoRecorderConfirmed',
+            'Your Recorder (simulated in the demo) confirmed your suggestion: {opt}.',
+            'Ο Καταγραφέας σου (εικονικός στη δοκιμή) επιβεβαίωσε την πρότασή σου: {opt}.')
+            .replace('{opt}', this._optionLetter(option.id)));
+    }
+
+    // ==========================================
+    // RESEARCH ENHANCEMENT: Voting & Consensus Tracking
+    // ==========================================
+
+    /**
+     * Record a vote from a team member
+     * @param {string} role - The role casting the vote (navigator, narrator, recorder, critic)
+     * @param {string} optionId - The option ID being voted for
+     */
+    recordVote(role, optionId) {
+        if (!this.currentDecision) return false;
+
+        // Start voting timer on first vote
+        if (Object.keys(this.currentVotes).length === 0) {
+            this.votingStartTime = Date.now();
+        }
+
+        const previousVote = this.currentVotes[role];
+        this.currentVotes[role] = optionId;
+
+        // Log vote event
+        this.logVoteEvent(role, optionId, previousVote);
+
+        // Check if consensus is reached
+        const consensusResult = this.checkConsensus();
+
+        // Emit vote event for UI updates
+        window.dispatchEvent(new CustomEvent('decision-vote-recorded', {
+            detail: {
+                decision: this.currentDecision,
+                role,
+                optionId,
+                previousVote,
+                currentVotes: { ...this.currentVotes },
+                consensusResult
+            }
+        }));
+
+        return consensusResult;
+    }
+
+    /**
+     * Check if consensus has been reached
+     * @returns {Object} Consensus status with details
+     */
+    checkConsensus() {
+        const votes = Object.values(this.currentVotes);
+        const uniqueVotes = [...new Set(votes)];
+        const totalVoters = Object.keys(this.currentVotes).length;
+
+        const result = {
+            isUnanimous: false,
+            isMajority: false,
+            consensusReached: false,
+            winningOption: null,
+            voteCounts: {},
+            totalVotes: totalVoters,
+            expectedVotes: this.teamSize,
+            timeToConsensusMs: null,
+            timeToConsensusSeconds: null,
+            // P04 — surfaced rather than hidden: a tie has no honest winner.
+            isTie: false,
+            tiedOptions: []
+        };
+
+        // Count votes per option
+        votes.forEach(vote => {
+            result.voteCounts[vote] = (result.voteCounts[vote] || 0) + 1;
+        });
+
+        // Find winning option.
+        //
+        // P04 — `if (count > maxVotes)` let the FIRST option seen win a tie,
+        // and object key order is insertion order, so a 2-2 split resolved on
+        // whoever happened to vote first. dissenterRoles is then computed
+        // against that arbitrary winner, so half the team was labelled
+        // dissenters on the toss of a coin. Harmless while the bridge was
+        // dead; a research variable the moment it is wired.
+        //
+        // Now: collect every option at the maximum, flag the tie so a
+        // consumer can exclude it, and pick the winner deterministically by
+        // sorting the tied ids — same input, same answer, regardless of the
+        // order the votes arrived in.
+        let maxVotes = 0;
+        Object.values(result.voteCounts).forEach((count) => {
+            if (count > maxVotes) maxVotes = count;
+        });
+        const topOptions = Object.entries(result.voteCounts)
+            .filter(([, count]) => count === maxVotes)
+            .map(([option]) => option)
+            .sort();
+        result.winningOption = topOptions.length > 0 ? topOptions[0] : null;
+        result.isTie = maxVotes > 0 && topOptions.length > 1;
+        result.tiedOptions = result.isTie ? topOptions : [];
+
+        // Unanimity means EVERY expected voter voted, and all the same.
+        //
+        // R15 — the old floor was `Math.min(2, this.teamSize)`, i.e. a literal
+        // 2 for every size the study uses. It existed to accommodate the
+        // device-local default of 3 that #79 removed, and it outlived that fix:
+        // with teamSize correctly 4, two agreeing votes still set
+        // consensusReached HERE, while the majority branch below correctly
+        // refused them (2 > 2 is false). So a 4-person team recorded consensus
+        // AND unanimity on a decision half of it never voted on — verbatim the
+        // failure team-size.js documents as fixed, reached one branch earlier.
+        // It also labelled 2-of-3 and 3-of-4 as unanimous.
+        //
+        // Math.max(2, …) rather than teamSize alone: _resolveTeamSize()'s last
+        // fallback can hand back a 1-member roster, and a lone device must not
+        // report unanimity on its own single vote.
+        if (uniqueVotes.length === 1 && totalVoters >= Math.max(2, this.teamSize)) {
+            result.isUnanimous = true;
+            result.consensusReached = true;
+        }
+
+        // Majority = more than half of the EXPECTED voters agree, and at
+        // least two people voted.
+        //
+        // R15 put the max(2, …) floor above because "a lone device must not
+        // report unanimity on its own single vote", then left the majority branch
+        // alone as "already correctly sized". It is — for every size from two
+        // up. At teamSize 1 it is `1 > 0.5`: the same lone device certifies
+        // consensus here instead, isMajority true, isUnanimous false. Run
+        // against the real checkConsensus, that is the only row of the table
+        // that comes out wrong.
+        //
+        // teamSize 1 is not hypothetical. TeamSize.forGating deliberately has
+        // no lower clamp — a one-student roster must not become a gate that
+        // waits for someone who is not on it — so presence of 1 reaches
+        // _resolveTeamSize intact. R17 and the roster-mirror refresh in
+        // app.js each closed a route to it, and each was found because "the
+        // consensus majority clears on one vote" was the visible symptom. The
+        // invariant those fixes rely on is enforced nowhere in here. A floor
+        // costs nothing at any real team size — a dyad still needs both votes
+        // — and makes the whole class of team-size regression stop short of
+        // the research record.
+        if (totalVoters >= 2 && maxVotes > this.teamSize / 2) {
+            result.isMajority = true;
+            result.consensusReached = true;
+        }
+
+        // Calculate time to consensus
+        if (result.consensusReached && this.votingStartTime) {
+            result.timeToConsensusMs = Date.now() - this.votingStartTime;
+            result.timeToConsensusSeconds = Math.round(result.timeToConsensusMs / 1000);
+        }
+
+        return result;
+    }
+
+    /**
+     * Get the voting pattern for the current decision
+     * @returns {Object} Detailed voting pattern
+     */
+    getVotingPattern(decidedOption = null) {
+        if (!this.currentDecision) return null;
+
+        const pattern = {
+            decisionId: this.currentDecision.id,
+            votes: { ...this.currentVotes },
+            votingSequence: [], // Will be populated from event log
+            consensusResult: this.checkConsensus(),
+            dissenterRoles: [],
+            discussionDurationSeconds: null
+        };
+
+        // Identify dissenters — against the answer the team actually
+        // SUBMITTED, when the caller knows it.
+        //
+        // R12 — consensusResult.winningOption is only the vote PLURALITY, and
+        // on the Recorder-gate path the two routinely differ: the Recorder
+        // weighs the suggestions and decides, and their own pick is folded
+        // into currentVotes by recordVote() an instant before getVotingPattern() runs.
+        // So the Recorder can never truly dissent from the team's answer — yet
+        // comparing against the plurality logged them as its sole dissenter,
+        // and on a tie inverted the whole team. dissenterRoles is a
+        // collaboration measure in the exported record; getting it backwards
+        // is worse than not having it.
+        const reference = decidedOption || pattern.consensusResult.winningOption;
+        if (reference) {
+            Object.entries(this.currentVotes).forEach(([role, vote]) => {
+                if (vote !== reference) {
+                    pattern.dissenterRoles.push(role);
+                }
+            });
+        }
+
+        // Calculate total discussion duration
+        if (this.discussionStartTime) {
+            pattern.discussionDurationSeconds = Math.round((Date.now() - this.discussionStartTime) / 1000);
+        }
+
+        return pattern;
+    }
+
+    /**
+     * Log vote event for analytics
+     */
+    logVoteEvent(role, optionId, previousVote) {
+        if (window.LA && window.LA.logEvent) {
+            window.LA.logEvent('decision_vote', {
+                decisionId: this.currentDecision?.id,
+                role,
+                optionId,
+                previousVote,
+                isVoteChange: previousVote !== undefined && previousVote !== optionId,
+                currentVoteCount: Object.keys(this.currentVotes).length,
+                teamSize: this.teamSize,
+                locationIndex: this.locationIndex // so la-module's per-location filters include votes
+            });
+        }
+    }
+
+    /**
+     * Clear votes for current decision
+     */
+    clearVotes() {
+        this.currentVotes = {};
+        this.votingStartTime = null;
+    }
+
+    /**
+     * Enable/disable voting mode
+     */
+    setVotingMode(enabled) {
+        this.votingEnabled = enabled;
+    }
+
+    /**
+     * Get vote counts by option for display
+     */
+    getVoteCountsByOption() {
+        const counts = {};
+        if (this.currentDecision?.options) {
+            this.currentDecision.options.forEach(opt => {
+                counts[opt.id] = 0;
+            });
+        }
+
+        Object.values(this.currentVotes).forEach(vote => {
+            if (counts[vote] !== undefined) {
+                counts[vote]++;
+            }
+        });
+
+        return counts;
+    }
+
+    /**
+     * Check if a role has voted
+     */
+    hasRoleVoted(role) {
+        return this.currentVotes[role] !== undefined;
+    }
+
+    /**
+     * Get all roles that haven't voted yet
+     */
+    getPendingVoters() {
+        const allRoles = ['navigator', 'narrator', 'recorder', 'critic'];
+        return allRoles.filter(role => !this.hasRoleVoted(role)).slice(0, this.teamSize);
+    }
+
+    // ==========================================
+    // Scenario-data ingestion (normalisation)
+    // ==========================================
+
+    /**
+     * Convert a scenario's authored `decisionPoints` into the internal shape the
+     * renderer consumes. The authored data uses several historical schemas
+     * across specialisations, so the normaliser folds them into one form:
+     *   { id, locationId, question:{en,el}, reflection:bool,
+     *     options:[ { id, text:{en,el}, npcResponse:{en,el}, points, isOptimal } ] }
+     *
+     * - Question text key varies: `question` | `prompt` | `title`(+`situation`/
+     *   `description`). Option text key varies: `text` | `label`.
+     * - Per-option feedback comes from the scenario's `feedbackByOptionId` map,
+     *   falling back to the option's own `consequence`/`consequences`.
+     * - A "best" answer is signalled by `correctAnswer` (point-level) OR
+     *   `option.isOptimal`. When neither is present the decision is open-ended
+     *   (`reflection: true`) — a deliberation, so no score is shown.
+     */
+    normalizeScenarioDecisionPoints(list) {
+        const out = {};
+        (list || []).forEach((dp, i) => {
+            if (!dp || !Array.isArray(dp.options) || dp.options.length === 0) return;
+            const id = dp.id || ('dp' + (i + 1));
+            const hasCorrect = typeof dp.correctAnswer === 'string';
+            const hasOptimalFlag = dp.options.some(o => o.isOptimal === true);
+            const scored = hasCorrect || hasOptimalFlag;
+            const fbMap = dp.feedbackByOptionId || {};
+
+            const options = dp.options.map(opt => {
+                const isOptimal = hasCorrect ? (opt.id === dp.correctAnswer)
+                    : hasOptimalFlag ? (opt.isOptimal === true)
+                    : false;
+                const feedback = fbMap[opt.id] || opt.consequence || opt.consequences || { en: '', el: '' };
+                return {
+                    id: opt.id,
+                    text: opt.text || opt.label || { en: '', el: '' },
+                    npcResponse: feedback,
+                    points: scored ? (isOptimal ? 10 : 0) : null,
+                    isOptimal
+                };
+            });
+
+            out[id] = {
+                id,
+                locationId: dp.location || null,
+                question: this.buildQuestionText(dp),
+                reflection: !scored,
+                options
+            };
+        });
+        return out;
+    }
+
+    /**
+     * Resolve the prompt text for a decision across the authored schemas.
+     *
+     * The rule lives in js/decision-text.js because the printed classroom kit
+     * (hub.html) has to reach the same sentence for the PAPER arm, and when it
+     * kept its own copy it resolved only two of the four schemas — dropping
+     * every decision point in weeks 3-6 from the paper materials. See that
+     * file for the count and why a silent divergence here is a confound.
+     */
+    buildQuestionText(dp) {
+        return window.MARSVET_DecisionText.build(dp);
+    }
+
+    /**
+     * Get decisions for a specific location
+     */
+    getDecisionsForLocation(locationId) {
+        return Object.values(this.decisionPoints).filter(dp => dp.locationId === locationId);
+    }
+
+    /**
+     * Get the next unanswered decision point
+     */
+    getNextUnansweredDecision() {
+        const answeredIds = this.decisionHistory
+            .filter(entry => entry.selectedOption)
+            .map(entry => entry.decisionId);
+
+        const allDecisions = Object.values(this.decisionPoints);
+        return allDecisions.find(dp => !answeredIds.includes(dp.id));
+    }
+
+    /**
+     * Check if a specific decision has been answered
+     */
+    isDecisionAnswered(decisionId) {
+        return this.decisionHistory.some(
+            entry => entry.decisionId === decisionId && entry.selectedOption
+        );
+    }
+
+    /**
+     * Check if ALL decisions have been answered
+     */
+    areAllDecisionsComplete() {
+        const allDecisionIds = Object.keys(this.decisionPoints);
+        const answeredIds = this.decisionHistory
+            .filter(entry => entry.selectedOption)
+            .map(entry => entry.decisionId);
+        return allDecisionIds.every(id => answeredIds.includes(id));
+    }
+}
+
+// Create global instance
+window.decisionSystem = new DecisionSystem();
+
+document.addEventListener('DOMContentLoaded', () => {
+    window.decisionSystem.init();
+});
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = DecisionSystem;
+}

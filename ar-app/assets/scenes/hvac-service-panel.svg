@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="HVAC electrical service panel, door open, showing breaker, contactor, capacitor, and terminal strip">
+  <defs>
+    <pattern id="grid-panel" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1B2540" stroke-width="0.5" opacity="0.05"></path>
+    </pattern>
+    <pattern id="metal-panel" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="4" stroke="#1B2540" stroke-width="0.4" opacity="0.22"></line>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="500" fill="#FCFAF5"></rect>
+  <rect width="800" height="500" fill="url(#grid-panel)"></rect>
+  <rect x="14" y="14" width="772" height="472" fill="none" stroke="#1B2540" stroke-width="1" opacity="0.18"></rect>
+
+  
+  <line x1="14" y1="430" x2="786" y2="430" stroke="#1B2540" stroke-width="1.5" opacity="0.4"></line>
+  <g stroke="#1B2540" stroke-width="0.8" opacity="0.15">
+    <line x1="160" y1="430" x2="160" y2="486"></line>
+    <line x1="320" y1="430" x2="320" y2="486"></line>
+    <line x1="480" y1="430" x2="480" y2="486"></line>
+    <line x1="640" y1="430" x2="640" y2="486"></line>
+  </g>
+
+  
+  <g stroke="#1B2540" stroke-width="2.5" fill="#F4EFE3">
+    
+    <path d="M 60 80 L 60 420 L 220 400 L 220 100 Z"></path>
+    
+    <rect x="200" y="240" width="6" height="40" fill="#1B2540" opacity="0.6"></rect>
+    
+    <rect x="80" y="120" width="120" height="80" fill="#FCFAF5" stroke-width="1.8"></rect>
+    
+    <path d="M 140 138 L 168 188 L 112 188 Z" fill="#FCFAF5" stroke-width="1.5"></path>
+    <text x="140" y="178" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#1B2540">!</text>
+    
+  </g>
+  <g font-family="JetBrains Mono, monospace" font-size="6" font-weight="700" fill="#1B2540" text-anchor="middle">
+    <text x="140" y="200">CAUTION</text>
+  </g>
+
+  
+  <g stroke="#1B2540" stroke-width="2.5" fill="#FCFAF5">
+    <rect x="240" y="80" width="500" height="340" rx="3"></rect>
+    
+    <rect x="240" y="80" width="500" height="340" fill="url(#metal-panel)"></rect>
+    <rect x="240" y="80" width="500" height="340" fill="none"></rect>
+    
+    <circle cx="320" cy="80" r="8" fill="#FCFAF5"></circle>
+    <circle cx="380" cy="80" r="8" fill="#FCFAF5"></circle>
+    <circle cx="660" cy="80" r="8" fill="#FCFAF5"></circle>
+  </g>
+
+  
+  <g stroke="#1B2540" stroke-width="2" fill="#FCFAF5" transform="translate(280 110)">
+    <rect x="0" y="0" width="200" height="60" rx="2"></rect>
+    
+    <rect x="40" y="14" width="32" height="32" fill="#FCFAF5" stroke-width="1.6"></rect>
+    <rect x="50" y="20" width="12" height="14" fill="#1B2540"></rect>
+    <rect x="128" y="14" width="32" height="32" fill="#FCFAF5" stroke-width="1.6"></rect>
+    <rect x="138" y="20" width="12" height="14" fill="#1B2540"></rect>
+    <text x="100" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#1B2540" opacity="0.7">MAIN 40A</text>
+  </g>
+
+  
+  <g stroke="#1B2540" stroke-width="2" fill="#FCFAF5" transform="translate(540 110)">
+    <rect x="0" y="0" width="140" height="80" rx="2"></rect>
+    
+    <circle cx="20" cy="20" r="4"></circle>
+    <circle cx="20" cy="60" r="4"></circle>
+    <circle cx="120" cy="20" r="4"></circle>
+    <circle cx="120" cy="60" r="4"></circle>
+    
+    <rect x="40" y="20" width="60" height="40"></rect>
+    
+    <g stroke="#1B2540" stroke-width="0.8" opacity="0.55">
+      <line x1="46" y1="20" x2="46" y2="60"></line>
+      <line x1="56" y1="20" x2="56" y2="60"></line>
+      <line x1="66" y1="20" x2="66" y2="60"></line>
+      <line x1="76" y1="20" x2="76" y2="60"></line>
+      <line x1="86" y1="20" x2="86" y2="60"></line>
+      <line x1="96" y1="20" x2="96" y2="60"></line>
+    </g>
+    <text x="70" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#1B2540" opacity="0.7">CONTACTOR</text>
+  </g>
+
+  
+  <g stroke="#1B2540" stroke-width="2" fill="#FCFAF5" transform="translate(290 230)">
+    
+    <ellipse cx="40" cy="14" rx="40" ry="10"></ellipse>
+    <path d="M 0 14 L 0 100"></path>
+    <path d="M 80 14 L 80 100"></path>
+    <ellipse cx="40" cy="100" rx="40" ry="10"></ellipse>
+    
+    <circle cx="24" cy="8" r="3.5" fill="#1B2540"></circle>
+    <circle cx="40" cy="6" r="3.5" fill="#1B2540"></circle>
+    <circle cx="56" cy="8" r="3.5" fill="#1B2540"></circle>
+    
+    <line x1="0" y1="46" x2="80" y2="46" stroke-width="1" opacity="0.55"></line>
+    <line x1="0" y1="70" x2="80" y2="70" stroke-width="1" opacity="0.55"></line>
+    <text x="40" y="60" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#1B2540">35 + 5 μF</text>
+    <text x="40" y="120" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#1B2540" opacity="0.7">CAPACITOR</text>
+  </g>
+  
+  <circle cx="330" cy="236" r="2.5" fill="#E8A33D"></circle>
+
+  
+  <g stroke="#1B2540" stroke-width="2" fill="#FCFAF5" transform="translate(440 240)">
+    <rect x="0" y="0" width="280" height="60" rx="2"></rect>
+    
+    <g stroke="#1B2540" stroke-width="1.4">
+      <line x1="20" y1="0" x2="20" y2="60"></line>
+      <line x1="40" y1="0" x2="40" y2="60"></line>
+      <line x1="60" y1="0" x2="60" y2="60"></line>
+      <line x1="80" y1="0" x2="80" y2="60"></line>
+      <line x1="100" y1="0" x2="100" y2="60"></line>
+      <line x1="120" y1="0" x2="120" y2="60"></line>
+      <line x1="140" y1="0" x2="140" y2="60"></line>
+      <line x1="160" y1="0" x2="160" y2="60"></line>
+      <line x1="180" y1="0" x2="180" y2="60"></line>
+      <line x1="200" y1="0" x2="200" y2="60"></line>
+      <line x1="220" y1="0" x2="220" y2="60"></line>
+      <line x1="240" y1="0" x2="240" y2="60"></line>
+      <line x1="260" y1="0" x2="260" y2="60"></line>
+    </g>
+    
+    <g fill="#1B2540">
+      <circle cx="10" cy="30" r="3"></circle>
+      <circle cx="30" cy="30" r="3"></circle>
+      <circle cx="50" cy="30" r="3"></circle>
+      <circle cx="70" cy="30" r="3"></circle>
+      <circle cx="90" cy="30" r="3"></circle>
+      <circle cx="110" cy="30" r="3"></circle>
+      <circle cx="130" cy="30" r="3"></circle>
+      <circle cx="150" cy="30" r="3"></circle>
+      <circle cx="170" cy="30" r="3"></circle>
+      <circle cx="190" cy="30" r="3"></circle>
+      <circle cx="210" cy="30" r="3"></circle>
+      <circle cx="230" cy="30" r="3"></circle>
+      <circle cx="250" cy="30" r="3"></circle>
+      <circle cx="270" cy="30" r="3"></circle>
+    </g>
+    <text x="140" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#1B2540" opacity="0.7">TERMINAL STRIP · 14 pos</text>
+  </g>
+
+  
+  <g stroke="#1B2540" stroke-width="2" fill="none" opacity="0.65" stroke-linecap="round">
+    
+    <path d="M 480 130 L 530 130 L 540 130" stroke-dasharray="5 3"></path>
+    
+    <path d="M 560 190 Q 540 200 460 215 Q 380 220 380 235" stroke-dasharray="5 3"></path>
+    
+    <path d="M 380 350 L 380 380 L 460 380 L 460 300" stroke-dasharray="5 3"></path>
+  </g>
+
+  
+  <g font-family="JetBrains Mono, monospace" font-size="11" fill="#1B2540" opacity="0.55">
+    <text x="32" y="34" font-weight="700">fig. 3A</text>
+    <text x="32" y="48" font-size="9">service panel · interior</text>
+  </g>
+  <g transform="translate(720, 470)" font-family="JetBrains Mono, monospace" font-size="9" fill="#1B2540" opacity="0.55">
+    <line x1="-60" y1="0" x2="0" y2="0" stroke="#1B2540" stroke-width="1"></line>
+    <line x1="-60" y1="-3" x2="-60" y2="3" stroke="#1B2540" stroke-width="1"></line>
+    <line x1="0" y1="-3" x2="0" y2="3" stroke="#1B2540" stroke-width="1"></line>
+    <text x="-30" y="14" text-anchor="middle">~ 40 cm</text>
+  </g>
+</svg>

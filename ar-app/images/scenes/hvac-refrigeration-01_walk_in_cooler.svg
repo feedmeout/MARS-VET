@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Walk-in cooler interior</title>
+  <defs>
+    <linearGradient id="wc-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#e9eef2"/>
+      <stop offset="1" stop-color="#c0c8ce"/>
+    </linearGradient>
+    <linearGradient id="wc-ceil" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#9aa3ab"/>
+      <stop offset="1" stop-color="#c4ccd2"/>
+    </linearGradient>
+    <linearGradient id="wc-floor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#6c7278"/>
+      <stop offset="1" stop-color="#3f4347"/>
+    </linearGradient>
+    <pattern id="wc-tile" width="120" height="120" patternUnits="userSpaceOnUse">
+      <rect width="120" height="120" fill="url(#wc-floor)"/>
+      <path d="M0 0H120M0 120H120M0 0V120M120 0V120" stroke="#2d3034" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="wc-door" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#b9c1c8"/>
+      <stop offset="1" stop-color="#8a9099"/>
+    </linearGradient>
+    <!-- Cardboard carton: currentColor body + folded top flaps, seam, depth
+         shading and a top highlight so the stock reads as real boxes. -->
+    <symbol id="pc-carton" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <rect width="100" height="100" fill="currentColor"/>
+      <rect width="100" height="10" fill="#ffffff" opacity="0.13"/>
+      <rect y="62" width="100" height="38" fill="#000000" opacity="0.12"/>
+      <rect x="87" width="13" height="100" fill="#000000" opacity="0.10"/>
+      <rect y="23" width="100" height="3" fill="#3a2614" opacity="0.45"/>
+      <rect x="48" width="4" height="23" fill="#3a2614" opacity="0.42"/>
+    </symbol>
+    <symbol id="pc-carton-l" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <rect width="100" height="100" fill="currentColor"/>
+      <rect width="100" height="10" fill="#ffffff" opacity="0.13"/>
+      <rect y="62" width="100" height="38" fill="#000000" opacity="0.12"/>
+      <rect x="87" width="13" height="100" fill="#000000" opacity="0.10"/>
+      <rect y="23" width="100" height="3" fill="#3a2614" opacity="0.45"/>
+      <rect x="48" width="4" height="23" fill="#3a2614" opacity="0.42"/>
+      <rect x="26" y="40" width="48" height="35" fill="#f4ecd8"/>
+      <rect x="31" y="47" width="38" height="4" fill="#a99e85"/>
+      <rect x="31" y="56" width="29" height="4" fill="#a99e85"/>
+      <rect x="31" y="65" width="21" height="5" fill="#bf6a3a"/>
+    </symbol>
+  </defs>
+
+  <!-- Ceiling -->
+  <rect width="1200" height="240" fill="url(#wc-ceil)"/>
+  <line x1="0" y1="240" x2="1200" y2="240" stroke="#555a60" stroke-width="2"/>
+  <!-- Back wall -->
+  <rect y="240" width="1200" height="460" fill="url(#wc-wall)"/>
+  <!-- Wall seam lines -->
+  <g stroke="#a8b0b7" stroke-width="2">
+    <line x1="0" y1="240" x2="1200" y2="240"/>
+    <line x1="300" y1="240" x2="300" y2="700"/>
+    <line x1="900" y1="240" x2="900" y2="700"/>
+  </g>
+  <!-- Floor -->
+  <rect y="700" width="1200" height="100" fill="url(#wc-tile)"/>
+  <line x1="0" y1="700" x2="1200" y2="700" stroke="#242629" stroke-width="3"/>
+
+  <!-- Evaporator on ceiling (frost_on_evaporator anchor 30,24 → x=360, y=192) -->
+  <g transform="translate(260,156)">
+    <rect width="240" height="88" fill="#3b434d" stroke="#1a1f26" stroke-width="3" rx="4"/>
+    <rect x="8" y="10" width="224" height="22" fill="#5a6470"/>
+    <g stroke="#252b33" stroke-width="1.2">
+      <path d="M12 38V82M24 38V82M36 38V82M48 38V82M60 38V82M72 38V82M84 38V82M96 38V82M108 38V82M120 38V82M132 38V82M144 38V82M156 38V82M168 38V82M180 38V82M192 38V82M204 38V82M216 38V82M228 38V82"/>
+    </g>
+    <circle cx="180" cy="60" r="22" fill="#222" stroke="#000" stroke-width="2"/>
+    <circle cx="180" cy="60" r="4" fill="#8a8a8a"/>
+    <g stroke="#8a8a8a" stroke-width="2" fill="none">
+      <path d="M180 60 L180 42"/>
+      <path d="M180 60 L196 52"/>
+      <path d="M180 60 L194 72"/>
+      <path d="M180 60 L166 72"/>
+      <path d="M180 60 L164 52"/>
+    </g>
+    <!-- Heavy ice/frost on lower edge -->
+    <g fill="#e6f0f6">
+      <path d="M0 80 Q20 70 40 82 Q60 72 80 83 Q100 73 120 82 Q140 72 160 84 Q180 74 200 82 Q220 72 240 80 L240 94 L0 94 Z"/>
+      <ellipse cx="40" cy="78" rx="22" ry="9"/>
+      <ellipse cx="120" cy="76" rx="30" ry="10"/>
+      <ellipse cx="200" cy="78" rx="22" ry="9"/>
+    </g>
+    <!-- Ice crystal sparkle -->
+    <g fill="#fff" opacity="0.8">
+      <circle cx="30" cy="75" r="2"/>
+      <circle cx="90" cy="72" r="1.5"/>
+      <circle cx="150" cy="74" r="2"/>
+      <circle cx="210" cy="76" r="1.5"/>
+    </g>
+  </g>
+
+  <!-- Digital thermometer (temp_display_warning anchor 60,24 → x=720, y=192) -->
+  <g transform="translate(655,156)">
+    <rect width="130" height="80" fill="#111" stroke="#ff5050" stroke-width="3" rx="6"/>
+    <rect x="8" y="10" width="114" height="40" fill="#2a0808"/>
+    <text x="65" y="42" font-family="Courier New,monospace" font-size="28" font-weight="bold" fill="#ff3838" text-anchor="middle">6.2°C</text>
+    <rect x="8" y="56" width="114" height="16" fill="#ff3838" opacity="0.35"/>
+    <text x="65" y="68" font-family="sans-serif" font-size="10" fill="#ff8a8a" text-anchor="middle">HIGH TEMP ALARM</text>
+  </g>
+
+  <!-- Defrost timer / control panel (defrost_timer_fault anchor 82,28 → x=984, y=224) -->
+  <g transform="translate(900,170)">
+    <rect width="170" height="130" fill="#2a2d33" stroke="#111" stroke-width="3" rx="4"/>
+    <rect x="10" y="12" width="150" height="34" fill="#000"/>
+    <text x="85" y="35" font-family="Courier New,monospace" font-size="13" fill="#38ff70" text-anchor="middle">DEFROST: 08 min</text>
+    <g>
+      <circle cx="32" cy="72" r="9" fill="#ff3838"/>
+      <circle cx="62" cy="72" r="9" fill="#ffb020"/>
+      <circle cx="92" cy="72" r="9" fill="#40a040" opacity="0.35"/>
+    </g>
+    <rect x="16" y="94" width="138" height="24" fill="#5a3020" stroke="#222" stroke-width="1.5"/>
+    <text x="85" y="110" font-family="sans-serif" font-size="12" fill="#ffd0a0" text-anchor="middle" font-weight="bold">TIMER FAULT</text>
+  </g>
+
+  <!-- Shelving middle -->
+  <g transform="translate(380,290)">
+    <rect width="440" height="400" fill="#9da4aa" opacity="0.22"/>
+    <g stroke="#4a5058" stroke-width="4" fill="none">
+      <line x1="0" y1="0" x2="440" y2="0"/>
+      <line x1="0" y1="100" x2="440" y2="100"/>
+      <line x1="0" y1="200" x2="440" y2="200"/>
+      <line x1="0" y1="300" x2="440" y2="300"/>
+      <line x1="0" y1="400" x2="440" y2="400"/>
+      <line x1="10" y1="0" x2="10" y2="400"/>
+      <line x1="430" y1="0" x2="430" y2="400"/>
+    </g>
+    <g>
+      <use href="#pc-carton"   x="30"  y="24"  width="80"  height="70" color="#bf8c54"/>
+      <use href="#pc-carton-l" x="130" y="30"  width="90"  height="65" color="#a6754a"/>
+      <use href="#pc-carton"   x="240" y="18"  width="100" height="80" color="#cc9a60"/>
+      <use href="#pc-carton"   x="360" y="28"  width="70"  height="70" color="#b07f48"/>
+      <use href="#pc-carton-l" x="40"  y="120" width="100" height="70" color="#c79a6c"/>
+      <use href="#pc-carton"   x="160" y="130" width="80"  height="60" color="#8e6d4c"/>
+      <use href="#pc-carton"   x="260" y="120" width="90"  height="70" color="#bd8e5c"/>
+      <use href="#pc-carton"   x="370" y="130" width="60"  height="60" color="#a17550"/>
+      <use href="#pc-carton"   x="30"  y="220" width="90"  height="70" color="#b88963"/>
+      <use href="#pc-carton-l" x="140" y="230" width="110" height="60" color="#c39463"/>
+      <use href="#pc-carton"   x="270" y="220" width="90"  height="70" color="#7e5d3c"/>
+      <use href="#pc-carton"   x="380" y="230" width="50"  height="60" color="#c79a66"/>
+      <use href="#pc-carton"   x="30"  y="320" width="120" height="70" color="#a78060"/>
+      <use href="#pc-carton-l" x="170" y="330" width="130" height="60" color="#bd8e5c"/>
+      <use href="#pc-carton"   x="320" y="320" width="110" height="70" color="#8a6540"/>
+    </g>
+  </g>
+
+  <!-- Heavy cooler door on left (worn_door_gasket anchor 20,85 → x=240, y=680) -->
+  <g transform="translate(100,240)">
+    <rect width="240" height="440" fill="url(#wc-door)" stroke="#5a6068" stroke-width="5" rx="4"/>
+    <rect x="20" y="200" width="26" height="110" fill="#3a4048" stroke="#1a1c20" stroke-width="2" rx="4"/>
+    <rect x="20" y="235" width="26" height="40" fill="#6a7078"/>
+    <rect x="140" y="60" width="80" height="120" fill="#6a8aa0" opacity="0.6" stroke="#3a4048" stroke-width="3"/>
+    <!-- Gasket strip -->
+    <rect y="420" width="240" height="28" fill="#1a1c20"/>
+    <!-- Worn gasket zone (clearly visible brown wear + crack) -->
+    <g>
+      <rect x="80" y="420" width="130" height="28" fill="#5a3a24"/>
+      <path d="M85 430 Q110 424 140 432 Q170 438 200 430" stroke="#8a5a34" stroke-width="3" fill="none"/>
+      <path d="M90 442 Q120 438 155 444 Q185 446 205 442" stroke="#6a4024" stroke-width="2" fill="none"/>
+      <circle cx="130" cy="434" r="3" fill="#2a1a10"/>
+      <circle cx="170" cy="438" r="2.5" fill="#2a1a10"/>
+      <text x="145" y="466" font-family="sans-serif" font-size="13" fill="#c03030" text-anchor="middle" font-weight="bold">WORN GASKET</text>
+    </g>
+  </g>
+
+  <!-- Water puddle on floor (door_propping_evidence anchor 70,85 → x=840, y=680) -->
+  <g transform="translate(720,650)">
+    <path d="M20 30 Q50 20 90 24 Q130 22 160 32 Q180 38 200 32 Q220 28 240 40 Q200 45 160 42 Q120 40 80 45 Q50 42 20 40 Z" fill="#6a8aa2" opacity="0.75"/>
+    <text x="150" y="70" font-family="sans-serif" font-size="12" fill="#1a2830" text-anchor="middle" font-weight="bold" opacity="0.8">(condensation puddle — door propped)</text>
+  </g>
+
+  <!-- Subtle condensation on walls -->
+  <g fill="#aac4d8" opacity="0.18">
+    <circle cx="500" cy="270" r="3"/>
+    <circle cx="520" cy="290" r="2"/>
+    <circle cx="700" cy="280" r="3"/>
+    <circle cx="860" cy="380" r="2.5"/>
+    <circle cx="1060" cy="360" r="3"/>
+    <circle cx="1100" cy="420" r="2"/>
+  </g>
+
+  <!-- Target placard on left wall -->
+  <g transform="translate(30,310)" opacity="0.85">
+    <rect width="56" height="74" fill="#ffcf3a" stroke="#222" stroke-width="2"/>
+    <text x="28" y="28" font-family="sans-serif" font-size="11" fill="#222" text-anchor="middle" font-weight="bold">2-4°C</text>
+    <text x="28" y="44" font-family="sans-serif" font-size="9" fill="#222" text-anchor="middle">TARGET</text>
+    <text x="28" y="62" font-family="sans-serif" font-size="8" fill="#a00000" text-anchor="middle" font-weight="bold">COOLER</text>
+  </g>
+</svg>

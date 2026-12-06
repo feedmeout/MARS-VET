@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200">
+  <!-- MARS object pool: hot glue gun (glue drips from the nozzle) -->
+  <defs>
+    <linearGradient id="gg-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fb3a3"/><stop offset="1" stop-color="#1d7f73"/></linearGradient>
+  </defs>
+  <ellipse cx="110" cy="188" rx="90" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="2" y="66" width="44" height="14" rx="7" fill="#f4f1e8" stroke="#2c3740" stroke-width="1.8"/>
+  <path d="M40 54H170Q184 54 184 68V82Q184 96 170 96H128L120 168H82L90 96H40Z" fill="url(#gg-body)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M96 100Q112 104 112 128" stroke="#2c3740" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M184 66H206L226 88L220 94L204 80H184Z" fill="#c9d1d6" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M50 62H164" stroke="#8fe0d6" stroke-width="5" opacity="0.7" stroke-linecap="round"/>
+<path d="M100 166C100 186 60 186 40 190" stroke="#2c3740" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 166C100 186 60 186 40 190" stroke="#2c3740" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

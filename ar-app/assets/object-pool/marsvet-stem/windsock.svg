@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" width="260" height="260">
+  <!-- MARS object pool: windsock (the sock sways) -->
+  <defs>
+    <linearGradient id="ws-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+  </defs>
+  <ellipse cx="30" cy="252" rx="26" ry="4" fill="#13202a" opacity="0.2"/>
+  <rect x="24" y="38" width="10" height="212" fill="url(#ws-steel)" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="16" y="246" width="26" height="8" rx="2" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>
+  <g class="mv-part"><path d="M36.0 46.0L76.0 51.6V132.4L36.0 138.0Z" fill="#f26b21"/><path d="M76.0 51.6L116.0 57.2V126.8L76.0 132.4Z" fill="#f7f7f7"/><path d="M116.0 57.2L156.0 62.8V121.2L116.0 126.8Z" fill="#f26b21"/><path d="M156.0 62.8L196.0 68.4V115.6L156.0 121.2Z" fill="#f7f7f7"/><path d="M196.0 68.4L236.0 74.0V110.0L196.0 115.6Z" fill="#f26b21"/><path d="M36 46L236 74V110L36 138Z" fill="none" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="36" cy="92" rx="7" ry="46" fill="#d9dfe3" stroke="#2c3740" stroke-width="2"/></g>
+  <circle cx="29" cy="40" r="6" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>
+</svg>

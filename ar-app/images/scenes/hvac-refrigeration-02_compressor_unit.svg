@@ -1,0 +1,351 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Compressor / machinery room</title>
+  <defs>
+    <linearGradient id="cr-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#c8ccd0"/>
+      <stop offset="1" stop-color="#909498"/>
+    </linearGradient>
+    <linearGradient id="cr-floor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#5a5f64"/>
+      <stop offset="1" stop-color="#373a3f"/>
+    </linearGradient>
+    <linearGradient id="cr-tank" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#b8bcc2"/>
+      <stop offset="0.5" stop-color="#e0e4e8"/>
+      <stop offset="1" stop-color="#98a0a8"/>
+    </linearGradient>
+    <linearGradient id="cr-motor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#4a5158"/>
+      <stop offset="1" stop-color="#282c30"/>
+    </linearGradient>
+    <!-- cast-iron crankcase body: horizontal cylinder shading (dark edge / lit centre) -->
+    <linearGradient id="cr-cast" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#3a4248"/>
+      <stop offset="0.42" stop-color="#79838c"/>
+      <stop offset="0.62" stop-color="#8e98a0"/>
+      <stop offset="1" stop-color="#2c3338"/>
+    </linearGradient>
+    <!-- painted compressor green-grey, top-lit for the cylinder head / valve plate -->
+    <linearGradient id="cr-head" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#586a64"/>
+      <stop offset="1" stop-color="#2e3a36"/>
+    </linearGradient>
+    <!-- motor stator dome: vertical cylinder shading -->
+    <radialGradient id="cr-stator" cx="0.38" cy="0.34" r="0.85">
+      <stop offset="0" stop-color="#8c969e"/>
+      <stop offset="0.55" stop-color="#5a636b"/>
+      <stop offset="1" stop-color="#262c31"/>
+    </radialGradient>
+    <!-- copper service line -->
+    <linearGradient id="cr-copper" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#a8643a"/>
+      <stop offset="0.4" stop-color="#e0a878"/>
+      <stop offset="0.55" stop-color="#f4d0aa"/>
+      <stop offset="1" stop-color="#7a3f20"/>
+    </linearGradient>
+    <!-- brass flare nut / union -->
+    <linearGradient id="cr-brass" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#d8b860"/>
+      <stop offset="0.5" stop-color="#a8842c"/>
+      <stop offset="1" stop-color="#705418"/>
+    </linearGradient>
+    <!-- terminal box lid -->
+    <linearGradient id="cr-tbox" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#454d54"/>
+      <stop offset="1" stop-color="#23282d"/>
+    </linearGradient>
+    <pattern id="cr-brick" width="120" height="60" patternUnits="userSpaceOnUse">
+      <rect width="120" height="60" fill="#b0b4b8"/>
+      <path d="M0 30H120M0 0V30H60M60 30V60H0M120 30V60H60" stroke="#7a8086" stroke-width="1.5" fill="none"/>
+    </pattern>
+  </defs>
+  <!-- Wall -->
+  <rect width="1200" height="680" fill="url(#cr-brick)" opacity="0.4"/>
+  <rect width="1200" height="680" fill="url(#cr-wall)" opacity="0.7"/>
+  <!-- Floor -->
+  <rect y="680" width="1200" height="120" fill="url(#cr-floor)"/>
+  <line x1="0" y1="680" x2="1200" y2="680" stroke="#1a1d20" stroke-width="3"/>
+  <!-- Floor drain -->
+  <g transform="translate(520,740)">
+    <rect width="60" height="30" fill="#2a2d30" stroke="#111" stroke-width="1.5"/>
+    <g stroke="#555" stroke-width="1">
+      <path d="M6 8H54M6 14H54M6 20H54M6 26H54"/>
+    </g>
+  </g>
+
+  <!-- Conduit / pipes running across upper area -->
+  <g>
+    <rect x="0" y="160" width="1200" height="14" fill="#b0a070"/>
+    <rect x="0" y="160" width="1200" height="3" fill="#d8c890"/>
+    <rect x="0" y="171" width="1200" height="3" fill="#806030" opacity="0.5"/>
+    <rect x="0" y="200" width="1200" height="10" fill="#606870"/>
+  </g>
+
+  <!-- Refrigerant lines dropping from the conduit and bending down to the unit (was floating stubs).
+       Two copper service lines: cylinder shading, swept bends, brass flare-nut unions. -->
+  <g>
+    <!-- line A: suction -->
+    <path d="M538 162 V232 Q538 262 568 280 L640 308" fill="none" stroke="#5a3018" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M538 162 V232 Q538 262 568 280 L640 308" fill="none" stroke="url(#cr-copper)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M535 168 V230 Q535 258 562 276" fill="none" stroke="#f6dcb8" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+    <!-- line B: discharge (slightly behind/right) -->
+    <path d="M566 162 V222 Q566 250 596 268 L676 304" fill="none" stroke="#4a4a52" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M566 162 V222 Q566 250 596 268 L676 304" fill="none" stroke="#9aa2aa" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M563 168 V220 Q563 246 590 264" fill="none" stroke="#e0e6ec" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+    <!-- brass flare-nut unions on each line -->
+    <g transform="translate(538,206)"><rect x="-12" y="-9" width="24" height="18" rx="2" fill="url(#cr-brass)" stroke="#5a4410" stroke-width="1.3"/><line x1="-12" y1="-3" x2="12" y2="-3" stroke="#5a4410" stroke-width="0.8"/><line x1="-12" y1="3" x2="12" y2="3" stroke="#5a4410" stroke-width="0.8"/></g>
+    <g transform="translate(566,200)"><rect x="-11" y="-8" width="22" height="16" rx="2" fill="url(#cr-brass)" stroke="#5a4410" stroke-width="1.3"/><line x1="-11" y1="-2.5" x2="11" y2="-2.5" stroke="#5a4410" stroke-width="0.8"/><line x1="-11" y1="2.5" x2="11" y2="2.5" stroke="#5a4410" stroke-width="0.8"/></g>
+  </g>
+
+  <!-- Pressure gauge / E07 panel (error_code_e07 at 20,48 -> x=240, y=384) -->
+  <g transform="translate(170,320)">
+    <rect width="140" height="160" fill="#2a2f34" stroke="#101418" stroke-width="3" rx="6"/>
+    <rect x="10" y="10" width="120" height="50" fill="#0a0a0a"/>
+    <text x="70" y="38" font-family="Courier New,monospace" font-size="20" fill="#ff3030" text-anchor="middle" font-weight="bold">E07</text>
+    <text x="70" y="54" font-family="sans-serif" font-size="10" fill="#ff6060" text-anchor="middle">OVERCURRENT</text>
+    <text x="70" y="76" font-family="Courier New,monospace" font-size="11" fill="#f8f8f8" text-anchor="middle">Logged 00:23</text>
+    <!-- ammeter dial: 270° scale, red over-current zone, needle parked at 0 (stopped) -->
+    <circle cx="70" cy="118" r="26" fill="#f0f0f0" stroke="#101418" stroke-width="2"/>
+    <path d="M55.9 132.1 A20 20 0 1 1 84.1 132.1" fill="none" stroke="#9aa0a6" stroke-width="1.5"/>
+    <path d="M87.3 108 A20 20 0 0 1 84.1 132.1" fill="none" stroke="#d23a2a" stroke-width="3"/>
+    <g stroke="#333" stroke-width="1.3">
+      <path d="M54.4 133.6 L58 130"/><path d="M49.7 109.6 L54.3 111.5"/><path d="M70 96 L70 101"/><path d="M90.3 109.6 L85.7 111.5"/><path d="M85.6 133.6 L82 130"/>
+    </g>
+    <text x="70" y="112" font-family="sans-serif" font-size="9" fill="#555" text-anchor="middle" font-weight="bold">A</text>
+    <text x="53" y="140" font-family="sans-serif" font-size="9" fill="#666" text-anchor="middle">0</text>
+    <text x="87" y="140" font-family="sans-serif" font-size="9" fill="#666" text-anchor="middle">20</text>
+    <line x1="70" y1="118" x2="58.7" y2="129.3" stroke="#c0392b" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="70" cy="118" r="3.5" fill="#222"/>
+  </g>
+
+  <!-- Electrical panel (burnt_contactor at 72,52 -> x=864, y=416) -->
+  <g transform="translate(810,320)">
+    <rect width="200" height="220" fill="#d0d4d8" stroke="#606870" stroke-width="3"/>
+    <rect width="200" height="28" fill="#ffcf3a"/>
+    <text x="100" y="20" font-family="sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="bold">ELECTRICAL PANEL</text>
+    <rect x="10" y="38" width="180" height="170" fill="#2a2f34" stroke="#101418" stroke-width="2"/>
+    <!-- Contactor K1 (healthy) -->
+    <g transform="translate(20,50)">
+      <rect width="64" height="80" fill="#3a4048" stroke="#5a6068" stroke-width="1.5"/>
+      <rect x="8" y="8" width="48" height="18" fill="#1a1d20"/>
+      <rect x="8" y="32" width="48" height="18" fill="#1a1d20"/>
+      <rect x="8" y="56" width="48" height="18" fill="#1a1d20"/>
+      <text x="32" y="92" font-family="sans-serif" font-size="9" fill="#ccc" text-anchor="middle">K1</text>
+    </g>
+    <!-- Contactor K2 (BURNT) -->
+    <g transform="translate(96,50)">
+      <rect width="64" height="80" fill="#3a2a20" stroke="#5a6068" stroke-width="1.5"/>
+      <rect x="8" y="8" width="48" height="18" fill="#1a0808"/>
+      <path d="M8 26 Q32 14 56 26 L56 30 L8 30 Z" fill="#402010"/>
+      <rect x="8" y="32" width="48" height="18" fill="#2a1008"/>
+      <path d="M8 50 Q24 44 40 48 Q50 54 56 50 L56 56 L8 56 Z" fill="#5a2010"/>
+      <rect x="8" y="56" width="48" height="18" fill="#1a0808"/>
+      <g fill="#000" opacity="0.6">
+        <ellipse cx="32" cy="18" rx="14" ry="4"/>
+        <ellipse cx="38" cy="46" rx="18" ry="5"/>
+      </g>
+      <g stroke="#ff6020" stroke-width="1" fill="none" opacity="0.8">
+        <path d="M18 20 L14 24 M48 38 L52 42"/>
+      </g>
+      <text x="32" y="92" font-family="sans-serif" font-size="9" fill="#ff9050" text-anchor="middle" font-weight="bold">K2 BURNT</text>
+    </g>
+    <rect x="20" y="150" width="160" height="36" fill="#444" stroke="#111"/>
+    <g fill="#ccc">
+      <rect x="28" y="156" width="8" height="24"/>
+      <rect x="44" y="156" width="8" height="24"/>
+      <rect x="60" y="156" width="8" height="24"/>
+      <rect x="76" y="156" width="8" height="24"/>
+      <rect x="92" y="156" width="8" height="24"/>
+      <rect x="108" y="156" width="8" height="24"/>
+      <rect x="124" y="156" width="8" height="24"/>
+      <rect x="140" y="156" width="8" height="24"/>
+      <rect x="156" y="156" width="8" height="24"/>
+    </g>
+  </g>
+
+  <!-- Maintenance log (maintenance_log_overdue at 88,50 -> x=1056, y=400) -->
+  <g transform="translate(996,340)">
+    <rect width="160" height="140" fill="#f8f4e0" stroke="#4a4030" stroke-width="3"/>
+    <rect width="160" height="20" fill="#4a4030"/>
+    <text x="80" y="14" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">MAINTENANCE LOG</text>
+    <g font-family="Courier New,monospace" font-size="10" fill="#222">
+      <text x="8" y="36">Service due: every 6 mo</text>
+      <text x="8" y="52">Last: 14 months ago</text>
+      <text x="8" y="68">Oil change: NOT DONE</text>
+      <text x="8" y="84">Signed: —</text>
+      <text x="8" y="100">Signed: —</text>
+    </g>
+    <g transform="translate(20,108) rotate(-8)">
+      <rect width="120" height="24" fill="none" stroke="#c03020" stroke-width="2.5"/>
+      <text x="60" y="17" font-family="sans-serif" font-size="12" fill="#c03020" text-anchor="middle" font-weight="bold">OVERDUE</text>
+    </g>
+  </g>
+
+  <!-- Main compressor — semi-hermetic reciprocating (silent_compressor at 48,75 -> x=576, y=600).
+       Footprint preserved: body x[380,780] y[480,680], feet to y710. Modeled form, no typed name. -->
+  <g transform="translate(380,480)">
+    <!-- ground contact shadow -->
+    <ellipse cx="205" cy="206" rx="208" ry="16" fill="#000" opacity="0.28"/>
+
+    <!-- ===== MOTOR HOUSING (stator barrel, left end) ===== -->
+    <g>
+      <!-- barrel body, vertical cylinder shading -->
+      <rect x="10" y="58" width="150" height="120" rx="14" fill="url(#cr-cast)" stroke="#202830" stroke-width="2.5"/>
+      <!-- left end bell (cylinder cap) -->
+      <ellipse cx="14" cy="118" rx="15" ry="60" fill="#2a3138" stroke="#1a2026" stroke-width="2"/>
+      <ellipse cx="16" cy="118" rx="9" ry="52" fill="#3c454d"/>
+      <!-- cooling ribs around the stator -->
+      <g stroke="#1c2228" stroke-width="2" opacity="0.65">
+        <path d="M40 60V176M58 60V176M76 60V176M94 60V176M112 60V176M130 60V176M148 60V176"/>
+      </g>
+      <!-- top highlight along the barrel -->
+      <rect x="22" y="64" width="132" height="9" rx="4" fill="#cfd6dc" opacity="0.45"/>
+      <!-- end-bell centre boss / bearing cap -->
+      <circle cx="16" cy="118" r="13" fill="#20262c" stroke="#454d54" stroke-width="2"/>
+      <circle cx="16" cy="118" r="4" fill="#5a636b"/>
+    </g>
+
+    <!-- ===== CRANKCASE (main body, horizontal cylinder shading) ===== -->
+    <g>
+      <rect x="150" y="70" width="232" height="118" rx="12" fill="url(#cr-cast)" stroke="#202830" stroke-width="2.5"/>
+      <!-- right end face (flange) -->
+      <ellipse cx="382" cy="129" rx="14" ry="59" fill="#2a3138" stroke="#1a2026" stroke-width="2"/>
+      <ellipse cx="384" cy="129" rx="8" ry="50" fill="#39424a"/>
+      <!-- crankcase parting-line bolt flange -->
+      <rect x="158" y="120" width="218" height="7" fill="#202830" opacity="0.7"/>
+      <g fill="#1a2026"><circle cx="172" cy="123" r="2.6"/><circle cx="206" cy="123" r="2.6"/><circle cx="240" cy="123" r="2.6"/><circle cx="274" cy="123" r="2.6"/><circle cx="308" cy="123" r="2.6"/><circle cx="342" cy="123" r="2.6"/></g>
+      <!-- crankcase top highlight -->
+      <rect x="160" y="76" width="212" height="10" rx="5" fill="#cfd6dc" opacity="0.4"/>
+      <!-- cast manufacturer nameplate (small, no generic name) -->
+      <g transform="translate(196,140)">
+        <rect width="92" height="34" rx="2" fill="#9aa2a8" stroke="#5a626a" stroke-width="1.5"/>
+        <rect width="92" height="11" fill="#71797f"/>
+        <g stroke="#4c545a" stroke-width="1.4" opacity="0.8"><path d="M6 19H58M6 25H50M6 30H40"/></g>
+        <g fill="#4c545a"><circle cx="80" cy="24" r="6" opacity="0.7"/></g>
+        <circle cx="5" cy="5.5" r="1.6" fill="#5a626a"/><circle cx="87" cy="5.5" r="1.6" fill="#5a626a"/>
+      </g>
+      <!-- oil sight glass on crankcase -->
+      <circle cx="350" cy="158" r="13" fill="#1c150a" stroke="#828a90" stroke-width="3"/>
+      <path d="M338 162 A13 13 0 0 0 362 162 L362 169 L338 169 Z" fill="#b9863e"/>
+      <path d="M341 152 A11 11 0 0 1 350 149" stroke="#fff" stroke-width="1.6" fill="none" opacity="0.6"/>
+      <!-- oil drain plug (hex) -->
+      <g transform="translate(214,182)"><polygon points="-8,-4 -4,-8 4,-8 8,-4 4,4 -4,4" fill="url(#cr-brass)" stroke="#5a4410" stroke-width="1"/></g>
+    </g>
+
+    <!-- ===== CYLINDER HEAD (top deck, valve plate, head bolts) ===== -->
+    <g>
+      <rect x="176" y="34" width="150" height="40" rx="6" fill="url(#cr-head)" stroke="#1c2622" stroke-width="2.5"/>
+      <rect x="182" y="38" width="138" height="7" rx="3" fill="#9fb0aa" opacity="0.5"/>
+      <!-- head bolts around the deck -->
+      <g fill="#20282c" stroke="#0e1416" stroke-width="0.8">
+        <circle cx="190" cy="50" r="4"/><circle cx="216" cy="50" r="4"/><circle cx="242" cy="50" r="4"/><circle cx="268" cy="50" r="4"/><circle cx="294" cy="50" r="4"/><circle cx="312" cy="50" r="4"/>
+        <circle cx="190" cy="66" r="4"/><circle cx="312" cy="66" r="4"/>
+      </g>
+      <g fill="#5a646b"><circle cx="190" cy="50" r="1.4"/><circle cx="242" cy="50" r="1.4"/><circle cx="294" cy="50" r="1.4"/></g>
+    </g>
+
+    <!-- ===== TERMINAL BOX (electrical, on top of crankcase) ===== -->
+    <g transform="translate(70,30)">
+      <rect width="86" height="44" rx="4" fill="url(#cr-tbox)" stroke="#10161a" stroke-width="2.5"/>
+      <rect x="5" y="5" width="76" height="34" rx="2" fill="none" stroke="#5a636b" stroke-width="1.5"/>
+      <!-- lid screws -->
+      <g fill="#6a737a"><circle cx="10" cy="10" r="2.4"/><circle cx="76" cy="10" r="2.4"/><circle cx="10" cy="34" r="2.4"/><circle cx="76" cy="34" r="2.4"/></g>
+      <rect x="5" y="6" width="76" height="6" rx="2" fill="#6a737a" opacity="0.35"/>
+      <!-- conduit gland out the side -->
+      <rect x="-12" y="28" width="14" height="12" rx="2" fill="#3a4248" stroke="#10161a" stroke-width="1.5"/>
+    </g>
+
+    <!-- Suction + discharge connect at the top via the refrigerant lines dropping from the
+         conduit (above); no right-end valve stubs (kept the unit clear of the electrical panel). -->
+
+    <!-- ===== VIBRATION-MOUNT FEET with bolts (footprint to y710) ===== -->
+    <g>
+      <!-- left foot -->
+      <rect x="36" y="178" width="56" height="14" rx="3" fill="#2c343a" stroke="#161c20" stroke-width="2"/>
+      <rect x="44" y="192" width="40" height="20" rx="3" fill="#202830" stroke="#10161a" stroke-width="2"/>
+      <ellipse cx="64" cy="212" rx="26" ry="6" fill="#11161a"/>
+      <circle cx="50" cy="185" r="3.2" fill="#11161a"/><circle cx="78" cy="185" r="3.2" fill="#11161a"/>
+      <!-- right foot -->
+      <rect x="300" y="178" width="56" height="14" rx="3" fill="#2c343a" stroke="#161c20" stroke-width="2"/>
+      <rect x="308" y="192" width="40" height="20" rx="3" fill="#202830" stroke="#10161a" stroke-width="2"/>
+      <ellipse cx="328" cy="212" rx="26" ry="6" fill="#11161a"/>
+      <circle cx="314" cy="185" r="3.2" fill="#11161a"/><circle cx="342" cy="185" r="3.2" fill="#11161a"/>
+    </g>
+  </g>
+
+  <!-- Oil-separator / motor assembly with sight glass (low_oil_sight_glass at 58,38 -> x=696, y=304).
+       Sight glass kept at group (100,44) == scene (660,304). Modeled form, no typed name. -->
+  <g transform="translate(560,260)">
+    <!-- soft drop shadow -->
+    <ellipse cx="116" cy="164" rx="92" ry="12" fill="#000" opacity="0.22"/>
+
+    <!-- finned motor barrel (left), vertical cylinder shading -->
+    <g>
+      <rect x="-4" y="62" width="78" height="96" rx="12" fill="url(#cr-stator)" stroke="#161c20" stroke-width="2.5"/>
+      <g stroke="#181e22" stroke-width="2" opacity="0.55"><path d="M10 64V156M22 64V156M34 64V156M46 64V156M58 64V156"/></g>
+      <rect x="2" y="66" width="68" height="7" rx="3" fill="#cdd4da" opacity="0.5"/>
+      <!-- drive end-bell / shaft boss -->
+      <circle cx="-4" cy="110" r="22" fill="#2a3138" stroke="#5a636b" stroke-width="2"/>
+      <circle cx="-4" cy="110" r="13" fill="#1a2024"/>
+      <circle cx="-4" cy="110" r="4" fill="#646d74"/>
+      <g fill="#0e1316"><circle cx="-4" cy="92" r="2"/><circle cx="11" cy="110" r="2"/><circle cx="-4" cy="128" r="2"/></g>
+    </g>
+
+    <!-- oil-separator / receiver vessel (right), tall cylinder shading -->
+    <g>
+      <rect x="74" y="58" width="116" height="104" rx="16" fill="url(#cr-cast)" stroke="#1c2228" stroke-width="2.5"/>
+      <ellipse cx="132" cy="58" rx="58" ry="11" fill="#5a636b" stroke="#2a3036" stroke-width="2"/>
+      <ellipse cx="132" cy="56" rx="52" ry="8" fill="#7e8890"/>
+      <rect x="82" y="64" width="100" height="9" rx="4" fill="#cdd4da" opacity="0.45"/>
+      <!-- top service port -->
+      <rect x="120" y="40" width="24" height="20" rx="3" fill="url(#cr-tbox)" stroke="#10161a" stroke-width="2"/>
+      <circle cx="132" cy="40" r="7" fill="url(#cr-brass)" stroke="#5a4410" stroke-width="1.2"/>
+      <!-- small spec sticker (NOT a generic name) -->
+      <g transform="translate(96,118)">
+        <rect width="76" height="30" rx="2" fill="#eef0f2" stroke="#9aa0a6" stroke-width="1.2"/>
+        <rect width="76" height="9" fill="#c0c6cc"/>
+        <g stroke="#9098a0" stroke-width="1.3" opacity="0.85"><path d="M5 17H64M5 22H54M5 27H44"/></g>
+      </g>
+    </g>
+
+    <!-- ===== OIL SIGHT GLASS (LOW oil) — kept at (100,44) ===== -->
+    <g transform="translate(100,44)">
+      <!-- mounting standpipe down into the vessel -->
+      <rect x="-7" y="18" width="14" height="22" fill="url(#cr-copper)" stroke="#5a3018" stroke-width="1"/>
+      <ellipse cx="0" cy="40" rx="9" ry="3" fill="#7a3f20"/>
+      <!-- bezel + glass -->
+      <circle r="22" fill="#161b1f" stroke="#9098a0" stroke-width="3"/>
+      <g fill="#11151a"><circle cx="-16" cy="-15" r="2.4"/><circle cx="16" cy="-15" r="2.4"/><circle cx="-16" cy="15" r="2.4"/><circle cx="16" cy="15" r="2.4"/></g>
+      <circle r="17" fill="#241608"/>
+      <!-- low oil level pooled at the bottom -->
+      <path d="M-17 9 A 17 17 0 0 0 17 9 L17 17 L-17 17 Z" fill="#b9863e"/>
+      <path d="M-15 9 L15 9" stroke="#e6b264" stroke-width="1.6"/>
+      <!-- glass highlight -->
+      <path d="M-12 -11 A 16 16 0 0 1 -2 -16" stroke="#fff" stroke-width="2" fill="none" opacity="0.6"/>
+    </g>
+
+    <!-- short copper lines connecting the vessel toward the unit/pipe run -->
+    <g>
+      <rect x="178" y="74" width="16" height="50" rx="7" fill="url(#cr-copper)" stroke="#5a3018" stroke-width="1"/>
+      <rect x="196" y="74" width="16" height="50" rx="7" fill="url(#cr-copper)" stroke="#5a3018" stroke-width="1"/>
+      <!-- flare nuts at the top -->
+      <rect x="176" y="68" width="20" height="10" rx="2" fill="url(#cr-brass)" stroke="#5a4410" stroke-width="1"/>
+      <rect x="194" y="68" width="20" height="10" rx="2" fill="url(#cr-brass)" stroke="#5a4410" stroke-width="1"/>
+    </g>
+  </g>
+
+  <!-- Status indicator on compressor -->
+  <g transform="translate(500,640)">
+    <rect width="200" height="24" fill="#111" opacity="0.8" rx="4"/>
+    <text x="100" y="17" font-family="sans-serif" font-size="13" fill="#ff5050" text-anchor="middle" font-weight="bold">◼ 0 A  —  STOPPED</text>
+  </g>
+
+  <!-- Lockout tag -->
+  <g transform="translate(720,520)">
+    <line x1="0" y1="0" x2="0" y2="20" stroke="#888" stroke-width="1.5"/>
+    <rect y="20" width="50" height="70" fill="#ffcf3a" stroke="#4a3a00" stroke-width="2"/>
+    <text x="25" y="40" font-family="sans-serif" font-size="9" fill="#222" text-anchor="middle" font-weight="bold">DO NOT</text>
+    <text x="25" y="55" font-family="sans-serif" font-size="9" fill="#222" text-anchor="middle" font-weight="bold">OPERATE</text>
+    <text x="25" y="76" font-family="sans-serif" font-size="9" fill="#c03020" text-anchor="middle">LOCKOUT</text>
+  </g>
+</svg>

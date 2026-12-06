@@ -1,0 +1,13 @@
+{
+  "name": "marsvet-functions",
+  "description": "Cloud Functions for MARS-VET (currently NOT DEPLOYED — see ../scripts/process-deletion-requests.mjs for the active path).",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.0.0"
+  },
+  "private": true
+}

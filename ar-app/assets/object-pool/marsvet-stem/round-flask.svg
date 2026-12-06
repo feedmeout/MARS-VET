@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300">
+  <!-- MARS object pool: round-bottom flask on a stand (bubbles rise) -->
+  <defs>
+    <linearGradient id="rf-rod" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="rf-arm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="rf-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef9fd" stop-opacity="0.55"/><stop offset="1" stop-color="#9fcbd9" stop-opacity="0.35"/></linearGradient>
+    <linearGradient id="rf-liquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b993e6"/><stop offset="1" stop-color="#7046b0"/></linearGradient>
+  </defs>
+  <ellipse cx="80" cy="292" rx="70" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="10" y="278" width="140" height="14" rx="4" fill="#3d4a54" stroke="#2c3740" stroke-width="2"/>
+  <rect x="28" y="12" width="8" height="270" fill="url(#rf-rod)" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="36" y="83" width="72" height="8" fill="url(#rf-arm)" stroke="#2c3740" stroke-width="1.5"/>
+  <path d="M70.0 206A53 53 0 0 0 174.0 206Z" fill="url(#rf-liquid)"/>
+  <path d="M72.0 207H172.0" stroke="#d9c4f2" stroke-width="3"/>
+  <path d="M111 60V141.1A56 56 0 1 0 133 141.1V60" fill="url(#rf-glass)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="108" y="54" width="28" height="9" rx="3" fill="#eef7fb" stroke="#2c3740" stroke-width="1.8"/>
+  <path d="M84 176A46 46 0 0 1 108 150" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.75"/>
+  <rect x="105" y="77" width="34" height="20" rx="5" fill="#3d4a54" stroke="#2c3740" stroke-width="2"/>
+  <path d="M36 240H82" stroke="#2c3740" stroke-width="7" stroke-linecap="round"/><path d="M36 240H82" stroke="#aeb8bf" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="122" cy="241" rx="42" ry="7" fill="none" stroke="#2c3740" stroke-width="7"/>
+  <ellipse cx="122" cy="241" rx="42" ry="7" fill="none" stroke="#aeb8bf" stroke-width="4"/>
+</svg>

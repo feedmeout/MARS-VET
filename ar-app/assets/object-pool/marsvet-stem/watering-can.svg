@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200">
+  <!-- MARS object pool: watering can (water drips from the rose) -->
+  <defs>
+    <linearGradient id="wc2-green" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5cc46f"/><stop offset="1" stop-color="#2c8a45"/></linearGradient>
+  </defs>
+  <ellipse cx="110" cy="186" rx="90" ry="6" fill="#13202a" opacity="0.22"/>
+<path d="M164 134L236 70" stroke="#2c3740" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 134L236 70" stroke="#3fae5a" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="rotate(-42 246 64)"><rect x="238" y="52" width="16" height="24" rx="3" fill="#3fae5a" stroke="#2c3740" stroke-width="2"/></g>
+  <circle cx="246" cy="64" r="11" fill="#7bd48b" stroke="#2c3740" stroke-width="2"/><circle cx="251.0" cy="64.0" r="1.2" fill="#1f5f33"/><circle cx="248.5" cy="68.3" r="1.2" fill="#1f5f33"/><circle cx="243.5" cy="68.3" r="1.2" fill="#1f5f33"/><circle cx="241.0" cy="64.0" r="1.2" fill="#1f5f33"/><circle cx="243.5" cy="59.7" r="1.2" fill="#1f5f33"/><circle cx="248.5" cy="59.7" r="1.2" fill="#1f5f33"/>
+<path d="M50 74C50 30 150 30 150 74" stroke="#2c3740" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 74C50 30 150 30 150 74" stroke="#2c8a45" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 74H176L168 178H44Z" fill="url(#wc2-green)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="106" cy="74" rx="70" ry="10" fill="#2c8a45" stroke="#2c3740" stroke-width="2.2"/>
+  <path d="M52 88V166" stroke="#ffffff" stroke-width="6" opacity="0.35" stroke-linecap="round"/>
+</svg>

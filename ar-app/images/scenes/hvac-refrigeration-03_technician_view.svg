@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Technician inspection view</title>
+  <defs>
+    <linearGradient id="tv-sky" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#8bbce0"/>
+      <stop offset="1" stop-color="#c8dee8"/>
+    </linearGradient>
+    <linearGradient id="tv-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#e4c8a0"/>
+      <stop offset="1" stop-color="#b89868"/>
+    </linearGradient>
+    <linearGradient id="tv-floor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#888"/>
+      <stop offset="1" stop-color="#555"/>
+    </linearGradient>
+    <linearGradient id="tv-unit" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f4f6f8"/>
+      <stop offset="1" stop-color="#c0c6cc"/>
+    </linearGradient>
+    <linearGradient id="tv-brick" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#c89878"/>
+      <stop offset="1" stop-color="#a87858"/>
+    </linearGradient>
+  </defs>
+  <!-- Sky with distant rooftops -->
+  <rect width="1200" height="300" fill="url(#tv-sky)"/>
+  <g fill="#ffffff" opacity="0.75">
+    <ellipse cx="210" cy="84" rx="58" ry="16"/>
+    <ellipse cx="252" cy="72" rx="38" ry="12"/>
+    <ellipse cx="780" cy="58" rx="64" ry="15"/>
+    <ellipse cx="824" cy="48" rx="36" ry="10"/>
+  </g>
+  <g fill="#9fb8cc">
+    <rect x="0" y="148" width="150" height="60"/>
+    <rect x="170" y="132" width="110" height="76"/>
+    <rect x="206" y="116" width="26" height="20"/>
+    <rect x="330" y="156" width="140" height="52"/>
+    <rect x="540" y="138" width="120" height="70"/>
+    <rect x="586" y="120" width="34" height="22"/>
+    <rect x="730" y="152" width="150" height="56"/>
+    <rect x="950" y="136" width="130" height="72"/>
+    <rect x="1110" y="156" width="90" height="52"/>
+  </g>
+  <!-- Building wall with parapet -->
+  <rect y="200" width="1200" height="520" fill="url(#tv-wall)"/>
+  <rect y="194" width="1200" height="14" fill="#9a7c50"/>
+  <!-- stucco joints + speckle -->
+  <g stroke="#a6845a" stroke-width="1.5" opacity="0.25">
+    <line x1="0" y1="330" x2="1200" y2="330"/>
+    <line x1="0" y1="470" x2="1200" y2="470"/>
+    <line x1="0" y1="610" x2="1200" y2="610"/>
+  </g>
+  <g fill="#a68a5a" opacity="0.15">
+    <circle cx="120" cy="280" r="2"/><circle cx="260" cy="430" r="2"/><circle cx="420" cy="250" r="2"/><circle cx="700" cy="280" r="2"/><circle cx="1100" cy="300" r="2"/>
+    <circle cx="160" cy="520" r="2"/><circle cx="340" cy="560" r="2"/><circle cx="700" cy="640" r="2"/><circle cx="1100" cy="480" r="2"/>
+    <circle cx="380" cy="690" r="2"/><circle cx="560" cy="660" r="2"/><circle cx="820" cy="700" r="2"/>
+  </g>
+  <!-- Louvred service vent high on the wall -->
+  <g transform="translate(480,212)">
+    <rect width="86" height="52" fill="#8a8f96" stroke="#5a6068" stroke-width="2" rx="4"/>
+    <g stroke="#5a6068" stroke-width="2">
+      <line x1="8" y1="12" x2="78" y2="12"/>
+      <line x1="8" y1="22" x2="78" y2="22"/>
+      <line x1="8" y1="32" x2="78" y2="32"/>
+      <line x1="8" y1="42" x2="78" y2="42"/>
+    </g>
+  </g>
+  <!-- Ground pavement -->
+  <rect y="720" width="1200" height="80" fill="url(#tv-floor)"/>
+  <line x1="0" y1="720" x2="1200" y2="720" stroke="#222" stroke-width="3"/>
+  <g stroke="#3c3c3c" stroke-width="2" opacity="0.7">
+    <line x1="240" y1="720" x2="228" y2="800"/>
+    <line x1="620" y1="720" x2="616" y2="800"/>
+    <line x1="980" y1="720" x2="990" y2="800"/>
+  </g>
+
+  <!-- ── Wall extension built AFTER commissioning: a fresh brick pier rising from the
+       pavement immediately beside the condenser — the choked 20 cm gap is the story
+       (airflow break + clearance chip drawn as AR in the gap) ── -->
+  <g>
+    <!-- shadow it throws into the gap -->
+    <rect x="822" y="300" width="28" height="420" fill="#000" opacity="0.18"/>
+    <!-- front face -->
+    <rect x="850" y="260" width="160" height="460" fill="url(#tv-brick)" stroke="#7a4f38" stroke-width="3"/>
+    <!-- side face (perspective) -->
+    <path d="M1010 260 L1058 286 V720 H1010 Z" fill="#8a5f46"/>
+    <!-- cap -->
+    <rect x="842" y="246" width="176" height="18" fill="#cdb49a" stroke="#7a4f38" stroke-width="2"/>
+    <path d="M1018 246 L1066 274 L1058 286 L1010 264 Z" fill="#b29478"/>
+    <!-- brick coursing -->
+    <g stroke="#7a4f38" stroke-width="1.4" opacity="0.8">
+      <path d="M850 300H1010M850 340H1010M850 380H1010M850 420H1010M850 460H1010M850 500H1010M850 540H1010M850 580H1010M850 620H1010M850 660H1010M850 700H1010"/>
+      <path d="M890 264V300M950 264V300M910 300V340M970 300V340M870 340V380M930 340V380M990 340V380M900 380V420M960 380V420M880 420V460M940 420V460M1000 420V460M910 460V500M970 460V500M890 500V540M950 500V540M920 540V580M980 540V580M880 580V620M945 580V620M1005 580V620M915 620V660M975 620V660M895 660V700M955 660V700"/>
+    </g>
+    <!-- fresh mortar line where it abuts the building -->
+    <rect x="846" y="260" width="5" height="460" fill="#e8ded0" opacity="0.85"/>
+    <g transform="translate(862,300) rotate(8)">
+      <rect width="150" height="22" fill="#ca3030" stroke="#8a1010" stroke-width="2"/>
+      <text x="75" y="15" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">BLOCKS AIRFLOW</text>
+    </g>
+  </g>
+  <!-- Clearance measurement across the choked gap -->
+  <g>
+    <line x1="822" y1="352" x2="848" y2="352" stroke="#c83030" stroke-width="3"/>
+    <path d="M822 352 L830 347 L830 357 Z" fill="#c83030"/>
+    <path d="M848 352 L840 347 L840 357 Z" fill="#c83030"/>
+    <text x="835" y="338" font-family="sans-serif" font-size="13" fill="#c83030" text-anchor="middle" font-weight="bold">20 cm</text>
+    <text x="835" y="374" font-family="sans-serif" font-size="10" fill="#641818" text-anchor="middle">spec: 60 cm</text>
+  </g>
+
+  <!-- ── Outdoor split AC condenser on wall brackets (anchor 630,430 — thermal scan drawn as AR) ── -->
+  <g transform="translate(440,300)">
+    <!-- wall-mount brackets -->
+    <g fill="#555" stroke="#333" stroke-width="2">
+      <path d="M30 260 H78 L66 276 H42 Z"/>
+      <path d="M302 260 H350 L338 276 H314 Z"/>
+      <path d="M40 276 L66 330 H50 L28 276 Z"/>
+      <path d="M312 276 L338 330 H322 L300 276 Z"/>
+    </g>
+    <rect width="380" height="260" fill="url(#tv-unit)" stroke="#4a5058" stroke-width="3" rx="10"/>
+    <rect width="380" height="40" fill="#98a0a8" stroke="#4a5058" stroke-width="2" rx="4"/>
+    <g stroke="#4a5058" stroke-width="2">
+      <path d="M20 16H360M20 26H360"/>
+    </g>
+    <!-- Fan grille -->
+    <g transform="translate(190,130)">
+      <circle r="100" fill="#1a1d20"/>
+      <circle r="92" fill="none" stroke="#3a4048" stroke-width="3"/>
+      <g fill="none" stroke="#4a5058" stroke-width="1.5">
+        <circle r="20"/>
+        <circle r="36"/>
+        <circle r="52"/>
+        <circle r="68"/>
+        <circle r="84"/>
+      </g>
+      <g stroke="#4a5058" stroke-width="1.5">
+        <path d="M-92 0L92 0M0 -92L0 92M-65 -65L65 65M-65 65L65 -65"/>
+      </g>
+      <circle r="10" fill="#5a6068"/>
+    </g>
+    <!-- Thermal overlay -->
+    <g transform="translate(190,130)">
+      <circle r="100" fill="none" stroke="#ff4a30" stroke-width="3" stroke-dasharray="10 6"/>
+      <circle r="62" fill="#ff6030" opacity="0.22"/>
+      <circle r="32" fill="#ff4020" opacity="0.32"/>
+    </g>
+    <rect x="312" y="8" width="60" height="24" fill="#40a040"/>
+    <text x="342" y="24" font-family="sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">COOL</text>
+  </g>
+  <!-- Thermal readout popup -->
+  <g transform="translate(560,568)">
+    <rect width="160" height="60" fill="#111" stroke="#ff4a30" stroke-width="2" rx="6"/>
+    <text x="80" y="22" font-family="sans-serif" font-size="11" fill="#ff8060" text-anchor="middle">EXHAUST SCAN</text>
+    <text x="80" y="46" font-family="Courier New,monospace" font-size="20" fill="#ff4a30" text-anchor="middle" font-weight="bold">52°C</text>
+    <path d="M64 0 L74 -16 L84 0 Z" fill="#111" stroke="#ff4a30" stroke-width="2"/>
+  </g>
+  <!-- Refrigerant line pair from the unit into a wall sleeve -->
+  <g fill="none">
+    <path d="M446 364 H340 Q326 364 326 350 V272" stroke="#e8e4dc" stroke-width="9"/>
+    <path d="M446 376 H352 Q340 376 340 364 V272" stroke="#b87333" stroke-width="4"/>
+    <rect x="312" y="252" width="44" height="22" fill="#9a7c50" stroke="#6a5030" stroke-width="2" rx="4"/>
+  </g>
+
+  <!-- Tablet with the commissioning form, leaning against the wall on the pavement
+       (anchor 190,650 — signed records flagged as AR) -->
+  <g transform="translate(60,560)">
+    <ellipse cx="130" cy="184" rx="130" ry="10" fill="#000" opacity="0.22"/>
+    <rect width="260" height="180" fill="#1a1d20" stroke="#000" stroke-width="3" rx="12"/>
+    <rect x="8" y="8" width="244" height="164" fill="#f4f6f8"/>
+    <rect x="8" y="8" width="244" height="22" fill="#2a6fca"/>
+    <text x="130" y="24" font-family="sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">COMMISSIONING FORM</text>
+    <g font-family="sans-serif" font-size="10" fill="#222">
+      <text x="16" y="48">Date: 2024-03-15</text>
+      <text x="16" y="64">Cool test: 32°C→24°C / 40 min ✓</text>
+      <text x="16" y="80">Refrigerant charge: OK ✓</text>
+      <text x="16" y="96">Clearance: 60 cm ✓</text>
+      <text x="16" y="112">Customer signed: A. S.</text>
+    </g>
+    <rect x="16" y="124" width="160" height="36" fill="#fff" stroke="#888"/>
+    <path d="M24 150 Q40 138 60 148 T100 150 Q130 140 160 148" stroke="#222" stroke-width="1.5" fill="none"/>
+  </g>
+
+  <!-- Clipboard hanging on the wall (anchor 140,258 — the blank limitation fields flagged as AR) -->
+  <g transform="translate(50,148)">
+    <circle cx="90" cy="-22" r="4" fill="#4a4a4a"/>
+    <rect width="180" height="220" fill="#f0edd8" stroke="#6a5a30" stroke-width="3"/>
+    <rect x="60" y="-10" width="60" height="24" fill="#888" stroke="#333" stroke-width="1.5" rx="3"/>
+    <rect x="68" y="-16" width="44" height="12" fill="#aaa" stroke="#333"/>
+    <g font-family="sans-serif" font-size="10" fill="#222">
+      <text x="12" y="28" font-weight="bold">LIMITATIONS CHECKLIST</text>
+      <line x1="12" y1="34" x2="168" y2="34" stroke="#333" stroke-width="1"/>
+      <text x="12" y="54">Customer informed of</text>
+      <text x="12" y="68">cooling capacity limits:</text>
+      <rect x="12" y="72" width="156" height="18" fill="#fff" stroke="#888"/>
+      <text x="12" y="112">Additional measures</text>
+      <text x="12" y="126">recommended:</text>
+      <rect x="12" y="130" width="156" height="18" fill="#fff" stroke="#888"/>
+      <text x="12" y="170">Expected warm-day temp:</text>
+      <rect x="12" y="174" width="156" height="18" fill="#fff" stroke="#888"/>
+    </g>
+    <g transform="translate(118,52) rotate(12)">
+      <rect width="56" height="22" fill="#c83030"/>
+      <text x="28" y="16" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">BLANK</text>
+    </g>
+  </g>
+
+  <!-- Phone with the recorded complaint, propped right of the extension
+       (anchor 1135,650 — recording flagged as AR) -->
+  <g transform="translate(1075,550)">
+    <ellipse cx="60" cy="204" rx="62" ry="8" fill="#000" opacity="0.22"/>
+    <rect width="120" height="200" fill="#1a1d20" stroke="#000" stroke-width="2" rx="14"/>
+    <rect x="8" y="12" width="104" height="176" fill="#e8eaf0"/>
+    <rect x="8" y="12" width="104" height="18" fill="#2a6fca"/>
+    <text x="60" y="25" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle">RECORDING 03:42</text>
+    <g stroke="#2a6fca" stroke-width="1.5" fill="none">
+      <path d="M14 80 Q20 60 26 80 Q32 100 38 80 Q44 50 50 80 Q56 110 62 80 Q68 45 74 80 Q80 100 86 80 Q92 55 98 80 Q104 95 110 80"/>
+    </g>
+    <g font-family="sans-serif" fill="#222">
+      <text x="14" y="106" font-size="9" font-weight="bold">"perfect cooling"</text>
+      <text x="14" y="117" font-size="7">— Customer</text>
+      <text x="14" y="139" font-size="9" font-weight="bold">"within capacity"</text>
+      <text x="14" y="150" font-size="7">— Technician</text>
+    </g>
+    <circle cx="60" cy="176" r="10" fill="#c83030"/>
+    <rect x="40" y="190" width="40" height="4" fill="#555" rx="2"/>
+  </g>
+</svg>

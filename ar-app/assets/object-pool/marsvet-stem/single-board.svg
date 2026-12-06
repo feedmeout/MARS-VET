@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 184" width="260" height="184">
+  <!-- MARS object pool: single-board computer (its activity light blinks) -->
+  <defs>
+    <linearGradient id="sb-board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3aa36a"/><stop offset="1" stop-color="#1f7a48"/></linearGradient>
+    <linearGradient id="sb-port" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="sb-lid" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <radialGradient id="sb-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#5fd36a" stop-opacity="0.9"/><stop offset="0.45" stop-color="#5fd36a" stop-opacity="0.35"/><stop offset="1" stop-color="#5fd36a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="130" cy="176" rx="118" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="10" y="20" width="236" height="150" rx="10" fill="url(#sb-board)" stroke="#2c3740" stroke-width="2.5"/>
+  <g fill="#eef2f4" stroke="#1f7a48" stroke-width="2"><circle cx="24" cy="34" r="5"/><circle cx="24" cy="156" r="5"/><circle cx="196" cy="34" r="5"/><circle cx="196" cy="156" r="5"/></g>
+  <rect x="40" y="25" width="184" height="20" rx="2" fill="#1d2125" stroke="#2c3740" stroke-width="1.2"/><circle cx="46" cy="31" r="2.2" fill="#e5c25a"/><circle cx="46" cy="39" r="2.2" fill="#e5c25a"/><circle cx="55" cy="31" r="2.2" fill="#e5c25a"/><circle cx="55" cy="39" r="2.2" fill="#e5c25a"/><circle cx="64" cy="31" r="2.2" fill="#e5c25a"/><circle cx="64" cy="39" r="2.2" fill="#e5c25a"/><circle cx="73" cy="31" r="2.2" fill="#e5c25a"/><circle cx="73" cy="39" r="2.2" fill="#e5c25a"/><circle cx="82" cy="31" r="2.2" fill="#e5c25a"/><circle cx="82" cy="39" r="2.2" fill="#e5c25a"/><circle cx="91" cy="31" r="2.2" fill="#e5c25a"/><circle cx="91" cy="39" r="2.2" fill="#e5c25a"/><circle cx="100" cy="31" r="2.2" fill="#e5c25a"/><circle cx="100" cy="39" r="2.2" fill="#e5c25a"/><circle cx="109" cy="31" r="2.2" fill="#e5c25a"/><circle cx="109" cy="39" r="2.2" fill="#e5c25a"/><circle cx="118" cy="31" r="2.2" fill="#e5c25a"/><circle cx="118" cy="39" r="2.2" fill="#e5c25a"/><circle cx="127" cy="31" r="2.2" fill="#e5c25a"/><circle cx="127" cy="39" r="2.2" fill="#e5c25a"/><circle cx="136" cy="31" r="2.2" fill="#e5c25a"/><circle cx="136" cy="39" r="2.2" fill="#e5c25a"/><circle cx="145" cy="31" r="2.2" fill="#e5c25a"/><circle cx="145" cy="39" r="2.2" fill="#e5c25a"/><circle cx="154" cy="31" r="2.2" fill="#e5c25a"/><circle cx="154" cy="39" r="2.2" fill="#e5c25a"/><circle cx="163" cy="31" r="2.2" fill="#e5c25a"/><circle cx="163" cy="39" r="2.2" fill="#e5c25a"/><circle cx="172" cy="31" r="2.2" fill="#e5c25a"/><circle cx="172" cy="39" r="2.2" fill="#e5c25a"/><circle cx="181" cy="31" r="2.2" fill="#e5c25a"/><circle cx="181" cy="39" r="2.2" fill="#e5c25a"/><circle cx="190" cy="31" r="2.2" fill="#e5c25a"/><circle cx="190" cy="39" r="2.2" fill="#e5c25a"/><circle cx="199" cy="31" r="2.2" fill="#e5c25a"/><circle cx="199" cy="39" r="2.2" fill="#e5c25a"/><circle cx="208" cy="31" r="2.2" fill="#e5c25a"/><circle cx="208" cy="39" r="2.2" fill="#e5c25a"/><circle cx="217" cy="31" r="2.2" fill="#e5c25a"/><circle cx="217" cy="39" r="2.2" fill="#e5c25a"/>
+  <rect x="88" y="70" width="52" height="52" rx="4" fill="url(#sb-lid)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="150" y="76" width="30" height="40" rx="2" fill="#1d2125" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="206" y="58" width="48" height="32" rx="2" fill="url(#sb-port)" stroke="#2c3740" stroke-width="2"/><rect x="214" y="68" width="34" height="12" fill="#3b78c2"/>
+  <rect x="206" y="96" width="48" height="32" rx="2" fill="url(#sb-port)" stroke="#2c3740" stroke-width="2"/><rect x="214" y="106" width="34" height="12" fill="#3b78c2"/>
+  <rect x="206" y="134" width="48" height="30" rx="2" fill="url(#sb-port)" stroke="#2c3740" stroke-width="2"/><rect x="216" y="142" width="30" height="16" rx="2" fill="#59656e"/>
+  <rect x="46" y="160" width="24" height="14" rx="2" fill="url(#sb-port)" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="84" y="160" width="24" height="14" rx="2" fill="url(#sb-port)" stroke="#2c3740" stroke-width="1.5"/>
+  <path d="M60 96H86M60 104H86M144 130V150M120 130V150" stroke="#7fd39a" stroke-width="2" opacity="0.8"/>
+  <circle cx="30" cy="132" r="5" fill="#d33a2c"/>
+  <circle cx="46" cy="132" r="5" fill="#1f5f2f"/>
+  <g class="mv-part"><circle cx="46" cy="132" r="16" fill="url(#sb-glow)"/><circle cx="46" cy="132" r="5" fill="#5fd36a" stroke="#2c3740" stroke-width="1"/></g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" width="200" height="260">
+  <!-- MARS object pool: funnel with filter paper (drips from the stem) -->
+  <defs>
+    <linearGradient id="fn-rod" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="fn-arm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="fn-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef9fd" stop-opacity="0.6"/><stop offset="1" stop-color="#9fcbd9" stop-opacity="0.4"/></linearGradient>
+  </defs>
+  <ellipse cx="38" cy="256" rx="34" ry="5" fill="#13202a" opacity="0.22"/>
+  <rect x="6" y="244" width="64" height="12" rx="4" fill="#3d4a54" stroke="#2c3740" stroke-width="2"/>
+  <rect x="20" y="12" width="8" height="236" fill="url(#fn-rod)" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="28" y="63" width="40" height="7" fill="url(#fn-arm)" stroke="#2c3740" stroke-width="1.5"/>
+  <path d="M58 36L108 124L111 186L121 180L124 124L174 36Z" fill="url(#fn-glass)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M66 40L116 120L166 40Z" fill="#fbfaf5" stroke="#bdb7a6" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M74 54L116 116L158 54Z" fill="#a8794c" opacity="0.9"/>
+  <ellipse cx="116" cy="54" rx="42" ry="6" fill="#c49a6c"/>
+  <path d="M102 40L116 120" stroke="#d8d2c2" stroke-width="2"/>
+  <ellipse cx="116" cy="36" rx="58" ry="9" fill="none" stroke="#2c3740" stroke-width="2.5"/>
+  <path d="M114 130V176" stroke="#ffffff" stroke-width="2.5" opacity="0.7" stroke-linecap="round"/>
+  <ellipse cx="116" cy="67" rx="45" ry="7" fill="none" stroke="#2c3740" stroke-width="7"/>
+  <ellipse cx="116" cy="67" rx="45" ry="7" fill="none" stroke="#aeb8bf" stroke-width="4"/>
+</svg>

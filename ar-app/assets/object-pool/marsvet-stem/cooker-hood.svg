@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 206" width="240" height="206">
+  <!-- MARS object pool: cooker hood (the fan turns) -->
+  <defs>
+    <linearGradient id="ch-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eef2f4"/><stop offset="1" stop-color="#aeb8bf"/></linearGradient>
+    <linearGradient id="ch-chim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+  </defs>
+  <rect x="88" y="6" width="64" height="88" fill="url(#ch-chim)" stroke="#2c3740" stroke-width="2"/>
+  <path d="M30 186L88 92H152L210 186Z" fill="url(#ch-steel)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="22" y="184" width="196" height="16" rx="4" fill="#8c979e" stroke="#2c3740" stroke-width="2"/>
+  <circle cx="120" cy="140" r="38" fill="#2c3740" stroke="#2c3740" stroke-width="2"/>
+  <g class="mv-part"><circle cx="120" cy="140" r="34" fill="none"/><g transform="translate(120 140)"><path transform="rotate(0)" d="M0 -6C-14 -14 -18 -32 -8 -38C2 -42 14 -32 10 -18C8 -12 4 -8 0 -6Z" fill="#8c979e" stroke="#1d2a33" stroke-width="1.3"/><path transform="rotate(90)" d="M0 -6C-14 -14 -18 -32 -8 -38C2 -42 14 -32 10 -18C8 -12 4 -8 0 -6Z" fill="#8c979e" stroke="#1d2a33" stroke-width="1.3"/><path transform="rotate(180)" d="M0 -6C-14 -14 -18 -32 -8 -38C2 -42 14 -32 10 -18C8 -12 4 -8 0 -6Z" fill="#8c979e" stroke="#1d2a33" stroke-width="1.3"/><path transform="rotate(270)" d="M0 -6C-14 -14 -18 -32 -8 -38C2 -42 14 -32 10 -18C8 -12 4 -8 0 -6Z" fill="#8c979e" stroke="#1d2a33" stroke-width="1.3"/><circle r="7" fill="#59656e"/></g></g>
+  <circle cx="120" cy="140" r="38" fill="none" stroke="#59656e" stroke-width="4"/>
+  <path d="M36 194H60M180 194H204" stroke="#f2b81c" stroke-width="4" stroke-linecap="round"/>
+</svg>

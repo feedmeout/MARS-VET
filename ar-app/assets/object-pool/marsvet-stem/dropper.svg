@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 230" width="120" height="230">
+  <!-- MARS object pool: dropper (drips from the tip) -->
+  <ellipse cx="60" cy="40" rx="22" ry="30" fill="#c8302a" stroke="#2c3740" stroke-width="2"/>
+  <ellipse cx="52" cy="30" rx="6" ry="12" fill="#ff8a7a" opacity="0.6"/>
+  <rect x="44" y="64" width="32" height="10" rx="3" fill="#8f1913" stroke="#2c3740" stroke-width="1.5"/>
+  <path d="M50 150V172L60 210L70 172V150Z" fill="#4aa3d6" opacity="0.9"/>
+  <path d="M48 74H72V172L62 214H58L48 172Z" fill="#e3f4fa" fill-opacity="0.5" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M54 84V160" stroke="#ffffff" stroke-width="3" opacity="0.7" stroke-linecap="round"/>
+</svg>

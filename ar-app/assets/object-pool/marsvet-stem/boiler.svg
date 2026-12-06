@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280" width="200" height="280">
+  <!-- MARS object pool: boiler (vapour rises from the flue) -->
+  <defs>
+    <linearGradient id="bo-case" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5dde2"/></linearGradient>
+    <linearGradient id="bo-flue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="bo-cu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0a070"/><stop offset="1" stop-color="#a8602e"/></linearGradient>
+  </defs>
+  <rect x="88" y="8" width="24" height="36" fill="url(#bo-flue)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="84" y="6" width="32" height="8" rx="3" fill="#8c979e" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="57" y="220" width="10" height="48" fill="url(#bo-cu)" stroke="#2c3740" stroke-width="1.5"/><rect x="54" y="238" width="16" height="10" rx="2" fill="#3d4a54" stroke="#2c3740" stroke-width="1.2"/><rect x="81" y="220" width="10" height="48" fill="url(#bo-cu)" stroke="#2c3740" stroke-width="1.5"/><rect x="78" y="238" width="16" height="10" rx="2" fill="#3d4a54" stroke="#2c3740" stroke-width="1.2"/><rect x="109" y="220" width="10" height="48" fill="url(#bo-cu)" stroke="#2c3740" stroke-width="1.5"/><rect x="106" y="238" width="16" height="10" rx="2" fill="#3d4a54" stroke="#2c3740" stroke-width="1.2"/><rect x="133" y="220" width="10" height="48" fill="url(#bo-cu)" stroke="#2c3740" stroke-width="1.5"/><rect x="130" y="238" width="16" height="10" rx="2" fill="#3d4a54" stroke="#2c3740" stroke-width="1.2"/>
+  <rect x="30" y="40" width="140" height="184" rx="12" fill="url(#bo-case)" stroke="#2c3740" stroke-width="2.5"/>
+  <path d="M30 176H170" stroke="#c9d1d6" stroke-width="2"/>
+  <rect x="52" y="188" width="96" height="26" rx="5" fill="#eef2f4" stroke="#8c979e" stroke-width="1.5"/>
+  <rect x="72" y="194" width="34" height="14" rx="2" fill="#1d2733" stroke="#2c3740" stroke-width="1"/>
+  <path d="M89 197C85 202 84 204 84 206C84 208 86 209 89 209C92 209 94 208 94 206C94 204 93 202 89 197Z" fill="#f2a541"/>
+  <circle cx="122" cy="201" r="7" fill="#d5dde2" stroke="#2c3740" stroke-width="1.5"/><path d="M122 196V201" stroke="#2c3740" stroke-width="2"/>
+  <circle cx="138" cy="201" r="4" fill="#4fc46a"/>
+  <path d="M44 56V160" stroke="#ffffff" stroke-width="6" opacity="0.8" stroke-linecap="round"/>
+</svg>

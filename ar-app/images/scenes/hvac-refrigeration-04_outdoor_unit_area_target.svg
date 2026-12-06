@@ -1,0 +1,310 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Hotel rooftop — VRF outdoor units handover — neutral target (status drawn as AR)</title>
+  <defs>
+    <linearGradient id="rf-sky" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#ffb080"/>
+      <stop offset="0.6" stop-color="#f4c8a0"/>
+      <stop offset="1" stop-color="#d8b4a0"/>
+    </linearGradient>
+    <linearGradient id="rf-floor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#9ea4aa"/>
+      <stop offset="1" stop-color="#6a6f74"/>
+    </linearGradient>
+    <linearGradient id="rf-odu" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f0f2f5"/>
+      <stop offset="1" stop-color="#b8bec4"/>
+    </linearGradient>
+    <!-- crate: front slat boards (lit top to shaded base) -->
+    <linearGradient id="rf-crateslat" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#c79456"/>
+      <stop offset="1" stop-color="#8a5e2e"/>
+    </linearGradient>
+    <!-- crate: receding top face -->
+    <linearGradient id="rf-cratetop" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#d9ab6e"/>
+      <stop offset="1" stop-color="#b07e42"/>
+    </linearGradient>
+    <!-- crate: shaded right side face -->
+    <linearGradient id="rf-crateside" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#9a6c38"/>
+      <stop offset="1" stop-color="#684820"/>
+    </linearGradient>
+    <!-- N2 cylinder: vertical body shading (steel, lit centre / dark edges) -->
+    <linearGradient id="rf-cyl" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#173a6a"/>
+      <stop offset="0.18" stop-color="#2a62a8"/>
+      <stop offset="0.46" stop-color="#5a96d8"/>
+      <stop offset="0.62" stop-color="#3f7bc2"/>
+      <stop offset="1" stop-color="#123056"/>
+    </linearGradient>
+    <!-- N2 cylinder: domed shoulder -->
+    <linearGradient id="rf-cyltop" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#1a4070"/>
+      <stop offset="0.45" stop-color="#5a96d8"/>
+      <stop offset="1" stop-color="#143258"/>
+    </linearGradient>
+    <!-- brass valve / steel cap shading -->
+    <linearGradient id="rf-brass" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#8a6a1e"/>
+      <stop offset="0.45" stop-color="#e0c060"/>
+      <stop offset="1" stop-color="#6a4e14"/>
+    </linearGradient>
+    <linearGradient id="rf-cap" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#3a3e44"/>
+      <stop offset="0.45" stop-color="#7a828a"/>
+      <stop offset="1" stop-color="#2a2e34"/>
+    </linearGradient>
+    <!-- safety cone: lit-left moulded-plastic body -->
+    <linearGradient id="rf-cone" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#ff8a45"/>
+      <stop offset="0.45" stop-color="#f0601e"/>
+      <stop offset="1" stop-color="#bf4410"/>
+    </linearGradient>
+    <!-- copper tube: round-stock shading (bright crown to shaded belly) -->
+    <linearGradient id="rf-copper" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#eab487"/>
+      <stop offset="0.4" stop-color="#cd7f44"/>
+      <stop offset="0.72" stop-color="#a85e2c"/>
+      <stop offset="1" stop-color="#7c421c"/>
+    </linearGradient>
+    <pattern id="rf-tar" width="80" height="80" patternUnits="userSpaceOnUse">
+      <rect width="80" height="80" fill="url(#rf-floor)"/>
+      <circle cx="20" cy="30" r="1.5" fill="#4a4e52"/>
+      <circle cx="60" cy="55" r="1.2" fill="#4a4e52"/>
+      <circle cx="45" cy="10" r="1" fill="#4a4e52"/>
+    </pattern>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="1200" height="260" fill="url(#rf-sky)"/>
+  <g fill="#6a5a50" opacity="0.4">
+    <rect x="60" y="180" width="90" height="60"/>
+    <rect x="170" y="160" width="70" height="80"/>
+    <rect x="280" y="190" width="100" height="50"/>
+    <rect x="820" y="170" width="80" height="70"/>
+    <rect x="930" y="185" width="110" height="55"/>
+    <rect x="1060" y="175" width="70" height="65"/>
+  </g>
+  <circle cx="1000" cy="110" r="38" fill="#ffd890" opacity="0.85"/>
+  <circle cx="1000" cy="110" r="24" fill="#ffe8a8"/>
+
+  <!-- Parapet wall -->
+  <rect y="240" width="1200" height="40" fill="#6a6258"/>
+  <rect y="240" width="1200" height="6" fill="#8a8278"/>
+  <rect y="274" width="1200" height="6" fill="#3a3228"/>
+  <rect y="280" width="1200" height="520" fill="url(#rf-tar)"/>
+  <line x1="0" y1="280" x2="1200" y2="280" stroke="#1f2225" stroke-width="3"/>
+
+  <!-- Refrigerant header pipes -->
+  <g>
+    <rect x="60" y="300" width="1080" height="12" fill="#b8a070"/>
+    <rect x="60" y="300" width="1080" height="3" fill="#e0c890"/>
+    <rect x="60" y="320" width="1080" height="10" fill="#9aa0a6"/>
+    <g fill="#4a4e52">
+      <rect x="140" y="312" width="10" height="20"/>
+      <rect x="400" y="312" width="10" height="20"/>
+      <rect x="680" y="312" width="10" height="20"/>
+      <rect x="980" y="312" width="10" height="20"/>
+    </g>
+  </g>
+
+  <!-- ODU-1 (status drawn as AR) -->
+  <g transform="translate(110,350)">
+    <ellipse cx="110" cy="220" rx="120" ry="10" fill="#000" opacity="0.28"/>
+    <rect width="220" height="210" fill="url(#rf-odu)" stroke="#4a5058" stroke-width="3" rx="8"/>
+    <rect x="0" y="0" width="220" height="34" fill="#98a0a8" stroke="#4a5058" stroke-width="2"/>
+    <g stroke="#4a5058" stroke-width="1.5"><path d="M14 12H206M14 22H206"/></g>
+    <g transform="translate(110,118)">
+      <circle r="70" fill="#1a1d20"/>
+      <circle r="64" fill="none" stroke="#3a4048" stroke-width="2"/>
+      <g fill="none" stroke="#4a5058" stroke-width="1.2"><circle r="18"/><circle r="32"/><circle r="46"/><circle r="60"/></g>
+      <g stroke="#4a5058" stroke-width="1.2"><path d="M-64 0L64 0M0 -64L0 64M-45 -45L45 45M-45 45L45 -45"/></g>
+      <circle r="8" fill="#5a6068"/>
+    </g>
+    <rect x="180" y="44" width="30" height="14" fill="#5a6068"/>
+    <rect x="24" y="-50" width="12" height="50" fill="#b8a070"/>
+    <rect x="44" y="-50" width="12" height="50" fill="#9aa0a6"/>
+    <rect x="20" y="196" width="180" height="22" fill="#7a8088"/>
+    <rect x="6" y="40" width="48" height="20" fill="#2a2d30"/>
+    <text x="30" y="55" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">F 1-3</text>
+  </g>
+
+  <!-- ODU-2 (missing breaker is physical; status drawn as AR) -->
+  <g transform="translate(470,350)">
+    <ellipse cx="110" cy="220" rx="120" ry="10" fill="#000" opacity="0.28"/>
+    <rect width="220" height="210" fill="url(#rf-odu)" stroke="#4a5058" stroke-width="3" rx="8"/>
+    <rect x="0" y="0" width="220" height="34" fill="#98a0a8" stroke="#4a5058" stroke-width="2"/>
+    <g stroke="#4a5058" stroke-width="1.5"><path d="M14 12H206M14 22H206"/></g>
+    <g transform="translate(110,118)">
+      <circle r="70" fill="#1a1d20"/>
+      <circle r="64" fill="none" stroke="#3a4048" stroke-width="2"/>
+      <g fill="none" stroke="#4a5058" stroke-width="1.2"><circle r="18"/><circle r="32"/><circle r="46"/><circle r="60"/></g>
+      <g stroke="#4a5058" stroke-width="1.2"><path d="M-64 0L64 0M0 -64L0 64M-45 -45L45 45M-45 45L45 -45"/></g>
+      <circle r="8" fill="#5a6068"/>
+    </g>
+    <!-- Electrical panel with an empty breaker slot (physical evidence) -->
+    <rect x="170" y="42" width="42" height="60" fill="#2a2d30" stroke="#101418" stroke-width="2"/>
+    <rect x="174" y="47" width="34" height="3" fill="#5a6068"/>
+    <rect x="176" y="53" width="30" height="11" rx="2" fill="#586068"/><rect x="187" y="55" width="6" height="7" fill="#cfd6da"/>
+    <rect x="176" y="67" width="30" height="11" rx="2" fill="#586068"/><rect x="187" y="69" width="6" height="7" fill="#cfd6da"/>
+    <rect x="176" y="81" width="30" height="11" rx="2" fill="#14171a" stroke="#0a0c0e" stroke-width="1"/>
+    <rect x="24" y="-50" width="12" height="50" fill="#b8a070"/>
+    <rect x="44" y="-50" width="12" height="50" fill="#9aa0a6"/>
+    <rect x="20" y="196" width="180" height="22" fill="#7a8088"/>
+    <rect x="6" y="40" width="48" height="20" fill="#2a2d30"/>
+    <text x="30" y="55" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">F 4-6</text>
+  </g>
+
+  <!-- ODU-3 (tight pipe bend is physical; status drawn as AR) -->
+  <g transform="translate(830,350)">
+    <ellipse cx="110" cy="220" rx="120" ry="10" fill="#000" opacity="0.28"/>
+    <rect width="220" height="210" fill="url(#rf-odu)" stroke="#4a5058" stroke-width="3" rx="8"/>
+    <rect x="0" y="0" width="220" height="34" fill="#98a0a8" stroke="#4a5058" stroke-width="2"/>
+    <g stroke="#4a5058" stroke-width="1.5"><path d="M14 12H206M14 22H206"/></g>
+    <g transform="translate(110,118)">
+      <circle r="70" fill="#1a1d20"/>
+      <circle r="64" fill="none" stroke="#3a4048" stroke-width="2"/>
+      <g fill="none" stroke="#4a5058" stroke-width="1.2"><circle r="18"/><circle r="32"/><circle r="46"/><circle r="60"/></g>
+      <g stroke="#4a5058" stroke-width="1.2"><path d="M-64 0L64 0M0 -64L0 64M-45 -45L45 45M-45 45L45 -45"/></g>
+      <circle r="8" fill="#5a6068"/>
+    </g>
+    <rect x="24" y="-50" width="12" height="50" fill="#b8a070"/>
+    <rect x="44" y="-50" width="12" height="50" fill="#9aa0a6"/>
+    <!-- Partial pipes: a tight kinked bend (physical hazard) -->
+    <g>
+      <path d="M72 -50 L72 -20 Q72 -5 84 -5 L110 -5" stroke="#b8a070" stroke-width="10" fill="none"/>
+      <path d="M72 -28 Q74 -12 88 -10" stroke="#8a7050" stroke-width="3" fill="none"/>
+    </g>
+    <path d="M92 -50 L92 -16" stroke="#9aa0a6" stroke-width="10" fill="none"/>
+    <circle cx="92" cy="-16" r="6" fill="#2a2d30"/>
+    <rect x="20" y="196" width="180" height="22" fill="#7a8088"/>
+    <rect x="6" y="40" width="48" height="20" fill="#2a2d30"/>
+    <text x="30" y="55" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">F 7-9</text>
+  </g>
+
+  <!-- Materials crate + nitrogen cylinder + pipe stack (low stock drawn as AR) -->
+  <g transform="translate(150,620)">
+    <!-- ground shadow under the cluster -->
+    <ellipse cx="150" cy="122" rx="160" ry="11" fill="#1f2225" opacity="0.30"/>
+
+    <!-- WOODEN CRATE — receding top + shaded right side + slatted front -->
+    <!-- shaded right side face (depth) -->
+    <polygon points="220,0 234,-12 234,108 220,120" fill="url(#rf-crateside)" stroke="#4a3010" stroke-width="2"/>
+    <g stroke="#3a2408" stroke-width="1.4" opacity="0.6"><path d="M220 30 L234 18M220 66 L234 54M220 102 L234 90"/></g>
+    <!-- receding top face -->
+    <polygon points="0,0 220,0 234,-12 14,-12" fill="url(#rf-cratetop)" stroke="#4a3010" stroke-width="2"/>
+    <g stroke="#7a5024" stroke-width="1.2" opacity="0.6"><path d="M58 0 L70 -12M114 0 L124 -12M170 0 L178 -12"/></g>
+    <rect x="2" y="-2" width="216" height="3" fill="#f0d29a" opacity="0.45"/>
+
+    <!-- front face: frame + vertical slat boards -->
+    <rect width="220" height="120" fill="url(#rf-crateslat)" stroke="#4a3010" stroke-width="3"/>
+    <!-- vertical slat boards with shadowed gaps + grain -->
+    <g>
+      <g fill="#000" opacity="0.22"><rect x="36" width="6" height="120"/><rect x="74" width="6" height="120"/><rect x="112" width="6" height="120"/><rect x="150" width="6" height="120"/><rect x="188" width="6" height="120"/></g>
+      <g stroke="#e0b574" stroke-width="1" opacity="0.5"><path d="M18 4V116M56 4V116M94 4V116M132 4V116M170 4V116M206 4V116"/></g>
+      <g stroke="#6a4622" stroke-width="0.7" opacity="0.45"><path d="M12 18 Q18 60 12 104M50 14 Q56 58 50 108M88 20 Q94 62 88 102M126 16 Q132 60 126 106M164 18 Q170 60 164 104M200 16 Q206 58 200 106"/></g>
+    </g>
+    <!-- top & bottom rails -->
+    <rect y="0" width="220" height="16" fill="#9a6a36" stroke="#4a3010" stroke-width="1.5"/>
+    <rect y="0" width="220" height="3" fill="#caa066" opacity="0.6"/>
+    <rect y="104" width="220" height="16" fill="#8a5e2e" stroke="#4a3010" stroke-width="1.5"/>
+    <!-- corner posts -->
+    <rect x="0" width="15" height="120" fill="#7a5226" stroke="#4a3010" stroke-width="1.5"/>
+    <rect x="0" width="4" height="120" fill="#a87a40" opacity="0.6"/>
+    <rect x="205" width="15" height="120" fill="#6a481e" stroke="#4a3010" stroke-width="1.5"/>
+    <!-- diagonal cross-brace -->
+    <polygon points="16,100 196,18 204,24 24,106" fill="#8a5e2e" stroke="#4a3010" stroke-width="1.2" opacity="0.92"/>
+    <polygon points="16,100 196,18 199,21 19,103" fill="#bf935a" opacity="0.5"/>
+    <!-- small stencilled shipping tag (no generic name) -->
+    <rect x="92" y="44" width="58" height="34" rx="1.5" fill="#e8e2d2" stroke="#9a8a64" stroke-width="1" opacity="0.95" transform="rotate(-2 121 61)"/>
+    <g transform="rotate(-2 121 61)" stroke="#5a5040" stroke-width="1.4" opacity="0.75"><path d="M99 53H143M99 60H138M99 67H143"/></g>
+    <rect x="100" y="47" width="14" height="9" rx="1" fill="#3a6a3a" opacity="0.85" transform="rotate(-2 121 61)"/>
+
+    <!-- N2 NITROGEN CYLINDER — tall steel bottle, cylinder shading, valve + collar -->
+    <g transform="translate(232,8)">
+      <!-- floor contact shadow -->
+      <ellipse cx="22" cy="112" rx="24" ry="5" fill="#1f2225" opacity="0.32"/>
+      <!-- body -->
+      <rect x="2" y="22" width="40" height="90" rx="6" fill="url(#rf-cyl)" stroke="#102a4c" stroke-width="2"/>
+      <!-- domed shoulder -->
+      <path d="M2 30 Q2 6 22 6 Q42 6 42 30 Z" fill="url(#rf-cyltop)" stroke="#102a4c" stroke-width="2"/>
+      <!-- specular highlight stripe -->
+      <rect x="13" y="14" width="5" height="96" rx="2.5" fill="#cfe2f6" opacity="0.55"/>
+      <!-- base foot ring -->
+      <rect x="2" y="104" width="40" height="8" rx="4" fill="#10294a"/>
+      <rect x="2" y="104" width="40" height="3" fill="#3f7bc2" opacity="0.5"/>
+      <!-- gas-content band + small N2 label -->
+      <rect x="2" y="64" width="40" height="22" fill="#0f2a4e" opacity="0.55"/>
+      <rect x="8" y="68" width="28" height="14" rx="2" fill="#f2f4f6" stroke="#9aa6b2" stroke-width="0.8"/>
+      <text x="22" y="79" font-family="sans-serif" font-size="10" fill="#123056" text-anchor="middle" font-weight="bold">N₂</text>
+      <!-- neck ring -->
+      <rect x="12" y="2" width="20" height="7" rx="2" fill="#586068" stroke="#2a2e34" stroke-width="1"/>
+      <!-- brass valve body + handwheel + outlet -->
+      <rect x="18" y="-9" width="8" height="12" fill="url(#rf-brass)" stroke="#5a4210" stroke-width="0.8"/>
+      <ellipse cx="22" cy="-11" rx="8" ry="3.4" fill="url(#rf-brass)" stroke="#5a4210" stroke-width="0.8"/>
+      <rect x="26" y="-8" width="7" height="5" rx="1" fill="#caa64a" stroke="#5a4210" stroke-width="0.6"/>
+      <!-- protective collar/cap ring around the valve -->
+      <path d="M8 4 Q8 -16 22 -16 Q36 -16 36 4" fill="none" stroke="url(#rf-cap)" stroke-width="5"/>
+      <path d="M8 4 Q8 -16 22 -16 Q36 -16 36 4" fill="none" stroke="#5a626a" stroke-width="1" opacity="0.6"/>
+      <!-- securing chain across the body -->
+      <g stroke="#9aa0a6" stroke-width="2.4" opacity="0.85"><path d="M-2 50 Q22 56 46 50"/></g>
+      <g fill="#c4ccd2"><circle cx="6" cy="51" r="1.6"/><circle cx="22" cy="53" r="1.6"/><circle cx="38" cy="51" r="1.6"/></g>
+    </g>
+    <!-- Pipe stack (low) — four hard-drawn copper lengths, bored ends, twin straps -->
+    <g transform="translate(290,30)">
+      <!-- lengths (back to front) -->
+      <g stroke="#5a3014" stroke-width="0.6">
+        <rect x="6" y="0"  width="88" height="10" rx="5" fill="url(#rf-copper)"/>
+        <rect x="2" y="11" width="90" height="10" rx="5" fill="url(#rf-copper)"/>
+        <rect x="8" y="22" width="86" height="10" rx="5" fill="url(#rf-copper)"/>
+        <rect x="4" y="33" width="88" height="10" rx="5" fill="url(#rf-copper)"/>
+      </g>
+      <!-- specular crown on each length -->
+      <g fill="#f5d2a6" opacity="0.7">
+        <rect x="12" y="1.4"  width="76" height="2.2" rx="1.1"/>
+        <rect x="8"  y="12.4" width="78" height="2.2" rx="1.1"/>
+        <rect x="14" y="23.4" width="74" height="2.2" rx="1.1"/>
+        <rect x="10" y="34.4" width="76" height="2.2" rx="1.1"/>
+      </g>
+      <!-- bored ends: copper rim + dark hollow + glint -->
+      <g>
+        <ellipse cx="6" cy="5"  rx="3.4" ry="5.1" fill="#d9884a"/><ellipse cx="6.4" cy="5"  rx="1.9" ry="3.3" fill="#2a190d"/><ellipse cx="5.4" cy="3.5"  rx="0.7" ry="1.3" fill="#7a5128" opacity="0.85"/>
+        <ellipse cx="2" cy="16" rx="3.4" ry="5.1" fill="#d9884a"/><ellipse cx="2.4" cy="16" rx="1.9" ry="3.3" fill="#2a190d"/><ellipse cx="1.4" cy="14.5" rx="0.7" ry="1.3" fill="#7a5128" opacity="0.85"/>
+        <ellipse cx="8" cy="27" rx="3.4" ry="5.1" fill="#d9884a"/><ellipse cx="8.4" cy="27" rx="1.9" ry="3.3" fill="#2a190d"/><ellipse cx="7.4" cy="25.5" rx="0.7" ry="1.3" fill="#7a5128" opacity="0.85"/>
+        <ellipse cx="4" cy="38" rx="3.4" ry="5.1" fill="#d9884a"/><ellipse cx="4.4" cy="38" rx="1.9" ry="3.3" fill="#2a190d"/><ellipse cx="3.4" cy="36.5" rx="0.7" ry="1.3" fill="#7a5128" opacity="0.85"/>
+      </g>
+      <!-- twin binding straps + buckles -->
+      <g>
+        <rect x="40" y="-1" width="9" height="45" rx="2.5" fill="#33383e" stroke="#15181b" stroke-width="0.7"/>
+        <rect x="41.6" y="-1" width="2" height="45" fill="#5a626a" opacity="0.55"/>
+        <rect x="40" y="18" width="9" height="7" rx="1.2" fill="#7a828a" stroke="#15181b" stroke-width="0.6"/>
+        <rect x="70" y="-1" width="9" height="45" rx="2.5" fill="#33383e" stroke="#15181b" stroke-width="0.7"/>
+        <rect x="71.6" y="-1" width="2" height="45" fill="#5a626a" opacity="0.55"/>
+        <rect x="70" y="18" width="9" height="7" rx="1.2" fill="#7a828a" stroke="#15181b" stroke-width="0.6"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Safety cone — moulded body, square base flange, twin reflective collars -->
+  <g transform="translate(56,716)">
+    <ellipse cx="24" cy="70" rx="29" ry="5" fill="#1f2225" opacity="0.28"/>
+    <!-- square base flange (slight perspective) -->
+    <polygon points="2,69 46,69 41,58 7,58" fill="#9a3f17" stroke="#5e2409" stroke-width="1.2"/>
+    <polygon points="7,58 41,58 38,55 10,55" fill="#c25a23" opacity="0.85"/>
+    <!-- tapered cone body with rounded tip -->
+    <path d="M24 4 C25.3 4 26.3 5.2 26.8 8 L38.4 55 C38.9 57.4 37.4 58.5 35 58.5 L13 58.5 C10.6 58.5 9.1 57.4 9.6 55 L21.2 8 C21.7 5.2 22.7 4 24 4 Z" fill="url(#rf-cone)" stroke="#8a3010" stroke-width="1.4"/>
+    <!-- reflective collar bands (taper-matched) -->
+    <polygon points="18,21 30,21 32,29 16,29" fill="#fbf4ec"/>
+    <polygon points="18,21 30,21 30,22.6 18,22.6" fill="#cfd4d8" opacity="0.7"/>
+    <polygon points="13.8,38 34.2,38 36.4,47 11.6,47" fill="#fbf4ec"/>
+    <polygon points="13.8,38 34.2,38 34.2,39.8 13.8,39.8" fill="#cfd4d8" opacity="0.7"/>
+    <!-- lit-edge highlight -->
+    <path d="M22 9 L13.8 54" stroke="#ffd0a8" stroke-width="1.4" opacity="0.55" fill="none"/>
+  </g>
+
+  <!-- Time / shift placard (scene context) -->
+  <g transform="translate(500,760)" opacity="0.85">
+    <rect width="200" height="32" fill="#1a1d20" stroke="#fff" stroke-width="2" rx="4"/>
+    <text x="100" y="22" font-family="sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">5:30 PM • HANDOVER</text>
+  </g>
+</svg>

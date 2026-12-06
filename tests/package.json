@@ -1,0 +1,29 @@
+{
+  "name": "marsvet-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Test suite for MARS-VET AR Storytelling \u2014 Firestore rules + Playwright E2E.",
+  "type": "module",
+  "scripts": {
+    "test": "npm run test:unit && npm run test:adversarial && npm run test:rules && npm run test:e2e",
+    "test:unit": "node --test unit/*.test.mjs",
+    "test:copy": "node audit-copy.mjs",
+    "test:rules": "firebase emulators:exec --only firestore --project=demo-test \"node --test --test-concurrency=1 firestore-rules/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "test:live": "node audit-live-surfaces.mjs",
+    "test:drift": "node audit-deployment-drift.mjs",
+    "test:prod-rules": "node audit-production-rules.mjs",
+    "test:deployed": "npm run test:drift && npm run test:prod-rules",
+    "test:e2e:install": "playwright install --with-deps chromium",
+    "test:adversarial": "node adversarial-mirror.mjs && node adversarial-grade-agreement.mjs",
+    "test:px": "node px-rig.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.2",
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "@playwright/test": "^1.49.0",
+    "firebase": "^11.0.0",
+    "firebase-tools": "^13.29.1",
+    "js-yaml": "^4.1.0"
+  }
+}

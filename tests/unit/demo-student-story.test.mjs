@@ -1,0 +1,764 @@
+/**
+ * The open demo's student view tells one story (decisions 17 and 20 of
+ * review/REPORT.md, and the user test of 2 Dec 2026).
+ *
+ * What was wrong, as the testers met it on the live build (p1 a partner on a
+ * laptop, p3 and p4 students on phones in English and Greek, p6 a UX expert;
+ * marsvet-usertest/FINDINGS.md items A4, A5 and B4):
+ *
+ *   1. The Story Timeline said "Full Story Assembled!" over four role names
+ *      with ticks, and the report then asked for "the 09:05 piece", the empty
+ *      frame's engraving and the Narrator's motto: nothing the visitor had
+ *      seen anywhere, because the three teammates are simulated and say
+ *      nothing.
+ *   2. Scenario Complete said "You worked on the scenario on your own, so
+ *      there is no teamwork score" after "All 4 role seats filled" and "4/4
+ *      perspectives shared", "Times you shared something 1" after two shares,
+ *      "Contributions 0" after two reports, and listed the visitor alone.
+ *   3. At a decision a visitor who is not the Recorder could only suggest an
+ *      option ("Your suggestion for the Recorder: B"); the simulated Recorder
+ *      never answered, so they waited 30 s and more.
+ *   4. "Write it yourself" made the orange note go and nothing else: the form
+ *      sat two and a half screens further down.
+ *   5. The progress page showed sample numbers (71 %, "+4% from last
+ *      session", 396 words) beside the header "Team Demo", and its leaderboard
+ *      marked a sample team "(You)".
+ *   6. "Great work, Team Demo!" right after 21 % and 36 %.
+ *   7. "About 25 seconds left in Individual Discovery" after the report had
+ *      been sent.
+ *
+ * (6 and 7 were fixed here for the demo; the report-form work of the same day
+ * (report-form-every-class.test.mjs) extended both to every class, so their
+ * tests below now pin the demo's run of the every-class rule.)
+ *
+ * The fix is demo only: js/demo-mode.js sets MARSVET_DEMO_SIMULATED_TEAM for
+ * the open demo's student entry, and nothing in a real class changes what it
+ * shows or records. The shared pieces are written on the timeline and listed
+ * above the form with what each teammate's role found in the scene; the form
+ * is the visitor's from the start and the note's button goes to its first
+ * blank; the simulated Recorder confirms the visitor's suggestion after five
+ * seconds; Scenario Complete counts the simulated team, takes its counts from
+ * the run's own records and closes with the stations' report scores; the
+ * progress page says its numbers are an example and no sample team is
+ * "(You)"; a sent report ends the station's phase notices.
+ *
+ * Executed for real where it can be: the App methods, the real catalogue,
+ * role marker, visibility predicate and Rashomon engine, installOpenDemoStudent,
+ * the decision system's mirror and the real LeaderboardUI run in node:vm realms
+ * with small stubs.
+ *
+ * Fails against the unmodified tree: 16 of 16.
+ *
+ * Run via:  cd tests && npm run test:unit
+ */
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = resolve(here, '..', '..');
+const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const APP = read('ar-app/app.js');
+const DEMO = read('ar-app/js/demo-mode.js');
+const DS = read('ar-app/js/decision-system.js');
+const I18N = read('ar-app/js/login-i18n.js');
+const SV = read('ar-app/scene-viewer.html');
+const PROG = read('ar-app/student-progress.html');
+
+/** A class method of `src` ("    name(args) { … }"), as object-literal source. */
+function methodSource(src, name) {
+    const start = src.indexOf('\n    ' + name + '(');
+    assert.notEqual(start, -1, `${name} must exist`);
+    let i = src.indexOf('{', start);
+    let depth = 0, inStr = null;
+    for (; i < src.length; i++) {
+        const c = src[i], n = src[i + 1];
+        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
+        if (c === '/' && n === '/') { i = src.indexOf('\n', i); continue; }
+        if (c === '/' && n === '*') { i = src.indexOf('*/', i) + 1; continue; }
+        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
+        if (c === '{') depth++;
+        else if (c === '}') { depth--; if (depth === 0) return src.slice(start + 5, i + 1); }
+    }
+    assert.fail(`unbalanced braces extracting ${name}`);
+}
+
+/** A tiny DOM: elements register by id, so getElementById finds what the code made. */
+function miniDom() {
+    const byId = new Map();
+    const el = (tag = 'div') => {
+        const node = {
+            tagName: tag.toUpperCase(), children: [], parentNode: null, style: {}, attrs: {},
+            innerHTML: '', textContent: '', hidden: false, focused: false, scrolled: null,
+            classList: { contains: () => false, add() {}, remove() {} },
+            appendChild(c) { this.children.push(c); c.parentNode = this; return c; },
+            insertBefore(c, ref) {
+                const at = this.children.indexOf(ref);
+                this.children.splice(at === -1 ? this.children.length : at, 0, c);
+                c.parentNode = this;
+                return c;
+            },
+            contains(c) { return this.children.includes(c); },
+            remove() {
+                if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1);
+                if (this._id) byId.delete(this._id);
+            },
+            setAttribute(k, v) { this.attrs[k] = String(v); },
+            getAttribute(k) { return this.attrs[k]; },
+            addEventListener() {},
+            querySelector: () => null,
+            querySelectorAll: () => [],
+            scrollIntoView(o) { this.scrolled = o || {}; },
+            focus() { this.focused = true; doc.activeElement = this; },
+            getBoundingClientRect: () => ({ width: 100, height: 30, top: 0 }),
+        };
+        Object.defineProperty(node, 'id', {
+            get() { return this._id || ''; },
+            set(v) { this._id = v; byId.set(v, this); },
+        });
+        return node;
+    };
+    const doc = {
+        activeElement: null,
+        getElementById: (id) => byId.get(id) || null,
+        createElement: (t) => el(t),
+        querySelector: (sel) => (doc._query || {})[sel] || null,
+        querySelectorAll: () => [],
+        addEventListener() {},
+        dispatchEvent() {},
+        _query: {},
+    };
+    return { doc, el };
+}
+
+/**
+ * The student app's methods named, on the real catalogue, role marker,
+ * visibility predicate, ConditionSystem and Rashomon engine, in one realm.
+ */
+function appRealm({ demo = true, lang = 'en', role = 'navigator', scenarioId = 'week0-ministry-01', loc = 0, methods = [], extra = {} } = {}) {
+    const { doc, el } = miniDom();
+    const cells = new Map();
+    const ctx = {
+        console: { log() {}, info() {}, warn() {}, error() {} },
+        document: doc,
+        localStorage: { getItem: (k) => (cells.has(k) ? cells.get(k) : null), setItem: (k, v) => cells.set(k, String(v)), removeItem: (k) => cells.delete(k) },
+        CustomEvent: function (t, o) { this.type = t; this.detail = o && o.detail; },
+        setTimeout: () => 0, clearTimeout() {}, Date, Math, JSON, Promise,
+    };
+    ctx.window = ctx;
+    ctx.globalThis = ctx;
+    ctx.self = ctx;
+    vm.createContext(ctx);
+    for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js', 'js/role-marker.js',
+        'js/ar-hotspots.js', 'js/condition-system.js', 'js/rashomon-narrative.js']) {
+        vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
+    }
+    if (demo) {
+        ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
+        ctx.MARSVET_DEMO_FOLLOWS_CLASS_INFO = true;
+    }
+    // The open demo's ConditionSystem answers (js/demo-mode.js): a role-divided
+    // class gives the jigsaw; no arm is recorded.
+    ctx.ConditionSystem.isAsymmetric = () => true;
+    ctx.ConditionSystem.shouldShowTimelineAssembly = () => true;
+    const scenario = ctx.SCENARIOS_DATA['hvac-refrigeration'].scenarios.find((s) => s.id === scenarioId);
+    const names = ['renderTimelineAssembly', '_demoPieceText', '_demoPieceHTML', '_demoTeammateFindings',
+        '_renderDemoTeamShared', '_visibilityCondition', 'getText', '_roleLabel', ...methods];
+    vm.runInContext('globalThis.__app = {' + [...new Set(names)].map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
+    const app = Object.assign(ctx.__app, {
+        currentLanguage: lang, currentRole: role, currentScenario: scenario, currentLocationIndex: loc, teamId: 'T001',
+        _getEffectiveRoles() { return [this.currentRole]; },
+        _rosterMembers: () => null, _getTeamSize: () => 4,
+        // App.escapeHTML, as written (its /'/g reads as a string to the
+        // extractor above, so it is restated rather than lifted).
+        escapeHTML: (s) => (s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')),
+    }, extra);
+    ctx.app = app;
+    ctx.RashomonNarrative.init(scenario, role, loc, { teamSize: 4, teamId: 'T001' });
+    const share = (...roles) => roles.forEach((r) => ctx.RashomonNarrative.applyRemoteShare(r, 'described_it', 1));
+    // The station page's role block, where the timeline is painted.
+    const block = el();
+    block.id = role + '-actions';
+    return { ctx, app, doc, el, share, cells };
+}
+
+const panelHTML = (r) => (r.doc.getElementById('rashomon-timeline-panel') || {}).innerHTML || '';
+
+// ---------------------------------------------------------------------------
+// 1. Decision 17: the simulated teammates' pieces can be read.
+// ---------------------------------------------------------------------------
+
+test('the Story Timeline writes each shared piece under its role in the demo, and only the tick in class', () => {
+    const demo = appRealm({ role: 'navigator' });
+    demo.share('navigator', 'narrator', 'recorder', 'critic');
+    demo.app.renderTimelineAssembly();
+    const html = panelHTML(demo);
+    assert.match(html, /4\/4 perspectives shared/);
+    assert.match(html, /Narrator<\/div><div[^>]*><div class="demo-piece-text"[^>]*>09:05 — The machine beeped politely three times\. Nobody listened\. It beeped less politely\./,
+        'the Narrator’s piece, under the Narrator');
+    assert.match(html, /09:00 — Inspector Pixel loaded the report/, 'the visitor’s own piece too: the whole story, in time order');
+    assert.ok(html.indexOf('09:00') < html.indexOf('09:05') && html.indexOf('09:05') < html.indexOf('09:10')
+        && html.indexOf('09:10') < html.indexOf('09:15'), 'in the station’s time order');
+    assert.doesNotMatch(html, /Your torn piece|Share this with your team|NARRATOR ONLY/, 'the card’s words to its holder are left out');
+    assert.match(html, /Demo: your simulated teammates’ pieces are written here\. In class, teammates read them aloud\./);
+
+    // A real class: the role and a tick, and nothing the sharer holds.
+    const cls = appRealm({ role: 'navigator', demo: false });
+    cls.share('navigator', 'narrator', 'recorder', 'critic');
+    cls.app.renderTimelineAssembly();
+    const plain = panelHTML(cls);
+    assert.match(plain, /Full Story Assembled!/);
+    assert.doesNotMatch(plain, /09:0|09:1|beeped|demo-piece|Demo:/);
+});
+
+test('in Greek the pieces are the Greek cards, and a long piece folds under its first words', () => {
+    const el = appRealm({ role: 'critic', lang: 'el' });
+    el.share('narrator');
+    el.app.renderTimelineAssembly();
+    const html = panelHTML(el);
+    assert.match(html, /09:05 — Η μηχανή έκανε ευγενικά μπιπ τρεις φορές/);
+    assert.doesNotMatch(html, /Το κομμάτι της αναφοράς σας γράφει|Μοιραστείτε το με την ομάδα σας/);
+    assert.match(html, /Δοκιμή: τα κομμάτια των εικονικών συμπαικτών σου γράφονται εδώ\./);
+
+    // Week 2's pieces run past 100 words: folded, the opening words shown.
+    const long = appRealm({ role: 'navigator', scenarioId: 'hvac-refrigeration-02' });
+    long.share('narrator');
+    long.app.renderTimelineAssembly();
+    const lh = panelHTML(long);
+    assert.match(lh, /<details class="demo-piece"><summary[^>]*>[^<]{20,} …<\/summary><div class="demo-piece-text"/);
+});
+
+test('the writing page lists what the team shared, with what each teammate’s role found in the scene', () => {
+    const r = appRealm({ role: 'navigator' });
+    const area = r.el();
+    const parent = r.el();
+    parent.appendChild(area);
+    r.doc._query['#writing-screen .writing-area'] = area;
+    r.share('navigator', 'narrator', 'recorder', 'critic');
+    r.app._renderDemoTeamShared();
+    const box = r.doc.getElementById('writing-demo-shared');
+    assert.ok(box, 'the box is made');
+    assert.equal(parent.children.indexOf(box), parent.children.indexOf(area) - 1, 'right above the form');
+    assert.match(box.innerHTML, /What your team shared/);
+    assert.match(box.innerHTML, /Navigator \(You\)/, 'the visitor’s own piece is marked theirs');
+    // The Narrator alone sees the licence wall: the slip's "the empty frame
+    // is reserved for" blank, which a Navigator could not fill.
+    assert.match(box.innerHTML, /Found in the scene:[\s\S]*One frame is empty\. The engraving underneath reads: &#39;RESERVED FOR: the next certified team\.&#39;/);
+    // The error code is the Navigator's own clue (and the Critic's): not repeated.
+    assert.doesNotMatch(box.innerHTML, /TEAMWORK-REQUIRED\. The machine restarts/);
+    // Station 2: the route code and the motto the application asks for.
+    const s2 = appRealm({ role: 'critic', loc: 1 });
+    const a2 = s2.el(); s2.el().appendChild(a2);
+    s2.doc._query['#writing-screen .writing-area'] = a2;
+    s2.share('navigator', 'narrator');
+    s2.app._renderDemoTeamShared();
+    const b2 = s2.doc.getElementById('writing-demo-shared').innerHTML;
+    assert.match(b2, /MA-45/);
+    assert.match(b2, /Four voices, one story\./);
+
+    // No box in class, or in a class on Shared information (every brief
+    // carries all four pieces there).
+    const cls = appRealm({ role: 'navigator', demo: false });
+    const a3 = cls.el(); cls.el().appendChild(a3);
+    cls.doc._query['#writing-screen .writing-area'] = a3;
+    cls.share('narrator');
+    cls.app._renderDemoTeamShared();
+    assert.equal(cls.doc.getElementById('writing-demo-shared'), null);
+    const shared = appRealm({ role: 'navigator' });
+    shared.ctx.ConditionSystem.shouldShowTimelineAssembly = () => false;
+    const a4 = shared.el(); shared.el().appendChild(a4);
+    shared.doc._query['#writing-screen .writing-area'] = a4;
+    shared.share('narrator');
+    shared.app._renderDemoTeamShared();
+    assert.equal(shared.doc.getElementById('writing-demo-shared'), null);
+});
+
+test('in Greek mode the box shows what the report copies in English (Thanos, 3 Dec 2026)', () => {
+    const s1 = appRealm({ role: 'navigator', lang: 'el' });
+    const a1 = s1.el(); s1.el().appendChild(a1);
+    s1.doc._query['#writing-screen .writing-area'] = a1;
+    s1.share('navigator', 'narrator');
+    s1.app._renderDemoTeamShared();
+    const b1 = s1.doc.getElementById('writing-demo-shared').innerHTML;
+    assert.match(b1, /<ul lang="en"[^>]*><li>One frame is empty\. The engraving underneath reads/, 'the found sentence, in English');
+    const s2 = appRealm({ role: 'critic', loc: 1, lang: 'el' });
+    const a2 = s2.el(); s2.el().appendChild(a2);
+    s2.doc._query['#writing-screen .writing-area'] = a2;
+    s2.share('navigator', 'narrator');
+    s2.app._renderDemoTeamShared();
+    const b2 = s2.doc.getElementById('writing-demo-shared').innerHTML;
+    assert.match(b2, /MA-45/);
+    assert.match(b2, /<div lang="en">[\s\S]*Four voices, one story\./, 'the piece, in English');
+    assert.doesNotMatch(b2, /Τέσσερις φωνές/);
+    assert.equal(s2.app.currentLanguage, 'el', 'the page language is put back');
+});
+
+// ---------------------------------------------------------------------------
+// 4. The form is the visitor's from the start; the note's button goes to it.
+// ---------------------------------------------------------------------------
+
+/** _applyWritingRoleGate with every collaborator stubbed, recording what it did. */
+function writingGate({ demo, role }) {
+    const { doc, el } = miniDom();
+    const calls = [];
+    const area = el();
+    area.classList = { add: (c) => calls.push('readonly-on:' + c), remove: (c) => calls.push('readonly-off:' + c) };
+    doc._query['.writing-area'] = area;
+    const submit = el(); submit.id = 'submit-btn';
+    const ctx = { window: {}, document: doc, console, LA: null };
+    ctx.window = ctx;
+    if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
+    ctx.i18nT = (k, f) => f;
+    vm.createContext(ctx);
+    vm.runInContext('globalThis.__g = {' + ['_applyWritingRoleGate', '_demoVisitorWrites', '_isDesignatedWriter']
+        .map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
+    const app = Object.assign(ctx.__g, {
+        currentRole: role, currentLanguage: 'en', teamId: 'T001',
+        _ensureWritingGateStyle() {}, _ensureDraftInputWired() {}, _healTeamIdFromRoster() {},
+        _teamChannelKey: () => 'T001', _getEffectiveRoles() { return [this.currentRole]; },
+        _revisionReadOnly: () => false,
+        _setWritingSurfacesReadOnly: (v) => calls.push('surfaces-readonly:' + v),
+        _applyResponsePlaceholder: (v) => calls.push('placeholder-writer:' + v),
+        _unsubscribeTeamDraft() {}, _subscribeTeamDraft: () => calls.push('watch'),
+        _seedFallbackFromRecorder() {}, _publishDraft() {}, _syncWritingUnlockVisibility() {},
+        _roleLabel: (r) => r,
+        _applyDemoWriterNote: (show) => calls.push('demo-note:' + show),
+    });
+    app._applyWritingRoleGate();
+    return { app, calls, banner: doc.getElementById('writing-role-gate') };
+}
+
+test('in the demo the form is the visitor’s from the start, in every role, with the note; in class a Navigator watches', () => {
+    for (const role of ['navigator', 'narrator', 'recorder', 'critic']) {
+        const d = writingGate({ demo: true, role });
+        assert.ok(d.calls.includes('surfaces-readonly:false'), role + ' writes');
+        assert.ok(d.calls.includes('demo-note:true'), role + ' gets the note with its button');
+        assert.ok(!d.calls.includes('watch'), role + ' watches nobody');
+        assert.equal(d.banner, null, 'no "The Recorder writes your team’s response" banner');
+    }
+    const cls = writingGate({ demo: false, role: 'navigator' });
+    assert.ok(cls.calls.includes('surfaces-readonly:true'), 'a real Navigator watches the Recorder’s form');
+    assert.ok(cls.calls.includes('watch'));
+    assert.ok(cls.calls.includes('demo-note:false'));
+    assert.ok(cls.banner, 'the watcher banner, with its takeover link, as before');
+    assert.equal(cls.app._writerUnlocked, undefined, 'nothing is unlocked for a real student');
+    const rec = writingGate({ demo: false, role: 'recorder' });
+    assert.ok(rec.calls.includes('demo-note:false'), 'a real Recorder: no note');
+});
+
+test('"Go to the form" puts the cursor in the first empty blank and brings it into view', () => {
+    const { doc, el } = miniDom();
+    const field = (value, extra = {}) => Object.assign(el('input'), { value, type: 'text', readOnly: false, disabled: false }, extra);
+    const filled = field('Team Demo');
+    const box = field('', { type: 'checkbox' });
+    const hidden = field('');
+    hidden.getBoundingClientRect = () => ({ width: 0, height: 0 });
+    const blank = field('');
+    const later = field('');
+    const area = el();
+    area.querySelectorAll = () => [filled, box, hidden, blank, later];
+    doc._query['#writing-screen .writing-area'] = area;
+    const ctx = { document: doc };
+    vm.createContext(ctx);
+    vm.runInContext('globalThis.__g = {' + methodSource(APP, '_demoGoToForm') + '};', ctx);
+    ctx.__g._demoGoToForm();
+    assert.equal(doc.activeElement, blank, 'the first visible, empty text field');
+    assert.deepEqual({ ...blank.scrolled }, { behavior: 'smooth', block: 'center' });
+    assert.equal(filled.focused, false);
+    // The note's button is that, and a tap target of 44 px.
+    const note = methodSource(APP, '_applyDemoWriterNote');
+    assert.match(note, /btn\.addEventListener\('click', \(\) => this\._demoGoToForm\(\)\);/);
+    assert.match(note, /min-height:44px/);
+    assert.match(note, /t\('writing\.demoGoToForm', 'Go to the form'\)/);
+});
+
+// ---------------------------------------------------------------------------
+// 3. The simulated Recorder confirms the visitor's suggestion.
+// ---------------------------------------------------------------------------
+
+function block(src, sig) {
+    const at = src.indexOf(sig);
+    assert.notEqual(at, -1, sig + ' moved');
+    let depth = 0, i = src.indexOf('{', at + sig.length - 1), inStr = null, inLine = false, inBlock = false;
+    for (; i < src.length; i++) {
+        const c = src[i], n = src[i + 1];
+        if (inLine) { if (c === '\n') inLine = false; continue; }
+        if (inBlock) { if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
+        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
+        if (c === '/' && n === '/') { inLine = true; i++; continue; }
+        if (c === '/' && n === '*') { inBlock = true; i++; continue; }
+        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
+        if (c === '{') depth++;
+        else if (c === '}') { depth--; if (depth === 0) break; }
+    }
+    return src.slice(at, i + 1);
+}
+
+/** installOpenDemoStudent on a student page, with the stand-in's query listener captured. */
+function openDemo({ role = 'navigator', page = '/scene-viewer.html', decisions = {} } = {}) {
+    const cells = new Map([['marsvet-team', JSON.stringify({ teamId: 'T001', role })]]);
+    const timers = [];
+    const store = { teamShares: {}, teamDecisions: JSON.parse(JSON.stringify(decisions)) };
+    let listener = null;
+    const snap = () => ({
+        forEach: (cb) => Object.keys(store.teamDecisions)
+            .filter((id) => store.teamDecisions[id].teamId === 'T001')
+            .forEach((id) => cb({ id, data: () => JSON.parse(JSON.stringify(store.teamDecisions[id])) })),
+    });
+    const hold = { active: false };
+    const window = {
+        location: { pathname: page, search: '?role=' + role },
+        decisionSystem: { _discussHoldActive: () => hold.active },
+        MARSVET_DEMO_DB: { read: () => store, mutate: (fn) => { fn(store); if (listener) listener(snap()); } },
+        firebase: {
+            firestore: () => ({
+                collection: (name) => ({
+                    where: (f, op, v) => ({
+                        onSnapshot: (cb) => {
+                            assert.equal(name, 'teamDecisions');
+                            assert.deepEqual([f, op, v], ['teamId', '==', 'T001']);
+                            listener = cb;
+                            cb(snap());
+                            return () => {};
+                        },
+                    }),
+                }),
+            }),
+        },
+    };
+    const ctx = {
+        window,
+        localStorage: { getItem: (k) => (cells.has(k) ? cells.get(k) : null), setItem: (k, v) => cells.set(k, String(v)), removeItem: (k) => cells.delete(k) },
+        console: { log() {}, warn() {}, error() {} },
+        document: { addEventListener() {}, getElementById: () => null },
+        setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; },
+        URLSearchParams, Object, Array, String, JSON, Date, Math, parseInt,
+    };
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(block(DEMO, 'function installOpenDemoStudent() {') + '\ninstallOpenDemoStudent();', ctx);
+    const suggest = (id, sug) => window.MARSVET_DEMO_DB.mutate((s) => {
+        s.teamDecisions[id] = Object.assign(s.teamDecisions[id] || { teamId: 'T001', decisionId: id.split('__').pop() }, { suggestions: sug });
+    });
+    const run = (ms) => timers.splice(0).forEach((t) => { if (ms === undefined || t.ms === ms) t.f(); });
+    return { store, timers, suggest, run, hold, listening: () => !!listener };
+}
+
+test('about five seconds after the visitor’s suggestion the simulated Recorder confirms it, once, through the team’s decision record', () => {
+    const d = openDemo({ role: 'navigator' });
+    assert.ok(d.listening(), 'the AR page listens to the demo team’s decisions');
+    d.suggest('T001__week0-ministry-01__dp1', { navigator: 'b' });
+    const answer = d.timers.filter((t) => t.ms === 5000);
+    assert.equal(answer.length, 1, 'one confirmation, about five seconds on');
+    d.suggest('T001__week0-ministry-01__dp1', { navigator: 'c' });   // the visitor changes their mind
+    assert.equal(d.timers.filter((t) => t.ms === 5000).length, 1, 'still one');
+    d.run(5000);
+    const doc = d.store.teamDecisions['T001__week0-ministry-01__dp1'];
+    assert.equal(doc.optionId, 'c', 'the latest suggestion');
+    assert.equal(doc.submittedByRole, 'recorder');
+    assert.equal(doc.demoSimulated, true, 'the record says the simulation answered');
+
+    // Like a real Recorder, not inside the decision's discussion window: the
+    // answer waits for it, checked each second, so no "Discuss" clock stops
+    // half-way under the answer.
+    const w = openDemo({ role: 'critic' });
+    w.hold.active = true;
+    w.suggest('T001__s__dp2', { critic: 'a' });
+    w.run(5000);
+    assert.equal(w.store.teamDecisions['T001__s__dp2'].optionId, undefined, 'not while the window runs');
+    assert.deepEqual(w.timers.map((t) => t.ms), [1000], 'looked at again a second later');
+    w.hold.active = false;
+    w.run(1000);
+    assert.equal(w.store.teamDecisions['T001__s__dp2'].optionId, 'a', 'then answered');
+});
+
+test('the simulated Recorder never answers for a visitor who is the Recorder, over an answer already in, or off the student pages', () => {
+    const rec = openDemo({ role: 'recorder' });
+    rec.suggest('T001__s__dp1', { recorder: 'a' });
+    assert.equal(rec.timers.filter((t) => t.ms === 5000).length, 0, 'the visitor submits as the Recorder');
+
+    const took = openDemo({ role: 'critic' });
+    took.suggest('T001__s__dp1', { critic: 'a' });
+    // The visitor answered through "No Recorder in your team?" meanwhile.
+    took.store.teamDecisions['T001__s__dp1'].optionId = 'b';
+    took.store.teamDecisions['T001__s__dp1'].submittedByRole = 'critic';
+    took.run(5000);
+    assert.equal(took.store.teamDecisions['T001__s__dp1'].optionId, 'b', 'never over an answer already in');
+    assert.equal(took.store.teamDecisions['T001__s__dp1'].demoSimulated, undefined);
+
+    const done = openDemo({ role: 'narrator', decisions: { 'T001__s__dp0': { teamId: 'T001', decisionId: 'dp0', suggestions: { narrator: 'a' }, optionId: 'a' } } });
+    assert.equal(done.timers.filter((t) => t.ms === 5000).length, 0, 'an answered decision is left alone');
+
+    const hub = openDemo({ role: 'navigator', page: '/hub.html' });
+    assert.equal(hub.listening(), false, 'the teacher pages are not watched');
+    const idx = openDemo({ role: 'navigator', page: '/index.html' });
+    assert.equal(idx.listening(), true, 'the station page is');
+});
+
+test('the decision says the simulated Recorder confirmed the visitor’s suggestion, in the demo only', () => {
+    const run = ({ demo, simulated = true, suggestion = 'b' }) => {
+        let note = null;
+        const ctx = { window: {}, console: { log() {}, warn() {} }, CustomEvent: function () {}, Date };
+        ctx.window = ctx;
+        ctx.dispatchEvent = () => {};
+        if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
+        vm.createContext(ctx);
+        vm.runInContext('globalThis.__d = {' + ['_applyRemoteAnswer', '_noteDemoRecorderConfirmed', '_t', '_optionLetter'].map((n) => methodSource(DS, n)).join(',\n') + '};', ctx);
+        const ds = Object.assign(ctx.__d, {
+            language: 'en', answerSelected: false, optionsElement: null, decisionHistory: [],
+            currentDecision: { id: 'dp1', options: [{ id: 'a', points: 0 }, { id: 'b', points: 10, isOptimal: true }, { id: 'c', points: 0 }] },
+            _suggestionSelection: suggestion,
+            stopTimer() {}, showFeedback() {}, _unsubscribeTeamDecision() {},
+            _finalizeGateNote: (t) => { note = t; },
+        });
+        ds._applyRemoteAnswer({ decisionId: 'dp1', optionId: 'b', submittedByRole: 'recorder', demoSimulated: simulated || undefined });
+        return note;
+    };
+    assert.equal(run({ demo: true }), 'Your Recorder (simulated in the demo) confirmed your suggestion: B.');
+    assert.equal(run({ demo: false }), 'Answered by your Recorder.', 'a real class: as before');
+    assert.equal(run({ demo: true, simulated: false }), 'Answered by your Recorder.', 'a record the simulation did not write');
+    assert.equal(run({ demo: true, suggestion: 'a' }), 'Answered by your Recorder.', 'never "your suggestion" for another option');
+    // Its Greek, where the AR page and the station page look it up.
+    assert.match(SV, /'decision\.demoRecorderConfirmed': \{ en: 'Your Recorder \(simulated in the demo\) confirmed your suggestion: \{opt\}\.', el: '[^']+\{opt\}\.' \}/);
+});
+
+// ---------------------------------------------------------------------------
+// 2 and 6. Scenario Complete: the simulated team, the run's own counts, the scores.
+// ---------------------------------------------------------------------------
+
+function completion({ demo, role = 'navigator' }) {
+    const { doc, el } = miniDom();
+    const msg = el('p'); msg.id = 'completion-message';
+    const ctx = { window: {}, document: doc, console: { log() {}, warn() {} }, Date, Math, JSON, isFinite, Number, Set };
+    ctx.window = ctx;
+    if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
+    ctx.i18nT = (k, f) => f;
+    vm.createContext(ctx);
+    vm.runInContext('globalThis.__c = {' + ['_demoRunCounts', '_completionTileMetrics', '_hadCompanyThisRun', '_safeTeamDrafts',
+        '_renderClosingLine', 'getText'].map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
+    const app = Object.assign(ctx.__c, {
+        currentRole: role, currentLanguage: 'en', _isDesignatedWriter: () => true,
+        _getEffectiveRoles() { return [this.currentRole]; }, _readCasesTileSnapshot: () => null,
+        currentScenario: { name: { en: 'The Ministry of Augmentation' }, locations: [{}, {}] },
+    });
+    return { app, ctx, msg };
+}
+
+// What the demo store held after p3's run: the visitor (S001) shared at both
+// stations, the three simulated teammates at both, two reports, one decision
+// answered by the simulated Recorder on the visitor's suggestion.
+const SHARES = [0, 1].map((loc) => ({ teamId: 'T001', scenarioId: 'week0-ministry-01', locationIndex: loc, shares: {
+    navigator: { by: 'S001' }, narrator: { by: 'demo-student-a' }, recorder: { by: 'demo-student-b' }, critic: { by: 'demo-student-c' } } }));
+const DRAFTS = [
+    { submitted: true, submittedByRole: 'navigator', integrationScore: 0.21, role: 'recorder' },
+    { submitted: true, submittedByRole: 'navigator', integrationScore: 0.37, role: 'recorder' },
+];
+const DECISIONS = [{ decisionId: 'dp1', suggestions: { navigator: 'b' }, optionId: 'b', submittedByRole: 'recorder', demoSimulated: true }];
+// The device's own counters after an AR-view round trip (a page load).
+const LOCAL = { summary: { interdependenceScore: 30, integrationScore: 21, totalSharingEvents: 1, totalContributions: 0 } };
+
+test('Scenario Complete counts the simulated team and the run’s own records, in the demo only', () => {
+    const d = completion({ demo: true });
+    const run = d.app._demoRunCounts(SHARES, DRAFTS, DECISIONS);
+    assert.deepEqual({ ...run }, { youShared: 2, teammateShares: 6, contributions: 5 },
+        'two shares, six by the teammates; 2 shares + 2 reports + 1 decision');
+    const tiles = d.app._completionTileMetrics(LOCAL, { drafts: DRAFTS, participantRoles: ['navigator', 'recorder'], demoRun: run });
+    assert.equal(tiles.soloRun, false, 'not "You worked on the scenario on your own"');
+    assert.equal(tiles.sharingEvents, 2, 'not 1: the shares the visitor made');
+    assert.equal(tiles.contributions, 5, 'not 0');
+    assert.equal(tiles.integration, 29, 'the reports’ average, (21 + 37) / 2');
+
+    // A lone student in class keeps the honest "on your own" card and the
+    // device's own counts: nothing here reads the demo's records.
+    const c = completion({ demo: false });
+    const lone = c.app._completionTileMetrics(LOCAL, { drafts: DRAFTS, participantRoles: ['navigator'], demoRun: run });
+    assert.equal(lone.soloRun, true);
+    assert.equal(lone.sharingEvents, 1);
+    assert.equal(lone.contributions, 0);
+});
+
+test('the closing line gives each station’s report score instead of "Great work" (every class since the report-form work)', () => {
+    const d = completion({ demo: true });
+    d.app._renderClosingLine({ drafts: [DRAFTS[0], null] });
+    assert.equal(d.msg.textContent, 'You completed "The Ministry of Augmentation". Report scores: Station 1: 21% · Station 2: –.');
+    d.app._renderClosingLine({ drafts: DRAFTS });
+    assert.equal(d.msg.textContent, 'You completed "The Ministry of Augmentation". Report scores: Station 1: 21% · Station 2: 37%.');
+    // Wired: the plain line at once, the scores with the summary; no
+    // "Great work, {team}!" whatever the scores, in any class.
+    const show = methodSource(APP, 'async showCompletion');
+    assert.match(show, /this\._renderClosingLine\(null\)/);
+    assert.match(methodSource(APP, '_renderCompletionSummary'), /this\._renderClosingLine\(teamTruth\);/);
+    assert.ok(!/comp\.greatWork/.test(APP), 'the "Great work, {team}!" line is gone');
+});
+
+test('the team card lists the visitor and the three simulated teammates, in the demo only; the shares are read only there', async () => {
+    const stamp = (demo) => {
+        let opts = null;
+        const { doc, el } = miniDom();
+        const content = el(); content.querySelector = () => null;
+        content.insertBefore = (c) => c;
+        doc._query['#completion-screen .completion-content'] = content;
+        const ctx = { window: {}, document: doc, console, Math, Date };
+        ctx.window = ctx;
+        if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
+        ctx.i18nT = (k, f) => f;
+        ctx.MarsStates = { showCompletionScreen: (host, o) => { opts = o; } };
+        vm.createContext(ctx);
+        vm.runInContext('globalThis.__s = {' + ['_renderCompletionStamp', 'getText'].map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
+        Object.assign(ctx.__s, {
+            currentRole: 'narrator', currentLanguage: 'en', studentId: 'stu_S001', _roleClaims: { narrator: 'stu_S001' },
+            _getEffectiveRoles() { return ['narrator']; },
+            currentScenario: { name: { en: 'X' }, locations: [{ name: { en: 'A' } }] },
+        }).__proto__ = null;
+        ctx.__s._renderCompletionStamp();
+        return [...opts.roles].map((r) => r.role + ':' + r.studentLabel);
+    };
+    assert.deepEqual(stamp(true), ['navigator:simulated', 'narrator:You', 'recorder:simulated', 'critic:simulated']);
+    assert.deepEqual(stamp(false), ['narrator:S001'], 'a class: the claims, as before');
+
+    // The completion fetch reads the station share records in the demo only.
+    const fetchTruth = async (demo) => {
+        const asked = [];
+        const query = (name) => {
+            const q = { where: () => q, get: () => Promise.resolve({ docs: name === 'teamShares' ? SHARES.map((s) => ({ data: () => s })) : [] }) };
+            return q;
+        };
+        const db = { collection: (name) => { asked.push(name); return Object.assign(query(name), { doc: () => ({ get: () => Promise.resolve({ exists: false }) }) }); } };
+        const ctx = { window: {}, console, Promise, setTimeout, Number, Date, Map };
+        ctx.window = ctx;
+        if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
+        vm.createContext(ctx);
+        vm.runInContext('globalThis.__f = {' + ['async _fetchTeamCompletionTruth', '_demoRunCounts'].map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
+        const app = Object.assign(ctx.__f, {
+            teamId: 'T001', currentRole: 'navigator', currentScenario: { id: 'week0-ministry-01', locations: [{}, {}] },
+            _getDb: () => db, _teamChannelKey: () => 'T001', _getEffectiveRoles: () => ['navigator'],
+            _isScoredTeamDecision: () => true, _isOptimalTeamDecision: () => true,
+        });
+        const truth = await app._fetchTeamCompletionTruth();
+        return { asked, truth };
+    };
+    const inDemo = await fetchTruth(true);
+    assert.ok(inDemo.asked.includes('teamShares'));
+    assert.equal(inDemo.truth.demoRun.youShared, 2);
+    const inClass = await fetchTruth(false);
+    assert.ok(!inClass.asked.includes('teamShares'), 'a class reads nothing more');
+    assert.equal(inClass.truth.demoRun, undefined);
+});
+
+test('the simulated teammates’ shares count in the visitor’s teamwork score, through the deduped tracker, in the demo only', () => {
+    const tracked = [];
+    const run = (demo, shares) => {
+        tracked.length = 0;
+        const ctx = { window: {} };
+        ctx.window = ctx;
+        if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
+        ctx.CASES = { trackInfoSharing: (...a) => tracked.push(a) };
+        vm.createContext(ctx);
+        vm.runInContext('globalThis.__t = {' + methodSource(APP, '_trackDemoTeammateShares') + '};', ctx);
+        Object.assign(ctx.__t, { casesEnabled: true, currentRole: 'navigator', currentLocationIndex: 1, _getEffectiveRoles: () => ['navigator'] });
+        ctx.__t._trackDemoTeammateShares(shares);
+        return tracked.map((a) => a[0] + '@' + a[3]);
+    };
+    const shares = { navigator: { by: 'S001' }, narrator: { by: 'demo-student-a', method: 'described_it' }, critic: { by: 'S009' } };
+    assert.deepEqual(run(true, shares), ['narrator@1'], 'a simulated teammate only: never the visitor’s own, never a real device’s');
+    assert.deepEqual(run(false, shares), [], 'a class: each device tracks its own share, as before');
+    assert.match(methodSource(APP, '_applyRemoteTeamShares'), /this\._trackDemoTeammateShares\(shares\);/);
+});
+
+// ---------------------------------------------------------------------------
+// 5. The progress page and its leaderboard are an example, said so.
+// ---------------------------------------------------------------------------
+
+test('the demo leaderboard is an example class: a sample team is "(You)" only under the student’s own name, and the note says so', () => {
+    const ctx = {
+        window: {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+        document: { readyState: 'complete', addEventListener() {}, getElementById: () => null },
+        console: { log() {}, info() {}, warn() {}, error() {} },
+    };
+    ctx.window.localStorage = ctx.localStorage;
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(read('ar-app/js/leaderboard-system.js'), ctx);
+    vm.runInContext(read('ar-app/js/leaderboard-ui.js'), ctx);
+    const UI = ctx.window.LeaderboardUI;
+    const team = { teamName: 'Frost Force', compositeScore: 60, progressDelta: 7, sessionCount: 3, rank: 3, breakdown: {} };
+    const data = { currentTeam: team, adjacentTeams: [{ displayName: 'Team Alpha', rank: 2, compositeScore: 61 }], totalTeams: 8, visibleRange: { start: 2, end: 4 } };
+    // The demo: a sample team the student is not on is never "(You)".
+    const sample = UI._buildStudentView(data, [], { showLeaderboard: true }, { showAchievements: false, sampleOnly: true, ownTeamName: 'Team Demo' });
+    assert.doesNotMatch(sample, /\(You\)/);
+    assert.match(sample, /Class standings/);
+    // A sample that holds the student's own team still marks it.
+    const own = { ...data, currentTeam: { ...team, teamName: 'Team Demo' } };
+    assert.match(UI._buildStudentView(own, [], { showLeaderboard: true }, { showAchievements: false, sampleOnly: true, ownTeamName: 'Team Demo' }),
+        /Team Demo \(You\)/);
+    // A real student's own team, as before.
+    const real = UI._buildStudentView(data, [], { showLeaderboard: true }, { showAchievements: false });
+    assert.match(real, /Frost Force \(You\)/);
+    assert.match(real, /Your Standing/);
+    // Only sample data is "sample": the flag comes from the demo switch.
+    const render = read('ar-app/js/leaderboard-ui.js');
+    assert.match(render, /const viewOptions = demoModeEnabled\s*\? Object\.assign\(\{\}, options, \{ sampleOnly: true, ownTeamName: options\.teamId \|\| window\.app\?\.teamName \|\| null \}\)\s*: options;/);
+    assert.match(render, /this\._buildStudentView\(leaderboardData, achievements, prefs, viewOptions\)/);
+    assert.match(I18N, /'leaderboard\.demo\.note':\s*\{ en: 'Example of a class leaderboard: the numbers are sample data, not from your run\.', el: '[^']+' \}/);
+});
+
+test('the progress page says, under its numbers, that they are a sample, in the demo only', () => {
+    assert.match(PROG, /<p id="progress-demo-note" hidden data-i18n="progress\.demo\.sampleNote"/);
+    const demoBranch = PROG.slice(PROG.indexOf('if (isProgressDemoMode()) {\n                const seed = buildProgressDemoData();'));
+    assert.match(demoBranch.slice(0, 900), /const demoNote = document\.getElementById\('progress-demo-note'\);\s*if \(demoNote\) demoNote\.hidden = false;/);
+    assert.equal((PROG.match(/progress-demo-note/g) || []).length, 2, 'unhidden in one place, the demo branch');
+});
+
+// ---------------------------------------------------------------------------
+// 7. A sent report ends the station's phase notices: in the demo here, and
+//    since the report-form work in every class.
+// ---------------------------------------------------------------------------
+
+test('once the station’s report is sent the demo shows no phase notice (nor, since the report-form work, a class)', () => {
+    const notice = (demo, sent) => {
+        const ctx = { window: {} };
+        ctx.window = ctx;
+        if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
+        ctx.i18nT = (k, f) => f;
+        vm.createContext(ctx);
+        vm.runInContext('globalThis.__p = {' + ['_phaseNoticeText', '_reportSentHere', '_writingSubmitKey', '_writingSubmitKeyFor', 'getText']
+            .map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
+        const app = Object.assign(ctx.__p, {
+            currentLanguage: 'en', currentLocationIndex: 0, _revisionReadOnly: () => false, _writingScreenIsUp: () => false,
+            currentScenario: { id: 'hvac-refrigeration-01', phases: [{ id: 'discovery', name: { en: 'Individual Discovery' } },
+                { id: 'sharing', name: { en: 'Collaborative Sharing' } }, { id: 'output', name: { en: 'Writing' } }] },
+            _submittedLocations: new Set(sent ? ['hvac-refrigeration-01:0'] : []),
+        });
+        return app._phaseNoticeText('warning', { phaseId: 'discovery', scenarioId: 'hvac-refrigeration-01', locationIndex: 0, remainingSec: 25 });
+    };
+    assert.equal(notice(true, true), '', 'the demo, report sent: none');
+    assert.match(notice(true, false), /^About 25 seconds left in Individual Discovery\. Next: Collaborative Sharing\./, 'the demo, before the report');
+    assert.equal(notice(false, true), '', 'a class, report sent: none either');
+    // A notice already up goes with the report.
+    assert.match(APP, /this\._submittedLocations\.add\(submitKey\);\s*(\/\/[^\n]*\n\s*)*if \(typeof this\._reportSentHere === 'function' && this\._reportSentHere\(\)\) this\._hidePhaseNotice\(\);/);
+});
+
+// ---------------------------------------------------------------------------
+// The new words, in both languages, in the tables the screens use.
+// ---------------------------------------------------------------------------
+
+test('every new student-facing text has its Greek, in the table its screen reads', () => {
+    for (const k of ['writing.demoGoToForm', 'writing.demoTeamShared', 'writing.demoFoundInScene', 'decision.demoRecorderConfirmed',
+        'comp.closing', 'completion.demoSimulated', 'progress.demo.sampleNote', 'leaderboard.demo.note']) {
+        const at = I18N.indexOf(`'${k}':`);
+        assert.notEqual(at, -1, k);
+        const line = I18N.slice(at, I18N.indexOf('},', at));
+        assert.match(line, /en: '[^']+'/, k + ' English');
+        assert.match(line, /el: '[^']*[Ͱ-Ͽ][^']*'/, k + ' Greek');
+    }
+    for (const k of ['{opt}', '{scenario}', '{scores}']) {
+        const keyed = { '{opt}': 'decision.demoRecorderConfirmed', '{scenario}': 'comp.closing', '{scores}': 'comp.closing' }[k];
+        const at = I18N.indexOf(`'${keyed}':`);
+        const entry = I18N.slice(at, I18N.indexOf('},', at));
+        assert.equal(entry.split(k).length - 1, 2, `${keyed} keeps ${k} in both languages`);
+    }
+});

@@ -1,0 +1,132 @@
+name: GDPR erasure processor
+
+# Processes filed erasure requests (`deletionRequests` docs) on a schedule.
+#
+# functions/index.js implements the cascade, but firebase.json has no
+# `functions` block, so it is not deployed, and Cloud Functions need the
+# Blaze plan anyway. This workflow is the Spark-compatible counterpart: a
+# daily cron running scripts/process-deletion-requests.mjs. Both passes are
+# idempotent, so a missed or repeated run is harmless.
+#
+#   REVIEW + MARK (default)  approve the pending requests that prove the filer
+#                    owns the pseudonym (autoReview), then tag the approved
+#                    requests' docs `_erasurePending`, write an erasureAudit
+#                    record, and move each to status='marked' with a
+#                    `purgeAfter` deadline (7 days, ERASURE_GRACE_DAYS).
+#   PURGE (--purge)  hard-delete the docs tagged for any request whose grace
+#                    window has elapsed, then status='done'.
+#
+# The grace window exists because even an approved request may be a mistake,
+# so the first pass is reversible (`--cancel <requestId>`, run manually) and
+# only the second destroys data.
+#
+# Credentials: keyless, through scripts/ci-google-auth.sh, as in the deploy
+# workflows (Workload Identity Federation, accepted from this repository's
+# main branch only; no key is stored). The service account it signs in as is
+# the one the deploys use; this workflow additionally needs Firestore data
+# access (roles/datastore.user) and, for the purge's last step, permission to
+# delete Firebase Auth users (Firebase Authentication Admin, which Firebase
+# Admin includes). Without either, the run fails with a permission error
+# instead of doing nothing, and the request stays 'marked' so the next run
+# retries it.
+
+on:
+  schedule:
+    # 03:15 UTC daily — off-peak, and after any nightly deploy has settled.
+    - cron: '15 3 * * *'
+  # Manual runs for catching up, verifying credentials, or a dry run.
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Report what would change without writing anything'
+        type: boolean
+        default: false
+      skip_purge:
+        description: 'Run MARK only — do not hard-delete anything this run'
+        type: boolean
+        default: false
+
+# Never let two runs interleave: MARK and PURGE both mutate the same requests.
+concurrency:
+  group: erasure-processor
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  # OIDC for keyless Google sign-in (scripts/ci-google-auth.sh).
+  id-token: write
+
+jobs:
+  process:
+    # The schedule runs on the default branch. A dispatch runs the workflow
+    # file of the branch it is started on, so it is held to main too: a branch
+    # could otherwise rewrite what runs with the service-account key.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      # The script imports firebase-admin directly and there is no root
+      # package.json, so install it standalone. Version pinned to match
+      # functions/package.json, since the two implementations are meant to
+      # stay in sync.
+      - name: Install firebase-admin
+        run: npm install --no-save firebase-admin@13.10.0
+
+      # Keyless (Workload Identity Federation, main branch only) once the
+      # GCP_WIF_* repository variables are set; the key secret until then.
+      # See scripts/ci-google-auth.sh.
+      - name: Authenticate to Google Cloud
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          WIF_SERVICE_ACCOUNT: ${{ vars.GCP_WIF_SERVICE_ACCOUNT }}
+        run: bash scripts/ci-google-auth.sh
+
+      # REVIEW + MARK: approve what proves ownership, then tag the approved
+      # requests' data and start the grace clock. Reversible.
+      - name: Review and mark erasure requests
+        env:
+          FIREBASE_PROJECT_ID: ar-vet
+        run: |
+          node scripts/process-deletion-requests.mjs \
+            ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      # PURGE: irreversible, so it is skippable and runs only after MARK
+      # succeeded. It only touches requests whose grace window already elapsed.
+      - name: Purge requests past their grace window
+        if: ${{ !inputs.skip_purge }}
+        env:
+          FIREBASE_PROJECT_ID: ar-vet
+        run: |
+          node scripts/process-deletion-requests.mjs --purge \
+            ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      # What the automatic review could not confirm waits for an admin in the
+      # hub, and would otherwise wait silently. Fails the run
+      # (and GitHub emails the owner) once one has waited 14 days; GDPR
+      # allows one month. Runs even if a step above failed.
+      - name: Check for requests waiting on review
+        if: ${{ !cancelled() }}
+        env:
+          FIREBASE_PROJECT_ID: ar-vet
+        run: node scripts/process-deletion-requests.mjs --check-review
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### GDPR erasure processor"
+            echo ""
+            echo "- Mode: ${{ inputs.dry_run && 'DRY RUN (no writes)' || 'live' }}"
+            echo "- Purge: ${{ inputs.skip_purge && 'skipped' || 'ran' }}"
+            echo "- Grace window: 7 days (ERASURE_GRACE_DAYS)"
+            echo ""
+            echo "Requests that prove ownership are approved automatically; the rest wait for an admin in the hub (Admin → Erasure requests)."
+            echo ""
+            echo "To undo a request caught during its grace window:"
+            echo '`node scripts/process-deletion-requests.mjs --cancel <requestId>`'
+          } >> "$GITHUB_STEP_SUMMARY"

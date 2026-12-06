@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220" width="260" height="220">
+  <!-- MARS object pool: seismograph (the pendulum and pen sway) -->
+  <defs>
+    <linearGradient id="sg2-drum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="sg2-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#59656e"/><stop offset="1" stop-color="#2c3740"/></linearGradient>
+    <linearGradient id="sg2-post" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+  </defs>
+  <ellipse cx="130" cy="212" rx="116" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="14" y="188" width="232" height="22" rx="6" fill="url(#sg2-base)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="214" y="24" width="12" height="166" fill="url(#sg2-post)" stroke="#2c3740" stroke-width="1.8"/>
+  <rect x="140" y="22" width="86" height="10" rx="3" fill="#59656e" stroke="#2c3740" stroke-width="1.8"/>
+  <rect x="40" y="118" width="96" height="64" rx="8" fill="url(#sg2-drum)" stroke="#2c3740" stroke-width="2.2"/>
+  <rect x="48" y="124" width="80" height="52" fill="#fbfaf5" stroke="#c9c4b5" stroke-width="1.2"/>
+  <path d="M60 150L76 150L80 138L86 162L92 132L98 170L104 140L110 154L118 150L176 150" stroke="#2f6fb3" stroke-width="2.2" fill="none" stroke-linejoin="round" transform="translate(-8 0)"/>
+  <rect x="30" y="140" width="10" height="20" rx="2" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="36" y="160" width="8" height="30" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>
+  <g class="mv-part"><path d="M150 30V128" stroke="#2c3740" stroke-width="2.5"/><rect x="132" y="96" width="36" height="36" rx="6" fill="#c8a13a" stroke="#2c3740" stroke-width="2"/><path d="M150 132L128 146" stroke="#2c3740" stroke-width="3" stroke-linecap="round"/><circle cx="127" cy="147" r="3" fill="#d33a2c"/><circle cx="176" cy="100" r="1" fill="none"/></g>
+</svg>

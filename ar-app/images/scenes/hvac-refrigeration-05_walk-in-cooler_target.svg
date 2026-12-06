@@ -1,0 +1,351 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Restaurant walk-in cooler — TEV failure — neutral target (faults drawn as AR)</title>
+  <defs>
+    <linearGradient id="wic-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#d8dce0"/>
+      <stop offset="1" stop-color="#9aa0a6"/>
+    </linearGradient>
+    <linearGradient id="wic-ceil" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#8a9098"/>
+      <stop offset="1" stop-color="#b8bec4"/>
+    </linearGradient>
+    <linearGradient id="wic-floor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#6a6f74"/>
+      <stop offset="1" stop-color="#3a3e42"/>
+    </linearGradient>
+    <linearGradient id="wic-pipe" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#e8eaec"/>
+      <stop offset="0.5" stop-color="#b8bec4"/>
+      <stop offset="1" stop-color="#80848a"/>
+    </linearGradient>
+    <linearGradient id="wic-copper" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#e8a870"/>
+      <stop offset="0.5" stop-color="#c47840"/>
+      <stop offset="1" stop-color="#8a4820"/>
+    </linearGradient>
+    <linearGradient id="wic-door" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#c2c8ce"/>
+      <stop offset="1" stop-color="#9aa2aa"/>
+    </linearGradient>
+    <!-- waxed seafood carton front (kraft, lighter top) -->
+    <linearGradient id="wic-crate" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#e7d4ad"/>
+      <stop offset="1" stop-color="#b89360"/>
+    </linearGradient>
+    <!-- carton lid top (waxed sheen) -->
+    <linearGradient id="wic-crate-lid" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#f1e6c9"/>
+      <stop offset="1" stop-color="#cfb486"/>
+    </linearGradient>
+    <!-- EPS / polystyrene fish box (cool white) -->
+    <linearGradient id="wic-eps" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f4f8fb"/>
+      <stop offset="1" stop-color="#cdd9e2"/>
+    </linearGradient>
+    <linearGradient id="wic-eps-lid" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dde7ee"/>
+    </linearGradient>
+    <!-- crushed ice fill (cold blue-white) -->
+    <linearGradient id="wic-ice" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#eaf4fa"/>
+      <stop offset="1" stop-color="#b3cfe0"/>
+    </linearGradient>
+    <pattern id="wic-tile" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#wic-floor)"/>
+      <path d="M0 0H100M0 100H100M0 0V100M100 0V100" stroke="#1f2225" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Ceiling with panel light -->
+  <rect width="1200" height="140" fill="url(#wic-ceil)"/>
+  <rect x="545" y="36" width="110" height="26" fill="#eef2f6" stroke="#6a7078" stroke-width="2" rx="4"/>
+  <line x1="0" y1="140" x2="1200" y2="140" stroke="#4a4e52" stroke-width="2"/>
+  <!-- Walls -->
+  <rect y="140" width="1200" height="560" fill="url(#wic-wall)"/>
+  <g stroke="#8a8f94" stroke-width="1.5" opacity="0.5">
+    <line x1="300" y1="140" x2="300" y2="700"/>
+    <line x1="600" y1="140" x2="600" y2="700"/>
+    <line x1="900" y1="140" x2="900" y2="700"/>
+  </g>
+  <!-- Floor -->
+  <rect y="700" width="1200" height="100" fill="url(#wic-tile)"/>
+  <line x1="0" y1="700" x2="1200" y2="700" stroke="#1a1d20" stroke-width="3"/>
+
+  <!-- ── Insulated door at the left ── -->
+  <g>
+    <rect x="14" y="164" width="112" height="540" fill="#7a8088" stroke="#1a1d20" stroke-width="3"/>
+    <rect x="24" y="176" width="92" height="516" fill="url(#wic-door)" stroke="#5a6068" stroke-width="2" rx="4"/>
+    <!-- gasket seal line -->
+    <rect x="30" y="182" width="80" height="504" fill="none" stroke="#3d4a44" stroke-width="3" rx="3"/>
+    <!-- sign -->
+    <rect x="36" y="206" width="68" height="38" fill="#ffcf3a" stroke="#4a3a00" stroke-width="1.5" rx="3"/>
+    <text x="70" y="221" font-family="sans-serif" font-size="10" fill="#222" text-anchor="middle" font-weight="bold">COLD ROOM</text>
+    <text x="70" y="236" font-family="sans-serif" font-size="10" fill="#222" text-anchor="middle" font-weight="bold">No 1 · IN</text>
+    <!-- latch + hinges -->
+    <rect x="100" y="408" width="22" height="64" fill="#3a4048" rx="4"/>
+    <rect x="106" y="420" width="10" height="40" fill="#c8ced4" rx="3"/>
+    <rect x="20" y="280" width="10" height="44" fill="#5a6068"/>
+    <rect x="20" y="540" width="10" height="44" fill="#5a6068"/>
+    <!-- kick plate -->
+    <rect x="24" y="630" width="92" height="62" fill="#aab2ba" stroke="#5a6068" stroke-width="2"/>
+  </g>
+
+  <!-- ── Evaporator hung from the ceiling (drip tray, fans; frost state drawn as AR) ── -->
+  <g>
+    <g fill="#5a6068">
+      <rect x="466" y="140" width="12" height="24"/>
+      <rect x="722" y="140" width="12" height="24"/>
+    </g>
+    <g transform="translate(430,160)">
+      <rect width="360" height="90" fill="#3a4048" stroke="#1a1d20" stroke-width="3" rx="4"/>
+      <rect x="8" y="8" width="344" height="20" fill="#5a6068"/>
+      <g fill="#252a30" stroke="#6a7078" stroke-width="1.5">
+        <circle cx="70" cy="18" r="8"/>
+        <circle cx="180" cy="18" r="8"/>
+        <circle cx="290" cy="18" r="8"/>
+      </g>
+      <g stroke="#252a30" stroke-width="1">
+        <path d="M12 32V82M26 32V82M40 32V82M54 32V82M68 32V82M82 32V82M96 32V82M110 32V82M124 32V82M138 32V82M152 32V82M166 32V82M180 32V82M194 32V82M208 32V82M222 32V82M236 32V82M250 32V82M264 32V82M278 32V82M292 32V82M306 32V82M320 32V82M334 32V82M348 32V82"/>
+      </g>
+      <!-- drip tray -->
+      <path d="M-6 90 H366 L352 104 H8 Z" fill="#6a7078" stroke="#1a1d20" stroke-width="2"/>
+    </g>
+  </g>
+
+  <!-- ── Refrigerant circuit ──
+       liquid line (copper, thin): through-wall flange → along the wall → riser → TEV inlet
+       TEV: on the liquid line, outlet up into the evaporator inlet port
+       suction line (insulated, fat): evaporator outlet port → riser (sensing bulb clamped) →
+       across the wall → gauge tee → through-wall flange -->
+  <g>
+    <!-- liquid line (drawn first; suction crosses in front at x=460) -->
+    <rect x="897" y="404" width="16" height="36" fill="#6a7078" stroke="#1a1d20" stroke-width="2" rx="3"/>
+    <path d="M905 420 H460 V336 H474" stroke="url(#wic-copper)" stroke-width="8" fill="none"/>
+    <!-- TEV inlet port -->
+    <rect x="466" y="322" width="18" height="24" fill="#4a5058" stroke="#1a1d20" stroke-width="2"/>
+    <!-- evaporator inlet port + TEV outlet stem -->
+    <rect x="502" y="246" width="36" height="12" fill="#4a5058" stroke="#1a1d20" stroke-width="2"/>
+    <rect x="512" y="258" width="16" height="26" fill="url(#wic-pipe)" stroke="#1a1d20" stroke-width="2"/>
+    <!-- TEV body + thermostatic dome -->
+    <circle cx="520" cy="294" r="17" fill="#5a6068" stroke="#1a1d20" stroke-width="2"/>
+    <rect x="484" y="302" width="72" height="58" fill="url(#wic-pipe)" stroke="#1a1d20" stroke-width="3" rx="5"/>
+    <circle cx="520" cy="331" r="17" fill="#2a2d30"/>
+    <!-- capillary to the sensing bulb on the suction riser -->
+    <path d="M536 290 Q640 262 732 306" stroke="#c47840" stroke-width="2.5" fill="none"/>
+    <!-- suction line: evaporator right port, riser, run to the gauge tee, wall flange -->
+    <rect x="726" y="264" width="28" height="12" fill="#4a5058" stroke="#1a1d20" stroke-width="2"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M740 276 V390 M746 390 H168" stroke="#3f444a" stroke-width="17"/>
+      <path d="M740 276 V390 M746 390 H168" stroke="#aab2ba" stroke-width="11"/>
+      <path d="M740 276 V390 M746 390 H168" stroke="#d8dee4" stroke-width="4"/>
+    </g>
+    <!-- insulation sleeves -->
+    <g fill="#2a2d30">
+      <rect x="250" y="383" width="56" height="14" rx="4"/>
+      <rect x="420" y="383" width="56" height="14" rx="4"/>
+      <rect x="620" y="383" width="56" height="14" rx="4"/>
+    </g>
+    <!-- sensing bulb clamped on the riser -->
+    <rect x="728" y="300" width="24" height="32" fill="#c47840" stroke="#7a3a10" stroke-width="2" rx="6"/>
+    <g stroke="#3a4048" stroke-width="3">
+      <line x1="726" y1="308" x2="754" y2="308"/>
+      <line x1="726" y1="324" x2="754" y2="324"/>
+    </g>
+    <!-- through-wall flange for the suction line -->
+    <rect x="158" y="372" width="16" height="36" fill="#6a7078" stroke="#1a1d20" stroke-width="2" rx="3"/>
+    <!-- gauge tee + stub -->
+    <rect x="218" y="394" width="16" height="14" fill="#4a5058" stroke="#1a1d20" stroke-width="2"/>
+  </g>
+
+  <!-- ── Suction pressure gauge teed into the line (reading drawn as AR; needle parked neutral) ── -->
+  <g transform="translate(226,478)">
+    <circle cx="0" cy="0" r="72" fill="#f4f4f4" stroke="#1a1d20" stroke-width="4"/>
+    <circle cx="0" cy="0" r="62" fill="#fff"/>
+    <rect x="-7" y="-78" width="14" height="12" fill="url(#wic-copper)"/>
+    <text x="0" y="-36" font-family="sans-serif" font-size="11" fill="#222" text-anchor="middle" font-weight="bold">SUCTION (bar)</text>
+    <g stroke="#222" stroke-width="1.5" font-family="sans-serif" font-size="12" fill="#222">
+      <line x1="0" y1="-60" x2="0" y2="-50"/>
+      <text x="0" y="-20" text-anchor="middle">3</text>
+      <line x1="-60" y1="0" x2="-50" y2="0"/>
+      <text x="-40" y="16">0</text>
+      <line x1="60" y1="0" x2="50" y2="0"/>
+      <text x="32" y="16">6</text>
+    </g>
+    <g stroke="#3a4048" stroke-width="4"><line x1="0" y1="0" x2="22" y2="-26"/></g>
+    <circle cx="0" cy="0" r="6" fill="#2a2d30"/>
+  </g>
+
+  <!-- ── Shelving with the at-risk seafood stock ── -->
+  <g>
+    <g fill="#4a5058">
+      <rect x="366" y="565" width="10" height="135"/>
+      <rect x="546" y="565" width="10" height="135"/>
+    </g>
+    <g fill="#6a7078" stroke="#1a1d20" stroke-width="2">
+      <rect x="360" y="592" width="202" height="10"/>
+      <rect x="360" y="658" width="202" height="10"/>
+    </g>
+    <!-- packaged seafood boxes — waxed kraft cartons + EPS fish boxes, 3-D faces, printed labels, ice glints -->
+    <!-- TOP SHELF (base on rail at y592) -->
+    <!-- A: waxed kraft seafood carton -->
+    <g>
+      <ellipse cx="406" cy="592" rx="34" ry="4" fill="#1a1d20" opacity="0.18"/>
+      <!-- right side face -->
+      <polygon points="438,562 446,556 446,588 438,592" fill="#8a6a3c"/>
+      <!-- lid top -->
+      <polygon points="378,562 438,562 446,556 386,556" fill="url(#wic-crate-lid)" stroke="#9a7a48" stroke-width="0.8"/>
+      <!-- front face -->
+      <rect x="378" y="562" width="60" height="30" fill="url(#wic-crate)"/>
+      <rect x="378" y="562" width="60" height="30" fill="none" stroke="#8a6a3c" stroke-width="1.2"/>
+      <!-- packing tape down the seam -->
+      <rect x="404" y="556" width="9" height="36" fill="#d9c79a" opacity="0.85"/>
+      <rect x="405" y="562" width="2" height="30" fill="#fff" opacity="0.22"/>
+      <!-- printed product label: fish icon + barcode -->
+      <rect x="384" y="569" width="30" height="18" rx="1.5" fill="#f6f2e6" stroke="#b6a986" stroke-width="0.7"/>
+      <path d="M388 578 q5 -5 11 0 q-5 5 -11 0 Z" fill="#3f6f86"/>
+      <circle cx="390" cy="577" r="0.9" fill="#fff"/>
+      <polygon points="398,578 403,575 403,581" fill="#3f6f86"/>
+      <g stroke="#2a2d30" stroke-width="0.7"><path d="M385 584H386M387.5 584H388M389 584H390.5M392 584H392.6M394 584H395M396.5 584H397.5M399 584H399.6M401 584H402.5M404 584H404.6M406 584H407M408.5 584H409.5"/></g>
+      <!-- chill condensation droplets -->
+      <g fill="#cfe2ee" opacity="0.6"><circle cx="424" cy="572" r="1.3"/><circle cx="430" cy="582" r="1"/><circle cx="421" cy="587" r="0.9"/></g>
+    </g>
+    <!-- B: EPS white fish box, crushed ice + a glimpse of fish -->
+    <g>
+      <ellipse cx="479" cy="592" rx="30" ry="4" fill="#1a1d20" opacity="0.16"/>
+      <polygon points="506,566 512,561 512,588 506,592" fill="#aab8c2"/>
+      <!-- open lid resting ajar at the back -->
+      <polygon points="452,566 506,566 512,561 458,561" fill="url(#wic-eps-lid)" stroke="#aab8c2" stroke-width="0.8"/>
+      <rect x="452" y="566" width="54" height="26" fill="url(#wic-eps)"/>
+      <rect x="452" y="566" width="54" height="26" fill="none" stroke="#9fb0bb" stroke-width="1.2"/>
+      <!-- crushed ice mounded inside -->
+      <path d="M455 574 q8 -7 16 -2 q9 -6 17 -1 q8 -5 15 1 v3 h-48 Z" fill="url(#wic-ice)"/>
+      <g fill="#ffffff" opacity="0.85"><circle cx="461" cy="573" r="1.4"/><circle cx="476" cy="571" r="1.6"/><circle cx="492" cy="574" r="1.3"/><circle cx="468" cy="576" r="1"/><circle cx="486" cy="572" r="1"/></g>
+      <!-- a silver fish tail catching the light, packed in ice -->
+      <path d="M468 580 q12 -4 24 0 q-6 4 -12 4 q-7 0 -12 -4 Z" fill="#b9c7cf"/>
+      <path d="M490 578 l8 -3 l-1 6 Z" fill="#9fb0bb"/>
+      <ellipse cx="473" cy="580" rx="1.4" ry="1.4" fill="#3a4048"/>
+      <path d="M468 580 q12 -4 24 0" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.5"/>
+      <!-- EPS embossed grain + sheen -->
+      <rect x="455" y="585" width="48" height="5" fill="#aebfc9" opacity="0.4"/>
+      <rect x="455" y="567" width="3" height="25" fill="#ffffff" opacity="0.4"/>
+    </g>
+    <!-- C: small waxed carton -->
+    <g>
+      <ellipse cx="531" cy="592" rx="20" ry="3.5" fill="#1a1d20" opacity="0.16"/>
+      <polygon points="540,570 545,565 545,588 540,592" fill="#8a6a3c"/>
+      <polygon points="516,570 540,570 545,565 521,565" fill="url(#wic-crate-lid)" stroke="#9a7a48" stroke-width="0.8"/>
+      <rect x="516" y="570" width="24" height="22" fill="url(#wic-crate)"/>
+      <rect x="516" y="570" width="24" height="22" fill="none" stroke="#8a6a3c" stroke-width="1.2"/>
+      <rect x="520" y="575" width="16" height="11" rx="1" fill="#f6f2e6" stroke="#b6a986" stroke-width="0.6"/>
+      <g stroke="#2a2d30" stroke-width="0.6"><path d="M521 583H521.6M523 583H523.6M524.5 583H525.5M527 583H527.6M529 583H530M531.5 583H532.5M534 583H534.6"/></g>
+      <path d="M522 579 q3 -3 7 0 q-3 3 -7 0 Z" fill="#3f6f86"/>
+    </g>
+
+    <!-- BOTTOM SHELF (base on rail at y658) -->
+    <!-- D: large EPS fish box with crushed ice -->
+    <g>
+      <ellipse cx="408" cy="658" rx="36" ry="4" fill="#1a1d20" opacity="0.18"/>
+      <polygon points="438,628 446,622 446,654 438,658" fill="#aab8c2"/>
+      <polygon points="372,628 438,628 446,622 380,622" fill="url(#wic-eps-lid)" stroke="#aab8c2" stroke-width="0.8"/>
+      <rect x="372" y="628" width="66" height="30" fill="url(#wic-eps)"/>
+      <rect x="372" y="628" width="66" height="30" fill="none" stroke="#9fb0bb" stroke-width="1.2"/>
+      <!-- crushed ice + two fish nestled -->
+      <path d="M376 638 q10 -8 20 -2 q11 -7 21 -1 q9 -5 17 2 v3 h-58 Z" fill="url(#wic-ice)"/>
+      <g fill="#ffffff" opacity="0.85"><circle cx="382" cy="637" r="1.6"/><circle cx="400" cy="634" r="1.8"/><circle cx="420" cy="637" r="1.5"/><circle cx="392" cy="640" r="1.1"/><circle cx="430" cy="635" r="1.1"/></g>
+      <path d="M380 646 q14 -5 28 0 q-7 5 -14 5 q-8 0 -14 -5 Z" fill="#b9c7cf"/>
+      <ellipse cx="386" cy="646" rx="1.6" ry="1.6" fill="#3a4048"/>
+      <path d="M408 646 l10 -4 l-1 8 Z" fill="#9fb0bb"/>
+      <path d="M380 646 q14 -5 28 0" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.5"/>
+      <rect x="375" y="650" width="60" height="6" fill="#aebfc9" opacity="0.4"/>
+      <rect x="375" y="629" width="3" height="29" fill="#ffffff" opacity="0.4"/>
+      <!-- small printed label slapped on the front -->
+      <rect x="412" y="641" width="22" height="13" rx="1" fill="#f6f2e6" stroke="#b6a986" stroke-width="0.6" transform="rotate(-3 423 647)"/>
+      <g transform="rotate(-3 423 647)"><path d="M415 645 q4 -4 9 0 q-4 4 -9 0 Z" fill="#3f6f86"/><g stroke="#2a2d30" stroke-width="0.6"><path d="M415 651H415.6M417 651H417.6M418.5 651H419.5M421 651H421.6M423 651H424M425.5 651H426.5M428 651H428.6M430 651H431"/></g></g>
+    </g>
+    <!-- E: waxed kraft carton (shrimp), taped, frosted -->
+    <g>
+      <ellipse cx="497" cy="658" rx="30" ry="4" fill="#1a1d20" opacity="0.16"/>
+      <polygon points="524,632 530,627 530,654 524,658" fill="#8a6a3c"/>
+      <polygon points="468,632 524,632 530,627 474,627" fill="url(#wic-crate-lid)" stroke="#9a7a48" stroke-width="0.8"/>
+      <rect x="468" y="632" width="56" height="26" fill="url(#wic-crate)"/>
+      <rect x="468" y="632" width="56" height="26" fill="none" stroke="#8a6a3c" stroke-width="1.2"/>
+      <rect x="492" y="627" width="9" height="31" fill="#d9c79a" opacity="0.85"/>
+      <rect x="493" y="632" width="2" height="26" fill="#fff" opacity="0.22"/>
+      <!-- label with shrimp icon + barcode -->
+      <rect x="473" y="638" width="30" height="16" rx="1.5" fill="#f6f2e6" stroke="#b6a986" stroke-width="0.7"/>
+      <path d="M477 644 q4 -3 8 -1 q3 2 1 5 q-1 2 -3 1 q2 -2 0 -3 q-3 -2 -6 -2 Z" fill="#d98a6a"/>
+      <circle cx="478" cy="644" r="0.8" fill="#fff"/>
+      <g stroke="#2a2d30" stroke-width="0.7"><path d="M474 651H475M476.5 651H477M478 651H479M480.5 651H481M482.5 651H483.5M485 651H485.6M487 651H488M489.5 651H490.5M492 651H492.6M494 651H495M496.5 651H497.5M499 651H499.6"/></g>
+      <!-- light frost on the upper carton -->
+      <g fill="#cfe2ee" opacity="0.55"><circle cx="512" cy="636" r="1.3"/><circle cx="518" cy="644" r="1"/><circle cx="510" cy="650" r="0.9"/></g>
+    </g>
+  </g>
+
+  <!-- ── Digital thermometer panel (reading drawn as AR; display dark) ── -->
+  <g transform="translate(940,180)">
+    <rect width="200" height="120" fill="#1a1d20" stroke="#3a4048" stroke-width="4" rx="8"/>
+    <rect x="12" y="14" width="176" height="60" fill="#0e1014"/>
+    <rect x="12" y="82" width="176" height="28" fill="#222a30"/>
+  </g>
+
+  <!-- ── Previous wrench-mark detail card, pinned on the wall (label drawn as AR) ── -->
+  <g transform="translate(920,350)">
+    <rect width="260" height="160" fill="#f0edd8" stroke="#6a5a30" stroke-width="3" rx="6"/>
+    <text x="130" y="22" font-family="sans-serif" font-size="12" fill="#4a3a20" text-anchor="middle" font-weight="bold">DETAIL — OLD VALVE BODY</text>
+    <g transform="translate(40,40)">
+      <!-- removed old valve body: brass hex valve, corroded, with wrench-slip
+           gouges + a rounded-off (over-torqued) flat — the botched prior fix -->
+      <rect width="180" height="80" fill="#e4e0d2" stroke="#1a1d20" stroke-width="2" rx="4"/>
+      <!-- cut copper line stubs (it has been removed from the system) -->
+      <rect x="6" y="33" width="42" height="14" fill="#a86a30" stroke="#5a3010" stroke-width="1.5" rx="3"/>
+      <rect x="132" y="33" width="42" height="14" fill="#a86a30" stroke="#5a3010" stroke-width="1.5" rx="3"/>
+      <!-- adjustment-stem stub -->
+      <rect x="82" y="10" width="16" height="16" fill="#8a7a2a" stroke="#5a4810" stroke-width="1.5" rx="2"/>
+      <!-- old brass hex valve body -->
+      <polygon points="60,24 120,24 132,40 120,56 60,56 48,40" fill="#a8923a" stroke="#5a4810" stroke-width="2"/>
+      <rect x="56" y="36" width="68" height="8" fill="#c2ae52" opacity="0.5"/>
+      <!-- green corrosion patina -->
+      <g fill="#5a7a48" opacity="0.6"><ellipse cx="70" cy="48" rx="9" ry="5"/><ellipse cx="112" cy="30" rx="7" ry="4"/></g>
+      <!-- wrench-slip gouges scored across the flats -->
+      <g stroke="#3a2810" stroke-width="2.5" fill="none" stroke-linecap="round">
+        <path d="M64 31 L84 36"/>
+        <path d="M66 38 L88 43"/>
+        <path d="M104 49 L120 45"/>
+      </g>
+      <!-- rounded-off / chewed corner (over-torqued with the wrong wrench) -->
+      <path d="M120 24 Q132 32 120 40" fill="#8a7a2a" stroke="#3a2810" stroke-width="2"/>
+    </g>
+    <text x="130" y="150" font-family="sans-serif" font-size="10" fill="#4a3a20" text-anchor="middle">old valve body</text>
+  </g>
+
+  <!-- ── Substitute valve in the van toolkit (status drawn as AR) ── -->
+  <g transform="translate(920,540)">
+    <rect width="260" height="160" fill="#2a6fca" stroke="#0a3060" stroke-width="3" rx="6"/>
+    <rect y="0" width="260" height="24" fill="#0a3060"/>
+    <text x="130" y="18" font-family="sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">VAN TOOLKIT</text>
+    <rect x="20" y="40" width="220" height="100" fill="#0a3060" opacity="0.4"/>
+    <g transform="translate(130,88)">
+      <!-- thermostatic expansion valve (TEV): brass body, copper lines + flare nuts,
+           superheat adjustment cap, capillary tube to a clamped sensing bulb -->
+      <!-- liquid-line inlet (copper) -->
+      <rect x="-100" y="-7" width="56" height="14" fill="#b87333" stroke="#6a3a10" stroke-width="1.5" rx="3"/>
+      <rect x="-46" y="-12" width="14" height="24" fill="#caa12e" stroke="#6a5210" stroke-width="1.5" rx="2"/>
+      <!-- brass valve body -->
+      <rect x="-22" y="-26" width="44" height="54" fill="#caa12e" stroke="#6a5210" stroke-width="2" rx="6"/>
+      <rect x="-17" y="-22" width="9" height="46" fill="#e6cf72" opacity="0.6"/>
+      <!-- superheat adjustment cap -->
+      <rect x="-11" y="-38" width="22" height="14" fill="#a8861f" stroke="#5a4810" stroke-width="1.5" rx="3"/>
+      <!-- suction-line outlet (copper) -->
+      <rect x="22" y="-12" width="14" height="24" fill="#caa12e" stroke="#6a5210" stroke-width="1.5" rx="2"/>
+      <rect x="36" y="-7" width="66" height="14" fill="#b87333" stroke="#6a3a10" stroke-width="1.5" rx="3"/>
+      <!-- capillary tube to the sensing bulb -->
+      <path d="M2 -38 C 16 -54, 64 -52, 84 -40" fill="none" stroke="#b87333" stroke-width="2.5"/>
+      <!-- sensing bulb clamped on the suction line -->
+      <rect x="72" y="-46" width="30" height="13" fill="#c47840" stroke="#6a3a10" stroke-width="1.5" rx="5"/>
+      <g stroke="#3a4048" stroke-width="2"><line x1="78" y1="-47" x2="78" y2="-32"/><line x1="96" y1="-47" x2="96" y2="-32"/></g>
+      <text x="0" y="3" font-family="sans-serif" font-size="10" fill="#2a2010" text-anchor="middle" font-weight="bold">TES-5</text>
+      <text x="0" y="46" font-family="sans-serif" font-size="9" fill="#ffcf3a" text-anchor="middle" font-weight="bold">4 kW</text>
+    </g>
+  </g>
+</svg>

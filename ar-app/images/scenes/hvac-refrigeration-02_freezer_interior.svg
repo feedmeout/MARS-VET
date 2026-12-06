@@ -1,0 +1,312 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Freezer interior — failed</title>
+  <defs>
+    <linearGradient id="fi-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#d6dde2"/>
+      <stop offset="1" stop-color="#9aa2aa"/>
+    </linearGradient>
+    <linearGradient id="fi-ceil" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#b0b8be"/>
+      <stop offset="1" stop-color="#d0d6db"/>
+    </linearGradient>
+    <linearGradient id="fi-floor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#5a5f64"/>
+      <stop offset="1" stop-color="#343840"/>
+    </linearGradient>
+    <!-- cardboard front (lighter top, darker base) -->
+    <linearGradient id="fi-box" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#cd9555"/>
+      <stop offset="1" stop-color="#855429"/>
+    </linearGradient>
+    <!-- thaw-soaked cardboard -->
+    <linearGradient id="fi-boxwet" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#4a2f16"/>
+      <stop offset="1" stop-color="#23140a"/>
+    </linearGradient>
+    <!-- brushed steel for the shelving -->
+    <linearGradient id="fi-steel" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#cfd7dd"/>
+      <stop offset="0.5" stop-color="#868e96"/>
+      <stop offset="1" stop-color="#b4bcc2"/>
+    </linearGradient>
+    <!-- raw meat -->
+    <linearGradient id="fi-meat" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#c44a54"/>
+      <stop offset="1" stop-color="#791f2d"/>
+    </linearGradient>
+  </defs>
+  <!-- Ceiling -->
+  <rect width="1200" height="230" fill="url(#fi-ceil)"/>
+  <!-- Back wall -->
+  <rect y="230" width="1200" height="460" fill="url(#fi-wall)"/>
+  <!-- Panel seams -->
+  <g stroke="#7a838a" stroke-width="2">
+    <line x1="0" y1="230" x2="1200" y2="230"/>
+    <line x1="360" y1="230" x2="360" y2="690"/>
+    <line x1="840" y1="230" x2="840" y2="690"/>
+  </g>
+  <!-- Floor -->
+  <rect y="690" width="1200" height="110" fill="url(#fi-floor)"/>
+  <line x1="0" y1="690" x2="1200" y2="690" stroke="#1a1d20" stroke-width="3"/>
+
+  <!-- Evaporator on ceiling - DRY (dry_evaporator_coils 25,22 -> x=300, y=176) -->
+  <g transform="translate(180,146)">
+    <rect width="260" height="80" fill="#2f363e" stroke="#101418" stroke-width="3" rx="4"/>
+    <rect x="8" y="8" width="244" height="18" fill="#444c56"/>
+    <g stroke="#1a1f26" stroke-width="1.1">
+      <path d="M12 34V72M20 34V72M28 34V72M36 34V72M44 34V72M52 34V72M60 34V72M68 34V72M76 34V72M84 34V72M92 34V72M100 34V72M108 34V72M116 34V72M124 34V72M132 34V72M140 34V72M148 34V72M156 34V72M164 34V72M172 34V72M180 34V72M188 34V72M196 34V72M204 34V72M212 34V72M220 34V72M228 34V72M236 34V72M244 34V72M252 34V72"/>
+    </g>
+    <!-- Fan stopped -->
+    <circle cx="210" cy="52" r="18" fill="#181c20" stroke="#444" stroke-width="1.5"/>
+    <g stroke="#707078" stroke-width="2" fill="none">
+      <path d="M210 52L210 38"/>
+      <path d="M210 52L224 44"/>
+      <path d="M210 52L222 62"/>
+    </g>
+    <circle cx="210" cy="52" r="3" fill="#888"/>
+    <g transform="translate(6,84)">
+      <rect width="100" height="22" fill="#c8342e"/>
+      <text x="50" y="16" font-family="sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">COILS DRY</text>
+    </g>
+  </g>
+
+  <!-- Temperature display (freezer_temp_critical 65,22 -> x=780, y=176) -->
+  <g transform="translate(705,138)">
+    <rect width="170" height="90" fill="#111" stroke="#ff2020" stroke-width="3" rx="6"/>
+    <rect x="10" y="10" width="150" height="40" fill="#2a0808"/>
+    <text x="85" y="42" font-family="Courier New,monospace" font-size="28" font-weight="bold" fill="#ff3030" text-anchor="middle">+8°C</text>
+    <rect x="10" y="58" width="150" height="22" fill="#ff2020"/>
+    <text x="85" y="74" font-family="sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">CRITICAL</text>
+  </g>
+
+  <!-- Alarm / timeline placard (alarm_timeline_placard 15,40 -> x=180, y=320) -->
+  <g transform="translate(80,280)">
+    <rect width="200" height="160" fill="#f4f0e0" stroke="#4a4034" stroke-width="3"/>
+    <rect width="200" height="24" fill="#c83c2a"/>
+    <text x="100" y="17" font-family="sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">ALARM TIMELINE</text>
+    <g font-family="Courier New,monospace" font-size="11" fill="#222">
+      <text x="10" y="44">21:45 -17°C OK</text>
+      <text x="10" y="60">22:00 store closed</text>
+      <text x="10" y="76">02:47 HIGH TEMP</text>
+      <text x="10" y="92">06:00 discovered</text>
+      <text x="10" y="108">09:00 arrived</text>
+    </g>
+    <text x="10" y="134" font-family="sans-serif" font-size="13" fill="#c83c2a" font-weight="bold">Gap: 5 h silent</text>
+    <text x="10" y="152" font-family="sans-serif" font-size="10" fill="#555">(no alarm escalation)</text>
+  </g>
+
+  <!-- Shelving (thawed_inventory_damage 45,55 -> x=540, y=440) -->
+  <g transform="translate(380,290)">
+    <!-- chrome uprights -->
+    <rect x="0" y="-2" width="11" height="336" rx="2.5" fill="url(#fi-steel)" stroke="#565e66" stroke-width="1"/>
+    <rect x="349" y="-2" width="11" height="336" rx="2.5" fill="url(#fi-steel)" stroke="#565e66" stroke-width="1"/>
+    <!-- wire shelves (front rails + highlight) at y=0,110,220,330 -->
+    <g>
+      <rect x="2" y="-4" width="356" height="7" rx="2" fill="url(#fi-steel)" stroke="#565e66" stroke-width="0.8"/>
+      <rect x="4" y="-3" width="352" height="1.4" fill="#eef2f5" opacity="0.6"/>
+      <rect x="2" y="106" width="356" height="7" rx="2" fill="url(#fi-steel)" stroke="#565e66" stroke-width="0.8"/>
+      <rect x="4" y="107" width="352" height="1.4" fill="#eef2f5" opacity="0.6"/>
+      <rect x="2" y="216" width="356" height="7" rx="2" fill="url(#fi-steel)" stroke="#565e66" stroke-width="0.8"/>
+      <rect x="4" y="217" width="352" height="1.4" fill="#eef2f5" opacity="0.6"/>
+      <rect x="2" y="326" width="356" height="7" rx="2" fill="url(#fi-steel)" stroke="#565e66" stroke-width="0.8"/>
+      <rect x="4" y="327" width="352" height="1.4" fill="#eef2f5" opacity="0.6"/>
+    </g>
+
+    <!-- TOP SHELF: 3 cardboard cartons, tops + tape + labels; bases soaked & sagging from the thaw -->
+    <!-- carton A -->
+    <g>
+      <polygon points="114,20 123,8 123,94 114,106" fill="#6f4824"/>
+      <polygon points="18,20 114,20 123,8 27,8" fill="#d79c5c"/>
+      <line x1="66" y1="20" x2="75" y2="8" stroke="#9a6a38" stroke-width="1.5"/>
+      <rect x="18" y="20" width="96" height="86" fill="url(#fi-box)"/>
+      <polygon points="59,20 73,20 82,8 68,8" fill="#dcca9e" opacity="0.7"/>
+      <rect x="59" y="20" width="14" height="86" fill="#dcca9e" opacity="0.85"/>
+      <rect x="60" y="20" width="3" height="86" fill="#fff" opacity="0.18"/>
+      <rect x="28" y="34" width="34" height="22" rx="1.5" fill="#f4f0e6" stroke="#b3a98e" stroke-width="0.8"/>
+      <line x1="32" y1="41" x2="58" y2="41" stroke="#9a9080" stroke-width="1"/>
+      <line x1="32" y1="46" x2="52" y2="46" stroke="#b8ae98" stroke-width="1"/>
+      <g stroke="#3a342a" stroke-width="0.8"><path d="M32 51H33M35 51H36M38 51H40M42 51H43M45 51H47M49 51H50M52 51H54M56 51H57"/></g>
+      <path d="M18 70 Q35 61 52 67 Q69 73 86 65 Q101 60 114 68 L114 106 L18 106 Z" fill="url(#fi-boxwet)" opacity="0.72"/>
+      <path d="M18 70 Q35 61 52 67 Q69 73 86 65 Q101 60 114 68" fill="none" stroke="#1c1108" stroke-width="1" opacity="0.3"/>
+      <path d="M56 106 q-2 9 1 16 q3 -6 1 -16 Z" fill="#23140a" opacity="0.6"/>
+    </g>
+    <!-- carton B -->
+    <g>
+      <polygon points="226,26 235,14 235,94 226,106" fill="#6f4824"/>
+      <polygon points="128,26 226,26 235,14 137,14" fill="#d79c5c"/>
+      <line x1="177" y1="26" x2="186" y2="14" stroke="#9a6a38" stroke-width="1.5"/>
+      <rect x="128" y="26" width="98" height="80" fill="url(#fi-box)"/>
+      <polygon points="170,26 184,26 193,14 179,14" fill="#dcca9e" opacity="0.7"/>
+      <rect x="170" y="26" width="14" height="80" fill="#dcca9e" opacity="0.85"/>
+      <rect x="171" y="26" width="3" height="80" fill="#fff" opacity="0.18"/>
+      <rect x="137" y="40" width="34" height="22" rx="1.5" fill="#f4f0e6" stroke="#b3a98e" stroke-width="0.8"/>
+      <line x1="141" y1="47" x2="167" y2="47" stroke="#9a9080" stroke-width="1"/>
+      <line x1="141" y1="52" x2="161" y2="52" stroke="#b8ae98" stroke-width="1"/>
+      <g stroke="#3a342a" stroke-width="0.8"><path d="M141 57H142M144 57H145M147 57H149M151 57H152M154 57H156M158 57H159M161 57H163"/></g>
+      <path d="M128 74 Q146 65 164 71 Q182 77 200 69 Q214 64 226 72 L226 106 L128 106 Z" fill="url(#fi-boxwet)" opacity="0.72"/>
+      <path d="M128 74 Q146 65 164 71 Q182 77 200 69 Q214 64 226 72" fill="none" stroke="#1c1108" stroke-width="1" opacity="0.3"/>
+      <path d="M176 106 q-2 8 1 14 q3 -6 1 -14 Z" fill="#23140a" opacity="0.6"/>
+    </g>
+    <!-- carton C -->
+    <g>
+      <polygon points="340,22 349,10 349,94 340,106" fill="#6f4824"/>
+      <polygon points="240,22 340,22 349,10 249,10" fill="#d79c5c"/>
+      <line x1="290" y1="22" x2="299" y2="10" stroke="#9a6a38" stroke-width="1.5"/>
+      <rect x="240" y="22" width="100" height="84" fill="url(#fi-box)"/>
+      <polygon points="283,22 297,22 306,10 292,10" fill="#dcca9e" opacity="0.7"/>
+      <rect x="283" y="22" width="14" height="84" fill="#dcca9e" opacity="0.85"/>
+      <rect x="284" y="22" width="3" height="84" fill="#fff" opacity="0.18"/>
+      <rect x="249" y="36" width="34" height="22" rx="1.5" fill="#f4f0e6" stroke="#b3a98e" stroke-width="0.8"/>
+      <line x1="253" y1="43" x2="279" y2="43" stroke="#9a9080" stroke-width="1"/>
+      <line x1="253" y1="48" x2="273" y2="48" stroke="#b8ae98" stroke-width="1"/>
+      <g stroke="#3a342a" stroke-width="0.8"><path d="M253 53H254M256 53H257M259 53H261M263 53H264M266 53H268M270 53H271M273 53H275"/></g>
+      <path d="M240 66 Q258 57 276 63 Q294 69 312 61 Q327 56 340 64 L340 106 L240 106 Z" fill="url(#fi-boxwet)" opacity="0.72"/>
+      <path d="M240 66 Q258 57 276 63 Q294 69 312 61 Q327 56 340 64" fill="none" stroke="#1c1108" stroke-width="1" opacity="0.3"/>
+      <path d="M289 106 q-2 9 1 15 q3 -6 1 -15 Z" fill="#23140a" opacity="0.6"/>
+    </g>
+
+    <!-- MIDDLE SHELF: two ice-cream tubs melting + a shrink-wrapped meat tray -->
+    <!-- tub 1 (ICE CREAM) -->
+    <g>
+      <ellipse cx="64" cy="217" rx="44" ry="4" fill="#efe6d2" opacity="0.55"/>
+      <rect x="22" y="156" width="84" height="60" rx="3" fill="#e9dcc4"/>
+      <rect x="22" y="156" width="14" height="60" fill="#000" opacity="0.13"/>
+      <rect x="92" y="156" width="14" height="60" fill="#000" opacity="0.15"/>
+      <rect x="44" y="156" width="15" height="60" fill="#fff" opacity="0.2"/>
+      <ellipse cx="64" cy="158" rx="42" ry="10" fill="#d2bd97"/>
+      <ellipse cx="64" cy="155" rx="42" ry="10" fill="#e7d6bd" stroke="#bda87f" stroke-width="1.5"/>
+      <ellipse cx="64" cy="155" rx="35" ry="6" fill="none" stroke="#c9b488" stroke-width="1"/>
+      <rect x="26" y="176" width="76" height="20" rx="2" fill="#9a3b46"/>
+      <text x="64" y="190" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">ICE CREAM</text>
+      <g fill="#fff" opacity="0.5"><circle cx="34" cy="202" r="1.5"/><circle cx="49" cy="207" r="1.2"/><circle cx="95" cy="200" r="1.4"/><circle cx="88" cy="208" r="1.1"/></g>
+      <path d="M50 216 q-3 10 0 18 q3 -6 1 -18" fill="#efe6d2" opacity="0.85"/>
+      <ellipse cx="50" cy="235" rx="9" ry="2.4" fill="#efe6d2" opacity="0.5"/>
+    </g>
+    <!-- tub 2 (GELATO) -->
+    <g>
+      <ellipse cx="159" cy="217" rx="42" ry="4" fill="#e7d3c0" opacity="0.5"/>
+      <rect x="118" y="160" width="82" height="56" rx="3" fill="#e7d3c0"/>
+      <rect x="118" y="160" width="14" height="56" fill="#000" opacity="0.13"/>
+      <rect x="186" y="160" width="14" height="56" fill="#000" opacity="0.15"/>
+      <rect x="140" y="160" width="14" height="56" fill="#fff" opacity="0.18"/>
+      <ellipse cx="159" cy="162" rx="41" ry="9" fill="#9a6228"/>
+      <ellipse cx="159" cy="159" rx="41" ry="9" fill="#b5712e" stroke="#7c4a1c" stroke-width="1.5"/>
+      <rect x="122" y="180" width="74" height="18" rx="2" fill="#5a3720"/>
+      <text x="159" y="193" font-family="sans-serif" font-size="9" fill="#f0e0cc" text-anchor="middle" font-weight="bold">GELATO</text>
+      <g fill="#fff" opacity="0.4"><circle cx="130" cy="204" r="1.4"/><circle cx="190" cy="202" r="1.3"/></g>
+      <path d="M150 216 q-3 9 0 16 q3 -5 1 -16" fill="#caa173" opacity="0.8"/>
+    </g>
+    <!-- middle meat tray -->
+    <g>
+      <ellipse cx="276" cy="215" rx="62" ry="4" fill="#000" opacity="0.16"/>
+      <rect x="212" y="166" width="128" height="48" rx="3" fill="#eef1f3"/>
+      <rect x="212" y="206" width="128" height="8" rx="2" fill="#d2d8dc"/>
+      <rect x="218" y="171" width="116" height="33" rx="2" fill="url(#fi-meat)"/>
+      <g stroke="#e7969c" stroke-width="1.4" fill="none" opacity="0.45"><path d="M224 182 Q270 176 330 184"/><path d="M222 194 Q272 189 332 196"/></g>
+      <g fill="#742130" opacity="0.4"><ellipse cx="250" cy="188" rx="10" ry="5"/><ellipse cx="300" cy="192" rx="12" ry="5"/></g>
+      <path d="M218 172 L276 170 L250 203 L218 203 Z" fill="#fff" opacity="0.14"/>
+      <path d="M262 171 L244 203" stroke="#fff" stroke-width="2" opacity="0.28"/>
+      <rect x="306" y="172" width="26" height="15" rx="1" fill="#fff" stroke="#c2c2c2" stroke-width="0.6"/>
+      <line x1="309" y1="177" x2="329" y2="177" stroke="#a0a0a0" stroke-width="0.8"/>
+      <line x1="309" y1="181" x2="324" y2="181" stroke="#b8b8b8" stroke-width="0.8"/>
+      <path d="M220 198 Q276 204 332 198 L332 203 L220 203 Z" fill="#8a2230" opacity="0.5"/>
+    </g>
+
+    <!-- BOTTOM SHELF: three shrink-wrapped meat trays, juices pooling and dripping to the floor -->
+    <!-- tray 1 -->
+    <g>
+      <ellipse cx="70" cy="325" rx="54" ry="4" fill="#000" opacity="0.16"/>
+      <rect x="18" y="250" width="104" height="76" rx="3" fill="#eef1f3"/>
+      <rect x="18" y="316" width="104" height="10" rx="2" fill="#d2d8dc"/>
+      <rect x="24" y="256" width="92" height="54" rx="2" fill="url(#fi-meat)"/>
+      <g stroke="#e7969c" stroke-width="1.6" fill="none" opacity="0.45"><path d="M30 270 Q70 262 112 272"/><path d="M28 286 Q72 279 114 288"/><path d="M30 300 Q70 294 110 302"/></g>
+      <g fill="#742130" opacity="0.4"><ellipse cx="50" cy="278" rx="11" ry="6"/><ellipse cx="92" cy="294" rx="13" ry="6"/></g>
+      <path d="M24 257 L82 255 L46 309 L24 309 Z" fill="#fff" opacity="0.15"/>
+      <path d="M66 256 L40 309" stroke="#fff" stroke-width="2.2" opacity="0.3"/>
+      <rect x="86" y="258" width="30" height="18" rx="1" fill="#fff" stroke="#bcbcbc" stroke-width="0.6"/>
+      <line x1="90" y1="264" x2="112" y2="264" stroke="#9a9a9a" stroke-width="0.9"/>
+      <line x1="90" y1="269" x2="106" y2="269" stroke="#b6b6b6" stroke-width="0.9"/>
+      <path d="M26 302 Q70 309 114 302 L114 309 L26 309 Z" fill="#8a2230" opacity="0.55"/>
+      <path d="M68 326 q-2 9 1 15 q3 -6 1 -15 Z" fill="#7a1f2b" opacity="0.6"/>
+    </g>
+    <!-- tray 2 -->
+    <g>
+      <ellipse cx="182" cy="325" rx="54" ry="4" fill="#000" opacity="0.16"/>
+      <rect x="130" y="250" width="104" height="76" rx="3" fill="#eef1f3"/>
+      <rect x="130" y="316" width="104" height="10" rx="2" fill="#d2d8dc"/>
+      <rect x="136" y="256" width="92" height="54" rx="2" fill="url(#fi-meat)"/>
+      <g stroke="#e7969c" stroke-width="1.6" fill="none" opacity="0.45"><path d="M142 270 Q182 262 224 272"/><path d="M140 286 Q184 279 226 288"/><path d="M142 300 Q182 294 222 302"/></g>
+      <g fill="#742130" opacity="0.4"><ellipse cx="166" cy="282" rx="12" ry="6"/><ellipse cx="206" cy="292" rx="11" ry="6"/></g>
+      <path d="M136 257 L194 255 L158 309 L136 309 Z" fill="#fff" opacity="0.15"/>
+      <path d="M178 256 L152 309" stroke="#fff" stroke-width="2.2" opacity="0.3"/>
+      <rect x="198" y="258" width="30" height="18" rx="1" fill="#fff" stroke="#bcbcbc" stroke-width="0.6"/>
+      <line x1="202" y1="264" x2="224" y2="264" stroke="#9a9a9a" stroke-width="0.9"/>
+      <line x1="202" y1="269" x2="218" y2="269" stroke="#b6b6b6" stroke-width="0.9"/>
+      <path d="M138 302 Q182 309 226 302 L226 309 L138 309 Z" fill="#8a2230" opacity="0.55"/>
+      <path d="M180 326 q-2 10 1 17 q3 -7 1 -17 Z" fill="#7a1f2b" opacity="0.6"/>
+    </g>
+    <!-- tray 3 -->
+    <g>
+      <ellipse cx="292" cy="325" rx="52" ry="4" fill="#000" opacity="0.16"/>
+      <rect x="242" y="250" width="100" height="76" rx="3" fill="#eef1f3"/>
+      <rect x="242" y="316" width="100" height="10" rx="2" fill="#d2d8dc"/>
+      <rect x="248" y="256" width="88" height="54" rx="2" fill="url(#fi-meat)"/>
+      <g stroke="#e7969c" stroke-width="1.6" fill="none" opacity="0.45"><path d="M254 270 Q292 262 332 272"/><path d="M252 286 Q294 279 334 288"/><path d="M254 300 Q292 294 330 302"/></g>
+      <g fill="#742130" opacity="0.4"><ellipse cx="276" cy="280" rx="11" ry="6"/><ellipse cx="314" cy="294" rx="12" ry="6"/></g>
+      <path d="M248 257 L304 255 L270 309 L248 309 Z" fill="#fff" opacity="0.15"/>
+      <path d="M288 256 L262 309" stroke="#fff" stroke-width="2.2" opacity="0.3"/>
+      <rect x="308" y="258" width="28" height="18" rx="1" fill="#fff" stroke="#bcbcbc" stroke-width="0.6"/>
+      <line x1="312" y1="264" x2="332" y2="264" stroke="#9a9a9a" stroke-width="0.9"/>
+      <line x1="312" y1="269" x2="328" y2="269" stroke="#b6b6b6" stroke-width="0.9"/>
+      <path d="M250 302 Q292 309 334 302 L334 309 L250 309 Z" fill="#8a2230" opacity="0.55"/>
+      <path d="M290 326 q-2 9 1 15 q3 -6 1 -15 Z" fill="#7a1f2b" opacity="0.6"/>
+    </g>
+  </g>
+
+  <!-- Floor water puddle (floor_water_evidence 40,85 -> x=480, y=680) -->
+  <g transform="translate(260,640)">
+    <!-- Detached secondary spill (small puddle to the left) -->
+    <path d="M-110 44 C-100 36 -85 36 -72 42 C-66 48 -72 56 -88 56 C-102 56 -118 50 -110 44 Z"
+          fill="#3a5060" opacity="0.5"/>
+    <!-- Outer pool: irregular asymmetric blob -->
+    <path d="M-78 38 C-66 18 -8 12 38 18 C90 8 142 24 184 16 C232 8 286 28 332 18 C384 10 432 22 478 14 C522 12 568 22 600 32 C620 42 622 54 596 60 C566 70 506 64 462 62 C420 70 374 60 332 64 C282 72 232 60 188 66 C140 72 94 62 60 64 C18 70 -28 64 -56 58 C-78 54 -88 48 -78 38 Z"
+          fill="#3a5060" opacity="0.55"/>
+    <!-- Middle pool: tighter, off-center -->
+    <path d="M28 34 C58 22 138 16 210 24 C284 16 366 30 442 24 C492 26 528 38 492 52 C460 62 388 60 314 54 C236 64 158 56 88 60 C50 60 18 50 28 34 Z"
+          fill="#5a7a94" opacity="0.7"/>
+    <!-- Inner highlight: irregular, off-center -->
+    <path d="M152 30 C188 22 246 22 298 28 C352 24 398 32 432 28 C456 32 450 44 416 46 C366 50 312 44 258 48 C212 52 168 46 148 40 C138 36 144 30 152 30 Z"
+          fill="#8ab0c8" opacity="0.85"/>
+    <!-- Subtle dark depth spots -->
+    <ellipse cx="120" cy="50" rx="14" ry="3" fill="#1f2a35" opacity="0.25"/>
+    <ellipse cx="380" cy="52" rx="18" ry="3" fill="#1f2a35" opacity="0.22"/>
+    <!-- Surface highlight streak -->
+    <path d="M70 48 Q170 42 265 46 Q360 50 455 44" stroke="#c0d8e8" stroke-width="2" fill="none" opacity="0.85" stroke-linecap="round"/>
+    <!-- Surface ripples -->
+    <g stroke="#6a90a8" stroke-width="1.5" fill="none" opacity="0.55" stroke-linecap="round">
+      <path d="M125 22 Q145 32 162 40"/>
+      <path d="M245 20 Q263 30 282 40"/>
+      <path d="M380 24 Q400 33 418 42"/>
+    </g>
+    <text x="280" y="92" font-family="sans-serif" font-size="12" fill="#d8e8f0" text-anchor="middle" font-weight="bold" opacity="0.85">FLOOR WATER (melted defrost)</text>
+  </g>
+
+  <!-- Drips from meat shelf juice down to floor puddle -->
+  <g fill="#5a7890" opacity="0.7">
+    <!-- Drip 1: from juice ellipse at (455, 598) -->
+    <ellipse cx="455" cy="605" rx="7" ry="2.5"/>
+    <path d="M451 606 C450 625 449 645 451 665 C448 678 449 686 455 692 C461 686 461 678 459 665 C461 645 460 625 459 606 Z"/>
+    <ellipse cx="455" cy="694" rx="11" ry="2" opacity="0.55"/>
+    <!-- Drip 2: longer, slightly thicker -->
+    <ellipse cx="560" cy="605" rx="8" ry="2.5"/>
+    <path d="M555 606 C554 625 555 650 555 672 C553 685 553 692 560 698 C567 692 567 685 565 672 C565 650 566 625 565 606 Z"/>
+    <ellipse cx="560" cy="700" rx="13" ry="2.2" opacity="0.55"/>
+    <!-- Drip 3: shorter streak with hanging drop forming -->
+    <ellipse cx="670" cy="605" rx="6.5" ry="2.5"/>
+    <path d="M666 606 C665 622 664 640 666 658 C664 666 664 670 666 672 C669 671 671 671 674 672 C676 670 676 666 674 658 C676 640 675 622 674 606 Z"/>
+    <ellipse cx="670" cy="681" rx="3.8" ry="5" opacity="0.95"/>
+  </g>
+
+  <!-- Title -->
+  <text x="600" y="254" font-family="sans-serif" font-size="12" fill="#444" text-anchor="middle" opacity="0.55">WALK-IN FREEZER #2  —  TARGET −18°C</text>
+</svg>

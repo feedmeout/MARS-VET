@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 246" width="220" height="246">
+  <!-- MARS object pool: barometer (the needle swings) -->
+  <defs>
+    <linearGradient id="bm-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c48a52"/><stop offset="1" stop-color="#8a5a2e"/></linearGradient>
+    <linearGradient id="bm-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d27a"/><stop offset="1" stop-color="#9a7420"/></linearGradient>
+  </defs>
+  <rect x="22" y="10" width="176" height="226" rx="18" fill="url(#bm-wood)" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="110" cy="126" r="88" fill="url(#bm-brass)" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="110" cy="126" r="76" fill="#fbfaf5" stroke="#2c3740" stroke-width="2"/>
+  <path d="M52.8 159.0A66 66 0 0 1 67.6 75.4" stroke="#4a8fd6" stroke-width="8" fill="none"/>
+  <path d="M152.4 75.4A66 66 0 0 1 167.2 159.0" stroke="#f2b81c" stroke-width="8" fill="none"/>
+  <path d="M49.4 161.0L59.8 155.0M44.2 149.9L51.7 147.2M41.1 138.2L48.9 136.8M40.0 126.0L52.0 126.0M41.1 113.8L48.9 115.2M44.2 102.1L51.7 104.8M49.4 91.0L59.8 97.0M56.4 81.0L62.5 86.1M65.0 72.4L70.1 78.5M75.0 65.4L81.0 75.8M86.1 60.2L88.8 67.7M97.8 57.1L99.2 64.9M110.0 56.0L110.0 68.0M122.2 57.1L120.8 64.9M133.9 60.2L131.2 67.7M145.0 65.4L139.0 75.8M155.0 72.4L149.9 78.5M163.6 81.0L157.5 86.1M170.6 91.0L160.2 97.0M175.8 102.1L168.3 104.8M178.9 113.8L171.1 115.2M180.0 126.0L168.0 126.0M178.9 138.2L171.1 136.8M175.8 149.9L168.3 147.2M170.6 161.0L160.2 155.0" stroke="#3d4a54" stroke-width="2"/>
+  <path d="M62 160C58 152 66 146 72 150C74 142 86 142 88 150C94 148 98 156 92 160Z" fill="#9aa6ae"/><path d="M68 166l-2 5M78 166l-2 5M86 166l-2 5" stroke="#4a8fd6" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="146" cy="154" r="6" fill="#f2b81c"/><path d="M155.0 154.0L159.0 154.0M152.4 160.4L155.2 163.2M146.0 163.0L146.0 167.0M139.6 160.4L136.8 163.2M137.0 154.0L133.0 154.0M139.6 147.6L136.8 144.8M146.0 145.0L146.0 141.0M152.4 147.6L155.2 144.8" stroke="#f2b81c" stroke-width="2" stroke-linecap="round"/>
+  <g class="mv-part"><circle cx="110" cy="126" r="60" fill="none"/><path d="M110 144L112.5 126L110 68L107.5 126Z" fill="#1d2125" stroke="#1d2125" stroke-width="1.5" stroke-linejoin="round"/><circle cx="110" cy="126" r="6" fill="url(#bm-brass)" stroke="#2c3740" stroke-width="1.5"/></g>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260" width="220" height="260">
+  <!-- MARS object pool: stethoscope (still) -->
+  <defs>
+    <linearGradient id="st-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <radialGradient id="st-head" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#c9d1d6"/><stop offset="1" stop-color="#7f8a91"/></radialGradient>
+  </defs>
+<path d="M70 30C66 64 88 92 110 104M150 30C154 64 132 92 110 104" stroke="#2c3740" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 30C66 64 88 92 110 104M150 30C154 64 132 92 110 104" stroke="#c9d1d6" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="70" cy="22" rx="9" ry="11" fill="#2c3740" stroke="#2c3740" stroke-width="1.5"/>
+  <ellipse cx="150" cy="22" rx="9" ry="11" fill="#2c3740" stroke="#2c3740" stroke-width="1.5"/>
+<path d="M110 104C110 150 50 160 52 206C54 244 120 250 148 226C160 216 166 204 166 194" stroke="#2c3740" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 104C110 150 50 160 52 206C54 244 120 250 148 226C160 216 166 204 166 194" stroke="#2f6fb3" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="160" y="168" width="12" height="20" rx="3" fill="url(#st-steel)" stroke="#2c3740" stroke-width="1.8"/>
+  <circle cx="166" cy="148" r="28" fill="url(#st-head)" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="166" cy="148" r="19" fill="#eef2f4" stroke="#8c979e" stroke-width="2"/>
+  <path d="M152 138C156 132 162 129 168 129" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

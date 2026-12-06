@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// Firebase Storage rules for teacher asset uploads.
+//
+// DORMANT until the project is on the Blaze plan and a Storage bucket is
+// provisioned (Firebase Console → Storage → Get started). The client wiring
+// (ar-app/firebase-config.js → MARSVET_uploadImageAsset) only uploads when
+// window.STORAGE_UPLOADS_ENABLED is true; until then nothing writes here.
+//
+// Deploy: `firebase deploy --only storage --project ar-vet`.
+//
+// NOTE: these rules do not read Firestore (cross-service rules would need an
+// IAM grant on a dormant bucket), so "is a teacher" is approximated: writes
+// are restricted to a NON-ANONYMOUS owner of the uid folder, capped to small
+// raster images so the endpoint can't be abused as free bulk storage. App
+// Check is the next layer (verifies the request comes from the app, not a
+// script) and is the recommended companion before going public; see
+// docs/APPCHECK.md.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Teacher-uploaded course / scene images. Path is keyed by the uploader's
+    // uid; a UUID filename avoids collisions and guessing. Reads are public —
+    // students join anonymously and must display the images (the URLs are
+    // already public download links). Writes/deletes are limited to the
+    // authenticated owner of the folder.
+    //
+    // Writes need a NON-anonymous account (teachers sign in with e-mail):
+    // students sign in anonymously, so any visitor could otherwise mint a uid
+    // and use the bucket as free public hosting. Raster images only: an SVG
+    // is a document that can carry script and links, served under a Google
+    // domain to anyone holding the URL. A refused upload costs nothing —
+    // MARSVET_uploadImageAsset falls back to the inline data URL.
+    match /teacher-uploads/{ownerUid}/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.auth.uid == ownerUid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|webp|gif)');
+      allow delete: if request.auth != null && request.auth.uid == ownerUid;
+    }
+
+    // Everything else is locked down by default.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

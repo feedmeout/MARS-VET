@@ -1,0 +1,241 @@
+name: Deploy Firestore rules and indexes
+
+# Deploys firestore.rules and firestore.indexes.json to the live
+# Firebase project. Rules are not channel-aware in Firebase — they
+# apply project-wide — so the deploy goes straight to production.
+#
+# Triggers:
+#   1. workflow_dispatch — manual run from the Actions tab (safety
+#      valve for re-deploying after a rollback or running ad-hoc).
+#   2. push to main that touched firestore.rules,
+#      firestore.indexes.json, or firebase.json — auto-deploy so
+#      changes that get merged actually reach production without a
+#      manual button click.
+#
+# The deploy service account needs these roles on the `ar-vet` project:
+# Firebase Rules Admin, Cloud Datastore Index Admin and Firebase Admin. It
+# signs in keylessly (scripts/ci-google-auth.sh).
+#
+# If the workflow starts failing on push:
+#   - First, verify the issue isn't transient (re-run from the
+#     Actions tab).
+#   - If it's a persistent IAM/auth failure, comment out the `push:`
+#     block below and run manually via workflow_dispatch until the
+#     service-account perms are fixed. Doing so keeps main green while
+#     you investigate.
+#   - Manual fallback command (run on a workstation with the
+#     Firebase CLI logged in):
+#       firebase deploy --only firestore:rules,firestore:indexes \
+#         --project ar-vet --non-interactive
+
+on:
+  workflow_dispatch:
+  # Auto-deploy on push, path-filtered so it only spends Actions minutes when
+  # the rules, indexes or config change. If runs start dying at runner
+  # allocation (the Actions-minutes cap has been hit), comment out the push
+  # block and deploy manually:
+  #   firebase deploy --only firestore:rules,firestore:indexes --project ar-vet
+  push:
+    branches:
+      - main
+    paths:
+      - firestore.rules
+      - firestore.indexes.json
+      - firebase.json
+  # Self-healing redeploy. The path filter above fires once per rules change,
+  # so if that run fails the rules stay undeployed until firestore.rules is
+  # edited again, with nothing red anywhere a person would look. This trigger
+  # runs after every successful `Tests` run on main, which is a frequent
+  # heartbeat (the hosting deploy keys off it too). Deploying rules that are
+  # already live is a no-op, so the extra runs cost a few seconds, and a
+  # missed deploy heals on the next merge.
+  # A rule that tightens what the client may ask is deployed only once the
+  # client that asks correctly is live (the wait below). When the wait times
+  # out the deploy is skipped, not forced. The run that follows Tests starts
+  # with the hosting deploy, so it normally finds the new client within a
+  # minute. A hosting deploy that failed and was re-run later needs a manual
+  # dispatch of this workflow: the completion of the hosting deploy does not
+  # start this one, because GitHub did not start the run when that was set up
+  # as a trigger.
+  workflow_run:
+    workflows: ["Tests"]
+    branches:
+      - main
+    types:
+      - completed
+
+# The job reads the repository and nothing else; the deploy authenticates
+# with the service account, not with GITHUB_TOKEN.
+permissions:
+  contents: read
+  # OIDC for keyless Google sign-in (scripts/ci-google-auth.sh).
+  id-token: write
+
+jobs:
+  deploy:
+    # A push or a manual dispatch always deploys. A workflow_run deploys only
+    # when the Tests run that triggered it PASSED — the same gate
+    # firebase-deploy.yml uses, so rules can never reach production from a
+    # red main.
+    #
+    # A workflow_run must also come from a push (or a manual run) of Tests in
+    # this repository: `branches: [main]` matches the head branch name only,
+    # so a fork's pull request from a branch called `main` would pass it, and
+    # its green Tests run (rules and e2e skip on pull requests) would deploy
+    # the fork's firestore.rules to production. A dispatch runs from main only.
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event) &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          # On a workflow_run event, checkout defaults to the default branch
+          # head rather than the commit that was tested; firebase-deploy.yml
+          # pins the ref for the same reason. The pin matters twice here: the
+          # deployed rules must be the ones Tests validated, and the ordering
+          # wait below reads `git show <REF>:<path>` out of the shallow clone,
+          # so an unpinned checkout could leave REF unresolvable.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      # Second line of defence behind the `if:` above: the commit must be on
+      # main in this repository before any key is written.
+      - name: Require the commit to be on main
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          git fetch --no-tags --depth=500 origin main
+          if ! git merge-base --is-ancestor "$SHA" FETCH_HEAD; then
+            echo "::error::$SHA is not on main in this repository. Refusing to deploy rules."
+            exit 1
+          fi
+
+      # Exact version: an unpinned install runs whatever was published that
+      # morning, with the service-account key in reach.
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools@15.35.0
+
+      # Keyless (Workload Identity Federation, main branch only) once the
+      # GCP_WIF_* repository variables are set; the key secret until then.
+      # See scripts/ci-google-auth.sh.
+      - name: Authenticate to Google Cloud
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          WIF_SERVICE_ACCOUNT: ${{ vars.GCP_WIF_SERVICE_ACCOUNT }}
+        run: bash scripts/ci-google-auth.sh
+
+      # Ordering. A rule that tightens what the client may ask for has to ship
+      # after the client that asks correctly; otherwise the live app keeps
+      # making the old request against the new rule and users see
+      # `permission-denied` until hosting catches up (for example, scoped
+      # `/students` reads break the teacher Students panel if the old client
+      # is still live).
+      #
+      # Without a wait, the rules would win the race every time: the rules
+      # workflow fires on `push`, so it starts the moment a merge lands, while
+      # firebase-deploy.yml waits for `Tests` to finish.
+      #
+      # The ordering is enforced here rather than by rewiring the triggers.
+      # Moving the rules workflow onto `workflow_run` would start both
+      # workflows together, and the rules run has far fewer steps, so it
+      # would still win. Chaining it behind the hosting workflow would order them,
+      # but a failed hosting deploy would then leave the rules undeployed. The
+      # self-healing `workflow_run` trigger above covers that case and stays
+      # as it is.
+      #
+      # So the step waits for the live site to serve the REF commit. When the
+      # wait times out, the deploy is skipped (see the `run` script below)
+      # and a warning says so; the run that follows Tests, or a manual
+      # dispatch, deploys the rules.
+      - name: Wait for the client that asks correctly
+        # The manual dispatch is the escape hatch — re-deploying rules after a
+        # rollback must never be blocked on what hosting happens to be serving.
+        if: github.event_name != 'workflow_dispatch'
+        working-directory: tests
+        continue-on-error: true
+        id: wait_for_client
+        env:
+          REF: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          # `audit-deployment-drift.mjs` exits 0 when every ar-app text asset
+          # SERVED matches the REF commit (build stamps are normalised out). The
+          # predicate is not "a deploy ran" but "the client that asks
+          # correctly is what the CDN answers with".
+          #
+          # A newer commit landing mid-wait with different ar-app content makes
+          # the wait time out rather than pass, since the live client is then
+          # not the one the rule change was written against.
+          #
+          # A timeout skips the deploy, so tightened rules never meet old
+          # pages mid-lesson when the hosting deploy has not run (for example
+          # after a failed Tests run). A skipped push run is normal (Tests
+          # outlast this wait); the run that follows Tests deploys once the
+          # hosting deploy has made the client live.
+          for attempt in $(seq 1 12); do
+            if node audit-deployment-drift.mjs; then
+              echo "::notice::live is serving $REF or newer — deploying rules behind the client"
+              exit 0
+            fi
+            echo "::notice::attempt $attempt: live is not yet serving $REF; waiting 30s"
+            sleep 30
+          done
+          echo "::warning::Not deploying: the client for $REF is not live yet. The run that \
+          follows Tests deploys the rules once the hosting deploy is live; if that deploy \
+          failed, run this workflow manually after it succeeds."
+          exit 1
+
+      - name: Deploy Firestore rules and indexes
+        if: github.event_name == 'workflow_dispatch' || steps.wait_for_client.outcome == 'success'
+        run: firebase deploy --only firestore:rules,firestore:indexes --project ar-vet --non-interactive
+
+      # The emulator suite proves the rules are RIGHT. Only the live database
+      # can prove they are DEPLOYED (see the six-hour window tests/audit-production-rules.mjs describes).
+      #
+      # The step asks the real project, as an unauthenticated client, what a
+      # stranger can read, and compares the answer to what firestore.rules
+      # intends. It reads nothing but the shape of the response.
+      #
+      # With the keyless credentials from the authentication step it also reads
+      # the App Check mode. Once enforcement is on for Cloud Firestore, those
+      # tokenless probes are all refused, so it checks the released ruleset
+      # against firestore.rules instead (see the script's header).
+      - name: Verify production enforces these rules
+        if: github.event_name == 'workflow_dispatch' || steps.wait_for_client.outcome == 'success'
+        working-directory: tests
+        run: |
+          # Rule propagation is not instant. Retry before calling it a failure.
+          for attempt in 1 2 3; do
+            if node audit-production-rules.mjs; then exit 0; fi
+            echo "::notice::production rules audit attempt $attempt failed; retrying in 20s"
+            sleep 20
+          done
+          echo "::error::The live database is not enforcing the rules in this commit."
+          exit 1
+
+      - name: Summary
+        if: github.event_name == 'workflow_dispatch' || steps.wait_for_client.outcome == 'success'
+        run: |
+          echo "### Deployed Firestore rules and indexes" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Source: firestore.rules, firestore.indexes.json" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Target: ar-vet (live)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Triggered by: ${{ github.actor }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record whether the client was confirmed first
+        if: always() && github.event_name != 'workflow_dispatch'
+        run: |
+          if [ "${{ steps.wait_for_client.outcome }}" = "success" ]; then
+            echo "- Client ordering: **confirmed live before the rules deployed**" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Client ordering: :warning: **NOT confirmed** — rules NOT deployed; the run that follows Tests deploys them, or run this workflow manually once the pages are live" >> "$GITHUB_STEP_SUMMARY"
+          fi

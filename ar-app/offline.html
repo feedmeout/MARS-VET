@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#121A24">
+    <!-- The tab icon. Without a rel="icon" link a browser falls back to
+         requesting /favicon.ico, and hosting rewrites every unmatched path to
+         index.html — so that request returned the whole application shell with
+         a 200, which the browser then failed to parse as an image. Every page
+         load fetched a document-sized "icon" and still showed a blank tab.
+         Naming the icon explicitly stops the request being made at all. The SVG
+         is listed first for browsers that take it (it scales to any tab
+         density); the PNG is the fallback for those that do not. -->
+    <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="manifest" href="/manifest.json">
+    <title>MARS-VET</title>
+    <!--
+        The offline fallback the service worker serves for a page it has
+        not cached.
+
+        It used to serve /index.html for ANY uncached navigation. A student who
+        tapped the questionnaire link with no signal was silently returned to
+        the app's entry screen: no error, no explanation, and no reason to
+        think anything had gone wrong except that they were somewhere they had
+        not asked to be. Twice in a row it reads as the link being broken.
+
+        Everything here is INLINE on purpose. The offline page renders precisely when
+        the network is unavailable, so a stylesheet, a font or a script it had
+        to fetch would be the one thing guaranteed not to arrive. It carries no
+        dependency it cannot satisfy from the cache that served it.
+    -->
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #EDF1F5; color: #121A24;
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            padding: 24px; line-height: 1.55;
+        }
+        .card {
+            background: #fff; border: 1px solid #D0D7DE; border-radius: 14px;
+            padding: 28px 24px; max-width: 460px; width: 100%;
+            box-shadow: 0 2px 14px rgba(18, 26, 36, .07); text-align: center;
+        }
+        .mark {
+            width: 56px; height: 56px; border-radius: 50%; background: #EDF1F5;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 26px; margin-bottom: 16px;
+        }
+        h1 { font-size: 1.25rem; margin-bottom: 10px; }
+        p { color: #3E4A57; font-size: .95rem; margin-bottom: 12px; }
+        .note {
+            background: #EFF7F1; border-left: 3px solid #1F7A4D; border-radius: 8px;
+            padding: 10px 12px; font-size: .87rem; color: #1B5E3C;
+            text-align: left; margin: 16px 0 20px;
+        }
+        .actions { display: flex; flex-direction: column; gap: 10px; }
+        button, a.btn {
+            display: block; width: 100%; padding: 13px 16px; border-radius: 10px;
+            font-size: 1rem; font-weight: 600; cursor: pointer; text-decoration: none;
+            border: 1px solid #B6C0CA; background: #fff; color: #121A24;
+        }
+        button.primary { background: #11657D; border-color: #11657D; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="mark" aria-hidden="true">📡</div>
+        <h1 id="t-title">Είσαι εκτός σύνδεσης</h1>
+        <p id="t-body">Αυτή η σελίδα δεν είναι αποθηκευμένη σε αυτή τη συσκευή, οπότε δεν μπορεί να ανοίξει χωρίς σύνδεση.</p>
+        <div class="note" id="t-note">Ό,τι έχεις ήδη αποθηκεύσει σε αυτή τη συσκευή είναι ασφαλές και θα σταλεί μόλις επανέλθει η σύνδεση.</div>
+        <div class="actions">
+            <button class="primary" id="t-retry" onclick="location.reload()">Δοκίμασε ξανά</button>
+            <a class="btn" href="/index.html" id="t-home">Επιστροφή στην εφαρμογή</a>
+        </div>
+    </div>
+    <script>
+        // The app stores its language under marsvet_language and defaults to
+        // ENGLISH (app.js / scene-viewer both read `… || 'en'`); the script mirrors
+        // that exactly rather than guessing from the browser, so the fallback
+        // never speaks a different language from the page the student was
+        // trying to reach. The markup ships Greek, so only an explicit stored
+        // 'el' keeps it — anything else (including empty storage) swaps to
+        // English. Wrapped because storage can throw in a locked-down
+        // browser, and a fallback page that throws is no fallback at all.
+        (function () {
+            var lang = 'en';
+            try { if (localStorage.getItem('marsvet_language') === 'el') lang = 'el'; } catch (e) {}
+            if (lang !== 'en') return;   // the markup already ships Greek
+            document.documentElement.lang = 'en';
+            var EN = {
+                't-title': 'You are offline',
+                't-body': 'The page is not saved on your device, so it cannot open without a connection.',
+                't-note': 'Anything you have already saved on your device is safe, and will be sent as soon as you are back online.',
+                't-retry': 'Try again',
+                't-home': 'Back to the app'
+            };
+            Object.keys(EN).forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.textContent = EN[id];
+            });
+        })();
+    </script>
+</body>
+</html>

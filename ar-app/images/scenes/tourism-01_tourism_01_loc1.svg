@@ -1,0 +1,304 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Hotel reception at night — VIP late check-in</title>
+  <defs>
+    <linearGradient id="rc-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#2a2438"/>
+      <stop offset="1" stop-color="#403858"/>
+    </linearGradient>
+    <linearGradient id="rc-counter" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#4a382a"/>
+      <stop offset="1" stop-color="#241808"/>
+    </linearGradient>
+    <linearGradient id="rc-counter-top" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#d8b880"/>
+      <stop offset="1" stop-color="#9a7850"/>
+    </linearGradient>
+    <linearGradient id="rc-floor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#2a2018"/>
+      <stop offset="1" stop-color="#140e08"/>
+    </linearGradient>
+    <radialGradient id="rc-lamp" cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#ffd880" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffd880" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Wall -->
+  <rect width="1200" height="540" fill="url(#rc-wall)"/>
+  <!-- Ambient pendant lamp glow (center) -->
+  <ellipse cx="600" cy="60" rx="340" ry="120" fill="url(#rc-lamp)"/>
+  <circle cx="600" cy="40" r="22" fill="#ffd880" opacity="0.9"/>
+  <line x1="600" y1="0" x2="600" y2="28" stroke="#aaa" stroke-width="2"/>
+
+  <!-- "HOTEL POSEIDON — RECEPTION" sign on back wall -->
+  <g transform="translate(420,80)">
+    <rect width="360" height="50" fill="#181224" stroke="#d8b880" stroke-width="2" rx="6"/>
+    <text x="180" y="24" font-family="Georgia,serif" font-size="16" fill="#d8b880" text-anchor="middle" font-weight="bold">HOTEL POSEIDON</text>
+    <text x="180" y="42" font-family="sans-serif" font-size="11" fill="#a89060" text-anchor="middle" letter-spacing="4">RECEPTION • 24 H</text>
+  </g>
+
+  <!-- Clock showing 23:15 -->
+  <g transform="translate(840,100)">
+    <circle cx="50" cy="50" r="46" fill="#181224" stroke="#d8b880" stroke-width="3"/>
+    <circle cx="50" cy="50" r="40" fill="#241a30"/>
+    <g stroke="#d8b880" stroke-width="2">
+      <line x1="50" y1="14" x2="50" y2="20"/>
+      <line x1="50" y1="80" x2="50" y2="86"/>
+      <line x1="14" y1="50" x2="20" y2="50"/>
+      <line x1="80" y1="50" x2="86" y2="50"/>
+    </g>
+    <!-- Hands at 23:15 (analog only) -->
+    <line x1="50" y1="50" x2="44.3" y2="36.1" stroke="#d8b880" stroke-width="3.5"/>
+    <line x1="50" y1="50" x2="76" y2="50" stroke="#fff" stroke-width="2"/>
+    <circle cx="50" cy="50" r="3" fill="#d8b880"/>
+  </g>
+
+  <!-- Reception counter -->
+  <rect y="400" width="1200" height="220" fill="url(#rc-counter)"/>
+  <rect y="380" width="1200" height="28" fill="url(#rc-counter-top)"/>
+  <line x1="0" y1="380" x2="1200" y2="380" stroke="#2a1808" stroke-width="2"/>
+  <line x1="0" y1="408" x2="1200" y2="408" stroke="#5a3a18" stroke-width="1"/>
+  <!-- Wood panel seams on front -->
+  <g stroke="#1a0f06" stroke-width="1.2" opacity="0.7">
+    <line x1="240" y1="408" x2="240" y2="620"/>
+    <line x1="520" y1="408" x2="520" y2="620"/>
+    <line x1="800" y1="408" x2="800" y2="620"/>
+    <line x1="1040" y1="408" x2="1040" y2="620"/>
+  </g>
+  <!-- Floor -->
+  <rect y="620" width="1200" height="180" fill="url(#rc-floor)"/>
+  <g stroke="#4a3020" stroke-width="1" opacity="0.4">
+    <line x1="0" y1="660" x2="1200" y2="660"/>
+    <line x1="0" y1="720" x2="1200" y2="720"/>
+    <line x1="0" y1="780" x2="1200" y2="780"/>
+  </g>
+
+  <!-- PMS monitor on counter (upper-left target, sceneX 22 sceneY 30 → 264, 240) -->
+  <g transform="translate(160,170)">
+    <!-- Stand -->
+    <rect x="90" y="198" width="60" height="14" fill="#1a1d20"/>
+    <rect x="60" y="210" width="120" height="10" fill="#1a1d20"/>
+    <!-- Monitor -->
+    <rect width="240" height="200" fill="#0a0d14" stroke="#3a4048" stroke-width="3" rx="6"/>
+    <rect x="8" y="8" width="224" height="184" fill="#111926"/>
+    <!-- PMS header -->
+    <rect x="8" y="8" width="224" height="22" fill="#2a6fca"/>
+    <text x="120" y="24" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">PMS — ARRIVALS 23:15</text>
+    <!-- Row header -->
+    <g font-family="sans-serif" font-size="9" fill="#b0c4dc">
+      <text x="16" y="46">GUEST</text>
+      <text x="108" y="46">TYPE</text>
+      <text x="158" y="46">ROOM</text>
+      <text x="200" y="46">VIEW</text>
+    </g>
+    <line x1="14" y1="50" x2="226" y2="50" stroke="#3a4a60"/>
+    <!-- Highlighted row -->
+    <rect x="14" y="54" width="212" height="22" fill="#3a1818"/>
+    <g font-family="sans-serif" font-size="9" fill="#fff">
+      <text x="16" y="68" font-weight="bold">Harrington</text>
+      <text x="108" y="68">VIP</text>
+      <text x="158" y="68" fill="#ff6060" font-weight="bold">???</text>
+      <text x="200" y="68">sea</text>
+    </g>
+    <!-- Other rows -->
+    <g font-family="sans-serif" font-size="9" fill="#b0c4dc">
+      <text x="16" y="86">Papadakis</text>
+      <text x="108" y="86">std</text>
+      <text x="158" y="86">204</text>
+      <text x="200" y="86">city</text>
+      <text x="16" y="102">Ericsson</text>
+      <text x="108" y="102">std</text>
+      <text x="158" y="102">318</text>
+      <text x="200" y="102">city</text>
+      <text x="16" y="118">Moretti</text>
+      <text x="108" y="118">std</text>
+      <text x="158" y="118">415</text>
+      <text x="200" y="118">city</text>
+    </g>
+    <!-- Alert banner -->
+    <rect x="14" y="134" width="212" height="24" fill="#c03020"/>
+    <text x="120" y="150" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">! ROOM NOT ASSIGNED</text>
+    <!-- Footer -->
+    <text x="120" y="178" font-family="Courier New,monospace" font-size="9" fill="#6aa0d0" text-anchor="middle">F2 ASSIGN • F9 OVERRIDE</text>
+    <!-- Keyboard hint -->
+    <rect x="60" y="206" width="120" height="6" fill="#2a2d30"/>
+  </g>
+
+  <!-- Arrivals log book (center-ish, sceneX 50 sceneY 38 → 600, 304) -->
+  <g transform="translate(520,330)">
+    <!-- Open book — squared rectangular ledger (was a splayed polygon with odd cut
+         corners); keeps the original -20..240 footprint so the AR reticle still hugs it -->
+    <rect x="-20" y="0" width="260" height="140" rx="4" fill="#f5efdc" stroke="#8a6a30" stroke-width="2"/>
+    <line x1="110" y1="0" x2="110" y2="140" stroke="#c8b078" stroke-width="1.5"/>
+    <line x1="112" y1="0" x2="112" y2="140" stroke="#c8b078" stroke-width="1.5"/>
+    <!-- Page header -->
+    <text x="54" y="14" font-family="Georgia,serif" font-size="9.5" fill="#3a2c14" text-anchor="middle" font-weight="bold">DAILY ARRIVALS LOG</text>
+    <text x="172" y="14" font-family="Georgia,serif" font-size="10" fill="#3a2c14" text-anchor="middle" font-weight="bold">NIGHT SHIFT</text>
+    <!-- Left page: columnar arrivals ledger (TIME | GUEST | RM) -->
+    <g font-family="sans-serif" font-size="8.5" fill="#5a4824" font-weight="bold" letter-spacing="0.3">
+      <text x="5" y="26">TIME</text>
+      <text x="36" y="26">GUEST</text>
+      <text x="90" y="26">RM</text>
+    </g>
+    <line x1="5" y1="29" x2="104" y2="29" stroke="#8a6a30" stroke-width="0.8"/>
+    <g stroke="#d8c89a" stroke-width="0.5">
+      <line x1="33" y1="21" x2="33" y2="118"/>
+      <line x1="86" y1="21" x2="86" y2="118"/>
+    </g>
+    <g stroke="#e6dcb8" stroke-width="0.5">
+      <line x1="5" y1="43" x2="104" y2="43"/>
+      <line x1="5" y1="57" x2="104" y2="57"/>
+      <line x1="5" y1="71" x2="104" y2="71"/>
+      <line x1="5" y1="99" x2="104" y2="99"/>
+    </g>
+    <g font-family="'Courier New',monospace" font-size="9" fill="#241c0e">
+      <text x="4" y="41">21:40</text><text x="4" y="55">22:05</text><text x="4" y="69">22:30</text>
+    </g>
+    <g font-family="sans-serif" font-size="9" fill="#241c0e">
+      <text x="35" y="41">Papadakis</text><text x="35" y="55">Ericsson</text><text x="35" y="69">Moretti</text>
+    </g>
+    <g font-family="'Courier New',monospace" font-size="10" fill="#241c0e" font-weight="bold">
+      <text x="89" y="41">204</text><text x="89" y="55">318</text><text x="89" y="69">415</text>
+    </g>
+    <!-- Highlighted VIP entry (intro illustration shows the answer) -->
+    <rect x="4" y="74" width="104" height="14" fill="#fff060" opacity="0.55"/>
+    <g font-family="sans-serif" font-size="9" fill="#6a0a0a" font-weight="bold">
+      <text x="4" y="84" font-family="'Courier New',monospace">23:15</text><text x="35" y="84" font-size="8" letter-spacing="-0.3">HARRINGTON</text>
+    </g>
+    <g font-family="sans-serif" font-size="9" fill="#5a4824">
+      <text x="5" y="96" font-style="italic">late VIP — sea view</text>
+      <text x="5" y="112">operator: R. Kostas</text>
+    </g>
+    <!-- Ruled lines right page -->
+    <g stroke="#c8b078" stroke-width="0.6">
+      <line x1="118" y1="32" x2="232" y2="32"/>
+      <line x1="118" y1="48" x2="232" y2="48"/>
+      <line x1="118" y1="64" x2="232" y2="64"/>
+      <line x1="118" y1="80" x2="232" y2="80"/>
+    </g>
+    <g font-family="sans-serif" font-size="9" fill="#3a2c14">
+      <text x="121" y="31">special req: welcome</text>
+      <text x="121" y="45">amenity, king bed,</text>
+      <text x="121" y="59">sea view (contract p2)</text>
+      <text x="121" y="77">conf#: AFG-HR-23415</text>
+    </g>
+    <!-- Pen -->
+    <g transform="translate(180,100) rotate(22)">
+      <rect width="70" height="6" fill="#1a1d20"/>
+      <rect x="60" width="10" height="6" fill="#d8b880"/>
+      <polygon points="70,0 76,3 70,6" fill="#555"/>
+    </g>
+  </g>
+
+  <!-- Passport on counter (sceneX 40 sceneY 42 → 480, 336) -->
+  <g transform="translate(360,370) rotate(-6)">
+    <!-- Burgundy cover + gold embossed inset border -->
+    <rect width="110" height="78" fill="#4a1418" stroke="#240606" stroke-width="2" rx="7"/>
+    <rect x="7" y="6" width="96" height="66" fill="none" stroke="#d8b880" stroke-width="0.8" rx="4" opacity="0.85"/>
+    <!-- Country name (top, standard passport layout) -->
+    <text x="55" y="19" font-family="Georgia,serif" font-size="6.2" fill="#d8b880" text-anchor="middle" font-weight="bold" letter-spacing="0.6">UNITED KINGDOM</text>
+    <!-- Coat of arms: crown over a quartered shield -->
+    <g fill="#d8b880" stroke="#d8b880">
+      <path d="M49 31 L51 26.5 L53.5 30 L55 25.5 L56.5 30 L59 26.5 L61 31 Z" stroke="none"/>
+      <rect x="49" y="31" width="12" height="2" stroke="none"/>
+      <path d="M48.5 35 L61.5 35 L61.5 43 Q61.5 50 55 53.5 Q48.5 50 48.5 43 Z" fill="#3a1014" stroke-width="1"/>
+      <line x1="55" y1="35" x2="55" y2="53" stroke-width="0.7"/>
+      <line x1="48.5" y1="43.5" x2="61.5" y2="43.5" stroke-width="0.7"/>
+    </g>
+    <!-- PASSPORT (foot) -->
+    <text x="55" y="69" font-family="Georgia,serif" font-size="9" fill="#d8b880" text-anchor="middle" font-weight="bold" letter-spacing="1.4">PASSPORT</text>
+  </g>
+
+  <!-- Call bell (sceneX 78 sceneY 35 → 936, 280) -->
+  <g transform="translate(880,300)">
+    <ellipse cx="60" cy="88" rx="68" ry="10" fill="#1a1d20" opacity="0.5"/>
+    <!-- Base plate -->
+    <ellipse cx="60" cy="78" rx="60" ry="12" fill="#6a5530" stroke="#3a2a10" stroke-width="1.5"/>
+    <!-- Dome -->
+    <path d="M12 78 Q12 16 60 16 Q108 16 108 78 Z" fill="#ffcf3a" stroke="#a87818" stroke-width="2"/>
+    <ellipse cx="42" cy="36" rx="16" ry="22" fill="#fff6c0" opacity="0.7"/>
+    <!-- Plunger -->
+    <rect x="56" y="4" width="8" height="14" fill="#c09030"/>
+    <circle cx="60" cy="4" r="5" fill="#a87818"/>
+    <!-- Small plate text -->
+    <text x="60" y="96" font-family="sans-serif" font-size="8" fill="#d8b880" text-anchor="middle" font-weight="bold">RING FOR NIGHT MGR</text>
+  </g>
+
+  <!-- Keycard dispenser (sceneX 68 sceneY 50 → 816, 400) -->
+  <g transform="translate(740,420)">
+    <rect width="160" height="110" fill="#1a1d20" stroke="#3a4048" stroke-width="3" rx="6"/>
+    <rect width="160" height="22" fill="#2a6fca"/>
+    <text x="80" y="16" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">KEY-CARD DISPENSER</text>
+    <!-- LED -->
+    <circle cx="22" cy="40" r="5" fill="#40ff80"/>
+    <text x="36" y="44" font-family="sans-serif" font-size="9" fill="#40ff80" font-weight="bold">READY</text>
+    <!-- Slot -->
+    <rect x="20" y="58" width="120" height="20" fill="#0a0d10" stroke="#2a6fca" stroke-width="1.5" rx="3"/>
+    <!-- Peeking card -->
+    <rect x="30" y="64" width="70" height="10" fill="#d8b880" stroke="#5a4020" stroke-width="0.6"/>
+    <rect x="32" y="66" width="12" height="6" fill="#4a3020"/>
+    <!-- Encode buttons -->
+    <g fill="#2a2d30" stroke="#4a5058" stroke-width="1">
+      <rect x="18" y="86" width="40" height="16" rx="2"/>
+      <rect x="60" y="86" width="40" height="16" rx="2"/>
+      <rect x="102" y="86" width="40" height="16" rx="2"/>
+    </g>
+    <g font-family="sans-serif" font-size="6.5" fill="#b0c4dc" text-anchor="middle">
+      <text x="38" y="96">ENCODE</text>
+      <text x="80" y="96">CANCEL</text>
+      <text x="122" y="96">RE-READ</text>
+    </g>
+  </g>
+
+  <!-- Small desk lamp (left of counter) -->
+  <g transform="translate(80,330)">
+    <rect x="18" y="60" width="24" height="20" fill="#1a1d20"/>
+    <path d="M6 60 L54 60 L46 30 L14 30 Z" fill="#3a2a10" stroke="#1a0f06" stroke-width="1.5"/>
+    <ellipse cx="30" cy="60" rx="20" ry="6" fill="#ffd880" opacity="0.7"/>
+  </g>
+
+  <!-- Guest service placard (far right) -->
+  <g transform="translate(1000,430)">
+    <rect width="140" height="70" fill="#181224" stroke="#d8b880" stroke-width="1.5" rx="4"/>
+    <text x="70" y="18" font-family="Georgia,serif" font-size="10" fill="#d8b880" text-anchor="middle" font-weight="bold">CHECK-IN PROTOCOL</text>
+    <g font-family="sans-serif" font-size="8" fill="#a89060">
+      <text x="8" y="32">1. Verify passport</text>
+      <text x="8" y="44">2. Confirm booking</text>
+      <text x="8" y="56">3. Assign room</text>
+      <text x="8" y="66">4. Encode keycard</text>
+    </g>
+  </g>
+
+  <!-- Night window (top-left): moonlit sky, reinforces the 23:15 late arrival -->
+  <g transform="translate(60,40)">
+    <!-- frame casing -->
+    <rect x="-5" y="-5" width="130" height="90" rx="3" fill="#473a59"/>
+    <rect x="-5" y="-5" width="130" height="90" rx="3" fill="none" stroke="#5a4a74" stroke-width="2"/>
+    <!-- night-sky glass + low horizon glow -->
+    <rect width="120" height="80" fill="#0a1226"/>
+    <rect y="52" width="120" height="28" fill="#15203f"/>
+    <!-- moon (soft glow + crescent) -->
+    <circle cx="92" cy="20" r="14" fill="#ffe9a8" opacity="0.12"/>
+    <circle cx="92" cy="20" r="9" fill="#f3eccf"/>
+    <circle cx="88" cy="17" r="9" fill="#0a1226"/>
+    <!-- stars -->
+    <circle cx="20" cy="14" r="1.4" fill="#ffffff"/>
+    <circle cx="44" cy="25" r="1.1" fill="#ffffff"/>
+    <circle cx="30" cy="40" r="1.2" fill="#e8eeff"/>
+    <circle cx="58" cy="12" r="1" fill="#ffffff"/>
+    <circle cx="108" cy="44" r="1.1" fill="#ffffff"/>
+    <!-- distant skyline silhouette -->
+    <g fill="#05080f">
+      <rect x="4" y="62" width="16" height="18"/>
+      <rect x="22" y="56" width="12" height="24"/>
+      <rect x="50" y="60" width="18" height="20"/>
+      <rect x="72" y="54" width="10" height="26"/>
+      <rect x="96" y="64" width="20" height="16"/>
+    </g>
+    <!-- window mullions (frame bars) -->
+    <line x1="60" y1="0" x2="60" y2="80" stroke="#473a59" stroke-width="4"/>
+    <line x1="0" y1="40" x2="120" y2="40" stroke="#473a59" stroke-width="4"/>
+    <!-- sill -->
+    <rect x="-8" y="80" width="136" height="7" rx="2" fill="#3a3048"/>
+  </g>
+</svg>

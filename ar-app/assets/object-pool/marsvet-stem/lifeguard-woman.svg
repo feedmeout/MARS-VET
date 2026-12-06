@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 360" width="160" height="360">
+  <!-- MARS object pool: lifeguard, woman (a person with a face, still) -->
+  <ellipse cx="80.0" cy="352.0" rx="46" ry="6" fill="#13202a" opacity="0.22"/>
+  <g>
+<rect x="51.1" y="198.5" width="26.4" height="143.5" rx="7.9" fill="#d33a2c" stroke="#1d2a33" stroke-opacity="0.25" stroke-width="1.5"/>
+<ellipse cx="61.3" cy="348.0" rx="18.5" ry="8.4" fill="#2c3640" stroke="#2c3740" stroke-width="1.5"/>
+<rect x="82.5" y="198.5" width="26.4" height="143.5" rx="7.9" fill="#d33a2c" stroke="#1d2a33" stroke-opacity="0.25" stroke-width="1.5"/>
+<ellipse cx="98.7" cy="348.0" rx="18.5" ry="8.4" fill="#2c3640" stroke="#2c3740" stroke-width="1.5"/>
+<path d="M40.2 113.5Q40.2 97.6 56.1 97.6H103.8Q119.8 97.6 119.8 113.5L108.6 164.4L115.0 202.5H45.0L51.4 164.4Z" fill="#f2c23a" stroke="#1d2a33" stroke-opacity="0.3" stroke-width="1.5"/>
+<path d="M70.5 98.6L83.2 142.1L89.5 98.6" stroke="#2c3740" stroke-width="1.6" fill="none"/>
+<rect x="78.0" y="142.1" width="12" height="7" rx="3" fill="#c9d1d6" stroke="#2c3740" stroke-width="1.2"/>
+<path d="M43.9 106.8L40.1 161.2L56.2 193.0" stroke="#1d2a33" stroke-opacity="0.35" stroke-width="21.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M43.9 106.8L40.1 161.2L56.2 193.0" stroke="#f2c23a" stroke-width="18.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M116.1 106.8L119.9 161.2L103.8 193.0" stroke="#1d2a33" stroke-opacity="0.35" stroke-width="21.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M116.1 106.8L119.9 161.2L103.8 193.0" stroke="#f2c23a" stroke-width="18.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="80.0" cy="174.18000000000004" r="22" fill="none" stroke="#2c3740" stroke-width="13"/><path d="M102.0 174.2A22 22 0 0 1 95.6 189.7" stroke="#d33a2c" stroke-width="10" fill="none"/><path d="M95.6 189.7A22 22 0 0 1 80.0 196.2" stroke="#ffffff" stroke-width="10" fill="none"/><path d="M80.0 196.2A22 22 0 0 1 64.4 189.7" stroke="#d33a2c" stroke-width="10" fill="none"/><path d="M64.4 189.7A22 22 0 0 1 58.0 174.2" stroke="#ffffff" stroke-width="10" fill="none"/><path d="M58.0 174.2A22 22 0 0 1 64.4 158.6" stroke="#d33a2c" stroke-width="10" fill="none"/><path d="M64.4 158.6A22 22 0 0 1 80.0 152.2" stroke="#ffffff" stroke-width="10" fill="none"/><path d="M80.0 152.2A22 22 0 0 1 95.6 158.6" stroke="#d33a2c" stroke-width="10" fill="none"/><path d="M95.6 158.6A22 22 0 0 1 102.0 174.2" stroke="#ffffff" stroke-width="10" fill="none"/>
+<circle cx="60.9" cy="196.2" r="9.2" fill="#e4b48f" stroke="#b07a56" stroke-width="1.4"/>
+<circle cx="99.1" cy="196.2" r="9.2" fill="#e4b48f" stroke="#b07a56" stroke-width="1.4"/>
+<path d="M97.4 44.9C117.5 50.9 115.0 84.8 105.4 95.6C106.6 77.5 103.0 60.6 94.5 53.3Z" fill="#b0874f"/>
+<rect x="70.5" y="72.7" width="19.1" height="27.9" fill="#e4b48f" stroke="#b07a56" stroke-width="1.2"/>
+<circle cx="56.6" cy="60.1" r="5.3" fill="#e4b48f" stroke="#b07a56" stroke-width="1.3"/>
+<circle cx="103.4" cy="60.1" r="5.3" fill="#e4b48f" stroke="#b07a56" stroke-width="1.3"/>
+<circle cx="80.0" cy="58.2" r="24.2" fill="#e4b48f" stroke="#b07a56" stroke-width="1.5"/>
+<ellipse cx="71.3" cy="59.1" rx="2.4" ry="3.3" fill="#2b211c"/>
+<circle cx="72.1" cy="58.0" r="0.8" fill="#ffffff"/>
+<path d="M69.4 56.7L67.2 55.0M68.9 58.2L66.7 57.2" stroke="#2b211c" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M67.7 53.1Q71.3 50.4 74.9 52.6" stroke="#b0874f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<circle cx="67.4" cy="66.4" r="3.1" fill="#ee8a74" opacity="0.32"/>
+<ellipse cx="88.7" cy="59.1" rx="2.4" ry="3.3" fill="#2b211c"/>
+<circle cx="89.5" cy="58.0" r="0.8" fill="#ffffff"/>
+<path d="M90.6 56.7L92.8 55.0M91.1 58.2L93.3 57.2" stroke="#2b211c" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M85.1 53.1Q88.7 50.4 92.3 52.6" stroke="#b0874f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<circle cx="92.6" cy="66.4" r="3.1" fill="#ee8a74" opacity="0.32"/>
+<path d="M79.5 61.1Q82.4 64.2 79.3 65.4" stroke="#b07a56" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<path d="M74.0 69.0Q80.0 74.1 86.0 69.0" stroke="#a8483a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<path d="M55.1 61.8C53.4 35.2 71.5 28.7 82.4 29.6C99.3 31.1 107.1 43.7 104.9 61.8C100.5 50.9 93.3 46.1 86.0 45.6C74.0 44.9 63.1 53.3 55.1 61.8Z" fill="#b0874f"/>
+<path d="M54.4 47.5C55.3 21.4 104.7 21.4 105.6 47.5Z" fill="#d33a2c" stroke="#2c3740" stroke-width="1.6"/><path d="M57.0 47.1Q80.0 54.3 103.0 47.1Q80.0 43.2 57.0 47.1Z" fill="#d33a2c" stroke="#2c3740" stroke-width="1.6"/><circle cx="80.0" cy="26.7" r="1.9" fill="#2c3740"/>
+</g>
+</svg>

@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="dash.docTitle">Live dashboard · MARS-VET</title>
+    <!-- The tab icon. Without a rel="icon" link a browser falls back to
+         requesting /favicon.ico, and hosting rewrites every unmatched path to
+         index.html — so that request returned the whole application shell with
+         a 200, which the browser then failed to parse as an image. Every page
+         load fetched a document-sized "icon" and still showed a blank tab.
+         Naming the icon explicitly stops the request being made at all. The SVG
+         is listed first for browsers that take it (it scales to any tab
+         density); the PNG is the fallback for those that do not. -->
+    <link rel="icon" type="image/svg+xml" href="../icons/icon-192.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+
+    <!-- FIRST script on the page, synchronously, before any third party.
+         With gstatic hanging rather than refusing — the ordinary school-firewall
+         behaviour — the synchronous Firebase tags below stall the parser
+         indefinitely and the page renders nothing at all. The watchdog registers a
+         timer that still fires during that stall and paints an explanation with
+         a retry. It must precede EVERY script, including a fallback written by
+         document.write, since any of them can be the one that blocks. It
+         changes no ordering and does nothing on a healthy load beyond clearing
+         its own timer. See js/boot-watchdog.js. -->
+    <script src="../js/boot-watchdog.js"></script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js" integrity="sha384-7TetnPNdXXu6qURzIEXWCwpXedGGBJSXIR5Cv0gOWTB34UD5TxPHx33PhjA6wFQ3" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
+    <!-- App Check, loaded SYNCHRONOUSLY like the other nine Firebase pages.
+         MARSVET_initAppCheck() will lazy-load the SDK if it is missing, which
+         is fine for monitoring but lets the first few requests on the page go
+         out before a token exists. Those show up as "unverified" in the
+         Console, and the rollout gate is "verified ≈ 100%" — so a page that
+         lazy-loads is a page that keeps the metric permanently short of the
+         bar we need to clear before enforcing. The dashboard was the only
+         page of the ten still missing it. -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-check-compat.js" integrity="sha384-iF93NE9DFYjJ/GJcb4h18LKfvMn3Ppl4GSSFZ8RFvwc7OtGGQSHQXbHEdO8Rknhj" crossorigin="anonymous"></script>
+
+    <!-- Chart.js 4.4.1 — vendored copy first (school networks routinely
+         block CDNs); the jsDelivr copy is only a fallback for a
+         missing/partial deploy of ../vendor/. The fallback uses
+         document.write so it stays synchronous, exactly like a plain
+         script tag. Same pattern as hub.html / analytics. -->
+    <script src="../vendor/chart.umd.min.js"></script>
+    <script>
+        if (typeof Chart === 'undefined') {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"><\/script>');
+        }
+    </script>
+
+    <!-- Dashboard styles -->
+    <!-- Webfonts, loaded so they can NEVER block the page. The dashboard used to
+         get them from an @import inside its stylesheet, which is
+         script-blocking and froze the page in readyState "loading" whenever
+         fonts.googleapis.com hung. media="print" keeps it off the critical
+         path; onload promotes it. Fallback stacks cover the case where it
+         never arrives. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&family=Roboto+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&family=Roboto+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"></noscript>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="../icons.css">
+    <!--
+        teacher attention queue. attention.css is the .attn-* surface
+        lifted out of ar-app/app-styles.css so the dashboard (which doesn't
+        link the student app's stylesheet) can style the panel mounted
+        by attention-queue.js below.
+    -->
+    <link rel="stylesheet" href="attention.css">
+    <!-- The «ΕΛ | EN» language switch of the header (../js/lang-switch.js). -->
+    <link rel="stylesheet" href="../lang-switch.css">
+</head>
+<body>
+    <!-- Research mode before anything paints, so the study controls never
+         flash up in the ordinary view (see .mv-research-only). -->
+    <script>try { if (localStorage.getItem('mvet-research-mode') === '1') document.body.classList.add('mv-research-mode'); } catch (e) { /* storage unavailable: ordinary view */ }</script>
+    <script>
+    // Switched in the hub while this page is open in a tab of its own: follow it
+    // (the key in this page's own storage namespace, so the walkthrough's
+    // demo never switches the open demo's page).
+    window.addEventListener('storage', function (e) {
+        var p = (window.MARSVET_DEMO_STORAGE && window.MARSVET_DEMO_STORAGE.prefix) || '';
+        if (e.key === p + 'mvet-research-mode') document.body.classList.toggle('mv-research-mode', e.newValue === '1');
+    });
+    </script>
+    <!-- Header. The hub opens the dashboard in the same tab (2 Dec user
+         test: a new tab left a phone teacher with no way back), so the way
+         back is a link that names the class and lands on its Session tab;
+         dashboard.js fills in the class name (_renderHeaderContext). -->
+    <header class="dashboard-header">
+        <div class="header-left">
+            <a class="back-link" id="back-link" href="../hub.html#class-session"
+               onclick="Dashboard.rememberClassForHub()">
+                <span class="micon micon-arrow-left" aria-hidden="true"></span>
+                <span id="back-link-text" data-i18n="dash.back.myClasses">Back to My Classes</span>
+            </a>
+            <div class="header-title">
+                <h1 data-i18n="dash.title">Live dashboard</h1>
+                <div class="connection-status" id="connection-status">
+                    <span class="status-dot offline"></span>
+                    <span class="status-text" data-i18n="dash.conn.connecting">Connecting...</span>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            <!-- Class session code: the hub's MARS-XXXX classSessions code
+                 students join with (one session model — see dashboard.js) -->
+            <div class="session-code-display" id="session-code-display" style="display: none;">
+                <span class="session-code-label" data-i18n="dash.code.label">Session Code:</span>
+                <span class="session-code" id="session-code-value">------</span>
+                <span class="session-status" id="session-status-badge" data-i18n="dash.status.active">Active</span>
+            </div>
+
+            <!-- Elapsed time of the live class session; em-dash when none -->
+            <div class="session-info">
+                <span id="session-time">—</span>
+                <span class="session-label" data-i18n="dash.time.label">Session Time</span>
+            </div>
+
+            <!-- Session Control Buttons. Every one keeps its words on a phone
+                 (the user test found four unnamed icons there, and a red lock
+                 louder than anything else); the accessible name starts with
+                 the visible word. Lock is not styled as a danger: it can be
+                 undone. End can not, and its confirmation says so. -->
+            <button class="btn btn-success" id="start-session-btn" onclick="Dashboard.startNewSession()">
+                <span class="btn-icon"><span class="micon micon-play" aria-hidden="true"></span></span> <span class="btn-label" data-i18n="dash.btn.start">Start session</span>
+            </button>
+            <button class="btn btn-light" id="lock-session-btn" onclick="Dashboard.lockCurrentSession()" style="display: none;" aria-label="Lock the session" title="Pause submissions. You can unlock." data-i18n-aria-label="dash.btn.lock.aria" data-i18n-title="dash.btn.lock.title">
+                <span class="btn-icon"><span class="micon micon-lock" aria-hidden="true"></span></span> <span class="btn-label" data-i18n="dash.btn.lock">Lock</span>
+            </button>
+            <button class="btn btn-success" id="unlock-session-btn" onclick="Dashboard.unlockCurrentSession()" style="display: none;" aria-label="Unlock the session" data-i18n-aria-label="dash.btn.unlock.aria">
+                <span class="btn-icon"><span class="micon micon-lock-open" aria-hidden="true"></span></span> <span class="btn-label" data-i18n="dash.btn.unlock">Unlock</span>
+            </button>
+            <button class="btn btn-light" id="end-session-btn" onclick="Dashboard.endCurrentSession()" style="display: none;" aria-label="End the session" title="Finish the session for everyone" data-i18n-aria-label="dash.btn.end.aria" data-i18n-title="dash.btn.end.title">
+                <span class="btn-icon"><span class="micon micon-flag" aria-hidden="true"></span></span> <span class="btn-label" data-i18n="dash.btn.end">End</span>
+            </button>
+
+            <!-- "Pause All" removed: it wrote a pause flag no student
+                 device has ever read, so the class kept working while the
+                 teacher believed it was frozen. See dashboard.js for what
+                 restoring it would require. -->
+            <button class="btn btn-primary" id="broadcast-btn" onclick="Dashboard.broadcastMessage()" aria-label="Message all teams" data-i18n-aria-label="dash.btn.broadcast.aria">
+                <span class="btn-icon"><span class="micon micon-megaphone" aria-hidden="true"></span></span> <span class="btn-label" data-i18n="dash.btn.broadcast">Message all</span>
+            </button>
+            <button class="btn btn-light" id="export-btn" onclick="Dashboard.exportSession()" aria-label="Export the session data" data-i18n-aria-label="dash.btn.export.aria">
+                <span class="btn-icon"><span class="micon micon-download" aria-hidden="true"></span></span> <span class="btn-label" data-i18n="dash.btn.export">Export</span>
+            </button>
+            <!-- Paper 3: "Research exports and observer-coding entry points
+                 sit in a dedicated research-export panel of the same
+                 dashboard." The panel lives on the analytics dashboard; the
+                 link opens it there (#research-export) in a new tab, so the
+                 live view stays open. The Export button beside it saves the
+                 live session's own snapshot, not the research tables. -->
+            <span class="mv-research-only" style="display: contents;">
+            <a class="btn btn-light" id="research-export-link" href="../analytics/teacher-dashboard.html#research-export"
+               target="_blank" rel="noopener" style="text-decoration: none;"
+               title="Research tables and the paper arm's observer coding: opens the Research Export panel of the analytics dashboard"
+               data-i18n-title="dash.btn.researchExport.title">
+                <span class="btn-icon"><span class="micon micon-chart-column" aria-hidden="true"></span></span> <span class="btn-label" data-i18n="dash.btn.researchExport">Research export</span>
+            </a>
+            </span>
+            <!-- The language switch «ΕΛ | EN», the same as the hub's: the choice
+                 holds on every teacher page (js/i18n-core.js). -->
+            <div class="mv-lang-switch mv-lang-switch--dark" role="group" aria-label="Language"><button type="button" class="mv-lang-opt" data-lang="el" lang="el" aria-label="Ελληνικά" aria-pressed="false" onclick="window.MarsI18n && window.MarsI18n.choose('el')">ΕΛ</button><button type="button" class="mv-lang-opt" data-lang="en" lang="en" aria-label="English" aria-pressed="true" onclick="window.MarsI18n && window.MarsI18n.choose('en')">EN</button></div>
+        </div>
+    </header>
+
+    <!-- Alert Bar -->
+    <div class="alert-bar" id="alert-bar">
+        <div class="alert-bar-inner" id="alert-bar-inner">
+            <!-- Alerts will be dynamically inserted here -->
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <!-- After End: what happened and where to go next, instead of an
+             empty page (dashboard.js _showEndSummary). Hidden until a
+             session ends while the page is open. -->
+        <section class="end-summary" id="end-summary" hidden aria-labelledby="end-summary-title">
+            <div class="end-summary-icon"><span class="micon micon-check" aria-hidden="true"></span></div>
+            <div class="end-summary-body">
+                <h2 id="end-summary-title" tabindex="-1" data-i18n="dash.end.title">Session ended</h2>
+                <p class="end-summary-facts" id="end-summary-facts"></p>
+                <div class="end-summary-actions">
+                    <a class="btn btn-primary" id="end-open-grading" href="../hub.html#class-grading"
+                       onclick="Dashboard.rememberClassForHub()" data-i18n="dash.end.openGrading">Open grading</a>
+                    <a class="btn btn-secondary" id="end-new-session" href="../hub.html#class-session"
+                       onclick="Dashboard.rememberClassForHub()" data-i18n="dash.end.newSession">Start a new session</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- KPI Summary Row -->
+        <section class="kpi-row" aria-label="Class at a glance" data-i18n-aria-label="dash.kpi.aria">
+            <div class="kpi-card highlight">
+                <div class="kpi-icon"><span class="micon micon-users" aria-hidden="true"></span></div>
+                <div class="kpi-content">
+                    <div class="kpi-value" id="kpi-active-groups">0</div>
+                    <div class="kpi-label" data-i18n="dash.kpi.activeTeams">Active Teams</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><span class="micon micon-map-pin" aria-hidden="true"></span></div>
+                <div class="kpi-content">
+                    <div class="kpi-value" id="kpi-avg-progress">0%</div>
+                    <div class="kpi-label" data-i18n="dash.kpi.avgProgress">Avg Progress</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><span class="micon micon-handshake" aria-hidden="true"></span></div>
+                <div class="kpi-content">
+                    <div class="kpi-value" id="kpi-collab-score">0</div>
+                    <div class="kpi-label" data-i18n="dash.kpi.avgCollab">Avg Collaboration</div>
+                </div>
+            </div>
+            <!-- A button: the count says how many teams need help, and a tap
+                 takes the teacher to them (the "Needs attention" list). -->
+            <div class="kpi-card warning kpi-link" id="kpi-alerts-card" role="button" tabindex="0"
+                 onkeydown="Dashboard._activateOnKey(event, this)"
+                 onclick="Dashboard.showNeedsAttention()">
+                <div class="kpi-icon"><span class="micon micon-triangle-alert" aria-hidden="true"></span></div>
+                <div class="kpi-content">
+                    <!-- Mirrors the "Needs attention" queue's live card count
+                         (dashboard.js updateKPIs) so the two never disagree -->
+                    <div class="kpi-value" id="kpi-alerts">0</div>
+                    <div class="kpi-label" data-i18n="dash.kpi.needsAttention">Needs Attention</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Grid Layout -->
+        <div class="main-grid">
+            <!-- Left Column: Groups Overview -->
+            <section class="groups-section">
+                <div class="section-header">
+                    <h2 data-i18n="dash.teams.title">Teams Overview</h2>
+                    <div class="section-actions">
+                        <select id="group-filter" aria-label="Show teams" data-i18n-aria-label="dash.teams.filter.aria" onchange="Dashboard.filterGroups(this.value)">
+                            <option value="all" data-i18n="dash.teams.filter.all">All Teams</option>
+                            <option value="active" data-i18n="dash.teams.filter.active">Active Only</option>
+                            <option value="struggling" data-i18n="dash.teams.filter.struggling">Struggling</option>
+                            <option value="completed" data-i18n="dash.teams.filter.completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="groups-grid" id="groups-grid">
+                    <!-- Group cards will be dynamically inserted here -->
+                    <div class="empty-state">
+                        <div class="empty-icon"><span class="micon micon-radio" aria-hidden="true"></span></div>
+                        <div class="empty-title" data-i18n="dash.teams.waitingTitle">Waiting for teams</div>
+                        <div class="empty-text" data-i18n="dash.teams.waitingText">Teams appear here when students join the session.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Details & Controls -->
+            <aside class="details-section" aria-label="Needs attention and the chosen team" data-i18n-aria-label="dash.aside.aria">
+                <!--
+                    teacher attention queue (right rail).
+                    Mounted by dashboard.js#init via window.AttentionQueue.
+                    Sits above the existing detail cards so "who needs
+                    help right now?" is the first thing the teacher sees.
+                -->
+                <aside class="hub-aside">
+                    <div class="attn-panel" id="attn-panel" aria-label="Needs attention" data-i18n-aria-label="dash.attn.aria" tabindex="-1"></div>
+                </aside>
+
+                <!-- The chosen team: its details, what the teacher can send it,
+                     and its figures. On a wide screen the three cards sit in
+                     this column; narrower than 1200 px they open as a sheet
+                     over the page, titled with the team's name, when a team
+                     is tapped (dashboard.js _openTeamSheet), so a hint is one
+                     tap from the team list instead of several screens down. -->
+                <div class="team-panel-backdrop" id="team-panel-backdrop" hidden onclick="Dashboard.closeTeamSheet()"></div>
+                <section class="team-panel" id="team-panel" aria-labelledby="team-panel-title" data-chosen="none">
+                    <div class="team-panel-head">
+                        <span class="group-dot" id="team-panel-dot" aria-hidden="true"></span>
+                        <h2 id="team-panel-title" tabindex="-1" data-i18n="dash.panel.team">Team</h2>
+                        <span class="group-status" id="team-panel-status"></span>
+                        <button type="button" class="team-panel-close" id="team-panel-close" onclick="Dashboard.closeTeamSheet()">
+                            <span class="micon micon-x" aria-hidden="true"></span> <span data-i18n="dash.panel.close">Close</span>
+                        </button>
+                    </div>
+
+                    <!-- Selected Group Details -->
+                    <div class="detail-card team-details" id="group-details-card">
+                        <div class="detail-header">
+                            <h3 data-i18n="dash.details.title">Team details</h3>
+                            <span class="detail-badge" id="selected-group-name" data-i18n="dash.details.none">None chosen</span>
+                        </div>
+                        <div class="detail-body" id="group-details-body">
+                            <div class="empty-state small">
+                                <div class="empty-text" data-i18n="dash.details.choose">Choose a team to see how it is doing and to send it a hint or a message.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Intervention Controls: what the teacher sends to the
+                         chosen team. Each quick action shows the words it
+                         sends before it is pressed (dashboard.js
+                         _renderTeamActions), and every send ends in a toast
+                         naming the team, with the button resting for two
+                         seconds so one tap cannot send twice. -->
+                    <div class="detail-card team-actions" id="team-actions-card">
+                        <div class="detail-header">
+                            <h3 id="actions-title" data-i18n="dash.actions.title">Send to a team</h3>
+                        </div>
+                        <div class="detail-body">
+                            <p class="actions-hint" id="actions-hint" data-i18n="dash.actions.chooseFirst">Choose a team first: select one in the Teams list.</p>
+                            <div class="intervention-section">
+                                <div class="section-caption" data-i18n="dash.actions.quick" id="quick-actions-caption">Quick Actions</div>
+                                <div class="quick-actions" role="group" aria-labelledby="quick-actions-caption">
+                                    <button type="button" class="action-btn" id="hint-btn" onclick="Dashboard.sendHint()">
+                                        <span class="action-head"><span class="micon micon-lightbulb" aria-hidden="true"></span> <span class="btn-text" data-i18n="dash.actions.hint">Send Hint</span></span>
+                                        <span class="action-preview" id="hint-preview"></span>
+                                    </button>
+                                    <!-- "Extend Time" removed. Its whole
+                                         implementation was a hints message telling
+                                         the team their time had been extended; no
+                                         writer anywhere increases durationMs or
+                                         autoLockAfterMinutes, and no extend path
+                                         exists in the hub either. So a teacher tapped
+                                         it and moved on believing that team had
+                                         longer, the team read "Ο/Η εκπαιδευτικός σας
+                                         έδωσε επιπλέον χρόνο" and slowed down as
+                                         instructed, and both were auto-submitted and
+                                         locked at the original deadline mid-sentence.
+                                         The real lever is the auto-lock duration
+                                         chosen when the session is started. -->
+                                    <button type="button" class="action-btn" id="encourage-btn" onclick="Dashboard.sendEncouragement()">
+                                        <span class="action-head"><span class="micon micon-star" aria-hidden="true"></span> <span class="btn-text" data-i18n="dash.actions.encourage">Encourage</span></span>
+                                        <span class="action-preview" id="encourage-preview"></span>
+                                    </button>
+                                    <button type="button" class="action-btn warning" id="attention-btn" onclick="Dashboard.requestAttention()">
+                                        <span class="action-head"><span class="micon micon-bell" aria-hidden="true"></span> <span class="btn-text" data-i18n="dash.actions.attention">Get Attention</span></span>
+                                        <span class="action-preview" id="attention-preview"></span>
+                                    </button>
+                                    <!-- Opens #group-message-modal (the Greek preset
+                                         messages below); nothing else reaches it. -->
+                                    <button type="button" class="action-btn" id="quick-message-btn" onclick="Dashboard.openGroupMessageModal()">
+                                        <span class="action-head"><span class="micon micon-message-circle" aria-hidden="true"></span> <span class="btn-text" data-i18n="dash.actions.quickMessage">Quick Message</span></span>
+                                        <span class="action-preview" data-i18n="dash.actions.quickMessagePreview">Choose a ready-made message</span>
+                                    </button>
+                                </div>
+                                <p class="actions-note" data-i18n="dash.actions.note">Students with the app in Greek get the Greek wording.</p>
+                            </div>
+
+                            <div class="intervention-section">
+                                <label for="group-message" id="group-message-label" data-i18n="dash.message.label">Message to the team</label>
+                                <div class="message-input-group">
+                                    <textarea id="group-message" placeholder="Type your message..." data-i18n-placeholder="dash.message.placeholder"></textarea>
+                                    <button id="group-send-btn" class="btn btn-primary" onclick="Dashboard.sendGroupMessage()" data-i18n="dash.message.send">Send</button>
+                                </div>
+                            </div>
+
+                            <!-- No level is lit until the teacher sets one for
+                                 the chosen team on the page: the lit HIGH the
+                                 page used to open with described nothing (a
+                                 week-4 class read "HIGH" beside "Weeks 4-6:
+                                 LOW"). dashboard.js remembers the level set per
+                                 team (_scaffoldSet). -->
+                            <div class="intervention-section">
+                                <div class="section-caption" id="scaffold-caption" data-i18n="dash.scaffold.caption">Scaffolding Level (Weeks 1–3: HIGH, Weeks 4–6: LOW)</div>
+                                <div class="scaffold-buttons" id="scaffold-buttons" role="group" aria-labelledby="scaffold-caption">
+                                    <button type="button" class="scaffold-btn" data-level="high" onclick="Dashboard.setScaffolding('high')">
+                                        <span style="color:#0D5DC1" aria-hidden="true">●</span> <span data-i18n="dash.scaffold.high">HIGH (Full Support)</span>
+                                    </button>
+                                    <button type="button" class="scaffold-btn" data-level="low" onclick="Dashboard.setScaffolding('low')">
+                                        <span style="color:#1F7A4D" aria-hidden="true">●</span> <span data-i18n="dash.scaffold.low">LOW (Minimal Support)</span>
+                                    </button>
+                                </div>
+                                <div class="scaffold-info" data-i18n="dash.scaffold.note">
+                                    Note: Scaffolding is automatically set based on week number
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collaboration Analytics (the chosen team's figures;
+                         hidden until a team is chosen, when the doughnut
+                         would only show its placeholder split) -->
+                    <div class="detail-card team-analytics" id="team-analytics-card">
+                        <div class="detail-header">
+                            <h3 data-i18n="dash.analytics.title">Collaboration Analytics</h3>
+                        </div>
+                        <div class="detail-body">
+                            <div class="analytics-chart-container">
+                                <canvas id="speaking-distribution-chart" role="img" aria-label="Contributions by role" data-i18n-aria-label="dash.analytics.chart"></canvas>
+                            </div>
+                            <!-- Per-selected-group stats, updated by
+                                 Dashboard.updateCollaborationChart -->
+                            <div class="analytics-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label" data-i18n="dash.analytics.turns">Turn Balance</span>
+                                    <div class="stat-bar">
+                                        <div class="stat-fill" id="turn-balance-bar" style="width: 0%"></div>
+                                    </div>
+                                    <span class="stat-value" id="turn-balance-value">0%</span>
+                                </div>
+                                <!-- Interdependence score from the group's session
+                                     docs: how much role-exclusive info the team
+                                     integrated -->
+                                <div class="stat-item">
+                                    <span class="stat-label" data-i18n="dash.analytics.integration">Info Integration</span>
+                                    <div class="stat-bar">
+                                        <div class="stat-fill success" id="info-integration-bar" style="width: 0%"></div>
+                                    </div>
+                                    <span class="stat-value" id="info-integration-value">0%</span>
+                                </div>
+                                <!-- The qualifier is not decoration. The
+                                     two stats count from the moment the dashboard was
+                                     opened (plus whatever the initial 100-event
+                                     backfill carried); they are not lesson totals,
+                                     and a teacher comparing two teams needs to
+                                     know both figures start at the same arbitrary
+                                     moment. Visible text rather than a title=
+                                     tooltip, which never surfaces on a tablet. -->
+                                <div class="stat-item">
+                                    <span class="stat-label"><span data-i18n="dash.analytics.words">Words Submitted</span>
+                                        <span class="stat-qualifier" data-i18n="dash.analytics.sinceOpening">since opening</span></span>
+                                    <span class="stat-value" id="word-count-value">0</span>
+                                </div>
+                                <!-- Hints Used counts both halves of "a hint
+                                     reached the team": the hints the teacher
+                                     sent from the page (Send hint, and the
+                                     Needs attention list's Send hint) and the
+                                     help the team opened itself (hint_usage).
+                                     The line under it says which is which; the
+                                     user test read "0" after two hints sent. -->
+                                <div class="stat-item">
+                                    <span class="stat-label"><span data-i18n="dash.analytics.hints">Hints Used</span>
+                                        <span class="stat-qualifier" data-i18n="dash.analytics.sinceOpening">since opening</span></span>
+                                    <span class="stat-value" id="hints-used-value">0</span>
+                                </div>
+                                <p class="stat-note" id="hints-used-note">0 sent by you · 0 opened by the team</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+
+        <!-- Bottom Section: Spatial View & Activity Feed -->
+        <div class="bottom-grid">
+            <!-- Spatial Visualization -->
+            <section class="spatial-section">
+                <div class="section-header">
+                    <h2 data-i18n="dash.map.title">Spatial Overview</h2>
+                    <div class="section-actions">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="show-trails" onchange="Dashboard.toggleTrails(this.checked)">
+                            <span data-i18n="dash.map.trails">Show movement trails</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="spatial-container" id="spatial-container">
+                    <div class="spatial-map" id="spatial-map">
+                        <!-- Station markers, rendered by
+                             Dashboard.renderSpatialMarkers from the ACTIVE
+                             scenario's location names (generic "Station N"
+                             labels when no scenario is resolvable) -->
+                        <div id="spatial-markers"></div>
+                        <!-- Group positions will be overlaid dynamically -->
+                        <div class="group-positions" id="group-positions"></div>
+                    </div>
+                    <!-- The teams on the map by name, in their colours
+                         (dashboard.js renderSpatialLegend); "Team slot 1-4"
+                         made the teacher match colours to names by hand. -->
+                    <div class="spatial-legend" id="spatial-legend">
+                        <div class="legend-item legend-empty" data-i18n="dash.map.noTeams">No teams yet</div>
+                    </div>
+                    <p class="spatial-help" data-i18n="dash.map.help">
+                        Each dot is a team, at the station it reported last. Select a dot to see the team.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Activity Feed -->
+            <section class="activity-section">
+                <div class="section-header">
+                    <h2 data-i18n="dash.feed.title">Live Activity Feed</h2>
+                    <div class="section-actions">
+                        <select id="activity-filter" aria-label="Show events" data-i18n-aria-label="dash.feed.filter.aria" onchange="Dashboard.filterActivity(this.value)">
+                            <option value="all" data-i18n="dash.feed.filter.all">All Events</option>
+                            <option value="alerts" data-i18n="dash.feed.filter.alerts">Alerts Only</option>
+                            <option value="progress" data-i18n="dash.feed.filter.progress">Progress Only</option>
+                            <option value="collaboration" data-i18n="dash.feed.filter.collab">Collaboration Only</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Its own scroll box, so it takes keyboard focus (axe:
+                     scrollable-region-focusable). Not a live region: a
+                     screen reader announcing every event would drown the
+                     page. -->
+                <div class="activity-feed" id="activity-feed" tabindex="0" role="region" aria-label="Live activity feed" data-i18n-aria-label="dash.feed.aria">
+                    <div class="empty-state small">
+                        <div class="empty-text" data-i18n="dash.feed.empty">Activity appears here as it happens.</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Broadcast Modal -->
+    <div class="modal" id="broadcast-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-i18n="dash.broadcast.title">Message all teams</h3>
+                <button class="modal-close" aria-label="Close" data-i18n-aria-label="dash.modal.close" onclick="Dashboard.closeModal('broadcast-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="broadcast-type" data-i18n="dash.broadcast.type">Message Type</label>
+                    <select id="broadcast-type">
+                        <option value="info" data-i18n="dash.broadcast.type.info">Information</option>
+                        <option value="warning" data-i18n="dash.broadcast.type.warning">Warning</option>
+                        <option value="instruction" data-i18n="dash.broadcast.type.instruction">Instruction</option>
+                        <option value="encouragement" data-i18n="dash.broadcast.type.encouragement">Encouragement</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="broadcast-message" data-i18n="dash.broadcast.message">Message</label>
+                    <textarea id="broadcast-message" rows="4" placeholder="Enter your message..." data-i18n-placeholder="dash.broadcast.placeholder"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="broadcast-sound">
+                        <span data-i18n="dash.broadcast.sound">Play alert sound on devices</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <!-- btn-secondary, not btn-light: btn-light is the header's
+                     white-on-dark style, and in the white footer it made
+                     Cancel white on white (user test, 2 Dec). -->
+                <button class="btn btn-secondary" onclick="Dashboard.closeModal('broadcast-modal')" data-i18n="dash.modal.cancel">Cancel</button>
+                <button id="broadcast-send-btn" class="btn btn-primary" onclick="Dashboard.sendBroadcast()" data-i18n="dash.broadcast.sendAll">Send to all teams</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Group Message Modal -->
+    <div class="modal" id="group-message-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><span data-i18n="dash.gm.title">Send Message to</span> <span id="modal-group-name" translate="no">Team</span></h3>
+                <button class="modal-close" aria-label="Close" data-i18n-aria-label="dash.modal.close" onclick="Dashboard.closeModal('group-message-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Preset texts are GREEK (the recipients are Greek-first
+                     students; the raw string is rendered on their device) and
+                     condition-neutral — "share your role-specific info" only
+                     exists in the asymmetric arm. The button labels are the
+                     teacher's, in the page's language (data-i18n); the Greek
+                     text sent is the same in both. -->
+                <div class="quick-messages">
+                    <button class="quick-message-btn" onclick="Dashboard.selectQuickMessage('Εξαιρετική ομαδική δουλειά! Συνεχίστε έτσι!')">
+                        <span data-i18n="dash.gm.q.teamwork">Great teamwork!</span>
+                    </button>
+                    <button class="quick-message-btn" onclick="Dashboard.selectQuickMessage('Συζητήστε μεταξύ σας τι βρήκε ο καθένας πριν συνεχίσετε.')">
+                        <span data-i18n="dash.gm.q.discuss">Discuss findings reminder</span>
+                    </button>
+                    <button class="quick-message-btn" onclick="Dashboard.selectQuickMessage('Με την ησυχία σας — συζητήστε πριν προχωρήσετε.')">
+                        <span data-i18n="dash.gm.q.time">⏰ Take your time</span>
+                    </button>
+                    <button class="quick-message-btn" onclick="Dashboard.selectQuickMessage('Κοιτάξτε ξανά τη σκηνή για στοιχεία που ίσως σας ξέφυγαν.')">
+                        <span data-i18n="dash.gm.q.scene">Look at the scene again</span>
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label for="modal-group-message" data-i18n="dash.gm.custom">Custom Message</label>
+                    <textarea id="modal-group-message" rows="3" placeholder="Or type a custom message..." data-i18n-placeholder="dash.gm.placeholder"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="Dashboard.closeModal('group-message-modal')" data-i18n="dash.modal.cancel">Cancel</button>
+                <button id="modal-group-send-btn" class="btn btn-primary" onclick="Dashboard.sendModalGroupMessage()" data-i18n="dash.gm.send">Send Message</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Details Modal -->
+    <div class="modal" id="alert-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-i18n="dash.alert.details">Alert Details</h3>
+                <button class="modal-close" aria-label="Close" data-i18n-aria-label="dash.modal.close" onclick="Dashboard.closeModal('alert-modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="alert-modal-body">
+                <!-- Alert details will be inserted here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="Dashboard.dismissAlert()" data-i18n="dash.alert.dismiss">Dismiss</button>
+                <button class="btn btn-primary" onclick="Dashboard.resolveAlert()" data-i18n="dash.alert.resolve">Mark Resolved</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- What a teacher action did, said where the teacher is looking
+         (dashboard.js _toast): "Hint sent to Team D", or why it was not
+         sent. The two regions are in the page from the start, so a screen
+         reader announces each message as it is written; a failure uses the
+         assertive one. -->
+    <div class="dash-toast" id="dash-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="dash-toast dash-toast-error" id="dash-toast-alert" role="alert" aria-atomic="true"></div>
+
+    <!-- Scripts -->
+    <script src="../firebase-config.js"></script>
+    <script src="../js/ui-dialogs.js"></script>
+    <script src="../js/error-reporting.js"></script>
+    <script src="../js/research-config.js"></script>
+    <!-- The canonical set of "a student took a turn" event types, the
+         same one the research export and the leaderboard read. The
+         collaboration doughnut counts turns now rather than members present,
+         and it must count the SAME turns the exported number will, or the
+         teacher's live impression and the published figure disagree. -->
+    <script src="../js/contribution-types.js"></script>
+    <!-- "Collaboration dropping", one rule for the per-team alert and the
+         attention rail's collab-dropping card. After the turn canon it reads. -->
+    <script src="../js/collab-trend.js"></script>
+    <script src="../js/pseudonymised-ids.js"></script>
+    <!-- Shared class → spec-id resolver (AppState.getClassSpecId). Must be
+         present before attention-queue.js evaluates: the queue delegates
+         its class resolution to it. -->
+    <script src="../js/app-state.js"></script>
+    <!-- attention-queue.js resolves team membership through
+         window.TeamManager (getTeams); without the team-manager.js include
+         the guard `if (!window.TeamManager) return []` silently disabled every
+         team-derived attention signal on the dashboard. -->
+    <script src="../js/team-manager.js"></script>
+    <!-- Scenario catalogue (same split files hub.html/index.html load):
+         used to resolve the class's week scenario for one-click session
+         start and to label the Spatial Overview stations. Deferred so the
+         2 MB catalogue doesn't block first paint; deferred scripts finish
+         before the DOMContentLoaded Dashboard.init() below. -->
+    <script src="../scenarios-shared.js" defer></script>
+    <script src="../scenarios-hvac.js" defer></script>
+    <script src="../scenarios-tourism.js" defer></script>
+    <script src="../analytics/erasure-filter.js"></script>
+    <!-- The teacher language layer (MarsI18n), the «ΕΛ | EN» switch, and
+         this page's table on the layer: the choice holds on every teacher
+         page (docs/architecture/10-i18n-content.md). -->
+    <script src="../js/lang-switch.js"></script>
+    <script src="../js/i18n-core.js"></script>
+    <script src="dashboard-i18n.js"></script>
+    <script src="dashboard.js"></script>
+
+    <!-- teacher attention queue. Lucide provides the per-signal icons
+         referenced by data-lucide; attention-queue.js exposes
+         window.AttentionQueue and is mounted by dashboard.js once
+         Dashboard.init() completes. Vendored Lucide first (school
+         networks routinely block CDNs); unpkg is only a fallback for a
+         missing/partial deploy of ../vendor/ — document.write keeps the
+         fallback synchronous, exactly like hub.html. -->
+    <script src="../vendor/lucide.min.js"></script>
+    <script>
+        if (!window.lucide) {
+            document.write('<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" integrity="sha384-hJnF5AwidE18GSWTAGHv3ByzzvfNZ1Tcx5y1UUV3WkauuMCEzBJBMSwSt/PUPXnM" crossorigin="anonymous"><\/script>');
+        }
+    </script>
+    <script src="attention-queue.js" defer></script>
+
+    <script>
+        // Initialize dashboard when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            Dashboard.init();
+        });
+    </script>
+</body>
+</html>

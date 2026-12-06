@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 240" width="280" height="240">
+  <!-- MARS object pool: balance (the beam tips) -->
+  <defs>
+    <linearGradient id="bl-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+  </defs>
+  <ellipse cx="140" cy="232" rx="64" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="88" y="212" width="104" height="18" rx="5" fill="#3d4a54" stroke="#2c3740" stroke-width="2"/>
+  <rect x="134" y="62" width="12" height="152" fill="url(#bl-steel)" stroke="#2c3740" stroke-width="1.5"/>
+  <g class="mv-part"><path d="M48 66L20 150M48 66L76 150" stroke="#59656e" stroke-width="2"/><path d="M16 150Q48 174 80 150Z" fill="#d5dde2" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/><path d="M232 66L204 150M232 66L260 150" stroke="#59656e" stroke-width="2"/><path d="M200 150Q232 174 264 150Z" fill="#d5dde2" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/><rect x="36" y="54" width="208" height="12" rx="6" fill="#59656e" stroke="#2c3740" stroke-width="2"/><rect x="214" y="132" width="14" height="16" rx="2" fill="#c8a13a" stroke="#2c3740" stroke-width="1.5"/><rect x="232" y="136" width="12" height="12" rx="2" fill="#c8a13a" stroke="#2c3740" stroke-width="1.5"/><circle cx="140" cy="60" r="9" fill="#c8a13a" stroke="#2c3740" stroke-width="2"/></g>
+</svg>

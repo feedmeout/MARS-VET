@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220">
+  <!-- MARS object pool: molecule model, methanol (it turns) -->
+  <defs>
+    <radialGradient id="mo2-c" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#6f7c86"/><stop offset="1" stop-color="#2c3740"/></radialGradient>
+    <radialGradient id="mo2-h" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d1d6"/></radialGradient>
+    <radialGradient id="mo2-o" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#ff7a6b"/><stop offset="1" stop-color="#b8261c"/></radialGradient>
+  </defs>
+  <g class="mv-part"><circle cx="110" cy="110" r="100" fill="none"/><path d="M96 116L52 84M96 116L58 156M96 116L98 168M96 116L156 94M156 94L192 118" stroke="#2c3740" stroke-width="11" stroke-linecap="round"/><path d="M96 116L52 84M96 116L58 156M96 116L98 168M96 116L156 94M156 94L192 118" stroke="#aeb8bf" stroke-width="7" stroke-linecap="round"/><circle cx="52" cy="84" r="15" fill="url(#mo2-h)" stroke="#2c3740" stroke-width="2"/><circle cx="58" cy="156" r="15" fill="url(#mo2-h)" stroke="#2c3740" stroke-width="2"/><circle cx="98" cy="168" r="15" fill="url(#mo2-h)" stroke="#2c3740" stroke-width="2"/><circle cx="192" cy="118" r="15" fill="url(#mo2-h)" stroke="#2c3740" stroke-width="2"/><circle cx="156" cy="94" r="22" fill="url(#mo2-o)" stroke="#2c3740" stroke-width="2"/><circle cx="96" cy="116" r="25" fill="url(#mo2-c)" stroke="#2c3740" stroke-width="2"/></g>
+</svg>

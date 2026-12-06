@@ -1,0 +1,165 @@
+{
+  "$schema": "MARS-VET teacher attention-queue signal taxonomy",
+  "$version": 2,
+  "$how-to-use": [
+    "Each signal here is a class of attention the queue can surface.",
+    "The teacher hub computes these continuously from the existing Firestore state (session-timer, app-state, team-manager, session-lock, error-reporting modules).",
+    "When a signal evaluates true for a (team, student, scenario), emit an .attn-card with the matching `signal` slug.",
+    "Signals are scoped to the teacher's CURRENT class session: never for an ended session, and never once a session is past its scheduled window and has produced no student activity for 2 hours (abandoned sessions go quiet instead of alerting the next morning).",
+    "Progress signals (not-joined, team-stuck, idle-writer, collab-dropping) fire only while the session is ACTIVE — a LOCKED session cannot advance by design, and `not-unlocked` owns that condition.",
+    "Each card is auto-dismissed when the underlying condition clears — e.g. the student joins, the team does something in the app again, the recorder starts typing again.",
+    "Manual dismiss (the card's × or the footer Clear all) hides the card for the rest of that session, persisted per teacher so it survives a reload.",
+    "Display order: priority high → med → low, then most-recent first."
+  ],
+
+  "signals": {
+    "not-joined": {
+      "priority": "high",
+      "icon": "user-plus",
+      "headline": {
+        "en": "hasn't joined the session yet",
+        "el": "δεν έχει μπει ακόμη στο μάθημα"
+      },
+      "detail": {
+        "en": "Class began {minutes} minutes ago. The team is set up but has an empty slot.",
+        "el": "Έχουν περάσει {minutes} λεπτά από την έναρξη. Η ομάδα είναι έτοιμη αλλά αυτή η θέση είναι κενή."
+      },
+      "actions": [
+        { "id": "send-code-again", "kind": "primary", "label": { "en": "Show class code", "el": "Εμφάνιση κωδικού" } },
+        { "id": "reassign-role",   "kind": "ghost",   "label": { "en": "Reassign role", "el": "Αλλαγή ρόλων" } }
+      ],
+      "trigger": "session ACTIVE + 8 min, role-slot unfilled"
+    },
+
+    "team-stuck": {
+      "priority": "med",
+      "icon": "map-pin",
+      "headline": {
+        "en": "may be stuck",
+        "el": "ίσως έχει κολλήσει"
+      },
+      "detail": {
+        "en": "Nothing from the team for {minutes} minutes: no clue opened, nothing shared, no writing. They may need help.",
+        "el": "Καμία κίνηση της ομάδας εδώ και {minutes} λεπτά: κανένα στοιχείο, καμία κοινοποίηση, καθόλου γράψιμο. Ίσως χρειάζονται βοήθεια."
+      },
+      "actions": [
+        { "id": "send-hint",      "kind": "primary", "label": { "en": "Send hint", "el": "Αποστολή υπόδειξης" } }
+      ],
+      "trigger": "session ACTIVE, nothing from the team since the start (any event, draft change, help request or report) for 5 min, or 10 min from the start for a team that has done nothing; suppressed for teams with empty slots that have done nothing (not-joined owns those)"
+    },
+
+    "idle-writer": {
+      "priority": "med",
+      "icon": "pen-line",
+      "headline": {
+        "en": "no writing activity",
+        "el": "δεν γράφει"
+      },
+      "detail": {
+        "en": "The Recorder hasn't typed in {minutes} minutes. The textarea has {wordCount} words so far.",
+        "el": "Ο Καταγραφέας δεν έχει γράψει τίποτα εδώ και {minutes} λεπτά. Η αναφορά έχει {wordCount} λέξεις μέχρι στιγμής."
+      },
+      "actions": [
+        { "id": "send-nudge",        "kind": "primary", "label": { "en": "Send nudge", "el": "Αποστολή υπενθύμισης" } },
+        { "id": "add-scaffolding",   "kind": "ghost",   "label": { "en": "Add scaffolding", "el": "Περισσότερη βοήθεια στο γράψιμο" } }
+      ],
+      "trigger": "session ACTIVE, team draft open (not submitted), no draft update in 5 min"
+    },
+
+    "collab-dropping": {
+      "priority": "low",
+      "icon": "users",
+      "headline": {
+        "en": "collaboration dropping",
+        "el": "η συνεργασία πέφτει"
+      },
+      "detail": {
+        "en": "{roles} logged nothing in the last {minutes} minutes while their teammates kept contributing. Check that every role is getting a turn.",
+        "el": "{roles}: καμία συνεισφορά τα τελευταία {minutes} λεπτά, ενώ οι συμπαίκτες συνεχίζουν. Ελέγξτε ότι κάθε ρόλος παίρνει τον λόγο."
+      },
+      "actions": [
+        { "id": "nudge-turns", "kind": "primary", "label": { "en": "Nudge turn-taking", "el": "Υπενθύμιση: όλοι με τη σειρά" } }
+      ],
+      "trigger": "session ACTIVE for at least 10 min, AR-arm team (js/collab-trend.js): a role that acted earlier in the session (a contribution, vote, share or hotspot tap) has logged nothing in the last 10 min while its teammates logged at least 3 contributions"
+    },
+
+    "permission-denied": {
+      "priority": "high",
+      "icon": "shield-alert",
+      "headline": {
+        "en": "browser permission blocked",
+        "el": "ο περιηγητής απέρριψε μια άδεια"
+      },
+      "detail": {
+        "en": "The browser on the student's device refused a permission the app asked for, so part of the activity may not work for them.",
+        "el": "Ο περιηγητής σε αυτή τη συσκευή αρνήθηκε μια άδεια που ζήτησε η εφαρμογή, οπότε μέρος της δραστηριότητας ίσως δεν λειτουργεί."
+      },
+      "actions": [
+        { "id": "send-fix-link",   "kind": "primary", "label": { "en": "Send fix steps", "el": "Αποστολή οδηγιών" } }
+      ],
+      "trigger": "a client_errors report containing NotAllowedError, from a student session attributed to this class, within the current session"
+    },
+
+    "help-requested": {
+      "priority": "high",
+      "icon": "hand",
+      "headline": {
+        "en": "asked for help",
+        "el": "ζήτησε βοήθεια"
+      },
+      "detail": {
+        "en": "Tapped the help button {minutes} minutes ago. Note: {note}",
+        "el": "Πάτησε το κουμπί βοήθειας πριν {minutes} λεπτά. Σημείωση: {note}"
+      },
+      "actions": [
+        { "id": "mark-handled", "kind": "primary", "label": { "en": "Mark resolved", "el": "Επιλύθηκε" } }
+      ],
+      "trigger": "student-help-request document written within the current session"
+    },
+
+    "submission-flagged": {
+      "priority": "low",
+      "icon": "alert-triangle",
+      "headline": {
+        "en": "submission flagged",
+        "el": "η αναφορά θέλει έλεγχο"
+      },
+      "detail": {
+        "en": "Auto-flagged: {reason}. The response was submitted at {time}.",
+        "el": "Αυτόματη σημείωση: {reason}. Η αναφορά στάλθηκε στις {time}."
+      },
+      "actions": [
+        { "id": "open-submission", "kind": "primary", "label": { "en": "Review", "el": "Έλεγχος" } }
+      ],
+      "trigger": "submission finalized within the current session, by a team of this class, with word-count below recommended OR length > 2× recommended"
+    },
+
+    "not-unlocked": {
+      "priority": "high",
+      "icon": "lock",
+      "headline": {
+        "en": "session locked — students can't submit",
+        "el": "το μάθημα είναι κλειδωμένο — οι μαθητές δεν μπορούν να στείλουν"
+      },
+      "detail": {
+        "en": "The session has been locked for {minutes} min, so students can't submit their reports. Unlock to let them continue.",
+        "el": "Το μάθημα είναι κλειδωμένο εδώ και {minutes} λεπτά, οπότε οι μαθητές δεν μπορούν να στείλουν τις αναφορές τους. Ξεκλειδώστε το για να συνεχίσουν."
+      },
+      "actions": [
+        { "id": "unlock-now",  "kind": "primary", "label": { "en": "Unlock now", "el": "Ξεκλείδωμα τώρα" } }
+      ],
+      "trigger": "classSession.state === 'locked' for > 3 min (within the staleness window)"
+    }
+  },
+
+  "ordering": [
+    "help-requested",
+    "permission-denied",
+    "not-joined",
+    "not-unlocked",
+    "team-stuck",
+    "idle-writer",
+    "collab-dropping",
+    "submission-flagged"
+  ]
+}

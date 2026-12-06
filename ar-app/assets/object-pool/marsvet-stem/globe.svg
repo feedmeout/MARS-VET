@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" width="200" height="260">
+  <!-- MARS object pool: globe (the earth turns) -->
+  <ellipse cx="100" cy="250" rx="56" ry="6" fill="#13202a" opacity="0.22"/>
+  <ellipse cx="100" cy="244" rx="52" ry="11" fill="#7a5232" stroke="#2c3740" stroke-width="2"/>
+  <rect x="94" y="196" width="12" height="48" fill="#8c979e" stroke="#2c3740" stroke-width="1.5"/>
+  <path d="M38 166A80 80 0 0 1 162 54" stroke="#c8a13a" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <g class="mv-part"><circle cx="100" cy="112" r="68" fill="#5fa9d9" stroke="#2c3740" stroke-width="2.5"/><path d="M70 74C84 60 104 62 112 72C118 82 108 92 98 96C90 108 80 104 74 96C66 90 64 82 70 74ZM118 112C130 104 146 110 150 124C152 140 140 150 130 156C120 152 114 140 116 128ZM64 130C74 126 86 132 88 144C86 156 76 162 68 156C60 148 58 138 64 130Z" fill="#6dbb5a" stroke="#3d7a35" stroke-width="1.5"/><path d="M58 82C64 64 80 52 98 50" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.6"/></g>
+  <path d="M162 54A80 80 0 0 1 120 190" stroke="#c8a13a" stroke-width="7" fill="none" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 200" width="140" height="200">
+  <!-- MARS object pool: traffic cone (still) -->
+  <ellipse cx="70" cy="194" rx="62" ry="5" fill="#13202a" opacity="0.22"/>
+  <rect x="12" y="176" width="116" height="16" rx="4" fill="#e0611a" stroke="#2c3740" stroke-width="2"/>
+  <path d="M62 14H78L114 178H26Z" fill="#f26b21" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M55.6 70H84.4L89.7 94H50.3Z" fill="#f7f7f7"/><path d="M45 120H95L100.5 144H39.5Z" fill="#f7f7f7"/>
+  <path d="M66 22L50 160" stroke="#ffffff" stroke-width="4" opacity="0.35" stroke-linecap="round"/>
+</svg>

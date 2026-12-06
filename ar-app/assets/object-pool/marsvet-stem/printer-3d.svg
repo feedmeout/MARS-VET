@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 280" width="260" height="280">
+  <!-- MARS object pool: 3D printer (the print head moves) -->
+  <defs>
+    <linearGradient id="p3-rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="p3-frame" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5761"/><stop offset="1" stop-color="#2c3740"/></linearGradient>
+    <linearGradient id="p3-head" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f4"/><stop offset="1" stop-color="#aeb8bf"/></linearGradient>
+  </defs>
+  <ellipse cx="130" cy="270" rx="120" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="10" y="226" width="240" height="40" rx="6" fill="#3d4a54" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="28" y="236" width="44" height="20" rx="3" fill="#7fd1ff"/><circle cx="92" cy="246" r="6" fill="#8c979e" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="18" y="16" width="14" height="214" fill="url(#p3-frame)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="228" y="16" width="14" height="214" fill="url(#p3-frame)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="18" y="12" width="224" height="16" rx="3" fill="#2c3740" stroke="#2c3740" stroke-width="2"/>
+  <rect x="52" y="208" width="156" height="10" rx="2" fill="#59656e" stroke="#2c3740" stroke-width="2"/>
+  <path d="M114 208C110 188 120 178 116 162H144C140 178 150 188 146 208Z" fill="#f26b21" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M117 172H143M116 184H144M114 196H146" stroke="#c4501a" stroke-width="1.5"/>
+<path d="M140 84C150 54 190 44 214 28" stroke="#2c3740" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 84C150 54 190 44 214 28" stroke="#f4f6f7" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="32" y="96" width="196" height="9" rx="3" fill="url(#p3-rail)" stroke="#2c3740" stroke-width="1.5"/>
+  <g class="mv-part"><rect x="108" y="84" width="44" height="34" rx="5" fill="url(#p3-head)" stroke="#2c3740" stroke-width="2"/><circle cx="122" cy="101" r="9" fill="#2c3740" stroke="#2c3740" stroke-width="1.5"/><path d="M116 101H128M122 95V107" stroke="#8c979e" stroke-width="2"/><rect x="136" y="92" width="10" height="18" rx="2" fill="#f26b21"/><path d="M124 118H136L132 132H128Z" fill="#c8a13a" stroke="#2c3740" stroke-width="1.5" stroke-linejoin="round"/></g>
+</svg>

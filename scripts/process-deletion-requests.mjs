@@ -1,0 +1,813 @@
+#!/usr/bin/env node
+/**
+ * Process GDPR right-to-erasure requests — soft-delete with a grace window.
+ *
+ * WHY REVIEW, THEN SOFT-DELETE: the erasure cascade keys off `pseudonym`, and
+ * the rules cannot prove that whoever filed a `deletionRequests` doc owns
+ * that pseudonym. S### ids are sequential, so a script could file one request
+ * per id and destroy the whole cohort's research data. Three defences:
+ *   1. A new request is 'pending'. The processor acts on approved requests
+ *      only, so it never touches a pending one.
+ *   2. AUTOMATIC REVIEW (autoReview, every default run): a request whose own
+ *      fields prove the filer owns the pseudonym is approved with no person
+ *      in the loop (see ownershipOf). Anything it cannot confirm stays
+ *      pending, with the reason on the request, for an admin to approve or
+ *      reject in the hub; --check-review turns the run red after 14 days.
+ *   3. Even an approved request is never hard-deleted on the first pass.
+ * The processor runs in four modes:
+ *
+ *   (default)   REVIEW + MARK — approve the requests that prove ownership,
+ *                        then, for each approved request, tag the matching docs with
+ *                        `_erasurePending` + `_erasureRequestId` + a timestamp,
+ *                        write an `erasureAudit` record, and move the request
+ *                        to status="marked" with a `purgeAfter` deadline.
+ *   --purge            — hard-delete the docs tagged for any request whose
+ *                        grace window has elapsed (status="marked",
+ *                        purgeAfter <= now), delete the learner's Firebase
+ *                        Auth account (never a teacher's), then status="done".
+ *   --cancel <id>      — un-tag every doc marked for <id> and set the request
+ *                        status="cancelled". Use --cancel to undo abuse caught
+ *                        during the grace window.
+ *   --check-review     — exit non-zero when a request has waited for review
+ *                        longer than REVIEW_ALERT_DAYS (default 14), so the
+ *                        scheduled run turns red well before GDPR's one month.
+ *
+ * Logs name requests by id only. The pairing of a pseudonym with an auth uid
+ * is the re-identification link the rules keep admin-only, and Actions logs
+ * are readable by everyone with access to the repository.
+ *
+ * Marked data still EXISTS during the grace window — downstream consumers
+ * (analytics exports, dashboards) MUST exclude docs where
+ * `_erasurePending == true` so the learner's data is not used while their
+ * erasure is in flight. The grace window (default 7 days, override with
+ * ERASURE_GRACE_DAYS) stays well within the GDPR "without undue delay /
+ * within one month" requirement while leaving time to catch abuse.
+ *
+ * The script is the manual / cron-runnable counterpart to the Cloud Function in
+ * functions/index.js — KEEP THE TWO IN SYNC. Use the script on the Spark plan
+ * (Cloud Functions require Blaze).
+ *
+ * One deliberate DIVERGENCE, which the "in sync" line above used to
+ * paper over. On a mark failure functions/index.js flips the whole request to
+ * status:'failed'; the script leaves it 'approved' so the next run retries it.
+ * 'failed' is terminal and needs a human to notice, and the common case here
+ * is a transient Firestore error. Neither may advance to 'marked' on a partial
+ * failure — that was the actual bug, and it was only in the script.
+ *
+ * Authentication: no key file. In CI, scripts/ci-google-auth.sh signs in
+ * keylessly (Workload Identity Federation). Locally, the Admin SDK uses gcloud
+ * application-default credentials (docs/DEPLOY.md, "Admin scripts without a
+ * key file"). Never create a service-account key for it.
+ *
+ * Usage (FIREBASE_PROJECT_ID names the project; it defaults to ar-vet):
+ *   node scripts/process-deletion-requests.mjs
+ *   ... --dry-run                 # show what each mode would do, change nothing
+ *   ... --purge                   # hard-delete expired, grace-elapsed requests
+ *   ... --cancel <requestId>      # undo a marked request
+ *   ... --check-review            # fail when a request waits too long for review
+ *
+ * Schedule: run the default (mark), `--purge` and `--check-review` daily. All
+ * are idempotent.
+ */
+
+import { initializeApp, applicationDefault } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { deleteAuthAccount } from './erasure-auth-account.mjs';
+
+const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'ar-vet';
+const GRACE_DAYS = Number(process.env.ERASURE_GRACE_DAYS || 7);
+// GDPR allows one month. Two weeks of an unreviewed request is the alarm.
+const REVIEW_ALERT_DAYS = Number(process.env.ERASURE_REVIEW_ALERT_DAYS || 14);
+const dryRun = process.argv.includes('--dry-run');
+const doPurge = process.argv.includes('--purge');
+const doCheckReview = process.argv.includes('--check-review');
+const cancelIdx = process.argv.indexOf('--cancel');
+const cancelId = cancelIdx !== -1 ? process.argv[cancelIdx + 1] : null;
+
+// CI sets GOOGLE_APPLICATION_CREDENTIALS to its keyless federation file
+// (scripts/ci-google-auth.sh). Run locally (a --cancel, say) with it unset,
+// the Admin SDK signs in through gcloud's application-default credentials, so
+// no key file is needed (scripts/project-guard.mjs says how).
+initializeApp({ credential: applicationDefault(), projectId: PROJECT_ID });
+const db = getFirestore();
+const auth = getAuth();
+
+// Collections that may hold per-user research data, keyed by their
+// per-collection identifier field. The cascade walks each collection,
+// queries for matching docs, and marks/purges them in batches.
+//
+// keyField is the field that actually CARRIES the learner's pseudonym in
+// each collection — it is NOT uniformly named `pseudonym`:
+//   - events/sessions: the LA module writes the spec-format pseudonym as
+//     `participantId` (la-module.js). The cascade previously queried a
+//     `pseudonym` field the docs never had, so the two collections
+//     holding ALL the research data were silently skipped.
+//   - paper_micro_surveys / questionnaires: the survey pages write it as
+//     `studentId`.
+//   - pseudonymised_ids: the mapping docs carry it as `pseudoId`
+//     (pseudonymised-ids.js writes {entityType, internalId, pseudoId, ...}).
+// The deletionRequest's `pseudonym` value is the same spec-format ID in
+// every case (see ConsentManager.revokeConsent in app.js).
+//
+// learnerProfiles (doc id = sanitised email) stays deliberately excluded:
+// erasure-by-pseudonym can't reach it, resolving pseudonym→email here would
+// defeat the pseudonymisation firewall, and its writer module
+// (cefr-learner-model.js) is loaded by no page. If it is wired in later it
+// MUST be re-keyed by pseudonym to stay erasable, and only then added here.
+//
+// roleRotationHistory is not in the keyField cascade either — but NOT for
+// the reason the note used to give ("unpopulated"). app.js DOES populate
+// it: {teamId}_w{week} docs whose `roles` map holds role → S### pseudonym.
+// The pseudonym sits in map VALUES, unreachable by any
+// where(keyField, '==', value), so it is redacted at purge time instead —
+// see redactRoleRotation, alongside the teams treatment.
+// Keep CASCADE in sync with functions/index.js.
+const CASCADE = [
+    { collection: 'events',                 keyField: 'participantId' },
+    { collection: 'sessions',               keyField: 'participantId' },
+    { collection: 'consents',               keyField: 'pseudonym' },
+    { collection: 'questionnaires',         keyField: 'studentId' },
+    { collection: 'paper_micro_surveys',    keyField: 'studentId' },
+    { collection: 'diagnosticResults',      keyField: 'pseudonym' },
+    { collection: 'writingSubmissions',     keyField: 'pseudonym' },
+    // pendingSubmissions holds the Recorder's submitted text keyed by
+    // `recorderStudentId` — the same spec-format pseudonym (see the note in
+    // functions/index.js). It previously survived erasure permanently.
+    { collection: 'pendingSubmissions',     keyField: 'recorderStudentId' },
+    // `help-requests` carries `studentId` — the same spec-format
+    // pseudonym as pendingSubmissions.recorderStudentId — AND `note`, the
+    // free text a student types when they are stuck. It was never in the
+    // cascade, so a learner who withdrew consent kept those notes on record
+    // for ever, keyed to their pseudonym. Free text a student writes when
+    // they are struggling is exactly what erasure is for.
+    { collection: 'help-requests',          keyField: 'studentId' },
+    { collection: 'pseudonymised_ids',      keyField: 'pseudoId' },
+];
+
+// The uid-keyed collections. `users` was the only one here, and `students` is
+// the one that matters most: it is the ONLY collection in the whole cascade
+// that holds a real identity rather than a pseudonym.
+//
+// student-login.html writes { name, email, uid, role, createdAt, lastSeen } to
+// students/{auth uid} in three places. Every other collection erased here is
+// keyed by a spec-format pseudonym — so a learner who withdrew had all of that
+// removed and their ACTUAL NAME AND EMAIL left behind, permanently, in the one
+// document that could re-identify every pseudonym in the study.
+//
+// Keyed by the same authUid `users` already uses, so it needs no new field and
+// no backfill — only being named. Keep UID_KEYED in sync with
+// functions/index.js.
+// studentIdClaims/{uid} links the account to the S### it reserved
+// (firestore.rules: one reservation per account), so it goes with them.
+const UID_KEYED = ['users', 'students', 'studentIdClaims'];
+
+// Every collection a request may have tagged — used by purge/cancel to find
+// docs precisely by `_erasureRequestId` (independent of the original key).
+//
+// DERIVED from both lists rather than repeating them. A collection named in
+// only one place gets MARKed and then never purged or cancelled — which is
+// the failure exactly: an erasure that reports success and leaves the data
+// tagged but present.
+const TAGGED_COLLECTIONS = [...CASCADE.map((c) => c.collection), ...UID_KEYED];
+
+// ---- MARK -------------------------------------------------------------
+
+// Tag every doc matching (keyField == value) for soft-deletion. Returns count.
+//
+// Cursor pagination over the RAW page, tagged docs included. Tagging a doc
+// does not remove it from the query's result set, so the previous
+// filter-and-refetch loop re-read the same first 500 docs (by then all
+// tagged) on its second pass, filtered them all out, and stopped — for any
+// collection holding more than 500 docs for one value, everything past the
+// first 500 was never marked, never purged, and exported as normal once the
+// request read 'done'. The cursor advances over the last RAW doc of each
+// page, so the walk always reaches the end regardless of tag state.
+async function markWhere(collection, keyField, value, requestId) {
+    let total = 0;
+    let cursor = null;
+    for (;;) {
+        let q = db.collection(collection).where(keyField, '==', value)
+            .orderBy('__name__').limit(500);
+        if (cursor) q = q.startAfter(cursor);
+        const plain = await q.get();
+        if (plain.empty) break;
+        const docs = plain.docs.filter((d) => d.get('_erasurePending') !== true);
+        if (docs.length > 0) {
+            if (dryRun) {
+                total += docs.length;
+            } else {
+                const batch = db.batch();
+                docs.forEach((d) => batch.update(d.ref, {
+                    _erasurePending: true,
+                    _erasureRequestId: requestId,
+                    _erasureMarkedAt: FieldValue.serverTimestamp(),
+                }));
+                await batch.commit();
+                total += docs.length;
+            }
+        }
+        cursor = plain.docs[plain.docs.length - 1];
+        if (plain.size < 500) break;
+    }
+    return total;
+}
+
+async function markUidDoc(collection, authUid, requestId) {
+    if (!authUid) return 0;
+    const ref = db.collection(collection).doc(authUid);
+    const doc = await ref.get();
+    if (!doc.exists || doc.get('_erasurePending') === true) return 0;
+    if (!dryRun) {
+        await ref.update({
+            _erasurePending: true,
+            _erasureRequestId: requestId,
+            _erasureMarkedAt: FieldValue.serverTimestamp(),
+        });
+    }
+    return 1;
+}
+
+async function markRequest(reqDoc) {
+    const { pseudonym, authUid } = reqDoc.data();
+    const requestId = reqDoc.id;
+    // By id only: see the header on why the pseudonym and uid stay out of logs.
+    console.log(`[${dryRun ? 'DRY-RUN' : 'LIVE'}] MARK ${requestId}`);
+
+    const counts = {};
+    // A per-collection catch that only RECORDED the error, and then let
+    // the request advance to 'marked' regardless.
+    //
+    // Purge deletes only docs tagged with _erasureRequestId, so an errored
+    // collection's docs were never tagged and never removed — while the
+    // request went on to 'done' and erasureAudit showed it purged. An erasure
+    // that reports success and leaves data behind is worse than an obvious
+    // failure: it defeats the audit trail the whole design rests on for
+    // compliance. And markPending re-scans only status == 'pending', so a
+    // request that reached 'marked' was never retried.
+    //
+    // The per-collection catch is kept — it still records WHICH collection
+    // failed, which a single try/catch around the loop would lose — but a
+    // failure now stops the advance.
+    const failures = [];
+    if (pseudonym) {
+        for (const { collection, keyField } of CASCADE) {
+            try {
+                counts[collection] = await markWhere(collection, keyField, pseudonym, requestId);
+            } catch (err) {
+                console.error(`  mark failure on ${collection}:`, err.message);
+                counts[collection] = `ERROR: ${err.message}`;
+                failures.push(`${collection}: ${err.message}`);
+            }
+        }
+    }
+    if (authUid) {
+        for (const collection of UID_KEYED) {
+            try {
+                counts[collection] = await markUidDoc(collection, authUid, requestId);
+            } catch (err) {
+                console.error(`  mark failure on ${collection}:`, err.message);
+                counts[collection] = `ERROR: ${err.message}`;
+                failures.push(`${collection}: ${err.message}`);
+            }
+        }
+    }
+
+    if (failures.length) {
+        // Left as 'approved', deliberately, so the next run picks it up —
+        // markApproved selects exactly that. functions/index.js flips the whole
+        // request to 'failed' on any error; the two headers claim to be in
+        // sync and were not. Retrying is the better of the two: 'failed' is
+        // terminal and needs a human to notice, and a transient Firestore
+        // error is the common case here.
+        console.error(`  MARK INCOMPLETE for ${requestId} — leaving it approved for retry:`,
+            failures.join('; '));
+        if (!dryRun) {
+            await db.collection('erasureAudit').doc(requestId).set({
+                requestId, pseudonym: pseudonym || null, authUid: authUid || null,
+                phase: 'mark-failed', counts, failures,
+                attemptedAt: FieldValue.serverTimestamp(),
+                processedBy: 'process-deletion-requests.mjs',
+            }, { merge: true });
+            await reqDoc.ref.update({
+                lastError: failures.join('; '),
+                lastAttemptAt: FieldValue.serverTimestamp(),
+                attempts: FieldValue.increment(1),
+            });
+        }
+        return;
+    }
+
+    const purgeAfter = new Date(Date.now() + GRACE_DAYS * 24 * 60 * 60 * 1000);
+    console.log('  marked:', JSON.stringify(counts), '| purgeAfter:', purgeAfter.toISOString());
+
+    if (!dryRun) {
+        await db.collection('erasureAudit').doc(requestId).set({
+            requestId, pseudonym: pseudonym || null, authUid: authUid || null,
+            phase: 'marked', counts,
+            markedAt: FieldValue.serverTimestamp(),
+            purgeAfter, graceDays: GRACE_DAYS,
+            processedBy: 'process-deletion-requests.mjs',
+        });
+        await reqDoc.ref.update({
+            status: 'marked',
+            markedAt: FieldValue.serverTimestamp(),
+            purgeAfter,
+            processedBy: 'process-deletion-requests.mjs',
+        });
+    }
+}
+
+// ---- PURGE ------------------------------------------------------------
+
+async function purgeByRequestId(requestId) {
+    const counts = {};
+    for (const collection of TAGGED_COLLECTIONS) {
+        let total = 0;
+        for (;;) {
+            const snap = await db.collection(collection)
+                .where('_erasureRequestId', '==', requestId).limit(500).get();
+            if (snap.empty) break;
+            if (dryRun) { total += snap.size; break; }
+            const batch = db.batch();
+            snap.docs.forEach((d) => batch.delete(d.ref));
+            await batch.commit();
+            total += snap.size;
+            if (snap.size < 500) break;
+        }
+        if (total) counts[collection] = total;
+    }
+    return counts;
+}
+
+async function purgeExpired() {
+    const now = new Date();
+    const snap = await db.collection('deletionRequests')
+        .where('status', '==', 'marked')
+        .where('purgeAfter', '<=', now)
+        .limit(50).get();
+    if (snap.empty) { console.log('[purge] no requests past their grace window.'); return; }
+    console.log(`[purge] ${snap.size} request(s) past grace window.`);
+    for (const reqDoc of snap.docs) {
+        console.log(`[${dryRun ? 'DRY-RUN' : 'LIVE'}] PURGE ${reqDoc.id}`);
+        // The redactions first, by pseudonym/uid rather than by tag:
+        // none of the redacted docs are ever marked (they are shared or map-keyed —
+        // see each redactor), so purgeByRequestId cannot find them.
+        const teams = await redactTeamMembership(reqDoc.get('pseudonym'));
+        const paper = await redactPaperProgress(reqDoc.get('pseudonym'));
+        const rotation = await redactRoleRotation(reqDoc.get('pseudonym'));
+        const finalized = await redactFinalizedBy(reqDoc.get('pseudonym'));
+        const shares = await redactTeamShares(reqDoc.get('pseudonym'));
+        const tombstone = await scrubDeletedStudentTombstone(reqDoc.get('authUid'));
+        const counts = await purgeByRequestId(reqDoc.id);
+        Object.assign(counts, teams, paper, rotation, finalized, shares, tombstone);
+        // Last, the learner's sign-in account, which keeps an e-mail address
+        // and a display name. An error here is thrown before the request is
+        // marked done, so the next run retries it.
+        counts.authAccount = await deleteAuthAccount({
+            auth, db, authUid: reqDoc.get('authUid'), dryRun,
+        });
+        console.log('  purged:', JSON.stringify(counts));
+        if (!dryRun) {
+            await db.collection('erasureAudit').doc(reqDoc.id).set({
+                phase: 'purged', purgeCounts: counts,
+                purgedAt: FieldValue.serverTimestamp(),
+            }, { merge: true });
+            await reqDoc.ref.update({
+                status: 'done',
+                processedAt: FieldValue.serverTimestamp(),
+                processedBy: 'process-deletion-requests.mjs',
+            });
+        }
+    }
+}
+
+// ---- TEAMS REDACTION --------------------------------------------------
+
+/**
+ * The learner's identity inside `teams`, which the cascade cannot reach.
+ *
+ * A `teams` document holds
+ *
+ *     members: [{ id: <pseudonym>, name: <REAL NAME>, email: <REAL EMAIL>, … }]
+ *     roster:  [<REAL EMAIL>, …]
+ *
+ * so a teams doc is not a stray pseudonym. It is the
+ * SECOND collection carrying a real identity — the first was `students` — and
+ * neither array is reachable by `where(keyField, '==', value)`: an
+ * `array-contains` on an array of OBJECTS only matches a whole object exactly,
+ * and `roster` is keyed by email, which an erasure request does not carry.
+ *
+ * TWO DELIBERATE DIFFERENCES FROM EVERY OTHER COLLECTION:
+ *
+ *   1. `teams` is NEVER MARKED, only redacted at purge. Marking sets
+ *      `_erasurePending` on the DOCUMENT, and every reader filters those out —
+ *      so tagging a team would make the whole team disappear for the three
+ *      teammates who did NOT withdraw. That is also why the "filter the
+ *      readers too" rule does not apply here: nothing is ever tagged, so no
+ *      reader sees a different collection during the grace window.
+ *
+ *      The cost is stated rather than hidden: for the 7-day grace window the
+ *      withdrawing learner stays visible in their team. The alternative is
+ *      removing a team from students who did not ask for anything.
+ *
+ *   2. The document is REDACTED, never deleted. A team is shared, so deleting
+ *      it would erase three other learners' membership along with it. A team
+ *      whose members all withdraw is left in place as an empty team — it is a
+ *      teacher's object, and other records reference it by id.
+ *
+ * The email comes from the MEMBER ENTRY ITSELF, not from `students/{authUid}`:
+ * that document is in the cascade and may already be gone, and reading identity
+ * out of one collection to find it in another is a dependency worth not having.
+ */
+async function redactTeamMembership(pseudonym) {
+    if (!pseudonym) return { teamsRedacted: 0, membersRemoved: 0, rosterEntriesRemoved: 0 };
+    let teamsRedacted = 0, membersRemoved = 0, rosterEntriesRemoved = 0;
+    let cursor = null;
+
+    for (;;) {
+        let q = db.collection('teams').orderBy('__name__').limit(200);
+        if (cursor) q = q.startAfter(cursor);
+        const snap = await q.get();
+        if (snap.empty) break;
+
+        for (const doc of snap.docs) {
+            const data = doc.data() || {};
+            const members = Array.isArray(data.members) ? data.members : null;
+            const roster = Array.isArray(data.roster) ? data.roster : null;
+            if (!members && !roster) continue;
+
+            const leaving = (members || []).filter((m) => m && m.id === pseudonym);
+            if (!leaving.length) continue;          // roster alone is not addressable
+
+            const keptMembers = members.filter((m) => !(m && m.id === pseudonym));
+            // Their own entries carry the address the roster was keyed by.
+            const emails = leaving.map((m) => m && m.email).filter(Boolean);
+            const keptRoster = roster
+                ? roster.filter((e) => !emails.includes(e))
+                : null;
+
+            const update = { members: keptMembers };
+            if (keptRoster && keptRoster.length !== roster.length) update.roster = keptRoster;
+
+            if (!dryRun) await doc.ref.update(update);
+            teamsRedacted++;
+            membersRemoved += leaving.length;
+            rosterEntriesRemoved += roster ? roster.length - (keptRoster || roster).length : 0;
+        }
+
+        cursor = snap.docs[snap.docs.length - 1];
+        if (snap.size < 200) break;
+    }
+    return { teamsRedacted, membersRemoved, rosterEntriesRemoved };
+}
+
+// ---- PAPER-PROGRESS REDACTION ------------------------------------------
+
+/**
+ * paperProgress/{specId} holds per-student attendance, writing grades, and
+ * the teacher's free-text note keyed by the SAME spec-format pseudonym the
+ * cascade erases everywhere else:
+ *
+ *     students: [ "S001", … ]            (legacy docs may hold {id,name})
+ *     weeks:    { W1: { "S001": { att, s1, s2, grade, note } } }
+ *
+ * The pseudonym sits in an array element and in map KEYS, so no
+ * where(keyField, '==', value) can reach it — same treatment as teams:
+ * never marked, redacted at purge, document kept (it is shared per class).
+ */
+async function redactPaperProgress(pseudonym) {
+    if (!pseudonym) return { paperProgressRedacted: 0 };
+    let redacted = 0;
+    let cursor = null;
+    for (;;) {
+        let q = db.collection('paperProgress').orderBy('__name__').limit(200);
+        if (cursor) q = q.startAfter(cursor);
+        const snap = await q.get();
+        if (snap.empty) break;
+        for (const doc of snap.docs) {
+            const data = doc.data() || {};
+            const students = Array.isArray(data.students) ? data.students : [];
+            const holds = (s) => (s && typeof s === 'object') ? s.id === pseudonym : s === pseudonym;
+            const weeks = (data.weeks && typeof data.weeks === 'object') ? data.weeks : {};
+            const weekKeys = Object.keys(weeks).filter((w) =>
+                weeks[w] && typeof weeks[w] === 'object' &&
+                Object.prototype.hasOwnProperty.call(weeks[w], pseudonym));
+            if (!students.some(holds) && weekKeys.length === 0) continue;
+            const update = {};
+            if (students.some(holds)) update.students = students.filter((s) => !holds(s));
+            for (const w of weekKeys) update[`weeks.${w}.${pseudonym}`] = FieldValue.delete();
+            if (!dryRun) await doc.ref.update(update);
+            redacted++;
+        }
+        cursor = snap.docs[snap.docs.length - 1];
+        if (snap.size < 200) break;
+    }
+    return { paperProgressRedacted: redacted };
+}
+
+// ---- ROLE-ROTATION REDACTION -------------------------------------------
+
+/**
+ * roleRotationHistory/{teamId}_w{week} docs (written by app.js role
+ * coordination) carry a `roles` map of role → S### pseudonym. Map VALUES are
+ * unreachable by the keyField cascade, so the withdrawing learner's entries
+ * are deleted here at purge time; teammates' entries stay untouched.
+ */
+async function redactRoleRotation(pseudonym) {
+    if (!pseudonym) return { roleRotationRedacted: 0 };
+    let redacted = 0;
+    let cursor = null;
+    for (;;) {
+        let q = db.collection('roleRotationHistory').orderBy('__name__').limit(200);
+        if (cursor) q = q.startAfter(cursor);
+        const snap = await q.get();
+        if (snap.empty) break;
+        for (const doc of snap.docs) {
+            const roles = doc.get('roles');
+            if (!roles || typeof roles !== 'object') continue;
+            const held = Object.keys(roles).filter((r) => roles[r] === pseudonym);
+            if (!held.length) continue;
+            const update = {};
+            for (const r of held) update[`roles.${r}`] = FieldValue.delete();
+            if (!dryRun) await doc.ref.update(update);
+            redacted++;
+        }
+        cursor = snap.docs[snap.docs.length - 1];
+        if (snap.size < 200) break;
+    }
+    return { roleRotationRedacted: redacted };
+}
+
+// ---- TEAM-SHARE REDACTION ----------------------------------------------
+
+/**
+ * `teamShares` is the fifth collection that the tagged cascade cannot
+ * reach, and it was the one nobody had noticed.
+ *
+ * app.js writes `shares.<role> = { by: <pseudonym>, method: 'described_it', ... }`
+ * on a doc keyed by team+scenario+location. The pseudonym is a NESTED MAP
+ * VALUE, so `where('shares.navigator.by', '==', p)` cannot find it without a
+ * composite index per role, and `purgeByRequestId` never sees the doc at all —
+ * exactly the shape that earned roleRotationHistory and paperProgress their
+ * own redactors.
+ *
+ * What survives without the redactor is role-granular rather than clue-granular:
+ * `method` is the hardcoded literal 'described_it', so the residue is "role R
+ * was shared at location L by S###", one doc per station the withdrawing
+ * student shared at. That is still retained personal data on a collection the
+ * rules make broadly readable, against the study's own erasure guarantee.
+ *
+ * The doc belongs to the TEAM, not the leaver, so only their own role entries
+ * are deleted — a teammate's share at the same station is untouched.
+ */
+async function redactTeamShares(pseudonym) {
+    if (!pseudonym) return { teamSharesRedacted: 0 };
+    let redacted = 0;
+    let cursor = null;
+    for (;;) {
+        let q = db.collection('teamShares').orderBy('__name__').limit(200);
+        if (cursor) q = q.startAfter(cursor);
+        const snap = await q.get();
+        if (snap.empty) break;
+        for (const doc of snap.docs) {
+            const shares = doc.get('shares');
+            if (!shares || typeof shares !== 'object') continue;
+            const mine = Object.keys(shares).filter(
+                (r) => shares[r] && shares[r].by === pseudonym);
+            if (!mine.length) continue;
+            const update = {};
+            for (const r of mine) update[`shares.${r}`] = FieldValue.delete();
+            if (!dryRun) await doc.ref.update(update);
+            redacted++;
+        }
+        cursor = snap.docs[snap.docs.length - 1];
+        if (snap.size < 200) break;
+    }
+    return { teamSharesRedacted: redacted };
+}
+
+// ---- FINALIZED-BY REDACTION --------------------------------------------
+
+/**
+ * commitSubmission stamps `finalizedBy: <pseudonym of whichever teammate's
+ * device won the commit race>` onto pendingSubmissions docs. The cascade
+ * reaches that collection only by recorderStudentId, so a withdrawing
+ * learner's pseudonym survives in the finalizedBy field of TEAMMATES'
+ * submissions. Queryable by field, so the redactor pages like markWhere and
+ * deletes just the field — the doc belongs to the teammate.
+ */
+async function redactFinalizedBy(pseudonym) {
+    if (!pseudonym) return { finalizedByRedacted: 0 };
+    let total = 0;
+    let cursor = null;
+    for (;;) {
+        let q = db.collection('pendingSubmissions')
+            .where('finalizedBy', '==', pseudonym)
+            .orderBy('__name__').limit(200);
+        if (cursor) q = q.startAfter(cursor);
+        const snap = await q.get();
+        if (snap.empty) break;
+        for (const doc of snap.docs) {
+            if (!dryRun) await doc.ref.update({ finalizedBy: FieldValue.delete() });
+            total++;
+        }
+        cursor = snap.docs[snap.docs.length - 1];
+        if (snap.size < 200) break;
+    }
+    return { finalizedByRedacted: total };
+}
+
+// ---- TOMBSTONE SCRUB ---------------------------------------------------
+
+/**
+ * deletedStudents/{uid} tombstones (written when a teacher removes a
+ * student) carry the real name and email — the same identity class that put
+ * `students` in UID_KEYED. The uid doc itself must SURVIVE erasure (it is
+ * what blocks a re-registration), so the identity fields are deleted and
+ * the tombstone kept, mirroring what the admin purge path already does.
+ */
+async function scrubDeletedStudentTombstone(authUid) {
+    if (!authUid) return { tombstonesScrubbed: 0 };
+    const ref = db.collection('deletedStudents').doc(authUid);
+    const doc = await ref.get();
+    if (!doc.exists) return { tombstonesScrubbed: 0 };
+    if (doc.get('name') == null && doc.get('email') == null) return { tombstonesScrubbed: 0 };
+    if (!dryRun) {
+        await ref.update({ name: FieldValue.delete(), email: FieldValue.delete() });
+    }
+    return { tombstonesScrubbed: 1 };
+}
+
+// ---- CANCEL -----------------------------------------------------------
+
+async function cancelRequest(requestId) {
+    console.log(`[${dryRun ? 'DRY-RUN' : 'LIVE'}] CANCEL ${requestId} — un-marking tagged docs`);
+    const counts = {};
+    for (const collection of TAGGED_COLLECTIONS) {
+        let total = 0;
+        for (;;) {
+            const snap = await db.collection(collection)
+                .where('_erasureRequestId', '==', requestId).limit(500).get();
+            if (snap.empty) break;
+            if (dryRun) { total += snap.size; break; }
+            const batch = db.batch();
+            snap.docs.forEach((d) => batch.update(d.ref, {
+                _erasurePending: FieldValue.delete(),
+                _erasureRequestId: FieldValue.delete(),
+                _erasureMarkedAt: FieldValue.delete(),
+            }));
+            await batch.commit();
+            total += snap.size;
+            if (snap.size < 500) break;
+        }
+        if (total) counts[collection] = total;
+    }
+    console.log('  un-marked:', JSON.stringify(counts));
+    if (!dryRun) {
+        await db.collection('erasureAudit').doc(requestId).set({
+            phase: 'cancelled', cancelCounts: counts,
+            cancelledAt: FieldValue.serverTimestamp(),
+        }, { merge: true });
+        await db.collection('deletionRequests').doc(requestId).update({
+            status: 'cancelled',
+            processedAt: FieldValue.serverTimestamp(),
+            processedBy: 'process-deletion-requests.mjs',
+        });
+    }
+}
+
+// ---- AUTOMATIC REVIEW -------------------------------------------------
+//
+// Some requests prove themselves, and those are approved here, so a
+// withdrawal waits on nobody remembering the hub. The rules pin `authUid`
+// to the filer's own account, so these facts are the filer's, not claims:
+//   - no pseudonym: only the filer's own uid-keyed documents are touched;
+//   - the account holds the claim on that S### (studentIdClaims, created
+//     with the reservation and never pointed at someone else's id).
+// What neither confirms stays 'pending' for an admin. Knowing a pseudonym
+// proves nothing: teammates see each other's (shared submissions, role
+// rotation), provisional ids included, and a paper-arm P_ id is derived
+// from class and name. Nor does research data written under it: any
+// signed-in session, anonymous included, may write an event or a session
+// naming any participantId with its own userId. That used to count as a
+// proof, so two writes per S### approved the erasure of the whole cohort.
+// KEEP IN SYNC with ownershipOf in functions/index.js.
+const FINAL_ID = /^S\d{3}$/;
+
+async function ownershipOf(data) {
+    const pseudonym = typeof data.pseudonym === 'string' && data.pseudonym ? data.pseudonym : null;
+    const authUid = typeof data.authUid === 'string' && data.authUid ? data.authUid : null;
+    if (!pseudonym) return 'own-account-only';
+    if (!authUid) return null;
+    if (FINAL_ID.test(pseudonym)) {
+        const claim = await db.collection('studentIdClaims').doc(authUid).get();
+        if (claim.exists && claim.get('pseudoId') === pseudonym) return 'id-claim';
+    }
+    return null;
+}
+
+// Re-checked on every run until a decision is made.
+async function autoReview() {
+    const snap = await db.collection('deletionRequests')
+        .where('status', '==', 'pending').limit(200).get();
+    if (snap.empty) { console.log('[review] no pending requests.'); return; }
+    let approved = 0;
+    let held = 0;
+    for (const reqDoc of snap.docs) {
+        let reason = null;
+        try {
+            reason = await ownershipOf(reqDoc.data());
+        } catch (err) {
+            console.error(`  request ${reqDoc.id}: ownership check failed:`, err.message || err);
+            held++;
+            continue;
+        }
+        if (reason) approved++; else held++;
+        if (dryRun) continue;
+        const update = reason
+            ? { status: 'approved', reviewedBy: 'auto', reviewedAt: FieldValue.serverTimestamp(),
+                autoReview: { verified: true, reason, checkedAt: FieldValue.serverTimestamp() } }
+            : { autoReview: { verified: false, reason: 'not-confirmed', checkedAt: FieldValue.serverTimestamp() } };
+        try {
+            // Only if nobody decided meanwhile: an admin's reject in the hub
+            // must not be overwritten by a run that read the request earlier.
+            await reqDoc.ref.update(update, { lastUpdateTime: reqDoc.updateTime });
+        } catch (err) {
+            console.error(`  request ${reqDoc.id}: left as it is (changed during the run):`, err.message || err);
+        }
+    }
+    console.log(`[review] ${approved} approved automatically, ${held} left for an admin` +
+        (dryRun ? ' (DRY-RUN: nothing written)' : '') + '.');
+}
+
+// ---- ENTRY ------------------------------------------------------------
+
+// Approved requests only. A 'pending' request has not been confirmed yet
+// and is never touched here (see the header). Selecting on 'approved' also
+// means a flood of forged pending requests cannot crowd a real one out of
+// the batch: only autoReview or an admin can put a request in this set.
+async function markApproved() {
+    const snap = await db.collection('deletionRequests')
+        .where('status', '==', 'approved').limit(50).get();
+    if (snap.empty) { console.log('[mark] no approved requests.'); return; }
+    console.log(`[mark] ${snap.size} approved request(s).`);
+    for (const reqDoc of snap.docs) {
+        try {
+            await markRequest(reqDoc);
+        } catch (err) {
+            console.error(`  request ${reqDoc.id} failed:`, err);
+            if (!dryRun) {
+                await reqDoc.ref.update({
+                    status: 'failed',
+                    processedAt: FieldValue.serverTimestamp(),
+                    errorMessage: String(err.message || err),
+                });
+            }
+        }
+    }
+}
+
+function requestedMillis(data) {
+    const ts = data.requestedAt;
+    if (ts && typeof ts.toMillis === 'function') return ts.toMillis();
+    const iso = Date.parse(data.requestedAtIso || '');
+    return Number.isFinite(iso) ? iso : null;
+}
+
+// Requests still waiting for an admin's review. Returns the number overdue
+// (waiting longer than REVIEW_ALERT_DAYS); main() turns that into a failing
+// exit code so the scheduled workflow goes red and GitHub emails the owner.
+async function checkReview() {
+    const snap = await db.collection('deletionRequests')
+        .where('status', '==', 'pending').limit(1000).get();
+    const cutoff = Date.now() - REVIEW_ALERT_DAYS * 24 * 60 * 60 * 1000;
+    const overdue = snap.docs.filter((d) => {
+        const ms = requestedMillis(d.data());
+        return ms === null || ms <= cutoff;
+    });
+    console.log(`[review] ${snap.size} request(s) the automatic review could not confirm,` +
+        ` waiting for an admin in the hub (Admin → Erasure requests).`);
+    if (overdue.length) {
+        console.error(`[review] ${overdue.length} of them waited more than ${REVIEW_ALERT_DAYS} day(s):`,
+            overdue.map((d) => d.id).join(', '));
+        console.error('[review] GDPR allows one month from the request. Approve or reject them in the hub.');
+    }
+    return overdue.length;
+}
+
+async function main() {
+    console.log(`[erasure] grace window = ${GRACE_DAYS} day(s)${dryRun ? ' (DRY-RUN)' : ''}`);
+    if (cancelId) { await cancelRequest(cancelId); }
+    else if (doPurge) { await purgeExpired(); }
+    else if (doCheckReview) {
+        if (await checkReview()) process.exitCode = 3;
+    }
+    else { await autoReview(); await markApproved(); }
+    console.log('[erasure] done.');
+}
+
+main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+});

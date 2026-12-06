@@ -1,0 +1,1121 @@
+# Collaboration and realtime
+
+There is no server-side realtime code in the operational path. `functions/index.js`
+exports three Cloud Functions (`processDeletionRequest`,
+`reviewDeletionRequest`, `purgeExpiredErasures`) — all erasure, neither touching the
+collaboration collections at runtime — and `firebase.json` carries no `functions`
+block, so nothing in `functions/` deploys from the repo. Every realtime behaviour
+below is client ↔ Firestore: `onSnapshot` listeners, client transactions, and
+deterministic document ids.
+
+Surfaces that matter here:
+
+| Surface | Loads | Notes |
+|---|---|---|
+| `ar-app/index.html` | `ar-app/app.js` + `ar-app/js/*` | The student shell; holds most listeners |
+| `ar-app/scene-viewer.html` | its own inline JS, **not** `app.js` | Separate page navigation — shapes several designs below |
+| `ar-app/student-progress.html` | `js/leaderboard-system.js`, `js/leaderboard-ui.js` | No `FirebaseService`; ranks from the teacher-published `classLeaderboards` snapshot |
+| `ar-app/hub.html` | `js/team-manager.js`, `js/team-manager-ui.js` | Teacher hub, session control |
+| `ar-app/teacher-dashboard/` | `dashboard.js`, `attention-queue.js` | Orchestration dashboard |
+| `ar-app/analytics/teacher-dashboard.html` | `js/leaderboard-system.js`, `analytics/firebase-service.js` | Publishes leaderboard snapshots |
+
+---
+
+## Team formation — `ar-app/js/team-manager.js`
+
+### Data model
+
+One document per team in `teams`, mirrored in `localStorage` under
+`marsvet_teams` (`STORAGE_KEY`). `createTeam` writes:
+
+```js
+{ id, name, code, classId, condition, createdAt, createdBy,
+  maxSize: null, isConfigured: false, roster: [], members: [],
+  captainId: null, isFull: false, isActive: true }
+```
+
+`members[]` entries added by a join carry `{ id, name, email, joinedAt, role }`;
+`updatedAt` is added by the update paths, not by create.
+
+A team the teacher forms at a known size (the hub's "Form teams",
+`createTeam({ size })`, `createMultipleTeams(n, { sizes })`) is created with
+that `maxSize`, `isConfigured: true` and `captainId: 'teacher'`
+(`TeamManager.FORMED_BY_TEACHER`): the student app offers the size question
+only to the first member of a team with no captain, so its first student joins
+as a plain member at the teacher's size (review/REPORT.md, decision 12). The
+mark is no student's trace for `_teamHadMembers`, and `leaveTeam` keeps the
+teacher's size when the last student leaves.
+
+- **`id`** is a pseudonymised `T###` from `window.PseudonymisedIds.mintTeamId`
+  (device-local counter). The legacy `team_<ts>_<rand>` fallback fires **only**
+  when the PseudonymisedIds module is absent (`team-manager.js`). If the
+  `T###` space is exhausted, `createTeam` **returns null and refuses** rather
+  than minting an id the research export cannot see.
+  `createMultipleTeams` stops at the first refusal.
+- **`createdBy`** is the teacher's Firebase uid; the literal `'teacher'` is the
+  legacy/unowned value. Class pseudo-ids collide across teachers (every
+  teacher's first class is `C01`, every sandbox `C00`), so `classId` alone
+  cannot scope a team. In `firestore.rules` (`match /teams/{teamId}`) teacher `update`
+  and `delete` are bound to `teamOwnedByCaller()` and
+  `create` to `createdBy` being the caller's uid or the legacy `'teacher'`;
+  teacher **reads** stay broad — the global `T###`
+  counter census reads the whole collection.
+- **`code`** (`MARS-XXXX`, `generateTeamCode`) is an internal
+  identifier. The student join-by-code UI is retired; students are placed via
+  the roster. The `/teams` rule in `firestore.rules` states why: codes are a shared secret
+  rules cannot validate on a query.
+- **Sandbox**: `ensureSandboxTeam(specClassId, classCondition)` seeds
+  or heals one recognisable team with code `MARS-1234` (`TEST_TEAM_CODE`), syncing only the healed fields via `syncHealFieldsToFirebase`.
+- **Conditions**: `CLASS_CONDITIONS = ['AR_ASYMMETRIC','AR_SYMMETRIC','PAPER_ASYMMETRIC','PAPER_SYMMETRIC']`
+  — the 2×2 design. `getAllowedSizes(condition)` returns `[2,3,4]`
+  for every arm, assigned or not: four roles operate in every team, and a
+  team of two or three seats one student on a pair of roles
+  (`TeamComposition.seatsFor`; see 01-student-flow.md, role claims).
+
+### Joining — three tiers
+
+1. `joinTeam(code, student, teamSize)` — synchronous, local-cache-only, then
+   `updateTeam` → `syncMembershipToFirebase`.
+2. `joinTeamAsync` — same, falling back to `fetchTeamFromFirebase(code)`
+   (no caller in the app; kept as API).
+3. `joinTeamTransactional(code, student, teamSize)` — **the
+   production path**. A Firestore transaction on `teams/{id}` re-reads fresh
+   state, so only one student claims the captaincy and concurrent joins append
+   instead of clobbering.
+
+Guards inside the transaction:
+
+| Guard | Behaviour |
+|---|---|
+| Stale code | If the doc's `code` no longer matches the typed code the `T###` id was reclaimed by a re-seed — evict the local cache entry, fail with "team no longer exists" |
+| Idempotent re-join | Matching `id` or `email` returns success without a write |
+| Roster outranks capacity | A student whose email is on `roster[]` is never refused as full: `maxSize` is raised up to 4 inside the transaction |
+
+`tx.update` writes exactly `members, captainId, maxSize,
+isConfigured, isFull, updatedAt` — the same set the non-teacher rule
+`hasOnly()`-locks in the `/teams` update rule of `firestore.rules`. Fallback to local `joinTeam` fires
+**only** on genuine unreachability (`navigator.onLine === false`, error codes
+`unavailable` / `deadline-exceeded`); contention failures surface as a
+retryable error instead. A cloud doc that vanished mid-transaction is reported
+as "team no longer exists" unless the team was only ever local.
+
+### Teacher-side removal and deletion
+
+- `stripMemberFromTeamCloud(teamId, email)` — the cloud strip shared by the
+  team card's member × and the roster panel's move/unassign, transactional so a
+  mid-flight student join cannot be erased. Afterwards, when it freed a seat,
+  it best-effort retires the team's `T###` (`PseudonymisedIds.retireTeamId`;
+  see Retiring an id below), then best-effort releases the removed student's
+  current-week role claims in `roleRotationHistory`; past weeks are retained
+  research data and left alone. (Account removal, `MCAllStudents.remove` in
+  `hub.html`, strips rosters and seats with its own writes and then retires
+  the `T###` of each team whose seat it freed, the same way; pinned by
+  `tests/unit/account-removal-retires-team-id.test.mjs`.)
+- `deleteTeam` first retires the team's `T###` when the team had members
+  (`_retireTeamIdIfPlayed`), then `deleteFromFirebase` deletes the team document
+  **and then** its `roleRotationHistory` claim docs — reclaimed `T###` ids
+  otherwise inherit a dead team's claims and permanently grey the role picker.
+  It returns the promise so `TeamManagerUI.confirmDeleteTeam` can await it.
+- **Retiring an id.** The team's events, sessions and drafts outlive its doc,
+  still keyed on the `T###`, so a deleted team that had members must never
+  lend its id to a new group. `_teamHadMembers` reads the record: a seat in
+  `members[]` (written by the student's own device), a `captainId`, or a
+  `roster[]` entry (a rostered paper-arm device records its condition against
+  the id even if its membership write never lands, and a student who leaves
+  from their own device keeps their roster entry). The local copy decides when
+  it shows any of the three; otherwise the cloud doc is read fresh, since students
+  join from their own phones. `PseudonymisedIds.retireTeamId` then marks
+  `pseudonymised_ids/team_T###` `{retired: true, retiredAt}` with an `update()`
+  (re-registering the minted shape first when the doc is missing, because the
+  create allowlist has no `retired`). It is best effort and never blocks the
+  delete. A team whose joined students were all removed from the team card or
+  the roster panel before it was deleted has no trace left for
+  `_teamHadMembers` — `stripMemberFromTeamCloud` takes the roster entry, the
+  seat and, with the last one, the captaincy — so the strip marks the id
+  itself whenever it frees a seat, after its transaction commits. A mark on a
+  team that still exists changes nothing: the census counts it like a live
+  number. Counting `roster[]` is the conservative side: a team the teacher
+  placed emails on and then deleted before anyone joined keeps its number too,
+  instead of the census reclaiming it.
+- `removeMemberByEmail` is deliberately cache-only; the caller owns
+  the cloud write.
+
+### Write patterns
+
+`syncToFirebase` (whole-document `set(..., {merge:true})`) is used
+**only for team creation**: merge-set replaces array fields, so a whole-document
+write carries the teacher's stale `members[]` over students' transactional
+joins. Everything after creation is field-scoped:
+
+| Function | Writes |
+|---|---|
+| `syncMembershipToFirebase` | Student side, membership keys only |
+| `syncTeacherFieldsToFirebase` | `roster` plus conditionally `condition`/`name`; never `members`/`captainId` |
+| `syncRosterEntryToFirebase` | Per-entry `arrayUnion`/`arrayRemove` deltas, so a whole-array write cannot resurrect an email the erasure cascade removed |
+| `syncHealFieldsToFirebase` | `classId`/`condition` only, `update()` never `set()` — a heal must not resurrect a deleted team |
+
+`setClassCondition(classNameOrId, condition)` restamps every team in a
+class field-scoped and returns `{changed, synced}` so callers can warn when the
+cloud write did not land.
+
+### Hydration and id reclaim
+
+- `refreshClassTeamsFromCloud(classId)` — replace semantics for one
+  class (teams deleted elsewhere disappear), owner-filtered, then bumps the
+  `T###` counter past everything seen.
+- `syncTeamCounterFromCloud()` — reads the whole `teams` collection,
+  computes max `T###` across cloud plus local plus the highest retired number
+  (`PseudonymisedIds.highestRetiredTeamNum`, which reads only
+  `pseudonymised_ids` `where('retired', '==', true)`), and calls
+  `PseudonymisedIds.setTeamCounterFromLiveSet(max+1)`, **reclaiming** numbers
+  freed by Delete All, which is what makes the exhaustion refusal practically
+  unreachable, but never a retired one. Counting every registry doc instead
+  would hold every number ever minted. When the retired read fails the pass
+  only raises the counter (`bumpTeamCounterTo`).
+- `loadTeamsFromFirebase` is merge-only legacy and cannot represent deletions;
+  it has no caller in the app and applies the same owner (teacherUid) filter.
+
+## Teacher team UI — `ar-app/js/team-manager-ui.js`
+
+`renderTeacherPanel(containerId, classId)` renders the Teams sub-tab.
+Everything re-renders through `_rerenderLast()`, which also repaints the hub's
+`MCStudentRoster` panel.
+
+- **Condition picker lock** (`_conditionPickerHtml`): with a pinned
+  class condition (`_getClassPin`, reads the hub's
+  `conditionAssignments`) the picker is disabled and locked to it. Until the hub
+  has hydrated pins (`window.__mcConditionsHydrated !== true`) it
+  renders a disabled "Loading condition…" option — "no pin" is otherwise
+  indistinguishable from "not loaded" on a second device.
+- **Card sizing** (`_renderCard`): `maxSlots = Math.max(team.maxSize || 4, rosterCount)`,
+  so a 3-capacity team with 4 rostered emails shows `3/4` rather than a false
+  green "Ready".
+- **Removal honesty**: `removeMember` awaits `stripMemberFromTeamCloud`; the
+  local cache is stripped only when the cloud strip landed, and a distinct alert
+  covers `rolesReleased === false` (seat freed but weekly role not released).
+- **Delete flows** await the cloud delete and re-hydrate on failure so "delete it
+  again" has a card to click. `confirmDeleteAllTeams` re-hydrates
+  before counting so the confirm covers the real list.
+- `createTeams` has a re-entrancy guard (`_creatingTeams`)
+  and reports partial creation when the id space refuses.
+- All interpolated team and member strings are escaped through `_esc` —
+  team names come from an anonymous-writable collection.
+
+The hub's "Logged-in students" panel (`window.MCStudentRoster`,
+`ar-app/hub.html`) lists teacher-scoped students via the `MCStudentQuery`
+chokepoint (`hub.html`) and assigns them into a team's roster. The hub
+hydrates a selected class's teams once per class selection, latched on
+`window.__mcTeamsHydrated` (`hub.html`).
+
+---
+
+## The live session model — `classSessions`
+
+### Teacher lifecycle (`ar-app/hub.html`)
+
+`SESSION_STATES = { NOT_STARTED:'not_started', ACTIVE:'active', LOCKED:'locked', ENDED:'ended' }`
+(`hub.html`). One document per lesson run; **a new document is minted per
+Start** (`sessionId = 'session_' + liveStartTimeMs`), so a class's history is a
+series of documents and the newest one is the truth of the class.
+
+`startClassSession(opts)` (`hub.html`) publishes:
+
+```js
+{ sessionId, classCode,            // MARS-XXXX from generateSessionCode()
+  className, classId, scenarioId, teacherId,
+  startTime,                        // ISO
+  liveStartTimeMs,                  // Date.now() — the shared clock epoch
+  durationMs,                       // durationMinutes * 60_000, default 45 min
+  endTime: null, autoLockAfterMinutes,
+  state: 'active', submissions: [] }
+```
+
+`liveStartTimeMs` + `durationMs` are the shared clock. The publish goes through
+`_sessionWrite` (`hub.html`), a timeout wrapper returning `false` on an
+unconfirmed write, so the teacher is told students cannot join yet instead of
+being shown a false success. A local `setTimeout` arms the silent auto-lock at
+`durationMs` (`hub.html`). Before publishing, prior ACTIVE documents
+for the same class are swept, scoped by `teacherId` and matched on `classId` or
+`className` in code (`hub.html`) — an unscoped sweep once ended
+other teachers' classes. `teacherEmail` was deliberately removed from the
+payload (`hub.html`): `classSessions` is readable by any signed-in
+client, so the field harvested every teacher's work email from a student device.
+
+Lock / Unlock / End (`lockClassSession`, `unlockClassSession`,
+`endClassSession`) each perform the server `update()` first and only adopt
+the state locally when the write confirmed — a failed End must not destroy the
+only handle to a still-live document. `endSessionForDeletedClass` ends a
+live session as part of class deletion.
+
+`watchClassSessionDoc()` (`hub.html`) is the hub's own `onSnapshot` on
+`classSessions/{sessionId}`, so a lock or end from the dashboard or another
+device updates the Session pane and the `marsvet-active-session` localStorage
+mirror. A deleted document is treated as ended. `adoptLocalSessionRecord`
+rebinds on cross-tab `storage` events. `loadActiveSession` recovers the
+newest ACTIVE/LOCKED document for the teacher at boot — the query needs the
+composite index `classSessions (teacherId ASC, state ASC, startTime DESC)`, which
+is present in `firestore.indexes.json` — and arms the adopted clock via
+`_armAdoptedSessionClock`.
+
+The revision marker (`classSessions/revision_<classId>`, `state:'revision'`) is
+**deliberately not published**: `const REVISION_PUBLISH_ENABLED = false` in
+`mcSyncRevisionForClass` (`hub.html`), and the else-branch actively deletes
+any stray marker. The student revision branch below therefore never fires in
+deployment.
+
+`ar-app/teacher-dashboard/dashboard.js` mirrors the document watch
+(`_watchClassSessionDoc`) and has its own
+`_armSessionAutoLock` writing the same `classSessions` document.
+
+### Student follow (`ar-app/app.js`)
+
+`enterAfterTeamSetup()` is the explicit entry from the Start button:
+guests and demo mode free-browse; otherwise a hard gate — no live session means
+the waiting room. It calls `_subscribeLiveSession(classId, db)`,
+which subscribes **one** `onSnapshot` to `classSessions` filtered by
+`classId == <team's C##>`, or by `className == 'Default Class'` for the sandbox
+team (className is the stable cross-device key).
+
+`_onLiveSessionSnapshot(snap)` is the whole admission state machine,
+re-evaluated on every snapshot:
+
+1. **Candidate** — newest session by `liveStartTimeMs` with
+   `timeLeft > -STALE_SESSION_GRACE_MS` (2 h; clock-skew tolerance).
+   State is honoured *after* picking the newest, so a teacher's locked or ended
+   newest beats an orphaned older active document. A candidate more than
+   `ON_CLOCK_TOLERANCE_MS` (60 s) past its clock is not live — a
+   session that ended on any healthy clock is refused, not re-based.
+2. **Live** → `_cacheActiveSession` (localStorage `marsvet-live-cache` with
+   `endMs`), `SessionJoin.linkFromLiveSession`, `SessionLock.adoptSession`,
+   `SessionResume.adoptSession`, `SessionTimer.clearExpirationModal()`, then —
+   only if the device is not already in the live `sessionId` —
+   `_dropIntoLiveScenario(liveNow)` (call site).
+3. **Was live, none running** → `_lockOutLiveSession(newestOnClock)`:
+   clears `marsvet-live-cache`, records the lesson-ended marker, runs the
+   deferred role re-key, captures the end-of-session deadline (a lock or end at
+   or past `liveStart + duration − 5 s` on a device whose timer had not expired
+   calls `SessionTimer.handleExpiration()` so the report is auto-submitted; a
+   mid-lesson manual Lock deliberately does not file half-written reports),
+   closes the phase log, stops the timer, and raises the non-dismissable
+   "Session Complete" overlay. It does **not** unsubscribe: the same listener
+   stays attached, so a teacher Unlock or new Start re-admits through branch 2.
+4. **Newest doc still `active` but past its clock** → the waiting
+   room in its `'ended-stale'` copy. Checked before the revision branches.
+5. **`state:'revision'`** → untimed free browsing. Never reached in deployment
+   (see `REVISION_PUBLISH_ENABLED` above).
+6. **`_courseComplete()`** → `_enterRevisionMode()`:
+   untimed, read-only (submit refusals, draft broadcast suppressed), banner,
+   model answers. Branch 6 is the operative revision entry.
+7. Otherwise the waiting room, in its `'ended'` copy when the
+   newest doc is locked/ended with time still on its clock, else `'waiting'`.
+
+`_dropIntoLiveScenario(live)` aligns `currentSpecialization` to
+whichever subject bucket holds `live.scenarioId`; if the scenario is not
+resolvable yet (a teacher-authored custom scenario needing the just-written class
+linkage) it un-commits admission, holds the waiting room, and retries after
+`loadCustomScenarios()`.
+
+Re-arm paths for the one live-session listener: `enterAfterTeamSetup` (explicit
+entry, tears down any seeded follow first), `_rearmLiveFollowAfterNavigation`
+(after the AR round trip, seeds `_liveSession` from
+`marsvet-live-cache` so the handler takes the lock-out branch; follow only), and
+`_followClassAfterLockout` (nothing seeded, so re-entry uses the
+admission branch). The last covers the boots where the lock goes up with no
+listener behind it: `_restoreSessionEndedLock` (call at) and the
+refused `?resume=ar` re-entry. All three no-op when a subscription
+is already held. Teardown is `_teardownLiveSession`.
+
+### Companion session modules
+
+- **`ar-app/js/session-join.js`** — `join(code)` (typed-code path; its
+  UI was removed but the module remains callable) queries
+  `classSessions.where('classCode','==',code)`, refuses non-active state and
+  sessions more than `STALE_SESSION_GRACE_MS` (2 h) past
+  `liveStart + duration`, and writes the linkage
+  `{ sessionId, classCode, scenarioId, className, teacherUid, joinedAt }` to
+  `marsvet-active-class-session`. **`linkFromLiveSession(data)`** is
+  the operative writer, called from the admission branch on every snapshot. Both
+  stamp the owning teacher onto `students/{uid}.teacherUids` via `arrayUnion`
+  (`_stampOwningTeacher`).
+- **`ar-app/js/session-lock.js`** — the submit-time backstop. `setupSessionListener`
+  follows the adopted `classSessions/{sessionId}` document;
+  `isLocked` is true for `state` in `{'locked','ended'}`; `canSubmit()`
+  is consulted by `app.js` before any submission and logs
+  `late_submission_attempt`. `adoptSession(sessionId)`
+  re-points the listener mid-page and resets the lock flags — init reads the
+  linkage at DOMContentLoaded, which for a fresh lesson still names the previous
+  *ended* document. It also owns the pending-submission window (below).
+- **`ar-app/js/session-resume.js`** — the sticky "In class: X · Leave / Continue
+  independently" banner, with its own `onSnapshot` on
+  `classSessions/{sessionId}`; `adoptSession()` re-points
+  after admission; the Leave button is withheld while the live clock is open;
+  `_watchedSessionId` is released on action so a same-id re-admission can re-arm.
+- **`ar-app/js/ar-session-guard.js`** — the scene-viewer's guard, since that page
+  loads no `app.js`. It polls `liveWindowSpent()` / `localWindowSpent()` /
+  `liveSessionEnded()` from localStorage and shows a non-dismissable
+  overlay, and arms one `onSnapshot` on the linked `classSessions/{sessionId}`
+  that does `window.location.replace('index.html')` on a mid-lesson
+  lock or end. The attach waits for `FirebaseService.isInitialized` so
+  persistence is enabled first.
+
+---
+
+## The shared clock — `ar-app/js/session-timer.js`
+
+`config` defaults: `totalDuration` 45 min. `warningAt` / `criticalAt` /
+`autoSubmitAt` are **derived** by `_deriveDeadlines()` as
+`total − 5 min` / `total − 60 s` / `total`, so teacher-chosen lengths keep their
+meaning. The file header records the intended structure — 2 stations × 20 min,
+per station 4 min Individual Discovery / 11 min Collaborative Sharing / 5 min
+Integrated Output — and `config.phaseDurations` carries those three
+numbers.
+
+- **`start()`** — the local per-device clock (resume, solo, offline paths),
+  persisted to `marsvet-session-timer`. `loadSavedState` restores it, or on a
+  cold return past the window shows the recoverable "Session ended / Start a new
+  session" screen (`handleStaleSessionOnLoad`).
+- **`startShared(liveStartTimeMs, durationMs)`** — the live-session
+  clock: every device counts down from the teacher's Go-Live epoch. **Never
+  persisted**; the session document and `marsvet-live-cache` are the source of
+  truth. Re-arming with the same epoch is a no-op. `_detectClockSkew`:
+  a device behind the epoch is corrected fully; a device at or past
+  `autoSubmitAt` gets **no** correction and expires immediately; modest skew is
+  left alone, being indistinguishable from joining late. `getElapsed()` floors at
+  0 and subtracts `clockSkewMs`.
+- **Expiry** (`handleExpiration`) is one-shot. `autoSubmitWriting()` runs only
+  when the writing screen is active — stale inputs from a previous location must
+  not be filed under the current index — and reads whichever surface is live
+  (`#team-response` free text or `#structured-response` for HIGH scaffolding).
+  Empty logs `session_expired_no_submission` instead of a junk row; non-empty
+  does a silent `saveDraft(true)` then `app.submitWritingTask(true)`. Then
+  `app._endPhaseLog('session expired')`, the `session_expired` LA event, and the
+  firm "Session Complete" overlay with no student dismissal.
+- The shell mirrors a spent **local** window to `marsvet-local-session-window`
+  (`app.js _recordLocalSessionWindow`) precisely because `stop()`
+  deletes `marsvet-session-timer`; F5 must not reset a timed condition.
+
+### `ar-app/js/phase-timer.js`
+
+A passive per-station tracker. It does **not** hard-code durations:
+`_normalisePhases` reads the scenario's `phases` array —
+`{ id, name: {en, el}, duration }` with `duration` in minutes, authored in
+`ar-app/scenarios-data.js` (first block: discovery 4, sharing 11,
+output 5) — keeps only `id` and `durationSec`, and drops any phase with a zero
+duration.
+
+It never blocks (UDL/WCAG "Timing Adjustable"). It fires `phasetimer:location-start`,
+`:phase-enter`, `:phase-warning`, `:phase-complete`, `:location-end` window events
+and logs `phase_enter` / `phase_warning` / `phase_complete` /
+`location_phase_summary` to LA, ticking every `TICK_INTERVAL_MS` (5 s)
+off wall-clock timestamps, with a `WARNING_LEAD_SEC` of 30. A
+sessionStorage snapshot (`marsvet-phase-timer`) lets the AR round trip
+resume the same station's phase log. `PhaseTimer.endLocation()` is
+reached on station change or completion; `app.js` additionally closes the log on
+expiry and lock-out.
+
+The warnings reach the student through `App._armPhaseNotices()` (armed in
+`init`): `phase-warning` shows "About 30 seconds left in {phase}. Next: {next}.
+Move on when your team is ready." and `phase-enter` (from the second phase on)
+shows "Now: {phase}, about {n} min." in one dismissable `#phase-notice` line
+whose text is a `role="status"` live region (`phaseTimer.*` keys in
+`js/login-i18n.js`, phase names from the scenario's bilingual `phases[].name`).
+It never blocks, focuses, pauses or redirects. Silent for the last phase's
+warning (the writing deadline is `WritingTaskTimer`'s, which warns on its own),
+for the last phase's "now" while the writing screen is up, in read-only
+revision, and for an event from a station the student has left;
+`location-end` clears it.
+
+---
+
+## Realtime collaboration channels
+
+### `teamShares` — Rashomon perspective sharing
+
+Document id `{teamId}_{scenarioId}_loc{N}` (`app.js _teamShareDocRef`), holding a
+`shares` map `role → {method, at, by}` where `method` is the hardcoded literal
+`'described_it'`.
+
+Writer: `app.js _publishTeamShares(roles)` — `set(..., {merge:true})`
+of the device's own roles, called from `markInfoShared()` which computes
+`_getEffectiveRoles()` from team capacity, so dyad role-pairs share both roles and
+an absent teammate's role is never handed over.
+
+Readers: `app.js _armTeamShareSync`, one `onSnapshot` per current
+location, re-keyed by `renderCurrentLocation` on every station change; and the
+identical re-keyed listener in `ar-app/scene-viewer.html` (`armTeamShareSync`,
+re-keyed by `goToLocation`). Both
+feed `RashomonNarrative.applyRemoteShare`, retried while the engine initialises
+and idempotent.
+
+Rules (`firestore.rules`, `match /teamShares`): read and create for any signed-in caller; student
+updates may **only add** map keys — both `changedKeys().size() == 0` and
+`removedKeys().size() == 0` (the second condition closed a `FieldValue.delete()`
+retraction hole). Teachers may correct or clear anything.
+
+### `teams` — roster auto-placement, captain race, membership watch
+
+- **Roster watch** (`app.js _armRosterWatch`):
+  `teams.where('roster','array-contains', <token email>)` — the exact query shape
+  the `teams` read rule authorises for a student (`firestore.rules`, `match /teams`).
+  Armed by a kept-alive `onAuthStateChanged` listener whenever a real email
+  account appears, with a retry ladder (`_scheduleRosterRecheck`) re-arming after
+  errors. In `_onRosterSnapshot`, **cache-served snapshots never place anyone**
+  (`snap.metadata.fromCache` return); ambiguous multi-class matches
+  are refused, tie-broken by the live class when known; a genuinely-at-4 team
+  keeps the watch alive; on a match the watch is torn down before acting, the
+  Firestore team is cached locally, paper-arm students are routed to their
+  profile after a silent membership record, and a prior member id for the token
+  email is adopted so role claims and research rows stay keyed under it.
+- **Captain-race watch** (`showTeamSizeSelector`): while the size
+  picker is up, an `onSnapshot` on `teams/{id}` watches for somebody else's
+  captaincy landing and converts the device to a plain member join. The write
+  itself is arbitrated by `joinTeamTransactional` regardless.
+- **Condition and membership watch** (`_initConditionWatch`): the one
+  post-join listener on `teams/{teamId}`, and email users only — an anonymous
+  read would only ever be denied. It treats `doc.exists === false` as
+  team-deleted and a missing member or roster entry as removed-mid-lesson (both
+  → `_onTeamMembershipLost`); treats a `permission-denied` stream error as the
+  removal signal (rules key the read on roster membership and
+  Firestore cancels a denied listener); refreshes the device's team mirror so
+  late-joining teammates become visible to size-dependent gates; and applies
+  teacher condition corrections live via `ConditionSystem.setCondition`, which
+  can eject a paper-arm student to their profile mid-session.
+
+### `roleRotationHistory` — weekly role claims
+
+Document id `{teamId}_w{week}`, or `{teamId}_wpending` while the class week is
+unconfirmed (`_roleCoordDocId`, `app.js`), holding
+`roles: { role → studentId }`.
+
+`app.js _initRoleCoordination` agrees the week first
+(`refreshClassWeek`), is generation-guarded against concurrent re-inits, loads
+the team's past-week documents to grey out roles the student already played
+(teams are fixed, roles rotate over a 6-week cycle), then arms **one**
+`onSnapshot` on the current week's document. Claiming (`_claimRole`)
+is a transaction: it fails with a toast if the role is held by someone else,
+releases any prior claim of the student in the same write, and on transport
+failure keeps the pick provisionally so the Start button's `_finalizeRoleClaim`
+can retry. Retro-claims are refused into past-week documents, mid-run, and across
+week changes. A successful claim is mirrored onto `team.members[].role` via a
+transaction on the team document (`_syncMemberRole`).
+
+Rules (`firestore.rules`, `match /roleRotationHistory`): read and create for any signed-in caller; student
+updates require `roles` `changedKeys().size() == 0`, so an existing role's holder
+can never be rewritten. The rule text names its own residual gap: rules cannot
+bind an anonymous auth uid to a claim's `S###` id, so a hostile client could
+release and re-add in two writes.
+
+### `pendingSubmissions` — the transactional 30 s team-undo window
+
+Owned by `ar-app/js/session-lock.js`. Deterministic id
+`{teamId}__{scenarioId}__loc{N}`. Recorder confirm →
+`writePendingSubmission(data)`, **refused when consent is withdrawn**, writing:
+
+```js
+{ teamId, recorderStudentId, submittedByRole, scenarioId, locationIndex,
+  responseText, userText, wordCount, timeSpentSec, vocabUsed,
+  recordedAt: serverTimestamp(),
+  pendingUntilMs: now + PENDING_WINDOW_MS,   // 30000
+  status: 'pending', version: 1 }
+```
+
+Every teammate's device holds one `onSnapshot` on
+`pendingSubmissions.where('teamId','==',teamId)` (`initPendingSubmissionsListener`),
+armed from `app.js _initPendingSubmissionsListener` on
+join, restore and team-channel heal — the same call also arms the hints and
+interventions listeners. On restore the call comes before `SessionLock.init()`
+has its database (app.js boots at readyState 'interactive', session-lock at
+DOMContentLoaded): the request is kept and `init()` arms it, and the query waits
+for the restored auth user. `onPending` renders the undo strip, `onRemoved` handles
+an undo, `onFinal` fires the analytics commit on the transaction winner's flip.
+
+**Undo** is a delete transaction (`undoSubmission`; idempotent, loses
+the race to commit silently). **Commit** is a transaction flipping
+`status:'final'` plus `finalizedAt`/`finalizedBy` (`commitSubmission`);
+the first device past the deadline wins. The recovery scan auto-commits stale
+pendings on the initial snapshot only, with staleness measured from the
+document's *server* timestamp when present so a fast teammate clock
+cannot destroy the team's undo window. `app.js` races the write against
+`MARSVETApp.OFFLINE_SUBMIT_TIMEOUT_MS` (6000 ms) and `navigator.onLine === false`
+and falls back to a local commit so an offline submit is never silently lost,
+de-duplicating against a late Firestore echo.
+
+Rules (`firestore.rules`, `match /pendingSubmissions`): open read; create and resubmit must be
+shape-valid `status:'pending'`; a **finalised document can never be
+content-rewritten** — only the `{status, finalizedAt, finalizedBy}` control flip,
+which must land on `'final'`. Delete stays open until the document is final:
+`undoSubmission` deletes a pending document, and that is how the undo strip
+works. A final one cannot be deleted, so delete-then-recreate cannot rewrite it
+either; the offline Undo's plain delete (`_localSubmitFallback`) logs such a
+refusal as "already final" rather than as a failed retraction.
+
+### `teamDrafts` — the Recorder's live draft broadcast
+
+Document id `{channelKey}__{scenarioId}__loc{N}` from `_teamDraftIdFor`
+(`app.js`), where the channel key is `marsvetTeamChannelKey(teamId, teamCode)`
+(`app.js`): the `teamId` if present, else `'code_' + CODE`, else `'noteam'`.
+
+Writer: only the designated writer (acting Recorder) — `app.js _publishDraft`,
+debounced 2.5 s with a 10 s max-wait (`DRAFT_PUBLISH_DEBOUNCE_MS`,
+`DRAFT_PUBLISH_MAX_WAIT_MS`), and flushed when focus leaves the form, the page
+hides or the station changes, on every keystroke via a delegated
+`input` listener on `.writing-area`. It is a blind `set()` of
+`{teamId, scenarioId, locationIndex, text (sliced to 48000), role:'recorder',
+updatedAt}` plus `fields`/`checks`/`fieldCount`/`checkCount` when the structured
+template is on screen. Suppressed on consent withdrawal, in read-only
+revision, and on the `'noteam'` channel.
+
+Watchers: `_subscribeTeamDraft` mirrors the document into read-only
+surfaces via `_applyDraftToReadOnlyForm`; mirrored checkboxes are `aria-disabled`
+and event-guarded rather than `disabled`.
+
+On submission `_finalizeTeamDraft` (called from `_submitWritingTaskInner`)
+overwrites the same document with a blind `set()`:
+
+```js
+{ teamId, scenarioId, locationIndex, text, role: 'recorder', updatedAt,
+  submitted: true, wordCount, integrationScore, submittedByRole, submittedAt,
+  teamMetrics? }   // teamMetrics present only when CASES data is available
+```
+
+It returns early on consent withdrawal, revision read-only, a non-designated
+writer, the `'noteam'` channel, and empty or all-blank content; it also cancels
+the debounced keystroke publish first, since a queued publish landing afterwards
+would strip the `submitted` flag again.
+
+The team-channel heal (around `app.js`) re-points the draft channel when the
+cached team id diverges from the canonical team document and, in one call,
+re-arms pendingSubmissions plus hints plus interventions; role coordination
+re-arms only when no writing task is in progress, else it is deferred.
+
+Rules (`firestore.rules`, `match /teamDrafts`): open read; shape-validated create and update;
+**delete is teacher-only**. The rule text states the residual gap plainly — the
+write half cannot be bound to a team, because anonymous students give rules no
+identity, so cross-team forgery needs App Check enforcement or authenticated
+students.
+
+### `teamDecisions` — decision-point votes
+
+`ar-app/js/decision-system.js`. Document id `{teamId}__{scenarioId}__{decisionId}`
+(`_teamDecisionDocId`) — **no location segment**, because
+differently-paced teammates computed different ids for the same decision and
+waited on a document nobody would write.
+
+Teammates merge advisory `suggestions: { role → optionId }` (`_publishSuggestion`,
+merge-set); the Recorder — or the no-Recorder fallback after
+`RECORDER_QUIET_MS` (90 s, static getter; the authoritative constant
+lives here because scene-viewer does not load `app.js`) — merges the official
+`optionId` (`_publishOfficialAnswer`). Every device's
+`_subscribeTeamDecision` mirrors: suggestions feed vote telemetry and
+lift the discuss-hold once everyone has weighed in; an `optionId` triggers
+`_applyRemoteAnswer` (lock options, cancel a second submitter's confirm dialog,
+record in decisionHistory so all devices agree). Rules
+(`firestore.rules`, `match /teamDecisions`) mirror `teamDrafts`: open read, shape-validated writes,
+teacher-only delete, same acknowledged forgery gap.
+
+### Teacher → student channels: `hints`, `nudges`, `interventions`
+
+Written by teacher surfaces: `ar-app/teacher-dashboard/attention-queue.js`
+(the `hints`, `nudges` and `interventions` writes) and
+`ar-app/teacher-dashboard/dashboard.js` (the `interventions` and `hints` writes). Read by `app.js` per-team listeners — `_initTeacherHintsListener` and
+`_initTeacherInterventionsListener` — all
+`where('teamId','==',teamId)` with `docChanges()` handling and per-id dedupe.
+
+- Hints and nudges share one handler: documents whose `createdAt` predates the
+  listener are skipped (no backlog replay); the Greek variant
+  (`textEl`) is honoured when the UI language is `el`; `data.sound` triggers an
+  optional chime, best-effort against autoplay policy.
+- Interventions carry `scaffolding-bump` / `scaffolding-reset`, the reset being
+  what un-sticks a team from HIGH scaffolding. The backlog is replayed in
+  client-side `createdAt` order (`_orderInterventions` — deliberately
+  not `orderBy`, which needs a composite index and drops documents missing the
+  field), and a backlog bump applies only if it belongs to the current lesson
+  day, because the stored override otherwise re-stamps itself with the week it is
+  replayed in.
+
+### `teacherClasses` — week and course unlock watch
+
+`app.js _initWeekWatch`: one `onSnapshot` on
+`teacherClasses/{linkTeacherUid}` when a class-session link exists, else on the
+**whole collection** (pilot-sized; class names and week pointers only). It first
+checks three states — SDK absent, SDK present with an initialised app, and SDK
+present with no initialised app — because calling `firebase.firestore()` in the
+third throws and the watch runs bare inside `init()`. Snapshot provenance rides
+along: `_onTeacherClassesUpdate(classes, fromCache)` passes it to
+`_applyClassWeek`, so a cache-served snapshot may apply a week but not confirm
+it. `refreshClassWeek()` remains the one-shot fallback on stream errors.
+
+---
+
+## Rashomon narrative engine — `ar-app/js/rashomon-narrative.js`
+
+Singleton `window.RashomonNarrative`; the AR_ASYMMETRIC information-gap mechanic.
+`_allRoles` defaults to `['navigator','narrator','recorder','critic']`
+and **shrinks to 3 when the passed or derived team size is 3** — the
+caller passes the size because scene-viewer has no `window.app`. Completeness,
+prompts and role-count wording are all sized from `_allRoles`.
+
+`init(scenarioData, role, locationIndex, options)` is called from
+`app.js startScenario` (with `_rashomonOptions()` supplying
+`teamId`/`sessionNumber`), from `ar-app/js/briefing-v2.js` (the init that
+actually runs on the live-session and resume paths), and from
+`ar-app/scene-viewer.html`.
+
+- `markPerspectiveShared(role, method)` — per-location
+  `_sharedPerspectives` map, a scenario-scoped `_sharingHistory` row whose
+  `sharing_order` is the size of the shared set **including remote shares**, and
+  a durable duplicate guard: the localStorage ledger `marsvet-rashomon-shared`
+  scoped to scenario and week, which is what stops
+  share → AR → back → share writing a second row after `_sharingHistory` dies on
+  the page navigation. It emits `perspective-shared` and
+  `rashomon-completeness-changed`, calls `CASES.trackInfoSharing`, and persists
+  one `rashomon_sharing` LA event. Guest mode updates UI state only.
+- `applyRemoteShare(role, method, timestamp)` — a teammate's share
+  arriving via the `teamShares` listener updates the map and fires the same UI
+  events but records **nothing**; the sharer's device already logged the research
+  row. Its `perspective-shared` event names the role and carries **no**
+  perspective text (`timeframe` and `keyDetail` are empty): the teammate's
+  piece is theirs to tell, and the event reaches every listener on the device.
+- `advanceLocation(n)` snapshots the leaving location's completeness and resets
+  the shared map. `assemblePerspectives(lang)` orders shared entries by
+  the location's `timelineOrder`. `getStoryCompleteness()` returns
+  `{percentage, sharedRoles, missingRoles, isComplete}`. `getWritingPrompt(lang)`
+  produces the complete or partial bilingual prompt sized to the team's
+  real role set.
+
+## Living Story engine — `ar-app/js/living-story.js`
+
+Singleton `window.LivingStory`; **AR_ASYMMETRIC only** (`isEnabled()`,
+checks `ConditionSystem.isAsymmetric()`; `app.js` defers init via a kept-alive
+`condition-changed` listener until the asymmetric arm actually arrives).
+`startSession(scenarioId)` (called from `startScenario`, the
+resume path, and `scene-viewer.html`) starts a **30 s interval**
+running `_periodicUpdate`. `endSession()` is called on scenario
+completion (`app.js`); without it the engine nudged teams over their own
+completion screen.
+
+- **Health** = `infoSharingProgress × 0.70 + timeOnTask × 0.30` —
+  the only two observable signals; the former participation, negotiation and
+  integration metrics were driven by events that never existed and were removed.
+  `infoSharingProgress` comes from `RashomonNarrative.getStoryCompleteness().percentage`;
+  `timeOnTask` decays from `_lastActivityTimestamp`, fed by activity events
+  (`decision-made`, `decision-vote-recorded`, `decision-triggered`,
+  `dialogue-option-selected`, `rashomon-location-changed`,
+  `rashomon-completeness-changed`) plus the public `noteActivity()`.
+- Every tick logs `living_story_health` to LA — the adaptive-coaching
+  record must survive the tab. A large swing dispatches `living-story-update`,
+  consumed by `collaboration-ui.js`'s health bar.
+  Every recompute also dispatches `living-story-health`, which the AR view's
+  `js/collab-scene.js` turns into fog, decorative density and a concerned
+  nudge (see `05-ar-runtime.md`). The training scenario never starts a
+  session (`ConditionSystem.isPracticeScenario`).
+- **Nudges** fire below health 60. `generateNudge()` picks
+  celebration / missing-perspectives / idle / generic; identical repeats are
+  suppressed for `NUDGE_COOLDOWN_MS` (3 min); dispatched as
+  `living-story-nudge` with `detail.delivered = false`. **Only a renderer that
+  sets `delivered = true` makes it count** — history and the `living_story_nudge`
+  LA event are recorded only for a dispatch a renderer took, because
+  scene-viewer does not load `collaboration-ui` and nudges there must not be
+  falsely logged as shown.
+- **Interventions** fire below health 20, with `INTERVENTION_COOLDOWN_MS`
+  (5 min) stamped at the attempt; the rule lives in the public
+  `interventionDue(score)`, which the guide character and the AR nudge also
+  ask, so a tick whose intervention is due is left to it (one voice). The same
+  `delivered` acknowledgement gates `_interventionHistory` and the
+  `living_story_intervention` LA event. The only renderer is `dialogue-system.js`.
+- `getNPCMood(healthScore)` maps health to
+  `{mood, dialogueModifier, suggestedHint, shouldIntervene}` at thresholds 80
+  (`encouraging`) / 50 (`neutral`) / 20, consumed by the dialogue system.
+
+## NPC dialogue — `ar-app/js/dialogue-system.js`
+
+`window.dialogueSystem`, initialised at DOMContentLoaded; DOM ids
+`#dialogue-container/-text/-options`, `#npc-avatar/-name/-role`. It ships
+hardcoded bilingual NPC greetings for HVAC Week 1 only; other scenarios'
+Talk/Characters dialogue arrives through per-character data on the
+scene-viewer side.
+
+**The guide character.** `js/guide-lines.js` (`window.GuideLines`) holds, for
+all thirteen built-in scenarios (training included) and every station, 2-3
+trigger-keyed hints (`hotspot:<id>`, `decision:<id>`), a prompt per role
+drafted from the role's own key detail, a team invitation, and four mood
+levels of two lines or more, spoken by the scenario's own character
+(`speaker`, an id in its `characters`); a generic set with no character name
+covers teacher-made scenarios. The scene viewer calls `setGuideContext` on
+every `loadLocation`; then `showHint(trigger)` fires from a clue opened
+(`Findings.focus`) and from `decision-triggered`, `scheduleRolePrompt()` on a
+fresh station entry shows the prompt for each role the student holds under
+the asymmetric arm (the team invitation under shared information), and
+`onGuideHealth` speaks on every `living-story-health` whose mood level differs
+from the last one voiced. Lines are a non-blocking bubble (`role="status"`)
+at the top-left of the AR view, or at the top of an open decision card; hints
+and prompts once per student per tab (sessionStorage `marsvet-guide-shown`).
+Mood lines only while LivingStory runs, never in the writing phase (PhaseTimer,
+or the tab's `marsvet-phase-timer` snapshot on the scene viewer), never over an
+open decision. **One voice:** `window.GuideVoice` (same file) keeps one line on
+screen and one 90 s cooldown between a mood line, collab-scene's nudge and an
+intervention; an open dialogue panel holds the stage; a hint or a prompt takes
+over a bubble or a nudge but never a panel. Each line shown logs `guide_line`
+(`kind` hint | role_prompt | mood, `level`, `trigger`, `speaker`, `delivery`). Typewriter at
+25 ms/char with tap-to-skip; `_cancelTyping` clears timers **and** state, since a
+stale `_fullText` once resurrected the previous NPC's line over an instant
+message. Dialogues without options always end on a localized "Continue"
+affordance. All dialogue text renders via `textContent` — teacher-authored
+custom-scenario strings must never parse as markup.
+
+Realtime wiring (`_setupLivingStoryListeners`):
+
+- `living-story-intervention` (AR_ASYMMETRIC only) → `showCollaborationFeedback(health, mood)`,
+  reading `detail.health` and `detail.npcMood.mood`, force-showing the
+  scenario character's next `mood` line from `js/guide-lines.js` (Maria's
+  `moodDialogue[mood]` only when the page set no guide context) and setting
+  `detail.delivered = true` — the acknowledgement Living Story requires.
+- `living-story-health` → `onGuideHealth` (the mood line on a change of
+  level); `living-story-started` resets the level to LivingStory's own start.
+- `decision-triggered` (window) → `showHint('decision:' + id)`.
+- No `decision-made` listener. Per-option NPC feedback after a decision is
+  decision-system's job: its normalizer folds the scenario's
+  `feedbackByOptionId` into each option's `npcResponse`, and `showFeedback()`
+  renders it in the decision panel.
+- `perspective-shared` (AR_ASYMMETRIC only) → a brief instant acknowledgment
+  naming the role, and the timeframe only when the event carries one. A
+  teammate's share (`applyRemoteShare`) carries none, so on the AR page the
+  acknowledgment names the role alone.
+  The panel presents it in the scenario guide's name (`_presentAsGuide`: the
+  character `js/guide-lines.js` names for the station, Inspector Pixel in the
+  training mission; decision 16 of review/REPORT.md), where it said "Maria
+  Papadopoulos, Senior HVAC Technician" in every scenario. A page that sets no
+  guide context keeps its NPC; nothing more is logged.
+
+Nudges are deliberately not rendered here; `collaboration-ui` owns that toast.
+
+## Collaboration UI — `ar-app/js/collaboration-ui.js`
+
+`window.CollabUI` (class `CollaborationUI`), `init(currentRole)` from `app.js`
+(`initCASESFramework()` and `startScenario()`).
+
+- **Typing and turn analytics**: `trackTypingActivity` is bound to the
+  writing textarea's `input` event (`app.js`). One turn per 5 s window
+  — the CASES `collaborative_contribution` call shares the same
+  throttle as `recordTurn`, so a sentence is one turn, not dozens.
+  That CASES payload carries `locationIndex`, because
+  `calculateTurnBalance` (`ar-app/analytics/la-module.js`) is per-location and
+  drops contributions without one. The old turn-taking panel and
+  self-report buttons were removed; the DOM updates null-guard.
+- **Status panels**: `createCollabStatusPanel(locationIndex)` (never mounted —
+  no surface creates `#collab-status-panel`, so its `perspective-shared` refresh
+  is inert);
+  `createTimelineAssemblyPanel(assembledTimeline)` (per-role timeline
+  cards with locked placeholders for unshared roles, AR_ASYMMETRIC via
+  `ConditionSystem.shouldShowTimelineAssembly()`; a shared card shows the
+  role and a tick, never the perspective's timeframe or key detail);
+  `updateStoryCompleteness(data)`;
+  `createHealthIndicator(healthData)`.
+- **Event listeners** (`_bindRashomonEventListeners`):
+  `perspective-shared` refreshes the status panel, timeline and completeness
+  (asymmetric only); `living-story-update` replaces the health indicator in place
+  or, on first update, inserts it after `#role-actions`;
+  `living-story-nudge` calls `showNudge` (fixed top-center toast, auto
+  dismiss for positive types, sticky for concern) and sets
+  `e.detail.delivered = true`.
+- `createIntegrationFeedback(validationResult)` — the bilingual
+  post-submission summary, with a role-integration-only deduction attributed as
+  such rather than blaming correct answers.
+
+---
+
+## Leaderboard — `ar-app/js/leaderboard-system.js` + `leaderboard-ui.js`
+
+**No `onSnapshot` anywhere in either file** (grep count 0). The leaderboard is
+one-shot `get()`s raced against 5 s timeouts, memoized per init.
+
+### Scoring
+
+`METRICS_WEIGHTS`: `wordCount` 0.35 (normalized 20-150), `turnBalance`
+0.25 (normalized 0.5-1.0), `infoSharing` 0.25 (normalized 0-8),
+`consensusBonus` 15 flat. The values are the documented defaults: the leaderboard
+weighting is educator-configurable per class, as one of three presets
+(`WEIGHT_PRESETS`; `METRICS_WEIGHTS` is the same object as
+`WEIGHT_PRESETS.default`):
+
+| Preset (hub label) | word count | turn balance | info sharing | consensus |
+|---|---|---|---|---|
+| `default` — "Standard" | 35 | 25 | 25 | +15 |
+| `writing` — "Writing first" | 45 | 20 | 20 | +15 |
+| `collaboration` — "Collaboration first" | 25 | 30 | 30 | +15 |
+
+Every preset's weights add up to 85 and the bonus is 15, so each scores out of
+the same 100 and the student's "+15" chip stays true. The teacher picks one in
+the hub (My Classes → Settings → "Leaderboard scoring", or the New class
+modal); it is stored as `teacherClasses/{uid}.classes[i].leaderboardWeights`
+(absent is the default), and firestore.rules accepts exactly the three preset ids.
+`calculateCompositeScore(rawMetrics, weights)` takes the preset's weights;
+with none it uses the defaults, and a class that never touches the setting
+scores exactly as before on every surface.
+
+**Which preset a score uses** (`_presetForSession`): a session or pooled team
+run stamped with any research arm (an `AR_*` or `PAPER_*` value, or a pool's
+`'mixed'`) always scores with the default, because the leaderboard is part of
+the study design; only a run with no arm (`'not_assigned'`, or no stamp)
+follows its class's preset. The arm is the session's own stamp, the same one
+the symmetric sharing gate reads. On top of that, per surface:
+
+- **Hub Leaderboard pane**: `init({weights})` names the selected class's preset,
+  Standard while the class has a research pin (`mcLeaderboardPresetFor`, the
+  same lock as the Settings row).
+- **LA dashboard publish** (`publishClassSnapshots`): reads the teacher's
+  `teacherClasses` and `teacherConditions` docs (plus the pins the browser
+  holds) once per publish (`_fetchClassPresets`) and scores each class with its
+  own preset, the default for a pinned class; if either read fails, every
+  class publishes with the default.
+- **Student device** (`student-progress.html`, no class record): app.js
+  `_applyClassSettings` caches a non-default preset as
+  `localStorage['marsvet-leaderboard-weights']`, never for a team that carries
+  an arm, and removes it otherwise (a shared tablet drops the previous class's
+  preset); `resolveClassPreset` returns the default on any device that carries
+  an arm (`ConditionSystem.getCondition`, then the `marsvet-condition` blob;
+  reads only), else the cached preset if it is a known id.
+- **Demo mocks** always score with the default.
+
+**What is recorded.** Every scored record carries `weights: {preset, wordCount,
+turnBalance, infoSharing, consensusBonus}` in whole points
+(`weightsRecord`), and `processTeamsForLeaderboard` copies the latest record's
+onto the team entry, so the published `classLeaderboards.teams[]` entries and
+the hub's CSV (five columns appended after "Session Count": "Scoring Preset",
+"Weight Word Count", "Weight Turn Balance", "Weight Info Sharing", "Consensus
+Bonus") say which weights each `compositeScore` used. Paper entries (grade
+means) and records from before the presets carry none. The student's
+Performance Breakdown chips read `weights` (the defaults when absent: '35%',
+'25%', '25%', '+15', exactly as before); the hub's board shows a line
+"Scoring: <preset> (word count … · consensus +15)" above the table
+(`LeaderboardUI._scoringLine`). When a listed team's recorded preset differs
+from the pane's, a sentence follows: "Teams with a research arm always score
+with Standard; …" for a team at Standard on a board scored with another
+preset, and "Standings last published with <preset>; the next publish uses
+<preset>." when the board is the published snapshot (entries marked
+`fromPublished`, see *Data sources*) and that publish used another preset. A
+publish's preset is the one its non-Standard entries carry, else Standard.
+
+**When a change shows.** A class's whole history is rescored with its current
+preset each time a board is built, so the trend compares like with like. The
+hub pane follows at its next open; students' standings at the LA dashboard's
+next publish (throttled to once per five minutes, `PUBLISH_THROTTLE_MS`), which
+also invalidates their cached weekly board (`publishedUpdatedAt`); a student's
+own Impact score (`getLocalSessionMetrics`) at the next page load after their
+device has synced the class record.
+
+Renormalisation: the "Mark shared" button exists only in the
+asymmetric briefing, so when `infoSharingMeasurable === false` the sharing
+component is dropped and the remaining weights rescale by `total / applicable`,
+where `total` is the preset's three weights (exactly the 0.85 the line used
+to hold, for the default) — with all three present the rescale is the identity.
+Without it the symmetric arm's composite was structurally capped at 75. A
+symmetric team is in a research arm and so always uses the default; the
+formula holds for any preset all the same.
+
+`infoSharingMeasurable` is `_shareButtonShown(condition, events)`: false for
+the AR_SYMMETRIC arm, and false for any run whose `station_content_delivered`
+events were all the shared brief (`contentType: 'shared'`, or
+`visibility: 'shared'`). That second test covers a class with no research arm
+that its teacher set to Shared information, whose sessions say `not_assigned`
+and which was capped at 75 in the same way. One role-divided delivery in the
+run keeps sharing measured, since a button was on someone's screen, and a run
+with no delivery events keeps the arm test alone. The hub's pooled path
+(`_deriveSessionMetrics`), the progress page (`getLocalSessionMetrics`) and the
+LA-summary path (`normalizeMetrics`) all ask the same function.
+
+`compareStandings(a, b)` is the single comparator both the publisher
+and the student merge use: `provisional` (attendance-only paper entries) always
+rank below graded entries regardless of raw score.
+
+### Data sources (`getAllTeams`)
+
+1. **Demo mode** — localStorage mocks only; stale mocks are purged per team on
+   real init.
+2. **Teacher surfaces** (`FirebaseService.getAllSessionsWithEvents` present) —
+   aggregates the class-scoped sessions-plus-events feed.
+   `_aggregateTeamsFromSessions` pools all device page-sessions of one
+   team run and dedupes events by `eventId`; one entry per device would show 0%
+   turn balance and info sharing on every real team.
+3. **Student surfaces** (no `FirebaseService`, i.e. `student-progress.html`;
+   students cannot read `sessions`/`events`, which are teacher-uid-scoped) —
+   local evidence plus the teacher-published `classLeaderboards` snapshot.
+   Teacher surfaces take the same path when the feed fails or holds no team.
+   Entries taken from the snapshot carry `fromPublished: true`.
+   **Ranking uses the published snapshot for every team including your own** (one
+   evidence basis), while the student's own card carries `liveScore` /
+   `liveSessionCount` / `localAhead` alongside, so fresher local evidence is
+   shown without being substituted into a rank it did not earn.
+
+`primeTeamSubmissionTruth()` reads the team's `teamDrafts` documents with
+`submitted: true` to give non-writer devices the team's real submitted words and
+quality per scenario; its channel key mirrors `marsvetTeamChannelKey`.
+
+### Publishing
+
+`publishClassSnapshots(sessionsWithEvents)`, called from
+`ar-app/analytics/teacher-dashboard.html`. Teacher-only per
+`firestore.rules` (public read; teacher-only key-locked writes that require
+the doc id's `__`-prefix to equal the caller's uid and pin `publishedBy` to it),
+throttled by `PUBLISH_THROTTLE_MS`
+(5 min), `demo_`-prefixed sessions filtered out, and paper-arm teams
+overlaid from the hub's `paperProgress` log (`_fetchPaperTeamEntries`;
+the `W0` training week is skipped, as `isPracticeScenario` skips the AR arm's)
+so an all-paper class still gets a snapshot. Document id `{teacherUid}__{class}`
+so teachers never clobber each other. `fetchPublishedClassTeams` reads
+it back scoped: student context matches by own-team presence; teacher context
+only among the owning teacher's documents, never cross-teacher by class name.
+
+### UI (`ar-app/js/leaderboard-ui.js`)
+
+- Student view (`renderStudentDashboard`) shows a ±1 adjacent-team window
+  (`getAdjacentTeams`, `range = 1`: the own team and the two teams adjacent to it)
+  with every other team anonymised from `ANONYMOUS_NAMES`
+  (`leaderboard-system.js`), plus an optional weekly-snapshot mode
+  (`getWeeklySnapshot`) that freezes rankings per ISO week. Empty states
+  distinguish "guest sessions aren't tracked" from "complete a session".
+- `renderClassStandings` (the paper-arm view, from the published snapshot) shows
+  the same ±1 window around the viewer's own team, with the same anonymity
+  contract: only the viewer's own row is named. A team missing from the
+  published list sees no other team (`paper.standings.notListed`); the full
+  standings are the teacher's view in both arms.
+- Teacher view (`renderTeacherDashboard`) renders the full table plus health
+  alerts; `assessTeamHealth` compares `ALERT_THRESHOLDS` against the raw 0-1
+  `turnBalanceRaw` and skips the sharing alert when
+  `infoSharingMeasurable === false`.
+- All team names are HTML-escaped; the source collection is anonymous-writable.
+
+---
+
+## Listener topology
+
+### Student shell (`ar-app/index.html` → `app.js` + modules)
+
+| Listener | Target | Armed / re-armed by | Torn down by |
+|---|---|---|---|
+| Live session follow | `classSessions` where `classId == C##` or `className == 'Default Class'` | `enterAfterTeamSetup`; `_rearmLiveFollowAfterNavigation` (post-AR, seeded); `_followClassAfterLockout` (boot-time lock / refused AR resume, unseeded) | `_teardownLiveSession` on each re-subscribe |
+| Roster auto-place | `teams` where `roster` array-contains email | kept-alive `onAuthStateChanged`; retry ladder on error | join landed / sign-out / before every re-subscribe |
+| Captain race | `teams/{id}` doc | `showTeamSizeSelector` while the picker is open | race resolved either way; sign-out |
+| Team condition + membership | `teams/{teamId}` doc, email users only | `_initConditionWatch` on join and auth-restore | team change (re-arm tears down first) |
+| Role claims | `roleRotationHistory/{teamId}_w{week}` doc | `_initRoleCoordination` (join, restore, week change) | `_teardownRoleCoord`, generation guard |
+| Pending submissions | `pendingSubmissions` where `teamId ==` | `_initPendingSubmissionsListener` (join, restore, team-channel heal) | `SessionLock.teardownPendingListener` |
+| Teacher hints / nudges | `hints` and `nudges` where `teamId ==` | with the pending listener | `_teardownTeacherHintsListener` (re-arm, membership loss) |
+| Teacher interventions | `interventions` where `teamId ==` | with the pending listener; backlog client-sorted by `createdAt` | `_teardownTeacherInterventionsListener` (re-arm, membership loss) |
+| Week unlock | `teacherClasses/{uid}` doc, or the whole collection | `_initWeekWatch` at init; `_reapplyClassWeek` on join | `_teardownWeekWatch` |
+| Team shares | `teamShares/{team}_{scen}_loc{N}` doc | `_armTeamShareSync` from `renderCurrentLocation`, re-keyed per station | previous station's unsub |
+| Team draft mirror | `teamDrafts/{draftId}` doc | `_subscribeTeamDraft`; re-pointed by the team-channel heal | `_unsubscribeTeamDraft` |
+| Team decision | `teamDecisions/{team}__{scen}__{decision}` doc | `decision-system.js _subscribeTeamDecision`, per decision | `_unsubscribeTeamDecision` |
+| Submit backstop | `classSessions/{adopted sessionId}` doc | `session-lock.js setupSessionListener`; re-pointed by `adoptSession` | replaced on re-subscribe |
+| Resume banner | `classSessions/{sessionId}` doc | `session-resume.js` init / `adoptSession` | Leave/Continue action; doc deleted |
+
+### AR page (`ar-app/scene-viewer.html`)
+
+Exactly one `onSnapshot` in the page itself — `teamShares/{...}`, re-keyed per
+station — plus the `classSessions/{linked sessionId}` watch inside
+`ar-app/js/ar-session-guard.js` and its localStorage clock poll. No
+roster, team or role listeners; the page reads the `marsvet-team` blob.
+
+### Teacher hub (`ar-app/hub.html`)
+
+`classSessions/{currentSession.sessionId}` (`watchClassSessionDoc`); `students` via the scoped two-query `MCStudentQuery.subscribe`
+plus `deletedStudents.where('deletedBy','==',uid)`. Teams data is **not** live — it is hydrated per class
+selection and on the roster panel's Refresh.
+
+### Orchestration dashboard (`ar-app/teacher-dashboard/`)
+
+`dashboard.js` holds four `onSnapshot`s: `sessions` where `endTime == null`,
+`events` ordered by `timestamp desc` limit 100 — both
+narrowed by `where('teacherUid','==',scope.uid)` unless the scope is admin
+(`setupRealtimeListeners`) — a `teams` listener scoped by `where('classId','==',classId)`
+when a class session is resolved and unscoped otherwise, with docs another
+teacher owns (`createdBy`) dropped in the handler because class ids collide
+across teachers (`_armTeamsListener`), and `classSessions/{sessionId}`
+(`_watchClassSessionDoc`).
+
+`attention-queue.js` subscribes `pendingSubmissions` and `teamDrafts` **chunked**
+by `where('teamId','in', ≤9 ids)` (`IN_LIMIT = 9`, below Firestore's 30
+because the rules read each team's owner and a request may read at most 10
+documents; `subscribeByTeam`),
+one listener per chunk each owning its cache slice; plus
+last-hour teacher-scoped `events` (`waitForTeacherScope`, because the
+`events` rule denies an unscoped query), `help-requests` and
+`client_errors`.
+
+### Demo mode
+
+`ar-app/js/demo-mode.js` fakes the compat SDK over localStorage `__fakefs`. Its
+`onSnapshot` is live. Each listener gets its first snapshot at once. After any
+write in the tab, and after another demo tab writes the store (the `storage`
+event on `__fakefs`), each listener's result is worked out again and delivered
+only if it changed, with `docChanges()` saying what was added, modified or
+removed. A page that writes on every snapshot of its own result is slowed to
+two turns a second after forty in one second, until two seconds pass with no
+turn, rather than spinning.
+
+`ar-app/js/demo-storage.js`, installed by `js/boot-watchdog.js` before any
+page script, gives every demo tab its own localStorage namespace (`demo-open:`
+for the open demo, `demo-walk:` for the walkthrough), so nothing the demo
+writes reaches a real session in the same browser. The exit link empties that
+namespace. [WALKTHROUGH.md](../WALKTHROUGH.md) describes the replay of the
+teachers' evaluation session that runs on top of both.
+
+The open demo reaches every teacher surface without an account. Its "Enter
+as a teacher" (`demo.html`) puts the walkthrough's class at work in the open
+demo's namespace before the hub loads (`js/demo-walkthrough.js` `seedOpen`,
+the walkthrough's own simulator: four teams in a running session), beside the
+sample class `demo-mode.js` seeds; `demo-mode.js` then loads the module on
+every demo page whose namespace holds the class, so the hub tab (or a live
+dashboard tab on its own) moves the teams on once a minute, with no guide. A
+page of the platform that a demo tab opens with `window.open` stays a demo
+tab: `demo-mode.js` drops `noopener`/`noreferrer` for same-origin pages, which
+copies session storage (the hub's "Open live lesson" asks for `noopener`).
+The analytics dashboard seeds its sample data in any demo tab, with or
+without `?demo`. Where the browser cannot keep the namespace, the hub opens on
+the sample class alone and nothing is prepared. In the open demo one team
+(Team C) stalls half a minute in and carries on once the teacher's help reaches
+it, and the DEMO bar on the teacher's pages restarts the demo
+([WALKTHROUGH.md](../WALKTHROUGH.md), "The open demo reuses the class").
+
+---
+
+## Write-pattern summary
+
+- **Transactions** (read-modify-write arbitration): `joinTeamTransactional`,
+  `stripMemberFromTeamCloud`, role claim and release (`_claimRole`), the
+  member-role mirror (`_syncMemberRole`), and pending-submission
+  `undoSubmission` / `commitSubmission`.
+- **Field-scoped `update()` and array deltas** (teacher-versus-student field
+  ownership; never resurrect or overwrite the other side): all `TeamManager`
+  post-create syncs, the hub's `_sessionWrite`-wrapped session control writes,
+  and `SessionJoin._stampOwningTeacher` (`arrayUnion`).
+- **Blind `set()` / merge-set, last-writer-wins by construction**: `teamDrafts`
+  (single designated writer), `teamShares` (merge into a rules-enforced add-only
+  map), `teamDecisions` (merge of per-role suggestion keys plus the official
+  answer), `pendingSubmissions` create (deterministic id, finality enforced by
+  rules), `classLeaderboards` (per-teacher document id), `classSessions` create.
+- **Server-side guards behind the client transactions** (`firestore.rules`):
+  membership-key `hasOnly` for non-teachers on `teams` plus `createdBy` ownership
+  for teachers; no rewrite of an existing holder on `roleRotationHistory`;
+  add-only map on `teamShares`; final-is-immutable on `pendingSubmissions`;
+  owner-scoped writes and auth-only reads on `classSessions`. The residual gap is
+  stated in the rules themselves: anonymous students give rules no identity, so
+  `teamDrafts` and `teamDecisions` forgery across teams is mitigated only by App
+  Check, which is parked (see [APPCHECK.md](../APPCHECK.md)).
+
+## Erasure reach into the collaboration collections
+
+`scripts/process-deletion-requests.mjs` is the live operational path; the
+undeployed `functions/index.js` mirrors it.
+
+| Collection | Treatment |
+|---|---|
+| `pendingSubmissions` | In the tagged `CASCADE` by `keyField: 'recorderStudentId'`; `finalizedBy` gets its own redactor |
+| `teams` | Never marked, redacted at purge — `redactTeamMembership(pseudonym)` removes the leaver's `members[]` entries and the `roster` emails those entries carry |
+| `roleRotationHistory` | Own redactor (`redactRoleRotation`), because the pseudonym is a nested map value |
+| `teamShares` | Own redactor (`redactTeamShares`) deleting only the leaver's own `shares.<role>` keys; the document belongs to the team, so a teammate's share at the same station is untouched |
+| `teamDrafts`, `teamDecisions` | **No redactor and not in the cascade.** They are cleared only wholesale by `scripts/wipe-firestore.mjs` |
+| `classSessions` | Not referenced by the deletion script |
+
+---
+
+[← Architecture index](../ARCHITECTURE.md) · [Firestore data model](../DATA_MODEL.md)

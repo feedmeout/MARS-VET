@@ -1,0 +1,341 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Outdoor condenser unit</title>
+  <defs>
+    <linearGradient id="cu-sky" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#6ea8d8"/>
+      <stop offset="1" stop-color="#b8d8ea"/>
+    </linearGradient>
+    <linearGradient id="cu-ground" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#9a9a9a"/>
+      <stop offset="1" stop-color="#6c6c6c"/>
+    </linearGradient>
+    <linearGradient id="cu-body" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#dfe3e7"/>
+      <stop offset="1" stop-color="#98a0a8"/>
+    </linearGradient>
+    <radialGradient id="cu-coil" cx="0.5" cy="0.5" r="0.7">
+      <stop offset="0" stop-color="#5a5a5a"/>
+      <stop offset="1" stop-color="#2a2a2a"/>
+    </radialGradient>
+    <linearGradient id="cu-comp" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#4a5158"/>
+      <stop offset="1" stop-color="#2c3238"/>
+    </linearGradient>
+    <!-- recessed coil housing (steel frame, lit top-left) -->
+    <linearGradient id="cu-coilframe" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#cdd3d9"/>
+      <stop offset="0.5" stop-color="#9aa1a8"/>
+      <stop offset="1" stop-color="#737a82"/>
+    </linearGradient>
+    <!-- recess interior shadow (deep then lifting toward the fin pack) -->
+    <linearGradient id="cu-coilrecess" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#15191d"/>
+      <stop offset="1" stop-color="#262b30"/>
+    </linearGradient>
+    <!-- single fin cell: bright left edge -> shaded valley -> catch-light -->
+    <linearGradient id="cu-fin" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#5e656d"/>
+      <stop offset="0.32" stop-color="#3c4147"/>
+      <stop offset="0.62" stop-color="#23272c"/>
+      <stop offset="0.86" stop-color="#3a3f45"/>
+      <stop offset="1" stop-color="#4d535a"/>
+    </linearGradient>
+    <!-- vertical wash over the fin pack (top light, base in shadow) -->
+    <linearGradient id="cu-finwash" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.34"/>
+    </linearGradient>
+    <!-- copper pipe (cylinder: dark edge -> hot highlight -> dark edge) -->
+    <linearGradient id="cu-copper" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#6e3a1c"/>
+      <stop offset="0.28" stop-color="#b06a36"/>
+      <stop offset="0.46" stop-color="#e6a766"/>
+      <stop offset="0.62" stop-color="#bd7a40"/>
+      <stop offset="1" stop-color="#5e3018"/>
+    </linearGradient>
+    <!-- brass flare nut -->
+    <linearGradient id="cu-brass" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#7a5e22"/>
+      <stop offset="0.45" stop-color="#d9bd5e"/>
+      <stop offset="0.6" stop-color="#f3df9a"/>
+      <stop offset="1" stop-color="#6e5420"/>
+    </linearGradient>
+    <!-- compressor drum (horizontal cylinder shading) -->
+    <linearGradient id="cu-drum" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#20252b"/>
+      <stop offset="0.22" stop-color="#454c54"/>
+      <stop offset="0.42" stop-color="#5a626b"/>
+      <stop offset="0.62" stop-color="#3e444b"/>
+      <stop offset="1" stop-color="#191d22"/>
+    </linearGradient>
+    <!-- compressor dome top -->
+    <linearGradient id="cu-dome" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#5b636c"/>
+      <stop offset="1" stop-color="#2a2f35"/>
+    </linearGradient>
+    <!-- motor terminal cap -->
+    <radialGradient id="cu-cap" cx="0.38" cy="0.34" r="0.75">
+      <stop offset="0" stop-color="#6b727a"/>
+      <stop offset="1" stop-color="#23282d"/>
+    </radialGradient>
+  </defs>
+  <!-- Sky -->
+  <rect width="1200" height="500" fill="url(#cu-sky)"/>
+  <!-- Distant building silhouette -->
+  <g fill="#4a5866" opacity="0.35">
+    <rect x="0" y="380" width="240" height="120"/>
+    <rect x="860" y="360" width="340" height="140"/>
+  </g>
+  <!-- Ground / pad -->
+  <rect y="500" width="1200" height="300" fill="url(#cu-ground)"/>
+  <line x1="0" y1="500" x2="1200" y2="500" stroke="#4a4a4a" stroke-width="3"/>
+  <!-- Pad seams -->
+  <g stroke="#5a5a5a" stroke-width="2" opacity="0.6">
+    <line x1="300" y1="500" x2="300" y2="800"/>
+    <line x1="800" y1="500" x2="800" y2="800"/>
+    <line x1="0" y1="660" x2="1200" y2="660"/>
+  </g>
+
+  <!-- Large condenser unit -->
+  <g>
+    <rect x="120" y="380" width="960" height="340" fill="url(#cu-body)" stroke="#3a4048" stroke-width="4" rx="6"/>
+    <!-- Top vent grid -->
+    <rect x="140" y="390" width="920" height="40" fill="#c0c6cc" stroke="#606870" stroke-width="2"/>
+    <g stroke="#404850" stroke-width="2">
+      <path d="M160 400H1040M160 412H1040M160 424H1040"/>
+    </g>
+    <!-- Base feet -->
+    <rect x="160" y="720" width="60" height="30" fill="#4a4f56"/>
+    <rect x="980" y="720" width="60" height="30" fill="#4a4f56"/>
+  </g>
+
+  <!-- Top-discharge condenser fan (raised shroud + wire guard + swept blades) — the unit's defining feature -->
+  <g>
+    <path d="M470 384 L730 384 L712 350 L488 350 Z" fill="#aeb6bd" stroke="#3a4048" stroke-width="2.5"/>
+    <rect x="486" y="344" width="228" height="11" rx="3" fill="#c4cace" stroke="#5a626a" stroke-width="1.5"/>
+    <circle cx="600" cy="292" r="97" fill="#3a4148" stroke="#23282d" stroke-width="3"/>
+    <circle cx="600" cy="292" r="88" fill="#16191c"/>
+    <g fill="#2b3137" stroke="#111417" stroke-width="1">
+      <path d="M600 292 Q630 230 670 250 Q636 286 600 292 Z"/>
+      <path d="M600 292 Q662 322 642 362 Q606 328 600 292 Z"/>
+      <path d="M600 292 Q570 354 530 334 Q564 298 600 292 Z"/>
+      <path d="M600 292 Q538 262 558 222 Q594 256 600 292 Z"/>
+    </g>
+    <g fill="none" stroke="#9aa2aa" stroke-width="2" opacity="0.92">
+      <circle cx="600" cy="292" r="80"/>
+      <circle cx="600" cy="292" r="57"/>
+      <circle cx="600" cy="292" r="33"/>
+      <path d="M600 210V374M518 292H682M544 236L656 348M656 236L544 348"/>
+    </g>
+    <circle cx="600" cy="292" r="13" fill="#4a525a" stroke="#23282d" stroke-width="2"/>
+    <circle cx="600" cy="292" r="4" fill="#8a929a"/>
+  </g>
+
+  <!-- Coil face (dirty_condenser_coils at 55,76 -> x=660, y=608) — recessed coil block, footprint kept 420x260 -->
+  <g transform="translate(440,450)">
+    <!-- cast shadow under the block on the unit body -->
+    <rect x="6" y="10" width="420" height="260" fill="#000" opacity="0.22" rx="6"/>
+    <!-- steel housing / mounting frame -->
+    <rect width="420" height="260" fill="url(#cu-coilframe)" stroke="#3a4046" stroke-width="3" rx="6"/>
+    <!-- frame bevel: lit top-left, shaded bottom-right -->
+    <path d="M3 6 L417 6 M3 6 L3 254" stroke="#e6ebef" stroke-width="2" opacity="0.6" fill="none"/>
+    <path d="M417 6 L417 254 L3 254" stroke="#5c636b" stroke-width="2.5" opacity="0.7" fill="none"/>
+    <!-- recessed cavity -->
+    <rect x="16" y="16" width="388" height="228" fill="url(#cu-coilrecess)"/>
+    <!-- inner recess shadow (depth) -->
+    <rect x="16" y="16" width="388" height="14" fill="#000" opacity="0.45"/>
+    <rect x="16" y="16" width="12" height="228" fill="#000" opacity="0.40"/>
+    <rect x="392" y="16" width="12" height="228" fill="#000" opacity="0.30"/>
+    <rect x="16" y="230" width="388" height="14" fill="#000" opacity="0.30"/>
+    <!-- left U-bend copper header (return bends visible at edge) -->
+    <g>
+      <rect x="30" y="40" width="13" height="204" rx="6" fill="url(#cu-copper)"/>
+      <path d="M30 56 a16 16 0 0 1 0 -18 h13 a16 16 0 0 0 0 18 Z" fill="url(#cu-copper)"/>
+      <path d="M30 248 a16 16 0 0 0 0 -18 h13 a16 16 0 0 1 0 18 Z" fill="url(#cu-copper)" opacity="0.95"/>
+    </g>
+    <!-- fin pack: alternating modeled ridges (legible bands, not hairlines) -->
+    <g>
+      <rect x="46.0" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="63.4" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="80.9" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="98.3" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="115.8" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="133.2" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="150.7" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="168.1" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="185.6" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="203.0" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="220.4" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="237.9" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="255.3" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="272.8" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="290.2" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="307.7" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="325.1" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+      <rect x="342.6" y="44" width="16.3" height="196" fill="url(#cu-fin)"/>
+    </g>
+    <!-- a few bent/combed fins (damage detail) -->
+    <g stroke="#1b1f24" stroke-width="1.1" fill="none" opacity="0.8">
+      <path d="M150.7 96 l16.3 6"/>
+      <path d="M168.1 150 l16.3 -7"/>
+      <path d="M255.3 120 l16.3 5"/>
+    </g>
+    <!-- right U-bend copper header -->
+    <g>
+      <rect x="377" y="40" width="13" height="204" rx="6" fill="url(#cu-copper)"/>
+      <path d="M377 56 a16 16 0 0 1 0 -18 h13 a16 16 0 0 0 0 18 Z" fill="url(#cu-copper)"/>
+      <path d="M377 248 a16 16 0 0 0 0 -18 h13 a16 16 0 0 1 0 18 Z" fill="url(#cu-copper)" opacity="0.95"/>
+    </g>
+    <!-- vertical wash for global form (top light, base shadow) -->
+    <rect x="16" y="16" width="388" height="228" fill="url(#cu-finwash)"/>
+    <!-- dust / fouling film (display-only alert tint) -->
+    <path d="M16 168 q90 -22 188 0 q110 22 200 4 L404 244 L16 244 Z" fill="#7a5a3a" opacity="0.30"/>
+    <g fill="#9c6b3e" opacity="0.22"><ellipse cx="120" cy="206" rx="60" ry="20"/><ellipse cx="300" cy="214" rx="70" ry="18"/></g>
+    <!-- spec / data sticker (not the object's name) -->
+    <g transform="translate(300,52)">
+      <rect width="60" height="26" rx="2" fill="#eceee9" stroke="#9aa0a4" stroke-width="0.8" opacity="0.92"/>
+      <rect width="60" height="8" fill="#384a86" opacity="0.9"/>
+      <line x1="5" y1="14" x2="55" y2="14" stroke="#7a8088" stroke-width="1"/>
+      <line x1="5" y1="19" x2="48" y2="19" stroke="#9aa0a6" stroke-width="1"/>
+      <g stroke="#2a2d30" stroke-width="0.8"><path d="M5 23h2M9 23h1M12 23h2M16 23h1M19 23h2M23 23h1M26 23h2M30 23h1M33 23h2"/></g>
+    </g>
+    <!-- fault chip (condition, not the object name) -->
+    <g transform="translate(20,222)">
+      <rect width="64" height="16" rx="2" fill="#7a1d16" opacity="0.92"/>
+      <text x="32" y="12" font-family="sans-serif" font-size="10" fill="#ffd9d2" text-anchor="middle" font-weight="bold">FOULED</text>
+    </g>
+  </g>
+
+  <!-- Compressor hump on left (laboured_compressor at 15,83 -> x=180, y=664) — hermetic compressor, footprint kept 180x100 -->
+  <g transform="translate(140,620)">
+    <!-- ground contact shadow -->
+    <ellipse cx="92" cy="98" rx="86" ry="9" fill="#000" opacity="0.28"/>
+    <!-- mounting feet + vibration grommets -->
+    <g>
+      <rect x="28" y="88" width="26" height="14" rx="2" fill="#33383e" stroke="#15181c" stroke-width="1.2"/>
+      <rect x="126" y="88" width="26" height="14" rx="2" fill="#33383e" stroke="#15181c" stroke-width="1.2"/>
+      <ellipse cx="41" cy="90" rx="9" ry="3.4" fill="#1c1f24"/>
+      <ellipse cx="139" cy="90" rx="9" ry="3.4" fill="#1c1f24"/>
+    </g>
+    <!-- suction + discharge lines leaving the compressor and running into the unit base -->
+    <g>
+      <path d="M120 20 q0 -14 14 -14 l38 0" fill="none" stroke="#5e3018" stroke-width="13" stroke-linecap="round"/>
+      <path d="M120 20 q0 -14 14 -14 l38 0" fill="none" stroke="url(#cu-copper)" stroke-width="10" stroke-linecap="round"/>
+      <path d="M150 24 q0 -10 10 -10 l16 0" fill="none" stroke="#5e3018" stroke-width="9" stroke-linecap="round"/>
+      <path d="M150 24 q0 -10 10 -10 l16 0" fill="none" stroke="url(#cu-copper)" stroke-width="6.5" stroke-linecap="round"/>
+      <!-- service valve on the suction line -->
+      <rect x="124" y="0" width="20" height="12" rx="2" fill="url(#cu-brass)" stroke="#5a4418" stroke-width="0.8"/>
+    </g>
+    <!-- compressor drum body (horizontal cylinder shading) -->
+    <rect x="18" y="26" width="148" height="64" rx="20" fill="url(#cu-drum)" stroke="#15181c" stroke-width="2.5"/>
+    <!-- weld seam band around the shell -->
+    <path d="M18 60 q74 9 148 0" fill="none" stroke="#0f1216" stroke-width="2" opacity="0.7"/>
+    <path d="M18 62 q74 9 148 0" fill="none" stroke="#6b727a" stroke-width="1" opacity="0.5"/>
+    <!-- domed top cap -->
+    <path d="M30 28 q62 -28 124 0 Z" fill="url(#cu-dome)" stroke="#15181c" stroke-width="2"/>
+    <ellipse cx="78" cy="20" rx="34" ry="7" fill="#fff" opacity="0.12"/>
+    <!-- motor terminal cap (electrical box) -->
+    <g transform="translate(40,44)">
+      <circle r="17" fill="url(#cu-cap)" stroke="#0f1216" stroke-width="2"/>
+      <circle r="9" fill="#23282d" stroke="#5b636c" stroke-width="1.4"/>
+      <circle r="3" fill="#828a92"/>
+      <circle cx="0" cy="-12" r="1.6" fill="#3a3f45"/>
+      <circle cx="10" cy="6" r="1.6" fill="#3a3f45"/>
+      <circle cx="-10" cy="6" r="1.6" fill="#3a3f45"/>
+    </g>
+    <!-- vertical specular highlight on the shell -->
+    <rect x="96" y="30" width="12" height="56" rx="6" fill="#fff" opacity="0.16"/>
+    <!-- nameplate sticker (no generic name) -->
+    <g transform="translate(112,52)">
+      <rect width="44" height="26" rx="2" fill="#cdd2d6" stroke="#777d83" stroke-width="0.8" opacity="0.95"/>
+      <rect width="44" height="7" fill="#444b8a" opacity="0.85"/>
+      <line x1="4" y1="13" x2="40" y2="13" stroke="#7a8086" stroke-width="0.9"/>
+      <line x1="4" y1="17" x2="34" y2="17" stroke="#9aa0a6" stroke-width="0.9"/>
+      <g stroke="#2a2d30" stroke-width="0.7"><path d="M4 22h2M8 22h1M11 22h2M15 22h1M18 22h2M22 22h1M25 22h2M29 22h1M32 22h2M36 22h1"/></g>
+    </g>
+    <!-- vibration shimmer (display-only alert) -->
+    <g stroke="#ff8030" stroke-width="2.2" fill="none" opacity="0.9">
+      <path d="M-12 36 Q-6 28 0 36 T12 36"/>
+      <path d="M-12 58 Q-6 50 0 58 T12 58"/>
+      <path d="M-12 80 Q-6 72 0 80 T12 80"/>
+    </g>
+  </g>
+
+  <!-- Pressure gauge cluster (elevated_high_pressure at 70,70 -> x=840, y=560) -->
+  <g transform="translate(800,510)">
+    <rect width="120" height="130" fill="#2a2f36" stroke="#101418" stroke-width="2" rx="6"/>
+    <circle cx="60" cy="55" r="38" fill="#f4f6f8" stroke="#101418" stroke-width="3"/>
+    <circle cx="60" cy="55" r="34" fill="none" stroke="#606870" stroke-width="1"/>
+    <!-- 270° scale band (gap at the bottom) -->
+    <path d="M38.8 76.2 A30 30 0 1 1 81.2 76.2" fill="none" stroke="#9aa0a6" stroke-width="2"/>
+    <!-- red high-pressure danger zone (top-right to max) -->
+    <path d="M81.2 33.8 A30 30 0 0 1 81.2 76.2" fill="none" stroke="#d23a2a" stroke-width="4"/>
+    <!-- major ticks -->
+    <g stroke="#222" stroke-width="1.6" fill="none">
+      <path d="M40.2 74.8 L36 79"/>
+      <path d="M32 55 L26 55"/>
+      <path d="M40.2 35.2 L36 31"/>
+      <path d="M60 27 L60 21"/>
+      <path d="M79.8 35.2 L84 31"/>
+      <path d="M88 55 L94 55"/>
+      <path d="M79.8 74.8 L84 79"/>
+    </g>
+    <!-- scale numerals + unit -->
+    <g font-family="sans-serif" font-size="9" fill="#333" text-anchor="middle">
+      <text x="31" y="73">0</text>
+      <text x="60" y="41">15</text>
+      <text x="89" y="73">30</text>
+    </g>
+    <text x="60" y="71" font-family="sans-serif" font-size="9" fill="#555" text-anchor="middle" font-weight="bold">bar</text>
+    <!-- single needle, parked elevated (into the red high zone) -->
+    <line x1="60" y1="55" x2="82" y2="40" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="60" cy="55" r="4.5" fill="#222"/>
+    <text x="60" y="100" font-family="sans-serif" font-size="11" fill="#f0f0f0" text-anchor="middle">HIGH-P</text>
+    <text x="60" y="118" font-family="Courier New,monospace" font-size="14" fill="#ff4a4a" text-anchor="middle" font-weight="bold">22 bar</text>
+  </g>
+
+  <!-- Bottom air intake with debris (blocked_air_intake at 30,88 -> x=360, y=704) -->
+  <g transform="translate(260,680)">
+    <rect width="220" height="48" fill="#202428" stroke="#000" stroke-width="2"/>
+    <g stroke="#505660" stroke-width="1.2">
+      <path d="M6 6H214M6 14H214M6 22H214M6 30H214M6 38H214"/>
+    </g>
+    <!-- Leaves / debris -->
+    <g>
+      <path d="M20 10 Q30 2 50 8 Q70 14 60 26 Q40 34 20 26 Q10 18 20 10Z" fill="#6a5020"/>
+      <path d="M80 12 Q100 4 120 12 Q130 22 115 30 Q90 36 75 24 Q70 16 80 12Z" fill="#7a6028"/>
+      <path d="M150 16 Q170 8 190 16 Q200 24 180 34 Q160 38 145 30 Q140 22 150 16Z" fill="#856a30"/>
+      <circle cx="40" cy="16" r="3" fill="#3a2a14"/>
+      <circle cx="100" cy="20" r="4" fill="#4a3518"/>
+      <circle cx="170" cy="24" r="3.5" fill="#3a2a14"/>
+    </g>
+    <text x="110" y="56" font-family="sans-serif" font-size="11" fill="#c83030" text-anchor="middle" font-weight="bold" opacity="0.9">INTAKE BLOCKED</text>
+  </g>
+
+  <!-- Service history placard (service_history_gap at 85,88 -> x=1020, y=704) -->
+  <g transform="translate(940,670)">
+    <rect width="180" height="80" fill="#f4f0e2" stroke="#6a5030" stroke-width="2"/>
+    <rect x="0" y="0" width="180" height="20" fill="#a08040"/>
+    <text x="90" y="15" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">SERVICE RECORD</text>
+    <text x="8" y="34" font-family="sans-serif" font-size="10" fill="#222">Last: 8 months ago</text>
+    <text x="8" y="48" font-family="sans-serif" font-size="10" fill="#c03020" font-weight="bold">OVERDUE</text>
+    <text x="8" y="62" font-family="sans-serif" font-size="9" fill="#555">Next due: 4 months ago</text>
+    <g transform="translate(128,32) rotate(-12)">
+      <rect width="46" height="24" fill="none" stroke="#c03020" stroke-width="2"/>
+      <text x="23" y="16" font-family="sans-serif" font-size="9" fill="#c03020" text-anchor="middle" font-weight="bold">OVERDUE</text>
+    </g>
+  </g>
+
+  <!-- Refrigerant service valves on the right side of the cabinet — suction + liquid, brass port caps -->
+  <g>
+    <rect x="1010" y="492" width="60" height="80" rx="4" fill="#aeb6bd" stroke="#5a626a" stroke-width="1.5"/>
+    <rect x="1010" y="492" width="60" height="6" rx="3" fill="#e6ebef" opacity="0.5"/>
+    <rect x="1024" y="508" width="34" height="22" rx="3" fill="#566069" stroke="#23282d" stroke-width="1.5"/>
+    <circle cx="1051" cy="519" r="9" fill="url(#cu-brass)" stroke="#5a4418" stroke-width="1.2"/>
+    <circle cx="1051" cy="519" r="3.5" fill="#7a5e22"/>
+    <rect x="1028" y="540" width="26" height="17" rx="3" fill="#566069" stroke="#23282d" stroke-width="1.5"/>
+    <circle cx="1047" cy="548" r="7" fill="url(#cu-brass)" stroke="#5a4418" stroke-width="1.2"/>
+    <circle cx="1047" cy="548" r="2.8" fill="#7a5e22"/>
+  </g>
+</svg>

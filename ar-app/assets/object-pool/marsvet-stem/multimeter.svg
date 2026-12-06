@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280" width="200" height="280">
+  <!-- MARS object pool: multimeter (the display blinks) -->
+  <path d="M78 222C70 258 30 250 22 270" stroke="#2c3740" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M78 222C70 258 30 250 22 270" stroke="#d33a2c" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M122 222C130 258 170 250 178 270" stroke="#2c3740" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M122 222C130 258 170 250 178 270" stroke="#2c3740" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <rect x="30" y="16" width="140" height="222" rx="18" fill="#f2b81c" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="44" y="30" width="112" height="194" rx="10" fill="#2c3740" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="56" y="44" width="88" height="52" rx="4" fill="#4c6b58"/>
+  <g class="mv-part"><rect x="56" y="44" width="88" height="52" rx="4" fill="#9fd3a8"/><rect x="64" y="74" width="9" height="14" fill="#1f3a2a"/><rect x="79" y="64" width="9" height="24" fill="#1f3a2a"/><rect x="94" y="56" width="9" height="32" fill="#1f3a2a"/><rect x="109" y="68" width="9" height="20" fill="#1f3a2a"/><rect x="124" y="60" width="9" height="28" fill="#1f3a2a"/></g>
+  <circle cx="100" cy="150" r="32" fill="#59656e" stroke="#2c3740" stroke-width="2"/>
+  <path d="M100 150L120 128" stroke="#f2b81c" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="78" cy="210" r="7" fill="#d33a2c" stroke="#1d2125" stroke-width="1.5"/><circle cx="100" cy="210" r="7" fill="#1d2125" stroke="#59656e" stroke-width="1.5"/><circle cx="122" cy="210" r="7" fill="#1d2125" stroke="#59656e" stroke-width="1.5"/>
+</svg>

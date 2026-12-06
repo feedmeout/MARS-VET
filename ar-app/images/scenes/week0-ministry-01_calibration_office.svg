@@ -1,0 +1,303 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>The Calibration Office — Ministry of Augmentation</title>
+  <defs>
+    <linearGradient id="co-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#37536e"/>
+      <stop offset="0.7" stop-color="#2e4760"/>
+      <stop offset="1" stop-color="#28405a"/>
+    </linearGradient>
+    <linearGradient id="co-wains" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#243a50"/>
+      <stop offset="1" stop-color="#1e3246"/>
+    </linearGradient>
+    <linearGradient id="co-floor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#a68e6d"/>
+      <stop offset="1" stop-color="#8a7356"/>
+    </linearGradient>
+    <linearGradient id="co-machine" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#9aa7b4"/>
+      <stop offset="0.5" stop-color="#7d8a97"/>
+      <stop offset="1" stop-color="#66737f"/>
+    </linearGradient>
+    <linearGradient id="co-machine-face" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#8794a1"/>
+      <stop offset="1" stop-color="#707d8a"/>
+    </linearGradient>
+    <linearGradient id="co-window" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#8fc3e8"/>
+      <stop offset="1" stop-color="#cfe8f7"/>
+    </linearGradient>
+    <linearGradient id="co-desk" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#8a6a48"/>
+      <stop offset="1" stop-color="#6f5439"/>
+    </linearGradient>
+    <radialGradient id="co-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe9a8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="co-lamp" cx="0.5" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#fff3cf" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff3cf" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ROOM SHELL -->
+  <rect x="0" y="0" width="1200" height="560" fill="url(#co-wall)"/>
+  <!-- wall panelling -->
+  <g stroke="#22374c" stroke-width="3" opacity="0.7">
+    <line x1="400" y1="20" x2="400" y2="440"/>
+    <line x1="820" y1="20" x2="820" y2="440"/>
+  </g>
+  <rect x="0" y="440" width="1200" height="18" fill="#1d3043"/>
+  <rect x="0" y="458" width="1200" height="102" fill="url(#co-wains)"/>
+  <g stroke="#182a3c" stroke-width="2.5" opacity="0.8">
+    <line x1="150" y1="458" x2="150" y2="560"/><line x1="330" y1="458" x2="330" y2="560"/>
+    <line x1="510" y1="458" x2="510" y2="560"/><line x1="690" y1="458" x2="690" y2="560"/>
+    <line x1="870" y1="458" x2="870" y2="560"/><line x1="1050" y1="458" x2="1050" y2="560"/>
+  </g>
+  <!-- floor with perspective boards -->
+  <rect x="0" y="560" width="1200" height="240" fill="url(#co-floor)"/>
+  <g stroke="#77613f" stroke-width="3" opacity="0.55">
+    <line x1="80" y1="800" x2="230" y2="560"/><line x1="360" y1="800" x2="450" y2="560"/>
+    <line x1="640" y1="800" x2="670" y2="560"/><line x1="920" y1="800" x2="890" y2="560"/>
+    <line x1="1160" y1="800" x2="1090" y2="560"/>
+  </g>
+  <rect x="0" y="560" width="1200" height="8" fill="#5f4c33" opacity="0.6"/>
+
+  <!-- pendant lamps + light pools -->
+  <g>
+    <line x1="300" y1="0" x2="300" y2="70" stroke="#182a3c" stroke-width="4"/>
+    <path d="M270 70 h60 l-10 26 h-40 z" fill="#c9a44a"/>
+    <ellipse cx="300" cy="100" rx="46" ry="16" fill="url(#co-lamp)"/>
+    <line x1="900" y1="0" x2="900" y2="70" stroke="#182a3c" stroke-width="4"/>
+    <path d="M870 70 h60 l-10 26 h-40 z" fill="#c9a44a"/>
+    <ellipse cx="900" cy="100" rx="46" ry="16" fill="url(#co-lamp)"/>
+  </g>
+
+  <!-- MOTTO BANNER -->
+  <g>
+    <rect x="420" y="46" width="380" height="66" rx="8" fill="#1d3043" stroke="#c9a44a" stroke-width="2.5"/>
+    <circle cx="440" cy="79" r="9" fill="none" stroke="#c9a44a" stroke-width="2"/>
+    <circle cx="780" cy="79" r="9" fill="none" stroke="#c9a44a" stroke-width="2"/>
+    <text x="610" y="74" font-family="Georgia, serif" font-size="21" fill="#f2e9c8" text-anchor="middle" font-weight="bold" letter-spacing="1">MINISTRY OF AUGMENTATION</text>
+    <text x="610" y="99" font-family="Georgia, serif" font-size="15" fill="#9db4c8" text-anchor="middle" font-style="italic">“Four voices, one story.”</text>
+  </g>
+
+  <!-- WINDOW with Inspector Pixel outside (upper centre-right) -->
+  <g>
+    <rect x="608" y="150" width="196" height="250" rx="10" fill="#1d3043"/>
+    <rect x="620" y="162" width="172" height="226" rx="4" fill="url(#co-window)"/>
+    <path d="M640 340 q40 -60 90 -30 q40 22 62 6 l0 72 l-152 0 z" fill="#b9dcf0" opacity="0.7"/>
+    <circle cx="668" cy="196" r="16" fill="#fff" opacity="0.85"/>
+    <ellipse cx="700" cy="192" rx="24" ry="12" fill="#fff" opacity="0.7"/>
+    <line x1="706" y1="162" x2="706" y2="388" stroke="#1d3043" stroke-width="9"/>
+    <line x1="620" y1="272" x2="792" y2="272" stroke="#1d3043" stroke-width="9"/>
+    <!-- Inspector Pixel drone -->
+    <g transform="translate(662,228)">
+      <ellipse cx="0" cy="30" rx="18" ry="4.5" fill="#5d87a8" opacity="0.55"/>
+      <rect x="-16" y="-9" width="32" height="22" rx="8" fill="#3c5d7c" stroke="#2c485f" stroke-width="2"/>
+      <rect x="-12" y="-5" width="24" height="9" rx="4.5" fill="#22384c"/>
+      <circle cx="-6" cy="-0.5" r="3.2" fill="#ffe9a8"/>
+      <circle cx="6" cy="-0.5" r="3.2" fill="#ffe9a8"/>
+      <g stroke="#2c485f" stroke-width="2.4" stroke-linecap="round">
+        <line x1="-16" y1="-9" x2="-24" y2="-15"/><line x1="16" y1="-9" x2="24" y2="-15"/>
+      </g>
+      <ellipse cx="-24" cy="-16" rx="7" ry="2.5" fill="#8fb6d4"/>
+      <ellipse cx="24" cy="-16" rx="7" ry="2.5" fill="#8fb6d4"/>
+      <rect x="-8" y="15" width="16" height="11" rx="2" fill="#f2e9c8"/>
+      <line x1="-4.5" y1="18.5" x2="4.5" y2="18.5" stroke="#8b8266" stroke-width="1.4"/>
+      <line x1="-4.5" y1="21.5" x2="4.5" y2="21.5" stroke="#8b8266" stroke-width="1.4"/>
+    </g>
+  </g>
+
+  <!-- HOTSPOT FOCUS: WALL OF LICENCE PLAQUES (16%,30% → 192,240) -->
+  <ellipse cx="192" cy="245" rx="170" ry="140" fill="url(#co-glow)"/>
+  <g>
+    <rect x="52" y="128" width="286" height="240" rx="10" fill="#1d3043" stroke="#c9a44a" stroke-width="2"/>
+    <text x="195" y="154" font-family="Georgia, serif" font-size="14" fill="#c9a44a" text-anchor="middle" letter-spacing="2">CERTIFIED FIELD TEAMS</text>
+    <g font-family="Georgia, serif" text-anchor="middle">
+      <!-- plaque helper: cream face, brass seal, engraved name -->
+      <g>
+        <rect x="72" y="168" width="74" height="56" rx="5" fill="#f4eeda" stroke="#a9905c" stroke-width="3"/>
+        <rect x="76" y="172" width="66" height="48" rx="3" fill="none" stroke="#d8c9a0" stroke-width="1.4"/>
+        <circle cx="109" cy="188" r="8.5" fill="#c9a44a" stroke="#a9905c" stroke-width="1.6"/>
+        <text x="109" y="213" font-size="9.5" fill="#5a6c7c">TEAM ZEPHYR</text>
+      </g>
+      <g>
+        <rect x="158" y="168" width="74" height="56" rx="5" fill="#f4eeda" stroke="#a9905c" stroke-width="3"/>
+        <rect x="162" y="172" width="66" height="48" rx="3" fill="none" stroke="#d8c9a0" stroke-width="1.4"/>
+        <circle cx="195" cy="188" r="8.5" fill="#c9a44a" stroke="#a9905c" stroke-width="1.6"/>
+        <text x="195" y="213" font-size="9.5" fill="#5a6c7c">TEAM COMET</text>
+      </g>
+      <g>
+        <rect x="244" y="168" width="74" height="56" rx="5" fill="#f4eeda" stroke="#a9905c" stroke-width="3"/>
+        <rect x="248" y="172" width="66" height="48" rx="3" fill="none" stroke="#d8c9a0" stroke-width="1.4"/>
+        <circle cx="281" cy="188" r="8.5" fill="#c9a44a" stroke="#a9905c" stroke-width="1.6"/>
+        <text x="281" y="213" font-size="9.5" fill="#5a6c7c">TEAM ORBIT</text>
+      </g>
+      <g>
+        <rect x="72" y="238" width="74" height="56" rx="5" fill="#f4eeda" stroke="#a9905c" stroke-width="3"/>
+        <rect x="76" y="242" width="66" height="48" rx="3" fill="none" stroke="#d8c9a0" stroke-width="1.4"/>
+        <circle cx="109" cy="258" r="8.5" fill="#c9a44a" stroke="#a9905c" stroke-width="1.6"/>
+        <text x="109" y="283" font-size="9.5" fill="#5a6c7c">TEAM ECHO</text>
+      </g>
+      <!-- THE EMPTY FRAME — the narrator's clue -->
+      <g>
+        <rect x="158" y="238" width="74" height="56" rx="5" fill="#28405a" stroke="#ffd97a" stroke-width="3" stroke-dasharray="8 5"/>
+        <text x="195" y="260" font-size="9" fill="#ffd97a" font-weight="bold">RESERVED FOR:</text>
+        <text x="195" y="274" font-size="9" fill="#e8d9a8" font-style="italic">the next</text>
+        <text x="195" y="286" font-size="9" fill="#e8d9a8" font-style="italic">certified team</text>
+      </g>
+      <g>
+        <rect x="244" y="238" width="74" height="56" rx="5" fill="#f4eeda" stroke="#a9905c" stroke-width="3"/>
+        <rect x="248" y="242" width="66" height="48" rx="3" fill="none" stroke="#d8c9a0" stroke-width="1.4"/>
+        <circle cx="281" cy="258" r="8.5" fill="#c9a44a" stroke="#a9905c" stroke-width="1.6"/>
+        <text x="281" y="283" font-size="9.5" fill="#5a6c7c">TEAM DELTA</text>
+      </g>
+    </g>
+    <text x="195" y="330" font-family="Georgia, serif" font-size="11.5" fill="#9db4c8" text-anchor="middle" font-style="italic">every plaque here belongs to a team — never a person</text>
+  </g>
+
+  <!-- HOTSPOT FOCUS: BUREAU-TRON 3000 (80%,55% → 960,440) -->
+  <ellipse cx="960" cy="450" rx="190" ry="170" fill="url(#co-glow)"/>
+  <g>
+    <ellipse cx="965" cy="596" rx="120" ry="16" fill="#000" opacity="0.18"/>
+    <!-- body -->
+    <rect x="868" y="300" width="194" height="290" rx="16" fill="url(#co-machine)" stroke="#525f6b" stroke-width="2.5"/>
+    <rect x="868" y="300" width="194" height="34" rx="16" fill="#aab7c4"/>
+    <rect x="868" y="318" width="194" height="16" fill="#8b98a5"/>
+    <!-- brass pipes -->
+    <g stroke="#c9a44a" stroke-width="9" fill="none" stroke-linecap="round">
+      <path d="M880 300 v-36 q0 -14 14 -14 h30"/>
+      <path d="M1050 300 v-24 q0 -10 -10 -10 h-22"/>
+    </g>
+    <circle cx="928" cy="250" r="7" fill="#e0bb5e"/><circle cx="1014" cy="266" r="6" fill="#e0bb5e"/>
+    <!-- error display -->
+    <rect x="886" y="346" width="158" height="62" rx="8" fill="#20232b" stroke="#14161c" stroke-width="3"/>
+    <rect x="891" y="351" width="148" height="52" rx="5" fill="#2b1518"/>
+    <text x="965" y="373" font-family="monospace" font-size="15" fill="#ff8a76" text-anchor="middle" font-weight="bold">ERROR 4.4</text>
+    <text x="965" y="393" font-family="monospace" font-size="12.5" fill="#ff8a76" text-anchor="middle">TEAMWORK-REQUIRED</text>
+    <!-- perspective lamps 0/4 -->
+    <g>
+      <rect x="886" y="420" width="158" height="46" rx="8" fill="#5d6a76"/>
+      <g stroke="#39434d" stroke-width="2.5">
+        <circle cx="912" cy="438" r="9" fill="#3a444e"/>
+        <circle cx="947" cy="438" r="9" fill="#3a444e"/>
+        <circle cx="982" cy="438" r="9" fill="#3a444e"/>
+        <circle cx="1017" cy="438" r="9" fill="#3a444e"/>
+      </g>
+      <text x="952" y="461" font-family="Georgia, serif" font-size="10.5" fill="#dfe6ec" text-anchor="middle" letter-spacing="1">PERSPECTIVES 0/4</text>
+    </g>
+    <!-- control buttons -->
+    <g>
+      <circle cx="920" cy="492" r="11" fill="#2e7d5b" stroke="#1f5940" stroke-width="2.5"/>
+      <circle cx="954" cy="492" r="11" fill="#8e3a30" stroke="#6d2c25" stroke-width="2.5"/>
+      <rect x="988" y="482" width="52" height="20" rx="6" fill="#5d6a76" stroke="#39434d" stroke-width="2"/>
+      <text x="1014" y="496" font-family="Georgia, serif" font-size="9" fill="#dfe6ec" text-anchor="middle">RESET</text>
+    </g>
+    <!-- output slot: the report jammed halfway out -->
+    <rect x="894" y="518" width="142" height="20" rx="6" fill="#2b333c"/>
+    <rect x="894" y="518" width="142" height="20" rx="6" fill="none" stroke="#4a5560" stroke-width="2"/>
+    <g>
+      <path d="M914 522 h100 l-6 -20 q-44 -12 -88 0 z" fill="#f7f2e2" stroke="#cbc4ae" stroke-width="1.6"/>
+      <path d="M914 502 l14 8 12 -10 14 9 13 -9 14 10 13 -9 12 8" fill="none" stroke="#cbc4ae" stroke-width="1.6"/>
+    </g>
+    <text x="965" y="572" font-family="Georgia, serif" font-size="14.5" fill="#e8eef3" text-anchor="middle" font-weight="bold" letter-spacing="1">BUREAU-TRON 3000</text>
+    <rect x="886" y="590" width="34" height="12" rx="5" fill="#4d5964"/>
+    <rect x="1010" y="590" width="34" height="12" rx="5" fill="#4d5964"/>
+  </g>
+
+  <!-- DESK + HOTSPOT FOCUS: CLIPBOARD (48%,62% → 576,496) -->
+  <ellipse cx="576" cy="500" rx="150" ry="110" fill="url(#co-glow)"/>
+  <g>
+    <ellipse cx="590" cy="668" rx="200" ry="18" fill="#000" opacity="0.16"/>
+    <rect x="402" y="472" width="380" height="24" rx="7" fill="url(#co-desk)"/>
+    <rect x="402" y="472" width="380" height="8" rx="4" fill="#9c7c56"/>
+    <rect x="420" y="496" width="24" height="160" fill="#5f472f"/>
+    <rect x="740" y="496" width="24" height="160" fill="#5f472f"/>
+    <rect x="420" y="560" width="344" height="10" fill="#5f472f" opacity="0.7"/>
+    <!-- banker's lamp -->
+    <g transform="translate(452,432)">
+      <ellipse cx="0" cy="40" rx="22" ry="5" fill="#000" opacity="0.2"/>
+      <rect x="-4" y="8" width="8" height="32" rx="3" fill="#8b6d30"/>
+      <path d="M-26 8 q26 -18 52 0 l-8 10 q-18 -12 -36 0 z" fill="#2e7d5b"/>
+      <ellipse cx="0" cy="24" rx="30" ry="9" fill="#ffe9a8" opacity="0.25"/>
+    </g>
+    <!-- torn pieces on desk -->
+    <g fill="#f7f2e2" stroke="#cbc4ae" stroke-width="1.5">
+      <path d="M500 466 l32 -7 5 18 -34 6 z" transform="rotate(-6 516 472)"/>
+      <path d="M680 462 l30 5 -5 19 -29 -5 z" transform="rotate(7 694 470)"/>
+    </g>
+    <!-- clipboard, angled, with 4 signature boxes -->
+    <g transform="translate(526,418) rotate(-5)">
+      <rect x="-4" y="-4" width="126" height="80" rx="8" fill="#6f5439"/>
+      <rect x="0" y="0" width="118" height="72" rx="5" fill="#f7f2e2"/>
+      <rect x="44" y="-10" width="30" height="14" rx="5" fill="#aab7c4" stroke="#8b98a5" stroke-width="2"/>
+      <text x="59" y="16" font-family="Georgia, serif" font-size="8.8" fill="#33526b" text-anchor="middle" font-weight="bold">CALIBRATION CHECKLIST</text>
+      <g fill="none" stroke="#33526b" stroke-width="1.8">
+        <rect x="13" y="24" width="16" height="12" rx="2"/>
+        <rect x="39" y="24" width="16" height="12" rx="2"/>
+        <rect x="65" y="24" width="16" height="12" rx="2"/>
+        <rect x="91" y="24" width="16" height="12" rx="2"/>
+      </g>
+      <g font-family="Georgia, serif" font-size="6.2" fill="#5a6c7c" text-anchor="middle">
+        <text x="21" y="46">NAVIG</text><text x="47" y="46">NARR</text>
+        <text x="73" y="46">RECORD</text><text x="99" y="46">CRITIC</text>
+      </g>
+      <line x1="13" y1="55" x2="107" y2="55" stroke="#c3c8d6" stroke-width="1.4"/>
+      <text x="59" y="66" font-family="Georgia, serif" font-size="7" fill="#98a4ae" text-anchor="middle" font-style="italic">four signatures. no exceptions.</text>
+    </g>
+  </g>
+
+  <!-- HOTSPOT FOCUS: PLANT + WATERING LOG (12%,78% → 144,624) -->
+  <ellipse cx="150" cy="640" rx="150" ry="120" fill="url(#co-glow)"/>
+  <g>
+    <ellipse cx="151" cy="700" rx="56" ry="10" fill="#000" opacity="0.22"/>
+    <!-- monstera-ish plant -->
+    <g fill="#4f8a54">
+      <path d="M138 622 q-42 -58 2 -104 q-4 54 14 74 q-4 -62 34 -82 q-12 52 4 84 q12 -42 44 -50 q-22 38 -16 78 z"/>
+      <path d="M118 620 q-32 -30 -20 -70 q18 26 24 46 z" fill="#417346"/>
+      <path d="M186 618 q30 -26 22 -64 q-20 24 -26 44 z" fill="#417346"/>
+    </g>
+    <g stroke="#38623c" stroke-width="4.5" fill="none" stroke-linecap="round">
+      <path d="M146 622 q-2 -40 8 -58"/><path d="M158 622 q6 -34 22 -48"/>
+    </g>
+    <!-- brass pot -->
+    <path d="M104 622 h94 l-11 76 h-72 z" fill="#c9a44a"/>
+    <path d="M104 622 h94 l-3 20 h-88 z" fill="#a9905c" opacity="0.6"/>
+    <rect x="97" y="610" width="108" height="17" rx="6" fill="#e0bb5e" stroke="#a9905c" stroke-width="2"/>
+    <!-- watering log card -->
+    <g transform="translate(206,630) rotate(7)">
+      <rect x="-3" y="-3" width="80" height="66" rx="5" fill="#c9a44a" opacity="0.6"/>
+      <rect x="0" y="0" width="76" height="62" rx="4" fill="#f7f2e2" stroke="#cbc4ae" stroke-width="1.6"/>
+      <text x="38" y="14" font-family="Georgia, serif" font-size="8.4" fill="#33526b" text-anchor="middle" font-weight="bold">WATERING LOG</text>
+      <g font-family="Georgia, serif" font-size="7.4" fill="#5a6c7c">
+        <text x="7" y="27">Mon — Navigator ✓</text>
+        <text x="7" y="38">Tue — Narrator ✓</text>
+        <text x="7" y="49">Wed — Recorder ✓</text>
+        <text x="7" y="60">Thu — Critic ✓</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- filing cabinet (right, depth filler) -->
+  <g>
+    <ellipse cx="800" cy="742" rx="80" ry="12" fill="#000" opacity="0.15"/>
+    <rect x="742" y="600" width="118" height="140" rx="8" fill="#7d8a97" stroke="#66737f" stroke-width="2"/>
+    <g fill="#66737f" stroke="#525f6b" stroke-width="1.6">
+      <rect x="754" y="614" width="94" height="34" rx="4"/>
+      <rect x="754" y="656" width="94" height="34" rx="4"/>
+      <rect x="754" y="698" width="94" height="34" rx="4"/>
+    </g>
+    <g fill="#e0bb5e">
+      <rect x="786" y="626" width="30" height="7" rx="3"/>
+      <rect x="786" y="668" width="30" height="7" rx="3"/>
+      <rect x="786" y="710" width="30" height="7" rx="3"/>
+    </g>
+    <text x="800" y="592" font-family="Georgia, serif" font-size="11" fill="#9db4c8" text-anchor="middle">FORMS 1 – 4.4</text>
+  </g>
+
+  <!-- soft vignette -->
+  <rect x="0" y="0" width="1200" height="800" fill="none"/>
+  <path d="M0 0 h1200 v800 h-1200 z" fill="#0a1420" opacity="0.06"/>
+</svg>

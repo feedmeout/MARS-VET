@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Guest Relations desk — an online review and four department records (neutral target)</title>
+  <defs>
+    <linearGradient id="rd-desk" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#b8925f"/>
+      <stop offset="1" stop-color="#8f6b40"/>
+    </linearGradient>
+    <pattern id="rd-wood" width="420" height="64" patternUnits="userSpaceOnUse">
+      <path d="M0 22 Q105 19 210 24 T 420 22" stroke="#6e4c24" stroke-width="0.7" fill="none" opacity="0.5"/>
+      <path d="M0 46 Q105 49 210 44 T 420 46" stroke="#6e4c24" stroke-width="0.7" fill="none" opacity="0.5"/>
+    </pattern>
+    <filter id="rd-shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="2" dy="4" stdDeviation="4" flood-color="#2a1a08" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Desk surface -->
+  <rect width="1200" height="800" fill="url(#rd-desk)"/>
+  <rect width="1200" height="800" fill="url(#rd-wood)"/>
+
+  <!-- LAPTOP — the review on the booking platform (review_on_screen ~600,193) -->
+  <g filter="url(#rd-shadow)">
+    <polygon points="400,330 800,330 830,372 370,372" fill="#c9ced6" stroke="#8a929c" stroke-width="1.5"/>
+    <rect x="560" y="352" width="80" height="14" rx="3" fill="#b3b9c2"/>
+    <rect x="430" y="56" width="340" height="276" rx="10" fill="#2b3038"/>
+  </g>
+  <g stroke="#9aa1aa" stroke-width="0.8">
+    <line x1="410" y1="338" x2="790" y2="338"/>
+    <line x1="405" y1="345" x2="795" y2="345"/>
+  </g>
+  <rect x="444" y="68" width="312" height="250" fill="#ffffff"/>
+  <rect x="444" y="68" width="312" height="26" fill="#1f4e79"/>
+  <g font-family="sans-serif">
+    <text x="456" y="86" font-size="11" fill="#ffffff" font-weight="bold">GUEST REVIEWS · Selini Harbour Hotel</text>
+    <rect x="456" y="102" width="62" height="42" rx="6" fill="#5b6573"/>
+    <text x="487" y="130" font-size="19" fill="#ffffff" font-weight="bold" text-anchor="middle">4/10</text>
+    <text x="528" y="116" font-size="11.5" fill="#1b1f24" font-weight="bold">“Lovely harbour, disappointing stay”</text>
+    <text x="528" y="131" font-size="9.5" fill="#5b6573">Laura B. · Ireland · couple · 3 nights</text>
+    <text x="528" y="144" font-size="9.5" fill="#5b6573">Review · 16 May · 10:12</text>
+    <line x1="456" y1="154" x2="744" y2="154" stroke="#d6dbe1"/>
+    <g font-size="10" fill="#222831">
+      <text x="456" y="172">We arrived at 2 pm and waited almost two hours</text>
+      <text x="456" y="186">for our room. The bathroom was not clean: hair</text>
+      <text x="456" y="200">in the shower and a dusty shelf. On our second</text>
+      <text x="456" y="214">morning the breakfast buffet was nearly empty</text>
+      <text x="456" y="228">by half past nine, and nobody refilled it. At</text>
+      <text x="456" y="242">check-out we found a €46 dinner on our bill that</text>
+      <text x="456" y="256">we never ate. I told reception, but nobody</text>
+      <text x="456" y="270">seemed interested. Beautiful location, but we</text>
+      <text x="456" y="284">will not be back.</text>
+    </g>
+    <rect x="456" y="293" width="132" height="18" rx="4" fill="none" stroke="#1f4e79" stroke-width="1.2"/>
+    <text x="522" y="306" font-size="9.5" fill="#1f4e79" text-anchor="middle">Write a management reply</text>
+    <text x="744" y="306" font-size="9.5" fill="#5b6573" text-anchor="end">72 h to reply</text>
+  </g>
+
+  <!-- PMS ARRIVAL RECORD (upper-left; arrival_pms_record ~203,247) -->
+  <g transform="translate(70,96) rotate(-4 130 105)" filter="url(#rd-shadow)">
+    <rect width="260" height="210" fill="#f6f8fa" stroke="#6a5030" stroke-width="1.5"/>
+    <rect width="260" height="24" fill="#1f4e79"/>
+    <g font-family="sans-serif">
+      <text x="130" y="17" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">PMS · ARRIVAL RECORD</text>
+      <g font-size="10" fill="#222">
+        <text x="12" y="42">Guest: Brennan, Laura (Ms)</text>
+        <text x="12" y="57">Booking: BKG-58214 · booking platform</text>
+        <text x="12" y="72">Stay: 12–15 May · 3 nights</text>
+        <text x="12" y="87">Superior Double Sea View · €165/night</text>
+      </g>
+      <line x1="8" y1="97" x2="252" y2="97" stroke="#9aa1aa"/>
+      <g font-size="10" fill="#222">
+        <text x="12" y="116">Arrived at the desk</text><text x="248" y="116" text-anchor="end">14:05</text>
+        <text x="12" y="132">Standard check-in time</text><text x="248" y="132" text-anchor="end">15:00</text>
+      </g>
+      <rect x="6" y="140" width="248" height="22" fill="#eef0f2"/>
+      <g font-size="10" font-weight="bold">
+        <text x="12" y="155" fill="#222">Room 305 released by HK</text><text x="248" y="155" fill="#2a2d30" text-anchor="end">15:50</text>
+      </g>
+      <g font-size="10" fill="#222">
+        <text x="12" y="178">Key card issued</text><text x="248" y="178" text-anchor="end">15:52</text>
+        <text x="12" y="196">Offered while waiting</text><text x="248" y="196" text-anchor="end">—</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ROOM INSPECTION SHEET (lower-left; inspection_sheet_305 ~229,562) -->
+  <g transform="translate(90,430) rotate(3 140 120)" filter="url(#rd-shadow)">
+    <rect width="280" height="240" fill="#fbfbf6" stroke="#6a5030" stroke-width="1.5"/>
+    <rect width="280" height="24" fill="#2f6b3a"/>
+    <g font-family="sans-serif">
+      <text x="140" y="17" font-size="11.5" fill="#ffffff" font-weight="bold" text-anchor="middle">ROOM INSPECTION SHEET · 12 MAY</text>
+      <g font-size="9" font-weight="bold" fill="#3a3f45">
+        <text x="14" y="42">ROOM</text><text x="64" y="42">CLEANED BY</text><text x="128" y="42">READY</text><text x="190" y="42">SUPERVISOR</text>
+      </g>
+      <line x1="8" y1="47" x2="272" y2="47" stroke="#9aa1aa"/>
+      <g font-size="10" fill="#222">
+        <text x="14" y="64">301</text><text x="64" y="64">RA-2</text><text x="128" y="64">13:20</text><text x="190" y="64" fill="#1f4e79" font-style="italic">E.M. 13:35</text>
+        <text x="14" y="82">302</text><text x="64" y="82">RA-2</text><text x="128" y="82">13:55</text><text x="190" y="82" fill="#1f4e79" font-style="italic">E.M. 14:05</text>
+        <text x="14" y="100">303</text><text x="64" y="100">RA-4</text><text x="128" y="100">14:30</text><text x="190" y="100" fill="#1f4e79" font-style="italic">E.M. 14:40</text>
+        <text x="14" y="118">304</text><text x="64" y="118">RA-1</text><text x="128" y="118">15:10</text><rect x="188" y="108" width="74" height="12" fill="none" stroke="#9aa1aa" stroke-width="0.8"/>
+        <rect x="6" y="124" width="268" height="16" fill="#eef0f2"/><text x="14" y="136" font-weight="bold">305</text><text x="64" y="136">RA-4</text><text x="128" y="136">15:45</text><rect x="188" y="126" width="74" height="12" fill="none" stroke="#9aa1aa" stroke-width="0.8"/>
+        <text x="14" y="154">306</text><text x="64" y="154">RA-1</text><text x="128" y="154">15:40</text><rect x="188" y="144" width="74" height="12" fill="none" stroke="#9aa1aa" stroke-width="0.8"/>
+        <text x="14" y="172">307</text><text x="64" y="172">RA-6</text><text x="128" y="172">15:20</text><text x="190" y="172" fill="#1f4e79" font-style="italic">E.M. 15:58</text>
+      </g>
+      <line x1="8" y1="196" x2="272" y2="196" stroke="#9aa1aa"/>
+      <text x="14" y="214" font-size="9" fill="#3a3f45">Every departure room inspected before release.</text>
+      <text x="14" y="230" font-size="9.5" fill="#3a3f45" font-style="italic">Note: 2 attendants off sick — 17 rooms each</text>
+    </g>
+  </g>
+
+  <!-- BREAKFAST REFILL LOG (upper-right; buffet_refill_log ~986,264) -->
+  <g transform="translate(860,92) rotate(4 130 115)" filter="url(#rd-shadow)">
+    <rect width="260" height="230" fill="#fffdf6" stroke="#6a5030" stroke-width="1.5"/>
+    <rect width="260" height="24" fill="#8a5a14"/>
+    <g font-family="sans-serif">
+      <text x="130" y="17" font-size="11.5" fill="#ffffff" font-weight="bold" text-anchor="middle">BREAKFAST REFILL LOG · 13 MAY</text>
+      <text x="14" y="38" font-size="9" fill="#3a3f45">Service 07:00–10:30 · refill every 25 min</text>
+      <g font-size="9" font-weight="bold" fill="#3a3f45"><text x="14" y="50">TIME</text><text x="72" y="50">BUFFET</text><text x="196" y="50">BY</text></g>
+      <g font-size="10" fill="#222">
+        <text x="14" y="64">07:00</text><text x="72" y="64">hot + cold</text><text x="196" y="64" fill="#1f4e79" font-style="italic">K.P.</text>
+        <text x="14" y="80">07:25</text><text x="72" y="80">hot + cold</text><text x="196" y="80" fill="#1f4e79" font-style="italic">K.P.</text>
+        <text x="14" y="96">07:50</text><text x="72" y="96">hot + cold</text><text x="196" y="96" fill="#1f4e79" font-style="italic">K.P.</text>
+        <text x="14" y="112">08:15</text><text x="72" y="112">hot + cold</text><text x="196" y="112" fill="#1f4e79" font-style="italic">K.P.</text>
+        <text x="14" y="128">08:40</text><text x="72" y="128">hot + cold</text><text x="196" y="128" fill="#1f4e79" font-style="italic">K.P.</text>
+        <text x="14" y="144">09:05</text><text x="72" y="144">hot + cold</text><text x="196" y="144" fill="#1f4e79" font-style="italic">K.P.</text>
+        <rect x="6" y="149" width="248" height="14" fill="#f2f2ea"/><text x="14" y="160">09:30</text><text x="72" y="160"></text>
+        <rect x="6" y="165" width="248" height="14" fill="#f2f2ea"/><text x="14" y="176">09:55</text><text x="72" y="176"></text>
+        <rect x="6" y="181" width="248" height="14" fill="#f2f2ea"/><text x="14" y="192">10:20</text><text x="72" y="192"></text>
+      </g>
+      <text x="14" y="216" font-size="9" fill="#3a3f45" font-style="italic">09:10 K.P. moved to group coffee break (40)</text>
+    </g>
+  </g>
+
+  <!-- GUEST FOLIO (lower-right; folio_dinner_charge ~930,560) -->
+  <g transform="translate(790,455) rotate(-3 140 110)" filter="url(#rd-shadow)">
+    <rect width="280" height="220" fill="#ffffff" stroke="#6a5030" stroke-width="1.5"/>
+    <rect width="280" height="24" fill="#4a4f57"/>
+    <g font-family="sans-serif">
+      <text x="12" y="17" font-size="12" fill="#ffffff" font-weight="bold">GUEST FOLIO · ROOM 305</text>
+      <text x="12" y="42" font-size="10" fill="#222">Ms L. Brennan · 12–15 May</text>
+      <g font-size="9" font-weight="bold" fill="#3a3f45"><text x="12" y="60">DATE</text><text x="64" y="60">DESCRIPTION</text><text x="268" y="60" text-anchor="end">AMOUNT</text></g>
+      <line x1="8" y1="65" x2="272" y2="65" stroke="#9aa1aa"/>
+      <rect x="6" y="97" width="268" height="16" fill="#f4f5f7"/>
+      <g font-size="10" fill="#222">
+        <text x="12" y="80">12 May</text><text x="64" y="80">Room · Superior Double</text><text x="268" y="80" text-anchor="end">€165.00</text>
+        <text x="12" y="94">13 May</text><text x="64" y="94">Room · Superior Double</text><text x="268" y="94" text-anchor="end">€165.00</text>
+        <text x="12" y="109" font-weight="bold">13 May</text><text x="64" y="109" font-weight="bold">Restaurant · Dinner</text><text x="268" y="109" fill="#2a2d30" font-weight="bold" text-anchor="end">€46.00</text>
+        <text x="12" y="124">14 May</text><text x="64" y="124">Room · Superior Double</text><text x="268" y="124" text-anchor="end">€165.00</text>
+        <text x="12" y="139">14 May</text><text x="64" y="139">Bar</text><text x="268" y="139" text-anchor="end">€12.50</text>
+      </g>
+      <line x1="8" y1="148" x2="272" y2="148" stroke="#9aa1aa"/>
+      <text x="12" y="166" font-size="10.5" fill="#222" font-weight="bold">TOTAL</text><text x="268" y="166" font-size="10.5" fill="#222" font-weight="bold" text-anchor="end">€553.50</text>
+      <text x="12" y="186" font-size="9.5" fill="#3a3f45">Paid by card at check-out · 15 May</text>
+    </g>
+  </g>
+  <!-- Restaurant docket clipped to the folio's corner -->
+  <g transform="translate(1035,395) rotate(8)" filter="url(#rd-shadow)">
+    <rect width="130" height="110" fill="#fffbe8" stroke="#8a7a50" stroke-width="1.2"/>
+    <rect x="58" y="-6" width="14" height="14" rx="2" fill="#a6abb3"/>
+    <g font-family="sans-serif" font-size="9.5" fill="#222">
+      <text x="65" y="22" font-weight="bold" text-anchor="middle">RESTAURANT</text>
+      <text x="10" y="40">Docket #4471</text>
+      <text x="10" y="54">13 May · Dinner</text>
+      <text x="10" y="68">Total €46.00</text>
+      <text x="10" y="88">Signed:</text>
+      <text x="50" y="88" fill="#2a2d30" font-weight="bold">Rm 350</text>
+      <path d="M12 100 q10 -8 20 0 t20 0 t20 -2" stroke="#1f4e79" stroke-width="1.2" fill="none"/>
+    </g>
+    
+  </g>
+
+  <!-- Decor: phone, coffee cup, pen, desk name plate -->
+  <g filter="url(#rd-shadow)">
+    <rect x="500" y="600" width="58" height="104" rx="9" fill="#1b1f24"/>
+    <rect x="505" y="610" width="48" height="82" rx="3" fill="#33414f"/>
+    <circle cx="690" cy="640" r="30" fill="#f2efe8" stroke="#c9c2b4" stroke-width="2"/>
+    <circle cx="690" cy="640" r="22" fill="#5a3a20"/>
+    <path d="M719 632 q16 2 0 18" stroke="#c9c2b4" stroke-width="5" fill="none"/>
+    <rect x="600" y="702" width="120" height="7" rx="3" fill="#1f4e79" transform="rotate(-12 660 705)"/>
+  </g>
+  <g filter="url(#rd-shadow)">
+    <polygon points="900,720 1100,720 1110,770 890,770" fill="#2b3038"/>
+    <text x="1000" y="752" font-size="14" fill="#e8dcc0" font-weight="bold" text-anchor="middle" font-family="sans-serif">GUEST RELATIONS</text>
+  </g>
+</svg>

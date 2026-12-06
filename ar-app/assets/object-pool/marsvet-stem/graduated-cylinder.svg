@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 280" width="120" height="280">
+  <!-- MARS object pool: graduated cylinder (still) -->
+  <defs>
+    <linearGradient id="gc-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef9fd" stop-opacity="0.6"/><stop offset="1" stop-color="#9fcbd9" stop-opacity="0.4"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="274" rx="50" ry="5" fill="#13202a" opacity="0.22"/>
+  <path d="M14 270L24 248H96L106 270Z" fill="#3b78c2" stroke="#2c3740" stroke-width="2.2" stroke-linejoin="round"/>
+  <rect x="38" y="120" width="44" height="128" fill="#7fc4e8" opacity="0.9"/>
+  <path d="M38 120Q60 128 82 120" stroke="#d6f0fb" stroke-width="3" fill="none"/>
+  <path d="M36 30L30 22H84V248H36Z" fill="url(#gc-glass)" stroke="#2c3740" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M68 60H78M73 69H78M73 78H78M73 87H78M73 96H78M68 105H78M73 114H78M73 123H78M73 132H78M73 141H78M68 150H78M73 159H78M73 168H78M73 177H78M73 186H78M68 195H78M73 204H78M73 213H78M73 222H78M73 231H78M68 240H78" stroke="#3d4a54" stroke-width="1.8"/>
+  <path d="M44 40V236" stroke="#ffffff" stroke-width="4" opacity="0.7" stroke-linecap="round"/>
+</svg>

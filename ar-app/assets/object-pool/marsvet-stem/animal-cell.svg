@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200">
+  <!-- MARS object pool: animal cell (the nucleus pulses) -->
+  <defs>
+    <radialGradient id="ac-cyto" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#fff3ec"/><stop offset="1" stop-color="#f8cbb8"/></radialGradient>
+    <radialGradient id="ac-nuc" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#d8c6f0"/><stop offset="1" stop-color="#8f6cc4"/></radialGradient>
+  </defs>
+  <path d="M40 100C34 54 84 20 136 26C190 32 230 64 224 112C218 160 176 184 124 182C70 180 46 146 40 100Z" fill="url(#ac-cyto)" stroke="#d9785a" stroke-width="3"/>
+  <path d="M66 118C72 132 86 138 98 134C110 130 120 136 122 150M70 70C80 58 96 54 108 56" stroke="#e79aae" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M156 118Q174 106 192 118M158 127Q174 116 190 127M160 136Q174 127 188 136" stroke="#7c9ce0" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g transform="rotate(20 166 62)"><ellipse cx="166" cy="62" rx="13" ry="7" fill="#f2a541" stroke="#b86a12" stroke-width="1.5"/><path d="M158 62L161 59L164 65L167 59L170 65L174 62" stroke="#b86a12" stroke-width="1.3" fill="none"/></g><g transform="rotate(-15 88 158)"><ellipse cx="88" cy="158" rx="13" ry="7" fill="#f2a541" stroke="#b86a12" stroke-width="1.5"/><path d="M80 158L83 155L86 161L89 155L92 161L96 158" stroke="#b86a12" stroke-width="1.3" fill="none"/></g><g transform="rotate(40 196 152)"><ellipse cx="196" cy="152" rx="13" ry="7" fill="#f2a541" stroke="#b86a12" stroke-width="1.5"/><path d="M188 152L191 149L194 155L197 149L200 155L204 152" stroke="#b86a12" stroke-width="1.3" fill="none"/></g>
+  <circle cx="198" cy="88" r="7" fill="#b6e07a" stroke="#6f9a3a" stroke-width="1.5"/><circle cx="128" cy="160" r="6" fill="#b6e07a" stroke="#6f9a3a" stroke-width="1.5"/>
+  <circle cx="60" cy="90" r="2.4" fill="#8a5a9a"/><circle cx="66" cy="140" r="2.4" fill="#8a5a9a"/><circle cx="140" cy="52" r="2.4" fill="#8a5a9a"/><circle cx="150" cy="150" r="2.4" fill="#8a5a9a"/><circle cx="200" cy="140" r="2.4" fill="#8a5a9a"/><circle cx="176" cy="96" r="2.4" fill="#8a5a9a"/><circle cx="92" cy="170" r="2.4" fill="#8a5a9a"/><circle cx="130" cy="128" r="2.4" fill="#8a5a9a"/>
+  <g class="mv-part"><circle cx="110" cy="92" r="30" fill="url(#ac-nuc)" stroke="#5f3f90" stroke-width="2.5"/><circle cx="116" cy="88" r="10" fill="#6a46a6"/><path d="M94 80C98 72 104 68 112 67" stroke="#ffffff" stroke-width="3" opacity="0.6" fill="none" stroke-linecap="round"/></g>
+</svg>

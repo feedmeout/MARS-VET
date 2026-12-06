@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300">
+  <!-- MARS object pool: horseshoe magnet (the field lines pulse) -->
+  <g class="mv-part" fill="none" stroke="#3d78b5" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"><path d="M70 216Q120 238 170 216"/><path d="M60 214Q120 262 180 214"/><path d="M50 210Q120 288 190 210"/></g>
+  <path d="M70 206V112A50 50 0 0 1 170 112V206" stroke="#2c3740" stroke-width="42" fill="none"/>
+  <path d="M70 206V112A50 50 0 0 1 170 112V206" stroke="#d33a2c" stroke-width="36" fill="none"/>
+  <path d="M58 112A62 62 0 0 1 120 50" stroke="#ff8a7a" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.7"/>
+  <rect x="49" y="176" width="42" height="34" fill="#c9d1d6" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="149" y="176" width="42" height="34" fill="#c9d1d6" stroke="#2c3740" stroke-width="2.5"/>
+</svg>

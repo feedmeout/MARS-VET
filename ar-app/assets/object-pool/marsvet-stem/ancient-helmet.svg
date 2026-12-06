@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- MARS object pool: ancient Corinthian helmet -->
+  <defs>
+    <linearGradient id="ah-bronze" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5a2a"/><stop offset="0.4" stop-color="#d9b46a"/><stop offset="1" stop-color="#6b4a1e"/></linearGradient>
+    <linearGradient id="ah-crest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0443a"/><stop offset="1" stop-color="#a8261e"/></linearGradient>
+  </defs>
+  <ellipse cx="100" cy="192" rx="64" ry="6" fill="#13202a" opacity="0.22"/>
+  <path d="M38 76 Q98 -8 174 70 L160 80 Q100 22 52 86 Z" fill="url(#ah-crest)" stroke="#2c3740" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M56 64 l6 12 M72 46 l6 12 M90 36 l6 12 M110 34 l6 12 M130 40 l6 12 M148 52 l6 12 M162 66 l6 12" stroke="#7a1a14" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="92" y="46" width="16" height="18" rx="3" fill="#8a6a2a" stroke="#2c3740" stroke-width="2"/>
+  <path d="M44 182 Q28 112 60 80 Q100 54 140 80 Q172 112 156 182 L128 186 L122 140 H106 V182 H94 V140 H78 L72 186 Z" fill="url(#ah-bronze)" stroke="#2c3740" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M74 122 Q86 112 98 124 Q86 132 74 122 Z M102 124 Q114 112 126 122 Q114 132 102 124 Z" fill="#2c2418" stroke="#2c3740" stroke-width="1.8"/>
+  <path d="M56 104 Q100 84 144 104" stroke="#f2d27a" stroke-width="3" fill="none" opacity="0.8"/>
+  <path d="M54 150 Q60 166 64 178" stroke="#f2d27a" stroke-width="3" fill="none" opacity="0.5"/>
+</svg>

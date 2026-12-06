@@ -1,0 +1,52 @@
+[4s] landing-screen: team line "Members: 1/4 · 3 more are simulated in this demo"
+[10s] step 1 ar-screen STATION 1/2 shared=null report=null submit=null demoWrite=false unlock=false empty=0
+   gate: Finish the current location’s writing task to move on.
+   shared my piece
+[11s] step 2 ar-screen STATION 1/2 shared=1 report=null submit=null demoWrite=false unlock=false empty=0
+   gate: Finish the current location’s writing task to move on.
+   waiting for teammates
+[27s] step 3 ar-screen STATION 1/2 shared=2 report=null submit=null demoWrite=false unlock=false empty=0
+   gate: Finish the current location’s writing task to move on.
+   waiting for teammates
+[43s] step 4 ar-screen STATION 1/2 shared=3 report=null submit=null demoWrite=false unlock=false empty=0
+   gate: Finish the current location’s writing task to move on.
+   waiting for teammates
+[59s] step 5 ar-screen STATION 1/2 shared=4 report=null submit=null demoWrite=false unlock=false empty=0
+   gate: Finish the current location’s writing task to move on.
+   -> Writing Task
+[62s] step 6 writing-screen  shared=null report=Report 1 of 2 submit={"text":"Continue","disabled":false} demoWrite=true unlock=true empty=0
+   on opening: demo button at y=317, takeover link at y=2140, screen height 844
+   -> Write it yourself (demo note)
+[63s] step 7 writing-screen  shared=null report=Report 1 of 2 submit={"text":"Submit Response","disabled":false} demoWrite=false unlock=false empty=10
+   filled 10 fields
+[64s] step 8 writing-screen  shared=null report=Report 1 of 2 submit={"text":"Submit Response","disabled":false} demoWrite=false unlock=false empty=0
+   -> Submit Response
+[67s] step 9 writing-screen  shared=null report=Report 1 of 2 submit={"text":"Submit Response","disabled":true} demoWrite=false unlock=false empty=0
+   DIALOG: RECORDER · REVIEW BEFORE SENDING Submit your team's response? ! Used 0 vocabulary words ✓ All 4 role seats filled ! Length below recommended (20 / 80 words) optional Keep editing Submit response
+   -> Submit response
+[68s] step 10 writing-screen  shared=null report=Report 1 of 2 submit={"text":"✓ Submitted","disabled":true} demoWrite=false unlock=false empty=0
+   after sending: Continue {"top":509,"bottom":559}, undo strip {"top":720,"bottom":792}, screen 844: Continue in view, above the strip
+   -> Continue →
+[71s] step 11 ar-screen STATION 2/2 shared=null report=null submit=null demoWrite=false unlock=false empty=0
+   shared my piece
+[71s] step 12 ar-screen STATION 2/2 shared=1 report=null submit=null demoWrite=false unlock=false empty=0
+   waiting for teammates
+[87s] step 13 ar-screen STATION 2/2 shared=2 report=null submit=null demoWrite=false unlock=false empty=0
+   waiting for teammates
+[103s] step 14 ar-screen STATION 2/2 shared=3 report=null submit=null demoWrite=false unlock=false empty=0
+   waiting for teammates
+[119s] step 15 ar-screen STATION 2/2 shared=4 report=null submit=null demoWrite=false unlock=false empty=0
+   -> Writing Task
+[122s] step 16 writing-screen  shared=null report=Report 2 of 2 submit={"text":"Submit Response","disabled":false} demoWrite=false unlock=false empty=13
+   filled 13 fields
+[123s] step 17 writing-screen  shared=null report=Report 2 of 2 submit={"text":"Submit Response","disabled":false} demoWrite=false unlock=false empty=0
+   -> Submit Response
+[126s] step 18 writing-screen  shared=null report=Report 2 of 2 submit={"text":"Submit Response","disabled":true} demoWrite=false unlock=false empty=0
+   DIALOG: RECORDER · REVIEW BEFORE SENDING Submit your team's response? ! Used 0 vocabulary words ✓ All 4 role seats filled ! Length below recommended (26 / 80 words) optional Keep editing Submit response
+   -> Submit response
+[127s] step 19 writing-screen  shared=null report=Report 2 of 2 submit={"text":"✓ Submitted","disabled":true} demoWrite=false unlock=false empty=0
+   after sending: Continue {"top":509,"bottom":559}, undo strip {"top":720,"bottom":792}, screen 844: Continue in view, above the strip
+   -> Continue →
+[130s] step 20 completion-screen  shared=null report=null submit=null demoWrite=false unlock=false empty=0
+   COMPLETE: SCENARIO COMPLETE The Ministry of Augmentation 2 locations · 2 minutes · 8 vocabulary words N Navigator S001 YOUR ROUTE The Calibration Office The Licensing Counter Great work, Team Demo! You've completed the "The Ministry of Augmentation" scenario. Your Team's Work How well your team worked togethe
+errors: []

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200">
+  <!-- MARS object pool: Wi-Fi router (the signal blinks) -->
+  <defs>
+    <linearGradient id="rt-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4a54"/><stop offset="1" stop-color="#1f2930"/></linearGradient>
+  </defs>
+  <ellipse cx="130" cy="182" rx="106" ry="6" fill="#13202a" opacity="0.22"/>
+<path d="M54 126L42 24" stroke="#2c3740" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 126L42 24" stroke="#2c3740" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M206 126L218 24" stroke="#2c3740" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M206 126L218 24" stroke="#2c3740" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="26" y="118" width="208" height="52" rx="14" fill="url(#rt-box)" stroke="#2c3740" stroke-width="2.5"/>
+  <path d="M40 128H220" stroke="#ffffff" stroke-width="3" opacity="0.18" stroke-linecap="round"/>
+  <g fill="#4fc46a"><circle cx="70" cy="152" r="4"/><circle cx="92" cy="152" r="4"/><circle cx="114" cy="152" r="4"/></g>
+  <circle cx="136" cy="152" r="4" fill="#f2b81c"/>
+  <g class="mv-part"><path d="M111.6 88.6A24 24 0 0 1 148.4 88.6" stroke="#2f8fd6" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M96.3 75.7A44 44 0 0 1 163.7 75.7" stroke="#2f8fd6" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M81.0 62.9A64 64 0 0 1 179.0 62.9" stroke="#2f8fd6" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="130" cy="104" r="7" fill="#2f8fd6"/></g>
+</svg>

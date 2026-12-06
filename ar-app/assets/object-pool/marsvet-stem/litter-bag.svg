@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <!-- MARS object pool: rubbish bag -->
+  <defs>
+    <radialGradient id="lb-bag" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#59646b"/><stop offset="1" stop-color="#1d2125"/></radialGradient>
+  </defs>
+  <ellipse cx="90" cy="172" rx="72" ry="7" fill="#13202a" opacity="0.22"/>
+  <path d="M26 160 Q8 110 30 76 Q50 52 78 50 L72 34 Q90 26 108 34 L102 50 Q132 54 152 80 Q172 116 154 160 Q90 182 26 160 Z" fill="url(#lb-bag)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M72 34 Q60 14 74 10 Q84 20 86 32 M108 34 Q120 14 106 10 Q96 20 94 32" fill="#2c3238" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M50 90 Q60 120 52 150 M120 84 Q112 116 124 150 M84 70 Q92 100 86 130" stroke="#7d8a92" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.6"/>
+  <path d="M44 84 Q54 72 70 68" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.35"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 240" width="180" height="240">
+  <!-- MARS object pool: fire blanket on the wall (still) -->
+  <defs>
+    <linearGradient id="fbl-red" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0524a"/><stop offset="1" stop-color="#a8231d"/></linearGradient>
+  </defs>
+  <rect x="30" y="16" width="120" height="168" rx="10" fill="url(#fbl-red)" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="30" y="16" width="120" height="26" rx="10" fill="#8f1d17" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="52" y="56" width="76" height="96" rx="6" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <path d="M90 70C108 92 112 110 104 124C100 132 92 136 90 136C88 136 80 132 76 124C70 112 76 98 84 92C84 102 88 106 92 104C96 96 92 84 90 70Z" fill="#ffffff"/>
+  <path d="M58 150Q90 136 122 150" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M66 184V214M114 184V214" stroke="#2c3740" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 184V214M114 184V214" stroke="#2c3740" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="56" y="212" width="20" height="20" rx="4" fill="#ffffff" stroke="#2c3740" stroke-width="2"/>
+  <rect x="104" y="212" width="20" height="20" rx="4" fill="#ffffff" stroke="#2c3740" stroke-width="2"/>
+  <path d="M40 54V172" stroke="#ff8a7a" stroke-width="5" opacity="0.5" stroke-linecap="round"/>
+</svg>

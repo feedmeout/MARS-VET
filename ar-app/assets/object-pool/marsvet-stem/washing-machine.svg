@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 264" width="220" height="264">
+  <!-- MARS object pool: washing machine (the clothes turn) -->
+  <defs>
+    <linearGradient id="wm-case" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5dde2"/></linearGradient>
+    <linearGradient id="wm-ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+  </defs>
+  <ellipse cx="110" cy="256" rx="96" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="14" y="12" width="192" height="240" rx="12" fill="url(#wm-case)" stroke="#2c3740" stroke-width="2.5"/>
+  <path d="M14 58H206" stroke="#c9d1d6" stroke-width="2"/>
+  <rect x="26" y="24" width="56" height="24" rx="4" fill="#e6ebee" stroke="#8c979e" stroke-width="1.5"/>
+  <rect x="124" y="26" width="38" height="20" rx="3" fill="#1d2733" stroke="#2c3740" stroke-width="1.2"/><rect x="130" y="32" width="12" height="8" fill="#7fd1ff"/>
+  <circle cx="182" cy="36" r="12" fill="#d5dde2" stroke="#2c3740" stroke-width="1.8"/><path d="M182 26V34" stroke="#2c3740" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="110" cy="156" r="72" fill="url(#wm-ring)" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="110" cy="156" r="56" fill="#3d4a54" stroke="#2c3740" stroke-width="2"/>
+  <g class="mv-part"><circle cx="110" cy="156" r="48" fill="none"/><path d="M70 162C80 126 110 120 120 142C104 154 90 170 70 162Z" fill="#e0524a" stroke="#2c3740" stroke-width="1.5"/><path d="M116 158C140 134 154 160 144 182C132 172 122 170 116 158Z" fill="#3f86d6" stroke="#2c3740" stroke-width="1.5"/><path d="M84 182C100 170 120 186 116 198C100 200 86 194 84 182Z" fill="#f2c23a" stroke="#2c3740" stroke-width="1.5"/></g>
+  <circle cx="110" cy="156" r="56" fill="#dff3fb" fill-opacity="0.22" stroke="#8c979e" stroke-width="3"/>
+  <path d="M72 132A46 46 0 0 1 98 112" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.8"/>
+</svg>

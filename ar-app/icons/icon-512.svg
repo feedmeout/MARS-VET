@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="64" fill="#121A24"/>
+  <path d="M96 165 V106 H155" fill="none" stroke="#3B82D8" stroke-width="24"/>
+  <path d="M357 106 H416 V165" fill="none" stroke="#3B82D8" stroke-width="24"/>
+  <path d="M416 347 V406 H357" fill="none" stroke="#3B82D8" stroke-width="24"/>
+  <path d="M155 406 H96 V347" fill="none" stroke="#3B82D8" stroke-width="24"/>
+  <text x="256" y="245" font-family="Commissioner, 'Segoe UI', sans-serif" font-size="117" font-weight="800" letter-spacing="3" fill="#F7F9FB" text-anchor="middle">MARS</text>
+  <text x="256" y="368" font-family="Commissioner, 'Segoe UI', sans-serif" font-size="117" font-weight="800" letter-spacing="8" fill="#6FA9E8" text-anchor="middle">VET</text>
+</svg>

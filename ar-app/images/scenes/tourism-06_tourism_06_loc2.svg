@@ -1,0 +1,283 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Negotiation room — festival conflicts and negotiation positions</title>
+  <defs>
+    <linearGradient id="nr-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#eae2cc"/>
+      <stop offset="1" stop-color="#b8a478"/>
+    </linearGradient>
+    <linearGradient id="nr-table" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#4a3420"/>
+      <stop offset="1" stop-color="#1a100a"/>
+    </linearGradient>
+    <pattern id="nr-felt" width="40" height="40" patternUnits="userSpaceOnUse">
+      <rect width="40" height="40" fill="#2a4060"/>
+      <circle cx="20" cy="20" r="1.5" fill="#3a506a" opacity="0.6"/>
+    </pattern>
+  </defs>
+
+  <!-- Wall -->
+  <rect width="1200" height="400" fill="url(#nr-wall)"/>
+  <!-- Table (conference table) -->
+  <rect y="400" width="1200" height="400" fill="url(#nr-table)"/>
+  <!-- Table felt mat -->
+  <rect x="60" y="420" width="1080" height="340" fill="url(#nr-felt)"/>
+
+  <!-- Brass plaque -->
+  <g transform="translate(40,28)">
+    <rect width="260" height="40" fill="#2a1d10" stroke="#d8b880" stroke-width="2"/>
+    <text x="130" y="26" font-family="Georgia,serif" font-size="12" fill="#d8b880" text-anchor="middle">NEGOTIATION ROOM · BOARD TABLE</text>
+  </g>
+
+  <!-- Window with city view (decor upper right) -->
+  <g transform="translate(1000,80)">
+    <!-- daytime sky (lighter at the top) -->
+    <rect width="180" height="260" fill="#bcd6ee"/>
+    <rect y="150" width="180" height="110" fill="#a6c4e2"/>
+    <!-- sun, up in the sky -->
+    <circle cx="46" cy="56" r="15" fill="#ffe7a0"/>
+    <!-- distant skyline rising from the sill, spanning the full width -->
+    <g fill="#5a7290">
+      <rect x="0" y="182" width="26" height="78"/>
+      <rect x="26" y="150" width="20" height="110"/>
+      <rect x="52" y="200" width="30" height="60"/>
+      <rect x="86" y="168" width="22" height="92"/>
+      <rect x="112" y="196" width="26" height="64"/>
+      <rect x="142" y="156" width="22" height="104"/>
+      <rect x="164" y="208" width="16" height="52"/>
+    </g>
+    <!-- a few lit windows for depth -->
+    <g fill="#cfe0ef" opacity="0.7">
+      <rect x="31" y="160" width="4" height="6"/><rect x="38" y="160" width="4" height="6"/>
+      <rect x="31" y="176" width="4" height="6"/><rect x="38" y="176" width="4" height="6"/>
+      <rect x="148" y="166" width="4" height="6"/><rect x="155" y="166" width="4" height="6"/>
+      <rect x="148" y="182" width="4" height="6"/><rect x="155" y="182" width="4" height="6"/>
+    </g>
+    <!-- frame + mullions drawn over the continuous view -->
+    <rect width="180" height="260" fill="none" stroke="#4a3a20" stroke-width="4"/>
+    <line x1="90" y1="0" x2="90" y2="260" stroke="#4a3a20" stroke-width="3"/>
+    <line x1="0" y1="130" x2="180" y2="130" stroke="#4a3a20" stroke-width="3"/>
+  </g>
+
+  <!-- BALLROOM FIRE-SAFETY CERT (upper-left, target 351,224) — shifted left so the
+       Chef Dupont letter no longer buries "180 persons" / the over-capacity tally -->
+  <g transform="translate(225,110) rotate(-4)">
+    <rect width="260" height="200" fill="#fefefe" stroke="#1a1d20" stroke-width="2.5"/>
+    <rect width="260" height="30" fill="#c03020"/>
+    <text x="130" y="20" font-family="sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">FIRE SAFETY CERTIFICATE</text>
+    <!-- Official seal -->
+    <g transform="translate(200,36)">
+      <circle cx="28" cy="28" r="28" fill="#ffd8d0" stroke="#c03020" stroke-width="2"/>
+      <circle cx="28" cy="28" r="20" fill="none" stroke="#c03020" stroke-width="1"/>
+      <text x="28" y="26" font-family="Georgia,serif" font-size="9" fill="#c03020" text-anchor="middle" font-weight="bold">FIRE</text>
+      <text x="28" y="36" font-family="Georgia,serif" font-size="9" fill="#c03020" text-anchor="middle" font-weight="bold">MARSHAL</text>
+    </g>
+    <g font-family="sans-serif" font-size="9" fill="#2a2d30">
+      <text x="12" y="50" font-weight="bold">Venue:</text>
+      <text x="58" y="50">BALLROOM — main hall</text>
+      <text x="12" y="66" font-weight="bold">Cert no:</text>
+      <text x="58" y="66">FS-2025-118</text>
+      <text x="12" y="82" font-weight="bold">Issued:</text>
+      <text x="58" y="82">14 Mar 2025</text>
+    </g>
+    <line x1="12" y1="90" x2="248" y2="90" stroke="#888"/>
+    <!-- Occupancy block -->
+    <g transform="translate(12,98)">
+      <rect width="236" height="62" fill="#ffe0d8" stroke="#c03020" stroke-width="1.5"/>
+      <text x="118" y="16" font-family="sans-serif" font-size="10" fill="#6a1818" text-anchor="middle" font-weight="bold">MAXIMUM OCCUPANCY</text>
+      <text x="118" y="46" font-family="Courier New,monospace" font-size="28" fill="#c03020" text-anchor="middle" font-weight="bold">180 persons</text>
+      <text x="118" y="58" font-family="sans-serif" font-size="9" fill="#6a1818" text-anchor="middle">includes staff, performers, service</text>
+    </g>
+    <!-- Planned attendance tally -->
+    <g font-family="sans-serif" font-size="9" fill="#2a2d30">
+      <text x="12" y="176">GALA: 200 guests + 18 chefs + 12 staff + 5 film crew</text>
+      <text x="12" y="188" fill="#c03020" font-weight="bold">= 235 → 55 OVER CAPACITY</text>
+    </g>
+  </g>
+
+  <!-- ROOFTOP EXCLUSIVITY DEMAND LETTER (center, target 600,224) -->
+  <g transform="translate(500,100) rotate(3)">
+    <rect width="280" height="220" fill="#fff6e0" stroke="#4a3a10" stroke-width="2"/>
+    <!-- Letterhead -->
+    <rect width="280" height="36" fill="#1a1d20"/>
+    <text x="140" y="16" font-family="Georgia,serif" font-size="11" fill="#ffd040" text-anchor="middle" font-weight="bold">CHEF ARMAND DUPONT</text>
+    <text x="140" y="28" font-family="sans-serif" font-size="9" fill="#fefefe" text-anchor="middle">Paris · Michelin ★★★ · via ICAN</text>
+    <g font-family="sans-serif" font-size="9" fill="#2a2d30">
+      <text x="14" y="54">To: Events Team, Aegean Seasons Hotel</text>
+      <text x="14" y="66">Re: rooftop welcome reception / filming</text>
+    </g>
+    <line x1="14" y1="72" x2="266" y2="72" stroke="#8a5a10"/>
+    <g font-family="Georgia,serif" font-size="9" fill="#1a1d20">
+      <text x="14" y="88">Bringing own film crew (5 pax, pro</text>
+      <text x="14" y="100">camera + lighting) for segment on</text>
+      <text x="14" y="112">French television. I require</text>
+    </g>
+    <!-- DEMAND HIGHLIGHT -->
+    <rect x="10" y="118" width="260" height="40" fill="#c03020"/>
+    <text x="140" y="134" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">EXCLUSIVE USE · ROOFTOP BAR</text>
+    <text x="140" y="150" font-family="sans-serif" font-size="10" fill="#ffd040" text-anchor="middle" font-weight="bold">3 hours · 18:00–21:00 · 21 Oct</text>
+    <g font-family="Georgia,serif" font-size="9" fill="#1a1d20">
+      <text x="14" y="174">No other festival activity or</text>
+      <text x="14" y="186">hotel guest access during shoot.</text>
+      <text x="14" y="204">Sincerely, A. Dupont</text>
+    </g>
+    <!-- Red stamp -->
+    <g transform="translate(170,164) rotate(-8)">
+      <rect width="100" height="28" fill="none" stroke="#c03020" stroke-width="2"/>
+      <text x="50" y="20" font-family="sans-serif" font-size="12" fill="#c03020" text-anchor="middle" font-weight="bold">EXCLUSIVITY</text>
+    </g>
+  </g>
+
+  <!-- SPONSOR LOGO CLAUSE (middle-left, target 360,336) -->
+  <g transform="translate(200,420) rotate(-2)">
+    <rect width="260" height="180" fill="#fefefe" stroke="#1a5030" stroke-width="2"/>
+    <rect width="260" height="28" fill="#1a5030"/>
+    <text x="130" y="20" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">SPONSORSHIP AGREEMENT · CL. 7.3</text>
+    <!-- Big sponsor logo -->
+    <g transform="translate(14,40)">
+      <rect width="60" height="60" fill="#ffd040" stroke="#a87810" stroke-width="2"/>
+      <text x="30" y="32" font-family="Georgia,serif" font-size="16" fill="#1a1d20" text-anchor="middle" font-weight="bold">OLIO</text>
+      <text x="30" y="48" font-family="sans-serif" font-size="9" fill="#1a1d20" text-anchor="middle">HELLAS</text>
+    </g>
+    <g font-family="sans-serif" font-size="9" fill="#2a2d30">
+      <text x="84" y="52" font-weight="bold">Sponsor: OLIO HELLAS</text>
+      <text x="84" y="66">Contribution: € 15,000</text>
+      <text x="84" y="80">Tier: Primary · exclusive</text>
+    </g>
+    <!-- Clause text -->
+    <g transform="translate(10,108)">
+      <rect width="240" height="58" fill="#f0f4e8" stroke="#1a5030" stroke-width="1"/>
+      <text x="8" y="14" font-family="sans-serif" font-size="9" fill="#1a1d20" font-weight="bold">§ 7.3 BRANDING VISIBILITY</text>
+      <g font-family="sans-serif" font-size="9" fill="#2a2d30">
+        <text x="8" y="27">"Sponsor logo shall appear visibly</text>
+        <text x="8" y="39">in ALL filmed festival segments</text>
+        <text x="8" y="50">including satellite broadcasts."</text>
+      </g>
+    </g>
+    <!-- Red underline stamp -->
+    <g transform="translate(130,158) rotate(-4)">
+      <rect width="120" height="18" fill="#c03020"/>
+      <text x="60" y="13" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">CONFLICT w/ FRENCH TV</text>
+    </g>
+  </g>
+
+  <!-- ROOFTOP REVENUE PROJECTION CHART (right-center, target 744,304) -->
+  <g transform="translate(640,360) rotate(4)">
+    <rect width="300" height="200" fill="#fefefe" stroke="#2a4060" stroke-width="2"/>
+    <rect width="300" height="26" fill="#2a4060"/>
+    <text x="150" y="18" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">ROOFTOP BAR · REVENUE IMPACT</text>
+    <!-- Bar chart area -->
+    <g transform="translate(14,40)">
+      <!-- Axes -->
+      <line x1="34" y1="4" x2="34" y2="130" stroke="#888" stroke-width="1"/>
+      <line x1="34" y1="130" x2="276" y2="130" stroke="#888" stroke-width="1"/>
+      <!-- Y-axis labels -->
+      <g font-family="Courier New,monospace" font-size="9" fill="#666" text-anchor="end">
+        <text x="30" y="9">€2k</text>
+        <text x="30" y="44">€1.5k</text>
+        <text x="30" y="80">€1k</text>
+        <text x="30" y="116">€500</text>
+        <text x="30" y="131">€0</text>
+      </g>
+      <!-- 3 peak hour bars (normally) -->
+      <g fill="#40a060">
+        <rect x="50" y="20" width="30" height="110"/>
+        <rect x="90" y="10" width="30" height="120"/>
+        <rect x="130" y="24" width="30" height="106"/>
+      </g>
+      <!-- Lost hours (same period but crossed out) -->
+      <g fill="#c03020" opacity="0.85">
+        <rect x="170" y="20" width="30" height="110"/>
+        <rect x="210" y="10" width="30" height="120"/>
+        <rect x="250" y="24" width="30" height="106"/>
+      </g>
+      <!-- Hour labels -->
+      <g font-family="sans-serif" font-size="9" fill="#2a2d30" text-anchor="middle">
+        <text x="65" y="142">18:00</text>
+        <text x="105" y="142">19:00</text>
+        <text x="145" y="142">20:00</text>
+        <text x="185" y="142" fill="#c03020" font-weight="bold">18:00✗</text>
+        <text x="225" y="142" fill="#c03020" font-weight="bold">19:00✗</text>
+        <text x="265" y="142" fill="#c03020" font-weight="bold">20:00✗</text>
+      </g>
+      <!-- X between groups -->
+      <line x1="165" y1="4" x2="165" y2="140" stroke="#888" stroke-dasharray="3 2"/>
+      <text x="100" y="158" font-family="sans-serif" font-size="9" fill="#40a060" text-anchor="middle" font-weight="bold">TYPICAL</text>
+      <text x="222" y="158" font-family="sans-serif" font-size="9" fill="#c03020" text-anchor="middle" font-weight="bold">IF CLOSED · FILM SHOOT</text>
+    </g>
+    <!-- Loss summary, placed under the title so it never buries the hour labels / legend below the bars -->
+    <g transform="translate(14,26)">
+      <rect width="272" height="16" fill="#ffd8d0" stroke="#c03020" stroke-width="1"/>
+      <text x="136" y="12" font-family="sans-serif" font-size="10" fill="#6a1818" text-anchor="middle" font-weight="bold">LOSS ≈ €4,200 · 40+ guests displaced</text>
+    </g>
+  </g>
+
+  <!-- TERRACE SCHEDULING OVERLAP DIAGRAM (lower-right, target 780,440) -->
+  <g transform="translate(680,580) rotate(-2)">
+    <rect width="260" height="180" fill="#fefefe" stroke="#2a5060" stroke-width="2"/>
+    <rect width="260" height="26" fill="#2a5060"/>
+    <text x="130" y="18" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">POOL TERRACE SCHEDULE — 22 OCT</text>
+    <!-- Timeline bands -->
+    <g transform="translate(14,40)">
+      <!-- Axis -->
+      <line x1="0" y1="80" x2="232" y2="80" stroke="#2a2d30" stroke-width="1.5"/>
+      <g font-family="Courier New,monospace" font-size="9" fill="#2a2d30" text-anchor="middle">
+        <text x="0" y="94">15:00</text>
+        <text x="58" y="94">16:00</text>
+        <text x="116" y="94">17:00</text>
+        <text x="174" y="94">18:00</text>
+        <text x="232" y="94">19:00</text>
+      </g>
+      <!-- Band 1: cooking demos -->
+      <rect x="58" y="40" width="116" height="18" fill="#c03020"/>
+      <text x="116" y="52" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">COOKING DEMOS 16:00–18:00</text>
+      <!-- Band 2: kids workshop -->
+      <rect x="88" y="60" width="86" height="18" fill="#3070a8"/>
+      <text x="130" y="73" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">KIDS 16:30–18:00</text>
+      <!-- Overlap callout -->
+      <g transform="translate(100,12)">
+        <rect width="64" height="20" fill="#ffcf3a" stroke="#8a5a00" stroke-width="1"/>
+        <text x="32" y="14" font-family="sans-serif" font-size="9" fill="#6a1818" text-anchor="middle" font-weight="bold">OVERLAP 90m</text>
+        <line x1="32" y1="20" x2="32" y2="40" stroke="#c03020" stroke-width="1.5"/>
+      </g>
+    </g>
+    <!-- Resolution chain -->
+    <text x="14" y="156" font-family="sans-serif" font-size="9" fill="#2a2d30" font-weight="bold">RESOLUTION DEPENDS ON:</text>
+    <text x="14" y="170" font-family="sans-serif" font-size="9" fill="#c03020">→ rooftop alt. (blocked by Dupont)</text>
+  </g>
+
+  <!-- Water glass + negotiation pad (lower centre) -->
+  <g transform="translate(100,620)">
+    <ellipse cx="44" cy="120" rx="34" ry="7" fill="#000" opacity="0.2"/>
+    <path d="M14 44 L74 44 L68 116 L20 116 Z" fill="#cfe6f2" stroke="#9fc0d4" stroke-width="1.5" opacity="0.9"/>
+    <path d="M21 82 L67 82 L68 116 L20 116 Z" fill="#7fc4e6" opacity="0.85"/>
+    <ellipse cx="44" cy="44" rx="30" ry="5" fill="#eaf6fc" stroke="#9fc0d4" stroke-width="1"/>
+    <!-- Pad -->
+    <rect x="110" y="60" width="180" height="120" fill="#fefaea" stroke="#8a6a40" stroke-width="1"/>
+    <rect x="110" y="60" width="180" height="14" fill="#1a5030"/>
+    <text x="200" y="70" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">FONTAINE · FLEX POINTS</text>
+    <g stroke="#bbb" stroke-width="0.5">
+      <line x1="118" y1="84" x2="284" y2="84"/>
+      <line x1="118" y1="98" x2="284" y2="98"/>
+      <line x1="118" y1="112" x2="284" y2="112"/>
+      <line x1="118" y1="126" x2="284" y2="126"/>
+      <line x1="118" y1="140" x2="284" y2="140"/>
+      <line x1="118" y1="154" x2="284" y2="154"/>
+      <line x1="118" y1="168" x2="284" y2="168"/>
+    </g>
+    <g font-family="sans-serif" font-size="9" fill="#1a1d20">
+      <text x="118" y="83">- shorten shoot 3h → 90m?</text>
+      <text x="118" y="97">- move kids to ballroom pre-gala</text>
+      <text x="118" y="111">- guarantee OLIO logo in shots</text>
+      <text x="118" y="125">- cap gala → 175 w/ buffer</text>
+      <text x="118" y="139">- hybrid rooftop + covered bar</text>
+    </g>
+  </g>
+
+  <!-- Pen on table -->
+  <g transform="translate(900,740) rotate(18)">
+    <rect width="160" height="6" fill="#1a3050"/>
+    <polygon points="160,0 170,3 160,6" fill="#888"/>
+    <rect width="10" height="6" fill="#ffd040"/>
+  </g>
+
+</svg>

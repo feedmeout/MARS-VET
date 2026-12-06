@@ -1,0 +1,69 @@
+{
+  "case": "week0-practice",
+  "scenario": "week0-ministry-01",
+  "steps": [
+    {
+      "step": "arrive at station 1",
+      "log": [
+        {
+          "kind": "event",
+          "type": "session_start",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "research_condition",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "cefr_level_per_session",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "cases_cases_session_start",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "location_visit",
+          "logged": true,
+          "data": {
+            "locationIndex": 0,
+            "locationName": "«loc0.name.en»",
+            "scenarioId": "week0-ministry-01",
+            "timestamp": "<time>"
+          }
+        },
+        {
+          "kind": "event",
+          "type": "station_content_delivered",
+          "logged": true,
+          "data": {
+            "condition": "AR_ASYMMETRIC",
+            "contentType": "shared",
+            "locationIndex": 0,
+            "locationName": "«loc0.name.en»",
+            "researchRelevant": true,
+            "role": "critic",
+            "timestamp": "<time>",
+            "visibility": "shared"
+          }
+        },
+        {
+          "kind": "event",
+          "type": "session_timer_started",
+          "logged": true
+        }
+      ],
+      "state": {
+        "screen": "ar-screen",
+        "location": 0,
+        "language": "en",
+        "share": "absent",
+        "teamShares": null
+      }
+    }
+  ]
+}

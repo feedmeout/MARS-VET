@@ -1,0 +1,2306 @@
+/* Webfonts are loaded by the PAGES that use dashboard.css, via a
+   non-blocking <link>, never with an @import here.
+
+   A CSS @import is script-blocking, and it blocks from inside a
+   stylesheet where nobody thinks to look: index.html has no font
+   reference of its own, yet it froze in readyState "loading" with a
+   hung fonts.googleapis.com because the STYLESHEET imported one. The
+   HTML-only sweep that fixed six pages missed it for exactly that
+   reason; the third-party-outage e2e spec is what found it. */
+/**
+ * MARS-VET Teacher Orchestration Dashboard Styles
+ * Real-time monitoring and intervention controls
+ */
+
+/* CSS Variables — aligned with hub.html palette */
+:root {
+    --primary: #121A24;
+    --primary-dark: #1E2936;
+    --primary-light: #D0D7DE;
+    --secondary: #11657D;
+    --secondary-dark: #0E5468;
+    --accent: #0D5DC1;
+    --warning: #A05F12;
+    --warning-dark: #A05F12;
+    --danger: #B3261E;
+    --danger-dark: #C22D23;
+    --error: #B3261E;
+    --success: #1F7A4D;
+    --info: #11657D;
+    --purple: #4E5F94;
+
+    --bg: #EDF1F5;
+    --bg-dark: #E5EAF0;
+    --card: #ffffff;
+    --text: #121A24;
+    --text-light: #3E4A57;
+    /* #8A95A1 was 3.0:1 on white (axe, user test): small labels need 4.5:1. */
+    --text-muted: #5B6573;
+    --border: #D0D7DE;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 1px 2px rgba(11,16,24,0.07);
+    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+
+    --radius-sm: 6px;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+
+    --header-height: 64px;
+    --alert-bar-height: 0px;
+}
+
+/* Reset & Base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Commissioner', 'Commissioner', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    overflow-x: hidden;
+}
+
+/* ==================== HEADER ==================== */
+.dashboard-header {
+    position: fixed;
+    /* Below the open demo's DEMO bar (js/demo-mode.js publishes its height;
+       0 outside the demo). */
+    top: var(--mv-demo-bar-h, 0px);
+    left: 0;
+    right: 0;
+    height: var(--header-height);
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 1000;
+    box-shadow: var(--shadow-md);
+}
+
+/* Two lines: the way back to the class ("← Back to <class>"), then the
+   page's name and the connection state. */
+.header-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 42vw;
+    color: #D6E2EE;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: 4px;
+}
+
+.back-link:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.back-link:focus-visible {
+    outline: 2px solid #F3CD92;
+    outline-offset: 2px;
+}
+
+.dashboard-header h1 {
+    font-size: 1.25rem;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+.connection-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #A5D2B5;
+}
+
+.status-dot.offline {
+    background: #E8857C;
+}
+
+.status-dot.connecting {
+    background: #f6e05e;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.session-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-right: 12px;
+}
+
+.session-info #session-time {
+    font-size: 1.2rem;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.session-info .session-label {
+    font-size: 0.75rem;
+    opacity: 0.85;
+}
+
+/* Session Code Display */
+.session-code-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    margin-right: 12px;
+}
+
+.session-code-label {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+
+.session-code {
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+    letter-spacing: 2px;
+}
+
+.session-status {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.session-status.active {
+    background: var(--secondary);
+    color: white;
+}
+
+.session-status.locked {
+    background: var(--danger);
+    color: white;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* ==================== BUTTONS ==================== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-icon {
+    font-size: 1rem;
+}
+
+.btn-primary {
+    background: var(--secondary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--secondary-dark);
+    box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+}
+
+.btn-warning {
+    background: var(--warning);
+    color: white;
+}
+
+.btn-warning:hover {
+    background: var(--warning-dark);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: var(--danger-dark);
+}
+
+.btn-success {
+    background: var(--secondary);
+    color: white;
+}
+
+.btn-success:hover {
+    background: var(--secondary-dark);
+    box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+}
+
+.btn-light {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.btn-light:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* The light-background counterpart of .btn-light (dialog footers, the end
+   summary). .btn-light is white on translucent white, made for the dark
+   header: in a white dialog footer it put Cancel white on white. */
+.btn-secondary {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid #8A95A1;
+    text-decoration: none;
+}
+
+.btn-secondary:hover {
+    background: var(--bg);
+    border-color: var(--text-light);
+}
+
+/* Keyboard focus that shows on every control the dashboard draws. */
+.btn:focus-visible,
+.action-btn:focus-visible,
+.scaffold-btn:focus-visible,
+.quick-message-btn:focus-visible,
+.group-card:focus-visible,
+.kpi-link:focus-visible,
+.group-position:focus-visible,
+.team-panel-close:focus-visible,
+.activity-feed:focus-visible {
+    outline: 3px solid #0D5DC1;
+    outline-offset: 2px;
+}
+
+.dashboard-header .btn:focus-visible {
+    outline-color: #F3CD92;
+}
+
+/* ==================== ALERT BAR ==================== */
+.alert-bar {
+    position: fixed;
+    top: calc(var(--header-height) + var(--mv-demo-bar-h, 0px));
+    left: 0;
+    right: 0;
+    background: var(--danger);
+    color: white;
+    overflow: hidden;
+    transition: height 0.3s ease;
+    z-index: 999;
+    height: var(--alert-bar-height);
+}
+
+.alert-bar.active {
+    --alert-bar-height: 48px;
+}
+
+/* The 48px override above is scoped to the bar's own subtree — the sibling
+   .dashboard-main still resolved the :root 0px and sat underneath the fixed
+   bar, which covered the top of the KPI row whenever an alert was active.
+   Push the content down through the sibling combinator (the bar precedes
+   <main> in the DOM). */
+.alert-bar.active ~ .dashboard-main {
+    --alert-bar-height: 48px;
+}
+
+.alert-bar-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 24px;
+    height: 48px;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(0); }
+}
+
+.alert-bar .alert-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.alert-bar .alert-item:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* ==================== MAIN CONTENT ==================== */
+.dashboard-main {
+    margin-top: calc(var(--header-height) + var(--alert-bar-height));
+    padding: 24px;
+    transition: margin-top 0.3s ease;
+}
+
+/* The open demo's DEMO bar (js/demo-mode.js) is the page's first element.
+   Where the header is fixed (above 1100 px) the bar is fixed above it, and
+   the header, the alert bar and the content move down by its height, so it
+   covers nothing; below 1100 px the header flows with the page and so does
+   the bar. */
+@media (min-width: 1101px) {
+    body > #marsvet-demo-ribbon {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1001;
+    }
+    .dashboard-main {
+        margin-top: calc(var(--header-height) + var(--alert-bar-height) + var(--mv-demo-bar-h, 0px));
+    }
+}
+
+/* ==================== KPI ROW ==================== */
+.kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.kpi-card {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.kpi-card:hover {
+    border-color: var(--border-strong, #B6C0CA);
+    box-shadow: var(--shadow-md);
+}
+
+.kpi-card.highlight {
+    background: var(--primary);
+    color: white;
+}
+
+.kpi-card.warning {
+    border-left: 4px solid var(--warning);
+}
+
+.kpi-card.warning.active {
+    animation: alertPulse 2s infinite;
+}
+
+@keyframes alertPulse {
+    0%, 100% { box-shadow: var(--shadow); }
+    50% { box-shadow: 0 0 0 4px rgba(237, 137, 54, 0.3); }
+}
+
+.kpi-icon {
+    font-size: 2rem;
+    opacity: 0.9;
+}
+
+.kpi-content {
+    flex: 1;
+}
+
+.kpi-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.kpi-label {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    margin-top: 2px;
+}
+
+.kpi-card.highlight .kpi-label {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* ==================== MAIN GRID ==================== */
+.main-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 24px;
+    margin-bottom: 24px;
+    /* The teams card is as tall as its teams, not as tall as the column
+       beside it (a large empty white block in the user test). */
+    align-items: start;
+}
+
+/* ==================== GROUPS SECTION ==================== */
+.groups-section {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.section-header h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.section-actions select {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    background: white;
+    cursor: pointer;
+}
+
+.groups-grid {
+    display: grid;
+    /* Lowered from 280px so a single team card fits on a 320px iPhone
+       SE viewport (320 - 40 padding - 16 gap = ~264 available per card).
+       240px is still readable for the team name + role chips, and
+       larger screens still get the same auto-fill packing behaviour. */
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    padding: 20px;
+    /* No inner scroll box: capped at 500 px it cut the second row of team
+       cards in half (four teams already filled it) while the column around
+       it stood empty, and an inner scroll inside the page scroll is easy
+       to miss. The page scrolls instead. */
+}
+
+/* Group Card */
+.group-card {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    /* Anchor for the .struggling::before '!' badge — without the anchor the
+       absolute badge escaped to the viewport corner under the header. */
+    position: relative;
+}
+
+.group-card:hover {
+    border-color: var(--primary-text);
+    box-shadow: var(--shadow-md);
+}
+
+.group-card.selected {
+    border-color: var(--primary-text);
+    background: #EEF1F8;
+}
+
+.group-card.struggling {
+    border-color: var(--warning);
+    background: #F2F5F8;
+}
+
+.group-card.struggling::before {
+    content: '!';
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--warning);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 3px;
+}
+
+.group-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.group-name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.group-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.group-status {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.group-status.active {
+    background: #C9E7D2;
+    color: #22543d;
+}
+
+.group-status.paused {
+    background: #F0E4C8;
+    color: #8A5210;
+}
+
+.group-status.completed {
+    background: #E2E7F5;
+    color: #333F66;
+}
+
+/* The stuck rule names the team (re-test 3 Dec): not a green "active". */
+.group-status.stuck {
+    background: #F8E1DE;
+    color: #8A1F14;
+}
+
+/* No student signal within the shared ACTIVE_WINDOW_MS (dashboard.js) —
+   the group is still listed but no longer counts as active. */
+.group-status.idle {
+    background: #E4E7EB;
+    color: #3E4A57;
+}
+
+.group-progress {
+    margin-bottom: 12px;
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-bottom: 6px;
+}
+
+.progress-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.group-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.metric-item {
+    text-align: center;
+    padding: 8px;
+    background: white;
+    border-radius: var(--radius);
+}
+
+.metric-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--primary-text);
+}
+
+.metric-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+/* Four indicators on a card as narrow as 240px: two by two. */
+.group-card .group-metrics {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+/* Per-role share of the team's logged contributions (dashboard.js
+   _roleShareHTML): a stacked bar, then each role's icon and percentage. */
+.group-share {
+    margin-top: 10px;
+}
+
+.share-bar {
+    display: flex;
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.share-seg {
+    height: 100%;
+}
+
+.group-roles {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+    justify-content: space-around;
+}
+
+.role-share {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 1.1rem;
+    line-height: 1.1;
+}
+
+.role-share-pct {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-light);
+}
+
+/* Writing status for the team's current station (dashboard.js
+   _teamWritingStatus). */
+.group-writing {
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.group-writing.drafting {
+    color: #11657D;
+}
+
+.group-writing.submitted {
+    color: #22543d;
+    font-weight: 600;
+}
+
+/* ==================== DETAILS SECTION ==================== */
+.details-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.detail-card {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+}
+
+.detail-header h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.detail-badge {
+    padding: 4px 10px;
+    background: var(--primary);
+    color: white;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.detail-body {
+    padding: 16px;
+}
+
+/* Group Details */
+.group-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.detail-item {
+    padding: 10px;
+    background: var(--bg);
+    border-radius: var(--radius);
+}
+
+.detail-item-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.detail-item-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.role-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.role-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: var(--bg);
+    border-radius: var(--radius);
+}
+
+.role-icon {
+    font-size: 1.2rem;
+}
+
+.role-info {
+    flex: 1;
+}
+
+.role-name {
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.role-student {
+    font-size: 0.75rem;
+    color: var(--text-light);
+}
+
+.role-activity {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    color: var(--secondary);
+}
+
+/* ==================== INTERVENTION CONTROLS ==================== */
+.intervention-section {
+    margin-bottom: 20px;
+}
+
+.intervention-section:last-child {
+    margin-bottom: 0;
+}
+
+.intervention-section label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-light);
+    margin-bottom: 8px;
+}
+
+.scaffold-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.scaffold-btn {
+    flex: 1;
+    padding: 10px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.scaffold-btn:hover {
+    border-color: var(--primary-text);
+}
+
+.scaffold-btn.active {
+    border-color: var(--primary-text);
+    background: #EEF1F8;
+    color: var(--primary-dark);
+}
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.action-btn {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.action-btn:hover {
+    background: var(--bg);
+    border-color: var(--primary-text);
+}
+
+.action-btn.warning:hover {
+    background: #F2F5F8;
+    border-color: var(--warning);
+}
+
+.message-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.message-input-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 0.9rem;
+    resize: vertical;
+    min-height: 60px;
+}
+
+.message-input-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-text);
+    box-shadow: 0 0 0 3px rgba(18, 26, 36, 0.1);
+}
+
+/* ==================== ANALYTICS ==================== */
+.analytics-chart-container {
+    height: 150px;
+    margin-bottom: 16px;
+}
+
+.analytics-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    min-width: 100px;
+}
+
+/* The window a figure was measured over, said out loud next to it.
+   Its own line so the qualifier cannot be mistaken for part of the metric's
+   name, and quiet enough not to compete with the number. */
+.stat-qualifier {
+    display: block;
+    font-size: 0.75rem;
+    font-style: italic;
+    color: var(--text-muted);
+}
+
+.stat-bar {
+    flex: 1;
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.stat-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.stat-fill.success {
+    background: var(--secondary);
+}
+
+.stat-value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    min-width: 40px;
+    text-align: right;
+}
+
+/* ==================== BOTTOM GRID ==================== */
+.bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 24px;
+}
+
+/* Spatial Section */
+.spatial-section {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.toggle-label input {
+    cursor: pointer;
+}
+
+.spatial-container {
+    padding: 20px;
+}
+
+.spatial-map {
+    position: relative;
+    background: #EDF1F5;
+    border-radius: var(--radius-lg);
+    /* Was a fixed 300px which ate 80%+ of a 414px-tall phone viewport.
+       Cap at 300px so the desktop layout is unchanged, but let mobile
+       collapse via the @media block below. */
+    height: 300px;
+    max-height: 40vh;
+    border: 2px dashed var(--border);
+}
+
+.marker-location {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.marker-location:hover {
+    transform: translate(-50%, -50%) scale(1.1);
+}
+
+.marker-icon {
+    font-size: 1.5rem;
+    margin-bottom: 4px;
+}
+
+.marker-label {
+    font-size: 0.75rem;
+    line-height: 1.25;
+    color: var(--text-light);
+    background: white;
+    padding: 2px 8px;
+    border-radius: 6px;
+    text-align: center;
+    /* Scenario location names can be long (tourism especially). The name
+       wraps onto at most three lines inside the room dashboard.js gives its
+       marker (_markerLabelWidth: no wider than the gap to the next
+       station), and the marker's title attribute carries the full name. */
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.group-positions {
+    position: absolute;
+    inset: 0;
+}
+
+.group-position {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: var(--shadow-md);
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: white;
+}
+
+.group-position:hover {
+    transform: translate(-50%, -50%) scale(1.2);
+    z-index: 10;
+}
+
+.group-trail {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.4;
+}
+
+.spatial-legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--text-light);
+}
+
+.legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+/* Activity Section */
+.activity-section {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.activity-feed {
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 0 16px 16px;
+}
+
+.activity-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.activity-icon.progress { background: #E2E7F5; }
+.activity-icon.collaboration { background: #C9E7D2; }
+.activity-icon.alert { background: #F9E7E5; }
+.activity-icon.message { background: #D6E6F5; }
+
+.activity-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.activity-title {
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--text);
+}
+
+.activity-meta {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.activity-time {
+    color: var(--text-muted);
+}
+
+/* The team and the time keep their width; a long station title gives way
+   and ends in "…" (its full text is the span's title attribute). */
+.activity-item .activity-content {
+    min-width: 0;
+}
+
+.activity-meta > span {
+    flex: none;
+    white-space: nowrap;
+}
+
+.activity-meta > .activity-station {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ==================== EMPTY STATES ==================== */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.empty-state.small {
+    padding: 20px;
+}
+
+.empty-icon {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.empty-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+.empty-text {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    max-width: 300px;
+}
+
+/* ==================== MODALS ==================== */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 20px;
+}
+
+.modal.active {
+    display: flex;
+}
+
+/* JS-created overlays (session-code popup, diagnostic modal) — same
+   backdrop as .modal but shown as soon as they are appended. Previously
+   unstyled: the session-code popup rendered as plain in-flow content at
+   the bottom of the page. */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 20px;
+}
+
+.modal-overlay .modal-content {
+    padding: 24px;
+}
+
+.modal-content {
+    background: white;
+    border-radius: var(--radius-xl);
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    animation: modalSlide 0.3s ease;
+}
+
+@keyframes modalSlide {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.modal-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: var(--bg);
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    color: var(--text-light);
+    transition: all 0.2s;
+}
+
+.modal-close:hover {
+    background: var(--border);
+    color: var(--text);
+}
+
+.modal-body {
+    padding: 20px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group:last-child {
+    margin-bottom: 0;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 0.9rem;
+}
+
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-text);
+    box-shadow: 0 0 0 3px rgba(18, 26, 36, 0.1);
+}
+
+.quick-messages {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.quick-message-btn {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    cursor: pointer;
+    font-size: 0.85rem;
+    text-align: left;
+    transition: all 0.2s;
+}
+
+.quick-message-btn:hover {
+    border-color: var(--primary-text);
+    background: var(--bg);
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 1200px) {
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .details-section {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .bottom-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .kpi-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .details-section {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-header {
+        padding: 0 16px;
+    }
+
+    .dashboard-main {
+        padding: 16px;
+    }
+
+    /* The header buttons keep their words on a phone: four unnamed icons
+       (a red lock, a flag, a megaphone, a download) meant nothing to the
+       user-test teachers, and axe flagged them as unnamed. The row wraps
+       instead (the 600 px block below). */
+
+    .session-info {
+        display: none;
+    }
+
+    /* The spatial map at 300px tall is overwhelming on a phone — drop
+       the floor so it scales to the viewport's lower bound instead. */
+    .spatial-map {
+        height: 200px;
+        max-height: 35vh;
+    }
+}
+
+@media (max-width: 600px) {
+    /* Bump the 1-col KPI breakpoint up from 480 → 600 so a 414px
+       phone (most modern phones) gets full-width KPI cards too —
+       at 2-col on 414 the digits truncate. */
+    .kpi-row {
+        grid-template-columns: 1fr;
+    }
+
+    .groups-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Research mode (one switch at the bottom of a class's Settings tab,
+   kept per browser in localStorage 'mvet-research-mode'). The study's
+   controls (research condition, research ID, condition labels, the
+   research exports) carry .mv-research-only and stay hidden in the
+   ordinary teacher view; .mv-ordinary-only carries the ordinary
+   wording that stands in for them. Only shown or hidden: their markup
+   and logic are unchanged. */
+body:not(.mv-research-mode) .mv-research-only { display: none !important; }
+body.mv-research-mode .mv-ordinary-only { display: none !important; }
+
+/* Demo fix, sweep: on a phone the fixed header held 765 px of controls in a
+   390 px bar, so Lock, End, Broadcast and Export sat off-screen and the
+   session code was cut. There the header (and the alert bar under it) flow
+   with the page and wrap; the content needs no offset for them. The
+   buttons now keep their words, so the header flows from 1100 px down. */
+@media (max-width: 1100px) {
+    .dashboard-header {
+        position: static;
+        height: auto;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 12px;
+    }
+    .header-left,
+    .header-right {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .header-right {
+        width: 100%;
+        justify-content: flex-start;
+    }
+    .dashboard-header h1 {
+        font-size: 1.1rem;
+    }
+    .alert-bar {
+        position: static;
+    }
+    .dashboard-main {
+        margin-top: 0;
+    }
+}
+
+/* Research mode adds a button: at 1280 px the row reached the window's edge.
+   The buttons keep their words on one line, so the row is made tighter. */
+@media (max-width: 1366px) {
+    .header-right { gap: 8px; }
+    .session-info { margin-right: 4px; }
+    .header-right .btn { padding: 8px 12px; }
+    .session-code-display { padding: 6px 10px; gap: 6px; margin-right: 4px; }
+    .session-code { font-size: 1.05rem; letter-spacing: 1px; }
+}
+
+.btn-label,
+.dashboard-header h1 {
+    white-space: nowrap;
+}
+
+/* With the research export as well, the row needs more than 1280 px: in
+   research mode the header flows and wraps up to 1366 px, as it does below
+   1100 px in the ordinary view. */
+@media (max-width: 1366px) {
+    body.mv-research-mode .dashboard-header {
+        position: static;
+        height: auto;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 16px;
+    }
+    body.mv-research-mode .header-right {
+        flex-wrap: wrap;
+    }
+    body.mv-research-mode .alert-bar {
+        position: static;
+    }
+    body.mv-research-mode .dashboard-main {
+        margin-top: 0;
+    }
+}
+
+/* ==================== THE PAGE IN GREEK (2 Dec 2026) ====================
+   The teacher's language («ΕΛ | EN» in the header, js/i18n-core.js). The
+   Greek words are longer: at 1366 px the header row no longer fits, and the
+   session code broke over two lines at its hyphen. The code stays whole, and
+   a Greek page's header flows and wraps up to 1366 px, as research mode's
+   does (above). */
+.session-code { white-space: nowrap; }
+@media (max-width: 1366px) {
+    html[lang="el"] .dashboard-header {
+        position: static;
+        height: auto;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 16px;
+    }
+    html[lang="el"] .header-right {
+        flex-wrap: wrap;
+    }
+    html[lang="el"] .alert-bar {
+        position: static;
+    }
+    html[lang="el"] .dashboard-main {
+        margin-top: 0;
+    }
+}
+
+/* R5 (re-test 3 Dec): from 1101 px the open demo's DEMO bar is fixed to the
+   top (above), and a header that flows with the page (Greek, research mode)
+   started under it: "Πίσω στην τάξη" sat behind ΔΟΚΙΜΗ and could not be
+   clicked. The flowing header starts below the bar. And in Greek the session
+   code gives way to its status badge, so the header keeps to one row at
+   1280 px (students join by their team, not by the code). */
+@media (min-width: 1101px) and (max-width: 1366px) {
+    html[lang="el"] .dashboard-header,
+    body.mv-research-mode .dashboard-header {
+        margin-top: var(--mv-demo-bar-h, 0px);
+    }
+    html[lang="el"] .session-code-label,
+    html[lang="el"] .session-code {
+        display: none;
+    }
+}
+
+/* ==================== 2 DEC USER TEST: FEEDBACK, TEAM PANEL, PHONE ====================
+   Six testers on the demo found the live dashboard silent (Send Hint showed
+   nothing and sent twice), unnamed (icon-only buttons, no class, no way
+   back), and on a phone a 4,500 px column where tapping a team only changed
+   its border. The rules below go with dashboard.js (_toast, the team panel,
+   _showEndSummary) and index.html. */
+
+/* The "Needs attention" count leads to the list it counts. */
+.kpi-card.kpi-link {
+    cursor: pointer;
+}
+
+/* --- Team card: role names under a caption --------------------------- */
+.share-caption {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    margin-bottom: 4px;
+}
+
+/* Two by two: each role's icon beside its name, with its share under the
+   name (a 240 px card has no room for "Navigator 100%" on one line). */
+.group-roles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+}
+
+.group-roles .role-share {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "icon name" "icon pct";
+    column-gap: 6px;
+    align-items: center;
+    font-size: 1rem;
+    line-height: 1.2;
+    min-width: 0;
+}
+
+.group-roles .role-share-icon {
+    grid-area: icon;
+}
+
+.role-share-name {
+    grid-area: name;
+    min-width: 0;
+    font-size: 0.75rem;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.group-roles .role-share-pct {
+    grid-area: pct;
+}
+
+.role-share--absent .role-share-name {
+    color: var(--text-light);
+    font-style: italic;
+}
+
+.role-share--absent .role-share-icon {
+    filter: grayscale(1);
+}
+
+/* --- Team panel: details, actions, figures ---------------------------- */
+.team-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Each card keeps its height: in the sheet (a capped height that scrolls)
+   the cards would otherwise shrink to fit and clip their own content. */
+.team-panel > * {
+    flex-shrink: 0;
+}
+
+/* The panel's title bar names the chosen team; Close belongs to the sheet
+   (narrow screens, below). With a team chosen, what can be sent to it comes
+   first, then its details and figures. */
+.team-panel-head {
+    display: none;
+}
+
+.team-panel[data-chosen="team"] .team-panel-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 4px;
+    scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.team-panel-head h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 1.2rem;
+    overflow-wrap: anywhere;
+}
+
+.team-panel-head h2:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.team-panel-close {
+    display: none;
+}
+
+.team-panel[data-chosen="team"] .team-panel-head { order: 0; }
+.team-panel[data-chosen="team"] .team-actions { order: 1; }
+.team-panel[data-chosen="team"] .team-details { order: 2; }
+.team-panel[data-chosen="team"] .team-analytics { order: 3; }
+
+.team-panel-backdrop[hidden] {
+    display: none;
+}
+
+.team-panel .detail-card {
+    scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+/* No team chosen: no figures (the doughnut would show its placeholder). */
+.team-panel[data-chosen="none"] .team-analytics {
+    display: none;
+}
+
+.actions-hint {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    color: var(--text-light);
+}
+
+.actions-hint[hidden] {
+    display: none;
+}
+
+.section-caption {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-light);
+    margin-bottom: 8px;
+}
+
+.actions-note {
+    margin: 8px 0 0;
+    font-size: 0.75rem;
+    color: var(--text-light);
+}
+
+/* A quick action: its name, then the words it sends. */
+.action-btn {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 4px;
+    min-height: 48px;
+    text-align: left;
+    color: var(--text);
+}
+
+.action-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.action-preview {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--text-light);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.action-preview:empty {
+    display: none;
+}
+
+/* Sending, and the two-second rest after a send: plainly not pressable,
+   with its words still readable. */
+.action-btn:disabled,
+.action-btn[aria-disabled="true"] {
+    cursor: default;
+    background: var(--bg);
+    border-color: var(--secondary);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+    cursor: default;
+    transform: none;
+}
+
+.message-input-group .btn {
+    justify-content: center;
+    min-height: 44px;
+}
+
+.scaffold-info {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-top: 5px;
+}
+
+.stat-note {
+    margin: -6px 0 0;
+    font-size: 0.75rem;
+    color: var(--text-light);
+    text-align: right;
+}
+
+.role-list-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+}
+
+/* One status per member. */
+.role-status {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.role-status.active {
+    background: #C9E7D2;
+    color: #22543D;
+}
+
+.role-status.idle {
+    background: #E4E7EB;
+    color: #3E4A57;
+}
+
+.role-status.absent {
+    color: var(--text-light);
+    border: 1px dashed #8A95A1;
+}
+
+.role-item.absent .role-name {
+    color: var(--text-light);
+}
+
+/* --- After End: the summary ------------------------------------------- */
+.end-summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: var(--card);
+    border: 1px solid #A5D2B5;
+    border-left: 6px solid var(--success);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.end-summary[hidden] {
+    display: none;
+}
+
+.end-summary-icon {
+    font-size: 1.75rem;
+    line-height: 1;
+    color: var(--success);
+    padding-top: 2px;
+}
+
+.end-summary h2 {
+    font-size: 1.25rem;
+    margin-bottom: 4px;
+}
+
+.end-summary h2:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.end-summary-facts {
+    color: var(--text-light);
+    margin-bottom: 14px;
+}
+
+.end-summary-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.end-summary-actions .btn {
+    min-height: 44px;
+    text-decoration: none;
+}
+
+/* --- What an action did: the toast ------------------------------------ */
+.dash-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    width: max-content;
+    max-width: min(560px, calc(100vw - 32px));
+    transform: translate(-50%, 12px);
+    background: #121A24;
+    color: #F7F9FB;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    z-index: 3000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.dash-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.dash-toast:empty {
+    padding: 0;
+}
+
+.dash-toast-error {
+    background: #96201A;
+}
+
+/* --- Spatial map: names that fit, teams side by side, a named legend --- */
+.marker-location {
+    /* As wide as the name, up to the room dashboard.js sets inline. */
+    width: max-content;
+}
+
+.spatial-help {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    margin-top: 6px;
+}
+
+.spatial-legend {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+.spatial-legend .legend-dot {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.legend-empty {
+    font-style: italic;
+}
+
+/* --- The Needs attention list on the dashboard: a short calm state, and
+   no text under 12 px (attention.css is shared with the hub; these apply
+   here only) ------------------------------------------------------------ */
+.details-section .attn-panel {
+    min-height: 0;
+}
+
+.details-section .attn-panel:focus {
+    outline: none;
+}
+
+.details-section .attn-panel:focus-visible {
+    outline: 3px solid #0D5DC1;
+    outline-offset: 2px;
+}
+
+.details-section .attn-card-empty {
+    padding: 14px 16px;
+    gap: 2px;
+}
+
+.details-section .attn-card-empty svg {
+    display: none;
+}
+
+.details-section .attn-card .attn-meta,
+.details-section .attn-panel-footer {
+    font-size: 0.75rem;
+}
+
+.details-section .attn-clear-all,
+.details-section .attn-panel.compact .attn-action {
+    font-size: 12px;
+}
+
+/* --- Narrower than 1200 px: the chosen team opens as a sheet ------------- */
+@media (max-width: 1200px) {
+    /* What needs attention comes before the list of teams; while the list
+       is empty ("All teams making progress") it waits below the teams. */
+    .details-section {
+        display: block;
+        order: -1;
+    }
+
+    .details-section:has(.attn-count[data-zero]) {
+        order: 0;
+    }
+
+    .team-panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        margin: 0 auto;
+        max-width: 720px;
+        max-height: 88vh;
+        max-height: 88dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: var(--bg);
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -8px 30px rgba(11, 16, 24, 0.28);
+        padding: 0 16px 24px;
+        gap: 12px;
+        z-index: 1500;
+        transform: translateY(105%);
+        visibility: hidden;
+        transition: transform 0.25s ease, visibility 0.25s;
+    }
+
+    .team-panel.open {
+        transform: none;
+        visibility: visible;
+    }
+
+    /* The sheet's title bar stays at its top while the sheet scrolls. */
+    .team-panel[data-chosen="team"] .team-panel-head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--bg);
+        padding: 14px 0 10px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .team-panel-close {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 44px;
+        padding: 8px 14px;
+        border: 1px solid #8A95A1;
+        border-radius: var(--radius);
+        background: #fff;
+        color: var(--text);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .team-panel-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(11, 16, 24, 0.45);
+        z-index: 1400;
+    }
+
+    /* In the sheet the actions come first: a hint is one tap away. */
+    .team-panel .team-actions { order: 1; }
+    .team-panel .team-details { order: 2; }
+    .team-panel .team-analytics { order: 3; }
+
+    html.sheet-open,
+    html.sheet-open body {
+        overflow: hidden;
+    }
+}
+
+/* --- A phone ------------------------------------------------------------ */
+@media (max-width: 600px) {
+    .dashboard-main {
+        padding: 12px;
+    }
+
+    .back-link {
+        max-width: 100%;
+    }
+
+    .header-right .btn {
+        padding: 8px 10px;
+        font-size: 0.85rem;
+        min-height: 40px;
+    }
+
+    .session-code-display {
+        margin-right: 0;
+        padding: 6px 10px;
+    }
+
+    .session-code {
+        font-size: 1rem;
+        letter-spacing: 1px;
+    }
+
+    /* Four figures in one short row, not four full-width cards filling the
+       first screen. */
+    .kpi-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+
+    .kpi-card {
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+        padding: 8px 4px;
+        text-align: center;
+        border-radius: var(--radius);
+    }
+
+    .kpi-icon {
+        display: none;
+    }
+
+    .kpi-value {
+        font-size: 1.25rem;
+    }
+
+    .kpi-label {
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
+
+    .kpi-card.warning {
+        border-left-width: 3px;
+    }
+
+    /* Teams as short rows: the name and its status, then the station and
+       the progress bar. A tap opens the team's sheet. */
+    .groups-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .group-card {
+        padding: 10px 12px;
+    }
+
+    .group-card-header {
+        margin-bottom: 6px;
+    }
+
+    .group-progress {
+        margin-bottom: 0;
+    }
+
+    .group-card .group-metrics,
+    .group-card .group-share,
+    .group-card .group-writing {
+        display: none;
+    }
+
+    .section-header {
+        padding: 12px 14px;
+    }
+
+    .section-header h2 {
+        font-size: 1rem;
+    }
+
+    .team-panel {
+        padding: 0 12px 20px;
+        max-height: 92vh;
+        max-height: 92dvh;
+    }
+
+    .end-summary {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .dash-toast {
+        bottom: 72px;
+    }
+}
+
+/* Touch targets: on a phone or tablet the way back, every button, menu and
+   field at least 44 px tall, a button at least 44 px wide (user test, 2 Dec
+   2026: the back link 19 px, the header buttons 40, the menus 35, the filter
+   chips 27, "Send hint" 28, "Clear all" 24, the map's team dots 30). Only
+   where the main pointer is a finger: desktop layouts are unchanged. */
+@media (pointer: coarse) {
+    .back-link,
+    button,
+    select,
+    summary,
+    input[type="text"],
+    input[type="search"],
+    input[type="number"],
+    textarea {
+        min-height: 44px;
+    }
+    button {
+        min-width: 44px;
+    }
+    /* The header's buttons, held at 40 px by the phone rule above. */
+    .header-right .btn {
+        min-height: 44px;
+    }
+}
+
+/* R2 (re-test 3 Dec): from a team to its report. */
+.team-reports {
+    list-style: none;
+    margin: 0 0 10px;
+    padding: 0;
+}
+.team-report {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 0;
+}
+.report-dialog {
+    margin: auto;
+    max-width: min(640px, 92vw);
+    border: none;
+    border-radius: 12px;
+    padding: 24px;
+}
+.report-dialog::backdrop {
+    background: rgba(18, 26, 36, 0.5);
+}
+.report-dialog h2 {
+    margin: 0 0 12px;
+    font-size: 1.15rem;
+}
+.report-text {
+    white-space: pre-wrap;
+    line-height: 1.55;
+    max-height: 55vh;
+    overflow-y: auto;
+    margin-bottom: 16px;
+}
+.report-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}

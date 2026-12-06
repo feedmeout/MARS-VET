@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 140" width="260" height="140">
+  <!-- MARS object pool: frying pan with eggs (steam rises) -->
+  <defs>
+    <radialGradient id="fp-pan" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#4a5761"/><stop offset="1" stop-color="#1f2930"/></radialGradient>
+  </defs>
+  <ellipse cx="110" cy="128" rx="106" ry="7" fill="#13202a" opacity="0.22"/>
+<path d="M196 72H244" stroke="#2c3740" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 72H244" stroke="#2c3740" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="110" cy="76" rx="98" ry="46" fill="url(#fp-pan)" stroke="#2c3740" stroke-width="2.5"/>
+  <ellipse cx="110" cy="74" rx="84" ry="36" fill="#3a4650"/>
+  <path d="M56 78C52 62 74 56 86 60C104 56 112 74 104 86C92 96 64 92 56 78Z" fill="#ffffff" stroke="#c9d1d6" stroke-width="1.5"/><circle cx="82" cy="75" r="9" fill="#f6b21a" stroke="#d98a0a" stroke-width="1.5"/><circle cx="79" cy="72" r="3" fill="#ffe08a"/><path d="M114 72C110 56 132 50 144 54C162 50 170 68 162 80C150 90 122 86 114 72Z" fill="#ffffff" stroke="#c9d1d6" stroke-width="1.5"/><circle cx="140" cy="69" r="9" fill="#f6b21a" stroke="#d98a0a" stroke-width="1.5"/><circle cx="137" cy="66" r="3" fill="#ffe08a"/>
+</svg>

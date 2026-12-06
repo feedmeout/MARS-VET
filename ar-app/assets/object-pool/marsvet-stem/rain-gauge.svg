@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 280" width="140" height="280">
+  <!-- MARS object pool: rain gauge (rain drips in) -->
+  <rect x="64" y="206" width="12" height="70" fill="#6b4a2c" stroke="#2c3740" stroke-width="1.5"/>
+  <path d="M46 150H94V204C94 208 92 210 88 210H52C48 210 46 208 46 204Z" fill="#4aa3d6" opacity="0.85"/>
+  <path d="M44 62H96V204C96 210 92 212 86 212H54C48 212 44 210 44 204Z" fill="#e3f4fa" fill-opacity="0.45" stroke="#2c3740" stroke-width="2"/>
+  <path d="M46 90h10M46 110h10M46 130h10M46 150h10M46 170h10M46 190h10" stroke="#5b7f93" stroke-width="2"/>
+  <path d="M18 30H122L98 64H42Z" fill="#c9d1d6" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M52 70V196" stroke="#ffffff" stroke-width="3" opacity="0.6" stroke-linecap="round"/>
+</svg>

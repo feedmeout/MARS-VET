@@ -1,0 +1,518 @@
+/**
+ * export-seams.js — the one place a research seam is written down.
+ *
+ * The dedupe seam settled the principle: *a discontinuity recorded only in a repo
+ * markdown file is a discontinuity nobody analysing the CSV will ever see.* So
+ * every seam ships in the export metadata, beside the data it describes.
+ *
+ * That principle had been broken by its own implementation,
+ * one level out. The blocks were written into `analytics/research-data-export.js`,
+ * and **no page loads that file**:
+ *
+ *     hub.html, analytics/teacher-dashboard.html -> analytics/data-export.js
+ *     (nobody)                                   -> analytics/research-data-export.js
+ *     (nobody)                                   -> analytics/research-analytics-export.js
+ *
+ * That last row is out of date twice over. teacher-dashboard.html has
+ * loaded research-analytics-export.js for a long time, and it is the ONLY
+ * producer of analysis_main / analysis_longitudinal. Loading the seam module on
+ * the page is not the same as attaching the seams to the export, though: that
+ * module had no marsvetExportSeams() and no metadata block, so its two flagship
+ * files shipped bare. It carries the announcing helper now, and the dashboard
+ * downloads analysis_seams_<date>.json beside them.
+ *
+ * That table is derived from the pages' `<script src>` tags, and getting it by
+ * eye failed twice: `grep -l research-analytics-export` matched a COMMENT in
+ * paper-survey.html, and teacher-dashboard.html loads an export module too and
+ * was missed. The test derives the page set rather than trusting the table above.
+ *
+ * So the O-07 discontinuity and the Do-Not-Track gap reached no
+ * analyst at all — recorded in a file nobody reads, which is the exact failure
+ * the seam rule exists to prevent, moved up a level.
+ *
+ * WHY A FILE OF ITS OWN, rather than moving the blocks across. Moving them fixes
+ * the instance; a shared home fixes the class. `js/erasure-filter.js` is here
+ * for the same reason — two modules need it, neither can import the other, and a
+ * test asserts the predicate is written exactly once. The modules are plain
+ * `<script>` globals, so a file of its own is the available shape.
+ *
+ * ⚠ IT IS LOADED, NOT IMPORTED. Every page that loads an export module must load
+ * export-seams.js first, and a test derives that page set from the pages themselves rather
+ * than from a list — because a stale list is precisely what went wrong here.
+ *
+ * ⚠ A MISSING SEAM MODULE IS ANNOUNCED, NEVER SILENT. An export whose
+ * `knownDiscontinuities` key is simply absent reads as "there are none", which
+ * is worse than the bug: it is a confident claim of continuity. That marker
+ * cannot live in export-seams.js — the case it covers is the file itself not
+ * having loaded — so each export module carries a `marsvetExportSeams()` whose
+ * fallback says so explicitly rather than spreading `{}`.
+ *
+ * ⚠ THE O-07 BLOCK QUOTES A CONSTANT THE SEAM MODULE DOES NOT OWN. `MARSVET_O07_SEAM`
+ * is the window the export actually dedupes with, and it belongs beside that
+ * runtime code — a documentation file failing to load must not stop the dedupe.
+ * So it is read LAZILY, at export time, from `window`. The export modules
+ * assign it there explicitly: a top-level `const` in a classic script is not a
+ * property of `window`, and without that assignment the seam module published
+ * `"timestamps within unknownms"` into a live codebook. It did, until that assignment was added.
+ */
+(function (root) {
+    'use strict';
+
+    const MARSVET_PAPER_ID_SEAM = {
+        id: '33b-paper-id-namespace',
+        field: 'student_id',
+        summary: 'Paper-arm and AR-arm student_ids were minted from the same S### ' +
+            'namespace by different mechanisms — the AR arm from a central Firestore ' +
+            'reservation, the paper kiosks from a device-local counter starting at 1 ' +
+            '(the kiosks are unauthenticated by design and cannot reserve). Two ' +
+            'different students in different arms could therefore hold the SAME ' +
+            'student_id, and any join on it silently merges them.',
+        resolution: 'Paper-arm students assigned from the first seam onward use a ' +
+            'separate P namespace, which cannot collide with S###. Codes already ' +
+            'assigned are kept, so no historical row is re-keyed. SECOND SEAM ' +
+            '(2026-08-15): P### numbers were still minted from a device-local ' +
+            'counter, so two kiosk devices in one class could assign the same P### ' +
+            'to two different students, and one student using two devices got two ' +
+            'codes. Paper-arm students assigned after the second seam get a ' +
+            'DETERMINISTIC code (P_ followed by 8 hex digits) derived from the ' +
+            'canonicalised class+name hash, identical on every device.',
+        // FOR THE CODEBOOK ONLY — never a filter. The boundary is per-device for
+        // the same reason the dedupe seam's is: MARS-VET is an installable PWA, so the change
+        // reaches a kiosk when that kiosk loads the new bundle.
+        changeCommittedUtc: '2026-07-27',
+        secondSeamCommittedUtc: '2026-08-15',
+        boundaryIsApproximate: true,
+        howToTell: 'A student_id of the form P_xxxxxxxx (8 hex digits) is paper-arm, ' +
+            'post-second-seam, and device-independent: the same student always ' +
+            'carries the same code, so it is unambiguous. A student_id of the form ' +
+            'P### is paper-arm from between the two seams and is only unique WITHIN ' +
+            'one kiosk device — the same P### from different devices may be ' +
+            'different students, and the same student may appear under different ' +
+            'P### codes; treat cross-device joins on P### as unreliable. A ' +
+            'student_id beginning with S is either an AR-arm student or a pre-seam ' +
+            'paper-arm student; those two cannot be told apart from the id alone — ' +
+            'use the condition assignment on the row. R12: a paper-arm student ' +
+            'who filled the questionnaire while SIGNED IN carries an S### in ' +
+            'questionnaires.student_id and a P_ code in ' +
+            'paper_micro_surveys.student_id — two identities for one child. ' +
+            'questionnaires.paper_student_id is the join key between them. It ' +
+            'is blank for AR rows, for rows written before the field shipped, and ' +
+            'where the student left the name box empty, so a missing value ' +
+            'means "no bridge recorded", never "no station surveys".',
+        affects: ['paper_micro_surveys', 'questionnaires', 'analysis_main'],
+    };
+
+    function SEAMS(MARSVET_O07_SEAM) {
+        return {
+        knownGaps: [{
+        // The biggest gap in the study, and the one most likely to be
+        // mistaken for a result rather than an absence.
+        //
+        // Every process measure below is instrumented by the AR app. The PAPER
+        // arms never open it. The design closed the gap with a person coding
+        // each paper lesson; the first module for that
+        // (analytics/observer-coding.js) was removed in R16 because nothing fed
+        // it. The scheme now exists end to end (Paper 3: "an observer-coding
+        // scheme maps each manual observation to its automatic counterpart"):
+        // js/observer-codes.js defines the codes once, the station kit prints
+        // an observer coding sheet per team and station, the hub's Grading
+        // pane takes the tallies (collection `observer_codes`), and the
+        // research export ships them as their own table, observer_codes, with
+        // data_source = 'OBSERVER_CODED', under the app-side column names and
+        // the same team x week x station keys.
+        //
+        // THE GAP IS NARROWED, NOT CLOSED. The coder is the teacher running
+        // the lesson or an observer in the room, so a lesson nobody coded has
+        // no paper process row at all; the app-side columns stay NULL for
+        // paper rows in every other table; and a tally made by a person and a
+        // count logged by the app are construct-equivalent, not one
+        // instrument (a person can miss a turn, the app cannot see one taken
+        // off-screen). Keep data_source in any model that pools the two.
+        //
+        // WHY THE GAP IS DANGEROUS RATHER THAN MERELY MISSING: the process columns are
+        // numeric, and an absent numeric reads as 0. A paper team that
+        // collaborated perfectly well exports turn_balance 0, info_sharing 0,
+        // consensus_rate 0 — indistinguishable, in a spreadsheet, from a team
+        // that never spoke. Any medium (AR vs PAPER) contrast on the process columns
+        // is therefore guaranteed to "find" an enormous AR advantage that is
+        // pure instrumentation. Treat the paper teams' cells as MISSING, never as zero,
+        // and do not include them in a between-medium comparison at all.
+        id: 'R16-AR-ONLY-PROCESS',
+        summary: 'The process measures come from DIFFERENT INSTRUMENTS per ' +
+            'medium. The AR arms are instrumented by the app (turn_balance, ' +
+            'info_sharing_events, hints_used, professional_vocab_ratio); in every ' +
+            'app-side table those columns are NULL for the PAPER arms, which carry ' +
+            'SELF-REPORTED proxies from the station micro-surveys instead ' +
+            '(speaking_amount 1-5, team_discussed boolean). Neither null is a zero, ' +
+            'and a behavioural count and a Likert self-report of the same construct ' +
+            'cannot be pooled or differenced. Paper lessons that the teacher or an ' +
+            'observer coded on the kit\'s observer coding sheet ALSO appear in the ' +
+            'observer_codes table, data_source = OBSERVER_CODED: the same column ' +
+            'names and team x week x station keys as the app-side rows, mapped by ' +
+            'one scheme (js/observer-codes.js), construct-equivalent but a different ' +
+            'instrument — keep data_source in any model that pools them. A paper ' +
+            'lesson nobody coded has no observer row: missing, not zero.',
+        affects: ['avg_turn_balance', 'avg_info_sharing', 'avg_info_sharing_deduped',
+                  'avg_hints_used', 'avg_professional_vocab_ratio',
+                  'turn_balance', 'info_sharing_events', 'info_sharing_events_deduped',
+                  'hints_used', 'consensus_reached', 'professional_vocab_ratio',
+                  'speaking_amount', 'team_discussed', 'word_count',
+                  'sessions', 'events', 'observer_codes', 'analysis_main', 'analysis_longitudinal'],
+        // Measured the same way in all four cells — the measures below carry the
+        // between-arm comparison, and none of them depends on the app being open.
+        doesNotAffect: ['sflcas_total', 'sflcas_total_post', 'sflcas_change',
+                        'wtc_total', 'wtc_total_post', 'wtc_change',
+                        'icl_mean', 'ecl_mean', 'gcl_mean',
+                        'questionnaires', 'paper_progress', 'gradingDecisions'],
+        quantified: false,
+        whyNotQuantified: 'There is nothing to count on the app side: the AR ' +
+            'measures are not under-sampled in the paper arms, they are absent by ' +
+            'construction, because the sensor IS the app and the paper arms never ' +
+            'open it. The observer coding narrows the gap where someone coded: the ' +
+            'coverage is the observer_codes table itself (one row per coded team x ' +
+            'week x station), so the share of paper lessons coded can be read off ' +
+            'it against the paper classes\' teams and weeks. What supports a clean ' +
+            'four-cell contrast without either instrument is the questionnaire ' +
+            'battery (S-FLCAS, WTC, cognitive load at T1/T2/T3), attendance, and ' +
+            'the teacher-graded written output.',
+    }, {
+        id: 'C1-DNT',
+        summary: 'Students whose browser sends Do Not Track (or Global Privacy ' +
+            'Control) contribute NO session or event rows. Their work — writing ' +
+            'submissions, team drafts, decisions — and any questionnaire they chose ' +
+            'to answer are unaffected and appear as normal, so a DNT student can ' +
+            'show submissions with no telemetry behind them.',
+        affects: ['sessions', 'events', 'client_errors', 'analysis_main'],
+        doesNotAffect: ['pendingSubmissions', 'teamDrafts', 'teamDecisions',
+                        'questionnaires', 'paper_micro_surveys'],
+        quantified: false,
+        whyNotQuantified: 'Counting suppressed sessions would require the suppressed ' +
+            'device to report itself, which is the collection the signal refuses. ' +
+            'The gap is disclosed instead of measured.',
+    }],
+        knownDiscontinuities: [MARSVET_PAPER_ID_SEAM, {
+        id: 'O-07',
+        metric: 'info_sharing_events',
+        affectedConditions: ['AR_ASYMMETRIC'],
+        summary: 'Before the O-07 fix one "Mark shared" press logged the same share twice, ' +
+            'but only in the AR_ASYMMETRIC arm (the second call was gated on ' +
+            'isAsymmetric() && RashomonNarrative.isActive()). The control arm always ' +
+            'counted 1x, so the arms were on different scales for the same student ' +
+            'action and the error is condition-correlated — it biases exactly the ' +
+            'between-condition comparison, and halving would be wrong for one arm.',
+        fixCommittedUtc: MARSVET_O07_SEAM.COMMIT_UTC,
+        boundaryIsApproximate: true,
+        boundaryNote: 'MARS-VET is an installable PWA with a service worker, so the fix ' +
+            'reaches a device when that device loads the new bundle. There is no single ' +
+            'reliable cutoff timestamp, which is why the affected rows are DETECTED ' +
+            '(duplicate signature) rather than inferred from a date.',
+        detection: 'same role + same location_index, timestamps within ' +
+            MARSVET_O07_SEAM.DEDUPE_WINDOW_MS + 'ms',
+        columns: {
+            raw: 'info_sharing_events',
+            corrected: 'info_sharing_events_deduped',
+            flag: 'info_sharing_double_counted'
+        },
+        notFolded: 'P25 (a revisit to the same location counting again) is a SEPARATE ' +
+            'correction. The time window deliberately leaves it in place — a reader ' +
+            'can collapse further, but cannot un-collapse what an export already did.'
+    }, {
+        id: 'R14-PAPER-SYM-KIT',
+        metric: 'mechanism (as a manipulation, not as a label)',
+        affectedConditions: ['PAPER_SYMMETRIC'],
+        summary: 'The printed station kit had ONE generator and it took no condition, so ' +
+            'it produced the ASYMMETRIC layout for every paper class: role-gated points ' +
+            'shown on the team mat as "Details on the role slip", with the label, prompt ' +
+            'and expected finding withheld to a private per-role slip headed "your eyes ' +
+            'only". PAPER_SYMMETRIC teams therefore received the asymmetric treatment ' +
+            'while every export labelled their rows mechanism=SYMMETRIC. The AR arm did ' +
+            'branch correctly (condition-system.js getSymmetricContent, ar-overlay.js ' +
+            'visibleToRole), so the discontinuity is specific to the paper medium: within PAPER, the ' +
+            'symmetry factor was not manipulated at all before the fix. Any Paper x ' +
+            'Symmetry contrast computed over rows from that period is comparing two ' +
+            'copies of the same treatment, and the paper arm\'s own manipulation check ' +
+            '(selfSharedInfo) reads as a SUCCESSFUL control rather than a broken one.',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The boundary is when a teacher printed, not when the code shipped: ' +
+            'a kit printed before the fix is a physical artifact that keeps being used in ' +
+            'later weeks. There is no timestamp on paper. Treat PAPER_SYMMETRIC rows as ' +
+            'suspect until the class is known to have been re-printed with Mechanism set ' +
+            'to Symmetric.',
+        detection: 'NOT detectable from the data. The kit leaves no trace in any ' +
+            'collection — the app is not open in the paper arm. It must be established ' +
+            'from the teacher\'s printing record.',
+        columns: {
+            raw: 'mechanism',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is possible and none is applied. The affected rows are ' +
+            'not dropped either: that is the analyst\'s call, and silently removing one ' +
+            'cell of a 2x2 would be a larger intervention than disclosing it.'
+    }, {
+        id: 'CLASS-INFO-SHARED',
+        metric: 'content_type (station_content_delivered) and the condition tag on hotspot_* events',
+        affectedConditions: ['not_assigned'],
+        summary: 'A class with NO research condition can be set to Shared information in the ' +
+            'hub (class Settings, "Information"). Its students then see the full briefing and ' +
+            'the full hotspot set, as the symmetric arm does, while every research label stays ' +
+            'as it was: sessions and station rows say not_assigned, and the hotspot_* events ' +
+            'keep the AR_ASYM default in `condition`. Before the setting existed a not_assigned ' +
+            'student always got role-divided content, so content_type=shared with ' +
+            'condition=not_assigned was impossible and an AR_ASYM hotspot row always meant the ' +
+            'role-filtered set; neither holds for rows from such a class. Students with a ' +
+            'research arm are unaffected: the arm always decides, and the setting cannot be ' +
+            'changed while a class has one.',
+        boundaryIsApproximate: true,
+        boundaryNote: 'A device applies the setting once it runs the bundle that has it and ' +
+            'has read its class record, so there is no single cutoff. Rows logged before the ' +
+            'bundle carry no visibility field.',
+        detection: 'station_content_delivered: content_type shared with condition not_assigned ' +
+            '(its data.visibility is also "shared"). hotspot_location_start, hotspot_tap and ' +
+            'hotspot_observation_set: data.visibility is "shared" when every role was shown the ' +
+            'full set and "role" when the jigsaw applied. No visibility field means the row ' +
+            'predates it, and the condition tag alone decided.',
+        columns: {
+            raw: 'content_type',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the affected classes sit outside the 2x2 by construction ' +
+            '(they have no arm) and the four arms are untouched. Exclude not_assigned rows, or ' +
+            'split them on visibility, as the analysis needs.'
+    }, {
+        id: 'INTERDEP-SHARE-BUTTON',
+        metric: 'collaboration_score (collaborationMetrics.interdependenceScore) and collaboration_score_components',
+        affectedConditions: ['not_assigned', 'AR_ASYMMETRIC'],
+        summary: 'The interdependence score counts its 25-point information-sharing component only ' +
+            'where the student had the "Mark shared with my team" button. It used to decide that from ' +
+            'the arm (measurable only in AR_ASYMMETRIC), which was wrong for two groups. (1) not_assigned ' +
+            'students in a class on role-divided information, the default, had the button and logged ' +
+            'cases_info_sharing, but the component was skipped, so how much they shared did not move ' +
+            'their score. (2) AR_ASYMMETRIC students on the Week-0 training scenario read the shared ' +
+            'brief, which has no button, but the component was kept and scored 0, which capped a perfect ' +
+            'team at 50 (67 with turn data) while the other arms were scored without it. The score now ' +
+            'follows the briefing (app.js _sharedInformation). AR_SYMMETRIC, classes on Shared ' +
+            'information and every regular AR_ASYMMETRIC station are scored exactly as before.',
+        fixCommittedUtc: '2026-11-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The score is computed on the student device and stamped on the session doc, so ' +
+            'the change reaches a device when that device loads the new bundle. There is no single ' +
+            'cutoff, and the session docs carry no build stamp.',
+        detection: 'Which rows can be affected is detectable: not_assigned sessions whose ' +
+            'station_content_delivered events show content_type role-specific (visibility "role"), and ' +
+            'AR_ASYMMETRIC sessions on the training scenario (scenario_id starting week0-). Which of the ' +
+            'two scorings a given row had is not fully detectable. collaboration_score_components moves ' +
+            'by one between them, but it also moves with turn data, so it settles some rows only; for the ' +
+            'rest, compare the session date with the boundary, which is approximate.',
+        columns: {
+            raw: 'collaboration_score',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied and no earlier row is rescored: the score is computed ' +
+            'live from in-memory state on the device, which the export cannot rebuild. The training ' +
+            'scenario is excluded from scoring by design and not_assigned rows sit outside the 2x2, so ' +
+            'the regular stations of the four arms are untouched.'
+    }, {
+        id: 'CAMERA-AR-ON',
+        metric: 'the AR medium itself: every AR row (hotspot_*, ar_overlay_*, finding_attempt, durations, writing)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The camera AR mode was switched on (CAMERA_AR_ENABLED in js/camera-ar-config.js, owner ' +
+            'decision of 27 November 2026, for the pilots). Before it, an AR student saw each station as a ' +
+            'scene drawn on the screen. After it, a student in an AR class (not a paper class) sees each ' +
+            'station that has a printed card through the phone camera, laid on the card, falling back to ' +
+            'the screen view when the camera is unavailable, refused or fails, or the card is not found ' +
+            'within 10 s (ar_camera_fallback). AR rows before and after the switch were collected in ' +
+            'different views, so a pre/post comparison within the AR arm is also a comparison of views.',
+        fixCommittedUtc: '2026-11-27',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The switch reaches a device when that device loads the bundle deployed after the ' +
+            'merge, so there is no single cutoff. Detect the view per station instead.',
+        detection: 'ar_overlay_activated carries data.view: "camera" when the station opened in the camera, ' +
+            '"screen" when it opened in the screen view (or a second activation after a fallback). Rows ' +
+            'without data.view predate the field and were all in the screen view. ar_camera_fallback ' +
+            '(data.location, data.reason) marks each fallback; the station export counts them in ' +
+            'ar_camera_fallbacks and ar_camera_fallback_reasons.',
+        columns: {
+            raw: 'ar_camera_fallbacks',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the view is a design change, not an error. Split or ' +
+            'control AR rows on the view (data.view, or the date with the boundary above) as the ' +
+            'analysis needs; paper rows are untouched.'
+    }, {
+        id: 'LIVELY-WEEK0',
+        metric: 'what an AR student sees at the training scenario\'s stations (ar_overlay_* and the time spent there)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Lively clues (js/ar-lively.js; owner\'s go-ahead of 27 November 2026): in the camera ' +
+            'view the station card\'s own parts move with its clues (the four signature boxes light up ' +
+            'in turn, the machine\'s screen blinks its error, a ticket slides out, a magnifier shows the ' +
+            'stamp\'s engraving, and so on), each showing only what its clue\'s label already says. ' +
+            'They are opened to students at the two Week 0 stations only (week0-ministry-01, the ' +
+            'training scenario); every other station is unchanged, and the camera demo shows them ' +
+            'wherever a station has them.',
+        fixCommittedUtc: '2026-11-27',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after ' +
+            'the merge. Detect it per station instead.',
+        detection: 'ar_overlay_activated carries data.lively: true when the station\'s lively clues ' +
+            'ran (the camera view at a Week 0 station), false otherwise. Rows without data.lively ' +
+            'predate the field and had none.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: a design change at the training scenario, which is ' +
+            'excluded from scoring by design. The regular stations of the four arms are untouched.'
+    }, {
+        id: 'DEPTH-WEEK0',
+        metric: 'what an AR student sees at the training scenario\'s stations (ar_overlay_* and the time spent there)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The 3D room (js/ar-depth.js; owner\'s request of 27 November 2026): in the camera ' +
+            'view the station card\'s own art is drawn as a small lit room, its parts at depth (the ' +
+            'back wall deep in the card, the furniture standing on the floor, soft shadows), turning ' +
+            'with the phone\'s tilt; the clues stay on their items and show what they showed before. ' +
+            'It is opened to students at the two Week 0 stations only (week0-ministry-01, the ' +
+            'training scenario); every other station is unchanged, and the camera demo shows it ' +
+            'wherever a station has one.',
+        fixCommittedUtc: '2026-11-27',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after ' +
+            'the merge. Detect it per station instead.',
+        detection: 'ar_overlay_activated carries data.depth: true when the camera view drew the ' +
+            'station as a 3D room (a Week 0 station on a device that could), false otherwise. Rows ' +
+            'without data.depth predate the field and had none. A phone too slow for the room drops ' +
+            'it after a few seconds; the row still says true.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: a design change at the training scenario, which is ' +
+            'excluded from scoring by design. The regular stations of the four arms are untouched.'
+    }, {
+        id: 'CAMERA-HOLD',
+        metric: 'the AR medium: what an AR student sees once the camera has found a station card (ar_overlay_*, the time spent at a station)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The hold (js/camera-mode.js; owner\'s request of 28 November 2026): once the camera ' +
+            'has found a station card, the card stays on the screen when the camera loses it, drawn ' +
+            'from its own art in its place, with its clues and (at a station that has one) the 3D ' +
+            'room still turning with the phone\'s tilt, so the student no longer has to keep the ' +
+            'camera on the card; pointing the camera at the card again shows it live. Before, a lost ' +
+            'card sent the view back to the search, the clues hidden, until it was found again ' +
+            '(unless a clue was open). Every station in the camera view is affected; paper rows and ' +
+            'the screen view are not.',
+        fixCommittedUtc: '2026-11-27',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after ' +
+            'the merge. Detect it per station instead.',
+        detection: 'ar_overlay_activated carries data.hold: true when the camera view kept the card ' +
+            'on the screen once found, false in the screen view or with the hold off. Rows without ' +
+            'data.hold predate the field and went back to the search when the card was lost. How long ' +
+            'each station showed the card live in the camera and held on the screen is in ' +
+            'ar_camera_time (the stations table\'s ar_camera_live_sec and ar_camera_held_sec).',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the hold is a design change to the camera view, not ' +
+            'an error. Split or control AR rows on data.hold (or the date with the boundary above) ' +
+            'as the analysis needs; paper rows are untouched.'
+    }, {
+        id: 'DEPTH-ALL',
+        metric: 'what an AR student sees at every station in the camera view (ar_overlay_* and the time spent there)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The 3D room at every station (js/ar-depth.js; owner\'s go-ahead of 28 November 2026, ' +
+            'after the two Week 0 stations of DEPTH-WEEK0): in the camera view each station card\'s own ' +
+            'art is drawn as a small lit room, its parts at depth (the back wall deep in the card, what ' +
+            'stands on the floor or the table coming forward, soft shadows; a desk or a board seen from ' +
+            'above has its papers and objects standing out of it), turning with the phone\'s tilt. While ' +
+            'the camera sees the card the room is cut from the camera\'s own picture of it, so the real ' +
+            'printed card pops up; held on the screen, it is drawn from the card\'s art. The camera ' +
+            'image round the card is dimmed less than before (PIN_SHADE 0.5, was 0.9). The ' +
+            'clues stay on their items and show what they showed before. It is opened to students at ' +
+            'all thirty stations of the HVAC, tourism and training scenarios; paper rows and the ' +
+            'screen view are unchanged.',
+        fixCommittedUtc: '2026-11-27',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after ' +
+            'the merge. Detect it per station instead.',
+        detection: 'ar_overlay_activated carries data.depth: true when the camera view drew the ' +
+            'station as a 3D room (any station from this build on, on a device that could), false ' +
+            'otherwise. Rows without data.depth predate the field and had none; rows with ' +
+            'data.depth false at a station other than the two Week 0 ones predate this change. A ' +
+            'phone too slow for the room drops it after a few seconds; the row still says true. ' +
+            'ar_camera_time carries room_s and picture_s from this build on: the seconds a visit ' +
+            'showed the 3D room, and of those the seconds the room was cut from the camera\'s own ' +
+            'picture of the card (the stations table\'s ar_camera_room_sec and ' +
+            'ar_camera_picture_sec, null before). A dropped room adds no room time; a card held on ' +
+            'the screen adds no picture time.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the room is a design change to the camera view, not ' +
+            'an error. Split or control AR rows on data.depth (or the date with the boundary above) ' +
+            'as the analysis needs; paper rows are untouched.'
+    }, {
+        id: 'LIVELY-ALL',
+        metric: 'what an AR student sees at every station in the camera view (ar_overlay_* and the time spent there)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Lively clues at every station (js/ar-lively.js; owner\'s go-ahead of 28 November 2026, ' +
+            'after the two Week 0 stations of LIVELY-WEEK0): in the camera view each station card\'s own ' +
+            'items move with their clues. Displays show their readings, a gauge\'s needle swings to its ' +
+            'reading, a marker pen runs over the lines of a document the clue is about, the items a clue ' +
+            'counts light up one by one, dashes run round an empty place (a blank field, a missing room), ' +
+            'water ripples, a dimension line measures a span, a stamp lands on a record, what thaws ' +
+            'drips, a pin marks a place, liquid or vapour runs along its line, flakes fall, dots turn ' +
+            'where something is still pending, and the card\'s own lights, fans and clocks are alive. ' +
+            'Each shows only what its clue\'s label already says, ' +
+            'and no effect points from one clue to another. It is opened to students at all thirty ' +
+            'stations of the HVAC, tourism and training scenarios; paper rows and the screen view are ' +
+            'unchanged.',
+        fixCommittedUtc: '2026-11-28',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after ' +
+            'the merge. Detect it per station instead.',
+        detection: 'ar_overlay_activated carries data.lively: true when the station\'s lively clues ' +
+            'ran (any station in the camera view from this build on), false otherwise. Rows without ' +
+            'data.lively predate the field and had none; rows with data.lively false in the camera ' +
+            'view at a station other than the two Week 0 ones predate this change.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the lively clues are a design change to the camera view, ' +
+            'not an error. Split or control AR rows on data.lively (or the date with the boundary above) ' +
+            'as the analysis needs; paper rows are untouched.'
+    }],
+    };
+    }
+
+    /**
+     * The seams, or a marker saying why they are absent.
+     *
+     * Built HERE rather than at load time on purpose: the O-07 block quotes
+     * `MARSVET_O07_SEAM`, which lives in the export module and therefore loads
+     * AFTER export-seams.js. Reading it lazily means the load order of the two does
+     * not matter — and a wrong load order would otherwise have produced an
+     * `undefined` inside a published seam, which is worse than a missing one.
+     *
+     * Never returns an empty structure: silence reads as "no discontinuities",
+     * which is a confident claim of continuity.
+     */
+    root.MARSVET_exportSeams = function () {
+        var o07 = root.MARSVET_O07_SEAM ||
+            { COMMIT_UTC: 'unknown', DEDUPE_WINDOW_MS: 'unknown' };
+        return SEAMS(o07);
+    };
+
+    /** Present for tests and for anyone reading the file; the accessor is the API. */
+    root.MARSVET_EXPORT_SEAMS_SOURCE = SEAMS;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 240" width="260" height="240">
+  <!-- MARS object pool: thunder cloud (the lightning flashes) -->
+  <defs>
+    <linearGradient id="tc-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e9ba7"/><stop offset="1" stop-color="#4f5b66"/></linearGradient>
+    <radialGradient id="tc-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe14d" stop-opacity="0.8"/><stop offset="0.45" stop-color="#ffe14d" stop-opacity="0.3"/><stop offset="1" stop-color="#ffe14d" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g class="mv-part"><circle cx="132" cy="182" r="56" fill="url(#tc-glow)"/><path d="M128 128L104 184H126L112 234L162 164H138L154 128Z" fill="#ffd23f" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/><path d="M134 136L118 176" stroke="#fff6c2" stroke-width="3" stroke-linecap="round"/></g>
+  <path d="M44 140C14 140 14 96 50 98C46 62 92 50 108 74C118 36 176 36 182 74C214 62 244 92 224 116C246 122 240 142 216 140Z" fill="url(#tc-cloud)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M64 96C66 82 80 74 94 78M124 62C132 52 150 50 162 58" stroke="#c3ccd4" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.7"/>
+</svg>

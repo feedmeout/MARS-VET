@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- MARS object pool: lever on a fulcrum (the beam rocks) -->
+  <ellipse cx="150" cy="192" rx="76" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="92" y="176" width="116" height="12" rx="4" fill="#3d4a54" stroke="#2c3740" stroke-width="2"/>
+  <path d="M150 121L184 177H116Z" fill="#f2a541" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M150 134L128 170" stroke="#ffd08a" stroke-width="4" stroke-linecap="round"/>
+  <g class="mv-part"><circle cx="150" cy="116" r="56" fill="none"/><rect x="18" y="110" width="264" height="12" rx="4" fill="#c48a52" stroke="#2c3740" stroke-width="2"/><path d="M24 113.5H276" stroke="#e2b27d" stroke-width="2"/><rect x="80" y="62" width="48" height="48" rx="3" fill="#b07a45" stroke="#2c3740" stroke-width="2"/><rect x="85" y="67" width="38" height="38" fill="none" stroke="#8a5a2e" stroke-width="2.5"/><path d="M86 68L122 104M122 68L86 104" stroke="#8a5a2e" stroke-width="3"/><path d="M242 110L248 90H268L274 110Z" fill="#59656e" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/><rect x="252" y="81" width="12" height="10" rx="3" fill="#3d4a54" stroke="#2c3740" stroke-width="1.5"/></g>
+</svg>

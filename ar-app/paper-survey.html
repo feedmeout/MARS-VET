@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- PWA metas. Only index.html carried the tags, so installing from any
+         other page (or simply landing on one) lost the manifest, the iOS home-
+         screen icon and the browser-chrome colour. The service worker already
+         covers every page — it registers at scope '/' — so the tags were the one
+         part of the install story that was per-page and missing. -->
+    <link rel="manifest" href="manifest.json">
+    <!-- The tab icon. Without a rel="icon" link a browser falls back to
+         requesting /favicon.ico, and hosting rewrites every unmatched path to
+         index.html — so that request returned the whole application shell with
+         a 200, which the browser then failed to parse as an image. Every page
+         load fetched a document-sized "icon" and still showed a blank tab.
+         Naming the icon explicitly stops the request being made at all. The SVG
+         is listed first for browsers that take it (it scales to any tab
+         density); the PNG is the fallback for those that do not. -->
+    <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <meta name="theme-color" content="#121A24">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>MARS-VET — Έρευνα σταθμού (έντυπη συνθήκη)</title>
+    <!--
+        Kiosk page for the PAPER-condition micro-survey (3 questions per
+        station — manipulation check, turn-balance proxy, collaboration
+        proxy). Paper classes never use the student app, so the teacher
+        opens paper-survey.html on one device after each station and passes it
+        around: each student types their name/number, answers the three
+        questions, hands the device on.
+
+        Storage: components/paper-micro-survey.js saves every response to
+        localStorage AND the Firestore `paper_micro_surveys` collection
+        (schema-restricted anonymous create per firestore.rules), which is
+        exactly what analytics/research-analytics-export.js exports.
+    -->
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+               background: #F4F6F8; color: #121A24; min-height: 100vh; padding: 20px; }
+        .wrap { max-width: 560px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        header h1 { font-size: 1.15rem; }
+        .card { background: #fff; border: 1px solid #D0D7DE; border-radius: 14px; padding: 20px; margin-bottom: 16px;
+                box-shadow: 0 2px 10px rgba(18,26,36,.05); }
+        .card h2 { font-size: .95rem; margin-bottom: 12px; color: #3E4A57; text-transform: uppercase; letter-spacing: .05em; }
+        label { display: block; font-size: .85rem; font-weight: 600; color: #3E4A57; margin: 10px 0 4px; }
+        input, select { width: 100%; padding: 10px 12px; border: 1px solid #B6C0CA; border-radius: 8px; font-size: 1rem; }
+        .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+        .setup-grid .full { grid-column: 1 / -1; }
+        .start-btn { width: 100%; margin-top: 16px; padding: 14px; background: #11657D; color: #fff; border: none;
+                     border-radius: 10px; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+        .start-btn:disabled { background: #B6C0CA; cursor: not-allowed; }
+        .status { text-align: center; font-size: .92rem; color: #1F7A4D; font-weight: 600; min-height: 1.4em; margin-top: 10px; }
+        .note { font-size: .8rem; color: #5B6573; line-height: 1.5; margin-top: 8px; }
+        .warn { background: #FDF3E7; border: 1px solid #E0A800; color: #7A5A10; border-radius: 8px;
+                padding: 8px 12px; font-size: .82rem; margin-top: 10px; display: none; }
+    </style>
+    <!-- The «ΕΛ | EN» language switch, styled from the first paint. -->
+    <link rel="stylesheet" href="lang-switch.css">
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <h1 data-en="Station survey — paper condition" data-el="Έρευνα σταθμού — έντυπη συνθήκη">Έρευνα σταθμού — έντυπη συνθήκη</h1>
+            <div class="mv-lang-switch" id="lang-toggle" role="group" aria-label="Γλώσσα"><button type="button" class="mv-lang-opt" data-lang="el" lang="el" aria-label="Ελληνικά" aria-pressed="true" onclick="toggleLang('el')">ΕΛ</button><button type="button" class="mv-lang-opt" data-lang="en" lang="en" aria-label="English" aria-pressed="false" onclick="toggleLang('en')">EN</button></div>
+        </header>
+
+        <div class="card">
+            <h2 data-en="Teacher setup" data-el="Ρύθμιση εκπαιδευτικού">Ρύθμιση εκπαιδευτικού</h2>
+            <div class="setup-grid">
+                <div class="full">
+                    <label for="class-name" data-en="Class" data-el="Τάξη">Τάξη</label>
+                    <input type="text" id="class-name" placeholder="π.χ. Β2" data-en-placeholder="e.g. B2" data-el-placeholder="π.χ. Β2">
+                </div>
+                <div>
+                    <label for="week-select" data-en="Week" data-el="Εβδομάδα">Εβδομάδα</label>
+                    <select id="week-select">
+                        <option value="0" data-en="Week 0 (training)" data-el="Εβδομάδα 0 (εκπαίδευση)">Εβδομάδα 0 (εκπαίδευση)</option>
+                        <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option>
+                        <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="station-select" data-en="Station" data-el="Σταθμός">Σταθμός</label>
+                    <select id="station-select"><option value="1" selected>1</option><option value="2">2</option></select>
+                </div>
+            </div>
+            <p class="note" id="setup-echo" style="font-weight:700;color:#11657D;"></p>
+            <p class="note" data-en="After each station, pass the device around the team: each student answers the 3 questions in turn."
+               data-el="Μετά από κάθε σταθμό, δώστε αυτή τη συσκευή κυκλικά στην ομάδα: κάθε μαθητής απαντά με τη σειρά του στις 3 ερωτήσεις.">
+               Μετά από κάθε σταθμό, δώστε αυτή τη συσκευή κυκλικά στην ομάδα: κάθε μαθητής απαντά με τη σειρά του στις 3 ερωτήσεις.</p>
+            <!-- Nothing exports the local copy: the component itself sends it
+                 to Firestore, at the next survey start or when the network
+                 returns, once the kiosk page has a working connection. -->
+            <div class="warn" id="offline-warn"
+                 data-en="No connection to the research database — answers are kept on the device and sent automatically the next time a survey is started here with a connection."
+                 data-el="Χωρίς σύνδεση με τη βάση της έρευνας — οι απαντήσεις κρατιούνται σε αυτή τη συσκευή και στέλνονται αυτόματα την επόμενη φορά που θα ξεκινήσει έρευνα εδώ με σύνδεση.">
+                 Χωρίς σύνδεση με τη βάση της έρευνας — οι απαντήσεις κρατιούνται σε αυτή τη συσκευή και στέλνονται αυτόματα την επόμενη φορά που θα ξεκινήσει έρευνα εδώ με σύνδεση.</div>
+        </div>
+
+        <div class="card">
+            <h2 data-en="Next student" data-el="Επόμενος μαθητής">Επόμενος μαθητής</h2>
+            <label for="student-name" data-en="Your name or student number" data-el="Το όνομα ή ο αριθμός σου">Το όνομα ή ο αριθμός σου</label>
+            <input type="text" id="student-name" autocomplete="off">
+            <button class="start-btn" id="start-btn" onclick="startSurvey()"
+                    data-en="Answer the 3 questions" data-el="Απάντησε στις 3 ερωτήσεις">Απάντησε στις 3 ερωτήσεις</button>
+            <!-- The kiosk's only feedback surface: the validation prompts, the
+                 "Saved — ready for the next student" line and the "nothing was
+                 saved" notice all land here, so it is announced. -->
+            <div class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></div>
+        </div>
+    </div>
+
+    <!-- FIRST script on the page, synchronously, before any third party.
+         With gstatic hanging rather than refusing — the ordinary school-firewall
+         behaviour — the synchronous Firebase tags below stall the parser
+         indefinitely and the page renders nothing at all. The watchdog registers a
+         timer that still fires during that stall and paints an explanation with
+         a retry. It must precede EVERY script, including a fallback written by
+         document.write, since any of them can be the one that blocks. It
+         changes no ordering and does nothing on a healthy load beyond clearing
+         its own timer. See js/boot-watchdog.js. -->
+    <script src="js/boot-watchdog.js"></script>
+    <!-- The «ΕΛ | EN» language switch (lang-switch.css draws it). -->
+    <script src="js/lang-switch.js"></script>
+    <!-- The teacher-setup persistence must ALSO precede the third
+         parties: the form above is already typeable while gstatic hangs, and
+         the watchdog's only affordance is a reload. With the saver inline
+         below those tags, everything the teacher typed during a stall was
+         discarded by the retry. Same-origin, so it cannot itself hang. -->
+    <script src="js/paper-kiosk-setup.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
+    <!-- App Check (V) — loaded SYNCHRONOUSLY and BEFORE firebase-config.js so the
+         very first Firestore call on the page already carries a token. The
+         bootstrap lazy-loads the App Check SDK otherwise, which is fine for metrics but
+         leaves the first few requests unverified once enforcement is on.
+         Inert until window.APP_CHECK_SITE_KEY is set. -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-check-compat.js" integrity="sha384-iF93NE9DFYjJ/GJcb4h18LKfvMn3Ppl4GSSFZ8RFvwc7OtGGQSHQXbHEdO8Rknhj" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js" integrity="sha384-7TetnPNdXXu6qURzIEXWCwpXedGGBJSXIR5Cv0gOWTB34UD5TxPHx33PhjA6wFQ3" crossorigin="anonymous"></script>
+    <!-- Anonymous sign-in for the writes below (js/kiosk-auth.js). -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
+    <script src="firebase-config.js"></script>
+    <script src="js/kiosk-auth.js"></script>
+    <script src="js/pseudonymised-ids.js"></script>
+    <script src="components/paper-micro-survey.js"></script>
+    <script>
+        // Register the service worker. sw.js precaches '/paper-survey.html'
+        // and '/components/paper-micro-survey.js' deliberately, so the kiosk page is
+        // meant to work with the classroom wifi down. Nothing on it ever
+        // registered the worker: js/offline-manager.js is the only registrar in
+        // the tree, and it is loaded by index.html, scene-viewer.html,
+        // research-questionnaire.html and student-progress.html — not here. The
+        // worker takes scope '/', so a device that has opened one of those pages
+        // is covered by accident; a dedicated kiosk tablet that only ever opens
+        // the kiosk page never installs it, and those two precache entries can never
+        // help the surface they were added for.
+        //
+        // Registered inline rather than by loading offline-manager.js, which
+        // self-boots an offline BANNER whose copy comes from LoginI18n — a
+        // different i18n system from the kiosk page's own data-en/data-el toggle,
+        // reading a different persisted language key. That would put a banner
+        // in one language on a page rendered in the other, on a student
+        // surface. The kiosk needs the worker, not the chrome.
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                    .catch(function () { /* offline support is best-effort */ });
+            });
+        }
+
+        // Firebase: same init pattern as the other pages. The
+        // paper_micro_surveys rule takes schema-checked creates from any
+        // signed-in caller, so the kiosk signs in anonymously (js/kiosk-auth.js).
+        let dbReady = false;
+        try {
+            if (window.IS_FIREBASE_CONFIGURED) {
+                if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
+                window.MARSVET_initAppCheck && window.MARSVET_initAppCheck();
+                // Sign in now (anonymously, unless the device holds an
+                // account), so the user is there by the first save.
+                window.MARSVET_ensureKioskAuth && window.MARSVET_ensureKioskAuth();
+                dbReady = true;
+            }
+        } catch (e) { console.warn('[paper-survey] firebase init failed:', e); }
+        if (!dbReady) document.getElementById('offline-warn').style.display = 'block';
+
+        // ── EL/EN toggle (shares marsvet_language with the rest of the app;
+        //    the survey component reads the same key). ──
+        function applyLang(lang) {
+            document.documentElement.lang = lang;
+            document.querySelectorAll('[data-en]').forEach(el => {
+                const t = el.getAttribute('data-' + lang);
+                if (t) el.textContent = t;
+            });
+            // Placeholders too — the class-code example stayed Greek in English.
+            document.querySelectorAll('[data-en-placeholder]').forEach(el => {
+                const p = el.getAttribute('data-' + lang + '-placeholder');
+                if (p) el.placeholder = p;
+            });
+            // The «ΕΛ | EN» switch of every student page (js/lang-switch.js):
+        // both options shown, the one in use marked. The kiosk page once showed
+        // the language you would switch TO while the student app showed the
+        // current one; a single two-letter code read either way.
+        if (window.MarsvetLangSwitch) window.MarsvetLangSwitch.paint(lang);
+            document.title = lang === 'el'
+                ? 'MARS-VET — Έρευνα σταθμού (έντυπη συνθήκη)'
+                : 'MARS-VET — Station survey (paper condition)';
+        }
+        function toggleLang(target) {
+            const now = localStorage.getItem('marsvet_language') || 'el';
+            // The option already in use changes nothing.
+            if ((target === 'en' || target === 'el') && target === now) return;
+            const next = (target === 'en' || target === 'el') ? target : (now === 'el' ? 'en' : 'el');
+            localStorage.setItem('marsvet_language', next);
+            applyLang(next);
+            // The survey modal caches its strings at construction — rebuild it.
+            const m = document.getElementById('paper-micro-survey-modal');
+            if (m) m.remove();
+            window.PaperMicroSurvey.lang = next;
+            window.PaperMicroSurvey.createModalElement();
+        }
+        applyLang(localStorage.getItem('marsvet_language') || 'el');
+
+        // ── Teacher setup survives a reload ────────────────────────────────
+        // Moved to js/paper-kiosk-setup.js, loaded at the top of the page
+        // BEFORE the third-party tags: the form is typeable while
+        // gstatic hangs, and with the saver down here everything the teacher
+        // typed during a stall was discarded by the watchdog's retry. The
+        // language toggle just re-ran; let the echo follow it.
+        window.MARSVET_PaperKioskSetup && window.MARSVET_PaperKioskSetup.repaint();
+
+        let savedCount = 0;
+        function startSurvey() {
+            const name = document.getElementById('student-name').value.trim();
+            const statusEl = document.getElementById('status');
+            if (!name) {
+                statusEl.style.color = '#B3261E';
+                statusEl.textContent = document.documentElement.lang === 'el'
+                    ? 'Γράψε πρώτα το όνομα ή τον αριθμό σου.' : 'Enter your name or number first.';
+                return;
+            }
+            // The class is NOT optional, whatever the old label said.
+            // resolveFreeTextStudentId folds class + name, so the same child
+            // entered with and without a class gets two different research
+            // codes and their station rows split across two participants.
+            // It is also half of the stationId, so a blank one filed every
+            // class into a shared `paper_class_W*_S*` bucket.
+            const rawCls = document.getElementById('class-name').value.trim();
+            if (!rawCls) {
+                statusEl.style.color = '#B3261E';
+                statusEl.textContent = document.documentElement.lang === 'el'
+                    ? 'Συμπλήρωσε πρώτα την τάξη — είναι μέρος του ερευνητικού κωδικού.'
+                    : 'Enter the class first — it is part of the research code.';
+                document.getElementById('class-name').focus();
+                return;
+            }
+            statusEl.textContent = '';
+            const cls = (rawCls || 'class')
+                .replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 40);
+            const week = document.getElementById('week-select').value;
+            const station = document.getElementById('station-select').value;
+            const stationId = `paper_${cls}_W${week}_S${station}`;
+            // The setup that produced the stationId, kept.
+            window.MARSVET_PaperKioskSetup && window.MARSVET_PaperKioskSetup.save();
+            // Pseudonymise for the research record, like the app does. The
+            // typed name is folded into an opaque local key first so a
+            // shared kiosk never keeps a plain name -> S### roster on device.
+            //
+            // The kiosk page used to fold the NAME ALONE while
+            // research-questionnaire.html folded `class + '::' + name`. Two
+            // raw ids, two opaque keys, two different S### for one person: a
+            // paper student's micro-survey rows and their T1/T2/T3 rows did
+            // not join to each other. resolveFreeTextStudentId is the single
+            // canonical derivation both pages now share, and it adopts
+            // whichever code either page had already given the student.
+            const studentId = (window.PseudonymisedIds && PseudonymisedIds.resolveFreeTextStudentId)
+                ? PseudonymisedIds.resolveFreeTextStudentId(rawCls, name)
+                // Module missing entirely — never fall back to the raw name.
+                : '';
+            window.PaperMicroSurvey.show(stationId, { studentId });
+        }
+
+        window.addEventListener('paper-micro-survey-complete', () => {
+            savedCount++;
+            const statusEl = document.getElementById('status');
+            statusEl.style.color = '#1F7A4D';
+            statusEl.textContent = (document.documentElement.lang === 'el'
+                ? '✓ Αποθηκεύτηκε — έτοιμο για τον επόμενο μαθητή '
+                : '✓ Saved — ready for the next student ') + `(${savedCount})`;
+            const nameEl = document.getElementById('student-name');
+            nameEl.value = '';
+            nameEl.focus();
+        });
+
+        // The student closed the survey instead of answering it.
+        //
+        // Neutral, not an error: declining is allowed, and so is a teacher
+        // backing out to fix the week. What it must NOT do is touch
+        // savedCount or say anything resembling "saved" — the response does
+        // not exist.
+        //
+        // The name box is cleared for the same reason the success handler
+        // clears it: a name left sitting there belongs to someone who did
+        // not answer, and the next student to pick up the device would
+        // submit under it.
+        window.addEventListener('paper-micro-survey-dismissed', () => {
+            const statusEl = document.getElementById('status');
+            statusEl.style.color = '#5B6573';
+            statusEl.textContent = document.documentElement.lang === 'el'
+                ? 'Κλείσιμο χωρίς απάντηση — δεν αποθηκεύτηκε τίποτα.'
+                : 'Closed without answering — nothing was saved.';
+            const nameEl = document.getElementById('student-name');
+            nameEl.value = '';
+            nameEl.focus();
+        });
+    </script>
+</body>
+</html>

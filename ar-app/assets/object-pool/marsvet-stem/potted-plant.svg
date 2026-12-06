@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 240" width="160" height="240">
+  <!-- MARS object pool: potted plant (the leaves sway) -->
+  <defs>
+    <linearGradient id="pp-pot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d98a5f"/><stop offset="1" stop-color="#a9542e"/></linearGradient>
+  </defs>
+  <ellipse cx="80" cy="236" rx="44" ry="5" fill="#13202a" opacity="0.24"/>
+  <g class="mv-part"><path d="M80 168V82M80 150C70 130 60 110 56 96M80 150C90 130 100 110 104 96M80 160C64 146 50 136 42 128M80 160C96 146 110 136 118 128" stroke="#2c6e33" stroke-width="3" fill="none"/><ellipse cx="80" cy="70" rx="14" ry="34" transform="rotate(0 80 70)" fill="#4caf50" stroke="#2c6e33" stroke-width="1.5"/><ellipse cx="54" cy="92" rx="13" ry="32" transform="rotate(-40 54 92)" fill="#3d9a45" stroke="#2c6e33" stroke-width="1.5"/><ellipse cx="106" cy="92" rx="13" ry="32" transform="rotate(40 106 92)" fill="#3d9a45" stroke="#2c6e33" stroke-width="1.5"/><ellipse cx="40" cy="124" rx="12" ry="28" transform="rotate(-62 40 124)" fill="#4caf50" stroke="#2c6e33" stroke-width="1.5"/><ellipse cx="120" cy="124" rx="12" ry="28" transform="rotate(62 120 124)" fill="#4caf50" stroke="#2c6e33" stroke-width="1.5"/><ellipse cx="64" cy="118" rx="11" ry="26" transform="rotate(-18 64 118)" fill="#58bd5c" stroke="#2c6e33" stroke-width="1.5"/><ellipse cx="96" cy="118" rx="11" ry="26" transform="rotate(18 96 118)" fill="#58bd5c" stroke="#2c6e33" stroke-width="1.5"/></g>
+  <path d="M44 172H116L106 232H54Z" fill="url(#pp-pot)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="38" y="162" width="84" height="14" rx="4" fill="#d9875a" stroke="#2c3740" stroke-width="2"/>
+  <ellipse cx="80" cy="164" rx="36" ry="4" fill="#5b3b25"/>
+</svg>

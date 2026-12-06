@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 130" width="240" height="130">
+  <!-- MARS object pool: safety goggles (still) -->
+  <defs>
+    <linearGradient id="sg-lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f6fc" stop-opacity="0.85"/><stop offset="1" stop-color="#a9d6e8" stop-opacity="0.6"/></linearGradient>
+  </defs>
+<path d="M38 66C20 66 10 74 8 88" stroke="#2c3740" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 66C20 66 10 74 8 88" stroke="#2c3740" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M202 66C220 66 230 74 232 88" stroke="#2c3740" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M202 66C220 66 230 74 232 88" stroke="#2c3740" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 40Q120 26 200 40Q214 70 204 96Q186 112 156 106Q140 92 120 92Q100 92 84 106Q54 112 36 96Q26 70 40 40Z" fill="url(#sg-lens)" stroke="#3b78c2" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M40 40Q120 26 200 40Q214 70 204 96Q186 112 156 106Q140 92 120 92Q100 92 84 106Q54 112 36 96Q26 70 40 40Z" fill="none" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="70" cy="46" r="3" fill="#2a5a94"/><circle cx="90" cy="46" r="3" fill="#2a5a94"/><circle cx="150" cy="46" r="3" fill="#2a5a94"/><circle cx="170" cy="46" r="3" fill="#2a5a94"/>
+  <path d="M58 56Q74 50 92 52M150 52Q166 50 182 56" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.9"/>
+</svg>

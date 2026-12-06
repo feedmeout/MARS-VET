@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <!-- MARS object pool: satellite (it turns) -->
+  <defs>
+    <linearGradient id="sa-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d77a"/><stop offset="1" stop-color="#c8902a"/></linearGradient>
+    <linearGradient id="sa-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b6fb5"/><stop offset="1" stop-color="#1f3f73"/></linearGradient>
+    <linearGradient id="sa-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+  </defs>
+  <g class="mv-part"><circle cx="120" cy="120" r="116" fill="none"/><path d="M80 120H160" stroke="#2c3740" stroke-width="8"/><path d="M80 120H160" stroke="#aeb8bf" stroke-width="4"/><rect x="8" y="98" width="80" height="44" rx="2" fill="url(#sa-panel)" stroke="#2c3740" stroke-width="2"/><path d="M28 98V142M48 98V142M68 98V142M8 120H88" stroke="#7fa6dc" stroke-width="1.5"/><rect x="152" y="98" width="80" height="44" rx="2" fill="url(#sa-panel)" stroke="#2c3740" stroke-width="2"/><path d="M172 98V142M192 98V142M212 98V142M152 120H232" stroke="#7fa6dc" stroke-width="1.5"/><path d="M120 90V74" stroke="#2c3740" stroke-width="4"/><path d="M94 62Q120 90 146 62Z" fill="url(#sa-dish)" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/><path d="M120 70V52" stroke="#2c3740" stroke-width="2"/><circle cx="120" cy="50" r="3.5" fill="#d33a2c"/><rect x="94" y="90" width="52" height="60" rx="4" fill="url(#sa-gold)" stroke="#2c3740" stroke-width="2.2"/><path d="M94 110H146M94 130H146M112 90V150" stroke="#b07a1e" stroke-width="1.5"/><path d="M100 96V106" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/></g>
+</svg>

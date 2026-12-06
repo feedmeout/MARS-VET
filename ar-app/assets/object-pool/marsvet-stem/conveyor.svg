@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170" width="300" height="170">
+  <!-- MARS object pool: conveyor belt (the drive roller turns) -->
+  <defs>
+    <linearGradient id="cv-roll" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="cv-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a86a"/><stop offset="1" stop-color="#b07a45"/></linearGradient>
+  </defs>
+  <ellipse cx="150" cy="160" rx="130" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="44" y="104" width="12" height="52" fill="#3d4a54" stroke="#2c3740" stroke-width="2"/>
+  <rect x="196" y="104" width="12" height="52" fill="#3d4a54" stroke="#2c3740" stroke-width="2"/>
+  <rect x="226" y="112" width="50" height="34" rx="4" fill="#3b78c2" stroke="#2c3740" stroke-width="2"/>
+  <path d="M236 120V138M246 120V138M256 120V138" stroke="#2a5a94" stroke-width="2.5"/>
+  <rect x="20" y="60" width="260" height="40" rx="20" fill="#2c3740" stroke="#2c3740" stroke-width="2.5"/>
+  <path d="M40 63H260" stroke="#59656e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M80 92L88 96L80 100M130 92L138 96L130 100M180 92L188 96L180 100" stroke="#f2b81c" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="40" cy="80" r="16" fill="url(#cv-roll)" stroke="#2c3740" stroke-width="2"/><circle cx="40" cy="80" r="4" fill="#3d4a54"/>
+  <rect x="64" y="20" width="56" height="40" rx="3" fill="url(#cv-box)" stroke="#2c3740" stroke-width="2"/>
+  <path d="M84 20V34H100V20" fill="none" stroke="#8a5a2e" stroke-width="2"/>
+  <rect x="146" y="30" width="42" height="30" rx="3" fill="url(#cv-box)" stroke="#2c3740" stroke-width="2"/>
+  <path d="M160 30V40H174V30" fill="none" stroke="#8a5a2e" stroke-width="2"/>
+  <g class="mv-part"><circle cx="260" cy="80" r="16" fill="url(#cv-roll)" stroke="#2c3740" stroke-width="2"/><path d="M265.0 80.0L274.0 80.0M260.0 85.0L260.0 94.0M255.0 80.0L246.0 80.0M260.0 75.0L260.0 66.0" stroke="#3d4a54" stroke-width="3" stroke-linecap="round"/><circle cx="260" cy="80" r="4" fill="#3d4a54"/></g>
+</svg>

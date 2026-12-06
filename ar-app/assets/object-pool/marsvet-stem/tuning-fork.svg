@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 280" width="160" height="280">
+  <!-- MARS object pool: tuning fork on a sound box (the sound waves pulse) -->
+  <defs>
+    <linearGradient id="tf-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="tf-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a86a"/><stop offset="1" stop-color="#a8743e"/></linearGradient>
+  </defs>
+  <ellipse cx="80" cy="274" rx="66" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="16" y="214" width="128" height="56" rx="6" fill="url(#tf-wood)" stroke="#2c3740" stroke-width="2.5"/>
+  <ellipse cx="80" cy="244" rx="26" ry="12" fill="#5b3a1e" stroke="#2c3740" stroke-width="2"/>
+  <path d="M58 30V150Q58 176 80 176Q102 176 102 150V30H90V150Q90 164 80 164Q70 164 70 150V30Z" fill="url(#tf-steel)" stroke="#2c3740" stroke-width="2.2" stroke-linejoin="round"/>
+  <rect x="74" y="174" width="12" height="44" fill="url(#tf-steel)" stroke="#2c3740" stroke-width="2"/>
+  <g class="mv-part"><path d="M44 48.4Q30 100 44 151.6M116 48.4Q130 100 116 151.6" stroke="#2f8fd6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M28 38.8Q14 100 28 161.2M132 38.8Q146 100 132 161.2" stroke="#2f8fd6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M12 29.2Q-2 100 12 170.8M148 29.2Q162 100 148 170.8" stroke="#2f8fd6" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+</svg>

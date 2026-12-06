@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200">
+  <!-- MARS object pool: cordless drill (the turning arrows show it spin) -->
+  <defs>
+    <linearGradient id="dl-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fb3a3"/><stop offset="1" stop-color="#1d7f73"/></linearGradient>
+    <linearGradient id="dl-chuck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="dl-batt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4a54"/><stop offset="1" stop-color="#1f2930"/></linearGradient>
+  </defs>
+  <ellipse cx="110" cy="192" rx="90" ry="6" fill="#13202a" opacity="0.22"/>
+  <g class="mv-part"><circle cx="196" cy="70" r="34" fill="none"/><path d="M196 36A34 34 0 0 1 230 70" stroke="#f2b81c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M224 64L230 74L236 62Z" fill="#f2b81c" stroke="#f2b81c" stroke-width="2" stroke-linejoin="round"/><path d="M196 104A34 34 0 0 1 162 70" stroke="#f2b81c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M168 76L162 66L156 78Z" fill="#f2b81c" stroke="#f2b81c" stroke-width="2" stroke-linejoin="round"/></g>
+  <path d="M152 66H226L232 70L226 74H152Z" fill="#c9d1d6" stroke="#2c3740" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M160 66L166 74M172 66L178 74M184 66L190 74M196 66L202 74M208 66L214 74" stroke="#7f8a91" stroke-width="1.5"/>
+  <path d="M132 54H156V86H132Z" fill="url(#dl-chuck)" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M40 42H124Q140 42 140 58V82Q140 98 124 98H96L90 150H58L62 98H40Q26 98 26 82V58Q26 42 40 42Z" fill="url(#dl-body)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="44" y="148" width="64" height="34" rx="6" fill="url(#dl-batt)" stroke="#2c3740" stroke-width="2.2"/>
+  <rect x="52" y="156" width="20" height="5" rx="2" fill="#4fc46a"/>
+  <path d="M100 98Q108 112 100 124" stroke="#2c3740" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M40 52H120" stroke="#8fe0d6" stroke-width="5" opacity="0.7" stroke-linecap="round"/>
+  <circle cx="44" cy="70" r="6" fill="#f2b81c" stroke="#2c3740" stroke-width="1.5"/>
+</svg>

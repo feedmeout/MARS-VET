@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240" width="220" height="240">
+  <!-- MARS object pool: transformer (its warning sign blinks) -->
+  <defs>
+    <linearGradient id="tf2-case" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa6ae"/><stop offset="1" stop-color="#59656e"/></linearGradient>
+    <linearGradient id="tf2-ins" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a5a"/><stop offset="1" stop-color="#8a4a24"/></linearGradient>
+  </defs>
+  <ellipse cx="110" cy="232" rx="96" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="30" y="212" width="160" height="16" fill="#59656e" stroke="#2c3740" stroke-width="2"/>
+  <rect x="20" y="96" width="8" height="112" rx="2" fill="#7f8a91" stroke="#2c3740" stroke-width="1.2"/><rect x="30" y="96" width="8" height="112" rx="2" fill="#7f8a91" stroke="#2c3740" stroke-width="1.2"/><rect x="182" y="96" width="8" height="112" rx="2" fill="#7f8a91" stroke="#2c3740" stroke-width="1.2"/><rect x="192" y="96" width="8" height="112" rx="2" fill="#7f8a91" stroke="#2c3740" stroke-width="1.2"/>
+  <rect x="40" y="80" width="140" height="134" rx="6" fill="url(#tf2-case)" stroke="#2c3740" stroke-width="2.5"/>
+  <ellipse cx="70" cy="72" rx="11" ry="5" fill="url(#tf2-ins)" stroke="#2c3740" stroke-width="1.2"/><ellipse cx="70" cy="62" rx="11" ry="5" fill="url(#tf2-ins)" stroke="#2c3740" stroke-width="1.2"/><ellipse cx="70" cy="52" rx="11" ry="5" fill="url(#tf2-ins)" stroke="#2c3740" stroke-width="1.2"/><ellipse cx="70" cy="42" rx="11" ry="5" fill="url(#tf2-ins)" stroke="#2c3740" stroke-width="1.2"/><path d="M70 40V20" stroke="#59656e" stroke-width="3"/><ellipse cx="110" cy="72" rx="11" ry="5" fill="url(#tf2-ins)" stroke="#2c3740" stroke-width="1.2"/><ellipse cx="110" cy="62" rx="11" ry="5" fill="url(#tf2-ins)" stroke="#2c3740" stroke-width="1.2"/><ellipse cx="110" cy="52" rx="11" ry="5" fill="url(#tf2-ins)" stroke="#2c3740" stroke-width="1.2"/><ellipse cx="110" cy="42" rx="11" ry="5" fill="url(#tf2-ins)" stroke="#2c3740" stroke-width="1.2"/><path d="M110 40V20" stroke="#59656e" stroke-width="3"/><ellipse cx="150" cy="72" rx="11" ry="5" fill="url(#tf2-ins)" stroke="#2c3740" stroke-width="1.2"/><ellipse cx="150" cy="62" rx="11" ry="5" fill="url(#tf2-ins)" stroke="#2c3740" stroke-width="1.2"/><ellipse cx="150" cy="52" rx="11" ry="5" fill="url(#tf2-ins)" stroke="#2c3740" stroke-width="1.2"/><ellipse cx="150" cy="42" rx="11" ry="5" fill="url(#tf2-ins)" stroke="#2c3740" stroke-width="1.2"/><path d="M150 40V20" stroke="#59656e" stroke-width="3"/>
+  <path d="M70 20Q90 8 110 20Q130 8 150 20" stroke="#2c3740" stroke-width="2.5" fill="none"/>
+  <g class="mv-part"><path d="M110 112L140 166H80Z" fill="#f6c516" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/><path d="M114 124L104 142H112L106 158L120 138H112Z" fill="#1d2125"/></g>
+</svg>

@@ -1,0 +1,292 @@
+/**
+ * Student session resume
+ * ----------------------
+ * Closes the gap where student reconnect-resume wrote to localStorage
+ * only: if a student reopened the browser, they did not rejoin the live
+ * session automatically. Builds on `session-join.js`, which writes
+ * the linkage to `localStorage marsvet-active-class-session` when a
+ * student types the MARS-XXXX code on student-login.html.
+ *
+ * On every load of a page that includes the module:
+ *   1. Read the localStorage record (if any).
+ *   2. Render a top-of-page "Class: <name> · [Leave]" banner immediately,
+ *      so the student sees they're connected before the network
+ *      round-trip completes.
+ *   3. Subscribe to the corresponding classSessions/{id} doc via
+ *      onSnapshot. When the teacher locks or ends the session, the
+ *      banner updates to reflect that and offer a "Continue
+ *      independently" action.
+ *   4. If the doc is gone or never existed, clear the localStorage
+ *      record and hide the banner.
+ *
+ * The banner is sticky at the top of <body>, ~40px tall, mobile-safe.
+ * i18n strings are pulled from `LoginI18n.map` if loaded; otherwise
+ * fall back to English defaults.
+ */
+(function () {
+    'use strict';
+
+    const STORAGE_KEY = 'marsvet-active-class-session';
+    const BANNER_ID = 'session-resume-banner';
+    const STYLE_ID = 'session-resume-style';
+
+    let _unsubSnapshot = null;
+    // Which session doc the banner is currently bound to, so adopt()
+    // below can tell "already watching the doc" from "still on the old one".
+    let _watchedSessionId = null;
+
+    function getActive() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function clearActive() {
+        localStorage.removeItem(STORAGE_KEY);
+    }
+
+    // Is a live session's shared clock still open on the device? Read from
+    // the same clock-bounded cache the app's own gates trust
+    // (app.js _wasClassCachedActive), so the two can't disagree about
+    // whether a lesson is running.
+    function liveClockOpen() {
+        try {
+            const c = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
+            return !!c && typeof c.endMs === 'number' && c.endMs > Date.now();
+        } catch {
+            return false;
+        }
+    }
+
+    function t(key, fallback) {
+        if (window.LoginI18n && window.LoginI18n.map && window.LoginI18n.map[key]) {
+            const lang = window.LoginI18n.getLanguage();
+            return window.LoginI18n.map[key][lang] ?? window.LoginI18n.map[key].en;
+        }
+        return fallback;
+    }
+
+    function ensureStyles() {
+        if (document.getElementById(STYLE_ID)) return;
+        const style = document.createElement('style');
+        style.id = STYLE_ID;
+        style.textContent = `
+            #${BANNER_ID} {
+                position: sticky;
+                top: 0;
+                left: 0;
+                right: 0;
+                z-index: 9999;
+                background: #0C4759;
+                color: white;
+                padding: 8px 14px;
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                    Roboto, sans-serif;
+                font-size: 0.9rem;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            }
+            #${BANNER_ID}.ended {
+                background: #73430C;
+            }
+            #${BANNER_ID} .srb-icon { font-size: 1.1rem; line-height: 1; }
+            #${BANNER_ID} .srb-text {
+                flex: 1;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            #${BANNER_ID} .srb-class {
+                font-weight: 700;
+            }
+            #${BANNER_ID} .srb-action {
+                background: rgba(255,255,255,0.2);
+                color: white;
+                border: 1px solid rgba(255,255,255,0.4);
+                padding: 4px 12px;
+                border-radius: 6px;
+                font-size: 0.85rem;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+            #${BANNER_ID} .srb-action:hover {
+                background: rgba(255,255,255,0.3);
+            }
+            @media (max-width: 480px) {
+                #${BANNER_ID} { font-size: 0.82rem; }
+                #${BANNER_ID} .srb-action { font-size: 0.78rem; padding: 3px 8px; }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    function renderBanner(state) {
+        ensureStyles();
+        let banner = document.getElementById(BANNER_ID);
+        if (!banner) {
+            banner = document.createElement('div');
+            banner.id = BANNER_ID;
+            banner.setAttribute('role', 'status');
+            banner.setAttribute('aria-live', 'polite');
+            document.body.insertBefore(banner, document.body.firstChild);
+        }
+
+        const className = state.className || state.classCode || '';
+        const isActive = state.status === 'active';
+        const isEnded = state.status === 'ended' || state.status === 'locked';
+
+        banner.classList.toggle('ended', isEnded);
+
+        const labelKey = isActive ? 'sessionResumeActive' : 'sessionResumeEnded';
+        const labelFallback = isActive
+            ? 'In class:'
+            : 'Your class session has ended.';
+        const actionKey = isActive ? 'sessionResumeLeave' : 'sessionResumeContinue';
+        const actionFallback = isActive ? 'Leave' : 'Continue independently';
+
+        // "Leave" cannot hold while the class is LIVE on the device: the
+        // admission path (app.js → SessionJoin.linkFromLiveSession) rewrites
+        // the linkage record on every session snapshot, because research
+        // attribution reads it at write time — so the cleared record comes
+        // straight back. Withhold the button rather than offer a leave that
+        // un-does itself; it returns once the session's clock has run out.
+        // The ended state's "Continue independently" is unaffected.
+        const withholdAction = isActive && liveClockOpen();
+        banner.innerHTML = `
+            <span class="srb-icon" aria-hidden="true">${isActive ? '●' : '■'}</span>
+            <span class="srb-text">
+                ${escapeHtml(t(labelKey, labelFallback))}
+                <span class="srb-class">${escapeHtml(className)}</span>
+            </span>
+            ${withholdAction ? '' : `<button type="button" class="srb-action" data-srb-action>
+                ${escapeHtml(t(actionKey, actionFallback))}
+            </button>`}
+        `;
+        const actionBtn = banner.querySelector('[data-srb-action]');
+        if (actionBtn) actionBtn.onclick = handleAction;
+    }
+
+    function hideBanner() {
+        const el = document.getElementById(BANNER_ID);
+        if (el) el.remove();
+    }
+
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    function handleAction() {
+        clearActive();
+        if (typeof _unsubSnapshot === 'function') {
+            try { _unsubSnapshot(); } catch { /* ignore */ }
+            _unsubSnapshot = null;
+        }
+        // Release the watched ID too, or the banner never comes back.
+        //
+        // adoptSession() below early-returns when the incoming session id
+        // equals _watchedSessionId. Leaving it set here meant: teacher locks
+        // the class, the student taps "Continue independently" (which is what
+        // that button is for), the teacher then presses Unlock — app.js
+        // re-admits them and calls adoptSession with the SAME id, which
+        // returns immediately. The student spends the rest of the lesson in a
+        // live class with no sign of it.
+        //
+        // Reproduced against the emulator, driving the module's own button and
+        // its own export: banner up, action taken, same-id re-admission —
+        // banner absent. (And absent only WITH Firestore live: without it
+        // watchSession bails before setting the id, so a probe that skips the
+        // emulator cannot see the bug at all.)
+        //
+        // The mirror of an earlier fix. There the banner announced the class
+        // had ended above a running clock; here it announces nothing.
+        _watchedSessionId = null;
+        hideBanner();
+    }
+
+    function watchSession(state) {
+        if (!window.firebase || !window.firebase.firestore) return;
+        try {
+            const db = window.firebase.firestore();
+            const ref = db.collection('classSessions').doc(state.sessionId);
+            // Claimed only once the subscription that justifies it
+            // exists. Set before onSnapshot, a throw below left the id
+            // recorded with no listener behind it, and adoptSession's
+            // early-return then refused to retry that session forever — the
+            // same wedge handleAction had, reached by a different route.
+            _unsubSnapshot = ref.onSnapshot((doc) => {
+                if (!doc.exists) {
+                    // Session was deleted entirely. Clear and hide.
+                    clearActive();
+                    hideBanner();
+                    return;
+                }
+                const data = doc.data() || {};
+                const status = (data.state || 'active').toLowerCase();
+                renderBanner({
+                    ...state,
+                    className: data.className || state.className,
+                    status: status === 'active' ? 'active' : status,
+                });
+            }, (err) => {
+                console.warn('[SessionResume] snapshot error:', err);
+            });
+            _watchedSessionId = state.sessionId;
+        } catch (err) {
+            console.warn('[SessionResume] failed to attach snapshot:', err);
+            _watchedSessionId = null;
+            _unsubSnapshot = null;
+        }
+    }
+
+    function init() {
+        const state = getActive();
+        if (!state || !state.sessionId) return;
+
+        // Render immediately with what we have so the banner appears
+        // before the Firestore round-trip completes.
+        renderBanner({ ...state, status: 'active' });
+
+        // Watch for live updates (lock / end / className edit).
+        watchSession(state);
+    }
+
+    /**
+     * Re-point the banner at the session the student was just admitted
+     * to. The same gap session-lock.js adoptSession() closes, for the same
+     * reason: init() reads the linkage record ONCE at DOMContentLoaded, and
+     * for a fresh lesson that record still names the PREVIOUS session — the
+     * doc the hub left 'locked' or 'ended' forever. Left alone, the banner
+     * spent the entire live lesson announcing that the class session had
+     * ended, sitting above a running clock.
+     *
+     * app.js's admission path calls adoptSession straight after
+     * SessionJoin.linkFromLiveSession rewrites the record. Idempotent: a
+     * second call for the same id does nothing.
+     */
+    function adoptSession() {
+        const next = getActive();
+        if (!next || !next.sessionId || next.sessionId === _watchedSessionId) return;
+        if (typeof _unsubSnapshot === 'function') {
+            try { _unsubSnapshot(); } catch (e) { /* ignore */ }
+            _unsubSnapshot = null;
+        }
+        _watchedSessionId = null;
+        renderBanner({ ...next, status: 'active' });
+        watchSession(next);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+
+    window.SessionResume = { getActive, clearActive, adoptSession };
+})();

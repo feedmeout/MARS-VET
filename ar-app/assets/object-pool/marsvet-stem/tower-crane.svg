@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 300" width="260" height="300">
+  <!-- MARS object pool: tower crane (the hook and load swing) -->
+  <ellipse cx="126" cy="292" rx="80" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="96" y="276" width="60" height="16" fill="#59656e" stroke="#2c3740" stroke-width="2"/>
+  <rect x="118" y="58" width="16" height="220" fill="none" stroke="#f2b81c" stroke-width="3"/>
+  <path d="M120 64L132 78M132 64L120 78M120 78L132 92M132 78L120 92M120 92L132 106M132 92L120 106M120 106L132 120M132 106L120 120M120 120L132 134M132 120L120 134M120 134L132 148M132 134L120 148M120 148L132 162M132 148L120 162M120 162L132 176M132 162L120 176M120 176L132 190M132 176L120 190M120 190L132 204M132 190L120 204M120 204L132 218M132 204L120 218M120 218L132 232M132 218L120 232M120 232L132 246M132 232L120 246M120 246L132 260M132 246L120 260M120 260L132 274M132 260L120 274M120 274L132 288M132 274L120 288" stroke="#d99a12" stroke-width="2"/>
+  <rect x="30" y="42" width="226" height="18" fill="none" stroke="#f2b81c" stroke-width="3"/>
+  <path d="M140 44L154 58M154 44L140 58M154 44L168 58M168 44L154 58M168 44L182 58M182 44L168 58M182 44L196 58M196 44L182 58M196 44L210 58M210 44L196 58M210 44L224 58M224 44L210 58M224 44L238 58M238 44L224 58M238 44L252 58M252 44L238 58M36 44L48 58M48 44L36 58M48 44L60 58M60 44L48 58M60 44L72 58M72 44L60 58M72 44L84 58M84 44L72 58M84 44L96 58M96 44L84 58M96 44L108 58M108 44L96 58" stroke="#d99a12" stroke-width="2"/>
+  <path d="M126 42L126 14M126 14L246 42M126 14L36 42" stroke="#59656e" stroke-width="2"/>
+  <rect x="34" y="58" width="40" height="28" fill="#8c979e" stroke="#2c3740" stroke-width="2"/>
+  <rect x="134" y="60" width="26" height="24" rx="3" fill="#f2b81c" stroke="#2c3740" stroke-width="2"/><rect x="140" y="65" width="14" height="10" fill="#bfe3f2"/>
+  <rect x="198" y="54" width="16" height="10" fill="#3d4a54" stroke="#2c3740" stroke-width="1.5"/>
+  <g class="mv-part"><path d="M206 58V170" stroke="#2c3740" stroke-width="2.5"/><path d="M200 170H212L214 182Q206 190 200 182" fill="none" stroke="#2c3740" stroke-width="3"/><rect x="184" y="190" width="44" height="30" rx="2" fill="#c48a52" stroke="#2c3740" stroke-width="2"/><path d="M190 196H222M190 205H222M190 214H222" stroke="#8a5a2e" stroke-width="2"/><circle cx="230" cy="114" r="1" fill="none"/></g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" width="200" height="260">
+  <!-- MARS object pool: robot (its eyes blink) -->
+  <defs>
+    <radialGradient id="rb-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#5fe08f" stop-opacity="0.8"/><stop offset="0.45" stop-color="#5fe08f" stop-opacity="0.3"/><stop offset="1" stop-color="#5fe08f" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="100" cy="254" rx="70" ry="6" fill="#13202a" opacity="0.22"/>
+  <circle cx="66" cy="230" r="20" fill="#2c3740" stroke="#2c3740" stroke-width="2"/><circle cx="66" cy="230" r="7" fill="#8c979e"/>
+  <circle cx="134" cy="230" r="20" fill="#2c3740" stroke="#2c3740" stroke-width="2"/><circle cx="134" cy="230" r="7" fill="#8c979e"/>
+  <rect x="30" y="126" width="20" height="56" rx="8" fill="#9aa5ad" stroke="#2c3740" stroke-width="2"/>
+  <rect x="150" y="126" width="20" height="56" rx="8" fill="#9aa5ad" stroke="#2c3740" stroke-width="2"/>
+  <rect x="48" y="112" width="104" height="104" rx="14" fill="#6fb8e0" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="70" y="136" width="60" height="40" rx="6" fill="#e9eef1" stroke="#2c3740" stroke-width="1.5"/>
+  <circle cx="86" cy="156" r="6" fill="#f2b81c"/><circle cx="114" cy="156" r="6" fill="#d33a2c"/>
+  <path d="M100 40V22" stroke="#2c3740" stroke-width="4"/><circle cx="100" cy="18" r="7" fill="#d33a2c" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="58" y="40" width="84" height="66" rx="14" fill="#e9eef1" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="82" cy="70" r="10" fill="#1d6b3e"/><circle cx="118" cy="70" r="10" fill="#1d6b3e"/>
+  <path d="M84 90Q100 98 116 90" stroke="#2c3740" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <g class="mv-part"><circle cx="82" cy="70" r="20" fill="url(#rb-glow)"/><circle cx="118" cy="70" r="20" fill="url(#rb-glow)"/><circle cx="82" cy="70" r="10" fill="#31c46c"/><circle cx="118" cy="70" r="10" fill="#31c46c"/><circle cx="79" cy="67" r="3" fill="#ffffff"/><circle cx="115" cy="67" r="3" fill="#ffffff"/></g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200">
+  <!-- MARS object pool: toolbox (still) -->
+  <defs>
+    <linearGradient id="tb-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0524a"/><stop offset="1" stop-color="#a8231d"/></linearGradient>
+  </defs>
+  <ellipse cx="130" cy="194" rx="116" ry="6" fill="#13202a" opacity="0.22"/>
+<path d="M150 64L196 20" stroke="#2c3740" stroke-width="8.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 64L196 20" stroke="#aeb8bf" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M190 12L206 14L204 28L196 30L188 22Z" fill="#aeb8bf" stroke="#2c3740" stroke-width="1.8" stroke-linejoin="round"/>
+  <rect x="64" y="22" width="16" height="44" rx="5" fill="#f2b81c" stroke="#2c3740" stroke-width="1.8"/>
+<path d="M72 22V4" stroke="#2c3740" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 22V4" stroke="#aeb8bf" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 66V44Q98 34 108 34H152Q162 34 162 44V66" stroke="#2c3740" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 66V44Q98 34 108 34H152Q162 34 162 44V66" stroke="#2c3740" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 66H240L232 100H28Z" fill="url(#tb-red)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="24" y="98" width="212" height="88" rx="6" fill="url(#tb-red)" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="56" y="92" width="18" height="16" rx="3" fill="#c9d1d6" stroke="#2c3740" stroke-width="1.6"/>
+  <rect x="186" y="92" width="18" height="16" rx="3" fill="#c9d1d6" stroke="#2c3740" stroke-width="1.6"/>
+  <path d="M36 112V174" stroke="#ff8a7a" stroke-width="5" opacity="0.5" stroke-linecap="round"/>
+</svg>

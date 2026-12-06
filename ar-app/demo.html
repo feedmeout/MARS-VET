@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>MARS-VET Demo</title>
+    <!-- The tab icon. Without a rel="icon" link a browser falls back to
+         requesting /favicon.ico, and hosting rewrites every unmatched path to
+         index.html — so that request returned the whole application shell with
+         a 200, which the browser then failed to parse as an image. Every page
+         load fetched a document-sized "icon" and still showed a blank tab.
+         Naming the icon explicitly stops the request being made at all. The SVG
+         is listed first for browsers that take it (it scales to any tab
+         density); the PNG is the fallback for those that do not. -->
+    <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #F4F6F9; color: #121A24; line-height: 1.55; min-height: 100vh; }
+        .box { max-width: 680px; margin: 0 auto; padding: 18px 20px 40px; }
+        .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+        .logo { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; }
+        .logo em { font-style: normal; color: #11657D; }
+        /* The language switch shows both languages, the current one marked. */
+        .lang { display: inline-flex; border: 2px solid #11657D; border-radius: 10px; overflow: hidden; }
+        .lang button { min-width: 52px; min-height: 44px; padding: 0 12px; border: 0; background: #fff; color: #11657D; font: inherit; font-weight: 700; cursor: pointer; }
+        .lang button[aria-pressed="true"] { background: #11657D; color: #fff; }
+        h1 { font-size: 1.6rem; line-height: 1.25; margin-bottom: 10px; }
+        .pitch { color: #2C3845; font-size: 1.05rem; margin-bottom: 16px; }
+        .scene { display: block; width: 100%; max-height: 220px; object-fit: cover; object-position: center; border-radius: 14px; background: #DDE6EC; margin-bottom: 20px; }
+        .paths { list-style: none; display: grid; gap: 12px; }
+        .path { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid #D6DEE6; border-radius: 14px; padding: 16px; }
+        .num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #E3EEF2; color: #11657D; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+        .path h2 { font-size: 1.1rem; margin-bottom: 2px; }
+        .path p { color: #3E4A57; font-size: 0.95rem; margin-bottom: 10px; }
+        .path .body { flex: 1; min-width: 0; }
+        .btns a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 1rem; background: #fff; color: #11657D; border: 2px solid #11657D; }
+        .btns a.student { background: #11657D; color: #fff; }
+        .btns button { display: block; width: 100%; margin: 12px 0; padding: 16px 20px; border-radius: 12px; border: 0; font: inherit; font-weight: 700; font-size: 1.05rem; background: #11657D; color: #fff; cursor: pointer; }
+        .btns button:disabled { opacity: 0.6; cursor: default; }
+        .note { color: #3E4A57; font-size: 0.95rem; margin-top: 14px; }
+        .note.error { color: #96201A; }
+        .fine { color: #4A5563; font-size: 0.9rem; margin-top: 10px; }
+        .sub { color: #3E4A57; margin: 10px 0 30px; }
+        .linklike { background: none; border: 0; padding: 10px 0; font: inherit; color: #11657D; text-decoration: underline; cursor: pointer; min-height: 44px; }
+        dialog { max-width: 640px; width: calc(100% - 24px); border: 0; border-radius: 14px; padding: 0; }
+        dialog::backdrop { background: rgba(18, 26, 36, 0.55); }
+        .dlg { padding: 20px; max-height: 80vh; overflow: auto; }
+        .dlg h1 { font-size: 1.3rem; }
+        .dlg h3 { font-size: 1rem; margin: 14px 0 4px; }
+        .dlg ul { padding-left: 20px; }
+        .dlg-foot { padding: 12px 20px 18px; text-align: right; }
+        .dlg-foot button { min-height: 44px; padding: 0 20px; border-radius: 10px; border: 0; background: #11657D; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+        #walk { display: none; text-align: center; }
+        .walk #open { display: none; }
+        .walk #walk { display: block; }
+        @media (max-width: 420px) {
+            h1 { font-size: 1.35rem; }
+            .path { padding: 14px; gap: 10px; }
+            .btns a { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="box">
+    <div class="top">
+        <div class="logo">MARS<em>-VET</em></div>
+        <div class="lang" role="group" aria-label="Language / Γλώσσα">
+            <button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
+            <button type="button" data-lang="el" aria-pressed="false" aria-label="Ελληνικά">ΕΛ</button>
+        </div>
+    </div>
+    <div id="open">
+        <h1 data-t="title">A team game for vocational English classes</h1>
+        <p class="pitch" data-t="pitch">Four students each hold a different part of a workplace story on their phones, such as a broken cold room or a hotel complaint. They tell each other what they know and write one report together. The teacher runs the lesson and follows every team live.</p>
+        <img class="scene" src="images/scenes/hvac-refrigeration-01_walk_in_cooler.svg" alt="An illustrated station from a lesson: a walk-in cold room" data-t-alt="sceneAlt" width="680" height="220">
+        <ol class="paths">
+            <li class="path">
+                <span class="num" aria-hidden="true">1</span>
+                <div class="body">
+                    <h2 data-t="p1h">Play a lesson as a student</h2>
+                    <p data-t="p1p">About 5 minutes. You take one role; your three teammates are simulated.</p>
+                    <div class="btns"><a class="student" href="index.html" onclick="try{sessionStorage.setItem('marsvet-demo-mode','1');sessionStorage.removeItem('marsvet-demo-walkthrough')}catch(e){}"><span data-t="p1b">Enter as a student</span></a></div>
+                </div>
+            </li>
+            <li class="path">
+                <span class="num" aria-hidden="true">2</span>
+                <div class="body">
+                    <h2 data-t="p2h">See the teacher’s side</h2>
+                    <p data-t="p2p">About 3 minutes. A class of four teams is in a lesson: watch the teams live, send one a hint, grade a report.</p>
+                    <div class="btns"><a class="teacher" href="hub.html" onclick="try{sessionStorage.setItem('marsvet-demo-mode','1');sessionStorage.removeItem('marsvet-demo-walkthrough')}catch(e){}"><span data-t="p2b">Enter as a teacher</span></a></div>
+                </div>
+            </li>
+            <li class="path">
+                <span class="num" aria-hidden="true">3</span>
+                <div class="body">
+                    <h2 data-t="p3h">Camera mode</h2>
+                    <p data-t="p3p">Needs a phone. The printed card of a station comes alive in the phone’s camera, with the clues on it.</p>
+                    <!-- The camera AR mode on sample data: the stations, their cards,
+                         and each station in the phone's camera (camera-demo.html). -->
+                    <div class="btns"><a class="camera" href="camera-demo.html"><span data-t="p3b">Open the camera demo</span></a></div>
+                </div>
+            </li>
+        </ol>
+        <p class="note" id="open-note" role="status"></p>
+        <p class="fine" data-t="fine1">Everything runs on sample data in your browser. Nothing is saved to the real system.</p>
+        <p class="fine" data-t="fine2">The student demo shows the role-divided version used in the study: each student sees only their own part of the story.</p>
+        <p class="fine"><button type="button" class="linklike" id="consent-open" data-t="consentLink">What students agree to</button></p>
+    </div>
+    <div id="walk">
+        <p class="sub"><strong>The teachers’ evaluation session.</strong></p>
+        <div class="btns">
+            <button type="button" id="walk-start">Start the walkthrough</button>
+        </div>
+        <p class="note" id="walk-note" role="status">Best on a computer. The exit link at the bottom left ends it.</p>
+    </div>
+</div>
+<!-- "What students agree to" (review/REPORT.md, decision 21): the consent text
+     of the student app itself, read from index.html when asked for, so there is
+     one text to keep. -->
+<dialog id="consent-dialog" aria-labelledby="consent-title">
+    <div class="dlg" id="consent-body"></div>
+    <div class="dlg-foot"><button type="button" id="consent-close" data-t="close">Close</button></div>
+</dialog>
+<script>
+// Back on the demo page, the tab leaves the camera AR demo (camera-demo.html):
+// the student and teacher entries below run the ordinary demo, in the open
+// demo's namespace, with the camera switch as it is.
+try { sessionStorage.removeItem('marsvet-camera-demo'); } catch (e) { /* storage unavailable */ }
+
+// The open demo's teacher entry. Before the hub loads, the walkthrough's class
+// at work (four simulated teams in a running session, js/demo-walkthrough.js
+// seedOpen) joins the open demo's own sample class in the open demo's
+// namespace (js/demo-storage.js), so a visitor without an account reaches the
+// live dashboard with teams to watch, as well as the hub and the analytics
+// dashboard. Where the browser cannot keep the demo apart from a real session,
+// or a file does not load, the hub opens on the sample class alone, as before.
+(function () {
+    var link = document.querySelector('a.teacher');
+    var note = document.getElementById('open-note');
+    if (!link || !note) return;
+
+    function load(src) {
+        return new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = function () { reject(new Error('could not load ' + src)); };
+            document.head.appendChild(s);
+        });
+    }
+    function read(key) {
+        try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; }
+    }
+
+    var busy = false;
+    link.addEventListener('click', function (e) {
+        // A new tab or window opens the hub as the link does.
+        if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if (busy) return;
+        busy = true;
+        note.className = 'note';
+        note.textContent = window.MVDemoT ? window.MVDemoT('busy') : 'Setting up the sample class…';
+        var go = function () { location.href = 'hub.html'; };
+        // The link's own handler has set the flags: the open demo's namespace.
+        load('js/demo-storage.js').then(function () {
+            var api = window.MARSVET_DEMO_STORAGE;
+            if (!api || !api.isolated || api.prefix !== 'demo-open:') throw new Error('isolation');
+            return Promise.all([
+                load('scenarios-tourism.js'),
+                load('js/demo-walkthrough.js'),
+                fetch('js/vocab-spec.json').then(function (r) {
+                    if (!r.ok) throw new Error('vocabulary ' + r.status);
+                    return r.json();
+                }),
+            ]);
+        }).then(function (loaded) {
+            var W = window.MarsvetWalkthrough;
+            var built = W.seedOpen({
+                nowMs: Date.now(),
+                sector: window.SCENARIOS_DATA && window.SCENARIOS_DATA.tourism,
+                vocabSpec: loaded[2],
+                store: read('__fakefs'),
+                classes: read('marsvet-classes'),
+                state: read(W.STATE_KEY),
+            });
+            // The student app's copy of the class list (teacherClasses), when
+            // a student entry wrote one first: the class at work joins it, or
+            // the hub, which adopts the cloud list, would drop the class.
+            var own = built.store.teacherClasses && built.store.teacherClasses[W.TEACHER_UID];
+            if (own && Array.isArray(own.classes) && !own.classes.some(function (c) { return c && c.specId === W.SPEC_ID; })) {
+                var atWork = built.classes.filter(function (c) { return c && c.specId === W.SPEC_ID; })[0];
+                if (atWork) own.classes.push(atWork);
+            }
+            localStorage.setItem('__fakefs', JSON.stringify(built.store));
+            localStorage.setItem('marsvet-classes', JSON.stringify(built.classes));
+            localStorage.setItem('marsvet-classes-owner-uid', W.TEACHER_UID);
+            localStorage.setItem(W.STATE_KEY, JSON.stringify(built.state));
+        }).catch(function () { /* the sample class alone */ }).then(go);
+    });
+    // Shown again from the back-forward cache: ready for another entry.
+    window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        busy = false;
+        note.textContent = '';
+    });
+})();
+
+// The walkthrough: build its starting store here, before the hub loads, so
+// the hub opens on the session already set up. js/demo-storage.js keeps all
+// of it in the demo's own storage namespace, apart from any real session in
+// the same browser; js/demo-walkthrough.js builds it.
+(function () {
+    var params = new URLSearchParams(location.search);
+    if (params.get('walkthrough') !== 'teacher-evaluation') return;
+    document.body.className = 'walk';
+    // One address however the page was reached: the short link
+    // (/teacher-evaluation) arrives through a Hosting redirect that may add
+    // the visitor's own query, and ?start=1 must not start the walkthrough
+    // again on a reload.
+    if (location.search !== '?walkthrough=teacher-evaluation') {
+        history.replaceState(null, '', location.pathname + '?walkthrough=teacher-evaluation');
+    }
+    var button = document.getElementById('walk-start');
+    var note = document.getElementById('walk-note');
+
+    function load(src) {
+        return new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = function () { reject(new Error('could not load ' + src)); };
+            document.head.appendChild(s);
+        });
+    }
+    function fail(text) {
+        try { sessionStorage.removeItem('marsvet-demo-walkthrough'); } catch (e) { /* storage unavailable */ }
+        note.textContent = text;
+        note.className = 'note error';
+        button.disabled = false;
+    }
+
+    function start() {
+        button.disabled = true;
+        note.className = 'note';
+        note.textContent = 'Setting up the session…';
+        // The flag first: js/demo-storage.js reads it to choose the
+        // walkthrough's own namespace, apart from the open demo's.
+        try { sessionStorage.setItem('marsvet-demo-walkthrough', 'teacher-evaluation'); } catch (e) { /* caught below */ }
+        load('js/demo-storage.js').then(function () {
+            if (!window.MARSVET_DEMO_STORAGE || !window.MARSVET_DEMO_STORAGE.isolated) {
+                throw new Error('isolation');
+            }
+            return Promise.all([
+                load('scenarios-tourism.js'),
+                load('js/demo-walkthrough.js'),
+                fetch('js/vocab-spec.json').then(function (r) {
+                    if (!r.ok) throw new Error('vocabulary ' + r.status);
+                    return r.json();
+                }),
+            ]);
+        }).then(function (loaded) {
+            var W = window.MarsvetWalkthrough;
+            var sector = window.SCENARIOS_DATA && window.SCENARIOS_DATA.tourism;
+            var built = W.seed({ nowMs: Date.now(), sector: sector, vocabSpec: loaded[2] });
+            window.MARSVET_DEMO_STORAGE.wipe();
+            localStorage.setItem('__fakefs', JSON.stringify(built.store));
+            localStorage.setItem('marsvet-classes', JSON.stringify(built.classes));
+            localStorage.setItem('marsvet-classes-owner-uid', W.TEACHER_UID);
+            localStorage.setItem(W.STATE_KEY, JSON.stringify(built.state));
+            // The teachers' evaluation saw the research controls (the class's
+            // research ID and condition row): the walkthrough's hub opens in
+            // research mode, in the walkthrough's own namespace.
+            localStorage.setItem('mvet-research-mode', '1');
+            // The evaluation ran in English and the guide quotes its English
+            // labels, so the walkthrough's teacher pages open in English,
+            // whatever the browser's language (the open demo follows it).
+            localStorage.setItem('marsvet_language', 'en');
+            sessionStorage.setItem('marsvet-demo-mode', '1');
+            sessionStorage.removeItem('marsvet-walkthrough-guide-collapsed');
+            // replace, not href: Back from the hub must not land on a page
+            // that sets the walkthrough up again over the presenter's work.
+            location.replace('hub.html');
+        }).catch(function (e) {
+            if (e && e.message === 'isolation') {
+                fail('The browser cannot keep the walkthrough apart from a signed-in session. Open the page in a private window instead.');
+            } else {
+                fail('The walkthrough could not be set up. Check your connection, then try again.');
+            }
+        });
+    }
+
+    button.addEventListener('click', start);
+    // Shown again from the back-forward cache: ready for another Start.
+    window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        button.disabled = false;
+        note.className = 'note';
+        note.textContent = 'Best on a computer. The exit link at the bottom left ends it.';
+    });
+    if (params.get('start') === '1') start();
+})();
+</script>
+<script>
+// The start page in English or Greek (user test of 2 Dec 2026: a partner could
+// not say what MARS-VET is from the old page, and Greek visitors found no
+// Greek). The choice follows the browser's language until the visitor picks
+// one; it is kept for the tab, and written to the demo's own copy of the key
+// the student app reads, so the student demo opens in the same language. Real
+// keys are not touched. The teacher hub is English only, and the Greek text
+// says so.
+(function () {
+    var T = {
+        en: {
+            docTitle: 'MARS-VET demo',
+            title: 'A team game for vocational English classes',
+            pitch: 'Four students each hold a different part of a workplace story on their phones, such as a broken cold room or a hotel complaint. They tell each other what they know and write one report together. The teacher runs the lesson and follows every team live.',
+            sceneAlt: 'An illustrated station from a lesson: a walk-in cold room',
+            p1h: 'Play a lesson as a student',
+            p1p: 'About 5 minutes. You take one role; your three teammates are simulated.',
+            p1b: 'Enter as a student',
+            p2h: 'See the teacher’s side',
+            p2p: 'About 3 minutes. A class of four teams is in a lesson: watch the teams live, send one a hint, grade a report.',
+            p2b: 'Enter as a teacher',
+            p3h: 'Camera mode',
+            p3p: 'Needs a phone. The printed card of a station comes alive in the phone’s camera, with the clues on it.',
+            p3b: 'Open the camera demo',
+            fine1: 'Everything runs on sample data in your browser. Nothing is saved to the real system.',
+            fine2: 'The student demo shows the role-divided version used in the study: each student sees only their own part of the story.',
+            consentLink: 'What students agree to',
+            close: 'Close',
+            busy: 'Setting up the sample class…',
+            consentLoading: 'Loading…',
+            consentError: 'The consent text could not be loaded. Check your connection, then try again.'
+        },
+        el: {
+            docTitle: 'MARS-VET · δοκιμή',
+            title: 'Ένα ομαδικό παιχνίδι για τα αγγλικά στην επαγγελματική εκπαίδευση',
+            pitch: 'Τέσσερις μαθητές έχουν ο καθένας στο κινητό του ένα διαφορετικό κομμάτι μιας ιστορίας από τον χώρο εργασίας, όπως έναν χαλασμένο ψυκτικό θάλαμο ή ένα παράπονο σε ξενοδοχείο. Λένε ο ένας στον άλλον ό,τι ξέρουν και γράφουν μαζί μία αναφορά. Ο εκπαιδευτικός τρέχει το μάθημα και βλέπει κάθε ομάδα ζωντανά.',
+            sceneAlt: 'Εικονογραφημένος σταθμός μαθήματος: ψυκτικός θάλαμος',
+            p1h: 'Παίξε ένα μάθημα ως μαθητής',
+            p1p: 'Περίπου 5 λεπτά. Παίρνεις έναν ρόλο· οι τρεις συμπαίκτες σου είναι προσομοίωση.',
+            p1b: 'Μπες ως μαθητής',
+            p2h: 'Δες την πλευρά του εκπαιδευτικού',
+            p2p: 'Περίπου 3 λεπτά. Μια τάξη με τέσσερις ομάδες κάνει μάθημα: δες τις ομάδες ζωντανά, στείλε βοήθεια σε μία, βαθμολόγησε μια αναφορά.',
+            p2b: 'Μπες ως εκπαιδευτικός',
+            p3h: 'Λειτουργία κάμερας',
+            p3p: 'Θέλει κινητό. Η τυπωμένη κάρτα ενός σταθμού ζωντανεύει στην κάμερα του κινητού, με τα στοιχεία πάνω της.',
+            p3b: 'Άνοιξε τη δοκιμή κάμερας',
+            fine1: 'Όλα τρέχουν με δοκιμαστικά δεδομένα μόνο στη συσκευή σου. Τίποτα δεν αποθηκεύεται στο πραγματικό σύστημα.',
+            fine2: 'Η δοκιμή του μαθητή δείχνει την εκδοχή με μοιρασμένους ρόλους που χρησιμοποιεί η έρευνα: κάθε μαθητής βλέπει μόνο το δικό του κομμάτι της ιστορίας.',
+            consentLink: 'Τι αποδέχονται οι μαθητές',
+            close: 'Κλείσιμο',
+            busy: 'Ετοιμάζεται η δοκιμαστική τάξη…',
+            consentLoading: 'Φόρτωση…',
+            consentError: 'Το κείμενο δεν φόρτωσε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.'
+        }
+    };
+    var browserLang = /^el\b/i.test(navigator.language || '') ? 'el' : 'en';
+    var lang = browserLang;
+    try {
+        var chosen = sessionStorage.getItem('marsvet-demo-lang') || localStorage.getItem('demo-open:marsvet_language');
+        if (chosen === 'el' || chosen === 'en') lang = chosen;
+    } catch (e) { /* storage unavailable: the browser's language */ }
+
+    function t(key) { return (T[lang] && T[lang][key]) || T.en[key] || ''; }
+    window.MVDemoT = t;
+
+    function paint() {
+        document.documentElement.lang = lang;
+        document.title = t('docTitle');
+        document.querySelectorAll('[data-t]').forEach(function (el) {
+            var v = t(el.getAttribute('data-t'));
+            if (v) el.textContent = v;
+        });
+        document.querySelectorAll('[data-t-alt]').forEach(function (el) {
+            var v = t(el.getAttribute('data-t-alt'));
+            if (v) el.setAttribute('alt', v);
+        });
+        document.querySelectorAll('.lang button').forEach(function (b) {
+            b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+        });
+        if (window.LoginI18n && consentShown) window.LoginI18n.apply(lang);
+    }
+    function remember() {
+        try {
+            sessionStorage.setItem('marsvet-demo-lang', lang);
+            // The demos' own copies of the app's language key (js/demo-storage.js
+            // keeps a demo tab's keys under its prefix). Written raw unless this
+            // page already runs inside the open demo's namespace.
+            var api = window.MARSVET_DEMO_STORAGE;
+            if (api && api.isolated) {
+                localStorage.setItem('marsvet_language', lang);
+            } else {
+                localStorage.setItem('demo-open:marsvet_language', lang);
+                localStorage.setItem('demo-cam:marsvet_language', lang);
+            }
+        } catch (e) { /* storage unavailable: the page only */ }
+    }
+    document.querySelectorAll('.lang button').forEach(function (b) {
+        b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); paint(); remember(); });
+    });
+    // Entering a demo carries the language over.
+    document.querySelectorAll('.paths a').forEach(function (a) { a.addEventListener('click', remember); });
+
+    // "What students agree to": the consent screen's sections from index.html,
+    // in the page's language through the student app's own texts.
+    var dlg = document.getElementById('consent-dialog');
+    var body = document.getElementById('consent-body');
+    var consentShown = false;
+    function loadScript(src) {
+        return new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = function () { reject(new Error('could not load ' + src)); };
+            document.head.appendChild(s);
+        });
+    }
+    function open() {
+        if (window.LoginI18n) window.LoginI18n.apply(lang);
+        if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+    }
+    document.getElementById('consent-open').addEventListener('click', function () {
+        if (consentShown) { open(); return; }
+        body.textContent = t('consentLoading');
+        open();
+        fetch('index.html').then(function (r) {
+            if (!r.ok) throw new Error('consent ' + r.status);
+            return r.text();
+        }).then(function (html) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var screen = doc.getElementById('consent-screen');
+            var parts = screen ? [screen.querySelector('.consent-header h1'), screen.querySelector('.consent-subtitle')]
+                .concat(Array.prototype.slice.call(screen.querySelectorAll('.consent-body .consent-section'))) : [];
+            parts = parts.filter(Boolean);
+            if (!parts.length) throw new Error('no consent text');
+            body.textContent = '';
+            parts.forEach(function (n) { body.appendChild(document.importNode(n, true)); });
+            var h = body.querySelector('h1');
+            if (h) h.id = 'consent-title';
+            consentShown = true;
+            return window.LoginI18n ? null : loadScript('js/login-i18n.js');
+        }).then(open).catch(function () {
+            body.textContent = t('consentError');
+        });
+    });
+    document.getElementById('consent-close').addEventListener('click', function () {
+        if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
+    });
+    paint();
+})();
+</script>
+</body>
+</html>

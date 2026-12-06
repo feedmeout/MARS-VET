@@ -1,0 +1,171 @@
+# Operating & Contributing Guide
+
+How to run, test, and change MARS-VET without breaking what the classroom
+depends on. Deployment, database resets and account administration are in
+[DEPLOY.md](DEPLOY.md); the security posture in
+[SECURITY_MODEL.md](SECURITY_MODEL.md); App Check in
+[APPCHECK.md](APPCHECK.md); AR scene authoring in
+[AR_SCENE_PLAYBOOK.md](AR_SCENE_PLAYBOOK.md).
+
+---
+
+## Test rig
+
+```bash
+cd ar-app && python3 -m http.server 8085          # static server
+# emulators, FROM REPO ROOT:
+PATH="$PWD/tests/node_modules/.bin:$PATH" \
+  firebase emulators:start --only firestore,auth --project=demo-test
+# PX sandbox rig: its own emulators (demo-ar-vet-px), provisioning, the
+# simulator and the PX specs; needs `npm install --no-save firebase-admin@^13.0.0`
+# at the repo root. Not part of `npm test`; see docs/px/PX_RUNBOOK.md.
+cd tests && npm run test:px
+```
+
+Never `pkill -f "firebase emulators"` — it kills more than yours. The
+client app reaches the emulators only when a page on `127.0.0.1` or
+`localhost` is opted in (`window.MARSVET_USE_EMULATOR` set before
+`firebase-config.js` runs, or `sessionStorage['px-emulator']`), and then
+always as project `demo-ar-vet-px`; nothing else selects them. Without the
+opt-in, e2e drives the real project, and its
+probes use reserved `"E2E "` name prefixes. The LA dashboard
+(`FirebaseService._isE2eProbe`, applied on every service read) and the hub's
+Admin export drop them; the hub's and orchestration dashboard's other reads
+are scoped `where('teacherUid','==',uid)` for non-admins, and the probes
+that reach the project are seeded student-side with no class joined, so
+they carry no owning `teacherUid` and never match — an admin's unscoped
+reads do return them, which is why the export filter exists. (The
+`fake-teacher-uid` fixtures live only in the in-page
+`fixtures/fake-firebase.js` stub and never reach the project.)
+
+## CI suites
+
+```bash
+cd tests && npm ci                    # fresh checkout: dev deps first
+cd tests && npm run test:unit
+cd tests && npm run test:copy
+cd tests && npm run test:adversarial
+node scripts/build-scenarios.mjs --check       # from repo root
+cd tests && npm run test:rules        # spawns its own emulator
+# e2e (~45 min): BASE_URL=http://localhost:8085 \
+#   PW_CHROMIUM_PATH=<chromium> npx playwright test e2e/
+```
+
+Do not edit `ar-app/` while e2e is running. `npm run test:drift` and
+`npm run test:prod-rules` audit the *deployed* site against the repo.
+
+The camera AR mode's browser tests (`e2e/camera-ar.spec.mjs`) feed Chromium's
+fake camera a rendered station card and turn the mode on for their own tab
+only. `CAMERA_AR_SWEEP=1` adds a run over every station that reports each
+lock time and flags any above 2 s (one browser per station, so it is not in
+the default run). After a target SVG changes, recompile its camera target:
+`node scripts/compile-mind-targets.mjs --only=<scenarioId>_<locationId>`
+(from the repo root, after `cd tests && npm ci`); the unit check
+`camera-ar-targets.test.mjs` fails until you do.
+
+## Engineering conventions
+
+- **Deliberate behaviours are pinned by tests.** Before changing any
+  behaviour, grep `tests/unit/` for a test that pins it; the pin's header
+  explains the decision. Overturning one is an explicit project decision and
+  is done by rewriting the pin, never by deleting it.
+- **A new regression test must fail against the pre-fix tree.** Prove it by
+  mutating the code, and record the count in the test header ("Fails
+  against the unmodified tree: N of M"). When a test lifts a method out of
+  a source file, brace-match — never use byte offsets.
+- **`scenarios-data.js` is canonical.** `scenarios-hvac.js`,
+  `scenarios-tourism.js` and `scenarios-shared.js` are build outputs: edit
+  the canonical file and run `node scripts/build-scenarios.mjs`, or the
+  `--check` step in CI fails.
+- **An offline Firestore write never settles.** Any write that gates UI
+  must be raced against a timeout.
+- **Editor and line-ending settings are in the repo.** `.editorconfig` sets
+  indentation, charset and trailing whitespace; `.gitattributes` stores text
+  files with LF line endings.
+- **Lint with a pinned ESLint.** From the repo root run
+  `npx --yes eslint@9.17.0 ar-app scripts tests`. The rules in
+  `eslint.config.mjs` are correctness checks at warning level; `no-undef` is off
+  because the pages share globals across classic scripts. HTML inline scripts
+  are not linted.
+- **Prettier is configured but ignores every file.** `.prettierignore` lists `*`
+  because many unit tests match the exact layout of the source text. Opt a file
+  in with a `!path` line once the tests that read it no longer depend on its layout.
+- **Class spec ids are device-local** (`C01` collides across devices) —
+  never scope a query by classId alone; scope by `teacherUid`.
+- `ConsentManager`, `SessionLock`, `MSStates`, `TeamComposition` are object
+  literals; `LAModule`, `RashomonNarrative`, `LivingStory` are classes.
+- Success toasts live 3.2 s, error toasts 7 s.
+- No dead code presented as live, no comment describing behaviour the code
+  does not have, no test that cannot fail.
+- One branch per change, reset from `origin/main` after each merge.
+
+## Deliberate product decisions (do not "fix")
+
+- **Teacher surfaces are bilingual, on one layer** (the owner, 2 Dec 2026,
+  reversing the earlier English-only rule): every teacher page resolves its
+  language through `js/i18n-core.js` (stored choice, else the browser's
+  first language, nothing stored on a first visit), and the student app
+  keeps English until a choice is made. Do not give a teacher page its own
+  language rule. See `docs/architecture/10-i18n-content.md`, "The teacher
+  language layer".
+- **Role compliance measures only what is actually logged.** The recorder's
+  `submit_writing` and `type_response` are the declared *and* logged action
+  set; navigator/narrator/critic process compliance is deliberately
+  unmeasured, because instrumenting some roles better than others would
+  bias a between-roles comparison. Pinned by
+  `tests/unit/role-compliance-erasure-and-stream.test.mjs`.
+- **The AR clue-ring tap target stays 40 px**, and there is no global
+  `#8A95A1` grey recolour. Both were proposed and declined. (Text in that
+  grey that failed WCAG AA contrast on the teacher pages and in the student
+  styles was moved to `#57626E`, the hub's `--text-muted`, after the user
+  test of 2 December 2026; decorative uses keep it.)
+- **Answer keys ship to the client** — accepted; rationale in
+  [SECURITY_MODEL.md](SECURITY_MODEL.md).
+- **CSP ships Report-Only** (header in `firebase.json`) until after the
+  September pilots; test-then-enforce is the post-pilot follow-up.
+- **App Check mints tokens but is not enforced** (key restored 2026-11-19, after
+  the secret was re-pasted). The condition that keeps it on and the enforcement
+  step are in [APPCHECK.md](APPCHECK.md).
+- **`storage.rules` deploys via no workflow** — the bucket is dormant on
+  the Spark plan.
+- **The camera AR mode is switched on** (owner decision, 27 November 2026,
+  for the pilots; built and switched off on 26 November). `CAMERA_AR_ENABLED`
+  in `js/camera-ar-config.js` ships `true`: camera is the only mode for every
+  AR class at once, with the screen view as its automatic fallback, no class
+  setting, no teacher override, no student toggle. Each station needs its
+  printed card (the hub's "Station cards", A4 on matte paper); without one the
+  camera looks for 10 s and then falls back to the screen view with a notice.
+  Setting the switch back to `false` is a one-line pull request. What it does
+  is in [architecture/05-ar-runtime.md](architecture/05-ar-runtime.md#camera-ar-mode-behind-its-switch).
+  The **camera demo** (`camera-demo.html`, linked from `demo.html`) runs the
+  mode whatever the switch says, for demonstrations such as a viva: its tabs are
+  demo tabs (the in-browser backend, sample data, nothing saved, no account).
+  The ordinary demo keeps the screen view.
+  The seam `CAMERA-AR-ON` in `analytics/export-seams.js` records the switch in
+  every export, since AR rows before and after it were collected in different
+  views; `ar_overlay_activated`'s `view` says which view each station used.
+- **The 3D room is on at every station** (owner's request of 27 November
+  2026, Week 0 first; every station from 28 November 2026). In the camera
+  view each station card is drawn as a small lit room, turning with the
+  phone's tilt (`js/ar-depth.js`); while the camera sees the card, the room
+  is cut from the camera's own picture of it, so the real printed card pops
+  up. Its clues' own items move with them too (`js/ar-lively.js`, the lively
+  clues: readings on the displays, a marker over the documents' lines, counts
+  lighting up, water, lights and clocks; every station from 28 November 2026,
+  seam `LIVELY-ALL`; `?lively=off` and the demo's "Lively clues" menu turn
+  them off to compare). `DEPTH_ENABLED` in `js/camera-ar-config.js`
+  ships `true`; setting it to `false` is a one-line pull request and leaves the
+  camera view exactly as it was before. `?depth=off` on a station's address
+  (and the camera demo's "3D room" menu) shows the flat card; a station's own
+  `students: true` (in its scene config's `depth` block) opens it to
+  students. The seams `DEPTH-WEEK0` and `DEPTH-ALL` record it;
+  `ar_overlay_activated`'s `depth` says where it ran.
+- **The hold is on** (owner's request of 28 November 2026). Once the camera
+  has found a station card, the card stays on the screen when the camera
+  loses it, with its clues and its 3D room, so students can move the phone
+  freely; pointing at the card again shows it live (`js/camera-mode.js`).
+  `HOLD_ENABLED` in `js/camera-ar-config.js` ships `true`; setting it to
+  `false` is a one-line pull request and brings back the search when the card
+  is lost. `?hold=off` on a station's address does the same for one tab. The
+  seam `CAMERA-HOLD` records it; `ar_overlay_activated`'s `hold` says where it
+  ran.

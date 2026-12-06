@@ -1,0 +1,357 @@
+/**
+ * The orchestration dashboard's session controls reported success
+ * whatever the write did, and never settled offline: the hub's optimistic-render defect,
+ * surviving in dashboard.js.
+ *
+ * Start / Lock / Unlock / End / auto-lock all had the shape the fix documents:
+ *
+ *     session.state = 'locked';                       // adopted FIRST
+ *     try { await db...update({ state: 'locked' }); }
+ *     catch (error) { console.error(...); }           // swallowed
+ *     this._persistLocalSessionRecord();              // mirror says locked
+ *     this.addActivityItem({ message: 'Session LOCKED - submissions disabled' });
+ *
+ * Observed by loading dashboard.js in node:vm against a fake Firestore:
+ *   - update() rejecting: Lock flipped memory and the localStorage mirror
+ *     (which the attention queue reads) to 'locked' and announced it, while
+ *     the classSessions doc stayed ACTIVE and students could still submit;
+ *   - End on a rejected update still called _clearClassSession(), dropping
+ *     the local record and the doc listener — the only handle to a doc that
+ *     was still admitting students — and announced "Session ended";
+ *   - set() never settling (an offline SDK queue): Start parked forever —
+ *     no session, no popup, a dead button (grep found no timeout race
+ *     anywhere in the file).
+ *
+ * Fixed by mirroring hub.html: a bounded `_sessionWrite` (WRITE_TIMEOUT_MS,
+ * the hub's HUB_SAVE_TIMEOUT_MS budget) that resolves true only on a server
+ * ack; each control asks the server BEFORE changing local state, and on
+ * failure leaves everything as it was and logs an 'alert' item naming what
+ * the class can do right now. End keeps its handle; a failed Start adopts
+ * nothing (Start early-returns while a local record exists, so a phantom
+ * record would leave no way to retry) — a late-landing write is recovered
+ * on reload and superseded by the next Start's sweep.
+ *
+ * Deliberately NOT changed: with no db configured the controls still act
+ * locally, as they always did; the success paths and their messages are
+ * unchanged; the auto-lock still asks nobody anything.
+ *
+ * Fails against the unmodified tree: 9 of 11.
+ * (The two success-path cases pin what must NOT have changed and pass
+ *  either way.)
+ *
+ * Run via:  cd tests && npm run test:unit
+ */
+
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = resolve(here, '..', '..');
+const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const DASH = read('ar-app/teacher-dashboard/dashboard.js');
+
+// Code only — the fix quotes the old shape in its comments.
+const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+
+/** Brace-matched object-literal member, skipping strings and comments. */
+function member(sig) {
+    const at = DASH.indexOf('\n    ' + sig);
+    assert.notEqual(at, -1, sig + ' not found — renamed?');
+    const open = DASH.indexOf('{', at);
+    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
+    for (; i < DASH.length; i++) {
+        const c = DASH[i], next = DASH[i + 1];
+        if (inLine) { if (c === '\n') inLine = false; continue; }
+        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
+        if (inStr) {
+            if (c === '\\') { i++; continue; }
+            if (c === inStr) inStr = null;
+            continue;
+        }
+        if (c === '/' && next === '/') { inLine = true; i++; continue; }
+        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
+        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
+        if (c === '{') depth++;
+        else if (c === '}') { depth--; if (depth === 0) break; }
+    }
+    assert.equal(depth, 0, sig + ' braces did not balance');
+    return DASH.slice(at, i + 1);
+}
+
+// ---------------------------------------------------------------------------
+// The whole dashboard in a realm, over a stubbed DOM and a fake Firestore
+// whose writes resolve, reject, or never settle.
+// ---------------------------------------------------------------------------
+
+function stubElement(id) {
+    return {
+        id, style: {}, dataset: {}, textContent: '', innerHTML: '', title: '', value: '',
+        checked: false, disabled: false, children: { length: 0 },
+        classList: { toggle() {}, add() {}, remove() {}, contains: () => false },
+        querySelector: () => null, querySelectorAll: () => [],
+        addEventListener() {}, removeEventListener() {}, setAttribute() {}, removeAttribute() {},
+        insertAdjacentHTML() {}, appendChild() {}, remove() {},
+    };
+}
+
+function loadDashboard() {
+    const store = new Map();
+    const localStorage = {
+        getItem: (k) => (store.has(k) ? store.get(k) : null),
+        setItem: (k, v) => store.set(k, String(v)),
+        removeItem: (k) => store.delete(k),
+    };
+    const win = { localStorage, addEventListener() {}, dispatchEvent() {}, MarsErasure: { isErasing: () => false } };
+    const els = {};
+    const byId = (id) => (els[id] ||= stubElement(id));
+    const ctx = {
+        window: win, localStorage,
+        document: {
+            addEventListener() {}, getElementById: byId,
+            querySelector: () => null, querySelectorAll: () => [],
+            createElement: () => stubElement('created'),
+            body: { appendChild: (n) => ctx._popups.push(n) },
+        },
+        console: { log() {}, info() {}, warn() {}, error() {} },
+        firebase: { firestore: { FieldValue: { delete: () => '__DELETE__' } } },
+        mvAlert: (m) => ctx._alerts.push(m),
+        mvConfirm: async () => true,
+        MutationObserver: function () { return { observe() {} }; },
+        setInterval: () => 0,
+        // Real timers, so the deadline can actually fire — unref'd so a
+        // 45-minute auto-lock cannot hold the test process open.
+        setTimeout: (fn, ms) => { const t = setTimeout(fn, ms); if (t.unref) t.unref(); return t; },
+        clearTimeout,
+        Date, JSON, Math, Number, Object, Array, Promise, String, Set, Map, isFinite, parseInt,
+        _alerts: [], _popups: [],
+    };
+    ctx.globalThis = ctx;
+    vm.runInNewContext(DASH, ctx);
+    return { D: win.Dashboard, win, ctx, localStorage };
+}
+
+/** Firestore stub. mode: 'ok' | 'reject' | 'hang'. Records writes. */
+function fakeDb(mode = 'ok') {
+    const ops = [];
+    const settle = (op) => {
+        ops.push(op);
+        if (mode === 'reject') return Promise.reject(new Error('permission-denied'));
+        if (mode === 'hang') return new Promise(() => {});
+        return Promise.resolve();
+    };
+    const query = () => ({ where: query, orderBy: query, limit: query, get: async () => ({ empty: true, docs: [] }) });
+    return {
+        ops,
+        collection: (col) => ({
+            ...query(),
+            doc: (id) => ({
+                set: (data) => settle({ op: 'set', col, id, data }),
+                update: (data) => settle({ op: 'update', col, id, data }),
+                onSnapshot: () => () => {},
+                get: async () => ({ exists: false }),
+            }),
+        }),
+    };
+}
+
+function seedClassState(win) {
+    win.localStorage.setItem('marsvet-classes', JSON.stringify([
+        { name: 'HVAC QA A', week: 3, track: 'hvac', specId: 'C01' },
+    ]));
+    win.localStorage.setItem('marsvet-selected-class', 'HVAC QA A');
+    win.SCENARIOS_DATA = {
+        'hvac-refrigeration': { scenarios: [{ id: 'hvac-refrigeration-03', week: 3, locations: [] }] },
+    };
+}
+
+/** A dashboard with a live session started over a resolving db. */
+async function started() {
+    const d = loadDashboard();
+    d.D.WRITE_TIMEOUT_MS = 40;     // the deadline, shortened for the test
+    seedClassState(d.win);
+    d.D.db = fakeDb('ok');
+    await d.D.startNewSession();
+    assert.equal(d.D.classSession.state, 'active', 'precondition: a live session');
+    return d;
+}
+
+const feed = (D) => D.activityLog.map((e) => e.message);
+const mirror = (ls) => JSON.parse(ls.getItem('marsvet-active-session') || 'null');
+
+// ---------------------------------------------------------------------------
+
+test('case 1: a rejected Lock leaves the session ACTIVE and says so', async () => {
+    // The finding. Lock flipped memory and the mirror to 'locked' and
+    // announced "Session LOCKED" over a doc that was still admitting submits.
+    const { D, localStorage } = await started();
+    D.db = fakeDb('reject');
+    await D.lockCurrentSession();
+    assert.equal(D.classSession.state, 'active', 'local state must not claim a lock the server refused');
+    assert.equal(mirror(localStorage).state, 'active', 'the attention queue reads this mirror');
+    const last = D.activityLog[D.activityLog.length - 1];
+    assert.equal(last.type, 'alert');
+    assert.match(last.message, /NOT locked/);
+    assert.match(last.message, /can still submit/i, 'it must say what the class can do right now');
+    assert.ok(!feed(D).some((m) => /Session LOCKED/.test(m)), 'nothing may announce the lock');
+});
+
+test('case 2: a rejected Unlock leaves the session LOCKED and says so', async () => {
+    const { D, localStorage } = await started();
+    await D.lockCurrentSession();
+    assert.equal(D.classSession.state, 'locked', 'precondition');
+    D.db = fakeDb('reject');
+    await D.unlockCurrentSession();
+    assert.equal(D.classSession.state, 'locked', 'still frozen — the doc still says so');
+    assert.equal(mirror(localStorage).state, 'locked');
+    const last = D.activityLog[D.activityLog.length - 1];
+    assert.equal(last.type, 'alert');
+    assert.match(last.message, /NOT unlocked/);
+    assert.ok(!feed(D).some((m) => /Session UNLOCKED/.test(m)));
+});
+
+test('case 3: a rejected End keeps the handle to the still-live session', async () => {
+    // The unrecoverable one. Clearing the record and the listener on a
+    // failed End left a doc still ACTIVE with nothing on the dashboard able to
+    // reach it.
+    const { D, localStorage } = await started();
+    const id = D.classSession.sessionId;
+    D.db = fakeDb('reject');
+    await D.endCurrentSession();
+    assert.ok(D.classSession, 'the session must survive a failed End');
+    assert.equal(D.classSession.sessionId, id);
+    assert.equal(D.classSession.state, 'active');
+    assert.ok(mirror(localStorage), 'and so must the mirror');
+    const last = D.activityLog[D.activityLog.length - 1];
+    assert.equal(last.type, 'alert');
+    assert.match(last.message, /NOT ended/);
+    assert.match(last.message, /press End again/i, 'so pressing End again still works');
+    assert.ok(!feed(D).some((m) => /Session ended\./.test(m)));
+});
+
+test('case 4: an offline Start settles, adopts nothing, and says students cannot join', async () => {
+    // set() never resolves offline. The hang used to park the whole method —
+    // no session, no popup, no message, a dead button.
+    const { D, win, ctx, localStorage } = loadDashboard();
+    D.WRITE_TIMEOUT_MS = 40;
+    seedClassState(win);
+    D.db = fakeDb('hang');
+    let settled = false;
+    const p = D.startNewSession().then(() => { settled = true; });
+    await Promise.race([p, new Promise((r) => setTimeout(r, 2000))]);
+    assert.ok(settled, 'Start must settle within the deadline');
+    assert.equal(D.classSession, null, 'nothing may be adopted on an unconfirmed publish');
+    assert.equal(localStorage.getItem('marsvet-active-session'), null);
+    assert.equal(ctx._popups.length, 0, 'no code popup for a session nobody can join');
+    const last = D.activityLog[D.activityLog.length - 1];
+    assert.equal(last.type, 'alert');
+    assert.match(last.message, /cannot join/i);
+    assert.match(last.message, /press Start again/i);
+    assert.ok(!feed(D).some((m) => /Session started for/.test(m)));
+});
+
+test('case 5: an offline Lock settles within the deadline instead of hanging', async () => {
+    const { D } = await started();
+    D.db = fakeDb('hang');
+    let settled = false;
+    const p = D.lockCurrentSession().then(() => { settled = true; });
+    await Promise.race([p, new Promise((r) => setTimeout(r, 2000))]);
+    assert.ok(settled, 'Lock must report rather than hang');
+    assert.equal(D.classSession.state, 'active');
+    assert.match(D.activityLog[D.activityLog.length - 1].message, /NOT locked/);
+});
+
+test('case 6: a rejected auto-lock leaves the session ACTIVE and says so', async () => {
+    // Same shape at the time-is-up path, which announced "students are
+    // locked out" over a doc that had not changed.
+    const { D, localStorage } = await started();
+    D.db = fakeDb('reject');
+    await D._autoLockExpiredSession();
+    assert.equal(D.classSession.state, 'active');
+    assert.equal(mirror(localStorage).state, 'active');
+    const last = D.activityLog[D.activityLog.length - 1];
+    assert.equal(last.type, 'alert');
+    assert.match(last.message, /NOT locked/);
+    assert.ok(!feed(D).some((m) => /students are locked out/.test(m)));
+});
+
+test('case 7: the bounded helper exists and reports rather than assumes', () => {
+    const helper = code(member('async _sessionWrite(run)'));
+    assert.match(helper, /await this\._withTimeout\(run\(\), this\.WRITE_TIMEOUT_MS\)/,
+        'an offline write must not hang forever');
+    assert.match(helper, /return true;/);
+    assert.match(helper, /return false;/);
+    assert.match(helper, /if \(!this\.db\) return false;/);
+    assert.match(code(member('_withTimeout(promise, ms)')), /Promise\.race\(/);
+    assert.match(code(DASH), /WRITE_TIMEOUT_MS: 10000,/, 'the hub\'s HUB_SAVE_TIMEOUT_MS budget');
+});
+
+test('case 8: every control routes its classSessions write through the helper', () => {
+    for (const sig of ['async startNewSession()', 'async lockCurrentSession()',
+                       'async unlockCurrentSession()', 'async endCurrentSession()',
+                       'async _autoLockExpiredSession()']) {
+        const body = code(member(sig));
+        assert.match(body, /await this\._sessionWrite\(/, sig + ' must confirm its write');
+        assert.ok(!/catch \(error\) \{\s*console\.error\('Error (locking|unlocking|ending|saving) session/.test(body),
+            sig + ' must not still swallow the failure');
+    }
+});
+
+test('case 9: the server is asked BEFORE local state changes, and End before it lets go', () => {
+    // Both anchors must exist: an absent write (-1) would sort "first".
+    const before = (body, write, adopt, why) => {
+        const w = body.indexOf(write), a = body.indexOf(adopt);
+        assert.ok(w !== -1 && a !== -1, `${write} and ${adopt} must both exist`);
+        assert.ok(w < a, why);
+    };
+    before(code(member('async lockCurrentSession()')), '_sessionWrite(', "session.state = 'locked'",
+        'the server must confirm before local state says locked');
+    before(code(member('async unlockCurrentSession()')), '_sessionWrite(', "session.state = 'active'",
+        'confirm, then adopt');
+    before(code(member('async endCurrentSession()')), '_sessionWrite(', 'this._clearClassSession()',
+        'the handle must survive a failed End');
+    before(code(member('async startNewSession()')), '_sessionWrite(', 'this.classSession = session;',
+        'nothing is adopted before the publish is confirmed');
+    before(code(member('async _autoLockExpiredSession()')), '_sessionWrite(', "session.state = 'locked'",
+        'the auto-lock confirms too');
+});
+
+// ---------------------------------------------------------------------------
+// What must NOT have changed.
+// ---------------------------------------------------------------------------
+
+test('case 10: the success paths are exactly what they were', async () => {
+    const { D, localStorage } = await started();
+    await D.lockCurrentSession();
+    assert.equal(D.classSession.state, 'locked');
+    assert.ok(D.classSession.lockedAt);
+    assert.equal(mirror(localStorage).state, 'locked');
+    assert.ok(feed(D).some((m) => /Session LOCKED - submissions disabled/.test(m)));
+    await D.unlockCurrentSession();
+    assert.equal(D.classSession.state, 'active');
+    assert.equal(D.classSession.lockedAt, undefined);
+    assert.ok(feed(D).some((m) => /Session UNLOCKED - submissions enabled/.test(m)));
+    await D.endCurrentSession();
+    assert.equal(D.classSession, null);
+    assert.equal(localStorage.getItem('marsvet-active-session'), null);
+    assert.ok(feed(D).some((m) => /Session ended\. Final submissions recorded\./.test(m)));
+    assert.equal(D.db.ops.filter((o) => o.op === 'update').length, 3, 'one write per control');
+});
+
+test('case 11: with no database the controls still act locally, as before', async () => {
+    // Offline dev / unconfigured deployment: nothing to confirm, nothing to
+    // refuse — the pre-existing local-only behaviour is kept.
+    const { D, win, localStorage } = loadDashboard();
+    seedClassState(win);
+    D.db = null;
+    await D.startNewSession();
+    assert.equal(D.classSession.state, 'active');
+    await D.lockCurrentSession();
+    assert.equal(D.classSession.state, 'locked');
+    assert.equal(mirror(localStorage).state, 'locked');
+    await D.endCurrentSession();
+    assert.equal(D.classSession, null);
+});

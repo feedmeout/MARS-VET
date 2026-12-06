@@ -1,0 +1,314 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Housekeeping and F&amp;B back office — season-end handover</title>
+  <defs>
+    <linearGradient id="hk-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#e8e4d4"/>
+      <stop offset="1" stop-color="#a8a48c"/>
+    </linearGradient>
+    <linearGradient id="hk-shelf" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#6a4a20"/>
+      <stop offset="1" stop-color="#3a2a10"/>
+    </linearGradient>
+    <linearGradient id="hk-window" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#b0c4d8"/>
+      <stop offset="1" stop-color="#6a90c0"/>
+    </linearGradient>
+    <linearGradient id="hk-sky" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#7fa8d8"/>
+      <stop offset="1" stop-color="#d6e6f2"/>
+    </linearGradient>
+    <clipPath id="hk-pane"><rect width="260" height="260"/></clipPath>
+  </defs>
+
+  <!-- Wall -->
+  <rect width="1200" height="620" fill="url(#hk-wall)"/>
+  <!-- Tile floor -->
+  <rect y="620" width="1200" height="180" fill="#7a7866"/>
+  <g stroke="#4a4838" stroke-width="1" opacity="0.6">
+    <line x1="0" y1="680" x2="1200" y2="680"/>
+    <line x1="0" y1="740" x2="1200" y2="740"/>
+    <line x1="160" y1="620" x2="160" y2="800"/>
+    <line x1="360" y1="620" x2="360" y2="800"/>
+    <line x1="560" y1="620" x2="560" y2="800"/>
+    <line x1="760" y1="620" x2="760" y2="800"/>
+    <line x1="960" y1="620" x2="960" y2="800"/>
+  </g>
+
+  <!-- Room plaque -->
+  <g transform="translate(50,30)">
+    <rect width="220" height="40" fill="#1a1d20" stroke="#d8b880" stroke-width="2"/>
+    <text x="110" y="26" font-family="Georgia,serif" font-size="12" fill="#d8b880" text-anchor="middle">HOUSEKEEPING · OPS</text>
+  </g>
+
+  <!-- WINTER MENU BOARD (upper-left, target 360,224) -->
+  <g transform="translate(240,120)">
+    <!-- Chalkboard frame -->
+    <rect width="260" height="200" fill="#3a2a10" stroke="#1a0f06" stroke-width="4"/>
+    <rect x="8" y="8" width="244" height="184" fill="#1a2a1a"/>
+    <!-- Heading in chalk -->
+    <text x="130" y="28" font-family="Georgia,serif" font-size="14" fill="#fefaf0" text-anchor="middle" font-weight="bold">WINTER MENU · DRAFT</text>
+    <text x="130" y="44" font-family="sans-serif" font-size="9" fill="#ccc8a0" text-anchor="middle">Taverna Thalassa — effective 15 Oct</text>
+    <line x1="20" y1="52" x2="240" y2="52" stroke="#8a8a60" stroke-width="0.8" opacity="0.7"/>
+    <!-- Menu items hand-written -->
+    <g font-family="Georgia,serif" font-size="10" fill="#fefaf0">
+      <text x="20" y="70">• Avgolemono soup</text>
+      <text x="20" y="86">• Stifado w/ root veg</text>
+      <text x="20" y="102">• Gemista (winter squash)</text>
+      <text x="20" y="118">• Grilled sea bream</text>
+      <text x="20" y="134">• Loukoumades w/ thyme honey</text>
+    </g>
+    <!-- Pricing column -->
+    <g font-family="Courier New,monospace" font-size="10" fill="#d8eaa8">
+      <text x="200" y="70" text-anchor="end">€ 9</text>
+      <text x="200" y="86" text-anchor="end">€22</text>
+      <text x="200" y="102" text-anchor="end">€16</text>
+      <text x="200" y="118" text-anchor="end">€24</text>
+      <text x="200" y="134" text-anchor="end">€ 7</text>
+    </g>
+    <!-- Awaiting approval stamp -->
+    <g transform="translate(60,150) rotate(-6)">
+      <rect width="140" height="28" fill="none" stroke="#ffcf3a" stroke-width="2.5"/>
+      <text x="70" y="18" font-family="sans-serif" font-size="9.5" fill="#ffcf3a" text-anchor="middle" font-weight="bold" letter-spacing="0.3">PENDING MGT APPROVAL</text>
+    </g>
+    <!-- Chef signature -->
+    <text x="20" y="186" font-family="cursive,Georgia" font-size="10" fill="#fefaf0">chef: K. Petros — 12 Sep</text>
+    <!-- Chalk tray with chalk and eraser -->
+    <rect x="8" y="192" width="244" height="10" fill="#6a4a20" stroke="#2a1808" stroke-width="1"/>
+    <rect x="40" y="194" width="40" height="5" fill="#fefaf0"/>
+    <rect x="150" y="194" width="30" height="6" fill="#d8b880"/>
+  </g>
+
+  <!-- POOL-WINTERIZE NOTE + WINDOW (upper-right) -->
+  <!-- Window — one continuous eye-level view out to the hotel pool deck (sky → deck → pool) -->
+  <g transform="translate(680,60)">
+   <g clip-path="url(#hk-pane)">
+    <!-- sky -->
+    <rect width="260" height="260" fill="url(#hk-sky)"/>
+    <!-- distant poolside cabanas on the far side -->
+    <g>
+      <rect x="34" y="66" width="42" height="20" fill="#d8c9a8"/>
+      <polygon points="29,66 81,66 55,53" fill="#9a7b4a"/>
+      <rect x="188" y="68" width="34" height="18" fill="#d8c9a8"/>
+      <polygon points="183,68 227,68 205,57" fill="#9a7b4a"/>
+    </g>
+    <!-- far hedge / planting strip behind the deck -->
+    <rect x="0" y="86" width="260" height="16" fill="#5f8e4c"/>
+    <path d="M0 88 Q22 76 44 88 T88 88 T132 88 T176 88 T220 88 T264 88 V104 H0 Z" fill="#6fa05a"/>
+    <!-- pool deck -->
+    <rect x="0" y="100" width="260" height="160" fill="#e4d8be"/>
+    <!-- the pool, drawn in eye-level perspective: far edge narrow (top), near edge wide (bottom) -->
+    <polygon points="38,116 198,116 230,204 8,204" fill="#f2ecdd"/>
+    <polygon points="44,120 192,120 220,200 16,200" fill="#2f9fc8"/>
+    <polygon points="44,120 192,120 196,134 40,134" fill="#7fcce4" opacity="0.75"/>
+    <!-- water shimmer -->
+    <g stroke="#def3fb" stroke-width="2.5" opacity="0.7" fill="none">
+      <path d="M30 154 Q74 150 118 154"/>
+      <path d="M22 176 Q70 172 120 176"/>
+    </g>
+    <!-- pool ladder at the near edge -->
+    <g stroke="#eef3f6" stroke-width="3" fill="none">
+      <line x1="40" y1="186" x2="36" y2="202"/>
+      <line x1="56" y1="186" x2="52" y2="202"/>
+      <line x1="38" y1="192" x2="54" y2="192"/>
+    </g>
+    <!-- two sun loungers on the near deck (left, stays clear of the post-it on the right) -->
+    <g>
+      <g>
+        <rect x="14" y="232" width="40" height="6" rx="2" fill="#d9694f"/>
+        <polygon points="14,232 24,222 29,226 19,236" fill="#d9694f"/>
+        <line x1="18" y1="238" x2="18" y2="246" stroke="#9aa0a6" stroke-width="2"/>
+        <line x1="50" y1="238" x2="50" y2="246" stroke="#9aa0a6" stroke-width="2"/>
+      </g>
+      <g>
+        <rect x="68" y="234" width="40" height="6" rx="2" fill="#4f93c4"/>
+        <polygon points="68,234 78,224 83,228 73,238" fill="#4f93c4"/>
+        <line x1="72" y1="240" x2="72" y2="248" stroke="#9aa0a6" stroke-width="2"/>
+        <line x1="104" y1="240" x2="104" y2="248" stroke="#9aa0a6" stroke-width="2"/>
+      </g>
+    </g>
+    <!-- label, top-left, clear of the mullion and the post-it -->
+    <text x="9" y="114" font-family="sans-serif" font-size="10" fill="#0c3a52" font-weight="bold">HOTEL POOL</text>
+   </g>
+    <!-- window mullions + frame over the continuous view -->
+    <line x1="130" y1="0" x2="130" y2="260" stroke="#4a3a20" stroke-width="3"/>
+    <line x1="0" y1="130" x2="260" y2="130" stroke="#4a3a20" stroke-width="3"/>
+    <rect width="260" height="260" fill="none" stroke="#4a3a20" stroke-width="4"/>
+  </g>
+  <!-- Post-it note stuck on window pane near pool view -->
+  <g transform="translate(830,180) rotate(5)">
+    <rect width="134" height="104" fill="#ffcf3a" stroke="#8a5a00" stroke-width="1.2"/>
+    <text x="67" y="18" font-family="sans-serif" font-size="10" fill="#2a2010" text-anchor="middle" font-weight="bold">POOL WINTERIZE</text>
+    <line x1="10" y1="22" x2="124" y2="22" stroke="#8a5a00" stroke-width="0.6"/>
+    <g font-family="sans-serif" font-size="9" fill="#2a2010">
+      <text x="8" y="36">Deadline: 25 Oct</text>
+      <text x="8" y="50">☐ drain filtration</text>
+      <text x="8" y="62">☐ blow out lines</text>
+      <text x="8" y="74">☐ antifreeze skimmers</text>
+      <text x="8" y="86">☐ cover + tarp</text>
+      <text x="8" y="100" font-weight="bold" fill="#a01818">freeze risk Nov!</text>
+    </g>
+  </g>
+
+  <!-- FLAGGED-ROOMS CHECKLIST (center, target 600,280) -->
+  <g transform="translate(460,360)">
+    <rect width="280" height="220" fill="#fefefe" stroke="#6a1818" stroke-width="2.5"/>
+    <rect width="280" height="28" fill="#6a1818"/>
+    <text x="140" y="20" font-family="sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">ROOM STATUS REPORT — 120 rms</text>
+    <!-- Summary banner -->
+    <g transform="translate(12,36)">
+      <rect width="256" height="36" fill="#f4ece0" stroke="#a88858" stroke-width="1"/>
+      <text x="14" y="16" font-family="sans-serif" font-size="9" fill="#333">CLEANED (end-season):</text>
+      <text x="190" y="16" font-family="Courier New,monospace" font-size="12" fill="#1a6018" font-weight="bold">85 rooms</text>
+      <text x="14" y="30" font-family="sans-serif" font-size="9" fill="#333">FLAGGED — need attention:</text>
+      <text x="190" y="30" font-family="Courier New,monospace" font-size="12" fill="#c03020" font-weight="bold">18 rooms</text>
+    </g>
+    <!-- Flagged rows (the checklist) -->
+    <g font-family="Courier New,monospace" font-size="9" fill="#2a1010">
+      <text x="14" y="92" font-weight="bold">ROOM  ISSUE                     PRIORITY</text>
+      <line x1="12" y1="96" x2="268" y2="96" stroke="#aaa"/>
+    </g>
+    <g font-family="Courier New,monospace" font-size="9" fill="#2a2010">
+      <text x="14" y="110">412   water damage bath ceiling   HIGH</text>
+      <text x="14" y="124">318   safe audit follow-up        HIGH</text>
+      <text x="14" y="138">207   HVAC rattle at set 22 °C     med</text>
+      <text x="14" y="152">501   balcony door seal             med</text>
+      <text x="14" y="166">613   minibar door alignment        low</text>
+      <text x="14" y="180">… +13 more listed overleaf        —</text>
+    </g>
+    <!-- Checkbox column -->
+    <g fill="none" stroke="#2a2010" stroke-width="1">
+      <rect x="250" y="102" width="12" height="12"/>
+      <rect x="250" y="116" width="12" height="12"/>
+      <rect x="250" y="130" width="12" height="12"/>
+      <rect x="250" y="144" width="12" height="12"/>
+      <rect x="250" y="158" width="12" height="12"/>
+    </g>
+    <!-- Stamp -->
+    <g transform="translate(56,188) rotate(-5)">
+      <rect width="168" height="22" fill="none" stroke="#c03020" stroke-width="2"/>
+      <text x="84" y="16" font-family="sans-serif" font-size="11" fill="#c03020" text-anchor="middle" font-weight="bold">PRIORITIZE BEFORE OCT EVENT</text>
+    </g>
+  </g>
+
+  <!-- SUPPLIER CONTRACT BINDERS on shelf (lower-left, target 336,440) -->
+  <g transform="translate(140,545)">
+    <!-- Shelf unit -->
+    <rect width="420" height="170" fill="url(#hk-shelf)" stroke="#1a0f06" stroke-width="3"/>
+    <rect x="0" y="0" width="420" height="8" fill="#8a6a30"/>
+    <rect x="0" y="78" width="420" height="4" fill="#5a3a18"/>
+    <!-- Binders row -->
+    <g>
+      <!-- Each binder has a coloured spine -->
+      <g transform="translate(20,10)">
+        <rect width="34" height="64" fill="#4a78b8" stroke="#1a1d20" stroke-width="1.5"/>
+        <rect y="10" width="34" height="12" fill="#fefefe"/>
+        <text x="17" y="20" font-family="sans-serif" font-size="8" fill="#1a1408" text-anchor="middle" font-weight="bold">LAUNDRY</text>
+        <text x="17" y="44" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">30 Nov</text>
+      </g>
+      <g transform="translate(60,10)">
+        <rect width="34" height="64" fill="#b84040" stroke="#1a1d20" stroke-width="1.5"/>
+        <rect y="10" width="34" height="12" fill="#fefefe"/>
+        <text x="17" y="20" font-family="sans-serif" font-size="8.5" fill="#1a1408" text-anchor="middle" font-weight="bold">MEAT</text>
+        <text x="17" y="44" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">RENEW</text>
+      </g>
+      <g transform="translate(100,10)">
+        <rect width="34" height="64" fill="#389858" stroke="#1a1d20" stroke-width="1.5"/>
+        <rect y="10" width="34" height="12" fill="#fefefe"/>
+        <text x="17" y="20" font-family="sans-serif" font-size="8" fill="#1a1408" text-anchor="middle" font-weight="bold">PRODUCE</text>
+        <text x="17" y="44" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">15 Oct</text>
+      </g>
+      <g transform="translate(140,10)">
+        <rect width="34" height="64" fill="#a06818" stroke="#1a1d20" stroke-width="1.5"/>
+        <rect y="10" width="34" height="12" fill="#fefefe"/>
+        <text x="17" y="20" font-family="sans-serif" font-size="8.5" fill="#1a1408" text-anchor="middle" font-weight="bold">WINE</text>
+        <text x="17" y="44" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">RENEW</text>
+      </g>
+      <g transform="translate(180,10)">
+        <rect width="34" height="64" fill="#5e2c94" stroke="#1a1d20" stroke-width="1.5"/>
+        <rect y="10" width="34" height="12" fill="#fefefe"/>
+        <text x="17" y="20" font-family="sans-serif" font-size="8.5" fill="#1a1408" text-anchor="middle" font-weight="bold">CLEAN</text>
+        <text x="17" y="44" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">31 Oct</text>
+      </g>
+      <g transform="translate(220,10)">
+        <rect width="34" height="64" fill="#1a78a0" stroke="#1a1d20" stroke-width="1.5"/>
+        <rect y="10" width="34" height="12" fill="#fefefe"/>
+        <text x="17" y="20" font-family="sans-serif" font-size="8.5" fill="#1a1408" text-anchor="middle" font-weight="bold">HVAC</text>
+        <text x="17" y="44" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">RENEW</text>
+      </g>
+    </g>
+    <!-- Pending stickers -->
+    <g transform="translate(280,16) rotate(-4)">
+      <rect width="110" height="50" fill="#ffcf3a" stroke="#8a5a00" stroke-width="1"/>
+      <text x="55" y="14" font-family="sans-serif" font-size="9" fill="#2a2010" text-anchor="middle" font-weight="bold">CONTRACT RENEWALS</text>
+      <text x="55" y="27" font-family="sans-serif" font-size="9" fill="#6a1818" text-anchor="middle" font-weight="bold">3 PENDING</text>
+      <text x="55" y="38" font-family="sans-serif" font-size="8" fill="#2a2010" text-anchor="middle">off-season volumes</text>
+      <text x="55" y="47" font-family="sans-serif" font-size="8" fill="#2a2010" text-anchor="middle">renegotiate before Oct</text>
+    </g>
+    <!-- Shelf 2 - more binders -->
+    <g transform="translate(20,88)">
+      <rect width="380" height="70" fill="#2a1808"/>
+      <g font-family="sans-serif" font-size="9" fill="#e2c894" font-weight="bold">
+        <text x="10" y="20">SUPPLIER CONTRACT FILES · season 2025/26</text>
+      </g>
+      <!-- Lined archive boxes -->
+      <g>
+        <rect x="10" y="28" width="80" height="36" fill="#8a6a40" stroke="#2a1808" stroke-width="1"/>
+        <text x="50" y="43" font-family="sans-serif" font-size="9" fill="#fefefe" text-anchor="middle" font-weight="bold">2024 ARCHIVE</text>
+        <text x="50" y="57" font-family="sans-serif" font-size="8.5" fill="#fefefe" text-anchor="middle">closed</text>
+        <rect x="100" y="28" width="80" height="36" fill="#8a6a40" stroke="#2a1808" stroke-width="1"/>
+        <text x="140" y="43" font-family="sans-serif" font-size="9" fill="#fefefe" text-anchor="middle" font-weight="bold">2025 ACTIVE</text>
+        <text x="140" y="57" font-family="sans-serif" font-size="8.5" fill="#fefefe" text-anchor="middle">see above</text>
+        <rect x="190" y="28" width="80" height="36" fill="#a88858" stroke="#2a1808" stroke-width="1"/>
+        <text x="230" y="43" font-family="sans-serif" font-size="9" fill="#241c0e" text-anchor="middle" font-weight="bold">2026 DRAFTS</text>
+        <text x="230" y="57" font-family="sans-serif" font-size="8.5" fill="#241c0e" text-anchor="middle">winter terms</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Housekeeping cart (decor, lower right) -->
+  <g transform="translate(920,620)">
+    <rect width="220" height="100" fill="#d8d4c4" stroke="#4a4838" stroke-width="2" rx="4"/>
+    <!-- stacked folded towels -->
+    <rect x="10" y="10" width="80" height="40" fill="#cfcaba" stroke="#8a8470"/>
+    <g>
+      <rect x="14" y="16" width="72" height="9" rx="2" fill="#fefefe" stroke="#d0ccbc" stroke-width="0.6"/>
+      <rect x="14" y="26" width="72" height="9" rx="2" fill="#f2efe6" stroke="#d0ccbc" stroke-width="0.6"/>
+      <rect x="14" y="36" width="72" height="9" rx="2" fill="#fbfaf4" stroke="#d0ccbc" stroke-width="0.6"/>
+      <path d="M50 16V45M14 20.5H86M14 30.5H86" stroke="#dcd8c8" stroke-width="0.5"/>
+    </g>
+    <!-- amenity bottles + soap bars -->
+    <rect x="100" y="10" width="50" height="40" fill="#e8e2cc" stroke="#8a8470"/>
+    <g transform="translate(104,20)"><rect x="2" width="3" height="3" fill="#888"/><rect width="7" height="18" rx="2" fill="#7aa0c0"/><rect y="7" width="7" height="5" fill="#fff" opacity="0.8"/></g>
+    <g transform="translate(114,20)"><rect x="2" width="3" height="3" fill="#888"/><rect width="7" height="18" rx="2" fill="#c89a6a"/><rect y="7" width="7" height="5" fill="#fff" opacity="0.8"/></g>
+    <g transform="translate(124,22)"><rect x="2" width="3" height="3" fill="#888"/><rect width="7" height="16" rx="2" fill="#a0c090"/><rect y="6" width="7" height="5" fill="#fff" opacity="0.8"/></g>
+    <rect x="135" y="26" width="11" height="6" rx="1.5" fill="#e8dcc8" stroke="#cabfa8" stroke-width="0.5"/>
+    <rect x="134" y="33" width="12" height="6" rx="1.5" fill="#f0e4d8" stroke="#cabfa8" stroke-width="0.5"/>
+    <!-- folded linens -->
+    <rect x="160" y="10" width="50" height="40" fill="#cdd6c0" stroke="#8a8470"/>
+    <g>
+      <rect x="164" y="16" width="42" height="9" rx="2" fill="#e8efe0" stroke="#bcc6b0" stroke-width="0.6"/>
+      <rect x="164" y="26" width="42" height="9" rx="2" fill="#dde7d4" stroke="#bcc6b0" stroke-width="0.6"/>
+      <rect x="164" y="36" width="42" height="9" rx="2" fill="#e8efe0" stroke="#bcc6b0" stroke-width="0.6"/>
+      <path d="M185 16V45" stroke="#c8d2bc" stroke-width="0.5"/>
+    </g>
+    <rect x="10" y="56" width="200" height="30" fill="#8a8470" opacity="0.6"/>
+    <text x="110" y="74" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">HOUSEKEEPING · CART 03</text>
+    <!-- Wheels -->
+    <circle cx="30" cy="100" r="10" fill="#2a2d30" stroke="#1a1d20" stroke-width="1.5"/>
+    <circle cx="190" cy="100" r="10" fill="#2a2d30" stroke="#1a1d20" stroke-width="1.5"/>
+  </g>
+
+  <!-- Clipboard with date (lower center floor edge, decor) -->
+  <g transform="translate(760,680) rotate(-10)">
+    <rect width="110" height="80" fill="#fefefe" stroke="#6a4a20" stroke-width="1.5"/>
+    <rect width="110" height="8" fill="#8a6a40"/>
+    <text x="55" y="23" font-family="sans-serif" font-size="9" fill="#241c0e" text-anchor="middle" font-weight="bold">DAILY CHECK · 14 Sep</text>
+    <g stroke="#bbb" stroke-width="0.6">
+      <line x1="8" y1="32" x2="102" y2="32"/>
+      <line x1="8" y1="42" x2="102" y2="42"/>
+      <line x1="8" y1="52" x2="102" y2="52"/>
+      <line x1="8" y1="62" x2="102" y2="62"/>
+      <line x1="8" y1="72" x2="102" y2="72"/>
+    </g>
+  </g>
+</svg>

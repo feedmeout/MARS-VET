@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 260" width="180" height="260">
+  <!-- MARS object pool: home battery (the charge bars glow) -->
+  <defs>
+    <linearGradient id="hb-case" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5dde2"/></linearGradient>
+    <radialGradient id="hb-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#5fd36a" stop-opacity="0.7"/><stop offset="0.45" stop-color="#5fd36a" stop-opacity="0.25"/><stop offset="1" stop-color="#5fd36a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="90" cy="252" rx="66" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="42" y="236" width="96" height="12" rx="4" fill="#59656e" stroke="#2c3740" stroke-width="2"/>
+  <rect x="30" y="12" width="120" height="228" rx="20" fill="url(#hb-case)" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="70" y="26" width="40" height="22" rx="4" fill="none" stroke="#3d4a54" stroke-width="3"/><rect x="110" y="32" width="5" height="10" rx="1" fill="#3d4a54"/>
+  <path d="M92 28L82 38H90L86 46L98 35H90L94 28Z" fill="#3fae5a"/>
+  <rect x="70" y="58" width="40" height="166" rx="8" fill="#2c3740" stroke="#2c3740" stroke-width="2"/>
+  <g class="mv-part"><circle cx="90" cy="141" r="70" fill="url(#hb-glow)"/><rect x="78" y="196" width="24" height="20" rx="4" fill="#4fc46a" stroke="#2c8a45" stroke-width="1.5"/><rect x="78" y="168" width="24" height="20" rx="4" fill="#4fc46a" stroke="#2c8a45" stroke-width="1.5"/><rect x="78" y="140" width="24" height="20" rx="4" fill="#4fc46a" stroke="#2c8a45" stroke-width="1.5"/><rect x="78" y="112" width="24" height="20" rx="4" fill="#4fc46a" stroke="#2c8a45" stroke-width="1.5"/><rect x="78" y="84" width="24" height="20" rx="4" fill="#4fc46a" stroke="#2c8a45" stroke-width="1.5"/></g>
+  <path d="M42 30V220" stroke="#ffffff" stroke-width="6" opacity="0.8" stroke-linecap="round"/>
+</svg>

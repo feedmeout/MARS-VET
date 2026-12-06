@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Festival prep desk — Aegean Flavours coordination briefing</title>
+  <defs>
+    <linearGradient id="fp-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f4eed8"/>
+      <stop offset="1" stop-color="#c8b480"/>
+    </linearGradient>
+    <pattern id="fp-wood" width="400" height="50" patternUnits="userSpaceOnUse">
+      <rect width="400" height="50" fill="#6a4a20"/>
+      <path d="M0 20 Q100 18 200 22 T400 20" stroke="#3a2010" stroke-width="0.8" fill="none" opacity="0.7"/>
+      <path d="M0 36 Q100 38 200 34 T400 36" stroke="#3a2010" stroke-width="0.8" fill="none" opacity="0.7"/>
+    </pattern>
+  </defs>
+
+  <!-- Desk surface filling full scene (as if top-down/festival desk) -->
+  <rect width="1200" height="800" fill="url(#fp-wood)"/>
+
+  <!-- Decorative desk mat -->
+  <rect x="60" y="60" width="1080" height="680" fill="#e8d8a8" opacity="0.35"/>
+
+  <!-- Festival banner strip (header) -->
+  <g transform="translate(380,20)">
+    <rect width="440" height="40" fill="#1a6018" stroke="#0a3010" stroke-width="2"/>
+    <text x="220" y="18" font-family="Georgia,serif" font-size="14" fill="#ffd040" text-anchor="middle" font-weight="bold">AEGEAN FLAVOURS · CULINARY FESTIVAL</text>
+    <text x="220" y="34" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle">prep desk · 3 weeks out · multi-stakeholder</text>
+  </g>
+
+  <!-- INSURANCE LIABILITY DOCUMENT (upper-left, target 336,224) -->
+  <g transform="translate(200,100) rotate(-3)">
+    <rect width="260" height="200" fill="#fefefe" stroke="#1a1d20" stroke-width="2"/>
+    <rect width="260" height="26" fill="#1a1d20"/>
+    <text x="130" y="18" font-family="sans-serif" font-size="11" fill="#ffd040" text-anchor="middle" font-weight="bold">EVENT INSURANCE CERTIFICATE</text>
+    <!-- Seal / policy number -->
+    <g transform="translate(194,34)">
+      <circle cx="24" cy="24" r="24" fill="#fff0c0" stroke="#8a5a00" stroke-width="1.5"/>
+      <circle cx="24" cy="24" r="17" fill="none" stroke="#8a5a00" stroke-width="1"/>
+      <text x="24" y="21" font-family="Georgia,serif" font-size="9" fill="#8a5a00" text-anchor="middle" font-weight="bold">AEGEAN</text>
+      <text x="24" y="33" font-family="Georgia,serif" font-size="9" fill="#8a5a00" text-anchor="middle" font-weight="bold">UNDRW</text>
+    </g>
+    <g font-family="sans-serif" font-size="9" fill="#2a2d30">
+      <text x="12" y="46" font-weight="bold">Insured:</text>
+      <text x="62" y="46">Aegean Seasons Hotel</text>
+      <text x="12" y="62" font-weight="bold">Event:</text>
+      <text x="62" y="62">Aegean Flavours (21–28 Oct)</text>
+      <text x="12" y="78" font-weight="bold">Policy:</text>
+      <text x="62" y="78">POL-2025-EV-0471</text>
+    </g>
+    <line x1="12" y1="86" x2="248" y2="86" stroke="#888"/>
+    <!-- COVERAGE BLOCK -->
+    <g font-family="sans-serif" font-size="9" fill="#2a2d30">
+      <text x="12" y="102" font-weight="bold">COVERAGE</text>
+    </g>
+    <g font-family="sans-serif" font-size="9" fill="#1a6018">
+      <text x="12" y="116">✓ indoor banquet &amp; gala</text>
+      <text x="12" y="128">✓ live music &amp; PA (indoor)</text>
+      <text x="12" y="140">✓ hotel kitchen prep</text>
+    </g>
+    <!-- EXCLUSION HIGHLIGHT -->
+    <rect x="8" y="146" width="244" height="38" fill="#ffd8d0" stroke="#c03020" stroke-width="1.5"/>
+    <g font-family="sans-serif" font-size="9" fill="#6a1818" font-weight="bold">
+      <text x="14" y="160">✗ OUTDOOR OPEN FLAME — EXCLUDED</text>
+    </g>
+    <g font-family="sans-serif" font-size="9" fill="#2a1010">
+      <text x="14" y="173">pool-terrace cooking stations</text>
+      <text x="14" y="183">require LIABILITY RIDER</text>
+    </g>
+    <!-- Rider call-out -->
+    <g transform="translate(130,158) rotate(6)">
+      <rect width="116" height="32" fill="#ffcf3a" stroke="#8a5a00" stroke-width="1"/>
+      <text x="58" y="14" font-family="sans-serif" font-size="9" fill="#2a2010" text-anchor="middle" font-weight="bold">RIDER € 2,800</text>
+      <text x="58" y="26" font-family="sans-serif" font-size="9" fill="#6a1818" text-anchor="middle" font-weight="bold">5 business days</text>
+    </g>
+  </g>
+
+  <!-- FESTIVAL MASTER SCHEDULE (center, target 600,224) -->
+  <g transform="translate(460,100) rotate(2)">
+    <rect width="320" height="230" fill="#fefefe" stroke="#2a4060" stroke-width="2"/>
+    <rect width="320" height="28" fill="#2a4060"/>
+    <text x="160" y="20" font-family="sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">MASTER SCHEDULE — 21–28 OCT</text>
+    <!-- Row header -->
+    <g font-family="sans-serif" font-size="9" fill="#2a2d30">
+      <text x="12" y="46" font-weight="bold">DAY / EVENT</text>
+      <text x="160" y="46" font-weight="bold">VENUE</text>
+      <text x="250" y="46" font-weight="bold">STAFF</text>
+      <line x1="10" y1="50" x2="312" y2="50" stroke="#888"/>
+    </g>
+    <g font-family="sans-serif" font-size="9" fill="#2a2d30">
+      <text x="12" y="66">Tue 21 · welcome reception</text>
+      <text x="160" y="66">Rooftop bar</text>
+      <text x="250" y="66">14</text>
+      <text x="12" y="82">Wed 22 · cooking demos 12×</text>
+      <text x="160" y="82" fill="#c03020" font-weight="bold">Pool terrace</text>
+      <text x="250" y="82" fill="#c03020" font-weight="bold">28</text>
+      <text x="12" y="98">Thu 23 · wine tastings</text>
+      <text x="160" y="98">Terrace + music</text>
+      <text x="250" y="98">12</text>
+      <text x="12" y="114">Sat 25 · gala dinner 200 pax</text>
+      <text x="160" y="114" fill="#c03020" font-weight="bold">Ballroom</text>
+      <text x="250" y="114" fill="#c03020" font-weight="bold">42</text>
+    </g>
+    <!-- Conflict annotations with red arrows -->
+    <g stroke="#c03020" stroke-width="1.5" fill="none">
+      <path d="M60 86 Q90 120 140 130" stroke-dasharray="4 2"/>
+      <path d="M160 118 Q200 140 230 155" stroke-dasharray="4 2"/>
+    </g>
+    <!-- Conflict box -->
+    <g transform="translate(14,130)">
+      <rect width="294" height="44" fill="#ffd8d0" stroke="#c03020" stroke-width="1.5"/>
+      <text x="8" y="14" font-family="sans-serif" font-size="9" fill="#6a1818" font-weight="bold">⚠ UNRESOLVED OVERLAPS</text>
+      <g font-family="sans-serif" font-size="9" fill="#2a1010">
+        <text x="8" y="27">• kitchen: demos OR hotel meals — not both</text>
+        <text x="8" y="39">• rooftop reception ↔ terrace setup AM</text>
+      </g>
+    </g>
+    <!-- Post-it over top-right -->
+    <g transform="translate(230,178) rotate(-5)">
+      <rect width="80" height="44" fill="#ffcf3a" stroke="#8a5a00" stroke-width="0.8"/>
+      <text x="40" y="14" font-family="sans-serif" font-size="9" fill="#2a2010" text-anchor="middle" font-weight="bold">URGENT</text>
+      <text x="40" y="27" font-family="sans-serif" font-size="9" fill="#2a2010" text-anchor="middle">Fontaine call</text>
+      <text x="40" y="39" font-family="sans-serif" font-size="9" fill="#2a2010" text-anchor="middle">reply by 16:00</text>
+    </g>
+    <text x="12" y="194" font-family="sans-serif" font-size="9" fill="#666">Ms. Fontaine (ICAN) · 3 wk prep · 4 major events</text>
+  </g>
+
+  <!-- CHEF DIETARY SHEET (middle-left, target 360,336) -->
+  <g transform="translate(200,380) rotate(-5)">
+    <rect width="260" height="200" fill="#fff6e0" stroke="#8a5a00" stroke-width="2"/>
+    <rect width="260" height="24" fill="#8a5a00"/>
+    <text x="130" y="18" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">VISITING CHEF REQUIREMENTS</text>
+    <!-- Rows -->
+    <g font-family="sans-serif" font-size="9" fill="#2a2010">
+      <!-- Chef 1 -->
+      <g transform="translate(0,30)">
+        <rect width="260" height="52" fill="#fefaea"/>
+        <circle cx="18" cy="26" r="12" fill="#1a6018"/>
+        <text x="18" y="30" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">H</text>
+        <text x="38" y="18" font-weight="bold">Chef Karim (Morocco)</text>
+        <text x="38" y="32" fill="#1a6018" font-weight="bold">HALAL preparation required</text>
+        <text x="38" y="44" fill="#666">no cross-contamination w/ pork/alcohol</text>
+      </g>
+      <!-- Chef 2 -->
+      <g transform="translate(0,82)">
+        <rect width="260" height="52" fill="#fff6e0"/>
+        <circle cx="18" cy="26" r="12" fill="#70a030"/>
+        <text x="18" y="30" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">V</text>
+        <text x="38" y="18" font-weight="bold">Chef Priya (India)</text>
+        <text x="38" y="32" fill="#4a6010" font-weight="bold">STRICT VEGETARIAN</text>
+        <text x="38" y="44" fill="#666">separate board/knife set; no stock</text>
+      </g>
+      <!-- Chef 3 -->
+      <g transform="translate(0,134)">
+        <rect width="260" height="52" fill="#ffece0"/>
+        <circle cx="18" cy="26" r="12" fill="#c03020"/>
+        <text x="18" y="30" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">!</text>
+        <text x="38" y="18" font-weight="bold">Chef Yamada (Japan)</text>
+        <text x="38" y="32" fill="#c03020" font-weight="bold">SEVERE SHELLFISH ALLERGY</text>
+        <text x="38" y="44" fill="#666">zone must be shellfish-free · EpiPen</text>
+      </g>
+    </g>
+    <!-- Warning header stamp -->
+    <g transform="translate(80,186) rotate(-3)">
+      <rect width="168" height="16" fill="#c03020"/>
+      <text x="84" y="12" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">SAFETY+DIPLOMATIC INCIDENT RISK</text>
+    </g>
+  </g>
+
+  <!-- KITCHEN CAPACITY DIAGRAM (right-center, target 744,304) -->
+  <g transform="translate(640,380) rotate(4)">
+    <rect width="300" height="180" fill="#fefefe" stroke="#2a2d30" stroke-width="2"/>
+    <rect width="300" height="24" fill="#2a2d30"/>
+    <text x="150" y="17" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">KITCHEN LAYOUT · CAPACITY</text>
+    <!-- Kitchen plan -->
+    <g transform="translate(8,32)">
+      <rect width="284" height="128" fill="#f0edd8" stroke="#555" stroke-width="1"/>
+      <!-- Stove block -->
+      <rect x="10" y="10" width="70" height="30" fill="#c0c0c8" stroke="#333" stroke-width="1"/>
+      <text x="45" y="28" font-family="sans-serif" font-size="9" fill="#2a2d30" text-anchor="middle">STOVE x8</text>
+      <!-- Prep island -->
+      <rect x="94" y="10" width="96" height="40" fill="#a8a8a8" stroke="#333"/>
+      <text x="142" y="34" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">PREP ISLAND</text>
+      <!-- Oven wall -->
+      <rect x="200" y="10" width="70" height="40" fill="#3a3a3a" stroke="#333"/>
+      <text x="235" y="34" font-family="sans-serif" font-size="9" fill="#ffcf3a" text-anchor="middle">OVEN BANK</text>
+      <!-- Pass / service -->
+      <rect x="10" y="90" width="260" height="24" fill="#6a5030" stroke="#333"/>
+      <text x="140" y="106" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">PASS · guest meals</text>
+      <!-- Flame icons showing 12 chef stations crowding in -->
+      <g fill="#c03020">
+        <text x="14" y="74" font-family="sans-serif" font-size="14">🔥</text>
+        <text x="34" y="74" font-family="sans-serif" font-size="14">🔥</text>
+        <text x="54" y="74" font-family="sans-serif" font-size="14">🔥</text>
+        <text x="74" y="74" font-family="sans-serif" font-size="14">🔥</text>
+        <text x="94" y="74" font-family="sans-serif" font-size="14">🔥</text>
+        <text x="114" y="74" font-family="sans-serif" font-size="14">🔥</text>
+        <text x="134" y="74" font-family="sans-serif" font-size="14">🔥</text>
+        <text x="154" y="74" font-family="sans-serif" font-size="14">🔥</text>
+        <text x="174" y="74" font-family="sans-serif" font-size="14">🔥</text>
+        <text x="194" y="74" font-family="sans-serif" font-size="14">🔥</text>
+        <text x="214" y="74" font-family="sans-serif" font-size="14">🔥</text>
+        <text x="234" y="74" font-family="sans-serif" font-size="14">🔥</text>
+      </g>
+      <text x="140" y="86" font-family="sans-serif" font-size="9" fill="#c03020" text-anchor="middle" font-weight="bold">12 chef stations demanded</text>
+    </g>
+    <!-- Capacity bar -->
+    <g transform="translate(8,162)">
+      <rect width="284" height="14" fill="#eee" stroke="#888"/>
+      <rect width="284" height="14" fill="#c03020"/>
+      <text x="142" y="11" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">CAPACITY: 100% — either demos OR meals</text>
+    </g>
+  </g>
+
+  <!-- NOISE ORDINANCE PERMIT NOTICE (lower-right, target 780,440) -->
+  <g transform="translate(680,580) rotate(-3)">
+    <rect width="240" height="180" fill="#e8f0fc" stroke="#1a3050" stroke-width="2"/>
+    <rect width="240" height="26" fill="#1a3050"/>
+    <text x="120" y="18" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">MUNICIPAL NOISE ORDINANCE</text>
+    <!-- Official crest -->
+    <g transform="translate(10,32)">
+      <rect width="36" height="36" fill="#1a3050" stroke="#d8b880" stroke-width="1.5"/>
+      <text x="18" y="24" font-family="Georgia,serif" font-size="18" fill="#d8b880" text-anchor="middle">⚖</text>
+    </g>
+    <g font-family="sans-serif" font-size="9" fill="#1a1d20">
+      <text x="54" y="46" font-weight="bold">Municipality of Paros</text>
+      <text x="54" y="58">Ref: DM-2025-NOISE-147</text>
+      <text x="54" y="70">Zone: coastal hospitality</text>
+    </g>
+    <line x1="10" y1="80" x2="230" y2="80" stroke="#1a3050"/>
+    <g font-family="sans-serif" font-size="9" fill="#2a2d30">
+      <text x="10" y="96" font-weight="bold">§ LIVE MUSIC CUT-OFF:</text>
+      <text x="160" y="96" fill="#c03020" font-weight="bold">23:00</text>
+      <text x="10" y="110">Gala band billed: 22:30–00:30</text>
+      <text x="10" y="124" fill="#c03020" font-weight="bold">→ violation 23:01–00:30</text>
+    </g>
+    <rect x="8" y="132" width="224" height="32" fill="#ffd8d0" stroke="#c03020" stroke-width="1"/>
+    <g font-family="sans-serif" font-size="9" fill="#6a1818">
+      <text x="120" y="146" text-anchor="middle" font-weight="bold">EXTENSION PERMIT · NOT APPLIED</text>
+      <text x="120" y="158" text-anchor="middle">10-day lead time · deadline 15 Oct</text>
+    </g>
+    <!-- Denied stamp -->
+    <g transform="translate(130,34) rotate(-12)">
+      <rect width="96" height="22" fill="none" stroke="#c03020" stroke-width="2"/>
+      <text x="48" y="16" font-family="sans-serif" font-size="10" fill="#c03020" text-anchor="middle" font-weight="bold">PENDING</text>
+    </g>
+  </g>
+
+  <!-- Stacked document folders (decor) -->
+  <g transform="translate(80,640)">
+    <ellipse cx="60" cy="100" rx="62" ry="8" fill="#000" opacity="0.25"/>
+    <rect x="6" y="74" width="118" height="22" rx="3" fill="#c75b39" stroke="#8a3a20" stroke-width="1.5"/>
+    <rect x="12" y="54" width="112" height="22" rx="3" fill="#3f6e9a" stroke="#274a6a" stroke-width="1.5"/>
+    <rect x="8" y="34" width="118" height="22" rx="3" fill="#e0b94e" stroke="#9a7d20" stroke-width="1.5"/>
+    <rect x="92" y="28" width="28" height="8" rx="2" fill="#e0b94e" stroke="#9a7d20" stroke-width="1"/>
+  </g>
+
+  <!-- Pen -->
+  <g transform="translate(960,700) rotate(-14)">
+    <rect width="160" height="6" fill="#1a6018"/>
+    <polygon points="160,0 170,3 160,6" fill="#888"/>
+    <rect width="10" height="6" fill="#ffd040"/>
+  </g>
+
+  <!-- Festival invitation (decorative, bottom left) -->
+  <g transform="translate(240,680) rotate(8)">
+    <rect width="180" height="90" fill="#fff6e0" stroke="#8a5a00" stroke-width="1.5"/>
+    <rect width="180" height="18" fill="#1a6018"/>
+    <text x="90" y="13" font-family="Georgia,serif" font-size="10" fill="#ffd040" text-anchor="middle" font-weight="bold">FESTIVAL INVITATION</text>
+    <text x="90" y="34" font-family="Georgia,serif" font-size="9" fill="#2a1810" text-anchor="middle" font-style="italic">Ms. Fontaine · ICAN</text>
+    <text x="90" y="50" font-family="sans-serif" font-size="9" fill="#2a1810" text-anchor="middle">hosts AEGEAN FLAVOURS festival</text>
+    <text x="90" y="63" font-family="sans-serif" font-size="9" fill="#2a1810" text-anchor="middle">21–28 October · Aegean Seasons</text>
+    <text x="90" y="80" font-family="Georgia,serif" font-size="9" fill="#8a5a00" text-anchor="middle">RSVP by 20 Sept</text>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220">
+  <!-- MARS object pool: moon (still) -->
+  <defs>
+    <radialGradient id="mn-disc" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#f4f2ea"/><stop offset="0.6" stop-color="#d3d0c4"/><stop offset="1" stop-color="#9d9a8f"/></radialGradient>
+    <radialGradient id="mn-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fffbe6" stop-opacity="0.7"/><stop offset="0.45" stop-color="#fffbe6" stop-opacity="0.25"/><stop offset="1" stop-color="#fffbe6" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="110" cy="110" r="108" fill="url(#mn-glow)"/>
+  <circle cx="110" cy="110" r="80" fill="url(#mn-disc)" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="84" cy="82" r="16" fill="#b9b5a8" stroke="#8f8b80" stroke-width="2"/><path d="M74.4 74.0A16 16 0 0 1 92.0 70.8" stroke="#ece9df" stroke-width="2" fill="none"/><circle cx="136" cy="70" r="10" fill="#b9b5a8" stroke="#8f8b80" stroke-width="2"/><path d="M130.0 65.0A10 10 0 0 1 141.0 63.0" stroke="#ece9df" stroke-width="2" fill="none"/><circle cx="142" cy="128" r="20" fill="#b9b5a8" stroke="#8f8b80" stroke-width="2"/><path d="M130.0 118.0A20 20 0 0 1 152.0 114.0" stroke="#ece9df" stroke-width="2" fill="none"/><circle cx="86" cy="140" r="11" fill="#b9b5a8" stroke="#8f8b80" stroke-width="2"/><path d="M79.4 134.5A11 11 0 0 1 91.5 132.3" stroke="#ece9df" stroke-width="2" fill="none"/><circle cx="112" cy="104" r="7" fill="#b9b5a8" stroke="#8f8b80" stroke-width="2"/><path d="M107.8 100.5A7 7 0 0 1 115.5 99.1" stroke="#ece9df" stroke-width="2" fill="none"/><circle cx="60" cy="112" r="7" fill="#b9b5a8" stroke="#8f8b80" stroke-width="2"/><path d="M55.8 108.5A7 7 0 0 1 63.5 107.1" stroke="#ece9df" stroke-width="2" fill="none"/>
+  <path d="M140 184A80 80 0 0 0 184 140" stroke="#7d7a70" stroke-width="8" fill="none" opacity="0.35" stroke-linecap="round"/>
+</svg>

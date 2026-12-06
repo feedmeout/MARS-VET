@@ -1,0 +1,255 @@
+/**
+ * Shared-device identity bleed.
+ *
+ * On a shared classroom tablet, student A signs in, joins a team and works a
+ * week. A logs out, B signs in — and B inherits A's team, role, captain flag,
+ * S### pseudonym, completed weeks and drafts, because those keys were written
+ * with no account stamped on them and no path ever cleared them. B's work is
+ * then filed under A's participant id, silently corrupting the dataset.
+ *
+ * The sweep is the easy half. The hard half is what must SURVIVE it: the app's
+ * origin is shared with the teacher hub, and two queues hold data that has not
+ * reached the server yet.
+ *
+ * Run via:  cd tests && npm run test:unit
+ */
+
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = resolve(here, '..', '..');
+
+function makeStorage(seed = {}) {
+    const map = new Map(Object.entries(seed));
+    return {
+        get length() { return map.size; },
+        key(i) { return [...map.keys()][i] ?? null; },
+        getItem(k) { return map.has(k) ? map.get(k) : null; },
+        setItem(k, v) { map.set(String(k), String(v)); },
+        removeItem(k) { map.delete(k); },
+        clear() { map.clear(); },
+        _keys() { return [...map.keys()]; },
+    };
+}
+
+// A's device state, plus everything that must survive a sweep.
+const SEED = () => ({
+    // ---- student A's identity / progress (MUST be cleared) ----
+    'marsvet-team': JSON.stringify({ teamId: 'T001', teamName: 'Rovers', isCaptain: true }),
+    'marsvet-student-id': 'S007',
+    'marsvet-completed-scenarios': JSON.stringify(['week1-hvac-01']),
+    'marsvet-active-scenario': 'week2-hvac-01',
+    'marsvet_research_consent': JSON.stringify({ dataCollection: true }),
+    'marsvet_guest_mode': 'false',
+    'marsvet:findings:week1::recorder': 'A half-written report',
+    'mvet:tapped:week1-hvac-01': '["h1","h2"]',
+    'mars-vet-legacy-key': 'x',
+    'la_sessions': JSON.stringify(['sess_a']),
+    'la_session_sess_a': JSON.stringify({ session: { teamName: 'Rovers' } }),
+    'leaderboard_snapshot_2026W30': '{}',
+    // ---- device preferences (MUST survive) ----
+    'marsvet_language': 'el',
+    'marsvet-font-scale': '1.25',
+    // ---- teacher-hub state on the shared origin (MUST survive) ----
+    'marsvet-classes': '[{"id":"c1"}]',
+    'marsvet-classes-v2': '[{"id":"c1"}]',
+    'marsvet-selected-class': 'c1',
+    'marsvet-current-week': '3',
+    'marsvet-admin': 'true',
+    'marsvet_hub_base_url': 'https://ar-vet.web.app',
+    // ---- shared across every class (MUST survive) ----
+    'marsvet_teams': '[{"id":"T001"},{"id":"T002"}]',
+    'marsvet_pseudonymised_ids': '{"uid-a":"S007"}',
+    // ---- un-flushed, no server copy yet (MUST survive) ----
+    'marsvet-erasure-queue': '[{"uid":"uid-a","status":"pending"}]',
+    // legacy key (no live writer since the fix; the real analytics queue is
+    // marsvet-fb-offline-queue below) — still preserved
+    'marsvet-offline-queue': '[{"op":"write"}]',
+    // Seeded so the MUST_SURVIVE assertion is not vacuous. A key that is
+    // absent from the store passes "must not be null" for the wrong reason.
+    'marsvet_questionnaire_queue': '[{"id":"q_T1_S007_1750000000000","wave":"T1"}]',
+    'marsvet-paper-micro-surveys': '[{"id":"pms_1","speakingAmount":4}]',
+    'marsvet-fb-offline-queue': '[{"collection":"events"}]',
+    // ---- unrelated third-party key (MUST survive) ----
+    'some-other-app-key': 'keep me',
+});
+
+const MUST_CLEAR = [
+    'marsvet-team', 'marsvet-student-id', 'marsvet-completed-scenarios',
+    'marsvet-active-scenario', 'marsvet_research_consent', 'marsvet_guest_mode',
+    'marsvet:findings:week1::recorder', 'mvet:tapped:week1-hvac-01',
+    'mars-vet-legacy-key', 'la_sessions', 'la_session_sess_a',
+    'leaderboard_snapshot_2026W30',
+];
+
+const MUST_SURVIVE = [
+    'marsvet_language', 'marsvet-font-scale',
+    'marsvet-classes', 'marsvet-classes-v2', 'marsvet-selected-class',
+    'marsvet-current-week', 'marsvet-admin', 'marsvet_hub_base_url',
+    'marsvet_teams', 'marsvet_pseudonymised_ids',
+    'marsvet-erasure-queue', 'marsvet-offline-queue',
+    // Research data that exists NOWHERE ELSE until it flushes, and all
+    // three were being swept. The questionnaire queue holds a wave submitted
+    // on dropped wifi (S-FLCAS / WTC / cognitive load — the study's primary
+    // outcome measures); the paper key IS the record for a micro-survey answer
+    // by its own module's account; the fb queue holds analytics events not yet
+    // written. A shared classroom tablet is exactly where dropped wifi and a
+    // student handover coincide, so the old sweep deleted the previous occupant's
+    // response — silently, because the queue write itself had succeeded and
+    // they were shown the done card.
+    //
+    // Note the underscore on the first: it is caught by the `marsvet_` arm of
+    // shouldRemove, not the `marsvet-` arm, so both arms are covered here.
+    'marsvet_questionnaire_queue',
+    'marsvet-paper-micro-surveys',
+    'marsvet-fb-offline-queue',
+    'some-other-app-key',
+];
+
+// Load firebase-config.js against stubs and hand back its globals + storage.
+function loadConfig(seed = SEED()) {
+    const localStorage = makeStorage(seed);
+    const sessionStorage = makeStorage();
+    const win = {};
+    const ctx = {
+        window: win, localStorage, sessionStorage,
+        document: { write() {}, currentScript: null },
+        console: { log() {}, warn() {}, error() {} },
+        navigator: { onLine: true },
+        location: { href: 'https://ar-vet.web.app/student-login.html', hostname: 'ar-vet.web.app' },
+    };
+    vm.createContext(ctx);
+    vm.runInContext(readFileSync(resolve(repo, 'ar-app/firebase-config.js'), 'utf8'), ctx);
+    return { win, localStorage };
+}
+
+test('the sweep clears the signed-in student\'s identity and progress', () => {
+    const { win, localStorage } = loadConfig();
+    assert.equal(typeof win.MARSVET_clearStudentState, 'function');
+    win.MARSVET_clearStudentState();
+    for (const k of MUST_CLEAR) {
+        assert.equal(localStorage.getItem(k), null, `${k} must be cleared`);
+    }
+});
+
+test('the sweep preserves device prefs, teacher-hub state and shared stores', () => {
+    const { win, localStorage } = loadConfig();
+    win.MARSVET_clearStudentState();
+    for (const k of MUST_SURVIVE) {
+        assert.notEqual(localStorage.getItem(k), null,
+            `${k} must survive — sweeping it breaks another user or loses data`);
+    }
+    // Specifically: a STUDENT logging out must not wipe the TEACHER's classes.
+    assert.equal(localStorage.getItem('marsvet-classes'), '[{"id":"c1"}]');
+    // And must not destroy the shared research-id mapping.
+    assert.equal(localStorage.getItem('marsvet_pseudonymised_ids'), '{"uid-a":"S007"}');
+    // And must not drop a PENDING GDPR erasure request.
+    assert.equal(localStorage.getItem('marsvet-erasure-queue'), '[{"uid":"uid-a","status":"pending"}]');
+});
+
+test('a caller can re-add keys to the preserve list', () => {
+    const { win, localStorage } = loadConfig();
+    win.MARSVET_clearStudentState({ preserve: ['marsvet_research_consent', 'marsvet_guest_mode'] });
+    assert.notEqual(localStorage.getItem('marsvet_research_consent'), null,
+        'consent must be preservable — withdrawal keeps it on purpose');
+    assert.equal(localStorage.getItem('marsvet-team'), null, 'the team must still be cleared');
+});
+
+test('signing in as a DIFFERENT student clears the previous one\'s team and pseudonym', () => {
+    const { win, localStorage } = loadConfig();
+    // A owns the device.
+    assert.equal(win.MARSVET_claimDeviceFor({ uid: 'uid-a', isAnonymous: false }), false);
+    assert.equal(localStorage.getItem('marsvet-owner-uid'), 'uid-a');
+
+    // B signs in on the same tablet.
+    const switched = win.MARSVET_claimDeviceFor({ uid: 'uid-b', isAnonymous: false });
+    assert.equal(switched, true, 'a uid change must be detected');
+    assert.equal(localStorage.getItem('marsvet-team'), null, 'B must not inherit A\'s team');
+    assert.equal(localStorage.getItem('marsvet-student-id'), null, 'B must not inherit A\'s S### pseudonym');
+    assert.equal(localStorage.getItem('marsvet-completed-scenarios'), null, 'B must not inherit A\'s progress');
+    assert.equal(localStorage.getItem('marsvet:findings:week1::recorder'), null, 'B must not inherit A\'s draft');
+    assert.equal(localStorage.getItem('marsvet-owner-uid'), 'uid-b', 'B now owns the device');
+    // B must be asked to consent rather than inherit A's decision.
+    assert.equal(localStorage.getItem('marsvet_research_consent'), null,
+        'a different student must see the consent screen');
+});
+
+test('regression: the SAME student returning keeps their team and progress', () => {
+    const { win, localStorage } = loadConfig();
+    win.MARSVET_claimDeviceFor({ uid: 'uid-a', isAnonymous: false });
+    const switched = win.MARSVET_claimDeviceFor({ uid: 'uid-a', isAnonymous: false });
+    assert.equal(switched, false, 'the same uid is not a switch');
+    assert.notEqual(localStorage.getItem('marsvet-team'), null, 'a returning student keeps their team');
+    assert.equal(localStorage.getItem('marsvet-student-id'), 'S007', 'and their pseudonym');
+    assert.notEqual(localStorage.getItem('marsvet-completed-scenarios'), null, 'and their completed weeks');
+});
+
+test('the anonymous boot session never claims the device or triggers a sweep', () => {
+    // _ensureAuth() signs in anonymously during boot. Treating that uid as an
+    // owner would wipe a signed-in student mid-session.
+    const { win, localStorage } = loadConfig();
+    win.MARSVET_claimDeviceFor({ uid: 'uid-a', isAnonymous: false });
+    const switched = win.MARSVET_claimDeviceFor({ uid: 'anon-xyz', isAnonymous: true });
+    assert.equal(switched, false, 'an anonymous session is not a user switch');
+    assert.equal(localStorage.getItem('marsvet-owner-uid'), 'uid-a', 'ownership must not move to the anon uid');
+    assert.notEqual(localStorage.getItem('marsvet-team'), null, 'the signed-in student keeps their team');
+});
+
+test('a null / uid-less auth tick is a no-op', () => {
+    const { win, localStorage } = loadConfig();
+    win.MARSVET_claimDeviceFor({ uid: 'uid-a', isAnonymous: false });
+    assert.equal(win.MARSVET_claimDeviceFor(null), false);
+    assert.equal(win.MARSVET_claimDeviceFor(undefined), false);
+    assert.equal(win.MARSVET_claimDeviceFor({ isAnonymous: false }), false);
+    assert.notEqual(localStorage.getItem('marsvet-team'), null, 'no tick may clear a live session');
+});
+
+test('every student-facing exit path sweeps device state', () => {
+    const login = readFileSync(resolve(repo, 'ar-app/student-login.html'), 'utf8');
+    const index = readFileSync(resolve(repo, 'ar-app/index.html'), 'utf8');
+
+    // In-app "Log out".
+    assert.match(index, /MARSVET_clearStudentState\(\)/,
+        'index.html logoutStudent must sweep');
+    // Login-page logout, and the guest switch (an A -> guest-B handover).
+    const sweeps = login.match(/MARSVET_clearStudentState\(\)/g) || [];
+    assert.ok(sweeps.length >= 2, 'student-login.html must sweep on logout AND on continueAsGuest');
+    // Sign-in paths claim the device: the Welcome screen and the persisted
+    // session that skips it.
+    const claims = login.match(/MARSVET_claimDeviceFor\(/g) || [];
+    assert.ok(claims.length >= 2, 'goToApp and the auth observer must both claim the device');
+
+    // The guest sweep must run BEFORE the entry flags are written, or it
+    // clears the flags it just set and dead-ends the guest.
+    const guestBody = login.slice(login.indexOf('async function continueAsGuest'));
+    const sweepAt = guestBody.indexOf('MARSVET_clearStudentState');
+    const flagAt = guestBody.indexOf("sessionStorage.setItem('isGuest'");
+    assert.ok(sweepAt > -1 && flagAt > -1 && sweepAt < flagAt,
+        'continueAsGuest must sweep before setting isGuest/marsvet-entered');
+});
+
+test('the consent-withdrawal sweep in app.js stays separate', () => {
+    // Withdrawal is the OPPOSITE policy — it must preserve the consent record
+    // so the student is not re-prompted after opting out. Same sweep shape,
+    // different preserve set, which is why it stays separate.
+    //
+    // Asserts the PROPERTY, not the exact literal: the test used to pin the whole
+    // `new Set([...])` line, which made it fail when the fix legitimately added
+    // marsvet-erasure-queue to the same set. What matters is that the consent
+    // and guest keys survive and the withdrawal sweep is still its own.
+    const app = readFileSync(resolve(repo, 'ar-app/app.js'), 'utf8');
+    const m = app.match(/const preserve = new Set\(\[([^\]]*)\]\);/);
+    assert.ok(m, 'the withdrawal path must still build its own preserve set');
+    assert.ok(m[1].includes('this.STORAGE_KEY'),
+        'the withdrawal sweep must keep the consent record');
+    assert.ok(m[1].includes('this.GUEST_MODE_KEY'),
+        'the withdrawal sweep must keep the guest-mode flag');
+    assert.ok(!app.includes('MARSVET_clearStudentState(') ||
+              app.indexOf('const preserve = new Set([') !== -1,
+        'withdrawal must not be routed through the device-handover sweep');
+});

@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <!-- MARS scene library: scene 2, chemistry bench (normal) -->
+  <defs>
+    <linearGradient id="k-chrome" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7f8a91"/>
+      <stop offset="0.35" stop-color="#eef2f4"/>
+      <stop offset="0.65" stop-color="#b3bcc2"/>
+      <stop offset="1" stop-color="#6f7a81"/>
+    </linearGradient>
+    <linearGradient id="k-chrome-v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef2f4"/>
+      <stop offset="0.5" stop-color="#b3bcc2"/>
+      <stop offset="1" stop-color="#6f7a81"/>
+    </linearGradient>
+    <linearGradient id="k-glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9f0f7" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#9fcbd9" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="k-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc4e4"/>
+      <stop offset="1" stop-color="#3f8fb8"/>
+    </linearGradient>
+    <linearGradient id="k-ao" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2731" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#1b2731" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="k-pool" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fffaf0" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#fffaf0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="k-vignette" cx="0.5" cy="0.45" r="0.72">
+      <stop offset="0.62" stop-color="#16212a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#16212a" stop-opacity="0.30"/>
+    </radialGradient>
+    <radialGradient id="k-glow-red" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff4a3d" stop-opacity="0.9"/>
+      <stop offset="0.45" stop-color="#ff4a3d" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="k-glow-green" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5fe08f" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#5fe08f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="k-glow-amber" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffc23d" stop-opacity="0.85"/>
+      <stop offset="0.45" stop-color="#ffc23d" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ffc23d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="k-glow-white" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="k-fume" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#d4e06a" stop-opacity="0.85"/>
+      <stop offset="0.7" stop-color="#c9d65e" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#c9d65e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="k-smoke" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6b7178" stop-opacity="0.8"/>
+      <stop offset="0.7" stop-color="#7d838a" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#7d838a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="k-puddle" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5fb0d6" stop-opacity="0.85"/>
+      <stop offset="0.8" stop-color="#5fb0d6" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#5fb0d6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="k-redcyl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a51f18"/>
+      <stop offset="0.35" stop-color="#e3483c"/>
+      <stop offset="1" stop-color="#8f1913"/>
+    </linearGradient>
+    <linearGradient id="cb-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f4c56"/>
+      <stop offset="1" stop-color="#56646e"/>
+    </linearGradient>
+    <linearGradient id="cb-oak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e4d5b7"/>
+      <stop offset="1" stop-color="#d2bf9b"/>
+    </linearGradient>
+    <linearGradient id="cb-amber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6e3a14"/>
+      <stop offset="0.35" stop-color="#b8702f"/>
+      <stop offset="1" stop-color="#5f3110"/>
+    </linearGradient>
+    <linearGradient id="cb-clear" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b9d3dc"/>
+      <stop offset="0.35" stop-color="#eef7fa"/>
+      <stop offset="1" stop-color="#a9c4ce"/>
+    </linearGradient>
+    <linearGradient id="cb-white" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9dee1"/>
+      <stop offset="0.35" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c9d0d4"/>
+    </linearGradient>
+    <linearGradient id="cb-balance" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3f5f6"/>
+      <stop offset="1" stop-color="#c7ced2"/>
+    </linearGradient>
+    <linearGradient id="cb-liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fc0e6"/>
+      <stop offset="1" stop-color="#2f86b8"/>
+    </linearGradient>
+    <linearGradient id="cb-rainbow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d7263d"/>
+      <stop offset="0.2" stop-color="#f79a3a"/>
+      <stop offset="0.38" stop-color="#f2df4c"/>
+      <stop offset="0.55" stop-color="#5fbf6f"/>
+      <stop offset="0.75" stop-color="#3a8fc4"/>
+      <stop offset="1" stop-color="#6a3a9e"/>
+    </linearGradient>
+    <linearGradient id="cb-flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe0ff" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#7fb6ff" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="cb-wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c99a63"/>
+      <stop offset="1" stop-color="#a87843"/>
+    </linearGradient>
+  </defs>
+  <!-- ROOM -->
+  <linearGradient id="k-wall1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdd8df"/><stop offset="1" stop-color="#e2e9ed"/></linearGradient><rect x="0" y="0" width="1200" height="600" fill="url(#k-wall1)"/>
+  <ellipse cx="590" cy="26" rx="330" ry="380" fill="url(#k-pool)"/>
+  <ellipse cx="970" cy="26" rx="300" ry="360" fill="url(#k-pool)"/>
+  <linearGradient id="k-tiles2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6eeeb"/><stop offset="1" stop-color="#cbd9d5"/></linearGradient><rect x="0" y="330" width="1200" height="270" fill="url(#k-tiles2)"/>
+  <path d="M0 330.0H1200M0 368.0H1200M0 406.0H1200M0 444.0H1200M0 482.0H1200M0 520.0H1200M0 558.0H1200M0 596.0H1200M0.0 330V600M50.0 330V600M100.0 330V600M150.0 330V600M200.0 330V600M250.0 330V600M300.0 330V600M350.0 330V600M400.0 330V600M450.0 330V600M500.0 330V600M550.0 330V600M600.0 330V600M650.0 330V600M700.0 330V600M750.0 330V600M800.0 330V600M850.0 330V600M900.0 330V600M950.0 330V600M1000.0 330V600M1050.0 330V600M1100.0 330V600M1150.0 330V600M1200.0 330V600" stroke="#b5c5c1" stroke-width="1.5" fill="none"/>
+  <rect y="325" width="1200" height="7" fill="#b3c1c7"/>
+  <rect y="586" width="1200" height="15" fill="#7b8992"/>
+  <linearGradient id="k-floor3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93a0a9"/><stop offset="1" stop-color="#5b6872"/></linearGradient><rect x="0" y="600" width="1200" height="200" fill="url(#k-floor3)"/>
+  <path d="M-500 600L-1129 800M-400 600L-971 800M-300 600L-814 800M-200 600L-657 800M-100 600L-500 800M0 600L-343 800M100 600L-186 800M200 600L-29 800M300 600L129 800M400 600L286 800M500 600L443 800M600 600L600 800M700 600L757 800M800 600L914 800M900 600L1071 800M1000 600L1229 800M1100 600L1386 800M1200 600L1543 800M1300 600L1700 800M1400 600L1857 800M1500 600L2014 800M1600 600L2171 800M1700 600L2329 800M0 617H1200M0 639H1200M0 669H1200M0 708H1200M0 760H1200" stroke="#4a5761" stroke-opacity="0.35" stroke-width="1.5" fill="none"/>
+  <rect y="600" width="1200" height="22" fill="url(#k-ao)"/>
+  <rect width="1200" height="24" fill="#c5cfd5"/>
+  <rect y="24" width="1200" height="3" fill="#a7b4bc"/>
+  <rect x="500" y="17" width="180" height="8" rx="2" fill="#fffbec"/>
+  <rect x="880" y="17" width="180" height="8" rx="2" fill="#fffbec"/>
+  <!-- OBJECT: pH COLOUR CHART (wall) and pH STRIPS pack (bench) -->
+  <g id="ph-strips">
+  <rect x="77" y="117" width="262" height="178" rx="6" fill="#1d2a33" opacity="0.14"/>
+    <rect x="70" y="108" width="262" height="178" rx="6" fill="#fbfaf5" stroke="#2c3740" stroke-width="3"/>
+    <rect x="82" y="120" width="238" height="12" rx="4" fill="#35536f"/>
+      <rect x="92" y="150" width="28" height="30" rx="3" fill="#d7263d"/>
+      <rect x="125" y="150" width="28" height="30" rx="3" fill="#e8483b"/>
+      <rect x="158" y="150" width="28" height="30" rx="3" fill="#f26b38"/>
+      <rect x="191" y="150" width="28" height="30" rx="3" fill="#f79a3a"/>
+      <rect x="224" y="150" width="28" height="30" rx="3" fill="#f8c13a"/>
+      <rect x="257" y="150" width="28" height="30" rx="3" fill="#f2df4c"/>
+      <rect x="290" y="150" width="28" height="30" rx="3" fill="#c3dd4f"/>
+      <rect x="92" y="190" width="28" height="30" rx="3" fill="#7cc96a"/>
+      <rect x="125" y="190" width="28" height="30" rx="3" fill="#3fb27f"/>
+      <rect x="158" y="190" width="28" height="30" rx="3" fill="#3aa8a3"/>
+      <rect x="191" y="190" width="28" height="30" rx="3" fill="#3a8fc4"/>
+      <rect x="224" y="190" width="28" height="30" rx="3" fill="#3a6dc4"/>
+      <rect x="257" y="190" width="28" height="30" rx="3" fill="#4b4fb0"/>
+      <rect x="290" y="190" width="28" height="30" rx="3" fill="#6a3a9e"/>
+    <rect x="92" y="244" width="220" height="22" rx="4" fill="#fbfaf3" stroke="#9aa3a7" stroke-width="2"/>
+    <rect x="94" y="246" width="40" height="18" rx="3" fill="#7cc96a"/>
+  </g>
+  <!-- OBJECT: GOGGLES SIGN (wall) -->
+  <g id="goggles-sign">
+  <rect x="431" y="125" width="92" height="92" rx="46" fill="#1d2a33" opacity="0.14"/>
+  <g transform="translate(420,112) scale(1.3143)"><circle cx="35" cy="35" r="34" fill="#1f5fae" stroke="#123b6d" stroke-width="2"/><path d="M12 28 Q12 22 18 22 H52 Q58 22 58 28 V40 Q58 47 51 47 H42 Q38 47 35 41 Q32 47 28 47 H19 Q12 47 12 40 Z" fill="#fff"/><path d="M18 30 H52" stroke="#1f5fae" stroke-width="3"/></g>
+  </g>
+  <!-- OBJECT: REAGENT BOTTLES on a wall shelf, coloured labels, hazard diamonds -->
+  <g id="reagent-bottles">
+  <rect x="703" y="261" width="400" height="12" rx="2" fill="#1d2a33" opacity="0.14"/>
+    <path d="M736 264 V292 L760 264 Z" fill="#8a6a45" stroke="#2c3740" stroke-width="2"/>
+    <path d="M1056 264 V292 L1032 264 Z" fill="#8a6a45" stroke="#2c3740" stroke-width="2"/>
+    <rect x="696" y="252" width="400" height="13" rx="2" fill="url(#cb-wood)" stroke="#2c3740" stroke-width="2"/>
+        <rect x="737.0" y="106" width="28.1" height="22" rx="3" fill="#262b30"/><path d="M737.0 126 Q712 130 712 148 V246 Q712 252 718 252 H784 Q790 252 790 246 V148 Q790 130 765.0 126 Z" fill="url(#cb-amber)" stroke="#2c3740" stroke-width="2.5"/><rect x="719" y="170.1" width="64" height="64.0" rx="3" fill="#fbfaf3" stroke="#9aa3a7" stroke-width="1.5"/><rect x="719" y="170.1" width="64" height="14.1" rx="3" fill="#d62828"/><path d="M751.0 189.48 L770.0 208.48 L751.0 227.48 L732.0 208.48 Z" fill="#ffffff" stroke="#d62828" stroke-width="3.5" stroke-linejoin="round"/><path d="M751.0 197.48 C757.0 204.48 759.0 209.48 756.0 214.48 C754.0 217.48 747.0 217.48 745.0 214.48 C743.0 209.48 747.0 206.48 748.0 202.48 C750.0 205.48 751.0 206.48 751.0 197.48 Z" fill="#1d2125"/><rect x="743.0" y="217.48" width="16" height="2.5" fill="#1d2125"/><path d="M720 154 V242" stroke="#ffffff" stroke-width="4" opacity="0.35" stroke-linecap="round"/>
+    <rect x="835.0" y="116" width="25.9" height="22" rx="3" fill="#262b30"/><path d="M835.0 136 Q812 140 812 158 V246 Q812 252 818 252 H878 Q884 252 884 246 V158 Q884 140 861.0 136 Z" fill="url(#cb-clear)" stroke="#2c3740" stroke-width="2.5"/><rect x="816" y="174" width="64" height="72" rx="4" fill="#4fa3d9" opacity="0.55"/><rect x="819" y="176.5" width="58" height="59.0" rx="3" fill="#fbfaf3" stroke="#9aa3a7" stroke-width="1.5"/><rect x="819" y="176.5" width="58" height="13.0" rx="3" fill="#3a6dc4"/><path d="M848.0 192.88 L867.0 211.88 L848.0 230.88 L829.0 211.88 Z" fill="#ffffff" stroke="#d62828" stroke-width="3.5" stroke-linejoin="round"/><rect x="845.5" y="200.88" width="5" height="14" rx="2" fill="#1d2125"/><circle cx="848.0" cy="219.88" r="2.8" fill="#1d2125"/><path d="M820 164 V242" stroke="#ffffff" stroke-width="4" opacity="0.35" stroke-linecap="round"/>
+    <rect x="931.0" y="106" width="28.1" height="22" rx="3" fill="#262b30"/><path d="M931.0 126 Q906 130 906 148 V246 Q906 252 912 252 H978 Q984 252 984 246 V148 Q984 130 959.0 126 Z" fill="url(#cb-amber)" stroke="#2c3740" stroke-width="2.5"/><rect x="913" y="170.1" width="64" height="64.0" rx="3" fill="#fbfaf3" stroke="#9aa3a7" stroke-width="1.5"/><rect x="913" y="170.1" width="64" height="14.1" rx="3" fill="#2f9e5f"/><path d="M945.0 189.48 L964.0 208.48 L945.0 227.48 L926.0 208.48 Z" fill="#ffffff" stroke="#d62828" stroke-width="3.5" stroke-linejoin="round"/><path d="M938.0 198.48 q-3 5 0 6 q3 -1 0 -6 Z M950.0 198.48 q-3 5 0 6 q3 -1 0 -6 Z" fill="#1d2125"/><rect x="934.0" y="210.48" width="9" height="4" fill="#1d2125"/><path d="M946.0 209.48 h9 v5 h-9 z M948.0 214.48 l-2 4 h8 l-2 -4 z" fill="#1d2125"/><path d="M914 154 V242" stroke="#ffffff" stroke-width="4" opacity="0.35" stroke-linecap="round"/>
+    <rect x="1028.4" y="118" width="25.2" height="22" rx="3" fill="#3a6dc4"/><path d="M1028.4 138 Q1006 142 1006 160 V246 Q1006 252 1012 252 H1070 Q1076 252 1076 246 V160 Q1076 142 1053.6 138 Z" fill="url(#cb-white)" stroke="#2c3740" stroke-width="2.5"/><rect x="1013" y="177.8" width="56" height="58.0" rx="3" fill="#fbfaf3" stroke="#9aa3a7" stroke-width="1.5"/><rect x="1013" y="177.8" width="56" height="12.8" rx="3" fill="#f2b81d"/><path d="M1041.0 193.56 L1060.0 212.56 L1041.0 231.56 L1022.0 212.56 Z" fill="#ffffff" stroke="#d62828" stroke-width="3.5" stroke-linejoin="round"/><circle cx="1041.0" cy="218.56" r="6" fill="none" stroke="#1d2125" stroke-width="2.6"/><path d="M1041.0 200.56 C1046.0 205.56 1047.0 209.56 1044.0 212.56 H1038.0 C1035.0 209.56 1037.0 205.56 1040.0 203.56 Z" fill="#1d2125"/><path d="M1014 166 V242" stroke="#ffffff" stroke-width="4" opacity="0.35" stroke-linecap="round"/>
+  </g>
+  <!-- BENCH: dark worktop along the wall, oak cabinets -->
+  <g id="bench">
+    <rect x="-10" y="520" width="1220" height="222" fill="url(#cb-oak)" stroke="#2c3740" stroke-width="2.5"/>
+    <rect x="14" y="530" width="222" height="52" rx="3" fill="#e6d9be" stroke="#a7936e" stroke-width="2"/>
+    <rect x="100" y="551" width="50" height="8" rx="4" fill="#6b5d45"/>
+    <rect x="14" y="590" width="222" height="140" rx="3" fill="#e6d9be" stroke="#a7936e" stroke-width="2"/>
+    <rect x="214" y="616" width="8" height="44" rx="4" fill="#6b5d45"/>
+    <rect x="252" y="530" width="222" height="52" rx="3" fill="#e6d9be" stroke="#a7936e" stroke-width="2"/>
+    <rect x="338" y="551" width="50" height="8" rx="4" fill="#6b5d45"/>
+    <rect x="252" y="590" width="222" height="140" rx="3" fill="#e6d9be" stroke="#a7936e" stroke-width="2"/>
+    <rect x="452" y="616" width="8" height="44" rx="4" fill="#6b5d45"/>
+    <rect x="490" y="530" width="222" height="52" rx="3" fill="#e6d9be" stroke="#a7936e" stroke-width="2"/>
+    <rect x="576" y="551" width="50" height="8" rx="4" fill="#6b5d45"/>
+    <rect x="490" y="590" width="222" height="140" rx="3" fill="#e6d9be" stroke="#a7936e" stroke-width="2"/>
+    <rect x="690" y="616" width="8" height="44" rx="4" fill="#6b5d45"/>
+    <rect x="728" y="530" width="222" height="52" rx="3" fill="#e6d9be" stroke="#a7936e" stroke-width="2"/>
+    <rect x="814" y="551" width="50" height="8" rx="4" fill="#6b5d45"/>
+    <rect x="728" y="590" width="222" height="140" rx="3" fill="#e6d9be" stroke="#a7936e" stroke-width="2"/>
+    <rect x="928" y="616" width="8" height="44" rx="4" fill="#6b5d45"/>
+    <rect x="966" y="530" width="222" height="52" rx="3" fill="#e6d9be" stroke="#a7936e" stroke-width="2"/>
+    <rect x="1052" y="551" width="50" height="8" rx="4" fill="#6b5d45"/>
+    <rect x="966" y="590" width="222" height="140" rx="3" fill="#e6d9be" stroke="#a7936e" stroke-width="2"/>
+    <rect x="1166" y="616" width="8" height="44" rx="4" fill="#6b5d45"/>
+    <rect x="-10" y="740" width="1220" height="14" fill="#2f3b44"/>
+    <rect y="754" width="1200" height="20" fill="url(#k-ao)"/>
+    <rect x="-10" y="455" width="1220" height="46" fill="url(#cb-top)" stroke="#2c3740" stroke-width="2.5"/>
+    <rect x="-10" y="459" width="1220" height="5" fill="#ffffff" opacity="0.06"/>
+    <rect x="-10" y="500" width="1220" height="21" fill="#2e3a43" stroke="#2c3740" stroke-width="2"/>
+  </g>
+  <!-- pH STRIPS pack on the bench (goes with the chart) -->
+  <g id="ph-strips-pack">
+  <ellipse cx="146" cy="489" rx="62" ry="5" fill="#13202a" opacity="0.3"/>
+      <g transform="rotate(-8 116 432)"><rect x="112" y="392" width="9" height="46" rx="2" fill="#fbfaf3" stroke="#9aa3a7" stroke-width="1.2"/><rect x="113" y="393" width="7" height="11" rx="1.5" fill="#f79a3a"/></g>
+      <g transform="rotate(4 130 426)"><rect x="126" y="386" width="9" height="46" rx="2" fill="#fbfaf3" stroke="#9aa3a7" stroke-width="1.2"/><rect x="127" y="387" width="7" height="11" rx="1.5" fill="#7cc96a"/></g>
+      <g transform="rotate(-3 144 430)"><rect x="140" y="390" width="9" height="46" rx="2" fill="#fbfaf3" stroke="#9aa3a7" stroke-width="1.2"/><rect x="141" y="391" width="7" height="11" rx="1.5" fill="#3a8fc4"/></g>
+      <g transform="rotate(7 158 434)"><rect x="154" y="394" width="9" height="46" rx="2" fill="#fbfaf3" stroke="#9aa3a7" stroke-width="1.2"/><rect x="155" y="395" width="7" height="11" rx="1.5" fill="#f2df4c"/></g>
+    <rect x="96" y="418" width="100" height="70" rx="5" fill="#fbfaf5" stroke="#2c3740" stroke-width="2.5"/>
+    <rect x="96" y="436" width="100" height="18" fill="url(#cb-rainbow)"/>
+    <rect x="96" y="418" width="100" height="70" rx="5" fill="none" stroke="#2c3740" stroke-width="2.5"/>
+    <g transform="rotate(-6 236 486)"><rect x="206" y="481" width="58" height="8" rx="2" fill="#fbfaf3" stroke="#9aa3a7" stroke-width="1.2"/><rect x="207" y="482" width="13" height="6" rx="1.5" fill="#d7263d"/></g>
+  </g>
+  <!-- OBJECT: BUNSEN BURNER on a heat-proof mat, lit -->
+  <g id="bunsen-burner">
+    <rect x="250" y="440" width="22" height="22" rx="3" fill="url(#k-chrome)" stroke="#5b656b" stroke-width="1.5"/>
+    <rect x="246" y="426" width="30" height="10" rx="5" fill="#f4c20d" stroke="#8f7105" stroke-width="2"/>
+    <path d="M261 458 C262 480 290 486 318 478 C332 474 338 470 344 468" stroke="#b9562a" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M261 458 C262 480 290 486 318 478 C332 474 338 470 344 468" stroke="#e8793c" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M300 477 L452 477 L462 495 L290 495 Z" fill="#59656e" stroke="#2c3740" stroke-width="2"/>
+    <path d="M306 480 L446 480 L452 491 L300 491 Z" fill="#6b7780"/>
+    <rect x="340" y="462" width="22" height="10" rx="2" fill="#7d888e"/>
+    <path d="M352 470 C352 462 360 458 376 458 C392 458 400 462 400 470 L404 484 H348 Z" fill="#47525a" stroke="#2c353c" stroke-width="2"/>
+    <rect x="367" y="338" width="18" height="122" fill="url(#k-chrome)" stroke="#5b656b" stroke-width="1.5"/>
+    <rect x="363" y="420" width="26" height="18" rx="3" fill="#7d888e" stroke="#5b656b" stroke-width="1.5"/>
+    <rect x="370" y="424" width="12" height="10" rx="2" fill="#2a3035"/>
+    <rect x="364" y="332" width="24" height="9" rx="2" fill="#8f999f" stroke="#5b656b" stroke-width="1.5"/>
+    <path d="M376 230 C392 262 400 290 394 314 C390 328 384 332 376 332 C368 332 362 328 358 314 C352 290 360 262 376 230 Z" fill="url(#cb-flame)"/>
+    <path d="M376 274 C386 294 389 310 384 322 C381 329 378 330 376 330 C374 330 371 329 368 322 C363 310 366 294 376 274 Z" fill="#3f78e0" opacity="0.85"/>
+    <path d="M376 300 C380 310 381 318 378 324 C377 327 375 327 374 324 C371 318 372 310 376 300 Z" fill="#bfe4ff"/>
+  </g>
+  <!-- OBJECT: TEST-TUBE RACK with six indicator colours -->
+  <g id="test-tube-rack">
+  <ellipse cx="800" cy="489" rx="104" ry="6" fill="#13202a" opacity="0.32"/>
+    <rect x="708" y="362" width="12" height="122" rx="2" fill="url(#cb-wood)" stroke="#2c3740" stroke-width="2"/>
+    <rect x="880" y="362" width="12" height="122" rx="2" fill="url(#cb-wood)" stroke="#2c3740" stroke-width="2"/>
+    <rect x="714" y="440" width="172" height="12" rx="2" fill="#b98a55" stroke="#2c3740" stroke-width="2"/>
+    <path d="M725 330 V438 A9 9 0 0 0 743 438 V330" fill="url(#k-glass)" stroke="#4f6f7c" stroke-width="2.2"/><path d="M726.5 396 V438 A7.5 7.5 0 0 0 741.5 438 V396 Z" fill="#e0533f"/><path d="M730 336 V430" stroke="#ffffff" stroke-width="2.5" opacity="0.7" stroke-linecap="round"/><ellipse cx="734" cy="330" rx="10" ry="3" fill="#e3f2f7" stroke="#4f6f7c" stroke-width="2"/>
+    <path d="M752 330 V438 A9 9 0 0 0 770 438 V330" fill="url(#k-glass)" stroke="#4f6f7c" stroke-width="2.2"/><path d="M753.5 396 V438 A7.5 7.5 0 0 0 768.5 438 V396 Z" fill="#f4a23d"/><path d="M757 336 V430" stroke="#ffffff" stroke-width="2.5" opacity="0.7" stroke-linecap="round"/><ellipse cx="761" cy="330" rx="10" ry="3" fill="#e3f2f7" stroke="#4f6f7c" stroke-width="2"/>
+    <path d="M779 330 V438 A9 9 0 0 0 797 438 V330" fill="url(#k-glass)" stroke="#4f6f7c" stroke-width="2.2"/><path d="M780.5 396 V438 A7.5 7.5 0 0 0 795.5 438 V396 Z" fill="#f2df4c"/><path d="M784 336 V430" stroke="#ffffff" stroke-width="2.5" opacity="0.7" stroke-linecap="round"/><ellipse cx="788" cy="330" rx="10" ry="3" fill="#e3f2f7" stroke="#4f6f7c" stroke-width="2"/>
+    <path d="M806 330 V438 A9 9 0 0 0 824 438 V330" fill="url(#k-glass)" stroke="#4f6f7c" stroke-width="2.2"/><path d="M807.5 396 V438 A7.5 7.5 0 0 0 822.5 438 V396 Z" fill="#6cc36f"/><path d="M811 336 V430" stroke="#ffffff" stroke-width="2.5" opacity="0.7" stroke-linecap="round"/><ellipse cx="815" cy="330" rx="10" ry="3" fill="#e3f2f7" stroke="#4f6f7c" stroke-width="2"/>
+    <path d="M833 330 V438 A9 9 0 0 0 851 438 V330" fill="url(#k-glass)" stroke="#4f6f7c" stroke-width="2.2"/><path d="M834.5 396 V438 A7.5 7.5 0 0 0 849.5 438 V396 Z" fill="#4fa3d9"/><path d="M838 336 V430" stroke="#ffffff" stroke-width="2.5" opacity="0.7" stroke-linecap="round"/><ellipse cx="842" cy="330" rx="10" ry="3" fill="#e3f2f7" stroke="#4f6f7c" stroke-width="2"/>
+    <path d="M860 330 V438 A9 9 0 0 0 878 438 V330" fill="url(#k-glass)" stroke="#4f6f7c" stroke-width="2.2"/><path d="M861.5 396 V438 A7.5 7.5 0 0 0 876.5 438 V396 Z" fill="#8f63c9"/><path d="M865 336 V430" stroke="#ffffff" stroke-width="2.5" opacity="0.7" stroke-linecap="round"/><ellipse cx="869" cy="330" rx="10" ry="3" fill="#e3f2f7" stroke="#4f6f7c" stroke-width="2"/>
+    <rect x="700" y="476" width="200" height="12" rx="3" fill="url(#cb-wood)" stroke="#2c3740" stroke-width="2"/>
+    <rect x="708" y="364" width="184" height="16" rx="3" fill="url(#cb-wood)" stroke="#2c3740" stroke-width="2"/>
+  </g>
+  <!-- OBJECT: ELECTRONIC BALANCE with a weighing boat -->
+  <g id="balance">
+  <ellipse cx="1042" cy="491" rx="104" ry="6" fill="#13202a" opacity="0.32"/>
+    <rect x="952" y="484" width="16" height="8" rx="2" fill="#2f3b44"/>
+    <rect x="1116" y="484" width="16" height="8" rx="2" fill="#2f3b44"/>
+    <rect x="1034" y="404" width="16" height="30" fill="#8f999f" stroke="#5b656b" stroke-width="1.5"/>
+    <path d="M944 438 Q944 430 952 430 H1132 Q1140 430 1140 438 V478 Q1140 486 1132 486 H952 Q944 486 944 478 Z" fill="url(#cb-balance)" stroke="#2c3740" stroke-width="2.5"/>
+    <rect x="964" y="446" width="84" height="28" rx="4" fill="#26332c" stroke="#161d19" stroke-width="2"/>
+    <rect x="968" y="450" width="76" height="20" rx="2" fill="#2f4a3a"/>
+    <rect x="1064" y="452" width="20" height="14" rx="4" fill="#3a6dc4"/>
+    <rect x="1092" y="452" width="20" height="14" rx="4" fill="#d9dee1" stroke="#9aa3a7" stroke-width="1.5"/>
+    <ellipse cx="1042" cy="404" rx="76" ry="13" fill="url(#k-chrome)" stroke="#5b656b" stroke-width="2"/>
+    <path d="M1010 398 L1074 398 L1066 384 L1018 384 Z" fill="#f6f7f8" stroke="#9aa3a7" stroke-width="1.5"/>
+    <path d="M1026 390 Q1042 376 1058 390 Z" fill="#ffffff" stroke="#c9d0d4" stroke-width="1"/>
+  </g>
+  <!-- OBJECT: CONICAL FLASK with blue solution -->
+  <g id="conical-flask">
+  <ellipse cx="580" cy="487" rx="84" ry="6" fill="#13202a" opacity="0.32"/>
+    <path d="M542.6 398 L617.4 398 L654 470 Q656 482 644 482 H516 Q504 482 506 470 Z" fill="url(#cb-liquid)"/>
+    <path d="M545.6 399 H614.4" stroke="#bfe8f8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M566 304 L566 352 L506 470 Q504 484 518 484 H642 Q656 484 654 470 L594 352 L594 304 Z" fill="url(#k-glass)" stroke="#4f6f7c" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="559" y="294" width="42" height="12" rx="4" fill="#e3f2f7" stroke="#4f6f7c" stroke-width="3"/>
+    <path d="M572 312 L572 352 L524 448" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.75"/>
+    <path d="M585 378 H599" stroke="#4f6f7c" stroke-width="2" stroke-linecap="round"/><path d="M600 408 H614" stroke="#4f6f7c" stroke-width="2" stroke-linecap="round"/><path d="M616 438 H630" stroke="#4f6f7c" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <rect width="1200" height="800" fill="url(#k-vignette)"/>
+</svg>

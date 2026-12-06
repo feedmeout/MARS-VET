@@ -1,0 +1,222 @@
+name: Tests
+
+# Runs on every PR + every push to main.
+#
+# Jobs:
+#   0. unit — node --test suites, copy lint, adversarial grading agreement
+#      and build-scenarios --check. Runs on every PR and push; the only job
+#      that gates a PR without the `full-ci` label.
+#   1. firestore-rules — unit tests against firestore.rules using the
+#      Firebase emulator. Catches rule regressions before merge.
+#   2. e2e-smoke — Playwright smoke tests, always against a local static
+#      server serving ar-app/ with the Firebase apiKey neutered (the
+#      job hard-fails if the neuter misses), on main pushes and PRs
+#      alike. The deployed URL is audited separately by
+#      tests/audit-deployment-drift.mjs, not by the e2e-smoke job.
+
+on:
+  # If runs start dying at runner allocation (~5-12 s "failure" with no
+  # steps), the Actions-minutes cap has been hit: comment out the
+  # pull_request + push blocks and validate locally until minutes return.
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Cancel older test runs for the same ref so we don't burn minutes
+# on stale commits.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+# Tests read the repository; nothing here writes to GitHub.
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: tests/package-lock.json
+
+      # The unit layer needs no emulator or browser, but three suites parse
+      # the workflow files with js-yaml, so `npm ci` is required — it also
+      # keeps the cache warm and matches the other jobs.
+      - name: Install test deps
+        working-directory: tests
+        run: npm ci
+
+      - name: Run unit tests (DOM-escaping / XSS regression)
+        working-directory: tests
+        run: npm run test:unit
+
+      - name: Lint user-facing copy (backend names / dev-speak / hype)
+        working-directory: tests
+        run: npm run test:copy
+
+      # Guards the teacher-facing grading mirror: adversarial-mirror and
+      # adversarial-grade-agreement are self-contained Node scripts (no
+      # emulator, no browser) that fail if a change to answer-key.js or
+      # cases-framework.js makes the mirror's tick disagree with the
+      # auto-grade.
+      - name: Adversarial grading agreement (mirror vs auto-grade)
+        working-directory: tests
+        run: npm run test:adversarial
+
+      # Cheap data-sync gate (runs from the repo root, not tests/) so it
+      # keeps gating every PR without spending Playwright-sized minutes.
+      - name: Verify scenarios-data split files are up to date
+        run: node scripts/build-scenarios.mjs --check
+
+  firestore-rules:
+    # Firestore rules change rarely and the emulator + Java setup isn't free.
+    # Run on merges to main, on demand, or on a PR labelled `full-ci`.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'push' ||
+      contains(github.event.pull_request.labels.*.name, 'full-ci')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: tests/package-lock.json
+
+      # The Firebase emulator needs Java to run the Firestore service.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install test deps
+        working-directory: tests
+        run: npm ci
+
+      - name: Run Firestore rules tests
+        working-directory: tests
+        run: npm run test:rules
+
+  e2e-smoke:
+    # The Playwright suite is by far the biggest Actions-minutes consumer.
+    # Run it on merges to main, on demand, or on a PR labelled `full-ci`;
+    # otherwise rely on local runs. (chromium only in CI — see the test step.)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'push' ||
+      contains(github.event.pull_request.labels.*.name, 'full-ci')
+    # Pinned rather than ubuntu-latest: Playwright 1.59 cannot install
+    # browsers on ubuntu 26.04 ("Playwright does not support chromium on
+    # ubuntu26.04-x64"), and a failed Tests run blocks the deploy. Move the
+    # runner image together with Playwright.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: tests/package-lock.json
+
+      - name: Install test deps
+        working-directory: tests
+        run: npm ci
+
+      # --with-deps installs system packages from Ubuntu's mirrors, which
+      # occasionally return errors. The 300 s timeout keeps a stuck mirror
+      # from holding up the job, and if the packages cannot be fetched the
+      # browser is installed alone: the runner image ships Google Chrome, so
+      # the libraries Chromium needs are already there and only Playwright's
+      # extra fonts are missing (no test compares screenshots). A missing
+      # library would fail the browser launch in the test step.
+      - name: Install Playwright browsers
+        working-directory: tests
+        run: |
+          timeout 300 npx playwright install --with-deps chromium || {
+            echo "::warning::System packages could not be installed; installing the browser alone."
+            npx playwright install chromium
+          }
+
+      # Serve the ar-app/ directory locally so PR tests don't depend on
+      # a deployed preview channel (which lands asynchronously via
+      # firebase-preview.yml).
+      #
+      # version.json is gitignored (every real deploy regenerates it via the
+      # hosting predeploy hook), so a raw checkout 404s the update-banner poll
+      # and the "no console errors" smoke gate trips on the browser's
+      # network-error line. bump-version generates it the way a deploy does.
+      #
+      # ALLOW_STALE_DEPLOY: bump-version refuses to stamp a checkout that is
+      # behind origin/main, to stop stale local deploys rolling production
+      # back. Here the checkout is a PR merge preview (never equal to
+      # origin/main) and the stamp only feeds the job's local server, so the
+      # guard does not apply.
+      - name: Start local static server
+        env:
+          ALLOW_STALE_DEPLOY: '1'
+        run: |
+          node scripts/bump-version.mjs
+          # Neuter the Firebase config in the served copy. The pages ship the
+          # real project credentials, and spec files that do not stub the SDK
+          # would write their probe sessions, teams and anonymous auth accounts
+          # into the live project.
+          #
+          # Swapping the apiKey for the "YOUR_API_KEY" placeholder sets
+          # IS_FIREBASE_CONFIGURED to false, which is the app's supported
+          # local-only mode (every page guards initializeApp on it). The pages
+          # and UI flows are the same, with no backend traffic. The sed is
+          # anchored to the apiKey line and verified: if the config file
+          # changes shape and the substitution stops matching, the job fails
+          # here instead of running e2e against production.
+          sed -i 's/apiKey: "[^"]*"/apiKey: "YOUR_API_KEY"/' ar-app/firebase-config.js
+          grep -q 'apiKey: "YOUR_API_KEY"' ar-app/firebase-config.js || { echo "neuter failed — refusing to run e2e against production"; exit 1; }
+          cd ar-app
+          python3 -m http.server 5050 &
+          for i in {1..20}; do
+            curl -sf http://127.0.0.1:5050/ > /dev/null && break
+            sleep 0.5
+          done
+
+      - name: Run Playwright smoke tests
+        working-directory: tests
+        env:
+          BASE_URL: http://127.0.0.1:5050
+          # App Check debug token (see docs/APPCHECK.md / tests/fixtures.mjs).
+          # Empty unless the operator adds the repo secret — inert by default,
+          # so e2e keeps working today and stays green once App Check
+          # enforcement is enabled on the ar-vet project.
+          APP_CHECK_DEBUG_TOKEN: ${{ secrets.APP_CHECK_DEBUG_TOKEN }}
+        # chromium only in CI to conserve Actions minutes. The mobile-chrome
+        # project still exists in playwright.config for local runs.
+        # --trace off: a trace records the page's init scripts, and the
+        # fixtures inject APP_CHECK_DEBUG_TOKEN through one; the report is
+        # uploaded on failure where anyone with read access can download it.
+        run: npx playwright test --project=chromium --trace off
+
+      # Comprehensive gate for the "scenario-blind" class: boots every
+      # scenario × location and asserts each interactive control (Decide /
+      # Talk / Vocab) renders non-empty, scenario-authored, single-domain
+      # content. Catches a subsystem silently falling back to hardcoded data.
+      - name: Live-surface gate (scenario-blind class)
+        working-directory: tests
+        env:
+          BASE_URL: http://127.0.0.1:5050
+        run: node audit-live-surfaces.mjs
+
+      - name: Upload test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: tests/playwright-report/
+          retention-days: 7

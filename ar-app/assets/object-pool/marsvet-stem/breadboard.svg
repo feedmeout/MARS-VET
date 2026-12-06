@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 176" width="260" height="176">
+  <!-- MARS object pool: breadboard (the light blinks) -->
+  <defs>
+    <radialGradient id="bd-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff3b2f" stop-opacity="0.85"/><stop offset="0.45" stop-color="#ff3b2f" stop-opacity="0.3"/><stop offset="1" stop-color="#ff3b2f" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="10" y="20" width="240" height="140" rx="8" fill="#f4f4f0" stroke="#2c3740" stroke-width="2"/>
+  <path d="M22 30H238M22 150H238" stroke="#e53935" stroke-width="2"/><path d="M22 36H238M22 156H238" stroke="#1e88e5" stroke-width="2"/>
+  <path d="M26 44H234M26 53H234M26 62H234M26 71H234M26 80H234M26 104H234M26 113H234M26 122H234M26 131H234M26 140H234" stroke="#9aa5ad" stroke-width="3.5" stroke-dasharray="3 6"/>
+  <rect x="10" y="88" width="240" height="8" fill="#dfe3df"/>
+<path d="M50 62C60 28 100 28 110 62" stroke="#2c3740" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 62C60 28 100 28 110 62" stroke="#e53935" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 116C140 150 170 150 178 116" stroke="#2c3740" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 116C140 150 170 150 178 116" stroke="#1e88e5" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M120 70L150 70" stroke="#8c979e" stroke-width="3"/><rect x="128" y="64" width="16" height="12" rx="4" fill="#e9d3a6" stroke="#2c3740" stroke-width="1.2"/>
+  <path d="M132 64V76M137 64V76" stroke="#8a4a2a" stroke-width="2"/>
+  <path d="M196 70V84M206 70V84" stroke="#8c979e" stroke-width="3"/>
+  <path d="M190 72V60A11 11 0 0 1 212 60V72Z" fill="#7a1d16"/>
+  <g class="mv-part"><circle cx="201" cy="60" r="26" fill="url(#bd-glow)"/><path d="M190 72V60A11 11 0 0 1 212 60V72Z" fill="#ff3b2f" stroke="#7a1410" stroke-width="1.5"/><circle cx="197" cy="56" r="3" fill="#ffd2cc"/></g>
+</svg>

@@ -1,0 +1,330 @@
+{
+  "case": "asymmetric-single",
+  "scenario": "hvac-refrigeration-05",
+  "steps": [
+    {
+      "step": "arrive at station 1",
+      "log": [
+        {
+          "kind": "event",
+          "type": "session_start",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "research_condition",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "cefr_level_per_session",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "cases_cases_session_start",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "location_visit",
+          "logged": true,
+          "data": {
+            "locationIndex": 0,
+            "locationName": "«loc0.name.en»",
+            "scenarioId": "hvac-refrigeration-05",
+            "timestamp": "<time>"
+          }
+        },
+        {
+          "kind": "event",
+          "type": "phase_enter",
+          "logged": true,
+          "data": {
+            "durationSec": 240,
+            "locationIndex": 0,
+            "phaseId": "discovery",
+            "phaseIndex": 0,
+            "scenarioId": "hvac-refrigeration-05"
+          }
+        },
+        {
+          "kind": "call",
+          "fn": "CASES.trackExclusiveInfoViewed",
+          "depth": 0,
+          "args": [
+            "navigator",
+            0,
+            "exclusive_navigator"
+          ]
+        },
+        {
+          "kind": "event",
+          "type": "cases_exclusive_info_viewed",
+          "logged": true,
+          "data": {
+            "infoId": "exclusive_navigator",
+            "locationIndex": 0,
+            "role": "navigator",
+            "timestamp": "<time>",
+            "viewed": true
+          }
+        },
+        {
+          "kind": "event",
+          "type": "station_content_delivered",
+          "logged": true,
+          "data": {
+            "condition": "AR_ASYMMETRIC",
+            "contentType": "role-specific",
+            "locationIndex": 0,
+            "locationName": "«loc0.name.en»",
+            "researchRelevant": true,
+            "role": "navigator",
+            "timestamp": "<time>",
+            "visibility": "role"
+          }
+        },
+        {
+          "kind": "event",
+          "type": "session_timer_started",
+          "logged": true
+        }
+      ],
+      "state": {
+        "screen": "ar-screen",
+        "location": 0,
+        "language": "en",
+        "share": "ready",
+        "teamShares": null
+      }
+    },
+    {
+      "step": "tap the first word",
+      "log": [
+        {
+          "kind": "event",
+          "type": "vocabulary_interaction",
+          "logged": true,
+          "data": {
+            "action": "tap",
+            "locationIndex": 0,
+            "term": "«loc0.vocabulary[0].term»"
+          }
+        }
+      ],
+      "state": {
+        "screen": "ar-screen",
+        "location": 0,
+        "language": "en",
+        "share": "ready",
+        "teamShares": null
+      }
+    },
+    {
+      "step": "mark shared",
+      "log": [
+        {
+          "kind": "call",
+          "fn": "CASES.trackInfoSharing",
+          "depth": 0,
+          "args": [
+            "navigator",
+            "described_it",
+            "exclusive_navigator",
+            0
+          ]
+        },
+        {
+          "kind": "event",
+          "type": "cases_info_sharing",
+          "logged": true,
+          "data": {
+            "infoId": "exclusive_navigator",
+            "locationIndex": 0,
+            "method": "described_it",
+            "role": "navigator",
+            "timestamp": "<time>"
+          }
+        },
+        {
+          "kind": "call",
+          "fn": "RashomonNarrative.markPerspectiveShared",
+          "depth": 0,
+          "args": [
+            "navigator",
+            "described_it"
+          ]
+        },
+        {
+          "kind": "dom",
+          "type": "perspective-shared",
+          "detail": {
+            "keyDetail": "«loc0.navigator.keyDetail.en»",
+            "locationIndex": 0,
+            "method": "described_it",
+            "role": "navigator",
+            "timeframe": "«loc0.navigator.timeframe.en»",
+            "timestamp": "<time>"
+          }
+        },
+        {
+          "kind": "call",
+          "fn": "CASES.trackInfoSharing",
+          "depth": 1,
+          "args": [
+            "navigator",
+            "described_it",
+            "narrative_perspective",
+            0
+          ]
+        },
+        {
+          "kind": "event",
+          "type": "rashomon_sharing",
+          "logged": true,
+          "data": {
+            "location_index": 0,
+            "role_shared": "navigator",
+            "session_number": 1,
+            "sharing_method": "described_it",
+            "sharing_order": 1,
+            "sharing_timestamp": "<time>",
+            "story_completeness": 0.25,
+            "team_id": "T001"
+          }
+        }
+      ],
+      "state": {
+        "screen": "ar-screen",
+        "location": 0,
+        "language": "en",
+        "share": "shared",
+        "teamShares": [
+          "navigator:described_it"
+        ]
+      }
+    },
+    {
+      "step": "open the AR view",
+      "log": [
+        {
+          "kind": "event",
+          "type": "ar_view_opened",
+          "logged": true,
+          "data": {
+            "locationIndex": 0,
+            "scenarioId": "hvac-refrigeration-05"
+          }
+        },
+        {
+          "kind": "event",
+          "type": "session_end",
+          "logged": true
+        }
+      ],
+      "state": {
+        "screen": null,
+        "location": null,
+        "language": null,
+        "share": "absent",
+        "teamShares": null
+      }
+    },
+    {
+      "step": "back from the AR view",
+      "log": [
+        {
+          "kind": "event",
+          "type": "session_resume",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "research_condition",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "cefr_level_per_session",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "location_visit",
+          "logged": true,
+          "data": {
+            "locationIndex": 0,
+            "locationName": "«loc0.name.en»",
+            "scenarioId": "hvac-refrigeration-05",
+            "timestamp": "<time>"
+          }
+        },
+        {
+          "kind": "call",
+          "fn": "CASES.trackExclusiveInfoViewed",
+          "depth": 0,
+          "args": [
+            "navigator",
+            0,
+            "exclusive_navigator"
+          ]
+        },
+        {
+          "kind": "event",
+          "type": "cases_exclusive_info_viewed",
+          "logged": true,
+          "data": {
+            "infoId": "exclusive_navigator",
+            "locationIndex": 0,
+            "role": "navigator",
+            "timestamp": "<time>",
+            "viewed": true
+          }
+        },
+        {
+          "kind": "event",
+          "type": "station_content_delivered",
+          "logged": true,
+          "data": {
+            "condition": "AR_ASYMMETRIC",
+            "contentType": "role-specific",
+            "locationIndex": 0,
+            "locationName": "«loc0.name.en»",
+            "researchRelevant": true,
+            "role": "navigator",
+            "timestamp": "<time>",
+            "visibility": "role"
+          }
+        },
+        {
+          "kind": "event",
+          "type": "session_timer_started",
+          "logged": true
+        },
+        {
+          "kind": "dom",
+          "type": "perspective-shared",
+          "detail": {
+            "keyDetail": "",
+            "locationIndex": 0,
+            "method": "described_it",
+            "remote": true,
+            "role": "navigator",
+            "timeframe": "",
+            "timestamp": "<time>"
+          }
+        }
+      ],
+      "state": {
+        "screen": "ar-screen",
+        "location": 0,
+        "language": "en",
+        "share": "shared",
+        "teamShares": [
+          "navigator:described_it"
+        ]
+      }
+    }
+  ]
+}

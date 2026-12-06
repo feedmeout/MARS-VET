@@ -1,0 +1,313 @@
+/**
+ * The camera AR mode: its safety switch and every string it shows.
+ *
+ * THE SWITCH. CAMERA_AR_ENABLED below is the one place the camera AR mode is
+ * turned on. It is ON (owner decision of 27 November 2026, for the pilots,
+ * after the phone tests of the steady view): every student in an AR class
+ * sees each station that has a card through the camera, on its printed
+ * station card, with the screen view as the automatic fallback; the consent
+ * screen carries the camera line and the hub has "Station cards". It is not
+ * a class setting, a teacher override or a student toggle: it is on for every
+ * AR class at once. Setting it back to `false` (a one-line pull request, a
+ * deploy) restores everything as it was before: the scene viewer never asks
+ * for the camera and shows the screen view, the consent screen has no camera
+ * line, the hub no "Station cards"; tests/unit/camera-ar-switch.test.mjs pins
+ * both states.
+ *
+ * With the switch off, on a local test server (127.0.0.1 or localhost, never
+ * the live host) a test can turn the mode on for its own tab by setting
+ * window.MARSVET_CAMERA_AR_TEST = true before this file runs, or
+ * sessionStorage['camera-ar-test'] = '1'. Nothing on a real host reads them.
+ *
+ * THE CAMERA DEMO (owner decision, 26 November 2026, for demonstrations such
+ * as a viva). camera-demo.html turns the mode on for its own tab on any host,
+ * the live one included, because that tab is a demonstration tab: it carries
+ * the demo flag (sessionStorage 'marsvet-demo-mode'), so firebase-config.js
+ * replaces the backend with the in-browser demo stand-in (js/demo-mode.js) and
+ * js/demo-storage.js gives it its own storage namespace ('demo-cam:'). It runs
+ * on sample data, needs no account and writes nothing to the study's
+ * database. Both flags are needed: the camera-demo flag alone does nothing,
+ * and the ordinary demo (demo.html's student and teacher entries) keeps the
+ * screen view while the switch is off.
+ *
+ * THE COPY. Every string the camera mode shows lives in COPY below, in both
+ * languages: the scene viewer's camera notices, the consent line and the
+ * hub's station cards. Keeping them here keeps camera wording out of every
+ * surface a student sees with the switch off; tests/audit-copy.mjs lints the
+ * file with every rule except `no-markers`, which describes the screen view,
+ * and tests/unit/camera-ar-switch.test.mjs pins the switched-off state too.
+ *
+ * Loaded by scene-viewer.html, index.html, hub.html and camera-demo.html. No
+ * dependencies.
+ */
+(function (global) {
+    'use strict';
+
+    // ── THE CAMERA SAFETY SWITCH ─────────────────────────────────────────
+    var CAMERA_AR_ENABLED = true;
+
+    function isLoopback(host) {
+        return host === '127.0.0.1' || host === 'localhost' || host === '[::1]' || host === '::1';
+    }
+
+    function testOptIn() {
+        try {
+            if (!global.location || !isLoopback(global.location.hostname)) return false;
+            if (global.MARSVET_CAMERA_AR_TEST === true) return true;
+            return !!(global.sessionStorage && global.sessionStorage.getItem('camera-ar-test') === '1');
+        } catch (e) { return false; }
+    }
+
+    // The same flag set to false (or sessionStorage['camera-ar-test'] = '0'),
+    // on a local test server only, runs its tab as if the switch were off: the
+    // browser tests of the screen view and of the switched-off app use it, so
+    // they do not depend on how the switch ships. The live host ignores it.
+    function testOptOut() {
+        try {
+            if (!global.location || !isLoopback(global.location.hostname)) return false;
+            if (global.MARSVET_CAMERA_AR_TEST === false) return true;
+            return !!(global.sessionStorage && global.sessionStorage.getItem('camera-ar-test') === '0');
+        } catch (e) { return false; }
+    }
+
+    // A camera-demo tab: a demonstration tab (sample data, no database) that
+    // was entered through camera-demo.html.
+    function cameraDemo() {
+        try {
+            var ss = global.sessionStorage;
+            return !!(ss && ss.getItem('marsvet-demo-mode') === '1' && ss.getItem('marsvet-camera-demo') === '1');
+        } catch (e) { return false; }
+    }
+
+    // The way back from a station opened from the camera demo. The scene
+    // viewer's exits (Back, Scenario, the report button) lead to the student
+    // app (index.html), which the camera demo never sets up: in the user test
+    // of 2 December 2026 "Back" from a station opened there showed the
+    // research consent form. In a camera-demo tab they lead back to the demo
+    // page the station was opened from instead: js/camera-demo.js keeps its
+    // address in sessionStorage 'camera-demo-return' when a station or a card
+    // is opened, and only an address of the demo page itself (its first view
+    // or a station's view, with an anchor) is followed. Null in every other
+    // tab, a student's included, whose exits stay as they are.
+    var DEMO_RETURN = /^camera-demo\.html(?:\?station=[A-Za-z0-9_-]+)?(?:#[A-Za-z0-9_-]+)?$/;
+    function demoReturn() {
+        if (!cameraDemo()) return null;
+        var back = '';
+        try { back = String(global.sessionStorage.getItem('camera-demo-return') || ''); } catch (e) { back = ''; }
+        return DEMO_RETURN.test(back) ? back : 'camera-demo.html';
+    }
+
+    // The ordinary demo: a demonstration tab NOT entered through
+    // camera-demo.html (demo.html's student and teacher entries). It keeps the
+    // screen view with the switch on too: visitors mostly look on a computer,
+    // and the camera demo is the camera mode's own showcase.
+    function ordinaryDemo() {
+        try {
+            var ss = global.sessionStorage;
+            return !!(ss && ss.getItem('marsvet-demo-mode') === '1' && ss.getItem('marsvet-camera-demo') !== '1');
+        } catch (e) { return false; }
+    }
+
+    // The switch as this tab sees it: the committed switch, unless a local
+    // test runs its tab switched off.
+    function switchOn() { return CAMERA_AR_ENABLED === true && !testOptOut(); }
+
+    function enabled() { return (switchOn() && !ordinaryDemo()) || testOptIn() || cameraDemo(); }
+
+    // Lively clues (js/ar-lively.js; owner's requests of 27 November 2026):
+    // the card's own parts move with its clues, in the camera view. Which
+    // stations' lively blocks run in this tab:
+    //   'all'       a camera-demo tab (unless the demo's menu turns them off,
+    //               ?lively=off on the station's address), or a local test
+    //               server with ?lively=on;
+    //   'students'  any other tab, a student's included: only the blocks a
+    //               station opens to students (`students: true` in its scene
+    //               config; every station since 28 November 2026);
+    //   'none'      ?lively=off.
+    function lively() {
+        try {
+            var m = /[?&]lively=(on|off)(?:&|$)/.exec(String((global.location && global.location.search) || ''));
+            if (m && m[1] === 'off') return 'none';
+            if (cameraDemo()) return 'all';
+            if (m && m[1] === 'on' && global.location && isLoopback(global.location.hostname)) return 'all';
+            return 'students';
+        } catch (e) { return 'none'; }
+    }
+
+    // ── THE 3D ROOM'S SWITCH ─────────────────────────────────────────────
+    // The 3D room (js/ar-depth.js; owner's request of 27 November 2026): in
+    // the camera view the station card's own art is drawn as a small lit
+    // room, its parts at depth, turning with the phone's tilt. Setting
+    // DEPTH_ENABLED to false (a one-line pull request) turns it off
+    // everywhere, the camera demo included: the camera view is then exactly
+    // as it was before. With it on, which stations' depth blocks run in this
+    // tab, as lively() above:
+    //   'all'       a camera-demo tab (unless the demo's menu turns it off,
+    //               ?depth=off on the station's address), or a local test
+    //               server with ?depth=on;
+    //   'students'  any other tab, a student's included: only the blocks a
+    //               station opens to students (`students: true` in its scene
+    //               config; every station since 28 November 2026);
+    //   'none'      ?depth=off, or the switch off.
+    var DEPTH_ENABLED = true;
+    function depth() {
+        if (DEPTH_ENABLED !== true) return 'none';
+        try {
+            var m = /[?&]depth=(on|off)(?:&|$)/.exec(String((global.location && global.location.search) || ''));
+            if (m && m[1] === 'off') return 'none';
+            if (cameraDemo()) return 'all';
+            if (m && m[1] === 'on' && global.location && isLoopback(global.location.hostname)) return 'all';
+            return 'students';
+        } catch (e) { return 'none'; }
+    }
+
+    // ── THE HOLD'S SWITCH ────────────────────────────────────────────────
+    // The hold (owner's request of 28 November 2026: keeping the camera on
+    // the card the whole time was tiring): once the camera has found the
+    // station card, the card stays on the screen when the camera loses it,
+    // drawn from its own art, with its clues and its 3D room, so the student
+    // can move the phone freely; pointing at the card again shows it live.
+    // Setting HOLD_ENABLED to false (a one-line pull request) restores the
+    // view as it was: a lost card goes back to the search. ?hold=off on a
+    // station's address does the same for that tab, to compare.
+    var HOLD_ENABLED = true;
+    function hold() {
+        if (HOLD_ENABLED !== true) return false;
+        try { return !/[?&]hold=off(?:&|$)/.test(String((global.location && global.location.search) || '')); } catch (e) { return true; }
+    }
+
+    // ── THE ROOM'S PICTURE ───────────────────────────────────────────────
+    // The live picture (js/ar-depth.js; owner's request of 28 November
+    // 2026): while the camera sees the card, the 3D room is cut from the
+    // camera's own picture of it, and a phone too slow to cut it keeps the
+    // room drawn from the card's art. To compare, in a phone test or in the
+    // demo's menu:
+    //   'live'    as shipped: the camera's picture while it sees the card;
+    //   'drawn'   ?room=drawn: the room always drawn from the card's art;
+    //   'forced'  ?room=live: the camera's picture even where the slow rule
+    //             would stop it (a test of how a slow phone copes).
+    function roomPicture() {
+        try {
+            var m = /[?&]room=(drawn|live)(?:&|$)/.exec(String((global.location && global.location.search) || ''));
+            if (!m) return 'live';
+            return m[1] === 'drawn' ? 'drawn' : 'forced';
+        } catch (e) { return 'live'; }
+    }
+
+    // One { en, el } pair per string, the shape the rest of the app uses, so
+    // tests/audit-copy.mjs reads every English value.
+    var COPY = {
+        // Scene viewer (student). One line before the browser's own camera prompt.
+        prePrompt: { en: 'The camera finds the station card. Tap Allow.',
+            el: 'Η κάμερα βρίσκει την κάρτα του σταθμού. Πάτησε «Να επιτρέπεται».' },
+        starting: { en: 'Starting the camera…',
+            el: 'Η κάμερα ξεκινά…' },
+        // The short notice shown with the screen view, per reason.
+        fallback_unavailable: { en: 'The camera is not available on your device, so the scene is shown on the screen.',
+            el: 'Η κάμερα δεν είναι διαθέσιμη στη συσκευή σου, γι’ αυτό η σκηνή εμφανίζεται στην οθόνη.' },
+        fallback_denied: { en: 'The camera was not allowed, so the scene is shown on the screen.',
+            el: 'Δεν δόθηκε άδεια για την κάμερα, γι’ αυτό η σκηνή εμφανίζεται στην οθόνη.' },
+        fallback_error: { en: 'The camera could not start, so the scene is shown on the screen.',
+            el: 'Η κάμερα δεν μπόρεσε να ξεκινήσει, γι’ αυτό η σκηνή εμφανίζεται στην οθόνη.' },
+        fallback_no_lock: { en: 'The station card was not found, so the scene is shown on the screen.',
+            el: 'Η κάρτα του σταθμού δεν βρέθηκε, γι’ αυτό η σκηνή εμφανίζεται στην οθόνη.' },
+        retry: { en: 'Try camera again', el: 'Δοκίμασε ξανά την κάμερα' },
+        dismiss: { en: 'Close', el: 'Κλείσιμο' },
+        stageLabel: { en: 'Camera view of the station card',
+            el: 'Προβολή κάμερας της κάρτας του σταθμού' },
+        // A tapped clue zooms the camera view onto it; the button zooms back out.
+        zoomOut: { en: 'Whole card', el: 'Όλη η κάρτα' },
+        // The card left the camera view: it stays on the screen, drawn from
+        // its own picture, until the camera finds it again (the hold; with
+        // the hold off, only while a clue is open).
+        held: { en: 'The card stays on the screen: you can move the phone.',
+            el: 'Η κάρτα μένει στην οθόνη: μπορείς να μετακινήσεις το κινητό.' },
+        // The 3D room (js/ar-depth.js). An iPhone asks once for motion access,
+        // from this button; then (or at once where no permission is asked)
+        // one line tells the student how to look inside.
+        depthButton: { en: 'Tap to see in 3D', el: 'Πάτησε για να δεις σε 3D' },
+        depthHint: { en: 'Tilt the phone a little to look inside.',
+            el: 'Γείρε λίγο το κινητό για να δεις μέσα.' },
+        // Consent screen (student): one line.
+        consentLine: { en: 'Camera pictures used to find the station cards stay on your device. Nothing is stored or uploaded.',
+            el: 'Οι εικόνες της κάμερας που βρίσκουν τις κάρτες των σταθμών μένουν στη συσκευή σου. Τίποτα δεν αποθηκεύεται ούτε ανεβαίνει.' },
+        // Hub (teacher): the button and its line in the teacher's language, the
+        // printed cards in the print language (js/station-cards.js).
+        cardsButton: { en: 'Station cards', el: 'Κάρτες σταθμών' },
+        cardsLabel: { en: 'For AR classes: one A4 card per station, with the scene the camera finds and the station QR code.',
+            el: 'Για τάξεις AR: μία κάρτα A4 ανά σταθμό, με τη σκηνή που βρίσκει η κάμερα και τον κωδικό QR του σταθμού.' },
+        cardsPick: { en: 'Choose a scenario first.', el: 'Διαλέξτε πρώτα σενάριο.' },
+        cardsTitle: { en: 'MARS-VET Station Cards', el: 'Κάρτες σταθμών MARS-VET' },
+        cardsStation: { en: 'Station {n}', el: 'Σταθμός {n}' },
+        cardsFooter: { en: 'Print on matte paper. Do not laminate.', el: 'Τυπώστε σε ματ χαρτί. Μην πλαστικοποιείτε.' },
+        cardsQrAlt: { en: 'QR code for station {n}', el: 'Κωδικός QR για τον σταθμό {n}' }
+    };
+
+    function copy(lang, key) {
+        var e = COPY[key];
+        if (!e) return '';
+        return (lang === 'el' && e.el) ? e.el : (e.en || '');
+    }
+
+    // ── Consent screen line ─────────────────────────────────────────────
+    // index.html only. Added to the "What Data We Collect" list when the
+    // switch is on, re-labelled when the student flips the language. With the
+    // switch off nothing is added, so the consent text is the approved one.
+    function currentLang() {
+        try {
+            var l = (global.document && global.document.documentElement.getAttribute('lang')) ||
+                (global.localStorage && global.localStorage.getItem('marsvet_language')) || 'en';
+            return l === 'el' ? 'el' : 'en';
+        } catch (e) { return 'en'; }
+    }
+
+    function addConsentLine(doc) {
+        doc = doc || global.document;
+        if (!enabled() || !doc) return null;
+        var list = doc.querySelector('#consent-screen .consent-section .consent-list');
+        if (!list) return null;
+        var li = doc.getElementById('consent-camera-line');
+        if (!li) {
+            li = doc.createElement('li');
+            li.id = 'consent-camera-line';
+            list.appendChild(li);
+        }
+        li.textContent = copy(currentLang(), 'consentLine');
+        return li;
+    }
+
+    if (global.document && global.document.addEventListener) {
+        var onReady = function () { addConsentLine(); };
+        if (global.document.readyState === 'loading') global.document.addEventListener('DOMContentLoaded', onReady);
+        else onReady();
+        global.document.addEventListener('marsvet-language-changed', function (e) {
+            var li = global.document.getElementById('consent-camera-line');
+            if (!li) return;
+            var lang = (e && e.detail && e.detail.lang) || currentLang();
+            li.textContent = copy(lang, 'consentLine');
+        });
+    }
+
+    var api = {
+        enabled: enabled,
+        cameraDemo: cameraDemo,
+        demoReturn: demoReturn,
+        lively: lively,
+        depth: depth,
+        hold: hold,
+        roomPicture: roomPicture,
+        // Read by the 3D room's tests; never consulted at runtime.
+        DEPTH_SWITCH: DEPTH_ENABLED === true,
+        // Read by the hold's tests; never consulted at runtime.
+        HOLD_SWITCH: HOLD_ENABLED === true,
+        isLoopback: isLoopback,
+        copy: copy,
+        COPY: COPY,
+        addConsentLine: addConsentLine,
+        // Read by the switch tests; never consulted at runtime. The switch
+        // as this tab sees it (a local test may run its tab switched off).
+        SWITCH: switchOn()
+    };
+    global.CameraARConfig = api;
+    if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : this);

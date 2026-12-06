@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 220" width="280" height="220">
+  <!-- MARS object pool: heat pump, outdoor unit (the fan turns) -->
+  <defs>
+    <linearGradient id="hp-case" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset="1" stop-color="#c9d1d6"/></linearGradient>
+    <linearGradient id="hp-blade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4e3f1"/><stop offset="1" stop-color="#78b0cf"/></linearGradient>
+  </defs>
+  <ellipse cx="140" cy="210" rx="128" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="30" y="192" width="30" height="14" rx="3" fill="#3d4a54" stroke="#2c3740" stroke-width="1.8"/>
+  <rect x="220" y="192" width="30" height="14" rx="3" fill="#3d4a54" stroke="#2c3740" stroke-width="1.8"/>
+<path d="M256 150H272V202" stroke="#2c3740" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M256 150H272V202" stroke="#c8793e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256 168H266V202" stroke="#2c3740" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M256 168H266V202" stroke="#c8793e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="12" y="24" width="248" height="172" rx="12" fill="url(#hp-case)" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="104" cy="112" r="70" fill="#2c3740" stroke="#2c3740" stroke-width="2.5"/>
+  <g class="mv-part"><circle cx="104" cy="112" r="66" fill="none"/><g transform="translate(104 112)"><path transform="rotate(0)" d="M0 -10C-22 -20 -30 -52 -14 -66C0 -76 24 -66 22 -42C20 -26 11 -15 0 -10Z" fill="url(#hp-blade)" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/><path transform="rotate(120)" d="M0 -10C-22 -20 -30 -52 -14 -66C0 -76 24 -66 22 -42C20 -26 11 -15 0 -10Z" fill="url(#hp-blade)" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/><path transform="rotate(240)" d="M0 -10C-22 -20 -30 -52 -14 -66C0 -76 24 -66 22 -42C20 -26 11 -15 0 -10Z" fill="url(#hp-blade)" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/><circle r="14" fill="#8c979e" stroke="#1d2a33" stroke-width="2"/><circle r="5" fill="#3d4a54"/></g></g>
+  <path d="M34 112H174M104 42V182" stroke="#59656e" stroke-width="2" opacity="0.7"/><circle cx="104" cy="112" r="24" fill="none" stroke="#59656e" stroke-width="2" opacity="0.7"/><circle cx="104" cy="112" r="44" fill="none" stroke="#59656e" stroke-width="2" opacity="0.7"/><circle cx="104" cy="112" r="62" fill="none" stroke="#59656e" stroke-width="2" opacity="0.7"/>
+  <circle cx="104" cy="112" r="70" fill="none" stroke="#59656e" stroke-width="5"/>
+  <path d="M196 48V176M212 48V176M228 48V176M244 48V176" stroke="#aeb8bf" stroke-width="3" stroke-linecap="round"/>
+</svg>

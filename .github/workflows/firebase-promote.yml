@@ -1,0 +1,89 @@
+name: Promote staging to live
+
+# Manual workflow that copies the current `staging` Firebase Hosting
+# channel to `live` (= ar-vet.web.app). Use the workflow when staging has been
+# validated and is ready for users.
+#
+# How to run:
+#   1. GitHub UI → Actions → "Promote staging to live" → Run workflow
+#   2. Type the exact phrase "promote-to-live" in the confirmation
+#      input (guards against accidental clicks)
+#   3. Optional: enter a release note in `release_note` for the run log
+#
+# How it works:
+#   firebase hosting:clone ar-vet:staging ar-vet:live
+#
+# The clone copies the staging channel's assets to the live channel
+# without rebuilding. The build that was validated on staging is
+# what reaches users.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type exactly "promote-to-live" to confirm'
+        required: true
+        type: string
+      release_note:
+        description: 'Optional: short release note for the run log'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  # OIDC for keyless Google sign-in (scripts/ci-google-auth.sh).
+  id-token: write
+
+jobs:
+  promote:
+    # From main only: a dispatch runs the workflow file of the branch it is
+    # started on, so a branch could otherwise rewrite what runs with the key.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      # Inputs reach the shell through env, never spliced into the script: a
+      # release note holding $(...) or a quote would otherwise run as a
+      # command (and the later steps hold the service-account key).
+      - name: Validate confirmation phrase
+        env:
+          CONFIRM: ${{ github.event.inputs.confirm }}
+          RELEASE_NOTE: ${{ github.event.inputs.release_note }}
+        run: |
+          if [ "$CONFIRM" != "promote-to-live" ]; then
+            echo "::error::Confirmation phrase mismatch. Expected: promote-to-live"
+            exit 1
+          fi
+          echo "Confirmed. Release note: ${RELEASE_NOTE:-(none)}"
+
+      - name: Checkout code (for service account context)
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools@15.35.0
+
+      # Keyless (Workload Identity Federation, main branch only) once the
+      # GCP_WIF_* repository variables are set; the key secret until then.
+      # See scripts/ci-google-auth.sh.
+      - name: Authenticate to Google Cloud
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          WIF_SERVICE_ACCOUNT: ${{ vars.GCP_WIF_SERVICE_ACCOUNT }}
+        run: bash scripts/ci-google-auth.sh
+
+      - name: Clone staging channel to live
+        run: firebase hosting:clone ar-vet:staging ar-vet:live --project ar-vet
+
+      - name: Summary
+        env:
+          RELEASE_NOTE: ${{ github.event.inputs.release_note }}
+        run: |
+          echo "### Promoted staging to live" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Source: ar-vet:staging" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Target: ar-vet:live (https://ar-vet.web.app)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Release note: ${RELEASE_NOTE:-(none)}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Triggered by: ${{ github.actor }}" >> "$GITHUB_STEP_SUMMARY"

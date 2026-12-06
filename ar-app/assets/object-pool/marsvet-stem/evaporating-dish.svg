@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" width="200" height="260">
+  <!-- MARS object pool: evaporating dish on a tripod over a burner (steam rises) -->
+  <defs>
+    <linearGradient id="ed-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="ed-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#59656e"/><stop offset="1" stop-color="#2c3740"/></linearGradient>
+    <linearGradient id="ed-flame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2f6fd6"/><stop offset="1" stop-color="#9fd3ff" stop-opacity="0.6"/></linearGradient>
+  </defs>
+  <ellipse cx="100" cy="252" rx="80" ry="6" fill="#13202a" opacity="0.22"/>
+<path d="M54 122L34 248M146 122L166 248" stroke="#2c3740" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 122L34 248M146 122L166 248" stroke="#59656e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="70" y="238" width="60" height="12" rx="4" fill="url(#ed-base)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="90" y="174" width="20" height="66" fill="url(#ed-steel)" stroke="#2c3740" stroke-width="2"/>
+  <path d="M100 128C88 146 86 160 92 174H108C114 160 112 146 100 128Z" fill="url(#ed-flame)" stroke="#2f6fd6" stroke-width="1.5"/>
+  <ellipse cx="100" cy="120" rx="54" ry="7" fill="none" stroke="#2c3740" stroke-width="6"/><ellipse cx="100" cy="120" rx="54" ry="7" fill="none" stroke="#8c979e" stroke-width="3"/>
+  <rect x="36" y="106" width="128" height="9" rx="2" fill="#aeb8bf" stroke="#2c3740" stroke-width="1.8"/>
+  <path d="M48 106V115M60 106V115M72 106V115M128 106V115M140 106V115M152 106V115" stroke="#7f8a91" stroke-width="1.2"/>
+  <rect x="84" y="107" width="32" height="7" fill="#e8d6c4"/>
+  <path d="M58 84H142Q138 106 100 106Q62 106 58 84Z" fill="#f4f6f7" stroke="#2c3740" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M64 88H136Q132 100 100 100Q68 100 64 88Z" fill="#7fc4e8"/>
+  <ellipse cx="100" cy="84" rx="42" ry="5" fill="#ffffff" stroke="#2c3740" stroke-width="2"/><ellipse cx="100" cy="88" rx="34" ry="3" fill="#a9daf0"/>
+</svg>

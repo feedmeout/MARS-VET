@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <!-- MARS object pool: water tap (drips from the spout) -->
+  <defs>
+    <linearGradient id="wt-chrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="wt-chrome-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+  </defs>
+  <ellipse cx="26" cy="104" rx="16" ry="38" fill="url(#wt-chrome-v)" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="30" y="92" width="100" height="24" rx="6" fill="url(#wt-chrome-v)" stroke="#2c3740" stroke-width="2.5"/>
+  <path d="M166 104H192C208 104 214 114 214 128V170" stroke="#2c3740" stroke-width="27" fill="none"/>
+  <path d="M166 104H192C208 104 214 114 214 128V170" stroke="#c9d2d7" stroke-width="21" fill="none"/>
+  <path d="M170 98H190C203 98 209 105 210 117" stroke="#ffffff" stroke-opacity="0.75" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <rect x="112" y="78" width="60" height="52" rx="14" fill="url(#wt-chrome)" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="134" y="52" width="16" height="28" rx="3" fill="url(#wt-chrome)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="104" y="38" width="76" height="18" rx="9" fill="#3b78c2" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="142" cy="47" r="8" fill="#eaf3fb" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="201" y="166" width="26" height="12" rx="3" fill="#8c979e" stroke="#2c3740" stroke-width="2"/>
+</svg>

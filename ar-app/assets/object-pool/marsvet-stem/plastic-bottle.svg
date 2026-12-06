@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 220" width="100" height="220">
+  <!-- MARS object pool: plastic bottle -->
+  <defs>
+    <linearGradient id="pb-pet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2f5fc"/><stop offset="0.4" stop-color="#a6d7ec"/><stop offset="1" stop-color="#72b7d6"/></linearGradient>
+  </defs>
+  <ellipse cx="50" cy="214" rx="34" ry="5" fill="#13202a" opacity="0.22"/>
+  <path d="M22 204 V76 Q22 56 38 46 V28 H62 V46 Q78 56 78 76 V204 Q78 212 70 212 H30 Q22 212 22 204 Z" fill="url(#pb-pet)" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="34" y="10" width="32" height="20" rx="4" fill="#2f6fd0" stroke="#2c3740" stroke-width="2.2"/>
+  <path d="M22 110 H78 M22 150 H78" stroke="#5a9fc0" stroke-width="2"/>
+  <rect x="22" y="116" width="56" height="28" fill="#3a9a4a" opacity="0.75"/>
+  <path d="M34 70 V196" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+</svg>

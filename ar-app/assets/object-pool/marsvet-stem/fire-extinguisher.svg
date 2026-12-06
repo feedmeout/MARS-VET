@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 280" width="124" height="280">
+  <!-- MARS object pool: fire extinguisher (still) -->
+  <defs>
+    <linearGradient id="fe-red" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a51f18"/><stop offset="0.35" stop-color="#e3483c"/><stop offset="1" stop-color="#8f1913"/></linearGradient>
+  </defs>
+  <ellipse cx="62" cy="272" rx="44" ry="6" fill="#13202a" opacity="0.24"/>
+  <path d="M86 58C112 70 112 150 100 232" stroke="#2c3740" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M86 58C112 70 112 150 100 232" stroke="#262d33" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <rect x="92" y="226" width="16" height="22" rx="3" fill="#2c3740" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="26" y="72" width="72" height="196" rx="30" fill="url(#fe-red)" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="34" y="90" width="10" height="160" rx="5" fill="#ffffff" opacity="0.2"/>
+  <rect x="38" y="140" width="48" height="62" rx="4" fill="#f4ead0" stroke="#b9a77a" stroke-width="1.5"/>
+  <path d="M46 156H78M46 168H78M46 180H70" stroke="#9a8a62" stroke-width="3"/>
+  <rect x="48" y="50" width="28" height="26" fill="#2c3740" stroke="#2c3740" stroke-width="2"/>
+  <path d="M42 46L86 38L88 46L44 54Z" fill="#59656e" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="40" cy="64" r="9" fill="#ffffff" stroke="#2c3740" stroke-width="2"/>
+  <path d="M35 66A6 6 0 0 1 45 61" stroke="#31c46c" stroke-width="2.5" fill="none"/>
+</svg>

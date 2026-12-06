@@ -1,0 +1,231 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Investigation corkboard — conference root-cause analysis</title>
+  <defs>
+    <pattern id="cb-cork" width="60" height="60" patternUnits="userSpaceOnUse">
+      <rect width="60" height="60" fill="#c49060"/>
+      <circle cx="10" cy="14" r="1.2" fill="#8a5828" opacity="0.6"/>
+      <circle cx="34" cy="22" r="1" fill="#8a5828" opacity="0.5"/>
+      <circle cx="48" cy="36" r="1.4" fill="#8a5828" opacity="0.7"/>
+      <circle cx="22" cy="48" r="1" fill="#8a5828" opacity="0.5"/>
+      <circle cx="56" cy="8" r="0.9" fill="#6a4020" opacity="0.6"/>
+      <circle cx="4" cy="42" r="1.2" fill="#6a4020" opacity="0.6"/>
+    </pattern>
+    <radialGradient id="cb-pin" cx="0.4" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#ff8080"/>
+      <stop offset="1" stop-color="#8a1010"/>
+    </radialGradient>
+    <radialGradient id="cb-pin-blue" cx="0.4" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#8aa8d8"/>
+      <stop offset="1" stop-color="#1a3080"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Cork board background -->
+  <rect width="1200" height="800" fill="url(#cb-cork)"/>
+  <!-- Wooden frame -->
+  <rect x="0" y="0" width="1200" height="20" fill="#5a3a18"/>
+  <rect x="0" y="780" width="1200" height="20" fill="#5a3a18"/>
+  <rect x="0" y="0" width="20" height="800" fill="#5a3a18"/>
+  <rect x="1180" y="0" width="20" height="800" fill="#5a3a18"/>
+
+  <!-- Top label banner -->
+  <g transform="translate(420,40)">
+    <rect width="360" height="40" fill="#1a1d20" stroke="#ffcf3a" stroke-width="2"/>
+    <text x="180" y="26" font-family="sans-serif" font-size="14" fill="#ffcf3a" text-anchor="middle" font-weight="bold" letter-spacing="2">ROOT-CAUSE INVESTIGATION</text>
+  </g>
+
+  <!-- CONTRACT-vs-DELIVERY COMPARISON TABLE (center top, target 600, 224) -->
+  <g transform="translate(420,130) rotate(-1)">
+    <rect width="360" height="210" fill="#fefefe" stroke="#1a1d20" stroke-width="2"/>
+    <rect width="360" height="28" fill="#1a3050"/>
+    <text x="180" y="19" font-family="sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">CONTRACT vs DELIVERY — 10 ITEMS</text>
+    <!-- Column headers -->
+    <g font-family="sans-serif" font-size="9" fill="#222" font-weight="bold">
+      <text x="10" y="44">ITEM</text>
+      <text x="170" y="44">CONTRACT</text>
+      <text x="280" y="44">ACTUAL</text>
+    </g>
+    <line x1="6" y1="48" x2="354" y2="48" stroke="#aaa"/>
+    <g font-family="sans-serif" font-size="9" fill="#222">
+      <text x="10" y="62">1 Panorama Hall</text>
+      <text x="170" y="62">yes</text>
+      <text x="280" y="62" fill="#1a6018" font-weight="bold">✓ yes</text>
+      <text x="10" y="76">2 AV technician</text>
+      <text x="170" y="76">dedicated 3d</text>
+      <text x="280" y="76" fill="#c03020" font-weight="bold">✗ on-call</text>
+      <text x="10" y="90">3 Olympus breakout</text>
+      <text x="170" y="90">yes</text>
+      <text x="280" y="90" fill="#1a6018" font-weight="bold">✓ yes</text>
+      <text x="10" y="104">4 Athena breakout</text>
+      <text x="170" y="104">yes</text>
+      <text x="280" y="104" fill="#c03020" font-weight="bold">✗ MISSING</text>
+      <text x="10" y="118">5 Coffee × 3 /day</text>
+      <text x="170" y="118">on time</text>
+      <text x="280" y="118" fill="#c03020" font-weight="bold">✗ +45 min D1</text>
+      <text x="10" y="132">6 Wi-Fi 50 Mbps</text>
+      <text x="170" y="132">dedicated</text>
+      <text x="280" y="132" fill="#c03020" font-weight="bold">✗ 5 Mbps guest</text>
+      <text x="10" y="146">7 HVAC 22 °C</text>
+      <text x="170" y="146">setpoint</text>
+      <text x="280" y="146" fill="#c03020" font-weight="bold">✗ 26 °C</text>
+      <text x="10" y="160">8 Projector backup</text>
+      <text x="170" y="160">on-site</text>
+      <text x="280" y="160" fill="#c03020" font-weight="bold">✗ unavailable</text>
+      <text x="10" y="174">9 Welcome signage</text>
+      <text x="170" y="174">yes</text>
+      <text x="280" y="174" fill="#1a6018">✓ yes</text>
+      <text x="10" y="188">10 Stage riser</text>
+      <text x="170" y="188">yes</text>
+      <text x="280" y="188" fill="#1a6018">✓ yes</text>
+    </g>
+    <!-- Gap count footer -->
+    <rect x="0" y="196" width="360" height="14" fill="#c03020"/>
+    <text x="180" y="207" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">6 MAJOR BREACHES DOCUMENTED</text>
+  </g>
+  <!-- Pins on comparison -->
+  <circle cx="430" cy="138" r="8" fill="url(#cb-pin)" stroke="#4a0808" stroke-width="1"/>
+  <circle cx="772" cy="138" r="8" fill="url(#cb-pin)" stroke="#4a0808" stroke-width="1"/>
+
+  <!-- ELENA'S HAND-DRAWN TIMELINE (left, target 336, 320) -->
+  <g transform="translate(150,250) rotate(-3)">
+    <rect width="240" height="180" fill="#fffde0" stroke="#6a5018" stroke-width="1.5"/>
+    <g font-family="sans-serif" font-size="10" fill="#2a2010">
+      <text x="120" y="16" text-anchor="middle" font-weight="bold">ELENA — DAY 1 TIMELINE</text>
+      <text x="120" y="28" text-anchor="middle" font-size="8" fill="#888">(personal notebook)</text>
+    </g>
+    <!-- Timeline axis -->
+    <line x1="40" y1="54" x2="40" y2="168" stroke="#5a4020" stroke-width="2"/>
+    <!-- Events -->
+    <g font-family="sans-serif" font-size="10" fill="#2a2010">
+      <circle cx="40" cy="62" r="4" fill="#c03020"/>
+      <text x="52" y="58" font-weight="bold">07:00</text>
+      <text x="52" y="70">arrive — banquet absent!</text>
+      <circle cx="40" cy="92" r="4" fill="#d89020"/>
+      <text x="52" y="88" font-weight="bold">07:15</text>
+      <text x="52" y="100">call kitchen — no answer</text>
+      <circle cx="40" cy="118" r="4" fill="#d89020"/>
+      <text x="52" y="114" font-weight="bold">08:30</text>
+      <text x="52" y="126">setup paper FOUND in</text>
+      <text x="52" y="136">wrong mailbox</text>
+      <circle cx="40" cy="156" r="4" fill="#c03020"/>
+      <text x="52" y="152" font-weight="bold">09:20</text>
+      <text x="52" y="164">email GM — AFTER</text>
+      <text x="52" y="174" fill="#c03020" font-weight="bold">projector failed</text>
+    </g>
+    <!-- Pen -->
+    <g transform="translate(190,6) rotate(-22)">
+      <rect width="50" height="4" fill="#2a6fca"/>
+      <polygon points="50,0 56,2 50,4" fill="#555"/>
+    </g>
+  </g>
+  <!-- Pin -->
+  <circle cx="236" cy="258" r="8" fill="url(#cb-pin-blue)" stroke="#0a1030" stroke-width="1"/>
+
+  <!-- MISSING BREAKOUT ROOM POST-IT (upper right, target 816, 240) -->
+  <g transform="translate(720,160) rotate(4)">
+    <!-- Empty outline where post-it should be -->
+    <rect width="160" height="160" fill="none" stroke="#6a1818" stroke-width="2" stroke-dasharray="6,4"/>
+    <text x="80" y="84" font-family="sans-serif" font-size="12" fill="#6a1818" text-anchor="middle" font-weight="bold">MISSING</text>
+    <text x="80" y="100" font-family="sans-serif" font-size="10" fill="#6a1818" text-anchor="middle">Athena Room</text>
+    <text x="80" y="114" font-family="sans-serif" font-size="10" fill="#6a1818" text-anchor="middle">post-it</text>
+  </g>
+  <!-- Olympus (delivered) -->
+  <g transform="translate(740,186) rotate(4)">
+    <rect width="110" height="74" fill="#c8ecc0" stroke="#1a4018" stroke-width="1"/>
+    <text x="55" y="22" font-family="sans-serif" font-size="11" fill="#1a4018" text-anchor="middle" font-weight="bold">OLYMPUS</text>
+    <text x="55" y="40" font-family="sans-serif" font-size="10" fill="#1a4018" text-anchor="middle">delivered ✓</text>
+    <text x="55" y="56" font-family="sans-serif" font-size="8" fill="#1a4018" text-anchor="middle">30 seats</text>
+    <text x="55" y="68" font-family="sans-serif" font-size="8" fill="#1a4018" text-anchor="middle">AV ready</text>
+  </g>
+  <!-- Athena (missing) ghost position marker -->
+  <g transform="translate(752,230) rotate(4)">
+    <rect width="120" height="40" fill="#ffe0d0" stroke="#c03020" stroke-width="1.5"/>
+    <text x="60" y="17" font-family="sans-serif" font-size="11" fill="#6a1818" text-anchor="middle" font-weight="bold">ATHENA</text>
+    <text x="60" y="32" font-family="sans-serif" font-size="9" fill="#c03020" text-anchor="middle">reassigned to training</text>
+  </g>
+  <!-- Pin -->
+  <circle cx="888" cy="168" r="8" fill="url(#cb-pin)" stroke="#4a0808" stroke-width="1"/>
+
+  <!-- WI-FI SSID CARD (lower left, target 360, 520) -->
+  <g transform="translate(260,470) rotate(3)">
+    <rect width="200" height="120" fill="#e8f0fc" stroke="#1a3050" stroke-width="2"/>
+    <rect width="200" height="26" fill="#1a3050"/>
+    <text x="100" y="18" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">CONFERENCE WI-FI CARD</text>
+    <g font-family="sans-serif" font-size="10" fill="#2a2010">
+      <text x="12" y="44">Network (SSID):</text>
+    </g>
+    <!-- Handed-out SSID -->
+    <g transform="translate(12,48)">
+      <rect width="176" height="26" fill="#fff" stroke="#c03020" stroke-width="2"/>
+      <text x="88" y="18" font-family="Courier New,monospace" font-size="14" fill="#c03020" text-anchor="middle" font-weight="bold">Poseidon-Guest</text>
+    </g>
+    <!-- Promised -->
+    <g font-family="sans-serif" font-size="9" fill="#2a2010">
+      <text x="12" y="90">Contract promised:</text>
+      <text x="12" y="104" fill="#1a3050" font-weight="bold">AFG-CONF-2024 (50 Mbps)</text>
+    </g>
+    <!-- Speed badge -->
+    <g transform="translate(128,82)">
+      <rect width="60" height="26" fill="#c03020"/>
+      <text x="30" y="17" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">5 Mbps</text>
+    </g>
+  </g>
+  <!-- Pin -->
+  <circle cx="278" cy="478" r="8" fill="url(#cb-pin-blue)" stroke="#0a1030" stroke-width="1"/>
+
+  <!-- STAFFING BUDGET MEMO (right-center, target 744, 496) -->
+  <g transform="translate(640,440) rotate(-4)">
+    <rect width="220" height="160" fill="#fefeea" stroke="#6a5018" stroke-width="1.5"/>
+    <rect width="220" height="24" fill="#5a2020"/>
+    <text x="110" y="17" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">INTERNAL MEMO — CONFIDENTIAL</text>
+    <g font-family="sans-serif" font-size="9" fill="#2a2010">
+      <text x="10" y="40" font-weight="bold">To:</text>
+      <text x="36" y="40">All event leads</text>
+      <text x="10" y="54" font-weight="bold">Date:</text>
+      <text x="36" y="54">6 weeks prior to AFG</text>
+      <text x="10" y="68" font-weight="bold">From:</text>
+      <text x="36" y="68">M. Vardakis (Ops Mgr)</text>
+      <line x1="6" y1="76" x2="214" y2="76" stroke="#888"/>
+      <text x="10" y="92" font-weight="bold">Subject: Q3 BUDGET REVIEW</text>
+    </g>
+    <!-- Highlighted cut -->
+    <rect x="6" y="98" width="208" height="24" fill="#ffe0d0"/>
+    <g font-family="sans-serif" font-size="10" fill="#6a1818" font-weight="bold">
+      <text x="10" y="114">Events staffing — 30% cut</text>
+    </g>
+    <g font-family="sans-serif" font-size="9" fill="#2a2010">
+      <text x="10" y="132">Elena warning "AV understaffed"</text>
+      <text x="10" y="144">noted &amp; filed. Proceed with cut.</text>
+    </g>
+    <!-- Signature -->
+    <text x="150" y="154" font-family="cursive,serif" font-size="11" fill="#2a2010">MV</text>
+  </g>
+  <!-- Pin (sits on the top edge, clear of the centred "INTERNAL MEMO" title) -->
+  <circle cx="652" cy="438" r="8" fill="url(#cb-pin)" stroke="#4a0808" stroke-width="1"/>
+
+
+  <!-- ROOT CAUSE conclusion card at bottom -->
+  <g transform="translate(380,650)">
+    <rect width="440" height="90" fill="#1a1d20" stroke="#ffcf3a" stroke-width="2"/>
+    <text x="220" y="24" font-family="sans-serif" font-size="12" fill="#ffcf3a" text-anchor="middle" font-weight="bold">ROOT CAUSE HYPOTHESIS</text>
+    <g font-family="sans-serif" font-size="10" fill="#f4f6f8">
+      <text x="16" y="46">Under-resourcing + shift-handover failure caused</text>
+      <text x="16" y="62">cascading service breaches. Budget cut ignored</text>
+      <text x="16" y="78">early-warning memo from events coordinator.</text>
+    </g>
+  </g>
+
+  <!-- Bottom-right "next step" -->
+  <g transform="translate(900,620) rotate(6)">
+    <rect width="180" height="110" fill="#ffcf3a" stroke="#6a4a00" stroke-width="1.5"/>
+    <g font-family="sans-serif" font-size="10" fill="#2a2010">
+      <text x="90" y="18" text-anchor="middle" font-weight="bold">NEXT STEPS</text>
+      <text x="10" y="40">• Refund €5,550 (30%)</text>
+      <text x="10" y="56">• Free re-run offer</text>
+      <text x="10" y="72">• Formal apology to CEO</text>
+      <text x="10" y="88">• Revise handover SOP</text>
+      <text x="10" y="102">• Restore AV budget</text>
+    </g>
+  </g>
+  <circle cx="920" cy="628" r="8" fill="url(#cb-pin-blue)" stroke="#0a1030" stroke-width="1"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" width="280" height="200">
+  <!-- MARS object pool: road barrier with a warning light (the light blinks) -->
+  <defs>
+    <radialGradient id="rbr-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffb31a" stop-opacity="0.9"/><stop offset="0.45" stop-color="#ffb31a" stop-opacity="0.35"/><stop offset="1" stop-color="#ffb31a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="140" cy="192" rx="124" ry="6" fill="#13202a" opacity="0.22"/>
+<path d="M50 116L26 188M50 116L74 188M230 116L206 188M230 116L254 188" stroke="#2c3740" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 116L26 188M50 116L74 188M230 116L206 188M230 116L254 188" stroke="#59656e" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="20" y="78" width="240" height="40" rx="5" fill="#ffffff"/>
+  <path d="M44 80L66 80L46 116L24 116Z" fill="#d33a2c"/><path d="M88 80L110 80L90 116L68 116Z" fill="#d33a2c"/><path d="M132 80L154 80L134 116L112 116Z" fill="#d33a2c"/><path d="M176 80L198 80L178 116L156 116Z" fill="#d33a2c"/><path d="M220 80L242 80L222 116L200 116Z" fill="#d33a2c"/>
+  <rect x="20" y="78" width="240" height="40" rx="5" fill="none" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="134" y="54" width="12" height="26" fill="#3d4a54" stroke="#2c3740" stroke-width="1.8"/>
+  <path d="M122 54V36Q122 18 140 18Q158 18 158 36V54Z" fill="#8a5a12" stroke="#2c3740" stroke-width="2.2"/>
+  <g class="mv-part"><circle cx="140" cy="38" r="40" fill="url(#rbr-glow)"/><path d="M122 54V36Q122 18 140 18Q158 18 158 36V54Z" fill="#ffb31a" stroke="#2c3740" stroke-width="2.2"/><path d="M130 46V36Q130 28 136 26" stroke="#fff1c2" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+</svg>

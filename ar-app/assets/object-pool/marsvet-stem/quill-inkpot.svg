@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 220" width="160" height="220">
+  <!-- MARS object pool: quill in an inkpot (the quill sways) -->
+  <defs>
+    <linearGradient id="qi-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5a7a"/><stop offset="1" stop-color="#1d2433"/></linearGradient>
+    <linearGradient id="qi-vane" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d1d6"/></linearGradient>
+  </defs>
+  <ellipse cx="70" cy="212" rx="56" ry="6" fill="#13202a" opacity="0.22"/>
+  <path d="M30 206 Q24 160 40 148 H100 Q116 160 110 206 Z" fill="url(#qi-glass)" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="48" y="134" width="44" height="16" rx="3" fill="#3a4148" stroke="#2c3740" stroke-width="2"/>
+  <path d="M40 186 Q70 196 100 186" stroke="#7d8ab0" stroke-width="3" fill="none" opacity="0.6"/>
+  <g class="mv-part"><path d="M72 150 L132 22 Q150 0 152 30 Q140 70 104 108 Z" fill="url(#qi-vane)" stroke="#2c3740" stroke-width="2.2" stroke-linejoin="round"/><path d="M72 150 L144 18" stroke="#8d989f" stroke-width="3"/><path d="M115 115 l-12 6 M120 104 l-12 6 M126 93 l-11 6 M132 83 l-11 6 M137 72 l-11 6 M143 62 l-10 6 M149 51 l-10 6 M154 41 l-10 6 M160 30 l-10 6" stroke="#b9c0c4" stroke-width="1.6"/><path d="M70 156 L76 142" stroke="#1d2433" stroke-width="4" stroke-linecap="round"/></g>
+</svg>

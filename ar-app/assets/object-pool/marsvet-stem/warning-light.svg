@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240">
+  <!-- MARS object pool: warning light (the lamp blinks) -->
+  <defs>
+    <radialGradient id="wl-on" cx="0.38" cy="0.3" r="0.8"><stop offset="0" stop-color="#ffb3a6"/><stop offset="0.35" stop-color="#ff4a3a"/><stop offset="1" stop-color="#b8170f"/></radialGradient>
+    <radialGradient id="wl-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff4a3d" stop-opacity="0.85"/><stop offset="0.45" stop-color="#ff4a3d" stop-opacity="0.3"/><stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wl-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+  </defs>
+  <rect x="34" y="198" width="132" height="22" rx="6" fill="#3d4a54" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="50" cy="209" r="4" fill="#9aa5ad"/><circle cx="150" cy="209" r="4" fill="#9aa5ad"/>
+  <rect x="48" y="168" width="104" height="34" rx="8" fill="url(#wl-metal)" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="48" y="186" width="104" height="5" fill="#2f3a42" opacity="0.45"/>
+  <path d="M58 172 V124 C58 74 142 74 142 124 V172 Z" fill="#7a1d16" stroke="#2c3740" stroke-width="2.5"/>
+  <path d="M80 170 V98 M100 170 V84 M120 170 V98" stroke="#55120d" stroke-width="2" opacity="0.7" fill="none"/>
+  <g class="mv-part"><circle cx="100" cy="122" r="96" fill="url(#wl-glow)"/><path d="M58 172 V124 C58 74 142 74 142 124 V172 Z" fill="url(#wl-on)" stroke="#2c3740" stroke-width="2.5"/><path d="M80 170 V98 M100 170 V84 M120 170 V98" stroke="#ffd0c8" stroke-width="2" opacity="0.5" fill="none"/><path d="M72 152 V126 C72 104 80 94 92 89" stroke="#ffffff" stroke-opacity="0.75" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M39.9 100.1L21.1 93.3M58.9 73.0L46.0 57.7M88.9 59.0L85.4 39.3M121.9 61.9L128.7 43.1M149.0 80.9L164.3 68.0" stroke="#ff3b2f" stroke-width="4" stroke-linecap="round" fill="none"/></g>
+  <rect x="52" y="164" width="96" height="11" rx="4" fill="#59656e" stroke="#2c3740" stroke-width="2"/>
+</svg>

@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Rooftop air-conditioning condenser unit, with fan, refrigerant lines, electrical disconnect, and city skyline">
+  <defs>
+    <pattern id="grid-cond" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1B2540" stroke-width="0.5" opacity="0.05"></path>
+    </pattern>
+    <pattern id="louver-cond" width="3" height="3" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="3" y2="0" stroke="#1B2540" stroke-width="0.6" opacity="0.55"></line>
+    </pattern>
+    <pattern id="concrete-cond" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="0.8" fill="#1B2540" opacity="0.22"></circle>
+      <circle cx="1" cy="2" r="0.5" fill="#1B2540" opacity="0.18"></circle>
+      <circle cx="8" cy="7" r="0.6" fill="#1B2540" opacity="0.16"></circle>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="500" fill="#FCFAF5"></rect>
+  <rect width="800" height="500" fill="url(#grid-cond)"></rect>
+  <rect x="14" y="14" width="772" height="472" fill="none" stroke="#1B2540" stroke-width="1" opacity="0.18"></rect>
+
+  
+  
+  <g stroke="#1B2540" stroke-width="1.5" fill="#FCFAF5" opacity="0.35">
+    <rect x="40" y="160" width="48" height="80"></rect>
+    <rect x="92" y="142" width="36" height="98"></rect>
+    <rect x="132" y="178" width="56" height="62"></rect>
+    <rect x="192" y="124" width="44" height="116"></rect>
+    <rect x="240" y="158" width="38" height="82"></rect>
+    <rect x="624" y="170" width="40" height="70"></rect>
+    <rect x="668" y="138" width="52" height="102"></rect>
+    <rect x="724" y="166" width="38" height="74"></rect>
+    
+    <g fill="#1B2540" opacity="0.4">
+      <circle cx="208" cy="148" r="1.5"></circle>
+      <circle cx="220" cy="148" r="1.5"></circle>
+      <circle cx="208" cy="166" r="1.5"></circle>
+      <circle cx="220" cy="166" r="1.5"></circle>
+      <circle cx="690" cy="160" r="1.5"></circle>
+      <circle cx="702" cy="160" r="1.5"></circle>
+      <circle cx="690" cy="178" r="1.5"></circle>
+      <circle cx="702" cy="178" r="1.5"></circle>
+    </g>
+  </g>
+  
+  <line x1="14" y1="240" x2="786" y2="240" stroke="#1B2540" stroke-width="1.2" opacity="0.45"></line>
+  
+  <line x1="14" y1="280" x2="786" y2="280" stroke="#1B2540" stroke-width="2"></line>
+  <rect x="14" y="240" width="772" height="40" fill="url(#concrete-cond)"></rect>
+
+  
+  <rect x="14" y="280" width="772" height="206" fill="url(#concrete-cond)"></rect>
+  
+  <g stroke="#1B2540" stroke-width="0.8" opacity="0.25">
+    <line x1="14" y1="340" x2="786" y2="340"></line>
+    <line x1="14" y1="400" x2="786" y2="400"></line>
+    <line x1="14" y1="460" x2="786" y2="460"></line>
+  </g>
+
+  
+  <g stroke="#1B2540" stroke-width="2" fill="#FCFAF5">
+    <rect x="220" y="380" width="360" height="22"></rect>
+    
+    <circle cx="240" cy="391" r="3" fill="#1B2540"></circle>
+    <circle cx="560" cy="391" r="3" fill="#1B2540"></circle>
+    <circle cx="240" cy="402" r="3" fill="#FCFAF5" opacity="0.7"></circle>
+  </g>
+
+  
+  <g stroke="#1B2540" stroke-width="2.5" fill="#FCFAF5">
+    
+    <rect x="230" y="220" width="340" height="160" rx="6"></rect>
+    
+    <rect x="230" y="220" width="340" height="22"></rect>
+    
+    <line x1="246" y1="242" x2="246" y2="380" stroke-width="1.2" opacity="0.4"></line>
+    <line x1="554" y1="242" x2="554" y2="380" stroke-width="1.2" opacity="0.4"></line>
+    
+    <rect x="260" y="252" width="280" height="118" fill="url(#louver-cond)"></rect>
+    <rect x="260" y="252" width="280" height="118" fill="none"></rect>
+    
+    <rect x="466" y="334" width="80" height="34" fill="#FCFAF5"></rect>
+  </g>
+  
+  <g font-family="JetBrains Mono, monospace" font-size="6" font-weight="700" fill="#1B2540" text-anchor="middle">
+    <text x="506" y="346">MARS-VET</text>
+    <text x="506" y="354">MOD-3000R</text>
+    <text x="506" y="362" opacity="0.55">SN 4A-21-08</text>
+  </g>
+
+  
+  <g transform="translate(400 220)">
+    <circle r="56" fill="#FCFAF5" stroke="#1B2540" stroke-width="2.5"></circle>
+    
+    <g stroke="#1B2540" stroke-width="2" fill="none">
+      <path d="M 0 -56 Q 22 -36 0 -10 Q -22 -36 0 -56"></path>
+      <path d="M 56 0 Q 36 22 10 0 Q 36 -22 56 0"></path>
+      <path d="M 0 56 Q -22 36 0 10 Q 22 36 0 56"></path>
+      <path d="M -56 0 Q -36 -22 -10 0 Q -36 22 -56 0"></path>
+    </g>
+    <circle r="6" fill="#1B2540"></circle>
+    
+    <circle r="42" fill="none" stroke="#1B2540" stroke-width="0.8" opacity="0.4"></circle>
+    <circle r="28" fill="none" stroke="#1B2540" stroke-width="0.8" opacity="0.4"></circle>
+  </g>
+  
+  <circle cx="400" cy="220" r="3" fill="#E8A33D"></circle>
+
+  
+  <g stroke="#1B2540" stroke-width="2.5" fill="none">
+    
+    <path d="M 570 300 L 620 300 Q 640 300 640 320 L 640 460"></path>
+    
+    <path d="M 570 330 L 632 330 Q 648 330 648 350 L 648 460" stroke-width="1.6"></path>
+  </g>
+  
+  <g stroke="#1B2540" stroke-width="1" opacity="0.6">
+    <line x1="580" y1="295" x2="580" y2="305"></line>
+    <line x1="595" y1="295" x2="595" y2="305"></line>
+    <line x1="610" y1="295" x2="610" y2="305"></line>
+    <line x1="635" y1="320" x2="645" y2="320"></line>
+    <line x1="635" y1="340" x2="645" y2="340"></line>
+    <line x1="635" y1="360" x2="645" y2="360"></line>
+    <line x1="635" y1="380" x2="645" y2="380"></line>
+    <line x1="635" y1="400" x2="645" y2="400"></line>
+    <line x1="635" y1="420" x2="645" y2="420"></line>
+    <line x1="635" y1="440" x2="645" y2="440"></line>
+  </g>
+
+  
+  <g stroke="#1B2540" stroke-width="2.5" fill="#FCFAF5" transform="translate(680 285)">
+    <rect x="0" y="0" width="56" height="80" rx="2"></rect>
+    
+    <rect x="20" y="14" width="16" height="34" fill="#FCFAF5" stroke-width="1.8"></rect>
+    
+    <rect x="22" y="16" width="12" height="14" fill="#E8A33D" stroke-width="1.5"></rect>
+    
+    <text x="28" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#1B2540">DISC.</text>
+    
+    <line x1="28" y1="80" x2="28" y2="175" stroke-dasharray="3 3"></line>
+  </g>
+
+  
+  <g font-family="JetBrains Mono, monospace" font-size="11" fill="#1B2540" opacity="0.55">
+    <text x="32" y="34" font-weight="700">fig. 2A</text>
+    <text x="32" y="48" font-size="9">condenser · rooftop</text>
+  </g>
+  <g transform="translate(720, 470)" font-family="JetBrains Mono, monospace" font-size="9" fill="#1B2540" opacity="0.55">
+    <line x1="-60" y1="0" x2="0" y2="0" stroke="#1B2540" stroke-width="1"></line>
+    <line x1="-60" y1="-3" x2="-60" y2="3" stroke="#1B2540" stroke-width="1"></line>
+    <line x1="0" y1="-3" x2="0" y2="3" stroke="#1B2540" stroke-width="1"></line>
+    <text x="-30" y="14" text-anchor="middle">~ 1.2 m</text>
+  </g>
+  
+  <g transform="translate(60 460)" font-family="JetBrains Mono, monospace" font-size="9" fill="#1B2540" opacity="0.5">
+    <circle r="14" fill="none" stroke="#1B2540" stroke-width="1"></circle>
+    <path d="M 0 -10 L 4 4 L 0 0 L -4 4 Z" fill="#1B2540"></path>
+    <text y="-18" text-anchor="middle" font-weight="700">N</text>
+  </g>
+</svg>

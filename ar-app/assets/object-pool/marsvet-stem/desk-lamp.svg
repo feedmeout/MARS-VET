@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" width="240" height="260">
+  <!-- MARS object pool: desk lamp (its light pulses) -->
+  <defs>
+    <radialGradient id="dk-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd23f" stop-opacity="0.85"/><stop offset="0.45" stop-color="#ffd23f" stop-opacity="0.35"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="dk-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8fd6"/><stop offset="1" stop-color="#2a5a94"/></linearGradient>
+  </defs>
+  <ellipse cx="70" cy="254" rx="60" ry="6" fill="#13202a" opacity="0.22"/>
+  <ellipse cx="70" cy="244" rx="54" ry="12" fill="url(#dk-metal)" stroke="#2c3740" stroke-width="2.5"/>
+<path d="M70 240L44 136L124 62" stroke="#2c3740" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 240L44 136L124 62" stroke="#3b78c2" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="44" cy="136" r="8" fill="#2c3740" stroke="#2c3740" stroke-width="1.5"/>
+  <path d="M132 56L193 98L139 138L116 68Z" fill="url(#dk-metal)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M134 64L180 96" stroke="#bcd6ee" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="124" cy="62" r="8" fill="#2c3740" stroke="#2c3740" stroke-width="1.5"/>
+  <g class="mv-part"><circle cx="186" cy="146" r="50" fill="url(#dk-glow)"/><circle cx="166" cy="118" r="12" fill="#fff6c2" stroke="#d9a400" stroke-width="2"/></g>
+</svg>

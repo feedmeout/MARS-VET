@@ -1,0 +1,58 @@
+name: Deploy preview (manual)
+
+# Manual-only. Firebase Hosting caps preview channels at 50 per site and the
+# deploy often can't get one (RESOURCE_EXHAUSTED), so running it on every PR
+# would spend Actions minutes for a preview that usually does not appear.
+# Trigger it by hand from the Actions tab ("Run workflow") on main.
+#
+# The data-sync checks run in the always-on `unit` job in tests.yml, which
+# gates every PR.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build_and_preview:
+    # Main only. Any branch can change this file, so a branch preview would
+    # hand the production credentials to unmerged code. Every merge to main
+    # deploys the staging channel anyway (firebase-deploy.yml).
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # OIDC for keyless Google sign-in (scripts/ci-google-auth.sh).
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # Keyless (Workload Identity Federation, main branch only) once the
+      # GCP_WIF_* repository variables are set; the key secret until then.
+      # See scripts/ci-google-auth.sh.
+      - name: Authenticate to Google Cloud
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          WIF_SERVICE_ACCOUNT: ${{ vars.GCP_WIF_SERVICE_ACCOUNT }}
+        run: bash scripts/ci-google-auth.sh
+
+      - name: Deploy preview to Firebase Hosting (best-effort — never fails the run)
+        # Invoke the Firebase CLI directly (not action-hosting-deploy) so a
+        # channel-quota failure can't post a red check; on success the channel
+        # URL is printed in the step's log. 2-day TTL keeps stale channels
+        # expiring under the 50-channel cap.
+        continue-on-error: true
+        env:
+          # Through env, not spliced into the script: a branch name may hold $(...).
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set +e
+          # Channel id from the branch name, sanitized to [a-z0-9-].
+          CHANNEL="$(printf '%s' "$REF_NAME" | tr '/.' '--' | tr -cd 'a-zA-Z0-9-' | cut -c1-28)"
+          [ -z "$CHANNEL" ] && CHANNEL="manual"
+          npx --yes firebase-tools@15.35.0 hosting:channel:deploy "$CHANNEL" \
+            --project ar-vet --expires 2d
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "::notice title=Preview URL unavailable::Could not create a Firebase preview channel (usually the 50-channel quota)."
+          fi
+          exit 0

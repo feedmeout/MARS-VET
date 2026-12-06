@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="marsvet-build" content="dev">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- PWA metas. Only index.html carried the tags, so installing from any
+         other page (or simply landing on one) lost the manifest, the iOS home-
+         screen icon and the browser-chrome colour. The service worker already
+         covers every page — it registers at scope '/' — so the tags were the one
+         part of the install story that was per-page and missing. -->
+    <link rel="manifest" href="manifest.json">
+    <!-- The tab icon. Without a rel="icon" link a browser falls back to
+         requesting /favicon.ico, and hosting rewrites every unmatched path to
+         index.html — so that request returned the whole application shell with
+         a 200, which the browser then failed to parse as an image. Every page
+         load fetched a document-sized "icon" and still showed a blank tab.
+         Naming the icon explicitly stops the request being made at all. The SVG
+         is listed first for browsers that take it (it scales to any tab
+         density); the PNG is the fallback for those that do not. -->
+    <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <meta name="theme-color" content="#121A24">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title data-i18n="progress.titleTab">MARS-VET - Your Learning Journey</title>
+    <!-- Webfonts, loaded so they can NEVER block the page.
+         The webfonts used to be a CSS @import at the top of the <style> below. A CSS
+         @import is render-blocking AND script-blocking: while it is pending the
+         parser will not run any script, so a slow or unreachable
+         fonts.googleapis.com left the page stuck in readyState "loading" with
+         every control dead and no error — measured at 12s+ and still hanging,
+         with none of the page's own functions ever defined. That is not a
+         hypothetical for MARS-VET: EU schools commonly block Google Fonts
+         on GDPR grounds, and a classroom's wifi is exactly where a third-party
+         request stalls.
+         media="print" makes the browser fetch it at low priority without
+         blocking; onload promotes it to all. If it never arrives, the page is
+         fully usable in the fallback stack every rule already declares —
+         index.html has always shipped that way. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&family=Roboto+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&family=Roboto+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"></noscript>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #121A24;
+            --secondary: #11657D;
+            --accent: #0D5DC1;
+            --danger: #B3261E;
+            --bg: #EDF1F5;
+            --card: #ffffff;
+            --text: #121A24;
+            --text-light: #3E4A57;
+            --border: #D0D7DE;
+        }
+
+        body {
+            font-family: 'Commissioner', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #121A2415;
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        /* NOTE: deliberately NOT named `.header` — app-styles.css (loaded
+           further down for the leaderboard widget styles) has a generic
+           `.header { display: flex; ... }` that would override the progress page's
+           banner layout and shove the centered title under the absolute
+           Back control. */
+        .progress-header {
+            background: var(--primary);
+            color: white;
+            /* Side padding must clear the absolutely-positioned Back control
+               (left: 12px + its own width), or the centered title renders
+               underneath it on narrow viewports. */
+            padding: 22px 96px;
+            text-align: center;
+            position: relative;
+        }
+
+        .progress-header h1 {
+            font-size: 1.5rem;
+        }
+
+        /* Back-to-app control, top-left of the header. The progress page is
+           reachable from the scenario list and the lobby; without a way back
+           students were stranded on it. history.back() returns to wherever
+           they came from; the index.html fallback covers a cold/direct open. */
+        .header-back {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.14);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.28);
+            border-radius: 8px;
+            padding: 7px 13px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .header-back:hover { background: rgba(255,255,255,0.26); }
+        .header-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+        /* ── Tabbed sections ──────────────────────────────────────────────
+           The page used to be one long top-to-bottom scroll of six stacked
+           sections. Group them into four tabs so students land on a focused
+           view and switch with one tap instead of hunting by scrolling. */
+        .tabs {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            gap: 4px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 6px;
+            margin: 0 0 20px;
+            box-shadow: 0 2px 10px rgba(18,26,36,0.08);
+        }
+        .tab {
+            flex: 1 1 0;
+            min-width: 0;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 8px 4px;
+            border: none;
+            background: transparent;
+            border-radius: 9px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.78rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+        .tab .tab-ic { font-size: 1.05rem; line-height: 1; }
+        .tab .tab-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .tab.on { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(18,26,36,0.18); }
+        .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .tab-panel[hidden] { display: none; }
+        /* The first section-title inside a panel needn't push down from the top —
+           the tab bar already provides separation. */
+        .tab-panel > .section-title:first-child { margin-top: 6px; }
+
+        @media (max-width: 360px) {
+            .tab { font-size: max(0.75rem, 0.72rem); }
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Team Info Card */
+        .team-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .team-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .team-avatar {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .team-info h2 {
+            font-size: 1.3rem;
+            margin-bottom: 3px;
+        }
+
+        .team-info p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* Professional Growth Section */
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 25px 0 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Competency Cards */
+        .competency-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .competency-card {
+            background: white;
+            border-radius: 6px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .competency-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .competency-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .competency-level {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #D8E6ED;
+            color: var(--primary-text);
+        }
+
+        .competency-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .competency-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .competency-fill.communication { background: #121A24; }
+        .competency-fill.technical { background: #11657D; }
+        .competency-fill.collaboration { background: #0D5DC1; }
+        .competency-fill.professional { background: #B3261E; }
+
+        /* Story Journey */
+        .journey-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .chapter-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chapter-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #F7F9FB;
+            border-radius: 6px;
+            border-left: 4px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .chapter-item.completed {
+            border-left-color: var(--secondary);
+            background: #EFF7F1;
+        }
+
+        .chapter-item.current {
+            border-left-color: var(--primary-text);
+            background: #D8E6ED;
+        }
+
+        .chapter-item.locked {
+            opacity: 0.6;
+        }
+
+        .chapter-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .chapter-item.completed .chapter-icon { background: #C9E7D2; }
+        .chapter-item.current .chapter-icon { background: #D6E6F5; }
+        .chapter-item.locked .chapter-icon { background: var(--border); }
+
+        .chapter-content {
+            flex: 1;
+        }
+
+        .chapter-title {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .chapter-desc {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .chapter-impact {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            padding: 5px 10px;
+            background: white;
+            border-radius: 6px;
+            color: var(--secondary);
+            font-style: italic;
+        }
+
+        .chapter-reports-toggle {
+            margin-top: 8px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--primary-text);
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .chapter-reports { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+        .chapter-report {
+            background: white;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--secondary);
+            border-radius: 6px;
+            padding: 8px 10px;
+        }
+        .chapter-report-label {
+            font-size: max(0.75rem, 0.7rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+        .chapter-report-text {
+            font-size: 0.82rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* Team Achievements */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .achievement {
+            background: white;
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        /* A locked achievement: its icon greyed out, its words still
+           readable. Opacity 0.4 on the whole card put the name and the
+           description at 2.1-2.6:1 (axe, 2 Dec 2026). */
+        .achievement.locked {
+            background: #F4F7F9;
+        }
+        .achievement.locked .achievement-icon {
+            opacity: 0.4;
+            filter: grayscale(100%);
+        }
+        .achievement.locked .achievement-name,
+        .achievement.locked .achievement-desc {
+            color: #57626E;
+        }
+
+        .achievement.earned {
+            background: #F2F5F8;
+            border: 2px solid var(--accent);
+        }
+
+        .achievement-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .achievement-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .achievement-desc {
+            font-size: max(0.75rem, 0.7rem);
+            color: var(--text-light);
+        }
+
+        /* Recent Feedback */
+        .feedback-card {
+            background: white;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary);
+        }
+
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .feedback-scenario {
+            font-weight: 600;
+        }
+
+        .feedback-grade {
+            background: var(--secondary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .feedback-text {
+            font-size: 0.9rem;
+            color: var(--text);
+            font-style: italic;
+        }
+
+        .feedback-impact {
+            margin-top: 10px;
+            padding: 10px;
+            background: #F2F5F8;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .competency-grid {
+                grid-template-columns: 1fr;
+            }
+            .achievements-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* On the narrowest phones (≤380px, e.g. iPhone SE) two achievement
+           columns squeeze the icon + name + description into ~150px and the
+           text wraps badly — drop to a single column. */
+        @media (max-width: 380px) {
+            .achievements-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Update banner */
+        .update-banner {
+            position: fixed; bottom: 16px; right: 16px;
+            background: #121A24;
+            color: white; padding: 12px 18px; border-radius: 6px;
+            box-shadow: 0 8px 32px rgba(18, 26, 36,0.4);
+            display: flex; align-items: center; gap: 12px;
+            z-index: 10000; transform: translateY(120%); opacity: 0;
+            transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+            max-width: 340px; font-size: 0.88rem;
+        }
+        .update-banner.show { transform: translateY(0); opacity: 1; }
+        .update-banner-btn {
+            background: rgba(255,255,255,0.2); color: white;
+            border: 1.5px solid rgba(255,255,255,0.3);
+            padding: 6px 14px; border-radius: 8px; font-weight: 600;
+            font-size: 0.82rem; cursor: pointer; white-space: nowrap;
+        }
+        .update-banner-btn:hover { background: rgba(255,255,255,0.35); }
+        .update-banner-close {
+            background: none; border: none; color: rgba(255,255,255,0.6);
+            font-size: 1.2rem; cursor: pointer; padding: 2px 6px;
+        }
+        .update-banner-close:hover { color: white; }
+    </style>
+</head>
+<body>
+    <!-- Update banner -->
+    <div id="update-banner" class="update-banner">
+        <span><span class="micon micon-rotate-cw" aria-hidden="true"></span></span>
+        <span style="flex:1"><strong data-i18n="progress.updateAvailable">Update available</strong></span>
+        <button class="update-banner-btn" onclick="location.reload()" data-i18n="progress.refresh">Refresh</button>
+        <button class="update-banner-close" aria-label="Close" data-i18n-aria-label="vocab.close" onclick="this.parentElement.classList.remove('show')">&times;</button>
+    </div>
+
+    <!-- FIRST script on the page, synchronously, before any third party.
+         With gstatic hanging rather than refusing — the ordinary school-firewall
+         behaviour — the synchronous Firebase tags below stall the parser
+         indefinitely and the page renders nothing at all. The watchdog registers a
+         timer that still fires during that stall and paints an explanation with
+         a retry. It must precede EVERY script, including a fallback written by
+         document.write, since any of them can be the one that blocks. It
+         changes no ordering and does nothing on a healthy load beyond clearing
+         its own timer. See js/boot-watchdog.js. -->
+    <script src="js/boot-watchdog.js"></script>
+    <script>
+    /**
+     * Back must not walk the student back into a questionnaire.
+     *
+     * The Back handler was `if (history.length > 1) { history.back(); }`, on the reasoning
+     * that Back should return "wherever they came from". The problem is that
+     * one of the places they come from is research-questionnaire.html: the
+     * questionnaire's own done-card links here, so Back from the progress page dropped
+     * a student straight back into a survey they had just submitted.
+     *
+     * That is worse than a wrong destination in a study. The wave locks after
+     * submission, so what they meet is either a "you have already submitted"
+     * card — confusing but harmless — or, on a kiosk with no login where
+     * nothing locks, a live form inviting a second response from the same
+     * student under the same wave.
+     *
+     * document.referrer is the only thing that tells us what history.back()
+     * would actually do. It is same-origin here (both pages are ours), so it
+     * is readable; when it is empty (a cold open, or a browser that withholds
+     * it) we fall through to the href, which is the safe default anyway.
+     */
+    function marsvetProgressBack() {
+        try {
+            if (history.length <= 1) return true;            // nothing to go back to
+            const ref = document.referrer || '';
+            // No referrer means we cannot tell where back() would land, and
+            // guessing is the whole bug. index.html is a good destination from
+            // here, so the unknown case takes it rather than gambling.
+            if (!ref) return true;
+            // The pages Back must never return to: a questionnaire, and the progress
+            // page itself (a tab switch does not change the URL, but a reload
+            // via a versioned link can stack an entry).
+            if (/research-questionnaire\.html|paper-survey\.html|student-progress\.html/.test(ref)) {
+                return true;                                 // let the href win
+            }
+            history.back();
+            return false;
+        } catch (e) {
+            return true;                                     // href fallback
+        }
+    }
+    </script>
+
+    <div class="progress-header">
+        <a href="index.html" class="header-back" id="header-back" onclick="return marsvetProgressBack();">
+            <span aria-hidden="true">←</span> <span id="header-back-label" data-i18n="tour.back">Back</span>
+        </a>
+        <h1 data-i18n="progress.title">Your Learning Journey</h1>
+    </div>
+
+    <div class="container">
+        <!-- Team Info -->
+        <div class="team-card">
+            <div class="team-header">
+                <div class="team-avatar" id="team-avatar"><span class="micon micon-users" aria-hidden="true"></span></div>
+                <div class="team-info">
+                    <h2 id="team-name">Loading...</h2>
+                    <p id="team-specialization">Specialization</p>
+                </div>
+            </div>
+            <div id="progress-stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center;" role="group" data-i18n-aria-label="progress.stat.groupLabel" aria-label="Your progress stats">
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary-text);" id="stat-scenarios">0</div>
+                    <div style="font-size: 0.8rem; color: var(--text-light);" id="stat-scenarios-label" data-i18n="progress.stat.scenarios">Scenarios</div>
+                </div>
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--secondary);" id="stat-words">0</div>
+                    <div style="font-size: 0.8rem; color: var(--text-light);" id="stat-words-label" data-i18n="progress.stat.words">Words Written</div>
+                </div>
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--accent);" id="stat-impact">0</div>
+                    <div style="font-size: 0.8rem; color: var(--text-light);" id="stat-impact-label" data-i18n="progress.stat.impact">Impact Score</div>
+                </div>
+            </div>
+            <!-- Shown in place of the KPI grid for PAPER-arm students, whose
+                 work is recorded by their teacher, not by the app. -->
+            <p id="progress-paper-note" hidden data-i18n="progress.paper.kpiNote"
+               style="margin: 0; font-size: 0.85rem; line-height: 1.45; color: var(--text-light);"></p>
+            <!-- The platform demo: every number on the page is the sample
+                 seed (buildProgressDemoData), not the visitor's run, which the
+                 header's team name would otherwise suggest. Shown by
+                 loadStudentData in the demo only. -->
+            <p id="progress-demo-note" hidden data-i18n="progress.demo.sampleNote"
+               style="margin: 12px 0 0; padding: 8px 10px; border-radius: 8px; background: #FFF4E5; border-left: 4px solid #B3540A; font-size: 0.85rem; line-height: 1.45; color: #5B3205;">Example page: the numbers show a sample student after two lessons, not your run.</p>
+        </div>
+
+        <!-- Tabbed sections — the page used to be one long scroll of six
+             stacked sections; group them into four tap-to-switch tabs. -->
+        <nav class="tabs" role="tablist" aria-label="Progress sections" data-i18n-aria-label="a11y.progressSections">
+            <button type="button" class="tab on" role="tab" data-tab="growth" aria-selected="true">
+                <span class="tab-ic micon micon-target" aria-hidden="true"></span><span class="tab-label" data-i18n="progress.tab.growth">Growth</span>
+            </button>
+            <button type="button" class="tab" role="tab" data-tab="journey" aria-selected="false">
+                <span class="tab-ic micon micon-book-open-text" aria-hidden="true"></span><span class="tab-label" data-i18n="progress.tab.journey">Journey</span>
+            </button>
+            <button type="button" class="tab" role="tab" data-tab="standings" aria-selected="false">
+                <span class="tab-ic micon micon-chart-column" aria-hidden="true"></span><span class="tab-label" data-i18n="progress.tab.standings">Leaderboard</span>
+            </button>
+            <button type="button" class="tab" role="tab" data-tab="feedback" aria-selected="false">
+                <span class="tab-ic micon micon-message-circle" aria-hidden="true"></span><span class="tab-label" data-i18n="progress.tab.feedback">Feedback</span>
+            </button>
+            <button type="button" class="tab" role="tab" data-tab="research" aria-selected="false">
+                <span class="tab-ic micon micon-clipboard-list" aria-hidden="true"></span><span class="tab-label" data-i18n="progress.tab.research">Research</span>
+            </button>
+        </nav>
+
+        <!-- GROWTH TAB: competencies + achievements (your skill picture) -->
+        <section class="tab-panel" data-panel="growth" role="tabpanel" aria-label="Growth" data-i18n-aria-label="progress.tab.growth">
+        <!-- Professional Competencies -->
+        <div class="section-title" data-i18n="progress.section.competencies">Professional Competencies</div>
+        <div class="competency-grid">
+            <div class="competency-card">
+                <div class="competency-header">
+                    <span class="competency-name" id="name-communication" data-i18n="progress.comp.communication">Communication</span>
+                    <span class="competency-level" id="level-communication" data-i18n="progress.level.developing">Developing</span>
+                </div>
+                <div class="competency-bar">
+                    <div class="competency-fill communication" id="bar-communication" style="width: 0%" role="progressbar" aria-labelledby="name-communication" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+                </div>
+            </div>
+            <!-- The Technical Skills and Collaboration bars were here.
+                 Both were computed as `grades.reduce(...)`, and `grades` has had
+                 no writer anywhere in the tree since the analytics rubric modal
+                 was removed. So both read 0% / "Beginner" for every real
+                 student, permanently, whatever they did — while demo mode seeds
+                 `grades` and therefore looked correct.
+
+                 Removed rather than repointed at another signal. Communication
+                 and Professionalism below are derived from evidence the app
+                 actually persists (words written, and per-session quality from
+                 the CASES integration score). There is no comparable evidence
+                 for Technical Skills and Collaboration: it is established that turn-taking is
+                 per-device and measures almost nothing, so a Collaboration bar
+                 would be an invented number shown to a child as an assessment.
+                 The same ruling applies — a value that is always the same is worse
+                 than no value, because it looks like a measurement. -->
+            <div class="competency-card">
+                <div class="competency-header">
+                    <span class="competency-name" id="name-professional" data-i18n="progress.comp.professional">Professionalism</span>
+                    <span class="competency-level" id="level-professional" data-i18n="progress.level.developing">Developing</span>
+                </div>
+                <div class="competency-bar">
+                    <div class="competency-fill professional" id="bar-professional" style="width: 0%" role="progressbar" aria-labelledby="name-professional" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Achievements -->
+        <div class="section-title" data-i18n="progress.section.achievements">Team Achievements</div>
+        <div class="achievements-grid" id="achievements-grid">
+            <div class="achievement locked" data-achv="firstSteps">
+                <div class="achievement-icon"><span class="micon micon-star" aria-hidden="true"></span></div>
+                <div class="achievement-name" data-i18n="progress.achv.firstSteps.name">First Steps</div>
+                <div class="achievement-desc" data-i18n="progress.achv.firstSteps.desc">Complete your first scenario</div>
+            </div>
+            <div class="achievement locked" data-achv="wordSmith">
+                <div class="achievement-icon"><span class="micon micon-square-pen" aria-hidden="true"></span></div>
+                <div class="achievement-name" data-i18n="progress.achv.wordSmith.name">Word Smith</div>
+                <div class="achievement-desc" data-i18n="progress.achv.wordSmith.desc">Write 500+ words total</div>
+            </div>
+            <div class="achievement locked" data-achv="risingStar">
+                <div class="achievement-icon"><span class="micon micon-trophy" aria-hidden="true"></span></div>
+                <div class="achievement-name" data-i18n="progress.achv.risingStar.name">Rising Star</div>
+                <div class="achievement-desc" data-i18n="progress.achv.risingStar.desc">Complete 5 scenarios</div>
+            </div>
+        </div>
+        </section>
+
+        <!-- JOURNEY TAB -->
+        <section class="tab-panel" data-panel="journey" role="tabpanel" aria-label="Journey" data-i18n-aria-label="progress.tab.journey" hidden>
+        <!-- Story Journey -->
+        <div class="section-title" data-i18n="progress.section.journey">Your Story Journey</div>
+        <div class="journey-card">
+            <div class="chapter-list" id="chapter-list">
+                <div class="empty-state">
+                    <div class="empty-state-icon"><span class="micon micon-book-open-text" aria-hidden="true"></span></div>
+                    <p data-i18n="progress.empty.journey">Start a scenario to begin your journey!</p>
+                    <a href="index.html?view=scenarios" class="btn-link" style="display: inline-block; margin-top: 12px; padding: 8px 16px; background: var(--primary); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem;" data-i18n="progress.empty.journey.cta">Pick a scenario →</a>
+                </div>
+            </div>
+        </div>
+        </section>
+
+        <!-- STANDINGS TAB -->
+        <section class="tab-panel" data-panel="standings" role="tabpanel" aria-label="Leaderboard" data-i18n-aria-label="progress.tab.standings" hidden>
+        <!-- Team Leaderboard -->
+        <div class="section-title" data-i18n="progress.section.leaderboard">Team Performance</div>
+        <div id="student-leaderboard-container">
+            <!-- Leaderboard will be rendered here by LeaderboardUI -->
+            <div class="empty-state">
+                <div class="empty-state-icon"><span class="micon micon-chart-column" aria-hidden="true"></span></div>
+                <p data-i18n="progress.empty.leaderboard">Complete sessions to see your team's performance!</p>
+                <a href="index.html?view=scenarios" class="btn-link" style="display: inline-block; margin-top: 12px; padding: 8px 16px; background: var(--primary); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem;" data-i18n="progress.empty.leaderboard.cta">Pick a scenario →</a>
+            </div>
+        </div>
+        </section>
+
+        <!-- FEEDBACK TAB -->
+        <section class="tab-panel" data-panel="feedback" role="tabpanel" aria-label="Feedback" data-i18n-aria-label="progress.tab.feedback" hidden>
+        <!-- Recent Feedback -->
+        <div class="section-title" data-i18n="progress.section.feedback">Teacher Feedback</div>
+        <div id="feedback-list">
+            <div class="empty-state">
+                <div class="empty-state-icon"><span class="micon micon-message-circle" aria-hidden="true"></span></div>
+                <p data-i18n="progress.empty.feedback">Feedback will appear here after teachers review your work.</p>
+            </div>
+        </div>
+        </section>
+
+        <!-- RESEARCH TAB — the questionnaire waves. The questionnaire page
+             recognises the signed-in student automatically (device research
+             code). -->
+        <section class="tab-panel" data-panel="research" role="tabpanel" aria-label="Research" data-i18n-aria-label="progress.tab.research" hidden>
+        <div class="section-title" data-i18n="progress.research.title">Research Questionnaires</div>
+        <div style="background: var(--card, #fff); border: 1px solid #D0D7DE; border-radius: 14px; padding: 16px 18px; margin-bottom: 28px;">
+            <p style="color: #3E4A57; font-size: .9rem; line-height: 1.55; margin: 0 0 12px;" data-i18n="progress.research.body">Fill each one in when your teacher asks.</p>
+            <!-- The completion badge is a SIBLING of the link, never a child:
+                 `data-i18n` overwrites an element's textContent wholesale, so
+                 a badge inside the <a> would be erased on the first language
+                 apply. -->
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;" id="research-wave-links">
+                <div class="qwave" data-wave="T1" style="display: flex; flex-direction: column; gap: 4px;">
+                    <a href="research-questionnaire.html?t=1" style="padding: 10px 16px; background: #11657D; color: #fff; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: .9rem;" data-i18n="progress.research.t1">T1 — before the programme</a>
+                    <span class="qwave-badge" style="font-size: .78rem; font-weight: 600; color: #1B7A4B; padding-left: 2px;" hidden></span>
+                </div>
+                <div class="qwave" data-wave="T2" style="display: flex; flex-direction: column; gap: 4px;">
+                    <a href="research-questionnaire.html?t=2" style="padding: 10px 16px; background: #11657D; color: #fff; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: .9rem;" data-i18n="progress.research.t2">T2 — after the programme</a>
+                    <span class="qwave-badge" style="font-size: .78rem; font-weight: 600; color: #1B7A4B; padding-left: 2px;" hidden></span>
+                </div>
+                <div class="qwave" data-wave="T3" style="display: flex; flex-direction: column; gap: 4px;">
+                    <a href="research-questionnaire.html?t=3" style="padding: 10px 16px; background: #11657D; color: #fff; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: .9rem;" data-i18n="progress.research.t3">T3 — follow-up</a>
+                    <span class="qwave-badge" style="font-size: .78rem; font-weight: 600; color: #1B7A4B; padding-left: 2px;" hidden></span>
+                </div>
+            </div>
+        </div>
+        </section>
+    </div>
+
+    <script>
+    // Read a JSON blob from localStorage without ever throwing.
+    //
+    // The plan's own anchors ('marsvet-team', 'marsvet-active-session') turned
+    // out to be guarded already; the other keys were not. An unguarded parse here
+    // is a white screen: the throw escapes into whatever was rendering.
+    //
+    // Two failure modes, and the second is the one a plain try/catch misses:
+    // invalid JSON throws, but VALID JSON OF THE WRONG SHAPE does not —
+    // JSON.parse('42') succeeds and the caller's .forEach/.includes throws one
+    // line later. So the parsed value is checked against the fallback's shape.
+    function safeParseStored(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return fallback;
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(fallback)) return Array.isArray(parsed) ? parsed : fallback;
+            if (fallback && typeof fallback === 'object') {
+                return (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
+                    ? parsed : fallback;
+            }
+            return parsed == null ? fallback : parsed;
+        } catch (e) {
+            return fallback;
+        }
+    }
+
+        // Translate an i18n key via window.LoginI18n if available; falls
+        // back to the EN default when i18n isn't loaded. Module-scope so
+        // every render path (loadStudentData / updateCompetencies /
+        // renderChapters / etc.) shares one definition.
+        function tProg(key, fallback) {
+            const lang = (window.LoginI18n && window.LoginI18n.getLanguage()) || 'en';
+            const entry = window.LoginI18n && window.LoginI18n.map && window.LoginI18n.map[key];
+            return (entry && entry[lang]) || fallback;
+        }
+
+        // Load student data
+        /**
+         * The platform demo session, set by demo.html and read by
+         * firebase-config.js, app.js, demo-mode.js and the
+         * leaderboard. Same key, same medium: the sibling row was ENTIRELY a
+         * mismatch here, so isProgressDemoMode() is deliberately not a new flag.
+         */
+        function isProgressDemoMode() {
+            try { return sessionStorage.getItem('marsvet-demo-mode') === '1'; }
+            catch (e) { return false; }
+        }
+
+        /**
+         * True when the student is in a PAPER arm of the study.
+         *
+         * One definition for the whole page: the tab controller, the
+         * standings widget and the header KPIs all branch on it, and three
+         * hand-rolled copies of the same three-way check would drift the
+         * first time the condition vocabulary changed.
+         */
+        function isPaperArmStudent() {
+            try {
+                if (new URLSearchParams(window.location.search).get('paper') === '1') return true;
+            } catch (e) { /* fall through to the stored condition */ }
+            const c = safeParseStored('marsvet-condition', {}).condition;
+            return c === 'PAPER_ASYMMETRIC' || c === 'PAPER_SYMMETRIC';
+        }
+
+        /**
+         * Scenarios / Words Written / Impact Score all count AR app
+         * activity, and a PAPER-arm student generates none of it: they read
+         * 0 / 0 / 0 for the entire six-week study no matter how much they had
+         * written by hand, which reads as "your work was lost". Their arm's
+         * work lives in the teacher's paper progress log, which firestore.rules
+         * keeps teacher-only, so there is no honest number to put here.
+         *
+         * Say so instead — the same call the tab controller already
+         * makes for Growth / Journey / Feedback — those AR-only views are
+         * hidden for paper students; the KPI row simply sits above the tabs
+         * and was missed.
+         */
+        function applyPaperArmHeader() {
+            if (!isPaperArmStudent()) return;
+            const grid = document.getElementById('progress-stat-grid');
+            if (!grid) return;
+            // BOTH, and the inline style is the one that does the work: the
+            // grid carries an inline `display: grid`, which outranks the UA's
+            // `[hidden] { display: none }`. Setting `hidden` alone left the
+            // three zeros on screen under the note explaining they were not
+            // being counted — caught by the live probe, not by the markup.
+            grid.hidden = true;
+            grid.style.display = 'none';
+            const note = document.getElementById('progress-paper-note');
+            if (note) {
+                note.textContent = tProg('progress.paper.kpiNote',
+                    'Your team works on paper — your teacher records that work, so it is not counted here. Your class standing and surveys are on the tabs below.');
+                note.hidden = false;
+            }
+        }
+
+        /**
+         * The three questionnaire links were static buttons. A student
+         * on wave 3 saw exactly what they saw on day one: three identical
+         * "fill in" buttons with nothing to say which were already
+         * behind them. Tapping a finished one lands on a form that refuses to
+         * submit, which reads as a broken page rather than as "already
+         * done" — and a student who cannot tell T2 from T3 is a student
+         * who nags the teacher or, worse, skips a wave believing it done.
+         *
+         * The state is REAL, not invented. research-questionnaire.html locks a
+         * wave when `AUTO_ID && doneMap()[wave]`, reading
+         * `marsvet_questionnaire_done` from the same origin. Both halves are
+         * mirrored exactly, so the badge and the page it links to can never
+         * disagree: claim "completed" only where that page would actually
+         * lock. On a shared kiosk (no research code) it locks nothing, so
+         * nothing is claimed here either.
+         *
+         * What is NOT shown is which wave is currently OPEN. The form says
+         * the wave is "set by your teacher" and the app holds no schedule —
+         * inventing one here would be the page asserting research
+         * administration it knows nothing about.
+         */
+        const QUESTIONNAIRE_DONE_KEY = 'marsvet_questionnaire_done';
+
+        function questionnaireAutoId() {
+            try {
+                const v = localStorage.getItem('marsvet-participant-id') ||
+                          localStorage.getItem('marsvet-student-id') || '';
+                return /^S\d{3}(-[a-z0-9]{4,})?$/.test(v) ? v : '';
+            } catch (e) { return ''; }
+        }
+
+        function applyQuestionnaireWaveState() {
+            const host = document.getElementById('research-wave-links');
+            if (!host) return;
+            const linked = !!questionnaireAutoId();
+            const done = linked ? safeParseStored(QUESTIONNAIRE_DONE_KEY, {}) : {};
+            const lang = (window.LoginI18n && window.LoginI18n.getLanguage()) || 'en';
+            host.querySelectorAll('.qwave').forEach(function (row) {
+                const wave = row.getAttribute('data-wave');
+                const link = row.querySelector('a');
+                const badge = row.querySelector('.qwave-badge');
+                if (!link || !badge) return;
+                const stamp = done[wave];
+                if (!stamp) {
+                    // Restore the actionable look — the language toggle and
+                    // a post-submit revisit both re-run applyQuestionnaireWaveState().
+                    badge.hidden = true;
+                    badge.textContent = '';
+                    link.style.background = '#11657D';
+                    link.style.color = '#fff';
+                    link.style.border = '';
+                    link.removeAttribute('aria-describedby');
+                    return;
+                }
+                let when = '';
+                const d = new Date(stamp);
+                if (!isNaN(d.getTime())) {
+                    when = d.toLocaleDateString(lang === 'el' ? 'el-GR' : 'en-GB',
+                        { day: 'numeric', month: 'short', year: 'numeric' });
+                }
+                const label = tProg('progress.research.done', 'Completed');
+                badge.textContent = when ? '✓ ' + label + ' · ' + when : '✓ ' + label;
+                badge.hidden = false;
+                // Muted, but still a link: the questionnaire page explains the
+                // lock, and a student is entitled to go and see that.
+                link.style.background = '#EEF2F5';
+                link.style.color = '#3E4A57';
+                link.style.border = '1px solid #D0D7DE';
+                // The badge is the accessible name's second half — without
+                // aria-describedby a screen reader reads three identical link labels.
+                const badgeId = 'qwave-badge-' + wave;
+                badge.id = badgeId;
+                link.setAttribute('aria-describedby', badgeId);
+            });
+        }
+
+        /**
+         * Sample progress for the public demo.
+         *
+         * SHAPES ONLY — the values are illustrative, not measured, and are
+         * the one thing here an owner may want to tune. They are deliberately
+         * mid-range: a demo showing top marks everywhere oversells what the
+         * rubric asks for, and one showing near-zero looks like the bug the demo seed
+         * replaces. Two completed scenarios and one still open shows the
+         * Journey's three states without implying a whole term's work.
+         *
+         * Returned as the same shapes loadStudentData builds from the real
+         * stores, so every downstream calculation — competency levels,
+         * achievement thresholds, the impact score, the KPI row — is computed
+         * by the shipping code rather than asserted here.
+         */
+        function buildProgressDemoData() {
+            // Fixed offsets, not Date.now() arithmetic at call time, so the
+            // Journey reads in a stable order every load.
+            const day = 86400000;
+            const now = Date.now();
+            return {
+                evidence: [
+                    // REAL catalogue ids. scenarioTitleForId falls back
+                    // to the raw id and sceneIdForChapterScenario to a generic
+                    // emoji, so the invented slugs printed "hotel-checkin" in
+                    // English with no scene art — on the one page whose job is
+                    // to look finished, and in Greek too. The three entries below are a
+                    // coherent hospitality strand with three distinct scene
+                    // thumbnails, which is what the old slugs were reaching for.
+                    { scenarioId: 'tourism-01', teamId: 'demo', wordCount: 182,
+                      timestamp: now - 9 * day, contributionCount: 7, turnCount: 12 },
+                    { scenarioId: 'tourism-02', teamId: 'demo', wordCount: 214,
+                      timestamp: now - 3 * day, contributionCount: 9, turnCount: 15 }
+                ],
+                grades: [
+                    // `scenario` (not scenarioId): renderChapters and
+                    // renderFeedback look up g.scenario, so the demo's
+                    // story-impact quotes never rendered under the old key.
+                    // language/completeness feed the competency bars, which
+                    // the seed's own comment promises to exercise.
+                    { scenario: 'tourism-01', storyImpact: 'good',
+                      infoIntegration: 75, language: 3, completeness: 3,
+                      timestamp: now - 9 * day },
+                    { scenario: 'tourism-02', storyImpact: 'excellent',
+                      infoIntegration: 88, language: 4, completeness: 4,
+                      timestamp: now - 3 * day }
+                ],
+                completedSet: new Set(['tourism-01', 'tourism-02']),
+                // One open run so the Journey shows an in-progress chapter
+                // beside the completed ones.
+                inProgress: [{ scenario: 'tourism-03', timestamp: now - day }]
+            };
+        }
+
+        async function loadStudentData() {
+            // Get team name from URL or localStorage
+            const urlParams = new URLSearchParams(window.location.search);
+            // PAPER-arm students never run the AR join flow that writes
+            // marsvet-team-name, but the roster placement stores the team
+            // name inside the marsvet-condition blob — use it as a fallback
+            // so their header shows the real team, not "Your Team".
+            const condTeamName = (function () {
+                try { return (JSON.parse(localStorage.getItem('marsvet-condition') || 'null') || {}).teamName || null; }
+                catch (e) { return null; }
+            })();
+            // The fallback was a hardcoded English 'Your Team', so a
+            // guest or paper student who reached the progress page before a team name
+            // was stored got one English word on an otherwise-Greek
+            // dashboard. Kept as a named constant because the sentinel is
+            // COMPARED below, and a translated literal repeated at the
+            // comparison site would stop matching the moment either copy
+            // moved.
+            const NO_TEAM_NAME = tProg('progress.yourTeam', 'Your Team');
+            // The DATA layer must see null when no real team is known — not
+            // the translated display fallback. getLocalSessionMetrics'
+            // solo-device tolerance compares its sentinel in English, so a
+            // Greek display string on one side of that comparison zeroed
+            // every metric on Greek devices while the same device showed
+            // real numbers in English.
+            const realTeamName = urlParams.get('team') || localStorage.getItem('marsvet-team-name') || condTeamName || null;
+            const teamName = realTeamName || NO_TEAM_NAME;
+            // Translated fallback for "VET Professional" — the localStorage
+            // value (if any) was written by Greek-aware code and we don't
+            // overwrite it.
+            const specialization = localStorage.getItem('marsvet-specialization')
+                || tProg('progress.defaultSpecialization', 'VET Professional');
+
+            // Shown in the student's language where the team has one (the
+            // open demo's team, js/demo-mode.js); teamName itself stays the
+            // stored name, which the metrics below compare against.
+            const teamLabel = (typeof window.MARSVET_teamLabel === 'function' && window.LoginI18n)
+                ? window.MARSVET_teamLabel(teamName, window.LoginI18n.getLanguage()) : teamName;
+            document.getElementById('team-name').textContent = teamLabel;
+            document.getElementById('team-specialization').textContent = specialization;
+            document.getElementById('team-avatar').textContent = teamLabel.charAt(0).toUpperCase();
+
+            // ── ONE evidence base for every metric on the page ──────────
+            // Header KPIs, the Growth bars, the Journey list and the
+            // Standings tab (rendered by the leaderboard widget) all count
+            // the SAME records: completed analytics sessions recorded on
+            // the device, with each session's metrics re-derived from the
+            // work the team actually submitted (word counts and integration
+            // scores persisted at submission). A scenario only counts once
+            // it reaches completion, and its words/impact come from the
+            // submissions themselves — so a careless run scores near zero
+            // instead of collecting flat completion bonuses, and the three
+            // surfaces can never disagree about what happened.
+            const LB = window.LeaderboardSystem;
+            // Best-effort: pull the shared team-submission truth first so a
+            // teammate's device reports the team's real submitted words and
+            // quality (falls back silently to device-local evidence).
+            if (LB && typeof LB.primeTeamSubmissionTruth === 'function') {
+                try { await LB.primeTeamSubmissionTruth(); } catch (e) { /* local only */ }
+            }
+            // `let`, not `const`: the demo seed below replaces it.
+            let evidence = (LB && typeof LB.getLocalSessionMetrics === 'function')
+                ? LB.getLocalSessionMetrics(realTeamName)
+                : [];
+
+            // marsvet-completed-scenarios is the simple "scenario
+            // finished" list app.js writes on completion — the same source
+            // the scenario picker's Completed badge reads. Completions with
+            // no analytics evidence (guest mode collects nothing) still
+            // count as completed scenarios, but contribute no words or
+            // impact because nothing measurable was recorded.
+            let completedSet = new Set();
+            try {
+                const raw = JSON.parse(localStorage.getItem('marsvet-completed-scenarios') || '[]');
+                if (Array.isArray(raw)) raw.forEach(id => completedSet.add(id));
+            } catch (e) { /* ignore corrupt localStorage */ }
+            // The Week-0 PRACTICE mission is deliberately absent from
+            // every other surface's metrics: getLocalSessionMetrics skips it,
+            // and so does the team-truth union further down on the same page.
+            // The marker list smuggled it back in, so the progress page alone counted
+            // the training run as a scenario in the Scenarios KPI and toward
+            // the achievements — a student's headline number disagreeing with
+            // their own standings. Practice runs still get a Journey chapter,
+            // which is where a training run belongs (the same split
+            // leaderboard-system draws: "visible in the story view but never
+            // in metrics").
+            const isPractice = (id) => !!(LB && typeof LB.isPracticeScenario === 'function'
+                && LB.isPracticeScenario(id));
+
+            // Grades (attached to submissions by teacher review) and any
+            // scenario runs that never reached completion (Journey shows
+            // them as in-progress; they do NOT count as completed).
+            const sessions = safeParseStored('la_sessions', []);
+            let grades = [];
+            let inProgress = [];
+            const isCompletedScenario = (sid) =>
+                completedSet.has(sid) || evidence.some(r => r.scenarioId === sid);
+            sessions.forEach(sessionId => {
+                const data = localStorage.getItem(`la_session_${sessionId}`);
+                if (!data) return;
+                let session;
+                try { session = JSON.parse(data); } catch (e) { return; }
+                if (!session || !session.session) return;
+                const sTeam = session.session.teamName;
+                if (!(sTeam === teamName || !realTeamName)) return;
+
+                // A `grade` read from writing_submission events
+                // used to be here. Nothing in the tree has ever written that
+                // field; it was the analytics rubric modal's, and went with
+                // it. Kept as a comment rather than a dead read so the next
+                // author does not restore a source that has no writer.
+
+                const sid = session.session.scenarioId;
+                if (sid && !isCompletedScenario(sid) &&
+                    !inProgress.some(c => c.scenario === sid)) {
+                    inProgress.push({
+                        scenario: sid,
+                        timestamp: session.session.startTime
+                    });
+                }
+            });
+
+            // Union the TEAM's submission truth into the evidence base. A
+            // device-switched student (dead phone, new browser) signs back in,
+            // rejoins their team and adopts their identity — and then the
+            // page showed 0 Scenarios / 0 Words / an empty Journey, because
+            // every store above is device-local and primeTeamSubmissionTruth's
+            // fetched map only ever ANNOTATED local records. The student
+            // concluded their work was lost. A scenario whose every writing
+            // location is submitted in the team docs counts as completed
+            // evidence; a partial run surfaces as an in-progress chapter
+            // instead of inflating the Scenarios KPI; an unknown catalogue
+            // synthesizes nothing (conservative). A local record always wins
+            // over the synthesized one.
+            try {
+                const truth = (LB && typeof LB.getTeamSubmissionTruth === 'function')
+                    ? LB.getTeamSubmissionTruth() : new Map();
+                truth.forEach((t, sid) => {
+                    if (!sid || !t) return;
+                    if (LB && typeof LB.isPracticeScenario === 'function' && LB.isPracticeScenario(sid)) return;
+                    if (evidence.some(r => r.scenarioId === sid)) return;
+                    const need = writingLocationCountFor(sid);
+                    // Unknown catalogue (teacher-authored id, data not
+                    // loaded): synthesize NOTHING, as documented above — a
+                    // null bar used to fall into the in-progress branch and
+                    // pinned a fully-finished custom scenario to "In
+                    // Progress" forever.
+                    if (need === null) return;
+                    const done = Number(t.locationsSubmitted) || 0;
+                    if (done >= need) {
+                        evidence.push({
+                            scenarioId: sid,
+                            wordCount: Number(t.wordCount) || 0,
+                            integrationScore: (typeof t.integrationScore === 'number') ? t.integrationScore : null,
+                            // When the team actually submitted, read off
+                            // the teamDrafts docs. The timestamp was a flat null, and the
+                            // Journey then fell back to Date.now(), so a
+                            // device-switched student saw every chapter of a
+                            // six-week study dated today. Still null for legacy
+                            // docs written before submittedAt existed — the
+                            // chapter row prints no date rather than a wrong one.
+                            timestamp: (typeof t.submittedAt === 'number' && t.submittedAt > 0)
+                                ? t.submittedAt : null,
+                            fromTeamTruth: true
+                        });
+                        completedSet.add(sid);
+                        // The local store may hold a partial run of the same
+                        // scenario (the device died mid-run); the team truth
+                        // supersedes it — drop the stale open chapter.
+                        inProgress = inProgress.filter(c => c.scenario !== sid);
+                    } else if (!completedSet.has(sid) && !inProgress.some(c => c.scenario === sid)) {
+                        // No local record of the run, so the only date we have
+                        // is the team's last submission — null when even that
+                        // is unknown (see the completed branch above).
+                        inProgress.push({
+                            scenario: sid,
+                            timestamp: (typeof t.submittedAt === 'number' && t.submittedAt > 0)
+                                ? t.submittedAt : null
+                        });
+                    }
+                });
+            } catch (e) { /* the local evidence stands */ }
+
+            // `marsvet_grades` was read here. It has NO WRITER
+            // anywhere in the tree: it was the analytics rubric modal's key,
+            // and that path is gone. It also never reached a student even
+            // when it did exist — it is `localStorage`, written on the GRADING
+            // TEACHER's device, and the progress page opens on the student's.
+            //
+            // And now the real grades are here. The note that stood in
+            // the same spot said repointing at `gradingDecisions` was blocked
+            // because the rule kept it teacher-only, and that "opening it to
+            // students is a research-consent question about publishing grades,
+            // not a wiring fix". That question has since been decided:
+            // students see their grades once a weekly class is complete. The
+            // rule now scopes reads through the team roster (see
+            // firestore.rules gradingDecisions), so the code below is the wiring.
+            //
+            // NO GATE ON "the week is finished" is applied here, deliberately.
+            // A gradingDecisions doc only exists once a teacher has read the
+            // team's submitted report and committed a mark — which is already
+            // strictly after the class it belongs to. Adding a second,
+            // client-side week check would invent a rule the data does not
+            // need and would hide grades a teacher has deliberately released.
+            //
+            // ONLY WHAT IS ACTUALLY WRITTEN IS MAPPED. The hub's grade commit
+            // stores `grade` (a mark) and `feedback` (the teacher's words).
+            // It does NOT write the four-part rubric the competency bars read
+            // — storyImpact / infoIntegration / language / completeness are
+            // from the analytics rubric modal, which was removed. Deriving
+            // them from the single mark would put fabricated numbers into a
+            // research app's competency display, so they are left absent and
+            // the bars keep computing exactly what they compute today. What a
+            // student gains is the thing they were actually missing: their
+            // mark, and what their teacher wrote to them.
+            // The demo seeds `grades` wholesale a few lines below, so fetching
+            // here would be a round trip whose result is immediately discarded
+            // — and a console warning on the public demo page for a denial
+            // that means nothing there.
+            try {
+                const gradeTeamId = isProgressDemoMode() ? null : (function () {
+                    try {
+                        const t = JSON.parse(localStorage.getItem('marsvet-team') || 'null');
+                        return (t && t.teamId) || null;
+                    } catch (e) { return null; }
+                })();
+                if (gradeTeamId && typeof firebase !== 'undefined'
+                    && firebase.apps && firebase.apps.length
+                    && typeof firebase.auth === 'function') {
+                    // Auth restores from IndexedDB asynchronously, and the grade load
+                    // runs on DOMContentLoaded. Querying before the session
+                    // lands is an anonymous read, which the roster rule denies
+                    // — and the failure mode of that race is "grades appear
+                    // sometimes", which is worse than never showing them.
+                    // Bounded, because a genuinely signed-out visitor must not
+                    // hang the page: 3s then carry on with no grades.
+                    await new Promise((resolve) => {
+                        if (firebase.auth().currentUser) return resolve();
+                        let done = false;
+                        const finish = () => { if (!done) { done = true; resolve(); } };
+                        const timer = setTimeout(finish, 3000);
+                        const unsub = firebase.auth().onAuthStateChanged(() => {
+                            clearTimeout(timer);
+                            if (typeof unsub === 'function') unsub();
+                            finish();
+                        });
+                    });
+                    const gSnap = await firebase.firestore()
+                        .collection('gradingDecisions')
+                        .where('teamId', '==', gradeTeamId)
+                        .get();
+                    gSnap.forEach((d) => {
+                        const g = d.data() || {};
+                        if (g.graded !== true) return;
+                        grades.push({
+                            scenario: g.scenarioId || null,
+                            // renderFeedback prints `letterGrade` as the card's
+                            // badge and omits the badge when it is null. The
+                            // hub's mark is free text ('A', '85/100'), so it
+                            // goes in as the display string; an empty mark
+                            // (the hub accepts one) stays null.
+                            letterGrade: (g.grade === 0 || g.grade)
+                                ? String(g.grade) : null,
+                            feedback: g.feedback || '',
+                            timestamp: (g.gradedAt && typeof g.gradedAt.toMillis === 'function')
+                                ? g.gradedAt.toMillis() : null,
+                        });
+                    });
+                    // Newest last, matching the local-evidence ordering the
+                    // renderers assume (renderFeedback takes the last three).
+                    grades.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+                }
+            } catch (e) {
+                // A denial, an offline device or a student with no team all
+                // land here and all mean the same thing to the page: no
+                // grades to show. The empty state already says
+                // "Feedback will appear here after teachers review your work."
+                console.warn('[progress] could not load grades:', e && e.message);
+            }
+
+            // Completed scenarios: analytics evidence ∪ "done" markers,
+            // counted once per scenario.
+            // In the public demo the progress page showed all four
+            // competency bars at 0%/"Beginner", all six achievements locked,
+            // and a Journey reading "Start a scenario to begin your journey!".
+            // Unlike its sibling rows there was nothing to re-plumb: a
+            // case-insensitive search of student-progress.html for "demo" returned ZERO
+            // matches, so the page had no demo path at all.
+            //
+            // Seeded at the DATA layer, not the render layer. Everything on
+            // both tabs is derived from the four locals below, so replacing them
+            // lets the real updateCompetencies / renderChapters /
+            // updateAchievements run exactly as they do for a real student —
+            // a demo that exercises the shipping code rather than a parallel
+            // set of painted values that can drift from it.
+            //
+            // Render-only by construction: the four values are function-local, computed
+            // from the stores and never written back, so nothing here can
+            // reach localStorage, Firestore or the research export. That
+            // matters on MARS-VET — mock teams once had to be purged after they had
+            // leaked into real data.
+            if (isProgressDemoMode()) {
+                const seed = buildProgressDemoData();
+                evidence = seed.evidence;
+                grades = seed.grades;
+                completedSet = seed.completedSet;
+                inProgress = seed.inProgress;
+                // Said under the numbers, which sit beside the visitor's own
+                // team name (user test of 2 Dec 2026, p3, p4, p6: "396 words"
+                // after about 15 typed).
+                const demoNote = document.getElementById('progress-demo-note');
+                if (demoNote) demoNote.hidden = false;
+            }
+
+            const completedScenarios = new Set();
+            completedSet.forEach((id) => { if (!isPractice(id)) completedScenarios.add(id); });
+            evidence.forEach(r => {
+                if (r.scenarioId && !isPractice(r.scenarioId)) completedScenarios.add(r.scenarioId);
+            });
+            const totalScenarios = completedScenarios.size;
+
+            // Words actually submitted across completed sessions.
+            const totalWords = evidence.reduce((sum, r) => sum + (r.wordCount || 0), 0);
+
+            // Journey chapters: completed first (evidence-backed entries
+            // keep their real session date), then marker-only completions,
+            // then still-open runs.
+            // An unknown date stays NULL all the way to the row, which
+            // prints the status with no date. It used to become Date.now(),
+            // and that is a claim, not a placeholder: a device-switched
+            // student (whose every record is synthesized from the team docs)
+            // read six weeks of chapters all "Completed • today", and a
+            // marker-only completion carried the same false stamp.
+            const chapters = [];
+            evidence.forEach(r => {
+                if (r.scenarioId && !chapters.some(c => c.scenario === r.scenarioId)) {
+                    chapters.push({ scenario: r.scenarioId, completed: true, timestamp: r.timestamp || null });
+                }
+            });
+            completedSet.forEach(scenarioId => {
+                if (!chapters.some(c => c.scenario === scenarioId)) {
+                    // marsvet-completed-scenarios stores ids only — no date exists.
+                    chapters.push({ scenario: scenarioId, completed: true, timestamp: null });
+                }
+            });
+            inProgress.forEach(c => {
+                // Never render an "In Progress" chapter for a scenario that
+                // already has a completed chapter above (e.g. a local partial
+                // run of a scenario the team finished on another device).
+                if (chapters.some(x => x.scenario === c.scenario)) return;
+                chapters.push({ scenario: c.scenario, completed: false, timestamp: c.timestamp || null });
+            });
+
+            // Update stats. Each KPI is a bare number visually; pair it with
+            // its label text in an aria-label so a screen reader announces the
+            // value and what it counts as a single phrase ("3 Scenarios").
+            const setStat = (valueId, labelId, value) => {
+                const el = document.getElementById(valueId);
+                if (!el) return;
+                el.textContent = value;
+                const labelEl = document.getElementById(labelId);
+                const label = labelEl ? labelEl.textContent.trim() : '';
+                el.setAttribute('aria-label', label ? `${value} ${label}` : String(value));
+            };
+            setStat('stat-scenarios', 'stat-scenarios-label', totalScenarios);
+            setStat('stat-words', 'stat-words-label', totalWords.toLocaleString());
+
+            // Calculate impact score: teacher story-impact grades, plus a
+            // per-session component weighted by the QUALITY of the submitted
+            // work (see sessionQualityFactor). The old flat "+5 per
+            // completed scenario" paid full impact for an empty or gibberish
+            // run; now a session only earns impact in proportion to what the
+            // integration check scored at submission.
+            let impactScore = 0;
+            grades.forEach(g => {
+                if (g.storyImpact === 'excellent') impactScore += 10;
+                else if (g.storyImpact === 'good') impactScore += 7;
+                else if (g.storyImpact === 'adequate') impactScore += 4;
+                else if (g.storyImpact === 'needs_work') impactScore += 2;
+            });
+            evidence.forEach(r => {
+                impactScore += Math.round(5 * sessionQualityFactor(r));
+            });
+            setStat('stat-impact', 'stat-impact-label', impactScore);
+
+            // Update competency bars
+            updateCompetencies(grades, totalWords, evidence);
+
+            // Update chapters
+            renderChapters(chapters, grades);
+
+            // Update achievements
+            updateAchievements(totalScenarios, totalWords);
+
+            // Render feedback
+            renderFeedback(grades);
+        }
+
+        /**
+         * Per-session quality on a 0–1 scale, from the evidence the app
+         * persists at submission: the CASES integration score when a check
+         * ran, otherwise the session's composite performance score. The score is
+         * what keeps Impact and Professionalism honest — a gibberish run
+         * floors near zero, a genuine run earns its real value.
+         */
+        function sessionQualityFactor(record) {
+            const q = (record && typeof record.integrationScore === 'number')
+                ? record.integrationScore
+                : ((record && record.compositeScore) || 0);
+            return Math.max(0, Math.min(1, q / 100));
+        }
+
+        function updateCompetencies(grades, totalWords, evidence) {
+            // Two bars were removed, not zeroed.
+            //
+            //     technical     = grades.reduce(... g.accuracy ...) * 8
+            //     collaboration = grades.reduce(... g.collaboration ...) * 8
+            //
+            // `grades` has had no writer since the rubric modal went, so both evaluated to 0 for
+            // every real student on every visit — a permanent "Beginner" badge
+            // against a child's collaboration, with no way to change it. The
+            // `grades` term stays in the two SURVIVING bars because they have a
+            // real component beside it (words written, session quality) and the
+            // demo path still seeds it; the removed pair had nothing else.
+            let communication = Math.min(100, (totalWords / 50) + (grades.reduce((sum, g) => sum + (g.language || 0), 0) * 5));
+            // Professionalism: up to 10 points per completed session, scaled
+            // by the quality of the work that session actually submitted
+            // (was a flat 10 per completion — professional credit for typing
+            // anything at all), plus teacher completeness grades.
+            const sessionPoints = evidence.reduce((sum, r) => sum + (10 * sessionQualityFactor(r)), 0);
+            let professional = Math.min(100, sessionPoints + grades.reduce((sum, g) => sum + (g.completeness || 0), 0) * 5);
+
+            // Update bars (set both the visual width and the progressbar
+            // aria-valuenow so assistive tech reports the same level).
+            const setBar = (id, value) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.style.width = `${value}%`;
+                el.setAttribute('aria-valuenow', String(Math.round(value)));
+            };
+            setBar('bar-communication', communication);
+            setBar('bar-professional', professional);
+
+            // Update levels — each level routes through tProg (module
+            // scope) so the badge reads in the active language.
+            const getLevel = (score) => {
+                if (score >= 80) return tProg('progress.level.expert', 'Expert');
+                if (score >= 60) return tProg('progress.level.proficient', 'Proficient');
+                if (score >= 40) return tProg('progress.level.competent', 'Competent');
+                if (score >= 20) return tProg('progress.level.developing', 'Developing');
+                return tProg('progress.level.beginner', 'Beginner');
+            };
+
+            document.getElementById('level-communication').textContent = getLevel(communication);
+            document.getElementById('level-professional').textContent = getLevel(professional);
+        }
+
+        function renderChapters(chapters, grades) {
+            const container = document.getElementById('chapter-list');
+
+            if (chapters.length === 0) {
+                const emptyMsg = tProg('progress.empty.journey',
+                    'Start a scenario to begin your journey!');
+                const ctaLabel = tProg('progress.empty.journey.cta', 'Pick a scenario →');
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><span class="micon micon-book-open-text" aria-hidden="true"></span></div>
+                        <p>${emptyMsg}</p>
+                        <a href="index.html?view=scenarios" class="btn-link" style="display: inline-block; margin-top: 12px; padding: 8px 16px; background: var(--primary); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem;">${ctaLabel}</a>
+                    </div>
+                `;
+                return;
+            }
+
+            // Story-impact quote bank, keyed by the grade's storyImpact
+            // bucket. Each entry routes through tProg so the quote
+            // reads in the active language.
+            const impactKey = (bucket) => 'progress.impact.' + bucket;
+            const impactFallbacks = {
+                'excellent': '"Your exceptional work made a real difference. The team leader noted your professionalism."',
+                'good': '"Good work! The situation was handled well and trust was maintained."',
+                'adequate': '"Task completed. Some areas noted for follow-up."',
+                'needs_work': '"Your mentor provided guidance: Every challenge is a learning opportunity."'
+            };
+
+            const tChapterLabel = (idx, scenarioName) => {
+                // "Chapter N:" prefix + scenario name. Two i18n keys
+                // because the colon spacing differs between EN ("Chapter
+                // 1:") and EL ("Κεφάλαιο 1:") only in tone, not punctuation.
+                const prefix = tProg('progress.chapter.prefix', 'Chapter');
+                const fallbackName = tProg('progress.chapter.unnamed', 'Story Scenario');
+                return `${prefix} ${idx + 1}: ${scenarioName || fallbackName}`;
+            };
+
+            container.innerHTML = chapters.map((ch, idx) => {
+                const gradeForScenario = grades.find(g => g.scenario === ch.scenario);
+                const impact = gradeForScenario?.storyImpact
+                    ? tProg(impactKey(gradeForScenario.storyImpact), impactFallbacks[gradeForScenario.storyImpact])
+                    : null;
+
+                // "Review submissions" must actually show them. The completed
+                // scenario card promises "you can re-read your submissions"
+                // and lands here — but chapter rows were inert labels, and no
+                // surface on the progress page rendered the written work at all. The
+                // reports live in marsvet-responses (the same team-truth-first
+                // values the completion screen resolved; watcher devices carry
+                // them too via the finalize stash), so a completed chapter now
+                // expands to read them.
+                const reports = ch.completed ? reportsForScenario(ch.scenario) : [];
+                const reportsHtml = reports.length ? `
+                        <button type="button" class="chapter-reports-toggle" aria-expanded="false"
+                            onclick="toggleChapterReports('ch-reports-${idx}', this)">${tProg('progress.chapter.readReports', 'Read your reports')} (${reports.length})</button>
+                        <div id="ch-reports-${idx}" class="chapter-reports" style="display:none;">
+                            ${reports.map(r => `
+                                <div class="chapter-report">
+                                    <div class="chapter-report-label">${tProg('progress.chapter.station', 'Station')} ${r.loc + 1}</div>
+                                    <div class="chapter-report-text">${escHtml(r.text)}</div>
+                                </div>`).join('')}
+                        </div>` : '';
+
+                const status = ch.completed ? 'completed' : 'current';
+                const statusLabel = ch.completed
+                    ? tProg('progress.chapter.completed', 'Completed')
+                    : tProg('progress.chapter.inProgress', 'In Progress');
+                // prefer the 160x100 .scene-thumb of the
+                // scenario's scene illustration over the legacy emoji
+                // icon. Derive the sceneId from the scenario id string
+                // (`hvac-refrigeration-NN` or `tourism-NN`); falls
+                // through to the emoji if the format isn't recognised
+                // or the scene asset doesn't exist.
+                const sceneId = sceneIdForChapterScenario(ch.scenario);
+                const iconHtml = sceneId
+                    ? `<div class="scene-thumb${ch.completed ? ' done' : ''}" aria-hidden="true"><img src="assets/scenes/${sceneId}.svg" alt=""></div>`
+                    : `<div class="chapter-icon">${ch.completed ? '<span class="micon micon-circle-check" aria-hidden="true"></span>' : '<span class="micon micon-map-pin" aria-hidden="true"></span>'}</div>`;
+
+                // Toggle the document's locale on toLocaleDateString to
+                // match the active language ("28/5/2026" stays the same
+                // shape, but month/day word formats like "May 28, 2026"
+                // would otherwise stay English).
+                const dateLocale = (window.LoginI18n && window.LoginI18n.getLanguage() === 'el')
+                    ? 'el-GR' : undefined;
+                // A chapter whose date is genuinely unknown shows the status
+                // alone. Printing today's date instead is not a neutral
+                // fallback — it tells the student their week-1 scenario was
+                // finished earlier today.
+                const chDate = new Date(ch.timestamp == null ? NaN : ch.timestamp);
+                const dateStr = isNaN(chDate.getTime()) ? '' : chDate.toLocaleDateString(dateLocale);
+
+                return `
+                    <div class="chapter-item ${status}" data-scenario="${String(ch.scenario || '').replace(/"/g, '&quot;')}">
+                        ${iconHtml}
+                        <div class="chapter-content">
+                            <div class="chapter-title">${tChapterLabel(idx, escHtml(scenarioTitleForId(ch.scenario)))}</div>
+                            <div class="chapter-desc">${dateStr ? `${statusLabel} • ${dateStr}` : statusLabel}</div>
+                            ${impact ? `<div class="chapter-impact">${impact}</div>` : ''}
+                            ${reportsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escHtml(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        // The device's saved responses for one scenario, one entry per
+        // station: `${scenarioId}-locN` keys written by the app's submit path
+        // (and, on non-writer devices, by the finalize listener's team-text
+        // stash). Structured-blob side keys are skipped.
+        function reportsForScenario(scenarioId) {
+            try {
+                const all = safeParseStored('marsvet-responses', {});
+                const bag = all && all[scenarioId];
+                if (!bag) return [];
+                const keyRe = new RegExp('^' +
+                    String(scenarioId).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-loc(\\d+)$');
+                return Object.keys(bag)
+                    .map(k => { const m = keyRe.exec(k); return m ? { loc: +m[1], text: String(bag[k] || '') } : null; })
+                    .filter(r => r && r.text.trim())
+                    .sort((a, b) => a.loc - b.loc);
+            } catch (e) { return []; }
+        }
+
+        window.toggleChapterReports = function (id, btn) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const open = el.style.display !== 'none';
+            el.style.display = open ? 'none' : '';
+            if (btn) btn.setAttribute('aria-expanded', String(!open));
+        };
+
+        /**
+         * map a scenario id (`hvac-refrigeration-NN`,
+         * `tourism-NN`) to one of the 6 shipped scene illustrations.
+         * Mirrors ARHotspots.getSceneIdForLocation but inlined here so
+         * student-progress.html doesn't need to depend on the AR
+         * module (it doesn't run the AR pipeline).
+         */
+        /**
+         * Localised display title for a scenario id — the Journey list used
+         * to print the raw id ("Chapter 1: hvac-refrigeration-01"). Resolves
+         * against the scenario catalogue (loaded below) in the active
+         * language; falls back to the raw id if the catalogue is missing.
+         */
+        function scenarioTitleForId(scenarioId) {
+            try {
+                if (typeof SCENARIOS_DATA !== 'undefined' && SCENARIOS_DATA) {
+                    const lang = (window.LoginI18n && window.LoginI18n.getLanguage()) || 'en';
+                    for (const spec of Object.values(SCENARIOS_DATA)) {
+                        const s = ((spec && spec.scenarios) || []).find(x => x && x.id === scenarioId);
+                        if (s && s.name) {
+                            if (typeof s.name === 'string') return s.name;
+                            return s.name[lang] || s.name.en || scenarioId;
+                        }
+                    }
+                }
+            } catch (e) { /* fall through to the raw id */ }
+            return scenarioId || '';
+        }
+
+        // How many locations of the scenario carry a writing task — the
+        // completion bar the team-truth synthesis measures against. null when
+        // the catalogue cannot answer (unknown id, data not loaded).
+        function writingLocationCountFor(scenarioId) {
+            try {
+                if (typeof SCENARIOS_DATA === 'undefined' || !SCENARIOS_DATA) return null;
+                for (const spec of Object.values(SCENARIOS_DATA)) {
+                    const s = ((spec && spec.scenarios) || []).find(x => x && x.id === scenarioId);
+                    if (s && Array.isArray(s.locations)) {
+                        const n = s.locations.filter(l => l && l.writingTask).length;
+                        return n > 0 ? n : null;
+                    }
+                }
+            } catch (e) { /* unknown */ }
+            return null;
+        }
+
+        function sceneIdForChapterScenario(scenarioId) {
+            if (!scenarioId) return null;
+            const hvac = /^hvac-refrigeration-0?(\d+)/i.exec(scenarioId);
+            const tour = /^tourism-0?(\d+)/i.exec(scenarioId);
+            const order = {
+                hvac: ['hvac-walk-in-cooler', 'hvac-condenser-rooftop', 'hvac-service-panel'],
+                tourism: ['tourism-hotel-reception', 'tourism-restaurant-dining', 'tourism-kitchen-pass']
+            };
+            if (hvac) return order.hvac[(parseInt(hvac[1], 10) - 1 + 9999) % order.hvac.length];
+            if (tour) return order.tourism[(parseInt(tour[1], 10) - 1 + 9999) % order.tourism.length];
+            return null;
+        }
+
+        /**
+         * KEYED, not indexed.
+         *
+         * updateAchievements() walked `document.querySelectorAll('.achievement')` and assigned
+         * by POSITION (`achievements[3]`), so removing any tile silently
+         * re-points every one after it — a student earning "Word Smith" and
+         * being shown "On Target". Three tiles were removed here (Team Player,
+         * On Target, Vocabulary Master): all three tested `grades`, which has
+         * had no writer since the rubric modal was removed, so they could
+         * never unlock for any real student. Keying on `data-achv` means the
+         * next removal cannot repeat that.
+         */
+        function updateAchievements(scenarios, words) {
+            const earn = (key) => {
+                const el = document.querySelector(`.achievement[data-achv="${key}"]`);
+                if (!el) return;
+                el.classList.remove('locked');
+                el.classList.add('earned');
+            };
+            if (scenarios >= 1) earn('firstSteps');   // First Steps
+            if (words >= 500) earn('wordSmith');      // Word Smith
+            if (scenarios >= 5) earn('risingStar');   // Rising Star
+        }
+
+        function renderFeedback(grades) {
+            const container = document.getElementById('feedback-list');
+            const feedbackGrades = grades.filter(g => g.feedback);
+
+            if (feedbackGrades.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><span class="micon micon-message-circle" aria-hidden="true"></span></div>
+                        <p>${tProg('progress.empty.feedback', 'Feedback will appear here after teachers review your work.')}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const impacts = {
+                'excellent': tProg('progress.feedbackImpact.excellent', 'Outstanding impact — your work met a professional standard.'),
+                'good': tProg('progress.feedbackImpact.good', 'Positive impact — solid professional conduct.'),
+                'adequate': tProg('progress.feedbackImpact.adequate', 'Partial impact — some areas to develop.'),
+                'needs_work': tProg('progress.feedbackImpact.needs_work', 'Limited impact — keep developing your skills.')
+            };
+
+            container.innerHTML = feedbackGrades.slice(-3).reverse().map(g => `
+                <div class="feedback-card">
+                    <div class="feedback-header">
+                        <span class="feedback-scenario">${g.scenario ? escHtml(scenarioTitleForId(g.scenario)) : 'Scenario'}</span>
+                        ${g.letterGrade ? `<span class="feedback-grade">${escHtml(g.letterGrade)}</span>` : ''}
+                    </div>
+                    <div class="feedback-text">"${escHtml(g.feedback)}"</div>
+                    ${g.storyImpact ? `<div class="feedback-impact">${impacts[g.storyImpact]}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadStudentData);
+    </script>
+
+    <!-- Leaderboard CSS (from app-styles.css) -->
+    <link rel="stylesheet" href="app-styles.css">
+    <link rel="stylesheet" href="icons.css">
+
+    <!-- Firebase (optional): lets the metrics read the shared team-submission
+         docs (teamDrafts finalized by the writer device at submit time) so a
+         NON-writer teammate's device still shows the team's real submitted
+         words and quality. Everything degrades gracefully: if the Firebase scripts
+         fail to load (offline) or the reads time out, the page uses the
+         device-local evidence only. Same compat SDK version as index.html. -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
+    <!-- App Check (V) — loaded SYNCHRONOUSLY and BEFORE firebase-config.js so the
+         very first Firestore call on the page already carries a token. The
+         bootstrap lazy-loads the App Check SDK otherwise, which is fine for metrics but
+         leaves the first few requests unverified once enforcement is on.
+         Inert until window.APP_CHECK_SITE_KEY is set. -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-check-compat.js" integrity="sha384-iF93NE9DFYjJ/GJcb4h18LKfvMn3Ppl4GSSFZ8RFvwc7OtGGQSHQXbHEdO8Rknhj" crossorigin="anonymous"></script>
+    <!-- The auth SDK was missing, and every rule-protected read on the
+         page was therefore anonymous and denied.
+
+         index.html loads the auth SDK; the progress page loaded firestore-compat without it,
+         so `firebase.auth` was not a function. MEASURED: a student signed in
+         on student-login.html (same origin, LOCAL persistence) opens the progress page
+         and gets `permission-denied` on teams AND on gradingDecisions.
+
+         That silently disabled the fix primeTeamSubmissionTruth exists to be.
+         Its own comment says a device-switched student — dead phone, new
+         browser — "showed 0 Scenarios / 0 Words / an empty Journey, because
+         every store above is device-local", and the remedy was to union in the
+         TEAM's submission truth from Firestore. /teams read is
+         `token.email in roster`, which no anonymous caller can satisfy, so
+         that read has been denied on the progress page all along and the page fell
+         back to exactly the device-local view it was meant to rescue.
+
+         Loaded BEFORE firebase-config.js for the same reason App Check is:
+         the session has to exist before the first Firestore call goes out. -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js" integrity="sha384-7TetnPNdXXu6qURzIEXWCwpXedGGBJSXIR5Cv0gOWTB34UD5TxPHx33PhjA6wFQ3" crossorigin="anonymous"></script>
+    <script src="firebase-config.js"></script>
+
+    <!-- Scenario catalogue: lets the Journey/Feedback lists show the
+         scenario's localized TITLE instead of its raw id. Same built-in data
+         files index.html loads (offline-safe, service-worker cached). -->
+    <script src="scenarios-shared.js"></script>
+    <script src="scenarios-hvac.js"></script>
+    <script src="scenarios-tourism.js"></script>
+
+    <!-- Leaderboard System -->
+    <script src="js/ui-dialogs.js"></script>
+    <script src="analytics/erasure-filter.js"></script>
+    <!-- The team-size resolver, and it MUST precede leaderboard-system.js.
+         _giniTurnBalance pads the turn counts out to TeamSize.capacity() and
+         falls back to a full four seats when the module is absent, which it was
+         on the progress page: a perfectly even THREE-person team was scored against a
+         fourth seat nobody held, landing at 0.75 raw — and after
+         normalize(0.5, 1.0) the student read a flat 50% Turn Balance no matter
+         how evenly they worked. index.html and scene-viewer.html have always
+         loaded it; the progress page reads the same `marsvet-team` blob and simply
+         never did. Deliberately NOT added to the teacher surfaces: a single
+         device-local blob cannot describe the many teams they aggregate, and
+         capacity()'s documented "unknown → full team" fallback is the right
+         answer there. -->
+    <script src="js/team-size.js"></script>
+    <script src="js/leaderboard-system.js"></script>
+    <script src="js/leaderboard-ui.js"></script>
+    <script src="js/login-i18n.js"></script>
+    <script src="js/ms-states.js"></script>
+    <script>
+        // Initialize student leaderboard. The completion-screen CTA deep-links
+        // here with ?focus=leaderboard — when that flag is set we render the
+        // weekly-snapshot view (rankings frozen for the current ISO week so a
+        // teacher still entering grades doesn't shuffle the standings under
+        // the student's feet) and scroll the widget into view.
+        document.addEventListener('DOMContentLoaded', function() {
+            // Same fallback as loadStudentData(): paper students carry their
+            // team name in the marsvet-condition blob, not marsvet-team-name.
+            const teamName = localStorage.getItem('marsvet-team-name') || (function () {
+                try { return (JSON.parse(localStorage.getItem('marsvet-condition') || 'null') || {}).teamName || null; }
+                catch (e) { return null; }
+            })();
+            const params = new URLSearchParams(window.location.search);
+            const focusLeaderboard = params.get('focus') === 'leaderboard';
+            // PAPER-arm students have no AR sessions, so the ±1 "Your Standing"
+            // view would render an empty state. Show the same ±1 window from
+            // the class standings instead (teacher-published snapshot,
+            // resolved by class NAME): the own team and the two adjacent ones.
+            const paperArm = isPaperArmStudent();
+            if (window.LeaderboardSystem && window.LeaderboardUI) {
+                if (paperArm) {
+                    let className = null, teacherUid = null;
+                    try {
+                        const cs = JSON.parse(localStorage.getItem('marsvet-active-class-session') || 'null') || {};
+                        className = cs.className || null;
+                        teacherUid = cs.teacherUid || null;   // scope the snapshot to the owning teacher (no cross-class leak)
+                    } catch (e) { /* none */ }
+                    LeaderboardSystem.init({ className: className || undefined, teacherUid: teacherUid || undefined });
+                    LeaderboardUI.renderClassStandings('student-leaderboard-container', { teamName: teamName });
+                } else if (teamName) {
+                    // `classId` used to be seeded here from a
+                    // 'marsvet-class' key nothing in the repo ever writes, so
+                    // the argument was unconditionally the literal
+                    // 'default-class'; LeaderboardSystem only ever logs the
+                    // field. Passing only what is used, like the class branch
+                    // above. Deliberately NOT repointed at the live class
+                    // linkage: className is a real scoping input and feeding it
+                    // in here would change what the student sees.
+                    LeaderboardSystem.init({ teamId: teamName });
+                    LeaderboardUI.renderStudentDashboard('student-leaderboard-container', {
+                        teamId: teamName,
+                        // One freshness rule for BOTH routes. Only the
+                        // ?focus=leaderboard deep link used to freeze, so the
+                        // waiting-room button and the Standings tab could show
+                        // different rankings on the same device the same day.
+                        // The snapshot now invalidates on a newer publish
+                        // (getWeeklySnapshot), so freezing both routes keeps
+                        // them consistent AND current.
+                        weeklySnapshot: true,
+                        // Team Achievements render on the Growth tab — don't repeat
+                        // them inside the Standings leaderboard widget.
+                        showAchievements: false
+                    });
+                }
+            }
+            if (focusLeaderboard && typeof window.showProgressTab === 'function') {
+                // Deep-link from the completion screen / lobby → open the
+                // Standings tab directly (no scroll-hunting through the page).
+                window.showProgressTab('standings');
+            }
+        });
+    </script>
+
+    <!-- Tab controller + label localization -->
+    <script>
+        (function () {
+            const VALID = ['growth', 'journey', 'standings', 'feedback', 'research'];
+
+            function lang() {
+                return (window.LoginI18n && window.LoginI18n.getLanguage && window.LoginI18n.getLanguage()) || 'en';
+            }
+
+            // Tab + back-button labels. Kept inline (EN/EL) so the page doesn't
+            // depend on extra i18n dictionary keys being present.
+            const LABELS = {
+                en: { growth: 'Growth', journey: 'Journey', standings: 'Leaderboard', feedback: 'Feedback', research: 'Research', back: 'Back' },
+                el: { growth: 'Πρόοδος', journey: 'Πορεία', standings: 'Κατάταξη', feedback: 'Σχόλια', research: 'Έρευνα', back: 'Πίσω' }
+            };
+
+            function applyTabLang() {
+                const L = LABELS[lang()] || LABELS.en;
+                document.querySelectorAll('.tab').forEach(btn => {
+                    const key = btn.getAttribute('data-tab');
+                    const lbl = btn.querySelector('.tab-label');
+                    if (lbl && L[key]) lbl.textContent = L[key];
+                });
+                const backLbl = document.getElementById('header-back-label');
+                if (backLbl) backLbl.textContent = L.back;
+                // The wave badges carry a translated word and a localised
+                // date built in script, not a data-i18n node, so the generic
+                // apply pass cannot reach them. Rendering them here rather
+                // than at the call site covers both entry points at once:
+                // DOMContentLoaded, and the marsvet-language-changed listener
+                // at the foot of the file that re-runs applyTabLang when the
+                // language flips while the page is open.
+                applyQuestionnaireWaveState();
+            }
+
+            window.showProgressTab = function (name) {
+                if (VALID.indexOf(name) === -1) name = 'growth';
+                document.querySelectorAll('.tab').forEach(btn => {
+                    const on = btn.getAttribute('data-tab') === name;
+                    btn.classList.toggle('on', on);
+                    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+                document.querySelectorAll('.tab-panel').forEach(panel => {
+                    panel.hidden = (panel.getAttribute('data-panel') !== name);
+                });
+                // Keep the active tab in the URL so a reload / share stays put.
+                try {
+                    const u = new URL(window.location.href);
+                    u.searchParams.set('tab', name);
+                    history.replaceState(null, '', u);
+                } catch (e) { /* no-op */ }
+            };
+
+            document.addEventListener('DOMContentLoaded', function () {
+                applyTabLang();
+                const params = new URLSearchParams(window.location.search);
+                // PAPER-arm students only need Research (surveys) + Leaderboard
+                // (rankings): Growth/Journey/Feedback are AR-progress views with
+                // no data for them. Hide those tabs and default to Research.
+                const paperArm = isPaperArmStudent();
+                // The three header KPIs are AR-only in exactly the same way.
+                applyPaperArmHeader();
+                if (paperArm) {
+                    ['growth', 'journey', 'feedback'].forEach(function (k) {
+                        const t = document.querySelector('.tab[data-tab="' + k + '"]');
+                        if (t) t.style.display = 'none';
+                    });
+                }
+                document.querySelectorAll('.tab').forEach(btn => {
+                    btn.addEventListener('click', () => window.showProgressTab(btn.getAttribute('data-tab')));
+                });
+                // Initial tab: explicit ?tab=, then ?focus=leaderboard, else
+                // Research for paper students / Growth for AR students.
+                let initial = params.get('tab');
+                if (VALID.indexOf(initial) === -1) {
+                    // "Review submissions" on a completed scenario card
+                    // linked here with `?scenario=<id>`, and the progress page has
+                    // never read that parameter. The student pressed a button
+                    // promising their submissions and landed on the default
+                    // Growth tab, which shows none. `?scenario=` now means
+                    // what the CTA implied: open the Journey tab, where the
+                    // per-scenario chapters actually live.
+                    initial = params.get('scenario') ? 'journey'
+                            : params.get('focus') === 'leaderboard' ? 'standings'
+                            : (paperArm ? 'research' : 'growth');
+                }
+                // Never leave a paper student on a hidden AR tab.
+                if (paperArm && ['growth', 'journey', 'feedback'].indexOf(initial) !== -1) initial = 'research';
+                window.showProgressTab(initial);
+                // And take them to the chapter they asked for. Best
+                // effort by design: the chapter list renders asynchronously,
+                // and a scenario with no chapter yet (or a stale link) simply
+                // leaves them on the Journey tab, which is still the right
+                // place. Never worse than before, often exactly right.
+                const wanted = params.get('scenario');
+                if (wanted && initial === 'journey') {
+                    let tries = 0;
+                    const seek = setInterval(function () {
+                        const el = document.querySelector(
+                            '.chapter-item[data-scenario="' + wanted.replace(/"/g, '') + '"]');
+                        if (el) {
+                            clearInterval(seek);
+                            try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+                            el.style.outline = '2px solid var(--primary)';
+                            el.style.outlineOffset = '2px';
+                            // The CTA said "Review submissions" — open them.
+                            try {
+                                const t = el.querySelector('.chapter-reports-toggle');
+                                if (t && t.getAttribute('aria-expanded') !== 'true') t.click();
+                            } catch (e) { /* toggle stays available by hand */ }
+                        } else if (++tries > 20) {
+                            clearInterval(seek);   // give up quietly after ~4s
+                        }
+                    }, 200);
+                }
+            });
+
+            // Re-localize if the language flips while the page is open.
+            document.addEventListener('marsvet-language-changed', applyTabLang);
+        })();
+    </script>
+
+    <!-- Version check -->
+    <script>
+    (function() {
+        let currentVersion = null;
+        async function check() {
+            try {
+                const r = await fetch('version.json?_=' + Date.now(), { cache: 'no-store' });
+                if (!r.ok) return;
+                const d = await r.json();
+                if (!currentVersion) { currentVersion = d.v; }
+                else if (d.v !== currentVersion) {
+                    document.getElementById('update-banner')?.classList.add('show');
+                }
+            } catch(e) {}
+        }
+        setTimeout(check, 3000);
+        setInterval(check, 2 * 60 * 1000);
+    })();
+    </script>
+    <!-- Service-worker registration + offline indicator. Only
+         index.html loaded offline-manager.js, so a device whose first visit was a
+         shared deep link never registered the worker and had no
+         offline fallback; other pages showed no indicator at all.
+         Self-initialising and element-guarded, so it is safe here. -->
+    <script src="js/offline-manager.js"></script>
+</body>
+</html>

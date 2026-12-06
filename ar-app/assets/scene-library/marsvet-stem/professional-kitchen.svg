@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <!-- MARS scene library: reused scene, professional kitchen (normal) -->
+  <defs>
+    <linearGradient id="k-chrome" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7f8a91"/>
+      <stop offset="0.35" stop-color="#eef2f4"/>
+      <stop offset="0.65" stop-color="#b3bcc2"/>
+      <stop offset="1" stop-color="#6f7a81"/>
+    </linearGradient>
+    <linearGradient id="k-chrome-v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef2f4"/>
+      <stop offset="0.5" stop-color="#b3bcc2"/>
+      <stop offset="1" stop-color="#6f7a81"/>
+    </linearGradient>
+    <linearGradient id="k-glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9f0f7" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#9fcbd9" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="k-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc4e4"/>
+      <stop offset="1" stop-color="#3f8fb8"/>
+    </linearGradient>
+    <linearGradient id="k-ao" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2731" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#1b2731" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="k-pool" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fffaf0" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#fffaf0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="k-vignette" cx="0.5" cy="0.45" r="0.72">
+      <stop offset="0.62" stop-color="#16212a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#16212a" stop-opacity="0.30"/>
+    </radialGradient>
+    <radialGradient id="k-glow-red" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff4a3d" stop-opacity="0.9"/>
+      <stop offset="0.45" stop-color="#ff4a3d" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="k-glow-green" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5fe08f" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#5fe08f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="k-glow-amber" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffc23d" stop-opacity="0.85"/>
+      <stop offset="0.45" stop-color="#ffc23d" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ffc23d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="k-glow-white" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="k-fume" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#d4e06a" stop-opacity="0.85"/>
+      <stop offset="0.7" stop-color="#c9d65e" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#c9d65e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="k-smoke" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6b7178" stop-opacity="0.8"/>
+      <stop offset="0.7" stop-color="#7d838a" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#7d838a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="k-puddle" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5fb0d6" stop-opacity="0.85"/>
+      <stop offset="0.8" stop-color="#5fb0d6" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#5fb0d6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="k-redcyl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a51f18"/>
+      <stop offset="0.35" stop-color="#e3483c"/>
+      <stop offset="1" stop-color="#8f1913"/>
+    </linearGradient>
+    <linearGradient id="pk-steel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c3cacf"/>
+      <stop offset="0.3" stop-color="#eef1f3"/>
+      <stop offset="0.7" stop-color="#d3d9dc"/>
+      <stop offset="1" stop-color="#b7bfc4"/>
+    </linearGradient>
+    <linearGradient id="pk-steel-v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9edef"/>
+      <stop offset="1" stop-color="#c4cbcf"/>
+    </linearGradient>
+    <linearGradient id="pk-cone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb347" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffb347" stop-opacity="0.05"/>
+    </linearGradient>
+    <radialGradient id="pk-warm" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffcf7a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pk-red" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a51f18"/>
+      <stop offset="0.35" stop-color="#e3483c"/>
+      <stop offset="1" stop-color="#8f1913"/>
+    </linearGradient>
+  </defs>
+  <!-- ROOM -->
+  <linearGradient id="k-wall1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f1"/><stop offset="1" stop-color="#e6ecea"/></linearGradient><rect x="0" y="0" width="1200" height="575" fill="url(#k-wall1)"/>
+  <ellipse cx="470" cy="26" rx="320" ry="380" fill="url(#k-pool)"/>
+  <linearGradient id="k-tiles2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f8f7"/><stop offset="1" stop-color="#e1e8e6"/></linearGradient><rect x="0" y="40" width="1200" height="535" fill="url(#k-tiles2)"/>
+  <path d="M0 40.0H1200M0 78.0H1200M0 116.0H1200M0 154.0H1200M0 192.0H1200M0 230.0H1200M0 268.0H1200M0 306.0H1200M0 344.0H1200M0 382.0H1200M0 420.0H1200M0 458.0H1200M0 496.0H1200M0 534.0H1200M0 572.0H1200M0.0 40V575M50.0 40V575M100.0 40V575M150.0 40V575M200.0 40V575M250.0 40V575M300.0 40V575M350.0 40V575M400.0 40V575M450.0 40V575M500.0 40V575M550.0 40V575M600.0 40V575M650.0 40V575M700.0 40V575M750.0 40V575M800.0 40V575M850.0 40V575M900.0 40V575M950.0 40V575M1000.0 40V575M1050.0 40V575M1100.0 40V575M1150.0 40V575M1200.0 40V575" stroke="#c7d1cf" stroke-width="1.5" fill="none"/>
+  <rect y="35" width="1200" height="7" fill="#c7d1cf"/>
+  <rect y="561" width="1200" height="15" fill="#7b8992"/>
+  <linearGradient id="k-floor3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8948a"/><stop offset="1" stop-color="#6c5a50"/></linearGradient><rect x="0" y="575" width="1200" height="225" fill="url(#k-floor3)"/>
+  <path d="M-500 575L-1262 800M-400 575L-1092 800M-300 575L-923 800M-200 575L-754 800M-100 575L-585 800M0 575L-415 800M100 575L-246 800M200 575L-77 800M300 575L92 800M400 575L262 800M500 575L431 800M600 575L600 800M700 575L769 800M800 575L938 800M900 575L1108 800M1000 575L1277 800M1100 575L1446 800M1200 575L1615 800M1300 575L1785 800M1400 575L1954 800M1500 575L2123 800M1600 575L2292 800M1700 575L2462 800M0 592H1200M0 614H1200M0 644H1200M0 683H1200M0 735H1200" stroke="#4a3c34" stroke-opacity="0.35" stroke-width="1.5" fill="none"/>
+  <rect y="575" width="1200" height="22" fill="url(#k-ao)"/>
+  <rect width="1200" height="24" fill="#c5cfd5"/>
+  <rect y="24" width="1200" height="3" fill="#a7b4bc"/>
+  <rect x="360" y="17" width="180" height="8" rx="2" fill="#fffbec"/>
+  <!-- OBJECT: FIRE BLANKET pouch (wall, left) -->
+  <g id="fire-blanket">
+  <rect x="65" y="121" width="116" height="124" rx="6" fill="#1d2a33" opacity="0.14"/>
+    <rect x="58" y="112" width="116" height="124" rx="10" fill="url(#pk-red)" stroke="#6b130e" stroke-width="2.5"/>
+    <path d="M58 140 Q116 156 174 140 V122 Q174 112 164 112 H68 Q58 112 58 122 Z" fill="#c8302a" stroke="#6b130e" stroke-width="2"/>
+    <rect x="86" y="160" width="60" height="60" rx="6" fill="#ffffff"/>
+    <path d="M116 168 C126 180 132 190 126 202 C122 210 110 210 106 202 C100 192 108 186 108 178 C111 182 113 186 114 190 Z" fill="#c8302a"/>
+    <path d="M94 214 H138" stroke="#c8302a" stroke-width="4" stroke-linecap="round"/>
+    <rect x="82" y="232" width="12" height="40" rx="3" fill="#1d2125"/>
+    <rect x="138" y="232" width="12" height="40" rx="3" fill="#1d2125"/>
+  </g>
+  <!-- OBJECT: HAND-WASH SINK with soap dispenser (wall, left) -->
+  <g id="hand-wash-sink">
+  <rect x="157" y="301" width="40" height="62" rx="6" fill="#1d2a33" opacity="0.14"/>
+    <rect x="150" y="292" width="40" height="62" rx="6" fill="#f4f6f7" stroke="#2c3740" stroke-width="2.5"/>
+    <rect x="158" y="300" width="24" height="26" rx="3" fill="#bfe3f0"/>
+    <path d="M170 354 V364 H160" stroke="#5b656b" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <rect x="114" y="436" width="16" height="130" fill="url(#k-chrome)" stroke="#5b656b" stroke-width="1.5"/>
+    <path d="M122 470 C122 496 98 496 98 470" stroke="#8f999f" stroke-width="10" fill="none"/>
+    <rect x="102" y="372" width="34" height="14" rx="3" fill="url(#k-chrome)" stroke="#5b656b" stroke-width="1.5"/>
+    <path d="M119 372 V330 C119 312 146 312 146 330 V346" stroke="#5b656b" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M119 372 V330 C119 312 146 312 146 330 V346" stroke="#d8dee1" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M110 360 L94 350" stroke="#5b656b" stroke-width="7" stroke-linecap="round"/>
+    <path d="M36 388 Q40 440 120 440 Q200 440 204 388 Z" fill="url(#pk-steel-v)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+    <ellipse cx="120" cy="388" rx="84" ry="11" fill="#dde3e6" stroke="#2c3740" stroke-width="2.5"/>
+    <ellipse cx="120" cy="390" rx="70" ry="6" fill="#a9b3b9"/>
+  </g>
+  <!-- OBJECT: ORDER RAIL with three blank order slips -->
+  <g id="order-rail">
+    <rect x="306" y="26" width="8" height="96" fill="url(#k-chrome)"/>
+    <rect x="766" y="26" width="8" height="96" fill="url(#k-chrome)"/>
+    <rect x="290" y="118" width="500" height="12" rx="4" fill="url(#k-chrome)" stroke="#2c3740" stroke-width="2"/>
+    <g transform="translate(392 128) rotate(-3)">
+      <path d="M-42 0 H42 V150 L32 144 L22 150 L12 144 L2 150 L-8 144 L-18 150 L-28 144 L-42 150 Z" fill="#fdfcf7" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="-12" y="-10" width="24" height="16" rx="3" fill="#2b3036" stroke="#2c3740" stroke-width="1.5"/>
+      <g transform="translate(-4,0)"><rect x="-30" y="30" width="60" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="44" width="46" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="64" width="60" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="78" width="52" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="98" width="60" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="112" width="38" height="5" rx="2.5" fill="#a9b1b6"/></g>
+    </g>
+    <g transform="translate(530 128) rotate(2)">
+      <path d="M-42 0 H42 V150 L32 144 L22 150 L12 144 L2 150 L-8 144 L-18 150 L-28 144 L-42 150 Z" fill="#fdfcf7" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="-12" y="-10" width="24" height="16" rx="3" fill="#2b3036" stroke="#2c3740" stroke-width="1.5"/>
+      <g transform="translate(-4,0)"><rect x="-30" y="30" width="60" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="44" width="46" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="64" width="60" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="78" width="52" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="98" width="60" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="112" width="38" height="5" rx="2.5" fill="#a9b1b6"/></g>
+    </g>
+    <g transform="translate(668 128) rotate(-1)">
+      <path d="M-42 0 H42 V150 L32 144 L22 150 L12 144 L2 150 L-8 144 L-18 150 L-28 144 L-42 150 Z" fill="#fdfcf7" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="-12" y="-10" width="24" height="16" rx="3" fill="#e8a33d" stroke="#2c3740" stroke-width="1.5"/>
+      <g transform="translate(-4,0)"><rect x="-30" y="30" width="60" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="44" width="46" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="64" width="60" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="78" width="52" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="98" width="60" height="5" rx="2.5" fill="#a9b1b6"/><rect x="-30" y="112" width="38" height="5" rx="2.5" fill="#a9b1b6"/></g>
+    </g>
+  </g>
+  <!-- PASS COUNTER: steel top, steel cabinets -->
+  <g id="pass-counter">
+  <ellipse cx="705" cy="708" rx="470" ry="13" fill="#13202a" opacity="0.28"/>
+    <rect x="246" y="486" width="918" height="212" fill="url(#pk-steel-v)" stroke="#2c3740" stroke-width="2.5"/>
+    <rect x="258" y="498" width="290" height="186" rx="3" fill="url(#pk-steel)" stroke="#8f999f" stroke-width="2"/>
+    <rect x="560" y="498" width="290" height="186" rx="3" fill="url(#pk-steel)" stroke="#8f999f" stroke-width="2"/>
+    <rect x="862" y="498" width="290" height="186" rx="3" fill="url(#pk-steel)" stroke="#8f999f" stroke-width="2"/>
+    <rect x="372" y="512" width="62" height="8" rx="4" fill="#6f7a81"/>
+    <rect x="674" y="512" width="62" height="8" rx="4" fill="#6f7a81"/>
+    <rect x="976" y="512" width="62" height="8" rx="4" fill="#6f7a81"/>
+    <path d="M262 440 L1148 440 L1170 466 L240 466 Z" fill="url(#pk-steel)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="238" y="466" width="934" height="22" rx="2" fill="url(#pk-steel-v)" stroke="#2c3740" stroke-width="2"/>
+  </g>
+  <!-- OBJECT: HEAT LAMP over the pass -->
+  <g id="heat-lamp">
+    <path d="M900 222 L980 222 L1046 440 L834 440 Z" fill="url(#pk-cone)"/>
+    <path d="M940 26 V166" stroke="#1d2125" stroke-width="7" stroke-linecap="round"/>
+    <rect x="928" y="160" width="24" height="12" rx="3" fill="#3a434b" stroke="#2c3740" stroke-width="2"/>
+    <path d="M900 172 L980 172 L994 222 L886 222 Z" fill="url(#pk-steel)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M912 180 L922 180 L912 214 L902 214 Z" fill="#ffffff" opacity="0.5"/>
+    <ellipse cx="940" cy="222" rx="54" ry="8" fill="#ffb347" stroke="#b9711a" stroke-width="2"/>
+    <ellipse cx="940" cy="224" rx="70" ry="22" fill="url(#pk-warm)"/>
+  </g>
+  <!-- OBJECT: PLATED MAIN DISH -->
+  <g id="plate-main">
+    <ellipse cx="424" cy="456" rx="118" ry="19" fill="#13202a" opacity="0.18"/>
+    <ellipse cx="420" cy="452" rx="118" ry="19" fill="#ffffff" stroke="#2c3740" stroke-width="2.5"/>
+    <ellipse cx="420" cy="452" rx="92" ry="13" fill="none" stroke="#c9d0d4" stroke-width="2"/>
+    <path d="M362 448 C356 430 380 420 404 422 C428 416 456 420 462 434 C468 448 448 456 420 456 C392 458 368 458 362 448 Z" fill="#d0843a" stroke="#7a4516" stroke-width="2"/>
+    <path d="M380 434 C396 428 420 430 446 432" stroke="#e9a35d" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M454 432 L478 410" stroke="#f3ecda" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="480" cy="408" r="6" fill="#f3ecda" stroke="#8b7f68" stroke-width="1.5"/>
+    <circle cx="354" cy="436" r="9" fill="#f6efd8" stroke="#a08a5a" stroke-width="1.5"/>
+    <circle cx="340" cy="446" r="8" fill="#f6efd8" stroke="#a08a5a" stroke-width="1.5"/>
+    <path d="M330 456 C350 450 370 452 384 458" stroke="#7a3a10" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M396 420 l-6 -10 M402 418 l2 -12 M408 420 l8 -9" stroke="#3f9a4a" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- OBJECT: BOWL OF HERBS -->
+  <g id="herb-bowl">
+    <ellipse cx="684" cy="458" rx="52" ry="8" fill="#13202a" opacity="0.2"/>
+    <path d="M630 432 Q630 462 680 462 Q730 462 730 432 Z" fill="#ffffff" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+    <ellipse cx="680" cy="432" rx="50" ry="8" fill="#e9f2df" stroke="#2c3740" stroke-width="2.5"/>
+    <path d="M650 432 l8 -14 M662 430 l2 -18 M672 432 l10 -16 M690 430 l-2 -18 M700 432 l8 -14 M712 432 l2 -12" stroke="#3f9a4a" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="660" cy="420" r="5" fill="#57b860"/><circle cx="684" cy="416" r="6" fill="#57b860"/><circle cx="706" cy="422" r="5" fill="#57b860"/>
+  </g>
+  <!-- OBJECT: PLATE OF DUMPLINGS under the heat lamp -->
+  <g id="plate-dumplings">
+    <ellipse cx="944" cy="456" rx="90" ry="16" fill="#13202a" opacity="0.18"/>
+    <ellipse cx="940" cy="452" rx="90" ry="16" fill="#ffffff" stroke="#2c3740" stroke-width="2.5"/>
+    <ellipse cx="940" cy="452" rx="70" ry="11" fill="none" stroke="#c9d0d4" stroke-width="2"/>
+    <path d="M896 446 C896 428 930 428 930 446 Z" fill="#f4ead2" stroke="#a08a5a" stroke-width="2"/>
+    <path d="M924 442 C924 420 962 420 962 442 Z" fill="#f4ead2" stroke="#a08a5a" stroke-width="2"/>
+    <path d="M954 448 C954 430 986 430 986 448 Z" fill="#f4ead2" stroke="#a08a5a" stroke-width="2"/>
+    <path d="M906 434 q8 -4 16 0 M934 428 q10 -5 20 0 M962 436 q8 -4 16 0" stroke="#c9b48a" stroke-width="2" fill="none"/>
+    <path d="M938 422 l-4 -12 M944 422 l6 -11" stroke="#3f9a4a" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="940" cy="440" rx="80" ry="22" fill="url(#pk-warm)"/>
+  </g>
+  <!-- OBJECT: SQUEEZE BOTTLE of sauce -->
+  <g id="squeeze-bottle">
+    <ellipse cx="1118" cy="456" rx="28" ry="6" fill="#13202a" opacity="0.22"/>
+    <path d="M1112 300 L1116 280 L1120 300 Z" fill="#f4f6f7" stroke="#2c3740" stroke-width="2"/>
+    <rect x="1102" y="298" width="28" height="22" rx="4" fill="#f4f6f7" stroke="#2c3740" stroke-width="2"/>
+    <path d="M1094 330 Q1094 318 1106 318 H1126 Q1138 318 1138 330 V446 Q1138 456 1128 456 H1104 Q1094 456 1094 446 Z" fill="url(#pk-red)" stroke="#2c3740" stroke-width="2.5"/>
+    <rect x="1094" y="370" width="44" height="40" fill="#f2c21b"/>
+    <path d="M1102 334 V440" stroke="#ffffff" stroke-width="4" opacity="0.4" stroke-linecap="round"/>
+  </g>
+  <rect width="1200" height="800" fill="url(#k-vignette)"/>
+</svg>

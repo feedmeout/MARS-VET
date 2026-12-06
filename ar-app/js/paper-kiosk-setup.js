@@ -1,0 +1,90 @@
+/**
+ * paper-kiosk-setup.js — the paper kiosk's teacher setup, persisted.
+ *
+ * WHY the module exists: the class, week and station live only in
+ * three controls, the stationId they stamp (`paper_<class>_W<week>_S<station>`)
+ * is the only record of when a response was collected, and a reload nobody
+ * asked for silently brought the page back at Week 1 / Station 1 — rows that
+ * look valid and name the wrong week, unrecoverable mid-study.
+ *
+ * WHY it is a separate file and not the inline block it used to be: the
+ * inline script sits BELOW the synchronous gstatic tags. When the school
+ * firewall leaves those hanging — the exact case js/boot-watchdog.js exists
+ * for — the parser stalls before the setup code ever runs, while the form above
+ * the scripts is already rendered and typeable. The teacher fills in class,
+ * week and station; the watchdog panel appears over the half-filled form; its
+ * only affordance is a reload; and the typed setup is gone, because the code
+ * that would have saved it was behind the very scripts that hung. Loaded
+ * immediately after the watchdog and before any third party, the setup now
+ * persists during the stall and restores after the retry.
+ *
+ * localStorage, not sessionStorage: the record is TEACHER setup and must outlive
+ * the tab. The student-name field is deliberately NOT persisted (a
+ * student's own entry on a shared device).
+ */
+(function () {
+    'use strict';
+
+    var SETUP_KEY = 'marsvet_paper_kiosk_setup';
+    var setupEls = {
+        cls: document.getElementById('class-name'),
+        week: document.getElementById('week-select'),
+        station: document.getElementById('station-select')
+    };
+    // The form precedes every script on the kiosk page, so the controls exist by
+    // the time the module parses — but a future re-ordering must degrade to "no
+    // persistence", never to a TypeError that kills the watchdog's page.
+    if (!setupEls.cls || !setupEls.week || !setupEls.station) return;
+
+    function paintSetupEcho() {
+        var echo = document.getElementById('setup-echo');
+        if (!echo) return;
+        var c = (setupEls.cls.value || '').trim();
+        var el = document.documentElement.lang === 'el';
+        echo.textContent = c
+            ? (el ? 'Τάξη ' + c + ' · Εβδομάδα ' + setupEls.week.value + ' · Σταθμός ' + setupEls.station.value
+                  : 'Class ' + c + ' · Week ' + setupEls.week.value + ' · Station ' + setupEls.station.value)
+            : '';
+    }
+
+    function saveSetup() {
+        try {
+            localStorage.setItem(SETUP_KEY, JSON.stringify({
+                cls: setupEls.cls.value, week: setupEls.week.value,
+                station: setupEls.station.value
+            }));
+        } catch (e) { /* private mode — the echo below still warns */ }
+        paintSetupEcho();
+    }
+
+    (function restoreSetup() {
+        var saved = null;
+        try { saved = JSON.parse(localStorage.getItem(SETUP_KEY) || 'null'); } catch (e) { saved = null; }
+        if (saved) {
+            if (typeof saved.cls === 'string') setupEls.cls.value = saved.cls;
+            // Only accept a value the control actually offers, so a stale
+            // or hand-edited key cannot select nothing at all.
+            var pick = function (sel, v) {
+                if (v == null) return;
+                var opts = Array.prototype.slice.call(sel.options);
+                for (var i = 0; i < opts.length; i++) {
+                    if (opts[i].value === String(v)) { sel.value = String(v); return; }
+                }
+            };
+            pick(setupEls.week, saved.week);
+            pick(setupEls.station, saved.station);
+        }
+        Object.keys(setupEls).forEach(function (k) {
+            setupEls[k].addEventListener('change', saveSetup);
+        });
+        setupEls.cls.addEventListener('input', saveSetup);
+        paintSetupEcho();
+    })();
+
+    window.MARSVET_PaperKioskSetup = {
+        save: saveSetup,
+        // applyLang runs later (below the third-party tags) and rewrites the
+        // page language; the echo painted at parse time follows it here.
+        repaint: paintSetupEcho
+    };
+})();

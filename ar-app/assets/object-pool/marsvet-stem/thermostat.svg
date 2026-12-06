@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <!-- MARS object pool: thermostat (the heating sign blinks) -->
+  <defs>
+    <linearGradient id="th2-ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <radialGradient id="th2-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff8a3d" stop-opacity="0.85"/><stop offset="0.45" stop-color="#ff8a3d" stop-opacity="0.3"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="12" y="12" width="156" height="156" rx="24" fill="#f4f6f7" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="90" cy="90" r="70" fill="url(#th2-ring)" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="90" cy="90" r="52" fill="#1d2733" stroke="#2c3740" stroke-width="2"/>
+  <path d="M46.2 133.8L50.4 129.6M36.3 121.0L41.5 118.0M30.1 106.0L35.9 104.5M28.0 90.0L34.0 90.0M30.1 74.0L35.9 75.5M36.3 59.0L41.5 62.0M46.2 46.2L50.4 50.4M59.0 36.3L62.0 41.5M74.0 30.1L75.5 35.9M90.0 28.0L90.0 34.0M106.0 30.1L104.5 35.9M121.0 36.3L118.0 41.5M133.8 46.2L129.6 50.4M143.7 59.0L138.5 62.0M149.9 74.0L144.1 75.5M152.0 90.0L146.0 90.0M149.9 106.0L144.1 104.5M143.7 121.0L138.5 118.0M133.8 133.8L129.6 129.6" stroke="#59656e" stroke-width="2"/>
+  <path d="M48.3 131.7A59 59 0 0 1 119.5 38.9" stroke="#ff8a3d" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <g class="mv-part"><circle cx="90" cy="90" r="40" fill="url(#th2-glow)"/><path d="M90 68C104 84 106 96 102 104C98 112 82 112 78 104C74 94 82 86 86 80C88 86 92 88 90 68Z" fill="#ff8a3d" stroke="#ffd0a8" stroke-width="1.5"/></g>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 360" width="160" height="360">
+  <!-- MARS object pool: lifeguard, man (a person with a face, still) -->
+  <ellipse cx="80.0" cy="352.0" rx="46" ry="6" fill="#13202a" opacity="0.22"/>
+  <g>
+<rect x="51.1" y="198.5" width="26.4" height="143.5" rx="7.9" fill="#d33a2c" stroke="#1d2a33" stroke-opacity="0.25" stroke-width="1.5"/>
+<ellipse cx="61.3" cy="348.0" rx="18.5" ry="8.4" fill="#2c3640" stroke="#2c3740" stroke-width="1.5"/>
+<rect x="82.5" y="198.5" width="26.4" height="143.5" rx="7.9" fill="#d33a2c" stroke="#1d2a33" stroke-opacity="0.25" stroke-width="1.5"/>
+<ellipse cx="98.7" cy="348.0" rx="18.5" ry="8.4" fill="#2c3640" stroke="#2c3740" stroke-width="1.5"/>
+<path d="M35.5 113.5Q35.5 97.6 51.4 97.6H108.6Q124.5 97.6 124.5 113.5L115.6 202.5H44.4Z" fill="#f2c23a" stroke="#1d2a33" stroke-opacity="0.3" stroke-width="1.5"/>
+<path d="M70.5 98.6L83.2 142.1L89.5 98.6" stroke="#2c3740" stroke-width="1.6" fill="none"/>
+<rect x="78.0" y="142.1" width="12" height="7" rx="3" fill="#c9d1d6" stroke="#2c3740" stroke-width="1.2"/>
+<path d="M39.7 108.1L35.9 161.2L56.2 193.0" stroke="#1d2a33" stroke-opacity="0.35" stroke-width="24.0" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M39.7 108.1L35.9 161.2L56.2 193.0" stroke="#f2c23a" stroke-width="21.0" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M120.3 108.1L124.1 161.2L103.8 193.0" stroke="#1d2a33" stroke-opacity="0.35" stroke-width="24.0" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M120.3 108.1L124.1 161.2L103.8 193.0" stroke="#f2c23a" stroke-width="21.0" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="80.0" cy="174.18000000000004" r="22" fill="none" stroke="#2c3740" stroke-width="13"/><path d="M102.0 174.2A22 22 0 0 1 95.6 189.7" stroke="#d33a2c" stroke-width="10" fill="none"/><path d="M95.6 189.7A22 22 0 0 1 80.0 196.2" stroke="#ffffff" stroke-width="10" fill="none"/><path d="M80.0 196.2A22 22 0 0 1 64.4 189.7" stroke="#d33a2c" stroke-width="10" fill="none"/><path d="M64.4 189.7A22 22 0 0 1 58.0 174.2" stroke="#ffffff" stroke-width="10" fill="none"/><path d="M58.0 174.2A22 22 0 0 1 64.4 158.6" stroke="#d33a2c" stroke-width="10" fill="none"/><path d="M64.4 158.6A22 22 0 0 1 80.0 152.2" stroke="#ffffff" stroke-width="10" fill="none"/><path d="M80.0 152.2A22 22 0 0 1 95.6 158.6" stroke="#d33a2c" stroke-width="10" fill="none"/><path d="M95.6 158.6A22 22 0 0 1 102.0 174.2" stroke="#ffffff" stroke-width="10" fill="none"/>
+<circle cx="60.9" cy="196.2" r="10.5" fill="#d6a47d" stroke="#a06e4c" stroke-width="1.4"/>
+<circle cx="99.1" cy="196.2" r="10.5" fill="#d6a47d" stroke="#a06e4c" stroke-width="1.4"/>
+<rect x="70.5" y="72.7" width="19.1" height="27.9" fill="#d6a47d" stroke="#a06e4c" stroke-width="1.2"/>
+<circle cx="56.6" cy="60.1" r="5.3" fill="#d6a47d" stroke="#a06e4c" stroke-width="1.3"/>
+<circle cx="103.4" cy="60.1" r="5.3" fill="#d6a47d" stroke="#a06e4c" stroke-width="1.3"/>
+<circle cx="80.0" cy="58.2" r="24.2" fill="#d6a47d" stroke="#a06e4c" stroke-width="1.5"/>
+<ellipse cx="71.3" cy="59.1" rx="2.4" ry="3.3" fill="#2b211c"/>
+<circle cx="72.1" cy="58.0" r="0.8" fill="#ffffff"/>
+<path d="M67.7 53.1Q71.3 50.4 74.9 52.6" stroke="#5c3b28" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<circle cx="67.4" cy="66.4" r="3.1" fill="#ee8a74" opacity="0.32"/>
+<ellipse cx="88.7" cy="59.1" rx="2.4" ry="3.3" fill="#2b211c"/>
+<circle cx="89.5" cy="58.0" r="0.8" fill="#ffffff"/>
+<path d="M85.1 53.1Q88.7 50.4 92.3 52.6" stroke="#5c3b28" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<circle cx="92.6" cy="66.4" r="3.1" fill="#ee8a74" opacity="0.32"/>
+<path d="M79.5 61.1Q82.4 64.2 79.3 65.4" stroke="#a06e4c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<path d="M74.0 69.0Q80.0 74.1 86.0 69.0" stroke="#a8483a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<path d="M55.3 59.4C53.9 35.2 70.3 28.0 82.4 29.2C99.3 30.4 107.1 43.7 104.7 59.4C101.8 49.7 94.5 44.9 86.0 44.2C69.1 43.7 59.5 49.7 55.3 59.4Z" fill="#5c3b28"/>
+<path d="M54.4 47.5C55.3 21.4 104.7 21.4 105.6 47.5Z" fill="#d33a2c" stroke="#2c3740" stroke-width="1.6"/><path d="M57.0 47.1Q80.0 54.3 103.0 47.1Q80.0 43.2 57.0 47.1Z" fill="#d33a2c" stroke="#2c3740" stroke-width="1.6"/><circle cx="80.0" cy="26.7" r="1.9" fill="#2c3740"/>
+</g>
+</svg>

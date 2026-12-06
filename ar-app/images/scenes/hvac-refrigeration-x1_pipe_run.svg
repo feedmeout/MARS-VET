@@ -1,0 +1,347 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Service corridor — new refrigeration pipe run</title>
+  <defs>
+    <linearGradient id="pr-ceil" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#a8b0b7"/>
+      <stop offset="1" stop-color="#c2c8cd"/>
+    </linearGradient>
+    <linearGradient id="pr-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#e7ebee"/>
+      <stop offset="1" stop-color="#cbd1d6"/>
+    </linearGradient>
+    <linearGradient id="pr-floor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#9ca2a8"/>
+      <stop offset="1" stop-color="#6b7177"/>
+    </linearGradient>
+    <linearGradient id="pr-panel" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#f9fbfc"/>
+      <stop offset="1" stop-color="#dfe5ea"/>
+    </linearGradient>
+    <!-- nitrogen cylinder: steel body, lit centre -->
+    <linearGradient id="pr-cyl" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#3c4248"/>
+      <stop offset="0.3" stop-color="#717980"/>
+      <stop offset="0.5" stop-color="#9aa2a9"/>
+      <stop offset="0.75" stop-color="#5d646b"/>
+      <stop offset="1" stop-color="#31363b"/>
+    </linearGradient>
+    <linearGradient id="pr-shoulder" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#121417"/>
+      <stop offset="0.45" stop-color="#454b52"/>
+      <stop offset="1" stop-color="#101215"/>
+    </linearGradient>
+    <linearGradient id="pr-brass" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#8a6a1e"/>
+      <stop offset="0.45" stop-color="#e0c060"/>
+      <stop offset="1" stop-color="#6a4e14"/>
+    </linearGradient>
+    <radialGradient id="pr-dial" cx="0.45" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dfe3e7"/>
+    </radialGradient>
+    <linearGradient id="pr-box" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#d9532b"/>
+      <stop offset="1" stop-color="#a63a1b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ceiling and cable tray -->
+  <rect width="1200" height="56" fill="url(#pr-ceil)"/>
+  <line x1="0" y1="56" x2="1200" y2="56" stroke="#6f777e" stroke-width="2"/>
+  <!-- Corridor wall -->
+  <rect y="56" width="1200" height="584" fill="url(#pr-wall)"/>
+  <rect y="64" width="940" height="8" fill="#8e969d"/>
+  <g stroke="#727a81" stroke-width="2">
+    <line x1="300" y1="56" x2="300" y2="64"/>
+    <line x1="700" y1="56" x2="700" y2="64"/>
+  </g>
+  <g stroke="#c1c7cc" stroke-width="2">
+    <line x1="180" y1="72" x2="180" y2="628"/>
+    <line x1="420" y1="72" x2="420" y2="628"/>
+    <line x1="660" y1="72" x2="660" y2="628"/>
+  </g>
+  <rect y="626" width="940" height="14" fill="#8a9096"/>
+  <!-- Floor -->
+  <rect y="640" width="1200" height="160" fill="url(#pr-floor)"/>
+  <g stroke="#5e646a" stroke-width="1.5" opacity="0.55">
+    <line x1="0" y1="712" x2="1200" y2="712"/>
+    <line x1="300" y1="640" x2="260" y2="800"/>
+    <line x1="700" y1="640" x2="720" y2="800"/>
+    <line x1="1100" y1="640" x2="1160" y2="800"/>
+  </g>
+
+  <!-- New cold room CR-2: insulated panel wall -->
+  <rect x="940" y="56" width="260" height="584" fill="url(#pr-panel)" stroke="#b1b9c0" stroke-width="2"/>
+  <rect x="940" y="56" width="260" height="10" fill="#c8cfd5"/>
+  <g stroke="#ccd3d9" stroke-width="2">
+    <line x1="1030" y1="66" x2="1030" y2="590"/>
+    <line x1="1120" y1="66" x2="1120" y2="590"/>
+  </g>
+  <rect x="940" y="590" width="260" height="50" fill="#c2c9cf" stroke="#a2aab1" stroke-width="1.5"/>
+  <g transform="translate(1048,112)">
+    <rect width="64" height="30" rx="3" fill="#ffffff" stroke="#8a939b" stroke-width="1.5"/>
+    <text x="32" y="21" font-family="sans-serif" font-size="15" font-weight="bold" fill="#2a3138" text-anchor="middle">CR-2</text>
+  </g>
+
+  <!-- Wall clock (09:00) -->
+  <g transform="translate(520,140)">
+    <circle r="31" fill="#2d3338"/>
+    <circle r="27" fill="#fbfbf8"/>
+    <g stroke="#2d3338" stroke-width="2">
+      <line x1="0" y1="-24" x2="0" y2="-19"/>
+      <line x1="24" y1="0" x2="19" y2="0"/>
+      <line x1="0" y1="24" x2="0" y2="19"/>
+      <line x1="-24" y1="0" x2="-19" y2="0"/>
+    </g>
+    <line x1="0" y1="0" x2="-14" y2="0" stroke="#2d3338" stroke-width="4" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="0" y2="-20" stroke="#2d3338" stroke-width="2.5" stroke-linecap="round"/>
+    <circle r="2.5" fill="#b3261e"/>
+  </g>
+
+  <!-- Installation drawing M-03 pinned to the wall -->
+  <g transform="translate(680,430)">
+    <rect width="140" height="100" fill="#fdfdfb" stroke="#9aa3ab" stroke-width="1.5"/>
+    <circle cx="70" cy="5" r="3.5" fill="#b3261e"/>
+    <g stroke="#2f62a8" stroke-width="2" fill="none">
+      <path d="M12 26 H112 V60"/>
+      <path d="M12 34 H104 V60"/>
+    </g>
+    <g fill="#2f62a8">
+      <rect x="24" y="22" width="4" height="16"/>
+      <rect x="44" y="22" width="4" height="16"/>
+      <rect x="64" y="22" width="4" height="16"/>
+      <rect x="84" y="22" width="4" height="16"/>
+    </g>
+    <rect x="78" y="70" width="56" height="24" fill="none" stroke="#5a636b" stroke-width="1"/>
+    <text x="106" y="87" font-family="sans-serif" font-size="11" font-weight="bold" fill="#2a3138" text-anchor="middle">M-03</text>
+    <g stroke="#a3abb2" stroke-width="1.5">
+      <line x1="10" y1="76" x2="66" y2="76"/>
+      <line x1="10" y1="84" x2="56" y2="84"/>
+    </g>
+  </g>
+
+  <!-- Pencil marks where two clips were meant to go -->
+  <g stroke="#6f6656" stroke-width="1.6" stroke-linecap="round" opacity="0.85">
+    <path d="M492 198 H508 M500 190 V206"/>
+    <path d="M642 198 H658 M650 190 V206"/>
+  </g>
+  <g fill="#4a4f55">
+    <circle cx="500" cy="198" r="1.8"/>
+    <circle cx="650" cy="198" r="1.8"/>
+  </g>
+
+  <!-- Pipe run: suction line (insulated) and liquid line (bare copper) -->
+  <path d="M96 56 V214 Q96 230 112 230 L350 230 Q575 274 800 230 L962 230" fill="none" stroke="#22262b" stroke-width="26"/>
+  <path d="M112 222 L350 222 Q575 266 800 222 L962 222" fill="none" stroke="#3a4046" stroke-width="5" opacity="0.7"/>
+  <path d="M128 56 V246 Q128 262 144 262 L350 262 Q575 306 800 262 L962 262" fill="none" stroke="#a85f33" stroke-width="10"/>
+  <path d="M128 56 V246 Q128 262 144 262 L350 262 Q575 306 800 262 L962 262" fill="none" stroke="#e6a676" stroke-width="2.5" transform="translate(0,-2.5)"/>
+  <!-- exposed copper where the insulation is pulled back for the test -->
+  <path d="M96 196 V214 Q96 230 112 230 H124" fill="none" stroke="#c47c4a" stroke-width="16"/>
+  <path d="M90 196 V214 Q90 236 112 236" fill="none" stroke="#e7a676" stroke-width="3" opacity="0.6"/>
+  <rect x="83" y="190" width="26" height="6" fill="#15181b"/>
+  <rect x="124" y="217" width="6" height="26" fill="#15181b"/>
+  <path d="M902 230 H962" fill="none" stroke="#c47c4a" stroke-width="16"/>
+  <path d="M902 226 H962" fill="none" stroke="#e7a676" stroke-width="3"/>
+  <rect x="896" y="217" width="6" height="26" fill="#15181b"/>
+  
+    <g>
+      <rect x="222" y="222" width="36" height="16" fill="#4a3427"/>
+      <rect x="222" y="222" width="36" height="4" fill="#6a4c38"/>
+      <rect x="232" y="219" width="16" height="22" rx="3" fill="#2b2420" stroke="#15110e" stroke-width="1.5"/>
+      <g fill="#1a1512">
+        <ellipse cx="240" cy="230" rx="17" ry="9" opacity="0.55"/>
+        <ellipse cx="228" cy="228" rx="5" ry="3"/>
+        <ellipse cx="253" cy="233" rx="4" ry="3"/>
+        <ellipse cx="237" cy="236" rx="6" ry="2.5"/>
+      </g>
+      <g fill="#7a6656" opacity="0.9">
+        <path d="M225 224 l4 -3 l3 4 z"/>
+        <path d="M246 223 l5 1 l-2 4 z"/>
+        <path d="M250 235 l5 2 l-4 3 z"/>
+      </g>
+      <rect x="218" y="217" width="5" height="26" rx="1" fill="#15181b"/>
+      <rect x="257" y="217" width="5" height="26" rx="1" fill="#15181b"/>
+      <g fill="#0e0c0a" opacity="0.8">
+        <circle cx="214" cy="224" r="2"/>
+        <circle cx="265" cy="234" r="2.2"/>
+        <circle cx="242" cy="244" r="1.8"/>
+      </g>
+    </g>
+  
+    <g>
+      <rect x="502" y="242.7" width="36" height="16" fill="#c47c4a"/>
+      <rect x="502" y="242.7" width="36" height="4" fill="#e7a676"/>
+      <rect x="512" y="239.7" width="16" height="22" rx="3" fill="#d8b88e" stroke="#a9875e" stroke-width="1.5"/>
+      
+      <rect x="498" y="237.7" width="5" height="26" rx="1" fill="#15181b"/>
+      <rect x="537" y="237.7" width="5" height="26" rx="1" fill="#15181b"/>
+      
+    </g>
+  
+    <g>
+      <rect x="752" y="227.5" width="36" height="16" fill="#c47c4a"/>
+      <rect x="752" y="227.5" width="36" height="4" fill="#e7a676"/>
+      <rect x="762" y="224.5" width="16" height="22" rx="3" fill="#d8b88e" stroke="#a9875e" stroke-width="1.5"/>
+      
+      <rect x="748" y="222.5" width="5" height="26" rx="1" fill="#15181b"/>
+      <rect x="787" y="222.5" width="5" height="26" rx="1" fill="#15181b"/>
+      
+    </g>
+  <!-- liquid-line couplings -->
+  <rect x="594" y="275.7" width="12" height="16" rx="2" fill="#d8b88e" stroke="#a9875e" stroke-width="1.2"/>
+
+  <!-- Pipe clips -->
+  
+    <g>
+      <rect x="193" y="208" width="14" height="72" rx="2" fill="#5d656d"/>
+      <circle cx="200" cy="214" r="3" fill="#353a40"/>
+      <circle cx="200" cy="274" r="3" fill="#353a40"/>
+      <rect x="190" y="216" width="20" height="28" rx="3" fill="#7b838b" stroke="#4d545b" stroke-width="1.5"/>
+      <rect x="191" y="254" width="18" height="16" rx="3" fill="#7b838b" stroke="#4d545b" stroke-width="1.5"/>
+    </g>
+  
+    <g>
+      <rect x="343" y="208" width="14" height="72" rx="2" fill="#5d656d"/>
+      <circle cx="350" cy="214" r="3" fill="#353a40"/>
+      <circle cx="350" cy="274" r="3" fill="#353a40"/>
+      <rect x="340" y="216" width="20" height="28" rx="3" fill="#7b838b" stroke="#4d545b" stroke-width="1.5"/>
+      <rect x="341" y="254" width="18" height="16" rx="3" fill="#7b838b" stroke="#4d545b" stroke-width="1.5"/>
+    </g>
+  
+    <g>
+      <rect x="793" y="208" width="14" height="72" rx="2" fill="#5d656d"/>
+      <circle cx="800" cy="214" r="3" fill="#353a40"/>
+      <circle cx="800" cy="274" r="3" fill="#353a40"/>
+      <rect x="790" y="216" width="20" height="28" rx="3" fill="#7b838b" stroke="#4d545b" stroke-width="1.5"/>
+      <rect x="791" y="254" width="18" height="16" rx="3" fill="#7b838b" stroke="#4d545b" stroke-width="1.5"/>
+    </g>
+  
+    <g>
+      <rect x="913" y="208" width="14" height="72" rx="2" fill="#5d656d"/>
+      <circle cx="920" cy="214" r="3" fill="#353a40"/>
+      <circle cx="920" cy="274" r="3" fill="#353a40"/>
+      <rect x="910" y="216" width="20" height="28" rx="3" fill="#7b838b" stroke="#4d545b" stroke-width="1.5"/>
+      <rect x="911" y="254" width="18" height="16" rx="3" fill="#7b838b" stroke="#4d545b" stroke-width="1.5"/>
+    </g>
+
+  <!-- Access tee and Schrader valve for the test connection -->
+  <rect x="322" y="254" width="16" height="16" rx="2" fill="url(#pr-brass)" stroke="#5b4510" stroke-width="1.2"/>
+  <rect x="325" y="270" width="10" height="14" fill="url(#pr-brass)"/>
+  <rect x="321" y="284" width="18" height="10" rx="2" fill="#c9a24a" stroke="#5b4510" stroke-width="1.2"/>
+  <!-- Tee J4 near the cold-room wall, with a capped access branch -->
+  <g>
+    <rect x="872" y="254" width="16" height="16" rx="2" fill="url(#pr-brass)" stroke="#5b4510" stroke-width="1.2"/>
+    <rect x="876" y="270" width="8" height="20" fill="#c47c4a"/>
+    <rect x="873" y="290" width="14" height="10" rx="2" fill="#c9a24a" stroke="#5b4510" stroke-width="1.2"/>
+    <rect x="874" y="300" width="12" height="7" rx="2" fill="#3a3f45"/>
+  </g>
+  <!-- Leak-detection foam growing on tee J4 -->
+  <g>
+    <ellipse cx="880" cy="262" rx="19" ry="13" fill="#eef7fa" stroke="#9fc7d6" stroke-width="1.5" opacity="0.95"/>
+    <g fill="#ffffff" stroke="#8fbdcd" stroke-width="1.2">
+      <circle cx="870" cy="255" r="5"/>
+      <circle cx="883" cy="251" r="6"/>
+      <circle cx="893" cy="259" r="4.5"/>
+      <circle cx="875" cy="268" r="4"/>
+      <circle cx="889" cy="270" r="5"/>
+      <circle cx="898" cy="250" r="3"/>
+      <circle cx="862" cy="263" r="3"/>
+    </g>
+    <path d="M882 275 Q884 286 881 292" fill="none" stroke="#b9dbe6" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="881" cy="296" r="2.5" fill="#cfe7ef"/>
+  </g>
+
+  <!-- Wall sleeve W2 into the cold room -->
+  <g>
+    <rect x="930" y="200" width="64" height="96" rx="4" fill="#9aa2a9" stroke="#6d757c" stroke-width="2"/>
+    <rect x="940" y="210" width="44" height="76" rx="2" fill="#1c2126"/>
+    <path d="M944 214 L952 282" stroke="#46505a" stroke-width="2" opacity="0.6"/>
+    <rect x="940" y="223" width="22" height="14" fill="#c47c4a"/>
+    <rect x="940" y="257" width="22" height="10" fill="#a85f33"/>
+    <text x="962" y="316" font-family="sans-serif" font-size="13" font-weight="bold" fill="#4a535b" text-anchor="middle">W2</text>
+  </g>
+
+  <!-- Test hose from the regulator to the gauge and the access valve -->
+  <path d="M330 294 V312" fill="none" stroke="#b3261e" stroke-width="7" stroke-linecap="round"/>
+  <path d="M276 398 C 252 404, 236 404, 222 412" fill="none" stroke="#b3261e" stroke-width="7" stroke-linecap="round"/>
+  <!-- Nitrogen test gauge -->
+  <g transform="translate(330,370)">
+    <circle r="60" fill="#2b3036"/>
+    <circle r="54" fill="url(#pr-dial)"/>
+    <g stroke="#2b3036" stroke-width="2" stroke-linecap="round">
+      <line x1="-38" y1="26" x2="-31" y2="21"/>
+      <line x1="-44" y1="0" x2="-36" y2="0"/>
+      <line x1="-38" y1="-26" x2="-31" y2="-21"/>
+      <line x1="-22" y1="-40" x2="-18" y2="-33"/>
+      <line x1="0" y1="-45" x2="0" y2="-37"/>
+      <line x1="22" y1="-40" x2="18" y2="-33"/>
+      <line x1="38" y1="-26" x2="31" y2="-21"/>
+      <line x1="44" y1="0" x2="36" y2="0"/>
+      <line x1="38" y1="26" x2="31" y2="21"/>
+    </g>
+    <path d="M28 -38 A47 47 0 0 1 46 -8" fill="none" stroke="#1f7a4d" stroke-width="5"/>
+    <text x="0" y="22" font-family="sans-serif" font-size="12" font-weight="bold" fill="#2b3036" text-anchor="middle">bar</text>
+    <line x1="0" y1="0" x2="24" y2="-36" stroke="#b3261e" stroke-width="3" stroke-linecap="round"/>
+    <circle r="5" fill="#2b3036"/>
+    <rect x="-8" y="-68" width="16" height="10" fill="url(#pr-brass)"/>
+    <rect x="-62" y="22" width="14" height="10" fill="url(#pr-brass)"/>
+  </g>
+  <g transform="translate(396,306)">
+    <rect width="60" height="20" rx="3" fill="#f3efe1" stroke="#9a8f70" stroke-width="1"/>
+    <text x="30" y="14" font-family="sans-serif" font-size="11" font-weight="bold" fill="#3a3528" text-anchor="middle">TR-114</text>
+  </g>
+
+  <!-- Oxygen-free nitrogen cylinder with regulator -->
+  <g>
+    <ellipse cx="198" cy="702" rx="40" ry="8" fill="#000" opacity="0.18"/>
+    <rect x="168" y="470" width="60" height="230" rx="10" fill="url(#pr-cyl)"/>
+    <path d="M168 482 Q168 446 198 440 Q228 446 228 482 Z" fill="url(#pr-shoulder)"/>
+    <rect x="190" y="424" width="16" height="18" fill="url(#pr-brass)"/>
+    <rect x="176" y="404" width="44" height="22" rx="4" fill="#3d4349"/>
+    <circle cx="178" cy="398" r="11" fill="#2b3036"/>
+    <circle cx="178" cy="398" r="8" fill="#f4f6f8"/>
+    <line x1="178" y1="398" x2="183" y2="393" stroke="#b3261e" stroke-width="1.8"/>
+    <circle cx="214" cy="398" r="11" fill="#2b3036"/>
+    <circle cx="214" cy="398" r="8" fill="#f4f6f8"/>
+    <line x1="214" y1="398" x2="208" y2="394" stroke="#b3261e" stroke-width="1.8"/>
+    <rect x="216" y="408" width="10" height="8" fill="url(#pr-brass)"/>
+    <rect x="180" y="560" width="36" height="22" rx="2" fill="#f2f2ec"/>
+    <text x="198" y="576" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1d2024" text-anchor="middle">N₂</text>
+  </g>
+
+  <!-- Brazing set on a trolley, purge hose coiled beside it -->
+  <g>
+    <ellipse cx="470" cy="706" rx="62" ry="8" fill="#000" opacity="0.16"/>
+    <rect x="420" y="684" width="104" height="14" rx="3" fill="#4d545b"/>
+    <circle cx="434" cy="702" r="7" fill="#25292d"/>
+    <circle cx="510" cy="702" r="7" fill="#25292d"/>
+    <rect x="432" y="584" width="28" height="100" rx="8" fill="#c0392b"/>
+    <rect x="468" y="574" width="30" height="110" rx="8" fill="#2c3136"/>
+    <rect x="440" y="572" width="12" height="14" fill="url(#pr-brass)"/>
+    <rect x="477" y="562" width="12" height="14" fill="url(#pr-brass)"/>
+    <path d="M446 572 C 446 540, 500 540, 506 566" fill="none" stroke="#7f3027" stroke-width="4"/>
+    <path d="M483 562 C 490 545, 515 548, 520 560" fill="none" stroke="#2b4f80" stroke-width="4"/>
+    <rect x="514" y="556" width="10" height="44" rx="3" fill="#8d959c" transform="rotate(18 519 578)"/>
+  </g>
+  <g fill="none" stroke="#2f62a8" stroke-width="5">
+    <ellipse cx="590" cy="716" rx="34" ry="11"/>
+    <ellipse cx="590" cy="711" rx="28" ry="9"/>
+  </g>
+
+  <!-- Toolbox -->
+  <g>
+    <ellipse cx="760" cy="752" rx="66" ry="7" fill="#000" opacity="0.16"/>
+    <rect x="700" y="694" width="120" height="56" rx="5" fill="url(#pr-box)"/>
+    <rect x="700" y="694" width="120" height="12" rx="4" fill="#e8673c"/>
+    <rect x="744" y="682" width="32" height="10" rx="4" fill="none" stroke="#3a3f45" stroke-width="4"/>
+    <rect x="754" y="714" width="12" height="8" fill="#c9cfd4"/>
+  </g>
+
+  <!-- Leak-detection spray bottle -->
+  <g>
+    <rect x="1004" y="654" width="30" height="50" rx="6" fill="#f4f6f8" stroke="#9aa3ab" stroke-width="1.5"/>
+    <rect x="1010" y="640" width="18" height="16" rx="2" fill="#2f62a8"/>
+    <path d="M1028 644 h14 v6 h-10" fill="#2f62a8"/>
+    <rect x="1010" y="668" width="18" height="16" fill="#9fc3ee"/>
+  </g>
+</svg>

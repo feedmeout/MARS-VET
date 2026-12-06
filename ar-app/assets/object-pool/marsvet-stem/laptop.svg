@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220" width="300" height="220">
+  <!-- MARS object pool: laptop (the warning sign on the screen blinks) -->
+  <defs>
+    <linearGradient id="lp-screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f4fa"/><stop offset="1" stop-color="#a9d3e8"/></linearGradient>
+    <linearGradient id="lp-deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6dee3"/><stop offset="1" stop-color="#a5b0b8"/></linearGradient>
+    <radialGradient id="lp-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffc23d" stop-opacity="0.8"/><stop offset="0.5" stop-color="#ffc23d" stop-opacity="0.3"/><stop offset="1" stop-color="#ffc23d" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="150" cy="209" rx="136" ry="8" fill="#13202a" opacity="0.22"/>
+  <rect x="46" y="14" width="208" height="140" rx="9" fill="#2c3740" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="56" y="24" width="188" height="118" rx="3" fill="url(#lp-screen)"/>
+  <path d="M72 128H230M72 128V38" stroke="#5b7f93" stroke-width="2.5" fill="none"/>
+  <g fill="#7fb6d3"><rect x="84" y="104" width="12" height="24"/><rect x="104" y="96" width="12" height="32"/><rect x="124" y="108" width="12" height="20"/><rect x="144" y="88" width="12" height="40"/></g>
+  <polyline points="80,96 102,86 124,94 146,72 168,80" stroke="#1f6f9a" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="58" y="151" width="184" height="7" rx="3" fill="#59656e"/>
+  <path d="M20 198L280 198L260 156L40 156Z" fill="url(#lp-deck)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M20 198H280L277 205H23Z" fill="#8f9aa2" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M62 161H238L249 183H51Z" fill="#46535d"/>
+  <path d="M74.6 161L65.1 183M87.1 161L79.3 183M99.7 161L93.4 183M112.3 161L107.6 183M124.9 161L121.7 183M137.4 161L135.9 183M150.0 161L150.0 183M162.6 161L164.1 183M175.1 161L178.3 183M187.7 161L192.4 183M200.3 161L206.6 183M212.9 161L220.7 183M225.4 161L234.9 183M58.3 168.3H241.7M54.6 175.7H245.4" stroke="#76838c" stroke-width="1.2" fill="none"/>
+  <path d="M128 186H172L175 195H125Z" fill="#bcc6cc" stroke="#8a959c" stroke-width="1.2"/>
+  <g class="mv-part"><circle cx="202" cy="68" r="40" fill="url(#lp-glow)"/><path d="M202 42L230 92Q232 96 228 96H176Q172 96 174 92Z" fill="#f6c516" stroke="#1d2125" stroke-width="3.5" stroke-linejoin="round"/><rect x="198.5" y="56" width="7" height="24" rx="3" fill="#1d2125"/><circle cx="202" cy="87" r="4" fill="#1d2125"/></g>
+</svg>

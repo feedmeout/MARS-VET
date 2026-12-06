@@ -1,0 +1,282 @@
+/**
+ * MARS-VET AppState
+ *
+ * Single source of truth for teacher-hub UI state that needs to be shared
+ * across the class-centric "My Classes" view.
+ *
+ * Phase 1 of the Teacher UX Refactor introduces a single piece of state:
+ *
+ *   - selectedClassName: which class (by raw name from getClasses()) the
+ *     teacher is currently viewing in the My Classes pane.
+ *
+ * Subscribers can react to changes via onClassChange(fn). The selection is
+ * persisted to localStorage under 'marsvet-selected-class' so it survives
+ * page reloads. If the stored class no longer exists (deleted by the
+ * teacher), it is silently cleared on restore.
+ *
+ * The module intentionally depends on nothing except browser globals — it
+ * must load before the inline scripts in hub.html that define getClasses().
+ * It uses typeof-guards when reaching for getClasses() and PseudonymisedIds
+ * so that early calls are safe.
+ */
+(function () {
+    'use strict';
+
+    var STORAGE_KEY = 'marsvet-selected-class';
+
+    var AppState = {
+        selectedClassName: null,
+        _listeners: [],
+
+        /**
+         * Set the currently selected class name.
+         * No-op if the value is unchanged. Persists to localStorage and
+         * notifies all listeners (errors in listeners are caught so a single
+         * bad subscriber cannot break the rest).
+         *
+         * @param {string|null} name Raw class name, or null to clear.
+         */
+        setSelectedClass: function (name) {
+            var next = (typeof name === 'string' && name.length > 0) ? name : null;
+            if (this.selectedClassName === next) return;
+
+            this.selectedClassName = next;
+
+            try {
+                if (next === null) {
+                    localStorage.removeItem(STORAGE_KEY);
+                } else {
+                    localStorage.setItem(STORAGE_KEY, next);
+                }
+            } catch (e) {
+                // localStorage may be unavailable (private mode, quota, etc.).
+                // Ignore — in-memory state is still authoritative for the session.
+            }
+
+            var listeners = this._listeners.slice();
+            for (var i = 0; i < listeners.length; i++) {
+                try {
+                    listeners[i](next);
+                } catch (err) {
+                    if (typeof console !== 'undefined' && console.error) {
+                        console.error('[AppState] listener threw:', err);
+                    }
+                }
+            }
+        },
+
+        /**
+         * @returns {string|null} The raw name of the currently selected class.
+         */
+        getSelectedClassName: function () {
+            return this.selectedClassName;
+        },
+
+        /**
+         * Read the teacher's class list. Uses the host page's getClasses()
+         * when defined (hub.html); otherwise falls back to the same persisted
+         * 'marsvet-classes' list directly, so pages that don't define
+         * getClasses (e.g. the teacher dashboard) can still resolve spec ids.
+         *
+         * @returns {Array<Object>}
+         */
+        _readClasses: function () {
+            try {
+                if (typeof getClasses === 'function') {
+                    return getClasses() || [];
+                }
+            } catch (e) { /* fall through to localStorage */ }
+            try {
+                var raw = localStorage.getItem('marsvet-classes');
+                var parsed = raw ? JSON.parse(raw) : null;
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        },
+
+        /**
+         * Canonical class → pseudonymised spec-id (C##) resolution.
+         * SINGLE SOURCE OF TRUTH for every read path that queries Firestore
+         * by classId (teams carousel, roster panel, attention queue, …).
+         *
+         * Resolution order:
+         *  1. Already a spec id ("C##") → returned as-is.
+         *  2. The class record's SYNCED `specId` — stamped by saveClasses()
+         *     into teacherClasses/{uid} and hydrated back into the local
+         *     class list. The specId is the only value every device agrees on;
+         *     the device-local PseudonymisedIds map is NOT synced and used
+         *     to hand out DIFFERENT C## ids per device, which made teams
+         *     invisible (and overwritable) on any new browser.
+         *  3. The Default Class sandbox → its fixed reserved id (C00).
+         *  4. LEGACY MIGRATION ONLY: the device-local pseudonym map. When it
+         *     resolves, the id is written back into the class record and
+         *     saved (saveClasses → teacherClasses/{uid}) so it syncs and
+         *     step 2 wins on every device from then on.
+         *  5. null — NEVER the raw class name. A raw-name Firestore query
+         *     can never match teams stored under classId = "C##"; returning
+         *     the name only masks the miss (and lets a caller create teams
+         *     under a bogus id).
+         *
+         * @param {string|Object|null} classNameOrObj Raw class name, a class
+         *   record ({name, specId, …}), or an already-resolved "C##" id.
+         * @returns {string|null} The spec id, or null when unresolvable.
+         */
+        getClassSpecId: function (classNameOrObj) {
+            if (!classNameOrObj) return null;
+
+            var isObj = (typeof classNameOrObj === 'object');
+            if (isObj && classNameOrObj.specId) return classNameOrObj.specId;
+
+            var name = isObj ? classNameOrObj.name : classNameOrObj;
+            if (typeof name !== 'string' || name.length === 0) return null;
+
+            // Already a spec-format classroom id.
+            if (/^C\d{2}$/.test(name)) return name;
+
+            // (2) Synced truth: the class record's stamped specId.
+            var classes = this._readClasses();
+            var cls = null;
+            for (var i = 0; i < classes.length; i++) {
+                if (classes[i] && classes[i].name === name) {
+                    cls = classes[i];
+                    break;
+                }
+            }
+            if (cls && cls.specId) return cls.specId;
+
+            // (3) Default Class sandbox → fixed reserved id.
+            var P = (typeof PseudonymisedIds !== 'undefined') ? PseudonymisedIds : null;
+            var defaultName = (P && P.DEFAULT_CLASSROOM_NAME) || 'Default Class';
+            var defaultId = (P && P.DEFAULT_CLASSROOM_ID) || 'C00';
+            if (name === defaultName || (cls && cls.isDefault === true)) {
+                return defaultId;
+            }
+
+            // (4) Legacy migration: device-local pseudonym map. Write the
+            // resolved id back into the class record so it syncs and the legacy
+            // branch never runs again for the class.
+            var legacy = null;
+            if (P && typeof P.lookupClassroomPseudoId === 'function') {
+                try {
+                    legacy = P.lookupClassroomPseudoId(name);
+                } catch (e) {
+                    legacy = null;
+                }
+            }
+            if (legacy) {
+                if (cls && typeof saveClasses === 'function') {
+                    try {
+                        cls.specId = legacy;
+                        saveClasses(classes);
+                    } catch (e) { /* best effort — resolution still succeeds */ }
+                }
+                return legacy;
+            }
+
+            // (5) Unresolvable. Never the raw name.
+            return null;
+        },
+
+        /**
+         * Resolve the selected class to its pseudonymised spec ID (e.g. "C01")
+         * via getClassSpecId (synced cls.specId preferred; local pseudonym map
+         * only as a legacy-migration fallback; never the raw class name).
+         *
+         * @returns {string|null}
+         */
+        getSelectedClassSpecId: function () {
+            return this.getClassSpecId(this.selectedClassName);
+        },
+
+        /**
+         * Subscribe to selection changes. The callback receives the new
+         * selectedClassName (string|null).
+         *
+         * @param {function(string|null): void} fn
+         */
+        onClassChange: function (fn) {
+            if (typeof fn === 'function') {
+                this._listeners.push(fn);
+            }
+        },
+
+        /**
+         * Restore the previously selected class from localStorage, if any.
+         * If the stored class name is no longer present in getClasses(), the
+         * stored value is cleared and selectedClassName stays null.
+         *
+         * Safe to call before getClasses() is defined — in that case we only
+         * hydrate the in-memory value and defer validation to the next call
+         * (subsequent UI init re-runs restoreFromStorage).
+         */
+        restoreFromStorage: function () {
+            var stored = null;
+            try {
+                stored = localStorage.getItem(STORAGE_KEY);
+            } catch (e) {
+                stored = null;
+            }
+            if (!stored) {
+                this.selectedClassName = null;
+                return;
+            }
+
+            // If getClasses isn't defined yet, accept the stored value
+            // optimistically; validation will happen on next call.
+            if (typeof getClasses !== 'function') {
+                this.selectedClassName = stored;
+                return;
+            }
+
+            // And defer the same way while the class list has not
+            // HYDRATED. The hub's getClasses() never returns [] — with
+            // 'marsvet-classes' absent it synthesizes a Default Class — so
+            // validating against it during the cold-cache window between
+            // DOMContentLoaded (mcInit, the sole caller) and the auth
+            // callback's Firestore read matched nothing and DELETED the
+            // teacher's persisted selection, reporting "not loaded" as
+            // "deleted". A stored '[]' is a real, hydrated answer (the last
+            // class was deleted) and still validates below.
+            var hydrated = false;
+            try {
+                hydrated = localStorage.getItem('marsvet-classes') !== null;
+            } catch (e) {
+                hydrated = false;
+            }
+            if (!hydrated) {
+                this.selectedClassName = stored;
+                return;
+            }
+
+            var classes = [];
+            try {
+                classes = getClasses() || [];
+            } catch (e) {
+                classes = [];
+            }
+
+            var match = false;
+            for (var i = 0; i < classes.length; i++) {
+                if (classes[i] && classes[i].name === stored) {
+                    match = true;
+                    break;
+                }
+            }
+
+            if (match) {
+                this.selectedClassName = stored;
+            } else {
+                // Stored class has been deleted — silently clear.
+                this.selectedClassName = null;
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                } catch (e) {
+                    // ignore
+                }
+            }
+        }
+    };
+
+    window.AppState = AppState;
+})();

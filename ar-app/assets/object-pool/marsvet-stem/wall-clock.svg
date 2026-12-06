@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220">
+  <!-- MARS object pool: wall clock (the second hand turns) -->
+  <defs>
+    <linearGradient id="wc-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5761"/><stop offset="1" stop-color="#1f2930"/></linearGradient>
+    <radialGradient id="wc-face" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6ebee"/></radialGradient>
+  </defs>
+  <circle cx="110" cy="110" r="104" fill="url(#wc-rim)" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="110" cy="110" r="92" fill="url(#wc-face)" stroke="#2c3740" stroke-width="2"/>
+  <path d="M193.5 118.8L189.6 118.4M192.2 127.5L188.3 126.6M189.9 136.0L186.1 134.7M186.7 144.2L183.1 142.5M178.0 159.4L174.7 157.0M172.4 166.2L169.5 163.5M166.2 172.4L163.5 169.5M159.4 178.0L157.0 174.7M144.2 186.7L142.5 183.1M136.0 189.9L134.7 186.1M127.5 192.2L126.6 188.3M118.8 193.5L118.4 189.6M101.2 193.5L101.6 189.6M92.5 192.2L93.4 188.3M84.0 189.9L85.3 186.1M75.8 186.7L77.5 183.1M60.6 178.0L63.0 174.7M53.8 172.4L56.5 169.5M47.6 166.2L50.5 163.5M42.0 159.4L45.3 157.0M33.3 144.2L36.9 142.5M30.1 136.0L33.9 134.7M27.8 127.5L31.7 126.6M26.5 118.8L30.4 118.4M26.5 101.2L30.4 101.6M27.8 92.5L31.7 93.4M30.1 84.0L33.9 85.3M33.3 75.8L36.9 77.5M42.0 60.6L45.3 63.0M47.6 53.8L50.5 56.5M53.8 47.6L56.5 50.5M60.6 42.0L63.0 45.3M75.8 33.3L77.5 36.9M84.0 30.1L85.3 33.9M92.5 27.8L93.4 31.7M101.2 26.5L101.6 30.4M118.8 26.5L118.4 30.4M127.5 27.8L126.6 31.7M136.0 30.1L134.7 33.9M144.2 33.3L142.5 36.9M159.4 42.0L157.0 45.3M166.2 47.6L163.5 50.5M172.4 53.8L169.5 56.5M178.0 60.6L174.7 63.0M186.7 75.8L183.1 77.5M189.9 84.0L186.1 85.3M192.2 92.5L188.3 93.4M193.5 101.2L189.6 101.6" stroke="#59656e" stroke-width="2"/>
+  <path d="M194.0 110.0L180.0 110.0M182.7 152.0L170.6 145.0M152.0 182.7L145.0 170.6M110.0 194.0L110.0 180.0M68.0 182.7L75.0 170.6M37.3 152.0L49.4 145.0M26.0 110.0L40.0 110.0M37.3 68.0L49.4 75.0M68.0 37.3L75.0 49.4M110.0 26.0L110.0 40.0M152.0 37.3L145.0 49.4M182.7 68.0L170.6 75.0" stroke="#2c3740" stroke-width="5" stroke-linecap="round"/>
+<path d="M110 110L70.2 87.0" stroke="#2c3740" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 110L70.2 87.0" stroke="#2c3740" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M110 110L168.9 76.0" stroke="#2c3740" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 110L168.9 76.0" stroke="#2c3740" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g class="mv-part"><circle cx="110" cy="110" r="80" fill="none"/><path d="M110 130V32" stroke="#d33a2c" stroke-width="3" stroke-linecap="round"/><circle cx="110" cy="110" r="7" fill="#d33a2c" stroke="#2c3740" stroke-width="1.5"/></g>
+  <path d="M40 70A82 82 0 0 1 74 34" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.8"/>
+</svg>

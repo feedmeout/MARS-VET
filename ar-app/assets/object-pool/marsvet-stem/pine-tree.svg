@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 300" width="220" height="300">
+  <!-- MARS object pool: Aleppo pine (its crown sways) -->
+  <ellipse cx="110" cy="292" rx="56" ry="7" fill="#13202a" opacity="0.22"/>
+  <path d="M100 292 Q104 200 112 120 L126 120 Q120 200 122 292 Z" fill="#7a5638" stroke="#4f3725" stroke-width="2.2"/>
+  <path d="M114 150 L74 108 M118 140 L150 100" stroke="#6b4a2e" stroke-width="7" stroke-linecap="round"/>
+  <g class="mv-part"><ellipse cx="52" cy="96" rx="42" ry="19" fill="#2f5f3a" stroke="#22442a" stroke-width="2"/><ellipse cx="168" cy="92" rx="42" ry="19" fill="#3f7446" stroke="#22442a" stroke-width="2"/><ellipse cx="80" cy="72" rx="48" ry="22" fill="#2f5f3a" stroke="#22442a" stroke-width="2"/><ellipse cx="140" cy="68" rx="48" ry="22" fill="#3f7446" stroke="#22442a" stroke-width="2"/><ellipse cx="110" cy="50" rx="46" ry="21" fill="#2f5f3a" stroke="#22442a" stroke-width="2"/><ellipse cx="110" cy="86" rx="56" ry="25" fill="#3f7446" stroke="#22442a" stroke-width="2"/><path d="M34 94 l-5 -7 M46 100 l5 -7 M58 94 l-5 -7 M70 100 l5 -7 M150 90 l-5 -7 M162 96 l5 -7 M174 90 l-5 -7 M186 96 l5 -7 M62 70 l-5 -7 M74 76 l5 -7 M86 70 l-5 -7 M98 76 l5 -7 M122 66 l-5 -7 M134 72 l5 -7 M146 66 l-5 -7 M158 72 l5 -7 M92 48 l-5 -7 M104 54 l5 -7 M116 48 l-5 -7 M128 54 l5 -7 M92 84 l-5 -7 M104 90 l5 -7 M116 84 l-5 -7 M128 90 l5 -7" stroke="#6f9a5a" stroke-width="2" stroke-linecap="round"/></g>
+  <g fill="#8a5a2b" stroke="#4f3725" stroke-width="1.4"><ellipse cx="88" cy="118" rx="6" ry="9"/><ellipse cx="140" cy="116" rx="6" ry="9"/></g>
+</svg>

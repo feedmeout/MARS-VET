@@ -1,0 +1,357 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Customer apartment interior</title>
+  <defs>
+    <linearGradient id="cv-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f4f0e8"/>
+      <stop offset="1" stop-color="#ddd5c5"/>
+    </linearGradient>
+    <linearGradient id="cv-floor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#a88858"/>
+      <stop offset="1" stop-color="#7a6040"/>
+    </linearGradient>
+    <linearGradient id="cv-sky" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#aed4ec"/>
+      <stop offset="0.62" stop-color="#cfe2ee"/>
+      <stop offset="1" stop-color="#f6dfae"/>
+    </linearGradient>
+    <linearGradient id="cv-sofa" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#6e86a8"/>
+      <stop offset="1" stop-color="#54688a"/>
+    </linearGradient>
+    <linearGradient id="cv-curtain" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#d8b890"/>
+      <stop offset="0.5" stop-color="#c8a478"/>
+      <stop offset="1" stop-color="#d8b890"/>
+    </linearGradient>
+    <!-- terracotta pot body (lit left, shaded right) -->
+    <linearGradient id="cv-pot" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#d98a52"/>
+      <stop offset="0.5" stop-color="#bb6c38"/>
+      <stop offset="1" stop-color="#8a4a22"/>
+    </linearGradient>
+    <linearGradient id="cv-pot-rim" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#e29a62"/>
+      <stop offset="0.5" stop-color="#c87a44"/>
+      <stop offset="1" stop-color="#9a5428"/>
+    </linearGradient>
+    <!-- foliage greens (light top-left to deep base) -->
+    <radialGradient id="cv-leaf-lite" cx="0.35" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#8cc55e"/>
+      <stop offset="1" stop-color="#4f8a3c"/>
+    </radialGradient>
+    <radialGradient id="cv-leaf-mid" cx="0.35" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#5fa148"/>
+      <stop offset="1" stop-color="#356b2c"/>
+    </radialGradient>
+    <radialGradient id="cv-leaf-dark" cx="0.4" cy="0.35" r="0.85">
+      <stop offset="0" stop-color="#3f7a34"/>
+      <stop offset="1" stop-color="#244e22"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Wall + skirting + wood floor -->
+  <rect width="1200" height="640" fill="url(#cv-wall)"/>
+  <rect y="626" width="1200" height="16" fill="#cbc0ab"/>
+  <rect y="640" width="1200" height="160" fill="url(#cv-floor)"/>
+  <g stroke="#634b30" stroke-width="2" opacity="0.55">
+    <line x1="0" y1="684" x2="1200" y2="684"/>
+    <line x1="0" y1="730" x2="1200" y2="730"/>
+    <line x1="0" y1="772" x2="1200" y2="772"/>
+    <line x1="240" y1="640" x2="252" y2="800"/>
+    <line x1="560" y1="640" x2="576" y2="800"/>
+    <line x1="880" y1="640" x2="900" y2="800"/>
+  </g>
+  <!-- Rug under the seating corner -->
+  <ellipse cx="380" cy="722" rx="250" ry="30" fill="#8a4a3a" opacity="0.30"/>
+
+  <!-- ── Right window (anchor 1085,300 — the apartment heat is drawn by the AR thermal) ── -->
+  <g>
+    <!-- curtain hanging left of the frame -->
+    <g transform="translate(948,140)">
+      <path d="M2 0 H42 V322 Q32 334 22 326 Q12 318 2 330 Z" fill="url(#cv-curtain)"/>
+      <path d="M10 4 Q14 160 11 322 M20 4 Q24 170 21 320 M30 4 Q33 160 31 324" stroke="#a8814f" stroke-width="1.6" fill="none" opacity="0.5"/>
+      <rect x="-4" y="-6" width="56" height="10" fill="#7a5a34" rx="4"/>
+    </g>
+    <!-- frame -->
+    <rect x="985" y="150" width="210" height="312" fill="#f7f4ee" stroke="#9a948a" stroke-width="3" rx="4"/>
+    <!-- glass -->
+    <rect x="995" y="160" width="190" height="292" fill="url(#cv-sky)"/>
+    <!-- hazy summer skyline, low in the glass (a hot city, not furniture) -->
+    <g fill="#b9a4ae" opacity="0.85">
+      <rect x="995" y="402" width="38" height="50"/>
+      <rect x="1037" y="386" width="30" height="66"/>
+      <rect x="1071" y="408" width="42" height="44"/>
+      <rect x="1117" y="392" width="26" height="60"/>
+      <rect x="1147" y="412" width="38" height="40"/>
+    </g>
+    <g fill="#a78f9c" opacity="0.8">
+      <rect x="1042" y="378" width="9" height="9"/>
+      <rect x="1124" y="384" width="8" height="8"/>
+    </g>
+    <!-- sun, clear of the outdoor-temp module -->
+    <circle cx="1029" cy="198" r="17" fill="#ffe060" opacity="0.85"/>
+    <circle cx="1029" cy="198" r="27" fill="#ffe060" opacity="0.25"/>
+    <!-- outdoor thermometer on the lower-right pane (the 36°C heat load; heat drawn by the overlay) -->
+    <g transform="translate(1118,396)">
+      <rect width="74" height="58" fill="#20242a" rx="6" opacity="0.92"/>
+      <text x="37" y="21" font-family="Courier New,monospace" font-size="9" fill="#ff8060" text-anchor="middle" font-weight="bold">OUTDOOR</text>
+      <text x="37" y="46" font-family="Courier New,monospace" font-size="17" fill="#ff4030" text-anchor="middle" font-weight="bold">36°C</text>
+    </g>
+    <!-- heat haze rising off the city -->
+    <g stroke="#e89040" stroke-width="2" fill="none" opacity="0.6">
+      <path d="M1014 384 Q1022 380 1030 384 T 1046 384"/>
+      <path d="M1058 372 Q1066 368 1074 372 T 1090 372"/>
+      <path d="M1130 380 Q1138 376 1146 380 T 1162 380"/>
+    </g>
+    <!-- mullions over the glass -->
+    <g fill="#f7f4ee">
+      <rect x="1086" y="160" width="8" height="292"/>
+      <rect x="995" y="300" width="190" height="8"/>
+    </g>
+    <!-- sill -->
+    <rect x="975" y="462" width="230" height="16" fill="#e9e4da" stroke="#9a948a" stroke-width="2"/>
+  </g>
+
+  <!-- Neighbour written testimony, pinned to the wall beside the window (document, scanned by the overlay) -->
+  <g transform="translate(790,170)">
+    <rect width="150" height="64" fill="#f8f4e2" stroke="#5a4a30" stroke-width="2" transform="rotate(-4)"/>
+    <g transform="rotate(-4)" font-family="sans-serif" font-size="9" fill="#222">
+      <text x="8" y="14" font-weight="bold">NEIGHBOUR STATEMENT</text>
+      <text x="8" y="28">"4th floor flats very hot</text>
+      <text x="8" y="40">every summer. Owner built</text>
+      <text x="8" y="52">the wall extension without</text>
+      <text x="8" y="60">asking residents."</text>
+    </g>
+    <circle cx="74" cy="-2" r="4" fill="#c83030" stroke="#601818" stroke-width="1"/>
+  </g>
+
+  <!-- Framed picture filling the bare wall left of the AC -->
+  <g transform="translate(300,206)">
+    <!-- drop shadow on the wall -->
+    <rect x="4" y="5" width="120" height="92" rx="1" fill="#000" opacity="0.14"/>
+    <!-- outer frame moulding with bevel -->
+    <rect width="120" height="92" fill="#8a7350" stroke="#5a4830" stroke-width="1.5"/>
+    <path d="M0 0 H120 L110 10 H10 Z" fill="#a8916a" opacity="0.8"/>
+    <path d="M0 0 V92 L10 82 V10 Z" fill="#a8916a" opacity="0.6"/>
+    <path d="M120 0 V92 L110 82 V10 Z" fill="#5a4830" opacity="0.6"/>
+    <path d="M0 92 H120 L110 82 H10 Z" fill="#4a3a24" opacity="0.6"/>
+    <!-- white mat board with inner bevel -->
+    <rect x="10" y="10" width="100" height="72" fill="#f4efe2"/>
+    <rect x="22" y="20" width="76" height="52" fill="#e2dac6"/>
+    <path d="M22 20 H98 L94 24 H26 Z" fill="#cfc6ad"/>
+    <path d="M22 20 V72 L26 68 V24 Z" fill="#d8cfb6"/>
+    <!-- art: sky + sun + layered hills -->
+    <rect x="26" y="24" width="68" height="44" fill="#9ec4d8"/>
+    <circle cx="80" cy="34" r="6" fill="#f6e6a8"/>
+    <path d="M26 56 L46 42 L62 52 L80 38 L94 48 V68 H26 Z" fill="#6f93ab"/>
+    <path d="M26 62 L44 52 L64 60 L82 50 L94 58 V68 H26 Z" fill="#4f7088"/>
+    <!-- glass sheen -->
+    <path d="M26 24 L54 24 L34 68 L26 68 Z" fill="#ffffff" opacity="0.12"/>
+  </g>
+
+  <!-- Indoor split AC on wall (central) -->
+  <g transform="translate(540,180)">
+    <rect width="240" height="60" fill="#f4f6f8" stroke="#808890" stroke-width="3" rx="10"/>
+    <rect x="10" y="40" width="220" height="14" fill="#d0d4d8"/>
+    <g stroke="#909498" stroke-width="1.5">
+      <path d="M20 47H220"/>
+    </g>
+    <rect x="200" y="14" width="30" height="16" fill="#222"/>
+    <circle cx="215" cy="22" r="3" fill="#ff4040"/>
+    <rect x="0" y="0" width="240" height="6" fill="#40a0e0"/>
+  </g>
+  <!-- Airflow arrows -->
+  <g stroke="#60a8d8" stroke-width="2.5" fill="none" opacity="0.6">
+    <path d="M620 256 Q620 280 612 304"/>
+    <path d="M660 256 Q660 286 656 318"/>
+    <path d="M700 256 Q700 280 694 304"/>
+  </g>
+
+  <!-- Consumer law printout pinned below the AC, clear of the louvre (anchor 660,352 — document) -->
+  <g transform="translate(580,272)">
+    <rect width="160" height="160" fill="#f8f4e4" stroke="#6a5030" stroke-width="3" transform="rotate(-2)"/>
+    <g transform="rotate(-2)">
+      <rect width="160" height="22" fill="#2c5f9a"/>
+      <text x="80" y="16" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">GR CONSUMER LAW</text>
+      <g font-family="sans-serif" font-size="9" fill="#222">
+        <text x="10" y="42" font-weight="bold">Article 534</text>
+        <text x="10" y="58">Goods must be</text>
+        <text x="10" y="70">"fit for purpose</text>
+        <text x="10" y="82">as described by</text>
+        <text x="10" y="94">the seller."</text>
+        <rect x="8" y="62" width="100" height="11" fill="#fff060" opacity="0.7"/>
+        <text x="10" y="120" font-weight="bold">Article 540</text>
+        <text x="10" y="134">Buyer may reject</text>
+        <text x="10" y="146">or demand refund</text>
+      </g>
+      <circle cx="80" cy="6" r="5" fill="#c83030" stroke="#601818" stroke-width="1"/>
+    </g>
+  </g>
+
+  <!-- ── Sofa + coffee table (anchor 395,615 — the temperature diary lies on the table) ── -->
+  <g>
+    <!-- backrest -->
+    <rect x="160" y="478" width="375" height="96" fill="url(#cv-sofa)" stroke="#465a7a" stroke-width="2" rx="14"/>
+    <!-- back cushions -->
+    <rect x="178" y="492" width="165" height="74" fill="#7b93b4" rx="10"/>
+    <rect x="352" y="492" width="165" height="74" fill="#7b93b4" rx="10"/>
+    <!-- armrests -->
+    <rect x="142" y="540" width="44" height="120" fill="#5e7496" stroke="#465a7a" stroke-width="2" rx="12"/>
+    <rect x="509" y="540" width="44" height="120" fill="#5e7496" stroke="#465a7a" stroke-width="2" rx="12"/>
+    <!-- seat -->
+    <rect x="178" y="566" width="338" height="58" fill="#67809f" stroke="#465a7a" stroke-width="2" rx="8"/>
+    <line x1="348" y1="570" x2="348" y2="620" stroke="#465a7a" stroke-width="2" opacity="0.6"/>
+    <!-- skirt + legs -->
+    <rect x="156" y="622" width="384" height="34" fill="#54688a"/>
+    <g fill="#3c3328">
+      <rect x="170" y="656" width="14" height="26" rx="3"/>
+      <rect x="512" y="656" width="14" height="26" rx="3"/>
+    </g>
+    <!-- throw cushion -->
+    <rect x="452" y="520" width="58" height="52" fill="#d8a868" rx="9" transform="rotate(8 481 546)"/>
+  </g>
+  <!-- Coffee table with the temperature diary -->
+  <g>
+    <rect x="296" y="648" width="200" height="14" fill="#7a5a34" stroke="#5a4020" stroke-width="2" rx="3"/>
+    <g fill="#5a4020">
+      <rect x="312" y="662" width="11" height="58"/>
+      <rect x="470" y="662" width="11" height="58"/>
+    </g>
+    <!-- Temperature diary propped on the table, facing the viewer -->
+    <g transform="translate(340,580)">
+      <rect width="110" height="70" fill="#f8f4e0" stroke="#555" stroke-width="2"/>
+      <rect width="110" height="14" fill="#a83030"/>
+      <text x="55" y="10" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">TEMP DIARY</text>
+      <g font-family="Courier New,monospace" font-size="9" fill="#222">
+        <text x="5" y="26">Jul 8 35→28.5°C</text>
+        <text x="5" y="36">Jul 9 36→29°C</text>
+        <text x="5" y="46">Jul 10 37→30°C</text>
+        <text x="5" y="56">Jul 11 35→28°C</text>
+        <text x="5" y="66">AC ran all day.</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Potted plant between sofa and desk — terracotta pot + layered, dimensional foliage -->
+  <g>
+    <!-- floor cast shadow -->
+    <ellipse cx="606" cy="670" rx="58" ry="11" fill="#3a2a18" opacity="0.28"/>
+
+    <!-- leaves: dark back layer (behind the pot rim) -->
+    <g fill="url(#cv-leaf-dark)" stroke="#234a20" stroke-width="0.6">
+      <path d="M600 606 C 560 596 540 558 552 520 C 572 548 596 568 600 606 Z"/>
+      <path d="M600 606 C 642 598 666 562 656 524 C 632 552 606 570 600 606 Z"/>
+      <path d="M600 606 C 596 560 604 520 600 492 C 612 522 612 566 600 606 Z"/>
+      <path d="M600 604 C 572 590 552 568 548 548 C 576 560 596 578 600 604 Z"/>
+      <path d="M600 604 C 628 588 650 566 656 546 C 628 560 606 580 600 604 Z"/>
+    </g>
+
+    <!-- leaves: mid layer -->
+    <g fill="url(#cv-leaf-mid)" stroke="#2c5a26" stroke-width="0.6">
+      <path d="M600 606 C 568 600 544 574 540 546 C 572 560 596 580 600 606 Z"/>
+      <path d="M600 606 C 634 600 658 576 660 550 C 630 562 606 582 600 606 Z"/>
+      <path d="M600 606 C 580 568 568 532 574 506 C 596 532 604 572 600 606 Z"/>
+      <path d="M600 606 C 622 568 636 534 630 508 C 606 534 600 572 600 606 Z"/>
+      <path d="M600 606 C 558 590 538 576 536 562 C 568 570 594 586 600 606 Z"/>
+      <path d="M600 606 C 642 590 664 576 666 562 C 634 570 606 586 600 606 Z"/>
+    </g>
+
+    <!-- leaves: light front layer with central veins + highlights -->
+    <g fill="url(#cv-leaf-lite)" stroke="#3a6e30" stroke-width="0.6">
+      <path d="M600 608 C 584 574 576 542 582 518 C 600 542 606 578 600 608 Z"/>
+      <path d="M600 608 C 616 576 628 546 622 522 C 602 546 598 580 600 608 Z"/>
+      <path d="M600 608 C 574 596 556 580 552 564 C 580 574 598 588 600 608 Z"/>
+      <path d="M600 608 C 626 596 644 580 648 564 C 620 574 602 588 600 608 Z"/>
+      <path d="M600 608 C 590 580 586 556 592 536 C 604 558 604 582 600 608 Z"/>
+    </g>
+    <!-- leaf veins (front layer) -->
+    <g stroke="#2f5e28" stroke-width="0.8" fill="none" opacity="0.7" stroke-linecap="round">
+      <path d="M598 604 C 588 580 582 552 585 526"/>
+      <path d="M602 604 C 612 580 620 554 618 530"/>
+      <path d="M598 604 C 580 592 566 582 558 570"/>
+      <path d="M602 604 C 620 592 634 582 642 570"/>
+    </g>
+    <!-- leaf highlights -->
+    <g stroke="#bfe08a" stroke-width="1.1" fill="none" opacity="0.55" stroke-linecap="round">
+      <path d="M590 568 C 586 552 586 538 590 524"/>
+      <path d="M610 566 C 614 552 618 540 615 528"/>
+      <path d="M576 588 C 568 582 562 578 556 572"/>
+    </g>
+
+    <!-- terracotta pot -->
+    <!-- body (tapered) -->
+    <path d="M572 612 L628 612 L620 668 L580 668 Z" fill="url(#cv-pot)" stroke="#6a3a1c" stroke-width="1.5"/>
+    <!-- left highlight on the body -->
+    <path d="M578 614 L584 614 L578 666 L573 666 Z" fill="#f0a868" opacity="0.4"/>
+    <!-- soil inside the rim -->
+    <ellipse cx="600" cy="601" rx="32" ry="7" fill="#43321f"/>
+    <ellipse cx="600" cy="600" rx="30" ry="5.5" fill="#5a4329"/>
+    <g fill="#6e5436" opacity="0.7"><ellipse cx="588" cy="600" rx="4" ry="1.6"/><ellipse cx="610" cy="602" rx="5" ry="1.8"/><ellipse cx="600" cy="599" rx="3" ry="1.4"/></g>
+    <!-- rim band -->
+    <rect x="566" y="596" width="68" height="18" rx="3" fill="url(#cv-pot-rim)" stroke="#6a3a1c" stroke-width="1.5"/>
+    <rect x="568" y="599" width="64" height="3" fill="#f0a868" opacity="0.45"/>
+    <!-- short visible stems rising from the soil -->
+    <g stroke="#4a6e34" stroke-width="2.2" fill="none" stroke-linecap="round">
+      <path d="M596 598 C 592 590 588 584 584 578"/>
+      <path d="M602 598 C 606 590 612 584 618 578"/>
+      <path d="M600 598 C 600 588 600 580 600 572"/>
+    </g>
+  </g>
+
+  <!-- ── Side table with the customer's phone, propped on a stand (anchor 90,460 — call-history document) ── -->
+  <g>
+    <rect x="22" y="556" width="158" height="14" fill="#8a6a40" stroke="#5a4020" stroke-width="2" rx="3"/>
+    <g fill="#5a4020">
+      <rect x="36" y="570" width="11" height="130"/>
+      <rect x="154" y="570" width="11" height="130"/>
+      <rect x="36" y="640" width="129" height="8"/>
+    </g>
+    <!-- stand wedge behind the phone -->
+    <path d="M118 556 L150 460 L150 556 Z" fill="#6a5030"/>
+    <!-- phone, screen up towards the viewer -->
+    <g transform="translate(38,358)">
+      <rect width="104" height="200" fill="#1a1d20" stroke="#000" stroke-width="2" rx="13"/>
+      <rect x="7" y="12" width="90" height="176" fill="#e8eaf0"/>
+      <rect x="7" y="12" width="90" height="18" fill="#2a6fca"/>
+      <text x="52" y="25" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">CALL LOG</text>
+      <g font-family="sans-serif" font-size="9" fill="#222">
+        <text x="13" y="46">CoolTech Support</text>
+        <path d="M13 51H89" stroke="#aaa"/>
+        <text x="13" y="64" fill="#a83030">✗ Jul 3  no reply</text>
+        <text x="13" y="77" fill="#a83030">✗ Jul 9  no reply</text>
+        <text x="13" y="90" fill="#a83030">✗ Jul 14  no reply</text>
+        <text x="13" y="103" fill="#a83030">✗ Jul 20  no reply</text>
+        <text x="13" y="116" fill="#a83030">✗ Jul 26  no reply</text>
+        <text x="13" y="133" font-weight="bold">5 unanswered</text>
+      </g>
+      <rect x="17" y="146" width="70" height="26" fill="#c83030" rx="13"/>
+      <text x="52" y="163" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">CALL AGAIN</text>
+    </g>
+  </g>
+
+  <!-- ── Desk with the laptop showing the salesperson's email (anchor 1006,633 — document) ── -->
+  <g>
+    <rect x="888" y="676" width="228" height="14" fill="#6a6e76" stroke="#4a4e56" stroke-width="2" rx="3"/>
+    <g fill="#4a4e56">
+      <rect x="904" y="690" width="12" height="92"/>
+      <rect x="1088" y="690" width="12" height="92"/>
+    </g>
+    <!-- laptop -->
+    <g transform="translate(936,584)">
+      <rect width="140" height="94" fill="#1a1d20" stroke="#000" stroke-width="2" rx="4"/>
+      <rect x="6" y="6" width="128" height="82" fill="#f4f6f8"/>
+      <rect x="6" y="6" width="128" height="14" fill="#ca3030"/>
+      <text x="70" y="17" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">EMAIL — SALESPERSON</text>
+      <g font-family="sans-serif" fill="#222">
+        <text x="10" y="32" font-size="9">From: dimitris@cooltech</text>
+        <text x="10" y="50" font-size="9" font-weight="bold">"The 3.5 kW unit will</text>
+        <text x="10" y="62" font-size="9" font-weight="bold">perfectly cool your</text>
+        <text x="10" y="74" font-size="9" font-weight="bold">45 m² apartment."</text>
+        <text x="10" y="85" font-size="9" fill="#888">— Binding promise</text>
+        <rect x="7" y="40" width="120" height="38" fill="#fff060" opacity="0.45"/>
+      </g>
+      <path d="M-8 94 H148 L138 106 H2 Z" fill="#2a2d30"/>
+    </g>
+  </g>
+
+</svg>

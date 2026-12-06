@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 184" width="260" height="184">
+  <!-- MARS object pool: cooking pot (steam from under the lid) -->
+  <defs>
+    <linearGradient id="cp-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e4e9ec"/><stop offset="1" stop-color="#8d99a1"/></linearGradient>
+    <linearGradient id="cp-lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f6f7"/><stop offset="1" stop-color="#c3ccd2"/></linearGradient>
+  </defs>
+  <ellipse cx="130" cy="176" rx="104" ry="7" fill="#13202a" opacity="0.24"/>
+  <rect x="8" y="80" width="30" height="14" rx="6" fill="#2c3740" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="222" y="80" width="30" height="14" rx="6" fill="#2c3740" stroke="#2c3740" stroke-width="1.5"/>
+  <path d="M40 72L220 72L213 158C212 166 205 170 197 170L63 170C55 170 48 166 47 158Z" fill="url(#cp-body)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="52" y="86" width="10" height="70" rx="5" fill="#ffffff" opacity="0.35"/>
+  <rect x="32" y="64" width="196" height="12" rx="5" fill="#eef2f4" stroke="#2c3740" stroke-width="2"/>
+  <path d="M46 62C62 32 198 32 214 62Z" fill="url(#cp-lid)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="116" y="24" width="28" height="12" rx="5" fill="#2c3740" stroke="#2c3740" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 194" width="280" height="194">
+  <!-- MARS object pool: oscilloscope (the wave pulses) -->
+  <defs>
+    <radialGradient id="os-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#59f0a0" stop-opacity="0.5"/><stop offset="0.45" stop-color="#59f0a0" stop-opacity="0.2"/><stop offset="1" stop-color="#59f0a0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="10" y="18" width="260" height="164" rx="10" fill="#cfd7dc" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="26" y="34" width="152" height="114" rx="4" fill="#0f2a24" stroke="#2c3740" stroke-width="2"/>
+  <path d="M46 38V144M71 38V144M96 38V144M121 38V144M146 38V144M171 38V144M28 56H174M28 78H174M28 100H174M28 122H174" stroke="#2f5a4f" stroke-width="1.2"/>
+  <g class="mv-part"><ellipse cx="102" cy="91" rx="76" ry="40" fill="url(#os-glow)"/><path d="M30 91L33 83.1L36 75.8L39 69.6L42 64.8L45 61.9L48 61.0L51 62.2L54 65.5L57 70.5L60 77.0L63 84.4L66 92.3L69 100.1L72 107.3L75 113.4L78 117.8L81 120.4L84 120.9L87 119.4L90 115.8L93 110.5L96 103.8L99 96.3L102 88.3L105 80.6L108 73.6L111 67.8L114 63.6L117 61.4L120 61.2L123 63.1L126 67.0L129 72.5L132 79.4L135 87.0L138 95.0L141 102.6L144 109.5L147 115.0L150 118.9L153 120.8L156 120.6L159 118.4L162 114.2L165 108.4L168 101.4L171 93.7" stroke="#59f0a0" stroke-width="3" fill="none" stroke-linejoin="round"/></g>
+  <circle cx="208" cy="56" r="11" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>  <circle cx="244" cy="56" r="11" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>  <circle cx="208" cy="100" r="11" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>  <circle cx="244" cy="100" r="11" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="196" y="132" width="20" height="12" rx="3" fill="#31c46c"/><rect x="226" y="132" width="20" height="12" rx="3" fill="#f2b81c"/>
+  <rect x="26" y="156" width="152" height="14" rx="3" fill="#b3bec6"/>
+  <rect x="22" y="180" width="30" height="10" rx="3" fill="#3d4a54"/><rect x="228" y="180" width="30" height="10" rx="3" fill="#3d4a54"/>
+</svg>

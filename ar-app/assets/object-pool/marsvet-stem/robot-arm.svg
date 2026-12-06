@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300">
+  <!-- MARS object pool: robot arm (it rocks) -->
+  <ellipse cx="100" cy="290" rx="62" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="48" y="262" width="104" height="24" rx="6" fill="#3d4a54" stroke="#2c3740" stroke-width="2"/>
+  <ellipse cx="100" cy="258" rx="34" ry="9" fill="#59656e" stroke="#2c3740" stroke-width="2"/>
+  <g class="mv-part"><circle cx="46" cy="76" r="14" fill="none"/><rect x="86" y="140" width="28" height="114" rx="10" fill="#f2b81c" stroke="#2c3740" stroke-width="2"/><path d="M100 140L152 80" stroke="#2c3740" stroke-width="25" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 140L152 80" stroke="#f2b81c" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="140" r="16" fill="#59656e" stroke="#2c3740" stroke-width="2"/><circle cx="152" cy="80" r="11" fill="#59656e" stroke="#2c3740" stroke-width="2"/><path d="M144 66L136 44M160 66L168 44" stroke="#2c3740" stroke-width="9" stroke-linecap="round"/><path d="M144 66L136 44M160 66L168 44" stroke="#aeb8bf" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

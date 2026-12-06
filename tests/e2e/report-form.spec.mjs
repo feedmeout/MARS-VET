@@ -1,0 +1,204 @@
+/**
+ * The report form and its result, played in the browser (the open demo's
+ * training mission; the form, the review and the result are the same in
+ * every class).
+ *
+ * The user test of 2 Dec 2026 (marsvet-usertest/FINDINGS.md A4, A5, B12):
+ * on a phone the form sat in a ~430 px scroll box below the help material,
+ * with 25 px blanks, so it looked complete with six blanks unseen; empty
+ * blanks were sent without a word; the review said "Recorder" to a Navigator;
+ * the result said "More Collaboration Needed" over a count of matching
+ * answers; a Greek student met an English form with nothing saying so. The
+ * unit test tests/unit/report-form-every-class.test.mjs pins the parts; the
+ * specs below read what a student's screen does.
+ */
+import { test, expect } from '../fixtures.mjs';
+
+test.beforeEach(async ({ context }) => {
+    await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//,
+        (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
+});
+
+/** demo.html → student → the role → the training mission → its first writing task (in `lang` from the station on). */
+async function openWriting(page, role = 'navigator', lang = 'en') {
+    await page.goto('/demo.html');
+    await page.locator('a.student').click();
+    await page.waitForURL(/\/index\.html/);
+    await expect(page.locator('#role-select')).toBeVisible();
+    await page.selectOption('#role-select', role);
+    await page.click('#start-btn');
+    // The demo list leads with the hotel complaint (R7); the training mission is named.
+    await page.locator('#scenario-list .scenario-card[data-scenario-id="week0-ministry-01"]').click();
+    await expect(page.locator('#ar-screen')).toHaveClass(/active/);
+    if (lang !== 'en') await page.locator(`#language-toggle-btn .mv-lang-opt[data-lang="${lang}"]`).click();
+    await page.click('#writing-task-btn');
+    await expect(page.locator('#writing-screen')).toHaveClass(/active/);
+    await expect(page.locator('#structured-response input.template-field').first()).toBeEditable();
+}
+
+test.describe('on a phone', () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test('the form flows in the page, 44 px blanks a row each, and the Submit bar stays with its count', async ({ page }) => {
+        await openWriting(page);
+        const layout = await page.evaluate(() => {
+            const tpl = document.querySelector('#structured-response .structured-template');
+            const cs = getComputedStyle(tpl);
+            const fields = [...tpl.querySelectorAll('input.template-field')].map((i) => i.getBoundingClientRect());
+            const checks = [...tpl.querySelectorAll('label.tpl-check')].map((l) => l.getBoundingClientRect().height);
+            return {
+                overflowY: cs.overflowY, scrolls: tpl.scrollHeight > tpl.clientHeight + 1, inner: tpl.clientWidth,
+                heights: fields.map((r) => Math.round(r.height)), widths: fields.map((r) => Math.round(r.width)), checks,
+                helpAfter: !!(document.getElementById('writing-actions').compareDocumentPosition(document.getElementById('scaffolding-section'))
+                    & Node.DOCUMENT_POSITION_FOLLOWING),
+                helpOpen: document.getElementById('scaffolding-section').open,
+            };
+        });
+        expect(layout.overflowY).toBe('visible');
+        expect(layout.scrolls, 'no scroll box of its own').toBe(false);
+        expect(layout.heights.length).toBe(10);
+        for (const h of layout.heights) expect(h).toBeGreaterThanOrEqual(44);
+        for (const w of layout.widths) expect(w).toBeGreaterThan(layout.inner - 48);   // a row each
+        expect(layout.checks.length).toBe(3);
+        for (const h of layout.checks) expect(h).toBeGreaterThanOrEqual(44);
+        expect(layout.helpAfter, '"Help me write" comes after the form and the Submit bar').toBe(true);
+        expect(layout.helpOpen, 'the demo has no research arm: folded').toBe(false);
+
+        // The bar: at the foot of the screen wherever the form is scrolled to.
+        const bar = page.locator('#writing-actions');
+        await expect(page.locator('#writing-fill-count')).toHaveText('0 of 10 blanks filled');
+        await expect(bar).toContainText('Report time');
+        const fields = page.locator('#structured-response input.template-field');
+        await fields.nth(6).scrollIntoViewIfNeeded();
+        await fields.nth(6).fill('Pixel loaded the report');
+        await expect(page.locator('#writing-fill-count')).toHaveText('1 of 10 blanks filled');
+        const box = await bar.boundingBox();
+        expect(box.y + box.height).toBeGreaterThan(844 - 2);
+        expect(box.y).toBeGreaterThan(844 - 140);
+        await expect(page.locator('#submit-btn')).toBeInViewport();
+    });
+
+    // The Greek run of the same page: "Χρόνος αναφοράς 4:5" ran under the
+    // wider "Στείλε την αναφορά", and after sending the demo ribbon, still
+    // raised over a bar that was back in the page, covered the strip's Undo.
+    // Since 2 Dec 2026 (a11y and touch fixes) nothing floats there on a phone:
+    // the DEMO bar is at the top of the page, in its flow, and "Need help?"
+    // sits in the page at the end of the form's column, above the room kept
+    // for the Submit bar (tests/unit/help-button-in-page.test.mjs).
+    test('in Greek the clock stays whole beside or above the button; the DEMO bar and "Need help?" stay off the bar and the Undo strip', async ({ page }) => {
+        // Greek from the station on, as a Greek class plays it.
+        await openWriting(page, 'navigator', 'el');
+        await expect(page.locator('#writing-status .writing-timer-label')).toHaveText('Χρόνος αναφοράς');
+        await expect(page.locator('#submit-btn')).toContainText('Στείλε την αναφορά');
+        const rect = (sel) => page.locator(sel).evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, position: getComputedStyle(el).position };
+        });
+        const apart = (a, b) => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+        const clock = await rect('#writing-status .writing-task-timer');
+        const btn = await rect('#submit-btn');
+        expect(clock.right <= btn.left || clock.bottom <= btn.top, 'the button does not cover the clock').toBe(true);
+        expect(clock.right).toBeLessThanOrEqual(390);
+        const ribbon = await rect('#marsvet-demo-ribbon');
+        expect(ribbon.position, 'the DEMO bar is in the page').not.toBe('fixed');
+        expect(ribbon.bottom).toBeLessThanOrEqual((await rect('#writing-actions')).top);
+        // "Need help?" in the page at the end of the form's column, 44 px tall,
+        // clear of the Submit bar once scrolled to.
+        const help = page.locator('#student-help-btn');
+        await expect(help).toBeVisible();
+        expect(await help.evaluate((b) => b.parentElement.classList.contains('writing-content') && b.parentElement.lastElementChild === b)).toBe(true);
+        await help.scrollIntoViewIfNeeded();
+        const h = await rect('#student-help-btn');
+        expect(h.position).toBe('static');
+        expect(h.bottom - h.top).toBeGreaterThanOrEqual(44);
+        expect(apart(h, await rect('#writing-actions')), '"Need help?" is off the Submit bar').toBe(true);
+
+        // Sent: the bar is back in the page; neither the DEMO bar nor
+        // "Need help?" is over the Undo button.
+        await page.locator('#structured-response input.template-field').nth(2).fill('4');
+        await page.click('#submit-btn');
+        await page.locator('[data-ms-submit]').click();
+        const undo = page.locator('.ms-review-undo [data-ms-undo]');
+        await expect(undo).toBeVisible();
+        const u = await rect('.ms-review-undo [data-ms-undo]');
+        expect(apart(await rect('#marsvet-demo-ribbon'), u), 'the DEMO bar is off the Undo button').toBe(true);
+        expect(apart(await rect('#student-help-btn'), u), '"Need help?" is off the Undo button').toBe(true);
+    });
+
+    test('the report the page sends is the serializer’s text, character for character', async ({ page }) => {
+        await openWriting(page, 'recorder');
+        const same = await page.evaluate(() => {
+            const app = window.app;
+            const tpl = app.currentScenario.locations[app.currentLocationIndex].writingTask.scaffolding.high.template;
+            const fields = [...document.querySelectorAll('#structured-response input.template-field')];
+            const boxes = [...document.querySelectorAll('#structured-response input[type="checkbox"]')];
+            fields.forEach((f, i) => { if (i % 3) f.value = 'value ' + i + ' <b>&amp;</b>'; });
+            boxes.forEach((b, i) => { b.checked = i !== 1; });
+            // The port tests/unit/grading-answer-key.test.mjs keeps of the serializer.
+            let vi = 0, ci = 0;
+            const expected = tpl.split('\n').map((line) => line.replace(/═+/g, '\u0000HR\u0000')
+                .replace(/(___+|\[ \]|\[X\])/g, (tok) => (tok.charAt(0) === '_' ? (fields[vi++].value || '___') : (boxes[ci++].checked ? '[X]' : '[ ]'))))
+                .join('\n').replace(/\u0000HR\u0000/g, '\n---\n').replace(/\n{3,}/g, '\n\n').trim();
+            return { got: app.collectWritingResponse(), expected };
+        });
+        expect(same.got).toBe(same.expected);
+    });
+});
+
+test('empty blanks are asked about, the review names no role, and the result says what it measured', async ({ page }) => {
+    await openWriting(page, 'navigator');
+    const fields = page.locator('#structured-response input.template-field');
+    await fields.nth(2).fill('4');       // the checklist's signature boxes: matches
+    // The error code: does not match. ("4.4" did until 3 Dec 2026; the
+    // display reads "ERROR 4.4", and the key now takes the scene's words, R11.)
+    await fields.nth(3).fill('READY');
+    await page.click('#submit-btn');
+    const review = page.locator('.ms-submit-review');
+    await expect(review.locator('h3')).toHaveText('8 blanks are still empty. Send anyway?');
+    await expect(review.locator('.eyebrow')).toHaveText('Review before sending');
+    await expect(review).not.toContainText('Recorder');
+    await expect(review).toContainText('2 of 10 blanks filled');
+    await expect(review).not.toContainText('/ 80 words');
+    await review.getByRole('button', { name: 'Keep editing' }).click();
+    await expect(review).toHaveCount(0);
+
+    await page.click('#submit-btn');
+    await page.getByRole('button', { name: 'Send anyway', exact: true }).click();
+    const result = page.locator('#integration-feedback');
+    await expect(result).toContainText('Report check: 1 of 3 checked answers match');
+    await expect(result).toContainText('7 more answers go to your teacher.');
+    await expect(result).not.toContainText('Collaboration Needed');
+    await expect(result.locator('.score-circle')).toHaveClass(/neutral/);
+    await expect(result.locator('.integration-blanks li')).toHaveCount(3);
+    await expect(result.locator('.blank-right')).toContainText('The Calibration Checklist has');
+    await expect(result.locator('.blank-wrong')).toContainText('“READY”');
+    await expect(result.locator('.blank-empty')).toContainText('left empty');
+    // A matching answer beside the wrong and the empty blank, in English,
+    // none beside the right one; and one line on how the percentage is made (R14).
+    await expect(result.locator('.blank-wrong .blank-expected')).toHaveText('A matching answer: “teamwork-required”');
+    await expect(result.locator('.blank-empty .blank-expected')).toHaveCount(1);
+    await expect(result.locator('.blank-right .blank-expected')).toHaveCount(0);
+    await expect(result.locator('.integration-score-how')).toContainText('mixes the checked answers (most of it)');
+});
+
+test('«Γράψε στα αγγλικά» over the English form in Greek, the lesson clock labelled, one clock for the report', async ({ page }) => {
+    await openWriting(page);
+    const note = page.locator('#writing-lang-note');
+    await expect(note).toBeHidden();
+    await expect(page.locator('#writing-screen .session-timer-label')).toHaveText('Lesson');
+    await expect(page.locator('#writing-status .writing-timer-label')).toHaveText('Report time');
+    await expect(page.locator('#writing-screen .writing-task-timer')).toHaveCount(1);
+    // One clock in sight (R8): the lesson clock steps aside until its last
+    // five minutes.
+    await expect(page.locator('#writing-screen #session-timer-container')).toBeHidden();
+    await expect(page.locator('#writing-status .writing-task-timer')).toBeVisible();
+    await page.locator('#language-toggle-btn .mv-lang-opt[data-lang="el"]').click();
+    await expect(note).toBeVisible();
+    await expect(note).toHaveText('Γράψε στα αγγλικά');
+    await expect(page.locator('#writing-screen .session-timer-label')).toHaveText('Μάθημα');
+    await expect(page.locator('#writing-status .writing-timer-label')).toHaveText('Χρόνος αναφοράς');
+    // The switch ignores a second tap within 200 ms of the first (app.js toggleLanguage).
+    await page.waitForTimeout(300);
+    await page.locator('#language-toggle-btn .mv-lang-opt[data-lang="en"]').click();
+    await expect(note).toBeHidden();
+});

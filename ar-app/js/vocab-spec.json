@@ -1,0 +1,1891 @@
+{
+  "$schema": "MARS-VET vocabulary dictionary",
+  "$version": 2,
+  "$how-to-use": [
+    "Each entry maps a slug (lowercase-hyphenated) to its English form, Greek translation, IPA, and short definitions in both languages.",
+    "Wire this into the existing vocab-popup.js word-watcher — the slugs become the data-term values on inline .vocab-word spans.",
+    "Each scenario's location-config declares which slugs are 'target' words for that location; the tray surfaces them.",
+    "This file is intentionally small — production should grow it as scenarios are authored."
+  ],
+  "dict": {
+    "condenser": {
+      "en": "condenser",
+      "el": "συμπυκνωτής",
+      "ipa": "/kənˈdɛn.sə/",
+      "def": {
+        "en": "The component that releases heat from the refrigerant — usually a finned coil with a fan.",
+        "el": "Το εξάρτημα που απελευθερώνει θερμότητα από το ψυκτικό μέσο — συνήθως πτερωτό σπείραμα με ανεμιστήρα."
+      }
+    },
+    "refrigerant": {
+      "en": "refrigerant",
+      "el": "ψυκτικό μέσο",
+      "ipa": "/rɪˈfrɪdʒ.ə.rənt/",
+      "def": {
+        "en": "The working fluid that absorbs and releases heat as it changes state in the cooling cycle.",
+        "el": "Το ρευστό που απορροφά και απελευθερώνει θερμότητα καθώς αλλάζει κατάσταση στον κύκλο ψύξης."
+      }
+    },
+    "service-panel": {
+      "en": "service panel",
+      "el": "πίνακας σέρβις",
+      "ipa": "/ˈsɜː.vɪs ˈpæn.əl/",
+      "def": {
+        "en": "The access cover for maintenance components — must be powered down before opening.",
+        "el": "Το κάλυμμα πρόσβασης για τα εξαρτήματα συντήρησης — απαιτείται διακοπή ρεύματος πριν το άνοιγμα."
+      }
+    },
+    "evaporator": {
+      "en": "evaporator",
+      "el": "εξατμιστής",
+      "ipa": "/ɪˈvæp.ə.reɪ.tə/",
+      "def": {
+        "en": "The coil that absorbs heat from the cold space, where the refrigerant boils.",
+        "el": "Το σπείραμα που απορροφά θερμότητα από τον ψυχόμενο χώρο, όπου το ψυκτικό βράζει."
+      }
+    },
+    "gasket": {
+      "en": "gasket",
+      "el": "λάστιχο πόρτας",
+      "ipa": "/ˈɡæs.kɪt/",
+      "def": {
+        "en": "The flexible seal around a door or panel that prevents air leakage.",
+        "el": "Το ελαστικό λάστιχο γύρω από πόρτα ή κάλυμμα που εμποδίζει διαρροή αέρα."
+      }
+    },
+    "contactor": {
+      "en": "contactor",
+      "el": "ηλεκτρονόμος",
+      "ipa": "/kənˈtæk.tə/",
+      "def": {
+        "en": "An electrical switch that controls power to the compressor motor",
+        "el": "Ηλεκτρικός διακόπτης που ελέγχει την τροφοδοσία του κινητήρα του συμπιεστή"
+      }
+    },
+    "capacitor": {
+      "en": "capacitor",
+      "el": "πυκνωτής",
+      "ipa": "/kəˈpæs.ɪ.tə/",
+      "def": {
+        "en": "A component that stores electrical charge — gives motors their starting kick.",
+        "el": "Εξάρτημα που αποθηκεύει ηλεκτρικό φορτίο — δίνει εκκίνηση στα μοτέρ."
+      }
+    },
+    "breaker": {
+      "en": "breaker",
+      "el": "διακόπτης κυκλώματος",
+      "ipa": "/ˈbreɪ.kə/",
+      "def": {
+        "en": "A safety switch that interrupts the circuit when current exceeds its rating.",
+        "el": "Διακόπτης ασφαλείας που διακόπτει το κύκλωμα όταν η ένταση ξεπερνά το όριο."
+      }
+    },
+    "reception": {
+      "en": "reception",
+      "el": "ρεσεψιόν",
+      "ipa": "/rɪˈsɛp.ʃən/",
+      "def": {
+        "en": "The front-desk area where guests check in and ask questions.",
+        "el": "Ο χώρος υποδοχής όπου οι επισκέπτες κάνουν τσεκ-ιν και ρωτάνε."
+      }
+    },
+    "check-in": {
+      "en": "check-in",
+      "el": "τσεκ-ιν",
+      "ipa": "/ˈtʃɛk.ɪn/",
+      "def": {
+        "en": "The arrival procedure: confirming a booking, taking ID, handing over the key.",
+        "el": "Η διαδικασία άφιξης: επιβεβαίωση κράτησης, ταυτότητα, παράδοση κλειδιού."
+      }
+    },
+    "concierge": {
+      "en": "concierge",
+      "el": "κονσιέρζ",
+      "ipa": "/kɒn.siˈeəʒ/",
+      "def": {
+        "en": "A staff member who helps guests with bookings, directions, and local recommendations.",
+        "el": "Υπάλληλος που βοηθάει τους πελάτες με κρατήσεις, οδηγίες και προτάσεις."
+      }
+    },
+    "brochure": {
+      "en": "brochure",
+      "el": "ενημερωτικό φυλλάδιο",
+      "ipa": "/ˈbrəʊ.ʃʊə/",
+      "def": {
+        "en": "A printed leaflet with information about attractions, tours, or services.",
+        "el": "Έντυπο φυλλάδιο με πληροφορίες για αξιοθέατα, εκδρομές ή υπηρεσίες."
+      }
+    },
+    "place-setting": {
+      "en": "place setting",
+      "el": "σερβίτσιο θέσης",
+      "ipa": "/ˈpleɪs ˌsɛt.ɪŋ/",
+      "def": {
+        "en": "The arrangement of plate, cutlery, and glassware at one diner's seat.",
+        "el": "Η διάταξη πιάτου, μαχαιροπίρουνων και ποτηριών στη θέση ενός πελάτη."
+      }
+    },
+    "cutlery": {
+      "en": "cutlery",
+      "el": "μαχαιροπίρουνα",
+      "ipa": "/ˈkʌt.lə.ri/",
+      "def": {
+        "en": "Knives, forks, and spoons used at the table.",
+        "el": "Μαχαίρια, πιρούνια και κουτάλια του τραπεζιού."
+      }
+    },
+    "garnish": {
+      "en": "garnish",
+      "el": "γαρνίρισμα",
+      "ipa": "/ˈɡɑː.nɪʃ/",
+      "def": {
+        "en": "Small decorative touch on a plate — herbs, sauce, or edible flower.",
+        "el": "Μικρή διακοσμητική πινελιά στο πιάτο — βότανα, σάλτσα ή λουλούδι."
+      }
+    },
+    "pass": {
+      "en": "pass",
+      "el": "πάγκος σερβιρίσματος",
+      "ipa": "/pɑːs/",
+      "def": {
+        "en": "The counter between kitchen and dining room where plated dishes are picked up.",
+        "el": "Ο πάγκος μεταξύ κουζίνας και τραπεζαρίας όπου παραλαμβάνονται τα πιάτα."
+      }
+    },
+    "av-equipment": {
+      "en": "AV equipment",
+      "el": "οπτικοακουστικός εξοπλισμός",
+      "ipa": "/ˌeɪˈviː ɪˈkwɪp.mənt/",
+      "def": {
+        "en": "Machines used to show and record presentations, like projectors, screens, microphones, and cameras.",
+        "el": "Μηχανήματα για την προβολή και την καταγραφή παρουσιάσεων, όπως προβολείς, οθόνες, μικρόφωνα και κάμερες."
+      }
+    },
+    "crac-unit": {
+      "en": "CRAC unit",
+      "el": "μονάδα CRAC",
+      "ipa": "/kræk ˈjuː.nɪt/",
+      "def": {
+        "en": "Computer Room Air Conditioning - precision cooling for data centers",
+        "el": "Κλιματισμός αίθουσας υπολογιστών (CRAC) - ψύξη ακριβείας για κέντρα δεδομένων"
+      }
+    },
+    "do-not-disturb-sign": {
+      "en": "Do Not Disturb sign",
+      "el": "πινακίδα «Μην ενοχλείτε»",
+      "ipa": "/duː nɒt dɪˈstɜːb saɪn/",
+      "def": {
+        "en": "A physical or digital indicator that guests place outside their room to prevent staff from entering.",
+        "el": "Μια ένδειξη, έντυπη ή ψηφιακή, που βάζουν οι πελάτες έξω από το δωμάτιό τους για να μην μπει το προσωπικό."
+      }
+    },
+    "pue": {
+      "en": "PUE",
+      "el": "δείκτης αποδοτικότητας ενέργειας (PUE)",
+      "ipa": "/ˌpiː.juːˈiː/",
+      "def": {
+        "en": "Power Usage Effectiveness - ratio of total facility power to IT equipment power",
+        "el": "Δείκτης αποδοτικότητας ενέργειας (PUE) - λόγος συνολικής ισχύος εγκατάστασης προς ισχύ εξοπλισμού IT"
+      }
+    },
+    "property-management-system-pms": {
+      "en": "Property Management System (PMS)",
+      "el": "σύστημα διαχείρισης ξενοδοχείου (PMS)",
+      "ipa": "/ˈprɒp.ə.ti ˈmæn.ɪdʒ.mənt ˈsɪs.təm ˌpiː.ɛmˈɛs/",
+      "def": {
+        "en": "Computer software that helps hotels manage reservations, guests, rooms, and daily operations.",
+        "el": "Λογισμικό που βοηθά τα ξενοδοχεία να διαχειρίζονται κρατήσεις, επισκέπτες, δωμάτια και τις καθημερινές λειτουργίες."
+      }
+    },
+    "vfd": {
+      "en": "VFD",
+      "el": "ρυθμιστής στροφών κινητήρα μεταβλητής συχνότητας (VFD)",
+      "ipa": "/ˌviː.ɛfˈdiː/",
+      "def": {
+        "en": "Variable Frequency Drive - motor speed controller",
+        "el": "Ρυθμιστής στροφών κινητήρα μεταβλητής συχνότητας (VFD)"
+      }
+    },
+    "vip-guest": {
+      "en": "VIP guest",
+      "el": "επισκέπτης VIP",
+      "ipa": "/ˌviː.aɪˈpiː ɡɛst/",
+      "def": {
+        "en": "A guest who receives priority treatment because of their status, frequent visits, or importance.",
+        "el": "Επισκέπτης που λαμβάνει προνομιακή μεταχείριση λόγω της θέσης του, των συχνών επισκέψεών του ή της σπουδαιότητάς του."
+      }
+    },
+    "vrf-system": {
+      "en": "VRF system",
+      "el": "σύστημα μεταβλητής ροής ψυκτικού (VRF)",
+      "ipa": "/ˌviː.ɑːˈrɛf ˈsɪs.təm/",
+      "def": {
+        "en": "Variable Refrigerant Flow - a multi-zone air conditioning system with one outdoor unit serving multiple indoor units",
+        "el": "Μεταβλητής Ροής Ψυκτικού - σύστημα κλιματισμού πολλαπλών ζωνών με μία εξωτερική μονάδα που εξυπηρετεί πολλές εσωτερικές"
+      }
+    },
+    "access": {
+      "en": "access",
+      "el": "πρόσβαση",
+      "ipa": "/ˈæk.sɛs/",
+      "def": {
+        "en": "Permission or ability to enter a room or area",
+        "el": "Άδεια ή δυνατότητα εισόδου σε δωμάτιο ή περιοχή"
+      }
+    },
+    "access-log": {
+      "en": "access log",
+      "el": "αρχείο πρόσβασης",
+      "ipa": "/ˈæk.sɛs lɒɡ/",
+      "def": {
+        "en": "An electronic record of every entry to a room, showing the exact time and the key card used.",
+        "el": "Ηλεκτρονικό αρχείο κάθε εισόδου σε ένα δωμάτιο, που δείχνει την ακριβή ώρα και την κάρτα-κλειδί που χρησιμοποιήθηκε."
+      }
+    },
+    "accessibility": {
+      "en": "accessibility",
+      "el": "προσβασιμότητα",
+      "ipa": "/ækˌsɛs.əˈbɪl.ɪ.ti/",
+      "def": {
+        "en": "The degree to which a building or service can be easily used by people with disabilities.",
+        "el": "Ο βαθμός στον οποίο ένα κτίριο ή υπηρεσία μπορεί εύκολα να χρησιμοποιηθεί από άτομα με ειδικές ανάγκες."
+      }
+    },
+    "action-plan": {
+      "en": "action plan",
+      "el": "σχέδιο δράσης",
+      "ipa": "/ˈæk.ʃən plæn/",
+      "def": {
+        "en": "A list of the steps to take, with who does each step and by when.",
+        "el": "Κατάλογος με τα βήματα που πρέπει να γίνουν, με το ποιος κάνει κάθε βήμα και μέχρι πότε."
+      }
+    },
+    "agency-cover": {
+      "en": "agency cover",
+      "el": "κάλυψη από εταιρεία προσωπικού",
+      "ipa": "/ˈeɪ.dʒən.si ˈkʌv.ə/",
+      "def": {
+        "en": "Temporary workers from an outside staffing company who replace absent staff.",
+        "el": "Προσωρινοί εργαζόμενοι από εξωτερική εταιρεία προσωπικού που αντικαθιστούν όσους απουσιάζουν."
+      }
+    },
+    "airflow": {
+      "en": "airflow",
+      "el": "ροή αέρα",
+      "ipa": "/ˈeə.fləʊ/",
+      "def": {
+        "en": "The movement of air through the condenser for heat exchange",
+        "el": "Η κίνηση αέρα μέσω του συμπυκνωτή για ανταλλαγή θερμότητας"
+      }
+    },
+    "airflow-disruption": {
+      "en": "airflow disruption",
+      "el": "διαταραχή ροής αέρα",
+      "ipa": "/ˈeə.fləʊ dɪsˈrʌp.ʃən/",
+      "def": {
+        "en": "Interference with designed air movement patterns",
+        "el": "Παρεμβολή στη σχεδιασμένη κίνηση του αέρα"
+      }
+    },
+    "alcohol-licence": {
+      "en": "alcohol licence",
+      "el": "άδεια πώλησης αλκοολούχων ποτών",
+      "ipa": "/ˈæl.kə.hɒl ˈlaɪ.səns/",
+      "def": {
+        "en": "Official government permission to buy and sell alcoholic drinks at the hotel bar and restaurants.",
+        "el": "Επίσημη κρατική άδεια για να αγοράζει και να πωλεί το ξενοδοχείο αλκοολούχα ποτά στο μπαρ και στα εστιατόριά του."
+      }
+    },
+    "all-inclusive-package": {
+      "en": "all-inclusive package",
+      "el": "πακέτο all-inclusive",
+      "ipa": "/ˌɔːl.ɪnˈkluː.sɪv ˈpæk.ɪdʒ/",
+      "def": {
+        "en": "A holiday offer where the room, meals, drinks, and many activities are already paid for in one price.",
+        "el": "Ένα πακέτο διακοπών όπου δωμάτιο, φαγητό, ποτά και δραστηριότητες περιλαμβάνονται σε μία συνολική τιμή."
+      }
+    },
+    "allergen-management": {
+      "en": "allergen management",
+      "el": "διαχείριση αλλεργιογόνων",
+      "ipa": "/ˈæl.ə.dʒən ˈmæn.ɪdʒ.mənt/",
+      "def": {
+        "en": "The system of controlling and tracking substances that can cause allergic reactions in guests.",
+        "el": "Το σύστημα ελέγχου και παρακολούθησης των ουσιών που μπορούν να προκαλέσουν αλλεργικές αντιδράσεις στους καλεσμένους."
+      }
+    },
+    "alternative-accommodation": {
+      "en": "alternative accommodation",
+      "el": "εναλλακτικό κατάλυμα",
+      "ipa": "/ɒlˈtɜː.nə.tɪv əˌkɒm.əˈdeɪ.ʃən/",
+      "def": {
+        "en": "Different lodging or housing offered to a guest when their original booking is not available.",
+        "el": "Διαφορετικό κατάλυμα που προσφέρεται σε πελάτη όταν η αρχική κράτηση δεν είναι διαθέσιμη."
+      }
+    },
+    "anti-vibration-mount": {
+      "en": "anti-vibration mount",
+      "el": "αντικραδασμικό στήριγμα",
+      "ipa": "/ˌæn.ti vaɪˈbreɪ.ʃən maʊnt/",
+      "def": {
+        "en": "A rubber block fitted under a machine so that its shaking does not pass into the building",
+        "el": "Λαστιχένιο στήριγμα κάτω από ένα μηχάνημα, ώστε οι κραδασμοί του να μην περνούν στο κτίριο"
+      }
+    },
+    "application": {
+      "en": "application",
+      "el": "αίτηση",
+      "ipa": "/ˌæp.lɪˈkeɪ.ʃən/",
+      "def": {
+        "en": "A formal written request for something official",
+        "el": "Επίσημη γραπτή αίτηση για κάτι υπηρεσιακό"
+      }
+    },
+    "approval": {
+      "en": "approval",
+      "el": "έγκριση",
+      "ipa": "/əˈpruː.vəl/",
+      "def": {
+        "en": "Official permission or agreement",
+        "el": "Επίσημη έγκριση ή συμφωνία"
+      }
+    },
+    "authority-level": {
+      "en": "authority level",
+      "el": "όριο έγκρισης",
+      "ipa": "/ɔːˈθɒr.ə.ti ˈlev.əl/",
+      "def": {
+        "en": "The highest amount a member of staff may approve without asking a more senior manager.",
+        "el": "Το μεγαλύτερο ποσό που μπορεί να εγκρίνει ένα μέλος του προσωπικού χωρίς να ρωτήσει έναν ανώτερο διευθυντή."
+      }
+    },
+    "backup-equipment": {
+      "en": "backup equipment",
+      "el": "εφεδρικός εξοπλισμός",
+      "ipa": "/ˈbæk.ʌp ɪˈkwɪp.mənt/",
+      "def": {
+        "en": "Extra machines kept ready to use if the main equipment stops working or breaks.",
+        "el": "Επιπλέον εξοπλισμός έτοιμος να χρησιμοποιηθεί αν ο κύριος εξοπλισμός σταματήσει να λειτουργεί ή χαλάσει."
+      }
+    },
+    "brand-reputation": {
+      "en": "brand reputation",
+      "el": "φήμη της επωνυμίας",
+      "ipa": "/brænd ˌrɛp.jʊˈteɪ.ʃən/",
+      "def": {
+        "en": "The public opinion and trust that people have about a hotel or company name and quality.",
+        "el": "Η δημόσια γνώμη και εμπιστοσύνη που έχουν οι άνθρωποι για το όνομα και την ποιότητα ενός ξενοδοχείου ή μιας εταιρείας."
+      }
+    },
+    "brazing": {
+      "en": "brazing",
+      "el": "σκληροσυγκόλληση",
+      "ipa": "/ˈbreɪ.zɪŋ/",
+      "def": {
+        "en": "Joining copper pipes with a filler metal melted by a torch, without melting the pipes",
+        "el": "Ένωση χάλκινων σωλήνων με υλικό πλήρωσης (κόλληση) που λιώνει με φλόγιστρο, χωρίς να λιώνουν οι σωλήνες"
+      }
+    },
+    "breach-of-contract": {
+      "en": "breach of contract",
+      "el": "αθέτηση σύμβασης",
+      "ipa": "/briːtʃ əv ˈkɒn.trækt/",
+      "def": {
+        "en": "A failure to do what was promised in a written agreement between the client and the hotel.",
+        "el": "Αθέτηση ή μη τήρηση των υποχρεώσεων που συμφωνήθηκαν στη γραπτή σύμβαση μεταξύ πελάτη και ξενοδοχείου."
+      }
+    },
+    "budget-ceiling": {
+      "en": "budget ceiling",
+      "el": "ανώτατο όριο προϋπολογισμού",
+      "ipa": "/ˈbʌdʒ.ɪt ˈsiː.lɪŋ/",
+      "def": {
+        "en": "The maximum amount of money that cannot be exceeded when planning and paying for the event.",
+        "el": "Το ανώτατο όριο του ποσού που δεν επιτρέπεται να ξεπεραστεί στον προϋπολογισμό."
+      }
+    },
+    "budget-cut": {
+      "en": "budget cut",
+      "el": "περικοπή προϋπολογισμού",
+      "ipa": "/ˈbʌdʒ.ɪt kʌt/",
+      "def": {
+        "en": "A reduction in the amount of money that a department is allowed to spend for its operations.",
+        "el": "Μείωση του ποσού που επιτρέπεται να ξοδέψει ένα τμήμα για τη λειτουργία του."
+      }
+    },
+    "buffet-replenishment": {
+      "en": "buffet replenishment",
+      "el": "αναπλήρωση μπουφέ",
+      "ipa": "/ˈbʊf.eɪ rɪˈplen.ɪʃ.mənt/",
+      "def": {
+        "en": "Refilling the dishes on a self-service buffet so that the food does not run out.",
+        "el": "Η αναπλήρωση των σκευών σε έναν μπουφέ αυτοεξυπηρέτησης, ώστε να μην τελειώσει το φαγητό."
+      }
+    },
+    "cable-tray": {
+      "en": "cable tray",
+      "el": "σχάρα καλωδίων",
+      "ipa": "/ˈkeɪ.bəl treɪ/",
+      "def": {
+        "en": "Support system for routing electrical cables",
+        "el": "Σύστημα στήριξης για την όδευση ηλεκτρικών καλωδίων"
+      }
+    },
+    "calibration": {
+      "en": "calibration",
+      "el": "βαθμονόμηση",
+      "ipa": "/ˌkæl.ɪˈbreɪ.ʃən/",
+      "def": {
+        "en": "Careful checking and adjusting so that something works correctly",
+        "el": "Προσεκτικός έλεγχος και ρύθμιση ώστε κάτι να λειτουργεί σωστά"
+      }
+    },
+    "callback": {
+      "en": "callback",
+      "el": "επαναληπτική επίσκεψη",
+      "ipa": "/ˈkɔːl.bæk/",
+      "def": {
+        "en": "Return visit to fix a problem that wasn't properly resolved",
+        "el": "Επαναληπτική επίσκεψη για πρόβλημα που δεν λύθηκε σωστά"
+      }
+    },
+    "capacity-limit": {
+      "en": "capacity limit",
+      "el": "όριο ψυκτικής ισχύος",
+      "ipa": "/kəˈpæs.ɪ.ti ˈlɪm.ɪt/",
+      "def": {
+        "en": "The maximum cooling power a unit can provide",
+        "el": "Η μέγιστη ψυκτική ισχύς που μπορεί να παρέχει μια μονάδα"
+      }
+    },
+    "capillary-tube": {
+      "en": "capillary tube",
+      "el": "τριχοειδής σωλήνας",
+      "ipa": "/kəˈpɪl.ə.ri tjuːb/",
+      "def": {
+        "en": "Fixed restriction device used as simple expansion method",
+        "el": "Σταθερή διάταξη περιορισμού που χρησιμοποιείται ως απλή μέθοδος εκτόνωσης"
+      }
+    },
+    "certified": {
+      "en": "certified",
+      "el": "πιστοποιημένος",
+      "ipa": "/ˈsɜː.tɪ.faɪd/",
+      "def": {
+        "en": "Officially approved after meeting the requirements",
+        "el": "Επίσημα εγκεκριμένος αφού πληροί τις απαιτήσεις"
+      }
+    },
+    "check-in-time": {
+      "en": "check-in time",
+      "el": "ώρα check-in",
+      "ipa": "/ˈtʃek.ɪn taɪm/",
+      "def": {
+        "en": "The time from which the hotel promises that a guest's room will be ready.",
+        "el": "Η ώρα από την οποία το ξενοδοχείο υπόσχεται ότι το δωμάτιο του επισκέπτη θα είναι έτοιμο."
+      }
+    },
+    "chilled-water-system": {
+      "en": "chilled water system",
+      "el": "σύστημα ψυχρού νερού",
+      "ipa": "/tʃɪld ˈwɔː.tə ˈsɪs.təm/",
+      "def": {
+        "en": "Cooling system using circulated cold water",
+        "el": "Σύστημα ψύξης με κυκλοφορία ψυχρού νερού"
+      }
+    },
+    "clearance-requirement": {
+      "en": "clearance requirement",
+      "el": "απαίτηση ελάχιστης απόστασης",
+      "ipa": "/ˈklɪə.rəns rɪˈkwaɪə.mənt/",
+      "def": {
+        "en": "Minimum distance required by code or safety standards",
+        "el": "Ελάχιστη απόσταση που απαιτούν οι κανονισμοί ή τα πρότυπα ασφαλείας"
+      }
+    },
+    "code-compliance": {
+      "en": "code compliance",
+      "el": "συμμόρφωση με τους κανονισμούς",
+      "ipa": "/kəʊd kəmˈplaɪ.əns/",
+      "def": {
+        "en": "Meeting requirements of building and safety regulations",
+        "el": "Συμμόρφωση με τους οικοδομικούς κανονισμούς και τους κανόνες ασφαλείας"
+      }
+    },
+    "cold-aisle-containment": {
+      "en": "cold aisle containment",
+      "el": "περίκλειση ψυχρού διαδρόμου",
+      "ipa": "/kəʊld aɪl kənˈteɪn.mənt/",
+      "def": {
+        "en": "Physical separation of cold supply air from hot return air",
+        "el": "Φυσικός διαχωρισμός του ψυχρού αέρα προσαγωγής από τον θερμό αέρα επιστροφής"
+      }
+    },
+    "cold-chain": {
+      "en": "cold chain",
+      "el": "ψυχρή αλυσίδα",
+      "ipa": "/kəʊld tʃeɪn/",
+      "def": {
+        "en": "Uninterrupted refrigeration from production to consumption",
+        "el": "Αδιάκοπη ψύξη από την παραγωγή ως την κατανάλωση"
+      }
+    },
+    "commissioning": {
+      "en": "commissioning",
+      "el": "θέση σε λειτουργία",
+      "ipa": "/kəˈmɪʃ.ən.ɪŋ/",
+      "def": {
+        "en": "Final testing and handover of completed systems",
+        "el": "Τελικές δοκιμές και παράδοση ολοκληρωμένων συστημάτων"
+      }
+    },
+    "commissioning-plan": {
+      "en": "commissioning plan",
+      "el": "σχέδιο θέσης σε λειτουργία",
+      "ipa": "/kəˈmɪʃ.ən.ɪŋ plæn/",
+      "def": {
+        "en": "Detailed procedure for testing and starting up systems",
+        "el": "Αναλυτική διαδικασία δοκιμών και εκκίνησης συστημάτων"
+      }
+    },
+    "compensation-claim": {
+      "en": "compensation claim",
+      "el": "αίτημα αποζημίωσης",
+      "ipa": "/ˌkɒm.pɛnˈseɪ.ʃən kleɪm/",
+      "def": {
+        "en": "A guest's request for payment or free services from the hotel to cover losses caused by the double-booking mistake.",
+        "el": "Αίτημα πελάτη για πληρωμή ή δωρεάν υπηρεσίες από το ξενοδοχείο για να καλυφθούν οι απώλειες που προκάλεσε το λάθος της διπλής κράτησης."
+      }
+    },
+    "compensation-voucher": {
+      "en": "compensation voucher",
+      "el": "κουπόνι αποζημίωσης",
+      "ipa": "/ˌkɒm.pɛnˈseɪ.ʃən ˈvaʊ.tʃə/",
+      "def": {
+        "en": "A certificate issued to a guest as payment or credit for a service problem or cancellation.",
+        "el": "Ένα πιστοποιητικό που εκδίδεται σε πελάτη ως αποζημίωση ή πίστωση για πρόβλημα στην εξυπηρέτηση ή για ακύρωση."
+      }
+    },
+    "complaint": {
+      "en": "complaint",
+      "el": "παράπονο",
+      "ipa": "/kəmˈpleɪnt/",
+      "def": {
+        "en": "A statement by a guest saying something was wrong or did not meet their expectations.",
+        "el": "Δήλωση ενός φιλοξενούμενου ότι κάτι δεν ήταν σωστό ή δεν ανταποκρίθηκε στις προσδοκίες του."
+      }
+    },
+    "compliance": {
+      "en": "compliance",
+      "el": "συμμόρφωση",
+      "ipa": "/kəmˈplaɪ.əns/",
+      "def": {
+        "en": "Meeting regulatory requirements and standards",
+        "el": "Συμμόρφωση με κανονιστικές απαιτήσεις και πρότυπα"
+      }
+    },
+    "complimentary-upgrade": {
+      "en": "complimentary upgrade",
+      "el": "δωρεάν αναβάθμιση",
+      "ipa": "/ˌkɒm.plɪˈmɛn.tər.i ˈʌp.ɡreɪd/",
+      "def": {
+        "en": "A free improvement to a better room or higher service level at no extra cost to the guest.",
+        "el": "Δωρεάν αναβάθμιση σε καλύτερο δωμάτιο ή υψηλότερο επίπεδο υπηρεσιών, χωρίς επιπλέον κόστος για τον επισκέπτη."
+      }
+    },
+    "compressor": {
+      "en": "compressor",
+      "el": "συμπιεστής",
+      "ipa": "/kəmˈprɛs.ə/",
+      "def": {
+        "en": "The pump that circulates refrigerant through the system by compressing it",
+        "el": "Η αντλία που κυκλοφορεί το ψυκτικό μέσο στο σύστημα συμπιέζοντάς το"
+      }
+    },
+    "compressor-oil": {
+      "en": "compressor oil",
+      "el": "λάδι συμπιεστή",
+      "ipa": "/kəmˈprɛs.ə ɔɪl/",
+      "def": {
+        "en": "Lubricating oil that keeps the compressor running smoothly and cool",
+        "el": "Λιπαντικό λάδι που κρατά τον συμπιεστή σε ομαλή λειτουργία και χαμηλή θερμοκρασία"
+      }
+    },
+    "compromise-proposal": {
+      "en": "compromise proposal",
+      "el": "συμβιβαστική πρόταση",
+      "ipa": "/ˈkɒm.prə.maɪz prəˈpəʊ.zəl/",
+      "def": {
+        "en": "A suggestion that gives both sides some of what they want to settle a disagreement.",
+        "el": "Μια πρόταση που δίνει σε κάθε πλευρά μέρος των απαιτήσεών της για επίλυση διαφορών."
+      }
+    },
+    "condensate-drain": {
+      "en": "condensate drain",
+      "el": "αποχέτευση συμπυκνωμάτων",
+      "ipa": "/ˈkɒn.dən.seɪt dreɪn/",
+      "def": {
+        "en": "The pipe that removes water produced when the AC cools humid air",
+        "el": "Ο σωλήνας που απομακρύνει νερό που παράγεται όταν το AC ψύχει υγρό αέρα"
+      }
+    },
+    "condenser-coils": {
+      "en": "condenser coils",
+      "el": "πηνία συμπυκνωτή",
+      "ipa": "/kənˈdɛn.sə kɔɪlz/",
+      "def": {
+        "en": "The coils in the outdoor unit where refrigerant releases heat to the outside air",
+        "el": "Τα πηνία στην εξωτερική μονάδα όπου το ψυκτικό απελευθερώνει θερμότητα στον εξωτερικό αέρα"
+      }
+    },
+    "contingency-plan": {
+      "en": "contingency plan",
+      "el": "σχέδιο έκτακτης ανάγκης",
+      "ipa": "/kənˈtɪn.dʒən.si plæn/",
+      "def": {
+        "en": "Backup strategy prepared for unexpected situations",
+        "el": "Εφεδρική στρατηγική για απρόβλεπτες καταστάσεις"
+      }
+    },
+    "contract-obligation": {
+      "en": "contract obligation",
+      "el": "συμβατική υποχρέωση",
+      "ipa": "/ˈkɒn.trækt ˌɒb.lɪˈɡeɪ.ʃən/",
+      "def": {
+        "en": "A legal duty that one party must perform according to the signed agreement.",
+        "el": "Η νομική υποχρέωση που προκύπτει από το συμβόλαιο και πρέπει να τηρηθεί."
+      }
+    },
+    "corrective-action": {
+      "en": "corrective action",
+      "el": "διορθωτική ενέργεια",
+      "ipa": "/kəˈrɛk.tɪv ˈæk.ʃən/",
+      "def": {
+        "en": "A plan to fix or prevent a problem that happened during an event from happening again.",
+        "el": "Σχέδιο για τη διόρθωση ενός προβλήματος που προέκυψε σε εκδήλωση ή για την αποτροπή της επανάληψής του."
+      }
+    },
+    "cost-comparison": {
+      "en": "cost comparison",
+      "el": "σύγκριση κόστους",
+      "ipa": "/kɒst kəmˈpær.ɪ.sən/",
+      "def": {
+        "en": "Examining different solutions to see which one will cost the least money or provide the best value.",
+        "el": "Σύγκριση διαφορετικών λύσεων για να δούμε ποια θα κοστίσει λιγότερα ή θα προσφέρει τη καλύτερη αξία."
+      }
+    },
+    "crisis-management": {
+      "en": "crisis management",
+      "el": "διαχείριση κρίσεων",
+      "ipa": "/ˈkraɪ.sɪs ˈmæn.ɪdʒ.mənt/",
+      "def": {
+        "en": "The process of planning and controlling how a business responds to serious problems that damage its reputation or operations.",
+        "el": "Η διαδικασία σχεδιασμού και ελέγχου του τρόπου με τον οποίο μια επιχείρηση αντιδρά σε σοβαρά προβλήματα που βλάπτουν τη φήμη ή τη λειτουργία της."
+      }
+    },
+    "cross-reference": {
+      "en": "cross-reference",
+      "el": "διασταύρωση στοιχείων",
+      "ipa": "/ˌkrɒsˈrɛf.ər.əns/",
+      "def": {
+        "en": "Checking information from different sources to confirm it is correct and matches.",
+        "el": "Έλεγχος πληροφοριών από διαφορετικές πηγές για να επιβεβαιωθεί ότι είναι σωστές και συμφωνούν."
+      }
+    },
+    "daily-arrivals-log": {
+      "en": "daily arrivals log",
+      "el": "ημερήσιο αρχείο αφίξεων",
+      "ipa": "/ˈdeɪ.li əˈraɪ.vəlz lɒɡ/",
+      "def": {
+        "en": "A written record of all guests who check into the hotel on a specific day.",
+        "el": "Γραπτό αρχείο όλων των επισκεπτών που φτάνουν στο ξενοδοχείο σε μια συγκεκριμένη ημέρα."
+      }
+    },
+    "deep-cleaning": {
+      "en": "deep cleaning",
+      "el": "βαθύς καθαρισμός",
+      "ipa": "/diːp ˈkliː.nɪŋ/",
+      "def": {
+        "en": "A thorough and complete washing and cleaning of a space or room including all corners, under items and surfaces.",
+        "el": "Ενδελεχής και ολοκληρωμένος καθαρισμός χώρου ή δωματίου συμπεριλαμβανομένων όλων των γωνιών, των σημείων κάτω από τα αντικείμενα και των επιφανειών."
+      }
+    },
+    "defrost-cycle": {
+      "en": "defrost cycle",
+      "el": "κύκλος απόψυξης",
+      "ipa": "/ˌdiːˈfrɒst ˈsaɪ.kəl/",
+      "def": {
+        "en": "An automatic process that periodically warms the evaporator to melt accumulated ice",
+        "el": "Αυτόματη διαδικασία που περιοδικά θερμαίνει τον εξατμιστή για να λιώσει τον συσσωρευμένο πάγο"
+      }
+    },
+    "dietary-requirement": {
+      "en": "dietary requirement",
+      "el": "διατροφική ανάγκη",
+      "ipa": "/ˈdaɪə.tər.i rɪˈkwaɪə.mənt/",
+      "def": {
+        "en": "A special food need or restriction that a guest must follow for health, religion, or personal reasons.",
+        "el": "Μια ειδική διατροφική ανάγκη ή ένας περιορισμός που ένας καλεσμένος πρέπει να τηρεί για λόγους υγείας, θρησκείας ή προσωπικούς."
+      }
+    },
+    "dining-reservation": {
+      "en": "dining reservation",
+      "el": "κράτηση τραπεζιού",
+      "ipa": "/ˈdaɪ.nɪŋ ˌrɛz.əˈveɪ.ʃən/",
+      "def": {
+        "en": "An advance booking made for a table at a restaurant, usually with a specific time preference.",
+        "el": "Κράτηση που κάνει ένας πελάτης για τραπέζι σε εστιατόριο, συνήθως για συγκεκριμένη ώρα."
+      }
+    },
+    "door-gasket": {
+      "en": "door gasket",
+      "el": "παρέμβυσμα πόρτας",
+      "ipa": "/dɔː ˈɡæs.kɪt/",
+      "def": {
+        "en": "The rubber seal around the door that prevents warm air from entering",
+        "el": "Το λαστιχένιο παρέμβυσμα γύρω από την πόρτα που εμποδίζει τον θερμό αέρα να εισέλθει"
+      }
+    },
+    "double-booking": {
+      "en": "double-booking",
+      "el": "διπλή κράτηση",
+      "ipa": "/ˌdʌb.əlˈbʊk.ɪŋ/",
+      "def": {
+        "en": "A situation where a hotel reserves the same room to two different guests for the same dates.",
+        "el": "Περίπτωση κατά την οποία ένα δωμάτιο έχει κρατηθεί για δύο διαφορετικούς πελάτες στις ίδιες ημερομηνίες."
+      }
+    },
+    "electronic-safe": {
+      "en": "electronic safe",
+      "el": "ηλεκτρονικό χρηματοκιβώτιο",
+      "ipa": "/ˌɛl.ɪkˈtrɒn.ɪk seɪf/",
+      "def": {
+        "en": "A secure lockable box in a room using a digital code or card instead of a mechanical key.",
+        "el": "Ένα ηλεκτρονικό χρηματοκιβώτιο σε δωμάτιο που ανοίγει με κωδικό ή κάρτα αντί για κλειδί."
+      }
+    },
+    "erratic-cycling": {
+      "en": "erratic cycling",
+      "el": "ακανόνιστοι κύκλοι λειτουργίας",
+      "ipa": "/ɪˈræt.ɪk ˈsaɪ.klɪŋ/",
+      "def": {
+        "en": "Irregular starting and stopping of equipment",
+        "el": "Ακανόνιστες εκκινήσεις και παύσεις του εξοπλισμού"
+      }
+    },
+    "escalation": {
+      "en": "escalation",
+      "el": "κλιμάκωση",
+      "ipa": "/ˌɛs.kəˈleɪ.ʃən/",
+      "def": {
+        "en": "When a complaint is raised to a higher level due to unsatisfied resolution",
+        "el": "Όταν μια καταγγελία ανεβαίνει σε υψηλότερο επίπεδο λόγω μη ικανοποιητικής επίλυσης"
+      }
+    },
+    "escalation-procedure": {
+      "en": "escalation procedure",
+      "el": "διαδικασία κλιμάκωσης",
+      "ipa": "/ˌɛs.kəˈleɪ.ʃən prəˈsiː.dʒə/",
+      "def": {
+        "en": "A step-by-step process for moving a serious problem up to higher managers if it cannot be solved quickly.",
+        "el": "Διαδικασία βήμα προς βήμα για τη μεταφορά ενός σοβαρού προβλήματος σε ανώτερα στελέχη, αν δεν μπορεί να λυθεί γρήγορα."
+      }
+    },
+    "evacuation": {
+      "en": "evacuation",
+      "el": "δημιουργία κενού",
+      "ipa": "/ɪˌvæk.juˈeɪ.ʃən/",
+      "def": {
+        "en": "Removing air and moisture from a refrigeration system with a vacuum pump before it is charged",
+        "el": "Αφαίρεση αέρα και υγρασίας από ψυκτικό σύστημα με αντλία κενού πριν από την πλήρωση"
+      }
+    },
+    "evaporator-coils": {
+      "en": "evaporator coils",
+      "el": "στοιχείο εξατμιστή",
+      "ipa": "/ɪˈvæp.ə.reɪ.tə kɔɪlz/",
+      "def": {
+        "en": "The cooling element inside a refrigeration unit where refrigerant absorbs heat from the air",
+        "el": "Το ψυκτικό στοιχείο μέσα σε μονάδα ψύξης όπου το ψυκτικό μέσο απορροφά θερμότητα από τον αέρα"
+      }
+    },
+    "event-booking": {
+      "en": "event booking",
+      "el": "κράτηση εκδήλωσης",
+      "ipa": "/ɪˈvɛnt ˈbʊk.ɪŋ/",
+      "def": {
+        "en": "The process of reserving a hotel or venue space for a conference, meeting, or group gathering.",
+        "el": "Η διαδικασία κράτησης χώρου σε ξενοδοχείο ή σε χώρο εκδηλώσεων για συνέδριο, σύσκεψη ή ομαδική συγκέντρωση."
+      }
+    },
+    "event-timeline": {
+      "en": "event timeline",
+      "el": "χρονοδιάγραμμα εκδήλωσης",
+      "ipa": "/ɪˈvɛnt ˈtaɪm.laɪn/",
+      "def": {
+        "en": "A detailed schedule showing all the important dates and times for planning and running the festival.",
+        "el": "Ένα λεπτομερές χρονοδιάγραμμα που δείχνει όλες τις σημαντικές ημερομηνίες και ώρες για τον σχεδιασμό και τη διεξαγωγή του φεστιβάλ."
+      }
+    },
+    "evidence": {
+      "en": "evidence",
+      "el": "αποδεικτικά στοιχεία",
+      "ipa": "/ˈɛv.ɪ.dəns/",
+      "def": {
+        "en": "Physical signs or data that help prove what happened",
+        "el": "Φυσικά σημάδια ή δεδομένα που βοηθούν να αποδειχθεί τι συνέβη"
+      }
+    },
+    "exclusive-use": {
+      "en": "exclusive use",
+      "el": "αποκλειστική χρήση",
+      "ipa": "/ɪkˈskluː.sɪv juːs/",
+      "def": {
+        "en": "The arrangement that the hotel and venue belong only to the festival during that time.",
+        "el": "Η ρύθμιση σύμφωνα με την οποία το ξενοδοχείο και ο χώρος ανήκουν μόνο στο φεστιβάλ για εκείνο το διάστημα."
+      }
+    },
+    "expansion-valve": {
+      "en": "expansion valve",
+      "el": "εκτονωτική βαλβίδα",
+      "ipa": "/ɪkˈspæn.ʃən vælv/",
+      "def": {
+        "en": "Device that reduces refrigerant pressure and controls flow to the evaporator",
+        "el": "Διάταξη που μειώνει την πίεση του ψυκτικού και ελέγχει τη ροή προς τον εξατμιστή"
+      }
+    },
+    "expectation-mismatch": {
+      "en": "expectation mismatch",
+      "el": "αναντιστοιχία προσδοκιών",
+      "ipa": "/ˌɛk.spɛkˈteɪ.ʃən ˈmɪs.mætʃ/",
+      "def": {
+        "en": "A difference between what a customer expected and what they received",
+        "el": "Μια διαφορά μεταξύ αυτού που περίμενε ο πελάτης και αυτού που έλαβε"
+      }
+    },
+    "f-gas-label": {
+      "en": "F-gas label",
+      "el": "ετικέτα F-gas",
+      "ipa": "/ef ɡæs ˈleɪ.bəl/",
+      "def": {
+        "en": "A label on the unit that shows the refrigerant, its charge in kg and its CO2 equivalent",
+        "el": "Ετικέτα πάνω στη μονάδα που δείχνει το ψυκτικό, την ποσότητά του σε kg και το ισοδύναμο CO2"
+      }
+    },
+    "fit-for-purpose": {
+      "en": "fit for purpose",
+      "el": "κατάλληλο για τον σκοπό του",
+      "ipa": "/fɪt fə ˈpɜː.pəs/",
+      "def": {
+        "en": "Suitable and adequate for its intended use",
+        "el": "Κατάλληλο και επαρκές για την προβλεπόμενη χρήση του"
+      }
+    },
+    "flare-fitting": {
+      "en": "flare fitting",
+      "el": "ρακόρ εκχείλωσης",
+      "ipa": "/fleə ˈfɪt.ɪŋ/",
+      "def": {
+        "en": "A type of connection for copper pipes where the pipe end is widened",
+        "el": "Τύπος σύνδεσης για χάλκινους σωλήνες όπου το άκρο του σωλήνα διευρύνεται"
+      }
+    },
+    "food-safety": {
+      "en": "food safety",
+      "el": "ασφάλεια τροφίμων",
+      "ipa": "/fuːd ˈseɪf.ti/",
+      "def": {
+        "en": "The practice of handling food correctly to prevent illness and keep guests healthy.",
+        "el": "Η πρακτική του σωστού χειρισμού των τροφίμων για την πρόληψη ασθενειών και την προστασία της υγείας των καλεσμένων."
+      }
+    },
+    "forensic-investigation": {
+      "en": "forensic investigation",
+      "el": "εγκληματολογική διερεύνηση",
+      "ipa": "/fəˈrɛn.sɪk ɪnˌvɛs.tɪˈɡeɪ.ʃən/",
+      "def": {
+        "en": "A detailed examination of evidence to determine what happened and why",
+        "el": "Λεπτομερής εξέταση στοιχείων για να προσδιοριστεί τι συνέβη και γιατί"
+      }
+    },
+    "formal-closure": {
+      "en": "formal closure",
+      "el": "επίσημο κλείσιμο",
+      "ipa": "/ˈfɔː.məl ˈkləʊ.ʒə/",
+      "def": {
+        "en": "The official and final step of ending a case or incident and declaring it complete.",
+        "el": "Το επίσημο και τελικό βήμα ολοκλήρωσης μιας υπόθεσης ή περιστατικού και δήλωσης ότι είναι ολοκληρωμένο."
+      }
+    },
+    "formal-complaint": {
+      "en": "formal complaint",
+      "el": "επίσημη καταγγελία",
+      "ipa": "/ˈfɔː.məl kəmˈpleɪnt/",
+      "def": {
+        "en": "A written and official statement of dissatisfaction filed with management by a guest.",
+        "el": "Επίσημη γραπτή δήλωση δυσαρέσκειας που υποβάλλει ένας φιλοξενούμενος στη διοίκηση."
+      }
+    },
+    "gala-dinner": {
+      "en": "gala dinner",
+      "el": "δείπνο γκαλά",
+      "ipa": "/ˈɡɑː.lə ˈdɪn.ə/",
+      "def": {
+        "en": "An elegant and formal dinner event with special food and entertainment for important guests.",
+        "el": "Ένα πολυτελές και επίσημο δείπνο με ειδικά φαγητά και ψυχαγωγία για σημαντικούς καλεσμένους."
+      }
+    },
+    "goodwill-gesture": {
+      "en": "goodwill gesture",
+      "el": "χειρονομία καλής θέλησης",
+      "ipa": "/ˌɡʊdˈwɪl ˈdʒes.tʃə/",
+      "def": {
+        "en": "Something a hotel gives a guest free of charge to show that it is sorry, such as a free night.",
+        "el": "Κάτι που προσφέρει δωρεάν ένα ξενοδοχείο σε έναν επισκέπτη για να δείξει ότι λυπάται, όπως μια δωρεάν διανυκτέρευση."
+      }
+    },
+    "group-booking": {
+      "en": "group booking",
+      "el": "ομαδική κράτηση",
+      "ipa": "/ɡruːp ˈbʊk.ɪŋ/",
+      "def": {
+        "en": "A reservation made by one contact person for multiple rooms or guests coming to stay at the same time.",
+        "el": "Κράτηση που γίνεται από ένα άτομο για πολλαπλά δωμάτια ή επισκέπτες που έρχονται ταυτόχρονα."
+      }
+    },
+    "guest-folio": {
+      "en": "guest folio",
+      "el": "λογαριασμός πελάτη (folio)",
+      "ipa": "/ɡest ˈfəʊ.li.əʊ/",
+      "def": {
+        "en": "The guest's account in the hotel system, listing every charge and payment for the stay.",
+        "el": "Ο λογαριασμός του επισκέπτη στο σύστημα του ξενοδοχείου, με κάθε χρέωση και πληρωμή της διαμονής."
+      }
+    },
+    "guest-recovery": {
+      "en": "guest recovery",
+      "el": "αποκατάσταση ικανοποίησης επισκέπτη",
+      "ipa": "/ɡɛst rɪˈkʌv.ər.i/",
+      "def": {
+        "en": "Actions taken to restore a guest's satisfaction after a problem or complaint during their stay.",
+        "el": "Ενέργειες που γίνονται για να αποκατασταθεί η ικανοποίηση ενός επισκέπτη μετά από πρόβλημα ή παράπονο κατά τη διαμονή του."
+      }
+    },
+    "guest-relocation": {
+      "en": "guest relocation",
+      "el": "μετακίνηση πελάτη",
+      "ipa": "/ɡɛst ˌriː.ləʊˈkeɪ.ʃən/",
+      "def": {
+        "en": "Moving a customer to a different room or hotel when their original booking cannot be honoured.",
+        "el": "Μετακίνηση πελάτη σε άλλο δωμάτιο ή ξενοδοχείο όταν δεν μπορεί να τηρηθεί η αρχική κράτηση."
+      }
+    },
+    "guest-satisfaction": {
+      "en": "guest satisfaction",
+      "el": "ικανοποίηση πελατών",
+      "ipa": "/ɡɛst ˌsæt.ɪsˈfæk.ʃən/",
+      "def": {
+        "en": "The degree to which guests feel happy with their experience and the services they received at the hotel.",
+        "el": "Ο βαθμός στον οποίο ένας πελάτης είναι ικανοποιημένος με την εμπειρία και τις υπηρεσίες που έλαβε στο ξενοδοχείο."
+      }
+    },
+    "handover": {
+      "en": "handover",
+      "el": "παράδοση εργασίας",
+      "ipa": "/ˈhænd.əʊ.və/",
+      "def": {
+        "en": "The process of transferring work responsibility from one team to another",
+        "el": "Η διαδικασία μεταφοράς ευθύνης εργασίας από μια ομάδα σε άλλη"
+      }
+    },
+    "header": {
+      "en": "header",
+      "el": "σωλήνας διανομής",
+      "ipa": "/ˈhɛd.ə/",
+      "def": {
+        "en": "A distribution pipe that splits refrigerant flow to multiple indoor units",
+        "el": "Σωλήνας διανομής που διαχωρίζει τη ροή ψυκτικού σε πολλές εσωτερικές μονάδες"
+      }
+    },
+    "heat-gain": {
+      "en": "heat gain",
+      "el": "θερμικό κέρδος",
+      "ipa": "/hiːt ɡeɪn/",
+      "def": {
+        "en": "The amount of heat entering a room from outside, sun, or appliances",
+        "el": "Η ποσότητα θερμότητας που εισέρχεται σε ένα δωμάτιο από έξω, τον ήλιο ή συσκευές"
+      }
+    },
+    "high-pressure-side": {
+      "en": "high-pressure side",
+      "el": "πλευρά υψηλής πίεσης",
+      "ipa": "/haɪ ˈprɛʃ.ə saɪd/",
+      "def": {
+        "en": "The part of the refrigeration system between the compressor outlet and expansion device",
+        "el": "Το μέρος του συστήματος ψύξης μεταξύ εξόδου συμπιεστή και διάταξης εκτόνωσης"
+      }
+    },
+    "honeymoon-couple": {
+      "en": "honeymoon couple",
+      "el": "ζευγάρι νεονύμφων",
+      "ipa": "/ˈhʌn.i.muːn ˈkʌp.əl/",
+      "def": {
+        "en": "Two people who have just married and travel together for leisure and celebration.",
+        "el": "Δύο άτομα που μόλις παντρεύτηκαν και ταξιδεύουν μαζί για ξεκούραση και εορτασμό."
+      }
+    },
+    "hot-spot": {
+      "en": "hot spot",
+      "el": "θερμό σημείο",
+      "ipa": "/hɒt spɒt/",
+      "def": {
+        "en": "Localized area of excessive temperature",
+        "el": "Τοπική περιοχή υπερβολικής θερμοκρασίας"
+      }
+    },
+    "hunting": {
+      "en": "hunting",
+      "el": "ασταθής ταλάντωση",
+      "ipa": "/ˈhʌn.tɪŋ/",
+      "def": {
+        "en": "Unstable oscillation in temperature or pressure control",
+        "el": "Ασταθής ταλάντωση στον έλεγχο θερμοκρασίας ή πίεσης"
+      }
+    },
+    "identity-verification": {
+      "en": "identity verification",
+      "el": "επιβεβαίωση ταυτότητας",
+      "ipa": "/aɪˈdɛn.tɪ.ti ˌvɛr.ɪ.fɪˈkeɪ.ʃən/",
+      "def": {
+        "en": "The process of confirming that a guest is who they claim to be using official documents.",
+        "el": "Η διαδικασία επιβεβαίωσης ότι ο επισκέπτης είναι αυτός που ισχυρίζεται, με τη χρήση επίσημων εγγράφων."
+      }
+    },
+    "incident-report": {
+      "en": "incident report",
+      "el": "αναφορά περιστατικού",
+      "ipa": "/ˈɪn.sɪ.dənt rɪˈpɔːt/",
+      "def": {
+        "en": "An official document that records details about a problem or accident that happens during an event.",
+        "el": "Επίσημο έγγραφο που καταγράφει λεπτομέρειες για προβλήματα ή ατυχήματα κατά την εκδήλωση."
+      }
+    },
+    "incident-report-update": {
+      "en": "incident report update",
+      "el": "ενημέρωση αναφοράς περιστατικού",
+      "ipa": "/ˈɪn.sɪ.dənt rɪˈpɔːt ˈʌp.deɪt/",
+      "def": {
+        "en": "Adding new information or changes to a written report about what happened during an event.",
+        "el": "Προσθήκη νέας πληροφορίας ή αλλαγών σε γραπτή αναφορά για το τι συνέβη κατά τη διάρκεια γεγονότος."
+      }
+    },
+    "indoor-unit": {
+      "en": "indoor unit",
+      "el": "εσωτερική μονάδα",
+      "ipa": "/ˈɪn.dɔː ˈjuː.nɪt/",
+      "def": {
+        "en": "The part of an AC system mounted inside the room that delivers cooled air",
+        "el": "Το μέρος του συστήματος AC που τοποθετείται μέσα στο δωμάτιο και παρέχει ψυχρό αέρα"
+      }
+    },
+    "infiltration": {
+      "en": "infiltration",
+      "el": "διείσδυση αέρα",
+      "ipa": "/ˌɪn.fɪlˈtreɪ.ʃən/",
+      "def": {
+        "en": "Unwanted entry of outside air into a cooled space",
+        "el": "Ανεπιθύμητη είσοδος εξωτερικού αέρα σε ψυχόμενο χώρο"
+      }
+    },
+    "inspection-protocol": {
+      "en": "inspection protocol",
+      "el": "πρωτόκολλο ελέγχου",
+      "ipa": "/ɪnˈspɛk.ʃən ˈprəʊ.tə.kɒl/",
+      "def": {
+        "en": "A set of documented rules and steps that staff must follow when checking rooms or investigating incidents.",
+        "el": "Ένα σύνολο καταγεγραμμένων κανόνων και βημάτων που πρέπει να ακολουθεί το προσωπικό κατά τον έλεγχο δωματίων ή τη διερεύνηση περιστατικών."
+      }
+    },
+    "insurance-claim": {
+      "en": "insurance claim",
+      "el": "ασφαλιστική αξίωση",
+      "ipa": "/ɪnˈʃʊə.rəns kleɪm/",
+      "def": {
+        "en": "A formal request to an insurance company to pay for damage or loss covered by the policy.",
+        "el": "Επίσημο αίτημα προς ασφαλιστική εταιρεία να πληρώσει για ζημιά ή απώλεια που καλύπτει το ασφαλιστήριο."
+      }
+    },
+    "key-card": {
+      "en": "key card",
+      "el": "κάρτα-κλειδί",
+      "ipa": "/kiː kɑːd/",
+      "def": {
+        "en": "A plastic card that guests use to unlock and open their hotel room door.",
+        "el": "Πλαστική κάρτα που χρησιμοποιούν οι επισκέπτες για να ξεκλειδώσουν την πόρτα του δωματίου τους."
+      }
+    },
+    "kitchen-capacity": {
+      "en": "kitchen capacity",
+      "el": "δυναμικότητα κουζίνας",
+      "ipa": "/ˈkɪtʃ.ɪn kəˈpæs.ɪ.ti/",
+      "def": {
+        "en": "The maximum amount of food a kitchen can prepare at the same time.",
+        "el": "Η μέγιστη ποσότητα φαγητού που μια κουζίνα μπορεί να προετοιμάσει ταυτόχρονα."
+      }
+    },
+    "late-check-in": {
+      "en": "late check-in",
+      "el": "καθυστερημένο τσεκ-ιν",
+      "ipa": "/leɪt ˈtʃɛk.ɪn/",
+      "def": {
+        "en": "Arrival at the hotel after the normal daytime reception hours, usually in the evening or night.",
+        "el": "Άφιξη στο ξενοδοχείο μετά τις κανονικές ώρες υποδοχής, συνήθως το βράδυ ή τη νύχτα."
+      }
+    },
+    "leak-detection": {
+      "en": "leak detection",
+      "el": "ανίχνευση διαρροών",
+      "ipa": "/liːk dɪˈtɛk.ʃən/",
+      "def": {
+        "en": "System to sense and alert on water leaks",
+        "el": "Σύστημα ανίχνευσης και ειδοποίησης για διαρροές νερού"
+      }
+    },
+    "leak-detection-spray": {
+      "en": "leak-detection spray",
+      "el": "σπρέι ανίχνευσης διαρροών",
+      "ipa": "/liːk dɪˈtek.ʃən spreɪ/",
+      "def": {
+        "en": "A soapy liquid sprayed on pipe joints to show where gas escapes",
+        "el": "Υγρό με σαπούνι που ψεκάζεται στις συνδέσεις σωλήνων για να δείξει από πού διαφεύγει αέριο"
+      }
+    },
+    "liability": {
+      "en": "liability",
+      "el": "νομική ευθύνη",
+      "ipa": "/ˌlaɪ.əˈbɪl.ɪ.ti/",
+      "def": {
+        "en": "Legal responsibility for actions or outcomes",
+        "el": "Νομική ευθύνη για πράξεις ή αποτελέσματα"
+      }
+    },
+    "liquid-slugging": {
+      "en": "liquid slugging",
+      "el": "επιστροφή υγρού ψυκτικού",
+      "ipa": "/ˈlɪk.wɪd ˈslʌɡ.ɪŋ/",
+      "def": {
+        "en": "Dangerous condition where liquid refrigerant enters the compressor",
+        "el": "Επικίνδυνη κατάσταση όπου υγρό ψυκτικό εισέρχεται στον συμπιεστή"
+      }
+    },
+    "loyalty-programme": {
+      "en": "loyalty programme",
+      "el": "πρόγραμμα επιβράβευσης",
+      "ipa": "/ˈlɔɪ.əl.ti ˈprəʊ.ɡræm/",
+      "def": {
+        "en": "A reward system that encourages customers to return by offering points, discounts or special benefits.",
+        "el": "Σύστημα επιβράβευσης που ενθαρρύνει τους πελάτες να επιστρέψουν με προσφορά πόντων, εκπτώσεων ή ειδικών προνομίων."
+      }
+    },
+    "maintenance-alert": {
+      "en": "maintenance alert",
+      "el": "ειδοποίηση συντήρησης",
+      "ipa": "/ˈmeɪn.tən.əns əˈlɜːt/",
+      "def": {
+        "en": "A notice that informs staff about a problem in a room that needs to be repaired.",
+        "el": "Ειδοποίηση που ενημερώνει το προσωπικό για ένα πρόβλημα σε ένα δωμάτιο που χρειάζεται επισκευή."
+      }
+    },
+    "maintenance-neglect": {
+      "en": "maintenance neglect",
+      "el": "παραμέληση συντήρησης",
+      "ipa": "/ˈmeɪn.tən.əns nɪˈɡlɛkt/",
+      "def": {
+        "en": "Failure to perform required routine servicing of equipment",
+        "el": "Παράλειψη της απαιτούμενης τακτικής συντήρησης του εξοπλισμού"
+      }
+    },
+    "makeshift-repair": {
+      "en": "makeshift repair",
+      "el": "πρόχειρη επισκευή",
+      "ipa": "/ˈmeɪk.ʃɪft rɪˈpeə/",
+      "def": {
+        "en": "Temporary fix using available but non-ideal parts or methods",
+        "el": "Προσωρινή επισκευή με διαθέσιμα αλλά όχι ιδανικά εξαρτήματα ή μεθόδους"
+      }
+    },
+    "management-response": {
+      "en": "management response",
+      "el": "απάντηση της διεύθυνσης",
+      "ipa": "/ˈmæn.ɪdʒ.mənt rɪˈspɒns/",
+      "def": {
+        "en": "The hotel's public written reply to a guest review, shown under the review.",
+        "el": "Η δημόσια γραπτή απάντηση του ξενοδοχείου σε μια κριτική επισκέπτη, που εμφανίζεται κάτω από την κριτική."
+      }
+    },
+    "master-key-card": {
+      "en": "master key card",
+      "el": "γενική κάρτα-κλειδί",
+      "ipa": "/ˈmɑː.stə kiː kɑːd/",
+      "def": {
+        "en": "A special electronic card that allows hotel staff to enter any guest room for cleaning or emergencies.",
+        "el": "Μια ειδική ηλεκτρονική κάρτα που επιτρέπει στο προσωπικό του ξενοδοχείου να μπαίνει σε οποιοδήποτε δωμάτιο πελάτη για καθαρισμό ή σε έκτακτη ανάγκη."
+      }
+    },
+    "menu-substitution": {
+      "en": "menu substitution",
+      "el": "αντικατάσταση πιάτων",
+      "ipa": "/ˈmɛn.juː ˌsʌb.stɪˈtjuː.ʃən/",
+      "def": {
+        "en": "Replacing planned dishes with different ones because ingredients are not available.",
+        "el": "Αντικατάσταση προγραμματισμένων πιάτων με άλλα επειδή δεν υπάρχουν διαθέσιμα υλικά."
+      }
+    },
+    "micron-gauge": {
+      "en": "micron gauge",
+      "el": "μετρητής κενού",
+      "ipa": "/ˈmaɪ.krɒn ɡeɪdʒ/",
+      "def": {
+        "en": "An electronic gauge that measures a deep vacuum in microns",
+        "el": "Ηλεκτρονικό όργανο που μετρά βαθύ κενό σε microns"
+      }
+    },
+    "night-auditor": {
+      "en": "night auditor",
+      "el": "νυχτερινός ελεγκτής",
+      "ipa": "/naɪt ˈɔː.dɪ.tə/",
+      "def": {
+        "en": "A hotel worker who works during night hours to check rooms, manage guests and control the front desk operations.",
+        "el": "Υπάλληλος ξενοδοχείου που εργάζεται κατά τις νυχτερινές ώρες για έλεγχο δωματίων, εξυπηρέτηση επισκεπτών και διαχείριση της υποδοχής."
+      }
+    },
+    "night-desk": {
+      "en": "night desk",
+      "el": "νυχτερινή ρεσεψιόν",
+      "ipa": "/naɪt dɛsk/",
+      "def": {
+        "en": "The reception counter or office that operates during night hours to check in guests and handle emergencies.",
+        "el": "Ο πάγκος ή το γραφείο υποδοχής που λειτουργεί τις νυχτερινές ώρες για να κάνει check-in σε πελάτες και να χειρίζεται έκτακτα περιστατικά."
+      }
+    },
+    "night-manager": {
+      "en": "night manager",
+      "el": "νυχτερινός διευθυντής",
+      "ipa": "/naɪt ˈmæn.ɪ.dʒə/",
+      "def": {
+        "en": "A senior staff member who is responsible for hotel operations during evening and night hours.",
+        "el": "Ανώτερο μέλος του προσωπικού που είναι υπεύθυνο για τις λειτουργίες του ξενοδοχείου τις βραδινές και νυχτερινές ώρες."
+      }
+    },
+    "nitrogen-purge": {
+      "en": "nitrogen purge",
+      "el": "ροή αζώτου",
+      "ipa": "/ˈnaɪ.trə.dʒən pɜːdʒ/",
+      "def": {
+        "en": "A slow flow of nitrogen through a pipe during brazing that keeps oxygen out and stops oxide scale forming",
+        "el": "Αργή ροή αζώτου μέσα σε σωλήνα κατά τη σκληροσυγκόλληση, που κρατά έξω το οξυγόνο και εμποδίζει τον σχηματισμό οξειδίων"
+      }
+    },
+    "observation": {
+      "en": "observation",
+      "el": "παρατήρηση",
+      "ipa": "/ˌɒb.zəˈveɪ.ʃən/",
+      "def": {
+        "en": "Something you notice by looking carefully",
+        "el": "Κάτι που προσέχεις κοιτάζοντας προσεκτικά"
+      }
+    },
+    "off-season": {
+      "en": "off-season",
+      "el": "χαμηλή περίοδος",
+      "ipa": "/ˈɒf.siː.zən/",
+      "def": {
+        "en": "The period of the year when fewer tourists visit and the hotel receives fewer bookings and guests.",
+        "el": "Η περίοδος του χρόνου κατά την οποία έρχονται λιγότεροι τουρίστες και το ξενοδοχείο δέχεται λιγότερες κρατήσεις και λιγότερους επισκέπτες."
+      }
+    },
+    "off-season-menu": {
+      "en": "off-season menu",
+      "el": "μενού χαμηλής περιόδου",
+      "ipa": "/ˈɒf.siː.zən ˈmɛn.juː/",
+      "def": {
+        "en": "A simplified restaurant menu offered during months with fewer guests and reduced operations.",
+        "el": "Απλοποιημένο μενού εστιατορίου που προσφέρεται κατά τους μήνες με λιγότερους πελάτες και μειωμένη λειτουργία."
+      }
+    },
+    "on-call-support": {
+      "en": "on-call support",
+      "el": "υποστήριξη σε επιφυλακή",
+      "ipa": "/ˌɒnˈkɔːl səˈpɔːt/",
+      "def": {
+        "en": "Staff or services available to help immediately when something goes wrong during an event.",
+        "el": "Προσωπικό ή υπηρεσίες σε ετοιμότητα για να βοηθήσουν άμεσα όταν κάτι πάει στραβά κατά τη διάρκεια εκδήλωσης."
+      }
+    },
+    "online-review": {
+      "en": "online review",
+      "el": "διαδικτυακή κριτική",
+      "ipa": "/ˌɒn.laɪn rɪˈvjuː/",
+      "def": {
+        "en": "A guest's public comment and score about a hotel stay, written on a website.",
+        "el": "Δημόσιο σχόλιο και βαθμολογία ενός επισκέπτη για τη διαμονή του σε ξενοδοχείο, γραμμένα σε ιστότοπο."
+      }
+    },
+    "open-flame-station": {
+      "en": "open-flame station",
+      "el": "σταθμός ανοιχτής φλόγας",
+      "ipa": "/ˈəʊ.pən fleɪm ˈsteɪ.ʃən/",
+      "def": {
+        "en": "A cooking area where chefs use direct fire or flame to prepare and cook food.",
+        "el": "Ένας χώρος μαγειρέματος όπου οι σεφ χρησιμοποιούν άμεση φλόγα για να μαγειρέψουν."
+      }
+    },
+    "outstanding-invoice": {
+      "en": "outstanding invoice",
+      "el": "ανεξόφλητο τιμολόγιο",
+      "ipa": "/ˌaʊtˈstæn.dɪŋ ˈɪn.vɔɪs/",
+      "def": {
+        "en": "A bill that a supplier or company has sent but the hotel has not yet paid for goods or services received.",
+        "el": "Τιμολόγιο που έστειλε προμηθευτής ή εταιρεία για αγαθά ή υπηρεσίες που παρελήφθησαν, αλλά το ξενοδοχείο δεν το έχει πληρώσει ακόμα."
+      }
+    },
+    "overbooking-policy": {
+      "en": "overbooking policy",
+      "el": "πολιτική υπερκρατήσεων",
+      "ipa": "/ˌəʊ.vəˈbʊk.ɪŋ ˈpɒl.ə.si/",
+      "def": {
+        "en": "A hotel's official procedure for handling situations where more rooms are booked than available.",
+        "el": "Η επίσημη διαδικασία ξενοδοχείου για αντιμετώπιση περιπτώσεων όπου υπάρχουν περισσότερες κρατήσεις από δωμάτια."
+      }
+    },
+    "overload-protection": {
+      "en": "overload protection",
+      "el": "προστασία υπερφόρτισης",
+      "ipa": "/ˈəʊ.və.ləʊd prəˈtɛk.ʃən/",
+      "def": {
+        "en": "A safety device that stops equipment when it draws too much electrical current",
+        "el": "Διάταξη ασφαλείας που σταματά τον εξοπλισμό όταν τραβάει πολύ ηλεκτρικό ρεύμα"
+      }
+    },
+    "partner-hotel": {
+      "en": "partner hotel",
+      "el": "συνεργαζόμενο ξενοδοχείο",
+      "ipa": "/ˈpɑːt.nə həʊˈtɛl/",
+      "def": {
+        "en": "Another hotel that works together with the main hotel to accommodate guests when needed.",
+        "el": "Ένα άλλο ξενοδοχείο που συνεργάζεται με το κύριο ξενοδοχείο για να φιλοξενεί πελάτες όταν χρειάζεται."
+      }
+    },
+    "pipe-support": {
+      "en": "pipe support",
+      "el": "στήριγμα σωλήνα",
+      "ipa": "/paɪp səˈpɔːt/",
+      "def": {
+        "en": "A clip or bracket that holds a pipe in place at regular distances",
+        "el": "Στήριγμα ή βραχίονας που συγκρατεί έναν σωλήνα στη θέση του σε τακτικές αποστάσεις"
+      }
+    },
+    "posting-error": {
+      "en": "posting error",
+      "el": "λάθος καταχώριση χρέωσης",
+      "ipa": "/ˈpəʊ.stɪŋ ˈer.ə/",
+      "def": {
+        "en": "A charge entered on the wrong guest account or for the wrong amount.",
+        "el": "Χρέωση που καταχωρίστηκε σε λάθος λογαριασμό επισκέπτη ή με λάθος ποσό."
+      }
+    },
+    "premium-rate": {
+      "en": "premium rate",
+      "el": "υψηλότερη τιμή",
+      "ipa": "/ˈpriː.mi.əm reɪt/",
+      "def": {
+        "en": "A higher price charged for special services or better rooms compared to standard hotel charges.",
+        "el": "Υψηλότερη τιμή που χρεώνεται για ειδικές υπηρεσίες ή καλύτερα δωμάτια σε σύγκριση με τις κανονικές χρεώσεις του ξενοδοχείου."
+      }
+    },
+    "pressure-test": {
+      "en": "pressure test",
+      "el": "δοκιμή πίεσης",
+      "ipa": "/ˈprɛʃ.ə tɛst/",
+      "def": {
+        "en": "Using nitrogen to test piping for leaks before adding refrigerant",
+        "el": "Έλεγχος στεγανότητας των σωληνώσεων με άζωτο, πριν από την πλήρωση με ψυκτικό"
+      }
+    },
+    "procedure": {
+      "en": "procedure",
+      "el": "διαδικασία",
+      "ipa": "/prəˈsiː.dʒə/",
+      "def": {
+        "en": "The official step-by-step way of doing something",
+        "el": "Ο επίσημος, βήμα-προς-βήμα τρόπος να γίνει κάτι"
+      }
+    },
+    "product-disposition": {
+      "en": "product disposition",
+      "el": "διάθεση προϊόντος",
+      "ipa": "/ˈprɒd.ʌkt ˌdɪs.pəˈzɪʃ.ən/",
+      "def": {
+        "en": "Decision about what to do with potentially compromised goods",
+        "el": "Απόφαση για το τι θα γίνει με προϊόντα που ίσως έχουν αλλοιωθεί"
+      }
+    },
+    "refrigerant-charge": {
+      "en": "refrigerant charge",
+      "el": "πλήρωση ψυκτικού",
+      "ipa": "/rɪˈfrɪdʒ.ər.ənt tʃɑːdʒ/",
+      "def": {
+        "en": "The amount of refrigerant put into a system, measured by weight",
+        "el": "Η ποσότητα ψυκτικού που μπαίνει σε ένα σύστημα, μετρημένη με ζύγισμα"
+      }
+    },
+    "refund": {
+      "en": "refund",
+      "el": "επιστροφή χρημάτων",
+      "ipa": "/ˈriː.fʌnd/",
+      "def": {
+        "en": "Money paid back to a guest, for example for a charge that was wrong.",
+        "el": "Χρήματα που επιστρέφονται σε έναν επισκέπτη, για παράδειγμα για μια λανθασμένη χρέωση."
+      }
+    },
+    "regulatory-compliance": {
+      "en": "regulatory compliance",
+      "el": "κανονιστική συμμόρφωση",
+      "ipa": "/ˈrɛɡ.jə.lə.tər.i kəmˈplaɪ.əns/",
+      "def": {
+        "en": "Following all the laws and rules that governments set for hotels, especially about consumer protection and safety.",
+        "el": "Τήρηση όλων των νόμων και κανόνων που θέτουν τα κράτη για τα ξενοδοχεία, ιδίως για την προστασία του καταναλωτή και την ασφάλεια."
+      }
+    },
+    "rerouting": {
+      "en": "rerouting",
+      "el": "αλλαγή διαδρομής",
+      "ipa": "/ˌriːˈruː.tɪŋ/",
+      "def": {
+        "en": "Changing the planned path of cables or ducts",
+        "el": "Αλλαγή της σχεδιασμένης διαδρομής καλωδίων ή αεραγωγών"
+      }
+    },
+    "reservation-system": {
+      "en": "reservation system",
+      "el": "σύστημα κρατήσεων",
+      "ipa": "/ˌrɛz.əˈveɪ.ʃən ˈsɪs.təm/",
+      "def": {
+        "en": "Software that records and manages all guest bookings, room availability and customer information for the hotel.",
+        "el": "Λογισμικό που καταγράφει και διαχειρίζεται όλες τις κρατήσεις επισκεπτών, τη διαθεσιμότητα δωματίων και τα στοιχεία πελατών."
+      }
+    },
+    "revenue-loss": {
+      "en": "revenue loss",
+      "el": "απώλεια εσόδων",
+      "ipa": "/ˈrɛv.ə.njuː lɒs/",
+      "def": {
+        "en": "The money a business fails to earn due to cancelled bookings, vacancies, or operational problems.",
+        "el": "Τα χρήματα που μια επιχείρηση δεν καταφέρνει να κερδίσει λόγω ακυρωμένων κρατήσεων, κενών δωματίων ή λειτουργικών προβλημάτων."
+      }
+    },
+    "room-assignment": {
+      "en": "room assignment",
+      "el": "ανάθεση δωματίου",
+      "ipa": "/ˈruːm əˈsaɪn.mənt/",
+      "def": {
+        "en": "The process of deciding which specific bedroom a guest will stay in during their visit.",
+        "el": "Η διαδικασία με την οποία αποφασίζεται σε ποιο συγκεκριμένο δωμάτιο θα μείνει ένας επισκέπτης κατά τη διαμονή του."
+      }
+    },
+    "room-attendant": {
+      "en": "room attendant",
+      "el": "καμαριέρα",
+      "ipa": "/ruːm əˈtɛn.dənt/",
+      "def": {
+        "en": "A housekeeping staff member who cleans and prepares guest rooms every day.",
+        "el": "Μέλος του προσωπικού ορόφων που καθαρίζει και ετοιμάζει κάθε μέρα τα δωμάτια των πελατών."
+      }
+    },
+    "room-change": {
+      "en": "room change",
+      "el": "αλλαγή δωματίου",
+      "ipa": "/ˈruːm ˌtʃeɪndʒ/",
+      "def": {
+        "en": "When a guest moves from one bedroom to another bedroom in the same hotel.",
+        "el": "Όταν ένας επισκέπτης μετακινείται από ένα δωμάτιο σε άλλο του ίδιου ξενοδοχείου."
+      }
+    },
+    "room-inspection": {
+      "en": "room inspection",
+      "el": "επιθεώρηση δωματίου",
+      "ipa": "/ruːm ɪnˈspek.ʃən/",
+      "def": {
+        "en": "A supervisor's check that a cleaned room meets the standard before a guest is given the key.",
+        "el": "Ο έλεγχος από την επόπτρια ότι ένα καθαρισμένο δωμάτιο πληροί τις προδιαγραφές πριν δοθεί το κλειδί στον επισκέπτη."
+      }
+    },
+    "room-status-report": {
+      "en": "room status report",
+      "el": "αναφορά κατάστασης δωματίων",
+      "ipa": "/ˈruːm ˈsteɪ.təs rɪˈpɔːt/",
+      "def": {
+        "en": "A daily summary of which guest rooms are occupied, vacant, clean, dirty or need repair or maintenance.",
+        "el": "Ημερήσια σύνοψη που δείχνει ποια δωμάτια είναι κατειλημμένα, κενά, καθαρά, βρώμικα ή χρειάζονται επισκευή ή συντήρηση."
+      }
+    },
+    "root-cause": {
+      "en": "root cause",
+      "el": "βασική αιτία",
+      "ipa": "/ˌruːt ˈkɔːz/",
+      "def": {
+        "en": "The main reason why something went wrong, not only the signs of it.",
+        "el": "Ο κύριος λόγος για τον οποίο κάτι πήγε στραβά, όχι μόνο τα σημάδια του."
+      }
+    },
+    "safety-distance": {
+      "en": "safety distance",
+      "el": "απόσταση ασφαλείας",
+      "ipa": "/ˈseɪf.ti ˈdɪs.təns/",
+      "def": {
+        "en": "The required space between an open flame and other objects or people to prevent accidents.",
+        "el": "Ο απαιτούμενος χώρος μεταξύ ανοιχτής φλόγας και άλλων αντικειμένων ή ανθρώπων για την αποφυγή ατυχημάτων."
+      }
+    },
+    "satisfaction-score": {
+      "en": "satisfaction score",
+      "el": "βαθμολογία ικανοποίησης",
+      "ipa": "/ˌsæt.ɪsˈfæk.ʃən skɔː/",
+      "def": {
+        "en": "A number that shows how happy or pleased guests were with the event and hotel services.",
+        "el": "Αριθμός που δείχνει πόσο ικανοποιημένοι ήταν οι φιλοξενούμενοι με την εκδήλωση και τις υπηρεσίες του ξενοδοχείου."
+      }
+    },
+    "scheduled-maintenance": {
+      "en": "scheduled maintenance",
+      "el": "προγραμματισμένη συντήρηση",
+      "ipa": "/ˈʃɛd.juːld ˈmeɪn.tən.əns/",
+      "def": {
+        "en": "Regular planned upkeep and repairs of hotel equipment, systems, and facilities to keep them functioning properly.",
+        "el": "Η τακτική, προγραμματισμένη φροντίδα και επισκευή του εξοπλισμού, των συστημάτων και των εγκαταστάσεων του ξενοδοχείου, ώστε να λειτουργούν σωστά."
+      }
+    },
+    "service-recovery": {
+      "en": "service recovery",
+      "el": "αποκατάσταση εξυπηρέτησης",
+      "ipa": "/ˈsɜː.vɪs rɪˈkʌv.ər.i/",
+      "def": {
+        "en": "The steps a hotel takes to put things right for a guest after a service failure.",
+        "el": "Τα βήματα που κάνει ένα ξενοδοχείο για να επανορθώσει απέναντι σε έναν επισκέπτη μετά από μια αποτυχία στην εξυπηρέτηση."
+      }
+    },
+    "set-point": {
+      "en": "set point",
+      "el": "σημείο ρύθμισης",
+      "ipa": "/ˈsɛt ˌpɔɪnt/",
+      "def": {
+        "en": "The temperature the user sets on the AC controller",
+        "el": "Η θερμοκρασία που ρυθμίζει ο χρήστης στο χειριστήριο του κλιματιστικού"
+      }
+    },
+    "shift-handover": {
+      "en": "shift handover",
+      "el": "παράδοση βάρδιας",
+      "ipa": "/ˈʃɪft ˈhænd.əʊ.və/",
+      "def": {
+        "en": "The process where one group of staff gives information to the next group starting their shift.",
+        "el": "Η διαδικασία κατά την οποία το προσωπικό μιας βάρδιας δίνει πληροφορίες στο προσωπικό που ξεκινά την επόμενη βάρδια."
+      }
+    },
+    "shift-log": {
+      "en": "shift log",
+      "el": "ημερολόγιο βάρδιας",
+      "ipa": "/ˈʃɪft ˌlɒɡ/",
+      "def": {
+        "en": "A written record of important events, handovers and problems that happen during a staff member's working period.",
+        "el": "Γραπτή καταγραφή των σημαντικών γεγονότων, των παραδόσεων και των προβλημάτων που συμβαίνουν κατά τη διάρκεια της βάρδιας ενός εργαζομένου."
+      }
+    },
+    "sign-off": {
+      "en": "sign-off",
+      "el": "επίσημη έγκριση",
+      "ipa": "/ˈsaɪn.ɒf/",
+      "def": {
+        "en": "Formal approval authorizing work to proceed",
+        "el": "Επίσημη έγκριση που επιτρέπει τη συνέχιση των εργασιών"
+      }
+    },
+    "signature": {
+      "en": "signature",
+      "el": "υπογραφή",
+      "ipa": "/ˈsɪɡ.nə.tʃə/",
+      "def": {
+        "en": "Your name written by you, to show agreement",
+        "el": "Το όνομά σου γραμμένο από σένα, ως ένδειξη συμφωνίας"
+      }
+    },
+    "sound-permit": {
+      "en": "sound permit",
+      "el": "άδεια μουσικής",
+      "ipa": "/ˈsaʊnd ˈpɜː.mɪt/",
+      "def": {
+        "en": "Official permission from the local government to make noise or play loud music at the event.",
+        "el": "Επίσημη άδεια από την τοπική αυτοδιοίκηση για θόρυβο ή δυνατή μουσική στην εκδήλωση."
+      }
+    },
+    "sponsor-contract": {
+      "en": "sponsor contract",
+      "el": "σύμβαση χορηγίας",
+      "ipa": "/ˈspɒn.sə ˈkɒn.trækt/",
+      "def": {
+        "en": "The legal agreement between the hotel and a company that provides money or help for the festival.",
+        "el": "Η νομική συμφωνία μεταξύ του ξενοδοχείου και μιας εταιρείας που παρέχει χρήματα ή βοήθεια για το φεστιβάλ."
+      }
+    },
+    "sponsorship-withdrawal": {
+      "en": "sponsorship withdrawal",
+      "el": "απόσυρση χορηγίας",
+      "ipa": "/ˈspɒn.sə.ʃɪp wɪðˈdrɔː.əl/",
+      "def": {
+        "en": "When a company decides to stop funding or supporting an event, taking away its money or resources.",
+        "el": "Όταν μια εταιρεία αποφασίζει να σταματήσει τη χρηματοδότηση ή την υποστήριξη μιας εκδήλωσης και αποσύρει τα χρήματα ή τους πόρους της."
+      }
+    },
+    "staff-shortage": {
+      "en": "staff shortage",
+      "el": "έλλειψη προσωπικού",
+      "ipa": "/stɑːf ˈʃɔː.tɪdʒ/",
+      "def": {
+        "en": "A situation in which fewer staff are working than the job needs.",
+        "el": "Κατάσταση στην οποία δουλεύει λιγότερο προσωπικό από όσο χρειάζεται η δουλειά."
+      }
+    },
+    "submit": {
+      "en": "submit",
+      "el": "υποβάλλω",
+      "ipa": "/səbˈmɪt/",
+      "def": {
+        "en": "To hand in work officially",
+        "el": "Να παραδώσεις εργασία επίσημα"
+      }
+    },
+    "suction-pressure": {
+      "en": "suction pressure",
+      "el": "πίεση αναρρόφησης",
+      "ipa": "/ˈsʌk.ʃən ˈprɛʃ.ə/",
+      "def": {
+        "en": "Pressure of refrigerant entering the compressor",
+        "el": "Πίεση του ψυκτικού που εισέρχεται στον συμπιεστή"
+      }
+    },
+    "superheat": {
+      "en": "superheat",
+      "el": "υπερθέρμανση",
+      "ipa": "/ˈsuː.pə.hiːt/",
+      "def": {
+        "en": "Temperature of refrigerant vapor above its saturation temperature",
+        "el": "Θερμοκρασία των ατμών ψυκτικού πάνω από τη θερμοκρασία κορεσμού"
+      }
+    },
+    "supplier-contract": {
+      "en": "supplier contract",
+      "el": "σύμβαση προμηθευτή",
+      "ipa": "/səˈplaɪ.ə ˈkɒn.trækt/",
+      "def": {
+        "en": "A legal agreement between the hotel and a company that provides food, drinks, or materials.",
+        "el": "Νομική συμφωνία μεταξύ του ξενοδοχείου και εταιρείας που παρέχει τρόφιμα, ποτά ή υλικά."
+      }
+    },
+    "surveillance-system": {
+      "en": "surveillance system",
+      "el": "σύστημα παρακολούθησης",
+      "ipa": "/səˈveɪ.ləns ˈsɪs.təm/",
+      "def": {
+        "en": "The network of cameras, recorders, and monitoring equipment used to observe and record activities throughout the hotel.",
+        "el": "Το δίκτυο καμερών, καταγραφικών και εξοπλισμού επιτήρησης που χρησιμοποιείται για να παρακολουθεί και να καταγράφει τη δραστηριότητα σε όλο το ξενοδοχείο."
+      }
+    },
+    "temperature-abuse": {
+      "en": "temperature abuse",
+      "el": "θερμοκρασιακή κατάχρηση",
+      "ipa": "/ˈtɛm.prə.tʃə əˈbjuːs/",
+      "def": {
+        "en": "Exposure of food to unsafe temperature ranges",
+        "el": "Έκθεση τροφίμων σε μη ασφαλείς θερμοκρασίες"
+      }
+    },
+    "temperature-differential": {
+      "en": "temperature differential",
+      "el": "διαφορά θερμοκρασίας",
+      "ipa": "/ˈtɛm.prə.tʃə ˌdɪf.əˈrɛn.ʃəl/",
+      "def": {
+        "en": "The difference between air temperature entering and leaving the AC unit",
+        "el": "Η διαφορά μεταξύ της θερμοκρασίας αέρα που εισέρχεται και εξέρχεται από τη μονάδα AC"
+      }
+    },
+    "timeline-reconstruction": {
+      "en": "timeline reconstruction",
+      "el": "ανασύνθεση ακολουθίας γεγονότων",
+      "ipa": "/ˈtaɪm.laɪn ˌriː.kənˈstrʌk.ʃən/",
+      "def": {
+        "en": "Building a sequence of events from evidence to understand what happened and when",
+        "el": "Δημιουργία ακολουθίας γεγονότων από στοιχεία για να κατανοήσουμε τι συνέβη και πότε"
+      }
+    },
+    "transparency": {
+      "en": "transparency",
+      "el": "διαφάνεια",
+      "ipa": "/trænˈspær.ən.si/",
+      "def": {
+        "en": "Openness and honesty in communication",
+        "el": "Ανοιχτότητα και ειλικρίνεια στην επικοινωνία"
+      }
+    },
+    "upselling": {
+      "en": "upselling",
+      "el": "ανοδική πώληση",
+      "ipa": "/ˈʌpˌsɛl.ɪŋ/",
+      "def": {
+        "en": "A sales technique where staff encourage guests to upgrade to more expensive rooms or add premium services.",
+        "el": "Τεχνική πώλησης κατά την οποία το προσωπικό ενθαρρύνει τους πελάτες να αναβαθμιστούν σε ακριβότερα δωμάτια ή να προσθέσουν premium υπηρεσίες."
+      }
+    },
+    "valuables": {
+      "en": "valuables",
+      "el": "τιμαλφή",
+      "ipa": "/ˈvæl.ju.ə.bəlz/",
+      "def": {
+        "en": "Small personal items of high value, such as jewellery or cash, that guests keep with them.",
+        "el": "Μικρά προσωπικά αντικείμενα μεγάλης αξίας, όπως κοσμήματα ή μετρητά, που έχουν μαζί τους οι πελάτες."
+      }
+    },
+    "video-footage": {
+      "en": "video footage",
+      "el": "βιντεοσκοπημένο υλικό",
+      "ipa": "/ˈvɪd.i.əʊ ˈfʊt.ɪdʒ/",
+      "def": {
+        "en": "Recorded video material from security cameras that shows events that occurred at a specific time and location.",
+        "el": "Το βιντεοσκοπημένο υλικό από τις κάμερες ασφαλείας που δείχνει συμβάντα σε συγκεκριμένη ώρα και τοποθεσία."
+      }
+    },
+    "voltage-drop": {
+      "en": "voltage drop",
+      "el": "πτώση τάσης",
+      "ipa": "/ˈvəʊl.tɪdʒ ˌdrɒp/",
+      "def": {
+        "en": "Reduction in voltage over cable length",
+        "el": "Πτώση τάσης κατά μήκος του καλωδίου"
+      }
+    },
+    "wall-sleeve": {
+      "en": "wall sleeve",
+      "el": "χιτώνιο διέλευσης",
+      "ipa": "/wɔːl sliːv/",
+      "def": {
+        "en": "A short tube set in a wall so that pipes can pass through it",
+        "el": "Κοντός σωλήνας μέσα σε τοίχο από τον οποίο περνούν οι σωληνώσεις"
+      }
+    },
+    "warranty-claim": {
+      "en": "warranty claim",
+      "el": "αίτημα εγγύησης",
+      "ipa": "/ˈwɒr.ən.ti kleɪm/",
+      "def": {
+        "en": "A request for repair or replacement under the product guarantee",
+        "el": "Αίτημα για επισκευή ή αντικατάσταση σύμφωνα με την εγγύηση προϊόντος"
+      }
+    },
+    "water-damage": {
+      "en": "water damage",
+      "el": "ζημιά από νερό",
+      "ipa": "/ˈwɔː.tə ˈdæm.ɪdʒ/",
+      "def": {
+        "en": "Harm or destruction to walls, furniture or equipment caused by water leaks, flooding or high moisture.",
+        "el": "Ζημιά ή καταστροφή σε τοίχους, έπιπλα ή εξοπλισμό που προκαλείται από διαρροές νερού, πλημμύρα ή υψηλή υγρασία."
+      }
+    },
+    "winterisation": {
+      "en": "winterisation",
+      "el": "χειμερινή προετοιμασία",
+      "ipa": "/ˌwɪn.tər.aɪˈzeɪ.ʃən/",
+      "def": {
+        "en": "Preparing the hotel buildings and systems to protect them from cold weather and winter conditions.",
+        "el": "Προετοιμασία των κτιρίων και συστημάτων για να προστατευθούν από το κρύο και τις χειμερινές συνθήκες."
+      }
+    }
+  },
+  "location-targets": {
+    "hvac-walk-in-cooler-loc1": [
+      "gasket",
+      "evaporator"
+    ],
+    "hvac-walk-in-cooler-loc2": [
+      "refrigerant",
+      "service-panel"
+    ],
+    "hvac-condenser-rooftop-loc1": [
+      "condenser",
+      "refrigerant"
+    ],
+    "hvac-condenser-rooftop-loc2": [
+      "service-panel",
+      "breaker"
+    ],
+    "hvac-service-panel-loc1": [
+      "breaker",
+      "contactor",
+      "capacitor"
+    ],
+    "hvac-refrigeration-x1-loc1": [
+      "pressure-test",
+      "leak-detection-spray",
+      "brazing",
+      "nitrogen-purge",
+      "pipe-support",
+      "wall-sleeve"
+    ],
+    "hvac-refrigeration-x1-loc2": [
+      "evacuation",
+      "micron-gauge",
+      "refrigerant-charge",
+      "flare-fitting",
+      "anti-vibration-mount",
+      "f-gas-label",
+      "commissioning"
+    ],
+    "tourism-hotel-reception-loc1": [
+      "reception",
+      "check-in"
+    ],
+    "tourism-hotel-reception-loc2": [
+      "concierge",
+      "brochure"
+    ],
+    "tourism-restaurant-dining-loc1": [
+      "place-setting",
+      "cutlery"
+    ],
+    "tourism-restaurant-dining-loc2": [
+      "garnish"
+    ],
+    "tourism-kitchen-pass-loc1": [
+      "pass",
+      "garnish"
+    ],
+    "tourism-x1-loc1": [
+      "online-review",
+      "management-response",
+      "check-in-time",
+      "room-inspection",
+      "buffet-replenishment",
+      "guest-folio",
+      "posting-error",
+      "property-management-system-pms"
+    ],
+    "tourism-x1-loc2": [
+      "service-recovery",
+      "goodwill-gesture",
+      "refund",
+      "authority-level",
+      "staff-shortage",
+      "agency-cover",
+      "action-plan",
+      "root-cause"
+    ]
+  }
+}

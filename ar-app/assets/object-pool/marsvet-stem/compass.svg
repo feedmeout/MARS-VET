@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 230" width="220" height="230">
+  <!-- MARS object pool: compass (the needle swings) -->
+  <defs>
+    <linearGradient id="cp-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d27a"/><stop offset="0.5" stop-color="#c8a13a"/><stop offset="1" stop-color="#8a6a1e"/></linearGradient>
+    <radialGradient id="cp-face" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e4d4"/></radialGradient>
+  </defs>
+  <ellipse cx="110" cy="222" rx="70" ry="5" fill="#13202a" opacity="0.22"/>
+  <circle cx="110" cy="18" r="11" fill="none" stroke="#2c3740" stroke-width="9"/>
+  <circle cx="110" cy="18" r="11" fill="none" stroke="#c8a13a" stroke-width="5"/>
+  <circle cx="110" cy="120" r="94" fill="url(#cp-brass)" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="110" cy="120" r="82" fill="url(#cp-face)" stroke="#2c3740" stroke-width="2"/>
+  <path d="M139.8 47.9L137.2 54.4M165.2 64.8L160.2 69.8M182.1 90.2L175.6 92.8M188.0 120.0L174.0 120.0M182.1 149.8L175.6 147.2M165.2 175.2L160.2 170.2M139.8 192.1L137.2 185.6M110.0 198.0L110.0 184.0M80.2 192.1L82.8 185.6M54.8 175.2L59.8 170.2M37.9 149.8L44.4 147.2M32.0 120.0L46.0 120.0M37.9 90.2L44.4 92.8M54.8 64.8L59.8 69.8M80.2 47.9L82.8 54.4" stroke="#3d4a54" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M110 40L118 56H102Z" fill="#d33a2c" stroke="#2c3740" stroke-width="1.2" stroke-linejoin="round"/>
+  <g class="mv-part"><path d="M110 56L121 120H99Z" fill="#d33a2c" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/><path d="M110 184L121 120H99Z" fill="#eef2f4" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/><circle cx="110" cy="120" r="7" fill="url(#cp-brass)" stroke="#2c3740" stroke-width="1.5"/></g>
+  <path d="M48 82A74 74 0 0 1 88 48" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.7"/>
+</svg>

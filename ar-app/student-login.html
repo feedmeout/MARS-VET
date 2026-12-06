@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="marsvet-build" content="dev">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- PWA metas. Only index.html carried the tags, so installing from any
+         other page (or simply landing on one) lost the manifest, the iOS home-
+         screen icon and the browser-chrome colour. The service worker already
+         covers every page — it registers at scope '/' — so the tags were the one
+         part of the install story that was per-page and missing. -->
+    <link rel="manifest" href="manifest.json">
+    <!-- The tab icon. Without a rel="icon" link a browser falls back to
+         requesting /favicon.ico, and hosting rewrites every unmatched path to
+         index.html — so that request returned the whole application shell with
+         a 200, which the browser then failed to parse as an image. Every page
+         load fetched a document-sized "icon" and still showed a blank tab.
+         Naming the icon explicitly stops the request being made at all. The SVG
+         is listed first for browsers that take it (it scales to any tab
+         density); the PNG is the fallback for those that do not. -->
+    <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <meta name="theme-color" content="#121A24">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title data-i18n="studentTitleTab">MARS-VET - Student Login</title>
+    <link rel="stylesheet" href="icons.css">
+    <!-- Webfonts, loaded so they can NEVER block the page.
+         The webfonts used to be a CSS @import at the top of the <style> below. A CSS
+         @import is render-blocking AND script-blocking: while it is pending the
+         parser will not run any script, so a slow or unreachable
+         fonts.googleapis.com left the page stuck in readyState "loading" with
+         every control dead and no error — measured at 12s+ and still hanging,
+         with none of the page's own functions ever defined. That is not a
+         hypothetical for MARS-VET: EU schools commonly block Google Fonts
+         on GDPR grounds, and a classroom's wifi is exactly where a third-party
+         request stalls.
+         media="print" makes the browser fetch it at low priority without
+         blocking; onload promotes it to all. If it never arrives, the page is
+         fully usable in the fallback stack every rule already declares —
+         index.html has always shipped that way. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&family=Roboto+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&family=Roboto+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"></noscript>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #121A24;
+            /* --primary-text mirrors --primary for text/link use — the same
+               token app-styles.css defines. The login page ships its own palette
+               (it does not load app-styles.css), so without the declaration the
+               var was undefined: links fell back to gray and the input
+               focus border to currentColor. (Same fix as teacher-login.) */
+            --primary-text: #121A24;
+            --primary-dark: #0B1018;
+            --accent: #0D5DC1;
+            --accent-dark: #0A4596;
+            --secondary: #11657D;
+            --bg: #EDF1F5;
+            --card: #ffffff;
+            --text: #121A24;
+            --text-light: #3E4A57;
+            --error: #B3261E;
+            --success: #0E5468;
+        }
+
+        body {
+            font-family: 'Commissioner', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #121A24;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+            background-size: 28px 28px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: var(--card);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 8px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+            width: 100%;
+            max-width: 420px;
+            overflow: hidden;
+            /* Anchor for the absolutely-positioned language toggle: without
+               the anchor the toggle escaped the card and floated at the viewport
+               corner on desktop (its nearest positioned ancestor was the
+               page). Same fix as teacher-login. */
+            position: relative;
+        }
+
+        .login-header {
+            background: var(--primary);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .login-header h1 { font-size: 1.8rem; margin-bottom: 8px; }
+        .login-header p { opacity: 0.9; font-size: 0.95rem; }
+        .login-icon { font-size: 3rem; margin-bottom: 15px; }
+        .brand-wordmark{display:inline-flex !important;align-items:baseline;gap:0.22em;font-family:'Commissioner', 'Segoe UI', 'Noto Sans', sans-serif;font-weight:800;line-height:0.9;letter-spacing:0.01em;text-transform:uppercase;background:none !important;}
+        .brand-wordmark .bw-mars{color:#0B1018;-webkit-text-fill-color:#0B1018;}
+        .brand-wordmark .bw-dash{flex:none;align-self:center;width:0.3em;height:0.3em;background:#0D5DC1;border-radius:1px;}
+        .brand-wordmark .bw-vet{color:#0D5DC1;-webkit-text-fill-color:#0D5DC1;}
+        .brand-wordmark.on-dark .bw-mars{color:#F7F9FB;-webkit-text-fill-color:#F7F9FB;}
+        .brand-wordmark.on-dark .bw-vet{color:#6FA9E8;-webkit-text-fill-color:#6FA9E8;}
+
+        .login-body { padding: 30px; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1.5px solid #B6C0CA;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-text);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-dark);
+        }
+
+        .btn-primary:disabled {
+            background: #8A95A1;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-outline {
+            background: #fff;
+            border: 1.5px solid #B6C0CA;
+            color: var(--primary-text);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #0C4759;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show { display: block; }
+        .alert-error { background: #F9E7E5; color: #96201A; border: 1px solid #EDA8A2; }
+        .alert-success { background: #DEF0E5; color: #1B5E3C; border: 1px solid #A5D2B5; }
+        .alert-info { background: #E2ECF8; color: #0A4596; border: 1px solid #A9C8E8; }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: var(--text-light);
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #D0D7DE;
+        }
+
+        .divider span { padding: 0 15px; font-size: 0.85rem; }
+
+        .teacher-link {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #D0D7DE;
+        }
+
+        .teacher-link a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .student-badge {
+            display: inline-block;
+            font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif;
+            background: transparent;
+            color: #9FC3EE;
+            border: 1px solid #3B5168;
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        .toggle-link {
+            text-align: center;
+            margin-top: 15px;
+            color: var(--text-light);
+        }
+
+        .toggle-link a {
+            color: var(--primary-text);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s ease-in-out infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .guest-option {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #EDF1F5;
+            border-radius: 8px;
+        }
+
+        .guest-option p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        /* ===== Redesigned login: clear hierarchy, one primary path ===== */
+        /* Google button — recognisable, secondary to the email form. */
+        .btn-google {
+            background: #fff;
+            border: 1.5px solid #DADCE0;
+            color: #3C4043;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-google:hover { background: #F7F9FB; border-color: #C6CBD1; }
+        .btn-google .g-icon { flex: 0 0 auto; }
+
+        /* Create-account / forgot-password — tidy inline links, not big boxes. */
+        .login-links { text-align: center; margin: 16px 0 2px; font-size: 0.9rem; }
+        .login-links a { color: var(--accent); text-decoration: none; font-weight: 600; }
+        .login-links a:hover { text-decoration: underline; }
+        .login-links .sep { color: #C6CBD1; margin: 0 10px; }
+
+        /* The three edge-case entry paths collapse under one disclosure so the
+           main screen stays focused on Sign in / Google. */
+        .more-options { margin-top: 20px; border-top: 1px solid #E2E8F0; padding-top: 16px; }
+        .more-options > summary {
+            cursor: pointer; list-style: none; color: var(--text-light);
+            font-size: 0.9rem; font-weight: 600; display: flex; align-items: center;
+            gap: 8px; user-select: none;
+        }
+        .more-options > summary::-webkit-details-marker { display: none; }
+        .more-options > summary::before {
+            content: '\25B8'; color: #8A95A1; display: inline-block; transition: transform .15s;
+        }
+        .more-options[open] > summary::before { transform: rotate(90deg); }
+        .more-options-body { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+        .alt-option { background: #F4F7FA; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px; }
+        .alt-title { font-weight: 600; color: #1F2A37; font-size: 0.92rem; margin-bottom: 4px; }
+        .alt-help { font-size: 0.82rem; color: var(--text-light); margin-bottom: 10px; line-height: 1.4; }
+        .alt-form { display: flex; gap: 8px; }
+        .alt-input {
+            flex: 1 1 auto; min-width: 0; padding: 10px; border: 1.5px solid #B6C0CA;
+            border-radius: 6px; font-size: 1rem;
+        }
+        .alt-input.code-input {
+            font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .alt-btn { width: auto; flex: 0 0 auto; margin: 0; padding: 10px 16px; white-space: nowrap; }
+        .btn-ghost { background: #fff; border: 1.5px solid #B6C0CA; color: var(--text); }
+        .btn-ghost:hover { border-color: var(--primary); }
+    </style>
+    <!-- The «ΕΛ | EN» language switch, styled from the first paint. -->
+    <link rel="stylesheet" href="lang-switch.css">
+</head>
+<body>
+    <div class="login-container">
+        <!-- Language switch «ΕΛ | EN» (top-right), the same as on every
+             student page (js/lang-switch.js): both options shown, the one in
+             use marked. -->
+        <div class="mv-lang-switch" role="group" aria-label="Language"
+             style="position: absolute; top: 12px; right: 12px; z-index: 10;"><button type="button" class="mv-lang-opt" data-lang="el" lang="el" aria-label="Ελληνικά" aria-pressed="false" onclick="window.LoginI18n && window.LoginI18n.choose('el')">ΕΛ</button><button type="button" class="mv-lang-opt" data-lang="en" lang="en" aria-label="English" aria-pressed="true" onclick="window.LoginI18n && window.LoginI18n.choose('en')">EN</button></div>
+
+        <div class="login-header">
+            <h1 aria-label="MARS-VET" style="margin:0 0 8px">
+                <svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" style="width:210px;max-width:100%;height:auto;display:block;margin:0 auto">
+                    <path d="M10 30 V12 H30" fill="none" stroke="#3B82D8" stroke-width="5"/>
+                    <path d="M290 12 H310 V30" fill="none" stroke="#3B82D8" stroke-width="5"/>
+                    <path d="M310 66 V84 H290" fill="none" stroke="#3B82D8" stroke-width="5"/>
+                    <path d="M30 84 H10 V66" fill="none" stroke="#3B82D8" stroke-width="5"/>
+                    <text x="160" y="62" font-family="Commissioner, sans-serif" font-size="42" font-weight="800" letter-spacing="1" fill="#F7F9FB" text-anchor="middle">MARS<tspan fill="#6FA9E8">–VET</tspan></text>
+                </svg>
+            </h1>
+            <p data-i18n="studentTitle">Student Portal</p>
+        </div>
+
+        <div class="login-body">
+            <!-- role="alert" + aria-live so a failed sign-in is
+                 ANNOUNCED, not just coloured red. showAlert() writes into the
+                 div; without live-region semantics a screen-reader user heard
+                 nothing at all and was left thinking the button did nothing.
+                 aria-live="assertive" because an authentication failure is the
+                 one thing they need interrupting for — they cannot proceed.
+                 The element is always in the DOM (only its class changes), so
+                 the live region is registered before the first message lands,
+                 which is what makes it announce. -->
+            <div id="alert" class="alert" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+            <!-- Screen 1: Login — three entry methods only: Sign in (email),
+                 Continue with Google, and Continue as Guest. (The old
+                 class-session-code and name-only routes were removed.) -->
+            <div id="login-screen" class="screen active">
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="login-email" data-i18n="emailLabel">Email Address</label>
+                        <input type="email" id="login-email" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label for="login-password" data-i18n="passwordLabel">Password</label>
+                        <input type="password" id="login-password" data-i18n-placeholder="student.passwordPlaceholder" placeholder="Your password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="login-btn" data-i18n="signInBtn">Sign In</button>
+                </form>
+
+                <div class="divider"><span data-i18n="orDivider">or</span></div>
+
+                <button class="btn btn-google" id="google-login-btn" onclick="handleGoogleLogin()">
+                    <svg class="g-icon" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
+                        <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/>
+                        <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.02-3.7H.96v2.34A9 9 0 0 0 9 18z"/>
+                        <path fill="#FBBC05" d="M3.98 10.72a5.4 5.4 0 0 1 0-3.44V4.94H.96a9 9 0 0 0 0 8.12l3.02-2.34z"/>
+                        <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.46 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.94l3.02 2.34C4.68 5.16 6.66 3.58 9 3.58z"/>
+                    </svg>
+                    <span data-i18n="continueWithGoogle">Continue with Google</span>
+                </button>
+
+                <!-- Guest: explore with no account (no data collected). The
+                     third and final entry method, kept visible on the main
+                     screen alongside Sign in and Google. -->
+                <button class="btn btn-ghost" onclick="continueAsGuest()" data-i18n="continueAsGuest">Continue as Guest</button>
+
+                <div class="login-links">
+                    <a href="#" onclick="showScreen('register-screen')"><span data-i18n="createAccountLink">Create account</span></a>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <a href="#" onclick="showScreen('reset-screen')" data-i18n="student.forgotPassword">Forgot password?</a>
+                </div>
+
+            </div>
+
+            <!-- Screen 4: Password Reset -->
+            <div id="reset-screen" class="screen">
+                <div style="background: #D8E6ED; border-left: 4px solid var(--primary); padding: 15px; margin-bottom: 20px; border-radius: 0 8px 8px 0; font-size: 0.9rem; color: #1F4A55;" data-i18n="student.resetWelcome">
+                    Enter your email and we will send you a reset link.
+                </div>
+
+                <form onsubmit="handlePasswordReset(event)">
+                    <div class="form-group">
+                        <label for="reset-email" data-i18n="emailLabel">Email Address</label>
+                        <input type="email" id="reset-email" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="reset-btn" data-i18n="sendResetLink">Send Reset Link</button>
+                </form>
+
+                <div class="toggle-link">
+                    <p><span data-i18n="student.rememberPassword">Remember your password?</span> <a href="#" onclick="showScreen('login-screen')" data-i18n="signInLink">Sign in</a></p>
+                </div>
+            </div>
+
+            <!-- Screen 2: Register -->
+            <div id="register-screen" class="screen">
+                <form onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label for="register-name" data-i18n="fullNameLabel">Full Name</label>
+                        <input type="text" id="register-name" data-i18n-placeholder="student.fullNamePlaceholder" placeholder="Your name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-email" data-i18n="emailLabel">Email Address</label>
+                        <input type="email" id="register-email" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-password" data-i18n="passwordLabel">Password</label>
+                        <input type="password" id="register-password" data-i18n-placeholder="passwordMin" placeholder="Min. 6 characters" required minlength="6">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="register-btn" data-i18n="createAccountBtn">Create Account</button>
+                </form>
+
+                <div class="toggle-link">
+                    <p><span data-i18n="student.alreadyHaveAccount">Already have an account?</span> <a href="#" onclick="showScreen('login-screen')" data-i18n="signInLink">Sign in</a></p>
+                    <p style="margin-top: 6px;"><a href="#" onclick="showScreen('reset-screen')" data-i18n="student.forgotPassword">Forgot password?</a></p>
+                </div>
+            </div>
+
+            <!-- Screen 3: Welcome (after login) -->
+            <div id="welcome-screen" class="screen">
+                <div style="text-align: center; padding: 20px 0;">
+                    <div style="font-size: 3rem; margin-bottom: 15px;"><span class="micon micon-party-popper" aria-hidden="true"></span></div>
+                    <h2 style="margin-bottom: 10px;" data-i18n="welcomeBack">Welcome back!</h2>
+                    <p id="welcome-name" style="color: var(--text-light); margin-bottom: 20px;"></p>
+
+                    <!-- Shown to an e-mail/password account whose address is not
+                         confirmed yet. Team access needs a confirmed address
+                         (firestore.rules verifiedPerson), so the app says so here
+                         instead of leaving the student without a team. -->
+                    <div id="verify-email-note" class="alert alert-info" role="status" style="text-align: left;">
+                        <p id="verify-email-text" style="margin: 0 0 10px;"></p>
+                        <button type="button" class="btn btn-secondary" onclick="checkEmailVerified()" data-i18n="verify.check">I've confirmed my e-mail</button>
+                        <button type="button" class="btn btn-outline" style="margin-top: 8px;" onclick="resendVerification()" data-i18n="verify.resend">Send the link again</button>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="goToApp()" data-i18n="startLearning">Start Learning</button>
+
+                    <div class="toggle-link" style="margin-top: 20px;">
+                        <a href="#" onclick="handleLogout()" data-i18n="signOut">Sign out</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIRST script on the page, synchronously, before any third party.
+         With gstatic hanging rather than refusing — the ordinary school-firewall
+         behaviour — the synchronous Firebase tags below stall the parser
+         indefinitely and the page renders nothing at all. The watchdog registers a
+         timer that still fires during that stall and paints an explanation with
+         a retry. It must precede EVERY script, including a fallback written by
+         document.write, since any of them can be the one that blocks. It
+         changes no ordering and does nothing on a healthy load beyond clearing
+         its own timer. See js/boot-watchdog.js. -->
+    <script src="js/boot-watchdog.js"></script>
+    <!-- The «ΕΛ | EN» language switch (lang-switch.css draws it). -->
+    <script src="js/lang-switch.js"></script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
+    <!-- App Check (V) — loaded SYNCHRONOUSLY and BEFORE firebase-config.js so the
+         very first Firestore call on the page already carries a token. The
+         bootstrap lazy-loads the App Check SDK otherwise, which is fine for metrics but
+         leaves the first few requests unverified once enforcement is on.
+         Inert until window.APP_CHECK_SITE_KEY is set. -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-check-compat.js" integrity="sha384-iF93NE9DFYjJ/GJcb4h18LKfvMn3Ppl4GSSFZ8RFvwc7OtGGQSHQXbHEdO8Rknhj" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js" integrity="sha384-7TetnPNdXXu6qURzIEXWCwpXedGGBJSXIR5Cv0gOWTB34UD5TxPHx33PhjA6wFQ3" crossorigin="anonymous"></script>
+    <script src="firebase-config.js"></script>
+    <script src="js/error-reporting.js"></script>
+    <script src="js/login-i18n.js"></script>
+    <script src="js/session-join.js"></script>
+    <script src="js/ms-states.js"></script>
+
+    <script>
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+
+        // The sign-in SDK is served from a CDN. When that load is blocked or
+        // fails — a school firewall, a content blocker, a dropped connection —
+        // the global is simply absent, and reading `.apps` off it threw a
+        // ReferenceError right here. That killed the rest of the script:
+        // every function declared below went undefined and the page's buttons
+        // quietly did nothing, with nothing on screen to explain it. Check
+        // first, and say so.
+
+        // Shown when the CDN-served sign-in components never arrived.
+        // Deliberately self-contained — no page helpers, no i18n module, no
+        // stylesheet class — because the circumstance it exists for is the one
+        // where the rest of the page's wiring may also be missing.
+        function showConnectionUnavailable() {
+            try {
+                if (!document.body) return;
+                const el = (window.LoginI18n && typeof window.LoginI18n.getLanguage === 'function'
+                    && window.LoginI18n.getLanguage() === 'el');
+                const title = el ? 'Δεν είναι δυνατή η σύνδεση αυτή τη στιγμή'
+                                 : 'Cannot reach the sign-in service';
+                const body = el
+                    ? 'Η σελίδα δεν μπόρεσε να φορτώσει όσα χρειάζεται για τη σύνδεση. Έλεγξε τη σύνδεσή σου ή το δίκτυο του σχολείου και ανανέωσε τη σελίδα.'
+                    : 'The page could not load what it needs to sign you in. Check your connection or your school network, then refresh the page.';
+                const bar = document.createElement('div');
+                bar.setAttribute('role', 'alert');
+                // pointer-events:none — the strip is informational (no
+                // controls inside), but as a fixed top overlay it swallowed
+                // every tap beneath it. On phone widths that covered the
+                // language toggle: exactly when sign-in is down, a Greek
+                // student could not switch languages to read why.
+                bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;'
+                    + 'background:#FCF6F5;border-bottom:1px solid #F3D2CE;color:#96201A;'
+                    + 'padding:12px 16px;text-align:center;line-height:1.5;'
+                    + 'pointer-events:none;'
+                    + 'font-family:system-ui,-apple-system,sans-serif;font-size:0.9rem;';
+                const strong = document.createElement('strong');
+                strong.textContent = title;
+                const span = document.createElement('span');
+                span.textContent = ' ' + body;
+                bar.appendChild(strong);
+                bar.appendChild(span);
+                document.body.appendChild(bar);
+            } catch (e) { /* nothing further is possible here */ }
+        }
+
+        const SDK_READY = (typeof firebase !== 'undefined' && !!firebase && !!firebase.apps);
+        if (window.IS_FIREBASE_CONFIGURED && !SDK_READY) {
+            showConnectionUnavailable();
+        }
+
+        /**
+         * An offline Firestore write NEVER SETTLES.
+         *
+         * It neither resolves nor rejects: the promise settles on SERVER ACK,
+         * and offline there is no ack to wait for. `await`ing one is therefore
+         * not "slow", it is permanent, and no try/catch can see it — every line
+         * after the await simply never runs.
+         *
+         * On the login page the lines after the await include `showWelcome()`, which
+         * holds the only "Start Learning" button. Measured in Chromium against
+         * the page with nothing but the SDK boundary stubbed: with the write
+         * hung, a signed-in student sat on the sign-in form with no alert, no
+         * error and no boot-watchdog panel, indefinitely. The watchdog cannot
+         * help — it stands down once readyState leaves "loading", and the hang
+         * happens in an async callback long after load.
+         *
+         * The write is NOT dropped by the deadline. Firestore queues it locally
+         * and flushes it when the network returns, so all the deadline changes is that
+         * the UI stops waiting for an acknowledgement that may never come.
+         *
+         * 10s matches hub.html's HUB_SAVE_TIMEOUT_MS and the questionnaire's
+         * SAVE_TIMEOUT_MS, and is deliberately generous for the same reason: a
+         * slow-but-working school connection must finish first.
+         */
+        const PROFILE_WRITE_TIMEOUT_MS = 10000;
+
+        function withWriteDeadline(promise, label) {
+            let timer;
+            return Promise.race([
+                Promise.resolve(promise).finally(() => clearTimeout(timer)),
+                new Promise((resolve) => {
+                    timer = setTimeout(() => {
+                        console.warn('[student-login] ' + label + ' was not acknowledged in '
+                            + PROFILE_WRITE_TIMEOUT_MS + 'ms — continuing. Firestore will '
+                            + 'flush the queued write when the network returns.');
+                        resolve();
+                    }, PROFILE_WRITE_TIMEOUT_MS);
+                })
+            ]);
+        }
+
+        // Initialize Firebase
+        if (window.IS_FIREBASE_CONFIGURED && SDK_READY) {            if (!firebase.apps.length) {
+                firebase.initializeApp(window.FIREBASE_CONFIG);
+            }
+            window.MARSVET_initAppCheck && window.MARSVET_initAppCheck();
+            auth = firebase.auth();
+            db = firebase.firestore();
+
+            // Check auth state
+            auth.onAuthStateChanged(async (user) => {
+                if (user) {
+                    currentUser = user;
+                    // A persisted ANONYMOUS session lands here too: guests are
+                    // signed in anonymously once they use the app (app.js /
+                    // session-join.js), and LOCAL persistence carries that
+                    // session back to the login page. It has no name and no email,
+                    // so the welcome screen it used to get read "Welcome
+                    // back!" over a blank name — hiding the sign-in form from
+                    // the very visitor index.html's entry gate bounces here to
+                    // sign in. Leave the login screen up: every entry method
+                    // already handles the stale session itself (continueAsGuest
+                    // signs it out; email/Google sign-in replace it).
+                    if (user.isAnonymous) return;
+                    // Check whether the user is a student (not a teacher). Best-effort:
+                    // the await used to have no catch, so on a dead or blocked
+                    // connection the rejection killed the whole handler and a
+                    // signed-in student stayed on the login form — silently,
+                    // with a valid session. A FAILED read is ambiguous and
+                    // fails OPEN as "not a teacher", the same rule the hub and
+                    // index gates follow on the exact same read (the three gates
+                    // are unit-tested for agreement); firestore.rules
+                    // still denies every teacher-only write if the session
+                    // really is a teacher's.
+                    let teacherDoc = null;
+                    try {
+                        teacherDoc = await db.collection('teachers').doc(user.uid).get();
+                    } catch (e) { console.warn('[student-login] teacher check failed:', e); }
+                    if (teacherDoc && teacherDoc.exists && teacherDoc.data().activated) {
+                        // A teacher session must NOT hijack the student login on a
+                        // shared device. The old behaviour hard-redirected to the
+                        // hub, so opening the STUDENT url while signed in as a
+                        // teacher bounced you straight to hub.html and a student
+                        // could never sign in. Show a notice with explicit choices
+                        // and keep the student login visible instead.
+                        showTeacherNotice(user.email || '');
+                        return;
+                    }
+
+                    // A teacher removed the account (Students tab → Remove):
+                    // a tombstone in deletedStudents/{uid} means the session
+                    // must be signed out, not welcomed — and the upsert below
+                    // must not run (firestore.rules refuses it anyway while
+                    // the tombstone exists, which is what used to silently
+                    // resurrect the deleted record). Students may read only
+                    // their OWN tombstone. A network failure skips the check:
+                    // rules still block the upsert, so nothing resurrects.
+                    if (!user.isAnonymous) {
+                        try {
+                            const tomb = await db.collection('deletedStudents').doc(user.uid).get();
+                            if (tomb.exists) {
+                                await auth.signOut();
+                                currentUser = null;
+                                showScreen('login-screen');
+                                showAlert(joinI18n('auth.err.accountRemoved', 'Your account has been removed by your teacher. If the removal was a mistake, ask your teacher to restore it.'), 'error');
+                                return;
+                            }
+                        } catch (e) {
+                            console.warn('[student-login] tombstone check failed:', e);
+                        }
+                    }
+
+                    // Ensure a /students record exists for EVERY real (non-anonymous,
+                    // emailed) sign-in — not only first-time registration / Google.
+                    // handleLogin() (a RETURNING email+password student) and any
+                    // persisted session resolve here without ever writing the doc,
+                    // so a returning student was invisible in the teacher's
+                    // "Logged-in students" roster (which lists the `students`
+                    // collection). Upsert with merge so we never clobber an existing
+                    // createdAt / progress, and refresh lastSeen so recency shows.
+                    if (!user.isAnonymous && user.email) {
+                        // Claim the device for the account here too: a
+                        // persisted session can reach the app without passing
+                        // through goToApp()'s Welcome screen, and that path
+                        // must still notice a change of student.
+                        try { if (window.MARSVET_claimDeviceFor) window.MARSVET_claimDeviceFor(user); } catch (_) {}
+                        try {
+                            const payload = {
+                                email: user.email,
+                                uid: user.uid,
+                                role: 'student',
+                                lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+                            };
+                            // Only stamp a name we actually HAVE. The auth handler
+                            // fires the instant createUserWithEmailAndPassword
+                            // resolves — BEFORE the registration flow's
+                            // updateProfile({displayName}) has run — so
+                            // user.displayName is still null right after
+                            // sign-up. Writing `displayName || ''` here raced
+                            // the registration's own doc write (the upsert
+                            // does two reads first, so it usually lands LAST)
+                            // and merged '' over the real name: the teacher's
+                            // roster showed "(no name)" for a student who had
+                            // typed their name seconds earlier. With the field
+                            // omitted, merge:true leaves whichever name the
+                            // registration wrote untouched; for returning
+                            // students displayName is populated and refreshes
+                            // the doc as before.
+                            if (user.displayName) payload.name = user.displayName;
+                            // `teacherUids` must EXIST, as an empty array,
+                            // on a student nobody has claimed yet.
+                            //
+                            // The scoped /students list rule forces the hub into
+                            // two queries, and the one that finds unclaimed
+                            // students is `where('teacherUids','==',[])`. Firestore
+                            // matches an empty array there but NOT a document
+                            // missing the field — and the only writer of the
+                            // field is session-join.js's arrayUnion, which runs
+                            // when a student JOINS a class. Teachers build teams
+                            // before that happens, so without the seed the
+                            // student a teacher is trying to place is invisible to
+                            // them.
+                            //
+                            // The auth handler is the chokepoint, not the registration write:
+                            // a Google-first sign-in never passes through that
+                            // one, and the handler runs for every non-anonymous student
+                            // on every auth resolution.
+                            //
+                            // Read first, and only initialise when there is
+                            // nothing to lose. A blanket `teacherUids: []` in a
+                            // merge would CLOBBER the stamp on every sign-in and
+                            // silently un-claim every student — the roster hole
+                            // the rule exists to close, opened from the other end.
+                            let hasOwners = false;
+                            try {
+                                const existing = await db.collection('students').doc(user.uid).get();
+                                hasOwners = !!(existing.exists && Array.isArray(existing.data().teacherUids));
+                            } catch (readErr) {
+                                // Unknown state → assume there IS something to
+                                // lose. A missing seed costs one unclaimed
+                                // student until their next sign-in; a wrong
+                                // overwrite costs a teacher their roster.
+                                hasOwners = true;
+                            }
+                            if (!hasOwners) payload.teacherUids = [];
+                            await withWriteDeadline(
+                                db.collection('students').doc(user.uid).set(payload, { merge: true }),
+                                'profile seed');
+                        } catch (e) {
+                            console.warn('[student-login] ensure students doc failed:', e);
+                        }
+                    }
+
+                    // Show welcome screen — greet a brand-new account with
+                    // "Welcome!" instead of "Welcome back!". A registration or
+                    // first Google sign-in resolves here with creationTime ≈
+                    // lastSignInTime (they can differ by a few ms). Also
+                    // require the account itself to be freshly created:
+                    // restoring a persisted session does NOT advance
+                    // lastSignInTime, so without the recency gate a student
+                    // who registered once would read "Welcome!" forever.
+                    const createdMs = (user.metadata && user.metadata.creationTime)
+                        ? new Date(user.metadata.creationTime).getTime() : 0;
+                    const isNew = window.__marsvetIsNewUser === true ||
+                        !!(createdMs && user.metadata.lastSignInTime &&
+                           Math.abs(new Date(user.metadata.lastSignInTime).getTime() - createdMs) < 5000 &&
+                           (Date.now() - createdMs) < 60000);
+                    window.__marsvetIsNewUser = false;
+                    showWelcome(user.displayName || user.email, isNew);
+                }
+            });
+        } else {
+            showAlert('Firebase not configured. You can still use the app as a guest.', 'info');
+        }
+
+        // UI Functions
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            hideAlert();
+        }
+
+        // First-time vs returning greeting. The EN/EL toggle re-stamps every
+        // [data-i18n] element from its attribute, so the h2's data-i18n key
+        // must be swapped too — not just its text.
+        function showWelcome(name, isNew) {
+            const h2 = document.querySelector('#welcome-screen h2');
+            if (h2) {
+                const key = isNew ? 'welcome' : 'welcomeBack';
+                h2.setAttribute('data-i18n', key);
+                h2.textContent = joinI18n(key, isNew ? 'Welcome!' : 'Welcome back!');
+            }
+            document.getElementById('welcome-name').textContent = name || '';
+            showScreen('welcome-screen');
+            renderVerifyNote();
+        }
+
+        // ── E-mail verification ─────────────────────────────────────────
+        // Team access keys on the token's e-mail, and e-mail sign-up is open,
+        // so firestore.rules (verifiedPerson) let only a PROVED address match
+        // a team roster: Google proves it; for an e-mail/password account it
+        // is the link sent below. Accounts made before the link existed are
+        // grandfathered by the rules and never see the note.
+        function needsVerification(user) {
+            if (!user || user.isAnonymous || user.emailVerified) return false;
+            return (user.providerData || []).some((p) => p && p.providerId === 'password');
+        }
+
+        async function sendVerificationLink(user) {
+            try {
+                if (auth) auth.languageCode = (window.LoginI18n && window.LoginI18n.getLanguage()) || 'en';
+                await user.sendEmailVerification({ url: location.origin + '/student-login.html' });
+                return true;
+            } catch (e) {
+                console.warn('[student-login] verification e-mail not sent:', e);
+                return false;
+            }
+        }
+
+        function renderVerifyNote() {
+            const note = document.getElementById('verify-email-note');
+            const user = auth && auth.currentUser;
+            if (!note) return;
+            if (!needsVerification(user)) { note.classList.remove('show'); return; }
+            document.getElementById('verify-email-text').textContent = joinI18n('verify.note',
+                'Confirm your e-mail to see your team. We sent a link to {email}: open it, then come back here.')
+                .replace('{email}', user.email || '');
+            note.classList.add('show');
+        }
+
+        // The token says email_verified only once refreshed: reload the user,
+        // then mint a fresh token, so the rules see the confirmed address now
+        // rather than within the hour.
+        async function checkEmailVerified(quiet) {
+            const user = auth && auth.currentUser;
+            if (!user) return false;
+            try {
+                await user.reload();
+                const fresh = auth.currentUser;
+                if (fresh && fresh.emailVerified) {
+                    await fresh.getIdToken(true);
+                    renderVerifyNote();
+                    if (!quiet) showAlert(joinI18n('verify.done', 'E-mail confirmed. Your team can find you now.'), 'success');
+                    return true;
+                }
+                if (!quiet) showAlert(joinI18n('verify.notYet', 'Not confirmed yet. Open the link in the e-mail we sent, then try again.'), 'info');
+            } catch (e) {
+                if (!quiet) showAlert(joinI18n('verify.checkFailed', 'Could not check right now. Check your connection and try again.'), 'error');
+            }
+            return false;
+        }
+
+        async function resendVerification() {
+            const user = auth && auth.currentUser;
+            if (!user) return;
+            const ok = await sendVerificationLink(user);
+            showAlert(ok
+                ? joinI18n('verify.sent', 'We sent the link again. Check your inbox and spam folder.')
+                : joinI18n('verify.sendFailed', 'The link could not be sent just now. Wait a minute and try again.'),
+                ok ? 'info' : 'error');
+        }
+
+        // Back from the e-mail tab: check without being asked.
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState !== 'visible') return;
+            const note = document.getElementById('verify-email-note');
+            if (note && note.classList.contains('show')) checkEmailVerified(true);
+        });
+
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = 'alert show alert-' + type;
+        }
+
+        function hideAlert() {
+            document.getElementById('alert').className = 'alert';
+        }
+
+        // A teacher is signed in on the browser. Instead of hijacking the
+        // student login (the old code force-redirected to the hub), show a
+        // dismissible notice: a student on a shared device can sign the teacher
+        // out and log in, and the teacher can still reach their hub.
+        function showTeacherNotice(email) {
+            const alertEl = document.getElementById('alert');
+            if (!alertEl) return;
+            const safeEmail = String(email || '').replace(/[<>&"']/g, '');
+            alertEl.className = 'alert show alert-info';
+            alertEl.innerHTML = joinI18n('studentLogin.teacherNotice', "You're signed in as a teacher") +
+                (safeEmail ? ' (' + safeEmail + ')' : '') +
+                '. <a href="teacher-login.html" style="font-weight:600;color:#0A4596;">' +
+                joinI18n('studentLogin.goToHub', 'Go to your hub') + '</a>' +
+                ' &middot; <a href="#" id="teacher-signout-link" style="font-weight:600;color:#0A4596;">' +
+                joinI18n('studentLogin.signOutToStudent', 'Sign out to use the student app') + '</a>';
+            const link = document.getElementById('teacher-signout-link');
+            if (link) link.onclick = async function (e) {
+                e.preventDefault();
+                try { if (auth) await auth.signOut(); } catch (_) {}
+                location.reload();
+            };
+        }
+
+        // Resolve an i18n key from window.LoginI18n if loaded, otherwise
+        // fall back to a hardcoded English default. Lets us show localized
+        // status / error text without coupling session-join.js to the
+        // i18n module.
+        function joinI18n(key, fallback) {
+            const lang = (window.LoginI18n && window.LoginI18n.getLanguage()) || 'en';
+            const entry = window.LoginI18n && window.LoginI18n.map && window.LoginI18n.map[key];
+            return (entry && entry[lang]) || fallback;
+        }
+
+        // (handleJoinSession was removed: the class-session-code entry path
+        // no longer exists on the login page — its #join-code-input/#join-code-btn
+        // markup is gone, so the handler was dead code referencing missing
+        // DOM nodes.)
+
+        function setLoading(btnId, loading) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            btn.disabled = loading;
+            if (loading) {
+                const wait = joinI18n('student.pleaseWait', 'Please wait…');
+                btn.innerHTML = '<span class="spinner"></span>' + wait;
+            } else {
+                // The default labels mirror the data-i18n keys on each
+                // button. We restore the LIVE i18n string so a Sign-In
+                // button under EL reads "Σύνδεση" again after a failed
+                // login attempt, not "Sign In".
+                const i18nKeys = {
+                    'login-btn': 'signInBtn',
+                    'register-btn': 'createAccountBtn',
+                    'reset-btn': 'sendResetLink',
+                };
+                const fallbacks = {
+                    'login-btn': 'Sign In',
+                    'register-btn': 'Create Account',
+                    'reset-btn': 'Send Reset Link'
+                };
+                const key = i18nKeys[btnId];
+                btn.textContent = key
+                    ? joinI18n(key, fallbacks[btnId])
+                    : (fallbacks[btnId] || 'Submit');
+            }
+        }
+
+        // Handle Password Reset
+        async function handlePasswordReset(event) {
+            event.preventDefault();
+            if (!auth) {
+                showAlert('Firebase not configured. Please contact your teacher.', 'error');
+                return;
+            }
+
+            const email = document.getElementById('reset-email').value.trim();
+
+            setLoading('reset-btn', true);
+
+            try {
+                await auth.sendPasswordResetEmail(email);
+                showAlert(joinI18n('auth.resetEmailSent', 'Password reset email sent! Check your inbox.'), 'success');
+                setTimeout(() => {
+                    showScreen('login-screen');
+                }, 3000);
+            } catch (error) {
+                console.error('Reset error:', error);
+                showAlert(authErrorMessage(error.code, 'auth.err.resetGeneric', 'Failed to send reset email.'), 'error');
+            } finally {
+                setLoading('reset-btn', false);
+            }
+        }
+
+        // Handle Login
+        async function handleLogin(event) {
+            event.preventDefault();
+            if (!auth) {
+                showAlert('Firebase not configured. Continue as guest instead.', 'error');
+                return;
+            }
+
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            setLoading('login-btn', true);
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                // Auth state change will handle the rest
+            } catch (error) {
+                console.error('Login error:', error);
+                showAlert(authErrorMessage(error.code, 'student.auth.err.generic', 'Login failed. Please try again.'), 'error');
+            } finally {
+                setLoading('login-btn', false);
+            }
+        }
+
+        // Map a Firebase auth error code to a translated message via the
+        // i18n table. Falls back to the English default if i18n isn't
+        // loaded or the code isn't in the map. Keeps the hardcoded
+        // English strings out of the call sites and lets login-i18n.js
+        // be the single source of truth.
+        function authErrorMessage(code, genericKey, genericEn) {
+            const codeMap = {
+                'auth/user-not-found':           'auth.err.userNotFound',
+                'auth/wrong-password':           'auth.err.wrongPassword',
+                'auth/invalid-email':            'auth.err.invalidEmail',
+                'auth/too-many-requests':        'student.auth.err.tooManyRequests',
+                'auth/email-already-in-use':     'auth.err.emailExists',
+                'auth/weak-password':            'auth.err.weakPassword',
+                'auth/invalid-credential':       'auth.err.invalidCredential',
+                'auth/network-request-failed':   'student.auth.err.network',
+            };
+            const fallbackEn = {
+                'auth/user-not-found':           'No account found with the email you entered.',
+                'auth/wrong-password':           'Incorrect password.',
+                'auth/invalid-email':            'Invalid email address.',
+                'auth/too-many-requests':        'Too many attempts. Try again later.',
+                'auth/email-already-in-use':     'An account with the email you entered already exists.',
+                'auth/weak-password':            'Password should be at least 6 characters.',
+                'auth/invalid-credential':       'Invalid email or password.',
+                'auth/network-request-failed':   'Network error. Check your connection.',
+            };
+            const key = codeMap[code] || genericKey;
+            const en = fallbackEn[code] || genericEn;
+            return joinI18n(key, en);
+        }
+
+        // Handle Registration
+        async function handleRegister(event) {
+            event.preventDefault();
+            if (!auth) {
+                showAlert('Firebase not configured. Continue as guest instead.', 'error');
+                return;
+            }
+
+            const name = document.getElementById('register-name').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const password = document.getElementById('register-password').value;
+
+            // Minimum sanity checks before hitting Firebase: a real-looking
+            // name (the roster and leaderboard display it) and an email with
+            // an actual domain + TLD. The browser's type=email alone lets
+            // single-letter throwaways through.
+            // Enforce what the message says: at least 3 LETTERS (not just 3
+            // characters with 2 adjacent letters — 'Jo!' passed, 'Α. Π.' failed).
+            if ((name.match(/\p{L}/gu) || []).length < 3) {
+                showAlert(joinI18n('auth.err.nameTooShort', 'Please enter your real full name (at least 3 letters) — your teacher uses it to find you.'), 'error');
+                return;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email)) {
+                showAlert(joinI18n('auth.err.emailShape', 'That email address does not look complete. Use a real address like name@school.gr.'), 'error');
+                return;
+            }
+            if (password.length < 6) {
+                showAlert(joinI18n('auth.err.passwordShort', 'The password needs at least 6 characters.'), 'error');
+                return;
+            }
+
+            setLoading('register-btn', true);
+
+            try {
+                const result = await auth.createUserWithEmailAndPassword(email, password);
+                await result.user.updateProfile({ displayName: name });
+
+                // Save student info. MERGE, not overwrite: the auth-state
+                // handler races the write (it fires the moment the account is
+                // created) and may already have seeded `teacherUids: []` — the
+                // field the teacher roster's unclaimed-students query matches
+                // on. A plain set() here wiped that seed whenever the registration write
+                // landed second, leaving the brand-new student invisible in
+                // "Logged-in students" until their next sign-in.
+                await withWriteDeadline(db.collection('students').doc(result.user.uid).set({
+                    name: name,
+                    email: email,
+                    uid: result.user.uid,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    role: 'student'
+                }, { merge: true }), 'registration profile');
+
+                // Prove the address: team access keys on it, and anyone can
+                // sign up with a classmate's. Best effort: a failure here is
+                // offered again on the welcome screen.
+                await sendVerificationLink(result.user);
+
+                currentUser = result.user;
+                window.__marsvetIsNewUser = true;
+                showWelcome(name, true);
+            } catch (error) {
+                console.error('Register error:', error);
+                // "Email already registered" is a dead end on the sign-up screen
+                // (no way back to a password they forgot). Carry the email over to
+                // Sign in, where the "Forgot password?" link lives, and tell them.
+                if (error.code === 'auth/email-already-in-use') {
+                    const loginEmail = document.getElementById('login-email');
+                    const resetEmail = document.getElementById('reset-email');
+                    if (loginEmail) loginEmail.value = email;
+                    if (resetEmail) resetEmail.value = email;
+                    showScreen('login-screen');
+                    showAlert(joinI18n('auth.err.emailExistsHint',
+                        'The email you entered is already registered. Sign in below — or tap “Forgot password?” if you don’t remember it.'), 'error');
+                } else {
+                    showAlert(authErrorMessage(error.code, 'auth.err.registerGeneric', 'Failed to create account.'), 'error');
+                }
+            } finally {
+                setLoading('register-btn', false);
+            }
+        }
+
+        // Handle Google Login
+        async function handleGoogleLogin() {
+            if (!auth) {
+                showAlert('Firebase not configured. Continue as guest instead.', 'error');
+                return;
+            }
+
+            // Set once we've shown the "account removed" message, so the outer
+            // catch doesn't overwrite it with a generic Google error. The
+            // onAuthStateChanged listener ALSO checks the tombstone and may
+            // sign us out first — in that case our own tombstone read below
+            // runs unauthenticated and throws; we treat that as "removal
+            // already handled" instead of a login failure.
+            let removedHandled = false;
+
+            // The button had no busy state. signInWithPopup can take a
+            // second to put a window on screen, and a student who sees nothing
+            // happen taps again; Firebase answers the second tap with
+            // auth/cancelled-popup-request. The login page already swallows that
+            // code, so the visible result was simply nothing at all, twice.
+            const gBtn = document.getElementById('google-login-btn');
+            const gLabel = gBtn ? gBtn.innerHTML : null;
+            if (gBtn) {
+                gBtn.disabled = true;
+                gBtn.setAttribute('aria-busy', 'true');
+                gBtn.textContent = joinI18n('auth.googleBusy', 'Opening Google…');
+            }
+
+            try {
+                const provider = new firebase.auth.GoogleAuthProvider();
+                const result = await auth.signInWithPopup(provider);
+                if (result.additionalUserInfo && result.additionalUserInfo.isNewUser) {
+                    window.__marsvetIsNewUser = true;
+                }
+
+                // Block teachers from signing in here
+                const teacherDoc = await db.collection('teachers').doc(result.user.uid).get();
+                if (teacherDoc.exists && teacherDoc.data().activated) {
+                    await auth.signOut();
+                    showAlert(joinI18n('auth.err.teacherForStudent', 'Your Google account is registered as a teacher. Please use the Teacher Login.'), 'error');
+                    return;
+                }
+
+                // Block teacher-removed accounts (see the onAuthStateChanged
+                // tombstone check) — without the check the upsert below is denied
+                // by rules and surfaces as a confusing generic Google error.
+                let removed = false;
+                try {
+                    const tomb = await db.collection('deletedStudents').doc(result.user.uid).get();
+                    removed = tomb.exists;
+                } catch (readErr) {
+                    // The concurrent listener may have already signed the
+                    // removed account out, making the read unauthenticated →
+                    // denied. If we're no longer signed in, it was removed.
+                    if (!auth.currentUser) removed = true; else throw readErr;
+                }
+                if (removed) {
+                    removedHandled = true;
+                    try { if (auth.currentUser) await auth.signOut(); } catch (_) {}
+                    showAlert(joinI18n('auth.err.accountRemoved', 'Your account has been removed by your teacher. If the removal was a mistake, ask your teacher to restore it.'), 'error');
+                    return;
+                }
+
+                // Save/update student info (merge so re-logins don't overwrite
+                // progress). Same rule as the auth-state upsert: never merge an
+                // EMPTY name over one that exists — omit the field instead, so
+                // a rare Google account without a display name cannot blank a
+                // name some other write already stored.
+                const gPayload = {
+                    email: result.user.email,
+                    uid: result.user.uid,
+                    role: 'student',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                if (result.user.displayName) gPayload.name = result.user.displayName;
+                await withWriteDeadline(
+                    db.collection('students').doc(result.user.uid).set(gPayload, { merge: true }),
+                    'Google sign-in profile');
+
+                // Auth state change will handle the rest
+            } catch (error) {
+                console.error('Google login error:', error);
+                if (!removedHandled &&
+                    error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
+                    const messages = {
+                        'auth/popup-blocked': joinI18n('auth.err.popupBlocked', 'Popup blocked by browser. Please allow popups and retry.'),
+                        'auth/account-exists-with-different-credential': joinI18n('auth.err.accountExistsDiffCred', 'An account with the same email already exists with a different sign-in method.')
+                    };
+                    showAlert(messages[error.code] || joinI18n('auth.err.googleGeneric', 'Google login failed.'), 'error');
+                }
+            } finally {
+                // Always released. The success path navigates away, so
+                // restoring a button that is about to be replaced costs
+                // nothing; leaving it disabled on the failure path would
+                // strand a student who just needs to allow popups and retry.
+                if (gBtn) {
+                    gBtn.disabled = false;
+                    gBtn.removeAttribute('aria-busy');
+                    if (gLabel !== null) gBtn.innerHTML = gLabel;
+                }
+            }
+        }
+
+        // (handleAnonymousName was removed: the anonymous+name entry path no
+        // longer exists on the login page — its #anon-name-input/#anon-name-btn
+        // markup is gone, so the handler was dead code referencing missing
+        // DOM nodes. Guests use continueAsGuest below.)
+
+        // Continue as guest
+        async function continueAsGuest() {
+            // Clear any lingering account first, so "guest" is a true fresh
+            // identity and not the previous occupant (teacher/student) still
+            // signed in on a shared device — otherwise the app would auto-place
+            // and log analytics under the wrong UID.
+            try { if (auth) await auth.signOut(); } catch (_) {}
+            // Same reason as handleLogout: the previous occupant's device-local
+            // team/pseudonym/progress must not follow them into the guest
+            // session. Must run BEFORE the two flags below — sweeping after
+            // would clear the entry flags just written and dead-end the guest.
+            try { if (window.MARSVET_clearStudentState) window.MARSVET_clearStudentState(); } catch (_) {}
+            sessionStorage.setItem('isGuest', 'true');
+            sessionStorage.setItem('marsvet-entered', '1');
+            // clearStudentState sweeps localStorage; Firestore's IndexedDB
+            // cache is a different store and kept the previous occupant's team
+            // drafts. Safe here because continueAsGuest() navigates away: the clear
+            // terminates Firestore, so nothing may use it afterwards.
+            try { await window.MARSVET_clearFirestoreCache(); } catch (_) {}
+            // Replace, not push. Signing in is a door, not a stop on a
+            // journey: with a push, one press of the device Back button from
+            // inside the app dropped the student onto the login page's "Welcome
+            // back! / Start Learning Experience" re-entry screen, mid lesson.
+            // Changing account is what the app's Me panel is for.
+            window.location.replace('index.html');
+        }
+
+        // Go to app
+        function goToApp() {
+            if (currentUser) {
+                // Shared classroom device: if the last student to use the
+                // browser was a DIFFERENT account, clear their device-local
+                // team, S### pseudonym, completed weeks and drafts before the
+                // app boots. Without the claim the next student inherits them and
+                // their work is filed under the wrong participant.
+                try { if (window.MARSVET_claimDeviceFor) window.MARSVET_claimDeviceFor(currentUser); } catch (_) {}
+            }
+            // The app identifies the student from firebase.auth().currentUser
+            // and the marsvet-* localStorage state; only the entry flag is
+            // handed over here.
+            sessionStorage.setItem('marsvet-entered', '1');
+            window.location.replace('index.html');   // see continueAsGuest
+        }
+
+        // Logout
+        async function handleLogout() {
+            if (auth) {
+                await auth.signOut();
+            }
+            currentUser = null;
+            // Shared classroom device: drop the student's device-local team,
+            // S### pseudonym, completed weeks and drafts on the way out.
+            try { if (window.MARSVET_clearStudentState) window.MARSVET_clearStudentState(); } catch (_) {}
+            // And Firestore's IndexedDB cache, which the sweep above does
+            // not reach and which holds the drafts the student just typed.
+            //
+            // handleLogout() used to end at showScreen('login-screen'), staying on the
+            // page — and that is precisely why the cache could not be cleared
+            // here: clearPersistence() requires terminating Firestore, after
+            // which the next login on a live page would have no database.
+            // Reloading gets the same visible outcome (the login screen) with
+            // genuinely fresh state, which is what a shared tablet needs.
+            try { await window.MARSVET_clearFirestoreCache(); } catch (_) {}
+            window.location.reload();
+        }
+    </script>
+</body>
+</html>

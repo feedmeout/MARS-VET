@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150" width="220" height="150">
+  <!-- MARS object pool: ancient oil lamp (its flame flickers) -->
+  <defs>
+    <linearGradient id="ol-clay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e09a6a"/><stop offset="1" stop-color="#a8552c"/></linearGradient>
+    <radialGradient id="ol-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd23d" stop-opacity="0.7"/><stop offset="0.45" stop-color="#ffd23d" stop-opacity="0.25"/><stop offset="1" stop-color="#ffd23d" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="104" cy="142" rx="84" ry="6" fill="#13202a" opacity="0.22"/>
+  <path d="M44 100 Q8 86 22 60 Q32 46 52 62" stroke="#2c3740" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 100 Q8 86 22 60 Q32 46 52 62" stroke="#c97a4a" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 132 Q28 98 60 86 H150 L188 94 Q198 102 188 110 L150 118 Q120 138 70 136 Z" fill="url(#ol-clay)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="98" cy="90" rx="46" ry="10" fill="#e8a878" stroke="#2c3740" stroke-width="2"/><ellipse cx="98" cy="90" rx="8" ry="3.4" fill="#4a2a1a"/>
+  <circle cx="186" cy="98" r="4.5" fill="#4a2a1a"/>
+  <g class="mv-part"><circle cx="188" cy="62" r="34" fill="url(#ol-glow)"/><path d="M188 96 C174 82 177 62 188 40 C199 62 202 82 188 96 Z" fill="#ffb31a" stroke="#e07b1a" stroke-width="2"/><path d="M188 92 C182 84 183 72 188 62 C193 72 194 84 188 92 Z" fill="#fff3a6"/></g>
+</svg>

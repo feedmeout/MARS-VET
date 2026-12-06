@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 260" width="160" height="260">
+  <!-- MARS object pool: spring with a weight (it stretches) -->
+  <rect x="28" y="6" width="104" height="13" rx="3" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>
+  <g class="mv-part"><path d="M80 18V30L62 43L98 56L62 69L98 82L62 95L98 108L62 121L98 134L62 147L98 160L62 173L98 186L80 196V196" stroke="#2c3740" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 18V30L62 43L98 56L62 69L98 82L62 95L98 108L62 121L98 134L62 147L98 160L62 173L98 186L80 196V196" stroke="#aeb8bf" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="56" y="196" width="48" height="50" rx="6" fill="#c8a13a" stroke="#2c3740" stroke-width="2"/><rect x="62" y="202" width="8" height="38" rx="4" fill="#ffffff" opacity="0.4"/></g>
+</svg>

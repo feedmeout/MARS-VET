@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <!-- MARS object pool: soldering iron in its stand (smoke rises from the tip) -->
+  <defs>
+    <linearGradient id="si-shaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="si-grip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8fd6"/><stop offset="1" stop-color="#2a5a94"/></linearGradient>
+    <linearGradient id="si-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#59656e"/><stop offset="1" stop-color="#2c3740"/></linearGradient>
+  </defs>
+  <ellipse cx="150" cy="192" rx="100" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="56" y="172" width="188" height="16" rx="6" fill="url(#si-base)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="180" y="160" width="48" height="14" rx="3" fill="#f2c84b" stroke="#2c3740" stroke-width="1.8"/>
+  <path d="M186 164H222M186 169H222" stroke="#d9a92a" stroke-width="1.5"/>
+<path d="M174 112V172" stroke="#2c3740" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M174 112V172" stroke="#8c979e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="rotate(-22 150 120)"><path d="M30 122C14 124 8 140 6 158" stroke="#2c3740" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 122C14 124 8 140 6 158" stroke="#2c3740" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="111" width="94" height="22" rx="9" fill="url(#si-grip)" stroke="#2c3740" stroke-width="2"/><path d="M44 113V131M54 113V131M64 113V131M74 113V131M84 113V131M94 113V131M104 113V131" stroke="#2a5a94" stroke-width="2.5"/><rect x="120" y="113" width="14" height="18" rx="3" fill="#8c979e" stroke="#2c3740" stroke-width="1.8"/><rect x="132" y="118" width="96" height="8" fill="url(#si-shaft)" stroke="#2c3740" stroke-width="1.5"/><path d="M228 117L254 121.5V122.5L228 127Z" fill="#c8a13a" stroke="#2c3740" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="150" cy="122" rx="4" ry="8.0" fill="none" stroke="#8c979e" stroke-width="2.5"/><ellipse cx="159" cy="122" rx="4" ry="10.0" fill="none" stroke="#8c979e" stroke-width="2.5"/><ellipse cx="168" cy="122" rx="4" ry="12.0" fill="none" stroke="#8c979e" stroke-width="2.5"/><ellipse cx="177" cy="122" rx="4" ry="13.9" fill="none" stroke="#8c979e" stroke-width="2.5"/><ellipse cx="186" cy="122" rx="4" ry="15.9" fill="none" stroke="#8c979e" stroke-width="2.5"/><ellipse cx="195" cy="122" rx="4" ry="17.9" fill="none" stroke="#8c979e" stroke-width="2.5"/><ellipse cx="204" cy="122" rx="4" ry="19.9" fill="none" stroke="#8c979e" stroke-width="2.5"/></g>
+</svg>

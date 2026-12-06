@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 220" width="280" height="220">
+  <!-- MARS object pool: volcano model (smoke rises) -->
+  <defs>
+    <linearGradient id="vc-rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6a46"/><stop offset="1" stop-color="#5c3b28"/></linearGradient>
+  </defs>
+  <rect x="8" y="196" width="264" height="16" rx="4" fill="#b07a45" stroke="#2c3740" stroke-width="2"/>
+  <path d="M30 198L112 62H168L250 198Z" fill="url(#vc-rock)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="140" cy="62" rx="28" ry="7" fill="#3a2618"/>
+  <path d="M124 64C120 90 128 110 118 140M150 64C156 96 150 120 162 150M138 66C138 84 142 96 138 112" stroke="#ff7a1a" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M124 64C120 90 128 110 118 140M150 64C156 96 150 120 162 150" stroke="#ffd23d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>

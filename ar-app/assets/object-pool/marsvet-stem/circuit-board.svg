@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 184" width="260" height="184">
+  <!-- MARS object pool: circuit board (the light blinks) -->
+  <defs>
+    <linearGradient id="cb-board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9a5f"/><stop offset="1" stop-color="#21744a"/></linearGradient>
+    <radialGradient id="cb-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff3b2f" stop-opacity="0.85"/><stop offset="0.45" stop-color="#ff3b2f" stop-opacity="0.3"/><stop offset="1" stop-color="#ff3b2f" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="10" y="12" width="240" height="160" rx="10" fill="url(#cb-board)" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="26" cy="28" r="6" fill="#d8c27a" stroke="#9c8a4a" stroke-width="1.5"/>  <circle cx="234" cy="28" r="6" fill="#d8c27a" stroke="#9c8a4a" stroke-width="1.5"/>  <circle cx="26" cy="156" r="6" fill="#d8c27a" stroke="#9c8a4a" stroke-width="1.5"/>  <circle cx="234" cy="156" r="6" fill="#d8c27a" stroke="#9c8a4a" stroke-width="1.5"/>
+  <path d="M40 150H90V118M110 150V128H150M200 150H170V112M40 40H72V70M200 40V74H160M228 96H176M60 96H80M120 40V58" stroke="#8fe0b0" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.75"/>
+  <rect x="92" y="22" width="8" height="8" fill="#e5d27a" stroke="#8a7a33" stroke-width="1"/><rect x="104" y="22" width="8" height="8" fill="#e5d27a" stroke="#8a7a33" stroke-width="1"/><rect x="116" y="22" width="8" height="8" fill="#e5d27a" stroke="#8a7a33" stroke-width="1"/><rect x="128" y="22" width="8" height="8" fill="#e5d27a" stroke="#8a7a33" stroke-width="1"/><rect x="140" y="22" width="8" height="8" fill="#e5d27a" stroke="#8a7a33" stroke-width="1"/><rect x="152" y="22" width="8" height="8" fill="#e5d27a" stroke="#8a7a33" stroke-width="1"/><rect x="164" y="22" width="8" height="8" fill="#e5d27a" stroke="#8a7a33" stroke-width="1"/><rect x="176" y="22" width="8" height="8" fill="#e5d27a" stroke="#8a7a33" stroke-width="1"/>
+  <rect x="96" y="66" width="4" height="7" fill="#c9d1d6"/><rect x="96" y="117" width="4" height="7" fill="#c9d1d6"/><rect x="105" y="66" width="4" height="7" fill="#c9d1d6"/><rect x="105" y="117" width="4" height="7" fill="#c9d1d6"/><rect x="114" y="66" width="4" height="7" fill="#c9d1d6"/><rect x="114" y="117" width="4" height="7" fill="#c9d1d6"/><rect x="123" y="66" width="4" height="7" fill="#c9d1d6"/><rect x="123" y="117" width="4" height="7" fill="#c9d1d6"/><rect x="132" y="66" width="4" height="7" fill="#c9d1d6"/><rect x="132" y="117" width="4" height="7" fill="#c9d1d6"/><rect x="141" y="66" width="4" height="7" fill="#c9d1d6"/><rect x="141" y="117" width="4" height="7" fill="#c9d1d6"/>
+  <rect x="90" y="72" width="66" height="46" rx="3" fill="#262d33" stroke="#2c3740" stroke-width="2"/>
+  <circle cx="98" cy="80" r="3" fill="#59656e"/>
+  <rect x="34" y="104" width="30" height="20" rx="2" fill="#262d33" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="176" y="120" width="40" height="28" rx="2" fill="#2c3740" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="2" y="70" width="26" height="30" rx="3" fill="#c9d1d6" stroke="#2c3740" stroke-width="2"/>
+  <circle cx="214" cy="56" r="7" fill="#7a1d16"/>
+  <g class="mv-part"><circle cx="214" cy="56" r="26" fill="url(#cb-glow)"/><circle cx="214" cy="56" r="7" fill="#ff3b2f" stroke="#7a1410" stroke-width="1.5"/><circle cx="212" cy="54" r="2.4" fill="#ffd2cc"/></g>
+</svg>

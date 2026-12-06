@@ -1,0 +1,99 @@
+/**
+ * Shared Playwright fixtures.
+ *
+ * App Check debug-token injection
+ * --------------------------------
+ * reCAPTCHA v3 (the App Check provider — see docs/APPCHECK.md) cannot produce a
+ * valid token in headless CI or on localhost. Once an operator sets a site key
+ * in `ar-app/firebase-config.js` AND turns on Firestore App Check enforcement
+ * on the `ar-vet` project, every request from the e2e job would be rejected —
+ * the smoke tests load the real Firebase SDK against the live project.
+ *
+ * To keep e2e green under enforcement, we inject an App Check **debug token**
+ * (registered once via Console → App Check → Manage debug tokens) into every
+ * page BEFORE the app's own scripts run. `firebase-config.js` reads
+ * `window.APP_CHECK_DEBUG_TOKEN` and forwards it to
+ * `self.FIREBASE_APPCHECK_DEBUG_TOKEN` before `appCheck().activate()`.
+ *
+ * INERT BY DEFAULT: when `APP_CHECK_DEBUG_TOKEN` is unset (today, and on any
+ * PR without the CI secret), the fixture does nothing and pages behave exactly
+ * as before. It only activates once the operator wires the secret — matching
+ * the "off by default" App Check rollout.
+ *
+ * Specs import `{ test, expect }` from fixtures.mjs instead of
+ * `@playwright/test` so the fixture applies everywhere automatically.
+ */
+import { test as base, expect } from '@playwright/test';
+
+const APP_CHECK_DEBUG_TOKEN = process.env.APP_CHECK_DEBUG_TOKEN || '';
+
+// PX sandbox rig (tests/px-rig.mjs, `npm run test:px`): a spec that sets
+// `test.use({ pxEmulator: true })` has its pages opted into the local
+// emulators, on the ports `firebase emulators:exec` exported to the test process.
+// No other spec is touched, and nothing happens unless PX_EMULATOR=1.
+// firebase-config.js honours the opt-in only on 127.0.0.1 or localhost, and
+// always as project demo-ar-vet-px.
+const hostPort = (v, fallback) => Number(String(v || '').split(':').pop()) || fallback;
+const PX_EMULATOR = process.env.PX_EMULATOR === '1'
+    ? {
+        fsPort: hostPort(process.env.FIRESTORE_EMULATOR_HOST, 8080),
+        authPort: hostPort(process.env.FIREBASE_AUTH_EMULATOR_HOST, 9099),
+    }
+    : null;
+
+/**
+ * A context a spec opens itself, run as if the camera safety switch were off
+ * (see prepareContext): the local-test flag js/camera-ar-config.js honours on
+ * loopback hosts only, so the live host is never affected.
+ */
+export async function cameraSwitchOff(context) {
+    await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = false; });
+}
+
+/**
+ * The per-context setup every spec's `context` gets. Exported for a spec that
+ * opens a second context itself (a student device beside the teacher's, say),
+ * so that context starts exactly like the fixture's.
+ */
+export async function prepareContext(context, { pxEmulator = false, cameraSwitch = 'off' } = {}) {
+    // The camera AR mode ships switched on (27 November 2026, for the pilots):
+    // a student in an AR class sees each station through the camera, with the
+    // screen view as its fallback. The specs written for the screen view keep
+    // testing the screen view: their pages run as if the switch were off (the
+    // local-test flag js/camera-ar-config.js honours on loopback hosts only).
+    // `test.use({ cameraSwitch: 'shipped' })` runs the app as it ships. The
+    // camera mode's own specs launch their own browsers with a fake camera.
+    if (cameraSwitch === 'off') await cameraSwitchOff(context);
+    if (APP_CHECK_DEBUG_TOKEN) {
+        // addInitScript runs before any page script on every page/iframe in
+        // the context, so the token is in place before firebase-config.js.
+        await context.addInitScript((token) => {
+            window.APP_CHECK_DEBUG_TOKEN = token;
+            self.FIREBASE_APPCHECK_DEBUG_TOKEN = token;
+        }, APP_CHECK_DEBUG_TOKEN);
+    }
+    // The student login gate on index.html bounces direct visitors to
+    // student-login.html once auth resolves without a real account (or
+    // after its 4s timeout) — by design for students, but it tears down
+    // any spec that drives the app shell directly (the navigation
+    // destroys the page context mid-test). Enter the way a login flow
+    // does: pre-set the session marker the gate checks. No spec asserts
+    // the gate itself.
+    await context.addInitScript(() => {
+        try { sessionStorage.setItem('marsvet-entered', '1'); } catch (e) {}
+    });
+    if (pxEmulator && PX_EMULATOR) {
+        await context.addInitScript((ports) => { window.MARSVET_USE_EMULATOR = ports; }, PX_EMULATOR);
+    }
+}
+
+export const test = base.extend({
+    pxEmulator: [false, { option: true }],
+    cameraSwitch: ['off', { option: true }],
+    context: async ({ context, pxEmulator, cameraSwitch }, use) => {
+        await prepareContext(context, { pxEmulator, cameraSwitch });
+        await use(context);
+    },
+});
+
+export { expect };

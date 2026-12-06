@@ -1,0 +1,63 @@
+/*
+ * The language switch of the student pages: «ΕΛ | EN» (js/lang-switch.js).
+ * Both options shown, the one in use marked (aria-pressed="true"), each
+ * option at least 44 px high and wide. A stylesheet, so the switch is drawn
+ * from the first paint on every page, before any script runs.
+ */
+.mv-lang-switch {
+    display: inline-flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #B6C0CA;
+    border-radius: 8px;
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(11, 16, 24, 0.07);
+    vertical-align: middle;
+    flex: 0 0 auto;
+}
+.mv-lang-opt {
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #121A24;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.mv-lang-opt + .mv-lang-opt { border-left: 1px solid #B6C0CA; }
+.mv-lang-opt:hover { background: #EDF1F5; }
+.mv-lang-opt[aria-pressed="true"] { background: #121A24; color: #fff; cursor: default; }
+.mv-lang-opt:focus-visible { outline: 2px solid #0D5DC1; outline-offset: -4px; }
+
+/* On a dark header (the station banner, the AR page): chalk on ink. */
+.ar-header .mv-lang-switch,
+.mv-lang-switch.mv-lang-switch--dark {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(247, 249, 251, 0.5);
+    box-shadow: none;
+}
+.ar-header .mv-lang-opt,
+.mv-lang-switch--dark .mv-lang-opt { color: #F7F9FB; }
+.ar-header .mv-lang-opt + .mv-lang-opt,
+.mv-lang-switch--dark .mv-lang-opt + .mv-lang-opt { border-left-color: rgba(247, 249, 251, 0.5); }
+.ar-header .mv-lang-opt:hover,
+.mv-lang-switch--dark .mv-lang-opt:hover { background: rgba(255, 255, 255, 0.18); }
+.ar-header .mv-lang-opt[aria-pressed="true"],
+.mv-lang-switch--dark .mv-lang-opt[aria-pressed="true"] { background: #F7F9FB; color: #121A24; }
+.ar-header .mv-lang-opt:focus-visible,
+.mv-lang-switch--dark .mv-lang-opt:focus-visible { outline-color: #8FB3D9; }

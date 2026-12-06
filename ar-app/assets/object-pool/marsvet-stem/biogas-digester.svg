@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220" width="240" height="220">
+  <!-- MARS object pool: biogas digester (gas rises from the vent) -->
+  <defs>
+    <linearGradient id="bg-tank" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5cc46f"/><stop offset="1" stop-color="#2c8a45"/></linearGradient>
+    <linearGradient id="bg-dome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7bd48b"/><stop offset="1" stop-color="#3fae5a"/></linearGradient>
+  </defs>
+  <ellipse cx="120" cy="210" rx="104" ry="6" fill="#13202a" opacity="0.22"/>
+<path d="M150 62V30H190V70" stroke="#2c3740" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 62V30H190V70" stroke="#8c979e" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="182" y="66" width="16" height="12" rx="3" fill="#d33a2c" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="40" y="110" width="160" height="96" rx="6" fill="url(#bg-tank)" stroke="#2c3740" stroke-width="2.5"/>
+  <path d="M40 112Q40 50 120 50Q200 50 200 112Z" fill="url(#bg-dome)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="112" y="34" width="16" height="22" fill="#8c979e" stroke="#2c3740" stroke-width="2"/>
+  <rect x="108" y="30" width="24" height="8" rx="3" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>
+  <path d="M40 150H200M40 178H200" stroke="#1f6f3a" stroke-width="2" opacity="0.6"/>
+  <path d="M10 196L40 170" stroke="#2c3740" stroke-width="12" stroke-linecap="round"/><path d="M10 196L40 170" stroke="#8a5a2e" stroke-width="8" stroke-linecap="round"/>
+  <path d="M58 74Q76 60 100 58" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.6"/>
+</svg>

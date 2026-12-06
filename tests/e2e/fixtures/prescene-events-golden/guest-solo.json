@@ -1,0 +1,39 @@
+{
+  "case": "guest-solo",
+  "scenario": "hvac-refrigeration-01",
+  "steps": [
+    {
+      "step": "arrive at station 1",
+      "log": [
+        {
+          "kind": "call",
+          "fn": "CASES.trackExclusiveInfoViewed",
+          "depth": 0,
+          "args": [
+            "narrator",
+            0,
+            "exclusive_narrator"
+          ]
+        }
+      ],
+      "state": {
+        "screen": "ar-screen",
+        "location": 0,
+        "language": "en",
+        "share": "absent",
+        "teamShares": null
+      }
+    },
+    {
+      "step": "tap the first word",
+      "log": [],
+      "state": {
+        "screen": "ar-screen",
+        "location": 0,
+        "language": "en",
+        "share": "absent",
+        "teamShares": null
+      }
+    }
+  ]
+}

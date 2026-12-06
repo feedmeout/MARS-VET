@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Room-status whiteboard — VIP sea-view availability (neutral target)</title>
+  <defs>
+    <linearGradient id="rs-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#d0dce4"/>
+      <stop offset="1" stop-color="#8890a0"/>
+    </linearGradient>
+    <linearGradient id="rs-board" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#fefefe"/>
+      <stop offset="1" stop-color="#e4e8ec"/>
+    </linearGradient>
+    <linearGradient id="rs-frame" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#8a8a8a"/>
+      <stop offset="1" stop-color="#4a4a4a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Wall -->
+  <rect width="1200" height="800" fill="url(#rs-wall)"/>
+  <!-- Subtle wainscot -->
+  <rect y="720" width="1200" height="80" fill="#6a7280"/>
+  <line x1="0" y1="720" x2="1200" y2="720" stroke="#3a4048" stroke-width="2"/>
+
+  <!-- Whiteboard frame -->
+  <g transform="translate(80,60)">
+    <rect width="1040" height="640" fill="url(#rs-frame)"/>
+    <rect x="8" y="8" width="1024" height="624" fill="url(#rs-board)" stroke="#2a2d30" stroke-width="1.5"/>
+    <!-- Marker tray -->
+    <rect x="0" y="640" width="1040" height="16" fill="#5a5a5a"/>
+    <rect x="120" y="642" width="40" height="12" fill="#c03020"/>
+    <rect x="180" y="642" width="40" height="12" fill="#2a6fca"/>
+    <rect x="240" y="642" width="40" height="12" fill="#40a040"/>
+    <rect x="300" y="642" width="40" height="12" fill="#d89020"/>
+    <!-- Eraser -->
+    <rect x="900" y="640" width="70" height="16" fill="#1a1d20"/>
+    <rect x="900" y="640" width="70" height="6" fill="#a6c0d0"/>
+  </g>
+
+  <!-- Title banner -->
+  <g transform="translate(120,84)">
+    <rect width="960" height="44" fill="#1a3050"/>
+    <text x="480" y="30" font-family="Georgia,serif" font-size="20" fill="#fff" text-anchor="middle" font-weight="bold">ROOM STATUS BOARD — NIGHT SHIFT</text>
+  </g>
+
+  <!-- Legend (top-left, below title) -->
+  <g transform="translate(140,150)">
+    <rect width="280" height="42" fill="#f0f4f8" stroke="#5a6a80" stroke-width="1"/>
+    <g>
+      <rect x="8" y="10" width="22" height="22" fill="#40a040"/>
+      <text x="36" y="26" font-family="sans-serif" font-size="10" fill="#222">FREE</text>
+      <rect x="80" y="10" width="22" height="22" fill="#c03020"/>
+      <text x="108" y="26" font-family="sans-serif" font-size="10" fill="#222">OCCUPIED</text>
+      <rect x="170" y="10" width="22" height="22" fill="#ffcf3a" stroke="#6a4a00" stroke-width="1"/>
+      <text x="198" y="26" font-family="sans-serif" font-size="10" fill="#222">BLOCKED</text>
+    </g>
+  </g>
+
+  <!-- "Sea view / Garden view" indicators (mini icons) -->
+  <g transform="translate(460,150)">
+    <rect width="240" height="42" fill="#f0f4f8" stroke="#5a6a80" stroke-width="1"/>
+    <!-- Sea wave icon -->
+    <path d="M12 24 Q22 16 32 24 T 52 24" stroke="#2a6fca" stroke-width="2.5" fill="none"/>
+    <text x="60" y="28" font-family="sans-serif" font-size="10" fill="#222">= sea view</text>
+    <!-- VIP star -->
+    <polygon points="150,12 156,26 170,26 158,34 162,48 150,40 138,48 142,34 130,26 144,26" fill="#ffcf3a" stroke="#6a4a00" stroke-width="0.8"/>
+    <text x="180" y="28" font-family="sans-serif" font-size="10" fill="#222">= VIP</text>
+  </g>
+
+  <!-- VIP special-request flag (upper-right) -->
+  <g transform="translate(860,140)">
+    <!-- Flagpole -->
+    <line x1="10" y1="0" x2="10" y2="80" stroke="#5a4030" stroke-width="3"/>
+    <!-- Flag -->
+    <polygon points="10,4 150,4 130,24 150,44 10,44" fill="#c03020" stroke="#6a1818" stroke-width="1.5"/>
+    <text x="74" y="28" font-family="sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">VIP — SEA</text>
+    <!-- Note card -->
+    <g transform="translate(22,52)">
+      <rect width="130" height="40" fill="#fff060" stroke="#6a5018" stroke-width="1" transform="rotate(-3)"/>
+      <g transform="rotate(-3)" font-family="sans-serif" font-size="8" fill="#2a2010">
+        <text x="6" y="12" font-weight="bold">Harrington booking:</text>
+        <text x="6" y="22">• king bed • sea view</text>
+        <text x="6" y="32">• welcome amenity</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- FLOOR 5 section label -->
+  <g transform="translate(140,206)">
+    <text x="0" y="14" font-family="sans-serif" font-size="14" fill="#1a3050" font-weight="bold">FLOOR 5 — SEA SIDE</text>
+    <line x1="0" y1="22" x2="600" y2="22" stroke="#1a3050" stroke-width="1.5"/>
+  </g>
+
+  <!-- Floor 5 row of rooms (8 rooms: 501-508) -->
+  <g transform="translate(140,240)" font-family="sans-serif">
+    <!-- Room 501 occupied -->
+    <rect width="104" height="80" fill="#c03020" stroke="#6a1818" stroke-width="1.5"/>
+    <text x="52" y="30" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">501</text>
+    <text x="52" y="50" font-size="9" fill="#fff" text-anchor="middle">OCCUPIED</text>
+    <path d="M20 62 Q30 56 40 62 T 60 62" stroke="#fff" stroke-width="2" fill="none"/>
+    <text x="84" y="74" font-size="8" fill="#fff" text-anchor="middle">Kline</text>
+    <!-- Room 502 occupied -->
+    <g transform="translate(118,0)">
+      <rect width="104" height="80" fill="#c03020" stroke="#6a1818" stroke-width="1.5"/>
+      <text x="52" y="30" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">502</text>
+      <text x="52" y="50" font-size="9" fill="#fff" text-anchor="middle">OCCUPIED</text>
+    </g>
+    <!-- Room 503 VIP blocked -->
+    <g transform="translate(236,0)">
+      <rect width="104" height="80" fill="#ffcf3a" stroke="#6a4a00" stroke-width="1.5"/>
+      <text x="52" y="30" font-size="14" fill="#2a1808" text-anchor="middle" font-weight="bold">503</text>
+      <text x="52" y="50" font-size="9" fill="#2a1808" text-anchor="middle">VIP BLOCKED</text>
+      <polygon points="12,68 16,76 24,76 18,80 20,88 12,84 4,88 6,80 0,76 8,76" fill="#c03020"/>
+      <path d="M62 62 Q72 56 82 62 T 102 62" stroke="#2a6fca" stroke-width="2" fill="none"/>
+    </g>
+    <!-- Room 504 free -->
+    <g transform="translate(354,0)">
+      <rect width="104" height="80" fill="#40a040" stroke="#1a4018" stroke-width="1.5"/>
+      <text x="52" y="30" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">504</text>
+      <text x="52" y="50" font-size="9" fill="#fff" text-anchor="middle">FREE</text>
+      <text x="52" y="66" font-size="8" fill="#f0f8d0" text-anchor="middle">garden side</text>
+    </g>
+    <!-- Room 505 free -->
+    <g transform="translate(472,0)">
+      <rect width="104" height="80" fill="#40a040" stroke="#1a4018" stroke-width="1.5"/>
+      <text x="52" y="30" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">505</text>
+      <text x="52" y="50" font-size="9" fill="#fff" text-anchor="middle">FREE</text>
+      <text x="52" y="66" font-size="8" fill="#f0f8d0" text-anchor="middle">garden side</text>
+    </g>
+    <!-- Room 506 occupied -->
+    <g transform="translate(590,0)">
+      <rect width="104" height="80" fill="#c03020" stroke="#6a1818" stroke-width="1.5"/>
+      <text x="52" y="30" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">506</text>
+      <text x="52" y="50" font-size="9" fill="#fff" text-anchor="middle">OCCUPIED</text>
+      <text x="52" y="66" font-size="8" fill="#f0f8d0" text-anchor="middle">Rossi</text>
+    </g>
+    <!-- Room 507 VIP BLOCKED - sea view - the PROBLEM room (target of vip_room_blocked) -->
+    <g transform="translate(708,0)">
+      <rect width="104" height="80" fill="#ffcf3a" stroke="#6a4a00" stroke-width="2"/>
+      <text x="52" y="24" font-size="14" fill="#2a1808" text-anchor="middle" font-weight="bold">507</text>
+      <text x="52" y="40" font-size="9" fill="#2a1808" text-anchor="middle" font-weight="bold">BLOCKED</text>
+      <text x="52" y="52" font-size="8" fill="#6a1818" text-anchor="middle" font-weight="bold">tour group</text>
+      <!-- Sea + star icons -->
+      <polygon points="12,64 16,72 24,72 18,76 20,84 12,80 4,84 6,76 0,72 8,72" fill="#c03020"/>
+      <path d="M62 68 Q72 62 82 68 T 102 68" stroke="#2a6fca" stroke-width="2" fill="none"/>
+    </g>
+    <!-- Room 508 occupied -->
+    <g transform="translate(826,0)">
+      <rect width="104" height="80" fill="#c03020" stroke="#6a1818" stroke-width="1.5"/>
+      <text x="52" y="30" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">508</text>
+      <text x="52" y="50" font-size="9" fill="#fff" text-anchor="middle">OCCUPIED</text>
+      <text x="52" y="66" font-size="8" fill="#f0f8d0" text-anchor="middle">Singh</text>
+    </g>
+  </g>
+
+  <!-- (red "MATCHES BUT BLOCKED" arrow removed — the overlay now draws the alert as live AR) -->
+
+  <!-- FLOOR 4 section label -->
+  <g transform="translate(140,390)">
+    <text x="0" y="14" font-family="sans-serif" font-size="14" fill="#5a6a80" font-weight="bold">FLOOR 4 — CITY SIDE ONLY</text>
+    <line x1="0" y1="22" x2="600" y2="22" stroke="#5a6a80" stroke-width="1.5"/>
+  </g>
+
+  <!-- Floor 4 row of rooms -->
+  <g transform="translate(140,426)" font-family="sans-serif">
+    <!-- 401 occupied -->
+    <rect width="104" height="80" fill="#c03020" stroke="#6a1818" stroke-width="1.5"/>
+    <text x="52" y="30" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">401</text>
+    <text x="52" y="50" font-size="9" fill="#fff" text-anchor="middle">OCCUPIED</text>
+    <!-- 402 free -->
+    <g transform="translate(118,0)">
+      <rect width="104" height="80" fill="#40a040" stroke="#1a4018" stroke-width="1.5"/>
+      <text x="52" y="30" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">402</text>
+      <text x="52" y="50" font-size="9" fill="#fff" text-anchor="middle">FREE</text>
+      <text x="52" y="66" font-size="8" fill="#f0f8d0" text-anchor="middle">std twin</text>
+    </g>
+    <!-- 403 free -->
+    <g transform="translate(236,0)">
+      <rect width="104" height="80" fill="#40a040" stroke="#1a4018" stroke-width="1.5"/>
+      <text x="52" y="30" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">403</text>
+      <text x="52" y="50" font-size="9" fill="#fff" text-anchor="middle">FREE</text>
+      <text x="52" y="66" font-size="8" fill="#f0f8d0" text-anchor="middle">std king</text>
+    </g>
+    <!-- 404 occupied -->
+    <g transform="translate(354,0)">
+      <rect width="104" height="80" fill="#c03020" stroke="#6a1818" stroke-width="1.5"/>
+      <text x="52" y="30" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">404</text>
+      <text x="52" y="50" font-size="9" fill="#fff" text-anchor="middle">OCCUPIED</text>
+    </g>
+    <!-- 405 occupied -->
+    <g transform="translate(472,0)">
+      <rect width="104" height="80" fill="#c03020" stroke="#6a1818" stroke-width="1.5"/>
+      <text x="52" y="30" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">405</text>
+      <text x="52" y="50" font-size="9" fill="#fff" text-anchor="middle">OCCUPIED</text>
+    </g>
+    <!-- 406 occupied -->
+    <g transform="translate(590,0)">
+      <rect width="104" height="80" fill="#c03020" stroke="#6a1818" stroke-width="1.5"/>
+      <text x="52" y="30" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">406</text>
+      <text x="52" y="50" font-size="9" fill="#fff" text-anchor="middle">OCCUPIED</text>
+    </g>
+    <!-- 407 free -->
+    <g transform="translate(708,0)">
+      <rect width="104" height="80" fill="#40a040" stroke="#1a4018" stroke-width="1.5"/>
+      <text x="52" y="30" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">407</text>
+      <text x="52" y="50" font-size="9" fill="#fff" text-anchor="middle">FREE</text>
+      <text x="52" y="66" font-size="8" fill="#f0f8d0" text-anchor="middle">std twin</text>
+    </g>
+    <!-- 408 occupied -->
+    <g transform="translate(826,0)">
+      <rect width="104" height="80" fill="#c03020" stroke="#6a1818" stroke-width="1.5"/>
+      <text x="52" y="30" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">408</text>
+      <text x="52" y="50" font-size="9" fill="#fff" text-anchor="middle">OCCUPIED</text>
+    </g>
+  </g>
+
+  <!-- Lower-floor trade-off note (bottom) -->
+  <g transform="translate(440,596)">
+    <rect width="320" height="56" fill="#fff0e0" stroke="#d89020" stroke-width="2.5"/>
+    <text x="160" y="20" font-family="sans-serif" font-size="12" fill="#6a3010" text-anchor="middle" font-weight="bold">⚠ FLOOR 4 TRADE-OFF</text>
+    <text x="160" y="36" font-family="sans-serif" font-size="10" fill="#4a2808" text-anchor="middle">no sea-view inventory — cannot meet</text>
+    <text x="160" y="50" font-family="sans-serif" font-size="10" fill="#4a2808" text-anchor="middle">VIP booking without compensation</text>
+  </g>
+
+  <!-- Occupancy summary bar (bottom left) -->
+  <g transform="translate(140,596)">
+    <rect width="280" height="56" fill="#e0e8f0" stroke="#2a6fca" stroke-width="1.5"/>
+    <text x="140" y="18" font-family="sans-serif" font-size="11" fill="#1a3050" text-anchor="middle" font-weight="bold">NIGHT OCCUPANCY — 23:15</text>
+    <g font-family="sans-serif" font-size="10" fill="#2a2d30">
+      <text x="14" y="36">Floor 5: 6/8</text>
+      <text x="14" y="50">Floor 4: 5/8</text>
+      <text x="140" y="36">VIP-ready: 1</text>
+      <text x="140" y="50" fill="#c03020" font-weight="bold">Available VIP: 0</text>
+    </g>
+  </g>
+
+  <!-- Corkboard marker overlays (sticky notes) -->
+  <g transform="translate(820,596)">
+    <rect width="260" height="56" fill="#fefec0" stroke="#8a7020" stroke-width="1" transform="rotate(-2)"/>
+    <g transform="rotate(-2)" font-family="sans-serif" fill="#2a2010">
+      <text x="12" y="18" font-size="11" font-weight="bold">Night manager action:</text>
+      <text x="12" y="34" font-size="9">unblock 507 with GM override, or</text>
+      <text x="12" y="48" font-size="9">upgrade 504 + sea-view comp.</text>
+    </g>
+  </g>
+</svg>

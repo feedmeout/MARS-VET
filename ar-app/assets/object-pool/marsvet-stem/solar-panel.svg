@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 220" width="280" height="220">
+  <!-- MARS object pool: solar panel (it glints) -->
+  <ellipse cx="150" cy="212" rx="100" ry="6" fill="#13202a" opacity="0.22"/>
+  <path d="M90 140L80 208M210 128L224 208" stroke="#59656e" stroke-width="8" stroke-linecap="round"/>
+  <path d="M30 40L250 20L270 130L50 150Z" fill="#1f4f8a" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M85 35L105 145" stroke="#4f7fb8" stroke-width="2"/><path d="M140 30L160 140" stroke="#4f7fb8" stroke-width="2"/><path d="M195 25L215 135" stroke="#4f7fb8" stroke-width="2"/><path d="M31.3 76.3L256.6 56.3" stroke="#4f7fb8" stroke-width="2"/><path d="M32.6 112.6L263.2 92.6" stroke="#4f7fb8" stroke-width="2"/>
+  <g class="mv-part"><path d="M120 34L150 140M140 32L170 138" stroke="#ffffff" stroke-width="6" opacity="0.5" stroke-linecap="round"/><path d="M204 48L204 72M192 60L216 60" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/></g>
+</svg>

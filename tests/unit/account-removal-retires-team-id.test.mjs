@@ -1,0 +1,126 @@
+/**
+ * Removing a student account from the Students tab freed their team seat
+ * without retiring the team's T###.
+ *
+ * MCAllStudents.remove (hub.html) strips the departing student from every
+ * team's roster and members[] with its own writes, apart from
+ * TeamManager.stripMemberFromTeamCloud, which retires the id whenever it
+ * frees a seat (team-id-retired-on-delete.test.mjs, case 11). The account
+ * path relied on the captainId it leaves behind: deleting the emptied team
+ * later still saw a captain and retired the id then. A later change that
+ * cleared the captaincy here too would have let the census mint the
+ * departed device's T### onto a new group while its events, sessions and
+ * drafts still carry it. So the account path now retires the id of every
+ * team whose seat it freed, after the strip and best effort; a team that
+ * only had the student on its roster (never joined) is left reclaimable, as
+ * the strip leaves it.
+ *
+ * Fails against the unmodified tree: 2 of 2 (the old path never called
+ * retireTeamId, so both cases saw no retire).
+ *
+ * Run via:  cd tests && npm run test:unit
+ */
+
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = resolve(here, '..', '..');
+const HUB = readFileSync(resolve(repo, 'ar-app/hub.html'), 'utf8');
+
+/** The remove() method of window.MCAllStudents, brace-matched, strings and comments aware. */
+function liftRemove() {
+    const sig = 'async remove(docId, email) {';
+    const at = HUB.indexOf(sig);
+    assert.notEqual(at, -1, 'MCAllStudents.remove must still exist');
+    let depth = 0, i = at + sig.length - 1, inStr = null, inLine = false, inBlock = false;
+    for (; i < HUB.length; i++) {
+        const c = HUB[i], n = HUB[i + 1];
+        if (inLine) { if (c === '\n') inLine = false; continue; }
+        if (inBlock) { if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
+        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
+        if (c === '/' && n === '/') { inLine = true; i++; continue; }
+        if (c === '/' && n === '*') { inBlock = true; i++; continue; }
+        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
+        if (c === '{') depth++;
+        else if (c === '}') { depth--; if (depth === 0) break; }
+    }
+    assert.equal(depth, 0, 'remove() braces did not balance');
+    return HUB.slice(at, i + 1);
+}
+
+/** A Firestore stand-in holding `teams` docs, recording updates. */
+function fakeDb(teams) {
+    const updates = [];
+    const docRef = (col, id) => ({
+        id,
+        update: async (u) => { updates.push({ col, id, u }); },
+    });
+    const snapOf = (col, rows) => ({ docs: rows.map(([id, data]) => ({ id, data: () => data, ref: docRef(col, id) })) });
+    const db = {
+        batch: () => ({ set() {}, delete() {}, commit: async () => {} }),
+        collection: (col) => ({
+            doc: (id) => docRef(col, id),
+            get: async () => snapOf(col, col === 'teams' ? Object.entries(teams) : []),
+            where: (field, op, value) => ({
+                get: async () => snapOf(col, col === 'teams'
+                    ? Object.entries(teams).filter(([, t]) => op === 'array-contains' && (t[field] || []).includes(value))
+                    : []),
+            }),
+        }),
+    };
+    return { db, updates };
+}
+
+function run(teams, retireTeamId) {
+    const { db, updates } = fakeDb(teams);
+    const alerts = [];
+    const retired = [];
+    const PseudonymisedIds = {
+        retireTeamId: async (id) => { retired.push(id); if (retireTeamId) return retireTeamId(id); return true; },
+    };
+    // The hub reads teams through TeamManager._ownedTeamDocs now: a teacher
+    // may list only their own teams and legacy ones (firestore.rules).
+    const TeamManager = {
+        _ownedTeamDocs: async (dbArg) => (await dbArg.collection('teams').get()).docs
+            .filter((d) => ['teacher1', 'teacher'].includes((d.data() || {}).createdBy)),
+    };
+    const window = { PseudonymisedIds, TeamManager };
+    const firebase = {
+        firestore: { FieldValue: { serverTimestamp: () => 'ts', arrayRemove: (v) => ({ arrayRemove: v }) } },
+        auth: () => ({ currentUser: { uid: 'teacher1' } }),
+    };
+    // eslint-disable-next-line no-new-func
+    const make = new Function('window', 'PseudonymisedIds', 'firebase', 'mvConfirm', 'mvAlert', 'hubT', 'console', 'TeamManager',
+        `return ({ _db() { return this.db; }, _students: [], ${liftRemove()} });`);
+    const obj = make(window, PseudonymisedIds, firebase, async () => true, (m) => alerts.push(m), (_k, fb) => fb,
+        { warn() {}, log() {}, error() {} }, TeamManager);
+    obj.db = db;
+    return { obj, retired, alerts, updates };
+}
+
+test('a seat the removal frees retires that team\'s id; a roster-only team stays reclaimable', async () => {
+    const teams = {
+        T004: { createdBy: 'teacher1', roster: ['ann@example.org'], members: [{ id: 'uid-ann', email: 'ann@example.org' }], captainId: 'uid-ann', maxSize: 4 },
+        T005: { createdBy: 'teacher1', roster: ['ann@example.org'], members: [] },
+        T006: { createdBy: 'teacher1', roster: ['bob@example.org'], members: [{ id: 'uid-bob', email: 'bob@example.org' }] },
+    };
+    const r = run(teams);
+    await r.obj.remove('uid-ann', 'Ann@Example.org');
+    assert.deepEqual(r.retired, ['T004'], 'only the team whose seat was freed is retired');
+    assert.ok(r.updates.some((x) => x.id === 'T004' && Array.isArray(x.u.members) && x.u.members.length === 0),
+        'the seat is freed as before');
+    assert.deepEqual(r.alerts, []);
+});
+
+test('a retire that fails neither throws nor alerts: the seat is still freed', async () => {
+    const teams = { T004: { createdBy: 'teacher1', roster: [], members: [{ id: 'uid-ann', email: 'ann@example.org' }] } };
+    const r = run(teams, async () => { throw new Error('offline'); });
+    await r.obj.remove('uid-ann', 'ann@example.org');
+    assert.deepEqual(r.retired, ['T004']);
+    assert.deepEqual(r.alerts, []);
+    assert.ok(r.updates.some((x) => x.id === 'T004' && Array.isArray(x.u.members)));
+});

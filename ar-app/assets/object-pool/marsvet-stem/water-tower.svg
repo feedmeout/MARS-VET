@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300">
+  <!-- MARS object pool: water tower (still) -->
+  <defs>
+    <linearGradient id="wt2-tank" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fb6e6"/><stop offset="1" stop-color="#3d78b5"/></linearGradient>
+    <linearGradient id="wt2-leg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+  </defs>
+  <ellipse cx="100" cy="294" rx="86" ry="6" fill="#13202a" opacity="0.22"/>
+<path d="M50 150L36 290M150 150L164 290M86 150L82 290M114 150L118 290" stroke="#2c3740" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 150L36 290M150 150L164 290M86 150L82 290M114 150L118 290" stroke="#8c979e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 200L118 250M158 200L82 250M38 250L114 200M162 250L86 200" stroke="#aeb8bf" stroke-width="3"/>
+  <path d="M28 72Q100 22 172 72Z" fill="#2a5a94" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="28" y="70" width="144" height="84" rx="8" fill="url(#wt2-tank)" stroke="#2c3740" stroke-width="2.5"/>
+  <path d="M28 100H172M28 126H172" stroke="#2a5a94" stroke-width="2" opacity="0.6"/>
+  <path d="M40 80V146" stroke="#ffffff" stroke-width="6" opacity="0.4" stroke-linecap="round"/>
+  <path d="M150 154V288M162 154V288" stroke="#59656e" stroke-width="2.5"/>
+  <path d="M150 166H162" stroke="#59656e" stroke-width="2.5"/><path d="M150 180H162" stroke="#59656e" stroke-width="2.5"/><path d="M150 194H162" stroke="#59656e" stroke-width="2.5"/><path d="M150 208H162" stroke="#59656e" stroke-width="2.5"/><path d="M150 222H162" stroke="#59656e" stroke-width="2.5"/><path d="M150 236H162" stroke="#59656e" stroke-width="2.5"/><path d="M150 250H162" stroke="#59656e" stroke-width="2.5"/><path d="M150 264H162" stroke="#59656e" stroke-width="2.5"/><path d="M150 278H162" stroke="#59656e" stroke-width="2.5"/>
+  <circle cx="100" cy="36" r="5" fill="#d33a2c" stroke="#2c3740" stroke-width="1.5"/><path d="M100 41V48" stroke="#2c3740" stroke-width="2"/>
+</svg>

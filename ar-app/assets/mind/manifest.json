@@ -1,0 +1,460 @@
+{
+  "compiler": "mind-ar@1.2.5",
+  "render": {
+    "width": 1200,
+    "height": 800,
+    "background": "#ffffff"
+  },
+  "targets": {
+    "hvac-refrigeration-01_condenser_unit": {
+      "scenarioId": "hvac-refrigeration-01",
+      "locationId": "condenser_unit",
+      "locationIndex": 1,
+      "art": "images/scenes/hvac-refrigeration-01_condenser_unit_target.svg",
+      "artSha256": "8791709b0cdffafc46282b9f32b99e7edfbac4d56cedb162e48bec9303a9497b",
+      "mind": "assets/mind/hvac-refrigeration-01_condenser_unit.mind",
+      "mindSha256": "b6c8c12ced6e027ab91cd2baa5d6f5ab45d824d005dc71b194e65fdefceb444d",
+      "bytes": 342492,
+      "features": {
+        "fullScale": 190,
+        "allScales": 1205,
+        "tracking": 38
+      }
+    },
+    "hvac-refrigeration-01_walk_in_cooler": {
+      "scenarioId": "hvac-refrigeration-01",
+      "locationId": "walk_in_cooler",
+      "locationIndex": 0,
+      "art": "images/scenes/hvac-refrigeration-01_walk_in_cooler_target.svg",
+      "artSha256": "f30edc8bd126b692fe00fbb2359df9eafc210c97a13b8dafb2cc164ee7dd49d1",
+      "mind": "assets/mind/hvac-refrigeration-01_walk_in_cooler.mind",
+      "mindSha256": "480fd67e49737100c03618192d794702335e1e8859de8c5dcaaf9768c932832a",
+      "bytes": 419484,
+      "features": {
+        "fullScale": 245,
+        "allScales": 1631,
+        "tracking": 68
+      }
+    },
+    "hvac-refrigeration-02_compressor_unit": {
+      "scenarioId": "hvac-refrigeration-02",
+      "locationId": "compressor_unit",
+      "locationIndex": 1,
+      "art": "images/scenes/hvac-refrigeration-02_compressor_unit_target.svg",
+      "artSha256": "20ce195eb481ed0a8aee75226b9149de733a3244d83a7b58bce6194268424bc1",
+      "mind": "assets/mind/hvac-refrigeration-02_compressor_unit.mind",
+      "mindSha256": "4aaef0794432a25decb355c3f07d938e60bd8c5ce3df785ff181ab38b69e0cc6",
+      "bytes": 338034,
+      "features": {
+        "fullScale": 170,
+        "allScales": 1189,
+        "tracking": 45
+      }
+    },
+    "hvac-refrigeration-02_freezer_interior": {
+      "scenarioId": "hvac-refrigeration-02",
+      "locationId": "freezer_interior",
+      "locationIndex": 0,
+      "art": "images/scenes/hvac-refrigeration-02_freezer_interior_target.svg",
+      "artSha256": "b9e19e100389fd2ca0be1fe1b484bed384faad39ff0017c1dbba77c220b11c61",
+      "mind": "assets/mind/hvac-refrigeration-02_freezer_interior.mind",
+      "mindSha256": "65b7b6ba5eaf17a0465b8faa973a92c330eab23998c1540cb1268fff20c5ca48",
+      "bytes": 335328,
+      "features": {
+        "fullScale": 185,
+        "allScales": 1171,
+        "tracking": 40
+      }
+    },
+    "hvac-refrigeration-03_customer_view": {
+      "scenarioId": "hvac-refrigeration-03",
+      "locationId": "customer_view",
+      "locationIndex": 1,
+      "art": "images/scenes/hvac-refrigeration-03_customer_view_target.svg",
+      "artSha256": "096173bbc90f63abe9156c7354ea77d435377ccbd822917697106590904b717b",
+      "mind": "assets/mind/hvac-refrigeration-03_customer_view.mind",
+      "mindSha256": "2da5579a8db8ff3fece6af86ca23998f5d214a0ae649f5f1e99f38f1e9ea06d4",
+      "bytes": 448262,
+      "features": {
+        "fullScale": 255,
+        "allScales": 1798,
+        "tracking": 58
+      }
+    },
+    "hvac-refrigeration-03_technician_view": {
+      "scenarioId": "hvac-refrigeration-03",
+      "locationId": "technician_view",
+      "locationIndex": 0,
+      "art": "images/scenes/hvac-refrigeration-03_technician_view_target.svg",
+      "artSha256": "5cd1cea847502879f4801f2c9a70c94eb8d1ec9e8debf159d88d5ffa86f97143",
+      "mind": "assets/mind/hvac-refrigeration-03_technician_view.mind",
+      "mindSha256": "8173c80596486d5ab097d9ca65aa63b765bb21dec66e51742a0ac9cc25c3c6fe",
+      "bytes": 466881,
+      "features": {
+        "fullScale": 294,
+        "allScales": 1883,
+        "tracking": 57
+      }
+    },
+    "hvac-refrigeration-04_indoor_units_area": {
+      "scenarioId": "hvac-refrigeration-04",
+      "locationId": "indoor_units_area",
+      "locationIndex": 1,
+      "art": "images/scenes/hvac-refrigeration-04_indoor_units_area_target.svg",
+      "artSha256": "18f0e7ac3a5d69c8095c18356c2a2cde603547504c2508535c9efc51b982be26",
+      "mind": "assets/mind/hvac-refrigeration-04_indoor_units_area.mind",
+      "mindSha256": "c66c7f675bca142962419958a8840397a33e6aef94a975d943efb5fb028aaab4",
+      "bytes": 348674,
+      "features": {
+        "fullScale": 241,
+        "allScales": 1248,
+        "tracking": 55
+      }
+    },
+    "hvac-refrigeration-04_outdoor_unit_area": {
+      "scenarioId": "hvac-refrigeration-04",
+      "locationId": "outdoor_unit_area",
+      "locationIndex": 0,
+      "art": "images/scenes/hvac-refrigeration-04_outdoor_unit_area_target.svg",
+      "artSha256": "8c815ba3ee1548850e60c3eeb5be6a222a4b7d72aaab088c70a253f5d25ae11f",
+      "mind": "assets/mind/hvac-refrigeration-04_outdoor_unit_area.mind",
+      "mindSha256": "6eee1baf434dd303164919b9909fa5b3c87a7e9b984376c0cacc6c089cfbca94",
+      "bytes": 500366,
+      "features": {
+        "fullScale": 359,
+        "allScales": 2069,
+        "tracking": 65
+      }
+    },
+    "hvac-refrigeration-05_repair-in-progress": {
+      "scenarioId": "hvac-refrigeration-05",
+      "locationId": "repair-in-progress",
+      "locationIndex": 1,
+      "art": "images/scenes/hvac-refrigeration-05_repair-in-progress_target.svg",
+      "artSha256": "8b646d868df4c59d13c57e54e1ab93d0d7a1b0acf20b4b20d0f611382121498f",
+      "mind": "assets/mind/hvac-refrigeration-05_repair-in-progress.mind",
+      "mindSha256": "76391b30b3dd78c5100808935e9020eae51b650a21ed5f429edee9cb428c601e",
+      "bytes": 438079,
+      "features": {
+        "fullScale": 301,
+        "allScales": 1725,
+        "tracking": 65
+      }
+    },
+    "hvac-refrigeration-05_walk-in-cooler": {
+      "scenarioId": "hvac-refrigeration-05",
+      "locationId": "walk-in-cooler",
+      "locationIndex": 0,
+      "art": "images/scenes/hvac-refrigeration-05_walk-in-cooler_target.svg",
+      "artSha256": "8c4d515df9e5eb4e31112d599a243e533bae893e341657b52d35ad6cd9dd53a1",
+      "mind": "assets/mind/hvac-refrigeration-05_walk-in-cooler.mind",
+      "mindSha256": "be77d2958ba794f515093ff55dd3234b9395e4bf7cf7e4a519ad5e9f8021f918",
+      "bytes": 440290,
+      "features": {
+        "fullScale": 275,
+        "allScales": 1737,
+        "tracking": 62
+      }
+    },
+    "hvac-refrigeration-06_electrical-room": {
+      "scenarioId": "hvac-refrigeration-06",
+      "locationId": "electrical-room",
+      "locationIndex": 1,
+      "art": "images/scenes/hvac-refrigeration-06_electrical-room_target.svg",
+      "artSha256": "276ced18048424b1733b481f288b3101d3fac7e5c1bd841543e84a2d65b58dd0",
+      "mind": "assets/mind/hvac-refrigeration-06_electrical-room.mind",
+      "mindSha256": "f030eda5ae532cec43626724cc07f1288081f1d6ec3f8c8e4bf05ac93e6bbcfe",
+      "bytes": 496707,
+      "features": {
+        "fullScale": 360,
+        "allScales": 2059,
+        "tracking": 63
+      }
+    },
+    "hvac-refrigeration-06_server-room": {
+      "scenarioId": "hvac-refrigeration-06",
+      "locationId": "server-room",
+      "locationIndex": 0,
+      "art": "images/scenes/hvac-refrigeration-06_server-room_target.svg",
+      "artSha256": "e53382a689761a1548582aadddfcc48171db855712c28b39b1465b024939f295",
+      "mind": "assets/mind/hvac-refrigeration-06_server-room.mind",
+      "mindSha256": "97dafcb8f5a86c0a739da09977c468978ea88b8aa98a23583adcebd4bf3c8df5",
+      "bytes": 378563,
+      "features": {
+        "fullScale": 259,
+        "allScales": 1404,
+        "tracking": 35
+      }
+    },
+    "hvac-refrigeration-x1_condensing_unit": {
+      "scenarioId": "hvac-refrigeration-x1",
+      "locationId": "condensing_unit",
+      "locationIndex": 1,
+      "art": "images/scenes/hvac-refrigeration-x1_condensing_unit_target.svg",
+      "artSha256": "a6ea6a6c1d70f6067f6be49bbae6e2e53683f37ccd569b9f6f8d4f2e457b6b8d",
+      "mind": "assets/mind/hvac-refrigeration-x1_condensing_unit.mind",
+      "mindSha256": "7c3704416244838f0cb98ceac2a46f638ea7edd42a5fd59d3686f6a9e65e0bdc",
+      "bytes": 479287,
+      "features": {
+        "fullScale": 273,
+        "allScales": 1943,
+        "tracking": 54
+      }
+    },
+    "hvac-refrigeration-x1_pipe_run": {
+      "scenarioId": "hvac-refrigeration-x1",
+      "locationId": "pipe_run",
+      "locationIndex": 0,
+      "art": "images/scenes/hvac-refrigeration-x1_pipe_run_target.svg",
+      "artSha256": "12c7d792c9a9c7637fbe099c3ef9239cce88a0f3834ef319cef68e84b479a286",
+      "mind": "assets/mind/hvac-refrigeration-x1_pipe_run.mind",
+      "mindSha256": "48d553f05ae09d77385ecd934a6b2a27e5d450a61d4b7e105906d24d26e10dcd",
+      "bytes": 423459,
+      "features": {
+        "fullScale": 250,
+        "allScales": 1657,
+        "tracking": 49
+      }
+    },
+    "tourism-01_tourism_01_loc1": {
+      "scenarioId": "tourism-01",
+      "locationId": "tourism_01_loc1",
+      "locationIndex": 0,
+      "art": "images/scenes/tourism-01_tourism_01_loc1_target.svg",
+      "artSha256": "ad4ab2bfa73fa2bd809b85d97a66c3fab245970aeec80ef63ddb825fa7c33ea0",
+      "mind": "assets/mind/tourism-01_tourism_01_loc1.mind",
+      "mindSha256": "ed159df6b33aa93aa3d0a562b2f547163a6a7e2b193d861ba26eb1482fe496ac",
+      "bytes": 355701,
+      "features": {
+        "fullScale": 185,
+        "allScales": 1275,
+        "tracking": 35
+      }
+    },
+    "tourism-01_tourism_01_loc2": {
+      "scenarioId": "tourism-01",
+      "locationId": "tourism_01_loc2",
+      "locationIndex": 1,
+      "art": "images/scenes/tourism-01_tourism_01_loc2_target.svg",
+      "artSha256": "721651f677875e8aa6396975f54ce7f67e5b57f7511aced1a463f07b164f28ba",
+      "mind": "assets/mind/tourism-01_tourism_01_loc2.mind",
+      "mindSha256": "6b641a8b207de19e9eeccc544598bf914cb87c42711c02fe601b86ce318c6a7b",
+      "bytes": 513699,
+      "features": {
+        "fullScale": 310,
+        "allScales": 2162,
+        "tracking": 55
+      }
+    },
+    "tourism-02_tourism_02_loc1": {
+      "scenarioId": "tourism-02",
+      "locationId": "tourism_02_loc1",
+      "locationIndex": 0,
+      "art": "images/scenes/tourism-02_tourism_02_loc1_target.svg",
+      "artSha256": "0242d222bc9eb9ece0064e98d2bd678a95578f11f9799d814d050bab6c3a1295",
+      "mind": "assets/mind/tourism-02_tourism_02_loc1.mind",
+      "mindSha256": "3c09f49d25ebca66428d9138c7ad3bfd7c386bcc141aa7ebc79b5f5ebfaf405e",
+      "bytes": 403049,
+      "features": {
+        "fullScale": 232,
+        "allScales": 1546,
+        "tracking": 51
+      }
+    },
+    "tourism-02_tourism_02_loc2": {
+      "scenarioId": "tourism-02",
+      "locationId": "tourism_02_loc2",
+      "locationIndex": 1,
+      "art": "images/scenes/tourism-02_tourism_02_loc2_target.svg",
+      "artSha256": "fc725a5b082e226d858b4ce66332f24ddb0f2d33ef44b29141d8727dca18838d",
+      "mind": "assets/mind/tourism-02_tourism_02_loc2.mind",
+      "mindSha256": "53a7c5cee302e1ef3b82641a2e4fc750864a946f2951367ac8343be7259f78a2",
+      "bytes": 543794,
+      "features": {
+        "fullScale": 500,
+        "allScales": 2317,
+        "tracking": 52
+      }
+    },
+    "tourism-03_tourism_03_loc1": {
+      "scenarioId": "tourism-03",
+      "locationId": "tourism_03_loc1",
+      "locationIndex": 0,
+      "art": "images/scenes/tourism-03_tourism_03_loc1_target.svg",
+      "artSha256": "0bd2d650ebb8ebba4640407e51babe41ccf04a9145d015bc8cdea62e0d999673",
+      "mind": "assets/mind/tourism-03_tourism_03_loc1.mind",
+      "mindSha256": "4d1f236cebc66ecbd739a7fe3b2cb2e9c3a2cc52dfea5d61deb5b421d55e0370",
+      "bytes": 442173,
+      "features": {
+        "fullScale": 296,
+        "allScales": 1753,
+        "tracking": 61
+      }
+    },
+    "tourism-03_tourism_03_loc2": {
+      "scenarioId": "tourism-03",
+      "locationId": "tourism_03_loc2",
+      "locationIndex": 1,
+      "art": "images/scenes/tourism-03_tourism_03_loc2_target.svg",
+      "artSha256": "06b3b175bf255c1fc713eed7b4ebedb619a94ba7f4b88d130b58d2a312704537",
+      "mind": "assets/mind/tourism-03_tourism_03_loc2.mind",
+      "mindSha256": "885ab76bde59a07a7e7cd1fcc47ffc12f11c8fdb9ed3b179a5b15f4590705f01",
+      "bytes": 450287,
+      "features": {
+        "fullScale": 268,
+        "allScales": 1792,
+        "tracking": 66
+      }
+    },
+    "tourism-04_tourism_04_loc1": {
+      "scenarioId": "tourism-04",
+      "locationId": "tourism_04_loc1",
+      "locationIndex": 0,
+      "art": "images/scenes/tourism-04_tourism_04_loc1_target.svg",
+      "artSha256": "4ea5c7a81f80f7089b6116a9c6e0cd0e8b0ac1eb514b5238aa01e2bb91e7b441",
+      "mind": "assets/mind/tourism-04_tourism_04_loc1.mind",
+      "mindSha256": "2c6afbf53cd2f12892217ac23e2b3a85ff36506c6ef02c14a74a661c24653c91",
+      "bytes": 431591,
+      "features": {
+        "fullScale": 279,
+        "allScales": 1693,
+        "tracking": 48
+      }
+    },
+    "tourism-04_tourism_04_loc2": {
+      "scenarioId": "tourism-04",
+      "locationId": "tourism_04_loc2",
+      "locationIndex": 1,
+      "art": "images/scenes/tourism-04_tourism_04_loc2_target.svg",
+      "artSha256": "928d7c1955259d078320449dcf6f2811e721b59de1ec1277ca33101db54858bf",
+      "mind": "assets/mind/tourism-04_tourism_04_loc2.mind",
+      "mindSha256": "75d2dd874881c7a5a7e69508e4f9e70f605e8f8d402da789b8b8d7f06b048a7a",
+      "bytes": 429219,
+      "features": {
+        "fullScale": 261,
+        "allScales": 1687,
+        "tracking": 62
+      }
+    },
+    "tourism-05_tourism_05_loc1": {
+      "scenarioId": "tourism-05",
+      "locationId": "tourism_05_loc1",
+      "locationIndex": 0,
+      "art": "images/scenes/tourism-05_tourism_05_loc1_target.svg",
+      "artSha256": "06ff9014ce6a76b8190e19b15bfdd565de2295684b5be479626b768f06bdef88",
+      "mind": "assets/mind/tourism-05_tourism_05_loc1.mind",
+      "mindSha256": "a60ab30332d2432be83057f01c3e72ed67af330f7f06ef5e58f7775e347b120a",
+      "bytes": 409255,
+      "features": {
+        "fullScale": 247,
+        "allScales": 1583,
+        "tracking": 53
+      }
+    },
+    "tourism-05_tourism_05_loc2": {
+      "scenarioId": "tourism-05",
+      "locationId": "tourism_05_loc2",
+      "locationIndex": 1,
+      "art": "images/scenes/tourism-05_tourism_05_loc2_target.svg",
+      "artSha256": "882ab15aa32dfddb8dca1dfa5486187a2f6d482621ca2c17d03d6aa8cb1ab375",
+      "mind": "assets/mind/tourism-05_tourism_05_loc2.mind",
+      "mindSha256": "1028edcfab2253789012586088ecb5fa524460dba10bcdd25e66cfd0e8515ced",
+      "bytes": 434702,
+      "features": {
+        "fullScale": 279,
+        "allScales": 1725,
+        "tracking": 55
+      }
+    },
+    "tourism-06_tourism_06_loc1": {
+      "scenarioId": "tourism-06",
+      "locationId": "tourism_06_loc1",
+      "locationIndex": 0,
+      "art": "images/scenes/tourism-06_tourism_06_loc1_target.svg",
+      "artSha256": "e3672e255e16eee36c1cf57863603f2e554c0d0e1522a73f5ba2f49575945422",
+      "mind": "assets/mind/tourism-06_tourism_06_loc1.mind",
+      "mindSha256": "402336f517d597c2e19c82d27490551d14f9e4537da025951c336590bd655bf2",
+      "bytes": 479173,
+      "features": {
+        "fullScale": 338,
+        "allScales": 1950,
+        "tracking": 57
+      }
+    },
+    "tourism-06_tourism_06_loc2": {
+      "scenarioId": "tourism-06",
+      "locationId": "tourism_06_loc2",
+      "locationIndex": 1,
+      "art": "images/scenes/tourism-06_tourism_06_loc2_target.svg",
+      "artSha256": "678b23e723e3bfb39aca8d807b5696c8d6bb8dc83598debd27cb1bae31864cc9",
+      "mind": "assets/mind/tourism-06_tourism_06_loc2.mind",
+      "mindSha256": "ee1e02e42e537c1d468fa7d61f726dabece38ed65503c6c180fc84800f9c16fe",
+      "bytes": 473420,
+      "features": {
+        "fullScale": 293,
+        "allScales": 1924,
+        "tracking": 72
+      }
+    },
+    "tourism-x1_tourism_x1_loc1": {
+      "scenarioId": "tourism-x1",
+      "locationId": "tourism_x1_loc1",
+      "locationIndex": 0,
+      "art": "images/scenes/tourism-x1_tourism_x1_loc1_target.svg",
+      "artSha256": "b1126be6b884dc9708d3d03d4e683de65e311d89626ec1c57dd3c5a93aa74044",
+      "mind": "assets/mind/tourism-x1_tourism_x1_loc1.mind",
+      "mindSha256": "930674bf1964fc4b1b13b409f9054392fd5df0ef02b499554b9c90c23c9bbc4b",
+      "bytes": 508407,
+      "features": {
+        "fullScale": 328,
+        "allScales": 2108,
+        "tracking": 62
+      }
+    },
+    "tourism-x1_tourism_x1_loc2": {
+      "scenarioId": "tourism-x1",
+      "locationId": "tourism_x1_loc2",
+      "locationIndex": 1,
+      "art": "images/scenes/tourism-x1_tourism_x1_loc2_target.svg",
+      "artSha256": "d9cb3a5680ea51a98ea0a875e5fbb258f748081d26f200a4149eca439079bcb1",
+      "mind": "assets/mind/tourism-x1_tourism_x1_loc2.mind",
+      "mindSha256": "8f3cff20bbf3d34ccefdddac12dc8d4331a88afd826897a4e83046d4c92a97b4",
+      "bytes": 498988,
+      "features": {
+        "fullScale": 336,
+        "allScales": 2060,
+        "tracking": 50
+      }
+    },
+    "week0-ministry-01_calibration_office": {
+      "scenarioId": "week0-ministry-01",
+      "locationId": "calibration_office",
+      "locationIndex": 0,
+      "art": "images/scenes/week0-ministry-01_calibration_office_target.svg",
+      "artSha256": "500c759a362729d8ab86b9a5baf442f03c0ba946fe76dc7adb325abcf0ed7d77",
+      "mind": "assets/mind/week0-ministry-01_calibration_office.mind",
+      "mindSha256": "6c459cffe770d8fee8464ead0ec11ee54b9f5e12ea64828473b131b7f8107273",
+      "bytes": 492147,
+      "features": {
+        "fullScale": 294,
+        "allScales": 2001,
+        "tracking": 68
+      }
+    },
+    "week0-ministry-01_licensing_counter": {
+      "scenarioId": "week0-ministry-01",
+      "locationId": "licensing_counter",
+      "locationIndex": 1,
+      "art": "images/scenes/week0-ministry-01_licensing_counter_target.svg",
+      "artSha256": "c73ff7c7b68d3f13c198b81f32f9fb8ec74f96654a781eb5f28b17af99ad0edd",
+      "mind": "assets/mind/week0-ministry-01_licensing_counter.mind",
+      "mindSha256": "7f0a33cf5f39dfa6a49f5cba0f7a6e9ea7756166a9d9f3c2935ccb1760a2154c",
+      "bytes": 386076,
+      "features": {
+        "fullScale": 241,
+        "allScales": 1437,
+        "tracking": 59
+      }
+    }
+  }
+}

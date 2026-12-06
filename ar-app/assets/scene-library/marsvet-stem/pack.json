@@ -1,0 +1,332 @@
+{
+  "id": "marsvet-stem",
+  "name": { "en": "STEM scenes", "el": "Σκηνές STEM" },
+  "width": 1200,
+  "height": 800,
+  "groups": [
+    { "id": "stem", "name": { "en": "STEM", "el": "STEM" } },
+    { "id": "environment", "name": { "en": "Environment", "el": "Περιβάλλον" } },
+    { "id": "history", "name": { "en": "History", "el": "Ιστορία" } }
+  ],
+  "scenes": [
+    {
+      "id": "science-lab",
+      "name": { "en": "Science lab", "el": "Σχολικό εργαστήριο φυσικών επιστημών" },
+      "group": "stem",
+      "normal": "science-lab.svg",
+      "fault": "science-lab-fault.svg",
+      "faultNote": {
+        "en": "The fume hood's fan has failed: its light is red and fumes escape into the room.",
+        "el": "Ο ανεμιστήρας του απαγωγού εστίας έχει χαλάσει: η λυχνία του είναι κόκκινη και αναθυμιάσεις βγαίνουν στην αίθουσα."
+      }
+    },
+    {
+      "id": "chemistry-bench",
+      "name": { "en": "Chemistry bench", "el": "Πάγκος χημείας" },
+      "group": "stem",
+      "normal": "chemistry-bench.svg",
+      "fault": "chemistry-bench-fault.svg",
+      "faultNote": {
+        "en": "The conical flask is cracked and its liquid runs across the bench.",
+        "el": "Η κωνική φιάλη έχει ραγίσει και το υγρό της τρέχει στον πάγκο."
+      }
+    },
+    {
+      "id": "electronics-bench",
+      "name": { "en": "Electronics bench", "el": "Πάγκος ηλεκτρονικών" },
+      "group": "stem",
+      "normal": "electronics-bench.svg",
+      "fault": "electronics-bench-fault.svg",
+      "faultNote": {
+        "en": "A short circuit: a part on the breadboard is smoking and the power supply's light is red.",
+        "el": "Βραχυκύκλωμα: ένα εξάρτημα στην πλακέτα δοκιμών βγάζει καπνό και η λυχνία του τροφοδοτικού είναι κόκκινη."
+      }
+    },
+    {
+      "id": "biology-lab",
+      "name": { "en": "Biology lab", "el": "Εργαστήριο βιολογίας" },
+      "group": "stem",
+      "normal": "biology-lab.svg",
+      "fault": "biology-lab-fault.svg",
+      "faultNote": {
+        "en": "The aquarium glass is cracked and water leaks onto the floor.",
+        "el": "Το τζάμι του ενυδρείου έχει ραγίσει και νερό τρέχει στο πάτωμα."
+      }
+    },
+    {
+      "id": "school-greenhouse",
+      "name": { "en": "School greenhouse", "el": "Σχολικό θερμοκήπιο" },
+      "group": "stem",
+      "normal": "school-greenhouse.svg",
+      "fault": "school-greenhouse-fault.svg",
+      "faultNote": {
+        "en": "A roof vent's arm has snapped, so the vent stays shut; it is too hot and seedlings wilt.",
+        "el": "Ο βραχίονας ενός παραθύρου της οροφής έσπασε και το παράθυρο μένει κλειστό· κάνει πολλή ζέστη και τα φυτά μαραίνονται."
+      }
+    },
+    {
+      "id": "weather-station",
+      "name": { "en": "Weather station", "el": "Μετεωρολογικός σταθμός" },
+      "group": "stem",
+      "normal": "weather-station.svg",
+      "fault": "weather-station-fault.svg",
+      "faultNote": {
+        "en": "The anemometer has lost a cup and the data logger shows a warning light.",
+        "el": "Το ανεμόμετρο έχασε ένα κύπελλο και ο καταγραφέας δεδομένων δείχνει λυχνία προειδοποίησης."
+      }
+    },
+    {
+      "id": "renewable-energy-park",
+      "name": { "en": "Renewable energy park", "el": "Πάρκο ανανεώσιμων πηγών ενέργειας" },
+      "group": "stem",
+      "normal": "renewable-energy-park.svg",
+      "fault": "renewable-energy-park-fault.svg",
+      "faultNote": {
+        "en": "A wind turbine blade has snapped off and the control hut's alarm light is on.",
+        "el": "Ένα πτερύγιο της ανεμογεννήτριας έσπασε και η λυχνία συναγερμού του κτιρίου ελέγχου ανάβει."
+      }
+    },
+    {
+      "id": "house-cutaway",
+      "name": { "en": "House cutaway", "el": "Τομή κατοικίας" },
+      "group": "stem",
+      "normal": "house-cutaway.svg",
+      "fault": "house-cutaway-fault.svg",
+      "faultNote": {
+        "en": "Part of the roof insulation is missing and heat escapes through the gap.",
+        "el": "Λείπει κομμάτι της μόνωσης της στέγης και η θερμότητα διαφεύγει από το κενό."
+      }
+    },
+    {
+      "id": "makerspace",
+      "name": { "en": "Makerspace", "el": "Εργαστήριο κατασκευών και ρομποτικής" },
+      "group": "stem",
+      "normal": "makerspace.svg",
+      "fault": "makerspace-fault.svg",
+      "faultNote": {
+        "en": "The 3D print has failed into a tangle of filament and the printer's light is red.",
+        "el": "Η τρισδιάστατη εκτύπωση απέτυχε και έγινε κουβάρι νήματος· η λυχνία του εκτυπωτή είναι κόκκινη."
+      }
+    },
+    {
+      "id": "bridge-site",
+      "name": { "en": "Bridge site", "el": "Εργοτάξιο γέφυρας" },
+      "group": "stem",
+      "normal": "bridge-site.svg",
+      "fault": "bridge-site-fault.svg",
+      "faultNote": {
+        "en": "A diagonal truss member is cracked and bent, and the barrier's warning light is on.",
+        "el": "Μια διαγώνια ράβδος του δικτυώματος έχει ραγίσει και λυγίσει, και η προειδοποιητική λυχνία του φράγματος ανάβει."
+      }
+    },
+    {
+      "id": "river-water-treatment",
+      "name": { "en": "River and water treatment", "el": "Ποτάμι και μονάδα επεξεργασίας νερού" },
+      "group": "stem",
+      "normal": "river-water-treatment.svg",
+      "fault": "river-water-treatment-fault.svg",
+      "faultNote": {
+        "en": "The outflow pipe pours brown, foamy water into the river.",
+        "el": "Ο σωλήνας εκροής ρίχνει καφέ, αφρισμένο νερό στο ποτάμι."
+      }
+    },
+    {
+      "id": "observatory-night",
+      "name": { "en": "Observatory at night", "el": "Αστεροσκοπείο τη νύχτα" },
+      "group": "stem",
+      "normal": "observatory-night.svg",
+      "fault": "observatory-night-fault.svg",
+      "faultNote": {
+        "en": "The dome's shutter has jammed half open and a red warning light is on.",
+        "el": "Το κλείστρο του θόλου κόλλησε μισάνοιχτο και ανάβει κόκκινη προειδοποιητική λυχνία."
+      }
+    },
+    {
+      "id": "electrical-room",
+      "name": { "en": "Electrical room", "el": "Ηλεκτροστάσιο" },
+      "group": "stem",
+      "normal": "electrical-room.svg",
+      "fault": "electrical-room-fault.svg",
+      "faultNote": {
+        "en": "A breaker has tripped: its light is red, with scorch marks and smoke.",
+        "el": "Ένας διακόπτης έχει πέσει: η λυχνία του είναι κόκκινη, με σημάδια καψίματος και καπνό."
+      }
+    },
+    {
+      "id": "server-room",
+      "name": { "en": "Server room", "el": "Αίθουσα διακομιστών" },
+      "group": "stem",
+      "normal": "server-room.svg",
+      "fault": "server-room-fault.svg",
+      "faultNote": {
+        "en": "One server cabinet is overheating: red lights, a stopped fan and rising heat.",
+        "el": "Ένα ερμάριο διακομιστών υπερθερμαίνεται: κόκκινες λυχνίες, σταματημένος ανεμιστήρας και θερμότητα που ανεβαίνει."
+      }
+    },
+    {
+      "id": "professional-kitchen",
+      "name": { "en": "Professional kitchen", "el": "Επαγγελματική κουζίνα" },
+      "group": "stem",
+      "normal": "professional-kitchen.svg",
+      "fault": "professional-kitchen-fault.svg",
+      "faultNote": {
+        "en": "The heat lamp's cable is frayed and sparking.",
+        "el": "Το καλώδιο της θερμαντικής λάμπας έχει φθαρεί και βγάζει σπίθες."
+      }
+    },
+    {
+      "id": "recycling-centre",
+      "name": { "en": "Recycling centre", "el": "Κέντρο ανακύκλωσης" },
+      "group": "environment",
+      "normal": "recycling-centre.svg",
+      "fault": "recycling-centre-fault.svg",
+      "faultNote": {
+        "en": "Rubbish is in the wrong bins: a glass bottle in the paper bin and a plastic bottle in the food-waste bin. The plastic bin overflows and litter lies around it.",
+        "el": "Υπάρχουν απορρίμματα σε λάθος κάδους: ένα γυάλινο μπουκάλι στον κάδο για χαρτί και ένα πλαστικό μπουκάλι στον κάδο για υπολείμματα τροφών. Ο κάδος για πλαστικά ξεχειλίζει και γύρω του υπάρχουν σκουπίδια."
+      }
+    },
+    {
+      "id": "turtle-beach",
+      "name": { "en": "Beach with sea-turtle nests", "el": "Παραλία με φωλιές θαλάσσιας χελώνας" },
+      "group": "environment",
+      "normal": "turtle-beach.svg",
+      "fault": "turtle-beach-fault.svg",
+      "faultNote": {
+        "en": "Plastic litter lies on the sand and at the water's edge, and a nest has been trampled: its cage is knocked flat and the eggs show.",
+        "el": "Πλαστικά σκουπίδια βρίσκονται στην άμμο και στην ακροθαλασσιά, και μια φωλιά έχει ποδοπατηθεί: το κλουβί της έχει πέσει και φαίνονται τα αυγά."
+      }
+    },
+    {
+      "id": "river-bank",
+      "name": { "en": "River bank", "el": "Όχθη ποταμού" },
+      "group": "environment",
+      "normal": "river-bank.svg",
+      "fault": "river-bank-fault.svg",
+      "faultNote": {
+        "en": "The river is polluted: an oil sheen spreads from the drain pipe, dead fish float belly-up, and litter lies in the water and on the bank.",
+        "el": "Το ποτάμι έχει μολυνθεί: μια κηλίδα λαδιού απλώνεται από τον αγωγό, νεκρά ψάρια επιπλέουν ανάσκελα και σκουπίδια βρίσκονται στο νερό και στην όχθη."
+      }
+    },
+    {
+      "id": "pine-forest",
+      "name": { "en": "Pine forest with a fire lookout", "el": "Πευκοδάσος με παρατηρητήριο πυρκαγιάς" },
+      "group": "environment",
+      "normal": "pine-forest.svg",
+      "fault": "pine-forest-fault.svg",
+      "faultNote": {
+        "en": "Smoke rises behind the hill on the right, where a fire is starting, and rubbish has been dumped illegally beside the road.",
+        "el": "Καπνός υψώνεται πίσω από τον λόφο στα δεξιά, όπου ξεκινά φωτιά, και δίπλα στον δρόμο έχουν πεταχτεί παράνομα σκουπίδια."
+      }
+    },
+    {
+      "id": "rooftop-garden",
+      "name": { "en": "School rooftop garden", "el": "Κήπος στην ταράτσα του σχολείου" },
+      "group": "environment",
+      "normal": "rooftop-garden.svg",
+      "fault": "rooftop-garden-fault.svg",
+      "faultNote": {
+        "en": "The rainwater tank is cracked and leaking onto the roof, its level is low, and the plants have wilted in the dry soil.",
+        "el": "Η δεξαμενή του νερού της βροχής έχει ραγίσει και το νερό χύνεται στην ταράτσα· η στάθμη της είναι χαμηλή και τα φυτά έχουν μαραθεί στο ξερό χώμα."
+      }
+    },
+    {
+      "id": "temple-site",
+      "name": { "en": "Ancient temple site", "el": "Αρχαιολογικός χώρος με ναό" },
+      "group": "history",
+      "normal": "temple-site.svg",
+      "fault": "temple-site-fault.svg",
+      "faultNote": {
+        "en": "A column is cracked from its capital down, with chips on the step, and the rope barrier is broken: a post lies on the ground.",
+        "el": "Ένας κίονας έχει ραγίσει από το κιονόκρανο προς τα κάτω και κομμάτια του έπεσαν στο σκαλί· το σχοινί προστασίας έχει σπάσει και ένας στύλος του βρίσκεται στο έδαφος."
+      }
+    },
+    {
+      "id": "archaeological-dig",
+      "name": { "en": "Archaeological dig", "el": "Ανασκαφή" },
+      "group": "history",
+      "normal": "archaeological-dig.svg",
+      "fault": "archaeological-dig-fault.svg",
+      "faultNote": {
+        "en": "The back wall of the trench has collapsed into it, with a crack in the ground above, and the amphora is broken: its neck has snapped off.",
+        "el": "Ο πίσω τοίχος του σκάμματος έχει καταρρεύσει μέσα σε αυτό και έχει ανοίξει ρωγμή στο έδαφος από πάνω· ο αμφορέας έχει σπάσει και ο λαιμός του έχει αποκοπεί."
+      }
+    },
+    {
+      "id": "museum-gallery",
+      "name": { "en": "Museum gallery", "el": "Αίθουσα μουσείου" },
+      "group": "history",
+      "normal": "museum-gallery.svg",
+      "fault": "museum-gallery-fault.svg",
+      "faultNote": {
+        "en": "The case with the painted vase is smashed, with broken glass on the floor, and the alarm light flashes red.",
+        "el": "Η προθήκη με το ζωγραφισμένο αγγείο έχει σπάσει και υπάρχουν γυαλιά στο πάτωμα· η λυχνία του συναγερμού αναβοσβήνει κόκκινη."
+      }
+    },
+    {
+      "id": "olive-mill",
+      "name": { "en": "Traditional olive mill", "el": "Παραδοσιακό ελαιοτριβείο" },
+      "group": "history",
+      "normal": "olive-mill.svg",
+      "fault": "olive-mill-fault.svg",
+      "faultNote": {
+        "en": "The millstone is jammed: it has tilted on a heap of olives and its beam has snapped. The jar under the press has tipped over and oil spreads across the floor.",
+        "el": "Η μυλόπετρα έχει κολλήσει: έγειρε πάνω σε έναν σωρό από ελιές και το δοκάρι της έσπασε. Το πιθάρι κάτω από το πιεστήριο αναποδογύρισε και το λάδι απλώνεται στο πάτωμα."
+      }
+    },
+    {
+      "id": "printing-workshop",
+      "name": { "en": "Old printing workshop", "el": "Παλιό τυπογραφείο" },
+      "group": "history",
+      "normal": "printing-workshop.svg",
+      "fault": "printing-workshop-fault.svg",
+      "faultNote": {
+        "en": "The press is jammed: a crumpled sheet is caught under the platen and the frame above the bed is stuck half open. A tin of ink has tipped over and ink runs onto the floor.",
+        "el": "Το πιεστήριο έχει κολλήσει: ένα τσαλακωμένο φύλλο πιάστηκε κάτω από την πλάκα πίεσης και το πλαίσιο πάνω από την κλίνη έμεινε μισάνοιχτο. Ένα κουτί μελάνι αναποδογύρισε και το μελάνι τρέχει στο πάτωμα."
+      }
+    },
+    {
+      "id": "optics-lab",
+      "name": { "en": "Physics lab with an optics bench", "el": "Εργαστήριο φυσικής με οπτική τράπεζα" },
+      "group": "stem",
+      "normal": "optics-lab.svg",
+      "fault": "optics-lab-fault.svg",
+      "faultNote": {
+        "en": "The lens holder has been knocked crooked, so the laser beam misses the target and lands on the whiteboard.",
+        "el": "Η βάση του φακού έχει στραβώσει, οπότε η δέσμη του λέιζερ δεν πέφτει στον στόχο αλλά στον πίνακα."
+      }
+    },
+    {
+      "id": "robotics-workshop",
+      "name": { "en": "Robotics workshop", "el": "Εργαστήριο ρομποτικής" },
+      "group": "stem",
+      "normal": "robotics-workshop.svg",
+      "fault": "robotics-workshop-fault.svg",
+      "faultNote": {
+        "en": "The robot arm has stopped, raised with its gripper open, the block has fallen to the floor, and the stack light shows red.",
+        "el": "Ο ρομποτικός βραχίονας σταμάτησε σηκωμένος με τη δαγκάνα ανοιχτή, ο κύβος έπεσε στο πάτωμα και η φωτεινή στήλη δείχνει κόκκινο."
+      }
+    },
+    {
+      "id": "vertical-farm",
+      "name": { "en": "Hydroponic vertical farm", "el": "Κάθετη υδροπονική καλλιέργεια" },
+      "group": "stem",
+      "normal": "vertical-farm.svg",
+      "fault": "vertical-farm-fault.svg",
+      "faultNote": {
+        "en": "The pump has stopped: its light is red and no water runs back into the tank, so the lettuces have wilted.",
+        "el": "Η αντλία σταμάτησε: η λυχνία της είναι κόκκινη και δεν επιστρέφει νερό στη δεξαμενή, γι' αυτό τα μαρούλια μαράθηκαν."
+      }
+    },
+    {
+      "id": "marine-lab",
+      "name": { "en": "Marine biology lab", "el": "Εργαστήριο θαλάσσιας βιολογίας" },
+      "group": "stem",
+      "normal": "marine-lab.svg",
+      "fault": "marine-lab-fault.svg",
+      "faultNote": {
+        "en": "The first tank has gone cloudy: its filter light is red and its air bubbles have stopped, and a fish floats belly-up at the surface.",
+        "el": "Το πρώτο ενυδρείο θόλωσε: η λυχνία του φίλτρου είναι κόκκινη και οι φυσαλίδες αέρα σταμάτησαν, ενώ ένα ψάρι επιπλέει ανάσκελα στην επιφάνεια."
+      }
+    }
+  ]
+}

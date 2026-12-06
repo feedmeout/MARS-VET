@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170" width="300" height="170">
+  <!-- MARS object pool: emergency exit sign, a pictogram without words (the arrow blinks) -->
+  <defs>
+    <linearGradient id="xs-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fb35f"/><stop offset="1" stop-color="#1a8a43"/></linearGradient>
+  </defs>
+  <rect x="6" y="6" width="288" height="158" rx="12" fill="url(#xs-green)" stroke="#2c3740" stroke-width="2.5"/>
+  <path d="M200 24H272V146H200Z" fill="#ffffff"/><path d="M212 36H260V146H212Z" fill="#1f9a4c"/>
+  <circle cx="150" cy="40" r="12" fill="#ffffff"/><path d="M146 56L134 94M144 62L124 72L116 60M144 62L162 74L172 64M134 94L152 106L146 132M134 94L118 110L98 112" stroke="#ffffff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g class="mv-part"><path d="M26 74H62V56L94 85L62 114V96H26Z" fill="#ffffff" stroke="#1f9a4c" stroke-width="2" stroke-linejoin="round"/></g>
+</svg>

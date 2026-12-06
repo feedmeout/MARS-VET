@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet">
+  <title>Walk-in cooler interior (neutral AR target)</title>
+  <!--
+    NEUTRAL image-tracking target for the AR vertical slice.
+    Drawn baseline on purpose: the four faults (live 6 C reading, ice growth,
+    sluggish fan, gasket heat-shimmer) are the ANIMATED OVERLAY rendered by
+    js/ar-overlay.js, NOT baked into the print. Regenerated 1:1 from the
+    clean redraw of the scene. Coordinate space 1200 x 800 == build-spec.json reference space, so every
+    overlay anchor maps exactly. The original, faults-baked-in scene remains
+    at hvac-refrigeration-01_walk_in_cooler.svg and is used everywhere else.
+  -->
+  <defs>
+    <linearGradient id="pc-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#e9eef2"/><stop offset="1" stop-color="#c0c8ce"/>
+    </linearGradient>
+    <linearGradient id="pc-ceil" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#9aa3ab"/><stop offset="1" stop-color="#c4ccd2"/>
+    </linearGradient>
+    <linearGradient id="pc-floor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#6c7278"/><stop offset="1" stop-color="#3f4347"/>
+    </linearGradient>
+    <pattern id="pc-tile" width="120" height="120" patternUnits="userSpaceOnUse">
+      <rect width="120" height="120" fill="url(#pc-floor)"/>
+      <path d="M0 0H120M0 120H120M0 0V120M120 0V120" stroke="#2d3034" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="pc-door" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#b9c1c8"/><stop offset="1" stop-color="#8a9099"/>
+    </linearGradient>
+    <!-- Cardboard carton: currentColor body + folded top flaps, seam, depth
+         shading and a top highlight so the stock reads as real boxes, not
+         flat tiles. preserveAspectRatio="none" so it stretches to each use. -->
+    <symbol id="pc-carton" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <rect width="100" height="100" fill="currentColor"/>
+      <rect width="100" height="10" fill="#ffffff" opacity="0.13"/>
+      <rect y="62" width="100" height="38" fill="#000000" opacity="0.12"/>
+      <rect x="87" width="13" height="100" fill="#000000" opacity="0.10"/>
+      <rect y="23" width="100" height="3" fill="#3a2614" opacity="0.45"/>
+      <rect x="48" width="4" height="23" fill="#3a2614" opacity="0.42"/>
+    </symbol>
+    <symbol id="pc-carton-l" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <rect width="100" height="100" fill="currentColor"/>
+      <rect width="100" height="10" fill="#ffffff" opacity="0.13"/>
+      <rect y="62" width="100" height="38" fill="#000000" opacity="0.12"/>
+      <rect x="87" width="13" height="100" fill="#000000" opacity="0.10"/>
+      <rect y="23" width="100" height="3" fill="#3a2614" opacity="0.45"/>
+      <rect x="48" width="4" height="23" fill="#3a2614" opacity="0.42"/>
+      <rect x="26" y="40" width="48" height="35" fill="#f4ecd8"/>
+      <rect x="31" y="47" width="38" height="4" fill="#a99e85"/>
+      <rect x="31" y="56" width="29" height="4" fill="#a99e85"/>
+      <rect x="31" y="65" width="21" height="5" fill="#bf6a3a"/>
+    </symbol>
+  </defs>
+
+  <!-- room shell -->
+  <rect width="1200" height="240" fill="url(#pc-ceil)"/>
+  <line x1="0" y1="240" x2="1200" y2="240" stroke="#555a60" stroke-width="2"/>
+  <rect y="240" width="1200" height="460" fill="url(#pc-wall)"/>
+  <g stroke="#a8b0b7" stroke-width="2">
+    <line x1="0" y1="240" x2="1200" y2="240"/>
+    <line x1="300" y1="240" x2="300" y2="700"/>
+    <line x1="900" y1="240" x2="900" y2="700"/>
+  </g>
+  <rect y="700" width="1200" height="100" fill="url(#pc-tile)"/>
+  <line x1="0" y1="700" x2="1200" y2="700" stroke="#242629" stroke-width="3"/>
+
+  <!-- evaporator unit - clean coils, static fan, only the faintest frost -->
+  <g transform="translate(260,156)">
+    <rect width="240" height="88" fill="#3b434d" stroke="#1a1f26" stroke-width="3" rx="4"/>
+    <rect x="8" y="10" width="224" height="22" fill="#5a6470"/>
+    <g stroke="#252b33" stroke-width="1.2">
+      <line x1="12" y1="38" x2="12" y2="82"/><line x1="24" y1="38" x2="24" y2="82"/>
+      <line x1="36" y1="38" x2="36" y2="82"/><line x1="48" y1="38" x2="48" y2="82"/>
+      <line x1="60" y1="38" x2="60" y2="82"/><line x1="72" y1="38" x2="72" y2="82"/>
+      <line x1="84" y1="38" x2="84" y2="82"/><line x1="96" y1="38" x2="96" y2="82"/>
+      <line x1="108" y1="38" x2="108" y2="82"/><line x1="120" y1="38" x2="120" y2="82"/>
+      <line x1="132" y1="38" x2="132" y2="82"/><line x1="144" y1="38" x2="144" y2="82"/>
+      <line x1="156" y1="38" x2="156" y2="82"/><line x1="168" y1="38" x2="168" y2="82"/>
+      <line x1="180" y1="38" x2="180" y2="82"/><line x1="192" y1="38" x2="192" y2="82"/>
+      <line x1="204" y1="38" x2="204" y2="82"/><line x1="216" y1="38" x2="216" y2="82"/>
+      <line x1="228" y1="38" x2="228" y2="82"/>
+    </g>
+    <circle cx="180" cy="60" r="22" fill="#222" stroke="#000" stroke-width="2"/>
+    <circle cx="180" cy="60" r="4" fill="#8a8a8a"/>
+    <g stroke="#8a8a8a" stroke-width="2" fill="none">
+      <path d="M180 60 L180 42"/><path d="M180 60 L196 52"/><path d="M180 60 L194 72"/>
+      <path d="M180 60 L166 72"/><path d="M180 60 L164 52"/>
+    </g>
+    <g fill="#e6f0f6" opacity="0.30">
+      <ellipse cx="60" cy="80" rx="16" ry="5"/><ellipse cx="140" cy="82" rx="20" ry="6"/>
+    </g>
+  </g>
+
+  <!-- digital display - blank standby; the live reading is the overlay -->
+  <g transform="translate(655,156)">
+    <rect width="130" height="80" fill="#111" stroke="#3a4048" stroke-width="3" rx="6"/>
+    <rect x="8" y="10" width="114" height="40" fill="#161b22"/>
+    <text x="65" y="40" font-family="JetBrains Mono, monospace" font-size="22" fill="#39424d" text-anchor="middle">--.- &#176;C</text>
+    <circle cx="22" cy="64" r="4" fill="#2c3540"/>
+    <rect x="40" y="60" width="74" height="8" rx="2" fill="#222a33"/>
+  </g>
+
+  <!-- control panel - neutral standby (scene furniture, not a graded fault) -->
+  <g transform="translate(900,170)">
+    <rect width="170" height="130" fill="#2a2d33" stroke="#111" stroke-width="3" rx="4"/>
+    <rect x="10" y="12" width="150" height="34" fill="#0c0f12"/>
+    <text x="85" y="35" font-family="JetBrains Mono, monospace" font-size="13" fill="#4a5560" text-anchor="middle">DEFROST &#183; STANDBY</text>
+    <g>
+      <circle cx="32" cy="72" r="9" fill="#3a4450"/><circle cx="62" cy="72" r="9" fill="#3a4450"/>
+      <circle cx="92" cy="72" r="9" fill="#3a4450"/>
+    </g>
+    <rect x="16" y="94" width="138" height="24" rx="3" fill="#222a33" stroke="#161b22" stroke-width="1.5"/>
+    <rect x="120" y="60" width="34" height="58" rx="3" fill="#222a33"/>
+  </g>
+
+  <!-- shelving + product -->
+  <g transform="translate(380,290)">
+    <rect width="440" height="400" fill="#9da4aa" opacity="0.22"/>
+    <g stroke="#4a5058" stroke-width="4" fill="none">
+      <line x1="0" y1="0" x2="440" y2="0"/><line x1="0" y1="100" x2="440" y2="100"/>
+      <line x1="0" y1="200" x2="440" y2="200"/><line x1="0" y1="300" x2="440" y2="300"/>
+      <line x1="0" y1="400" x2="440" y2="400"/><line x1="10" y1="0" x2="10" y2="400"/>
+      <line x1="430" y1="0" x2="430" y2="400"/>
+    </g>
+    <g>
+      <use href="#pc-carton"   x="30"  y="24"  width="80"  height="70" color="#bf8c54"/>
+      <use href="#pc-carton-l" x="130" y="30"  width="90"  height="65" color="#a6754a"/>
+      <use href="#pc-carton"   x="240" y="18"  width="100" height="80" color="#cc9a60"/>
+      <use href="#pc-carton"   x="360" y="28"  width="70"  height="70" color="#b07f48"/>
+      <use href="#pc-carton-l" x="40"  y="120" width="100" height="70" color="#c79a6c"/>
+      <use href="#pc-carton"   x="160" y="130" width="80"  height="60" color="#8e6d4c"/>
+      <use href="#pc-carton"   x="260" y="120" width="90"  height="70" color="#bd8e5c"/>
+      <use href="#pc-carton"   x="370" y="130" width="60"  height="60" color="#a17550"/>
+      <use href="#pc-carton"   x="30"  y="220" width="90"  height="70" color="#b88963"/>
+      <use href="#pc-carton-l" x="140" y="230" width="110" height="60" color="#c39463"/>
+      <use href="#pc-carton"   x="270" y="220" width="90"  height="70" color="#7e5d3c"/>
+      <use href="#pc-carton"   x="380" y="230" width="50"  height="60" color="#c79a66"/>
+      <use href="#pc-carton"   x="30"  y="320" width="120" height="70" color="#a78060"/>
+      <use href="#pc-carton-l" x="170" y="330" width="130" height="60" color="#bd8e5c"/>
+      <use href="#pc-carton"   x="320" y="320" width="110" height="70" color="#8a6540"/>
+    </g>
+  </g>
+
+  <!-- door + gasket - subtle wear drawn in print, no annotation -->
+  <g transform="translate(100,240)">
+    <rect width="240" height="440" fill="url(#pc-door)" stroke="#5a6068" stroke-width="5" rx="4"/>
+    <rect x="20" y="200" width="26" height="110" fill="#3a4048" stroke="#1a1c20" stroke-width="2" rx="4"/>
+    <rect x="20" y="235" width="26" height="40" fill="#6a7078"/>
+    <rect x="140" y="60" width="80" height="120" fill="#6a8aa0" opacity="0.55" stroke="#3a4048" stroke-width="3"/>
+    <rect y="420" width="240" height="28" fill="#1a1c20"/>
+    <rect x="78" y="421" width="132" height="26" fill="#4a3328"/>
+    <path d="M82 446 Q108 441 140 447 Q172 451 206 446" stroke="#5e4030" stroke-width="2" fill="none" opacity="0.8"/>
+    <path d="M86 434 Q120 430 150 435" stroke="#3a281e" stroke-width="1.5" fill="none" opacity="0.7"/>
+  </g>
+
+  <!-- faint frost particles in air -->
+  <g fill="#aac4d8" opacity="0.12">
+    <circle cx="500" cy="270" r="3"/><circle cx="520" cy="290" r="2"/><circle cx="700" cy="280" r="3"/>
+    <circle cx="860" cy="380" r="2.5"/><circle cx="1060" cy="360" r="3"/><circle cx="1100" cy="420" r="2"/>
+  </g>
+</svg>

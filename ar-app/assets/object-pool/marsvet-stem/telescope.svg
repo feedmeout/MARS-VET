@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240" width="220" height="240">
+  <!-- MARS object pool: telescope (still) -->
+  <defs>
+    <linearGradient id="tl-tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f9"/><stop offset="1" stop-color="#c3cdd4"/></linearGradient>
+  </defs>
+  <path d="M110 132L46 232M110 132L110 234M110 132L174 232" stroke="#2c3740" stroke-width="9" stroke-linecap="round"/>
+  <path d="M110 132L46 232M110 132L110 234M110 132L174 232" stroke="#4a5761" stroke-width="5" stroke-linecap="round"/>
+  <rect x="96" y="116" width="28" height="22" rx="4" fill="#3d4a54" stroke="#2c3740" stroke-width="2"/>
+  <g transform="rotate(-28 110 112)"><rect x="38" y="96" width="156" height="32" rx="9" fill="url(#tl-tube)" stroke="#2c3740" stroke-width="2.5"/><rect x="186" y="90" width="22" height="44" rx="5" fill="#2c3740" stroke="#2c3740" stroke-width="2"/><rect x="22" y="103" width="20" height="18" rx="3" fill="#59656e" stroke="#2c3740" stroke-width="2"/><rect x="80" y="82" width="56" height="12" rx="5" fill="#d5dde2" stroke="#2c3740" stroke-width="1.5"/><rect x="50" y="102" width="120" height="6" rx="3" fill="#ffffff" opacity="0.6"/></g>
+</svg>

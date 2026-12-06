@@ -1,0 +1,103 @@
+{
+  "case": "symmetric-arm",
+  "scenario": "tourism-03",
+  "steps": [
+    {
+      "step": "arrive at station 1",
+      "log": [
+        {
+          "kind": "event",
+          "type": "session_start",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "research_condition",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "cefr_level_per_session",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "cases_cases_session_start",
+          "logged": true
+        },
+        {
+          "kind": "event",
+          "type": "location_visit",
+          "logged": true,
+          "data": {
+            "locationIndex": 0,
+            "locationName": "«loc0.name.en»",
+            "scenarioId": "tourism-03",
+            "timestamp": "<time>"
+          }
+        },
+        {
+          "kind": "event",
+          "type": "phase_enter",
+          "logged": true,
+          "data": {
+            "durationSec": 240,
+            "locationIndex": 0,
+            "phaseId": "discovery",
+            "phaseIndex": 0,
+            "scenarioId": "tourism-03"
+          }
+        },
+        {
+          "kind": "event",
+          "type": "station_content_delivered",
+          "logged": true,
+          "data": {
+            "condition": "AR_SYMMETRIC",
+            "contentType": "shared",
+            "locationIndex": 0,
+            "locationName": "«loc0.name.en»",
+            "researchRelevant": true,
+            "role": "narrator",
+            "timestamp": "<time>",
+            "visibility": "shared"
+          }
+        },
+        {
+          "kind": "event",
+          "type": "session_timer_started",
+          "logged": true
+        }
+      ],
+      "state": {
+        "screen": "ar-screen",
+        "location": 0,
+        "language": "en",
+        "share": "absent",
+        "teamShares": null
+      }
+    },
+    {
+      "step": "tap the second word",
+      "log": [
+        {
+          "kind": "event",
+          "type": "vocabulary_interaction",
+          "logged": true,
+          "data": {
+            "action": "tap",
+            "locationIndex": 0,
+            "term": "«loc0.vocabulary[1].term»"
+          }
+        }
+      ],
+      "state": {
+        "screen": "ar-screen",
+        "location": 0,
+        "language": "en",
+        "share": "absent",
+        "teamShares": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300">
+  <!-- MARS object pool: desk fan (the blades spin) -->
+  <defs>
+    <linearGradient id="df-chrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="df-blade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4e3f1"/><stop offset="1" stop-color="#78b0cf"/></linearGradient>
+    <radialGradient id="df-base" cx="0.5" cy="0.25" r="0.8"><stop offset="0" stop-color="#66737d"/><stop offset="1" stop-color="#2f3a43"/></radialGradient>
+  </defs>
+  <ellipse cx="120" cy="288" rx="82" ry="9" fill="#13202a" opacity="0.26"/>
+  <ellipse cx="120" cy="276" rx="76" ry="15" fill="url(#df-base)" stroke="#2c3740" stroke-width="2.5"/>
+  <ellipse cx="120" cy="271" rx="62" ry="8" fill="#6f7c86" opacity="0.8"/>
+  <rect x="111" y="176" width="18" height="98" rx="6" fill="url(#df-chrome)" stroke="#2c3740" stroke-width="2"/>
+  <circle cx="120" cy="184" r="13" fill="#4a5761" stroke="#2c3740" stroke-width="2"/>
+  <ellipse cx="120" cy="128" rx="38" ry="34" fill="#4a5761" stroke="#2c3740" stroke-width="2.5"/>
+  <circle cx="120" cy="112" r="98" fill="#e6f0f5" fill-opacity="0.45" stroke="#5d6a73" stroke-width="3"/>
+  <g class="mv-part"><circle cx="120" cy="112" r="88" fill="none"/><g transform="translate(120 112)"><path transform="rotate(0)" d="M0 -12 C-25 -24 -36 -62 -16 -82 C1 -95 31 -82 27 -50 C25 -31 13 -18 0 -12 Z" fill="url(#df-blade)" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/><path transform="rotate(90)" d="M0 -12 C-25 -24 -36 -62 -16 -82 C1 -95 31 -82 27 -50 C25 -31 13 -18 0 -12 Z" fill="url(#df-blade)" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/><path transform="rotate(180)" d="M0 -12 C-25 -24 -36 -62 -16 -82 C1 -95 31 -82 27 -50 C25 -31 13 -18 0 -12 Z" fill="url(#df-blade)" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/><path transform="rotate(270)" d="M0 -12 C-25 -24 -36 -62 -16 -82 C1 -95 31 -82 27 -50 C25 -31 13 -18 0 -12 Z" fill="url(#df-blade)" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/><circle r="19" fill="url(#df-chrome)" stroke="#2c3740" stroke-width="2"/><circle r="6" fill="#4a5761"/></g></g>
+  <path d="M142.0 112.0L216.0 112.0M139.1 123.0L203.1 160.0M131.0 131.1L168.0 195.1M120.0 134.0L120.0 208.0M109.0 131.1L72.0 195.1M100.9 123.0L36.9 160.0M98.0 112.0L24.0 112.0M100.9 101.0L36.9 64.0M109.0 92.9L72.0 28.9M120.0 90.0L120.0 16.0M131.0 92.9L168.0 28.9M139.1 101.0L203.1 64.0" stroke="#5d6a73" stroke-width="1.6" opacity="0.6" fill="none"/>
+  <g fill="none" stroke="#5d6a73"><circle cx="120" cy="112" r="66" stroke-width="2" opacity="0.6"/><circle cx="120" cy="112" r="36" stroke-width="2" opacity="0.6"/><circle cx="120" cy="112" r="98" stroke-width="6"/></g>
+  <circle cx="120" cy="112" r="101" fill="none" stroke="#2c3740" stroke-width="1.5" opacity="0.7"/>
+  <circle cx="120" cy="112" r="11" fill="#5d6a73" stroke="#2c3740" stroke-width="1.5"/>
+</svg>

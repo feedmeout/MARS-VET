@@ -1,0 +1,324 @@
+/**
+ * Teacher orchestration dashboard — session-model consolidation + KPI logic.
+ *
+ * A teacher-surface sweep found the dashboard running a SECOND session
+ * system: its Start Session wrote a 6-char code to `sessionControl`, a
+ * collection no student flow ever joins (students join the hub's
+ * `classSessions` MARS-XXXX docs via js/session-join.js), so one click
+ * created phantom, conflicting session state. The dashboard now manages
+ * the SAME classSessions doc + localStorage 'marsvet-active-session'
+ * record the hub does. The tests pin that contract, the analytics-tile
+ * id fix (writes must target ids that exist in index.html), and the
+ * shared ACTIVE_WINDOW_MS "active" definition.
+ *
+ * Run via:  cd tests && npm run test:unit
+ */
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const SRC = resolve(here, '..', '..', 'ar-app', 'teacher-dashboard', 'dashboard.js');
+const HTML = resolve(here, '..', '..', 'ar-app', 'teacher-dashboard', 'index.html');
+
+const MIN = 60 * 1000;
+
+function stubElement() {
+    return {
+        style: {},
+        classList: { toggle() {}, add() {}, remove() {} },
+        textContent: '',
+        innerHTML: '',
+        title: '',
+        children: { length: 0 },
+        querySelector: () => null,
+        querySelectorAll: () => [],
+        addEventListener() {},
+        insertAdjacentHTML() {},
+        removeChild() {},
+        appendChild() {},
+        remove() {},
+    };
+}
+
+function fakeLocalStorage() {
+    const store = new Map();
+    return {
+        getItem: (k) => (store.has(k) ? store.get(k) : null),
+        setItem: (k, v) => store.set(k, String(v)),
+        removeItem: (k) => store.delete(k),
+        _store: store,
+    };
+}
+
+/**
+ * Firestore stub: records writes, returns empty query results, and lets a
+ * doc snapshot listener attach as a no-op.
+ */
+function fakeDb(ops) {
+    function query() {
+        return {
+            where: query,
+            orderBy: query,
+            limit: query,
+            get: async () => ({ empty: true, docs: [] }),
+        };
+    }
+    return {
+        collection(col) {
+            return {
+                where: (...a) => { void a; return query(); },
+                orderBy: query,
+                limit: query,
+                get: async () => ({ empty: true, docs: [] }),
+                doc(id) {
+                    return {
+                        set: async (data) => ops.push({ op: 'set', col, id, data }),
+                        update: async (data) => ops.push({ op: 'update', col, id, data }),
+                        onSnapshot: () => () => {},
+                        get: async () => ({ exists: false }),
+                    };
+                },
+                add: async (data) => ops.push({ op: 'add', col, data }),
+            };
+        },
+    };
+}
+
+function loadDashboard({ requestedIds } = {}) {
+    const code = readFileSync(SRC, 'utf8');
+    const localStorage = fakeLocalStorage();
+    const win = { localStorage, addEventListener() {}, dispatchEvent() {} };
+    const ctx = {
+        window: win,
+        localStorage,
+        document: {
+            addEventListener() {},
+            getElementById: (id) => {
+                if (requestedIds) requestedIds.add(id);
+                return stubElement();
+            },
+            querySelector: () => null,
+            querySelectorAll: () => [],
+            createElement: () => stubElement(),
+            body: stubElement(),
+        },
+        console: { log() {}, info() {}, warn() {}, error() {} },
+        // Compat-SDK sentinel used by unlockCurrentSession
+        firebase: { firestore: { FieldValue: { delete: () => '__DELETE__' } } },
+        mvAlert: (msg) => { ctx._alerts.push(msg); },
+        mvConfirm: async () => true,
+        MutationObserver: function () { return { observe() {} }; },
+        setInterval: () => 0,
+        // The fix armed a real auto-lock timer inside startNewSession. Recorded
+        // rather than executed, so a test can assert WHAT was scheduled
+        // without waiting 45 minutes for it.
+        setTimeout: (fn, ms) => { ctx._timers.push({ fn, ms }); return ctx._timers.length; },
+        clearTimeout: (id) => { if (id) ctx._timers[id - 1] = null; },
+        Date,
+        JSON,
+        Math,
+        Number,
+        Object,
+        Array,
+        Promise,
+        _alerts: [],
+        _timers: [],
+    };
+    ctx.globalThis = ctx;
+    vm.runInNewContext(code, ctx);
+    return { D: win.Dashboard, win, ctx, localStorage };
+}
+
+// ─── M4: one session model (classSessions, MARS-XXXX) ─────────────────────
+
+function seedClassState(win) {
+    win.localStorage.setItem('marsvet-classes', JSON.stringify([
+        { name: 'HVAC QA A', week: 3, track: 'hvac', specId: 'C01' },
+        { name: 'Default Class', week: 1, isDefault: true },
+    ]));
+    win.localStorage.setItem('marsvet-selected-class', 'HVAC QA A');
+    win.SCENARIOS_DATA = {
+        'hvac-refrigeration': {
+            name: 'HVAC & Refrigeration',
+            scenarios: [
+                { id: 'hvac-refrigeration-03', week: 3, locations: [
+                    { id: 'a', order: 1, name: { en: 'The Technician\'s Perspective' } },
+                    { id: 'b', order: 2, name: { en: 'The Customer\'s Perspective' } },
+                ] },
+            ],
+        },
+    };
+}
+
+test('startNewSession creates a hub-shaped classSessions doc (MARS code), no sessionControl writes', async () => {
+    const { D, win, localStorage } = loadDashboard();
+    const ops = [];
+    D.db = fakeDb(ops);
+    seedClassState(win);
+
+    await D.startNewSession();
+
+    const sets = ops.filter((o) => o.op === 'set');
+    assert.equal(sets.length, 1, 'exactly one session doc created');
+    const doc = sets[0];
+    assert.equal(doc.col, 'classSessions', 'the HUB collection, not sessionControl');
+    assert.match(doc.data.classCode, /^MARS-[A-Z0-9]{4}$/, 'same code format students join with');
+    assert.equal(doc.data.className, 'HVAC QA A');
+    assert.equal(doc.data.classId, 'C01');
+    assert.equal(doc.data.scenarioId, 'hvac-refrigeration-03', 'scenario resolved from the class week/track');
+    assert.equal(doc.data.state, 'active');
+    assert.ok(ops.every((o) => o.col !== 'sessionControl'), 'legacy sessionControl path is gone');
+
+    // The attention queue reads the stored record — the contract must hold.
+    const stored = JSON.parse(localStorage.getItem('marsvet-active-session'));
+    assert.equal(stored.sessionId, doc.id);
+    assert.equal(stored.classCode, doc.data.classCode);
+    assert.equal(stored.state, 'active');
+    assert.ok(stored.startTime, 'startTime present for the session timer + cutoff');
+});
+
+test('lock / unlock / end drive the SAME classSessions doc and keep the local record in step', async () => {
+    const { D, win, localStorage } = loadDashboard();
+    const ops = [];
+    D.db = fakeDb(ops);
+    seedClassState(win);
+    await D.startNewSession();
+    const sessionId = D.classSession.sessionId;
+    ops.length = 0;
+
+    await D.lockCurrentSession();
+    let update = ops.find((o) => o.op === 'update');
+    assert.equal(update.col, 'classSessions');
+    assert.equal(update.id, sessionId);
+    assert.equal(update.data.state, 'locked');
+    assert.ok(update.data.lockedAt, 'lockedAt stamped (hub/attention-queue field)');
+    assert.equal(JSON.parse(localStorage.getItem('marsvet-active-session')).state, 'locked');
+
+    ops.length = 0;
+    await D.unlockCurrentSession();
+    update = ops.find((o) => o.op === 'update');
+    assert.equal(update.id, sessionId);
+    assert.equal(update.data.state, 'active');
+    assert.equal(JSON.parse(localStorage.getItem('marsvet-active-session')).state, 'active');
+
+    ops.length = 0;
+    await D.endCurrentSession();
+    update = ops.find((o) => o.op === 'update');
+    assert.equal(update.id, sessionId);
+    assert.equal(update.data.state, 'ended');
+    assert.ok(update.data.endTime, 'endTime stamped like the hub End Session');
+    assert.equal(localStorage.getItem('marsvet-active-session'), null, 'ended session cleared locally');
+    assert.equal(D.classSession, null);
+});
+
+test('startNewSession refuses (with guidance) when no scenario is resolvable', async () => {
+    const { D, ctx } = loadDashboard();
+    const ops = [];
+    D.db = fakeDb(ops);
+    // no marsvet-classes / SCENARIOS_DATA seeded
+    await D.startNewSession();
+    assert.equal(ops.length, 0, 'nothing written');
+    assert.equal(D.classSession, null);
+    assert.equal(ctx._alerts.length, 1, 'teacher told to start from the hub');
+});
+
+// ─── M5: analytics tiles write only ids that exist in index.html ──────────
+
+test('updateCollaborationChart touches only element ids defined in index.html', () => {
+    const requestedIds = new Set();
+    const { D } = loadDashboard({ requestedIds });
+    D.speakingChart = { data: { datasets: [{ data: [] }] }, update() {} };
+    requestedIds.clear();
+
+    D.updateCollaborationChart({
+        id: 'Team X',
+        sessions: [{ role: 'navigator' }],
+        collaborationScore: 40,
+    });
+
+    const html = readFileSync(HTML, 'utf8');
+    const definedIds = new Set([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+    for (const id of requestedIds) {
+        assert.ok(definedIds.has(id), `dashboard.js writes #${id} but index.html does not define it`);
+    }
+    // The tiles the sweep found dead/broken must now be live targets.
+    assert.ok(requestedIds.has('info-integration-value'), 'integration tile wired');
+    assert.ok(requestedIds.has('word-count-value'), 'word-count tile wired');
+    assert.ok(requestedIds.has('hints-used-value'), 'hints tile wired');
+});
+
+test('word / hint tiles aggregate real events for the group (via teamName or sessionId)', () => {
+    const { D } = loadDashboard();
+    D._sessionTeam['ssn1'] = 'Team Krios';
+    D._recordTeamEvent({ sessionId: 'ssn1', eventType: 'writing_submission', timestamp: new Date().toISOString(), data: { wordCount: 42 } });
+    D._recordTeamEvent({ teamName: 'Team Krios', eventType: 'writing_submission', timestamp: new Date().toISOString(), data: { wordCount: 58 } });
+    D._recordTeamEvent({ teamName: 'Team Krios', eventType: 'hint_usage', timestamp: new Date().toISOString(), data: { hintType: 'scaffold_hint' } });
+    D._recordTeamEvent({ teamName: 'Team Helios', eventType: 'hint_usage', timestamp: new Date().toISOString(), data: {} });
+
+    const stats = D._teamEventStats('Team Krios');
+    assert.equal(stats.wordsSubmitted, 100);
+    assert.equal(stats.hintsUsed, 1);
+});
+
+// ─── m9: one documented definition of "active" ─────────────────────────────
+
+test('a group is active only with a signal inside ACTIVE_WINDOW_MS', () => {
+    const { D } = loadDashboard();
+    assert.equal(D.ACTIVE_WINDOW_MS, 10 * MIN, 'shared with analytics/teacher-dashboard.html');
+    assert.equal(D._isGroupActive({ status: 'active', lastSignalMs: Date.now() - 2 * MIN }), true);
+    assert.equal(D._isGroupActive({ status: 'active', lastSignalMs: Date.now() - 11 * MIN }), false, 'silent groups age out');
+    assert.equal(D._isGroupActive({ status: 'active', lastSignalMs: 0 }), false, 'no signal, not active');
+    assert.equal(D._isGroupActive({ status: 'completed', lastSignalMs: Date.now() }), false);
+});
+
+test('updateGroup: doc timestamps set the signal; live changes refresh it; events bump it', () => {
+    const { D } = loadDashboard();
+    const oldStart = new Date(Date.now() - 30 * MIN).toISOString();
+
+    // Initial snapshot replay of an old doc → not active.
+    D.updateGroup({ id: 's1', teamName: 'Team Old', startTime: oldStart, currentLocationIndex: 0 });
+    assert.equal(D._isGroupActive(D.groups['Team Old']), false);
+
+    // A live 'modified' change → active now.
+    D.updateGroup({ id: 's1', teamName: 'Team Old', startTime: oldStart, currentLocationIndex: 1 }, true);
+    assert.equal(D._isGroupActive(D.groups['Team Old']), true);
+
+    // Fresh event for another old group bumps it via the session map.
+    D.updateGroup({ id: 's2', teamName: 'Team Evt', startTime: oldStart, currentLocationIndex: 0 });
+    assert.equal(D._isGroupActive(D.groups['Team Evt']), false);
+    D._recordTeamEvent({ sessionId: 's2', eventType: 'location_visit', timestamp: new Date().toISOString(), data: {} });
+    assert.equal(D._isGroupActive(D.groups['Team Evt']), true);
+});
+
+// ─── m5: spatial labels come from the active scenario ─────────────────────
+
+test('renderSpatialMarkers labels stations from the active scenario, generic fallback otherwise', async () => {
+    const { D, win, ctx } = loadDashboard();
+    seedClassState(win);
+    let markersEl = null;
+    ctx.document.getElementById = (id) => {
+        const el = stubElement();
+        if (id === 'spatial-markers') { markersEl = el; }
+        return el;
+    };
+
+    // Active class session pins the scenario.
+    D.classSession = { state: 'active', scenarioId: 'hvac-refrigeration-03' };
+    await D.renderSpatialMarkers();
+    assert.match(markersEl.innerHTML, /The Technician&#39;s Perspective|The Technician's Perspective/);
+    assert.match(markersEl.innerHTML, /The Customer/);
+    assert.ok(!/Outdoor Unit|Thermostat/.test(markersEl.innerHTML), 'no wrong-domain AC labels');
+
+    // No scenario resolvable → neutral Station N labels.
+    D.classSession = null;
+    win.localStorage.removeItem('marsvet-classes');
+    win.localStorage.removeItem('marsvet-selected-class');
+    win.SCENARIOS_DATA = undefined;
+    await D.renderSpatialMarkers();
+    assert.match(markersEl.innerHTML, /Station 1/);
+    assert.ok(!/Outdoor Unit/.test(markersEl.innerHTML));
+});

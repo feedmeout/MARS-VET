@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 240" width="160" height="240">
+  <!-- MARS object pool: wash bottle (drips from the spout) -->
+  <defs>
+    <linearGradient id="wb-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef9fd" stop-opacity="0.85"/><stop offset="1" stop-color="#9fcbd9" stop-opacity="0.6"/></linearGradient>
+  </defs>
+  <ellipse cx="80" cy="232" rx="50" ry="6" fill="#13202a" opacity="0.22"/>
+<path d="M80 72V46Q80 30 96 30H122Q134 30 137 42L141 56" stroke="#2c3740" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 72V46Q80 30 96 30H122Q134 30 137 42L141 56" stroke="#e9f1f5" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 106Q40 92 56 88H104Q120 92 120 106V212Q120 228 104 228H56Q40 228 40 212Z" fill="url(#wb-body)" stroke="#2c3740" stroke-width="2.5"/>
+  <path d="M44 150H116V212Q116 224 104 224H56Q44 224 44 212Z" fill="#9fd3ec" opacity="0.85"/>
+  <path d="M46 152H114" stroke="#d6f0fb" stroke-width="3"/>
+  <path d="M80 166C72 178 68 184 68 190C68 197 73 202 80 202C87 202 92 197 92 190C92 184 88 178 80 166Z" fill="#3b8fd0" stroke="#1f5f94" stroke-width="1.8"/>
+  <path d="M52 104V140" stroke="#ffffff" stroke-width="5" opacity="0.8" stroke-linecap="round"/>
+  <rect x="62" y="70" width="36" height="22" rx="4" fill="#d33a2c" stroke="#2c3740" stroke-width="2"/>
+  <path d="M68 74V88M74 74V88M80 74V88M86 74V88M92 74V88" stroke="#a3241d" stroke-width="2"/>
+</svg>

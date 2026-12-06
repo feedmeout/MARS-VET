@@ -1,0 +1,255 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>The Licensing Counter — Ministry of Augmentation</title>
+  <defs>
+    <linearGradient id="lc-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#37536e"/>
+      <stop offset="0.7" stop-color="#2e4760"/>
+      <stop offset="1" stop-color="#28405a"/>
+    </linearGradient>
+    <linearGradient id="lc-floor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#8f9aa5"/>
+      <stop offset="1" stop-color="#737e89"/>
+    </linearGradient>
+    <linearGradient id="lc-counter-top" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#9c7c56"/>
+      <stop offset="1" stop-color="#7a5f43"/>
+    </linearGradient>
+    <linearGradient id="lc-counter-front" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#6f5439"/>
+      <stop offset="1" stop-color="#59422c"/>
+    </linearGradient>
+    <radialGradient id="lc-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe9a8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lc-lamp" cx="0.5" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#fff3cf" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#fff3cf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lc-dome" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#dceefb" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#9db4c8" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ROOM SHELL -->
+  <rect x="0" y="0" width="1200" height="520" fill="url(#lc-wall)"/>
+  <g stroke="#22374c" stroke-width="3" opacity="0.7">
+    <line x1="380" y1="16" x2="380" y2="300"/>
+    <line x1="840" y1="16" x2="840" y2="300"/>
+  </g>
+  <rect x="0" y="520" width="1200" height="280" fill="url(#lc-floor)"/>
+  <!-- marble floor tiles in perspective -->
+  <g stroke="#65707b" stroke-width="2.5" opacity="0.6">
+    <line x1="60" y1="800" x2="240" y2="520"/><line x1="380" y1="800" x2="470" y2="520"/>
+    <line x1="700" y1="800" x2="700" y2="520"/><line x1="1020" y1="800" x2="930" y2="520"/>
+    <line x1="0" y1="620" x2="1200" y2="620"/><line x1="0" y1="710" x2="1200" y2="710"/>
+  </g>
+  <rect x="0" y="520" width="1200" height="8" fill="#5c6771" opacity="0.7"/>
+
+  <!-- pendant lamps -->
+  <g>
+    <line x1="240" y1="0" x2="240" y2="60" stroke="#182a3c" stroke-width="4"/>
+    <path d="M212 60 h56 l-9 24 h-38 z" fill="#c9a44a"/>
+    <ellipse cx="240" cy="88" rx="44" ry="15" fill="url(#lc-lamp)"/>
+    <line x1="960" y1="0" x2="960" y2="60" stroke="#182a3c" stroke-width="4"/>
+    <path d="M932 60 h56 l-9 24 h-38 z" fill="#c9a44a"/>
+    <ellipse cx="960" cy="88" rx="44" ry="15" fill="url(#lc-lamp)"/>
+  </g>
+
+  <!-- FOUNDING PLAQUE -->
+  <g>
+    <rect x="424" y="40" width="372" height="70" rx="9" fill="#1d3043" stroke="#c9a44a" stroke-width="2.5"/>
+    <circle cx="444" cy="75" r="8" fill="none" stroke="#c9a44a" stroke-width="2"/>
+    <circle cx="776" cy="75" r="8" fill="none" stroke="#c9a44a" stroke-width="2"/>
+    <text x="610" y="70" font-family="Georgia, serif" font-size="20" fill="#f2e9c8" text-anchor="middle" font-weight="bold" letter-spacing="1.5">LICENSING COUNTER</text>
+    <text x="610" y="95" font-family="Georgia, serif" font-size="14.5" fill="#9db4c8" text-anchor="middle" font-style="italic">“Four voices, one story.”</text>
+  </g>
+
+  <!-- NOW SERVING flip-board -->
+  <g>
+    <rect x="856" y="140" width="256" height="104" rx="10" fill="#20232b" stroke="#14161c" stroke-width="3"/>
+    <rect x="862" y="146" width="244" height="92" rx="7" fill="#181b22"/>
+    <text x="984" y="176" font-family="monospace" font-size="17" fill="#ffd97a" text-anchor="middle" letter-spacing="2">NOW SERVING</text>
+    <g font-family="monospace" font-size="12.5" fill="#9fd8a8" text-anchor="middle">
+      <text x="984" y="200">TEAMS WITH 4/4</text>
+      <text x="984" y="220">PERSPECTIVES SHARED</text>
+    </g>
+    <circle cx="878" cy="162" r="4" fill="#ff8a76"/>
+  </g>
+
+  <!-- HOTSPOT FOCUS: COMPLAINTS BELL + SIGN (12%,40% → 144,320) -->
+  <ellipse cx="150" cy="330" rx="150" ry="135" fill="url(#lc-glow)"/>
+  <g>
+    <!-- the sign above the shelf -->
+    <g transform="translate(84,208)">
+      <rect x="-4" y="-4" width="136" height="80" rx="8" fill="#c9a44a" opacity="0.5"/>
+      <rect x="0" y="0" width="128" height="72" rx="6" fill="#f7f2e2" stroke="#cbc4ae" stroke-width="2"/>
+      <text x="64" y="18" font-family="Georgia, serif" font-size="10.5" fill="#8e2f26" text-anchor="middle" font-weight="bold" letter-spacing="0.5">COMPLAINTS BELL</text>
+      <text x="64" y="34" font-family="Georgia, serif" font-size="9" fill="#5a6c7c" text-anchor="middle">Ring ONLY if a teammate</text>
+      <text x="64" y="46" font-family="Georgia, serif" font-size="9" fill="#5a6c7c" text-anchor="middle">did not get to speak.</text>
+      <text x="64" y="62" font-family="Georgia, serif" font-size="8" fill="#98a4ae" text-anchor="middle" font-style="italic">(never rung by a certified team)</text>
+    </g>
+    <!-- marble shelf -->
+    <rect x="66" y="352" width="168" height="15" rx="6" fill="#dfe6ec"/>
+    <rect x="66" y="367" width="168" height="6" fill="#b8c2cc"/>
+    <rect x="86" y="373" width="12" height="24" fill="#8f9aa5"/>
+    <rect x="204" y="373" width="12" height="24" fill="#8f9aa5"/>
+    <!-- brass bell with shine -->
+    <g transform="translate(150,316)">
+      <ellipse cx="0" cy="38" rx="34" ry="6" fill="#000" opacity="0.2"/>
+      <path d="M-28 34 a28 28 0 0 1 56 0 z" fill="#d3a94e"/>
+      <path d="M-28 34 a28 28 0 0 1 56 0 z" fill="none" stroke="#a8823a" stroke-width="3"/>
+      <path d="M-17 14 a22 22 0 0 1 12 -7" fill="none" stroke="#f2e0ae" stroke-width="4" stroke-linecap="round"/>
+      <rect x="-34" y="34" width="68" height="7" rx="3.5" fill="#a8823a"/>
+      <circle cx="0" cy="0" r="6.5" fill="#e0bb5e" stroke="#a8823a" stroke-width="2"/>
+    </g>
+  </g>
+
+  <!-- THE COUNTER -->
+  <g>
+    <ellipse cx="620" cy="656" rx="430" ry="20" fill="#000" opacity="0.14"/>
+    <rect x="168" y="424" width="904" height="30" rx="9" fill="url(#lc-counter-top)"/>
+    <rect x="168" y="424" width="904" height="10" rx="5" fill="#b08c60"/>
+    <rect x="188" y="454" width="864" height="176" fill="url(#lc-counter-front)"/>
+    <!-- panel mouldings -->
+    <g fill="none" stroke="#4a3826" stroke-width="3" opacity="0.8">
+      <rect x="216" y="478" width="150" height="128" rx="6"/>
+      <rect x="416" y="478" width="150" height="128" rx="6"/>
+      <rect x="616" y="478" width="150" height="128" rx="6"/>
+      <rect x="816" y="478" width="150" height="128" rx="6"/>
+    </g>
+    <circle cx="291" cy="542" r="10" fill="#c9a44a" opacity="0.5"/>
+    <circle cx="891" cy="542" r="10" fill="#c9a44a" opacity="0.5"/>
+  </g>
+
+  <!-- CLERK STAVROULA behind the counter -->
+  <g transform="translate(452,300)">
+    <!-- cardigan body -->
+    <path d="M-42 124 q0 -60 42 -60 q42 0 42 60 z" fill="#5c7d92"/>
+    <path d="M-42 124 q0 -60 42 -60 l0 60 z" fill="#527086" opacity="0.7"/>
+    <path d="M-13 70 l13 12 13 -12 v14 h-26 z" fill="#f2e9c8"/>
+    <!-- head — tidy bun, clean hairline above the glasses -->
+    <circle cx="0" cy="34" r="27" fill="#e8bd98"/>
+    <ellipse cx="0" cy="6" rx="10" ry="8" fill="#4a3a2e"/>
+    <ellipse cx="0" cy="6" rx="5" ry="4" fill="#3a2d23"/>
+    <path d="M-27 34 A27 27 0 0 1 27 34 Q27 23 19 18 Q10 13 0 13 Q-10 13 -19 18 Q-27 23 -27 34 Z" fill="#4a3a2e"/>
+    <!-- glasses on chain, with eyes behind the lenses -->
+    <circle cx="-10" cy="36" r="2.4" fill="#33261a"/>
+    <circle cx="10" cy="36" r="2.4" fill="#33261a"/>
+    <path d="M-15 27 q5 -2.5 9 -0.5" fill="none" stroke="#4a3a2e" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M6 26.5 q4 -2 9 0.5" fill="none" stroke="#4a3a2e" stroke-width="1.8" stroke-linecap="round"/>
+    <g fill="none" stroke="#33526b" stroke-width="2.4">
+      <circle cx="-10" cy="36" r="7.5"/><circle cx="10" cy="36" r="7.5"/>
+      <line x1="-2.5" y1="36" x2="2.5" y2="36"/>
+    </g>
+    <path d="M-17 40 q-14 10 -12 26" fill="none" stroke="#c9a44a" stroke-width="1.6"/>
+    <path d="M17 40 q14 10 12 26" fill="none" stroke="#c9a44a" stroke-width="1.6"/>
+    <path d="M-8 52 q8 6 16 0" fill="none" stroke="#a8705a" stroke-width="2.4" stroke-linecap="round"/>
+    <!-- name bar -->
+    <rect x="-50" y="96" width="100" height="16" rx="4" fill="#f2e9c8" stroke="#c9a44a" stroke-width="1.5"/>
+    <text x="0" y="108" font-family="Georgia, serif" font-size="9.5" fill="#33526b" text-anchor="middle" font-weight="bold">CLERK STAVROULA</text>
+  </g>
+
+  <!-- Inspector Pixel hovering, watching the application -->
+  <g transform="translate(742,268)">
+    <ellipse cx="0" cy="36" rx="20" ry="5" fill="#1c2f42" opacity="0.5"/>
+    <rect x="-17" y="-10" width="34" height="24" rx="9" fill="#3c5d7c" stroke="#2c485f" stroke-width="2"/>
+    <rect x="-13" y="-6" width="26" height="10" rx="5" fill="#22384c"/>
+    <circle cx="-6" cy="-1" r="3.5" fill="#ffe9a8"/><circle cx="6" cy="-1" r="3.5" fill="#ffe9a8"/>
+    <g stroke="#2c485f" stroke-width="2.6" stroke-linecap="round">
+      <line x1="-17" y1="-10" x2="-26" y2="-17"/><line x1="17" y1="-10" x2="26" y2="-17"/>
+    </g>
+    <ellipse cx="-26" cy="-18" rx="8" ry="2.8" fill="#8fb6d4"/>
+    <ellipse cx="26" cy="-18" rx="8" ry="2.8" fill="#8fb6d4"/>
+    <rect x="-9" y="16" width="18" height="13" rx="2" fill="#f2e9c8"/>
+    <line x1="-5" y1="20" x2="5" y2="20" stroke="#8b8266" stroke-width="1.5"/>
+    <line x1="-5" y1="24" x2="5" y2="24" stroke="#8b8266" stroke-width="1.5"/>
+  </g>
+
+  <!-- HOTSPOT FOCUS: STAVROULA'S STAMP standing on the counter (26%,58% → 312,464) -->
+  <ellipse cx="312" cy="452" rx="120" ry="95" fill="url(#lc-glow)"/>
+  <g transform="translate(312,428)">
+    <!-- stamp: wooden handle + rectangular block, standing directly on the
+         counter top (the velvet display cushion read as a bad plate) -->
+    <g transform="translate(0,-10)">
+      <ellipse cx="0" cy="27" rx="32" ry="5" fill="#000" opacity="0.18"/>
+      <rect x="-27" y="18" width="54" height="9" rx="2" fill="#3a2c1e"/>
+      <rect x="-23" y="5" width="46" height="15" rx="3" fill="#7a5a34"/>
+      <rect x="-23" y="5" width="46" height="5" rx="2.5" fill="#8f6c40"/>
+      <rect x="-5" y="-14" width="10" height="21" rx="3" fill="#8b6d30"/>
+      <ellipse cx="0" cy="-21" rx="13" ry="10" fill="#a87e46"/>
+      <ellipse cx="-4" cy="-24" rx="4" ry="3" fill="#c9a26a" opacity="0.8"/>
+    </g>
+    <!-- brass desk plate -->
+    <rect x="-46" y="40" width="92" height="16" rx="4" fill="#c9a44a" stroke="#a8823a" stroke-width="1.6"/>
+    <text x="0" y="52" font-family="Georgia, serif" font-size="9.5" fill="#33261a" text-anchor="middle" font-weight="bold">THE STAMP</text>
+    <text x="0" y="70" font-family="Georgia, serif" font-size="9" fill="#f2e9c8" text-anchor="middle" font-style="italic">engraved: APPROVED — pending checklist</text>
+  </g>
+
+  <!-- HOTSPOT FOCUS: APPLICATION FORM on the counter (50%,68% → 600,544) -->
+  <ellipse cx="600" cy="540" rx="150" ry="100" fill="url(#lc-glow)"/>
+  <g transform="translate(600,516) rotate(-3)">
+    <rect x="-78" y="-50" width="156" height="108" rx="5" fill="#e8e2d0" opacity="0.55" transform="translate(5,6)"/>
+    <rect x="-78" y="-50" width="156" height="108" rx="5" fill="#f7f2e2" stroke="#cbc4ae" stroke-width="2"/>
+    <circle cx="-62" cy="-34" r="9" fill="none" stroke="#c9a44a" stroke-width="2"/>
+    <text x="-62" y="-31" font-family="Georgia, serif" font-size="8" fill="#c9a44a" text-anchor="middle">MA</text>
+    <text x="8" y="-34" font-family="Georgia, serif" font-size="10" fill="#33526b" text-anchor="middle" font-weight="bold">APPLICATION</text>
+    <text x="8" y="-22" font-family="Georgia, serif" font-size="8" fill="#33526b" text-anchor="middle">AUGMENTED OPERATIONS LICENCE</text>
+    <g font-family="Georgia, serif" font-size="7.6" fill="#5a6c7c">
+      <text x="-68" y="-6">1. TEAM ____________________</text>
+      <text x="-68" y="7">2. ROLES ___________________</text>
+      <text x="-68" y="20">3. CONTRIBUTIONS (one per role)</text>
+      <text x="-68" y="33">4. MOTTO “_________________”</text>
+      <text x="-68" y="46">5. TEAM STATEMENT __________</text>
+    </g>
+    <!-- fountain pen -->
+    <g transform="translate(58,34) rotate(38)">
+      <rect x="-3" y="-22" width="6" height="36" rx="3" fill="#33526b"/>
+      <rect x="-3" y="-22" width="6" height="7" rx="3" fill="#c9a44a"/>
+      <path d="M-3 14 l3 10 3 -10 z" fill="#c9a44a"/>
+    </g>
+  </g>
+
+  <!-- HOTSPOT FOCUS: QUEUE TICKET DISPENSER (84%,52% → 1008,416) -->
+  <ellipse cx="1008" cy="430" rx="120" ry="120" fill="url(#lc-glow)"/>
+  <g transform="translate(1008,396)">
+    <ellipse cx="0" cy="152" rx="42" ry="9" fill="#000" opacity="0.18"/>
+    <rect x="-9" y="30" width="18" height="118" rx="7" fill="#5f6b76"/>
+    <rect x="-9" y="30" width="7" height="118" rx="3.5" fill="#78838e"/>
+    <!-- red globe -->
+    <circle cx="0" cy="4" r="44" fill="#c25b4e"/>
+    <circle cx="0" cy="4" r="44" fill="none" stroke="#9e4237" stroke-width="4"/>
+    <path d="M-26 -22 a34 34 0 0 1 20 -12" fill="none" stroke="#e8a89e" stroke-width="5" stroke-linecap="round"/>
+    <rect x="-21" y="16" width="42" height="13" rx="5" fill="#8e3a30"/>
+    <!-- dangling ticket -->
+    <g transform="translate(0,42) rotate(5)">
+      <rect x="-22" y="0" width="44" height="30" rx="3" fill="#f7f2e2" stroke="#cbc4ae" stroke-width="1.8"/>
+      <line x1="-22" y1="8" x2="22" y2="8" stroke="#cbc4ae" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <text x="0" y="20" font-family="monospace" font-size="13" fill="#33526b" text-anchor="middle" font-weight="bold">Nº 4</text>
+      <text x="0" y="27" font-family="Georgia, serif" font-size="4.8" fill="#5a6c7c" text-anchor="middle">four perspectives heard</text>
+    </g>
+    <text x="0" y="-58" font-family="Georgia, serif" font-size="12" fill="#9db4c8" text-anchor="middle" letter-spacing="1.5">TAKE A NUMBER</text>
+  </g>
+
+  <!-- queue rope, foreground -->
+  <g>
+    <g transform="translate(280,712)">
+      <ellipse cx="0" cy="6" rx="30" ry="8" fill="#000" opacity="0.2"/>
+      <rect x="-7" y="-64" width="14" height="66" rx="6" fill="#c9a44a"/>
+      <rect x="-7" y="-64" width="5" height="66" rx="2.5" fill="#e0bb5e"/>
+      <circle cx="0" cy="-70" r="10" fill="#e0bb5e" stroke="#a8823a" stroke-width="2"/>
+    </g>
+    <g transform="translate(880,712)">
+      <ellipse cx="0" cy="6" rx="30" ry="8" fill="#000" opacity="0.2"/>
+      <rect x="-7" y="-64" width="14" height="66" rx="6" fill="#c9a44a"/>
+      <rect x="-7" y="-64" width="5" height="66" rx="2.5" fill="#e0bb5e"/>
+      <circle cx="0" cy="-70" r="10" fill="#e0bb5e" stroke="#a8823a" stroke-width="2"/>
+    </g>
+    <path d="M280 652 q300 52 600 0" fill="none" stroke="#8e3a30" stroke-width="10" stroke-linecap="round"/>
+    <path d="M280 652 q300 52 600 0" fill="none" stroke="#c25b4e" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+  </g>
+
+  <!-- soft vignette -->
+  <path d="M0 0 h1200 v800 h-1200 z" fill="#0a1420" opacity="0.06"/>
+</svg>

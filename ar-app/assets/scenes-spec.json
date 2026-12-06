@@ -1,0 +1,126 @@
+{
+  "$schema": "MARS-VET scene illustration spec",
+  "$version": 1,
+  "$how-to-use": [
+    "Each scene declares its illustration path and 4 hotspots.",
+    "Render the scene by placing the SVG inside a .scene-frame and overlaying a .scene-hotspots layer with one .scene-hotspot per entry, positioned at the percentages below.",
+    "Hotspot positions are anchored at the centre of each .scene-hotspot — set `top` and `left` on the dot, the CSS transform: translate(-50%, -50%) takes care of centring.",
+    "EN/EL labels are the canonical strings. Add to login-i18n.js under `scene.<id>.hotspot.<n>` keys."
+  ],
+
+  "scenes": {
+    "hvac-walk-in-cooler": {
+      "id": "hvac-walk-in-cooler",
+      "specialisation": "hvac-refrigeration",
+      "path": "assets/scenes/hvac-walk-in-cooler.svg",
+      "thumb": "assets/scenes/hvac-walk-in-cooler.svg",
+      "title": { "en": "Walk-in Cooler · Interior", "el": "Ψυκτικός Θάλαμος · Εσωτερικό" },
+      "caption": {
+        "en": "Inspect the door seal, evaporator unit, thermometer, and floor drain.",
+        "el": "Έλεγξε το λάστιχο πόρτας, τον εξατμιστή, το θερμόμετρο και τον αποχετευτικό αύλακα."
+      },
+      "replaces": "assets/scenes/walk-in-cooler-simple.svg",
+      "hotspots": [
+        { "n": 1, "x": "10%", "y": "54%", "label": { "en": "Door gasket", "el": "Λάστιχο πόρτας" } },
+        { "n": 2, "x": "50%", "y": "22%", "label": { "en": "Evaporator unit", "el": "Εξατμιστής" } },
+        { "n": 3, "x": "23%", "y": "46%", "label": { "en": "Thermometer dial", "el": "Θερμόμετρο" } },
+        { "n": 4, "x": "50%", "y": "86%", "label": { "en": "Floor drain", "el": "Αποχετευτικός αύλακας" } }
+      ]
+    },
+
+    "hvac-condenser-rooftop": {
+      "id": "hvac-condenser-rooftop",
+      "specialisation": "hvac-refrigeration",
+      "path": "assets/scenes/hvac-condenser-rooftop.svg",
+      "thumb": "assets/scenes/hvac-condenser-rooftop.svg",
+      "title": { "en": "Condenser Unit · Rooftop", "el": "Μονάδα Συμπυκνωτή · Οροφή" },
+      "caption": {
+        "en": "Identify the fan, the service nameplate, the refrigerant lines, and the electrical disconnect.",
+        "el": "Εντόπισε τον ανεμιστήρα, την ετικέτα σέρβις, τις γραμμές ψυκτικού και τον διακόπτη απομόνωσης."
+      },
+      "replaces": "assets/scenes/hvac-condenser-unit.svg",
+      "hotspots": [
+        { "n": 1, "x": "50%", "y": "44%", "label": { "en": "Fan & grille", "el": "Ανεμιστήρας & γρίλια" } },
+        { "n": 2, "x": "63%", "y": "70%", "label": { "en": "Service nameplate", "el": "Ετικέτα σέρβις" } },
+        { "n": 3, "x": "80%", "y": "74%", "label": { "en": "Refrigerant lines", "el": "Γραμμές ψυκτικού" } },
+        { "n": 4, "x": "90%", "y": "62%", "label": { "en": "Electrical disconnect", "el": "Διακόπτης απομόνωσης" } }
+      ]
+    },
+
+    "hvac-service-panel": {
+      "id": "hvac-service-panel",
+      "specialisation": "hvac-refrigeration",
+      "path": "assets/scenes/hvac-service-panel.svg",
+      "thumb": "assets/scenes/hvac-service-panel.svg",
+      "title": { "en": "Service Panel · Interior", "el": "Πίνακας Σέρβις · Εσωτερικό" },
+      "caption": {
+        "en": "Locate the main breaker, the contactor, the run capacitor, and the terminal strip.",
+        "el": "Εντόπισε τον κύριο διακόπτη, τον ηλεκτρονόμο, τον πυκνωτή και την κλέμμα ακροδεκτών."
+      },
+      "replaces": null,
+      "hotspots": [
+        { "n": 1, "x": "48%", "y": "28%", "label": { "en": "Main breaker (40 A)", "el": "Κύριος διακόπτης (40 A)" } },
+        { "n": 2, "x": "76%", "y": "30%", "label": { "en": "Contactor", "el": "Ηλεκτρονόμος" } },
+        { "n": 3, "x": "41%", "y": "57%", "label": { "en": "Run capacitor", "el": "Πυκνωτής λειτουργίας" } },
+        { "n": 4, "x": "73%", "y": "55%", "label": { "en": "Terminal strip", "el": "Κλέμμα ακροδεκτών" } }
+      ]
+    },
+
+    "tourism-hotel-reception": {
+      "id": "tourism-hotel-reception",
+      "specialisation": "tourism",
+      "path": "assets/scenes/tourism-hotel-reception.svg",
+      "thumb": "assets/scenes/tourism-hotel-reception.svg",
+      "title": { "en": "Hotel Reception · Front Desk", "el": "Υποδοχή Ξενοδοχείου · Ρεσεψιόν" },
+      "caption": {
+        "en": "Welcome a guest at check-in. Practise greeting, key collection, and tourist-info exchange.",
+        "el": "Καλωσόρισε έναν επισκέπτη στην άφιξη. Εξάσκησε χαιρετισμό, παραλαβή κλειδιού και πληροφορίες τουρισμού."
+      },
+      "replaces": "assets/scenes/hotel-reception.svg",
+      "hotspots": [
+        { "n": 1, "x": "18%", "y": "58%", "label": { "en": "Key cubbies", "el": "Θυρίδες κλειδιών" } },
+        { "n": 2, "x": "63%", "y": "53%", "label": { "en": "Reception computer", "el": "Υπολογιστής υποδοχής" } },
+        { "n": 3, "x": "18%", "y": "63%", "label": { "en": "Service bell", "el": "Καμπανάκι" } },
+        { "n": 4, "x": "81%", "y": "59%", "label": { "en": "Brochure rack", "el": "Έντυπα τουρισμού" } }
+      ]
+    },
+
+    "tourism-restaurant-dining": {
+      "id": "tourism-restaurant-dining",
+      "specialisation": "tourism",
+      "path": "assets/scenes/tourism-restaurant-dining.svg",
+      "thumb": "assets/scenes/tourism-restaurant-dining.svg",
+      "title": { "en": "Restaurant · Dining Table", "el": "Εστιατόριο · Τραπέζι Σερβιρίσματος" },
+      "caption": {
+        "en": "Set a table for two. Identify the place setting, glassware, centrepiece, and table number.",
+        "el": "Στρώσε τραπέζι για δύο. Εντόπισε το σερβίτσιο, τα ποτήρια, το διακοσμητικό και τον αριθμό τραπεζιού."
+      },
+      "replaces": "assets/scenes/tourism-01-loc1.svg",
+      "hotspots": [
+        { "n": 1, "x": "33%", "y": "54%", "label": { "en": "Place setting", "el": "Σερβίτσιο" } },
+        { "n": 2, "x": "41%", "y": "38%", "label": { "en": "Wine & water glasses", "el": "Ποτήρι κρασιού & νερού" } },
+        { "n": 3, "x": "50%", "y": "26%", "label": { "en": "Centrepiece", "el": "Διακοσμητικό" } },
+        { "n": 4, "x": "50%", "y": "82%", "label": { "en": "Table number", "el": "Αριθμός τραπεζιού" } }
+      ]
+    },
+
+    "tourism-kitchen-pass": {
+      "id": "tourism-kitchen-pass",
+      "specialisation": "tourism",
+      "path": "assets/scenes/tourism-kitchen-pass.svg",
+      "thumb": "assets/scenes/tourism-kitchen-pass.svg",
+      "title": { "en": "Kitchen Pass · Service Window", "el": "Πάγκος Σερβιρίσματος · Κουζίνα" },
+      "caption": {
+        "en": "Read an order ticket, plate the dish, and call it for service.",
+        "el": "Διάβασε ένα δελτίο παραγγελίας, τοποθέτησε το πιάτο και κάλεσε για σερβίρισμα."
+      },
+      "replaces": "assets/scenes/tourism-03-loc1.svg",
+      "hotspots": [
+        { "n": 1, "x": "58%", "y": "26%", "label": { "en": "Active ticket", "el": "Ενεργό δελτίο" } },
+        { "n": 2, "x": "73%", "y": "16%", "label": { "en": "Heat lamp", "el": "Θερμικός λαμπτήρας" } },
+        { "n": 3, "x": "28%", "y": "54%", "label": { "en": "Main dish", "el": "Κυρίως πιάτο" } },
+        { "n": 4, "x": "93%", "y": "55%", "label": { "en": "Sauce bottle", "el": "Σάλτσα" } }
+      ]
+    }
+  }
+}

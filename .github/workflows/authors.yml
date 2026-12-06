@@ -1,0 +1,50 @@
+name: Authors
+
+# Every commit that reaches main must be the owner's own. GitHub lists a
+# commit's author as a contributor, so a commit made in anyone else's name
+# (a Claude session's default identity, for one) or carrying a
+# Co-authored-by line would add a contributor. This check refuses such a
+# pull request, and the ruleset on main requires it to pass. See CLAUDE.md.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  authors:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every commit is the owner's, with no co-author line
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          list=$(gh api "repos/$REPO/pulls/$PR/commits" --paginate \
+            --jq '.[] | [.sha[0:7], (.author.login // "-"), (.commit.message | test("^co-authored-by:"; "i"))] | @tsv')
+          if [ -z "$list" ]; then
+            echo "::error::No commits found for this pull request."
+            exit 1
+          fi
+          bad=0
+          while IFS=$'\t' read -r sha login coauthor; do
+            if [ "$login" != "$OWNER" ]; then
+              echo "::error::Commit $sha is not by $OWNER (GitHub links its author to: $login)."
+              bad=1
+            fi
+            if [ "$coauthor" = "true" ]; then
+              echo "::error::Commit $sha has a Co-authored-by line."
+              bad=1
+            fi
+          done <<< "$list"
+          if [ "$bad" -ne 0 ]; then
+            echo "Make these commits again in the owner's name, without co-author lines, on a new branch (see CLAUDE.md)." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "Every commit in this pull request is by $OWNER, with no co-author line." >> "$GITHUB_STEP_SUMMARY"

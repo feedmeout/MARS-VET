@@ -1,0 +1,956 @@
+# Security, privacy and the erasure pipeline
+
+The authorization layer is `firestore.rules` (one match block per
+collection) plus `storage.rules` (currently dormant). Everything the
+client does is a request the server may refuse; nothing in the browser is a
+boundary. The sections below map who may do what, where the checks actually live,
+and how a learner's data is removed.
+
+Read alongside `docs/SECURITY_MODEL.md`, which is the operator-facing statement of
+the same model. Where the two disagree, the rules file wins and the divergence
+is listed under [Where the model doc and the rules disagree](#where-the-model-doc-and-the-rules-disagree).
+
+---
+
+## Identity and authorization
+
+### Students
+
+Students sign in on `ar-app/student-login.html` with email/password or Google
+(`signInWithEmailAndPassword`, `createUserWithEmailAndPassword`,
+`GoogleAuthProvider`). A successful non-anonymous sign-in upserts
+`students/{auth uid}` with `{ email, uid, role:'student', lastSeen }`, plus
+`name` when a `displayName` exists and `teacherUids: []` when the doc does not
+already carry that array (`ar-app/student-login.html`, the `students/{uid}` upsert). The empty array
+is load-bearing: the `students` list rule cannot match a document that lacks
+the field (see `studentIsListableBy` in `firestore.rules`).
+
+Anonymous auth still exists, but not as a login. Three call sites sign in
+anonymously when there is no current user:
+
+| Site | Why |
+|---|---|
+| `ar-app/js/session-join.js` `ensureAuth()` / `join()` | reading `classSessions` to resolve a class code requires `request.auth != null` |
+| `ar-app/analytics/firebase-service.js` `ensureAuth()` | best-effort auth for analytics writes; returns `null` outright in guest mode |
+| `ar-app/js/data-erasure.js` `ensureAuthForWrite()` | `deletionRequests` create requires auth, and `ensureAuth()` refuses once guest mode is set |
+
+Both `session-join.js` and `firebase-service.js` await the first
+`onAuthStateChanged` tick before deciding, so an anonymous sign-in never
+replaces a restored email session (`ensureAuth()` in `session-join.js`,
+`firebase-service.js` `ensureAuth()`).
+
+The entry gate on `ar-app/index.html` (the inline student login gate) admits a session only on
+`user && !user.isAnonymous`, and short-circuits when
+`sessionStorage['marsvet-entered'] === '1'` — which `continueAsGuest()` sets
+after signing the browser out entirely (`ar-app/student-login.html` `continueAsGuest()`).
+The gate then makes two reads under one shared 3-second **fail-open** budget:
+
+- `deletedStudents/{uid}` exists → sign out and bounce to login (removal
+  tombstone).
+- `teachers/{uid}.activated === true` → bounce to login **without** signing out
+  (a teacher session must not be admitted as a student on a shared device).
+
+A stalled or failed read lets the student in. The rules are the boundary; the
+gate is routing.
+
+### Teachers: activation and the PIN
+
+A `/teachers` document alone proves nothing — any authenticated session,
+including an anonymous one, can create its own `teachers/{own uid}`. The trust
+bit is `activated`, and `firestore.rules` defines:
+
+```
+isTeacher() = auth != null
+              && exists(/teachers/{uid})
+              && (teachers/{uid}.activated == true || teachers/{uid}.isAdmin == true)
+```
+
+The `teachers` write rules (`match /teachers/{teacherId}` in `firestore.rules`) split create from update
+and lock two fields on both: a self-write may not set `isAdmin` true and may
+not raise `activated` unless the caller is the designated admin or an existing
+admin. An already-activated doc may keep its flag on an idempotent re-write. A
+second `allow update: if isExistingAdmin()` is what the hub's Approve action
+uses.
+
+The PIN flow, end to end:
+
+1. The admin sets the PIN in the hub's Admin tab (8–12 digits) or with
+   `scripts/set-teacher-pin.mjs`, which reads it at a hidden prompt or from
+   stdin (never as an argument) and needs 8+ characters; either writes
+   `secureSettings/teacherActivation = { pinHash, updatedAt }`. The plaintext is
+   never stored, and **only an admin can read the doc**.
+2. `handlePinSubmit()` first refuses any account that already holds a
+   `students/{uid}` doc (dual-role), before the PIN is sent, so that account
+   reads the real reason rather than "PIN not accepted".
+3. The designated admin skips the PIN and self-activates (`activateTeacher`).
+   Everyone else writes `activationRequested: true` with
+   `activationProof` = SHA-256(SHA-256(pin) + ':' + uid) (`activationProofFor`,
+   `requestActivation`) and waits. **The rules check the PIN**: the
+   `teachers/{uid}` rule recomputes the proof from `secureSettings` with a
+   rules-context `get()` on the transition into a request, and refuses an
+   account with a `students` doc. A refusal reads "That PIN was not accepted"
+   (wrong PIN, or none set: the rules cannot say which without revealing
+   whether a PIN exists). `activated` is deliberately absent from the payload —
+   the rules permit a self-write that *lowers* `activated`, so stamping
+   `activated:false` there de-activated real accounts over a network blip.
+   The page used to read the hash and compare it in the browser, which served
+   it to any registered account, and the request itself needed no PIN at all.
+5. An admin approves from the hub's Admin tab (`approveTeacher`,
+   `ar-app/hub.html`), which sets `activated: true` and clears
+   `activationRequested`.
+
+Writes are raced against a 10 s deadline (`PROFILE_WRITE_TIMEOUT_MS`,
+`teacher-login.html`) because an offline Firestore write never settles;
+"queued" is reported separately from "confirmed" and is **not** treated as
+activation (`withWriteDeadline()` in `teacher-login.html`).
+
+**The PIN is checked by the rules.** The activation request carries
+`activationProof = SHA-256(pinHash + ':' + uid)`, and the `teachers/{uid}` rule
+recomputes it from `secureSettings/teacherActivation.pinHash`, which only an
+admin can read (`tests/firestore-rules/teacher-activation-pin.test.mjs`). Only
+the transition to `activationRequested: true` needs the proof. A PIN is 8–12
+digits, because a refused request costs a guesser nothing and the rules cannot
+count guesses; the hub refuses anything shorter.
+
+### The designated admin
+
+One address, in one place: `isDesignatedAdmin()` in `firestore.rules`, which
+requires `email_verified == true` alongside it. The rules comment says why: an
+unverified token carrying the admin address would otherwise have created
+`teachers/{attacker}` with `isAdmin:true`, after which `isExistingAdmin()` is
+true permanently from the persisted doc. A `sign_in_provider == 'google.com'`
+check was considered and deliberately not added.
+
+The served pages carry no copy of the address. Three pages used to, and the
+address was readable by anyone who opened them. `ar-app/hub.html` and
+`ar-app/teacher-login.html` now ask the rules through
+`window.MARSVET_isDesignatedAdmin` (`ar-app/firebase-config.js`): a server read
+of `researchArchive`, which only `isDesignatedAdmin()` may read, after
+refusing an unverified token without asking. The LA dashboard reads the
+`isAdmin` flag the hub stamps. `tests/unit/admin-email-in-sync.test.mjs` fails
+if any file under `ar-app/` contains the address again.
+
+`isExistingAdmin()` (`firestore.rules`) is the runtime admin predicate:
+an authenticated caller whose own `/teachers` doc carries `isAdmin == true`.
+Admin gates: research-data deletes on `sessions` (no client deletes an `events`
+doc, admins included: the stream is append-only), `secureSettings`
+writes, `deletionRequests` and `erasureAudit` reads, `teachers` list, and
+cleanup deletes on `customScenarios` / `assets` / `customScenes` /
+`classLeaderboards`.
+
+Revocation (`revokeTeacher()` in `ar-app/hub.html`) clears `activated`, `isAdmin` **and**
+`activationRequested`, then sweeps every other `teachers` doc sharing the same
+email — because the roster collapses rows by email and hidden duplicates
+otherwise stayed activated.
+
+### Client gates, and where they actually bind
+
+Every teacher surface has its own gate. All of them fail **open** on a read
+error, on the stated grounds that `firestore.rules` is the boundary and
+ejecting a real teacher mid-lesson costs more.
+
+| Surface | Gate | On read failure |
+|---|---|---|
+| `ar-app/hub.html` (head guard script) | redirect to `teacher-login.html` unless `teachers/{uid}.activated === true` | reveal page with `{uid, isAdmin:false}` scope |
+| `ar-app/teacher-dashboard/dashboard.js` (auth gate) | redirect unless signed in non-anonymously **and** `activated \|\| isAdmin` | reveal, `isAdmin:false` |
+| `ar-app/analytics/teacher-dashboard.html` (auth gate) | redirect unless `activated \|\| isAdmin` | (reveals) |
+| `ar-app/student-login.html` (teacher notice) | shows a "you are signed in as a teacher" notice, keeps the student form | treated as not-a-teacher |
+
+The hub publishes `window.MARSVET_TEACHER_SCOPE = { uid, isAdmin }`
+(`hub.html`), which `attention-queue.js` and the dashboards use to build
+the `where('teacherUid','==',uid)` clause the rules require of non-admins.
+`localStorage['marsvet-admin']` (`hub.html`) governs only the visibility of
+the LA dashboard's Clear Data button, which clears the dashboard's copy on the
+device (the sample data and the copies of sessions the database holds; a session
+the device has not sent stays) and deletes nothing in the database
+(`analytics/teacher-dashboard.html` `clearDemoData`).
+
+---
+
+## firestore.rules
+
+### Shared helpers
+
+| Helper | Line | Meaning |
+|---|---|---|
+| `isTeacher()` | 24 | authed **and** `/teachers/{uid}` exists **and** `activated == true \|\| isAdmin == true` |
+| `isExistingAdmin()` | 106 | authed and `/teachers/{uid}.isAdmin == true` |
+| `isDesignatedAdmin()` | 116 | token email == the admin address **and** `email_verified == true` |
+| `isNonAnonymousAccount()` | 101 | `sign_in_provider != 'anonymous'` — weaker than `isTeacher()` on purpose, for the pre-approval PIN read |
+| `teamOwnedByCaller()` | 41 | `createdBy` missing / null / `'teacher'` (legacy escape) or equal to the caller's uid |
+| `studentIsListableBy(uid)` | 84 | `teacherUids` empty, or contains `uid`. Reads the field **directly** — `.get(field, [])` would make a field-less doc look unclaimed and re-open collection enumeration; an `is list` guard was measured to evaluate TRUE under `get` and FALSE under `list` and had to go |
+| `strUnder(data, field, max)` | 159 | null-tolerant string cap. `data.get(f,'').size()` errors on a key present with value `null`, which denies the whole write |
+| `isValidPendingSubmission()` | 198 | 14-key `hasOnly` lock + caps for the Recorder's submission |
+| `isValidTeamDraft()` | 233 | 17-key lock, caps, `teamMetrics` key-locked to four fields |
+| `isValidTeamDecision()` | 277 | 8-key lock + caps |
+| `isOpaqueToken(v)` | 1683 | allowlist of pseudonym shapes: `S###`, `P###`, `P_<hex8>`, `T###`, `C##`, `SCH#`, `TCH#`, `S###-<suffix>`, `k_<hex8>` |
+| `pseudonymMapValueIsOpaque()` | 1726 | 5-key lock + both id fields must be opaque tokens + `entityType` enum |
+| `isValidQuestionnaire()` | — | 42-key lock (`teacherUid` included), `timepoint ∈ {T1,T2,T3}`, caps on the free strings, `ownerUidOk`, and `questionnaireValuesOk()`: every scale answer an integer in its range (1–5, or 1–7 for cognitive load), the demographics in range, `gender`/`l1`/`condition` from their fixed options |
+| `ownerUidOk(data)` | 170 | `teacherUid` absent, or a non-empty string of at most 128 characters (a list would pass `strUnder`, so the type is checked directly) |
+| `ownsResponseOrAdmin()` | 182 | read of a stamped research response: `isTeacher()` **and** `resource.data.teacherUid == uid`, or `isExistingAdmin()`; an unstamped doc is admin-only |
+
+### Collection-by-collection
+
+`true` means the rule literally allows everyone, including unauthenticated
+callers. `auth` means `request.auth != null` — which, as the file repeatedly
+notes, is not a privilege boundary here. Blank means no rule, i.e. default
+deny.
+
+| Collection | read | create | update | delete | Validation |
+|---|---|---|---|---|---|
+| `users/{userId}` | `get`: owner or `isTeacher()`; **no `list`** | owner | owner | owner | — |
+| `teachers/{id}` | `get`: self or admin; `list`: admin | self, `isAdmin`+`activated` locked | self (same locks) **or** any admin | — | field locks |
+| `students/{id}` | `get`: self or teacher; `list`: teacher **and** `studentIsListableBy` | owner, blocked while a tombstone exists | same | `isTeacher()` | — |
+| `deletedStudents/{id}` | `get`: self or teacher; `list`: teacher **and** `deletedBy == uid` | teacher | teacher | teacher (= Restore) | — |
+| `sessions` | owner-stamp (`uid == resource.teacherUid`) or admin | **`true`** | no auth check; passes only if `teacherUid` is absent/null or unchanged (write-once) | admin | stamp immutability |
+| `classSessions` | `auth` | teacher, `teacherId == uid` | teacher, owner or legacy-null, owner not reassignable | teacher, owner or legacy-null | ownership |
+| `events` | owner-stamp or admin | **`true`** | — (immutable log) | — (append-only: no client, admins included; erasure runs on the Admin SDK) | — |
+| `conditions` | `isTeacher()` | **`true`** | — | — | — |
+| `interventions` | **`true`** | teacher | — | — | — |
+| `writingSubmissions` | `isTeacher()` | — | — | — | legacy, no live writer |
+| `pendingSubmissions` | **`true`** | shape + `status=='pending'` | full valid overwrite **only while not `final`**, or a `{status,finalizedAt,finalizedBy}` diff that lands on `final` | **only while not `final`** (or no doc) | key-lock + caps |
+| `teamDrafts` | **`true`** | shape | shape | teacher | key-lock + caps |
+| `teamDecisions` | **`true`** | shape | shape | teacher | key-lock + caps |
+| `classLeaderboards/{classId}` | **`true`** | teacher, `classId.split('__')[0] == uid`, key-lock, ≤200 teams, `publishedBy == uid` | same | own-prefix teacher, or admin | id binding |
+| `gradingDecisions/{eventId}` | teacher, own stamp (`teacherUid == uid`), or admin, **or** a student whose token email is in `teams/{doc.teamId}.roster` | teacher, `teacherUid == uid` | teacher, own or legacy-null `teacherUid` | teacher, own or legacy-null `teacherUid` | owner stamp + roster scope |
+| `customScenarios` | **`true`** | teacher, `ownerUid == uid` | owner or admin | owner or admin | owner stamp |
+| `assets/{uuid}` | **`true`** | teacher, `ownerUid == uid` | owner or admin | owner or admin | owner stamp |
+| `subjects/{id}` | **`true`** | teacher, id not `hvac-refrigeration`/`tourism`, `name.en/el` strings, `shortCode` 2–6, `trackColor` `#RRGGBB` | same | teacher, non-reserved id | shape |
+| `customScenes/{id}` | **`true`** | teacher, id matches `^cs__<uid>__.*`, `createdBy == uid`, `image` < 400 000 chars, ≤8 hotspots | same | own id **or** `createdBy == uid`, or admin | id + field ownership |
+| `teams/{id}` | teacher, **or** token email in `roster` | teacher, `createdBy` absent/`'teacher'`/uid | teacher-owner (with `createdBy` lock) **or** any `auth` changing only `members,captainId,maxSize,isConfigured,isFull,updatedAt` | teacher-owner | affected-key lock |
+| `roleRotationHistory` | `auth` | `auth` | teacher, or `auth` with `roles` `changedKeys() == 0` — an existing holder cannot be rewritten, but adds **and removals** pass | teacher | map diff |
+| `teamShares` | `auth` | `auth` | teacher, or `auth` with `changedKeys()==0` **and** `removedKeys()==0` | teacher | map diff |
+| `diagnosticQuizzes` | **`true`** | teacher | teacher | teacher | — |
+| `diagnosticResults` | `isTeacher()` | `auth` | — | — | — |
+| `learnerProfiles` | `isTeacher()` | teacher | teacher | teacher | never populated |
+| `consents` | `isTeacher()` | `auth` | — | — | — |
+| `pretest_surveys` | `isTeacher()` | `auth` | — | — | — |
+| `posttest_surveys` | `isTeacher()` | `auth` | — | — | — |
+| `paper_micro_surveys` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | 7-key lock + optional `teacherUid` + caps (**no auth**) | — | — | key-lock, owner stamp |
+| `questionnaires` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | `isValidQuestionnaire()` (**no auth**) | same + `studentId`/`timepoint`/`id`/`teacherUid` pinned to the existing values | — | key-lock, identity pin, owner stamp |
+| `paperProgress/{docId}` | `get`: teacher, legacy bare id or `docId.split('__')[0]==uid`; `list`: teacher **and** `teacherUid == uid` | teacher, same id rule, `teacherUid == uid` if present | same | same | id + stamp |
+| `aggregates` | `auth` | teacher | teacher | teacher | — |
+| `team_metrics` | `auth` | `auth` | — | — | writer removed |
+| `session_flags` | `auth` | teacher | teacher | teacher | — |
+| `schools` | `auth` | teacher | teacher | teacher | — |
+| `classes` | `auth` | teacher | teacher | teacher | legacy |
+| `teacherClasses/{uid}` | **`true`** | owner teacher, or admin; per-class `deliberationSeconds` (int 10–60), `infoMode` (`role`/`shared`), `leaderboardWeights` (`default`/`writing`/`collaboration`) and `cefrLevel` (`A1`/`A2`/`B1`/`B2`) checked on entries 0..9 | same | owner teacher, or admin | doc id == uid; settings range check |
+| `teacherConditions/{uid}` | owner teacher, or admin | owner teacher, or admin | same | same | doc id == uid |
+| `settings/{id}` | **`true`** except `conditionAssignments`, which is `isTeacher()` | teacher | teacher | teacher | — |
+| `pseudonymised_ids/{id}` | `get`: `auth`; `list`: teacher | `auth` **and** `pseudonymMapValueIsOpaque()` | teacher, or `auth` touching only `assignedAt`/`updatedAt` | teacher | shape allowlist |
+| `pseudonymised_ids_meta/{id}` | `auth` | `auth`; `studentCounter`: int `next` in 1..501 | `auth`; `studentCounter`: int, 1..501, strictly forward **or** healing a value > 500 | teacher | bounds |
+| `secureSettings/{id}` | `isNonAnonymousAccount()` **and** no `students/{uid}` doc | admin (`teachers/{uid}.isAdmin`) | admin | admin | — |
+| `deletionRequests/{id}` | `isExistingAdmin()` | `auth` + 6-key lock + caps + `status == 'pending'` | **`false`** | **`false`** | key-lock |
+| `erasureAudit/{id}` | `isExistingAdmin()` | **`false`** | **`false`** | **`false`** | Admin-SDK only |
+| `hints` | **`true`** | teacher | teacher | teacher | — |
+| `nudges` | **`true`** | teacher | teacher | teacher | — |
+| `help-requests` | `isTeacher()` | 9-key lock + caps incl. `note.en`/`note.el` under 1024 chars (**no auth**) | teacher | teacher | key-lock |
+| `client_errors` | `isTeacher()` | 9-key lock + caps, `timestamp` deliberately uncapped (**no auth**) | **`false`** | **`false`** | key-lock |
+
+Collections with no match block fall to default deny. Two are named in the file
+as deliberately removed: `sessionControl` and
+`messages` (both noted in `firestore.rules`).
+
+### Recurring patterns worth knowing
+
+**`request.auth != null` is not a check here.** Students sign in for real, so
+that predicate is true for the whole cohort. Nine blocks in the file record a
+rule that was written as though it meant "a staff member": `users`,
+`sessions`/`events` (`firestore.rules`), `conditions`,
+`gradingDecisions`, `learnerProfiles`, `secureSettings`, `pseudonymised_ids`,
+`client_errors`, `help-requests`. A further note in the file covers the
+research response collections — `diagnosticResults`, `consents`,
+`pretest_surveys`, `posttest_surveys`, `paper_micro_surveys`, `questionnaires`
+(the RESEARCH RESPONSE COLLECTIONS note in `firestore.rules`) — not `sessions`/`events`. Nine collections still read on
+`auth` today: `classSessions`, `roleRotationHistory`, `teamShares`,
+`aggregates`, `team_metrics`, `session_flags`, `schools`, `classes` and
+`pseudonymised_ids_meta`.
+
+**The teacher-scoped read model.** `sessions` and `events` carry `teacherUid`,
+stamped at write time from the `classSessions` doc resolved at class-join
+(`ar-app/js/session-join.js` `join()` stores it; `la-module.js` /
+`firebase-service.js` stamp it). The stamp is write-once on `sessions`
+(`match /sessions/{sessionId}` in `firestore.rules`) and there is no update rule at all on `events`.
+Rules are not filters, so non-admin list queries **must** carry
+`where('teacherUid','==',uid)`; unstamped legacy/solo docs (`teacherUid` absent
+or `null`) are admin-only by construction, because the owner comparison errors
+and a raised rule denies.
+
+**The survey collections follow the same model** (owner decision, 30 October
+2026: records are isolated per teacher, questionnaires included).
+`questionnaires` and `paper_micro_surveys` were readable by any activated
+teacher; each answer now carries `teacherUid` and `ownsResponseOrAdmin()` lets
+only that teacher, or an admin, read it. The writers stamp the owner when the
+answer is built, so a queued retry keeps it: `research-questionnaire.html`
+(`owningTeacherUid`) takes a signed-in student's class-session link
+(`marsvet-active-class-session.teacherUid`, the value `la-module.js` stamps on
+their sessions and events) and nothing else; at a kiosk (no sign-in) it, and
+`components/paper-micro-survey.js` (`pmsOwningTeacherUid`), take the teacher
+signed into the hub on the device (`marsvet-classes-owner-uid`) first, then the
+class-session link. No owner means no field (never `null`), so the answer is
+admin-only like every answer written before the stamp. The readers scope on
+the stamp: the hub's CSV/JSON export through `scopeResearchQuery`, the analysis
+export through `_surveyCollection` (`FirebaseService._scopedCollection`); an
+admin reads unscoped and so still reaches the older answers. The stamp is
+written by a student's device and the rules cannot verify it against a class
+(any anonymous session may create), so it governs who may READ, not who may
+write: a forged stamp can put junk in a teacher's view, as any open-create
+collection can, but cannot open another teacher's answers. Pinned on the
+emulator by `tests/firestore-rules/survey-teacher-scope.test.mjs`, which also
+records the questionnaire create's expression-budget headroom before and after
+the stamp.
+
+**Colliding device-local class ids.** `C01` is minted per device, so two
+teachers' first classes share an id. Every collection that could be scoped by
+`classId` is instead bound to the owning uid: `teams.createdBy`,
+`classSessions.teacherId`, `paperProgress/{uid}__{classId}`,
+`classLeaderboards/{uid}__{class}`, `teacherClasses/{uid}`,
+`teacherConditions/{uid}`, `customScenes/cs__{uid}__…`,
+`customScenarios/{uid}__{baseId}`.
+
+**Legacy escapes are explicit.** `teams` and `classSessions` keep an unowned-doc
+escape (`createdBy` missing / `'teacher'`, `teacherId` null) so pre-ownership
+classes stay manageable. `deletedStudents` deliberately has **no** escape —
+`deletedBy` has been written since the first commit.
+
+**Deletes that stay open.** `pendingSubmissions` delete stays open to anyone
+while the doc is not `final`, because the 30-second undo strip is a delete and
+the actor is anonymous; a `final` doc cannot be deleted, which closes the
+delete-then-recreate rewrite of a finalised report (the comment above
+`allow delete` in the `pendingSubmissions` block). `teamDrafts` and
+`teamDecisions` had their deletes closed to `isTeacher()`; their *writes*
+remain unbindable to a team, and the file says so out loud: "The delete rule
+closes destruction, not forgery."
+
+**Coverage.** `tests/firestore-rules/` holds seven emulator suites —
+`rules.test.mjs`, `adversarial.test.mjs`, `students-scoped-list.test.mjs`,
+`students-scoping-feasibility.test.mjs` (a feasibility probe that runs a
+hypothetical scoped `students` list rule against the emulator, not a guard on
+the shipped rules), `student-readable-secrets.test.mjs`,
+`undo-and-revision.test.mjs`, `student-reads-own-grades.test.mjs` — run
+by `cd tests && npm run test:rules`, which spawns its own emulator.
+`tests/audit-production-rules.mjs` (`npm run test:prod-rules`) asks the **live**
+database what an unauthenticated, untokened client can read and compares it
+against the rules file, deriving the expectation from the rules themselves
+(a collection is expected public iff its read condition is literally `true`).
+Once App Check is enforced for Cloud Firestore, those untokened probes are all
+refused before the rules run; the audit then reports the public collections as
+not checkable from outside, still fails on anything readable, and checks the
+deploy by comparing the released ruleset with the rules file instead.
+It exists because a push-triggered, path-filtered rules deploy died at runner
+allocation three times and left three security fixes green on `main` while
+Firestore enforced the previous rules.
+
+`.github/workflows/firebase-rules.yml` deploys `firestore:rules` and
+`firestore:indexes` only, on pushes touching `firestore.rules`,
+`firestore.indexes.json` or `firebase.json`, plus a self-healing
+`workflow_run` trigger on a successful `Tests` run. **No workflow deploys
+`storage.rules`.**
+
+### Where the model doc and the rules disagree
+
+| `docs/SECURITY_MODEL.md` says | The code says |
+|---|---|
+| lists `teams` among the team-scoped writes | `teams` create is `isTeacher()` only (`match /teams`). Students get the update branch, restricted to six membership fields and to a caller whose token e-mail is on that team's roster. |
+| `docs/APPCHECK.md` (opening paragraph) lists `writingSubmissions` as an ingest collection that must accept anonymous writes | `writingSubmissions` has only `allow read: if isTeacher()` (`match /writingSubmissions/{submissionId}` in `firestore.rules`). No create rule; the collection has no live client. |
+| "Collections that only the teacher console writes are gated to `isTeacher()`: `classSessions`, `interventions`, …" | Additionally: `classSessions` writes are owner-scoped and the owner cannot be reassigned (`match /classSessions/{sessionId}`); `interventions` allows create only (`match /interventions/{interventionId}`); `hints`, `nudges` and `interventions` are **publicly readable**. |
+| "Keep the two processor implementations in sync." | One divergence is deliberate and documented in `scripts/process-deletion-requests.mjs`: on a mark failure the script leaves the request `approved` for retry, while `functions/index.js` flips it to the terminal `failed`. Both act only on a request an admin approved. |
+| The erasure section names four `keyField` mappings (`participantId`, `studentId`, `pseudoId`, "`pseudonym` elsewhere") | Additionally: `pendingSubmissions` is keyed by `recorderStudentId`, `help-requests` by `studentId`, and six collections are reached by purge-time **redactors** rather than any key at all (`teams`, `paperProgress`, `roleRotationHistory`, `teamShares`, `pendingSubmissions.finalizedBy`, `deletedStudents`). |
+
+One more gap the rules file names about itself (`help-requests` update and
+delete used to be `request.auth != null`, so any signed-in student could
+resolve or delete another class's help request; they are `isTeacher()` now,
+matching the block's own comment):
+
+- `secureSettings` read is explicitly **not** a boundary
+  (`match /secureSettings/{docId}` in `firestore.rules`): sign-up is open, so a second account holding no
+  `students` doc reads the PIN hash. Closing it (the rules-side PIN check
+  above) is a recorded project decision, not implemented.
+
+---
+
+## storage.rules
+
+Forty lines, and dormant. Firebase Storage needs the Blaze plan; the project is
+on Spark.
+
+```
+match /teacher-uploads/{ownerUid}/{fileName} {
+  allow read:   if true;
+  allow write:  if request.auth != null
+                && request.auth.uid == ownerUid
+                && request.resource.size < 5 * 1024 * 1024
+                && request.resource.contentType.matches('image/.*');
+  allow delete: if request.auth != null && request.auth.uid == ownerUid;
+}
+match /{allPaths=**} { allow read, write: if false; }
+```
+
+Reads are public because students join anonymously and must display the images,
+and the download URLs are public links anyway. **Storage rules cannot read
+Firestore**, so "is a teacher" is not expressible there — writes are bound to
+the authenticated owner of the uid folder and capped to images under 5 MB so the
+endpoint cannot be used as free bulk storage. The file names App Check as the
+intended companion guard before going public (header comment of `storage.rules`).
+
+Nothing writes here today. `MARSVET_uploadImageAsset()`
+(`ar-app/firebase-config.js`) returns the inline base64 data URL
+unchanged unless `window.STORAGE_UPLOADS_ENABLED` is true, and that defaults to
+false (`window.STORAGE_UPLOADS_ENABLED` in `firebase-config.js`). Any upload error also falls back to base64, so a
+misconfiguration cannot block a teacher. The companion Firestore collection
+`assets/{uuid}` is an owner-stamped provenance index (read-open, owner-write).
+
+Teacher-authored AR scenes take the other path entirely: `customScenes.image` is
+a client-downscaled JPEG data URL embedded in the document, capped at 400 000
+characters by the rule. Deleting the scene doc deletes its image with it — the
+rules file flags that as the retention story and asks for it to stay that way
+(the comment above `match /customScenes` in `firestore.rules`).
+
+---
+
+## App Check: current enforcement posture
+
+**Tokens minted, not enforced.**
+
+`ar-app/firebase-config.js` sets `window.APP_CHECK_SITE_KEY` to the registered
+reCAPTCHA v3 site key, and keeps the same value beside it as
+`APP_CHECK_SITE_KEY_PARKED`, so parking it again (setting the active one to `''`)
+is one line. `MARSVET_initAppCheck()` returns immediately on an empty key.
+
+History: the key went live once and was rolled back on 2026-07-27. The token
+exchange returned **403** and the reCAPTCHA console reported **0 total requests**,
+because the secret stored in Firebase App Check did not match the key pair. An
+activated key that cannot mint is pure cost: `activate()` runs with
+`isTokenAutoRefreshEnabled = true`, so the SDK retries a call that cannot succeed
+and every Firestore request waits on a 403 before proceeding untokenised. That
+surfaced as the hub loading with "insane lag". On 2026-11-19 the secret was
+pasted again, a real browser on the live origin got a token at once, and the key
+was restored.
+
+The condition that keeps it on is a command, not a judgement: the probe against
+the deployed site (`node scripts/appcheck-traffic.mjs`, or `getToken(true)` in a
+real browser there) must print `TOKEN: yes`. Enforcement is a separate, later
+step, after a week of Console metrics close to 100% verified.
+
+Even when the key is set, `MARSVET_initAppCheck()` **skips activation** on
+`localhost`, `127.0.0.1`, `0.0.0.0`, `[::1]` and `::1` unless
+`APP_CHECK_DEBUG_TOKEN` is set (`firebase-config.js`), because a
+domain-bound key logs a reCAPTCHA error on every load and that turned the
+`e2e-smoke` "page loads without console errors" gate red on three pages, which
+stopped `Tests` concluding success, which made the deploy workflow skip.
+
+Call sites (`window.MARSVET_initAppCheck && window.MARSVET_initAppCheck()`),
+one line after `initializeApp`:
+
+`ar-app/analytics/firebase-service.js` `init()`, `ar-app/js/session-lock.js`,
+`ar-app/js/ar-session-guard.js`, `ar-app/js/leaderboard-system.js`,
+`ar-app/hub.html`, `ar-app/teacher-dashboard/dashboard.js`,
+`ar-app/teacher-login.html`, `ar-app/student-login.html`,
+`ar-app/scene-viewer.html`, `ar-app/analytics/teacher-dashboard.html`,
+`ar-app/paper-survey.html`, `ar-app/research-questionnaire.html`.
+`ar-app/js/demo-mode.js` forces the key to `''`.
+
+The two operator scripts:
+
+| Script | Does |
+|---|---|
+| `scripts/app-check.mjs` | Reads and sets `enforcementMode` (`OFF` / `UNENFORCED` / `ENFORCED`) via the `firebaseappcheck.googleapis.com` REST API — the Firebase CLI has no App Check commands. Default service `firestore.googleapis.com`; `--all` covers Storage and Identity Toolkit too. |
+| `scripts/appcheck-traffic.mjs` | Drives a real browser at `https://ar-vet.web.app` (the key is domain-bound; other origins are refused) and reports whether a token minted. |
+
+`--set ENFORCED` **refuses** unless the *deployed* `firebase-config.js` carries
+a non-empty `APP_CHECK_SITE_KEY` — `liveSiteKeyConfigured()` fetches production,
+not the repo (`scripts/app-check.mjs`), and the guard in its `main()`
+prints the recovery steps and exits 1. `--set OFF` and `--set UNENFORCED` are
+never gated, because the fastest recovery from a bad enforce must not depend on
+the check that is failing.
+
+`--force` overrides that refusal: the guard condition carries `&& !args.force`,
+so a forced run skips the refusal and falls through to the warning branch that
+follows it — `[app-check] --force: enforcing with NO live site key. Expect
+total outage.` — before applying ENFORCED. The help text and the refusal
+message both say so; it is the wrong answer during a live session (pinned by
+`tests/unit/app-check-force.test.mjs`, which executes the guard).
+
+The traffic generator is **structurally read-only**: its only Firestore call is
+`.doc(id).get()`, against a sentinel id (`__appcheck_probe_does_not_exist__`) in
+the `subjects` collection, which holds curriculum content and nothing about a
+student. `tests/unit/appcheck-traffic-readonly.test.mjs` asserts the absence of
+every Firestore write verb so the property survives editing. The stated reason:
+the study's subjects are minors, and "fake traffic" must never become
+"fake data".
+
+Three unit tests pin the inert state: `app-check.test.mjs`,
+`app-check-readiness.test.mjs`, `app-check-enforcement-guard.test.mjs`.
+
+**What the inert state costs.** App Check is the named defence for the
+collections rules cannot close. `tests/audit-production-rules.mjs` (`KNOWN_EXPOSED`) lists
+three as known-exposed and reports them on every run rather than waiving them:
+`pendingSubmissions`, `teamDrafts`, `teamDecisions` — students' in-progress and
+submitted writing, answering an unauthenticated read carrying no token. Their
+doc ids are deterministic — `{teamId}__{scenarioId}__loc{N}` for
+`pendingSubmissions` and `teamDrafts`, `{teamId}__{scenarioId}__{decisionId}`
+(no location segment) for `teamDecisions` — so any client that
+knows a team's id can also overwrite. A successful anonymous read of those three
+is also the most direct evidence available, without console access, that App
+Check enforcement is still off.
+
+---
+
+## The consent model
+
+### The wall
+
+`ar-app/index.html` ships `#consent-screen` as the active screen. A head script
+(in `index.html`) defines `MARSVET_hasDecidedConsent()` — true when either
+`marsvet_research_consent` or `marsvet_guest_mode` exists in localStorage — and
+stamps `html.consent-already-given` so the form is never painted for someone who
+has already decided. `checkConsentOnLoad()` in `ar-app/app.js` is
+authoritative: a stored record **or** guest mode advances to the landing screen;
+otherwise `ConsentManager.initConsentScreen()` runs and the wall stands.
+
+Two checkboxes are required — `consent-data-collection` and
+`consent-anonymized-publication`; audio recording is optional. The Accept button
+stays disabled until both are ticked, and is re-evaluated on `pageshow` because
+Safari's back-forward cache restores ticked boxes without firing `change`
+(`ConsentManager.initConsentScreen()` in `app.js`).
+
+`acceptConsent()` (`app.js`) stores the record, clears guest mode, sets
+`FirebaseService.guestMode = false`, mints the participant's `S###` at the moment
+of first consent, and persists the pseudonym mapping to Firestore **after**
+ensuring an auth session — the `pseudonymised_ids` rules require
+`request.auth != null`.
+
+`declineConsent()` (`app.js`) asks for confirmation, then stores
+`{ dataCollection:false, anonymizedPublication:false, audioRecording:false,
+declined:true }`, sets `LA.isActive = false` and `FirebaseService.guestMode =
+true`, and lets the student into the app.
+
+### Guest mode
+
+The rule lives in `ar-app/js/guest-mode.js` with no dependencies, so pages that
+do not load `app.js` can ask the same question. `ConsentManager.isGuestMode()`
+delegates to it (`ConsentManager.isGuestMode()` in `app.js`). It is true when
+`localStorage['marsvet_guest_mode'] === 'true'`, or the consent record carries
+`declined === true` or `dataCollection === false`. It **fails false**: absent or
+unreadable storage is "has not decided", not "is a guest" — the wall, not
+`isGuestMode()`, is what stops collection before a choice is made.
+
+That file exists because four analytics guards were shaped
+`if (window.ConsentManager && ...isGuestMode())`, and `ConsentManager` lives in
+`app.js`, which `scene-viewer.html` — the AR surface where most of a lesson
+happens — does not load. Measured with a declined student in storage:
+`index.html` blocked writes; `scene-viewer.html` did not, and had already
+recorded three research events.
+
+What guest mode stops: `FirebaseService._isWriteBlocked()`
+(`ar-app/analytics/firebase-service.js`) short-circuits `saveSession`,
+`saveEvent`, `saveEventsBatch`, `createUserProfile` and `updateRoleHistory`, and
+`ensureAuth()` returns `null` outright. `LA.isActive` is set false. It
+does **not** stop the student's own work — `pendingSubmissions`, `teamDrafts` and
+`teamDecisions` are written directly by `session-lock.js` and `app.js` and never
+pass through that module, which is also why Do Not Track is honoured on the
+same gate and nowhere else (the `MARSVET_doNotTrack` check in `firebase-service.js`).
+
+A guest is not signed in at all: `continueAsGuest()` signs the browser out, runs
+`MARSVET_clearStudentState()`, sets `sessionStorage['isGuest'] = 'true'` and
+`sessionStorage['marsvet-entered'] = '1'` so the login gate lets them through,
+and only then awaits `MARSVET_clearFirestoreCache()` before
+`location.replace('index.html')` — the sweep must run before the two flags or it
+clears them (`ar-app/student-login.html` `continueAsGuest()`). Guests are never rostered — the landing
+copy and the tour's last step swap to guest variants
+(`app.js`, `tour.s5.body.guest`).
+
+The questionnaire kiosk carries its own copy of the rule because it loads no
+`app.js`: `consentWithdrawn()` in `ar-app/research-questionnaire.html`
+reads the same two keys directly, and answers `false` on anything it cannot
+read, because a paper-arm student has no app consent record and must not be
+turned away. `ar-app/paper-survey.html` has no such check — it references
+neither `marsvet_guest_mode` nor `marsvet_research_consent`.
+
+### Withdrawal
+
+`handleRevokeConsent()` (`app.js`) asks one question with explicit
+button labels — "Delete my data" / "Keep my data". Cancel, Escape and
+click-outside all resolve to keep; nothing is deleted unless the destructive
+button is chosen.
+
+`ConsentManager.revokeConsent(clearData)` (`app.js`) then, in order:
+
+1. Sets `marsvet_guest_mode = 'true'` **first**, so analytics stop before
+   anything else runs.
+2. Writes a revocation record (`declined:true, revoked:true, revokedAt`,
+   `previousConsentTimestamp`) over the consent key.
+3. Sets `LA.isActive = false`.
+4. If `clearData` — files the server-side deletion request **before** touching
+   local storage, while the participant id still exists (below).
+5. Still under `clearData` — `_dropOwnEntriesFromSharedQueues()` removes the student's own rows from
+   `marsvet_questionnaire_queue` and `marsvet-paper-micro-surveys` — two arrays
+   that span students on a shared classroom tablet and hold the **only** copy of
+   an untransmitted answer. Filtered by author, never blanket-cleared.
+6. Still under `clearData` — sweeps localStorage by prefix —
+   `/^marsvet|^mars-vet|^mvet[:_-]|^la[_-]/i` — preserving exactly five keys:
+   the consent record, the guest flag, `marsvet-erasure-queue`, and the two
+   shared queues. Then `sessionStorage.clear()`.
+7. Unconditionally, calls `RoleCompliance.clearState()`, because a module
+   holding an in-memory copy writes it straight back on the next save.
+
+**What withdrawal stops:** all analytics collection (LA and every
+`FirebaseService` write path), immediately and before the erasure request is
+even filed. **What it does not stop:** the app keeps working normally, and the
+student's collaborative work in `pendingSubmissions` / `teamDrafts` /
+`teamDecisions` continues to be written — those never pass through the guest
+gate. Server-side data is not removed by withdrawal alone; it is removed by the
+erasure pipeline, and only if the student chose "Delete my data".
+
+`handleGrantConsent()` (`app.js`) is the reverse: clear both keys, clear
+`FirebaseService.guestMode`, remove the `consent-already-given` class and re-show
+the wall.
+
+---
+
+## The GDPR erasure pipeline
+
+### Filing a request
+
+`ar-app/js/data-erasure.js` files a `deletionRequests` document. It cannot
+execute the cascade itself — rules deny client deletes on the research
+collections by design.
+
+`ConsentManager.revokeConsent(true)` resolves the id set first
+(`ConsentManager.revokeConsent` in `app.js`). The identifier actually stamped on `events`/`sessions` is
+the LA module's spec-format `participantId` (localStorage
+`marsvet-participant-id`), and one id is not enough: a device that could not
+reach the central reservation logs under a **provisional** id (`S001-k3f9x2q`)
+and keeps those rows when the final `S###` lands. So
+`PseudonymisedIds.getDeviceStudentIds()` returns every id the device has
+stamped, and **one request is filed per id**, each carrying the same `authUid` —
+one request per id rather than an `aliases` array, because the
+`deletionRequests` rule key-locks the shape and the processor already cascades a
+single pseudonym correctly. Each filing is awaited, so "filed or durably
+queued" is true before anything is wiped.
+
+`fileRequest()` (`data-erasure.js`) signs in directly rather than through
+`FirebaseService.ensureAuth()`, which returns `null` once guest mode is set —
+and guest mode is set first. Both the sign-in and the `add()` are raced against
+timeouts (6 s and `FILE_TIMEOUT_MS = 6000`), because an offline Firestore write
+never resolves nor rejects, and everything the student is waiting for happens
+after that await: the local wipe of the on-device identity map, and the
+confirmation. A timed-out write is **not** abandoned — Firestore still delivers
+it on reconnect — and `enqueue()` adds a durable localStorage retry
+(`marsvet-erasure-queue`), drained on `online` and 5 s after load
+(`drainQueue()`). Duplicates are harmless; the processor keys on the pseudonym.
+
+The document shape, matching the rule's `hasOnly` lock exactly:
+
+```js
+{
+  pseudonym: <spec-format id> | null,
+  authUid:   <auth uid> | null,
+  requestedAt:    serverTimestamp(),
+  requestedAtIso: <ISO string>,
+  status: 'pending',
+  source: 'client-revoke-consent' | 'client-drain-queue'
+}
+```
+
+No PII flows through `deletionRequests`. Create requires `request.auth != null`
+because the cascade keys off `pseudonym` and no rule can prove a caller owns
+one; the queue pairs pseudonyms with auth uids, so reads are admin-only
+(`match /deletionRequests/{requestId}` in `firestore.rules`). Client update and delete are both `false` — an
+earlier rule let any signed-in caller change `status`, which could make the
+processor skip a request forever (`markPending` selects `status == 'pending'`,
+`scripts/process-deletion-requests.mjs`) or strand data tagged but never
+purged (`purgeExpired` selects `status == 'marked'`, in `scripts/process-deletion-requests.mjs`; the rules
+comment names it by the Cloud Function's name, `purgeExpiredErasures`,
+`functions/index.js`).
+
+### The processor
+
+`scripts/process-deletion-requests.mjs` is the live path. `functions/index.js`
+mirrors it but is **not deployed** — `firebase.json` has no `functions` block,
+and Cloud Functions require Blaze.
+
+Three modes, all idempotent, all needing Google credentials (keyless federation in CI; gcloud's application-default sign-in locally, no key file):
+
+| Mode | Command | Effect |
+|---|---|---|
+| MARK (default) | `node scripts/process-deletion-requests.mjs` | tag matching docs `_erasurePending` / `_erasureRequestId` / `_erasureMarkedAt`, write an `erasureAudit` record, move the request to `status:'marked'` with a `purgeAfter` deadline |
+| PURGE | `… --purge` | hard-delete docs tagged for any request with `status=='marked' && purgeAfter <= now`, run the redactors, then `status:'done'` |
+| CANCEL | `… --cancel <requestId>` | strip the three tags from every doc marked for that request, `status:'cancelled'` |
+
+`--dry-run` works in all three. `ERASURE_GRACE_DAYS` defaults to 7.
+
+Soft-delete is the whole design: nothing can prove the filer owns the pseudonym
+they named, so the first pass must be reversible and only the second destroys
+data.
+
+The GitHub Actions workflow `.github/workflows/erasure-processor.yml` runs
+REVIEW + MARK then PURGE daily at 03:15 UTC, with a `concurrency` group so two
+runs cannot interleave, and `workflow_dispatch` inputs `dry_run` and
+`skip_purge`. REVIEW approves the pending requests that prove the filer owns
+the pseudonym (`ownershipOf`); the rest wait for an admin in the hub. It signs in
+to Google through `scripts/ci-google-auth.sh`: keyless only (Workload Identity
+Federation, accepted from `main` only; the key secret it fell back to was
+deleted on 2026-11-19), and it fails loudly when the federation is missing or
+refuses, because the previous state was silence. CANCEL is manual.
+
+### Every collection the cascade touches
+
+**Keyed cascade** (`CASCADE`) — queried by `where(keyField,'==',pseudonym)`,
+marked, then hard-deleted:
+
+| Collection | keyField |
+|---|---|
+| `events` | `participantId` |
+| `sessions` | `participantId` |
+| `consents` | `pseudonym` |
+| `questionnaires` | `studentId` |
+| `paper_micro_surveys` | `studentId` |
+| `diagnosticResults` | `pseudonym` |
+| `writingSubmissions` | `pseudonym` |
+| `pendingSubmissions` | `recorderStudentId` |
+| `help-requests` | `studentId` |
+| `pseudonymised_ids` | `pseudoId` |
+
+The field names are **not** uniformly `pseudonym`, and once were: the cascade
+queried a field `events` and `sessions` never had, so the two collections
+holding all the research data were silently skipped.
+
+**Uid-keyed** (`UID_KEYED`): `users`, `students`. `students` matters most
+— it is the only collection reached by *key* that holds a real identity (name +
+email) rather than a pseudonym. Two more carry identity and are reached only by
+the redactors below: `teams.roster` (emails, `redactTeamMembership`) and `deletedStudents`
+(name + email, `scrubDeletedStudentTombstone`).
+
+`TAGGED_COLLECTIONS` is **derived** from both lists (`TAGGED_COLLECTIONS`), not repeated: a
+collection named in only one place would be MARKed and never purged, which is
+an erasure that reports success and leaves the data behind.
+
+**Purge-time redactors** — documents that are shared, or hold the pseudonym in
+an array element or a map key/value where no `where()` can reach it. Such
+documents are **never marked**, only redacted at purge, and the document is kept:
+
+| Function | Collection | What it removes |
+|---|---|---|
+| `redactTeamMembership` | `teams` | the leaver's `members[]` entry and their `roster` email (taken from the member entry itself, not from `students`, which may already be gone). Teams are shared — deleting one would erase three other learners' membership. A team whose members all withdraw is left empty. |
+| `redactPaperProgress` | `paperProgress` | the pseudonym from `students[]` and the `weeks.<W>.<pseudonym>` sub-map (attendance, grades, teacher's free-text note) |
+| `redactRoleRotation` | `roleRotationHistory` | `roles.<role>` entries whose **value** is the pseudonym |
+| `redactTeamShares` | `teamShares` | `shares.<role>` entries whose `by` is the pseudonym |
+| `redactFinalizedBy` | `pendingSubmissions` | the `finalizedBy` field on **teammates'** submissions, which the keyed cascade reaches only by `recorderStudentId` |
+| `scrubDeletedStudentTombstone` | `deletedStudents` | `name` and `email`. The doc itself must survive — it is what blocks a re-registration. |
+
+The `teams` cost is stated rather than hidden: for the seven-day grace window
+the withdrawing learner stays visible in their team, because tagging the
+document would make the team disappear for the three teammates who did not
+withdraw.
+
+**Deliberately excluded:** `learnerProfiles` — keyed by sanitised email, which
+erasure-by-pseudonym cannot reach, and resolving pseudonym→email here would
+defeat the pseudonymisation firewall. It has no reader and no writer. If it is
+ever wired in, it must be re-keyed by pseudonym first (see the `learnerProfiles` note in `scripts/process-deletion-requests.mjs`).
+
+### Mechanics worth knowing
+
+**Cursor pagination over the raw page.** `markWhere` orders by
+`__name__` and advances the cursor over the last **raw** doc of each page, then
+filters. An earlier filter-and-refetch loop re-read the same first 500 docs (by
+then all tagged), filtered them all out and stopped — so for any collection
+holding more than 500 docs for one value, everything past the first 500 was
+never marked, never purged, and exported as normal once the request read `done`.
+
+**Partial failure does not advance.** `markRequest` keeps a
+per-collection catch (so the failing collection is named) but collects
+`failures`, and on any failure writes an `erasureAudit` record with
+`phase:'mark-failed'`, bumps `attempts`, and **leaves the request `pending`** so
+the next run retries. It never reaches `marked`. `functions/index.js` flips to
+the terminal `failed` instead — the one deliberate divergence between the two
+implementations.
+
+**Audit.** One `erasureAudit/{requestId}` document per request. MARK writes it
+with a plain `set()` — per-collection `counts`, `purgeAfter`, `graceDays`
+(in `markRequest`); the later phases merge onto it — `purged` (`purgeCounts`),
+`cancelled` (`cancelCounts`), `mark-failed` (`counts`, `failures`). Rules make it admin-read and `write: if false` — only the Admin SDK,
+which bypasses rules, writes it (`match /erasureAudit/{auditId}` in `firestore.rules`).
+
+**Supervision: the hub's Erasure requests section.** The owner is the admin who
+supervises the erasure, and the point is a kept record. The hub's Admin tab
+carries an Erasure requests section (`ar-app/js/erasure-requests.js`, admins
+only) that reads `deletionRequests` and `erasureAudit` and writes nothing. It
+lists the open requests (pending, marked, failed) with the date each becomes
+final — the grace deadline `purgeAfter` once marked, an estimate (next 03:15
+UTC run plus seven days) while still waiting, and a flag when a request has
+waited past two days — and the completed ones from `erasureAudit` (purged,
+cancelled). **Cancel** cannot write either collection (both are client
+write-false, and un-marking touches the immutable event log), so it shows and
+copies the processor's own command, `node scripts/process-deletion-requests.mjs
+--cancel <requestId>`, with the deadline to run it by. **Download the erasure
+record** saves `erasure_record_<date>.csv` and `.json` (every request joined
+with its audit document) and, when `analytics/export-seams.js` is on the page,
+the discontinuity register as `erasure_record_seams_<date>.json`. Rows are
+built from a fixed field list: the pseudonym (withheld when it is not in a
+pseudonym shape), the request id, and a yes/no for whether the request named
+an account. The account uid, which keys the `students` doc holding a real name
+and e-mail until the purge, never reaches the section or the record, and an
+e-mail-shaped string in free text is replaced. The processor's timing and
+purge logic are unchanged. Pinned by `tests/unit/erasure-requests-panel.test.mjs`.
+
+**Auth accounts.** The processor's purge deletes the learner's Firebase Auth
+account as its last step (`scripts/erasure-auth-account.mjs`), and never a
+teacher's: a pupil who signed in with e-mail or Google would otherwise keep
+that address in Auth after the erasure. If the deletion fails, the request
+stays `marked` and the next run retries it. The browser deletes no Auth
+account. `scripts/purge-auth-accounts.mjs` is the separate Admin-SDK step that
+deletes the Auth users behind removal tombstones, freeing their emails for
+re-registration; it is a dry run unless `--confirm`, accepts both `--email addr`
+and `--email=addr` (the mismatch silently meant "all of them"), and keeps the
+tombstones as the audit record.
+
+### Export-time erasure filters
+
+Between MARK and PURGE the documents are still in Firestore, still answering
+queries. `ar-app/analytics/erasure-filter.js` is the single predicate:
+
+```js
+MarsErasure.isErasing(doc)  // strict === true on _erasurePending
+MarsErasure.keep(docs)      // drops the ones mid-erasure
+```
+
+It **must** stay a post-fetch filter. The tempting
+`query.where('_erasurePending','!=',true)` matches only documents where the
+field exists and differs — normal documents never carry it at all, so that
+query returns an empty export.
+
+Two readers fail **closed**, returning `[]` plus a console error rather than
+unfiltered rows:
+
+- `FirebaseService._visibleDocs()` (`ar-app/analytics/firebase-service.js`)
+  — every research read in that module, which feeds the leaderboard, the LA
+  dashboard tables and its live listeners. It also drops E2E probe fixtures
+  (reserved `"E2E "` name prefixes). The module also keeps the events of
+  finished sessions on the teacher's device (IndexedDB `marsvet-la-events`,
+  the read bound in `06-research-analytics.md`), filtered when they were read.
+  A kept copy is returned only for a session in the window, and the window is
+  re-read and filtered on every pass; MARK tags a learner's `sessions` with
+  their `events` (both on `participantId`), so a session mid-erasure drops out
+  and its copy is never served again. The copy itself stays on that device
+  until sign-out (`MARSVET_clearFirestoreCache` deletes the database with the
+  Firestore cache) or until newer sessions push it out, the same as the
+  Firestore cache's copy of the same reads.
+- `keepVisible()` in `ar-app/teacher-dashboard/attention-queue.js` —
+  every snapshot the attention rail consumes, including the `client_errors`
+  listener in the same file, a collection not in the cascade today; the rule the
+  module obeys is "every read is filtered", so it cannot rot when a collection
+  joins the cascade later.
+
+Other call sites: `ar-app/hub.html` (the research CSV and analysis-bundle
+exports, plus the Students panel, grading and leaderboard
+reads), `ar-app/analytics/research-analytics-export.js` (every Firestore read),
+`ar-app/js/leaderboard-system.js`, and
+`ar-app/teacher-dashboard/dashboard.js`. Pages load
+`analytics/erasure-filter.js` **before** `firebase-service.js`; that ordering is
+asserted by `tests/unit/firebase-service-erasure.test.mjs` ("every page loading
+firebase-service loads the filter first"), and the
+ordering against the other consumers (`leaderboard-system.js`, `data-export.js`,
+`dashboard.js`, `attention-queue.js`) by
+`tests/unit/consumer-erasure-filter.test.mjs`.
+
+---
+
+## Trust boundaries
+
+Three levels, matching `docs/SECURITY_MODEL.md` §Trust boundaries, with the
+qualifications the code adds.
+
+**1 — The student app** (`index.html` + `app.js`, `js/*`, `scene-viewer.html`,
+`student-progress.html`). Trusted for nothing that matters. A hostile client can
+do anything a signed-in student can do, and every student is signed in. What
+the client *is* relied on for, honestly stated:
+
+- Stamping `teacherUid` on `sessions` and `events` at write time. The rules make
+  the stamp write-once on `sessions` and immutable on `events` (no update rule),
+  so a stamp cannot be *changed* — but the first stamp is the client's word.
+  Unstamped data is admin-only, which is the fail-safe direction.
+- Stamping `teacherUids` on its own `students` doc at class-join
+  (`_stampOwningTeacher` in `session-join.js`) — a self-write on a doc the student already owns.
+- Writing its own pseudonym into `pseudonymised_ids`. The rules cannot bind an
+  anonymous or student session to a specific `S###`, so `pseudonymMapValueIsOpaque()`
+  constrains the *shape* instead: a fixed key set, and both id fields must match
+  one of nine minted patterns. That guard is what makes an open `get` on
+  enumerable ids (`student_S001`, `student_S002`, …) safe.
+- Claiming a role in `roleRotationHistory`. Rules can stop a student rewriting
+  an existing holder, but a hostile client could release and re-add in two
+  writes — accepted for a supervised classroom app
+  (the comment above `match /roleRotationHistory` in `firestore.rules`).
+- Grading its own work locally. Answer keys ship to the client in
+  `scenarios-*.js` as a recorded, accepted trade-off, because the teacher's
+  hand grade is the grade of record (`docs/SECURITY_MODEL.md`, "Answer keys ship to the client").
+
+**2 — The teacher console** (`hub.html`, `teacher-dashboard/`,
+`analytics/teacher-dashboard.html`). The real boundary, and it is enforced
+server-side by `isTeacher()`, never by the page. Every gate on those pages fails
+open on a read error precisely because the rules hold regardless: a revealed hub
+whose user is not an activated teacher can read and write nothing a non-teacher
+could not. The console is trusted to *scope its own queries* — rules are not
+filters, so a non-admin query missing `where('teacherUid','==',uid)` is denied
+outright rather than silently widened.
+
+**3 — Admin.** `isExistingAdmin()`, bootstrapped only from a verified auth-token
+email, never from a self-asserted Firestore field. Destructive operations
+(`sessions` deletes, `secureSettings`, reading `deletionRequests` and
+`erasureAudit`) require it. One thing needs more than any admin: the research
+archive and its stage layout (`researchArchive`, `researchStages`) answer to
+`isDesignatedAdmin()` alone, the owner's own verified account, so an admin the
+owner promotes cannot read them; and no client writes the archive at all
+([RESEARCH_ARCHIVE.md](../RESEARCH_ARCHIVE.md)).
+
+**Outside all three — the Admin SDK.** Seven scripts that can reach the
+research project import `firebase-admin` and so **bypass rules entirely**:
+`scripts/process-deletion-requests.mjs`, `purge-auth-accounts.mjs`,
+`repair-pseudonym-ids.mjs`, `set-teacher-pin.mjs` (the `--write` path),
+`wipe-firebase.mjs`, `wipe-firestore.mjs` and `import-research-archive.mjs`,
+the only writer of the research archive, which no client writes and only the
+designated admin reads ([RESEARCH_ARCHIVE.md](../RESEARCH_ARCHIVE.md)). The PX sandbox tools that
+connect (`px-provision`, `px-reset`, `px-teardown`, `px-sim`) import it too,
+through `px-lib.mjs`, which refuses every project except `ar-vet-px` and the
+emulators. So does
+`functions/index.js`, which is not deployed. Their access control is possession
+of the service-account keyfile.
+
+**Where enforcement is missing, and what stands in for it.** Anonymous and
+shape-only writes on `pendingSubmissions`, `teamDrafts`, `teamDecisions`,
+`events`, `sessions`, `conditions`, `paper_micro_surveys`, `questionnaires`,
+`help-requests` and `client_errors` cannot be bound to a person or a team,
+because there is no identity to bind them to — and on the three team
+collections the doc ids are deterministic as well, so an attacker does not even
+have to guess.
+Rules provide key locks and size caps — defence in depth, provably safe against
+the current client, and no defence at all against a hostile one. App Check is
+the layer that would close it, and it is currently off. The gap is measured on
+every deploy by `tests/audit-production-rules.mjs`, which prints those three
+writing collections as an exposure rather than waiving them.
+
+Additional non-rules controls, for completeness:
+
+- **Transport and browser headers** — `firebase.json` (the `**/*.html` and `/` header blocks): HSTS,
+  `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`,
+  `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy`
+  that grants nothing (`camera=()` among the rest), and a CSP that ships
+  **`Content-Security-Policy-Report-Only`** — deliberately not enforcing until
+  after the September pilots (`docs/OPERATIONS.md`, §Deliberate product decisions).
+- **Supply chain** — no bundler. `ar-app/vendor/` self-hosts `qrcode.min.js`,
+  `chart.umd.min.js` and `lucide.min.js`; the only remaining CDN copies of the
+  latter two are `document.write` fallbacks, pinned to an exact version with SRI
+  (`chart.js@4.4.1`, `lucide@0.469.0`, both `sha384-…` +
+  `crossorigin="anonymous"`) at `ar-app/analytics/teacher-dashboard.html`,
+  `ar-app/teacher-dashboard/index.html` and `ar-app/hub.html`. The
+  Firebase compat SDKs load from `www.gstatic.com/firebasejs/9.22.0/` with **no**
+  SRI (e.g. `ar-app/index.html`).
+- **XSS** — the teacher console renders student-authored team names and free
+  text; every interpolation into `innerHTML` must go through
+  `escapeHtml`/`_escapeHtml` or `textContent`, and untrusted data is never
+  serialised into an inline `on*` attribute (`docs/SECURITY_MODEL.md`, §Cross-site scripting).
+- **Vulnerability reporting** — GitHub private reporting, per `SECURITY.md`.
+
+---
+
+[← Architecture index](../ARCHITECTURE.md) · [Firestore data model](../DATA_MODEL.md)

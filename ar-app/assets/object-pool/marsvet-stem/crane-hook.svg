@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 290" width="140" height="290">
+  <!-- MARS object pool: crane hook (sways on its cable) -->
+  <defs>
+    <linearGradient id="ch-block" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd24a"/><stop offset="1" stop-color="#e09d0c"/></linearGradient>
+  </defs>
+  <g class="mv-part"><path d="M70 0V146" stroke="#2c3740" stroke-width="6"/><circle cx="70" cy="150" r="18" fill="#59656e" stroke="#2c3740" stroke-width="2"/><rect x="38" y="148" width="64" height="72" rx="10" fill="url(#ch-block)" stroke="#2c3740" stroke-width="2.5"/><path d="M46 162H94M46 206H94" stroke="#1d2125" stroke-width="4" stroke-dasharray="8 6" opacity="0.8"/><rect x="62" y="218" width="16" height="14" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/><path d="M70 230V252C70 284 26 284 26 256C26 246 34 242 42 246" stroke="#2c3740" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M70 230V252C70 284 26 284 26 256C26 246 34 242 42 246" stroke="#9aa5ad" stroke-width="9" fill="none" stroke-linecap="round"/></g>
+</svg>

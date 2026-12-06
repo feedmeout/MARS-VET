@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 280" width="140" height="280">
+  <!-- MARS object pool: Bunsen burner (the flame pulses) -->
+  <defs>
+    <linearGradient id="bb-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="bb-outer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe8ff"/><stop offset="1" stop-color="#7fbfff"/></linearGradient>
+    <linearGradient id="bb-inner" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6aa6ff"/><stop offset="1" stop-color="#2f63d6"/></linearGradient>
+  </defs>
+  <ellipse cx="70" cy="266" rx="58" ry="6" fill="#13202a" opacity="0.24"/>
+  <ellipse cx="70" cy="258" rx="56" ry="13" fill="#3d4a54" stroke="#2c3740" stroke-width="2"/>
+  <ellipse cx="70" cy="254" rx="46" ry="8" fill="#59656e"/>
+  <rect x="82" y="232" width="40" height="10" rx="3" fill="url(#bb-steel)" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="118" y="228" width="16" height="18" rx="4" fill="#d9792e" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="58" y="112" width="24" height="146" fill="url(#bb-steel)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="53" y="198" width="34" height="24" rx="3" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="60" y="205" width="8" height="10" rx="2" fill="#262d33"/><rect x="72" y="205" width="8" height="10" rx="2" fill="#262d33"/>
+  <g class="mv-part"><path d="M70 10C90 48 94 82 85 102C81 110 59 110 55 102C46 82 50 48 70 10Z" fill="url(#bb-outer)" opacity="0.85" stroke="#4d8fd6" stroke-width="1.5"/><path d="M70 46C79 70 81 86 77 98C75 103 65 103 63 98C59 86 61 70 70 46Z" fill="url(#bb-inner)"/></g>
+</svg>

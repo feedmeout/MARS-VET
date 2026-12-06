@@ -1,0 +1,6 @@
+# Prettier is configured but ignores every file for now.
+# Files are opted in one at a time with `!path` lines once the source-text
+# unit tests are rebuilt: hundreds of unit tests match the exact layout of
+# the source, so a mass reformat would break them.
+*
+**/*

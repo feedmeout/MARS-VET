@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="200" height="100">
+  <!-- MARS object pool: smoke alarm (the light blinks) -->
+  <defs>
+    <linearGradient id="sa-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d7dee3"/></linearGradient>
+    <radialGradient id="sa-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff3b2f" stop-opacity="0.85"/><stop offset="0.45" stop-color="#ff3b2f" stop-opacity="0.3"/><stop offset="1" stop-color="#ff3b2f" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="44" y="2" width="112" height="10" rx="3" fill="#cdd5da" stroke="#2c3740" stroke-width="1.5"/>
+  <path d="M22 40C22 18 178 18 178 40L172 66C160 86 40 86 28 66Z" fill="url(#sa-body)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M30 42H170" stroke="#b7c1c8" stroke-width="2"/>
+  <rect x="52" y="58" width="5" height="12" rx="2" fill="#9aa5ad"/><rect x="66" y="58" width="5" height="12" rx="2" fill="#9aa5ad"/><rect x="80" y="58" width="5" height="12" rx="2" fill="#9aa5ad"/><rect x="94" y="58" width="5" height="12" rx="2" fill="#9aa5ad"/><rect x="108" y="58" width="5" height="12" rx="2" fill="#9aa5ad"/><rect x="122" y="58" width="5" height="12" rx="2" fill="#9aa5ad"/><rect x="136" y="58" width="5" height="12" rx="2" fill="#9aa5ad"/>
+  <circle cx="100" cy="30" r="9" fill="#e9eef1" stroke="#2c3740" stroke-width="1.5"/>
+  <circle cx="142" cy="30" r="5" fill="#7a1d16"/>
+  <g class="mv-part"><circle cx="142" cy="30" r="22" fill="url(#sa-glow)"/><circle cx="142" cy="30" r="5" fill="#ff3b2f"/><circle cx="140.5" cy="28.5" r="1.8" fill="#ffd2cc"/></g>
+</svg>

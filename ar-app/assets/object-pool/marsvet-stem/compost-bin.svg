@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240">
+  <!-- MARS object pool: compost bin (warm vapour rises) -->
+  <defs>
+    <linearGradient id="cb-green" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4caf6a"/><stop offset="1" stop-color="#2c7a44"/></linearGradient>
+  </defs>
+  <ellipse cx="100" cy="234" rx="84" ry="6" fill="#13202a" opacity="0.22"/>
+  <path d="M36 66H164L176 228H24Z" fill="url(#cb-green)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M52 76L42 218M148 76L158 218" stroke="#1f5f33" stroke-width="2" opacity="0.6"/>
+  <rect x="64" y="168" width="72" height="50" rx="4" fill="#5b3a1e" stroke="#2c3740" stroke-width="2"/>
+  <circle cx="78" cy="182" r="5" fill="#7a5232"/><circle cx="100" cy="206" r="6" fill="#7a5232"/><circle cx="92" cy="187" r="4" fill="#9a6a3a"/><circle cx="124" cy="204" r="4" fill="#7a5232"/><ellipse cx="116" cy="182" rx="8" ry="4" transform="rotate(-30 116 182)" fill="#8fbf4a"/><path d="M72 208L88 200M106 194L120 190" stroke="#c98a3a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M28 66Q100 34 172 66Z" fill="#2c7a44" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="88" y="40" width="24" height="10" rx="4" fill="#1f5f33" stroke="#2c3740" stroke-width="1.8"/>
+  <path d="M103.2 97.5L113.5 115.4" stroke="#ffffff" stroke-width="5.9" stroke-linecap="round"/><path d="M106.2 119.6L120.0 126.7L120.8 111.2Z" fill="#ffffff"/><path d="M116.2 131.0L95.5 131.0" stroke="#ffffff" stroke-width="5.9" stroke-linecap="round"/><path d="M95.5 122.5L82.5 131.0L95.5 139.4Z" fill="#ffffff"/><path d="M80.6 125.5L91.0 107.6" stroke="#ffffff" stroke-width="5.9" stroke-linecap="round"/><path d="M98.3 111.8L97.5 96.3L83.7 103.4Z" fill="#ffffff"/>
+</svg>

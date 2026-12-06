@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>MARS-VET Camera AR Demo</title>
+    <!-- The camera AR mode on sample data (owner decision, 26 November 2026):
+         every station of the built-in scenarios, each one in the phone's
+         camera, with its card to show or print. js/camera-demo.js makes the
+         tab a demonstration tab (the in-browser demo backend, nothing saved,
+         no account) and turns the camera on for that tab only; students' app
+         keeps the camera switch (js/camera-ar-config.js) as it is.
+
+         The user test of 2 December 2026 found the page a research control
+         panel: five settings, then 30 stations with four role buttons each,
+         and no steps. It now leads with what the camera mode is, three steps
+         and one station; every station folds under "All stations" and the
+         research team's settings under "Advanced options", closed by default. -->
+    <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #F4F6F9; color: #121A24; line-height: 1.5; }
+        header { max-width: 760px; margin: 0 auto; padding: 10px 16px 4px; }
+        .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+        .back { color: #11657D; font-weight: 600; text-decoration: none; font-size: 0.95rem; display: inline-flex; align-items: center; min-height: 44px; }
+        .lang { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; color: #3E4A57; }
+        select { font: inherit; font-weight: 400; font-size: 0.95rem; padding: 9px 10px; border-radius: 8px; border: 1px solid #C9CED6; background: #fff; color: #121A24; min-height: 44px; max-width: 100%; }
+        h1 { font-size: 1.5rem; font-weight: 800; margin: 6px 0 6px; }
+        h1 em { font-style: normal; color: #11657D; }
+        .lead { font-size: 1.02rem; margin: 6px 0; }
+        .sub { color: #3E4A57; margin: 6px 0; font-size: 0.95rem; }
+        main { max-width: 760px; margin: 0 auto; padding: 4px 12px 40px; }
+        h2 { font-size: 1.15rem; margin: 20px 4px 10px; }
+        .note { color: #96201A; font-weight: 600; margin: 8px 4px; }
+        .note.info { color: #121A24; padding: 10px 12px; border-left: 4px solid #11657D; background: #E8F3F6; border-radius: 6px; }
+        .note:empty { display: none; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 16px; border-radius: 10px; border: 2px solid #11657D; background: #fff; color: #11657D; font: inherit; font-weight: 700; font-size: 0.95rem; text-decoration: none; cursor: pointer; }
+        .btn.primary { background: #11657D; color: #fff; }
+
+        /* The three steps. */
+        .steps { list-style: none; display: grid; gap: 10px; counter-reset: step; }
+        .steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: start; background: #fff; border: 1px solid #DCE1E8; border-radius: 12px; padding: 12px; }
+        .steps li::before { content: counter(step); width: 30px; height: 30px; border-radius: 50%; background: #11657D; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+        @media (min-width: 700px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+
+        /* The station the page leads with. */
+        .feat-box { display: grid; grid-template-columns: 270px 1fr; gap: 16px; background: #fff; border: 1px solid #DCE1E8; border-radius: 14px; padding: 14px; align-items: start; }
+        .feat-art { width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: #fff; border: 1px solid #E6E9EE; border-radius: 8px; display: block; }
+        .feat-kicker { font-size: 0.85rem; font-weight: 700; color: #3E4A57; }
+        .feat-title { font-size: 1.2rem; font-weight: 800; line-height: 1.3; }
+        .feat-scn { color: #3E4A57; font-size: 0.95rem; margin-bottom: 10px; }
+        .feat-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 10px; }
+        .feat-roles { font-size: 0.9rem; color: #3E4A57; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+        .chips a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid #11657D; border-radius: 8px; color: #11657D; font-weight: 700; font-size: 0.9rem; text-decoration: none; background: #fff; }
+        .device { margin: 2px 0 12px; padding: 10px 12px; border-left: 4px solid #11657D; background: #E8F3F6; border-radius: 6px; font-size: 0.92rem; }
+        @media (max-width: 620px) { .feat-box { grid-template-columns: 1fr; } }
+
+        /* The folds: every station, and the research team's settings. */
+        details.fold { margin-top: 18px; background: #fff; border: 1px solid #DCE1E8; border-radius: 12px; }
+        details.fold > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 12px 16px; font-weight: 800; font-size: 1.02rem; cursor: pointer; list-style: none; }
+        details.fold > summary::-webkit-details-marker { display: none; }
+        details.fold > summary::before { content: ''; flex: none; width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 9px; border-color: transparent transparent transparent #11657D; transition: transform .15s; }
+        details.fold[open] > summary::before { transform: rotate(90deg); }
+        details.fold > summary .n { font-weight: 600; color: #3E4A57; font-size: 0.9rem; }
+        .fold-body { padding: 0 12px 14px; }
+        .fold-intro { color: #3E4A57; font-size: 0.92rem; margin: 0 4px 10px; }
+        .grp-h { font-size: 1.02rem; margin: 18px 4px 4px; color: #121A24; }
+
+        .scn { margin-top: 12px; }
+        .scn-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 4px 8px; }
+        .scn-h h2, .scn-h h4 { font-size: 1rem; color: #11657D; margin: 0; }
+        .scn-h button { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 8px 10px; border-radius: 8px; border: 2px solid #11657D; background: #fff; color: #11657D; cursor: pointer; min-height: 44px; white-space: nowrap; }
+        .st { display: grid; grid-template-columns: 112px 1fr; gap: 12px; background: #fff; border: 1px solid #DCE1E8; border-radius: 12px; padding: 10px; margin-bottom: 10px; align-items: start; }
+        .st img { width: 112px; height: 75px; object-fit: contain; background: #fff; border: 1px solid #E6E9EE; border-radius: 6px; }
+        .st-t { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; }
+        .roles { display: flex; flex-wrap: wrap; gap: 6px; }
+        .roles a { text-decoration: none; background: #11657D; color: #fff; border-radius: 8px; padding: 9px 11px; font-weight: 700; font-size: 0.9rem; min-height: 44px; display: inline-flex; align-items: center; }
+        .card-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; color: #11657D; font-weight: 600; font-size: 0.9rem; }
+        .lv { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px; background: #FFF2D6; color: #7A4B00; font-size: 0.75rem; font-weight: 700; vertical-align: 1px; }
+        .d3 { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px; background: #DCEBFB; color: #0B3F7A; font-size: 0.75rem; font-weight: 700; vertical-align: 1px; }
+        .one-how { margin: 0 4px 10px; }
+
+        .opts { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 4px 12px; align-items: end; }
+        .opts label { display: flex; flex-direction: column; font-size: 0.8rem; font-weight: 700; color: #3E4A57; gap: 3px; max-width: 100%; }
+        .reset { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 4px; font-size: 0.9rem; color: #3E4A57; }
+        .reset button { font: inherit; font-size: 0.95rem; padding: 9px 14px; border-radius: 8px; border: 1px solid #C9CED6; background: #fff; color: #121A24; min-height: 44px; cursor: pointer; }
+        .reset-note { margin: 8px 4px 0; font-weight: 600; color: #11657D; }
+        .reset-note:empty { display: none; }
+        @media (max-width: 520px) { .opts label, .opts select { width: 100%; } }
+
+        /* The views a card's QR code and "Show card" open. */
+        body.view-station .lead, body.view-station .sub, body.view-station #cd-how,
+        body.view-station #cd-feat, body.view-station #cd-all { display: none; }
+
+        /* The full-screen card, for a second screen the phone is pointed at. */
+        .card { position: fixed; inset: 0; background: #fff; display: flex; align-items: center; justify-content: center; gap: 2vw; padding: 2vw; }
+        .card img.art { max-width: 78vw; max-height: 94vh; }
+        .card .side { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; text-align: center; max-width: 18vw; }
+        .card .side canvas { max-width: 100%; height: auto; }
+        .card .side .how-card { color: #3E4A57; font-size: 13px; line-height: 1.4; }
+        .card .back { position: fixed; top: 4px; left: 12px; }
+        @media (max-width: 700px) and (orientation: portrait) {
+            .card { flex-direction: column; justify-content: flex-start; padding: 56px 3vw 3vw; overflow: auto; }
+            .card img.art { max-width: 94vw; max-height: 52vh; }
+            .card .side { max-width: 90vw; }
+            .card .side canvas { width: 180px; }
+        }
+        #print-area { display: none; }
+    </style>
+</head>
+<body>
+    <header id="top">
+        <div class="bar">
+            <a class="back" href="demo.html">&#8592; Demo</a>
+            <label class="lang" for="cd-lang">Stations in
+                <select id="cd-lang">
+                    <option value="en">English</option>
+                    <option value="el">Ελληνικά</option>
+                </select>
+            </label>
+        </div>
+        <h1>MARS<em>-VET</em> Camera AR demo</h1>
+        <p class="lead">In AR classes, every station of a scenario has a printed card. Students point a phone at the card, and the station&#8217;s clues appear on the paper, in the camera picture.</p>
+        <p class="sub">The demo runs on sample data in your browser: nothing is saved and no account is needed.</p>
+    </header>
+    <main id="cd-main">
+        <p class="note" id="cd-note" role="status"></p>
+
+        <section id="cd-how" aria-labelledby="cd-how-h">
+            <h2 id="cd-how-h">Try it in three steps</h2>
+            <ol class="steps">
+                <li><span>Show a station card on your screen: press <b>Show card</b> below, or print the card.</span></li>
+                <li><span>Open the station on your phone: scan the card&#8217;s QR code with the phone&#8217;s camera and choose a role.</span></li>
+                <li><span>Point the phone&#8217;s camera at the card: the clues appear on it. Tap a clue to examine it.</span></li>
+            </ol>
+        </section>
+
+        <section id="cd-feat" aria-labelledby="cd-feat-h" hidden>
+            <h2 id="cd-feat-h">Start with one station</h2>
+            <div class="feat-box" id="cd-feat-box"></div>
+        </section>
+
+        <section id="cd-one" hidden></section>
+
+        <details class="fold" id="cd-all">
+            <summary>All stations <span class="n" id="cd-all-n"></span></summary>
+            <div class="fold-body">
+                <p class="fold-intro">Each station opens as one of the team&#8217;s four roles. <b>Show card</b> shows its card full screen; <b>Print cards</b> prints a scenario&#8217;s cards on A4.</p>
+                <div id="cd-list"></div>
+            </div>
+        </details>
+
+        <details class="fold" id="cd-adv">
+            <summary>Advanced options (for the research team) <span class="n" id="cd-adv-n"></span></summary>
+            <div class="fold-body">
+                <p class="fold-intro">Settings for the study&#8217;s tests of the camera view. A change reloads the page and stays for the tab.</p>
+                <div class="opts">
+                    <label for="cd-arm">Information (research arm)
+                        <select id="cd-arm">
+                            <option value="AR_ASYMMETRIC">Role-divided (asymmetric)</option>
+                            <option value="AR_SYMMETRIC">Shared (symmetric)</option>
+                        </select>
+                    </label>
+                    <label for="cd-steady">Steady view
+                        <select id="cd-steady">
+                            <option value="on">On: the card holds still</option>
+                            <option value="off">Off: as before, to compare</option>
+                        </select>
+                    </label>
+                    <label for="cd-lively">Lively clues
+                        <select id="cd-lively">
+                            <option value="on">On: the card&#8217;s parts move</option>
+                            <option value="off">Off: the clues without motion</option>
+                        </select>
+                    </label>
+                    <label for="cd-depth">3D room
+                        <select id="cd-depth">
+                            <option value="on">On: from the camera picture</option>
+                            <option value="drawn">On: drawn from the card&#8217;s art</option>
+                            <option value="off">Off: the flat card</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="reset">
+                    <button type="button" id="cd-reset">Start again</button>
+                    <span>Clears the clues and findings the demo has kept.</span>
+                </div>
+                <p class="reset-note" id="cd-reset-note" role="status"></p>
+            </div>
+        </details>
+    </main>
+    <div id="print-area"></div>
+
+    <script src="vendor/qrcode.min.js"></script>
+    <script src="scenarios-shared.js"></script>
+    <script src="scenarios-hvac.js"></script>
+    <script src="scenarios-tourism.js"></script>
+    <script src="js/camera-ar-config.js"></script>
+    <script src="js/station-cards.js"></script>
+    <script src="js/camera-demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300">
+  <!-- MARS object pool: pendulum (the bob swings) -->
+  <defs>
+    <linearGradient id="pd-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+  </defs>
+  <ellipse cx="100" cy="292" rx="74" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="30" y="278" width="140" height="14" rx="4" fill="#3d4a54" stroke="#2c3740" stroke-width="2"/>
+  <rect x="40" y="38" width="10" height="244" fill="url(#pd-steel)" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="38" y="32" width="114" height="11" rx="3" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>
+  <g class="mv-part"><path d="M140 43V198" stroke="#2c3740" stroke-width="2.5"/><circle cx="140" cy="214" r="17" fill="#c8a13a" stroke="#2c3740" stroke-width="2"/><circle cx="134" cy="208" r="5" fill="#ffffff" opacity="0.6"/></g>
+  <circle cx="140" cy="43" r="4.5" fill="#2c3740"/>
+</svg>

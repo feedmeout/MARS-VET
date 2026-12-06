@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 190" width="220" height="190">
+  <!-- MARS object pool: servo motor (its arm swings) -->
+  <defs>
+    <linearGradient id="sv-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8fd6"/><stop offset="1" stop-color="#2a5a94"/></linearGradient>
+  </defs>
+  <ellipse cx="120" cy="182" rx="100" ry="6" fill="#13202a" opacity="0.22"/>
+<path d="M40 120C24 126 16 140 12 160" stroke="#2c3740" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 120C24 126 16 140 12 160" stroke="#7a4a24" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 126C26 134 22 146 22 166" stroke="#2c3740" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 126C26 134 22 146 22 166" stroke="#d33a2c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 132C30 142 30 154 32 170" stroke="#2c3740" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 132C30 142 30 154 32 170" stroke="#f2a541" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="40" y="62" width="150" height="76" rx="8" fill="url(#sv-body)" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="24" y="84" width="182" height="32" rx="4" fill="#3d78c2" stroke="#2c3740" stroke-width="2"/>
+  <circle cx="34" cy="100" r="5" fill="#eef2f4"/><circle cx="196" cy="100" r="5" fill="#eef2f4"/>
+  <circle cx="150" cy="100" r="20" fill="#2a5a94" stroke="#2c3740" stroke-width="2"/>
+  <g class="mv-part"><path d="M96 100C96 92 136 88 150 88C164 88 204 92 204 100C204 108 164 112 150 112C136 112 96 108 96 100Z" fill="#f4f6f7" stroke="#2c3740" stroke-width="2"/><circle cx="106" cy="100" r="2.5" fill="#8c979e"/><circle cx="118" cy="100" r="2.5" fill="#8c979e"/><circle cx="130" cy="100" r="2.5" fill="#8c979e"/><circle cx="170" cy="100" r="2.5" fill="#8c979e"/><circle cx="182" cy="100" r="2.5" fill="#8c979e"/><circle cx="194" cy="100" r="2.5" fill="#8c979e"/><circle cx="150" cy="100" r="6" fill="#c9d1d6" stroke="#2c3740" stroke-width="1.5"/></g>
+</svg>

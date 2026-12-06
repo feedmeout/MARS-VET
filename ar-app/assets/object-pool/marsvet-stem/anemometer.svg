@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 300" width="220" height="300">
+  <!-- MARS object pool: cup anemometer (the cups spin) -->
+  <defs>
+    <linearGradient id="an-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="an-cup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f8f9"/><stop offset="1" stop-color="#aeb9c0"/></linearGradient>
+  </defs>
+  <ellipse cx="110" cy="292" rx="40" ry="5" fill="#13202a" opacity="0.2"/>
+  <rect x="104" y="112" width="12" height="176" fill="url(#an-steel)" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="84" y="284" width="52" height="10" rx="3" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>
+  <g class="mv-part"><circle cx="110" cy="100" r="90" fill="none"/><path d="M110 100L110.0 34.0" stroke="#4a5761" stroke-width="7" stroke-linecap="round"/><circle cx="110.0" cy="34.0" r="21" fill="url(#an-cup)" stroke="#2c3740" stroke-width="2.5"/><circle cx="116.0" cy="34.0" r="13" fill="#4a5761" opacity="0.85"/><path d="M110 100L167.2 133.0" stroke="#4a5761" stroke-width="7" stroke-linecap="round"/><circle cx="167.2" cy="133.0" r="21" fill="url(#an-cup)" stroke="#2c3740" stroke-width="2.5"/><circle cx="164.2" cy="138.2" r="13" fill="#4a5761" opacity="0.85"/><path d="M110 100L52.8 133.0" stroke="#4a5761" stroke-width="7" stroke-linecap="round"/><circle cx="52.8" cy="133.0" r="21" fill="url(#an-cup)" stroke="#2c3740" stroke-width="2.5"/><circle cx="49.8" cy="127.8" r="13" fill="#4a5761" opacity="0.85"/><circle cx="110" cy="100" r="11" fill="url(#an-steel)" stroke="#2c3740" stroke-width="2"/></g>
+</svg>

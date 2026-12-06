@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220" width="260" height="220">
+  <!-- MARS object pool: steam engine (steam rises from its chimney) -->
+  <defs>
+    <linearGradient id="se-boiler" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7a46"/><stop offset="1" stop-color="#22442a"/></linearGradient>
+    <linearGradient id="se-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6a2a"/><stop offset="0.4" stop-color="#f2d27a"/><stop offset="1" stop-color="#7a5a1e"/></linearGradient>
+    <radialGradient id="se-fire" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff8a2a" stop-opacity="0.9"/><stop offset="0.45" stop-color="#ff8a2a" stop-opacity="0.4"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="130" cy="212" rx="116" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="16" y="190" width="232" height="16" rx="2" fill="#59646b" stroke="#2c3740" stroke-width="2.2"/>
+  <rect x="38" y="148" width="124" height="44" rx="4" fill="#2c3238" stroke="#2c3740" stroke-width="2.2"/><rect x="70" y="160" width="40" height="22" rx="3" fill="url(#se-fire)"/>
+  <rect x="50" y="26" width="26" height="72" fill="#2c3238" stroke="#2c3740" stroke-width="2.2"/><rect x="44" y="20" width="38" height="10" rx="2" fill="#2c3238" stroke="#2c3740" stroke-width="2"/>
+  <rect x="26" y="88" width="150" height="64" rx="30" fill="url(#se-boiler)" stroke="#2c3740" stroke-width="2.5"/><path d="M62 90 V150 M112 90 V150" stroke="url(#se-brass)" stroke-width="7"/>
+  <rect x="138" y="70" width="18" height="22" rx="3" fill="url(#se-brass)" stroke="#2c3740" stroke-width="1.8"/>
+  <path d="M176 120 L206 134" stroke="#2c3740" stroke-width="8" stroke-linecap="round"/><path d="M176 120 L206 134" stroke="#c9d1d6" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="206" cy="134" r="42" fill="none" stroke="#2c3740" stroke-width="10"/><circle cx="206" cy="134" r="42" fill="none" stroke="#59646b" stroke-width="6"/><path d="M206 134 L242.0 134.0 M206 134 L224.0 165.2 M206 134 L188.0 165.2 M206 134 L170.0 134.0 M206 134 L188.0 102.8 M206 134 L224.0 102.8" stroke="#59646b" stroke-width="5"/><circle cx="206" cy="134" r="8" fill="url(#se-brass)" stroke="#2c3740" stroke-width="2"/>
+  <path d="M206 178 V192" stroke="#2c3740" stroke-width="10"/>
+</svg>

@@ -1,0 +1,518 @@
+/* ============================================================
+   MARS-VET — Teacher attention queue
+   "Who needs help right now?" surface for the teacher hub.
+
+   Replaces the existing flat roster view with a prioritised
+   queue of actionable signals (joins late, marker drift,
+   idle writer, help requested, permission denied, etc).
+
+   All classes prefixed `.attn-` to avoid collisions.
+
+   Components:
+      §1  .attn-panel              — outer surface
+      §2  .attn-panel-header       — title + filters
+      §3  .attn-queue              — list container
+      §4  .attn-card               — single signal
+      §5  .attn-card-empty         — calm-state card
+      §6  .attn-stripe             — priority left-rule
+      §7  .attn-actions            — action button row
+   ============================================================ */
+
+
+/* ─── tokens ───────────────────────────────────────────────── */
+
+:root {
+    --attn-high-bg:     #FBEFD9;     /* beacon-100 */
+    --attn-high-line:   #8A5210;     /* beacon-700 */
+    --attn-high-fg:     #7A4B0A;
+    --attn-med-bg:      #D8E6ED;     /* field-100 */
+    --attn-med-line:    #0C4759;     /* field-700 */
+    --attn-med-fg:      #0C4759;
+    --attn-low-bg:      #E5EAF0;     /* chalk-200 */
+    --attn-low-line:    #6B7596;     /* ink-500 */
+    --attn-low-fg:      var(--fg-2, #3E4A57);
+    --attn-help-line:   #B3261E;     /* seal-500 — help-requested = red */
+}
+
+
+/* ─── §1 Outer panel ───────────────────────────────────────── */
+
+.attn-panel {
+    background: var(--bg-card-raised, #FFFFFF);
+    border: 1px solid var(--border-soft, var(--ink-200, #DDE3EA));
+    border-radius: 6px;
+    box-shadow: var(--shadow-2, 0 4px 16px rgba(11, 16, 24, 0.06));
+    display: flex;
+    flex-direction: column;
+    min-height: 240px;
+}
+
+
+/* ─── §2 Header ────────────────────────────────────────────── */
+
+.attn-panel-header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--border-soft, var(--ink-200, #DDE3EA));
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.attn-panel-header h3 {
+    margin: 0;
+    font-family: var(--font-display, 'Commissioner', 'Segoe UI', 'Noto Sans', sans-serif);
+    font-weight: 600;
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+    color: var(--ink-900, #0B1018);
+}
+.attn-panel-header .attn-count {
+    font-family: var(--font-mono, 'JetBrains Mono', 'SF Mono', Menlo, monospace);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 4px;
+    background: var(--beacon-500, #0D5DC1);
+    /* White on the blue badge — the near-black ink (and the orange-palette
+       border fallback) landed at 3.0:1 on the dashboard page, where the beacon
+       vars are not defined and the fallbacks are what actually renders. */
+    color: #F7F9FB;
+    border: 1px solid #0A4A9A;
+}
+.attn-panel-header .attn-count[data-zero] {
+    background: var(--field-100, #D8E6ED);
+    border-color: var(--field-300, #6FA0B8);
+    color: var(--field-700, #0C4759);
+}
+
+/* ─── Segmented filter (All / High / Med / Low) ─────────────── */
+.attn-filters {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: stretch;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--ink-200, #DDE3EA);
+    background: var(--bg-card, var(--chalk-100, #F7F9FB));
+    border-radius: 4px;
+    box-shadow: inset 0 1px 2px rgba(11, 16, 24, 0.04);
+}
+.attn-filters button {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    font-family: var(--font-ui, 'Commissioner', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+    font-weight: 600;
+    font-size: 12.5px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--fg-3, var(--text-muted, #57626E));
+    padding: 7px 14px;
+    min-width: 44px;
+    text-align: center;
+    border-radius: 4px;
+    transition:
+        background var(--dur-1, 140ms) ease,
+        color var(--dur-1, 140ms) ease,
+        box-shadow var(--dur-1, 140ms) ease,
+        transform var(--dur-1, 140ms) ease;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.attn-filters button:hover:not([aria-pressed="true"]) {
+    background: rgba(11, 16, 24, 0.05);
+    color: var(--ink-900, #0B1018);
+}
+.attn-filters button:active:not([aria-pressed="true"]) {
+    transform: scale(0.97);
+}
+.attn-filters button[aria-pressed="true"] {
+    background: var(--ink-800, #121A24);
+    color: var(--chalk-100, #F7F9FB);
+    box-shadow:
+        0 1px 2px rgba(11, 16, 24, 0.18),
+        0 2px 6px rgba(11, 16, 24, 0.10);
+}
+.attn-filters button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(243, 205, 146, 0.75);
+}
+.attn-filters button[aria-pressed="true"]:focus-visible {
+    box-shadow:
+        0 0 0 3px rgba(243, 205, 146, 0.75),
+        0 1px 2px rgba(11, 16, 24, 0.18),
+        0 2px 6px rgba(11, 16, 24, 0.10);
+}
+
+
+/* ─── §3 Queue list ────────────────────────────────────────── */
+
+.attn-queue {
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    display: grid;
+    gap: 8px;
+}
+
+
+/* ─── §4 Card ──────────────────────────────────────────────── */
+
+.attn-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    gap: 14px;
+    padding: 14px 16px 14px 14px;
+    background: var(--bg-card, var(--chalk-100, #F7F9FB));
+    border: 1px solid var(--border-soft, var(--ink-200, #DDE3EA));
+    border-left-width: 4px;
+    border-radius: 6px;
+    transition: box-shadow var(--dur-2, 240ms) ease, transform var(--dur-2, 240ms) ease;
+}
+.attn-card:hover {
+    box-shadow: 0 4px 12px rgba(11, 16, 24, 0.10);
+}
+
+.attn-card[data-priority="high"]  { border-left-color: var(--attn-high-line); }
+.attn-card[data-priority="med"]   { border-left-color: var(--attn-med-line); }
+.attn-card[data-priority="low"]   { border-left-color: var(--attn-low-line); }
+.attn-card[data-signal="help-requested"] { border-left-color: var(--attn-help-line); }
+
+
+/* ─── Icon column ──────────────────────────────────────────── */
+
+.attn-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: inline-grid;
+    place-items: center;
+    background: var(--attn-low-bg);
+    color: var(--attn-low-fg);
+    border: 1px solid var(--border-soft, var(--ink-200, #DDE3EA));
+}
+.attn-card[data-priority="high"] .attn-icon {
+    background: var(--attn-high-bg);
+    color: var(--attn-high-fg);
+    border-color: var(--beacon-300, #9FC3EE);
+}
+.attn-card[data-priority="med"] .attn-icon {
+    background: var(--attn-med-bg);
+    color: var(--attn-med-fg);
+    border-color: var(--field-300, #6FA0B8);
+}
+.attn-card[data-signal="help-requested"] .attn-icon {
+    background: rgba(179, 38, 30, 0.10);
+    color: var(--attn-help-line);
+    border-color: rgba(179, 38, 30, 0.3);
+}
+.attn-icon svg { width: 18px; height: 18px; }
+
+
+/* ─── Body column ──────────────────────────────────────────── */
+
+.attn-card .attn-body { min-width: 0; }
+
+.attn-card .attn-headline {
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ink-900, #0B1018);
+    line-height: 1.35;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.attn-card .attn-headline .who {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: var(--ink-700, #1E2936);
+    background: var(--bg-inset, var(--chalk-200, #E5EAF0));
+    padding: 1px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.02em;
+}
+.attn-card .attn-headline .what {
+    font-weight: 600;
+    color: var(--fg-1, var(--text, #121A24));
+}
+
+.attn-card .attn-detail {
+    margin: 4px 0 0;
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--fg-2, var(--text-light, #3E4A57));
+}
+
+/* Which class the card is about (attention-queue.js classLineHtml). A card
+   about a class other than the open one says so in the card's own ink, bold. */
+.attn-card .attn-class {
+    margin: 4px 0 0;
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--fg-2, var(--text-light, #3E4A57));
+    overflow-wrap: anywhere;
+}
+.attn-card .attn-class--other {
+    font-weight: 700;
+    color: var(--ink-900, #0B1018);
+}
+
+.attn-card .attn-meta {
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg-3, var(--text-muted, #57626E));
+    letter-spacing: 0.02em;
+}
+.attn-card .attn-meta .sep::before {
+    content: "·";
+    color: var(--ink-300, #D0D7DE);
+    margin-right: 8px;
+}
+.attn-card .attn-meta time {
+    color: inherit;
+}
+.attn-card .attn-meta .scenario {
+    color: inherit;
+}
+
+
+/* ─── §7 Actions column ────────────────────────────────────── */
+
+.attn-actions {
+    align-self: start;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 132px;
+}
+.attn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 4px;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background var(--dur-1, 120ms) ease;
+    white-space: nowrap;
+}
+.attn-action.primary {
+    background: var(--ink-800, #121A24);
+    color: var(--chalk-100, #F7F9FB);
+    border-color: var(--ink-800, #121A24);
+}
+.attn-action.primary:hover { background: var(--ink-700, #1E2936); }
+.attn-action.ghost {
+    background: transparent;
+    color: var(--fg-2, var(--text-light, #3E4A57));
+    border-color: var(--ink-300, #D0D7DE);
+}
+.attn-action.ghost:hover {
+    background: var(--bg-inset, var(--chalk-200, #E5EAF0));
+    color: var(--ink-800, #121A24);
+}
+.attn-action.danger {
+    background: transparent;
+    color: var(--attn-help-line);
+    border-color: rgba(179, 38, 30, 0.4);
+}
+.attn-action.danger:hover { background: rgba(179, 38, 30, 0.08); }
+.attn-action:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(243, 205, 146, 0.7);
+}
+
+/* dismiss "x" inside top-right */
+.attn-dismiss {
+    position: absolute;
+    top: 8px; right: 8px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    color: var(--fg-3, var(--text-muted, #57626E));
+    cursor: pointer;
+    display: grid; place-items: center;
+    opacity: 0;
+    transition: opacity var(--dur-1, 120ms) ease, background var(--dur-1, 120ms) ease;
+}
+.attn-card:hover .attn-dismiss,
+.attn-dismiss:focus-visible { opacity: 1; }
+.attn-dismiss:hover { background: var(--bg-inset, var(--chalk-200, #E5EAF0)); }
+
+
+/* ─── §5 Calm / empty state ────────────────────────────────── */
+
+.attn-card-empty {
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 36px 28px;
+    margin: 8px;
+    background: var(--field-100, #D8E6ED);
+    border: 1px dashed var(--field-300, #6FA0B8);
+    border-radius: 6px;
+    gap: 4px;
+}
+.attn-card-empty svg {
+    width: 56px; height: 56px;
+    color: var(--field-700, #0C4759);
+    margin-bottom: 4px;
+}
+.attn-card-empty h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: -0.005em;
+    color: var(--ink-900, #0B1018);
+    margin: 0;
+}
+.attn-card-empty p {
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--fg-2, var(--text-light, #3E4A57));
+    max-width: 32ch;
+    margin: 0;
+}
+
+
+/* ─── §6 Footer · live indicator ───────────────────────────── */
+
+.attn-panel-footer {
+    margin-top: auto;
+    padding: 10px 18px;
+    border-top: 1px dotted var(--border-default, var(--ink-200, #DDE3EA));
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg-3, var(--text-muted, #57626E));
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.attn-panel-footer .live-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--field-500, #11657D);
+    animation: attn-live-pulse 2.2s ease-in-out infinite;
+}
+
+/* "Clear all" — persistent bulk dismiss, right-aligned in the footer.
+   Rendered only while at least one card is showing. */
+.attn-clear-all {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--ink-300, #D0D7DE);
+    background: transparent;
+    color: var(--fg-2, var(--text-light, #3E4A57));
+    font-family: var(--font-ui, 'Commissioner', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: background var(--dur-1, 120ms) ease, color var(--dur-1, 120ms) ease;
+}
+.attn-clear-all:hover {
+    background: var(--bg-inset, var(--chalk-200, #E5EAF0));
+    color: var(--ink-800, #121A24);
+}
+.attn-clear-all:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(243, 205, 146, 0.7);
+}
+@keyframes attn-live-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(17, 101, 125, 0.5); }
+    50%      { box-shadow: 0 0 0 5px rgba(17, 101, 125, 0); }
+}
+
+
+/* ─── Compact variant — for narrow sidebars ────────────────── */
+
+.attn-panel.compact .attn-card {
+    grid-template-columns: 32px 1fr;
+    padding: 12px 12px 12px 10px;
+}
+.attn-panel.compact .attn-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    min-width: 0;
+    margin-top: 4px;
+}
+.attn-panel.compact .attn-action {
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+
+/* ─── Mobile · stack actions below body ────────────────────── */
+
+@media (max-width: 720px) {
+    .attn-card {
+        grid-template-columns: 32px 1fr;
+    }
+    .attn-actions {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        min-width: 0;
+        margin-top: 4px;
+    }
+    .attn-action { padding: 6px 12px; font-size: 12px; }
+}
+
+
+/* ─── Reduced motion ───────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+    .attn-panel-footer .live-dot { animation: none; }
+    .attn-card { transition: none; }
+}
+
+/* end attention.css */
+
+/* The rail failed to load its signal definitions. Deliberately NOT the
+   calm palette of .attn-card-empty: that state means "checked, all clear",
+   and the failed state means the check never happened. A teacher must be
+   able to tell those apart at a glance, because they imply opposite actions. */
+.attn-card-empty.attn-card-failed {
+    color: #8E2F26;
+}
+.attn-card-empty.attn-card-failed svg {
+    color: #B3261E;
+    opacity: 1;
+}
+.attn-card-empty.attn-card-failed h4 {
+    color: #8E2F26;
+}
+.attn-card-empty.attn-card-failed p {
+    color: #7A3A33;
+}
+
+/* Touch targets: the All / High / Med / Low filter is 44 px tall on a phone
+   or tablet (27 px before: user test, 2 Dec 2026). `all: unset` above makes
+   the buttons inline, where a height does nothing, so they become flex boxes
+   here. Desktop unchanged. */
+@media (pointer: coarse) {
+    .attn-filters button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+    }
+}

@@ -1,0 +1,255 @@
+/**
+ * Once its index exists, the LA Dashboard's event read could spend the whole
+ * platform's daily reads in one refresh.
+ *
+ * Production runs on the Spark plan: 50,000 document reads a day for the
+ * whole platform, after which every read fails until the daily reset. The
+ * per-session events query (getEventsForSession) had no composite index, so
+ * on a real Firestore it failed before reading anything and the dashboard
+ * cost about zero event reads. Declaring the index (firestore-index-coverage
+ * .test.mjs) makes every call read up to EVENTS_PER_SESSION_LIMIT (500)
+ * documents, and the bulk reads called it for every session of a 500-session
+ * window: 250,000 reads per getAllSessionsWithEvents, made twice to open the
+ * dashboard (its first poll and its realtime listener), again on each return
+ * to the tab, twice per hub leaderboard render, and once per changed session
+ * on every student heartbeat, each re-reading that session's whole log.
+ *
+ * FIXED by the read bound at the top of firebase-service.js (_windowEvents):
+ * the window's sessions are read newest first, a page of 100 at a time, one
+ * pass reads at most 3,000 event documents and passes run one at a time, a
+ * page reads at most 3,000 of history (quiet sessions it does not hold) in
+ * its life, a session whose doc has not moved is never read again, a changed
+ * one reads only what it logged since, a failed read is retried rather than
+ * kept as an empty list, and the LA dashboard reports every entry not read in
+ * full yet (eventsComplete: false) as a cut window. Covering the whole window
+ * over later visits, and the device store that makes that once per device,
+ * are pinned by la-history-fill.test.mjs.
+ *
+ * NOT changed: the sessions query (its window and cost), the shape the
+ * callers receive (an extra eventsComplete key only), and getEventsForSession
+ * itself (still the newest N, oldest first, [] on failure).
+ *
+ * Mutation: raise EVENT_READS_PER_PASS, EVENT_READ_PAGE or
+ * EVENT_HISTORY_READS_PER_PAGE and case 1 fails; drop the version check in
+ * _nextRead and case 2 fails; drop the `since` branch and case 3 fails.
+ *
+ * Fails against the unmodified tree: 8 of 8.
+ *
+ * Run via:  cd tests && npm run test:unit
+ */
+
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = resolve(here, '..', '..');
+const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+
+const T0 = Date.UTC(2026, 9, 30, 9, 0, 0);
+const iso = (ms) => new Date(ms).toISOString();
+
+/**
+ * firebase-service.js in a VM over an in-memory Firestore that answers the
+ * queries the service builds (sessionId ==, timestamp > / >=, orderBy, limit) and
+ * counts every events document a query returns, a query that returns none
+ * counting one (Firestore's minimum charge).
+ */
+function harness({ sessions = 10, eventsEach = 50 } = {}) {
+    const meta = new Map();     // sessionId -> session doc fields
+    const store = new Map();    // sessionId -> events, oldest first
+    const order = [];
+    for (let i = 0; i < sessions; i++) {
+        const id = 's' + String(i).padStart(3, '0');
+        order.push(id);
+        meta.set(id, { sessionId: id, startTime: iso(T0 - i * 60000), savedAt: 1, lastActivityAt: iso(T0) });
+        store.set(id, Array.from({ length: eventsEach }, (_, j) =>
+            ({ id: `${id}-e${j}`, sessionId: id, eventType: 'x', timestamp: iso(T0 + j * 1000) })));
+    }
+    const stats = { eventReads: 0, eventQueries: [] };
+    const failOnce = new Set();
+
+    const query = (name, st = { where: [] }) => ({
+        where: (f, op, v) => query(name, { ...st, where: [...st.where, [f, op, v]] }),
+        orderBy: (f, dir = 'asc') => query(name, { ...st, orderBy: [f, dir] }),
+        limit: (n) => query(name, { ...st, limit: n }),
+        get: async () => {
+            if (name === 'sessions') {
+                return { docs: order.map((id) => ({ id, data: () => ({ ...meta.get(id) }) })) };
+            }
+            stats.eventQueries.push(st);
+            const sid = (st.where.find((w) => w[0] === 'sessionId') || [])[2];
+            if (failOnce.has(sid)) { failOnce.delete(sid); throw new Error('unavailable'); }
+            let rows = (store.get(sid) || []).slice();
+            const since = st.where.find((w) => w[0] === 'timestamp' && (w[1] === '>=' || w[1] === '>'));
+            if (since) rows = rows.filter((e) => (since[1] === '>' ? e.timestamp > since[2] : e.timestamp >= since[2]));
+            if (st.orderBy && st.orderBy[1] === 'desc') rows.reverse();
+            rows = rows.slice(0, st.limit ?? Infinity);
+            stats.eventReads += Math.max(1, rows.length);
+            return { docs: rows.map(({ id, ...rest }) => ({ id, data: () => ({ ...rest }) })) };
+        },
+    });
+
+    const ctx = {
+        window: {
+            IS_FIREBASE_CONFIGURED: false,
+            addEventListener() {},
+            localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+        },
+        localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+        console: { log() {}, warn() {}, error() {} },
+        setTimeout, clearTimeout, Promise, JSON, Date, Map, Set, Array, Object, String, TypeError,
+    };
+    vm.createContext(ctx);
+    vm.runInContext(read('ar-app/analytics/erasure-filter.js'), ctx);
+    vm.runInContext(`${read('ar-app/analytics/firebase-service.js')}\nthis.__S = FirebaseService;`, ctx);
+    const svc = new ctx.__S();
+    svc.db = {};
+    svc._sessionsDebounceMs = 1;
+    svc._scopedCollection = async (name) => query(name);
+
+    return {
+        svc, stats, failOnce, order,
+        /** A student device heartbeats its session doc after logging `n` events. */
+        log(id, n) {
+            const evs = store.get(id);
+            const from = evs.length;
+            for (let j = 0; j < n; j++) {
+                evs.push({ id: `${id}-e${from + j}`, sessionId: id, eventType: 'x',
+                    timestamp: iso(T0 + (from + j) * 1000) });
+            }
+            const m = meta.get(id);
+            meta.set(id, { ...m, savedAt: m.savedAt + 1, lastActivityAt: iso(T0 + (from + n) * 1000) });
+        },
+        sessionDocs: () => order.map((id) => ({ id, data: () => ({ ...meta.get(id) }) })),
+    };
+}
+
+const settle = () => new Promise((r) => setTimeout(r, 30));
+
+test('case 1: the worst-case refresh reads at most 3,000 events, newest sessions first', async () => {
+    // 500 sessions x 500 events: unbounded, the single call read 250,000.
+    const h = harness({ sessions: 500, eventsEach: 500 });
+    const out = await h.svc.getAllSessionsWithEvents(500);
+    assert.equal(out.length, 500, 'every session of the window is still delivered');
+    assert.ok(h.stats.eventReads <= 3000, `one refresh read ${h.stats.eventReads} event documents`);
+    const withEvents = out.filter((e) => e.events.length > 0).map((e) => e.session.sessionId);
+    assert.deepEqual(withEvents, h.order.slice(0, withEvents.length), 'the newest sessions are read first');
+    assert.ok(out.every((e) => e.eventsComplete === false),
+        'each entry is marked short: the ones reached have a first page of 500, the rest nothing yet');
+    assert.ok(h.stats.eventQueries.every((q) => q.limit <= 100), 'every read is one page');
+    // The page's history is spent: the rest waits for a later visit
+    // (la-history-fill.test.mjs), not for the next refresh of the same page.
+    const before = h.stats.eventReads;
+    await h.svc.getAllSessionsWithEvents(500);
+    assert.equal(h.stats.eventReads, before, 'a second refresh on the page reads no more history');
+});
+
+test('case 2: a refresh with nothing written reads no events at all', async () => {
+    // A finished session's doc never moves again, so its events are read once
+    // per page — the second poll, the tab-return reload, the next render.
+    const h = harness({ sessions: 10, eventsEach: 50 });
+    const first = await h.svc.getAllSessionsWithEvents(500);
+    assert.ok(first.every((e) => e.events.length === 50 && e.eventsComplete === true));
+    const before = h.stats.eventReads;
+    const again = await h.svc.getAllSessionsWithEvents(500);
+    assert.equal(h.stats.eventReads - before, 0, 'an unchanged session is not read again');
+    assert.deepEqual(again.map((e) => e.events.length), first.map((e) => e.events.length),
+        'and still comes back whole, from the cache');
+});
+
+test('case 3: a heartbeat reads only what the changed session logged since', async () => {
+    const h = harness({ sessions: 10, eventsEach: 50 });
+    await h.svc.getAllSessionsWithEvents(500);
+    const before = h.stats.eventReads;
+    const queriesBefore = h.stats.eventQueries.length;
+    h.log('s003', 3);
+    const out = await h.svc.getAllSessionsWithEvents(500);
+    const q = h.stats.eventQueries.slice(queriesBefore);
+    assert.equal(q.length, 1, 'one read, for the one session whose doc moved');
+    // Exclusive since the boundary event stopped being re-read on every
+    // heartbeat (tests/unit/session-writes-and-replay-settle.test.mjs).
+    assert.ok(q[0].where.some((w) => w[0] === 'timestamp' && w[1] === '>'),
+        'it reads on from the newest event held, not the whole log');
+    assert.ok(h.stats.eventReads - before <= 4, `${h.stats.eventReads - before} reads for 3 new events`);
+    const s3 = out.find((e) => e.session.sessionId === 's003');
+    assert.equal(s3.events.length, 53, 'the new events are appended once, the boundary one not doubled');
+    assert.deepEqual(s3.events.slice(-3).map((e) => e.id), ['s003-e50', 's003-e51', 's003-e52']);
+    assert.equal(s3.eventsComplete, true);
+});
+
+test('case 4: concurrent refreshes share one read per session', async () => {
+    // The hub's leaderboard render calls getAllTeams and generateHealthAlerts
+    // together, and each one reads the window.
+    const h = harness({ sessions: 10, eventsEach: 50 });
+    const [a, b] = await Promise.all([
+        h.svc.getAllSessionsWithEvents(500), h.svc.getAllSessionsWithEvents(500)]);
+    assert.equal(h.stats.eventQueries.length, 10, 'each session read once between the two');
+    assert.deepEqual(a.map((e) => e.events.length), b.map((e) => e.events.length));
+});
+
+test('case 5: opening the dashboard (poll, then the realtime listener) reads each log once', async () => {
+    // teacher-dashboard.html runs loadData() and subscribeToAllSessions at
+    // DOMContentLoaded; the listener's first snapshot reports every doc as
+    // 'added'. Unbounded, it re-read every session in full.
+    const h = harness({ sessions: 10, eventsEach: 50 });
+    await h.svc.getAllSessionsWithEvents(500);
+    const before = h.stats.eventReads;
+    let snapHandler = null;
+    const base = { orderBy: () => base, limit: () => base,
+        onSnapshot: (next) => { snapHandler = next; return () => {}; } };
+    let got = null;
+    h.svc._attachSessionsSnapshot(base, (data) => { got = data; }, 500);
+    const docs = h.sessionDocs();
+    snapHandler({ docs, docChanges: () => docs.map((doc) => ({ type: 'added', doc })) });
+    await settle();
+    assert.equal(got.length, 10);
+    assert.ok(got.every((e) => e.events.length === 50), 'the listener renders the full logs');
+    assert.equal(h.stats.eventReads - before, 0,
+        'the listener\'s first snapshot reports every doc as added, and reads none the poll just read');
+});
+
+test('case 6: a failed read is retried on the next pass, not kept as an empty list', async () => {
+    const h = harness({ sessions: 3, eventsEach: 5 });
+    h.failOnce.add('s001');
+    const first = await h.svc.getAllSessionsWithEvents(500);
+    const s1 = first.find((e) => e.session.sessionId === 's001');
+    assert.equal(s1.events.length, 0);
+    assert.equal(s1.eventsComplete, false, 'a failed read is reported as short');
+    const again = await h.svc.getAllSessionsWithEvents(500);
+    const s1b = again.find((e) => e.session.sessionId === 's001');
+    assert.equal(s1b.events.length, 5, 'the next pass reads it again although its doc did not move');
+    assert.equal(s1b.eventsComplete, true);
+});
+
+test('case 7: the events cache is bounded by sessions', async () => {
+    // A hub left open while windows move on (a leaderboard per class) must
+    // not keep every session it ever showed.
+    const h = harness({ sessions: 1200, eventsEach: 1 });
+    for (let w = 0; w < 12; w++) {
+        const slice = h.sessionDocs().slice(w * 100, w * 100 + 100)
+            .map((d) => ({ id: d.id, ...d.data() }));
+        await h.svc._windowEvents(slice);
+    }
+    assert.ok(h.svc._eventsCache.size <= 600, `the cache holds ${h.svc._eventsCache.size} sessions`);
+});
+
+test('case 8: the LA dashboard reports an entry the bound left short as a cut window', () => {
+    const TD = read('ar-app/analytics/teacher-dashboard.html');
+    const at = TD.indexOf('function noteRemoteWindow(remote) {');
+    assert.notEqual(at, -1);
+    const end = TD.indexOf('\n        }\n', at);
+    // eslint-disable-next-line no-new-func
+    const note = new Function(
+        `const LA_SESSION_WINDOW = 500; const LA_EVENTS_WINDOW = 500; let _remoteWindowFull = false;
+         ${TD.slice(at, end + 10)}
+         return (r) => { noteRemoteWindow(r); return _remoteWindowFull; };`)();
+    const entry = (complete) => ({ session: { sessionId: 'x' }, events: [], eventsComplete: complete });
+    assert.equal(note([entry(true), entry(true)]), false, 'a whole window is not flagged');
+    assert.equal(note([entry(true), entry(false)]), true, 'one short entry flags the window');
+    assert.match(TD, /'td\.research\.truncated': 'Only the newest 500 sessions \(and the newest 500 events of each\) are loaded here, and the events of older sessions load a few lessons at a time on each visit, so the three tables leave out data\./,
+        'and the notice says what the bound leaves out');
+});

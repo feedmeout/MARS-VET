@@ -1,0 +1,212 @@
+# MARS-VET AR Project .gitignore
+
+# ===================================
+# Node.js (Educator Dashboard / tooling)
+# ===================================
+node_modules/
+# A node_modules that is a symlink to a shared install is a file to git,
+# which the directory pattern above does not match.
+/node_modules
+/tests/node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+lerna-debug.log*
+
+# Next.js
+.next/
+out/
+.nuxt/
+dist/
+
+# Cache
+.cache/
+.parcel-cache/
+.npm/
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Firebase service-account keys — NEVER commit (admin access to the whole
+# project). Keep keys OUTSIDE the repo; this is a belt-and-suspenders guard.
+*firebase-adminsdk*.json
+sa-key.json
+service-account*.json
+serviceAccount*.json
+
+# Typescript
+*.tsbuildinfo
+
+# Testing
+coverage/
+.nyc_output/
+
+# ===================================
+# Python (Research Analysis)
+# ===================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Pytest
+.pytest_cache/
+
+# Mypy
+.mypy_cache/
+
+# ===================================
+# IDE and Editors
+# ===================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# ===================================
+# Deploy-generated files
+# ===================================
+# ar-app/version.json is regenerated per deploy by scripts/bump-version.mjs so it
+# always carries the current git SHA and timestamp. Leaving it tracked
+# would cause every deploy to dirty the working tree with a file that
+# never needs review.
+ar-app/version.json
+
+# Pristine copies of the tracked files bump-version.mjs stamps, held from
+# predeploy until scripts/restore-stamps.mjs (postdeploy) puts them back.
+.stamp-backup/
+
+# ===================================
+# OS Generated Files
+# ===================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ===================================
+# Research Data (IMPORTANT - Do not commit real participant data)
+# ===================================
+research/data/
+research/recordings/
+research/exports/
+*.wav
+*.mp3
+*.m4a
+
+# Keep example/template files
+!research/instruments/*.json
+!data-export/templates/*.json
+
+# ===================================
+# Secrets and Credentials
+# ===================================
+*.pem
+*.key
+*.p12
+credentials.json
+service-account.json
+firebase-adminsdk*.json
+# The names the docs and scripts have used for a key or credential file
+# (sa.json, ar-vet-key.json, ar-vet-px-key.json, the CI credential file),
+# and gcloud's application-default file, in case one lands in the checkout.
+sa.json
+key.json
+*-key.json
+gcp-credentials.json
+application_default_credentials.json
+
+# PX usability sandbox passwords (scripts/px-provision.mjs, px-reset.mjs).
+# They default to ~/.px-sandbox/ and the scripts refuse a path inside the
+# repository; these lines are the backstop.
+.px-sandbox/
+px-accounts*.csv
+# A `firebase use` default would make every bare CLI command target one
+# project silently; every command here names --project instead.
+.firebaserc
+
+# Root-level package files (from temporary tool installs)
+/package.json
+/package-lock.json
+
+# ===================================
+# Firebase
+# ===================================
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# ===================================
+# Build Outputs
+# ===================================
+/build/
+/dist/
+*.zip
+*.tar.gz
+
+# ===================================
+# Logs
+# ===================================
+logs/
+*.log
+
+# Educator dashboard generated files
+educator-dashboard/web/next-env.d.ts
+educator-dashboard/web/package-lock.json
+
+# Playwright + test artifacts
+test-results/
+tests/test-results/
+tests/test-results-px/
+tests/playwright-report/
+tests/playwright/.cache/
+
+# Local SVG render previews (not part of the project)
+.preview/
+docs/preview/
+renders/
+
+# ===================================
+# Firestore backups (scripts/backup-firestore.mjs)
+# ===================================
+# The script refuses a folder inside the repository; these patterns are the
+# second line, so a backup copied here by hand still cannot be committed.
+*.jsonl.enc
+state.enc
+manifest.enc

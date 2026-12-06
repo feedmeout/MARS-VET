@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220" width="240" height="220">
+  <!-- MARS object pool: electric motor model (the coil turns between the magnets) -->
+  <defs>
+    <linearGradient id="em-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a86a"/><stop offset="1" stop-color="#a8743e"/></linearGradient>
+    <linearGradient id="em-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef6b5e"/><stop offset="1" stop-color="#b8261c"/></linearGradient>
+    <linearGradient id="em-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f97d6"/><stop offset="1" stop-color="#2a5a94"/></linearGradient>
+  </defs>
+  <ellipse cx="120" cy="208" rx="108" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="10" y="186" width="220" height="20" rx="4" fill="url(#em-wood)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="116" y="112" width="8" height="76" fill="#8c979e" stroke="#2c3740" stroke-width="1.5"/>
+  <path d="M18 52H66V86Q50 112 66 138V172H18Z" fill="url(#em-n)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M222 52H174V86Q190 112 174 138V172H222Z" fill="url(#em-s)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M26 60V164" stroke="#ffb3a6" stroke-width="4" opacity="0.6" stroke-linecap="round"/>
+  <path d="M214 60V164" stroke="#bcd6ee" stroke-width="4" opacity="0.6" stroke-linecap="round"/>
+  <rect x="18" y="172" width="48" height="14" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="174" y="172" width="48" height="14" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/>
+<path d="M124 176C150 176 160 196 196 196" stroke="#2c3740" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M124 176C150 176 160 196 196 196" stroke="#d33a2c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M116 180C96 186 90 198 60 198" stroke="#2c3740" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M116 180C96 186 90 198 60 198" stroke="#2c3740" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g class="mv-part"><circle cx="120" cy="112" r="46" fill="none"/><rect x="76" y="99" width="88" height="26" rx="6" fill="none" stroke="#2c3740" stroke-width="10"/><rect x="76" y="99" width="88" height="26" rx="6" fill="none" stroke="#d9823e" stroke-width="6"/><path d="M82 106H158M82 118H158" stroke="#f0b27a" stroke-width="2"/><circle cx="120" cy="112" r="7" fill="#8c979e" stroke="#2c3740" stroke-width="1.5"/></g>
+</svg>

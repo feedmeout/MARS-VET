@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200">
+  <!-- MARS object pool: test tubes in a rack (bubbles in the green one) -->
+  <ellipse cx="130" cy="196" rx="120" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="14" y="40" width="10" height="150" fill="#9a6a3a" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="236" y="40" width="10" height="150" fill="#9a6a3a" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="10" y="176" width="240" height="14" rx="3" fill="#b07a45" stroke="#2c3740" stroke-width="2"/>
+  <path d="M43 26V170A12 12 0 0 0 67 170V26" fill="#e3f4fa" fill-opacity="0.55" stroke="#2c3740" stroke-width="2"/><path d="M45 84V170A10 10 0 0 0 65 170V84Z" fill="#4aa3d6" opacity="0.9"/><rect x="41" y="22" width="28" height="7" rx="3" fill="#eef7fb" stroke="#2c3740" stroke-width="1.5"/><path d="M93 26V170A12 12 0 0 0 117 170V26" fill="#e3f4fa" fill-opacity="0.55" stroke="#2c3740" stroke-width="2"/><path d="M95 84V170A10 10 0 0 0 115 170V84Z" fill="#4fc46a" opacity="0.9"/><rect x="91" y="22" width="28" height="7" rx="3" fill="#eef7fb" stroke="#2c3740" stroke-width="1.5"/><path d="M143 26V170A12 12 0 0 0 167 170V26" fill="#e3f4fa" fill-opacity="0.55" stroke="#2c3740" stroke-width="2"/><path d="M145 84V170A10 10 0 0 0 165 170V84Z" fill="#f2a541" opacity="0.9"/><rect x="141" y="22" width="28" height="7" rx="3" fill="#eef7fb" stroke="#2c3740" stroke-width="1.5"/><path d="M193 26V170A12 12 0 0 0 217 170V26" fill="#e3f4fa" fill-opacity="0.55" stroke="#2c3740" stroke-width="2"/><path d="M195 84V170A10 10 0 0 0 215 170V84Z" fill="#9a6cd1" opacity="0.9"/><rect x="191" y="22" width="28" height="7" rx="3" fill="#eef7fb" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="10" y="100" width="240" height="16" rx="3" fill="#c48a52" stroke="#2c3740" stroke-width="2"/>
+</svg>

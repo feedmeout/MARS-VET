@@ -1,0 +1,501 @@
+/**
+ * Teacher attention-queue ("Needs attention") lifecycle + logic.
+ *
+ * Reproduces the reported production bug: a class session started one
+ * afternoon, auto-locked at time-up and never ended, still produced
+ * "hasn't joined … 825 minutes" / "locked for 785 min" / "stuck … 825
+ * minutes" cards the next morning. The queue now scopes signals to the
+ * CURRENT session (staleness gate), suppresses progress signals for locked
+ * sessions, persists manual dismissals, and de-duplicates not-joined vs
+ * team-stuck for teams that never started.
+ *
+ * Run via:  cd tests && npm run test:unit
+ */
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const SRC = resolve(here, '..', '..', 'ar-app', 'teacher-dashboard', 'attention-queue.js');
+const code = readFileSync(SRC, 'utf8');
+
+const MIN = 60 * 1000;
+
+/**
+ * Load attention-queue.js in an isolated realm with stubbed host objects.
+ * `storage` seeds localStorage (shared object returned for persistence
+ * assertions); `teams` is what the stub TeamManager returns.
+ */
+function loadQueue({ storage = {}, teams = [] } = {}) {
+    const store = storage; // shared by reference — reuse simulates a reload
+    const localStorage = {
+        getItem: (k) => (Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null),
+        setItem: (k, v) => { store[k] = String(v); },
+        removeItem: (k) => { delete store[k]; },
+    };
+    const calls = { mcSelectClass: [], gotoTab: [], mcV2ShowTab: [], toasts: [] };
+    const win = {
+        TeamManager: { getAllTeams: () => teams },
+        // The queue delegates class → spec-id resolution to the shared
+        // AppState helper (js/app-state.js, loaded on hub + dashboard
+        // pages). Fixtures use the Default Class, which resolves to C00.
+        AppState: { getClassSpecId: (name) => (name ? 'C00' : null) },
+        localStorage,
+        location: { pathname: '/hub.html', href: '' },
+    };
+    const doc = {
+        addEventListener() {}, removeEventListener() {},
+        querySelector: () => null,
+        getElementById: () => null,
+        createElement: () => {
+            const el = { style: {}, setAttribute() {}, remove() {} };
+            Object.defineProperty(el, 'textContent', {
+                set(v) { calls.toasts.push(String(v)); }, get() { return ''; },
+            });
+            return el;
+        },
+        body: { appendChild() {} },
+        currentScript: null,
+    };
+    const ctx = {
+        window: win,
+        document: doc,
+        localStorage,
+        navigator: {},
+        console: { log() {}, info() {}, warn() {}, error() {} },
+        setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
+        fetch: () => Promise.resolve({ ok: false }),
+    };
+    ctx.globalThis = ctx;
+    vm.runInNewContext(code, ctx);
+    return { api: win.AttentionQueue, store, win, doc, calls };
+}
+
+function sessionFixture(now, overrides = {}) {
+    return {
+        sessionId: 'session_test',
+        className: 'Default Class',
+        classCode: 'MARS-TEST',
+        scenarioId: 'hvac-01',
+        startTime: new Date(now - 20 * MIN).toISOString(),
+        autoLockAfterMinutes: 40,
+        durationMs: 40 * MIN,
+        state: 'active',
+        ...overrides,
+    };
+}
+
+function teamFixture(overrides = {}) {
+    return {
+        id: 'team_1', code: 'MARS-1234', name: 'Test Team (MARS-1234)',
+        isConfigured: true, maxSize: 4, members: ['captain@example.com'],
+        ...overrides,
+    };
+}
+
+// ── Staleness gate (the reported bug) ───────────────────────────────────────
+
+test('the reported bug: a 825-min-old locked session produces NO alerts', () => {
+    const now = Date.now();
+    const stale = sessionFixture(now, {
+        startTime: new Date(now - 825 * MIN).toISOString(),
+        state: 'locked',
+        lockedAt: new Date(now - 785 * MIN).toISOString(),
+    });
+    const { api } = loadQueue({
+        storage: { 'marsvet-active-session': JSON.stringify(stale) },
+        teams: [teamFixture()],
+    });
+    assert.equal(api._test.isSessionCurrent(stale, 0, now), false,
+        'a session idle 13h past its window must not be current');
+    api._test.computeSignals();
+    assert.equal(api._state.signals.length, 0,
+        'no not-joined / not-unlocked / team-stuck cards the next morning');
+    assert.equal(api._state.sessionCurrent, false);
+});
+
+test('cross-session: fresh signals from ANOTHER class cannot keep a stale locked session alive', () => {
+    // The m2 regression: the events feed is teacher-wide and the drafts /
+    // submissions listeners are collection-wide, so with a GLOBAL freshness
+    // gate any student signal <2h old from any team kept an unrelated
+    // 13-hour-old locked session's "Unlock now — locked for 785 min" card
+    // alive. Freshness evidence must be scoped to the session's own class.
+    const now = Date.now();
+    const stale = sessionFixture(now, {
+        startTime: new Date(now - 825 * MIN).toISOString(),
+        state: 'locked',
+        lockedAt: new Date(now - 785 * MIN).toISOString(),
+    });
+    const { api } = loadQueue({
+        storage: { 'marsvet-active-session': JSON.stringify(stale) },
+        teams: [teamFixture()], // the session class's team: team_1 / MARS-1234
+    });
+    // Fresh activity — every kind of signal, all from a DIFFERENT class's team.
+    api._caches.recentEvents.push({
+        teamId: 'team_other', eventType: 'location_visit',
+        timestamp: new Date(now - 10 * MIN).toISOString(),
+    });
+    api._caches.teamDrafts.push({
+        id: 'team_other__x__loc0', teamKey: 'team_other', scenarioId: 'x',
+        text: 'still typing over here', submitted: false, updatedAtMs: now - 5 * MIN,
+    });
+    api._caches.submissions.push({
+        id: 'foreign-sub', teamId: 'team_other', status: 'final', wordCount: 120,
+        recordedAtMs: now - 4 * MIN, finalizedAtMs: now - 3 * MIN,
+    });
+    api._caches.helpRequests.push({
+        id: 'foreign-help', teamId: 'team_other', createdAtMs: now - 2 * MIN,
+    });
+
+    const teams = [teamFixture()];
+    assert.equal(api._test.latestStudentSignalMs(stale, teams), 0,
+        'no foreign-team signal may count as freshness evidence');
+    api._test.computeSignals();
+    assert.equal(api._state.sessionCurrent, false,
+        'another class\'s activity must not keep the stale session alertable');
+    assert.equal(api._state.signals.length, 0,
+        'no "locked for 785 min" card while an unrelated class is active');
+});
+
+test('cross-session: the session\'s OWN class activity still keeps it alertable', () => {
+    // Mirror case: identical stale locked session, but the fresh draft comes
+    // from the session class's team (matched by team id or code) — the class is
+    // genuinely running long, so the not-unlocked card must stay live.
+    const now = Date.now();
+    const stale = sessionFixture(now, {
+        startTime: new Date(now - 825 * MIN).toISOString(),
+        state: 'locked',
+        lockedAt: new Date(now - 785 * MIN).toISOString(),
+    });
+    const { api } = loadQueue({
+        storage: { 'marsvet-active-session': JSON.stringify(stale) },
+        teams: [teamFixture()],
+    });
+    // Draft keyed by team CODE (the channel's documented fallback key).
+    api._caches.teamDrafts.push({
+        id: 'MARS-1234__hvac-01__loc0', teamKey: 'MARS-1234', scenarioId: 'hvac-01',
+        text: 'own-class recorder still typing', submitted: false, updatedAtMs: now - 5 * MIN,
+    });
+    const teams = [teamFixture()];
+    assert.equal(api._test.latestStudentSignalMs(stale, teams), now - 5 * MIN,
+        'own-class draft (matched via team code) must count as evidence');
+    api._test.computeSignals();
+    assert.equal(api._state.sessionCurrent, true);
+    assert.ok(api._state.signals.some((s) => s.signal === 'not-unlocked'),
+        'the genuinely long-running locked class keeps its not-unlocked card');
+});
+
+test('an ended session is never alertable, whatever its timestamps', () => {
+    const now = Date.now();
+    const { api } = loadQueue({});
+    const ended = sessionFixture(now, { state: 'ended' });
+    assert.equal(api._test.isSessionCurrent(ended, now, now), false);
+});
+
+test('a session running long stays alertable while students stay active', () => {
+    const now = Date.now();
+    const { api } = loadQueue({});
+    const longRun = sessionFixture(now, {
+        startTime: new Date(now - 300 * MIN).toISOString(), // 5 h in, 40-min window
+    });
+    // silent for 4+ hours → stale
+    assert.equal(api._test.isSessionCurrent(longRun, 0, now), false);
+    // a student event 10 min ago keeps it current
+    assert.equal(api._test.isSessionCurrent(longRun, now - 10 * MIN, now), true);
+    // within the scheduled window + grace it is always current
+    const fresh = sessionFixture(now);
+    assert.equal(api._test.isSessionCurrent(fresh, 0, now), true);
+});
+
+// ── Lock-state suppression + de-duplication ────────────────────────────────
+
+test('active session: not-joined fires for an unfilled configured team', () => {
+    const now = Date.now();
+    const session = sessionFixture(now);
+    const { api } = loadQueue({
+        storage: { 'marsvet-active-session': JSON.stringify(session) },
+        teams: [teamFixture()],
+    });
+    api._test.computeSignals();
+    const ids = api._state.signals.map((s) => s.signal);
+    assert.ok(ids.includes('not-joined'), 'not-joined expected: ' + ids.join(','));
+    // the same never-started, under-filled team must NOT also read as
+    // "stuck at the same location" — one cause, one card
+    assert.ok(!ids.includes('team-stuck'),
+        'team-stuck must not double-report a team that never started');
+});
+
+test('locked session: progress signals are suppressed, not-unlocked owns it', () => {
+    const now = Date.now();
+    const session = sessionFixture(now, {
+        startTime: new Date(now - 45 * MIN).toISOString(),
+        state: 'locked',
+        lockedAt: new Date(now - 5 * MIN).toISOString(),
+    });
+    const { api } = loadQueue({
+        storage: { 'marsvet-active-session': JSON.stringify(session) },
+        teams: [teamFixture()],
+    });
+    // an old advance event that would trip team-stuck on an active session
+    api._caches.recentEvents.push({
+        teamId: 'team_1', eventType: 'location_visit',
+        timestamp: new Date(now - 30 * MIN).toISOString(),
+    });
+    api._test.computeSignals();
+    const ids = Array.from(api._state.signals, (s) => s.signal);
+    assert.equal(ids.join(','), 'not-unlocked',
+        'expected only not-unlocked, got: ' + ids.join(','));
+});
+
+test('not-unlocked respects its 3-minute threshold', () => {
+    const now = Date.now();
+    const { api } = loadQueue({});
+    const justLocked = sessionFixture(now, {
+        state: 'locked', lockedAt: new Date(now - 1 * MIN).toISOString(),
+    });
+    assert.equal(api._test.evalNotUnlocked(justLocked, [], now).length, 0);
+    const locked5 = sessionFixture(now, {
+        state: 'locked', lockedAt: new Date(now - 5 * MIN).toISOString(),
+    });
+    assert.equal(api._test.evalNotUnlocked(locked5, [], now).length, 1);
+});
+
+test('team-stuck still fires for a team that has actually gone quiet', () => {
+    const now = Date.now();
+    const { api } = loadQueue({});
+    const session = sessionFixture(now, { startTime: new Date(now - 30 * MIN).toISOString() });
+    const fullTeam = teamFixture({ members: ['a', 'b', 'c', 'd'] });
+    api._caches.recentEvents.push({
+        teamId: 'team_1', eventType: 'location_visit',
+        timestamp: new Date(now - 15 * MIN).toISOString(),
+    });
+    const out = api._test.evalTeamStuck(session, [fullTeam], now);
+    assert.equal(out.length, 1);
+    assert.equal(out[0].signal, 'team-stuck');
+    assert.equal(out[0].agoMin, 15);
+});
+
+test('team-stuck reads any activity: a team at work at one station is not stuck (re-test 3 Dec)', () => {
+    // The rule timed the team at its station (no new location for 10
+    // minutes, no scene tap for 5), so a team reading, sharing and writing
+    // at one station was flagged in real lessons.
+    const now = Date.now();
+    const { api } = loadQueue({});
+    const session = sessionFixture(now, { startTime: new Date(now - 30 * MIN).toISOString() });
+    const team = teamFixture({ members: ['a', 'b', 'c', 'd'] });
+    const at = (min) => new Date(now - min * MIN).toISOString();
+    // At its station for 20 minutes, no scene tap for 8: sharing and writing.
+    api._caches.recentEvents.push(
+        { teamId: 'team_1', eventType: 'location_visit', timestamp: at(20) },
+        { teamId: 'team_1', eventType: 'hotspot_tap', timestamp: at(8) },
+        { teamId: 'team_1', eventType: 'cases_info_sharing', timestamp: at(3) });
+    api._caches.teamDrafts.push({ id: 'd', teamKey: 'team_1', text: 'We checked the rates', submitted: false, updatedAtMs: now - MIN });
+    assert.equal(api._test.evalTeamStuck(session, [team], now).length, 0, 'a team at work is not stuck');
+    // Its Recorder writing alone keeps it off the list.
+    api._caches.recentEvents.splice(2, 1);
+    assert.equal(api._test.evalTeamStuck(session, [team], now).length, 0);
+    // A help request is activity too.
+    api._caches.teamDrafts.length = 0;
+    api._caches.helpRequests.push({ id: 'h', teamId: 'team_1', createdAtMs: now - 2 * MIN });
+    assert.equal(api._test.evalTeamStuck(session, [team], now).length, 0);
+    // Nothing from the team for six minutes: stuck, for its idle time.
+    api._caches.helpRequests.length = 0;
+    api._caches.teamDrafts.push({ id: 'd', teamKey: 'team_1', text: 'We checked', submitted: false, updatedAtMs: now - 6 * MIN });
+    const out = api._test.evalTeamStuck(session, [team], now);
+    assert.equal(out.length, 1);
+    assert.equal(out[0].agoMin, 6);
+});
+
+// ── idle-writer now reads the live draft channel ────────────────────────────
+
+test('idle-writer: fires from a stalled teamDraft, not from undo-window docs', () => {
+    const now = Date.now();
+    const { api } = loadQueue({});
+    const session = sessionFixture(now);
+    const team = teamFixture();
+    api._caches.teamDrafts.push({
+        id: 'team_1__hvac-01__loc0', teamKey: 'team_1', scenarioId: 'hvac-01',
+        text: 'The condenser unit shows visible corrosion',
+        submitted: false, updatedAtMs: now - 6 * MIN,
+    });
+    // The team is at work (a clue a minute ago); its Recorder is not.
+    api._caches.recentEvents.push({ teamId: 'team_1', eventType: 'hotspot_tap', timestamp: new Date(now - MIN).toISOString() });
+    const out = api._test.evalIdleWriter(session, [team], now);
+    assert.equal(out.length, 1);
+    assert.equal(out[0].tokens.wordCount, '6');
+    assert.equal(out[0].meta.teamId, 'team_1');
+
+    // a submitted draft is done, not idle
+    api._caches.teamDrafts[0].submitted = true;
+    assert.equal(api._test.evalIdleWriter(session, [team], now).length, 0);
+
+    // drafts from before the session don't count
+    api._caches.teamDrafts[0].submitted = false;
+    api._caches.teamDrafts[0].updatedAtMs = now - 500 * MIN;
+    assert.equal(api._test.evalIdleWriter(session, [team], now).length, 0);
+});
+
+// ── submission-flagged scoping ──────────────────────────────────────────────
+
+test('submission-flagged: scoped to this session window and this class', () => {
+    const now = Date.now();
+    const { api } = loadQueue({});
+    const session = sessionFixture(now);
+    const team = teamFixture();
+    // finalized last week → out of scope
+    api._caches.submissions.push({
+        id: 'old', teamId: 'team_1', status: 'final', wordCount: 10,
+        finalizedAtMs: now - 7 * 24 * 60 * MIN,
+    });
+    // finalized now but by an unknown team (another class) → out of scope
+    api._caches.submissions.push({
+        id: 'foreign', teamId: 'team_other', status: 'final', wordCount: 10,
+        finalizedAtMs: now - 2 * MIN,
+    });
+    // finalized now, the session's class, word count under band → flagged
+    api._caches.submissions.push({
+        id: 'flag-me', teamId: 'team_1', status: 'final', wordCount: 10,
+        finalizedAtMs: now - 2 * MIN,
+    });
+    const out = api._test.evalSubmissionFlagged(session, [team], now);
+    assert.equal(out.length, 1);
+    assert.equal(out[0].meta.submissionId, 'flag-me');
+});
+
+// ── Persistent dismissal ────────────────────────────────────────────────────
+
+test('dismiss persists across a reload; Clear all hides everything', () => {
+    const now = Date.now();
+    const session = sessionFixture(now);
+    const storage = { 'marsvet-active-session': JSON.stringify(session) };
+    const first = loadQueue({ storage, teams: [teamFixture()] });
+
+    first.api._test.computeSignals();
+    assert.ok(first.api._state.signals.length > 0, 'expected at least one card');
+    const id = first.api._state.signals[0].id;
+
+    first.api.dismiss(id);
+    assert.ok(!first.api._state.signals.some((s) => s.id === id),
+        'dismissed card must disappear immediately');
+    assert.ok(storage['marsvet-attn-dismissed-v1'].includes(id),
+        'dismissal must be written to storage');
+
+    // "reload": fresh realm over the same storage
+    const second = loadQueue({ storage, teams: [teamFixture()] });
+    second.api._test.computeSignals();
+    assert.ok(!second.api._state.signals.some((s) => s.id === id),
+        'dismissed card must stay hidden after a reload');
+
+    // a NEW session must not inherit the dismissal
+    const nextSession = sessionFixture(now, { sessionId: 'session_next' });
+    storage['marsvet-active-session'] = JSON.stringify(nextSession);
+    const third = loadQueue({ storage, teams: [teamFixture()] });
+    third.api._test.computeSignals();
+    assert.ok(third.api._state.signals.some((s) => s.id === id),
+        'the same alert id in a new session must reappear');
+
+    // Clear all
+    third.api.dismissAll();
+    assert.equal(third.api._state.signals.length, 0);
+});
+
+// ── Actions ─────────────────────────────────────────────────────────────────
+
+test('reassign-role drives the real hub navigation (class → tab → subtab)', () => {
+    const now = Date.now();
+    const session = sessionFixture(now);
+    const { api, win, doc, calls } = loadQueue({
+        storage: { 'marsvet-active-session': JSON.stringify(session) },
+    });
+    // simulate hub.html globals
+    win.mcSelectClass = (name) => calls.mcSelectClass.push(name);
+    win.gotoTab = (tab) => calls.gotoTab.push(tab);
+    win.mcV2ShowTab = (tab) => calls.mcV2ShowTab.push(tab);
+    doc.getElementById = (id) => (id === 'mc-sub-teams' ? { scrollIntoView() {} } : null);
+
+    api._test.handleAction('reassign-role', { meta: { teamId: 'team_1' } });
+    assert.equal(calls.mcSelectClass.join(','), 'Default Class');
+    assert.equal(calls.gotoTab.join(','), 'my-classes');
+    assert.equal(calls.mcV2ShowTab.join(','), 'teams');
+    assert.ok(calls.toasts.some((t) => /team manager/i.test(t)),
+        'success toast expected, got: ' + calls.toasts.join(' | '));
+});
+
+test('reassign-role on the standalone dashboard page hands over to the hub', () => {
+    const now = Date.now();
+    const session = sessionFixture(now);
+    const { api, win, store } = loadQueue({
+        storage: { 'marsvet-active-session': JSON.stringify(session) },
+    });
+    win.location.pathname = '/teacher-dashboard/index.html';
+    api._test.handleAction('reassign-role', { meta: {} });
+    assert.equal(win.location.href, '../hub.html');
+    assert.equal(store['marsvet-selected-class'], 'Default Class',
+        'the hub must open on the session\'s class');
+});
+
+// ── Display helpers ─────────────────────────────────────────────────────────
+
+test('panel language follows the HOST surface, not the login toggle (M2)', () => {
+    // A teacher who tapped Ελληνικά on teacher-login leaves
+    // marsvet_language='el' in localStorage, but the hub chrome is pinned
+    // to English (HubI18n.getLanguage() → 'en'). The queue used to read
+    // the raw storage key and render a Greek "Χρειάζονται προσοχή" panel
+    // inside the English hub — one surface, two languages.
+    const render = (win) => {
+        let html = '';
+        win.AttentionQueue._state.spec = { signals: {}, ordering: [] };
+        win.AttentionQueue._state.mountEl = {
+            set innerHTML(v) { html = v; }, get innerHTML() { return html; },
+        };
+        win.AttentionQueue.refresh();
+        return html;
+    };
+
+    // Hub surface: HubI18n present and pinned to English wins over storage.
+    const hub = loadQueue({ storage: { marsvet_language: 'el' } });
+    hub.win.HubI18n = { getLanguage: () => 'en', map: {} };
+    const hubHtml = render(hub.win);
+    assert.ok(hubHtml.includes('Needs attention'),
+        'hub panel must render in the hub\'s pinned language (en)');
+    assert.ok(!hubHtml.includes('Χρειάζονται προσοχή'),
+        'no Greek header inside an English hub');
+
+    // Standalone dashboard surface: no i18n module at all → English chrome,
+    // so the queue defaults to English regardless of the login toggle.
+    const dash = loadQueue({ storage: { marsvet_language: 'el' } });
+    const dashHtml = render(dash.win);
+    assert.ok(dashHtml.includes('Needs attention') &&
+        !dashHtml.includes('Χρειάζονται προσοχή'),
+        'dashboard panel must not out-translate its English host');
+
+    // The Greek catalogue still lights up the day the host itself is Greek.
+    const greekHub = loadQueue({ storage: {} });
+    greekHub.win.HubI18n = { getLanguage: () => 'el', map: {} };
+    assert.ok(render(greekHub.win).includes('Χρειάζονται προσοχή'),
+        'a Greek host surface gets the Greek panel');
+
+    // Since 2 Dec 2026 every teacher page runs the teacher language layer
+    // (js/i18n-core.js, MarsI18n): the hub and the live dashboard alike, so
+    // the panel follows it on both, ahead of any page-local source.
+    const layered = loadQueue({ storage: {} });
+    layered.win.MarsI18n = { lang: () => 'el' };
+    layered.win.HubI18n = { getLanguage: () => 'en', map: {} };
+    assert.ok(render(layered.win).includes('Χρειάζονται προσοχή'),
+        'the teacher layer decides the panel\'s language');
+    const layeredEn = loadQueue({ storage: { marsvet_language: 'el' } });
+    layeredEn.win.MarsI18n = { lang: () => 'en' };
+    assert.ok(render(layeredEn.win).includes('Needs attention'),
+        'an English teacher layer gets the English panel, whatever else is stored');
+});
+
+test('formatAgo renders hours past 60 minutes', () => {
+    const { api } = loadQueue({});
+    assert.equal(api._test.formatAgo(45, 'en'), '45 min');
+    assert.equal(api._test.formatAgo(825, 'en'), '13 h 45 min');
+    assert.equal(api._test.formatAgo(120, 'en'), '2 h');
+    assert.equal(api._test.formatAgo(825, 'el'), '13 ώ. 45 λεπ.');
+});

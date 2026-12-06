@@ -1,0 +1,299 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Planning office — solution options for double-booking crisis (neutral target)</title>
+  <defs>
+    <linearGradient id="po-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#dfe4ea"/>
+      <stop offset="1" stop-color="#b0b8c0"/>
+    </linearGradient>
+    <linearGradient id="po-desk" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#3a2d1a"/>
+      <stop offset="1" stop-color="#1a130a"/>
+    </linearGradient>
+    <linearGradient id="po-laptop" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#1a1d20"/>
+      <stop offset="1" stop-color="#0a0d10"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Wall -->
+  <rect width="1200" height="520" fill="url(#po-wall)"/>
+  <!-- Desk surface -->
+  <rect y="520" width="1200" height="280" fill="url(#po-desk)"/>
+  <rect y="516" width="1200" height="6" fill="#6a4a20"/>
+
+  <!-- Ceiling line -->
+  <rect width="1200" height="14" fill="#8a949a"/>
+
+  <!-- Plaque -->
+  <g transform="translate(40,30)">
+    <rect width="220" height="36" fill="#2a2d30" stroke="#a0a8b0" stroke-width="1.5"/>
+    <text x="110" y="23" font-family="Georgia,serif" font-size="11" fill="#a0a8b0" text-anchor="middle">PLANNING OFFICE · RM 1A</text>
+  </g>
+
+  <!-- COST COMPARISON TABLE (upper-right, target 696,176) -->
+  <g transform="translate(580,100)">
+    <rect width="280" height="170" fill="#fefefe" stroke="#2a4060" stroke-width="2"/>
+    <rect width="280" height="26" fill="#2a4060"/>
+    <text x="140" y="18" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">COST COMPARISON — 3 OPTIONS</text>
+    <!-- Columns -->
+    <g font-family="sans-serif" font-size="9" fill="#2a2d30">
+      <text x="10" y="42" font-weight="bold">OPTION</text>
+      <text x="120" y="42" font-weight="bold">COST</text>
+      <text x="180" y="42" font-weight="bold">REP RISK</text>
+      <text x="240" y="42" font-weight="bold">COVERS</text>
+      <line x1="8" y1="46" x2="272" y2="46" stroke="#888"/>
+    </g>
+    <!-- Option A: Partner hotel -->
+    <g font-family="sans-serif" font-size="9">
+      <text x="10" y="64" fill="#2a2d30">A · Partner Hotel</text>
+      <text x="120" y="64" fill="#1a6018" font-weight="bold">€ 1,800</text>
+      <text x="180" y="64" fill="#c88020" font-weight="bold">med</text>
+      <text x="240" y="64" fill="#c03020" font-weight="bold">2 / 3</text>
+    </g>
+    <line x1="8" y1="70" x2="272" y2="70" stroke="#eee"/>
+    <!-- Option B: Villa -->
+    <g font-family="sans-serif" font-size="9">
+      <text x="10" y="86" fill="#2a2d30">B · Hilltop Villa</text>
+      <text x="120" y="86" fill="#c88020" font-weight="bold">€ 2,400</text>
+      <text x="180" y="86" fill="#c03020" font-weight="bold">high</text>
+      <text x="240" y="86" fill="#c88020" font-weight="bold">1 / 3</text>
+    </g>
+    <line x1="8" y1="92" x2="272" y2="92" stroke="#eee"/>
+    <!-- Option C: Upgrade + refund -->
+    <g font-family="sans-serif" font-size="9">
+      <text x="10" y="108" fill="#2a2d30">C · Compensate in-house</text>
+      <text x="120" y="108" fill="#c03020" font-weight="bold">€ 3,200</text>
+      <text x="180" y="108" fill="#1a6018" font-weight="bold">low</text>
+      <text x="240" y="108" fill="#c88020" font-weight="bold">0 / 3*</text>
+    </g>
+    <line x1="8" y1="114" x2="272" y2="114" stroke="#888"/>
+    <!-- Hybrid note -->
+    <g transform="translate(8,122)">
+      <rect width="264" height="38" fill="#fff6d0" stroke="#a88020" stroke-width="1"/>
+      <text x="132" y="16" font-family="sans-serif" font-size="9" fill="#6a5010" text-anchor="middle" font-weight="bold">HYBRID: A (2 rm) + B (1 rm) = full coverage</text>
+      <text x="132" y="31" font-family="sans-serif" font-size="9" fill="#5a4410" text-anchor="middle">€ 4,200 combined · no single option = 3/3 today</text>
+    </g>
+  </g>
+
+  <!-- PARTNER HOTEL CAPACITY SHEET (center, target 600,224) -->
+  <g transform="translate(460,320) rotate(-2)">
+    <rect width="280" height="190" fill="#fefefe" stroke="#c03020" stroke-width="2.5"/>
+    <rect width="280" height="28" fill="#c03020"/>
+    <text x="140" y="20" font-family="sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">PARTNER: POSEIDON PALACE</text>
+    <!-- Capacity block -->
+    <g transform="translate(12,40)">
+      <rect width="140" height="70" fill="#f4ecd0" stroke="#6a5010" stroke-width="1"/>
+      <text x="70" y="18" font-family="sans-serif" font-size="10" fill="#2a2010" text-anchor="middle" font-weight="bold">REVISED AVAILABILITY</text>
+      <!-- Struck-through previous number -->
+      <text x="36" y="46" font-family="Courier New,monospace" font-size="20" fill="#888" text-anchor="middle">3 rm</text>
+      <line x1="18" y1="42" x2="54" y2="42" stroke="#c03020" stroke-width="2"/>
+      <text x="100" y="46" font-family="Courier New,monospace" font-size="26" fill="#c03020" text-anchor="middle" font-weight="bold">2 rm</text>
+      <text x="70" y="63" font-family="sans-serif" font-size="9" fill="#6a1818" text-anchor="middle" font-weight="bold">shortfall: 1 room</text>
+    </g>
+    <!-- Reason -->
+    <g transform="translate(160,40)">
+      <text x="0" y="10" font-family="sans-serif" font-size="9" fill="#2a1818" font-weight="bold">REASON — 10:42 call</text>
+      <text x="0" y="25" font-family="sans-serif" font-size="9" fill="#2a1818">peak-season demand</text>
+      <text x="0" y="38" font-family="sans-serif" font-size="9" fill="#2a1818">on their own rooms —</text>
+      <text x="0" y="51" font-family="sans-serif" font-size="9" fill="#2a1818">cut 3 → 2 today.</text>
+      <text x="0" y="65" font-family="sans-serif" font-size="9" fill="#c03020" font-weight="bold">Opt A no longer 3/3.</text>
+    </g>
+    <!-- Room details -->
+    <g font-family="sans-serif" font-size="9" fill="#2a2d30">
+      <text x="12" y="130" font-weight="bold">CONFIRMED 2 ROOMS:</text>
+      <text x="12" y="146">• 1 × Deluxe sea view (✓ honeymoon)</text>
+      <text x="12" y="160">• 1 × Standard twin</text>
+      <text x="12" y="176" fill="#c03020" font-weight="bold">NOT ACCESSIBLE (no elevator)</text>
+    </g>
+    <!-- (yellow "RE-NEGOTIATE? · call Elena · by 18:00" act-now sticky removed — the overlay now draws that urgency as live AR) -->
+  </g>
+
+  <!-- CITY MAP WITH VILLA PIN (middle-left, target 360,304) -->
+  <g transform="translate(200,360) rotate(3)">
+    <rect width="260" height="180" fill="#e4d8b8" stroke="#6a4a20" stroke-width="2"/>
+    <rect width="260" height="22" fill="#6a4a20"/>
+    <text x="130" y="16" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">CITY MAP — WHERE IS THE VILLA?</text>
+    <!-- Coastline (bottom curve) -->
+    <path d="M0 160 Q60 140 120 150 Q180 160 260 140 L260 180 L0 180 Z" fill="#4a90c0"/>
+    <path d="M0 156 Q60 136 120 146 Q180 156 260 136" stroke="#fefefe" stroke-width="1" fill="none" opacity="0.7"/>
+    <!-- Beach label -->
+    <text x="60" y="173" font-family="sans-serif" font-size="9" fill="#fff" font-style="italic">sea / beach</text>
+    <!-- Roads -->
+    <g stroke="#a88858" stroke-width="2" fill="none">
+      <path d="M30 140 Q60 100 120 90 Q180 80 230 40"/>
+      <path d="M120 150 L140 90"/>
+      <line x1="30" y1="70" x2="180" y2="90"/>
+    </g>
+    <!-- Hotel pin (at beach) -->
+    <g transform="translate(100,140)">
+      <path d="M0 -14 C-8 -14 -8 -4 0 8 C8 -4 8 -14 0 -14 Z" fill="#1a6018" stroke="#0a3010" stroke-width="1"/>
+      <circle cx="0" cy="-8" r="3" fill="#fff"/>
+      <text x="14" y="4" font-family="sans-serif" font-size="9" fill="#155014" font-weight="bold">Aegean Seasons</text>
+    </g>
+    <!-- Villa pin (up in hills) -->
+    <g transform="translate(220,40)">
+      <path d="M0 -16 C-10 -16 -10 -4 0 10 C10 -4 10 -16 0 -16 Z" fill="#c03020" stroke="#6a1010" stroke-width="1"/>
+      <text x="0" y="-5" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">V</text>
+      <text x="-44" y="18" font-family="sans-serif" font-size="9" fill="#c03020" font-weight="bold">Villa Ilias</text>
+    </g>
+    <!-- Distance / time annotation -->
+    <g transform="translate(120,50)" font-family="sans-serif" font-size="9" fill="#6a1818">
+      <path d="M0 0 L80 -10" stroke="#c03020" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <rect x="6" y="-4" width="66" height="14" fill="#fefefe" stroke="#c03020" stroke-width="1"/>
+      <text x="39" y="6" text-anchor="middle" font-weight="bold">30 min drive</text>
+    </g>
+    <!-- Hills -->
+    <g fill="#a88858" opacity="0.5">
+      <path d="M190 40 Q220 22 250 40 Z"/>
+      <path d="M170 60 Q200 42 226 60 Z"/>
+    </g>
+  </g>
+
+  <!-- MOBILITY NOTE (right-center, target 780,336) -->
+  <g transform="translate(860,360) rotate(-6)">
+    <rect width="200" height="150" fill="#fff0c0" stroke="#8a5a00" stroke-width="2"/>
+    <rect width="200" height="22" fill="#8a5a00"/>
+    <text x="100" y="16" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">GUEST ACCESSIBILITY NOTE</text>
+    <g font-family="sans-serif" font-size="9" fill="#2a1810">
+      <text x="10" y="40" font-weight="bold">Mr. KATSAROS — rm 407</text>
+      <text x="10" y="54">arriving TUE 15:00</text>
+      <text x="10" y="68" fill="#c03020">• wheelchair user</text>
+      <text x="10" y="82" fill="#c03020">• step-free access required</text>
+      <text x="10" y="96" fill="#c03020">• main-lift room only</text>
+      <line x1="8" y1="102" x2="192" y2="102" stroke="#8a5a00"/>
+      <text x="10" y="118" font-weight="bold">EXCLUDES:</text>
+      <text x="10" y="132">✗ Poseidon Palace (no lift)</text>
+      <text x="10" y="144">✗ Villa Ilias (hill, no transport)</text>
+    </g>
+    <!-- Accessibility symbol -->
+    <g transform="translate(158,32)">
+      <rect width="32" height="32" fill="#2a70c0" rx="4"/>
+      <text x="16" y="24" font-family="sans-serif" font-size="22" fill="#fff" text-anchor="middle" font-weight="bold">♿</text>
+    </g>
+  </g>
+
+  <!-- LAPTOP with ONLINE REVIEWS (lower-left on desk, target 336,464) -->
+  <g transform="translate(180,540)">
+    <!-- Laptop base -->
+    <path d="M-20 170 L280 170 L260 200 L0 200 Z" fill="#2a2d30" stroke="#0a0a0a" stroke-width="2"/>
+    <rect x="20" y="170" width="220" height="6" fill="#1a1d20"/>
+    <!-- Screen -->
+    <rect width="260" height="170" fill="url(#po-laptop)" stroke="#0a0a0a" stroke-width="3" rx="4"/>
+    <!-- Browser chrome -->
+    <rect x="6" y="6" width="248" height="20" fill="#3a4048"/>
+    <g fill="#6a6a6a">
+      <circle cx="16" cy="16" r="3"/>
+      <circle cx="26" cy="16" r="3"/>
+      <circle cx="36" cy="16" r="3"/>
+    </g>
+    <rect x="46" y="10" width="200" height="12" fill="#1a1d20"/>
+    <text x="52" y="20" font-family="Courier New,monospace" font-size="9" fill="#b8d4e8">tripadvisor.com/h/aegean-seasons</text>
+    <!-- Rating header -->
+    <rect x="6" y="30" width="248" height="36" fill="#1a2d1a"/>
+    <text x="16" y="50" font-family="sans-serif" font-size="10" fill="#a0d8a0" font-weight="bold">AEGEAN SEASONS</text>
+    <g font-family="Courier New,monospace" font-size="24" fill="#ffd040">
+      <text x="184" y="56" text-anchor="middle" font-weight="bold">4.7</text>
+    </g>
+    <text x="184" y="63" font-family="sans-serif" font-size="9" fill="#ffd040" text-anchor="middle">★★★★★</text>
+    <text x="16" y="63" font-family="sans-serif" font-size="9" fill="#b0e0b0">1,842 reviews · threshold 4.5</text>
+    <!-- Trend chart -->
+    <g transform="translate(12,72)">
+      <rect width="236" height="60" fill="#0a1020"/>
+      <text x="8" y="13" font-family="sans-serif" font-size="9" fill="#b8d4e8">recent trend (last 30 d)</text>
+      <!-- Axis -->
+      <line x1="8" y1="50" x2="228" y2="50" stroke="#2a4060"/>
+      <line x1="8" y1="16" x2="228" y2="16" stroke="#3a1818" stroke-dasharray="2 2"/>
+      <text x="228" y="21" font-family="Courier New,monospace" font-size="9" fill="#ff7a7a" text-anchor="end">4.5</text>
+      <!-- Polyline -->
+      <polyline points="12,22 40,24 68,26 96,28 124,30 152,34 180,38 208,42 224,46" stroke="#ffd040" stroke-width="1.5" fill="none"/>
+      <g fill="#ffd040">
+        <circle cx="12" cy="22" r="2"/>
+        <circle cx="96" cy="28" r="2"/>
+        <circle cx="180" cy="38" r="2"/>
+        <circle cx="224" cy="46" r="2"/>
+      </g>
+      <!-- Arrow warning -->
+      <g transform="translate(216,42)">
+        <path d="M0 0 L8 -6 L6 -4 L10 -6 L8 0 Z" fill="#c03020"/>
+      </g>
+    </g>
+    <!-- Review snippet -->
+    <g transform="translate(12,136)" font-family="sans-serif" font-size="9" fill="#e0eef6">
+      <text x="0" y="0" fill="#ffd040" font-weight="bold">latest:</text>
+      <text x="35" y="0">"excellent staff" — 5★ — 3 d ago</text>
+      <text x="0" y="13" fill="#ff7a7a">⚠ any 1-2★ now tips below 4.5 threshold</text>
+      <text x="0" y="26" fill="#b8d4e8">booking-volume impact: ≈ 12% drop if breached</text>
+    </g>
+  </g>
+
+  <!-- Coffee cup + notebook desk decor -->
+  <g transform="translate(860,600)">
+    <rect width="200" height="140" fill="#fefaea" stroke="#8a6a40" stroke-width="1.5"/>
+    <rect width="200" height="16" fill="#c03020"/>
+    <text x="100" y="12" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">DECISION NOTES</text>
+    <g stroke="#ccc" stroke-width="0.5">
+      <line x1="8" y1="28" x2="192" y2="28"/>
+      <line x1="8" y1="42" x2="192" y2="42"/>
+      <line x1="8" y1="56" x2="192" y2="56"/>
+      <line x1="8" y1="70" x2="192" y2="70"/>
+      <line x1="8" y1="84" x2="192" y2="84"/>
+      <line x1="8" y1="98" x2="192" y2="98"/>
+      <line x1="8" y1="112" x2="192" y2="112"/>
+      <line x1="8" y1="126" x2="192" y2="126"/>
+    </g>
+    <g font-family="sans-serif" font-size="9" fill="#1a1d20">
+      <text x="10" y="26">Hon → Poseidon (2 rm ok)</text>
+      <text x="10" y="40">Baxter → in-house upgrd</text>
+      <text x="10" y="54">Katsaros CANNOT move</text>
+      <text x="10" y="68" fill="#c03020">→ staff room swap?</text>
+      <text x="10" y="82">full refund + voucher</text>
+    </g>
+  </g>
+
+  <!-- Pen -->
+  <g transform="translate(780,700) rotate(18)">
+    <rect width="140" height="6" fill="#1a3050"/>
+    <polygon points="140,0 150,3 140,6" fill="#888"/>
+    <rect width="10" height="6" fill="#ffd040"/>
+  </g>
+
+  <!-- book spine: currentColor body + top/edge shading + title bands -->
+  <symbol id="t05-book" viewBox="0 0 20 100" preserveAspectRatio="none">
+    <rect width="20" height="100" fill="currentColor"/>
+    <rect width="20" height="4" fill="#000000" opacity="0.20"/>
+    <rect y="96" width="20" height="4" fill="#000000" opacity="0.14"/>
+    <rect width="3" height="100" fill="#ffffff" opacity="0.13"/>
+    <rect x="17" width="3" height="100" fill="#000000" opacity="0.16"/>
+    <rect x="3" y="24" width="14" height="12" fill="#ffffff" opacity="0.20"/>
+    <rect x="4" y="28" width="12" height="2" fill="#ffffff" opacity="0.55"/>
+    <rect x="4" y="32" width="8" height="2" fill="#ffffff" opacity="0.42"/>
+    <rect x="3" y="70" width="14" height="6" fill="#ffffff" opacity="0.13"/>
+  </symbol>
+  <!-- Bookshelf upper right (decor) -->
+  <g transform="translate(1060,60)">
+    <rect width="120" height="240" fill="#3a2d1a" stroke="#1a0f06" stroke-width="2"/>
+    <use href="#t05-book" x="8"  y="12" width="14" height="70" color="#26456e"/>
+    <use href="#t05-book" x="26" y="12" width="14" height="70" color="#6a2828"/>
+    <use href="#t05-book" x="44" y="20" width="14" height="62" color="#1f6a22"/>
+    <use href="#t05-book" x="62" y="12" width="14" height="70" color="#b3601f"/>
+    <use href="#t05-book" x="80" y="18" width="14" height="64" color="#5c6470"/>
+    <use href="#t05-book" x="98" y="12" width="14" height="70" color="#7a2444"/>
+    <line x1="0" y1="88" x2="120" y2="88" stroke="#1a0f06" stroke-width="2"/>
+    <use href="#t05-book" x="8"  y="100" width="14" height="60" color="#b3601f"/>
+    <use href="#t05-book" x="26" y="96"  width="14" height="64" color="#7a4a26"/>
+    <use href="#t05-book" x="44" y="96"  width="14" height="64" color="#26292e"/>
+    <use href="#t05-book" x="62" y="108" width="14" height="52" color="#cf8a28"/>
+    <use href="#t05-book" x="80" y="100" width="14" height="60" color="#2a70c0"/>
+    <use href="#t05-book" x="98" y="96"  width="14" height="64" color="#6a2828"/>
+    <line x1="0" y1="166" x2="120" y2="166" stroke="#1a0f06" stroke-width="2"/>
+    <!-- archive box of contracts with a paper label -->
+    <g>
+      <rect x="10" y="184" width="100" height="40" rx="2" fill="#7a5a34" stroke="#4a3018" stroke-width="1.5"/>
+      <rect x="10" y="180" width="100" height="12" rx="2" fill="#8a6a40" stroke="#4a3018" stroke-width="1.5"/>
+      <rect x="50" y="182" width="20" height="5" rx="2" fill="#5a4424"/>
+      <rect x="32" y="198" width="56" height="20" fill="#f0e8d4" stroke="#9a8a64" stroke-width="0.8"/>
+      <text x="60" y="206" font-family="sans-serif" font-size="9" fill="#241c0e" text-anchor="middle" font-weight="bold">PARTNER</text>
+      <text x="60" y="216" font-family="sans-serif" font-size="9" fill="#241c0e" text-anchor="middle" font-weight="bold">CONTRACTS</text>
+    </g>
+  </g>
+</svg>

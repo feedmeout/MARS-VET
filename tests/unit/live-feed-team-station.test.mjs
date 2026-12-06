@@ -1,0 +1,140 @@
+/**
+ * The live dashboard's activity feed, decisions 32-34 of review/REPORT.md.
+ *
+ * 32. Rows name the team (the students' events carry their session id and
+ *     team id, which the dashboard already maps to the team) and the station
+ *     by its title; five event types get plain names instead of their raw
+ *     names ("vocabulary interaction", "decision made", "content interaction",
+ *     "rashomon sharing", "session end").
+ * 33. Still ordered by the events' own times, but an event stamped more than
+ *     a minute after it arrived takes its arrival time, so a fast device
+ *     clock cannot pin it on top.
+ * 34. "Team X joined the session" rows carry the team's session start time.
+ *
+ * Fails against the unmodified tree: 6 of 6 (the fifth only for its plain
+ * names; the order it checks is unchanged).
+ *
+ * Run via:  cd tests && npm run test:unit
+ */
+
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const JS = readFileSync(resolve(here, '..', '..', 'ar-app/teacher-dashboard/dashboard.js'), 'utf8');
+
+/** A method of the Dashboard object literal, as `name(args) { … }`. */
+function lift(sig) {
+    const start = JS.indexOf(sig);
+    assert.notEqual(start, -1, sig + ' not found');
+    const open = JS.indexOf('{', start + sig.length - 1);
+    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
+    for (; i < JS.length; i++) {
+        const c = JS[i], n = JS[i + 1];
+        if (inLine) { if (c === '\n') inLine = false; continue; }
+        if (inBlock) { if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
+        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
+        if (c === '/' && n === '/') { inLine = true; i++; continue; }
+        if (c === '/' && n === '*') { inBlock = true; i++; continue; }
+        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
+        if (c === '{') depth++;
+        else if (c === '}') { depth--; if (depth === 0) break; }
+    }
+    return JS.slice(start, i + 1).trim();
+}
+
+const SCENARIO = { id: 'tourism-01', locations: [
+    { order: 1, name: { en: 'Front Desk and Reservations Handover' } },
+    { order: 2, name: { en: 'Housekeeping and Maintenance' } },
+] };
+
+/** The feed's methods over a fake page; the dashboard knows one session and one team id. */
+function dashboard() {
+    const feed = { innerHTML: '' };
+    const document = { getElementById: (id) => (id === 'activity-feed' ? feed : null) };
+    const methods = ['renderActivityFeed() {', '_groupActivity(items) {', '_activityMs(ts) {',
+        '_normalizeActivityEvent(event) {', '_activityMatchesFilter(normalized) {', '_activityItemHtml(normalized) {',
+        '_escapeHtml(s) {'].map((s) => lift('    ' + s)).join(',\n');
+    const D = new Function('document', `const Dashboard = ({ activityLog: [], activityFilter: 'all',
+        _sessionTeam: { sess1: 'Team Phoenix' }, _teamIdName: { T007: 'Team Odyssey' },
+        _findScenario: (id) => (id === 'tourism-01' ? ${JSON.stringify(SCENARIO)} : null),
+        _activeScenarioId: () => 'tourism-01',
+        ${methods} }); return Dashboard;`)(document);
+    return { D, feed };
+}
+const rowsOf = (html) => [...html.matchAll(/class="activity-title">([^<]*?)\s*(?:<span class="activity-count">[^<]*<\/span>)?<\/div>\s*<div class="activity-meta">([\s\S]*?)<\/div>/g)]
+    .map((m) => [m[1].trim(), [...m[2].matchAll(/<span[^>]*>([^<]*)<\/span>/g)].map((s) => s[1]).slice(0, -1)]);
+
+test('a row names its team from the session id or the team id', () => {
+    const { D } = dashboard();
+    assert.equal(D._normalizeActivityEvent({ eventType: 'hotspot_tap', sessionId: 'sess1', data: {} }).groupId, 'Team Phoenix');
+    assert.equal(D._normalizeActivityEvent({ eventType: 'hotspot_tap', teamId: 'T007', data: {} }).groupId, 'Team Odyssey');
+    assert.equal(D._normalizeActivityEvent({ eventType: 'hotspot_tap', teamName: 'Team A', sessionId: 'sess1', data: {} }).groupId,
+        'Team A', 'an event that names its team keeps that name');
+});
+
+test('the station by its title, beside the team, once', () => {
+    const { D, feed } = dashboard();
+    const t = Date.parse('2026-12-02T09:00:00Z');
+    D.activityLog = [
+        { eventType: 'writing_submission', sessionId: 'sess1', data: { locationIndex: 1, wordCount: 90 }, timestamp: t },
+        { eventType: 'location_duration', teamId: 'T007', data: { locationIndex: 0, durationSeconds: 75 }, timestamp: t - 1000 },
+        { eventType: 'station_content_delivered', teamId: 'T007', data: { locationIndex: 5 }, timestamp: t - 2000 },
+    ];
+    D.renderActivityFeed();
+    assert.deepEqual(rowsOf(feed.innerHTML), [
+        ['Submitted report (90 words)', ['Team Phoenix', 'Housekeeping and Maintenance']],
+        ['Spent 1 min 15 s at Front Desk and Reservations Handover', ['Team Odyssey']],
+        ['Opened the content of Station 6', ['Team Odyssey']],
+    ]);
+});
+
+test('plain names for the five raw event types', () => {
+    const { D } = dashboard();
+    const say = (eventType, data = {}) => D._normalizeActivityEvent({ eventType, data }).message;
+    assert.equal(say('vocabulary_interaction', { term: 'thermostat', action: 'tap' }), 'Looked up the word "thermostat"');
+    assert.equal(say('vocabulary_interaction'), 'Looked up a word');
+    assert.equal(say('decision_made', { decisionId: 'd1' }), 'Made a team decision');
+    assert.equal(say('content_interaction', { contentType: 'vocabulary', action: 'expand' }), 'Opened the vocabulary list');
+    assert.equal(say('content_interaction', { contentType: 'info_overlay', action: 'collapse' }), 'Folded the station information');
+    assert.equal(say('rashomon_sharing', { role_shared: 'critic', location_index: 0 }), 'Critic\'s perspective added to the Story Timeline');
+    assert.equal(say('session_end', { totalEvents: 40 }), 'Student ended a session');
+    for (const raw of ['vocabulary interaction', 'decision made', 'content interaction', 'rashomon sharing', 'session end']) {
+        assert.ok(!JSON.stringify(['vocabulary_interaction', 'decision_made', 'content_interaction', 'rashomon_sharing', 'session_end']
+            .map((e) => say(e))).includes(raw), raw);
+    }
+});
+
+test('an event stamped ahead of its arrival is placed at its arrival time', () => {
+    const { D, feed } = dashboard();
+    const now = Date.now();
+    const fast = { eventType: 'decision_made', teamId: 'T007', data: {}, timestamp: new Date(now + 10 * 60000).toISOString() };
+    const fresh = { eventType: 'session_end', sessionId: 'sess1', data: {}, timestamp: new Date(now - 30000).toISOString() };
+    D._activityArrivals = new WeakMap([[fast, now - 5 * 60000], [fresh, now - 30000]]);
+    D.activityLog = [fast, fresh];
+    D.renderActivityFeed();
+    assert.deepEqual(rowsOf(feed.innerHTML).map((r) => r[0]), ['Student ended a session', 'Made a team decision'],
+        'a device clock ten minutes fast no longer pins its row on top');
+});
+
+test('unchanged: an event at most a minute ahead keeps its own time', () => {
+    const { D, feed } = dashboard();
+    const now = Date.now();
+    const a = { eventType: 'decision_made', teamId: 'T007', data: {}, timestamp: now + 50000 };
+    const b = { eventType: 'session_end', sessionId: 'sess1', data: {}, timestamp: now };
+    D._activityArrivals = new WeakMap([[a, now], [b, now]]);
+    D.activityLog = [b, a];
+    D.renderActivityFeed();
+    assert.deepEqual(rowsOf(feed.innerHTML).map((r) => r[0]), ['Made a team decision', 'Student ended a session']);
+});
+
+test('a team\'s "joined the session" row carries its session start time', () => {
+    const body = lift('    updateGroup(sessionData, isLiveChange = false) {');
+    assert.match(body, /const startedMs = this\._activityMs\(sessionData\.startTime\)\s*\|\| this\._activityMs\(this\.classSession && this\.classSession\.startTime\);/);
+    // The English goes through the page's language layer (dashT, aliased T).
+    assert.match(body, /message: (?:T\('dash\.feed\.joined', )?`\$\{groupId\} joined the session`(?:, \{ team: groupId \}\))?,\s*timestamp: startedMs \|\| Date\.now\(\)/);
+    assert.match(lift('    addActivityItem(event) {'), /this\._activityArrivals\.set\(event, Date\.now\(\)\);/, 'arrivals are recorded');
+});

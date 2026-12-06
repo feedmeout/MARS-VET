@@ -1,0 +1,328 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Restaurant kitchen during emergency repair — inspector arrival</title>
+  <defs>
+    <linearGradient id="rp-ceil" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#c8ccd0"/>
+      <stop offset="1" stop-color="#98a0a8"/>
+    </linearGradient>
+    <linearGradient id="rp-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#e4e6e8"/>
+      <stop offset="1" stop-color="#a8adb2"/>
+    </linearGradient>
+    <linearGradient id="rp-counter" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#d8dce0"/>
+      <stop offset="0.5" stop-color="#f0f2f4"/>
+      <stop offset="1" stop-color="#b8bec4"/>
+    </linearGradient>
+    <linearGradient id="rp-floor" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#807570"/>
+      <stop offset="1" stop-color="#4a4540"/>
+    </linearGradient>
+    <linearGradient id="rp-comp" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#98a0a8"/>
+      <stop offset="1" stop-color="#4a5058"/>
+    </linearGradient>
+    <!-- cast crankcase body: horizontal cylinder shading (dark edge / lit centre) -->
+    <linearGradient id="rp-cast" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#363d44"/>
+      <stop offset="0.42" stop-color="#7a838b"/>
+      <stop offset="0.62" stop-color="#8e979f"/>
+      <stop offset="1" stop-color="#2a3036"/>
+    </linearGradient>
+    <!-- painted compressor green-grey, top-lit for the cylinder head -->
+    <linearGradient id="rp-head" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#566860"/>
+      <stop offset="1" stop-color="#2c3833"/>
+    </linearGradient>
+    <!-- motor stator dome: radial cylinder shading -->
+    <radialGradient id="rp-stator" cx="0.4" cy="0.32" r="0.9">
+      <stop offset="0" stop-color="#8e98a0"/>
+      <stop offset="0.55" stop-color="#586169"/>
+      <stop offset="1" stop-color="#242a2f"/>
+    </radialGradient>
+    <!-- copper service line -->
+    <linearGradient id="rp-copper" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#a8643a"/>
+      <stop offset="0.4" stop-color="#e0a878"/>
+      <stop offset="0.55" stop-color="#f4d0aa"/>
+      <stop offset="1" stop-color="#7a3f20"/>
+    </linearGradient>
+    <!-- brass flare nut / union -->
+    <linearGradient id="rp-brass" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#d8b860"/>
+      <stop offset="0.5" stop-color="#a8842c"/>
+      <stop offset="1" stop-color="#705418"/>
+    </linearGradient>
+    <!-- terminal box lid -->
+    <linearGradient id="rp-tbox" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#434b52"/>
+      <stop offset="1" stop-color="#21262b"/>
+    </linearGradient>
+    <pattern id="rp-tile" width="80" height="80" patternUnits="userSpaceOnUse">
+      <rect width="80" height="80" fill="url(#rp-floor)"/>
+      <path d="M0 40H80M40 0V80" stroke="#2a2520" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Ceiling -->
+  <rect width="1200" height="120" fill="url(#rp-ceil)"/>
+  <!-- Wall -->
+  <rect y="120" width="1200" height="560" fill="url(#rp-wall)"/>
+  <!-- Tile seams -->
+  <g stroke="#8a8f94" stroke-width="0.8" opacity="0.5">
+    <line x1="0" y1="220" x2="1200" y2="220"/>
+    <line x1="0" y1="340" x2="1200" y2="340"/>
+    <line x1="0" y1="460" x2="1200" y2="460"/>
+    <line x1="0" y1="580" x2="1200" y2="580"/>
+    <line x1="200" y1="120" x2="200" y2="680"/>
+    <line x1="400" y1="120" x2="400" y2="680"/>
+    <line x1="600" y1="120" x2="600" y2="680"/>
+    <line x1="800" y1="120" x2="800" y2="680"/>
+    <line x1="1000" y1="120" x2="1000" y2="680"/>
+  </g>
+  <!-- Floor -->
+  <rect y="680" width="1200" height="120" fill="url(#rp-tile)"/>
+  <line x1="0" y1="680" x2="1200" y2="680" stroke="#1a1d20" stroke-width="3"/>
+
+  <!-- Tool roll hanging on wall (background) -->
+  <g transform="translate(540,130)">
+    <rect width="140" height="40" fill="#4a3020" stroke="#1a0a00" stroke-width="2" rx="3"/>
+    <g fill="#c0c0c0">
+      <rect x="10" y="8" width="6" height="26"/>
+      <rect x="22" y="8" width="6" height="26"/>
+      <rect x="34" y="10" width="8" height="24"/>
+      <rect x="48" y="6" width="8" height="28"/>
+      <rect x="62" y="12" width="10" height="22"/>
+      <rect x="78" y="10" width="6" height="24"/>
+      <rect x="90" y="8" width="10" height="26"/>
+      <rect x="106" y="12" width="8" height="22"/>
+      <rect x="120" y="8" width="8" height="26"/>
+    </g>
+  </g>
+
+  <!-- Inspector clipboard (upper-left) -->
+  <g transform="translate(260,200)">
+    <rect width="190" height="220" fill="#f0edd8" stroke="#6a5a30" stroke-width="3"/>
+    <rect x="65" y="-10" width="60" height="22" fill="#888" stroke="#333" stroke-width="1.5" rx="3"/>
+    <rect x="72" y="-16" width="46" height="12" fill="#aaa" stroke="#333"/>
+    <rect width="190" height="24" fill="#4a3020"/>
+    <text x="95" y="18" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">INSPECTION — PRIOR</text>
+    <g font-family="sans-serif" font-size="10" fill="#222">
+      <text x="10" y="46">Date: 3 months ago</text>
+      <text x="10" y="62">Violation: temp logging</text>
+      <text x="10" y="82">Outcome: WARNING</text>
+      <text x="10" y="102">Next offence → inspect</text>
+      <text x="10" y="118">Closure: 3-5 days</text>
+    </g>
+    <!-- Red flag stamp -->
+    <g transform="translate(40,140) rotate(-12)">
+      <rect width="110" height="40" fill="none" stroke="#c03020" stroke-width="3"/>
+      <text x="55" y="27" font-family="sans-serif" font-size="18" fill="#c03020" text-anchor="middle" font-weight="bold">PRIOR FLAG</text>
+    </g>
+  </g>
+
+  <!-- Product-temperature monitor on a wall arm — showing the +12°C alert (above the < 4°C target) -->
+  <g transform="translate(780,200)">
+    <!-- wall-mount arm -->
+    <rect x="214" y="64" width="64" height="9" rx="2" fill="#2a2d30" stroke="#15181b" stroke-width="1"/>
+    <circle cx="284" cy="68" r="7" fill="#4a5058" stroke="#15181b" stroke-width="1.5"/>
+    <!-- body (alert red bezel) -->
+    <rect width="220" height="140" fill="#1a1d20" stroke="#c03020" stroke-width="4" rx="10"/>
+    <rect x="8" y="8" width="204" height="124" rx="6" fill="#0c0e11"/>
+    <!-- header -->
+    <rect x="14" y="14" width="192" height="22" rx="3" fill="#2a0c0c"/>
+    <text x="22" y="29" font-family="sans-serif" font-size="11" fill="#ff8a7a" font-weight="bold" letter-spacing="0.5">PRODUCT TEMP</text>
+    <g transform="translate(188,17)"><rect x="0" y="0" width="4" height="12" rx="2" fill="#c0584a"/><circle cx="2" cy="14" r="3.5" fill="#c0584a"/></g>
+    <!-- readout: +12°C alert -->
+    <rect x="14" y="40" width="192" height="52" rx="3" fill="#2a0808" stroke="#5a1410" stroke-width="1"/>
+    <text x="110" y="80" font-family="Courier New,monospace" font-size="34" fill="#ff3030" text-anchor="middle" font-weight="bold">+12°C</text>
+    <!-- footer + status LED -->
+    <rect x="14" y="96" width="192" height="30" rx="3" fill="#161c22"/>
+    <text x="22" y="115" font-family="sans-serif" font-size="10" fill="#9ab0bc">WALK-IN COOLER · target &lt; 4°C</text>
+    <circle cx="196" cy="111" r="4" fill="#ff4030"/>
+  </g>
+
+  <!-- Compressor — semi-hermetic reciprocating (body modeled; HOT 92°C + heat waves are the alert).
+       Footprint preserved x[880,1140] y[420,660]. AMPS gauge kept at group (30,70)=scene(910,490).
+       Modeled form, no typed name (small spec nameplate only). -->
+  <g transform="translate(880,420)">
+    <!-- ground contact shadow -->
+    <ellipse cx="135" cy="246" rx="140" ry="14" fill="#000" opacity="0.26"/>
+
+    <!-- ===== MOTOR HOUSING (stator barrel, upper-right end) ===== -->
+    <g>
+      <rect x="150" y="36" width="104" height="118" rx="14" fill="url(#rp-stator)" stroke="#1a2026" stroke-width="2.5"/>
+      <ellipse cx="254" cy="95" rx="13" ry="59" fill="#2a3138" stroke="#1a2026" stroke-width="2"/>
+      <ellipse cx="252" cy="95" rx="8" ry="50" fill="#3b444c"/>
+      <g stroke="#171d22" stroke-width="2" opacity="0.55"><path d="M168 40V150M182 40V150M196 40V150M210 40V150M224 40V150M238 40V150"/></g>
+      <rect x="158" y="42" width="88" height="8" rx="4" fill="#cdd4da" opacity="0.5"/>
+      <circle cx="252" cy="95" r="12" fill="#20262c" stroke="#454d54" stroke-width="2"/>
+      <circle cx="252" cy="95" r="4" fill="#5a636b"/>
+    </g>
+
+    <!-- ===== CRANKCASE (main body, horizontal cylinder shading) ===== -->
+    <g>
+      <rect x="6" y="60" width="190" height="172" rx="12" fill="url(#rp-cast)" stroke="#1a2026" stroke-width="3"/>
+      <!-- left end face (drive flange) -->
+      <ellipse cx="6" cy="146" rx="14" ry="86" fill="#2a3138" stroke="#1a2026" stroke-width="2"/>
+      <ellipse cx="8" cy="146" rx="8" ry="76" fill="#39424a"/>
+      <!-- crankcase parting-line bolt flange -->
+      <rect x="16" y="150" width="172" height="8" fill="#1a2026" opacity="0.6"/>
+      <g fill="#11171b"><circle cx="30" cy="154" r="3"/><circle cx="62" cy="154" r="3"/><circle cx="94" cy="154" r="3"/><circle cx="126" cy="154" r="3"/><circle cx="158" cy="154" r="3"/><circle cx="184" cy="154" r="3"/></g>
+      <!-- crankcase top highlight -->
+      <rect x="16" y="66" width="172" height="11" rx="5" fill="#cdd4da" opacity="0.4"/>
+      <!-- cast spec nameplate (small; NO generic name) -->
+      <g transform="translate(96,176)">
+        <rect width="86" height="40" rx="2" fill="#9aa2a8" stroke="#586068" stroke-width="1.5"/>
+        <rect width="86" height="12" fill="#71797f"/>
+        <g stroke="#4c545a" stroke-width="1.5" opacity="0.85"><path d="M6 22H56M6 28H48M6 34H38"/></g>
+        <circle cx="72" cy="28" r="7" fill="#4c545a" opacity="0.7"/>
+        <circle cx="5" cy="6" r="1.8" fill="#586068"/><circle cx="81" cy="6" r="1.8" fill="#586068"/>
+      </g>
+      <!-- oil drain plug -->
+      <g transform="translate(40,214)"><polygon points="-8,-4 -4,-8 4,-8 8,-4 4,4 -4,4" fill="url(#rp-brass)" stroke="#5a4410" stroke-width="1"/></g>
+    </g>
+
+    <!-- ===== CYLINDER HEADS (two heads on top deck, valve plates, head bolts) ===== -->
+    <g>
+      <rect x="20" y="20" width="78" height="44" rx="6" fill="url(#rp-head)" stroke="#1a2420" stroke-width="2.5"/>
+      <rect x="108" y="20" width="78" height="44" rx="6" fill="url(#rp-head)" stroke="#1a2420" stroke-width="2.5"/>
+      <rect x="26" y="24" width="66" height="7" rx="3" fill="#9fb0aa" opacity="0.5"/>
+      <rect x="114" y="24" width="66" height="7" rx="3" fill="#9fb0aa" opacity="0.5"/>
+      <g fill="#1c2428" stroke="#0c1214" stroke-width="0.8">
+        <circle cx="30" cy="36" r="4"/><circle cx="59" cy="36" r="4"/><circle cx="88" cy="36" r="4"/>
+        <circle cx="30" cy="54" r="4"/><circle cx="88" cy="54" r="4"/>
+        <circle cx="118" cy="36" r="4"/><circle cx="147" cy="36" r="4"/><circle cx="176" cy="36" r="4"/>
+        <circle cx="118" cy="54" r="4"/><circle cx="176" cy="54" r="4"/>
+      </g>
+      <g fill="#5a646b"><circle cx="30" cy="36" r="1.4"/><circle cx="88" cy="36" r="1.4"/><circle cx="118" cy="36" r="1.4"/><circle cx="176" cy="36" r="1.4"/></g>
+    </g>
+
+    <!-- ===== TERMINAL BOX (on top, between heads & motor) ===== -->
+    <g transform="translate(150,4)">
+      <rect width="80" height="40" rx="4" fill="url(#rp-tbox)" stroke="#0e1418" stroke-width="2.5"/>
+      <rect x="5" y="5" width="70" height="30" rx="2" fill="none" stroke="#586169" stroke-width="1.5"/>
+      <g fill="#69727a"><circle cx="10" cy="10" r="2.4"/><circle cx="70" cy="10" r="2.4"/><circle cx="10" cy="30" r="2.4"/><circle cx="70" cy="30" r="2.4"/></g>
+      <rect x="5" y="6" width="70" height="6" rx="2" fill="#69727a" opacity="0.35"/>
+    </g>
+
+    <!-- ===== SUCTION + DISCHARGE SERVICE VALVES (right side, with flare nuts) ===== -->
+    <g transform="translate(254,110)">
+      <rect x="-4" y="-11" width="30" height="22" rx="3" fill="url(#rp-head)" stroke="#1a2420" stroke-width="2"/>
+      <rect x="24" y="-9" width="16" height="18" rx="2" fill="url(#rp-brass)" stroke="#5a4410" stroke-width="1.2"/>
+      <line x1="26" y1="-9" x2="26" y2="9" stroke="#5a4410" stroke-width="1"/><line x1="32" y1="-9" x2="32" y2="9" stroke="#5a4410" stroke-width="1"/>
+      <path d="M40 0 H64 Q72 0 72 8 V40" fill="none" stroke="#5a3018" stroke-width="16" stroke-linecap="round"/>
+      <path d="M40 0 H64 Q72 0 72 8 V40" fill="none" stroke="url(#rp-copper)" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="11" cy="-13" r="7" fill="url(#rp-brass)" stroke="#5a4410" stroke-width="1.2"/>
+    </g>
+    <g transform="translate(254,160)">
+      <rect x="-4" y="-9" width="26" height="18" rx="3" fill="url(#rp-head)" stroke="#1a2420" stroke-width="2"/>
+      <rect x="20" y="-7" width="13" height="14" rx="2" fill="url(#rp-brass)" stroke="#5a4410" stroke-width="1.2"/>
+      <path d="M33 0 H52 Q60 0 60 8 V36" fill="none" stroke="#5a3018" stroke-width="13" stroke-linecap="round"/>
+      <path d="M33 0 H52 Q60 0 60 8 V36" fill="none" stroke="url(#rp-copper)" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="10" cy="-11" r="6" fill="url(#rp-brass)" stroke="#5a4410" stroke-width="1.2"/>
+    </g>
+
+    <!-- ===== MOUNTING FEET with bolts ===== -->
+    <g>
+      <rect x="20" y="232" width="50" height="12" rx="3" fill="#2a3036" stroke="#141a1e" stroke-width="2"/>
+      <ellipse cx="45" cy="244" rx="24" ry="5" fill="#11161a"/>
+      <circle cx="32" cy="238" r="3" fill="#11161a"/><circle cx="58" cy="238" r="3" fill="#11161a"/>
+      <rect x="130" y="232" width="50" height="12" rx="3" fill="#2a3036" stroke="#141a1e" stroke-width="2"/>
+      <ellipse cx="155" cy="244" rx="24" ry="5" fill="#11161a"/>
+      <circle cx="142" cy="238" r="3" fill="#11161a"/><circle cx="168" cy="238" r="3" fill="#11161a"/>
+    </g>
+
+    <!-- Heat waves (alert) -->
+    <g stroke="#ff6020" stroke-width="2.5" fill="none" opacity="0.85">
+      <path d="M44 -22 Q54 -32 64 -22 Q74 -12 84 -22"/>
+      <path d="M118 -26 Q128 -36 138 -26 Q148 -16 158 -26"/>
+      <path d="M196 -22 Q206 -32 216 -22 Q226 -12 236 -22"/>
+    </g>
+    <!-- Temperature badge (alert) -->
+    <g transform="translate(80,-46)">
+      <rect width="100" height="28" fill="#c03020" rx="4"/>
+      <text x="50" y="19" font-family="sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">HOT 92°C</text>
+    </g>
+
+    <!-- ===== AMPS gauge (PROTECTED instrument) — kept at (30,70) ===== -->
+    <g transform="translate(30,70)">
+      <circle r="30" fill="#2a3036" stroke="#11171b" stroke-width="3"/>
+      <circle r="28" fill="#f4f4f4" stroke="#1a1d20" stroke-width="3"/>
+      <path d="M-15.6 15.6 A22 22 0 1 1 15.6 15.6" fill="none" stroke="#9aa0a6" stroke-width="1.5"/>
+      <path d="M15.6 -15.6 A22 22 0 0 1 15.6 15.6" fill="none" stroke="#d23a2a" stroke-width="3"/>
+      <g stroke="#333" stroke-width="1.3">
+        <path d="M-17 17 L-13.4 13.4"/><path d="M-22.2 -9.2 L-17.6 -7.3"/><path d="M0 -24 L0 -19"/><path d="M22.2 -9.2 L17.6 -7.3"/><path d="M17 17 L13.4 13.4"/>
+      </g>
+      <text x="0" y="20" font-family="sans-serif" font-size="9" fill="#444" text-anchor="middle" font-weight="bold">AMPS</text>
+      <line x1="0" y1="0" x2="16" y2="-12" stroke="#c0392b" stroke-width="2.5" stroke-linecap="round"/>
+      <circle r="3" fill="#2a2d30"/>
+    </g>
+  </g>
+
+  <!-- Catering contract on counter (lower-left) -->
+  <g transform="translate(80,500)">
+    <!-- Counter surface -->
+    <rect x="-40" y="80" width="340" height="20" fill="url(#rp-counter)"/>
+    <!-- Contract paper -->
+    <g transform="translate(0,0)">
+      <rect width="260" height="180" fill="#fefcf4" stroke="#aaa" stroke-width="2"/>
+      <rect width="260" height="26" fill="#4a3020"/>
+      <text x="130" y="18" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">CATERING CONTRACT</text>
+      <g font-family="sans-serif" font-size="10" fill="#222">
+        <text x="14" y="48">Client: Papadakis Wedding</text>
+        <text x="14" y="64">Event: SUNDAY 19:00</text>
+        <text x="14" y="80">Menu: Seafood platter</text>
+        <text x="14" y="96">Guests: 180</text>
+      </g>
+      <!-- Big amount -->
+      <rect x="14" y="108" width="232" height="34" fill="#ffcf3a"/>
+      <text x="130" y="132" font-family="sans-serif" font-size="18" fill="#4a3000" text-anchor="middle" font-weight="bold">€ 8,000</text>
+      <!-- Signature line -->
+      <line x1="14" y1="158" x2="120" y2="158" stroke="#222" stroke-width="1"/>
+      <path d="M20 154 Q35 148 55 154 T95 156" stroke="#2a2d7a" stroke-width="1.5" fill="none"/>
+      <text x="140" y="162" font-family="sans-serif" font-size="9" fill="#666">Signed • Kostas</text>
+    </g>
+  </g>
+
+  <!-- Blank service report clipboard (lower-middle) -->
+  <g transform="translate(420,600)">
+    <rect width="360" height="160" fill="#f0edd8" stroke="#6a5a30" stroke-width="3"/>
+    <rect x="150" y="-12" width="60" height="22" fill="#888" stroke="#333" stroke-width="1.5" rx="3"/>
+    <rect x="158" y="-18" width="44" height="12" fill="#aaa" stroke="#333"/>
+    <rect width="360" height="22" fill="#2a6fca"/>
+    <text x="180" y="16" font-family="sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">SERVICE REPORT — F-GAS</text>
+    <g font-family="sans-serif" font-size="10" fill="#222">
+      <text x="14" y="40">Date/Time: ________________</text>
+      <text x="14" y="56">Unit: ____________________</text>
+      <text x="14" y="72">Failure: __________________</text>
+      <text x="14" y="88">Part installed (exact model):</text>
+      <rect x="14" y="92" width="332" height="20" fill="#fff" stroke="#888"/>
+      <text x="14" y="128">Tech signature / Certification #:</text>
+      <rect x="14" y="132" width="332" height="20" fill="#fff" stroke="#888"/>
+    </g>
+    <!-- Blank stamp -->
+    <g transform="translate(240,40) rotate(8)">
+      <rect width="100" height="34" fill="none" stroke="#c03020" stroke-width="3"/>
+      <text x="50" y="23" font-family="sans-serif" font-size="16" fill="#c03020" text-anchor="middle" font-weight="bold">BLANK</text>
+    </g>
+  </g>
+
+  <!-- Pen on report -->
+  <g transform="translate(710,660) rotate(25)" opacity="0.9">
+    <rect width="80" height="8" fill="#2a2d30"/>
+    <rect width="8" height="8" fill="#c03020"/>
+  </g>
+
+  <!-- Open van door hint (contrast raised: deep-blue strip, white text, legible) -->
+  <g transform="translate(40,180)">
+    <rect width="160" height="20" fill="#163a72" stroke="#0e2752" stroke-width="1"/>
+    <text x="80" y="15" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">KITCHEN BACK DOOR</text>
+  </g>
+
+  <!-- Time stamp -->
+  <g transform="translate(940,130)">
+    <rect width="200" height="26" fill="#1a1d20" opacity="0.85" rx="4"/>
+    <text x="100" y="18" font-family="sans-serif" font-size="12" fill="#ffcf3a" text-anchor="middle" font-weight="bold">10:15 PM • INSPECTION</text>
+  </g>
+</svg>

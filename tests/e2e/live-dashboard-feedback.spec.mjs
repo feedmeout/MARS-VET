@@ -1,0 +1,219 @@
+/**
+ * The live dashboard as a first-time teacher meets it, in the open demo
+ * (demo.html → Enter as a teacher → Demo · Tourism & Hospitality → Session →
+ * Open live dashboard), on the demo's own Firebase stand-in: nothing leaves
+ * the page.
+ *
+ * What the 2 Dec 2026 user test found there, and what the page does now:
+ *
+ *   - the hub opened the dashboard in a new tab, with no class name and no
+ *     way back → the same tab, "← Back to <class>", and the hub reopens on
+ *     the class's tab the link names;
+ *   - Send Hint showed nothing, a second tap sent it twice, "Hints Used"
+ *     stayed 0 → the words are on the button, a toast names the team, the
+ *     button rests for two seconds, Hints Used counts it;
+ *   - the Broadcast dialog's Cancel was white on white;
+ *   - End left an empty page → a summary, with Open grading;
+ *   - on a 390 px phone a tap on a team changed only its border → a sheet
+ *     titled with the team's name, the hint one tap away.
+ *
+ * tests/unit/live-dashboard-feedback.test.mjs pins the same behaviour
+ * function by function.
+ */
+import { test, expect } from '../fixtures.mjs';
+import AxeBuilder from '@axe-core/playwright';
+
+test.skip(({ isMobile }) => isMobile, 'sets its own desktop and phone sizes, in the chromium project');
+
+// The demonstration needs no third-party script or font: the stand-in
+// replaces the Firebase SDK, and the pages carry their own icon set.
+test.beforeEach(async ({ context }) => {
+    await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//,
+        (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
+    await context.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//,
+        (r) => r.fulfill({ contentType: 'text/css', body: '' }));
+});
+
+const demoStore = (page) => page.evaluate(() => JSON.parse(window.localStorage.getItem('__fakefs') || '{}'));
+const hintsFor = async (page, teamId) => Object.values((await demoStore(page)).hints || {})
+    .filter((h) => h.teamId === teamId);
+
+async function openDashboard(page) {
+    await page.goto('/demo.html');
+    await page.getByRole('link', { name: 'Enter as a teacher' }).click();
+    await page.waitForURL(/\/hub\.html$/);
+    await page.locator('.mc-class-btn', { hasText: 'Demo · Tourism & Hospitality' }).click();
+    await page.locator('#mc-class-tabs [role="tab"]', { hasText: 'Session' }).click();
+    const tabs = page.context().pages().length;
+    await page.locator('#mc-open-live-dashboard-btn').click();
+    await page.waitForURL(/\/teacher-dashboard\/index\.html$/);
+    expect(page.context().pages().length, 'the dashboard opens in the same tab').toBe(tabs);
+    await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
+}
+
+test('desktop: the header names the class, a hint answers, Message all and End say what they did', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openDashboard(page);
+
+    // One story on every screen (re-test 3 Dec, R19): the team the rail
+    // names reads "needs help" and was last active minutes ago, Team A's
+    // report is on its card, and every feed row names a team.
+    const teamC = page.locator('.group-card[data-group-id="Team C"]');
+    await expect(teamC.locator('.group-status')).toHaveText('needs help', { timeout: 30000 });
+    await expect(teamC.locator('.metric-item', { hasText: /last active/i }).locator('.metric-value')).toHaveText(/^\d+m$/);
+    await expect(page.locator('.group-card[data-group-id="Team A"] .group-writing')).toContainText('1 report sent');
+    const rows = page.locator('#activity-feed .activity-item');
+    await expect(rows.first()).toBeVisible();
+    for (const text of await rows.allInnerTexts()) expect(text).toMatch(/Team [A-D]/);
+
+    // The way back, and buttons with words.
+    await expect(page.locator('#back-link')).toHaveText(/Back to Demo · Tourism & Hospitality/);
+    for (const name of ['Lock the session', 'End the session', 'Message all teams', 'Export the session data']) {
+        await expect(page.getByRole('button', { name })).toBeVisible();
+    }
+
+    // No team chosen yet: the actions say so.
+    await page.locator('#hint-btn').click();
+    await expect(page.locator('#dash-toast')).toHaveText('Choose a team first: select one in the Teams list.');
+    expect(await hintsFor(page, 'demo-team-B')).toHaveLength(0);
+
+    // Choose Team B: its name heads the panel, and the hint's words are on
+    // the button before it is pressed.
+    await page.locator('.group-card[data-group-id="Team B"]').click();
+    await expect(page.locator('#team-panel-title')).toHaveText('Team B');
+    await expect(page.locator('#actions-title')).toHaveText('Send to Team B');
+    const words = (await page.locator('#hint-preview').innerText()).trim();
+    expect(words).toMatch(/^“.+”$/);
+
+    // A double tap sends one hint, and the page says so.
+    await page.locator('#hint-btn').dblclick();
+    await expect(page.locator('#dash-toast')).toHaveText('Hint sent to Team B');
+    await expect(page.locator('#hint-btn')).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.locator('#hint-btn .btn-text')).toHaveText('Sent ✓');
+    await expect.poll(async () => (await hintsFor(page, 'demo-team-B')).length).toBe(1);
+    const [hint] = await hintsFor(page, 'demo-team-B');
+    expect('“' + hint.text + '”').toBe(words);
+    await expect(page.locator('#hints-used-value')).toHaveText('1');
+    await expect(page.locator('#hints-used-note')).toHaveText('1 sent by you · 0 opened by the team');
+    await expect(page.locator('#hint-btn')).not.toHaveAttribute('aria-disabled', 'true', { timeout: 5000 });
+    await expect(page.locator('#hint-btn .btn-text')).toHaveText('Send Hint');
+
+    // A typed message: the box empties and the toast names the team.
+    await page.locator('#group-message').fill('Check the winter rates before you answer.');
+    await page.locator('#group-send-btn').click();
+    await expect(page.locator('#group-message')).toHaveValue('');
+    await expect(page.locator('#dash-toast')).toHaveText('Message sent to Team B');
+
+    // From a team to its report (re-test 3 Dec, R2): Team A's panel lists
+    // the report it sent; Read report opens it; Open grading goes to the
+    // class's Grading tab.
+    await page.locator('.group-card[data-group-id="Team A"]').click();
+    const reports = page.locator('#group-details-body .team-reports');
+    await expect(reports).toContainText('Station 1 · 126 words');
+    await reports.getByRole('button', { name: 'Read report' }).click();
+    const report = page.locator('#report-dialog');
+    await expect(report).toBeVisible();
+    await expect(report.locator('h2')).toHaveText('Team A · station 1 report');
+    await expect(report).toContainText('Handover notes for Front Desk and Reservations.');
+    await expect(report.getByRole('link', { name: 'Open grading' })).toHaveAttribute('href', '../hub.html#class-grading');
+    await report.getByRole('button', { name: 'Close' }).click();
+    await expect(report).toBeHidden();
+    await expect(page.locator('#group-details-body .team-grade-link')).toHaveAttribute('href', '../hub.html#class-grading');
+
+    // The map names its teams.
+    const legend = page.locator('#spatial-legend');
+    for (const name of ['Team A', 'Team B', 'Team C', 'Team D']) await expect(legend).toContainText(name);
+    await expect(page.locator('.spatial-section')).not.toContainText('Team slot');
+    await expect(page.locator('.spatial-section')).not.toContainText('Hover');
+
+    // Nothing critical or serious for axe on the dashboard, the DEMO bar
+    // included (it was left out while the demo's ribbon failed contrast; it
+    // passes since 2 Dec 2026).
+    const axe = await new AxeBuilder({ page }).analyze();
+    const bad = axe.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+    expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+
+    // Message all: a Cancel that can be seen, a Send that says how many.
+    await page.getByRole('button', { name: 'Message all teams' }).click();
+    const cancel = page.locator('#broadcast-modal .modal-footer button', { hasText: 'Cancel' });
+    await expect(cancel).toBeVisible();
+    const look = await cancel.evaluate((b) => { const s = getComputedStyle(b); return { color: s.color, bg: s.backgroundColor }; });
+    expect(look.color, 'Cancel was white on white').not.toBe(look.bg);
+    expect(look.color).not.toBe('rgb(255, 255, 255)');
+    await expect(page.locator('#broadcast-send-btn')).toHaveText('Send to all 4 teams');
+    await page.locator('#broadcast-message').fill('Five minutes left: finish your reports.');
+    await page.locator('#broadcast-send-btn').click();
+    await expect(page.locator('#dash-toast')).toHaveText('Message sent to all 4 teams');
+
+    // Lock and End ask different things.
+    await page.getByRole('button', { name: 'Lock the session' }).click();
+    await expect(page.locator('.mv-dialog')).toContainText('Pause submissions');
+    await expect(page.locator('.mv-dialog')).toContainText('You can unlock');
+    await page.locator('.mv-dialog [data-act="cancel"]').click();
+    await page.getByRole('button', { name: 'End the session' }).click();
+    await expect(page.locator('.mv-dialog')).toContainText('Finish the session for everyone');
+    await expect(page.locator('.mv-dialog')).toContainText('cannot be undone');
+    await page.locator('.mv-dialog [data-act="ok"]').click();
+
+    // After End: a summary, not an empty page.
+    const summary = page.locator('#end-summary');
+    await expect(summary).toBeVisible();
+    await expect(summary.locator('h2')).toHaveText(/^Session ended at \d{1,2}[:.]\d{2}/);
+    await expect(summary).toContainText('Demo · Tourism & Hospitality · 4 teams took part.');
+    await expect(page.locator('#start-session-btn')).toBeHidden();
+    await expect(page.locator('#groups-grid')).toContainText('The session has ended');
+
+    // It stays ended on a reload (re-test 3 Dec, R1: a reload or Back showed
+    // the four teams live again, "Connected"): the summary, no team, nothing
+    // live.
+    const endedView = async () => {
+        await expect(summary).toBeVisible({ timeout: 15000 });
+        await expect(summary).toContainText('Demo · Tourism & Hospitality · 4 teams took part.');
+        await expect(page.locator('.group-card')).toHaveCount(0);
+        await expect(page.locator('#connection-status')).toBeHidden();
+        await expect(page.locator('#broadcast-btn')).toBeHidden();
+    };
+    await page.reload();
+    await endedView();
+
+    // Open grading: the hub, on the class's Grading tab.
+    await summary.getByRole('link', { name: 'Open grading' }).click();
+    await page.waitForURL(/\/hub\.html#class-grading$/);
+    await expect(page.locator('#mc-class-tabs [aria-selected="true"]')).toHaveText(/Grading/);
+    await expect(page.locator('#mc-detail-title')).toContainText('Demo · Tourism & Hospitality');
+
+    // And on Back.
+    await page.goBack();
+    await page.waitForURL(/\/teacher-dashboard\/index\.html$/);
+    await endedView();
+});
+
+test('phone: short team rows, and a tap opens the team in a sheet with the hint one tap away', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openDashboard(page);
+
+    // Four figures in one short row, team rows, and a page far shorter than
+    // the user test's 4,533 px.
+    const tops = await page.locator('.kpi-card').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(tops).size, 'the four figures share one row').toBe(1);
+    const rowHeight = await page.locator('.group-card').first().evaluate((e) => e.getBoundingClientRect().height);
+    expect(rowHeight).toBeLessThan(120);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2600);
+    await expect(page.locator('#lock-session-btn .btn-label')).toBeVisible();
+
+    // A tap on Team C: its sheet, a dialog titled with its name.
+    const card = page.locator('.group-card[data-group-id="Team C"]');
+    await card.click();
+    const sheet = page.getByRole('dialog', { name: 'Team C' });
+    await expect(sheet).toBeVisible();
+    await expect(page.locator('#hint-btn')).toBeInViewport();
+    await page.locator('#hint-btn').click();
+    await expect(page.locator('#dash-toast')).toHaveText('Hint sent to Team C');
+    await expect.poll(async () => (await hintsFor(page, 'demo-team-C')).length).toBe(1);
+
+    // Escape closes it and puts the teacher back on the team.
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Team C' })).toHaveCount(0);
+    await expect(page.locator('#team-panel')).not.toBeInViewport();
+    await expect(card).toBeFocused();
+});

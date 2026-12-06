@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Stamped at deploy by bump-version.mjs (build-staleness detection). -->
+    <meta name="marsvet-build" content="dev">
+    <title data-i18n="app.docTitle">MARS-VET AR Learning Experience</title>
+    <!-- Webfonts, loaded so they can NEVER block the page. index.html used to
+         get them from an @import inside its stylesheet, which is
+         script-blocking and froze the page in readyState "loading" whenever
+         fonts.googleapis.com hung. media="print" keeps it off the critical
+         path; onload promotes it. Fallback stacks cover the case where it
+         never arrives. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&family=Roboto+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&family=Roboto+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"></noscript>
+    <link rel="stylesheet" href="app-styles.css">
+    <link rel="stylesheet" href="briefing-v2.css">
+    <link rel="stylesheet" href="icons.css">
+    <!-- The «ΕΛ | EN» language switch, styled from the first paint. -->
+    <link rel="stylesheet" href="lang-switch.css">
+    <link rel="manifest" href="manifest.json">
+    <!-- The tab icon. Without a rel="icon" link a browser falls back to
+         requesting /favicon.ico, and hosting rewrites every unmatched path to
+         index.html — so that request returned the whole application shell with
+         a 200, which the browser then failed to parse as an image. Every page
+         load fetched a document-sized "icon" and still showed a blank tab.
+         Naming the icon explicitly stops the request being made at all. The SVG
+         is listed first for browsers that take it (it scales to any tab
+         density); the PNG is the fallback for those that do not. -->
+    <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <!-- iOS ignores the manifest's icons entirely and looks for the
+         apple-touch-icon link. Without it, Add to Home Screen used a screenshot of the
+         page, so a student's home screen showed a blurry thumbnail instead of
+         the app icon. 180x180 is the size iOS asks for; it applies its own
+         rounding and ignores transparency, so the PNG is opaque. -->
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <meta name="theme-color" content="#121A24">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <style>
+        /* Keep Team Setup from overflowing narrow phones: long <option> text
+           (e.g. "Narrator - Reads content aloud to team") was widening the page
+           and forcing a pinch-zoom-out to read it — the screen loaded "zoomed
+           in". Constrain the selects/inputs to the column and let the verify
+           row wrap; the overflow-x guard is the safety net. */
+        #landing-screen select,
+        #landing-screen input { max-width: 100%; box-sizing: border-box; }
+        #landing-screen #team-code { flex: 1 1 0; min-width: 0; }
+        #landing-screen .team-input > div { flex-wrap: wrap; }
+        html, body { overflow-x: hidden; }
+    </style>
+    <!-- FIRST script on the page, synchronously, before any third party.
+         With gstatic hanging rather than refusing — the ordinary school-firewall
+         behaviour — the synchronous Firebase tags further down stall the parser
+         indefinitely and the page renders nothing at all. The watchdog registers a
+         timer that still fires during that stall and paints an explanation with
+         a retry. It must precede EVERY script, including a fallback written by
+         document.write, since any of them can be the one that blocks. It
+         changes no ordering and does nothing on a healthy load beyond clearing
+         its own timer. See js/boot-watchdog.js.
+
+         It was moved out of the body to here. It has to be the first script on
+         the page, and the consent guard below has to run before #consent-screen
+         is parsed; from the body it could not be both. The <head> is where the module
+         already expected to be able to run: its own notes describe appending to
+         documentElement because "there is no body yet", measured in exactly
+         that state. Registering the timer earlier is strictly better for what
+         it does. -->
+    <script src="js/boot-watchdog.js"></script>
+
+    <!-- A camera AR demo tab never shows the student app. camera-demo.html
+         makes its tab a demonstration tab with both flags below; the demo sets
+         up no team, class or consent, and in the user test of 2 December 2026
+         "← Back" from a station opened there showed the research consent
+         form. The scene viewer now leads such a tab back to the demo page
+         (CameraARConfig.demoReturn); any other way here leads there too,
+         before the form can paint. A student's tab never carries both flags,
+         so the student app is unchanged. -->
+    <script>
+        (function () {
+            try {
+                var ss = window.sessionStorage;
+                if (ss.getItem('marsvet-demo-mode') === '1' && ss.getItem('marsvet-camera-demo') === '1') {
+                    document.documentElement.style.visibility = 'hidden';
+                    window.location.replace('camera-demo.html');
+                }
+            } catch (e) { /* storage blocked: not a demo tab */ }
+        }());
+    </script>
+
+    <!-- Decide the first screen BEFORE the first paint.
+         #consent-screen ships as `class="screen active"` at the top of <body>,
+         so the browser can paint a research consent form as soon as it parses
+         it. Everything that swaps it away — app.js checkConsentOnLoad(), and
+         the login gate's own advancePastConsentIfDecided() — lives more than a
+         thousand lines further down the document, so all of it races first
+         paint and can lose. For a student coming back from the AR view
+         (scene-viewer.html -> index.html) that is several times a lesson, and
+         re-showing a settled consent decision makes it look unsettled.
+
+         Two earlier fixes attacked the race by hiding and revealing at the gate.
+         That narrowed the window but could not close it: any fix that runs
+         after the element is parsed is still a race. The script below runs in <head>,
+         before #consent-screen exists, so there is no window at all.
+
+         Only the INITIAL markup-active state is suppressed. withdrawConsent()
+         (app.js) re-shows the screen deliberately and clears the <html> class, so
+         re-consent still works; app.js remains authoritative for the decision
+         itself — the script only stops the wrong screen being painted first. -->
+    <script>
+        // The ONE place index.html reads the consent record. The login gate
+        // further down delegates here rather than keeping its own copy.
+        window.MARSVET_hasDecidedConsent = function () {
+            try {
+                return !!(localStorage.getItem('marsvet_research_consent')
+                    || localStorage.getItem('marsvet_guest_mode'));
+            } catch (e) { return false; }   // storage blocked — show the form
+        };
+        (function () {
+            try {
+                if (window.MARSVET_hasDecidedConsent()) {
+                    document.documentElement.classList.add('consent-already-given');
+                }
+            } catch (e) { /* fall through and show it */ }
+        }());
+    </script>
+    <style>
+        /* Scoped to the consent screen alone: the landing screen and every
+           other .screen keep their normal behaviour. */
+        html.consent-already-given #consent-screen { display: none !important; }
+    </style>
+    <!-- The «ΕΛ | EN» language switch (lang-switch.css draws it). -->
+    <script src="js/lang-switch.js"></script>
+</head>
+<body>
+    <!-- Skip link for keyboard / screen-reader users -->
+    <a href="#app" class="sr-only" style="position:absolute;left:-9999px;top:auto;"
+       onfocus="this.style.cssText='position:fixed;left:10px;top:10px;z-index:10000;background:#fff;color: #121A24;padding:8px 14px;border:2px solid #121A24;border-radius:6px;font-weight:600;'"
+       onblur="this.style.cssText='position:absolute;left:-9999px;top:auto;'" data-i18n="a11y.skipToMain">Skip to main content</a>
+
+    <div id="app" role="main">
+        <!-- Research Consent Screen -->
+        <div id="consent-screen" class="screen active">
+            <div class="consent-container">
+                <!-- Language toggle in the corner of the consent screen so
+                     the student can flip to Greek BEFORE reading the
+                     legal text. _relocateChromeIntoScreen in app.js
+                     injects the actual toggle button into the slot below. -->
+                <div class="lang-toggle-slot" style="position: absolute; top: 12px; right: 16px;"></div>
+                <div class="consent-header">
+                    <div class="consent-icon"><span class="micon micon-clipboard-list" aria-hidden="true"></span></div>
+                    <h1 data-i18n="consent.heading">Research Study Consent</h1>
+                    <p class="consent-subtitle" data-i18n="consent.subtitle">MARS-VET Learning Analytics Study</p>
+                </div>
+
+                <div class="consent-body">
+                    <div class="consent-section">
+                        <h3 data-i18n="consent.about.heading">About the Study</h3>
+                        <p data-i18n="consent.about.body">You are invited to participate in a research study examining collaborative learning in vocational education using mobile augmented reality technology.</p>
+                    </div>
+
+                    <div class="consent-section">
+                        <h3 data-i18n="consent.data.heading">What Data We Collect</h3>
+                        <ul class="consent-list">
+                            <li data-i18n-html="consent.data.interaction"><strong>Interaction data:</strong> Button clicks, time spent on tasks, navigation patterns</li>
+                            <li data-i18n-html="consent.data.writing"><strong>Writing samples:</strong> Your written responses during activities</li>
+                            <li data-i18n-html="consent.data.collaboration"><strong>Collaboration metrics:</strong> Information sharing, turn-taking patterns</li>
+                            <li data-i18n-html="consent.data.progress"><strong>Learning progress:</strong> Scenario completion, vocabulary usage</li>
+                        </ul>
+                    </div>
+
+                    <div class="consent-section">
+                        <h3 data-i18n="consent.use.heading">How Data Is Used</h3>
+                        <ul class="consent-list">
+                            <li data-i18n="consent.use.improve">To improve the learning experience</li>
+                            <li data-i18n="consent.use.research">For academic research on collaborative learning</li>
+                            <li data-i18n="consent.use.anonymized">Data is anonymized before analysis</li>
+                            <li data-i18n="consent.use.publish">Results may be published in academic papers</li>
+                        </ul>
+                    </div>
+
+                    <div class="consent-section">
+                        <h3 data-i18n="consent.rights.heading">Your Rights</h3>
+                        <ul class="consent-list">
+                            <li data-i18n="consent.rights.voluntary">Participation is voluntary</li>
+                            <li data-i18n="consent.rights.withdraw">You can withdraw at any time without penalty</li>
+                            <li data-i18n="consent.rights.delete">You can request deletion of your data</li>
+                            <li data-i18n="consent.rights.grades">Your grades are not affected by participation</li>
+                        </ul>
+                    </div>
+
+                    <div class="consent-options">
+                        <label class="consent-checkbox">
+                            <input type="checkbox" id="consent-data-collection">
+                            <span class="checkmark"></span>
+                            <span data-i18n="consent.checkbox.data">I consent to data collection for research purposes</span>
+                        </label>
+                        <label class="consent-checkbox">
+                            <input type="checkbox" id="consent-anonymized-publication">
+                            <span class="checkmark"></span>
+                            <span data-i18n="consent.checkbox.publication">I consent to anonymized data being used in publications</span>
+                        </label>
+                        <label class="consent-checkbox optional">
+                            <input type="checkbox" id="consent-audio-recording">
+                            <span class="checkmark"></span>
+                            <span data-i18n-html="consent.checkbox.audio">I consent to audio recording during activities <em>(optional)</em></span>
+                        </label>
+                    </div>
+
+                    <div class="consent-contact">
+                        <p data-i18n-html="consent.contact"><strong>Questions?</strong> Contact the research team at your institution.</p>
+                    </div>
+                </div>
+
+                <div class="consent-actions">
+                    <button id="consent-decline-btn" class="consent-btn decline" onclick="declineConsent()"
+                            data-i18n="consent.btn.decline">
+                        Continue as Guest
+                    </button>
+                    <button id="consent-accept-btn" class="consent-btn accept" onclick="acceptConsent()" disabled
+                            data-i18n="consent.btn.accept">
+                        I Agree & Continue
+                    </button>
+                </div>
+
+                <div class="consent-footer">
+                    <p data-i18n="consent.footer">By clicking "I Agree & Continue", you confirm that you have read and understood the information above and voluntarily agree to participate.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Landing Screen -->
+        <div id="landing-screen" class="screen">
+            <!-- Profile / log out — the student is already logged in on the
+                 landing screen, so give them the same Me panel (name + log out) the
+                 in-scenario screens have, to take control of the browser's
+                 auto-login. Fixed inside the screen, so it only shows here. -->
+            <button id="landing-me-btn" class="secondary-btn" onclick="openMePanel()" aria-label="Your profile" data-i18n-aria-label="a11y.profile" title="Your profile" data-i18n-title="a11y.profile">
+                <span class="micon micon-user-round" aria-hidden="true"></span>
+            </button>
+            <div class="landing-content">
+                <div class="logo-container">
+                    <h1 aria-label="MARS-VET" style="margin:0 0 6px">
+                        <svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" style="width:300px;max-width:100%;height:auto;display:block;margin:0 auto">
+                            <!-- AR viewfinder brackets: the scanning reticle is the brand mark -->
+                            <path d="M10 30 V12 H30" fill="none" stroke="#0D5DC1" stroke-width="5"/>
+                            <path d="M290 12 H310 V30" fill="none" stroke="#0D5DC1" stroke-width="5"/>
+                            <path d="M310 66 V84 H290" fill="none" stroke="#0D5DC1" stroke-width="5"/>
+                            <path d="M30 84 H10 V66" fill="none" stroke="#0D5DC1" stroke-width="5"/>
+                            <text x="160" y="62" font-family="Commissioner, sans-serif" font-size="42" font-weight="800" letter-spacing="1" fill="#121A24" text-anchor="middle">MARS<tspan fill="#0D5DC1">–VET</tspan></text>
+                        </svg>
+                    </h1>
+                </div>
+
+                <div class="team-setup">
+                    <h2 data-i18n="onboard.teamSetup">Team Setup</h2>
+
+                    <!-- Wrapper exists so the quick tour's "subject and role"
+                         step can spotlight both fields as one block
+                         (tour-steps.js targets .subject-role-group). -->
+                    <div class="subject-role-group">
+                    <div class="specialization-selection">
+                        <label for="specialization-select" data-i18n="onboard.subject.label">Select Your Subject:</label>
+                        <!-- Options are registry-driven: app.js populateSubjectPicker()
+                             renders the two built-ins immediately (offline-safe) and
+                             overlays teacher-created subjects from Firestore. -->
+                        <select id="specialization-select">
+                            <option value="" data-i18n="onboard.subject.placeholder">-- Choose Subject --</option>
+                            <option value="hvac-refrigeration" data-i18n="onboard.subject.hvac">HVAC & Refrigeration</option>
+                            <option value="tourism" data-i18n="onboard.subject.tourism">Tourism & Hospitality</option>
+                        </select>
+                    </div>
+
+                    <div class="role-selection">
+                        <label for="role-select" data-i18n="onboard.role.label">Select Your Role:</label>
+                        <select id="role-select">
+                            <option value="" data-i18n="onboard.role.placeholder">-- Choose Role --</option>
+                            <option value="navigator" data-i18n="onboard.role.navigator">Navigator - Guides the team through locations</option>
+                            <option value="narrator" data-i18n="onboard.role.narrator">Narrator - Reads content aloud to team</option>
+                            <option value="recorder" data-i18n="onboard.role.recorder">Recorder - Documents team responses</option>
+                            <option value="critic" data-i18n="onboard.role.critic">Critic - Questions and improves ideas</option>
+                        </select>
+                        <!-- Roles rotate weekly (teams stay fixed): options a
+                             teammate holds in the current week or the student already
+                             played earlier in the cycle are greyed out — see
+                             app.js _applyRoleAvailability / js/role-rotation.js. -->
+                        <p class="role-hint" data-i18n="onboard.role.rotationHint">Roles rotate weekly: each week pick a role you have not tried until you have done them all.</p>
+                    </div>
+                    </div><!-- /.subject-role-group -->
+
+                    <!-- Student-first model: the teacher places students into teams
+                         (hub → Manage teams → "Logged-in students"), so a logged-in
+                         student joins AUTOMATICALLY once assigned — no code to type.
+                         The manual team-code box was removed: students can't be
+                         allowed to read teams by code without exposing every team's
+                         roster (firestore.rules now scopes team reads to the
+                         student's own rostered teams). team-code-error is kept (the
+                         auto-placement flow surfaces join errors through it). -->
+                    <div class="team-input" id="team-entry-block">
+                        <div id="team-assign-info" style="background: #EFF7F1; border: 1px solid #11657D; border-radius: 8px; padding: 12px 14px;">
+                            <p style="margin: 0; font-weight: 600; color: #1B5E3C;" data-i18n="onboard.assign.title">Your teacher will add you to a team.</p>
+                        </div>
+                        <p id="team-code-error" style="color: #B3261E; font-size: 0.85em; margin-top: 8px; display: none;"></p>
+                    </div>
+
+                    <!-- Team info shown after code verification -->
+                    <div id="team-info-panel" style="display: none; background: #EFF7F1; border: 1px solid #11657D; border-radius: 8px; padding: 15px; margin-top: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <span style="font-weight: 600; color: #1B5E3C;" id="verified-team-name">Team Phoenix</span>
+                            <span style="background: #11657D; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8em;" data-i18n="onboard.teamVerified">Verified</span>
+                        </div>
+                        <p id="team-members-info" style="font-size: 0.9em; color: #3E4A57; margin-bottom: 10px;">Members: 2/4</p>
+
+                        <!-- Team size selector (only shown for captain/first member) -->
+                        <div id="team-size-selector" style="display: none; margin-top: 15px; padding-top: 15px; border-top: 1px solid #C9E7D2;">
+                            <label style="display: block; margin-bottom: 10px; font-weight: 500; color: #1B5E3C;" data-i18n="onboard.captainSelectSize">
+                                You are the team captain! Select team size:
+                            </label>
+                            <div id="size-options" style="display: flex; flex-direction: column; gap: 8px;">
+                                <!-- Size options populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="start-btn" class="primary-btn" disabled data-i18n="onboard.startBtn">
+                    Start
+                </button>
+
+
+                <!-- Consent Management -->
+                <div id="consent-management" style="margin-top: 15px; text-align: center; padding-top: 10px; border-top: 1px solid #D0D7DE;">
+                    <p id="consent-status-text" style="color: #3E4A57; font-size: 0.8rem; margin-bottom: 8px;"></p>
+                    <button id="revoke-consent-btn" style="display: none; background: none; border: 1px solid #B3261E; color: #B3261E; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;"
+                            onclick="handleRevokeConsent()" data-i18n="consent.withdraw">
+                        Withdraw Consent
+                    </button>
+                    <button id="grant-consent-btn" style="display: none; background: none; border: 1px solid #11657D; color: #11657D; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;"
+                            onclick="handleGrantConsent()" data-i18n="consent.give">
+                        Give Consent
+                    </button>
+                    <!-- replay the first-time tour. Style matches
+                         the surrounding ghost buttons (transparent bg, 1px
+                         border, 0.8rem). i18n via data-i18n; click is wired
+                         in app.js#replayTour to call MarsTour.reset() then
+                         MarsTour.start(). -->
+                    <button id="replay-tour-btn"
+                            data-i18n="tour.replay"
+                            style="margin-left: 8px; background: none; border: 1px solid #121A24; color: #121A24; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;"
+                            onclick="replayTour()">
+                        Show tutorial again
+                    </button>
+                </div>
+
+                <!-- Accessibility Settings: Font-Size Control -->
+                <aside id="a11y-settings" class="a11y-font-size-control"
+                       role="complementary" aria-labelledby="a11y-settings-heading">
+                    <span id="a11y-settings-heading" class="a11y-label" data-i18n="a11y.textSize">Text size</span>
+                    <div class="a11y-buttons" role="group" aria-label="Text size options" data-i18n-aria-label="a11y.textSizeOptions">
+                        <button type="button" class="a11y-font-size-btn"
+                                data-font-scale="1"
+                                aria-pressed="true"
+                                aria-label="Normal text size (100%)" data-i18n-aria-label="a11y.sizeNormal"
+                                onclick="setFontScale('1')">A</button>
+                        <button type="button" class="a11y-font-size-btn"
+                                data-font-scale="1.25"
+                                aria-pressed="false"
+                                aria-label="Large text size (125%)" data-i18n-aria-label="a11y.sizeLarge"
+                                onclick="setFontScale('1.25')"
+                                style="font-size: 1.15em;">A</button>
+                        <button type="button" class="a11y-font-size-btn"
+                                data-font-scale="1.5"
+                                aria-pressed="false"
+                                aria-label="Extra large text size (150%)" data-i18n-aria-label="a11y.sizeXL"
+                                onclick="setFontScale('1.5')"
+                                style="font-size: 1.35em;">A</button>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- Waiting Room — students land here after team + role setup and wait
+             until the teacher starts the live session, then they are dropped
+             into the teacher's scenario together on one shared class clock. -->
+        <div id="waiting-room-screen" class="screen">
+            <div style="min-height: 68vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 18px;">
+                <div id="waiting-room-spinner" aria-hidden="true" style="width: 54px; height: 54px; border: 4px solid rgba(128,128,128,.22); border-top-color: #A05F12; border-radius: 50%; animation: wr-spin 1s linear infinite;"></div>
+                <h2 id="waiting-room-title" style="margin: 0; font-size: 1.5rem;">Waiting for your teacher…</h2>
+                <p id="waiting-room-sub" style="margin: 0; max-width: 30rem; color: #5c647a; line-height: 1.5;">The activity starts the moment your teacher presses Start.</p>
+                <div id="waiting-room-team" style="margin-top: 8px; font-weight: 600; font-family: 'JetBrains Mono', monospace; letter-spacing: .02em;"></div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px;">
+                    <!-- Training escape hatch: registered students are gated here
+                         until the teacher goes live, but the Week 0 practice
+                         mission is always fair game. Hidden until _renderWaitingRoom
+                         confirms a practice scenario is loadable; a teacher going
+                         live still pulls the student into the live scenario. -->
+                    <!-- Escape hatch. A student who was working in a scenario and
+                         pressed "back to scenarios" is sent here by the live-session
+                         gate, and every other waiting-room control leads AWAY from
+                         what they were doing — so the only way back was pressing the
+                         browser's Back button repeatedly. Shown by _renderWaitingRoom
+                         only when the device actually has a scenario in progress. -->
+                    <button type="button" id="waiting-room-resume" class="primary-btn" style="display: none;" onclick="window.app && window.app._resumeScenarioFromWaitingRoom()">Back to your scenario</button>
+                    <button type="button" id="waiting-room-training" class="primary-btn" style="display: none;" onclick="window.app && window.app._startTrainingFromWaitingRoom()">Try the training mission</button>
+                    <button type="button" id="waiting-room-standings" class="secondary-btn" onclick="window.open('student-progress.html?focus=leaderboard','_blank')">View leaderboard</button>
+                    <button type="button" id="waiting-room-changerole" class="secondary-btn" onclick="window.app && window.app._leaveWaitingToChangeRole()">Change role</button>
+                </div>
+                <!-- Live-session diagnostic: shows exactly what the student app is
+                     looking for and what it found, so a "still waiting" report can
+                     be screenshotted instead of needing the console. -->
+                <div id="waiting-room-diag" style="margin-top: 14px; font-family: 'JetBrains Mono', monospace; font-size: max(0.75rem, 0.72rem); color: #57626E; max-width: 34rem; word-break: break-word;"></div>
+            </div>
+        </div>
+        <style>
+            @keyframes wr-spin { to { transform: rotate(360deg); } }
+            @media (prefers-reduced-motion: reduce) { #waiting-room-spinner { animation: none; } }
+        </style>
+
+        <!-- Scenario Selection Screen -->
+        <div id="scenario-screen" class="screen">
+            <div class="header" role="banner" style="flex-wrap: wrap;">
+                <!-- Labelled with its destination: a bare "← Back" here reads
+                     like a logout (the landing screen looks like a login page
+                     to students mid-session, see issue with back-navigation
+                     from a running scenario). -->
+                <button class="back-btn" onclick="showScreen('landing-screen')" data-i18n-aria-label="scenarios.backToSetup.aria" aria-label="Back to team setup">
+                    <span aria-hidden="true">←</span> <span data-i18n="scenarios.backToSetup">Team Setup</span>
+                </button>
+                <h2 data-i18n="scenarios.title">Select Scenario</h2>
+                <div style="margin-left: auto; display: flex; gap: 12px; align-items: center;">
+                    <!-- The separate trophy button was removed: the leaderboard
+                         lives as a tab INSIDE the progress page, so a second
+                         entry point one icon away was redundant. -->
+                    <button id="progress-btn" class="secondary-btn" onclick="window.location.href='student-progress.html'" aria-label="Progress and leaderboard" data-i18n-aria-label="scenarios.progress.aria" title="Progress &amp; leaderboard" data-i18n-title="scenarios.progress.aria" style="padding-left:11px; padding-right:11px;"><span class="micon micon-chart-column" aria-hidden="true"></span></button>
+                    <button id="me-btn" class="secondary-btn" onclick="openMePanel()" aria-label="Your profile" data-i18n-aria-label="a11y.profile" title="Your profile" data-i18n-title="a11y.profile" style="padding-left:11px; padding-right:11px;"><span class="micon micon-user-round" aria-hidden="true"></span></button>
+                </div>
+            </div>
+            <div class="week-info" id="week-info">
+                <span class="t-eyebrow"><span class="micon micon-calendar" aria-hidden="true"></span> <span data-i18n="scenarios.currentWeek">Current Week:</span> <strong id="current-week-display">1</strong></span>
+                <span class="week-note" id="week-note" data-i18n="scenarios.weekNote">(Scenarios for future weeks are locked)</span>
+                <span id="sandbox-badge" style="display: none; margin-left: auto; font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #11657D; border: 1px solid #11657D; border-radius: 3px; padding: 2px 9px;">Testing sandbox</span>
+            </div>
+            <div id="scenario-list" class="scenario-list">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Student "Me" panel: a lightweight profile (team, role, progress) for
+             the anonymous research flow — opened from the scenario-screen header.
+             Self-contained (reads window.app + localStorage); bilingual via its
+             own t() so it doesn't depend on i18n dictionary keys. -->
+        <div id="me-panel" role="dialog" aria-modal="true" aria-labelledby="me-title"
+             style="display:none; position:fixed; inset:0; z-index:1000; background:rgba(15,20,33,0.55); align-items:center; justify-content:center; padding:20px;">
+            <div style="background:#fff; border-radius:14px; max-width:380px; width:100%; box-shadow:0 18px 50px rgba(0,0,0,0.35); overflow:hidden;">
+                <div style="display:flex; align-items:center; gap:10px; padding:15px 18px; background:#11657D; color:#fff;">
+                    <span class="micon micon-user-round" aria-hidden="true" style="font-size:20px;"></span>
+                    <span id="me-title" style="font-weight:700; font-size:1.05rem;">Your profile</span>
+                    <button onclick="closeMePanel()" aria-label="Close" data-i18n-aria-label="vocab.close"
+                            style="margin-left:auto; background:rgba(255,255,255,0.18); border:none; color:#fff; width:30px; height:30px; border-radius:50%; font-size:18px; line-height:1; cursor:pointer;">&times;</button>
+                </div>
+                <div id="me-body" style="padding:18px;"></div>
+            </div>
+        </div>
+        <script>
+        (function () {
+            function lang() {
+                if (window.app && window.app.currentLanguage) return window.app.currentLanguage;
+                try { return localStorage.getItem('marsvet_language') || 'en'; } catch (_) { return 'en'; }
+            }
+            function t(en, el) { return lang() === 'el' ? el : en; }
+            function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+            function row(label, value, sub) {
+                return '<div style="margin-bottom:14px;">'
+                    + '<div style="font-size:max(0.75rem, 0.72rem); letter-spacing:0.06em; text-transform:uppercase; color:#11657D; font-weight:700; margin-bottom:3px;">' + esc(label) + '</div>'
+                    + '<div style="font-size:1.05rem; color:#1F2A37; font-weight:600;">' + esc(value) + '</div>'
+                    + (sub ? '<div style="font-size:0.82rem; color:#5C6672; margin-top:2px;">' + esc(sub) + '</div>' : '')
+                    + '</div>';
+            }
+            function applyMeLang() {
+                var lbl = document.getElementById('me-btn-label'); if (lbl) lbl.textContent = t('Me', 'Εγώ');
+                var ti = document.getElementById('me-title'); if (ti) ti.textContent = t('Your profile', 'Το προφίλ σου');
+            }
+            window.logoutStudent = function () {
+                var go = function () {
+                    try { sessionStorage.removeItem('marsvet-entered'); } catch (_) {}
+                    // Shared classroom device: drop the departing student's team, S###
+                    // pseudonym, completed weeks and drafts so the next student
+                    // to sign in here does not inherit them.
+                    try { if (window.MARSVET_clearStudentState) window.MARSVET_clearStudentState(); } catch (_) {}
+                    window.location.replace('student-login.html');
+                };
+                // Clear Firestore's IndexedDB cache too. On a shared
+                // classroom tablet the team drafts and session docs otherwise
+                // outlive the student who typed them. `go` navigates away, so
+                // the clear must finish first — it terminates Firestore, and
+                // nothing may use it afterwards.
+                var goCleared = function () {
+                    var clear = (window.MARSVET_clearFirestoreCache
+                        ? window.MARSVET_clearFirestoreCache() : Promise.resolve());
+                    Promise.resolve(clear).catch(function () {}).then(go);
+                };
+                try {
+                    if (window.firebase && firebase.auth && firebase.auth().currentUser) {
+                        firebase.auth().signOut().then(goCleared).catch(goCleared);
+                    } else { goCleared(); }
+                } catch (_) { goCleared(); }
+            };
+            window.renderMePanel = function () {
+                var app = window.app || {};
+                var team = {}; try { team = JSON.parse(localStorage.getItem('marsvet-team') || '{}'); } catch (_) {}
+                // Logged-in identity (real account name/email when present).
+                var fbUser = null; try { fbUser = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null; } catch (_) {}
+                var studentName = (fbUser && (fbUser.displayName || fbUser.email))
+                    || localStorage.getItem('marsvet-student-name') || '';
+                var studentEmail = (fbUser && fbUser.email) || '';
+                var teamName = app.teamName || team.teamName || t('Not set', 'Δεν ορίστηκε');
+                var teamCode = app.teamCode || team.teamCode || '';
+                var role = app.currentRole || team.role || '';
+                var roleMap = { navigator: t('Navigator', 'Πλοηγός'), narrator: t('Narrator', 'Αφηγητής'), recorder: t('Recorder', 'Καταγραφέας'), critic: t('Critic', 'Κριτικός') };
+                var roleLabel = roleMap[role] || (role ? role.charAt(0).toUpperCase() + role.slice(1) : t('Not set', 'Δεν ορίστηκε'));
+                var done = []; try { done = JSON.parse(localStorage.getItem('marsvet-completed-scenarios') || '[]'); } catch (_) {}
+                var week = (app && typeof app.getCurrentWeek === 'function') ? app.getCurrentWeek() : null;
+                var weekStr = (week != null && week < 900) ? (t('Week ', 'Εβδομάδα ') + week) : t('Testing sandbox', 'Δοκιμαστικό περιβάλλον');
+                var progress = done.length + ' ' + t('scenarios completed', 'σενάρια ολοκληρωμένα');
+                applyMeLang();
+                var body = document.getElementById('me-body');
+                if (body) body.innerHTML =
+                      (studentName ? row(t('Name', 'Όνομα'), studentName, (studentEmail && studentEmail !== studentName) ? studentEmail : '') : '')
+                    + row(t('Team', 'Ομάδα'), teamName, (teamCode && teamName.indexOf(teamCode) === -1) ? teamCode : '')
+                    + row(t('Your role', 'Ο ρόλος σου'), roleLabel)
+                    + row(t('Progress', 'Πρόοδος'), progress, weekStr)
+                    // Direct link to the full progress & standings page. Lived
+                    // only behind the lobby's "View standings" button before, so
+                    // students browsing courses couldn't find it — surface it in
+                    // the profile menu where they look for "my stuff".
+                    + '<a href="student-progress.html" style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:4px; padding:12px 16px; background:#11657D; color:#fff; border-radius:10px; text-decoration:none; font-weight:700; font-size:0.95rem;">'
+                    + '<span class="micon micon-chart-column" aria-hidden="true"></span>'
+                    + esc(t('View full progress & leaderboard', 'Πλήρης πρόοδος & κατάταξη'))
+                    + '</a>'
+                    // Log out — lets a bugged / auto-signed-in browser be reset to
+                    // the student login screen (Firebase sign-out + clear the
+                    // session gate, then redirect).
+                    + '<button type="button" onclick="window.logoutStudent && window.logoutStudent()" style="display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:10px; padding:11px 16px; background:#fff; color:#B3261E; border:1.5px solid #E2C3C1; border-radius:10px; font-weight:700; font-size:0.92rem; cursor:pointer;">'
+                    + '<span class="micon micon-log-out" aria-hidden="true"></span>'
+                    + esc(t('Log out', 'Αποσύνδεση'))
+                    + '</button>';
+            };
+            // The markup has said role="dialog" aria-modal="true" since it
+            // was written, but the JavaScript never delivered any of it: open
+            // left focus on the button behind the overlay, Tab walked out into
+            // the scenario list that aria-modal declares inert, and close
+            // dropped the student's place entirely.
+            //
+            // Note the panel has THREE close paths (the X button, the backdrop click
+            // and the Escape handler below) and each used to set display
+            // directly. Restoring focus in only one of them would fix the X and
+            // leave Escape — the fastest way out, and the one a keyboard user
+            // reaches for — still losing focus. They all route through
+            // closeMePanel() now, which is the only reason one restore works.
+            var meReturnTo = null;
+
+            function meFocusables() {
+                var p = document.getElementById('me-panel');
+                if (!p) return [];
+                return Array.prototype.slice.call(p.querySelectorAll(
+                    'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+            }
+
+            window.openMePanel = function () {
+                var p = document.getElementById('me-panel');
+                if (!p) return;
+                window.renderMePanel();
+                p.style.display = 'flex';
+                // Whichever button opened it — there are two, in the landing
+                // header and the scenario header.
+                meReturnTo = (document.activeElement && document.activeElement !== document.body)
+                    ? document.activeElement : null;
+                var f = meFocusables();
+                if (f.length) { f[0].focus(); }
+                else { p.setAttribute('tabindex', '-1'); p.focus(); }
+            };
+
+            window.closeMePanel = function () {
+                var p = document.getElementById('me-panel');
+                if (!p || p.style.display === 'none') return;
+                p.style.display = 'none';
+                // Only if focus is still inside the panel that just closed —
+                // never drag it back from somewhere the student has moved on to.
+                if (meReturnTo && meReturnTo.focus &&
+                    (!document.activeElement || document.activeElement === document.body ||
+                     p.contains(document.activeElement))) {
+                    meReturnTo.focus();
+                }
+                meReturnTo = null;
+            };
+
+            document.addEventListener('click', function (e) { var p = document.getElementById('me-panel'); if (p && e.target === p) window.closeMePanel(); });
+
+            // Keep Tab inside the dialog. Without the trap, Tab walks straight into
+            // the scenario list behind the overlay.
+            document.addEventListener('keydown', function (e) {
+                if (e.key !== 'Tab') return;
+                var p = document.getElementById('me-panel');
+                if (!p || p.style.display === 'none') return;
+                var f = meFocusables();
+                if (!f.length) { e.preventDefault(); return; }
+                var first = f[0], last = f[f.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+                else if (!p.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+            }, true);
+            // Through closeMePanel(), not a bare display flip, so Escape
+            // restores focus like the other two exits.
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var p = document.getElementById('me-panel'); if (p && p.style.display !== 'none') window.closeMePanel(); } });
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(applyMeLang, 300); });
+            else setTimeout(applyMeLang, 300);
+        })();
+        </script>
+
+        <!-- AR Experience Screen -->
+        <div id="ar-screen" class="screen">
+            <div class="ar-header" role="banner">
+                <!-- Exit point of the in-scenario flow: writing-screen and the
+                     AR camera both route back here, and the exit button returns to
+                     the scenario list — without it students had no way out of an
+                     active scenario short of reloading the app. -->
+                <!-- W — through the guarded exit, not a bare showScreen: a student
+                     with no live session must land back in the waiting room, not on
+                     a picker full of scenarios the teacher has not unlocked. -->
+                <button id="exit-to-scenarios-btn" class="back-btn" onclick="window.app ? window.app._exitToScenarios() : showScreen('scenario-screen')">
+                    <span aria-hidden="true">←</span> <span data-i18n="ar.exitToScenarios">Scenarios</span>
+                </button>
+                <div class="location-info">
+                    <span id="location-badge" class="location-badge t-eyebrow">Station 1/3</span>
+                    <h3 id="location-name">Loading...</h3>
+                </div>
+                <div class="header-center session-timer-slot"></div>
+                <div class="header-actions">
+                    <div class="lang-toggle-slot"></div>
+                </div>
+            </div>
+
+            <div id="ar-content" class="ar-content">
+                <!-- scene illustration host. Populated by
+                     app.js#renderCurrentLocation via ARHotspots.renderSceneIllustration,
+                     which loads /assets/scenes-spec.json and builds a
+                     .scene-frame with an 800x500 SVG + 4 numbered .scene-hotspot
+                     dots overlaid at the spec coordinates. Empty if the location's
+                     (specialisation, week) doesn't map to a shipped scene. -->
+                <div id="scene-illustration-host" class="scene-illustration-host"></div>
+
+                <!-- Scenario Panel -->
+                <div id="scenario-panel" class="content-panel scenario-panel">
+                    <div class="panel-header">
+                        <span class="panel-icon"><span class="micon micon-clapperboard" aria-hidden="true"></span></span>
+                        <span data-i18n="ar.panel.scenario">Your Scenario</span>
+                    </div>
+                    <div id="scenario-text" class="panel-body t-quote"></div>
+                </div>
+
+                <!-- Key Information Panel (shown to students before AR) -->
+                <div id="key-info-panel" class="content-panel key-info-panel">
+                    <div class="panel-header">
+                        <span class="panel-icon"><span class="micon micon-clipboard-list" aria-hidden="true"></span></span>
+                        <span data-i18n="ar.panel.keyInfo">Key Information</span>
+                    </div>
+                    <div id="key-info-content" class="panel-body">
+                        <p class="key-info-intro" data-i18n="ar.panel.keyInfoIntro">Review the information below before entering AR view:</p>
+                        <div id="key-info-list"></div>
+                    </div>
+                </div>
+
+                <!-- Info Overlay (AR Content - what you'll observe) -->
+                <div id="info-overlay" class="content-panel info-overlay">
+                    <div class="panel-header">
+                        <span class="panel-icon"><span class="micon micon-eye" aria-hidden="true"></span></span>
+                        <span data-i18n="ar.panel.observe">What to Observe</span>
+                    </div>
+                    <div id="info-content" class="panel-body"></div>
+                </div>
+
+                <!-- Vocabulary Panel -->
+                <!-- A section the student can fold (renderCurrentLocation sets
+                     it open in class, folded in the demo). A native
+                     <details>: no script, and nothing logged on a toggle. -->
+                <details id="vocab-panel" class="content-panel vocab-panel" open>
+                    <summary class="panel-header">
+                        <span class="panel-icon"><span class="micon micon-book-open-text" aria-hidden="true"></span></span>
+                        <span data-i18n="ar.panel.vocabulary">Vocabulary</span>
+                        <span id="vocab-count" class="vocab-count"></span>
+                        <span class="expand-icon" aria-hidden="true">▾</span>
+                    </summary>
+                    <div id="vocab-content" class="panel-body"></div>
+                </details>
+            </div>
+
+            <!-- Role-specific Actions (content populated by JavaScript) -->
+            <div id="role-actions" class="role-actions">
+                <div id="navigator-actions" class="role-action-group hidden"></div>
+                <div id="narrator-actions" class="role-action-group hidden"></div>
+                <div id="recorder-actions" class="role-action-group hidden"></div>
+                <div id="critic-actions" class="role-action-group hidden"></div>
+            </div>
+
+            <!-- Station progress dots (Duolingo-style): one pill per
+                 location, the current one stretched, finished ones filled. -->
+            <div id="location-dots" class="location-dots" aria-hidden="true"></div>
+
+            <!-- Navigation -->
+            <nav class="ar-navigation" role="navigation" aria-label="Location navigation" data-i18n-aria-label="ar.nav.region">
+                <button id="prev-location-btn" class="nav-btn" disabled aria-label="Previous location" data-i18n-aria-label="a11y.prevLocation" data-i18n="ar.nav.previous">← Previous</button>
+                <button id="ar-camera-btn" class="nav-btn ar-view-btn" onclick="openARCameraView()" aria-label="Open AR View" data-i18n-aria-label="a11y.arView"><span class="micon micon-camera" aria-hidden="true"></span> <span data-i18n="ar.nav.arView">AR View</span></button>
+                <button id="writing-task-btn" class="nav-btn primary" aria-label="Open writing task" data-i18n-aria-label="a11y.writingTask"><span class="micon micon-square-pen" aria-hidden="true"></span> <span data-i18n="ar.nav.writingTask">Writing Task</span></button>
+                <button id="next-location-btn" class="nav-btn" aria-label="Next location" data-i18n-aria-label="a11y.nextLocation" data-i18n="ar.nav.next">Next →</button>
+            </nav>
+            <!-- Why "Next" is greyed out. It is disabled until the location's
+                 writing task has a saved response, which is deliberate — but a
+                 disabled button with no reason beside it is indistinguishable
+                 from a broken one, and on a phone there is no hover to reveal a
+                 title. Filled in by updateNavigationHint(); empty (and taking no
+                 space) whenever Next is available or the only block is being
+                 on the last location. -->
+            <p id="next-blocked-hint" role="status" style="display: none; margin: 8px 16px 0; font-size: 0.85rem; color: #5B6573; text-align: center;"></p>
+        </div>
+
+        <!-- LEGACY / UNREACHABLE — in-page camera view from the retired
+             live-camera AR mode. Nothing calls showScreen('ar-camera-screen');
+             both AR openers navigate to scene-viewer.html. Retained hidden as
+             a placeholder for a future camera surface. -->
+        <div id="ar-camera-screen" class="screen">
+            <div class="ar-camera-container">
+                <!-- Live Camera Feed -->
+                <video id="ar-camera-feed" autoplay playsinline></video>
+
+                <!-- AR Overlay Content (on top of camera) -->
+                <div class="ar-overlay-container">
+                    <!-- Story Guide / Narrator -->
+                    <div id="story-guide" class="story-guide" role="region" aria-label="Story guide narration" data-i18n-aria-label="ar.storyGuide.region">
+                        <div class="guide-avatar" aria-hidden="true"><span class="micon micon-graduation-cap" aria-hidden="true"></span></div>
+                        <div class="guide-bubble">
+                            <p id="guide-text" data-i18n="arcam.guideDefault">Explore the scene to see augmented information...</p>
+                        </div>
+                    </div>
+
+                    <!-- AR Info Cards (positioned overlays) -->
+                    <div id="ar-info-cards" class="ar-info-cards">
+                        <!-- Dynamically populated AR content cards -->
+                    </div>
+
+                    <!-- AR Hotspots / Points of Interest -->
+                    <div id="ar-hotspots" class="ar-hotspots">
+                        <!-- Interactive points on screen -->
+                    </div>
+                </div>
+
+                <!-- AR Controls -->
+                <nav class="ar-camera-controls" role="navigation" aria-label="AR view controls" data-i18n-aria-label="ar.camControls.region">
+                    <button class="ar-control-btn ar-markers-btn" onclick="launchARMarkerScanner()" aria-label="Open the AR scene" data-i18n-aria-label="ar.scanBtn">
+                        <span class="control-icon" aria-hidden="true"><span class="micon micon-target" aria-hidden="true"></span></span>
+                        <span data-i18n="arcam.markers">Scene</span>
+                    </button>
+                    <button class="ar-control-btn" onclick="toggleARInfo()" aria-label="Toggle AR information overlay" data-i18n-aria-label="ar.infoToggle">
+                        <span class="control-icon" aria-hidden="true"><span class="micon micon-info" aria-hidden="true"></span></span>
+                        <span data-i18n="arcam.info">Info</span>
+                    </button>
+                    <button class="ar-control-btn" onclick="toggleARVocab()" aria-label="Toggle AR vocabulary overlay" data-i18n-aria-label="ar.vocabToggle">
+                        <span class="control-icon" aria-hidden="true"><span class="micon micon-book-open-text" aria-hidden="true"></span></span>
+                        <span data-i18n="arcam.vocab">Vocab</span>
+                    </button>
+                    <button class="ar-control-btn close-ar" onclick="closeARCameraView()" aria-label="Close AR view" data-i18n-aria-label="ar.closeCam">
+                        <span class="control-icon" aria-hidden="true"><span class="micon micon-x" aria-hidden="true"></span></span>
+                        <span data-i18n="arcam.close">Close</span>
+                    </button>
+                </nav>
+
+                <!-- AR Vocabulary Overlay (toggled) -->
+                <div id="ar-vocab-overlay" class="ar-vocab-overlay hidden" role="region" aria-label="AR vocabulary list" data-i18n-aria-label="ar.vocabList.region">
+                    <div class="ar-vocab-header">
+                        <h4><span class="micon micon-book-open-text" aria-hidden="true"></span> <span data-i18n="arcam.keyVocabulary">Key Vocabulary</span></h4>
+                        <button onclick="toggleARVocab()" aria-label="Close vocabulary overlay" data-i18n-aria-label="ar.vocabClose"><span class="micon micon-x" aria-hidden="true"></span></button>
+                    </div>
+                    <div id="ar-vocab-list" class="ar-vocab-list">
+                        <!-- Vocabulary items -->
+                    </div>
+                </div>
+
+                <!-- AR Image Overlay (for diagrams, photos) -->
+                <div id="ar-image-overlay" class="ar-image-overlay hidden" role="region" aria-label="AR reference image" data-i18n-aria-label="ar.image.region">
+                    <img id="ar-overlay-image" src="" alt="AR reference image — caption below describes content">
+                    <div class="ar-image-caption" id="ar-image-caption"></div>
+                    <button class="close-image-btn" onclick="closeARImage()" aria-label="Close image overlay" data-i18n-aria-label="ar.imageClose"><span class="micon micon-x" aria-hidden="true"></span></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Writing Task Screen -->
+        <div id="writing-screen" class="screen">
+            <!-- header--has-lang: the writing-screen banner MOUNTS the EN/ΕΛ toggle
+                 in its own .lang-toggle-slot, so it must not also reserve the
+                 64px that .header sets aside for the toggle when that toggle
+                 is floating fixed at the viewport's top-right. Reserving space
+                 for a control that is inside you squeezes the real content
+                 into a narrower box, and on a 360px phone the toggle ended up
+                 12px past the header's own right edge. -->
+            <div class="header header--has-lang" role="banner">
+                <button class="back-btn" onclick="showScreen('ar-screen')" aria-label="Back to location screen" data-i18n-aria-label="writing.backToLocation.aria"><span aria-hidden="true">←</span> <span data-i18n="writing.backToLocation">Back to Station</span></button>
+                <h2 data-i18n="writing.title">Writing Task</h2>
+                <div class="header-center session-timer-slot"></div>
+                <div class="header-actions">
+                    <div class="lang-toggle-slot"></div>
+                </div>
+            </div>
+
+            <div class="writing-content">
+                <!--
+                    Progress strip — tells the student which writing task the screen
+                    shows out of the total for the scenario, so they don't reach
+                    the completion screen unaware that a second report exists.
+                    Populated by app.js#showWritingTask.
+                -->
+                <div id="writing-progress-strip" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: #fff; border: 1px solid #D0D7DE; border-radius: 4px; margin-bottom: 14px;">
+                    <div id="writing-progress-label" style="font-size: 0.9rem; font-weight: 600; color: #0A4596;">Report 1 of 1</div>
+                    <div id="writing-autosave-indicator" style="font-size: 0.8rem; color: #0E5468;"><span class="micon micon-check" aria-hidden="true"></span> <span data-i18n="writing.autosaving">Auto-saving as you type</span></div>
+                </div>
+
+                <div id="task-type" class="task-badge"></div>
+                <div id="task-instruction" class="task-instruction"></div>
+
+                <!-- «Γράψε στα αγγλικά»: the report is written in English, and a
+                     student who switched the app to Greek met an English form
+                     with nothing saying so (user test 2 Dec 2026, p4). Shown by
+                     app.js _applyWriteInEnglishNote only while the app is in
+                     Greek and the form is English; one language on screen. -->
+                <p id="writing-lang-note" class="writing-lang-note" lang="el" hidden></p>
+
+                <!-- Observations carried over from the AR scene's Finding Builder.
+                     Populated by app.js (renderSceneObservations) from the
+                     student's own logged findings. Read-only reference: it makes
+                     "Logged to the report" true without auto-writing the measured
+                     answer fields for the student. -->
+                <div id="scene-observations" class="scene-observations" style="display:none; background:#EFF7F1; border-left:3px solid #1B5E3C; border-radius:8px; padding:12px 14px; margin-bottom:15px;"></div>
+
+                <!-- The form comes first (user test 2 Dec 2026, p3, p4, p6): the
+                     word bank, sentence starters, worked example and hints sat
+                     above it and pushed it two screens down. They are in
+                     "Help me write" below the Submit bar. -->
+                <!-- Smart Writing Area - adapts based on scaffolding level -->
+                <div class="writing-area">
+                    <!-- Full Support: Structured fill-in-the-blank template -->
+                    <div id="structured-response" class="structured-response">
+                        <!-- Template fields populated by JavaScript based on task type -->
+                    </div>
+
+                    <!-- Some Help / Independent: Guided free-form with prompts -->
+                    <div id="guided-freeform" class="guided-freeform" style="display: none;">
+                        <!-- What to include checklist (always visible for guidance) -->
+                        <div id="writing-checklist" class="writing-checklist" style="background: #EFF7F1; padding: 12px; border-radius: 8px; margin-bottom: 15px; border-left: 3px solid #0E5468;">
+                            <div style="font-weight: 600; color: #1B5E3C; margin-bottom: 8px;"><span class="micon micon-circle-check" aria-hidden="true"></span> <span data-i18n="writing.whatToInclude">What to Include:</span></div>
+                            <div id="checklist-items"></div>
+                        </div>
+
+                        <label style="font-weight: 600; margin-bottom: 8px; display: block;" data-i18n="writing.teamResponseLabel">Team Response:</label>
+                        <textarea id="team-response" data-i18n-placeholder="writing.teamResponse.placeholder" placeholder="Work together as a team to complete the writing task. Use the checklist above to guide your response."></textarea>
+                    </div>
+                </div>
+
+                <!-- The Submit bar: at the foot of the screen while the form
+                     scrolls under it (app-styles.css), with the report's own clock ("Report
+                     time 4:58", js/writing-task-timer.js mounts it in
+                     #writing-status) and "4 of 10 blanks filled" beside the
+                     button (app.js _updateFillCount). -->
+                <div id="writing-actions" class="writing-actions">
+                    <div id="writing-status" class="writing-status">
+                        <span id="writing-fill-count" class="writing-fill-count"></span>
+                    </div>
+                    <!--
+                        Save Draft was a manual no-op once autosave landed.
+                        Hidden by default to remove the choice; the button
+                        stays in the DOM (display:none) so the existing
+                        click handler doesn't crash if any code path opens
+                        it back up later.
+                    -->
+                    <button id="save-draft-btn" class="secondary-btn" style="display: none;"><span class="micon micon-save" aria-hidden="true"></span> Save Draft</button>
+                    <button id="submit-btn" class="primary-btn"><span class="micon micon-circle-check" aria-hidden="true"></span> <span data-i18n="writing.submitBtn">Submit Response</span></button>
+                </div>
+
+                <!-- Feedback Section (shown after submission) -->
+                <div id="feedback-section" class="feedback-section" style="display: none;">
+                    <h3><span class="micon micon-chart-column" aria-hidden="true"></span> <span data-i18n="writing.feedbackTitle">Feedback</span></h3>
+                    <div id="auto-feedback" class="auto-feedback">
+                        <!-- Auto-generated feedback based on response -->
+                    </div>
+                    <div id="teacher-feedback" class="teacher-feedback" style="display: none;">
+                        <!-- Teacher feedback if available -->
+                    </div>
+                    <button id="continue-btn" class="primary-btn" onclick="continueAfterFeedback()" data-i18n="writing.continueBtn">Continue →</button>
+                </div>
+
+                <!-- "Help me write": the writing supports, auto-set by the
+                     scenario week, in one section after the form. app.js
+                     _openWritingHelp opens it on arrival in a class with a
+                     research arm, so every support the week shows on arrival
+                     is shown there as before; in a class without an arm and in
+                     the demo it starts folded. -->
+                <details id="scaffolding-section" class="scaffolding-section writing-help">
+                    <summary class="writing-help-summary"><span class="micon micon-lightbulb" aria-hidden="true"></span> <span data-i18n="writing.help.title">Help me write</span> <span id="writing-help-list" class="writing-help-list"></span></summary>
+                    <!-- Scaffolding level indicator (no user selection - set by week) -->
+                    <div id="scaffolding-level-indicator" style="display: flex; align-items: center; gap: 10px; padding: 10px 15px; background: #121A24; color: white; border-radius: 8px; margin-bottom: 12px;">
+                        <span style="font-size: 1.2em;"><span class="micon micon-pencil-line" aria-hidden="true"></span></span>
+                        <span id="scaffolding-level-label" style="font-weight: 600;">Full Support</span>
+                        <span id="scaffolding-level-desc" style="display: none; font-size: 0.85em; opacity: 0.9; margin-left: auto;"></span>
+                    </div>
+                    <!-- Writing supports (app.js _renderWritingSupports): one
+                         toggle per support the week's level allows, each
+                         starting as the class's CEFR level says. The hints
+                         panel is #scaffold-content below. -->
+                    <div id="writing-supports" class="writing-supports" hidden>
+                        <div id="ws-toggles" class="ws-toggles" role="group" aria-label="Writing supports" data-i18n-aria-label="writing.supports.label"></div>
+                        <div id="ws-word-bank" class="ws-panel" style="display: none;">
+                            <div class="ws-panel-title"><span class="micon micon-book-open-text" aria-hidden="true"></span> <span data-i18n="writing.supports.wordBank">Word bank</span></div>
+                            <p class="ws-panel-note" data-i18n="writing.supports.wordBankHelp">Tap a word to add it where you are writing.</p>
+                            <div id="ws-word-bank-terms" class="ws-chips" lang="en"></div>
+                        </div>
+                        <!-- Sentence starters: filled from getSentenceStarters;
+                             a tap adds the starter where the student writes. -->
+                        <div id="sentence-starters" class="sentence-starters ws-panel" style="display: none;">
+                            <div class="ws-panel-title"><span class="micon micon-lightbulb" aria-hidden="true"></span> <span data-i18n="writing.sentenceStarters">Sentence Starters (click to use):</span></div>
+                            <div id="starter-buttons" class="ws-chips" lang="en"></div>
+                        </div>
+                        <div id="ws-example" class="ws-panel" style="display: none;">
+                            <div class="ws-panel-title"><span class="micon micon-file-text" aria-hidden="true"></span> <span data-i18n="writing.supports.example" id="ws-example-title">Worked example</span></div>
+                            <p class="ws-panel-note" data-i18n="writing.supports.exampleNote">A model text for a similar case, in the same format. Use it as a guide, then write your team's own text.</p>
+                            <div id="ws-example-text" class="ws-example-text" lang="en" tabindex="0" role="region" aria-labelledby="ws-example-title"></div>
+                        </div>
+                    </div>
+                    <div id="scaffold-content" class="scaffold-content"></div>
+                </details>
+            </div>
+        </div>
+
+        <!-- Completion Screen -->
+        <div id="completion-screen" class="screen">
+            <div class="completion-content">
+                <div class="completion-icon"><span class="micon micon-party-popper" aria-hidden="true"></span></div>
+                <h2 data-i18n="completion.title">Scenario Complete!</h2>
+                <p id="completion-message"></p>
+
+                <div class="completion-summary">
+                    <h3 data-i18n="completion.teamWork">Your Team's Work</h3>
+                    <div id="responses-summary"></div>
+                </div>
+
+                <div class="completion-actions">
+                    <button class="primary-btn" onclick="viewWeeklyLeaderboard()"><span class="micon micon-trophy" aria-hidden="true"></span> <span data-i18n="completion.viewStandings">View the weekly leaderboard</span></button>
+                    <button class="secondary-btn" onclick="startNewScenario()"><span class="micon micon-rotate-cw" aria-hidden="true"></span> <span data-i18n="completion.startNew">Start New Scenario</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Language switch «ΕΛ | EN» (fixed position, always visible; screens
+         with a .lang-toggle-slot mount it in their banner). Both options are
+         shown, the one in use marked (aria-pressed); js/lang-switch.js draws
+         it, app.js toggleLanguage switches. -->
+    <div id="language-toggle-btn" class="mv-lang-switch" role="group" aria-label="Language" style="
+        position: fixed;
+        top: calc(10px + var(--mv-demo-bar-h, 0px));
+        right: 10px;
+        z-index: 9999;
+    "><button type="button" class="mv-lang-opt" data-lang="el" lang="el" aria-label="Ελληνικά" aria-pressed="false" onclick="toggleLanguage('el')">ΕΛ</button><button type="button" class="mv-lang-opt" data-lang="en" lang="en" aria-label="English" aria-pressed="true" onclick="toggleLanguage('en')">EN</button></div>
+
+    <!--
+        "Need help?" link (low-key, bottom-left corner). Tap
+        prompts for a one-line note and writes a help-requests/{id} doc
+        which the teacher attention queue listens to. The button is hidden
+        if no team / class context is available — there's nothing for the
+        request to attach to until the student has joined.
+    -->
+    <button id="student-help-btn"
+            onclick="studentRequestHelp()"
+            aria-label="Need help?"
+            data-i18n-aria-label="a11y.needHelp"
+            style="
+        position: fixed;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        left: 12px;
+        z-index: 9998;
+        background: #fff;
+        border: 1px solid rgba(179, 38, 30, 0.5);
+        color: #B3261E;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(11,16,24,0.07);
+        display: none;
+        align-items: center;
+        gap: 6px;
+    ">
+        <span id="student-help-label">Need help?</span>
+    </button>
+
+    <!-- Audio element for TTS -->
+    <audio id="tts-audio"></audio>
+
+    <!--
+        "Need help?" handler. Re-uses the ms-modal-scrim
+        pattern from ms-states.js for the prompt, and writes a
+        help-requests/{id} doc that the teacher attention queue listens
+        to. Show the button only when the student has a team + class
+        context to attach the request to.
+    -->
+    <script>
+        (function () {
+            function getLang() {
+                if (window.LoginI18n && typeof window.LoginI18n.getLanguage === 'function') {
+                    return window.LoginI18n.getLanguage();
+                }
+                try { return localStorage.getItem('marsvet_language') || 'en'; } catch (_) { return 'en'; }
+            }
+
+            // Real student state. The old gate read marsvet_student /
+            // marsvet_current_team / marsvet_session keys that NOTHING writes,
+            // so the button could never appear. The actual sources are:
+            //   - the marsvet-team blob (written by the student shell) or the
+            //     live window.app team fields → team context;
+            //   - window.app.studentId / marsvet-student-id → student id;
+            //   - window.app._liveSession (live), the session-join blob
+            //     (marsvet-active-class-session) or the live cache
+            //     (marsvet-live-cache) → classCode/classId, which is what the
+            //     teacher attention queue filters help-requests on.
+            function getContext() {
+                var app = window.app || {};
+                var team = null;
+                try { team = JSON.parse(localStorage.getItem('marsvet-team') || 'null'); } catch (_) {}
+                var teamId = app.teamId || (team && team.teamId) || null;
+                var teamCode = app.teamCode || (team && team.teamCode) || null;
+                var role = app.currentRole || (team && team.role) || null;
+                var studentId = app.studentId || null;
+                if (!studentId) {
+                    try { studentId = localStorage.getItem('marsvet-student-id') || null; } catch (_) {}
+                }
+                var classCode = null;
+                var classId = null;
+                var live = app._liveSession || null;
+                if (live) {
+                    classCode = live.classCode || null;
+                    classId = live.classId || null;
+                }
+                var joined = null;
+                try { joined = JSON.parse(localStorage.getItem('marsvet-active-class-session') || 'null'); } catch (_) {}
+                if (!classCode && joined) classCode = joined.classCode || null;
+                // The class's teacher, who alone may read the request
+                // (firestore.rules help-requests). 'unknown' is the hub's
+                // legacy fallback, never a uid.
+                var teacherUid = (live && live.teacherId) || (joined && joined.teacherUid) || null;
+                if (teacherUid === 'unknown' || typeof teacherUid !== 'string') teacherUid = null;
+                var cache = null;
+                try { cache = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null'); } catch (_) {}
+                if (cache) {
+                    if (!classCode) classCode = cache.classCode || null;
+                    if (!classId) classId = cache.classId || null;
+                }
+                if (!classId && typeof app._getTeamClassId === 'function') {
+                    try { classId = app._getTeamClassId(); } catch (_) {}
+                }
+                return {
+                    teamId: teamId, teamCode: teamCode, role: role,
+                    studentId: studentId, classCode: classCode, classId: classId,
+                    teacherUid: teacherUid
+                };
+            }
+
+            function updateButtonVisibility() {
+                var btn = document.getElementById('student-help-btn');
+                if (!btn) return;
+                var ctx = getContext();
+                // Show as soon as the student has a team — that's when
+                // teacher follow-up is meaningful.
+                btn.style.display = (ctx.teamId || ctx.teamCode) ? 'flex' : 'none';
+                var label = document.getElementById('student-help-label');
+                if (label) label.textContent = getLang() === 'el' ? 'Χρειάζεσαι βοήθεια;' : 'Need help?';
+            }
+
+            function getDb() {
+                if (window.db) return window.db;
+                try {
+                    if (window.firebase && firebase.apps && firebase.apps.length) {
+                        return firebase.firestore();
+                    }
+                } catch (_) {}
+                return null;
+            }
+
+            // Prompt the student for a one-line note, then write the
+            // help-requests doc. Both languages are stored so the teacher
+            // hub renders in whichever toggle the teacher has set.
+            window.studentRequestHelp = async function () {
+                var lang = getLang();
+                var ctx = getContext();
+                if (!ctx.teamId && !ctx.teamCode) {
+                    mvAlert(lang === 'el'
+                        ? 'Συνδέσου πρώτα σε ομάδα'
+                        : 'Join a team first');
+                    return;
+                }
+                var promptLabel = lang === 'el'
+                    ? 'Πες με λίγα λόγια τι χρειάζεσαι:'
+                    : 'In one line, what do you need?';
+                var note = await mvPrompt(promptLabel, '');
+                if (note == null) return; // cancelled
+                note = String(note).trim();
+                if (!note) return;
+
+                var db = getDb();
+                if (!db) {
+                    mvAlert(lang === 'el' ? 'Χωρίς σύνδεση — δοκίμασε ξανά' : 'Offline — try again');
+                    return;
+                }
+                // firestore.rules require a signed-in caller (an anonymous
+                // one will do). A guest, or a student whose sign-in has not
+                // restored yet, is signed in here first, the same way the
+                // app signs in before its other writes (app.js _ensureAuth).
+                try {
+                    if (window.firebase && firebase.auth && !firebase.auth().currentUser &&
+                        window.app && typeof window.app._ensureAuth === 'function') {
+                        await window.app._ensureAuth();
+                    }
+                } catch (_) { /* the write below reports the failure */ }
+
+                // Doc shape matches the attention queue's help-requests
+                // listener (it filters on classCode and renders teamId /
+                // studentId / role / note / createdAt).
+                //
+                // The doc-shape note used to claim "Size-checked string fields are
+                // always strings — never null." Three of them are not:
+                // teamCode, classId and role are `x || null`. The rules cap
+                // them, and `.size()` on null is an evaluation error that
+                // denies the whole write — so a student not yet in a live
+                // class session, or without a claimed role, got "Send failed"
+                // and could not reach their teacher at all. The caps now go
+                // through firestore.rules' strUnder(), which tolerates null
+                // without giving up the limit. Left as `|| null` rather than
+                // coerced to '': the reader and the erasure cascade both
+                // distinguish absent from empty, and the rule accepts what
+                // studentRequestHelp() actually writes.
+                var doc = {
+                    teamId: String(ctx.teamId || ctx.teamCode || ''),
+                    teamCode: ctx.teamCode || null,
+                    classCode: String(ctx.classCode || ''),
+                    classId: ctx.classId || null,
+                    studentId: String(ctx.studentId || ''),
+                    role: ctx.role || null,
+                    note: {
+                        en: lang === 'en' ? note : '',
+                        el: lang === 'el' ? note : '',
+                    },
+                    createdAt: new Date().toISOString(),
+                    resolved: false,
+                };
+                if (ctx.teacherUid) doc.teacherUid = ctx.teacherUid;
+                doc.note[lang] = note; // make sure the active-lang field is filled
+
+                // DEADLINED. A Firestore write promise settles on server
+                // ack, so offline it never settles at all: with persistence on
+                // the help-request add() parks in IndexedDB and its promise simply
+                // stays pending. Neither branch below ran. A student on dropped
+                // school wifi typed their note, pressed OK and got COMPLETE
+                // SILENCE — no confirmation, no error, no hint that their
+                // teacher had not been told. The help request is the one control a
+                // stuck student reaches for.
+                //
+                // The trap is documented at five other write sites in the
+                // codebase (app.js OFFLINE_SUBMIT_TIMEOUT_MS,
+                // research-questionnaire's withTimeout, hub.html
+                // HUB_SAVE_TIMEOUT_MS, the paper survey's _withTimeout, and
+                // data-erasure.js — whose header carries the list). The help request
+                // was the sixth, and the only one with no bound.
+                //
+                // The `if (!db)` check above does NOT cover it: that catches
+                // an SDK that never loaded, not an SDK that loaded fine and
+                // has no network — which is the ordinary state of school wifi
+                // that has dropped.
+                //
+                // 10s matches the other user-facing writes.
+                var HELP_REQUEST_TIMEOUT_MS = 10000;
+                var _helpTimer;
+                var _helpWrite = Promise.race([
+                    db.collection('help-requests').add(doc)
+                        .then(function (r) { clearTimeout(_helpTimer); return r; },
+                              function (e) { clearTimeout(_helpTimer); throw e; }),
+                    new Promise(function (_, reject) {
+                        _helpTimer = setTimeout(function () {
+                            var e = new Error('timeout');
+                            e.__helpQueued = true;
+                            reject(e);
+                        }, HELP_REQUEST_TIMEOUT_MS);
+                    })
+                ]);
+
+                _helpWrite.then(function () {
+                    // "Teacher notified" is only true with a live class
+                    // session: the attention queue subscribes to
+                    // help-requests scoped to the ACTIVE session's classCode,
+                    // and no other teacher surface reads them. A request
+                    // written without a classCode (team joined, no live
+                    // session yet) reaches nobody — say so instead of
+                    // claiming a notification that never fires.
+                    if (ctx.classCode) {
+                        mvToast(lang === 'el'
+                            ? 'Ο δάσκαλος ειδοποιήθηκε'
+                            : 'Teacher notified');
+                    } else {
+                        mvAlert(lang === 'el'
+                            ? 'Η σημείωση αποθηκεύτηκε, αλλά ο δάσκαλος ειδοποιείται μόνο κατά τη διάρκεια ζωντανού μαθήματος. Αν χρειάζεσαι βοήθεια τώρα, ζήτησέ τη από κοντά.'
+                            : 'Your note was saved, but your teacher is only alerted during a live class session. If you need help now, ask them in person.');
+                    }
+                }).catch(function (err) {
+                    console.warn('[student-help] write failed:', err);
+                    // A TIMEOUT IS NOT A FAILURE, and saying "Send failed"
+                    // here would be its own lie. Persistence is on, so
+                    // the write is sitting in IndexedDB and really will go out
+                    // when the connection returns — see firebase-config.js.
+                    // What is NOT true is that the teacher has been told, and
+                    // a student who is stuck right now needs to hear that
+                    // part, not a reassurance.
+                    if (err && err.__helpQueued) {
+                        mvAlert(lang === 'el'
+                            ? 'Η σημείωσή σου αποθηκεύτηκε και θα σταλεί μόλις επανέλθει η σύνδεση. Ο δάσκαλος δεν έχει ειδοποιηθεί ακόμη — αν χρειάζεσαι βοήθεια τώρα, ζήτησέ τη από κοντά.'
+                            : 'Your note is saved and will be sent when the connection comes back. Your teacher has not been alerted yet — if you need help now, ask them in person.');
+                        return;
+                    }
+                    mvAlert(lang === 'el' ? 'Αποτυχία αποστολής' : 'Send failed');
+                });
+            };
+
+            document.addEventListener('DOMContentLoaded', updateButtonVisibility);
+            document.addEventListener('marsvet-language-changed', updateButtonVisibility);
+            // Re-check periodically in case the team is joined after first paint.
+            setInterval(updateButtonVisibility, 4000);
+        })();
+    </script>
+
+    <!-- Accessibility: font-scale persistence.
+         Applies the saved font scale on load and exposes setFontScale() for the buttons. -->
+    <script>
+        (function () {
+            var ALLOWED = ['1', '1.25', '1.5'];
+            function applyFontScale(scale) {
+                if (ALLOWED.indexOf(scale) === -1) scale = '1';
+                document.documentElement.setAttribute('data-font-scale', scale);
+                try { localStorage.setItem('marsvet-font-scale', scale); } catch (e) {}
+                // Update pressed state on the control buttons if present.
+                var btns = document.querySelectorAll('.a11y-font-size-btn');
+                for (var i = 0; i < btns.length; i++) {
+                    btns[i].setAttribute('aria-pressed',
+                        btns[i].getAttribute('data-font-scale') === scale ? 'true' : 'false');
+                }
+            }
+            window.setFontScale = applyFontScale;
+
+            var saved = '1';
+            try { saved = localStorage.getItem('marsvet-font-scale') || '1'; } catch (e) {}
+            applyFontScale(saved);
+        })();
+    </script>
+
+    <!-- Firebase SDK (v9 compat for easier integration) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
+    <!-- App Check (V) — loaded SYNCHRONOUSLY and BEFORE firebase-config.js so the
+         very first Firestore call on the page already carries a token. The
+         bootstrap lazy-loads the SDK otherwise, which is fine for metrics but
+         leaves the first few requests unverified once enforcement is on.
+         Inert until window.APP_CHECK_SITE_KEY is set. -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-check-compat.js" integrity="sha384-iF93NE9DFYjJ/GJcb4h18LKfvMn3Ppl4GSSFZ8RFvwc7OtGGQSHQXbHEdO8Rknhj" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js" integrity="sha384-7TetnPNdXXu6qURzIEXWCwpXedGGBJSXIR5Cv0gOWTB34UD5TxPHx33PhjA6wFQ3" crossorigin="anonymous"></script>
+
+    <!-- App Scripts -->
+    <script src="firebase-config.js"></script>
+
+    <!-- ============================================================
+         STUDENT LOGIN GATE (Stage 3)
+         Students must enter through student-login.html (Google,
+         email+password, roster auto-placement, or anonymous+name).
+         The gate redirects direct visitors who have NOT come through
+         a login flow in the current session and have NO persisted real account.
+
+         Designed so it can NEVER permanently strand a student:
+           - Any login flow sets sessionStorage 'marsvet-entered' → pass.
+           - A persisted non-anonymous Firebase user → pass (+ set marker).
+           - The login page always offers anonymous+name / guest, so a
+             redirected student can re-enter in one tap.
+           - If Firebase is unconfigured or the gate throws, it fails OPEN.
+           - Kill switch: localStorage 'marsvet-disable-gate' = '1' disables
+             it entirely (paste in console if it ever misbehaves in pilot).
+         ============================================================ -->
+    <script>
+    (function studentLoginGate() {
+        // A decision, not just a consent record.
+        //
+        // The two consent-wall gates in index.html read only
+        // `marsvet_research_consent`. A student who pressed "Continue as Guest"
+        // also has `marsvet_guest_mode`, and nothing here ever looked at it —
+        // so the guest flag, the one thing that says "the student has already
+        // answered", was unread at the exact point the wall decides whether to
+        // appear.
+        //
+        // Today both keys are written together by ConsentManager, so the wall
+        // IS skipped correctly. That makes the omission a single point of failure
+        // rather than a live bug: lose the consent record alone — a partial
+        // clear, a quota eviction, a future sweep that preserves one key and
+        // not the other — and a student who already declined is asked to decide
+        // again, with their answer sitting unread beside the question.
+        // error-reporting.js and ar-hotspots.js already treat the guest flag as
+        // independently authoritative; the two index.html gates were the odd ones out.
+        //
+        // DECLARED ABOVE THE try, deliberately: the fail-open catch below calls
+        // it, and a `var` assigned inside the try is still undefined if
+        // anything above it throws — which would make the fail-open path itself
+        // throw, the one thing it exists to prevent.
+        // Delegates to the one reader, installed in <head> so the
+        // consent screen can be resolved before it is painted. Keeping a
+        // second copy of the storage read here is exactly the drift the
+        // "only the shared helper may read the record directly" rule exists
+        // to prevent. Falls back to false — i.e. SHOW the form — if the head
+        // script did not run.
+        var hasDecidedConsent = function () {
+            return !!(window.MARSVET_hasDecidedConsent
+                && window.MARSVET_hasDecidedConsent());
+        };
+        try {
+            // Already entered through a login flow in the current browser session.
+            if (sessionStorage.getItem('marsvet-entered') === '1') return;
+            // Manual kill switch for the pilot.
+            if (localStorage.getItem('marsvet-disable-gate') === '1') {
+                sessionStorage.setItem('marsvet-entered', '1');
+                return;
+            }
+            // Never block when Firebase isn't available — fail open.
+            if (!window.IS_FIREBASE_CONFIGURED || typeof firebase === 'undefined' || !firebase.auth) {
+                sessionStorage.setItem('marsvet-entered', '1');
+                return;
+            }
+
+            // The Firebase app is initialised by analytics/firebase-service.js,
+            // which loads AFTER the login gate. Without initialising it here,
+            // firebase.auth() below throws "No Firebase App", the gate's
+            // catch fails open, and login is NEVER enforced. Initialise it
+            // ourselves — idempotent, guarded on firebase.apps.length, exactly
+            // as firebase-service.js and student-login.html both do.
+            if ((!firebase.apps || !firebase.apps.length) && window.FIREBASE_CONFIG) {
+                firebase.initializeApp(window.FIREBASE_CONFIG);
+            }
+
+            // Order should be login → consent → app. A visitor who is about to be
+            // bounced to login must not first SEE the consent screen flash. Hide the
+            // initially-active consent screen until the async auth check decides:
+            // reveal on allow() (logged in) and on any fail-open; on redirect we
+            // navigate away, so it simply stays hidden. Visibility only — never
+            // display:none, so a thrown error that skips reveal can't strand layout.
+            var consentScreenEl = document.getElementById('consent-screen');
+
+            // The consent screen flashed on EVERY page load for a
+            // student who had already consented, which on the AR round-trip
+            // (index -> scene-viewer -> index) means several times a lesson.
+            //
+            // #consent-screen ships as `class="screen active"`, and the code
+            // that swaps to the landing screen is app.js checkConsentOnLoad(),
+            // which runs on DOMContentLoaded. But revealGated() runs from
+            // onAuthStateChanged, and on a round-trip the auth state is
+            // already warm — so it resolves almost immediately, while app.js
+            // (a very large file) is still parsing. The gate un-hid a consent
+            // screen that was still the active one, and it stayed on screen
+            // until app.js finally booted and swapped it away.
+            //
+            // A student re-reading a research consent form every time they
+            // come back from the AR view is not a cosmetic problem: it makes
+            // a settled decision look unsettled.
+            //
+            // The stored decision is in localStorage, so the gate can do the
+            // swap ITSELF, synchronously, before revealing anything. app.js's
+            // own check still runs and is still authoritative — the gate's swap only
+            // stops the wrong screen being the one that gets revealed.
+            var advancePastConsentIfDecided = function () {
+                try {
+                    if (!hasDecidedConsent()) return;
+                    var landing = document.getElementById('landing-screen');
+                    if (!consentScreenEl || !landing) return;
+                    consentScreenEl.classList.remove('active');
+                    landing.classList.add('active');
+                } catch (e) { /* storage unavailable — app.js still decides */ }
+            };
+            // The LANDING screen has to be hidden too, not just consent.
+            //
+            // An earlier fix hid #consent-screen so a visitor about to be bounced would
+            // not first see a research consent form. But app.js's own
+            // checkConsentOnLoad() runs on DOMContentLoaded and swaps the
+            // active screen to #landing-screen — and that swap does not wait
+            // for the login gate. So for a student who had already consented, the
+            // landing screen became active and visible while the auth check
+            // was still outstanding, and stayed up until the redirect fired
+            // (or until the 4s timeout did).
+            //
+            // The result is the app's home screen appearing for a second and
+            // then vanishing to a login page: it reads as the app rejecting
+            // someone it had already let in.
+            //
+            // Visibility only, never display:none — for the same reason
+            // as before: a thrown error that skips the reveal must not be able to
+            // strand the layout.
+            var landingScreenEl = document.getElementById('landing-screen');
+            var revealGated = function () {
+                advancePastConsentIfDecided();
+                if (consentScreenEl) consentScreenEl.style.visibility = '';
+                if (landingScreenEl) landingScreenEl.style.visibility = '';
+            };
+            if (consentScreenEl) consentScreenEl.style.visibility = 'hidden';
+            if (landingScreenEl) landingScreenEl.style.visibility = 'hidden';
+
+            var decided = false;
+            var allow = function () {
+                if (decided) return; decided = true;
+                revealGated();
+                sessionStorage.setItem('marsvet-entered', '1');
+            };
+            var redirect = function () {
+                if (decided) return; decided = true;
+                // replace() so the bounced page doesn't enter history and
+                // create a back-button loop.
+                window.location.replace('student-login.html');
+            };
+
+            // No auth state restored in time → treat as not-logged-in.
+            // Named so a confirmed real account can CANCEL it (below): once we
+            // know the browser holds a logged-in account, the not-logged-in
+            // timer must not fire.
+            var redirectTimer = setTimeout(function () { if (!decided) redirect(); }, 4000);
+
+            // app.js signs in anonymously during init, so an anonymous user
+            // is NOT proof of login — only a persisted real account passes.
+            firebase.auth().onAuthStateChanged(function (user) {
+                if (decided) return;
+                if (user && !user.isAnonymous) {
+                    // We now KNOW the browser holds a real (logged-in)
+                    // account, so cancel the not-logged-in timer — the only
+                    // remaining question is whether the account was
+                    // teacher-removed (deletedStudents/{uid} tombstone, which
+                    // students may read for their own uid). A slow tombstone
+                    // read must NOT bounce a legitimately signed-in student to
+                    // the login page, so the removal check gets its own short,
+                    // FAIL-OPEN budget: a removed account is rare and the login
+                    // page + firestore.rules still block it on the next real
+                    // interaction, so a stalled read defaults to letting the
+                    // valid student in.
+                    clearTimeout(redirectTimer);
+                    var tombDecided = false;
+                    var settleAllow = function () {
+                        if (tombDecided) return; tombDecided = true;
+                        if (!decided) allow();
+                    };
+                    var settleRemoved = function () {
+                        if (tombDecided) return; tombDecided = true;
+                        if (decided) return;
+                        try { sessionStorage.removeItem('marsvet-entered'); } catch (e2) {}
+                        Promise.resolve(firebase.auth().signOut()).catch(function () {})
+                            .then(function () { redirect(); });
+                    };
+                    // A teacher session must not be admitted as a student.
+                    //
+                    // The gate passed on `user && !user.isAnonymous` and read
+                    // only the removal tombstone. On a shared device where a
+                    // teacher signed into the hub and did not log out (Firebase
+                    // LOCAL persistence, same origin), a student opening
+                    // index.html — fresh tab, PWA cold start, bookmark, QR —
+                    // entered the app running as the TEACHER's uid: the Me
+                    // panel showed the teacher's name and email as the student,
+                    // email-scoped roster reads ran as the teacher, and every
+                    // auth-dependent write was attributed to the teacher
+                    // account. Silently, and with no way for the student to
+                    // notice.
+                    //
+                    // student-login.html has guarded exactly the teacher-session case
+                    // all along (showTeacherNotice on an activated teachers/{uid}),
+                    // which is why the bounce goes there rather than inventing
+                    // a second notice here.
+                    //
+                    // Sent WITHOUT signing out, deliberately: the teacher's
+                    // session is not the student's to end — they may be
+                    // mid-lesson on the hub in another tab — and
+                    // student-login's notice offers the choice explicitly.
+                    // Contrast settleRemoved above, where the account itself is
+                    // revoked and signing out is the point.
+                    var settleTeacher = function () {
+                        if (tombDecided) return; tombDecided = true;
+                        if (decided) return;
+                        try { sessionStorage.removeItem('marsvet-entered'); } catch (e2) {}
+                        redirect();
+                    };
+                    // Both reads share the one 3s FAIL-OPEN budget. A stalled
+                    // read still lets a valid student in — the cost of bouncing
+                    // every student on a slow network is higher than the rare
+                    // shared-device case, which firestore.rules and the login
+                    // page still catch on the next real interaction.
+                    setTimeout(settleAllow, 3000);
+                    try {
+                        var db = firebase.firestore();
+                        Promise.all([
+                            db.collection('deletedStudents').doc(user.uid).get()
+                                .catch(function () { return null; }),
+                            // `allow get` on /teachers is self-or-admin, so a
+                            // teacher always reads their OWN doc and a student's
+                            // read simply resolves to nothing. Either way the
+                            // answer is available without extra permissions.
+                            db.collection('teachers').doc(user.uid).get()
+                                .catch(function () { return null; })
+                        ]).then(function (docs) {
+                            var tomb = docs[0], teacher = docs[1];
+                            if (tomb && tomb.exists) { settleRemoved(); return; }
+                            // `activated` matches student-login's guard: a
+                            // pending teacher application is not yet a teacher.
+                            if (teacher && teacher.exists &&
+                                (teacher.data() || {}).activated === true) {
+                                settleTeacher(); return;
+                            }
+                            settleAllow();
+                        }).catch(function () { settleAllow(); });
+                    } catch (e2) { settleAllow(); }
+                }
+                else { redirect(); }
+            });
+        } catch (e) {
+            // Any failure must fail OPEN — never lock a student out, and never
+            // leave the consent screen hidden if we bailed after hiding it.
+            // Same swap on the fail-open path, or a thrown error in
+            // the gate would put the flash back for everyone.
+            try {
+                if (hasDecidedConsent()) {
+                    var csa = document.getElementById('consent-screen');
+                    var lnd = document.getElementById('landing-screen');
+                    if (csa && lnd) { csa.classList.remove('active'); lnd.classList.add('active'); }
+                }
+            } catch (e4) {}
+            // The fail-open path has to un-hide BOTH, or a thrown gate
+            // leaves the landing screen invisible and the student staring at
+            // an empty page with no way forward. Failing open must fail all
+            // the way open.
+            try { var cs = document.getElementById('consent-screen'); if (cs) cs.style.visibility = ''; } catch (e3) {}
+            try { var ln = document.getElementById('landing-screen'); if (ln) ln.style.visibility = ''; } catch (e5) {}
+            try { sessionStorage.setItem('marsvet-entered', '1'); } catch (e2) {}
+        }
+    })();
+    </script>
+
+    <script src="js/error-reporting.js"></script>
+    <!-- erasure-filter MUST precede firebase-service: every read that module
+         makes over `sessions`/`events` goes through MarsErasure, and it fails
+         closed. No read path is reachable from index.html today — it writes —
+         but "every page loading firebase-service loads the filter first" is
+         an invariant a test can hold, and a per-page exception list is not. -->
+    <!-- The guest/declined rule, with no dependency on app.js, so the
+         analytics gates can ask it on every page. Before anything that
+         decides whether to collect or write. -->
+    <script src="js/guest-mode.js"></script>
+    <script src="analytics/erasure-filter.js"></script>
+    <script src="analytics/firebase-service.js"></script>
+    <!-- PseudonymisedIds MUST load before la-module.js so the LA module
+         can use spec-format (S###/T###/C##) identifiers from the moment
+         the participant ID is initialised. -->
+    <script src="js/pseudonymised-ids.js"></script>
+    <script src="js/contribution-types.js"></script>
+    <script src="analytics/la-module.js"></script>
+    <script src="js/research-config.js"></script>
+    <script src="scenarios-shared.js"></script>
+    <script src="scenarios-hvac.js"></script>
+    <script src="scenarios-tourism.js"></script>
+    <!-- Repairs the four legacy-shaped hvac-05/06 locations. MUST follow
+         the scenarios-*.js files and precede anything that reads a location. -->
+    <script src="js/scenario-normalize.js"></script>
+    <!-- Subjects registry: built-ins + teacher-created subjects (must load
+         before app.js so populateSubjectPicker/loadCustomScenarios see it) -->
+    <script src="js/subjects-registry.js"></script>
+    <!-- Scene illustration renderer + teacher-authored custom scenes.
+         ar-hotspots.js has historically NOT been loaded on index.html (the
+         observation gate lives in scene-viewer.html); it is included for
+         renderSceneIllustration, which draws customScenes photos on the
+         location intro, and for the visibility predicate
+         (ARHotspots.isVisibleTo) the briefing asks (app.js
+         _sharedInformation), so it loads before app.js. app.js keeps the
+         observation gate inert here (see MARSVET_INDEX_OBSERVATION_GATE)
+         so live built-in behavior is unchanged. -->
+    <script src="js/ar-hotspots.js"></script>
+    <script src="js/custom-scenes.js"></script>
+
+    <!-- Strips the authored "NAVIGATOR ONLY:" headings — the leading one in
+         the asymmetric arm, every one in the symmetric arm, where the card
+         carries all four roles' evidence. Shared with the printed kit so the
+         two arms cannot diverge. Must precede anything that renders a
+         role-exclusive string. -->
+    <script src="js/role-marker.js"></script>
+    <!-- Research Condition System (Treatment vs Control) -->
+    <script src="js/condition-system.js"></script>
+
+    <!-- CASES Framework - Research-Grade Collaboration Tracking -->
+    <script src="js/answer-match.js"></script>
+    <!-- The answer key, for the revision phase. It was loaded only by
+         hub.html (the teacher's grading mirror) and needed nothing but the
+         tag below to serve the student side too: the authored `answers` array it
+         reads already ships to index.html inside the scenario data, because
+         cases-framework.js below grades against it. -->
+    <script src="js/answer-key.js"></script>
+    <script src="js/cases-framework.js"></script>
+    <script src="js/collaboration-ui.js"></script>
+    <script src="js/narrative-branching.js"></script>
+    <script src="js/decision-text.js"></script>
+    <script src="js/decision-system.js"></script>
+
+    <!-- Rashomon AR + Living Story (Narrative Perspective System).
+         perspective-facets labels a perspective's emotional tone and AR
+         overlay for the role card (briefing-v2.js, app.js). -->
+    <script src="js/rashomon-narrative.js"></script>
+    <script src="js/perspective-facets.js"></script>
+    <script src="js/living-story.js"></script>
+
+    <!-- Session Management -->
+    <script src="js/session-timer.js"></script>
+    <script src="js/session-lock.js"></script>
+    <script src="js/phase-timer.js"></script>
+    <script src="js/team-composition.js"></script>
+    <!-- ONE team-size source for both pages.
+         Must load BEFORE anything that asks how big the team is. -->
+    <script src="js/team-size.js"></script>
+    <script src="js/role-rotation.js"></script>
+    <script src="js/role-compliance.js"></script>
+    <script src="js/writing-task-timer.js"></script>
+    <script src="js/offline-manager.js"></script>
+    <script src="js/team-manager.js"></script>
+
+    <!-- GDPR right-to-erasure: must load before app.js so
+         ConsentManager.revokeConsent(true) can call DataErasure. -->
+    <script src="js/data-erasure.js"></script>
+
+    <!-- Class-session linkage. session-join.js used to be driven by the
+         code-entry box on student-login.html; that UI is gone, so app.js's
+         live-session snapshot handler now writes the linkage through
+         SessionJoin.linkFromLiveSession() when a student is admitted —
+         which is what stamps teacherUid onto every session/event so the
+         owning teacher can read their own class's data. Must load before
+         app.js. -->
+    <script src="js/session-join.js"></script>
+
+    <!-- Session resume banner: surfaces the active classSessions link
+         written by the admission path above and listens for teacher-side
+         lock/end events via Firestore onSnapshot. Loaded after
+         firebase-config.js so window.firebase is available. -->
+    <script src="js/login-i18n.js"></script>
+    <!-- Camera AR mode switch (off on the live app). With it on, it adds the
+         one camera line to the consent screen; with it off it adds nothing. -->
+    <script src="js/camera-ar-config.js"></script>
+    <script src="js/session-resume.js"></script>
+
+    <!-- designed moments & states helper (loads after login-i18n
+         so MarsStates.t() can resolve the new state-* / submit-review.* /
+         completion.* keys). Optional: app degrades gracefully if missing. -->
+    <script src="js/ms-states.js"></script>
+
+    <!-- per-vocabulary affordances. vocab-popup.js is the legacy
+         dictionary popup; vocab.js is the controller that exposes
+         window.MarsVocab and supersedes the popup when a term is in
+         the dictionary. app.js fetches js/vocab-spec.json on boot and
+         calls MarsVocab.init(). -->
+    <script src="js/vocab-popup.js"></script>
+    <script src="js/vocab.js"></script>
+
+    <!-- first-time student tour. tour.js is the framework-free
+         controller (window.MarsTour); tour-steps.js is the host-provided
+         step config that targets selectors on index.html's landing screen.
+         Both load after login-i18n.js so the controller can resolve the
+         tour.s*.title / .body keys through window.i18nT (wired in app.js). -->
+    <script src="js/tour.js"></script>
+    <script src="js/tour-steps.js"></script>
+
+    <!-- Main App -->
+    <script src="js/ui-dialogs.js"></script>
+    <script src="app.js"></script>
+    <script src="js/briefing-v2.js"></script>
+
+    <!--
+        Boot watchdog. If the app shell hasn't come up within 15s — a stalled
+        asset fetch, a wedged service worker, a script error — show a recovery
+        bar so the student is never stranded on a blank/loading screen and never
+        needs DevTools. app.js sets window.__marsvetAlive once it initialises;
+        on a healthy load the watchdog never fires. "Reset & reload" clears the service
+        worker, caches and storage (the manual fix, one tap).
+    -->
+    <script>
+    (function () {
+        // Guarded: where site data is blocked the localStorage accessor itself
+        // throws, which aborted the IIFE before the timer was ever registered.
+        var el = 'en';
+        try { if (localStorage.getItem('marsvet_language') === 'el') el = 'el'; } catch (e) {}
+        var T = {
+            msg:   { en: 'Loading is taking longer than usual.', el: 'Η φόρτωση καθυστερεί περισσότερο από το συνηθισμένο.' },
+            reload:{ en: 'Reload',          el: 'Επαναφόρτωση' },
+            reset: { en: 'Reset & reload',  el: 'Επαναφορά & επαναφόρτωση' },
+            resetting: { en: 'Resetting…',  el: 'Επαναφορά…' }
+        };
+        var shown = false;
+        function show() {
+            if (shown || window.__marsvetAlive || !document.body) return;
+            shown = true;
+            var bar = document.createElement('div');
+            bar.setAttribute('role', 'alert');
+            bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#1E2936;color:#fff;font:600 14px/1.4 system-ui,-apple-system,sans-serif;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 -2px 8px rgba(0,0,0,.25);';
+            var label = document.createElement('span');
+            label.style.cssText = 'flex:1 1 200px;';
+            label.textContent = T.msg[el];
+            var reload = document.createElement('button');
+            reload.textContent = T.reload[el];
+            reload.style.cssText = 'background:#fff;color:#1E2936;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;';
+            reload.onclick = function () { location.reload(); };
+            var reset = document.createElement('button');
+            reset.textContent = T.reset[el];
+            reset.style.cssText = 'background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;';
+            reset.onclick = function () {
+                reset.textContent = T.resetting[el]; reset.disabled = true; reload.disabled = true;
+                (async function () {
+                    try {
+                        if ('serviceWorker' in navigator) {
+                            var rs = await navigator.serviceWorker.getRegistrations();
+                            await Promise.all(rs.map(function (r) { return r.unregister(); }));
+                        }
+                        if (window.caches) {
+                            var ks = await caches.keys();
+                            await Promise.all(ks.map(function (k) { return caches.delete(k); }));
+                        }
+                        try { localStorage.clear(); } catch (e) {}
+                        try { sessionStorage.clear(); } catch (e) {}
+                    } catch (e) {}
+                    location.reload();
+                })();
+            };
+            bar.appendChild(label); bar.appendChild(reload); bar.appendChild(reset);
+            document.body.appendChild(bar);
+        }
+        setTimeout(show, 15000);
+    })();
+    </script>
+</body>
+</html>

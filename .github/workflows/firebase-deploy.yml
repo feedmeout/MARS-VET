@@ -1,0 +1,194 @@
+name: Deploy main to staging + auto-promote to live
+
+# Every push to main deploys to the `staging` Firebase Hosting channel
+# (https://ar-vet--staging-<hash>.web.app) AND then auto-promotes that
+# same build to `live` (= ar-vet.web.app) by cloning the channel.
+#
+# Why deploy to staging first, then clone, instead of deploying straight
+# to live? The clone (`firebase hosting:clone`) promotes the exact build
+# that just landed on staging, so the staging channel stays a faithful
+# record of what's live, and we reuse the proven promotion command from
+# the manual `Promote staging to live` workflow.
+#
+# The workflow reaches production with no manual approval step, but it is
+# gated on the automated test suite (see the trigger below). The manual
+# `Promote staging to live` workflow remains available for re-promoting an
+# older staging build without pushing.
+
+on:
+  # Test gate: `needs:` cannot span workflows, so the dependency on `Tests`
+  # is expressed as `workflow_run`. The deploy workflow starts only after
+  # `Tests` has finished on main, and the job below refuses to run unless
+  # that run concluded successfully. A push trigger would race `Tests`, and a
+  # merge that broke a Firestore rule or an e2e smoke test could reach LIVE
+  # while its tests were still running or already red.
+  #
+  # On a push to main, Tests runs unit + firestore-rules + e2e-smoke (its jobs
+  # gate on `github.event_name == 'push'`), so the deploy reuses that existing run
+  # rather than burning a second set of Actions minutes.
+  #
+  # If Tests is red, LIVE stays on the previous build. Fix the failure and
+  # merge again. A manual workflow_dispatch passes the same gate: it deploys
+  # only a commit with a passing full Tests run, from a push to main or a
+  # manual run of Tests on the commit; see the "Require a passing Tests run"
+  # step below.
+  #
+  # If runs start dying at runner allocation (~5-10 s "failure" with no
+  # steps), the Actions-minutes cap has been hit: disable the workflow_run
+  # block and deploy manually with
+  #   firebase deploy --only hosting --project ar-vet
+  # from an updated clone until minutes return.
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Tests"]
+    branches:
+      - main
+    types:
+      - completed
+
+# The job reads the repository and nothing else. The deploy itself
+# authenticates with the service account, not with GITHUB_TOKEN; `actions:
+# read` is for the dispatch gate's look-up of Tests runs.
+permissions:
+  contents: read
+  actions: read
+  # OIDC for keyless Google sign-in (scripts/ci-google-auth.sh); the token
+  # works only from main, by the Google Cloud provider's condition.
+  id-token: write
+
+jobs:
+  deploy:
+    # An automatic run deploys only when the Tests run that triggered it
+    # passed and that run tested a push (or a manual run) in this repository.
+    # `branches: [main]` above matches the head branch name only: a pull
+    # request from a fork whose branch is called `main` would pass it, its
+    # Tests run would go green (the rules and e2e jobs skip on pull requests),
+    # and this job would check out the fork's commit and deploy it to live
+    # with the service-account key. A manual dispatch runs from main only, and
+    # its first check below stops it unless Tests passed on the same commit.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event) &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          # On a workflow_run event, checkout defaults to the default branch
+          # head, not the commit that was tested. The ref is pinned to the
+          # commit Tests validated, so a later merge cannot ride to live on the
+          # back of an earlier commit's green run.
+          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
+
+      # A manual dispatch deploys only a commit that passed Tests in full: a
+      # push to main or a manual run of Tests, which both run unit, rules and
+      # e2e (a pull-request run skips the last two, so it does not count).
+      - name: Require a passing Tests run for the dispatched commit
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha="$(git rev-parse HEAD)"
+          passed="$(gh api "repos/${{ github.repository }}/actions/workflows/tests.yml/runs?head_sha=${sha}&status=success&per_page=100" \
+            --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | length')"
+          if [ "${passed:-0}" -lt 1 ]; then
+            echo "::error::No passing Tests run (push or manual) for ${sha}. Run Tests on the commit (Actions > Tests > Run workflow), then deploy."
+            exit 1
+          fi
+          echo "Tests passed for ${sha}: deploying."
+
+      - name: Verify scenarios-data split files are up to date
+        run: node scripts/build-scenarios.mjs --check
+
+      # Second line of defence behind the `if:` above: the commit must be on
+      # main in this repository. A commit from anywhere else is not
+      # reachable from origin/main and stops the run before any key is
+      # written.
+      - name: Require the commit to be on main
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          git fetch --no-tags --depth=500 origin main
+          if ! git merge-base --is-ancestor "$SHA" FETCH_HEAD; then
+            echo "::error::$SHA is not on main in this repository. Refusing to deploy."
+            exit 1
+          fi
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      # Exact version: an unpinned install runs whatever was published that
+      # morning, with the service-account key in reach.
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools@15.35.0
+
+      # Keyless (Workload Identity Federation, main branch only) once the
+      # GCP_WIF_* repository variables are set; the key secret until then.
+      # See scripts/ci-google-auth.sh.
+      - name: Authenticate to Google Cloud
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          WIF_SERVICE_ACCOUNT: ${{ vars.GCP_WIF_SERVICE_ACCOUNT }}
+        run: bash scripts/ci-google-auth.sh
+
+      # The Firebase CLI is called directly, as in the promote steps below,
+      # rather than through a third-party action on a moving tag, which would
+      # be handed the service-account key and a repo token.
+      - name: Deploy to Firebase Hosting (staging channel)
+        id: stage
+        # 30 days keeps the channel alive across longer beta cycles
+        # without leaving abandoned channels around indefinitely.
+        run: firebase hosting:channel:deploy staging --expires 30d --project ar-vet --non-interactive
+
+      # --- Auto-promote: clone the staging channel we just deployed to live ---
+      #
+      # The promote steps also run when the staging step failed (but not when
+      # it was skipped because the sync checks failed). The CLI retries a
+      # dropped connection, and when the first release request already landed
+      # server-side the retry fails with 400 "supplied version is the current
+      # active version"; staging is then on the new build, and skipping
+      # promotion would leave live stale. Cloning staging to live is safe in
+      # either case, since it can only promote whatever finalized build
+      # staging currently serves. The job still reports failure so a broken
+      # upload is not hidden.
+      - name: Promote staging channel to live
+        if: ${{ !cancelled() && (success() || steps.stage.outcome == 'failure') }}
+        run: firebase hosting:clone ar-vet:staging ar-vet:live --project ar-vet
+
+      # `hosting:clone` exiting 0 shows that the command ran, not that every
+      # file in the commit is what the CDN now serves. This step asks the live
+      # site directly, which confirms the deploy is serving.
+      #
+      # REF is the SHA the job checked out, so the shallow clone above already
+      # carries its trees and `git show <sha>:<path>` resolves without a full
+      # fetch. The audit reads from REF rather than the working tree, so a
+      # dirty tree that was deployed cannot make the check agree with itself.
+      - name: Verify the live site is this commit
+        if: ${{ !cancelled() && (success() || steps.stage.outcome == 'failure') }}
+        working-directory: tests
+        env:
+          REF: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          # Hosting's CDN needs a moment after a clone before every edge
+          # answers with the new build. Retry rather than fail on a race.
+          for attempt in 1 2 3; do
+            if node audit-deployment-drift.mjs; then exit 0; fi
+            echo "::notice::drift audit attempt $attempt failed; retrying in 20s"
+            sleep 20
+          done
+          echo "::error::The live site does not match this commit after three checks."
+          exit 1
+
+      - name: Summary
+        if: ${{ !cancelled() && (success() || steps.stage.outcome == 'failure') }}
+        run: |
+          echo "### Deployed to staging and promoted to live" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Staging: ar-vet:staging" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Live: https://ar-vet.web.app" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: ${{ github.event.workflow_run.head_sha || github.sha }}" >> "$GITHUB_STEP_SUMMARY"

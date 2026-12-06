@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200">
+  <!-- MARS object pool: rain cloud (rain drips from it) -->
+  <defs>
+    <linearGradient id="rc-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5e0e8"/><stop offset="1" stop-color="#94a8b8"/></linearGradient>
+  </defs>
+  <path d="M70 154l-6 16M96 166l-6 16M166 160l-6 16M194 152l-6 16M84 184l-6 16M180 182l-6 16" stroke="#4a9fd6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M44 140C14 140 14 96 50 98C46 62 92 50 108 74C118 36 176 36 182 74C214 62 244 92 224 116C246 122 240 142 216 140Z" fill="url(#rc-cloud)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M64 96C66 82 80 74 94 78M124 62C132 52 150 50 162 58" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.75"/>
+</svg>

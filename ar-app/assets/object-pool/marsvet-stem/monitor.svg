@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 240" width="280" height="240">
+  <!-- MARS object pool: monitor with code (the cursor blinks) -->
+  <defs>
+    <linearGradient id="mo-screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22303f"/><stop offset="1" stop-color="#141c26"/></linearGradient>
+    <linearGradient id="mo-neck" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="mo-foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#59656e"/><stop offset="1" stop-color="#2c3740"/></linearGradient>
+  </defs>
+  <ellipse cx="140" cy="224" rx="70" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="126" y="176" width="28" height="32" fill="url(#mo-neck)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="84" y="204" width="112" height="14" rx="6" fill="url(#mo-foot)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="12" y="12" width="256" height="168" rx="10" fill="#2c3740" stroke="#2c3740" stroke-width="2.5"/>
+  <rect x="22" y="22" width="236" height="146" rx="3" fill="url(#mo-screen)"/>
+  <rect x="30" y="35" width="8" height="5" rx="2" fill="#4a5a6a"/><rect x="30" y="49" width="8" height="5" rx="2" fill="#4a5a6a"/><rect x="30" y="63" width="8" height="5" rx="2" fill="#4a5a6a"/><rect x="30" y="77" width="8" height="5" rx="2" fill="#4a5a6a"/><rect x="30" y="91" width="8" height="5" rx="2" fill="#4a5a6a"/><rect x="30" y="105" width="8" height="5" rx="2" fill="#4a5a6a"/><rect x="30" y="119" width="8" height="5" rx="2" fill="#4a5a6a"/><rect x="30" y="133" width="8" height="5" rx="2" fill="#4a5a6a"/><rect x="30" y="147" width="8" height="5" rx="2" fill="#4a5a6a"/><rect x="48" y="34" width="70" height="7" rx="3.5" fill="#7fd1ff"/><rect x="64" y="48" width="96" height="7" rx="3.5" fill="#ffd166"/><rect x="80" y="62" width="60" height="7" rx="3.5" fill="#ef8aa8"/><rect x="80" y="76" width="84" height="7" rx="3.5" fill="#9be38f"/><rect x="64" y="90" width="40" height="7" rx="3.5" fill="#ffd166"/><rect x="48" y="104" width="30" height="7" rx="3.5" fill="#7fd1ff"/><rect x="48" y="118" width="76" height="7" rx="3.5" fill="#ef8aa8"/><rect x="64" y="132" width="104" height="7" rx="3.5" fill="#9be38f"/><rect x="64" y="146" width="52" height="7" rx="3.5" fill="#7fd1ff"/>
+  <circle cx="246" cy="174" r="2.5" fill="#4fc46a"/>
+  <g class="mv-part"><rect x="122" y="145" width="7" height="10" fill="#eef2f4"/></g>
+</svg>

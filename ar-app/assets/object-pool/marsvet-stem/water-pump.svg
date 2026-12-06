@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200">
+  <!-- MARS object pool: water pump (the impeller turns) -->
+  <defs>
+    <linearGradient id="wp-case" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8fd6"/><stop offset="1" stop-color="#2a5a94"/></linearGradient>
+    <linearGradient id="wp-pipe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="wp-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#59656e"/><stop offset="1" stop-color="#2c3740"/></linearGradient>
+  </defs>
+  <ellipse cx="130" cy="194" rx="110" ry="6" fill="#13202a" opacity="0.22"/>
+  <rect x="30" y="170" width="200" height="18" rx="5" fill="url(#wp-base)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="150" y="16" width="30" height="64" fill="url(#wp-pipe)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="144" y="8" width="42" height="12" rx="3" fill="#8c979e" stroke="#2c3740" stroke-width="1.8"/>
+  <path d="M116 38A66 66 0 1 0 182 104V74Q182 38 146 38Z" fill="url(#wp-case)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M150 38H180V74" fill="none" stroke="#2c3740" stroke-width="2"/>
+  <rect x="66" y="164" width="100" height="10" fill="#2a5a94" stroke="#2c3740" stroke-width="1.8"/>
+  <circle cx="116" cy="104" r="50" fill="#2c3740" stroke="#2c3740" stroke-width="2"/>
+  <g class="mv-part"><circle cx="116" cy="104" r="44" fill="#c9d1d6" stroke="#2c3740" stroke-width="1.5"/><path transform="rotate(0 116 104)" d="M116 96C126 84 124 72 114 64" stroke="#2c3740" stroke-width="5" fill="none" stroke-linecap="round"/><path transform="rotate(60 116 104)" d="M116 96C126 84 124 72 114 64" stroke="#2c3740" stroke-width="5" fill="none" stroke-linecap="round"/><path transform="rotate(120 116 104)" d="M116 96C126 84 124 72 114 64" stroke="#2c3740" stroke-width="5" fill="none" stroke-linecap="round"/><path transform="rotate(180 116 104)" d="M116 96C126 84 124 72 114 64" stroke="#2c3740" stroke-width="5" fill="none" stroke-linecap="round"/><path transform="rotate(240 116 104)" d="M116 96C126 84 124 72 114 64" stroke="#2c3740" stroke-width="5" fill="none" stroke-linecap="round"/><path transform="rotate(300 116 104)" d="M116 96C126 84 124 72 114 64" stroke="#2c3740" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="116" cy="104" r="10" fill="#59656e" stroke="#2c3740" stroke-width="1.5"/></g>
+  <circle cx="116" cy="104" r="46" fill="#dff3fb" fill-opacity="0.25" stroke="#8c979e" stroke-width="3"/>
+  <path d="M86 80A38 38 0 0 1 110 66" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.8"/>
+  <rect x="200" y="96" width="40" height="24" fill="url(#wp-pipe)" stroke="#2c3740" stroke-width="2"/>
+  <rect x="236" y="90" width="12" height="36" rx="3" fill="#8c979e" stroke="#2c3740" stroke-width="1.8"/>
+</svg>

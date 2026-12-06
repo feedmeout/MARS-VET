@@ -1,0 +1,270 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <title>Hotel corridor — indoor VRF units handover — neutral target (status drawn as AR)</title>
+  <defs>
+    <linearGradient id="ch-ceil" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f0ece0"/>
+      <stop offset="1" stop-color="#c8c2b0"/>
+    </linearGradient>
+    <linearGradient id="ch-wall" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f4e4c4"/>
+      <stop offset="1" stop-color="#c8a878"/>
+    </linearGradient>
+    <linearGradient id="ch-carpet" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#8a3020"/>
+      <stop offset="1" stop-color="#5a1810"/>
+    </linearGradient>
+    <linearGradient id="ch-door" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#6a4020"/>
+      <stop offset="0.5" stop-color="#a8703a"/>
+      <stop offset="1" stop-color="#6a4020"/>
+    </linearGradient>
+    <linearGradient id="ch-iu" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f8f8f8"/>
+      <stop offset="1" stop-color="#c8ccd0"/>
+    </linearGradient>
+    <!-- toolbox: red enamel front face (lit top, shaded base) -->
+    <linearGradient id="ch-tbfront" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#d8442c"/>
+      <stop offset="0.5" stop-color="#b62a18"/>
+      <stop offset="1" stop-color="#7c160a"/>
+    </linearGradient>
+    <!-- toolbox: red enamel lid (domed — bright crown to shaded skirt) -->
+    <linearGradient id="ch-tblid" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#e85a40"/>
+      <stop offset="0.45" stop-color="#cc3a26"/>
+      <stop offset="1" stop-color="#9a2012"/>
+    </linearGradient>
+    <!-- toolbox: receding top face (foreshortened lid crown) -->
+    <linearGradient id="ch-tbtop" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f08a6a"/>
+      <stop offset="1" stop-color="#d24c32"/>
+    </linearGradient>
+    <!-- brushed steel for latches / handle / hinges -->
+    <linearGradient id="ch-tbsteel" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#e6eaee"/>
+      <stop offset="0.5" stop-color="#9aa2aa"/>
+      <stop offset="1" stop-color="#c4ccd2"/>
+    </linearGradient>
+    <!-- elevator door leaf: brushed steel, lit centre between darker stiles -->
+    <linearGradient id="ch-liftdoor" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#79818a"/>
+      <stop offset="0.5" stop-color="#c4ccd2"/>
+      <stop offset="1" stop-color="#727a82"/>
+    </linearGradient>
+    <!-- elevator frame surround -->
+    <linearGradient id="ch-liftframe" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#d4dade"/>
+      <stop offset="0.5" stop-color="#888f97"/>
+      <stop offset="1" stop-color="#b2babf"/>
+    </linearGradient>
+    <pattern id="ch-carpetpat" width="60" height="60" patternUnits="userSpaceOnUse">
+      <rect width="60" height="60" fill="url(#ch-carpet)"/>
+      <path d="M0 30H60M30 0V60" stroke="#2a0808" stroke-width="0.6" opacity="0.4"/>
+    </pattern>
+  </defs>
+
+  <!-- Ceiling -->
+  <rect width="1200" height="180" fill="url(#ch-ceil)"/>
+  <line x1="0" y1="180" x2="1200" y2="180" stroke="#8a8268" stroke-width="2"/>
+  <g fill="#ffe8a0" stroke="#8a8268" stroke-width="1.5">
+    <rect x="260" y="80" width="120" height="24" rx="3"/>
+    <rect x="540" y="80" width="120" height="24" rx="3"/>
+    <rect x="820" y="80" width="120" height="24" rx="3"/>
+  </g>
+  <g fill="#fff6c0" opacity="0.7">
+    <rect x="268" y="104" width="104" height="20"/>
+    <rect x="548" y="104" width="104" height="20"/>
+    <rect x="828" y="104" width="104" height="20"/>
+  </g>
+
+  <!-- Back wall -->
+  <polygon points="0,180 1200,180 1200,640 0,640" fill="url(#ch-wall)"/>
+  <rect y="640" width="1200" height="160" fill="url(#ch-carpetpat)"/>
+  <line x1="0" y1="640" x2="1200" y2="640" stroke="#2a0808" stroke-width="3"/>
+
+  <!-- Room 105 door (open, left) -->
+  <g transform="translate(100,260)">
+    <rect width="140" height="380" fill="url(#ch-door)" stroke="#3a1800" stroke-width="4"/>
+    <rect x="12" y="20" width="116" height="140" fill="#4a2810" opacity="0.7"/>
+    <rect x="12" y="180" width="116" height="180" fill="#4a2810" opacity="0.7"/>
+    <circle cx="124" cy="200" r="5" fill="#ffd700"/>
+    <rect x="30" y="40" width="80" height="36" fill="#fff" stroke="#3a1800" stroke-width="2"/>
+    <text x="70" y="66" font-family="sans-serif" font-size="22" fill="#3a1800" text-anchor="middle" font-weight="bold">105</text>
+  </g>
+
+  <!-- Indoor unit above 105 door -->
+  <g transform="translate(140,220)">
+    <rect width="110" height="36" fill="url(#ch-iu)" stroke="#4a5058" stroke-width="2" rx="4"/>
+    <rect x="6" y="6" width="98" height="10" fill="#98a0a8"/>
+    <g stroke="#4a5058" stroke-width="1"><path d="M10 22H100M10 28H100"/></g>
+    <rect x="78" y="22" width="20" height="8" fill="#5a6068"/>
+  </g>
+
+  <!-- Drip tray with standing water below Room 105 (physical — drawn over by AR leak) -->
+  <g transform="translate(130,660)">
+    <rect width="140" height="16" fill="#7a7a7a" stroke="#2a2a2a" stroke-width="2"/>
+    <ellipse cx="70" cy="6" rx="60" ry="4" fill="#6a8aa2" opacity="0.85"/>
+    <ellipse cx="80" cy="5" rx="34" ry="2" fill="#a2c0d4" opacity="0.9"/>
+  </g>
+
+  <!-- Center: guest elevator (brushed-steel doors, floor indicator, hall call buttons) -->
+  <g>
+    <!-- wall recess shadow behind the frame -->
+    <rect x="512" y="258" width="176" height="384" fill="#1a1d20" opacity="0.22"/>
+    <!-- stainless frame surround -->
+    <rect x="520" y="262" width="160" height="378" fill="url(#ch-liftframe)" stroke="#5a626a" stroke-width="2"/>
+    <!-- dark reveal around the doors -->
+    <rect x="534" y="296" width="132" height="312" fill="#363c42"/>
+    <!-- two door leaves -->
+    <rect x="538" y="300" width="60" height="304" fill="url(#ch-liftdoor)"/>
+    <rect x="602" y="300" width="60" height="304" fill="url(#ch-liftdoor)"/>
+    <!-- centre seam -->
+    <rect x="598" y="300" width="4" height="304" fill="#363c42"/>
+    <!-- recessed panel reveals + brushed highlights -->
+    <rect x="546" y="312" width="44" height="280" fill="none" stroke="#6a727a" stroke-width="1" opacity="0.5"/>
+    <rect x="610" y="312" width="44" height="280" fill="none" stroke="#6a727a" stroke-width="1" opacity="0.5"/>
+    <rect x="556" y="300" width="3" height="304" fill="#eef2f5" opacity="0.32"/>
+    <rect x="620" y="300" width="3" height="304" fill="#eef2f5" opacity="0.32"/>
+    <!-- sill / threshold -->
+    <rect x="534" y="604" width="132" height="8" fill="url(#ch-tbsteel)" stroke="#5a626a" stroke-width="1"/>
+    <!-- floor-position indicator above the doors (lift serves the upper floors / night-shift area) -->
+    <rect x="556" y="268" width="88" height="24" rx="3" fill="#0d1110" stroke="#5a626a" stroke-width="1.5"/>
+    <text x="594" y="287" font-family="Courier New,monospace" font-size="17" fill="#ffae33" text-anchor="middle" font-weight="bold">3</text>
+    <polygon points="612,285 624,285 618,273" fill="#ffae33"/>
+    <!-- hall call-button panel on the wall beside the doors -->
+    <g transform="translate(696,432)">
+      <rect x="-7" y="-24" width="18" height="50" rx="3" fill="url(#ch-tbsteel)" stroke="#5a626a" stroke-width="1"/>
+      <polygon points="2,-17 9,-7 -5,-7" fill="#46a046"/>
+      <polygon points="2,19 9,9 -5,9" fill="#2a2d30"/>
+    </g>
+  </g>
+
+  <!-- Floor 3 / 4 access directory (right side; status drawn as AR) — reticle frames this plaque -->
+  <g transform="translate(950,280)">
+    <!-- mounting shadow -->
+    <rect x="3" y="5" width="170" height="110" rx="6" fill="#1a1d20" opacity="0.2"/>
+    <!-- brushed-steel frame + blue sign face -->
+    <rect width="170" height="110" rx="6" fill="url(#ch-tbsteel)" stroke="#5a626a" stroke-width="2"/>
+    <rect x="7" y="7" width="156" height="96" rx="3" fill="#1f5fb0" stroke="#0a3060" stroke-width="1"/>
+    <rect x="7" y="7" width="156" height="30" rx="3" fill="#fff" opacity="0.08"/>
+    <!-- directory icon + header -->
+    <circle cx="22" cy="23" r="8" fill="none" stroke="#bfe0ff" stroke-width="2"/>
+    <text x="22" y="28" font-family="Georgia,serif" font-size="13" fill="#bfe0ff" text-anchor="middle" font-weight="bold">i</text>
+    <text x="96" y="28" font-family="sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" letter-spacing="1">FLOORS 3 / 4</text>
+    <line x1="14" y1="40" x2="156" y2="40" stroke="#9ec2ee" stroke-width="1"/>
+    <!-- room ranges, each with a wayfinding arrow -->
+    <g font-family="sans-serif" font-size="13" fill="#fff" font-weight="bold">
+      <polygon points="18,52 18,66 28,59" fill="#bfe0ff"/>
+      <text x="38" y="64">F3 · 304–308</text>
+      <polygon points="18,78 18,92 28,85" fill="#bfe0ff"/>
+      <text x="38" y="90">F4 · 401–408</text>
+    </g>
+    <!-- mounting screws -->
+    <g fill="#7a828a"><circle cx="13" cy="13" r="2.4"/><circle cx="157" cy="13" r="2.4"/><circle cx="13" cy="97" r="2.4"/><circle cx="157" cy="97" r="2.4"/></g>
+  </g>
+
+  <!-- Room 207 partial install (right; "no fittings" status drawn as AR) -->
+  <g transform="translate(750,260)">
+    <rect x="0" y="0" width="140" height="380" fill="url(#ch-door)" stroke="#3a1800" stroke-width="3"/>
+    <rect x="10" y="10" width="120" height="170" fill="#4a2810" opacity="0.7"/>
+    <rect x="10" y="190" width="120" height="180" fill="#4a2810" opacity="0.7"/>
+    <circle cx="124" cy="200" r="5" fill="#ffd700"/>
+    <rect x="30" y="22" width="70" height="30" fill="#fff" stroke="#3a1800" stroke-width="2"/>
+    <text x="65" y="44" font-family="sans-serif" font-size="18" fill="#3a1800" text-anchor="middle" font-weight="bold">207</text>
+    <!-- Mounted unit bracket + dangling unconnected stubs (physical — no fittings yet) -->
+    <rect x="-30" y="-60" width="90" height="30" fill="url(#ch-iu)" stroke="#4a5058" stroke-width="2" rx="3"/>
+    <rect x="-28" y="-58" width="86" height="8" fill="#98a0a8"/>
+    <g stroke="#4a5058" stroke-width="1"><path d="M-20 -44H56"/></g>
+    <rect x="-22" y="-32" width="6" height="18" fill="#c89660"/>
+    <rect x="-10" y="-32" width="6" height="18" fill="#9aa0a6"/>
+  </g>
+
+  <!-- Toolbox foreground bottom-left — steel mechanic's box, domed lid + carry handle -->
+  <g transform="translate(40,710)">
+    <!-- cast shadow on carpet -->
+    <ellipse cx="82" cy="71" rx="92" ry="9" fill="#2a0808" opacity="0.34"/>
+
+    <!-- BODY (lower tray) — front + receding right side -->
+    <polygon points="156,30 168,24 168,62 156,68" fill="#7c160a"/>
+    <rect x="4" y="30" width="152" height="38" rx="4" fill="url(#ch-tbfront)" stroke="#4a0a00" stroke-width="2.5"/>
+    <rect x="4" y="30" width="152" height="6" rx="3" fill="#fff" opacity="0.10"/>
+    <!-- recessed front panel line -->
+    <rect x="14" y="40" width="132" height="20" rx="2" fill="none" stroke="#5a1008" stroke-width="1.2" opacity="0.7"/>
+    <rect x="4" y="62" width="152" height="6" rx="3" fill="#5a1008" opacity="0.5"/>
+
+    <!-- LID (domed) — receding top crown then rounded front skirt -->
+    <!-- top crown face (foreshortened) -->
+    <polygon points="6,4 154,4 168,-2 20,-2" fill="url(#ch-tbtop)" stroke="#4a0a00" stroke-width="1.5"/>
+    <!-- right side of lid -->
+    <polygon points="154,4 168,-2 168,24 156,30" fill="#8a1c0e"/>
+    <!-- lid front skirt -->
+    <path d="M6 8 Q6 4 12 4 L150 4 Q156 4 156 8 L156 28 Q156 30 150 30 L12 30 Q6 30 6 28 Z" fill="url(#ch-tblid)" stroke="#4a0a00" stroke-width="2.5"/>
+    <!-- specular highlight along the dome crown -->
+    <path d="M16 9 Q84 5 146 9" stroke="#ffb59a" stroke-width="3" fill="none" opacity="0.7" stroke-linecap="round"/>
+    <path d="M20 13 Q84 10 140 13" stroke="#ffd8c8" stroke-width="1.4" fill="none" opacity="0.55" stroke-linecap="round"/>
+    <!-- lid / body seam shadow -->
+    <rect x="6" y="29" width="150" height="3" fill="#3a0800" opacity="0.5"/>
+
+    <!-- HINGES at back-top corners (knuckles) -->
+    <g fill="url(#ch-tbsteel)" stroke="#3a4048" stroke-width="0.8">
+      <rect x="28" y="-1" width="16" height="7" rx="2"/>
+      <rect x="116" y="-1" width="16" height="7" rx="2"/>
+    </g>
+
+    <!-- CARRY HANDLE folded over the lid (steel U bracket) -->
+    <g fill="none" stroke="#3a4048" stroke-width="6" stroke-linecap="round">
+      <path d="M58 2 Q58 -8 81 -8 Q104 -8 104 2"/>
+    </g>
+    <g fill="none" stroke="url(#ch-tbsteel)" stroke-width="3.4" stroke-linecap="round">
+      <path d="M58 2 Q58 -8 81 -8 Q104 -8 104 2"/>
+    </g>
+    <!-- handle mount brackets -->
+    <g fill="url(#ch-tbsteel)" stroke="#3a4048" stroke-width="0.8">
+      <rect x="53" y="0" width="11" height="9" rx="2"/>
+      <rect x="98" y="0" width="11" height="9" rx="2"/>
+    </g>
+
+    <!-- DRAW LATCHES on the seam (two chrome over-centre clasps) -->
+    <g>
+      <!-- left latch -->
+      <rect x="30" y="24" width="22" height="18" rx="2.5" fill="url(#ch-tbsteel)" stroke="#3a4048" stroke-width="1.2"/>
+      <rect x="34" y="28" width="14" height="6" rx="1" fill="#6a7078"/>
+      <rect x="35" y="34" width="12" height="5" rx="1.5" fill="#cfd6da"/>
+      <circle cx="41" cy="38" r="1.4" fill="#2a2d30"/>
+      <!-- right latch -->
+      <rect x="108" y="24" width="22" height="18" rx="2.5" fill="url(#ch-tbsteel)" stroke="#3a4048" stroke-width="1.2"/>
+      <rect x="112" y="28" width="14" height="6" rx="1" fill="#6a7078"/>
+      <rect x="113" y="34" width="12" height="5" rx="1.5" fill="#cfd6da"/>
+      <circle cx="119" cy="38" r="1.4" fill="#2a2d30"/>
+    </g>
+
+    <!-- small front nameplate badge (no generic name) -->
+    <rect x="68" y="46" width="24" height="11" rx="1.5" fill="#d9dde0" stroke="#7a8088" stroke-width="0.8" opacity="0.92"/>
+    <line x1="72" y1="50" x2="88" y2="50" stroke="#8a9098" stroke-width="0.9"/>
+    <line x1="72" y1="53" x2="84" y2="53" stroke="#a6acb2" stroke-width="0.9"/>
+  </g>
+
+  <!-- Floor 3 corridor tools (far right) — lever tube bender with copper tube -->
+  <g transform="translate(996,690)" opacity="0.96">
+    <!-- floor shadow -->
+    <ellipse cx="92" cy="74" rx="96" ry="10" fill="#2a0808" opacity="0.26"/>
+    <!-- copper tube, bent 90° around the forming die -->
+    <path d="M6 60 H112 Q140 60 140 30 V-8" fill="none" stroke="#a85a22" stroke-width="9" stroke-linecap="round"/>
+    <path d="M6 60 H112 Q140 60 140 30 V-8" fill="none" stroke="#e6ad6e" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+    <!-- fixed handle -->
+    <g transform="rotate(7 118 58)">
+      <rect x="0" y="51" width="130" height="14" rx="7" fill="#cf3a26" stroke="#4a0a00" stroke-width="2.5"/>
+      <rect x="0" y="51" width="30" height="14" rx="7" fill="#23272d"/>
+    </g>
+    <!-- moving lever handle -->
+    <g transform="rotate(48 118 58)">
+      <rect x="20" y="51" width="106" height="13" rx="6.5" fill="#d9442e" stroke="#4a0a00" stroke-width="2.5"/>
+      <rect x="20" y="51" width="26" height="13" rx="6.5" fill="#23272d"/>
+    </g>
+    <!-- forming die (radius block the tube is bent around) -->
+    <circle cx="118" cy="58" r="21" fill="#3a4048" stroke="#1a1f26" stroke-width="3"/>
+    <circle cx="118" cy="58" r="10" fill="#5a6068" stroke="#1a1f26" stroke-width="2"/>
+    <circle cx="118" cy="58" r="4" fill="#20242a"/>
+    <text x="86" y="96" font-family="sans-serif" font-size="11" fill="#f4e8d8" stroke="#2a0808" stroke-width="2.4" paint-order="stroke" text-anchor="middle" font-weight="bold">PIPE BENDER</text>
+  </g>
+</svg>

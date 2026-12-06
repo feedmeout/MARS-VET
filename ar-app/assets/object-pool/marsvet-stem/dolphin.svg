@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 160" width="260" height="160">
+  <!-- MARS object pool: dolphin (it swims) -->
+  <defs>
+    <linearGradient id="dp-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9ac0"/><stop offset="1" stop-color="#3f6a94"/></linearGradient>
+  </defs>
+  <g class="mv-part"><path d="M20 112 Q40 56 120 44 Q190 36 236 70 Q214 74 204 86 Q160 70 120 82 Q80 96 56 128 Z" fill="url(#dp-body)" stroke="#2c3740" stroke-width="2.5" stroke-linejoin="round"/><path d="M204 86 Q222 84 246 92 Q232 96 226 104 Q216 92 204 86 Z" fill="#3f6a94" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/><path d="M56 128 Q80 98 120 88 Q160 78 200 88" fill="none" stroke="#e8f0f6" stroke-width="10" stroke-linecap="round"/><path d="M110 46 Q126 14 150 20 Q136 34 136 44 Z" fill="#3f6a94" stroke="#2c3740" stroke-width="2.2" stroke-linejoin="round"/><path d="M100 92 Q92 116 74 124 Q90 104 92 92 Z" fill="#3f6a94" stroke="#2c3740" stroke-width="2"/><path d="M20 112 L4 96 Q18 108 30 104 Z" fill="#3f6a94" stroke="#2c3740" stroke-width="2"/><path d="M20 112 L2 130 Q18 122 32 118 Z" fill="#3f6a94" stroke="#2c3740" stroke-width="2"/><circle cx="214" cy="70" r="4" fill="#1d1a14"/><circle cx="215" cy="69" r="1.3" fill="#ffffff"/><path d="M220 80 Q228 84 236 80" stroke="#1d2a3a" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+  <path d="M40 146 q16 -8 32 0 q16 8 32 0 M150 150 q14 -6 28 0" stroke="#5fb0d6" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>

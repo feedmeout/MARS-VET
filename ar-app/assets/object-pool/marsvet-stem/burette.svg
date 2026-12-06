@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 320" width="160" height="320">
+  <!-- MARS object pool: burette on a stand (drips from the tip) -->
+  <defs>
+    <linearGradient id="bu-rod" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="bu-arm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8a91"/><stop offset="0.35" stop-color="#eef2f4"/><stop offset="0.65" stop-color="#b3bcc2"/><stop offset="1" stop-color="#6f7a81"/></linearGradient>
+    <linearGradient id="bu-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef9fd" stop-opacity="0.6"/><stop offset="1" stop-color="#9fcbd9" stop-opacity="0.4"/></linearGradient>
+  </defs>
+  <ellipse cx="40" cy="316" rx="34" ry="5" fill="#13202a" opacity="0.22"/>
+  <rect x="8" y="302" width="62" height="14" rx="4" fill="#3d4a54" stroke="#2c3740" stroke-width="2"/>
+  <rect x="26" y="10" width="8" height="296" fill="url(#bu-rod)" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="34" y="100" width="50" height="8" fill="url(#bu-arm)" stroke="#2c3740" stroke-width="1.5"/>
+  <rect x="90" y="64" width="12" height="168" fill="#f29bb5" opacity="0.9"/>
+  <path d="M91 65H101" stroke="#fbd3df" stroke-width="2.5"/>
+  <rect x="88" y="14" width="16" height="220" rx="3" fill="url(#bu-glass)" stroke="#2c3740" stroke-width="2.2"/>
+  <path d="M97 40H104M100 49H104M100 58H104M100 67H104M100 76H104M97 85H104M100 94H104M100 103H104M100 112H104M100 121H104M97 130H104M100 139H104M100 148H104M100 157H104M100 166H104M97 175H104M100 184H104M100 193H104M100 202H104M100 211H104M97 220H104" stroke="#3d4a54" stroke-width="1.6"/>
+  <path d="M92 24V224" stroke="#ffffff" stroke-width="2.5" opacity="0.75" stroke-linecap="round"/>
+  <rect x="83" y="94" width="26" height="20" rx="5" fill="#3d4a54" stroke="#2c3740" stroke-width="2"/>
+  <path d="M90 246H102L98 270H94Z" fill="url(#bu-glass)" stroke="#2c3740" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="87" y="230" width="18" height="18" rx="3" fill="#dfe8ec" stroke="#2c3740" stroke-width="2"/>
+  <rect x="70" y="235" width="52" height="8" rx="4" fill="#3b78c2" stroke="#2c3740" stroke-width="1.8"/>
+  <circle cx="96" cy="239" r="4" fill="#2a5a94"/>
+</svg>

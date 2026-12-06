@@ -1,0 +1,146 @@
+/**
+ * The offline card promised something no code kept.
+ *
+ * The writing screen shows: "You can keep writing. We're holding your team's
+ * response on the device, and it will upload automatically the moment the
+ * connection returns."
+ *
+ * OfflineManager held nothing. Its queueForSync() wrote to
+ * 'marsvet-offline-queue' and postMessage'd QUEUE_ANALYTICS to the service
+ * worker — and had ZERO CALLERS, repo-wide. So processLocalQueue(), which the
+ * reconnect handler dutifully invokes, read an empty array every single time.
+ *
+ * The service-worker half was broken independently. sw.js's
+ * processOfflineQueue does
+ *
+ *     fetch(data.url, { method: data.method, body: JSON.stringify(data.body) })
+ *
+ * while the QUEUE_ANALYTICS payload was a raw analytics event with no url,
+ * method or body — so every queued item would have thrown, been caught, and
+ * been retained forever.
+ *
+ * Two broken mechanisms standing behind one promise, on the top-priority
+ * category: silent data loss with false reassurance.
+ *
+ * The promise is kept by two REAL mechanisms — Firestore's IndexedDB
+ * persistence and FirebaseService's own offlineQueue, which catches
+ * writes that fail outright, persists them and re-sends them. The second is
+ * what covers the case the row is really about: a browser where IndexedDB is
+ * unavailable (Safari Private Browsing), where persistence cannot help.
+ *
+ * Run via:  cd tests && npm run test:unit
+ */
+
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = resolve(here, '..', '..');
+const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const OM = read('ar-app/js/offline-manager.js');
+const SW = read('ar-app/sw.js');
+const FS = read('ar-app/analytics/firebase-service.js');
+
+// Code only — the fix quotes the old queue in its comments.
+const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+
+/** The real processLocalQueue, lifted and executed. */
+function drainWith(firebaseService) {
+    const start = OM.indexOf('async processLocalQueue() {');
+    assert.notEqual(start, -1, 'processLocalQueue must still exist');
+    const end = OM.indexOf('\n    },', start);
+    assert.notEqual(end, -1);
+    const body = OM.slice(OM.indexOf('{', start) + 1, end);
+    // eslint-disable-next-line no-new-func
+    const fn = new Function('window', 'console',
+        `return (async function () { ${body} })();`);
+    return fn({ FirebaseService: firebaseService }, { warn() {} });
+}
+
+test('reconnect now drains the queue that actually holds things', async () => {
+    // The finding: it used to read an array nothing wrote to.
+    let drained = false;
+    await drainWith({ processOfflineQueue: async () => { drained = true; } });
+    assert.equal(drained, true);
+});
+
+test('the OLD queue had no writers — demonstrated', () => {
+    // queueForSync was the only thing that could populate it, and nothing
+    // called queueForSync. Scanned across the whole app.
+    const everywhere = ['ar-app/js/offline-manager.js', 'ar-app/app.js',
+                        'ar-app/analytics/la-module.js', 'ar-app/js/session-lock.js']
+        .map(read).map(code).join('\n');
+    assert.ok(!/queueForSync\s*\(/.test(everywhere),
+        'queueForSync must be gone entirely, not merely uncalled');
+});
+
+test('a missing FirebaseService cannot break the reconnect handler', async () => {
+    // offline-manager loads on surfaces that may not have it.
+    await assert.doesNotReject(() => drainWith(undefined));
+    await assert.doesNotReject(() => drainWith({}));
+});
+
+test('a failing drain is caught, so the queue survives to retry', async () => {
+    // The queue persists itself; swallowing the error here is what lets the
+    // next reconnect try again rather than losing what it held.
+    await assert.doesNotReject(() =>
+        drainWith({ processOfflineQueue: async () => { throw new Error('offline'); } }));
+});
+
+test('the real queue persists to localStorage and re-sends', () => {
+    // Why delegating is enough. The queue is the mechanism the card's promise
+    // actually rests on when IndexedDB is unavailable.
+    assert.match(FS, /_enqueueOffline\(item\) \{\s*this\.offlineQueue\.push\(item\);\s*this\._persistOfflineQueue\(\);/);
+    assert.match(FS, /localStorage\.setItem\(FirebaseService\.OFFLINE_QUEUE_KEY,/);
+    assert.match(FS, /async processOfflineQueue\(\) \{/);
+    // And it is fed by the write paths that matter.
+    assert.match(FS, /this\._enqueueOffline\(\{ type: 'session', data: sessionData \}\);/);
+    assert.match(FS, /this\._enqueueOffline\(\{ type: 'event', data: event \}\);/);
+});
+
+test('the drain empties before re-saving, so a failure re-enqueues', () => {
+    // Pre-existing and load-bearing: clearing after the saves would wipe an
+    // item that just failed and re-queued itself.
+    const at = FS.indexOf('async processOfflineQueue() {');
+    const body = FS.slice(at, at + 1200);
+    assert.ok(body.indexOf('this.offlineQueue = [];') < body.indexOf('await this.saveSession(session);'));
+});
+
+test('QUEUE_ANALYTICS is gone from both sides', () => {
+    assert.ok(!/QUEUE_ANALYTICS/.test(code(OM)), 'no sender');
+    assert.ok(!/'QUEUE_ANALYTICS'/.test(code(SW)), 'and no handler');
+    assert.ok(!/queueData\s*\(/.test(code(SW)), 'nor the helper it called');
+});
+
+test('the SW queue drops entries it could never send', () => {
+    // The retained-forever half. QUEUE_ANALYTICS wrote raw events with no
+    // url; each one threw, was caught, and stayed. Nothing writes them now,
+    // but a device on an older build still holds them.
+    const body = code(SW);
+    assert.match(body, /if \(!data \|\| typeof data\.url !== 'string' \|\| !data\.url\) \{\s*await cache\.delete\(request\);\s*continue;/);
+});
+
+test('a well-formed queued request is still sent, not dropped', () => {
+    // The guard must not eat the shape the queue was designed for.
+    const body = code(SW);
+    const at = body.indexOf('const response = await fetch(data.url, {');
+    assert.notEqual(at, -1);
+    assert.match(body.slice(at, at + 300), /method: data\.method,/);
+    assert.match(body.slice(at, at + 400), /if \(response\.ok\) \{\s*await cache\.delete\(request\);/);
+});
+
+test('the card\'s promise is left as written — it is true now', () => {
+    // The fix turned on the persistence the promise assumed, and the queue above
+    // covers the browsers where persistence cannot run. Softening the copy
+    // would understate what the app now actually does.
+    assert.match(OM, /holding your team's response on the device/i);
+});
+
+test('the reconnect handler still calls it', () => {
+    // Delegation is worthless if the signal is lost.
+    const body = code(OM);
+    assert.match(body, /this\.processLocalQueue\(\);/);
+});
