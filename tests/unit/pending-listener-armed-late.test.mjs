@@ -1,6 +1,6 @@
 /**
  * The pendingSubmissions listener was never armed after a reload or a return
- * from AR View (review/REPORT.md, decision 2).
+ * from AR View (the demo review, decision 2).
  *
  * app.js boots at readyState 'interactive' (bootWhenParsed), which comes
  * BEFORE DOMContentLoaded, where SessionLock.init() gets its database. So the

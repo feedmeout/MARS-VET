@@ -1498,7 +1498,7 @@ class DialogueSystem {
             this.show();
             this.showInstantMessage(ackText);
             // Presented by the scenario's own guide (decision 16 of
-            // review/REPORT.md): the panel said the line came from "Maria
+            // the demo review): the panel said the line came from "Maria
             // Papadopoulos, Senior HVAC Technician", HVAC Week 1's NPC, in
             // every scenario, the training mission included, where nobody
             // has met her (user test of 2 Dec 2026, p1, p3, p4). The guide is

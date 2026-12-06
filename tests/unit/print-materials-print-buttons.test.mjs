@@ -1,7 +1,7 @@
 /**
  * Print Materials: the three print buttons show only once a scenario is
  * chosen, and the address box and the scenario list are labelled
- * (review/REPORT.md, decision 30).
+ * (the demo review, decision 30).
  *
  * What was wrong: "Printed station kits (no app)" opened on an unlabelled
  * scenario list and four buttons side by side, "Generate Printable Cards",

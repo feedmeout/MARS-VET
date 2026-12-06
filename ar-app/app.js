@@ -10017,7 +10017,7 @@ class MARSVETApp {
             critic: window.i18nT('role.critic', 'Critic')
         };
         const roles = ['navigator', 'narrator', 'recorder', 'critic'];
-        // Decision 11 (review/REPORT.md): in the demo and in a class without
+        // Decision 11 (the demo review): in the demo and in a class without
         // a research arm, a phone gets "All perspectives" and "Team tasks"
         // folded (the shared brief ran to 4,700-5,500 px), and each piece is
         // worded for the whole team. The study's shared arm keeps all of it in
@@ -10715,7 +10715,7 @@ class MARSVETApp {
     /**
      * Where the student's own role card sits on the station page.
      *
-     * Decision 27 of review/REPORT.md, and the user test of 2 Dec 2026 (p3,
+     * Decision 27 of the demo review, and the user test of 2 Dec 2026 (p3,
      * p4, p6): about 330 words over three phone screens (the scene, "Your
      * Scenario", "Key Information", the word list) came before the card that
      * holds the student's piece, their job and the one button to press. In
@@ -10958,7 +10958,7 @@ class MARSVETApp {
 
     // ── The open demo's simulated teammates, told as one story ─────────────
     //
-    // Decision 17 (review/REPORT.md) and the user test of 2 Dec 2026 (p1, p3,
+    // Decision 17 (the demo review) and the user test of 2 Dec 2026 (p1, p3,
     // p4, p6). In class, a teammate who presses "Mark shared" has told the
     // team their piece out loud, and the Story Timeline only ticks the role:
     // the piece is theirs to say (renderTimelineAssembly). The open demo's
@@ -15082,8 +15082,8 @@ class MARSVETApp {
      * Timeline full ("Full Story Assembled!"), "✓ Shared!", the role card's
      * Read tab on the previous perspective, and a share made then was recorded
      * with the previous station's number (AR + Asymmetric arm). Fixed for real
-     * classes on the owner's decision 1 (review/REPORT.md), which corrects the
-     * recorded station; docs/px/STATION_SHARE_FAULT.md tells the analysis
+     * classes on the owner's decision 1 (the demo review), which corrects the
+     * recorded station; the owner's note on the fault tells the analysis
      * which shares before the fix to treat with care. The engine moves as
      * Next moves it; advanceLocation records nothing itself.
      * @private

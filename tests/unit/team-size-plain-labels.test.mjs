@@ -1,6 +1,6 @@
 /**
  * Team sizes in plain words in the teacher hub: "Pair", "Team of 3",
- * "Team of 4" (review/REPORT.md, decision 5; display only, every class).
+ * "Team of 4" (the demo review, decision 5; display only, every class).
  *
  * What was wrong: the Teams tab's bulk tool read "Form teams of [4 ▾]" with
  * bare numbers, and a team card said nothing about the team's size: it showed
@@ -8,7 +8,7 @@
  * 2 Dec 2026 could not read as full or empty (p2-08).
  *
  * How it was seen: the user test (sessions/p2-greek-teacher, Teams tab) and
- * the decision taken on the dyad option (review/DYAD.md, decision 5).
+ * the decision taken on the dyad option (the dyad review, decision 5).
  *
  * The fix: one plain label per size, from hub-i18n.js. The Form teams menu is
  * "Team size [Team of 4 / Team of 3 / Pair]" (the values stay 4, 3, 2), and a

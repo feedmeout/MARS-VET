@@ -1,6 +1,6 @@
 /**
  * Grading names the student for their own teacher in a class without a
- * research arm; a study class keeps the pseudonym (review/REPORT.md,
+ * research arm; a study class keeps the pseudonym (the demo review,
  * decision 15).
  *
  * What was wrong: a team report's card said "Submitted by: S903", the

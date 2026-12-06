@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Import a finished study into the research archive of the master platform:
- * researchArchive/{study} in Firebase project ar-vet. docs/RESEARCH_ARCHIVE.md.
+ * researchArchive/{study} in Firebase project ar-vet.
  *
  * The study folder, its *_import_manifest.json and the CSV files it lists,
  * stays outside the repository: the data are never committed.

@@ -1,7 +1,7 @@
 /**
  * The station page with the student's own card first, the training guide
  * once, the shared brief folded on a phone, and the AR View's share line in
- * the scenario guide's name (decisions 11, 16 and 27 of review/REPORT.md),
+ * the scenario guide's name (decisions 11, 16 and 27 of the demo review),
  * played in the open demo (a class without a research arm).
  *
  * The user test of 2 Dec 2026 (FINDINGS.md B3): about 330 words over three

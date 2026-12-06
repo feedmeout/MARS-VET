@@ -337,7 +337,7 @@ const firebaseConfig = {
 // research data. It is selected by hostname only, so nothing a page or a URL
 // carries can point the research deployment above at it, or it at research.
 // The values are the sandbox web app's public config, copied from that
-// project's console (docs/px/PX_RUNBOOK.md); until they are filled in, the
+// project's console (the PX runbook); until they are filled in, the
 // sandbox host runs local-only rather than falling back to ar-vet. The apiKey
 // is double-quoted on purpose: the CI neuter sed (tests.yml) blanks it too.
 const MARSVET_PX_FIREBASE_CONFIG = {

@@ -1,5 +1,5 @@
 /**
- * The live dashboard's activity feed, decisions 32-34 of review/REPORT.md.
+ * The live dashboard's activity feed, decisions 32-34 of the demo review.
  *
  * 32. Rows name the team (the students' events carry their session id and
  *     team id, which the dashboard already maps to the team) and the station

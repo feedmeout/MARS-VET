@@ -26,6 +26,7 @@ Rules for every Claude session in this repository.
 - Keep the README to the description, the links to the Student App, the
   Teacher Hub and the Demo, and the licence. Add no other links to it.
 - The internal docs (known limitations, the security model, the research
-  archive, project management, the evaluation walkthrough and the PX study
-  folder) are kept outside this repository, with the owner. Code comments may
-  still name them. Add no research, study or internal planning documents here.
+  archive, project management, the evaluation walkthrough, the PX study folder
+  and the demo review) are kept outside this repository, with the owner. Add no
+  research, study, review or internal planning documents here, and refer to
+  them in code by a plain description, never by a file path.

@@ -28,7 +28,7 @@
  *     after the station's report was sent.
  *
  * The fix, in every class, changing nothing the study records and no
- * information an arm gives (review/REPORT.md decision 6): the form flows in
+ * information an arm gives (the demo review, decision 6): the form flows in
  * the page, first, each blank 44 px with a row of its own on a phone, each
  * checkbox line one tap target, and the serialized report is the same text
  * character for character; a fixed Submit bar with "Report time 4:58" and

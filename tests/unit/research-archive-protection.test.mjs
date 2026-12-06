@@ -3,7 +3,7 @@
  *
  * researchArchive/{study} keeps the records of a finished study, written once
  * by scripts/import-research-archive.mjs from a folder that lives outside the
- * repository (docs/RESEARCH_ARCHIVE.md); researchStages/{stage} keeps how the
+ * repository; researchStages/{stage} keeps how the
  * hub's Admin tab lays the research out, and goes wherever the records go.
  * Before they existed, every way of clearing Firestore would have taken them
  * along:

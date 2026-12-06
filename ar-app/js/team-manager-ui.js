@@ -274,7 +274,7 @@ const TeamManagerUI = {
         const seatsShort = memberCount < maxSlots;
 
         // The team's size in plain words, "Pair", "Team of 3" or "Team of 4"
-        // (review/REPORT.md, decision 5; display only): the seats the card
+        // (the demo review, decision 5; display only): the seats the card
         // draws below, once the team has a size (set by the teacher's "Form
         // teams" or its first student) or a roster. An empty team made with
         // "+ Add Teams" has neither, so nothing is said about its size.

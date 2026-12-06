@@ -21,7 +21,7 @@
  * Ports (env, defaults in brackets): PX_FS_PORT [8080], PX_AUTH_PORT [9099],
  * PX_HUB_PORT [4400], PX_LOGGING_PORT [4500], PX_WS_PORT [9150],
  * PX_STATIC_PORT [5057]. PW_CHROMIUM_PATH and PX_SCREENSHOT_DIR (where the
- * task screenshots go; docs/px/screens/ by default) pass through to
+ * task screenshots go; tests/test-results-px/screens/ by default) pass through to
  * Playwright.
  * Needs Java (the emulators) and firebase-admin installed at the repo root:
  *   npm install --no-save firebase-admin@^13.0.0

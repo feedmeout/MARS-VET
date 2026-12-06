@@ -62,7 +62,7 @@ const CONFIRM_PHRASE = 'wipe-it';
 // does not reach. The stage layout goes with them: it is the owner's account
 // of the research's stages, and a platform stage it lists (a pilot run here)
 // outlives that pilot's data. wipe-firebase.mjs --include-archive deletes
-// both, recursively. docs/RESEARCH_ARCHIVE.md.
+// both, recursively.
 export const ARCHIVE_COLLECTIONS = ['researchArchive', 'researchStages'];
 
 /** The root collection a path names: its first non-empty segment. */
@@ -252,8 +252,8 @@ export function selectCollections(args) {
         }
         if (inArchive(name)) {
             console.error(`${name} is in the research archive, which wipe-firestore never deletes. To delete ` +
-                `it deliberately: wipe-firebase.mjs --collections ${rootOf(name)} --include-archive ` +
-                '(see docs/RESEARCH_ARCHIVE.md first).');
+                `it deliberately: wipe-firebase.mjs --collections ${rootOf(name)} --include-archive` +
+                '.');
             process.exit(2);
         }
         return { collections: [name], preserved: [] };
@@ -277,8 +277,8 @@ export function parseArgs(argv) {
         else if (a === '--include-secure') args.includeSecure = true;
         else if (a === '--include-archive') {
             console.error('wipe-firestore never deletes the research archive; ' +
-                `wipe-firebase.mjs --collections ${ARCHIVE_COLLECTIONS.join(',')} --include-archive does ` +
-                '(docs/RESEARCH_ARCHIVE.md).');
+                `wipe-firebase.mjs --collections ${ARCHIVE_COLLECTIONS.join(',')} --include-archive does` +
+                '.');
             process.exit(2);
         }
         else if (a.startsWith('--only=')) args.only = a.slice('--only='.length);

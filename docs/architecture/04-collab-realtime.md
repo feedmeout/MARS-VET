@@ -42,7 +42,7 @@ A team the teacher forms at a known size (the hub's "Form teams",
 that `maxSize`, `isConfigured: true` and `captainId: 'teacher'`
 (`TeamManager.FORMED_BY_TEACHER`): the student app offers the size question
 only to the first member of a team with no captain, so its first student joins
-as a plain member at the teacher's size (review/REPORT.md, decision 12). The
+as a plain member at the teacher's size (the demo review, decision 12). The
 mark is no student's trace for `_teamHadMembers`, and `leaveTeam` keeps the
 teacher's size when the last student leaves.
 
@@ -783,7 +783,7 @@ Realtime wiring (`_setupLivingStoryListeners`):
   acknowledgment names the role alone.
   The panel presents it in the scenario guide's name (`_presentAsGuide`: the
   character `js/guide-lines.js` names for the station, Inspector Pixel in the
-  training mission; decision 16 of review/REPORT.md), where it said "Maria
+  training mission; decision 16 of the demo review), where it said "Maria
   Papadopoulos, Senior HVAC Technician" in every scenario. A page that sets no
   guide context keeps its NPC; nothing more is logged.
 
