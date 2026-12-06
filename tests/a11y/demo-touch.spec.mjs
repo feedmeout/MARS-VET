@@ -13,6 +13,12 @@
  * reaches it and must have no critical or serious violation, the DEMO bar
  * included; on the phone the bar must cover nothing and the controls a
  * finger needs must be 44 px.
+ *
+ * The station's check rewritten 3 Dec 2026 for the v3 station page: the
+ * role card's tabs it measured are gone (the check had nothing left to
+ * measure); it now measures the page's own controls, the share button, the
+ * scene doorway, the word chips and the phone bar's two buttons, and fails
+ * if they are not found.
  */
 import { test, expect, prepareContext } from '../fixtures.mjs';
 import AxeBuilder from '@axe-core/playwright';
@@ -155,7 +161,7 @@ test('on a 390 x 844 touch phone the DEMO bar covers nothing and the controls a 
     await page.locator('.tab-btn[onclick*="\'content-library\'"]').click();
     expect(small(await boxes('#content-library .data-tab-btn')), 'sub-tabs').toEqual([]);
 
-    // The student: the back link, the role card's tabs, "Need help?" in the page.
+    // The student: the back link, the station page's own controls, "Need help?" in the page.
     await page.goto('/demo.html');
     await page.locator('a.student').click();
     await page.waitForURL(/index\.html/);
@@ -165,7 +171,13 @@ test('on a 390 x 844 touch phone the DEMO bar covers nothing and the controls a 
     await page.locator('#scenario-list .scenario-card').first().click();
     await expect(page.locator('#ar-screen')).toHaveClass(/active/);
     expect(small(await boxes('#ar-screen .back-btn')), 'back to the scenarios').toEqual([]);
-    expect(small(await boxes('#ar-screen .bv2-tab')), 'the role card\'s tabs').toEqual([]);
+    // Rewritten 3 Dec 2026 for the v3 station page: the role card's tabs are
+    // gone. Its controls now are the share button in the team block, the
+    // scene doorway, the word chips and the phone bar's AR View and Writing
+    // Task, all measured (and found, so the check cannot pass on nothing).
+    const controls = await boxes('#ar-screen .bv3-share, #ar-screen .bv3-door, #ar-screen .bv3-chip, #ar-screen .bv3-bar .nav-btn');
+    expect(controls.length, 'the station page’s controls are on the page').toBeGreaterThanOrEqual(5);
+    expect(small(controls), 'the station page’s controls').toEqual([]);
     const help = page.locator('#student-help-btn');
     await expect(help).toBeVisible();
     const hb = (await boxes('#student-help-btn'))[0];

@@ -16,7 +16,7 @@
     <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&family=Roboto+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&family=Roboto+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"></noscript>
     <link rel="stylesheet" href="app-styles.css">
-    <link rel="stylesheet" href="briefing-v2.css">
+    <link rel="stylesheet" href="briefing-v3.css">
     <link rel="stylesheet" href="icons.css">
     <!-- The «ΕΛ | EN» language switch, styled from the first paint. -->
     <link rel="stylesheet" href="lang-switch.css">
@@ -642,66 +642,74 @@
                 </div>
             </div>
 
+            <!-- The station page (js/briefing-v3.js, briefing-v3.css; app.js
+                 renders it per station): the station line, then the role card
+                 (or the shared team brief) in the main column, then the scene
+                 doorway, the team block (share button and team pieces) and the
+                 words. On a desktop the last three sit beside the card. -->
             <div id="ar-content" class="ar-content">
-                <!-- scene illustration host. Populated by
-                     app.js#renderCurrentLocation via ARHotspots.renderSceneIllustration,
-                     which loads /assets/scenes-spec.json and builds a
-                     .scene-frame with an 800x500 SVG + 4 numbered .scene-hotspot
-                     dots overlaid at the spec coordinates. Empty if the location's
-                     (specialisation, week) doesn't map to a shipped scene. -->
-                <div id="scene-illustration-host" class="scene-illustration-host"></div>
+                <!-- The station line: what happened and what the team must
+                     decide (content.scenario), the dictionary's words in it
+                     tappable. A plain line, no panel and no heading. -->
+                <section id="scenario-panel" class="bv3-line" aria-label="Your Scenario" data-i18n-aria-label="ar.panel.scenario">
+                    <p id="scenario-text" class="bv3-line-text"></p>
+                </section>
 
-                <!-- Scenario Panel -->
-                <div id="scenario-panel" class="content-panel scenario-panel">
-                    <div class="panel-header">
-                        <span class="panel-icon"><span class="micon micon-clapperboard" aria-hidden="true"></span></span>
-                        <span data-i18n="ar.panel.scenario">Your Scenario</span>
-                    </div>
-                    <div id="scenario-text" class="panel-body t-quote"></div>
-                </div>
-
-                <!-- Key Information Panel (shown to students before AR) -->
-                <div id="key-info-panel" class="content-panel key-info-panel">
-                    <div class="panel-header">
-                        <span class="panel-icon"><span class="micon micon-clipboard-list" aria-hidden="true"></span></span>
-                        <span data-i18n="ar.panel.keyInfo">Key Information</span>
-                    </div>
-                    <div id="key-info-content" class="panel-body">
-                        <p class="key-info-intro" data-i18n="ar.panel.keyInfoIntro">Review the information below before entering AR view:</p>
-                        <div id="key-info-list"></div>
+                <div id="bv3-main" class="bv3-main">
+                    <!-- Role-specific Actions (content populated by JavaScript):
+                         the role card, first in every class (_placeRoleCard). -->
+                    <div id="role-actions" class="role-actions role-actions--first">
+                        <div id="navigator-actions" class="role-action-group hidden"></div>
+                        <div id="narrator-actions" class="role-action-group hidden"></div>
+                        <div id="recorder-actions" class="role-action-group hidden"></div>
+                        <div id="critic-actions" class="role-action-group hidden"></div>
                     </div>
                 </div>
 
-                <!-- Info Overlay (AR Content - what you'll observe) -->
-                <div id="info-overlay" class="content-panel info-overlay">
-                    <div class="panel-header">
-                        <span class="panel-icon"><span class="micon micon-eye" aria-hidden="true"></span></span>
-                        <span data-i18n="ar.panel.observe">What to Observe</span>
+                <div class="bv3-side">
+                    <!-- The scene doorway: the station's scene picture as the
+                         button into AR View (_renderLocationScene). -->
+                    <div id="scene-doorway"></div>
+
+                    <!-- scene illustration host. Populated by
+                         app.js#renderCurrentLocation via ARHotspots.renderSceneIllustration
+                         for a teacher's custom scene (a photo with its numbered
+                         hotspots); empty for the built-in stations. -->
+                    <div id="scene-illustration-host" class="scene-illustration-host"></div>
+
+                    <!-- The team block: "Mark shared with my team" and the four
+                         pieces (renderTimelineAssembly). Empty and hidden on the
+                         shared brief and for a guest. -->
+                    <div id="rashomon-timeline-panel" hidden></div>
+
+                    <!-- The words: each term a chip that opens its meaning
+                         (renderVocabulary). -->
+                    <section id="vocab-panel" class="bv3-words" aria-labelledby="bv3-words-title">
+                        <div id="vocab-content"></div>
+                    </section>
+
+                    <!-- Key Information Panel (shown to students before AR) -->
+                    <div id="key-info-panel" class="content-panel key-info-panel">
+                        <div class="panel-header">
+                            <span class="panel-icon"><span class="micon micon-clipboard-list" aria-hidden="true"></span></span>
+                            <span data-i18n="ar.panel.keyInfo">Key Information</span>
+                        </div>
+                        <div id="key-info-content" class="panel-body">
+                            <p class="key-info-intro" data-i18n="ar.panel.keyInfoIntro">Review the information below before entering AR view:</p>
+                            <div id="key-info-list"></div>
+                        </div>
                     </div>
-                    <div id="info-content" class="panel-body"></div>
+
+                    <!-- Info Overlay (AR Content - what you'll observe) -->
+                    <div id="info-overlay" class="content-panel info-overlay">
+                        <div class="panel-header">
+                            <span class="panel-icon"><span class="micon micon-eye" aria-hidden="true"></span></span>
+                            <span data-i18n="ar.panel.observe">What to Observe</span>
+                        </div>
+                        <div id="info-content" class="panel-body"></div>
+                    </div>
+
                 </div>
-
-                <!-- Vocabulary Panel -->
-                <!-- A section the student can fold (renderCurrentLocation sets
-                     it open in class, folded in the demo). A native
-                     <details>: no script, and nothing logged on a toggle. -->
-                <details id="vocab-panel" class="content-panel vocab-panel" open>
-                    <summary class="panel-header">
-                        <span class="panel-icon"><span class="micon micon-book-open-text" aria-hidden="true"></span></span>
-                        <span data-i18n="ar.panel.vocabulary">Vocabulary</span>
-                        <span id="vocab-count" class="vocab-count"></span>
-                        <span class="expand-icon" aria-hidden="true">▾</span>
-                    </summary>
-                    <div id="vocab-content" class="panel-body"></div>
-                </details>
-            </div>
-
-            <!-- Role-specific Actions (content populated by JavaScript) -->
-            <div id="role-actions" class="role-actions">
-                <div id="navigator-actions" class="role-action-group hidden"></div>
-                <div id="narrator-actions" class="role-action-group hidden"></div>
-                <div id="recorder-actions" class="role-action-group hidden"></div>
-                <div id="critic-actions" class="role-action-group hidden"></div>
             </div>
 
             <!-- Station progress dots (Duolingo-style): one pill per
@@ -711,8 +719,13 @@
             <!-- Navigation -->
             <nav class="ar-navigation" role="navigation" aria-label="Location navigation" data-i18n-aria-label="ar.nav.region">
                 <button id="prev-location-btn" class="nav-btn" disabled aria-label="Previous location" data-i18n-aria-label="a11y.prevLocation" data-i18n="ar.nav.previous">← Previous</button>
+                <!-- On a phone these two stay at the foot of the screen
+                     (briefing-v3.css .bv3-bar); Previous and Next stay at the
+                     end of the page. On a wider screen the four sit in a row. -->
+                <div class="bv3-bar">
                 <button id="ar-camera-btn" class="nav-btn ar-view-btn" onclick="openARCameraView()" aria-label="Open AR View" data-i18n-aria-label="a11y.arView"><span class="micon micon-camera" aria-hidden="true"></span> <span data-i18n="ar.nav.arView">AR View</span></button>
                 <button id="writing-task-btn" class="nav-btn primary" aria-label="Open writing task" data-i18n-aria-label="a11y.writingTask"><span class="micon micon-square-pen" aria-hidden="true"></span> <span data-i18n="ar.nav.writingTask">Writing Task</span></button>
+                </div>
                 <button id="next-location-btn" class="nav-btn" aria-label="Next location" data-i18n-aria-label="a11y.nextLocation" data-i18n="ar.nav.next">Next →</button>
             </nav>
             <!-- Why "Next" is greyed out. It is disabled until the location's
@@ -1601,6 +1614,11 @@
          two arms cannot diverge. Must precede anything that renders a
          role-exclusive string. -->
     <script src="js/role-marker.js"></script>
+    <!-- The station page: what a role reads (brief-model.js, pure, shared
+         with the printed slips) and how the page draws it (briefing-v3.js).
+         Plain globals; app.js calls them by name when it renders a station. -->
+    <script src="js/brief-model.js"></script>
+    <script src="js/briefing-v3.js"></script>
     <!-- Research Condition System (Treatment vs Control) -->
     <script src="js/condition-system.js"></script>
 
@@ -1618,11 +1636,8 @@
     <script src="js/decision-text.js"></script>
     <script src="js/decision-system.js"></script>
 
-    <!-- Rashomon AR + Living Story (Narrative Perspective System).
-         perspective-facets labels a perspective's emotional tone and AR
-         overlay for the role card (briefing-v2.js, app.js). -->
+    <!-- Rashomon AR + Living Story (Narrative Perspective System). -->
     <script src="js/rashomon-narrative.js"></script>
-    <script src="js/perspective-facets.js"></script>
     <script src="js/living-story.js"></script>
 
     <!-- Session Management -->
@@ -1686,7 +1701,6 @@
     <!-- Main App -->
     <script src="js/ui-dialogs.js"></script>
     <script src="app.js"></script>
-    <script src="js/briefing-v2.js"></script>
 
     <!--
         Boot watchdog. If the app shell hasn't come up within 15s — a stalled

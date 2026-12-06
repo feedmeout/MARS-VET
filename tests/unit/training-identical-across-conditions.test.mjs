@@ -26,6 +26,19 @@
  *
  * Fails against the unmodified tree: 10 of 10.
  *
+ * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js, whose
+ * repaint observer case 7 checked for leaving the shared brief alone, is
+ * gone. Case 7 now pins what that guard protected, on the page that replaced
+ * it: nothing in js/briefing-v3.js watches the page or redraws it, the
+ * dispatch in showRoleActions draws the training scenario through the
+ * shared-brief renderer whatever the arm, and that brief (js/briefing-v3.js
+ * teamBrief, run on the real training scenario) is the same page, byte for
+ * byte, in all four research arms. The other cases are unchanged.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): a teamBrief that varies
+ * with ConditionSystem.getCondition() fails case 7; showRoleActions
+ * dispatching on isAsymmetric() instead of _sharedInformation fails case 7.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
@@ -42,7 +55,7 @@ const APP = read('ar-app/app.js');
 const SV = read('ar-app/scene-viewer.html');
 const HUB = read('ar-app/hub.html');
 const TD = read('ar-app/analytics/teacher-dashboard.html');
-const BV2 = read('ar-app/js/briefing-v2.js');
+const BV3 = read('ar-app/js/briefing-v3.js');
 
 const PRACTICE_ID = 'week0-ministry-01';
 
@@ -218,12 +231,33 @@ test('LivingStory does not run on the training scenario, in any arm', () => {
     assert.equal(LS.isActive(), false, 'the training scenario stops it rather than leaving the old one ticking');
 });
 
-test('the briefing repaint observer leaves the shared brief alone', () => {
-    const code = BV2.replace(/^[ \t]*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
-    const at = code.indexOf('var obs = new MutationObserver(function () {');
-    const fn = code.slice(at, code.indexOf('});', at));
-    assert.match(fn, /if \(box\.querySelector\('\.symc'\)\) return;/);
-    assert.ok(fn.indexOf(".symc") < fn.indexOf('showRoleActions'), 'before the repaint');
+test('nothing repaints the shared brief, and the training brief is the same page in every arm', () => {
+    const code = (s) => s.replace(/^[ \t]*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.ok(!/MutationObserver|setInterval\(|\.prototype\.\w+\s*=[^=]/.test(code(BV3)),
+        'no observer, poll or patch can swap the brief for a role card');
+    // The dispatch: the shared-brief renderer whenever _sharedInformation says
+    // so, which it does for the training scenario in every arm (case 2).
+    const show = code(methodSrc('showRoleActions() {'));
+    assert.match(show, /const isSymmetricCondition = this\._sharedInformation\(condition\);/);
+    assert.match(show, /if \(isSymmetricCondition\) \{\s*innerContent = this\.renderSymmetricConditionContent\(location\);/);
+    // The brief itself, run on the training scenario for each research arm.
+    const r = realm(['js/role-marker.js', 'js/condition-system.js', 'js/brief-model.js', 'js/briefing-v3.js']);
+    r.document.getElementById = () => null;
+    const practice = r.SCENARIOS_DATA['hvac-refrigeration'].scenarios.find((s) => s.id === PRACTICE_ID);
+    for (const lang of ['en', 'el']) {
+        for (const role of ['navigator', 'critic']) {
+            const pages = ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'].map((arm) => {
+                r.ConditionSystem.currentCondition = arm;
+                return r.MarsBriefingV3.teamBrief({
+                    currentLanguage: lang, currentRole: role, currentLocationIndex: 0, currentScenario: practice,
+                    _getEffectiveRoles: () => [role], _hasResearchArm: () => true,
+                }, practice.locations[0]);
+            });
+            assert.match(pages[0], /^<section class="bv3-brief"/, 'the shared brief');
+            assert.doesNotMatch(pages[0], /bv3-card|share-info-btn/, 'never a role card or a share button');
+            for (let i = 1; i < pages.length; i++) assert.equal(pages[i], pages[0], `${lang} ${role}: arm ${i} differs`);
+        }
+    }
 });
 
 // ── excluded from all scoring ───────────────────────────────────────────────

@@ -14,6 +14,27 @@
  *     teamShares record a teammate's device writes.
  *   - The demo's pinned week (6) no longer loops the scenario list.
  *
+ * Three cases rewritten 3 Dec 2026 for the v3 station page (js/briefing-v3.js),
+ * each keeping the property it guarded:
+ *   - "a role chosen earlier leaves nothing behind" (case 6): the share
+ *     button and the team's pieces now live in one host outside the four
+ *     role blocks (#rashomon-timeline-panel), so a block left from an
+ *     earlier role cannot hold a second share-info-btn-N; the blocks are
+ *     still emptied, and the pieces (run here) mark the role held now.
+ *   - "the shared brief is headed Team brief" (case 11): the brief draws its
+ *     own h2, "Team brief", and marks the student's role "Your role"; no
+ *     heading on it names a role as if the brief were that role's.
+ *   - "the vocabulary folds" (case 13): nothing folds any more, in the demo
+ *     or in class. The words are chips whose meaning opens on a tap, and the
+ *     look-up is counted when a meaning opens and never when it closes (no
+ *     content-interaction toggle).
+ * The rest of the file is unchanged.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): the team block drawn into
+ * the role's block again fails case 6; the pieces marking currentRole only,
+ * on a seat of two, fails case 6; the brief headed by the role name fails
+ * case 11; a closing tap counted as a look-up fails case 13.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -33,6 +54,28 @@ const SV = read('ar-app/scene-viewer.html');
 const CS = read('ar-app/js/condition-system.js');
 const I18N = read('ar-app/js/login-i18n.js');
 const INDEX = read('ar-app/index.html');
+const BV3 = read('ar-app/js/briefing-v3.js');
+
+/** brief-model.js and briefing-v3.js with the team block's host: what renderStrip drew. */
+function stationPage(extra = {}) {
+    const body = { innerHTML: '', querySelector: () => null };
+    let built = false;
+    const host = {
+        hidden: true,
+        set innerHTML(v) { built = /bv3-strip-body/.test(v); },
+        querySelector: (sel) => (!built ? null : sel === '.bv3-strip-body' ? body : sel === '.bv3-strip-live' ? { textContent: '' } : null),
+    };
+    const ctx = {
+        console: { log() {}, warn() {}, error() {} }, Date,
+        document: { addEventListener() {}, getElementById: (id) => (id === 'rashomon-timeline-panel' ? host : null) },
+        ...extra,
+    };
+    ctx.window = ctx;
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) vm.runInContext(read('ar-app/' + f), ctx);
+    return { ctx, drawn: () => (built ? body.innerHTML : '') };
+}
 
 function block(src, sig) {
     const at = src.indexOf(sig);
@@ -189,8 +232,36 @@ test('a role chosen earlier on the page leaves nothing behind: its block is empt
     // with the same id and the Story Timeline panel.
     const show = block(APP, '    showRoleActions() {');
     assert.match(show, /document\.querySelectorAll\('\.role-action-group'\)\.forEach\(el => \{\s*el\.classList\.add\('hidden'\);\s*if \(el\.id !== `\$\{this\.currentRole\}-actions`\) el\.innerHTML = '';\s*\}\);/);
+    // The button and the pieces have one home, outside every role block.
+    const roles = INDEX.slice(INDEX.indexOf('<div id="role-actions"'), INDEX.indexOf('</div>', INDEX.indexOf('<div id="critic-actions"')));
+    assert.equal((INDEX.match(/id="rashomon-timeline-panel"/g) || []).length, 1, 'one team block on the page');
+    assert.ok(!roles.includes('rashomon-timeline-panel'), 'and it is not in a role block');
     const tl = block(APP, '    renderTimelineAssembly() {');
-    assert.match(tl, /\} else if \(!roleElement\.contains\(timelinePanel\)\) \{[\s\S]{0,200}roleElement\.appendChild\(timelinePanel\);/);
+    assert.match(tl, /strip\.renderStrip\(this, location, pieces\);/);
+    assert.ok(!/roleElement|appendChild\(/.test(tl), 'nothing puts it into the role block');
+    assert.equal((BV3.match(/'share-info-btn-'/g) || []).length, 1, 'one place draws the share button');
+    // Run it: the pieces mark the roles held now, after a change of role.
+    const pieces = (block(APP, '    renderTimelineAssembly() {')).replace(/^\s*renderTimelineAssembly\(\)/, 'function ()');
+    const page = stationPage({
+        ConditionSystem: { getCondition: () => null, shouldShowTimelineAssembly: () => true },
+        RashomonNarrative: { isActive: () => true, assemblePerspectives: () => ({ timeline: [{ role: 'critic' }] }) },
+    });
+    const run = vm.runInContext('(' + pieces + ')', page.ctx);
+    const app = {
+        currentScenario: { id: 'week0-ministry-01', locations: [{ content: {} }] }, currentLocationIndex: 0,
+        currentLanguage: 'en', currentRole: 'navigator', teamId: 'T001',
+        _sharedInformation: () => false, _isGuestSolo: () => false, _rosterMembers: () => null, _getTeamSize: () => 4,
+        _getEffectiveRoles() { return this.seat || [this.currentRole]; },
+    };
+    run.call(app);
+    assert.match(page.drawn(), /is-waiting is-mine"[^>]*><span class="bv3-tile-name">[^]*?Navigator<\/span><span class="bv3-tag">You</);
+    app.currentRole = 'recorder';
+    app.seat = ['recorder', 'critic'];
+    run.call(app);
+    const html = page.drawn();
+    assert.match(html, /is-waiting is-mine"[^>]*><span class="bv3-tile-name">[^]*?Recorder<\/span><span class="bv3-tag">You</, 'the new role is the student\'s');
+    assert.match(html, /is-told is-mine"[^>]*><span class="bv3-tile-name">[^]*?Critic<\/span><span class="bv3-tag">You</, 'both roles of a seat of two');
+    assert.doesNotMatch(html, /Navigator<\/span><span class="bv3-tag">You</, 'the earlier role is no longer marked');
 });
 
 // ---------------------------------------------------------------------------
@@ -247,9 +318,26 @@ test('the four information labels name the roles, in both languages', () => {
 });
 
 test('the shared brief is headed "Team brief" with the student’s role as a chip, not by a role name', () => {
-    assert.match(APP, /const headTitle = isSymmetricCondition\s*\? window\.i18nT\('panel\.teamBrief', 'Team brief'\)\s*: roleName;/);
-    assert.match(I18N, /'panel\.teamBrief':\s*\{ en: 'Team brief'/);
-    assert.match(I18N, /'panel\.yourRole':\s*\{ en: 'Your role: \{role\}'/);
+    const { ctx } = stationPage();
+    const loc = { content: { roleExclusiveInfo: {
+        navigator: { en: 'NAVIGATOR ONLY: a', el: 'ΜΟΝΟ ΠΛΟΗΓΟΣ: α' }, narrator: { en: 'NARRATOR ONLY: b', el: 'ΜΟΝΟ ΑΦΗΓΗΤΗΣ: β' },
+        recorder: { en: 'RECORDER ONLY: c', el: 'ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: γ' }, critic: { en: 'CRITIC ONLY: d', el: 'ΜΟΝΟ ΚΡΙΤΙΚΟΣ: δ' },
+    }, roleInstructions: { recorder: { en: 'Write the report.', el: 'Γράψε την αναφορά.' }, critic: { en: 'Check it.', el: 'Έλεγξέ την.' } } } };
+    for (const [lang, title, mine] of [['en', 'Team brief', 'Your role'], ['el', 'Ενημέρωση ομάδας', 'Ο ρόλος σου']]) {
+        const html = ctx.MarsBriefingV3.teamBrief({
+            currentLanguage: lang, currentRole: 'recorder', currentLocationIndex: 0, currentScenario: { id: 'week0-ministry-01' },
+            _getEffectiveRoles: () => ['recorder'], _hasResearchArm: () => false,
+        }, loc);
+        const h2 = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => m[1]);
+        assert.deepEqual(h2, [title], lang + ': the brief is headed for the team, and only once');
+        // The student's role is marked on its piece (and its job), not made the heading.
+        assert.match(html, new RegExp('<article class="bv3-brief-piece is-mine"[^>]*>[\\s\\S]*?<span class="bv3-tag">' + mine + '</span>'));
+        assert.equal((html.match(new RegExp('<span class="bv3-tag">' + mine + '</span>', 'g')) || []).length, 2, lang + ': on the piece and on the job');
+        assert.equal((html.match(/class="bv3-brief-piece is-mine"/g) || []).length, 1, 'one piece is the student\'s');
+    }
+    // showRoleActions puts no role-name header over it: the wrapper is plain.
+    const show = block(APP, '    showRoleActions() {');
+    assert.ok(!/headTitle|roleName \+|\$\{roleName\}/.test(show), 'no role-name heading is added around the brief');
 });
 
 test('the shared training line agrees with "each role has its OWN report piece"', () => {
@@ -257,8 +345,29 @@ test('the shared training line agrees with "each role has its OWN report piece"'
     assert.ok(!/everyone gets the same brief/.test(I18N), 'the contradicting line is gone');
 });
 
-test('the vocabulary folds (a <details>, nothing logged), open in class and folded in the demo', () => {
-    assert.match(INDEX, /<details id="vocab-panel" class="content-panel vocab-panel" open>\s*<summary class="panel-header">/);
-    assert.match(APP, /vocabPanel\.open = !this\._isDemoMode\(\);/);
+test('the vocabulary no longer folds, in class or in the demo, and a look-up is counted when a meaning opens', () => {
+    // Rewritten (it was "the vocabulary folds (a <details>, nothing logged),
+    // open in class and folded in the demo"): nothing folds now, in the demo
+    // or in class. The words are chips in a plain section, and a meaning
+    // opens on a tap.
+    assert.match(INDEX, /<section id="vocab-panel" class="bv3-words" aria-labelledby="bv3-words-title">\s*<div id="vocab-content"><\/div>\s*<\/section>/);
+    assert.ok(!/<details id="vocab-panel"/.test(INDEX), 'no fold');
+    assert.ok(!/vocabPanel\.open\s*=/.test(APP), 'no class-by-class fold either');
     assert.ok(!/togglePanel\('vocab-panel'\)/.test(INDEX), 'no toggle that logs a content interaction');
+    // The look-up is counted when a meaning opens, never when it closes.
+    const ctx = { window: null };
+    ctx.window = ctx;
+    const logged = [];
+    ctx.LA = { trackVocabularyInteraction: (...a) => logged.push(a) };
+    vm.createContext(ctx);
+    const fn = (sig) => block(APP, sig).replace(/^\s*\w+\(([^)]*)\)/, 'function ($1)');
+    const app = vm.runInContext('({ trackVocabTapAt: ' + fn('    trackVocabTapAt(el) {') + ', trackVocabTap: ' + fn('    trackVocabTap(term, index) {') + ' })', ctx);
+    const chip = (expanded) => ({
+        getAttribute: (k) => ({ 'aria-expanded': expanded, 'data-vocab-idx': '1' }[k]),
+        querySelector: (s) => (s === '.vocab-term' ? { textContent: 'superheat' } : null),
+    });
+    app.trackVocabTapAt(chip('false'));
+    assert.deepEqual(logged.map((a) => [...a]), [['superheat', 'tap']], 'opening: one look-up');
+    app.trackVocabTapAt(chip('true'));
+    assert.equal(logged.length, 1, 'closing: nothing');
 });

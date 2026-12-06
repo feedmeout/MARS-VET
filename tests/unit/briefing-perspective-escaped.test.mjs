@@ -40,6 +40,24 @@
  * Fails against the unmodified tree: 5 of 7
  * (cases 3 and 7 pin behaviour that was already true).
  *
+ * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js is gone. The
+ * card, the shared team brief and the demo's opened teammate piece are drawn
+ * by js/briefing-v3.js from js/brief-model.js, which reads the perspective
+ * from the location (content.narrativePerspectives, where the Scene Builder
+ * publishes it) and returns it as authored; the renderer escapes every field
+ * once, at the sink. Cases 1 to 5b now run the real modules and pin the same
+ * property there: the payload in any of the four fields reaches no surface
+ * as a tag, plain text and placeholders read as text, nothing is escaped
+ * twice, and a perspective holding only a key detail renders with no empty
+ * line. app.js keeps no fallback card of its own any more (its
+ * renderAsymmetricConditionContent is a call into the module), so case 5b's
+ * second half pins that instead. Cases 6 and 7 are unchanged.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): the key detail
+ * concatenated without esc(), or escaped in the model as well, fails cases
+ * 1, 4, 5 and 5b; the who and scene line or the clock without esc() fails
+ * case 2; a who line drawn when the perspective has none fails case 5b.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -53,44 +71,53 @@ import vm from 'node:vm';
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
-const BV2 = read('ar-app/js/briefing-v2.js');
 const COLLAB = read('ar-app/js/collaboration-ui.js');
+const MODEL = read('ar-app/js/brief-model.js');
 
 const PAYLOAD = '<img src=x onerror=alert(1)>';
 
-/** Run briefing-v2.js for real and render one asymmetric briefing (as r41 does). */
-function render({ roles = ['narrator'], perspectives } = {}) {
+/** brief-model.js and briefing-v3.js in a realm, as index.html loads them. */
+function v3() {
     const ctx = {
         console: { log() {}, warn() {}, error() {} },
-        setTimeout, clearTimeout,
-        Array, Object, String, Boolean, Number, Math, JSON, Date, RegExp, Error,
-        document: {
-            querySelector: () => null,
-            querySelectorAll: () => [],
-            addEventListener() {},
-            documentElement: {},
-        },
+        document: { addEventListener() {}, getElementById: () => null },
     };
     ctx.window = ctx;
-    ctx.MutationObserver = function () { return { observe() {} }; };
-    function AppStub() {}
-    AppStub.prototype.showRoleActions = function () {};
-    AppStub.prototype.renderAsymmetricConditionContent = function () { return ''; };
-    const app = new AppStub();
-    app.currentRole = roles[0];
-    app.currentLanguage = 'en';
-    app.currentScenario = { id: 'week-1' };
-    app._getEffectiveRoles = () => roles;
-    app.getText = (v) => (v && typeof v === 'object' ? v.en : (v || ''));
-    ctx.window.app = app;
-    ctx.window.ConditionSystem = { isAsymmetric: () => true };
-    ctx.window.RashomonNarrative = {
-        isActive: () => true,
-        getRawPerspective: (role) => (perspectives || {})[role] || null,
-    };
+    ctx.globalThis = ctx;
     vm.createContext(ctx);
-    vm.runInContext(BV2, ctx);
-    return app.renderAsymmetricConditionContent.call(app, { name: { en: 'Loc' } }, 'Narrator');
+    for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) {
+        vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
+    }
+    return ctx;
+}
+
+/** A location whose roles carry the given perspectives (and nothing else). */
+const locationWith = (perspectives) => ({ content: { narrativePerspectives: perspectives } });
+
+/** Run the real role card for one or more held roles (as showRoleActions does). */
+function render({ roles = ['narrator'], perspectives } = {}) {
+    const ctx = v3();
+    const app = {
+        currentRole: roles[0], currentLanguage: 'en', currentLocationIndex: 0,
+        currentScenario: { id: 'week-1' }, _getEffectiveRoles: () => roles, _isGuestSolo: () => false,
+    };
+    return ctx.MarsBriefingV3.roleCard(app, locationWith(perspectives || {}));
+}
+
+/** The same perspectives on the shared brief and on the demo's opened teammate piece. */
+function renderOthers(perspectives) {
+    const ctx = v3();
+    const loc = locationWith(perspectives);
+    const app = {
+        currentRole: 'navigator', currentLanguage: 'en', currentLocationIndex: 0,
+        currentScenario: { id: 'week-1' }, _getEffectiveRoles: () => ['navigator'], _hasResearchArm: () => true,
+    };
+    const M = ctx.MARSVET_BriefModel;
+    return {
+        brief: ctx.MarsBriefingV3.teamBrief(app, loc),
+        piece: ctx.MarsBriefingV3.html.strip({ lang: 'en', demo: true, button: null,
+            tiles: [{ role: 'narrator', state: 'told', mine: false, piece: M.forRole(loc, 'narrator', 'en') }] }),
+    };
 }
 
 const P = (over = {}) => ({
@@ -101,27 +128,37 @@ const P = (over = {}) => ({
     ...over,
 });
 
-test('case 1: a custom-scene key detail cannot parse as markup in the KEY DETAIL box', () => {
+/** The key detail block of a card or piece. */
+const keyBlock = (html) => html.slice(html.indexOf('<div class="bv3-key">'), html.indexOf('</div>', html.indexOf('<div class="bv3-key">')));
+
+test('case 1: a custom-scene key detail cannot parse as markup in the key detail block', () => {
     const html = render({ perspectives: { narrator: P({ keyDetail: { en: 'Boiler: ' + PAYLOAD } }) } });
-    const box = html.slice(html.indexOf('<section'));
-    assert.ok(!box.includes('<img'), 'the payload must not reach the box as a tag');
+    const box = keyBlock(html);
+    assert.ok(box.length > 0, 'the card has its key detail');
+    assert.ok(!html.includes('<img'), 'the payload must not reach the card as a tag');
     assert.ok(box.includes('Boiler: &lt;img src=x onerror=alert(1)&gt;'), 'it is shown as text');
+    const others = renderOthers({ narrator: P({ keyDetail: { en: 'Boiler: ' + PAYLOAD } }) });
+    for (const [name, out] of Object.entries(others)) {
+        assert.ok(!out.includes('<img'), name + ': no tag');
+        assert.ok(out.includes('Boiler: &lt;img src=x onerror=alert(1)&gt;'), name + ': shown as text');
+    }
 });
 
 test('case 2: witness, scene and the header timeframe are escaped too', () => {
-    const html = render({
-        perspectives: {
-            narrator: P({
-                timeframe: { en: 'MORNING ' + PAYLOAD },
-                witness: { en: 'Witness ' + PAYLOAD },
-                scene: { en: 'Scene ' + PAYLOAD },
-            }),
-        },
-    });
+    const persp = {
+        narrator: P({
+            timeframe: { en: 'MORNING ' + PAYLOAD },
+            witness: { en: 'Witness ' + PAYLOAD },
+            scene: { en: 'Scene ' + PAYLOAD },
+        }),
+    };
+    const html = render({ perspectives: persp });
     assert.ok(!html.includes('<img'), 'no field may inject a tag');
-    assert.match(html, /bv2-headwhen">MORNING &lt;img/, 'header timeframe');
-    assert.match(html, /bv2-lead">Witness &lt;img/, 'witness');
-    assert.match(html, /bv2-body">Scene &lt;img/, 'scene');
+    assert.match(html, /bv3-clock">[\s\S]*?<span>MORNING &lt;img/, 'header timeframe');
+    assert.match(html, /bv3-who">Witness &lt;img[^<]*Scene &lt;img/, 'witness and scene');
+    for (const [name, out] of Object.entries(renderOthers(persp))) {
+        assert.ok(!out.includes('<img'), name + ': no field may inject a tag');
+    }
 });
 
 test('case 3: plain built-in text renders exactly as before', () => {
@@ -134,64 +171,36 @@ test('case 3: plain built-in text renders exactly as before', () => {
 
 test('case 4: a placeholder like "<head of department>" survives as text instead of swallowing the box', () => {
     const html = render({ perspectives: { narrator: P({ keyDetail: { en: 'Recipient: <head of department> — reply by noon' } }) } });
-    const box = html.slice(html.indexOf('<section'));
-    assert.ok(box.includes('Recipient: &lt;head of department&gt; — reply by noon'));
+    assert.ok(keyBlock(html).includes('Recipient: &lt;head of department&gt; — reply by noon'));
 });
 
-test('case 5: the escape happens once, in getPerspective, so no later concatenation can miss it', () => {
-    // Updated with the key-detail-only guard: each field goes through
-    // txt() (a missing field reads as empty; app.getText would throw) and
-    // then bv2Esc, still once and still in getPerspective.
-    assert.match(BV2, /var txt = function \(v\) \{ return v \? \(app\.getText\(v\) \|\| ''\) : ''; \};/);
-    assert.match(BV2, /timeframe: bv2Esc\(txt\(raw\.timeframe\)\)/);
-    assert.match(BV2, /witness: {3}bv2Esc\(txt\(raw\.witness\)\)/);
-    assert.match(BV2, /scene: {5}bv2Esc\(txt\(raw\.scene\)\)/);
-    assert.match(BV2, /keyDetail: bv2Esc\(txt\(raw\.keyDetail\)\)/);
+test('case 5: the model returns the text as authored and the renderer escapes it once, at the sink', () => {
+    // Escaped once: an ampersand reads &amp;, never &amp;amp;.
+    const ctx = v3();
+    const loc = locationWith({ narrator: P({ keyDetail: { en: 'Food & Beverage <b>' } }) });
+    assert.equal(ctx.MARSVET_BriefModel.forRole(loc, 'narrator', 'en').keyDetail, 'Food & Beverage <b>',
+        'the model escapes nothing');
+    const html = render({ perspectives: { narrator: P({ keyDetail: { en: 'Food & Beverage <b>' } }) } });
+    assert.ok(html.includes('Food &amp; Beverage &lt;b&gt;'), 'the renderer escapes it');
+    assert.ok(!html.includes('&amp;amp;') && !html.includes('&amp;lt;'), 'and only once');
+    assert.ok(!/replace\(\/&\/g|&amp;|&lt;/.test(MODEL.replace(/\/\*[\s\S]*?\*\//g, '')), 'no escaping in the model');
 });
 
-test('case 5b: a Scene Builder perspective holding only a key detail renders, with the REAL getText', () => {
+test('case 5b: a Scene Builder perspective holding only a key detail renders, with no empty line', () => {
     // hub.html's Scene Builder rebuilds narrativePerspectives[role].keyDetail
     // from the scene's hotspots and creates the entry when the location had
     // none, so a custom scene can publish { keyDetail, keyDetailSource }
-    // and nothing else. app.getText(undefined) throws, and getPerspective
-    // called it for all four fields: the whole asymmetric briefing threw.
-    const realGetText = function (obj) {
-        if (typeof obj === 'string') return obj;
-        return obj[this.currentLanguage] || obj.en || '';
-    };
-    const ctx = {
-        console: { log() {}, warn() {}, error() {} },
-        setTimeout, clearTimeout,
-        Array, Object, String, Boolean, Number, Math, JSON, Date, RegExp, Error,
-        document: { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, documentElement: {} },
-    };
-    ctx.window = ctx;
-    ctx.MutationObserver = function () { return { observe() {} }; };
-    function AppStub() {}
-    AppStub.prototype.showRoleActions = function () {};
-    AppStub.prototype.renderAsymmetricConditionContent = function () { return ''; };
-    const app = new AppStub();
-    app.currentRole = 'narrator';
-    app.currentLanguage = 'en';
-    app.currentScenario = { id: 'custom-1' };
-    app._getEffectiveRoles = () => ['narrator'];
-    app.getText = realGetText;
-    ctx.window.app = app;
-    ctx.window.ConditionSystem = { isAsymmetric: () => true };
-    ctx.window.RashomonNarrative = {
-        isActive: () => true,
-        getRawPerspective: () => ({ keyDetail: { en: 'Boiler: <b>loud</b>', el: 'x' }, keyDetailSource: 'customScene' }),
-    };
-    vm.createContext(ctx);
-    vm.runInContext(BV2, ctx);
+    // and nothing else.
+    const only = { narrator: { keyDetail: { en: 'Boiler: <b>loud</b>', el: 'x' }, keyDetailSource: 'customScene' } };
     let html;
-    assert.doesNotThrow(() => { html = app.renderAsymmetricConditionContent.call(app, { name: { en: 'Loc' } }, 'Narrator'); });
-    assert.ok(html.includes('bv2-keybox'), 'the key detail box renders');
+    assert.doesNotThrow(() => { html = render({ perspectives: only }); });
+    assert.ok(html.includes('class="bv3-key"'), 'the key detail renders');
     assert.ok(html.includes('Boiler: &lt;b&gt;loud&lt;/b&gt;'), 'escaped');
-    assert.ok(!html.includes('bv2-persp'), 'and no empty Read block is left behind');
-    // The fallback card in app.js has the same guard.
+    assert.ok(!html.includes('bv3-who') && !html.includes('bv3-clock'), 'and no empty who line or clock is left behind');
+    // There is no second, app.js copy of the card to keep in step: the
+    // method is a call into the module.
     const APP = read('ar-app/app.js');
-    assert.match(APP, /const field = \(v\) => \(v \? \(this\.getText\(v\) \|\| ''\) : ''\);\s*\n\s*const perspective = \{\s*\n\s*role: role,\s*\n\s*timeframe: field\(rawPerspective\.timeframe\),/);
+    assert.match(APP, /renderAsymmetricConditionContent\(location, roleName\) \{\s*return window\.MarsBriefingV3 \? window\.MarsBriefingV3\.roleCard\(this, location\) : '';\s*\}/);
 });
 
 /** Run collaboration-ui.js for real and build one timeline panel. */

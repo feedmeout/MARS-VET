@@ -21,6 +21,21 @@
  * hub.html — and they had already drifted. One module now, for the same
  * reason as js/answer-match.js and js/decision-text.js.
  *
+ * The case "the app delegates both of its copies" rewritten 3 Dec 2026 for
+ * the v3 station page: app.js no longer draws the asymmetric card or the
+ * shared brief itself, so its two calls into the module went with them; the
+ * station page now takes both rules from js/brief-model.js, which delegates
+ * to role-marker.js (forRole: the leading rule by default, every marker on
+ * request). The case pins the delegation there and runs it over the whole
+ * catalogue: through the station page, the card of every role at every
+ * station loses exactly its opening heading and the shared brief loses
+ * every heading, and no inline copy of the pattern is in app.js, the model
+ * or the renderer. (The corpus count of the first case is for the content
+ * rewrite to update when the new texts land.)
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): the model stripping its
+ * own way (a local regex instead of the module) fails that case.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -163,10 +178,34 @@ test('the printed kit uses the SYMMETRIC rule for the shared union', () => {
 });
 
 test('the app delegates both of its copies', () => {
-    assert.ok((APP.match(/MARSVET_RoleMarker\.strip(All|Leading)\(/g) || []).length >= 2,
-        'the asymmetric and symmetric panels both go through the module');
-    assert.ok(!/\(NAVIGATOR\|NARRATOR\|RECORDER\|CRITIC\)/.test(APP),
-        'no inline copy of the pattern is left in app.js');
+    // The asymmetric card and the shared brief are drawn from the brief model,
+    // which goes through the module for both rules.
+    const MODEL = read('ar-app/js/brief-model.js');
+    assert.match(MODEL, /return mode === 'all' \? rm\.stripAll\(s\) : rm\.stripLeading\(s\);/,
+        'the asymmetric and symmetric pages both go through the module');
+    for (const [name, src] of [['app.js', APP], ['brief-model.js', MODEL], ['briefing-v3.js', read('ar-app/js/briefing-v3.js')]]) {
+        assert.ok(!/\(NAVIGATOR\|NARRATOR\|RECORDER\|CRITIC\)|ΜΟΝΟ\\s\+\(ΠΛΟΗΓΟΣ/.test(src),
+            'no inline copy of the pattern is left in ' + name);
+    }
+    // Run it over the catalogue, through the station page's own model.
+    const ctx = { console: { log() {}, warn() {}, error() {} } };
+    ctx.window = ctx;
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(read('ar-app/js/role-marker.js'), ctx);
+    vm.runInContext(MODEL, ctx);
+    const M = ctx.MARSVET_BriefModel;
+    let checked = 0;
+    for (const s of STRINGS) {
+        const [, role, lang] = s.id.split(' ');
+        const loc = { content: { roleExclusiveInfo: { [role]: { [lang]: s.raw } } } };
+        assert.equal(countMarkers(M.forRole(loc, role, lang).clueText), Math.max(0, countMarkers(s.raw) - 1),
+            `${s.id}: the card loses its opening heading and keeps the rest`);
+        assert.equal(countMarkers(M.forRole(loc, role, lang, { marker: 'all' }).clueText), 0,
+            `${s.id}: the shared brief keeps none`);
+        checked++;
+    }
+    assert.ok(checked >= 200, 'the walk checked ' + checked + ' pieces');
 });
 
 test('condition-system delegates too', () => {

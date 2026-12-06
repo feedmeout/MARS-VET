@@ -35,6 +35,24 @@
  *    cases_exclusive_info_viewed per held role. The students are Greek; the
  *    toggle is not a rare action.
  *
+ * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js and its
+ * MutationObserver are gone. js/briefing-v3.js is called by name from the
+ * app's own render methods, once per render, and nothing repaints by itself,
+ * so cause 1 can no longer occur. Cases 1 to 4 now pin that: no observer, no
+ * poll, no patching and no call back into showRoleActions or the delivery
+ * tracker from the module; the arm read at call time, never cached; an
+ * unknown arm starts nothing; one renderer per arm, and only the role card
+ * files cases_exclusive_info_viewed. Cases 5 to 8 pin cause 2 as before;
+ * case 6 reads the exclusive-info guard in briefing-v3.js, where it now
+ * lives, and runs the real card to count the events.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): a MutationObserver that
+ * calls app.showRoleActions() in briefing-v3.js fails case 1; caching
+ * isAsymmetric() in a module variable, or dropping the check before the
+ * engine starts, fails cases 2 and 3; a trackExclusiveInfoViewed call in
+ * teamBrief fails case 4; dropping `!app._retranslating` from the card's
+ * guard fails case 6.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -43,71 +61,134 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const APP = read('ar-app/app.js');
-const BV2 = read('ar-app/js/briefing-v2.js');
+const BV3 = read('ar-app/js/briefing-v3.js');
+const MODEL = read('ar-app/js/brief-model.js');
 
 const code = (src) => src
     .replace(/^[ \t]*\/\/.*$/gm, '')
     .replace(/\/\*[\s\S]*?\*\//g, '');
 
-// ── 1. the observer that ran in the wrong arm ────────────────────────────
+/** role-marker, the brief model and the v3 renderer in one realm, with the given globals. */
+function realm(globals = {}) {
+    const ctx = {
+        console: { log() {}, warn() {}, error() {} },
+        document: { addEventListener() {}, getElementById: () => null },
+        ...globals,
+    };
+    ctx.window = ctx;
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) {
+        vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
+    }
+    return ctx;
+}
 
-test('the repaint observer only fires in the arm this module renders', () => {
-    const b = code(BV2);
-    const at = b.indexOf('var obs = new MutationObserver(function () {');
-    assert.notEqual(at, -1, 'the observer must still exist');
-    const fn = b.slice(at, b.indexOf('});', at));
-    assert.match(fn, /if \(!isAsymmetricArm\(\)\) return;/);
-    // Before anything else it might do — in particular before the
-    // showRoleActions() call that carries the logging.
-    assert.ok(fn.indexOf('isAsymmetricArm()') < fn.indexOf('showRoleActions'));
+// One station with a clue for every role, as the catalogue writes them.
+const LOCATION = { content: {
+    roleExclusiveInfo: {
+        navigator: { en: 'NAVIGATOR ONLY: The van left at 7:12 PM.' },
+        narrator: { en: 'NARRATOR ONLY: Every table is booked.' },
+        recorder: { en: 'RECORDER ONLY: The log says 4 °C.' },
+        critic: { en: 'CRITIC ONLY: The contract lapsed in May.' },
+    },
+    narrativePerspectives: { navigator: { timeframe: { en: '19:00' }, keyDetail: { en: 'The valve is TES-12.' } } },
+    roleInstructions: { navigator: { en: 'Say where the van is.' } },
+} };
+
+function stubApp(extra = {}) {
+    return {
+        currentLanguage: 'en', currentRole: 'navigator', currentLocationIndex: 0, casesEnabled: true,
+        currentScenario: { id: 'test-arm-01', locations: [LOCATION] },
+        _getEffectiveRoles() { return [this.currentRole]; }, _isGuestSolo: () => false,
+        _rashomonOptions: () => ({ teamId: 'T1' }),
+        ...extra,
+    };
+}
+
+// ── 1. nothing repaints the briefing by itself ───────────────────────────
+
+test('the station page has no repaint observer: nothing redraws the briefing behind the app', () => {
+    for (const [name, src] of [['briefing-v3.js', code(BV3)], ['brief-model.js', code(MODEL)]]) {
+        assert.ok(!/MutationObserver|setInterval\(|requestAnimationFrame\(/.test(src),
+            name + ' must not watch the page and repaint it');
+        assert.ok(!/\.prototype\.\w+\s*=[^=]/.test(src), name + ' must not patch the app');
+        // The calls that file the research events stay in app.js.
+        assert.ok(!/showRoleActions\s*\(|renderCurrentLocation\s*\(|trackStationContentDelivery\s*\(/.test(src),
+            name + ' must not call back into the method that logs station_content_delivered');
+    }
+    // index.html no longer loads the module that did.
+    assert.doesNotMatch(read('ar-app/index.html'), /briefing-v2\.js/);
 });
 
 test('the arm is read at call time, not captured at install time', () => {
     // ConditionSystem hydrates from storage and can be corrected later by an
     // authoritative read or a teacher reassignment. A value captured when the
-    // observer was installed would be the wrong one for exactly the students
-    // whose arm arrived late.
-    const b = code(BV2);
-    const at = b.indexOf('function isAsymmetricArm() {');
-    assert.notEqual(at, -1);
-    const fn = b.slice(at, b.indexOf('\n  }', at));
-    assert.match(fn, /window\.ConditionSystem\.isAsymmetric\(\)/);
-    assert.ok(!/var\s+\w+\s*=\s*isAsymmetricArm\(\)/.test(b),
-        'the result must not be cached into a variable at load');
+    // module loaded would be the wrong one for exactly the students whose arm
+    // arrived late.
+    const b = code(BV3);
+    assert.ok(!/var\s+\w+\s*=\s*[^;\n]*\.(isAsymmetric|getCondition)\(\)/.test(b),
+        'the arm must not be cached into a variable');
+    const fn = code(APP).slice(code(APP).indexOf('showRoleActions() {'));
+    assert.match(fn.slice(0, 2500), /const condition = window\.ConditionSystem \? window\.ConditionSystem\.getCondition\(\) : null;/,
+        'showRoleActions asks for the arm on every render');
+    // Run it: the Rashomon engine starts on the render at which the arm is
+    // asymmetric, whatever it was when the module loaded.
+    let arm = false;
+    const inits = [];
+    const ctx = realm({
+        ConditionSystem: { isAsymmetric: () => arm },
+        RashomonNarrative: { isActive: () => false, init: (...a) => inits.push(a) },
+    });
+    const app = stubApp();
+    ctx.MarsBriefingV3.roleCard(app, LOCATION);
+    assert.equal(inits.length, 0, 'not asymmetric at this render: no engine');
+    arm = true;
+    ctx.MarsBriefingV3.roleCard(app, LOCATION);
+    assert.equal(inits.length, 1, 'asymmetric at this render: started');
 });
 
-test('not knowing the arm counts as NOT asymmetric', () => {
-    // Being wrong that way costs a briefing its new rendering; being wrong
-    // the other way costs a duplicated research event, and only one of those
-    // is recoverable afterwards.
-    const b = code(BV2);
-    const at = b.indexOf('function isAsymmetricArm() {');
-    const fn = b.slice(at, b.indexOf('\n  }', at));
-    assert.match(fn, /catch \(e\) \{\s*return false;/);
-    assert.match(fn, /typeof window\.ConditionSystem\.isAsymmetric === 'function'/);
+test('not knowing the arm starts nothing, and the card still draws', () => {
+    // Being wrong that way costs a share button its revisit state; being
+    // wrong the other way would start the asymmetric arm's engine for a
+    // student outside it.
+    for (const cs of [undefined, {}, { isAsymmetric: () => false }]) {
+        const inits = [];
+        const ctx = realm({
+            ...(cs ? { ConditionSystem: cs } : {}),
+            RashomonNarrative: { isActive: () => false, init: (...a) => inits.push(a) },
+        });
+        const html = ctx.MarsBriefingV3.roleCard(stubApp(), LOCATION);
+        assert.equal(inits.length, 0, 'no engine for an arm nobody knows');
+        assert.match(html, /^<article class="bv3-card/, 'the student still gets their card');
+    }
 });
 
-test('the premise — only the asymmetric renderer makes a .bv2-card', () => {
-    // The whole reason the guard was never satisfied in the symmetric arm.
-    // If app.js ever starts emitting one, the fix should be revisited.
-    assert.match(code(BV2), /var html = '<div class="bv2-card"/,
-        'briefing-v2 is the only producer');
-    // Anchored on the symmetric renderer's own body. app.js names bv2-card
-    // twice — once in a comment and once in `innerContent.indexOf(...)`,
-    // which DETECTS a card briefing-v2 produced — and a whole-file search
-    // reads either of those as a producer.
+test('the premise — one renderer per arm, and only the role card files exclusive-info events', () => {
+    // Anchored on the two thin methods app.js keeps (tests lift them by name).
     const b = code(APP);
-    const at = b.indexOf('renderSymmetricConditionContent(location) {');
-    assert.notEqual(at, -1, 'the symmetric renderer must still exist');
-    const fn = b.slice(at, b.indexOf('\n    }', at));
-    assert.ok(!/bv2-card/.test(fn),
-        'the symmetric renderer must still not produce a bv2-card — if it '
-        + 'starts to, the observer guard becomes unnecessary rather than wrong');
+    const asym = b.slice(b.indexOf('renderAsymmetricConditionContent(location, roleName) {'));
+    const sym = b.slice(b.indexOf('renderSymmetricConditionContent(location) {'));
+    assert.match(asym.slice(0, 300), /window\.MarsBriefingV3\.roleCard\(this, location\)/);
+    assert.match(sym.slice(0, 300), /window\.MarsBriefingV3\.teamBrief\(this, location\)/);
+    // Run both: the card is the card, the brief the brief.
+    const calls = [];
+    const ctx = realm({ CASES: { trackExclusiveInfoViewed: (...a) => calls.push(a) } });
+    const app = stubApp({ _hasResearchArm: () => true });
+    const card = ctx.MarsBriefingV3.roleCard(app, LOCATION);
+    assert.equal(calls.length, 1, 'the card: one event for the one held role');
+    const brief = ctx.MarsBriefingV3.teamBrief(app, LOCATION);
+    assert.equal(calls.length, 1, 'the shared brief files none: every role holds everything there');
+    assert.match(card, /^<article class="bv3-card/);
+    assert.doesNotMatch(card, /bv3-brief/);
+    assert.match(brief, /^<section class="bv3-brief"/);
+    assert.doesNotMatch(brief, /bv3-card/);
 });
 
 // ── 2. the language toggle ───────────────────────────────────────────────
@@ -121,10 +202,19 @@ test('neither delivery tracker fires on a translation pass', () => {
 });
 
 test('nor does the exclusive-info tracker', () => {
-    const b = code(BV2);
+    const b = code(BV3);
     assert.match(b, /if \(window\.CASES && app\.casesEnabled && !app\._retranslating\) \{/);
     assert.ok(!/if \(window\.CASES && app\.casesEnabled\) \{/.test(b),
         'the unguarded form must be gone');
+    // Run it: an arrival files one per held role, the repaint none.
+    const calls = [];
+    const ctx = realm({ CASES: { trackExclusiveInfoViewed: (...a) => calls.push(a) } });
+    const app = stubApp({ _getEffectiveRoles: () => ['recorder', 'critic'] });
+    ctx.MarsBriefingV3.roleCard(app, LOCATION);
+    assert.deepEqual(calls.map((c) => c[0]), ['recorder', 'critic']);
+    app._retranslating = true;
+    ctx.MarsBriefingV3.roleCard(app, LOCATION);
+    assert.equal(calls.length, 2, 'the EN/EL repaint files nothing');
 });
 
 test('the premise — _retranslating really does mark a language repaint', () => {
@@ -146,4 +236,6 @@ test('the rendering itself is NOT suppressed — only the logging', () => {
     const fn = b.slice(at, at + 4000);
     assert.ok(!/^\s*if \(this\._retranslating\) return;/m.test(fn),
         'showRoleActions must still run and redraw the card');
+    assert.ok(!/^\s*if \(app\._retranslating\) return/m.test(code(BV3)),
+        'and the card module must still draw it');
 });

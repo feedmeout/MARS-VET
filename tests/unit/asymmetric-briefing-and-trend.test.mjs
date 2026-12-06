@@ -37,6 +37,26 @@
  * three fields in living_story_health, the AR_ASYMMETRIC arm's own
  * adaptive-coaching log.
  *
+ * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js is gone, and
+ * the marker rule now lives in js/brief-model.js (forRole strips the leading
+ * marker by default and every marker only when asked, { marker: 'all' }),
+ * while js/briefing-v3.js picks the rule per surface: the role card takes
+ * the default, the shared team brief asks for 'all'. Cases 1, 3, 4 and 5
+ * pin the same property there, by running the modules: the asymmetric card
+ * keeps the interior headings, and each block stays its own paragraph or
+ * list, so two pieces of private evidence no longer run together; the
+ * shared brief strips every heading; role-marker.js loads before the model;
+ * without it the clue is shown untouched rather than thrown over. Case 2,
+ * the tree sweep, is unchanged (on Windows it still lists role-marker.js
+ * itself, because relative() gives backslashes: a known Windows-only
+ * failure, in the baseline of 3 Dec 2026).
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): forRole stripping every
+ * marker by default fails case 1; the team brief asking for the leading
+ * rule, or the card asking for every marker, fails cases 1 and 5;
+ * brief-model.js loaded before role-marker.js fails case 3; a model that
+ * throws without the marker module fails case 4.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -50,7 +70,8 @@ import vm from 'node:vm';
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
-const BV2 = read('ar-app/js/briefing-v2.js');
+const BV3 = read('ar-app/js/briefing-v3.js');
+const MODEL = read('ar-app/js/brief-model.js');
 const LS = read('ar-app/js/living-story.js');
 
 const code = (src) => src
@@ -58,13 +79,53 @@ const code = (src) => src
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/<!--[\s\S]*?-->/g, '');
 
+/** The brief model and the v3 renderer, with or without the marker module. */
+function briefRealm({ withMarker = true } = {}) {
+    const ctx = { console: { log() {}, warn() {}, error() {} }, document: { addEventListener() {}, getElementById: () => null } };
+    ctx.window = ctx;
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    for (const f of [...(withMarker ? ['js/role-marker.js'] : []), 'js/brief-model.js', 'js/briefing-v3.js']) {
+        vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
+    }
+    return ctx;
+}
+
+// A concatenated piece, as several locations author it: two blocks of the
+// Navigator's private evidence, each under its own heading.
+const TWO_BLOCKS = 'NAVIGATOR ONLY: The dispatch log:\nThe call came at 7:12 PM.\nNo van was free.\n\n'
+    + 'NAVIGATOR ONLY: The supplier note:\nTES-12 is in stock.';
+const LOCATION = { content: {
+    roleExclusiveInfo: { navigator: { en: TWO_BLOCKS, el: TWO_BLOCKS } },
+    roleInstructions: { navigator: { en: 'Read your piece aloud.' } },
+} };
+const appFor = (roles) => ({
+    currentLanguage: 'en', currentRole: roles[0], currentLocationIndex: 0, currentScenario: { id: 'm-01' },
+    _getEffectiveRoles: () => roles, _isGuestSolo: () => false, _hasResearchArm: () => true,
+});
+
 // ── 1. the asymmetric briefing ───────────────────────────────────────────
 
 test('the asymmetric briefing keeps the interior role headings', () => {
-    const body = code(BV2);
-    assert.match(body, /MARSVET_RoleMarker\.stripLeading\(txt\)/,
-        'the ASYMMETRIC rule — this function is renderAsymmetricConditionContent');
-    assert.ok(!/stripAll/.test(body), 'the symmetric rule has no business here');
+    const ctx = briefRealm();
+    const card = ctx.MarsBriefingV3.roleCard(appFor(['navigator']), LOCATION);
+    const text = card.replace(/<[^>]+>/g, ' ');
+    assert.ok(!/^\s*NAVIGATOR ONLY/.test(text.slice(text.indexOf('Tell your team') + 14)),
+        'the opening heading goes: the card is already the Navigator\'s');
+    assert.equal((text.match(/NAVIGATOR ONLY:/g) || []).length, 1,
+        'the ASYMMETRIC rule: the interior heading that separates the blocks stays');
+    // The two blocks stay two: the first a lead-in and a list, the second its own line.
+    assert.match(card, /<p class="bv3-clue-lead">The dispatch log:<\/p><ul class="bv3-clue"><li>The call came at 7:12 PM\.<\/li><li>No van was free\.<\/li><\/ul>/);
+    assert.match(card, /<p class="bv3-clue-lead">NAVIGATOR ONLY: The supplier note:<\/p><p class="bv3-clue-line">TES-12 is in stock\.<\/p>/);
+    // The shared brief, which every role reads, strips every heading.
+    const brief = ctx.MarsBriefingV3.teamBrief(appFor(['critic']), LOCATION);
+    assert.doesNotMatch(brief, /ONLY:/, 'the symmetric rule on the shared brief');
+    assert.match(brief, /The supplier note:/, 'and nothing but the heading goes');
+    // The rule is chosen in the model, once, through the shared module.
+    const m = code(MODEL);
+    assert.match(m, /return mode === 'all' \? rm\.stripAll\(s\) : rm\.stripLeading\(s\);/);
+    assert.match(m, /stripMarker\(text\(clues\(location\)\[role\], lang\), o\.marker === 'all' \? 'all' : 'leading'\)/,
+        'the leading rule is the default; every marker goes only when asked');
 });
 
 test('no inline copy of the marker pattern is left ANYWHERE in the app', () => {
@@ -93,28 +154,44 @@ test('no inline copy of the marker pattern is left ANYWHERE in the app', () => {
         'every surface must go through js/role-marker.js — that is why it exists');
 });
 
-test('role-marker.js is loaded before briefing-v2 uses it', () => {
+test('role-marker.js is loaded before the brief model uses it', () => {
     const index = read('ar-app/index.html');
     const marker = index.indexOf('src="js/role-marker.js"');
-    const bv2 = index.indexOf('src="js/briefing-v2.js"');
+    const model = index.indexOf('src="js/brief-model.js"');
+    const v3 = index.indexOf('src="js/briefing-v3.js"');
     assert.ok(marker > 0, 'index.html must load the shared module');
-    assert.ok(bv2 > marker, 'and it must come first');
+    assert.ok(model > marker, 'and it must come before the model');
+    assert.ok(v3 > model, 'which comes before the renderer');
 });
 
 test('the briefing degrades to the raw text if the module is missing', () => {
     // A briefing that renders the headings is worse than one that renders
     // nothing at all, but neither is worth throwing over.
-    const body = code(BV2);
-    assert.match(body, /window\.MARSVET_RoleMarker && window\.MARSVET_RoleMarker\.stripLeading/);
-    assert.match(body, /: txt;/, 'the fallback is the untouched text');
+    const ctx = briefRealm({ withMarker: false });
+    let card;
+    assert.doesNotThrow(() => { card = ctx.MarsBriefingV3.roleCard(appFor(['navigator']), LOCATION); });
+    const m = ctx.MARSVET_BriefModel.forRole(LOCATION, 'navigator', 'en');
+    assert.equal(m.clueText, TWO_BLOCKS.trim(), 'the fallback is the untouched text');
+    assert.match(card, /NAVIGATOR ONLY: The dispatch log:/, 'shown, headings and all');
+    assert.match(code(MODEL), /var rm = root\.MARSVET_RoleMarker;\s*if \(!rm\) return String\(s \|\| ''\);/);
 });
 
-test('the premise — this file really is the asymmetric renderer', () => {
-    // If briefing-v2 ever starts rendering the symmetric briefing too, the
-    // rule above has to be revisited rather than left as a stale assumption.
-    assert.match(BV2, /function renderAsymmetricConditionContent\(location, roleName\)/);
-    assert.ok(!/renderSymmetricConditionContent\s*\(/.test(code(BV2)),
-        'the symmetric briefing is rendered by app.js, not here');
+test('the premise — the role card and the shared brief take their rules from one place', () => {
+    // If the card ever stops asking the model for the leading rule, or the
+    // brief for every marker, the rules above have to be revisited rather
+    // than left as a stale assumption.
+    const b = code(BV3);
+    const card = b.slice(b.indexOf('function roleCard(app, location) {'), b.indexOf('function teamBrief(app, location) {'));
+    const brief = b.slice(b.indexOf('function teamBrief(app, location) {'), b.indexOf('function shareButton(app, location) {'));
+    assert.match(card, /return model\(location, r, lang\); \}\)/, 'the card asks for the default, the leading rule');
+    assert.ok(!/marker: 'all'/.test(card), 'the symmetric rule has no business on the card');
+    assert.match(brief, /model\(location, r, lang, \{ marker: 'all', transform: reword \}\)/, 'the brief asks for every marker');
+    // No surface strips a marker by its own pattern.
+    assert.ok(!/stripAll|stripLeading/.test(b), 'the renderer leaves the rules to the model');
+    // app.js draws both through the module.
+    const app = code(read('ar-app/app.js'));
+    assert.match(app, /renderAsymmetricConditionContent\(location, roleName\) \{\s*return window\.MarsBriefingV3 \? window\.MarsBriefingV3\.roleCard\(this, location\) : '';/);
+    assert.match(app, /renderSymmetricConditionContent\(location\) \{\s*return window\.MarsBriefingV3 \? window\.MarsBriefingV3\.teamBrief\(this, location\) : '';/);
 });
 
 // ── 2. the living-story trend ────────────────────────────────────────────

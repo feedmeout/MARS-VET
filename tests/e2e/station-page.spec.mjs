@@ -12,6 +12,18 @@
  * "Maria Papadopoulos, Senior HVAC Technician" in the training mission. The
  * unit test tests/unit/station-page-role-card-first.test.mjs pins the parts,
  * a study class's unchanged page among them.
+ *
+ * Two cases rewritten 3 Dec 2026 for the v3 station page (js/briefing-v3.js,
+ * seam BRIEF-V3). The first: the card heads the main column, after the
+ * training guide and the station line (every class now, decision 27's study
+ * exception overturned), and the page reads in the order read, see, tell:
+ * the card, then the scene doorway, then the share button in the team block
+ * (it was on the card, above the scenario); at the next station the guide is
+ * one folded line and the card starts on the first screen. The second:
+ * nothing on the shared brief folds any more, on a phone too (it folded
+ * "All perspectives" and "Team tasks"): its four pieces and every job are in
+ * view, each piece still worded for the team, and there is no share button
+ * or team block. The third case is unchanged.
  */
 import { test, expect } from '../fixtures.mjs';
 
@@ -35,47 +47,64 @@ async function enterAs(page, role = 'navigator') {
     await expect(page.locator('#ar-screen')).toHaveClass(/active/);
 }
 
-test('the student’s own card comes first, after the guide; at the next station the guide is one folded line', async ({ page }) => {
+test('the student’s own card comes first, after the guide and the station line; then the scene, then the share button; at the next station the guide is one folded line', async ({ page }) => {
     await enterAs(page);
     const order = await page.evaluate(() => {
         const content = document.getElementById('ar-content');
-        return [...content.children].map((c) => c.id).filter(Boolean).slice(0, 3);
+        return {
+            top: [...content.children].map((c) => c.id).filter(Boolean).slice(0, 3),
+            first: document.getElementById('bv3-main').firstElementChild.id,
+        };
     });
-    expect(order).toEqual(['training-guide', 'role-actions', 'scene-illustration-host']);
-    const share = page.locator('.bv2-sharebtn').filter({ visible: true }).first();
-    const shareBox = await share.boundingBox();
-    const scenarioBox = await page.locator('#scenario-panel').boundingBox();
-    expect(shareBox.y).toBeLessThan(scenarioBox.y);
+    expect(order.top).toEqual(['training-guide', 'scenario-panel', 'bv3-main']);
+    expect(order.first).toBe('role-actions');
+    // Read, see, tell: the card, the scene doorway, then the share button.
+    const card = page.locator('#ar-content .bv3-card').filter({ visible: true }).first();
+    const door = page.locator('#scene-doorway .bv3-door');
+    const share = page.locator('#rashomon-timeline-panel .bv3-share').filter({ visible: true }).first();
+    await expect(card).toBeVisible();
+    await expect(share).toHaveText('Mark shared with my team');
+    const [cardBox, doorBox, shareBox] = [await card.boundingBox(), await door.boundingBox(), await share.boundingBox()];
+    expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(doorBox.y);
+    expect(doorBox.y + doorBox.height).toBeLessThanOrEqual(shareBox.y);
+    await expect(card.locator('.bv3-share, [role="tab"]')).toHaveCount(0);
     await expect(page.locator('#training-guide')).toHaveJSProperty('tagName', 'DIV');
 
-    // The next station: the guide folds to one line, the card is on the first screen.
+    // The next station: the guide folds to one line, the card starts on the first screen.
     await page.evaluate(() => { window.app.currentLocationIndex = 1; window.app.renderCurrentLocation(); window.scrollTo(0, 0); });
     const guide = page.locator('#training-guide');
     await expect(guide).toHaveJSProperty('tagName', 'DETAILS');
     await expect(guide).toHaveJSProperty('open', false);
     await expect(guide.locator('summary')).toContainText('Training mission');
-    const share2 = page.locator('.bv2-sharebtn').filter({ visible: true }).first();
-    await expect(share2).toBeVisible();
-    const box2 = await share2.boundingBox();
-    expect(box2.y + box2.height).toBeLessThan(844 * 1.25);
+    const card2 = page.locator('#ar-content .bv3-card').filter({ visible: true }).first();
+    await expect(card2).toBeVisible();
+    const bar = await page.locator('#ar-screen .bv3-bar').boundingBox();
+    const box2 = await card2.boundingBox();
+    expect(box2.y + 120).toBeLessThan(bar.y);
     await guide.locator('summary').click();
     await expect(guide).toHaveJSProperty('open', true);
 });
 
-test('the shared brief on a phone: "All perspectives" and "Team tasks" folded, each piece worded for the team', async ({ page }) => {
+test('the shared brief on a phone: nothing folded, every piece and job in view, each piece worded for the team', async ({ page }) => {
     await enterAs(page);
     // The demo follows the class's Information setting: Shared.
     await page.evaluate(() => { localStorage.setItem('marsvet-class-info-mode', 'shared'); window.app.renderCurrentLocation(); });
-    const folds = page.locator('#ar-content details.symc-fold');
-    await expect(folds).toHaveCount(2);
-    for (let i = 0; i < 2; i++) await expect(folds.nth(i)).toHaveJSProperty('open', false);
-    await expect(folds.nth(0).locator('summary')).toContainText('All Perspectives');
-    await expect(folds.nth(1).locator('summary')).toContainText('Team Tasks');
-    const brief = page.locator('#ar-content .symc');
+    const brief = page.locator('#ar-content .bv3-brief');
+    await expect(brief).toBeVisible();
+    await expect(brief.locator('h2')).toHaveText('Team brief');
+    await expect(page.locator('#ar-content details')).toHaveCount(0);
+    const pieces = brief.locator('.bv3-brief-piece');
+    await expect(pieces).toHaveCount(4);
+    for (let i = 0; i < 4; i++) await expect(pieces.nth(i)).toBeVisible();
+    await expect(brief.locator('.bv3-brief-jobs > li')).toHaveCount(4);
+    await expect(brief.locator('.bv3-brief-piece.is-mine')).toHaveCount(1);
     await expect(brief).toContainText('The torn piece of the calibration report reads:');
     await expect(brief).not.toContainText('Your torn piece');
     await expect(brief).not.toContainText('Share this with your team');
     await expect(brief).toContainText('09:05 — The machine beeped politely three times.');
+    // Everyone holds everything: nothing to mark shared, no team block.
+    await expect(page.locator('.bv3-share')).toHaveCount(0);
+    await expect(page.locator('#rashomon-timeline-panel')).toBeHidden();
 });
 
 test('in the AR View a teammate’s share is a chip over the findings panel, no pop-up, and never Maria', async ({ page }) => {

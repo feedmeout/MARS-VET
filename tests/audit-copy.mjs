@@ -50,6 +50,8 @@ const SURFACE_FILES = [
     // station cards in the hub and the camera demo (see CAMERA_MODE_FILES below).
     'js/camera-ar-config.js', 'js/camera-mode.js', 'js/station-cards.js',
     'camera-demo.html', 'js/camera-demo.js',
+    // The station page: its own words live in a bilingual table there.
+    'js/briefing-v3.js',
 ];
 // The camera AR mode's own files. What they show renders only while the
 // camera safety switch (CAMERA_AR_ENABLED in js/camera-ar-config.js) is on, or

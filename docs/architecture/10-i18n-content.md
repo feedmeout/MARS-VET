@@ -1095,7 +1095,8 @@ failure on one of the two independent variables. Both callers run it:
 `app.js` `_normalizeScenarioShape` (a thin delegate) and
 `hub.html` (`generateCaseMats`) before generating the kit. Three other defensive
 special-cases for the same shape remain in `condition-system.js` (×2) and
-`briefing-v2.js`; a **fifth inline copy is what the file exists to prevent**.
+`js/brief-model.js` (it reads both shapes, as `briefing-v2.js`, which it replaced,
+did); a **fifth inline copy is what the file exists to prevent**.
 
 Prefer authoring in the canonical shape. The normaliser is a repair, not a
 supported alternative.

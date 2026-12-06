@@ -34,6 +34,21 @@
  * Fails against the unmodified tree (0b80844): every case, since no
  * extension scenario exists there.
  *
+ * Rewritten 3 Dec 2026 for the v3 station page: js/perspective-facets.js,
+ * whose label tables case 3 used to look each tone word and overlay key up
+ * in, is gone (decision D2 of the pre-scene plan: the station page no longer
+ * draws the "Tone" line or the AR overlay chips; the data keys stay in the
+ * catalogue and in the exports). Case 3 still holds every extension station
+ * to all six facets per role, and now holds the two authoring keys to the
+ * catalogue's own vocabulary instead of the tables: each tone word and each
+ * overlay key is written in the keys' format and is one the twelve
+ * scenarios of the sequence use too, so an extension cannot introduce a key
+ * nothing else knows. Nothing else in the file changed.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): an extension perspective
+ * whose emotionalTone is a word the sequence never uses, or whose overlay
+ * list is empty, fails case 3.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -66,11 +81,26 @@ function loadWorld(extra = []) {
     for (const f of [...SECTOR_FILES, ...extra]) vm.runInContext(read(f), ctx, { filename: f });
     return ctx;
 }
-const W = loadWorld(['ar-app/js/role-marker.js', 'ar-app/js/decision-text.js', 'ar-app/js/perspective-facets.js']);
+const W = loadWorld(['ar-app/js/role-marker.js', 'ar-app/js/decision-text.js']);
 const DATA = W.SCENARIOS_DATA;
 const ALL = Object.entries(DATA).flatMap(([bucket, b]) => (b.scenarios || []).map((sc) => ({ bucket, sc })));
 const EXT = ALL.filter(({ sc }) => sc.extension === true);
 const SEQ = ALL.filter(({ sc }) => sc.extension !== true);
+/** The tone words and overlay keys the sequence's perspectives are authored with. */
+const SEQ_KEYS = (() => {
+    const tone = new Set();
+    const overlays = new Set();
+    for (const { sc } of SEQ) {
+        for (const loc of sc.locations || []) {
+            const np = (loc.content && loc.content.narrativePerspectives) || loc.narrativePerspectives || {};
+            for (const p of Object.values(np)) {
+                String((p && p.emotionalTone) || '').split('_').filter(Boolean).forEach((w) => tone.add(w));
+                (((p && p.arVisuals) || {}).overlays || []).forEach((k) => overlays.add(k));
+            }
+        }
+    }
+    return { tone, overlays };
+})();
 /** Every case below starts here, so none passes vacuously on a catalogue without extensions. */
 const someExtensions = () => assert.ok(EXT.length >= 1 && typeof W.isExtensionScenario === 'function',
     'the catalogue carries no extension scenario');
@@ -235,9 +265,15 @@ test('every station carries the four roles\' briefings and all six perspective f
                 }
                 const p = c.narrativePerspectives[r];
                 for (const k of ['timeframe', 'witness', 'scene', 'keyDetail']) assert.ok(translated(p[k]), `${where} ${r}: ${k}`);
-                for (const w of p.emotionalTone.split('_')) assert.ok(W.PerspectiveFacets.TONE_WORDS[w], `${where} ${r}: tone ${w}`);
+                // The last two facets are data keys (not drawn since D2): a
+                // known tone and at least one known overlay, as the sequence writes them.
+                assert.match(String(p.emotionalTone), /^[a-z]+(_[a-z]+)*$/, `${where} ${r}: tone key`);
+                for (const w of p.emotionalTone.split('_')) assert.ok(SEQ_KEYS.tone.has(w), `${where} ${r}: tone ${w}`);
                 assert.ok(p.arVisuals.overlays.length, `${where} ${r}: an AR overlay`);
-                for (const k of p.arVisuals.overlays) assert.ok(W.PerspectiveFacets.OVERLAYS[k], `${where} ${r}: overlay ${k}`);
+                for (const k of p.arVisuals.overlays) {
+                    assert.match(k, /^[a-z0-9]+(_[a-z0-9]+)*$/, `${where} ${r}: overlay key ${k}`);
+                    assert.ok(SEQ_KEYS.overlays.has(k), `${where} ${r}: overlay ${k}`);
+                }
             }
             assert.ok(c.hotspots.length >= 4, `${where}: hotspots`);
             const terms = new Set(sc.locations.flatMap((l) => l.content.vocabulary.map((v) => v.term)));

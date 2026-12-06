@@ -1070,7 +1070,7 @@ AR module load map (actual `<script src>` tags, not comment mentions):
 | `js/rashomon-narrative.js`, `js/living-story.js` | `index.html`, `scene-viewer.html` |
 | `js/collab-scene.js` | `scene-viewer.html` only |
 | `js/guide-lines.js`, `js/dialogue-system.js` | `scene-viewer.html` only |
-| `js/perspective-facets.js` | `index.html` only |
+| `js/brief-model.js`, `js/briefing-v3.js` | `index.html` only |
 | `js/cases-framework.js` | `index.html` only |
 | `scenarios-shared/-hvac/-tourism.js` | `hub.html`, `index.html`, `scene-viewer.html`, `student-progress.html`, `teacher-dashboard/index.html` (deferred) |
 
@@ -1185,7 +1185,7 @@ SCENARIOS_DATA
 | `keyInformation` | 6 | `app.js` |
 | `marker` | 4 | not read |
 | `vocabulary` | 4 | `scene-viewer` `populateVocabPanel` fallback (Template 5–6 HVAC; Greek in `greekTranslation`) |
-| `roleSpecificInstructions` | 4 | `app.js`, `js/scenario-normalize.js`, `js/condition-system.js`, `js/briefing-v2.js` |
+| `roleSpecificInstructions` | 4 | `app.js`, `js/scenario-normalize.js`, `js/condition-system.js`, `js/brief-model.js` |
 | `customSceneId` | 0 in built-ins | `loadLocation` custom-scene branch; written by the hub |
 
 **`location.content`**:
@@ -1196,10 +1196,10 @@ SCENARIOS_DATA
 | `scenario` `{en,el}` | 28 | `populateInfoPanel` (fallback when no `introduction`), `app.js populateARContent` |
 | `hotspots[]` | 28 | the whole AR runtime |
 | `arContent[]` | 28 | `populateInfoPanel` cards; `app.js populateARContent`; `cases-framework.getRoleDifferentiatedARContent` |
-| `roleExclusiveInfo` `{role:{en,el}}` | 28 | `app.js`, `hub.html`, `briefing-v2.js`, `condition-system.js` — **not** the AR page |
-| `narrativePerspectives` `{role:{...}}` | 28 | `rashomon-narrative.js`, `hub.html` |
+| `roleExclusiveInfo` `{role:{en,el}}` | 28 | `app.js`, `hub.html`, `brief-model.js`, `condition-system.js` — **not** the AR page |
+| `narrativePerspectives` `{role:{...}}` | 28 | `rashomon-narrative.js`, `brief-model.js`, `hub.html` |
 | `vocabulary[]` | 24 | `populateVocabPanel` |
-| `roleInstructions` `{role:{en,el}}` | 24 | `app.js`, `condition-system.js`, `briefing-v2.js` |
+| `roleInstructions` `{role:{en,el}}` | 24 | `app.js`, `condition-system.js`, `brief-model.js` |
 | `timelineOrder` | 6 | `rashomon-narrative.js` (checked before `location.timelineOrder`) |
 
 **`content.hotspots[]`** — all 132 entries carry all 12 fields:
@@ -1392,10 +1392,10 @@ in time; only sharing all perspectives reconstructs the story.
 - `_loadPerspectives()` reads `location.content.narrativePerspectives` first,
   then `location.narrativePerspectives`. Per-role fields consumed by
   `getCurrentPerspective`: `timeframe`, `witness`, `scene`, `keyDetail`,
-  `emotionalTone`, `arVisuals`. The role card shows all six (the last two
-  labelled by `js/perspective-facets.js`: a tone line and the
-  `arVisuals.overlays` as chips); `timeOfDay`, `lighting`, `characters` and
-  `highlights` stay authoring data.
+  `emotionalTone`, `arVisuals`. The station page (`js/brief-model.js`,
+  which reads the location itself) shows the first four: the clock, the
+  who and scene line and the key detail. `emotionalTone` and `arVisuals`
+  stay authoring data and are not drawn (seam `BRIEF-V3`).
 - `_getTimelineOrder()` reads `content.timelineOrder` then `location.timelineOrder`,
   defaulting to `['navigator','narrator','recorder','critic']`.
 - `markPerspectiveShared(role, method)` is **not called from scene-viewer** —

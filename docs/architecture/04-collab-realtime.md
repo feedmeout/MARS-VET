@@ -657,8 +657,8 @@ prompts and role-count wording are all sized from `_allRoles`.
 
 `init(scenarioData, role, locationIndex, options)` is called from
 `app.js startScenario` (with `_rashomonOptions()` supplying
-`teamId`/`sessionNumber`), from `ar-app/js/briefing-v2.js` (the init that
-actually runs on the live-session and resume paths), and from
+`teamId`/`sessionNumber`), from `ar-app/js/briefing-v3.js` `roleCard` (the
+init that actually runs on the live-session and resume paths), and from
 `ar-app/scene-viewer.html`.
 
 - `markPerspectiveShared(role, method)` — per-location

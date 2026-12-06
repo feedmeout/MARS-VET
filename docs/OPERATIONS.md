@@ -169,3 +169,15 @@ the default run). After a target SVG changes, recompile its camera target:
   is lost. `?hold=off` on a station's address does the same for one tab. The
   seam `CAMERA-HOLD` records it; `ar_overlay_activated`'s `hold` says where it
   ran.
+- **The station page is one page for every class** (owner's request of 2
+  December 2026; `js/brief-model.js`, `js/briefing-v3.js`, seam `BRIEF-V3`).
+  Top to bottom: the station line, the role card (no tabs; who you are, what
+  to tell your team as a list, the key detail on the role's colour, your job)
+  or the shared team brief, the scene doorway (the station's scene picture,
+  frosted, into AR View), the team block ("Mark shared with my team", after
+  the scene: read, see, tell; the four pieces with role and tick only in
+  class) and the words as chips. The tone line and the AR overlay chips are
+  not drawn (their data keys stay). This overturns decision 27's "a study
+  class keeps its page": the card is first in every class. The printed slips
+  are to take their text from `MARSVET_BriefModel`, so card and slip say the
+  same (plan addendum 3.1b).

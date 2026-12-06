@@ -46,6 +46,26 @@
  *                    request, print typography is a different call from
  *                    screen, and it is not mine to revert.
  *
+ * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.css is gone,
+ * and the station page's own stylesheet is briefing-v3.css (with the
+ * renderer js/briefing-v3.js, whose markup carries inline styles). Both are
+ * now in the sweep, so the rule holds on the new page in both arms: the
+ * role card (.bv3-card) and the shared brief (.bv3-brief) are styled by the
+ * same file. briefing-v3.css carries the note and the measurement that
+ * briefing-v2.css carried, as the rule asks of every file the rule was taken
+ * out of. The last two cases pinned briefing-v2.css's neighbouring intent;
+ * they now pin briefing-v3.css's: the card is still a single frame (the
+ * wrappers around it draw none), and the two columns open only on a wide
+ * screen (900 px), never as a split on a phone. The printed deck is
+ * unchanged.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): text-align: justify on
+ * .bv3-clue li fails case 1; hyphens: auto on .bv3-who fails case 2; a
+ * 360px hatch with text-align: left in briefing-v3.css fails case 3; the
+ * note removed from briefing-v3.css fails case 4; a border put back on the
+ * .role-card wrapper fails case 6; the two columns opened at 600 px fails
+ * case 7.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -66,8 +86,17 @@ function code(src) {
         .replace(/\/\*[\s\S]*?\*\//g, '');      // then block comments
 }
 
+// The surfaces a student reads prose on. The renderer is in the list for
+// the inline styles its markup carries.
 const STUDENT_FACING = [
-    'ar-app/briefing-v2.css',
+    'ar-app/briefing-v3.css',
+    'ar-app/js/briefing-v3.js',
+    'ar-app/app-styles.css',
+    'ar-app/js/ar-overlay.js',
+];
+// The files the justification was taken out of, each of which must say so.
+const REMOVED_FROM = [
+    'ar-app/briefing-v3.css',
     'ar-app/app-styles.css',
     'ar-app/js/ar-overlay.js',
 ];
@@ -93,7 +122,7 @@ test('and none of them hyphenates it either', () => {
 test('the dead 360px escape hatches are gone with it', () => {
     // An override that exists only to undo a rule that no longer exists is
     // exactly the residue the project keeps asking to be rid of.
-    for (const rel of ['ar-app/briefing-v2.css', 'ar-app/app-styles.css']) {
+    for (const rel of ['ar-app/briefing-v3.css', 'ar-app/app-styles.css']) {
         const src = code(read(rel));
         assert.ok(!/max-width: *360px\)\s*\{[^}]*text-align: *left/.test(src),
             rel + ' still carries the escape hatch for a rule it no longer has');
@@ -103,7 +132,7 @@ test('the dead 360px escape hatches are gone with it', () => {
 test('every removal is explained where it was removed', () => {
     // Each file has to carry its own reason; a reader of one file should not
     // need to find the test to learn why the rule went.
-    for (const rel of STUDENT_FACING) {
+    for (const rel of REMOVED_FROM) {
         const src = read(rel);
         assert.match(src, /justif\w*[^\n]{0,30}\bremoved\b/i, rel + ' has no note about the change');
         assert.match(src, /justif/i, rel + ' does not say what was removed');
@@ -124,18 +153,34 @@ test('the printed classroom deck is untouched, on purpose', () => {
 });
 
 test('the briefing card is still the single frame it was made into', () => {
-    // Guarding the neighbouring intent while editing briefing-v2.css: the
-    // card was deliberately un-nested from .role-actions / .role-card.
-    const CSS = read('ar-app/briefing-v2.css');
-    assert.match(CSS, /max-width:none; margin-left:0; margin-right:0;/,
+    // Guarding the neighbouring intent while editing the station page's
+    // stylesheet: the card draws its own frame, and neither the column
+    // holding it nor the app's .role-card wrapper draws a second one.
+    const CSS = code(read('ar-app/briefing-v3.css'));
+    assert.match(CSS, /#ar-screen \.bv3-main \.role-actions,\s*#ar-screen #ar-content \.role-actions \{\s*max-width: none;\s*margin: 0;\s*\}/,
         'the card is a narrow floating box again');
+    assert.match(CSS, /#ar-screen \.role-specific-content > \.role-card \{\s*background: transparent;\s*border: 0;\s*box-shadow: none;\s*overflow: visible;\s*\}/,
+        'the wrapper draws a frame around the card\'s frame');
+    assert.match(CSS, /\.bv3-card \{\s*border-top: 4px solid var\(--ink\);/, 'the frame is the card\'s own');
 });
 
 test('the desktop two-column job panel survives the edit', () => {
-    // It is gated at 900px, so each column lands near 400px — a comfortable
-    // measure, and not part of what was wrong here. Recorded because the
-    // first read of briefing-v2.css mistook it for a phone-width 50/50 split.
-    const CSS = read('ar-app/briefing-v2.css');
-    assert.match(CSS, /@media \(min-width:900px\)/);
-    assert.match(CSS, /grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\);/);
+    // Gated at 900px: the card on the left, the scene, the pieces and the
+    // words on the right, within 1,100 px. Recorded because a phone-width
+    // split would put the card's text on a measure too narrow to read, the
+    // defect this file is about.
+    const CSS = code(read('ar-app/briefing-v3.css'));
+    const at = CSS.indexOf('@media (min-width: 900px) {');
+    assert.notEqual(at, -1, 'the wide-screen layout');
+    const wide = CSS.slice(at);
+    assert.match(wide, /#ar-screen \.ar-content \{\s*display: grid;\s*grid-template-columns: minmax\(0, 7fr\) minmax\(0, 5fr\);/);
+    assert.match(wide, /max-width: 1100px;/);
+    // Below that, one column: the wrappers step aside, and nothing that holds
+    // prose (the page, the card, the brief's pieces) is split into columns.
+    const narrow = CSS.slice(0, at);
+    assert.match(narrow, /\.bv3-main,\s*\.bv3-side \{ display: contents; \}/);
+    for (const sel of ['.ar-content', '#ar-content', '.bv3-card', '.bv3-brief-grid', '.bv3-piece']) {
+        const re = new RegExp(sel.replace(/[.#]/g, '\\$&') + '\\s*\\{[^}]*grid-template-columns');
+        assert.ok(!re.test(narrow), sel + ' is split into columns below 900 px');
+    }
 });

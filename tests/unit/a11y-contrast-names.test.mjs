@@ -46,7 +46,9 @@ const HUB = read('hub.html');
 const ANALYTICS = read('analytics/teacher-dashboard.html');
 const APP_CSS = read('app-styles.css');
 const PROGRESS = read('student-progress.html');
-const BRIEFING = read('js/briefing-v2.js');
+// The station page of 3 Dec 2026 (js/briefing-v3.js) replaced briefing-v2.js
+// and took the darker role palette for the card and the shared brief alike.
+const BRIEFING = read('js/briefing-v3.js');
 const APP = read('app.js');
 const DASH = read('teacher-dashboard/dashboard.js');
 const INDEX = read('index.html');
@@ -76,9 +78,11 @@ test('no text in the old pale greys on the teacher pages or in the student style
 
 test('the four role accents read 4.5:1 as text and under white text, the same in the role card and the shared brief', () => {
     const card = {};
-    for (const m of BRIEFING.matchAll(/(navigator|narrator|recorder|critic):\s*\{ icon: '[^']*', accent: '(#[0-9A-Fa-f]{6})'/g)) card[m[1]] = m[2];
-    const brief = JSON.parse(APP.match(/const ACCENT = (\{[^}]*\});/)[1].replace(/(\w+):/g, '"$1":').replace(/'/g, '"'));
-    assert.deepEqual(card, brief, 'one palette in both arms');
+    for (const m of BRIEFING.matchAll(/(navigator|narrator|recorder|critic):\s*\{ icon: '[^']*',\s*ink: '(#[0-9A-Fa-f]{6})'/g)) card[m[1]] = m[2];
+    assert.equal(Object.keys(card).length, 4, 'the four roles');
+    // One palette in both arms: the role card and the shared brief are drawn
+    // by the same module from the same table, and app.js keeps no second one.
+    assert.doesNotMatch(APP, /const ACCENT = \{/, 'no second palette in app.js');
     for (const [role, hex] of Object.entries(card)) {
         for (const bg of ['#FFFFFF', '#EDF1F5']) assert.ok(ratio(rgb(hex), rgb(bg)) >= 4.5, `${role} ${hex} on ${bg}: ${ratio(rgb(hex), rgb(bg)).toFixed(2)}`);
         assert.ok(ratio(rgb('#FFFFFF'), rgb(hex)) >= 4.5, `white on ${role}`);
