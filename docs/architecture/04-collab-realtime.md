@@ -1056,8 +1056,8 @@ turn, rather than spinning.
 page script, gives every demo tab its own localStorage namespace (`demo-open:`
 for the open demo, `demo-walk:` for the walkthrough), so nothing the demo
 writes reaches a real session in the same browser. The exit link empties that
-namespace. [WALKTHROUGH.md](../WALKTHROUGH.md) describes the replay of the
-teachers' evaluation session that runs on top of both.
+namespace. The replay of the teachers' evaluation session runs on top of
+both.
 
 The open demo reaches every teacher surface without an account. Its "Enter
 as a teacher" (`demo.html`) puts the walkthrough's class at work in the open
@@ -1073,8 +1073,7 @@ The analytics dashboard seeds its sample data in any demo tab, with or
 without `?demo`. Where the browser cannot keep the namespace, the hub opens on
 the sample class alone and nothing is prepared. In the open demo one team
 (Team C) stalls half a minute in and carries on once the teacher's help reaches
-it, and the DEMO bar on the teacher's pages restarts the demo
-([WALKTHROUGH.md](../WALKTHROUGH.md), "The open demo reuses the class").
+it, and the DEMO bar on the teacher's pages restarts the demo.
 
 ---
 

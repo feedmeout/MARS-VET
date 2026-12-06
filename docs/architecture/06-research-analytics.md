@@ -7,8 +7,8 @@ Everything the study measures passes through four places: one event writer
 and one id firewall (`ar-app/js/pseudonymised-ids.js`). The psychometric and
 paper-arm instruments are separate pages writing their own collections.
 
-Read the section alongside [SECURITY_MODEL.md](../SECURITY_MODEL.md) — the read
-scoping described here is enforced by `firestore.rules`, not by the client.
+The read scoping described here is enforced by `firestore.rules`, not by the
+client.
 
 ---
 

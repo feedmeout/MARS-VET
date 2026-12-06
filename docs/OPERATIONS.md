@@ -2,8 +2,7 @@
 
 How to run, test, and change MARS-VET without breaking what the classroom
 depends on. Deployment, database resets and account administration are in
-[DEPLOY.md](DEPLOY.md); the security posture in
-[SECURITY_MODEL.md](SECURITY_MODEL.md); App Check in
+[DEPLOY.md](DEPLOY.md); App Check in
 [APPCHECK.md](APPCHECK.md); AR scene authoring in
 [AR_SCENE_PLAYBOOK.md](AR_SCENE_PLAYBOOK.md).
 
@@ -18,7 +17,7 @@ PATH="$PWD/tests/node_modules/.bin:$PATH" \
   firebase emulators:start --only firestore,auth --project=demo-test
 # PX sandbox rig: its own emulators (demo-ar-vet-px), provisioning, the
 # simulator and the PX specs; needs `npm install --no-save firebase-admin@^13.0.0`
-# at the repo root. Not part of `npm test`; see docs/px/PX_RUNBOOK.md.
+# at the repo root. Not part of `npm test`.
 cd tests && npm run test:px
 ```
 
@@ -119,8 +118,8 @@ the default run). After a target SVG changes, recompile its camera target:
   grey that failed WCAG AA contrast on the teacher pages and in the student
   styles was moved to `#57626E`, the hub's `--text-muted`, after the user
   test of 2 December 2026; decorative uses keep it.)
-- **Answer keys ship to the client** — accepted; rationale in
-  [SECURITY_MODEL.md](SECURITY_MODEL.md).
+- **Answer keys ship to the client** — accepted, because the teacher's hand
+  grade is the grade of record.
 - **CSP ships Report-Only** (header in `firebase.json`) until after the
   September pilots; test-then-enforce is the post-pilot follow-up.
 - **App Check mints tokens but is not enforced** (key restored 2026-11-19, after

@@ -6,8 +6,8 @@ client does is a request the server may refuse; nothing in the browser is a
 boundary. The sections below map who may do what, where the checks actually live,
 and how a learner's data is removed.
 
-Read alongside `docs/SECURITY_MODEL.md`, which is the operator-facing statement of
-the same model. Where the two disagree, the rules file wins and the divergence
+The security model document, the operator-facing statement of the same model,
+is kept outside the repository. Where the two disagree, the rules file wins and the divergence
 is listed under [Where the model doc and the rules disagree](#where-the-model-doc-and-the-rules-disagree).
 
 ---
@@ -349,7 +349,7 @@ Firestore enforced the previous rules.
 
 ### Where the model doc and the rules disagree
 
-| `docs/SECURITY_MODEL.md` says | The code says |
+| The security model says | The code says |
 |---|---|
 | lists `teams` among the team-scoped writes | `teams` create is `isTeacher()` only (`match /teams`). Students get the update branch, restricted to six membership fields and to a caller whose token e-mail is on that team's roster. |
 | `docs/APPCHECK.md` (opening paragraph) lists `writingSubmissions` as an ingest collection that must accept anonymous writes | `writingSubmissions` has only `allow read: if isTeacher()` (`match /writingSubmissions/{submissionId}` in `firestore.rules`). No create rule; the collection has no live client. |
@@ -858,7 +858,7 @@ ordering against the other consumers (`leaderboard-system.js`, `data-export.js`,
 
 ## Trust boundaries
 
-Three levels, matching `docs/SECURITY_MODEL.md` §Trust boundaries, with the
+Three levels, matching the security model's trust boundaries, with the
 qualifications the code adds.
 
 **1 — The student app** (`index.html` + `app.js`, `js/*`, `scene-viewer.html`,
@@ -883,7 +883,7 @@ the client *is* relied on for, honestly stated:
   (the comment above `match /roleRotationHistory` in `firestore.rules`).
 - Grading its own work locally. Answer keys ship to the client in
   `scenarios-*.js` as a recorded, accepted trade-off, because the teacher's
-  hand grade is the grade of record (`docs/SECURITY_MODEL.md`, "Answer keys ship to the client").
+  hand grade is the grade of record.
 
 **2 — The teacher console** (`hub.html`, `teacher-dashboard/`,
 `analytics/teacher-dashboard.html`). The real boundary, and it is enforced
@@ -900,8 +900,7 @@ email, never from a self-asserted Firestore field. Destructive operations
 `erasureAudit`) require it. One thing needs more than any admin: the research
 archive and its stage layout (`researchArchive`, `researchStages`) answer to
 `isDesignatedAdmin()` alone, the owner's own verified account, so an admin the
-owner promotes cannot read them; and no client writes the archive at all
-([RESEARCH_ARCHIVE.md](../RESEARCH_ARCHIVE.md)).
+owner promotes cannot read them; and no client writes the archive at all.
 
 **Outside all three — the Admin SDK.** Seven scripts that can reach the
 research project import `firebase-admin` and so **bypass rules entirely**:
@@ -909,7 +908,7 @@ research project import `firebase-admin` and so **bypass rules entirely**:
 `repair-pseudonym-ids.mjs`, `set-teacher-pin.mjs` (the `--write` path),
 `wipe-firebase.mjs`, `wipe-firestore.mjs` and `import-research-archive.mjs`,
 the only writer of the research archive, which no client writes and only the
-designated admin reads ([RESEARCH_ARCHIVE.md](../RESEARCH_ARCHIVE.md)). The PX sandbox tools that
+designated admin reads. The PX sandbox tools that
 connect (`px-provision`, `px-reset`, `px-teardown`, `px-sim`) import it too,
 through `px-lib.mjs`, which refuses every project except `ar-vet-px` and the
 emulators. So does
@@ -948,7 +947,7 @@ Additional non-rules controls, for completeness:
 - **XSS** — the teacher console renders student-authored team names and free
   text; every interpolation into `innerHTML` must go through
   `escapeHtml`/`_escapeHtml` or `textContent`, and untrusted data is never
-  serialised into an inline `on*` attribute (`docs/SECURITY_MODEL.md`, §Cross-site scripting).
+  serialised into an inline `on*` attribute.
 - **Vulnerability reporting** — GitHub private reporting, per `SECURITY.md`.
 
 ---
