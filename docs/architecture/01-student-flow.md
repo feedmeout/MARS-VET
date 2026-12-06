@@ -914,7 +914,7 @@ demo) adds six things:
 - **After a report** ("Continue →", `proceedAfterWriting`) the next station
   starts with its own sharing state in every class: `_advanceNarrativeToStation`
   moves `RashomonNarrative` as Next and Previous do. Before that fix (decision
-  1 of `review/REPORT.md`) only the demo did; see `docs/px/STATION_SHARE_FAULT.md`.
+  1 of `review/REPORT.md`) only the demo did.
 
 ## PWA notes
 

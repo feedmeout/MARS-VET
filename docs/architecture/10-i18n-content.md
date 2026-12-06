@@ -309,7 +309,7 @@ live dashboard) asks `MarsI18n.lang()` first, then `HubI18n`, then
 - **Printed matter follows the print language**, not the screen: the station
   kit (`#print-lang-select`), the QR card and the camera station cards print
   in English unless the teacher picks Greek under "Print language".
-- **PX sessions run in English** (`docs/px` quotes the English texts): the
+- **PX sessions run in English**: the
   runbook starts the browser with `--lang=en-US`, and `px-tasks.spec.mjs` pins
   `locale: 'en-US'`.
 

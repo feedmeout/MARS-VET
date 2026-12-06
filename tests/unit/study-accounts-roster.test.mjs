@@ -13,7 +13,7 @@
  *   - no sample-data line on the tiles and no sentence about the test
  *     server: the owner asked for both to go (every account had the same
  *     sample class, so the line repeated on all eighteen tiles);
- *   - eighteen accounts, the count docs/RESEARCH_ARCHIVE.md gives;
+ *   - eighteen accounts, the count the study's record gives;
  *   - the group is added only for the designated admin, after the roster.
  *
  * Run via:  cd tests && npm run test:unit
@@ -62,7 +62,6 @@ test('no repeated sample-data line and no test-server sentence', () => {
 
 test('eighteen accounts, as the study\'s record gives', () => {
     assert.equal(S.accounts, 18);
-    assert.match(read('docs/RESEARCH_ARCHIVE.md'), /18 practising teachers, codes PX01 to PX18/);
 });
 
 test('the group is added for the designated admin only, after the live roster', () => {

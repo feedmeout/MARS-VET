@@ -162,11 +162,9 @@ test('case 4: the tolerated direction is not enforced', () => {
 // ---------------------------------------------------------------------------
 
 test('case 5: no live reference to the long-gone ar-viewer.html', () => {
-    // The fix pinned only docs/APPCHECK.md's inventory slice, so the two files below outlived it.
-    for (const rel of ['scripts/build-scenarios.mjs', 'docs/SECURITY_MODEL.md']) {
-        assert.ok(!/ar-viewer\.html/.test(read(rel)),
-            `${rel} still points at ar-viewer.html, which does not exist`);
-    }
+    // The fix pinned only docs/APPCHECK.md's inventory slice, so the build comment outlived it.
+    assert.ok(!/ar-viewer\.html/.test(read('scripts/build-scenarios.mjs')),
+        'scripts/build-scenarios.mjs still points at ar-viewer.html, which does not exist');
 });
 
 test('case 6: the build comment describes the loading the pages actually do', () => {

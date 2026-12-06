@@ -28,13 +28,8 @@
  *    is committed today, a config carrying the research project's values, an
  *    appId that is not one of the project's web apps, and a site that is not
  *    the default; a dry run starts nothing.
- * 5. Every `node scripts\px-*.mjs` command docs/px/PX_RUNBOOK.md gives uses a
- *    subcommand and flags the script really accepts, and every cmd line that
- *    takes a %USERPROFILE% path quotes it (a profile path with a space split
- *    each unquoted path in two; case 24, which failed against the runbook
- *    before its paths were quoted).
  *
- * Fails against the unmodified tree: every case (25 of 25); px-setup.mjs did
+ * Fails against the unmodified tree: every case (22 of 22); px-setup.mjs did
  * not exist. The guard cases also fail under their own mutation: cases 2 and
  * 22 with the project-variable loop removed from checkEnvironment, case 4
  * with the alias branch removed from checkFirebaserc, case 5 with `use` added
@@ -60,7 +55,6 @@ const setup = await import(pathToFileURL(SCRIPT).href);
 const { CMD } = setup;
 const PX = 'ar-vet-px';
 const REAL_CONFIG = readFileSync(resolve(repo, 'ar-app', 'firebase-config.js'), 'utf8');
-const RUNBOOK = readFileSync(resolve(repo, 'docs', 'px', 'PX_RUNBOOK.md'), 'utf8');
 
 const ROOT = '/fake/repo';
 const BIN = join(ROOT, 'tests', 'node_modules', '.bin', 'firebase');
@@ -474,66 +468,4 @@ test('the real script refuses ar-vet before it starts anything', () => {
         assert.match(r.stderr, pattern);
         assert.equal(r.stdout, '', 'refused before any output');
     }
-});
-
-// ─── 5. The runbook's commands ──────────────────────────────────────────────
-
-/** Flag names (and aliases) from a script's `const SPEC = {…};`. */
-function specFlags(file) {
-    const src = readFileSync(resolve(repo, 'scripts', file), 'utf8');
-    const spec = src.slice(src.indexOf('const SPEC = {'), src.indexOf('};', src.indexOf('const SPEC = {')));
-    assert.ok(spec.length > 10, `${file} has no SPEC`);
-    return new Set([...spec.matchAll(/'?([a-z][a-z-]*)'?:\s*'(?:boolean|string|int|account)'/g)].map((m) => m[1]));
-}
-
-function subcommands(file) {
-    const m = /const SUBCOMMANDS = \[([^\]]*)\]/.exec(readFileSync(resolve(repo, 'scripts', file), 'utf8'));
-    return m ? [...m[1].matchAll(/'([a-z-]+)'/g)].map((x) => x[1]) : null;
-}
-
-test('every px script command in the runbook uses a subcommand and flags the script accepts', () => {
-    const commands = [...RUNBOOK.matchAll(/node scripts[\\/](px-[a-z-]+\.mjs)([^\n`]*)/g)];
-    assert.ok(commands.length >= 15, `found only ${commands.length} commands`);
-    const seen = new Set();
-    for (const [whole, file, rest] of commands) {
-        seen.add(file);
-        const flags = specFlags(file);
-        const subs = subcommands(file);
-        const tokens = rest.replace(/#.*$/, '').trim().split(/\s+/).filter(Boolean);
-        if (subs) assert.ok(subs.includes(tokens[0]), `${whole}: "${tokens[0]}" is not a ${file} subcommand`);
-        for (const t of tokens.filter((x) => x.startsWith('--'))) {
-            const name = t.slice(2).split('=')[0];
-            assert.ok(flags.has(name), `${whole}: ${file} has no --${name}`);
-        }
-    }
-    for (const f of ['px-setup.mjs', 'px-provision.mjs', 'px-sim.mjs', 'px-reset.mjs', 'px-teardown.mjs']) {
-        assert.ok(seen.has(f), `the runbook gives no ${f} command`);
-    }
-});
-
-test('the runbook quotes every %USERPROFILE% path a cmd command takes', () => {
-    // cmd expands the variable before it splits the line, so a profile such
-    // as C:\Users\John Smith split each unquoted path in two: mkdir made the
-    // wrong folders and move, findstr and del failed. `set` takes the rest of
-    // the line and needs no quotes. Mutation: unquote any one line and the test
-    // fails (it fails against the unmodified runbook).
-    const lines = RUNBOOK.split('\n').map((l) => l.trim())
-        .filter((l) => /%USERPROFILE%/.test(l) && /^(mkdir|move|findstr|del|copy|type|rmdir)\b/i.test(l));
-    assert.ok(lines.length >= 5, 'the key, credentials and clean-up commands are still there');
-    for (const l of lines) {
-        const bare = l.replace(/"[^"]*"/g, '');
-        assert.doesNotMatch(bare, /%USERPROFILE%/, `unquoted path: ${l}`);
-    }
-});
-
-test('the runbook leads with Windows cmd and the decided task order', () => {
-    assert.match(RUNBOOK, /node scripts\\px-setup\.mjs create --location eur3/);
-    assert.match(RUNBOOK, /set GOOGLE_APPLICATION_CREDENTIALS=%USERPROFILE%\\keys\\ar-vet-px-key\.json/);
-    assert.match(RUNBOOK, /%USERPROFILE%\\\.px-sandbox\\px-accounts\.csv/);
-    assert.match(RUNBOOK, /git checkout -f main\ngit reset --hard origin\/main/, 'a dirty tree must not stop the update half-way');
-    assert.match(RUNBOOK, /discard every local change/);
-    assert.match(RUNBOOK, /protocol order is \*\*T1, T2, T4, T3, T5, T6\*\*/);
-    const map = readFileSync(resolve(repo, 'docs', 'px', 'PX_TASK_MAP.md'), 'utf8');
-    assert.match(map, /protocol order \*\*T1, T2, T4, T3, T5, T6\*\*/);
-    assert.match(map, /Fallback: the brief's order/);
 });
