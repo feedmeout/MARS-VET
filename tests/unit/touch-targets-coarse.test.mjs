@@ -85,9 +85,12 @@ test('the student app and the progress page, control by control', () => {
     }
     assert.match(c, /\.update-banner-close \{ min-height: 44px; \}/);
     assert.match(c, /\.secondary-btn, \.update-banner-close \{ min-width: 44px; \}/);
-    // briefing-v2.css comes after app-styles.css and holds the tabs at 40 px:
-    // the rule must out-specify .bv2-tab.
-    assert.match(read('briefing-v2.css'), /\.bv2-tab\{[^}]*min-height:40px/);
+    // The station page (briefing-v3.css, after app-styles.css) has no tabs
+    // any more; its own controls are 44 px or more at every pointer.
+    const v3 = read('briefing-v3.css');
+    assert.match(v3, /\.bv3-share \{[^}]*min-height: 44px;/);
+    assert.match(v3, /\.bv3-chips \.vocab-item\.bv3-chip \{[^}]*min-height: 44px;/);
+    assert.match(v3, /\.bv3-tile-btn \{[^}]*min-height: 64px;/);
 });
 
 test('the scene viewer: zoom, Next, Back and a panel\'s close', () => {

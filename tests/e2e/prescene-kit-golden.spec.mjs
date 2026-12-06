@@ -45,6 +45,24 @@
  *     content rewrite changes it; its diff is the record of what changed on
  *     paper (addendum 3.3: no old sentence survives).
  *
+ * Updated on purpose with the loupe slips (owner decision of 3 December 2026,
+ * seam PAPER-KIT-LOUPE): the kit no longer prints any clue's
+ * expectedDiagnosis, so a hotspot's field is its label and prompt, and every
+ * print is checked for the finding: its marker in the marked copy, its text in
+ * either language in the real one, on every sheet. The slips now carry every
+ * clue their role sees (a page each), so structure.json was regenerated.
+ *
+ * Updated on purpose again on 3 December 2026 (PR-D, layout (b) and the slips
+ * on js/brief-model.js, 3.1b): the judgement moved to a check page per role
+ * (a `slips` sheet with data-part="checks"; its places are
+ * "slips#<station>/check:<role>"), the slips went back to four to a sheet (a
+ * symmetric card a page) and gained the clock, who and scene lines, so both
+ * structure.json and strings.json were regenerated. A slip takes its lines
+ * from the model, so a clue line is matched without its bullet glyph, and a
+ * job is cut at the kit's split and at the model's step numbers ("1." or
+ * "1)" at a word's start) alike, the pieces both the slip and the A3 role box
+ * hold.
+ *
  * From tests/, against a local server with the Firebase key blanked:
  *   KIT_GOLDEN_UPDATE=1 BASE_URL=http://127.0.0.1:<port> npx playwright test e2e/prescene-kit-golden.spec.mjs --project=chromium
  *
@@ -148,8 +166,9 @@ function fieldOfMarker(m) {
     let field = rest.join('-');
     field = field.replace(/^(navigator|narrator|recorder|critic)-clue-[ab]$/, '$1.clue')
         .replace(/^(navigator|narrator|recorder|critic)-(timeframe|witness|scene|keyDetail|job)$/, '$1.$2')
-        // A hotspot's label, prompt and finding print together, as do a
-        // word and its definition: one field each (and checked to stay together).
+        // A hotspot's label and prompt print together, as do a word and its
+        // definition: one field each (and checked to stay together). Its
+        // finding is marked too, and must print nowhere (PAPER-KIT-LOUPE).
         .replace(/^hotspot-([a-z])-(label|prompt|finding)$/, (x, i) => `hotspot[${i.charCodeAt(0) - 97}]`)
         .replace(/^vocabulary-([a-z])-(term|definition)$/, (x, i) => `vocabulary[${i.charCodeAt(0) - 97}]`)
         .replace(/^writing-instruction$/, 'writingTask.instruction');
@@ -173,12 +192,20 @@ function fieldPieces(scenario, li, lang) {
     put('station', [tlx(c.scenario)]);
     put('introduction', [tlx(c.introduction)]);
     for (const r of ROLES) {
-        put(`${r}.clue`, MARKER.stripAll(MARKER.stripLeading(tlx((c.roleExclusiveInfo || {})[r]))).split('\n'));
+        // A clue line as the slip lists it (js/brief-model.js): trimmed, its
+        // bullet glyph dropped.
+        put(`${r}.clue`, MARKER.stripAll(MARKER.stripLeading(tlx((c.roleExclusiveInfo || {})[r]))).split('\n')
+            .map((l) => l.trim().replace(/^[•▪●‣⁃*\-–]\s+/, '')));
         const p = (c.narrativePerspectives || {})[r] || {};
         for (const f of ['timeframe', 'witness', 'scene', 'keyDetail']) put(`${r}.${f}`, [tlx(p[f])]);
-        put(`${r}.job`, KIT.taskItems(tlx((c.roleInstructions || {})[r])));
+        // The job in pieces both prints hold: the slip's steps (brief-model.js
+        // jobSteps, "1." or "1)" at a word's start) and the A3 role box's items
+        // (the kit's own split), so the finer cut of the two.
+        put(`${r}.job`, KIT.taskItems(tlx((c.roleInstructions || {})[r]))
+            .flatMap((s) => s.split(/(?:^|\s)\d{1,2}[.)]\s/)));
     }
-    (c.hotspots || []).forEach((h, i) => put(`hotspot[${i}]`, [tlx(h.label), tlx(h.observationPrompt), tlx(h.expectedDiagnosis)]));
+    // The label and the prompt; the expectedDiagnosis prints nowhere (PAPER-KIT-LOUPE).
+    (c.hotspots || []).forEach((h, i) => put(`hotspot[${i}]`, [tlx(h.label), tlx(h.observationPrompt)]));
     (c.vocabulary || []).forEach((v, i) => put(`vocabulary[${i}]`, [tl(v.term, lang), tl(v.definition, lang)]));
     put('writingTask.instruction', [tlx(loc.writingTask && loc.writingTask.instruction)]);
     return out;
@@ -216,7 +243,7 @@ function lines(value, depth, indent = '') {
 
 const roleOf = (head) => ROLES.find((r) => ROLE_LABELS[r].some((l) => head.toLowerCase().includes(l.toLowerCase()))) || '?';
 
-/** The places of a printed kit: each sheet, each slip, each A3 quadrant, with their text. */
+/** The places of a printed kit: each sheet, each slip, each check page, each A3 quadrant, with their text. */
 function placesOf(printed) {
     const places = new Map();
     const counts = {};
@@ -230,6 +257,8 @@ function placesOf(printed) {
             places.set(`${base}/${role}`, squash(sl.text));
             (slips[sh.station] = slips[sh.station] || []).push({ role, text: squash(sl.text), empty: !squash(squash(sl.text).replace(squash(sl.head), '')) });
         }
+        // A role's check page (layout (b)): a `slips` sheet's part, one per role.
+        for (const c of sh.checks) places.set(`${base}/check:${roleOf(squash(c.head))}`, squash(c.text));
         for (const q of sh.quads) places.set(`${base}/quad:${roleOf(squash(q.head))}`, squash(q.text));
     }
     return { places, counts, slips };
@@ -273,6 +302,7 @@ async function printKit(page, scenarioJson, lang, paper, mech) {
                 station: sh.getAttribute('data-station'),
                 text: text(sh),
                 slips: [...sh.querySelectorAll('.cm-slip')].map((s) => ({ head: text(s.querySelector('.cm-sh')), text: text(s) })),
+                checks: [...sh.querySelectorAll('.cm-checkpage')].map((c) => ({ head: text(c.querySelector('.cm-ch')), text: text(c) })),
                 quads: [...sh.querySelectorAll('.cm-quad')].map((q) => ({ head: text(q.querySelector('h3')), text: text(q) })),
             })),
         };
@@ -322,11 +352,20 @@ test('the printed kit: every authored field lands on the same sheet, for every s
             const realJson = await builtInOption(page, scenario.id);
             expect(realJson, `${scenario.id} is offered in the kit's scenario list`).toBeTruthy();
             const markedJson = JSON.stringify(markScenario(JSON.parse(realJson)));
+            const diagnoses = [...new Set(scenario.locations.flatMap((loc) => ((loc.content || {}).hotspots || [])
+                .flatMap((h) => LANGS.map((l) => squash(h.expectedDiagnosis && h.expectedDiagnosis[l])))).filter(Boolean))];
+            expect(diagnoses.length, `${scenario.id}: findings are authored, so the check has something to find`).toBeGreaterThan(0);
             for (const paper of PAPERS) {
                 for (const mech of MECHS) {
                     const key = `${scenario.id} ${paper} ${mech}`;
                     for (const lang of LANGS) {
-                        const marked = placesOf(await printKit(page, markedJson, lang, paper, mech));
+                        const markedPrint = await printKit(page, markedJson, lang, paper, mech);
+                        const marked = placesOf(markedPrint);
+                        // No clue's finding on any sheet (PAPER-KIT-LOUPE): its marker prints nowhere.
+                        const findingAt = markedPrint.sheets
+                            .filter((sh) => /\{\{[a-z]+-hotspot-[a-z]+-finding\}\}/.test(sh.text))
+                            .map((sh) => `${sh.kind}${sh.station ? '#' + sh.station : ''}`);
+                        expect(findingAt, `${key} ${lang}: no sheet prints a hotspot's finding`).toEqual([]);
                         const fields = {};
                         for (const [m, where] of Object.entries(markerPlaces(marked.places))) {
                             const { station, field } = fieldOfMarker(m);
@@ -349,6 +388,10 @@ test('the printed kit: every authored field lands on the same sheet, for every s
                         expect(realPrint.sameAsPreview, `${key} ${lang}: the whole-kit print carries the preview unchanged`).toBe(true);
                         const real = placesOf(realPrint);
                         expect(real.counts, `${key} ${lang}: the marked copy prints the same sheets`).toEqual(marked.counts);
+                        // And no finding's text, in either language, on any real sheet.
+                        const leaked = realPrint.sheets.flatMap((sh) => diagnoses.filter((d) => squash(sh.text).includes(d))
+                            .map((d) => `${sh.kind}${sh.station ? '#' + sh.station : ''}: ${d.slice(0, 40)}`));
+                        expect(leaked, `${key} ${lang}: no expectedDiagnosis text on any sheet`).toEqual([]);
                         scenario.locations.forEach((loc, li) => {
                             const st = String(li + 1);
                             const slips = real.slips[st] || [];

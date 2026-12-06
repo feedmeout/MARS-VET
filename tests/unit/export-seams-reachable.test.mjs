@@ -197,8 +197,13 @@ test('every seam is published, including the two that were stranded', () => {
     // loses it; ar_overlay_activated's hold says where.
     // LIVELY-ALL: every station's lively clues open to students (after the
     // two Week 0 stations of LIVELY-WEEK0); ar_overlay_activated's lively says where.
+    // BRIEF-V3: the station page before the scene was redrawn;
+    // station_content_delivered's brief says where.
+    // PAPER-KIT-LOUPE: the printed slips ask the AR loupe's judgement instead
+    // of printing each clue's expected finding; the teacher's print date is
+    // the boundary, as for R14-PAPER-SYM-KIT.
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
-        '33b-paper-id-namespace,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DEPTH-ALL,DEPTH-WEEK0,INTERDEP-SHARE-BUTTON,LIVELY-ALL,LIVELY-WEEK0,O-07,R14-PAPER-SYM-KIT');
+        '33b-paper-id-namespace,BRIEF-V3,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DEPTH-ALL,DEPTH-WEEK0,INTERDEP-SHARE-BUTTON,LIVELY-ALL,LIVELY-WEEK0,O-07,PAPER-KIT-LOUPE,R14-PAPER-SYM-KIT');
 });
 
 test('a REAL load publishes the live O-07 constants, not "unknown"', () => {

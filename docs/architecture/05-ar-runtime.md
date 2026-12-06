@@ -1061,7 +1061,9 @@ AR module load map (actual `<script src>` tags, not comment mentions):
 | Module | Pages |
 |---|---|
 | `js/ar-hotspots.js` | `hub.html`, `index.html`, `scene-viewer.html` |
-| `js/ar-overlay-spec.js`, `js/ar-overlay.js`, `js/ar-scenes/*.js` | `scene-viewer.html` only |
+| `js/ar-overlay-spec.js`, `js/ar-overlay.js` | `scene-viewer.html` only |
+| `js/ar-scenes/*.js` | `scene-viewer.html`; `hub.html`'s printed kit loads the chosen scenario's configs when it generates a kit (`cmLoadSceneConfigs`) |
+| `js/clue-judgement.js` (a clue's judgement for the printed slips) | `hub.html`, loaded by the printed kit with the configs |
 | `js/camera-ar-config.js` (the switch and the camera copy) | `scene-viewer.html`, `index.html`, `hub.html` |
 | `js/camera-mode.js` | `scene-viewer.html` only |
 | `js/ar-lively.js`, `js/ar-depth.js` (the lively clues and the 3D room, camera view only) | `scene-viewer.html` only |
@@ -1070,7 +1072,7 @@ AR module load map (actual `<script src>` tags, not comment mentions):
 | `js/rashomon-narrative.js`, `js/living-story.js` | `index.html`, `scene-viewer.html` |
 | `js/collab-scene.js` | `scene-viewer.html` only |
 | `js/guide-lines.js`, `js/dialogue-system.js` | `scene-viewer.html` only |
-| `js/perspective-facets.js` | `index.html` only |
+| `js/brief-model.js`, `js/briefing-v3.js` | `index.html` only |
 | `js/cases-framework.js` | `index.html` only |
 | `scenarios-shared/-hvac/-tourism.js` | `hub.html`, `index.html`, `scene-viewer.html`, `student-progress.html`, `teacher-dashboard/index.html` (deferred) |
 
@@ -1185,7 +1187,7 @@ SCENARIOS_DATA
 | `keyInformation` | 6 | `app.js` |
 | `marker` | 4 | not read |
 | `vocabulary` | 4 | `scene-viewer` `populateVocabPanel` fallback (Template 5–6 HVAC; Greek in `greekTranslation`) |
-| `roleSpecificInstructions` | 4 | `app.js`, `js/scenario-normalize.js`, `js/condition-system.js`, `js/briefing-v2.js` |
+| `roleSpecificInstructions` | 4 | `app.js`, `js/scenario-normalize.js`, `js/condition-system.js`, `js/brief-model.js` |
 | `customSceneId` | 0 in built-ins | `loadLocation` custom-scene branch; written by the hub |
 
 **`location.content`**:
@@ -1196,10 +1198,10 @@ SCENARIOS_DATA
 | `scenario` `{en,el}` | 28 | `populateInfoPanel` (fallback when no `introduction`), `app.js populateARContent` |
 | `hotspots[]` | 28 | the whole AR runtime |
 | `arContent[]` | 28 | `populateInfoPanel` cards; `app.js populateARContent`; `cases-framework.getRoleDifferentiatedARContent` |
-| `roleExclusiveInfo` `{role:{en,el}}` | 28 | `app.js`, `hub.html`, `briefing-v2.js`, `condition-system.js` — **not** the AR page |
-| `narrativePerspectives` `{role:{...}}` | 28 | `rashomon-narrative.js`, `hub.html` |
+| `roleExclusiveInfo` `{role:{en,el}}` | 28 | `app.js`, `hub.html`, `brief-model.js`, `condition-system.js` — **not** the AR page |
+| `narrativePerspectives` `{role:{...}}` | 28 | `rashomon-narrative.js`, `brief-model.js`, `hub.html` |
 | `vocabulary[]` | 24 | `populateVocabPanel` |
-| `roleInstructions` `{role:{en,el}}` | 24 | `app.js`, `condition-system.js`, `briefing-v2.js` |
+| `roleInstructions` `{role:{en,el}}` | 24 | `app.js`, `condition-system.js`, `brief-model.js` |
 | `timelineOrder` | 6 | `rashomon-narrative.js` (checked before `location.timelineOrder`) |
 
 **`content.hotspots[]`** — all 132 entries carry all 12 fields:
@@ -1312,6 +1314,18 @@ mark, reading, observed, expected, judge, note, order`. Everything else in a
 fault comes from the hotspot: `label`, `expectedDiagnosis` → `diag`,
 `observationPrompt` → `prompt`, `vocabularyLink` → `vocab`.
 
+The printed kit reads the configs too. `hub.html`'s case-mat generator loads
+the chosen scenario's two configs and `js/clue-judgement.js`, whose
+`forClue(scenarioId, locId, hotspotId, lang)` returns what the card asks about
+a clue: the observed value as the card shows it (`reading`, else `observed`),
+`expected`, the question with its calls and the cloze with its words, in
+authored order, with every wrong answer's `why`; `null` when the clue has
+neither a `judge` nor a `note`. A config registers itself into
+`window.AR_SCENES` and calls nothing else, so the hub needs none of the scene
+viewer's modules. The kit never prints `expectedDiagnosis`
+([02-teacher-flow.md](02-teacher-flow.md)); the scene viewer keeps its own
+reading of the configs.
+
 Convention in the shipped configs: one option per `judge` carries `ok: true`
 (usually listed first, not always). A wrong call logs nothing and shows that
 option's `why` when authored, else a "compare it to the expected value" nudge;
@@ -1392,10 +1406,10 @@ in time; only sharing all perspectives reconstructs the story.
 - `_loadPerspectives()` reads `location.content.narrativePerspectives` first,
   then `location.narrativePerspectives`. Per-role fields consumed by
   `getCurrentPerspective`: `timeframe`, `witness`, `scene`, `keyDetail`,
-  `emotionalTone`, `arVisuals`. The role card shows all six (the last two
-  labelled by `js/perspective-facets.js`: a tone line and the
-  `arVisuals.overlays` as chips); `timeOfDay`, `lighting`, `characters` and
-  `highlights` stay authoring data.
+  `emotionalTone`, `arVisuals`. The station page (`js/brief-model.js`,
+  which reads the location itself) shows the first four: the clock, the
+  who and scene line and the key detail. `emotionalTone` and `arVisuals`
+  stay authoring data and are not drawn (seam `BRIEF-V3`).
 - `_getTimelineOrder()` reads `content.timelineOrder` then `location.timelineOrder`,
   defaulting to `['navigator','narrator','recorder','critic']`.
 - `markPerspectiveShared(role, method)` is **not called from scene-viewer** —

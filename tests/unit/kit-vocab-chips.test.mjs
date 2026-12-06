@@ -214,17 +214,31 @@ test('the role-gated slip carries the chip too, or 72 terms reach nobody', () =>
         'compute the chip once, not twice per line');
 });
 
-test('gated points and shared points are disjoint, so no chip prints twice', () => {
+test('a point\'s chip prints on the mat or on the slips, never both', () => {
     // The mat's shared branch and the slip's gated branch key off the SAME
-    // `it.roles` flag, and SYMMETRIC nulls it for every item — so a point is
-    // on exactly one of the two, never both.
+    // `it.roles` flag, and SYMMETRIC nulls it for every item.
+    //
+    // Rewritten on purpose with the loupe slips (owner decision of 3 December
+    // 2026, seam PAPER-KIT-LOUPE). A slip now carries every point its role
+    // sees, by the AR arm's predicate (ARHotspots.isVisibleTo), so a point two
+    // roles see prints on both their slips, where it printed on roles[0]'s
+    // alone; and a point with a judgement (every built-in) carries its chip in
+    // its clue block on the slips, shared or gated, not on the mat. The mat
+    // keeps the chip only for a shared point without a judgement (a
+    // teacher-made scene), and the slips' plain gated lines take only gated
+    // points without one. A chip can print on several slips, as each of those
+    // students sees the clue on the AR card; it never prints on the mat as well.
     const src = code(HUB);
     assert.match(src, /if \(symmetric\) items\.forEach\(\(it\) => \{ it\.roles = null; \}\);/,
         'SYMMETRIC must still un-gate every item at the single choke point');
     assert.match(src, /const shared = !item\.roles;/,
         'the mat must still branch on the same flag the slips filter by');
-    assert.match(src, /\.filter\(it => it\.roles && it\.roles\[0\] === role\)/,
-        'the slip must still take only primary-owner gated points');
+    assert.match(src, /\$\{item\.judge \? '' : chipFor\(item\)\}/,
+        'the mat prints a chip only for a point without a judgement');
+    assert.match(src, /\.filter\(it => !it\.judge && it\.roles && sees\(it, role\)\)/,
+        'plain gated lines: gated points without a judgement, on each slip whose role sees them');
+    assert.match(src, /const clueItems = items\.filter\(it => it\.judge && sees\(it, role\)\);/,
+        'clue blocks (with their chip): the points with a judgement');
 });
 
 test('unresolved links across the shipped catalogue stay at or below 48/132', () => {

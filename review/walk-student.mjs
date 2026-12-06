@@ -42,9 +42,10 @@ const state = () => page.evaluate(() => {
     const scr = document.querySelector('.screen.active');
     const dlg = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], .mv-modal, .modal')].filter(vis).pop();
     const q = (sel) => document.querySelector(sel);
-    const tl = (scr && scr.innerText.match(/(\d)\/4 perspectives shared/)) || null;
+    // The team block's count (js/briefing-v3.js): "2 of 4 told".
+    const tl = (scr && scr.innerText.match(/(\d) of 4 told/)) || null;
     const top = (sel) => { const e = q(sel); return e && vis(e) ? Math.round(e.getBoundingClientRect().top + window.scrollY) : null; };
-    const share = [...document.querySelectorAll('.bv2-sharebtn, [id^="share-info-btn-"]')].find(vis);
+    const share = [...document.querySelectorAll('.bv3-share, [id^="share-info-btn-"]')].find(vis);
     return {
         screen: scr ? scr.id : null,
         dialog: dlg ? dlg.innerText.replace(/\s+/g, ' ').slice(0, 400) : null,
@@ -125,7 +126,7 @@ for (let step = 1; step <= MAX; step++) {
         break;
     }
     if (s.screen === 'ar-screen') {
-        if (s.shareBtn && /Mark shared/i.test(s.shareBtn)) { await page.locator('.bv2-sharebtn, [id^="share-info-btn-"]').filter({ visible: true }).first().click(); say('   shared my piece'); await page.waitForTimeout(800); continue; }
+        if (s.shareBtn && /Mark shared/i.test(s.shareBtn)) { await page.locator('.bv3-share, [id^="share-info-btn-"]').filter({ visible: true }).first().click(); say('   shared my piece'); await page.waitForTimeout(800); continue; }
         if (!writingDone.has(s.station) && s.writingBtn) {
             if (s.shared !== null && s.shared < 4 && same < 3) { say('   waiting for teammates'); await page.waitForTimeout(16000); continue; }
             await page.click('#writing-task-btn'); say('   -> Writing Task'); await page.waitForTimeout(2500); continue;

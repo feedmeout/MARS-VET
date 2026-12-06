@@ -154,10 +154,20 @@ test('a missing string is answered, not thrown at', () => {
 // ── the wiring ───────────────────────────────────────────────────────────
 
 test('the printed kit uses the SYMMETRIC rule for the shared union', () => {
-    assert.match(HUB, /MARSVET_RoleMarker\.stripAll\(/,
+    // Rewritten 3 Dec 2026 for the slips on js/brief-model.js (PR-D): the kit
+    // takes both rules from the brief model, as the station page does, and
+    // the model delegates to this module (forRole: the leading rule by
+    // default, every marker with { marker: 'all' }). The printed strings are
+    // compared with the AR card and team brief in
+    // paper-slip-brief-parity.test.mjs; the kit golden checks the markers
+    // slip by slip in the real print.
+    const gen = HUB.slice(HUB.indexOf('async function generateCaseMats('));
+    assert.match(gen, /teamOrder\.map\(r => BM\.forRole\(location, r, cardLang, \{ marker: 'all' \}\)\)/,
         'the union printed on every card must carry no role headings');
-    assert.match(HUB, /MARSVET_RoleMarker\.stripLeading\(/,
-        'and the asymmetric slip keeps its interior separators');
+    assert.match(gen, /const m = BM\.forRole\(location, role, cardLang\);/,
+        'and the asymmetric slip keeps its interior separators (the leading rule)');
+    assert.match(read('ar-app/js/brief-model.js'), /return mode === 'all' \? rm\.stripAll\(s\) : rm\.stripLeading\(s\);/,
+        'the model goes through the module for both');
     assert.ok(!/const stripOnly = \(s\) =>/.test(HUB),
         'the hub-local copy must be gone, not merely bypassed');
 });
@@ -186,7 +196,11 @@ test('every page that needs it loads it, before its consumers', () => {
         assert.notEqual(mine, -1, `${page} must load role-marker.js`);
         assert.ok(mine < src.indexOf(consumer), `${page}: it must precede ${consumer}`);
     }
-    assert.ok(HUB.indexOf('src="js/role-marker.js"') < HUB.indexOf('MARSVET_RoleMarker.stripAll('),
+    // The kit's own calls into the module went with the slips on the brief
+    // model (rewritten 3 Dec 2026): hub.html loads it at page load, before the
+    // kit loads js/brief-model.js, which reads it.
+    const hubMine = HUB.indexOf('src="js/role-marker.js"');
+    assert.ok(hubMine > 0 && hubMine < HUB.indexOf("cmLoadScript('js/brief-model.js')"),
         'hub.html must load it before the print code runs');
     assert.match(SW, /'\/js\/role-marker\.js',/, 'and offline students get it too');
 });

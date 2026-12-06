@@ -14,6 +14,20 @@
  *    Nobody could notice: the teacher printed what the hub gave them, and the
  *    CSV says what the class was ASSIGNED, not what was handed out.
  *
+ *    Updated on purpose with the loupe slips (owner decision of 3 December
+ *    2026, seam PAPER-KIT-LOUPE): no sheet prints the expected finding any
+ *    more, in either arm. A slip asks, for every clue its role sees, the
+ *    judgement the AR card asks; in SYMMETRIC that is every clue on every
+ *    slip. The mechanism pins below hold as they were, and one more pins
+ *    that the symmetric kit asks every clue on every slip
+ *    (tests/unit/paper-kit-loupe.test.mjs holds the rest).
+ *
+ *    Updated on purpose again on 3 December 2026, with the slips on
+ *    js/brief-model.js: the judgement moved to a check page per role, and a
+ *    slip's text is the AR card's (asymmetric) or the AR team brief's
+ *    (symmetric), from the same model. The two pins on the kit's own union
+ *    (sharedExclusive, sharedKeyDetails) now pin the model's union.
+ *
  * 2. EVERY PAPER-KIOSK STUDENT EXPORTED attendance_rate = 0.
  *    research-analytics-export has a guard written precisely for paper
  *    students — and it was gated on `medium === 'PAPER'`, which is derived
@@ -102,35 +116,61 @@ test('SYMMETRIC ungates the evidence at the single point that gates it', () => {
     // other is how the mat and the cards would drift apart.
     const body = code(HUB);
     assert.match(body, /if \(symmetric\) items\.forEach\(\(it\) => \{ it\.roles = null; \}\);/);
-    // And the branch it feeds is still the one that prints the full detail.
+    // And the branch it feeds is still the one that prints the full detail
+    // on the mat (label and prompt; the finding no longer prints anywhere).
     assert.match(body, /const shared = !item\.roles;/);
 });
 
-test('symmetric cards carry the UNION of the roles evidence', () => {
-    // Mirrors condition-system.js combineRoleInfo for the AR arm. Not the
-    // per-role slice, which is what made the arms identical.
+test('the symmetric kit asks every clue on every slip', () => {
+    // The slips take their clues by the AR arm's predicate with this arm's
+    // condition; with `roles` null for every item, as above, it is true for
+    // every clue and every role, as the AR symmetric arm shows every ring to
+    // every student. In ASYMMETRIC a slip asks the clues all roles see and
+    // each gated clue its role is among.
     const body = code(HUB);
-    assert.match(body, /const sharedExclusive = symmetric/);
-    // stripAll, not the old head-only stripOnly. 136 of the catalogue's
-    // 272 role headings are INTERIOR (some strings concatenate two blocks), so
-    // the union printed on every symmetric card still said "NAVIGATOR ONLY:"
-    // three times. The AR symmetric panel had always stripped all of them, so
-    // the two symmetric cells of the 2x2 differed by a regex flag. See
-    // role-markers-symmetric.test.mjs.
-    assert.match(body, /CM_ROLE_ORDER\.map\(r => stripAll\(tlx\(roleExclusiveInfo\[r\]\)\)\)\.filter\(Boolean\)/);
-    assert.match(body, /const sharedKeyDetails = symmetric/);
+    assert.match(body, /const armCondition = symmetric \? 'PAPER_SYMMETRIC' : 'PAPER_ASYMMETRIC';/);
+    assert.match(body, /const sees = \(it, role\) => window\.ARHotspots\.isVisibleTo\(\{ roleVisibility: it\.roles \|\| \[\] \}, role, armCondition\);/);
+    assert.match(body, /const clueItems = items\.filter\(it => it\.judge && sees\(it, role\)\);/);
+});
+
+test('symmetric cards carry the UNION of the roles evidence', () => {
+    // Rewritten 3 Dec 2026 for the slips on js/brief-model.js (plan addendum
+    // 3.1b): the union is the AR team brief, read from the same model, not a
+    // union the kit built itself (sharedExclusive and sharedKeyDetails, gone).
+    // Every role's piece (clock, who and scene, clue, key detail), in the
+    // station's time order, on every symmetric card. Not the per-role slice,
+    // which is what made the arms identical.
+    const body = code(HUB);
+    assert.match(body, /if \(symmetric\) \{\s*const models = teamOrder\.map\(r => BM\.forRole\(location, r, cardLang, \{ marker: 'all' \}\)\)/);
+    assert.match(body, /const teamOrder = BM\.forStation\(location, cardLang\)\.order;/);
+    assert.match(body, /return `\$\{models\.map\(m => pieceHtml\(m, true, m\.role === role\)\)\.join\(''\)\}/,
+        'every role\'s piece on every symmetric card');
+    // Every marker stripped (marker 'all', role-marker.js stripAll), not the
+    // head-only strip. 136 of the catalogue's 272 role headings were
+    // INTERIOR, so the union once printed on every symmetric card still said
+    // "NAVIGATOR ONLY:" three times, while the AR symmetric panel stripped them
+    // all: the two symmetric cells of the 2x2 differed by a regex flag. See
+    // role-markers-symmetric.test.mjs; the printed strings are compared with
+    // the AR brief in paper-slip-brief-parity.test.mjs.
+    assert.match(read('ar-app/js/brief-model.js'), /return mode === 'all' \? rm\.stripAll\(s\) : rm\.stripLeading\(s\);/);
 });
 
 test('symmetry removes the information asymmetry, not the roles', () => {
-    // The AR symmetric branch keeps roles too — getSymmetricContent returns
-    // combinedInstructions alongside combinedInfo. And on A4 each card is
-    // where that role's task list lives, so collapsing to one card would
-    // strip role structure from the arm rather than symmetrise it.
+    // Rewritten 3 Dec 2026 for the slips on js/brief-model.js. The AR
+    // symmetric branch keeps roles too: the team brief lists every role's job
+    // and marks the reader's. The cards stay one per role; on A4 each lists
+    // every role's tasks with its own marked (on A3 the tasks are on the mat's
+    // role boxes), so collapsing to one card would strip role structure from
+    // the arm rather than symmetrise it.
     const body = code(HUB);
     assert.match(body, /const slips = CM_ROLE_ORDER\.map\(role => \{/,
         'still one card per role');
-    assert.match(body, /taskSteps \? `<div class="cm-slip-tasks">/,
-        'each card still carries its own tasks');
+    assert.match(body, /const taskSteps = showTasksOnSlip \? models\.filter\(m => m\.job\)\.map\(m =>/,
+        'a symmetric A4 card lists every role\'s tasks');
+    assert.match(body, /<li class="cm-sl-jobrole\$\{m\.role === role \? ' is-mine' : ''\}">/, 'its own marked');
+    assert.match(body, /taskSteps \? `<div class="cm-slip-tasks"><b>\$\{L\('allJobs'\)\}<\/b>/);
+    assert.match(body, /taskSteps \? `<div class="cm-slip-tasks"><b>\$\{L\('yourTasks'\)\}<\/b>\$\{taskSteps\}<\/div>`/,
+        'an asymmetric card carries its own tasks');
 });
 
 test('the symmetric kit does not print asymmetric instructions over it', () => {

@@ -26,10 +26,12 @@ const CACHE_FILES = [
     '/app.js',
     '/app-styles.css',
     '/icons.css',
-    // Role briefing card (asymmetric condition) — cache alongside the app
-    // shell so an offline install never serves a stale/absent briefing skin
-    '/briefing-v2.css',
-    '/js/briefing-v2.js',
+    // The station page (role card, team brief, scene doorway, team block,
+    // words) — cached with the app shell so an offline install never serves
+    // the page without its model, renderer or styles.
+    '/briefing-v3.css',
+    '/js/brief-model.js',
+    '/js/briefing-v3.js',
     // Pages the student flow navigates to. Without them the SW's offline
     // navigation fallback serves index.html in their place, silently
     // stranding the student back on the app entry.
@@ -87,7 +89,6 @@ const CACHE_FILES = [
     '/js/decision-text.js',
     '/js/decision-system.js',
     '/js/rashomon-narrative.js',
-    '/js/perspective-facets.js',
     '/js/living-story.js',
     '/js/collab-scene.js',
     '/js/guide-lines.js',

@@ -42,7 +42,8 @@ async function enterAs(page, role) {
 
 /** Share the visitor's piece, then the simulated teammates' (written at once). */
 async function shareAll(page, loc) {
-    await page.locator('.bv2-sharebtn').filter({ visible: true }).first().click();
+    // The share button is in the station page's team block (briefing-v3).
+    await page.locator('.bv3-share').filter({ visible: true }).first().click();
     await page.evaluate(({ id, loc }) => {
         const mine = window.app._getEffectiveRoles();
         const others = ['navigator', 'narrator', 'recorder', 'critic'].filter((r) => mine.indexOf(r) === -1);
@@ -56,7 +57,7 @@ async function shareAll(page, loc) {
             store.teamShares[id] = doc;
         });
     }, { id: `T001__${SCENARIO}__loc${loc}`, loc });
-    await expect(page.locator('#rashomon-timeline-panel')).toContainText('4/4 perspectives shared');
+    await expect(page.locator('#rashomon-timeline-panel')).toContainText('4 of 4 told');
 }
 
 /** Fill the report's first blanks, send it, and go on. */

@@ -153,7 +153,10 @@ function appRealm({ demo = true, lang = 'en', role = 'navigator', scenarioId = '
     ctx.self = ctx;
     vm.createContext(ctx);
     for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js', 'js/role-marker.js',
-        'js/ar-hotspots.js', 'js/condition-system.js', 'js/rashomon-narrative.js']) {
+        'js/ar-hotspots.js', 'js/condition-system.js', 'js/rashomon-narrative.js',
+        // The loupe's sentences for the teammates' findings (the demo loads
+        // the station's scene config on the page; here it is loaded first).
+        'js/ar-scenes/week0-ministry-01_calibration_office.js', 'js/ar-scenes/week0-ministry-01_licensing_counter.js']) {
         vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
     }
     if (demo) {
@@ -166,6 +169,7 @@ function appRealm({ demo = true, lang = 'en', role = 'navigator', scenarioId = '
     ctx.ConditionSystem.shouldShowTimelineAssembly = () => true;
     const scenario = ctx.SCENARIOS_DATA['hvac-refrigeration'].scenarios.find((s) => s.id === scenarioId);
     const names = ['renderTimelineAssembly', '_demoPieceText', '_demoPieceHTML', '_demoTeammateFindings',
+        '_demoClueSentence', '_demoLoadSceneConfig',
         '_renderDemoTeamShared', '_visibilityCondition', 'getText', '_roleLabel', ...methods];
     vm.runInContext('globalThis.__app = {' + [...new Set(names)].map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
     const app = Object.assign(ctx.__app, {
@@ -246,8 +250,11 @@ test('the writing page lists what the team shared, with what each teammate’s r
     assert.match(box.innerHTML, /What your team shared/);
     assert.match(box.innerHTML, /Navigator \(You\)/, 'the visitor’s own piece is marked theirs');
     // The Narrator alone sees the licence wall: the slip's "the empty frame
-    // is reserved for" blank, which a Navigator could not fill.
-    assert.match(box.innerHTML, /Found in the scene:[\s\S]*One frame is empty\. The engraving underneath reads: &#39;RESERVED FOR: the next certified team\.&#39;/);
+    // is reserved for" blank, which a Navigator could not fill. Listed as the
+    // AR loupe completes it (the scene config's sentence), never as the
+    // clue's expectedDiagnosis, which the loupe never shows (3 Dec 2026).
+    assert.match(box.innerHTML, /Found in the scene:[\s\S]*The empty frame is reserved for the next certified team\./);
+    assert.doesNotMatch(box.innerHTML, /The engraving underneath reads/, 'not the expected diagnosis');
     // The error code is the Navigator's own clue (and the Critic's): not repeated.
     assert.doesNotMatch(box.innerHTML, /TEAMWORK-REQUIRED\. The machine restarts/);
     // Station 2: the route code and the motto the application asks for.

@@ -612,7 +612,7 @@ The transactional 30 s team-undo window.
 - **Writer**: each student's device merges its own roles' shares —
   `set({teamId, scenarioId, locationIndex, updatedAt, shares: {<role>: {method:
   'described_it', at: ISO, by: <S### | null>}}}, {merge:true})` (`_publishTeamShares`).
-- **Readers**: teammates' listener ungreys shared roles in the Story Timeline
+- **Readers**: teammates' listener ticks shared roles in the station page's team block (formerly the Story Timeline)
   (`_armTeamShareSync` → `RashomonNarrative.applyRemoteShare`).
 - **Erasure**: redacted — the leaver's `shares.<role>` entries are deleted
   (`redactTeamShares`).
