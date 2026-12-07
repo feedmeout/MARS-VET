@@ -104,9 +104,9 @@ test('observation flow: judging every clue completes the tracker and reveals the
     await expect
         .poll(() => page.evaluate(() => window.ARHotspots.getObservationState().markedTotal))
         .toBeGreaterThanOrEqual(n);
-    // tracker flips to its complete state and the count reads N / N
-    await expect(page.locator('#observation-tracker')).toHaveClass(/complete/);
-    await expect(page.locator('#obs-count')).toContainText(`${n} / ${n}`);
+    // the header's count turns to its complete state and reads N/N
+    await expect(page.locator('#obs-count')).toHaveClass(/complete/);
+    await expect(page.locator('#obs-count')).toContainText(`${n}/${n}`);
 
     // the report CTA (now in the findings band) is the report entry point
     await expect(page.locator('#fd-report')).toHaveClass(/ready/);
@@ -721,15 +721,21 @@ test('info panel renders real (non-placeholder) arContent cards, none empty', as
 // the active language on load (it used to stay "EN" even on ?lang=el).
 test('chrome localisation: scene-viewer chrome follows the EN/EL toggle', async ({ page }) => {
     // NOTE: the bottom-bar "Talk" button (lbl-talk) was removed from
-    // scene-viewer.html (dialogue now opens from the Characters panel), so the
-    // bar has five labels.
+    // scene-viewer.html (dialogue now opens from the Characters panel). Since
+    // 7 Dec 2026 the bar is More, the camera (its words are the camera
+    // mode's) and Decide; More's rows are Station Info, Characters and
+    // Vocabulary; the findings count sits over the station's name, and Next
+    // is on the station page.
     const labels = () => page.evaluate(() => ({
         // The «ΕΛ | EN» switch: the option marked as in use.
         langBtn: document.querySelector('#lang-toggle [aria-pressed="true"]').textContent.trim(),
-        bar: ['lbl-characters', 'lbl-info', 'lbl-vocab', 'lbl-decide', 'lbl-next']
+        bar: ['lbl-more', 'lbl-decide']
+            .map((id) => document.getElementById(id).textContent.trim()),
+        more: ['lbl-info', 'lbl-characters', 'lbl-vocab']
             .map((id) => document.getElementById(id).textContent.trim()),
         infoTitle: document.getElementById('info-panel-title').textContent.trim(),
         badge: document.getElementById('location-badge').textContent.trim(),
+        count: document.getElementById('obs-count').textContent.trim(),
     }));
 
     // Loaded directly in Greek — chrome and the toggle button are Greek.
@@ -737,11 +743,13 @@ test('chrome localisation: scene-viewer chrome follows the EN/EL toggle', async 
     await waitActive(page);
     let s = await labels();
     expect(s.langBtn).toBe('ΕΛ');                       // toggle reflects ?lang=el (no desync)
-    expect(s.bar).toEqual(['Χαρακτήρες', 'Πληροφορίες', 'Λεξιλόγιο', 'Απόφαση', 'Επόμενο']);
+    expect(s.bar).toEqual(['Περισσότερα', 'Απόφαση']);
+    expect(s.more).toEqual(['Πληροφορίες σταθμού', 'Χαρακτήρες', 'Λεξιλόγιο']);
     expect(s.infoTitle).toBe('Πληροφορίες σταθμού');
     expect(s.badge).toMatch(/^Σταθμός /);
+    expect(s.count).toMatch(/^Ευρήματα \d+\/\d+$/);
     // No English chrome leaking through while in Greek.
-    for (const en of ['Characters', 'Info', 'Vocab', 'Decide', 'Next', 'Station Info']) {
+    for (const en of ['More', 'Characters', 'Station Info', 'Vocabulary', 'Decide', 'Findings']) {
         expect(JSON.stringify(s)).not.toContain(en);
     }
 
@@ -749,9 +757,11 @@ test('chrome localisation: scene-viewer chrome follows the EN/EL toggle', async 
     await page.evaluate(() => window.toggleLanguage());
     s = await labels();
     expect(s.langBtn).toBe('EN');
-    expect(s.bar).toEqual(['Characters', 'Info', 'Vocab', 'Decide', 'Next']);
+    expect(s.bar).toEqual(['More', 'Decide']);
+    expect(s.more).toEqual(['Station Info', 'Characters', 'Vocabulary']);
     expect(s.infoTitle).toBe('Station Info');
     expect(s.badge).toMatch(/^Station /);
+    expect(s.count).toMatch(/^Findings \d+\/\d+$/);
 });
 
 // Pure-data guard (no page): user-facing { en, el } strings must be authored, not

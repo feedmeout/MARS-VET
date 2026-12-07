@@ -514,12 +514,20 @@
             50%      { box-shadow: 0 0 0 12px rgba(18, 26, 36,0); }
         }
 
-        /* ── Header bar (top row of body flex) ── */
+        /* ── Header bar (top row of body flex) ──
+           One row: ← Back, the station and the student's findings over the
+           station's name, the language switch. The findings had a strip of
+           their own under it ("Tap the numbered rings to log observations",
+           "0 / 3 observed", Next): its instruction is the findings panel's
+           idle line, the count sits here, and Next is on the station page,
+           so the student reads the next station's role card before its
+           scene (owner's decision of 7 Dec 2026). The panel below has the
+           room the strip took. */
         .ar-header {
             position: relative;
             flex: 0 0 auto;
-            padding: 10px 16px;
-            padding-top: max(10px, env(safe-area-inset-top));
+            padding: 6px 16px;
+            padding-top: max(6px, env(safe-area-inset-top));
             background: rgba(0,0,0,0.85);
             display: flex;
             justify-content: space-between;
@@ -529,34 +537,38 @@
             z-index: 100;
         }
 
+        /* The middle: "Station 1/2 · Findings 0/3" over the station's name,
+           which wraps to two lines at most. The «ΕΛ | EN» switch is two 44 px
+           options, and the middle gives way to it: at 390 px a long Greek
+           name made the page 9 px wider than the screen. */
+        .ar-head-mid { position: relative; flex: 1 1 auto; min-width: 0; }
+        .ar-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin: 0 0 1px; font-size: 0.75rem; line-height: 1.35; color: #C9D3DE; }
+        .ar-meta-sep { color: #6B7787; }
+        .ar-header .obs-count { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+        .ar-header .obs-count .micon { display: none; font-size: 0.875rem; }
+        /* Every finding logged: the count turns green, with a tick. */
+        .ar-header .obs-count.complete { color: #5FCB99; font-weight: 700; }
+        .ar-header .obs-count.complete .micon { display: inline-flex; }
         .ar-header h1 {
-            font-size: 1.1rem;
-            font-weight: 600;
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.2;
             margin: 0;
+            min-width: 0;
+            overflow-wrap: anywhere;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
-
-        .ar-header .location-badge {
-            background: var(--primary);
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-size: 0.75rem;
-            margin-right: 10px;
-        }
-
-        /* The «ΕΛ | EN» switch is two 44 px options. On a phone the title
-           block gives way to it: it may shrink, and a long word wraps
-           rather than pushing the switch past the screen's edge (at 390 px
-           "Το Γραφείο Βαθμονόμησης" made the page 9 px wider than the
-           screen). */
-        .ar-header > div { min-width: 0; }
-        .ar-header h1 { min-width: 0; overflow-wrap: anywhere; }
         @media (max-width: 420px) {
             .ar-header { padding-left: 12px; padding-right: 12px; gap: 8px; }
             .ar-header .back-btn { padding: 8px 10px; }
-            .ar-header .location-badge { margin-right: 8px; }
         }
 
         .back-btn {
+            flex: none;
+            white-space: nowrap;
             background: rgba(255,255,255,0.2);
             border: none;
             color: white;
@@ -571,163 +583,108 @@
             background: rgba(255,255,255,0.3);
         }
 
-        /* ── Observation tracker (slim single-row strip below header) ──
-           One row: [status text … ellipsis] [count] [nav button]. Progress is a
-           thin underline pinned to the bottom edge, so it costs no vertical
-           space — every saved pixel goes to the scene below. */
-        #observation-tracker {
-            position: relative;
-            flex: 0 0 auto;
-            background: rgba(0,0,0,0.7);
-            color: white;
-            padding: 7px 16px 9px;
-            font-size: 0.78rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            z-index: 95;
-        }
-
-        /* Next/Previous lives here (not in the tool bar) so the primary "advance"
-           action is separate from the panel toggles and the bottom bar stays a
-           single row — that gives the scene more height and docks the AR callout
-           lower (via --arov-dock-bottom) so it stops covering the animation. */
-        #observation-tracker .obs-next-btn {
-            flex: 0 0 auto;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: #E8A33D;
-            color: #1A1D20;
-            border: none;
-            border-radius: 8px;
-            padding: 5px 13px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.3);
-            transition: background 0.2s ease, transform 0.1s ease;
-        }
-        #observation-tracker .obs-next-btn .micon { font-size: 1rem; }
-        #observation-tracker .obs-next-btn:hover { background: #F3CD92; }
-        #observation-tracker .obs-next-btn:active { transform: translateY(1px); }
-        /* When every observation is logged the strip turns green; flip the button
-           to a white CTA so it reads as the obvious next step. */
-        #observation-tracker.complete .obs-next-btn { background: #FFFFFF; color: #1F7A4D; }
-        /* Arrow side follows direction: → for Next, ← for Previous (.is-prev,
-           set by updateNavButton on the last location). */
-        #observation-tracker .obs-next-btn .obs-arrow-l { display: none; }
-        #observation-tracker .obs-next-btn.is-prev .obs-arrow-l { display: inline-flex; }
-        #observation-tracker .obs-next-btn.is-prev .obs-arrow-r { display: none; }
-        /* Going back is never the strongest button: on the last station it
-           was the yellow «← Προηγούμενο» (user test of 3 Dec 2026). */
-        #observation-tracker .obs-next-btn.is-prev { background: transparent; color: #F7F9FB; box-shadow: inset 0 0 0 1px rgba(247,249,251,0.45); }
-        #observation-tracker .obs-next-btn.is-prev:hover { background: rgba(247,249,251,0.12); }
-
-        #observation-tracker .obs-instruction {
-            font-weight: 600;
-            flex: 1 1 auto;
-            min-width: 0;
-            /* Wrap to (at most) two lines instead of a one-line ellipsis: on a
-               ~390px phone the instruction truncated mid-word ("…rings to lo…"),
-               and the Greek string is longer still. The clamp keeps the strip
-               compact while the whole sentence stays readable. */
-            white-space: normal;
-            overflow: hidden;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            margin: 0;
-            font-size: 0.78rem;
-            line-height: 1.25;
-        }
-
-        #observation-tracker .obs-progress-bar {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 3px;
-            background: rgba(255,255,255,0.16);
-            overflow: hidden;
-            margin: 0;
-        }
-
-        #observation-tracker .obs-progress-fill {
-            height: 100%;
-            background: #11657D;
-            transition: width 0.3s ease;
-        }
-
-        #observation-tracker .obs-count {
-            flex: 0 0 auto;
-            font-size: 0.78rem;
-            color: #D0D7DE;
-            white-space: nowrap;
-        }
-
-        #observation-tracker.complete {
-            background: rgba(72, 187, 120, 0.9);
-        }
-
-        #observation-tracker.complete .obs-count {
-            color: white;
-        }
-        #observation-tracker.complete .obs-progress-fill {
-            background: #ffffff;
-        }
-
-        /* ── Bottom controls (footer row of body flex) ── */
+        /* ── Bottom controls (footer row of body flex) ──
+           Three buttons (owner's decision of 7 Dec 2026): More, which opens
+           the station's information, its characters and its vocabulary;
+           the camera, where the station can use it (it was in the findings
+           panel's header); Decide, the one filled button. Scenario went:
+           ← Back leads to the station page, and on from there. Each button
+           is 44 px tall, its word under its icon, so the Greek words fit
+           three to a row from 360 px. */
         .bottom-controls {
             position: relative;
             flex: 0 0 auto;
-            padding: 8px 12px;
-            padding-bottom: max(8px, env(safe-area-inset-bottom));
+            padding: 6px 12px;
+            padding-bottom: max(6px, env(safe-area-inset-bottom));
             background: rgba(0,0,0,0.85);
             display: flex;
             justify-content: center;
             gap: 8px;
             z-index: 100;
-            flex-wrap: wrap;
         }
 
         .control-btn {
+            flex: 1 1 0;
+            min-width: 0;
+            max-width: 150px;
+            min-height: 44px;
             background: rgba(255,255,255,0.18);
             border: none;
             color: white;
-            padding: 6px 10px;
+            padding: 4px 8px;
             border-radius: 8px;
+            font-family: inherit;
             font-size: 0.78rem;
+            font-weight: 600;
+            line-height: 1.2;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             gap: 2px;
-            min-width: 56px;
         }
+        .control-btn[hidden] { display: none; }
 
         .control-btn .icon {
-            font-size: 1.3rem;
+            font-size: 1.2rem;
+            line-height: 1;
         }
+        .control-btn > span:last-child { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         .control-btn:active {
             background: rgba(255,255,255,0.3);
             transform: scale(0.95);
         }
+        .control-btn:focus-visible { outline: 2px solid #5FCB99; outline-offset: 2px; }
 
         .control-btn.primary {
-            background: var(--primary);
+            background: #0D5DC1;
         }
+        /* More while its menu is open; the camera while the station is in it. */
+        .control-btn[aria-expanded="true"] { background: rgba(255,255,255,0.32); }
+        .control-btn.is-on { background: rgba(13,93,193,0.45); box-shadow: inset 0 0 0 1px #5C8FD6; }
 
-        /* A phone: the five buttons stay on one row in Greek too. At 390 px
-           they wrapped to two rows, which took 60 px from the findings panel
-           and put the third word of a finding under its edge (user test of
-           3 Dec 2026, R10). Fits down to 360 px. */
-        @media (max-width: 420px) {
-            .bottom-controls { gap: 2px; padding-left: 6px; padding-right: 6px; }
-            .control-btn { padding: 6px 3px; min-width: 48px; }
+        /* More's menu: three rows over the bar, from the More button's left
+           edge (setMoreMenu places it). Each row opens its panel as its own
+           button did, and the menu closes; a tap outside it or Escape
+           closes it too. */
+        .more-menu {
+            position: absolute;
+            left: 12px;
+            bottom: calc(100% + 6px);
+            min-width: 220px;
+            max-width: calc(100vw - 24px);
+            padding: 6px;
+            border-radius: 12px;
+            background: #16203a;
+            border: 1px solid #3a4a6a;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
+        .more-menu[hidden] { display: none; }
+        .more-menu button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 44px;
+            padding: 8px 12px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #F7F9FB;
+            font-family: inherit;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            line-height: 1.2;
+            text-align: left;
+            cursor: pointer;
+        }
+        .more-menu button:hover { background: rgba(255,255,255,0.1); }
+        .more-menu button:focus-visible { outline: 2px solid #5FCB99; outline-offset: -2px; }
+        .more-menu .micon { flex: none; font-size: 1.125rem; color: #EDB664; }
 
         /* ── Zoom indicator ── */
         .zoom-indicator {
@@ -782,6 +739,12 @@
         .info-panel-header {
             display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
         }
+        /* The close of a light panel (Station info, Vocabulary, Characters):
+           dark on light. It was the dialogue's white × on the panels' white,
+           so it could not be seen (7 Dec 2026), and More's rows are now the
+           way into these panels. */
+        .info-panel-header .dialogue-close { background: #E4EAF0; color: #121A24; }
+        .info-panel-header .dialogue-close:hover { background: #D0D7DE; }
         .info-panel-icon { font-size: 1.5rem; }
         .info-panel-title { font-weight: 600; font-size: 1.1rem; color: var(--text); }
         .info-panel-content { font-size: 1.05rem; line-height: 1.6; color: var(--text); }
@@ -961,12 +924,10 @@
                than in portrait). Compact them hard so the scene fills the
                viewport — landscape is the better orientation for the 3:2 scenes. */
             .ar-header { padding: 2px 12px; }
-            .ar-header h1 { font-size: 0.9rem; }
+            .ar-header h1 { font-size: 0.9rem; -webkit-line-clamp: 1; }
             .back-btn { padding: 4px 10px; }
-            #observation-tracker { padding: 1px 12px 3px; }
-            #observation-tracker .obs-instruction { display: none; }
             .bottom-controls { padding: 2px 10px; padding-bottom: max(2px, env(safe-area-inset-bottom)); gap: 6px; }
-            .control-btn { padding: 3px 9px; min-width: 0; }
+            .control-btn { flex-direction: row; gap: 6px; padding: 3px 9px; }
             .control-btn .icon { font-size: 1.05rem; }
 
             .ar-info-panel, #vocab-panel, #agents-panel {
@@ -1024,14 +985,27 @@
             .scene-image-wrapper { height: 100%; width: auto; max-width: 100%; max-height: 100%; }
             #inspection-findings { flex: 1 1 0; }
         }
+        /* A phone held sideways: the scene and the findings panel side by
+           side, the scene as large as its column allows. Stacked, the panel
+           took 45 % of a 390 px screen and the scene was a strip 24 px tall
+           under the header and the findings strip (7 Dec 2026). The camera
+           view had this layout already (body.cam-active); the screen view
+           has it too now. The panel is the only place a clue is judged and
+           the report reached, so it is never hidden; .fd-main scrolls. */
         @media (orientation: landscape) and (max-height: 520px) {
-            .scene-container { flex: 1 1 auto; }
-            .scene-image-wrapper { height: 100%; width: auto; }
-            /* The band is the ONLY place a clue can be judged and the report
-               reached — display:none here dead-ended phone-landscape
-               sessions (rings pulsed, taps landed, nothing appeared). Keep
-               it, height-capped; .fd-main inside it already scrolls. */
-            #inspection-findings { flex: 0 0 45%; max-height: 45%; }
+            body {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(280px, 42%);
+                grid-template-rows: auto auto minmax(0, 1fr) auto;
+            }
+            body > * { grid-column: 1 / -1; }
+            body > #marsvet-demo-ribbon { grid-row: 1; }
+            body > .ar-header { grid-row: 2; }
+            body > .scene-container { grid-column: 1; grid-row: 3; container-type: size; align-items: center; }
+            body > #inspection-findings { grid-column: 2; grid-row: 3; max-height: none; border-top: 0; border-left: 1px solid #0a0d14; }
+            body > .bottom-controls { grid-row: 4; }
+            .scene-image-wrapper { width: 100%; height: auto; max-width: 100%; max-height: 100%; }
+            .scene-image-wrapper { width: min(100cqw, 150cqh); max-height: none; }
         }
         /* A desktop, or a tablet held sideways: the scene and the findings
            panel side by side, about 60/40, the scene as large as its column
@@ -1043,46 +1017,35 @@
             body {
                 display: grid;
                 grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
-                grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+                grid-template-rows: auto auto minmax(0, 1fr) auto;
             }
             body > * { grid-column: 1 / -1; }
             body > #marsvet-demo-ribbon { grid-row: 1; }
             body > .ar-header { grid-row: 2; }
-            body > #observation-tracker { grid-row: 3; }
-            body > .scene-container { grid-column: 1; grid-row: 4; container-type: size; align-items: center; }
-            body > #inspection-findings { grid-column: 2; grid-row: 4; border-top: 0; border-left: 1px solid #0a0d14; }
-            body > .bottom-controls { grid-row: 5; }
+            body > .scene-container { grid-column: 1; grid-row: 3; container-type: size; align-items: center; }
+            body > #inspection-findings { grid-column: 2; grid-row: 3; border-top: 0; border-left: 1px solid #0a0d14; }
+            body > .bottom-controls { grid-row: 4; }
             .scene-image-wrapper { width: 100%; height: auto; max-width: 100%; max-height: 100%; }
             .scene-image-wrapper { width: min(100cqw, 150cqh); max-height: none; }
         }
 
-        /* band header — eyebrow + progress dots (one dot per role-visible clue) */
-        .fd-band-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex: none; }
-        .fd-band-h .t { font-family: 'JetBrains Mono', monospace; font-size: max(0.75rem, 0.71875rem); letter-spacing: .14em; text-transform: uppercase; color: #8b93a8; font-weight: 500; display: flex; align-items: center; gap: 8px; }
-        .fd-band-h .t .micon { font-size: 0.9375rem; color: var(--fd-beacon-400); }
-        .fd-dots { display: flex; gap: 7px; align-items: center; }
-        .fd-dots i { width: 8px; height: 8px; border-radius: 50%; background: #2c3550; transition: background .2s; }
-        .fd-dots i[data-done="1"] { background: var(--fd-ok); }
-        /* The camera button (owner's request of 7 December 2026). Where the
-           camera can run at the station (CameraAR.usable), the band's header
-           carries it, under the picture and clear of the scene's art and
-           rings: "Camera" from the screen view, "Picture" from the camera.
-           Its words are the camera mode's own (js/camera-ar-config.js); with
-           the switch off it never shows. 32 px tall, 44 px to a finger. */
-        .fd-cam { position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 32px; margin-left: 10px; padding: 0 12px; border-radius: 16px; border: 1px solid #3a4a6a; background: #16203a; color: #e7ecf6; font-family: 'Commissioner', sans-serif; font-weight: 700; font-size: 0.8125rem; line-height: 1; cursor: pointer; }
-        .fd-cam[hidden] { display: none; }
-        .fd-cam::before { content: ''; position: absolute; left: -4px; right: -4px; top: -6px; bottom: -6px; }
-        .fd-cam .micon { font-size: 1rem; color: var(--fd-beacon-400); }
-        .fd-cam.is-on { background: #0D5DC1; border-color: #0D5DC1; color: #fff; }
-        .fd-cam.is-on .micon { color: #fff; }
-        .fd-cam:focus-visible { outline: 2px solid #5FCB99; outline-offset: 2px; }
-        #inspection-findings.has-cam .fd-dots { margin-left: auto; }
+        /* The panel has no header row: "Inspection findings" names it for a
+           screen reader only (the section is labelled by it), the count is
+           in the page's header, and the camera button is in the bar
+           (owner's decision of 7 Dec 2026). */
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-        /* Scroll region between the header and the CTA. The active task (idle
-           prompt or focused card) and the report sheet sit at their natural
-           heights; safe-center balances a sparse band as a composition and
-           scrolls from the top when they run tall — so there is never a void. */
-        .fd-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 12px; }
+        /* Scroll region between the guide's slot and the report button. The
+           active task (the idle line or a clue's card) and the report sheet
+           sit at their natural heights in .fd-stack, centred by its auto
+           margins: a sparse panel balances its content, and content taller
+           than the panel starts at the top and scrolls. It was
+           `justify-content: safe center`, which Safari does not honour: on
+           an iPhone a card taller than the panel was centred with its top,
+           the question, out of reach above the scroll (owner's test of
+           7 Dec 2026). Auto margins never go below zero in any browser. */
+        .fd-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+        .fd-stack { flex: none; margin: auto 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
         .fd-body { flex: 0 0 auto; min-height: 0; display: flex; flex-direction: column; }
 
         /* idle — no clue focused: a target icon + the tap prompt, centred */
@@ -1187,15 +1150,15 @@
            throughout. */
         /* clue breadcrumb — back to the scene + which clue is showing */
         /* The "← Clues / CLUE n OF m" breadcrumb row was chrome that pushed the
-           fill-the-gap task below the fold on phones. It's hidden: the progress
-           dots in the band header show position, and tapping another ring on the
+           fill-the-gap task below the fold on phones. It's hidden: the
+           header's count shows the progress, and tapping another ring on the
            scene switches clues — so the row earned its removal. */
         .fd-clue-head, .fd-clue-head.show { display: none; }
         .fd-back { background: transparent; border: none; color: #8b93a8; font-family: 'Commissioner', sans-serif; font-size: 0.8125rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 4px 2px; }
         .fd-back:hover { color: #dbe0ee; }
         .fd-back .micon { font-size: 1rem; }
-        /* "CLUE n OF m" duplicated the progress dots in the band header, so
-           it's hidden — the dots carry the same information without a row. */
+        /* "CLUE n OF m" duplicated the progress the header's count shows, so
+           it's hidden. */
         .fd-step { display: none; }
 
         /* the in-card forward button — becomes "Next clue" once a finding is logged */
@@ -1228,17 +1191,9 @@
            open card's question sat under the guide's slot, scrolled up out
            of sight while the two calls showed (owner's test of 7 Dec 2026).
            fitPanel() sets .fd-tight when the panel's content would not fit:
-           the band's header gives way (the tracker's "n / m observed" keeps
-           the count), the card tightens (its calls stay 46 px tall), and the
-           camera button moves into the guide's row, icon only. */
+           the card tightens, and its calls stay 46 px tall. */
         #inspection-findings.fd-tight { padding-top: 4px; }
-        #inspection-findings.fd-tight .fd-band-h { height: 0; min-height: 0; margin: 0; }
-        #inspection-findings.fd-tight .fd-band-h .t, #inspection-findings.fd-tight .fd-dots { display: none; }
-        #inspection-findings.fd-tight .fd-cam { position: absolute; top: 4px; right: 16px; z-index: 7; width: 44px; min-height: 44px; margin: 0; padding: 0; justify-content: center; border-radius: 12px; }
-        #inspection-findings.fd-tight .fd-cam .fd-cam-lbl { display: none; }
-        #inspection-findings.fd-tight .fd-cam::before { display: none; }
         #inspection-findings.fd-tight .cam-guide-dock { margin-bottom: 4px; }
-        #inspection-findings.fd-tight.has-cam .cam-guide-dock { display: block; margin-right: 52px; }
         #inspection-findings.fd-tight .fd-card { padding-top: 4px; padding-bottom: 6px; }
         #inspection-findings.fd-tight .fd-reading { margin-top: 0; }
         #inspection-findings.fd-tight .fd-reading b { font-size: 0.9375rem; }
@@ -1251,66 +1206,48 @@
             .fd-reading { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 2px; align-items: baseline; }
             .fd-reading .fd-sep { display: none; }
         }
-        /* A teammate's share (R17): a chip over the findings panel's header
-           row for a few seconds. It takes no taps, never covers the picture,
-           and every dialog sits above it. */
+        /* A teammate's share (R17): a chip over the station's name in the
+           header for a few seconds. It takes no taps, never covers the
+           picture or the open card, and every dialog sits above it. Only a
+           share that arrives while the student is in the AR view shows one:
+           the shares made before, which the station page already showed,
+           announced themselves on every entry (owner's test of 7 Dec 2026,
+           "The Critic shared their piece (3 of 4)"). */
         #inspection-findings { position: relative; }
-        .sv-share-chip { position: absolute; top: 6px; left: 12px; right: 12px; z-index: 7; display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 32px; padding: 6px 12px; border-radius: 8px; background: #16281e; border: 1px solid #2f6b47; color: #dff3e6; font: 600 13px/1.35 'Commissioner', system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); pointer-events: none; opacity: 0; transition: opacity .2s ease; }
+        .sv-share-chip { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); z-index: 7; display: flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 32px; padding: 4px 8px; border-radius: 8px; background: #16281e; border: 1px solid #2f6b47; color: #dff3e6; font: 600 0.75rem/1.25 'Commissioner', system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); pointer-events: none; opacity: 0; transition: opacity .2s ease; }
+        .sv-share-chip span:last-child { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
         .sv-share-chip.show { opacity: 1; }
+        /* While it shows, the station line and name under it step aside. */
+        .ar-head-mid.is-sharing > :not(.sv-share-chip) { visibility: hidden; }
         .sv-share-chip .micon { color: #5FCB99; flex: none; }
         @media (prefers-reduced-motion: reduce) { .sv-share-chip { transition: none; } }
-        /* A phone held sideways: the camera view and the findings panel side
-           by side, so the camera keeps the full height (stacked, it was a
-           strip about 100px tall). camera-mode.js sets body.cam-active while
-           the camera view is up; nothing changes otherwise. */
-        @media (orientation: landscape) and (max-height: 520px) {
-            body.cam-active {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) minmax(280px, 42%);
-                grid-template-rows: auto auto minmax(0, 1fr) auto;
-            }
-            body.cam-active > * { grid-column: 1 / -1; }
-            body.cam-active > .ar-header { grid-row: 1; }
-            body.cam-active > #observation-tracker { grid-row: 2; }
-            body.cam-active > .scene-container { grid-column: 1; grid-row: 3; }
-            body.cam-active > #inspection-findings { grid-column: 2; grid-row: 3; max-height: none; border-top: 0; border-left: 1px solid #0a0d14; }
-            body.cam-active > .bottom-controls { grid-row: 4; }
-        }
 
         /* Touch targets: 44 px on a phone or tablet (user test, 2 Dec 2026:
            zoom 31 px, "Next" 26, Back 35, a panel's close 30). The zoom
-           buttons show on a touch screen only where it can also hover. */
+           buttons show on a touch screen only where it can also hover. The
+           bar's buttons and More's rows are 44 px tall everywhere. */
         @media (pointer: coarse) {
             .zoom-ctrl button { width: 44px; height: 44px; }
-            #observation-tracker .obs-next-btn { min-height: 44px; }
             .back-btn { min-height: 44px; }
             .dialogue-close { width: 44px; height: 44px; }
         }
     </style>
 </head>
 <body>
-    <!-- Header -->
+    <!-- Header: ← Back, the station and the student's findings over the
+         station's name, the language switch. A teammate's share shows over
+         the name for a few seconds (showShareChip). -->
     <div class="ar-header" role="banner">
         <button class="back-btn" id="back-btn" onclick="goBackSmart()" aria-label="Go back">&#8592; Back</button>
-        <div style="display: flex; align-items: center;">
-            <span class="location-badge" id="location-badge">Station 1/2</span>
+        <div class="ar-head-mid" id="ar-head-mid">
+            <p class="ar-meta">
+                <span class="location-badge" id="location-badge">Station 1/2</span>
+                <span class="ar-meta-sep" aria-hidden="true">·</span>
+                <span class="obs-count" id="obs-count"><span class="micon micon-check" aria-hidden="true"></span><span id="obs-count-text">Findings</span></span>
+            </p>
             <h1 id="location-title">Loading...</h1>
         </div>
         <div class="mv-lang-switch mv-lang-switch--dark" id="lang-toggle" role="group" aria-label="Language"><button type="button" class="mv-lang-opt" data-lang="el" lang="el" aria-label="Ελληνικά" aria-pressed="false" onclick="toggleLanguage('el')">ΕΛ</button><button type="button" class="mv-lang-opt" data-lang="en" lang="en" aria-label="English" aria-pressed="true" onclick="toggleLanguage('en')">EN</button></div>
-    </div>
-
-    <!-- Observation Progress Tracker (slim strip below header) -->
-    <div id="observation-tracker">
-        <div class="obs-instruction" id="obs-instruction">Tap the numbered rings to log observations</div>
-        <div class="obs-progress-bar">
-            <div class="obs-progress-fill" id="obs-progress-fill" style="width: 0%"></div>
-        </div>
-        <div class="obs-count" id="obs-count">0 / ? observed</div>
-        <button class="obs-next-btn" id="obs-next-btn" onclick="navLocation()" aria-label="Next location">
-            <span class="micon micon-arrow-left obs-arrow-l" aria-hidden="true"></span>
-            <span id="lbl-next">Next</span>
-            <span class="micon micon-arrow-right obs-arrow-r" aria-hidden="true"></span>
-        </button>
     </div>
 
     <!-- Scene container -->
@@ -1338,57 +1275,54 @@
                  time (t('findH')). A static aria-label here announced English
                  over Greek chrome. -->
             <section id="inspection-findings" aria-labelledby="fd-eyebrow">
-        <div class="fd-band-h">
-            <span class="t"><span class="micon micon-clipboard-list" aria-hidden="true"></span><span id="fd-eyebrow">Inspection findings</span></span>
-            <span class="fd-dots" id="fd-dots"></span>
-            <!-- The camera button (see .fd-cam): hidden until the station can
-                 use the camera, its words set from the camera mode's copy. -->
-            <button type="button" class="fd-cam" id="fd-cam" hidden aria-labelledby="fd-cam-lbl"><span class="micon micon-camera" aria-hidden="true"></span><span class="fd-cam-lbl" id="fd-cam-lbl"></span></button>
-        </div>
-        <!-- The guide character's slot in the camera view (see .cam-guide-dock). -->
+        <!-- The panel's name, for a screen reader (see .sr-only). -->
+        <h2 class="sr-only" id="fd-eyebrow">Inspection findings</h2>
+        <!-- The guide character's slot (see .cam-guide-dock). -->
         <div class="cam-guide-dock" id="cam-guide-dock"></div>
-        <!-- Scroll region between header and CTA. Vertically centres its content
-             (safe-center) so a sparse band reads as a balanced composition, and
-             scrolls from the top when the card + report run tall. -->
+        <!-- Scroll region between the guide's slot and the report button. Its
+             content is centred by .fd-stack's auto margins, and scrolls from
+             the top when the card and the report run tall. -->
         <div class="fd-main">
-            <div class="fd-body">
-                <div class="fd-empty" id="fd-empty">
-                    <div class="fd-empty-ic" aria-hidden="true"><span class="micon micon-target"></span></div>
-                    <span id="fd-empty-text">Tap a clue on the scene, then make the call.</span>
-                </div>
-                <div class="fd-card" id="fd-card" aria-live="polite">
-                    <!-- breadcrumb: back to the scene's clues + which clue is showing -->
-                    <div class="fd-clue-head" id="fd-clue-head">
-                        <button class="fd-back" id="fd-back" type="button" aria-label="Back to clues">
-                            <span class="micon micon-arrow-left" aria-hidden="true"></span><span id="fd-back-lbl">Clues</span>
+            <div class="fd-stack">
+                <div class="fd-body">
+                    <div class="fd-empty" id="fd-empty">
+                        <div class="fd-empty-ic" aria-hidden="true"><span class="micon micon-target"></span></div>
+                        <span id="fd-empty-text">Tap a clue on the scene, then make the call.</span>
+                    </div>
+                    <div class="fd-card" id="fd-card" aria-live="polite">
+                        <!-- breadcrumb: back to the scene's clues + which clue is showing -->
+                        <div class="fd-clue-head" id="fd-clue-head">
+                            <button class="fd-back" id="fd-back" type="button" aria-label="Back to clues">
+                                <span class="micon micon-arrow-left" aria-hidden="true"></span><span id="fd-back-lbl">Clues</span>
+                            </button>
+                            <span class="fd-step" id="fd-step"></span>
+                        </div>
+                        <span class="fd-vocab" id="fd-vocab"></span>
+                        <!-- reading line — OBSERVED <reading> · EXPECTED <target> (observation only) -->
+                        <div class="fd-reading" id="fd-reading">
+                            <span class="fd-rlabel" id="fd-rlabel"></span>
+                            <b id="fd-now"></b>
+                            <span class="fd-sep">·</span>
+                            <span class="fd-rlabel" id="fd-elabel"></span>
+                            <span id="fd-exp"></span>
+                        </div>
+                        <!-- STAGE 2 — the task: the two-option judgement first … -->
+                        <div class="fd-q" id="fd-q"></div>
+                        <div class="fd-opts" id="fd-opts" role="group" aria-labelledby="fd-q"></div>
+                        <!-- the call: its feedback, or once right, the call itself as a compact line -->
+                        <div class="fd-logged" id="fd-logged"></div>
+                        <div class="fd-nudge" id="fd-nudge"></div>
+                        <!-- … then, below the correct call, the Finding Builder cloze (clues with `note` data) -->
+                        <div class="fd-build" id="fd-build" role="group"></div>
+                        <!-- in-card forward button: only shown as "Next clue →" once a finding is logged -->
+                        <button class="fd-go" id="fd-go" type="button">
+                            <span id="fd-go-lbl">Next clue</span><span class="micon micon-arrow-right" aria-hidden="true"></span>
                         </button>
-                        <span class="fd-step" id="fd-step"></span>
                     </div>
-                    <span class="fd-vocab" id="fd-vocab"></span>
-                    <!-- reading line — OBSERVED <reading> · EXPECTED <target> (observation only) -->
-                    <div class="fd-reading" id="fd-reading">
-                        <span class="fd-rlabel" id="fd-rlabel"></span>
-                        <b id="fd-now"></b>
-                        <span class="fd-sep">·</span>
-                        <span class="fd-rlabel" id="fd-elabel"></span>
-                        <span id="fd-exp"></span>
-                    </div>
-                    <!-- STAGE 2 — the task: the two-option judgement first … -->
-                    <div class="fd-q" id="fd-q"></div>
-                    <div class="fd-opts" id="fd-opts" role="group" aria-labelledby="fd-q"></div>
-                    <!-- the call: its feedback, or once right, the call itself as a compact line -->
-                    <div class="fd-logged" id="fd-logged"></div>
-                    <div class="fd-nudge" id="fd-nudge"></div>
-                    <!-- … then, below the correct call, the Finding Builder cloze (clues with `note` data) -->
-                    <div class="fd-build" id="fd-build" role="group"></div>
-                    <!-- in-card forward button: only shown as "Next clue →" once a finding is logged -->
-                    <button class="fd-go" id="fd-go" type="button">
-                        <span id="fd-go-lbl">Next clue</span><span class="micon micon-arrow-right" aria-hidden="true"></span>
-                    </button>
                 </div>
+                <!-- Always-present "Location report" sheet — rows fill in as findings are logged -->
+                <div class="fd-report-notes" id="fd-report-notes"></div>
             </div>
-            <!-- Always-present "Location report" sheet — rows fill in as findings are logged -->
-            <div class="fd-report-notes" id="fd-report-notes"></div>
         </div>
         <div class="fd-report" id="fd-report">
             <button type="button" id="fd-report-btn" onclick="goToReport()">
@@ -1473,35 +1407,31 @@
         </div>
     </div>
 
-    <!-- Bottom Controls -->
+    <!-- Bottom Controls: More, the camera, Decide (see .bottom-controls).
+         "Talk" was removed: the Characters panel opens a conversation, and
+         picks who to talk to. Scenario went on 7 Dec 2026: ← Back leads to
+         the station page, and the scenario list is reached from there. -->
     <div class="bottom-controls">
-        <!-- "Talk" was removed: it opened dialogue with the location's default
-             character, which the Characters panel already does (and does better
-             when a location has several characters — you pick who to talk to).
-             showDialogue() is retained for any programmatic callers. -->
-        <!-- Explicit exit to the scenario list: browser Back also gets there,
-             but an in-app control is discoverable (students don't reach for
-             the browser chrome mid-scene). Sits left of Characters. -->
-        <button class="control-btn" onclick="backToScenarios()">
-            <span class="icon" aria-hidden="true"><span class="micon micon-clipboard-list" aria-hidden="true"></span></span>
-            <span id="lbl-scenario">Scenario</span>
+        <button type="button" class="control-btn" id="more-btn" onclick="toggleMoreMenu()" aria-expanded="false" aria-controls="more-menu">
+            <span class="icon" aria-hidden="true"><span class="micon micon-menu" aria-hidden="true"></span></span>
+            <span id="lbl-more">More</span>
         </button>
-        <button class="control-btn" onclick="toggleAgentsPanel()">
-            <span class="icon" aria-hidden="true"><span class="micon micon-users" aria-hidden="true"></span></span>
-            <span id="lbl-characters">Characters</span>
+        <!-- The camera button: hidden until the station can use the camera,
+             its words set from the camera mode's copy (updateCameraButton). -->
+        <button type="button" class="control-btn" id="fd-cam" hidden aria-labelledby="fd-cam-lbl">
+            <span class="icon" aria-hidden="true"><span class="micon micon-camera" aria-hidden="true"></span></span>
+            <span class="fd-cam-lbl" id="fd-cam-lbl"></span>
         </button>
-        <button class="control-btn" onclick="toggleInfoPanel()">
-            <span class="icon" aria-hidden="true"><span class="micon micon-info" aria-hidden="true"></span></span>
-            <span id="lbl-info">Info</span>
-        </button>
-        <button class="control-btn" onclick="toggleVocabPanel()">
-            <span class="icon" aria-hidden="true"><span class="micon micon-book-open-text" aria-hidden="true"></span></span>
-            <span id="lbl-vocab">Vocab</span>
-        </button>
-        <button class="control-btn primary" onclick="triggerDecisionPoint()">
+        <button type="button" class="control-btn primary" onclick="triggerDecisionPoint()">
             <span class="icon" aria-hidden="true"><span class="micon micon-circle-help" aria-hidden="true"></span></span>
             <span id="lbl-decide">Decide</span>
         </button>
+        <!-- More's menu (see .more-menu): each row opens its panel. -->
+        <div class="more-menu" id="more-menu" role="group" aria-labelledby="lbl-more" hidden>
+            <button type="button" onclick="openFromMore('info')"><span class="micon micon-info" aria-hidden="true"></span><span id="lbl-info">Station Info</span></button>
+            <button type="button" onclick="openFromMore('characters')"><span class="micon micon-users" aria-hidden="true"></span><span id="lbl-characters">Characters</span></button>
+            <button type="button" onclick="openFromMore('vocab')"><span class="micon micon-book-open-text" aria-hidden="true"></span><span id="lbl-vocab">Vocabulary</span></button>
+        </div>
     </div>
 
     <script>
@@ -1701,14 +1631,13 @@
                 a11yZoomReset: 'Reset zoom',
                 back: 'Back',
                 talk: 'Talk',
-                scenario: 'Scenario',
+                // The bar's More and the three rows of its menu.
+                more: 'More',
                 characters: 'Characters',
-                info: 'Info',
-                vocab: 'Vocab',
+                info: 'Station Info',
+                vocab: 'Vocabulary',
                 decide: 'Decide',
                 done: 'Done',
-                next: 'Next',
-                previous: 'Previous',
                 locationInfo: 'Station Info',
                 keyVocabulary: 'Key Vocabulary',
                 charactersPanel: 'Characters',
@@ -1719,11 +1648,8 @@
                 location: 'Station',
                 scenarioNotFound: 'Scenario not found',
                 photoNotAdded: 'Photo not added',
-                obsInstruction: 'Tap the numbered rings to log observations',
-                obsComplete: 'All observations complete!',
-                obsKeepBefore: 'Keep tapping rings — ',
-                obsKeepAfter: ' left',
-                observed: 'observed',
+                // The header's count: "Findings 1/3".
+                findCount: 'Findings',
                 noCharacters: 'No characters available for the current scenario.',
                 tapToTalk: 'Tap to talk →',
                 unknown: 'Unknown',
@@ -1763,14 +1689,12 @@
                 a11yZoomReset: 'Επαναφορά ζουμ',
                 back: 'Πίσω',
                 talk: 'Συνομιλία',
-                scenario: 'Σενάριο',
+                more: 'Περισσότερα',
                 characters: 'Χαρακτήρες',
-                info: 'Πληροφορίες',
+                info: 'Πληροφορίες σταθμού',
                 vocab: 'Λεξιλόγιο',
                 decide: 'Απόφαση',
                 done: 'Ολοκληρώθηκε',
-                next: 'Επόμενο',
-                previous: 'Προηγούμενο',
                 locationInfo: 'Πληροφορίες σταθμού',
                 keyVocabulary: 'Βασικό λεξιλόγιο',
                 charactersPanel: 'Χαρακτήρες',
@@ -1781,15 +1705,7 @@
                 location: 'Σταθμός',
                 scenarioNotFound: 'Το σενάριο δεν βρέθηκε',
                 photoNotAdded: 'Η φωτογραφία δεν έχει προστεθεί ακόμη',
-                // Kept short on purpose: on a ~390px phone the Greek counter
-                // («0/3 καταγεγραμμένα») leaves the label ~116px, clamped at
-                // two lines — the counter itself carries the "log/record"
-                // context, so the label only needs the action.
-                obsInstruction: 'Πάτα τους κύκλους',
-                obsComplete: 'Όλα καταγράφηκαν!',
-                obsKeepBefore: 'Συνέχισε — ',
-                obsKeepAfter: ' ακόμα',
-                observed: 'καταγεγραμμένα',
+                findCount: 'Ευρήματα',
                 noCharacters: 'Δεν υπάρχουν διαθέσιμοι χαρακτήρες για αυτό το σενάριο.',
                 tapToTalk: 'Πάτα για να μιλήσεις →',
                 unknown: 'Άγνωστο',
@@ -1940,11 +1856,10 @@
                 titleEl.textContent = t('loading');
             }
             set('lbl-talk', t('talk'));
-            set('lbl-scenario', t('scenario'));
+            set('lbl-more', t('more'));
             set('lbl-characters', t('characters'));
             set('lbl-info', t('info'));
             set('lbl-vocab', t('vocab'));
-            updateNavButton();   // sets lbl-next to Next/Previous for the active location + language
             set('info-panel-title', t('locationInfo'));
             set('vocab-panel-title', t('keyVocabulary'));
             set('agents-panel-title', t('charactersPanel'));
@@ -1990,15 +1905,13 @@
                 // A real dead-end state, not half-loaded chrome: the
                 // always-visible findings band kept its hardcoded English
                 // copy and invited tapping clues that do not exist, and the
-                // "Station 1/2" placeholder badge stayed up. Hide both; the
+                // "Station 1/2" placeholder stayed up. Hide both; the
                 // header's back button remains the way out.
                 try {
                     const findings = document.getElementById('inspection-findings');
                     if (findings) findings.style.display = 'none';
-                    const tracker = document.getElementById('observation-tracker');
-                    if (tracker) tracker.style.display = 'none';
-                    const badge = document.getElementById('location-badge');
-                    if (badge) badge.textContent = '';
+                    const meta = document.querySelector('.ar-meta');
+                    if (meta) meta.style.display = 'none';
                 } catch (e) { /* chrome cleanup is best-effort */ }
                 return;
             }
@@ -2254,13 +2167,12 @@
                     : loc.name;
             }
             if (badgeEl) badgeEl.textContent = t('location') + ' ' + (currentLocation + 1) + '/' + locations.length;
-            updateNavButton();
 
-            // Sync observation tracker UI with any restored state
-            // (persisted taps rehydrated inside ARHotspots.loadLocation).
-            // Previously the tracker sync hard-reset to "0 / total", which hid
-            // the student's already-logged observations when they
-            // navigated back to a scene they had partially completed.
+            // Sync the findings count with any restored state (persisted
+            // taps rehydrated inside ARHotspots.loadLocation). It once
+            // hard-reset to "0 / total", which hid the student's
+            // already-logged observations when they came back to a scene
+            // they had partially completed.
             syncObservationUIFromState();
 
             // Reset zoom
@@ -2316,6 +2228,12 @@
                     // revealed expectedDiagnosis — the bug we're killing); the
                     // scene's ambient augmentation stays as-is.
                     suppressCallout: true,
+                    // And its caption over the scene ("Inspect the scene.",
+                    // then the share-with-your-team line) as the rings come
+                    // in: the findings panel's idle line already says what
+                    // to do, and the guide character speaks in its own slot
+                    // (owner's decision of 7 Dec 2026).
+                    quietGuide: true,
                     // Option B: a ring tap FOCUSES the clue in the findings band
                     // — it does NOT mark/green it. The student's logged verdict
                     // is what marks it observed (the band clicks the hidden
@@ -2386,8 +2304,9 @@
         // Where the camera could run at the station (CameraAR.usable: the
         // switch, the ordinary demo included, or the camera demo; a station
         // with a printed card; a student role; not a paper arm) and the
-        // overlay has rings to show, the findings panel's header carries a
-        // button. "Camera" opens the station in the camera, "Picture" goes
+        // overlay has rings to show, the bar carries a button (it was in the
+        // findings panel's header until the bar had room for it, the same
+        // day). "Camera" opens the station in the camera, "Picture" goes
         // back to the screen view. The choice holds for the tab and logs
         // ar_camera_choice (CameraAR.choose); the station then starts a
         // fresh camera run, logged as a visit of its own.
@@ -2404,8 +2323,6 @@
             var show = !!(camStation && overlayUp && CAM && typeof CAM.usable === 'function' && CAM.usable(camStation.info)
                 && CFG && typeof CFG.copy === 'function');
             btn.hidden = !show;
-            var band = document.getElementById('inspection-findings');
-            if (band && band.classList) band.classList.toggle('has-cam', show);
             if (show) {
                 var on = cameraOn();
                 btn.classList.toggle('is-on', on);
@@ -2414,8 +2331,6 @@
                 var ic = btn.querySelector('.micon');
                 if (ic) ic.className = 'micon ' + (on ? 'micon-image' : 'micon-camera');
             }
-            // The header's height moved: the panel fits itself again.
-            if (typeof Findings !== 'undefined' && Findings && typeof Findings.fit === 'function') Findings.fit();
         }
         function toggleStationCamera() {
             if (!camStation || !window.CameraAR || typeof window.CameraAR.choose !== 'function') return;
@@ -2461,39 +2376,22 @@
             wrapperEl.appendChild(ph);
         };
 
-        // ── Observation tracker ──
-        // Single source of truth for the tracker UI. Callable from
-        // loadLocation (to reflect restored taps) and from the
-        // ARHotspots subscribe callback (on every new tap).
+        // ── The findings count ──
+        // "Findings 1/3" over the station's name: the clues the student has
+        // logged out of every clue they see, green with a tick once all are
+        // in, so the count, the markers and the report gate agree. It had a
+        // strip of its own under the header until 7 Dec 2026. Called from
+        // loadLocation (restored taps) and from the ARHotspots subscription
+        // (every new one).
         function renderObservationState(state) {
-            var instrEl = document.getElementById('obs-instruction');
-            var fillEl = document.getElementById('obs-progress-fill');
             var countEl = document.getElementById('obs-count');
-            var tracker = document.getElementById('observation-tracker');
-            if (!instrEl || !fillEl || !countEl || !tracker) return;
-
-            // Count ALL role-visible observations: completion now requires every
-            // visible clue, so the bar, the count, the "N left" hint and the
-            // "complete" banner all agree with the markers — no "2/2 complete"
-            // while a visible clue still sits unanswered.
+            var textEl = document.getElementById('obs-count-text');
+            if (!countEl || !textEl) return;
             var total = (state && state.total) || 0;
             var marked = (state && state.markedTotal) || 0;
-            var pct = total > 0 ? Math.round((marked / total) * 100) : 0;
-
-            fillEl.style.width = pct + '%';
-            countEl.textContent = marked + ' / ' + total + ' ' + t('observed');
-
-            if (state && state.complete && total > 0) {
-                tracker.classList.add('complete');
-                instrEl.textContent = t('obsComplete');
-            } else {
-                tracker.classList.remove('complete');
-                if (marked > 0) {
-                    instrEl.textContent = t('obsKeepBefore') + (total - marked) + t('obsKeepAfter');
-                } else {
-                    instrEl.textContent = t('obsInstruction');
-                }
-            }
+            textEl.textContent = t('findCount') + ' ' + marked + '/' + total;
+            if (state && state.complete && total > 0) countEl.classList.add('complete');
+            else countEl.classList.remove('complete');
         }
 
         function syncObservationUIFromState() {
@@ -2524,7 +2422,7 @@
         }
         // Expose for the findings band's inline onclick (the script body is
         // wrapped, so a bare `function goToReport` is NOT global — same reason
-        // navLocation / goBackSmart / toggleLanguage are assigned to window).
+        // goBackSmart / toggleLanguage are assigned to window).
         // The bare reference above still works for ctx.onReport.
         window.goToReport = goToReport;
 
@@ -2563,7 +2461,7 @@
             function boot() {
                 if (booted) return;
                 els = {
-                    band: $('inspection-findings'), dots: $('fd-dots'), eyebrow: $('fd-eyebrow'),
+                    band: $('inspection-findings'), eyebrow: $('fd-eyebrow'),
                     empty: $('fd-empty'), emptyText: $('fd-empty-text'),
                     card: $('fd-card'), vocab: $('fd-vocab'), reading: $('fd-reading'),
                     rlabel: $('fd-rlabel'), now: $('fd-now'), elabel: $('fd-elabel'), exp: $('fd-exp'),
@@ -2588,7 +2486,7 @@
                     if (dock && typeof MutationObserver === 'function') new MutationObserver(refit).observe(dock, { childList: true });
                     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
                 } catch (e) { /* the panel scrolls as before */ }
-                // Re-render the dots + report gate (and a focused card) on every
+                // Re-render the report gate (and a focused card) on every
                 // ARHotspots change — a logged verdict marks the clue, which
                 // notifies here.
                 if (window.ARHotspots && typeof window.ARHotspots.subscribe === 'function' && !subscribed) {
@@ -3110,21 +3008,6 @@
             }
 
             // One dot per required clue; green once observed (verdict logged).
-            function renderDots(snap) {
-                if (!els.dots) return;
-                // Required clues only — the dots mirror the report gate (completion
-                // is required-only), so no orphan grey dot lingers for an OPTIONAL
-                // clue once the report unlocks. Optional clues stay tappable in the
-                // scene as bonus observations; they just aren't a tracked step here.
-                var items = orderedItems(snap);
-                if (els.dots.childElementCount !== items.length) {
-                    els.dots.innerHTML = '';
-                    for (var i = 0; i < items.length; i++) els.dots.appendChild(document.createElement('i'));
-                }
-                var dots = els.dots.children;
-                for (var j = 0; j < items.length && j < dots.length; j++) dots[j].setAttribute('data-done', items[j].marked ? '1' : '0');
-            }
-
             function clear(node) { while (node && node.firstChild) node.removeChild(node.firstChild); }
 
             // ── Staged-flow helpers ───────────────────────────────────────
@@ -3156,8 +3039,8 @@
             }
 
             // The next REQUIRED clue (after `fromId`, wrapping) with no logged verdict
-            // yet — the required set is what the dots, progress strip and report gate
-            // all track, so "Next clue" walks the same set. Returns a focus() payload,
+            // yet — the required set is what the header's count and the report gate
+            // both track, so "Next clue" walks the same set. Returns a focus() payload,
             // or null once every required clue is judged.
             function nextRequiredUnjudged(fromId) {
                 var snap = window.ARHotspots && window.ARHotspots.getObservationState();
@@ -3305,7 +3188,6 @@
                 // Ring order — the breadcrumb's "CLUE n OF m" must agree with
                 // the numbered ring the student just tapped.
                 var items = orderedItems(snap);
-                renderDots(snap);
                 var ready = !!(snap && snap.complete && snap.total > 0);
 
                 // ── IDLE / picker — nothing focused (the scene's markers are the picker)
@@ -3350,7 +3232,7 @@
                 els.report.classList.toggle('ready', ready && judged);
                 els.prefill.textContent = (ready && judged) ? t('findPrefill') : '';
 
-                // breadcrumb — position within the REQUIRED set (what the dots +
+                // breadcrumb — position within the REQUIRED set (what the count +
                 // report gate track). An optional bonus clue (tapped from the scene,
                 // not in that set) shows a bare "CLUE" label — no misleading "X of N".
                 var pos = -1; for (var i = 0; i < items.length; i++) { if (items[i].id === active) { pos = i; break; } }
@@ -3429,8 +3311,8 @@
             // A panel too short for what it shows gets .fd-tight (see the
             // CSS), measured in the full layout every time, so the class
             // never flips back and forth. On every render, a resize or turn,
-            // a guide line arriving in its slot and the camera button coming
-            // or going (owner's test of 7 Dec 2026).
+            // and a guide line arriving in its slot (owner's test of
+            // 7 Dec 2026).
             function fitPanel() {
                 try {
                     var band = els.band, main = band && typeof band.querySelector === 'function' ? band.querySelector('.fd-main') : null;
@@ -3445,24 +3327,25 @@
                 if (active != null) keepActionInView();
             }
 
-            // Whether a clue's card is open (the guide's docked line then
-            // arrives folded, so it never lands over the card).
-            function busy() { return active != null; }
-
-            return { boot: boot, setScene: setScene, focus: focus, toPicker: toPicker, busy: busy, fit: refit };
+            return { boot: boot, setScene: setScene, focus: focus, toPicker: toPicker };
         })();
         window.Findings = Findings;
 
-        // ── Next location ──
-        // Go to a specific location (clamped to range). Shared by the nav button.
+        // ── A station change inside the page ──
+        // Go to a specific location (clamped to range). No control in the AR
+        // view calls it since 7 Dec 2026: Next and Previous are on the station
+        // page, so the student reads each station's role card before its
+        // scene (Next here skipped it, and with it the jigsaw's own piece).
+        // window.nextLocation below stays the page's one way to change
+        // station in place, which the browser tests use.
         function goToLocation(index) {
             if (!locations.length) return;
             var from = currentLocation;
             currentLocation = Math.max(0, Math.min(locations.length - 1, index));
             if (window.decisionSystem) window.decisionSystem.locationIndex = currentLocation;
             // loadLocation rebuilds hotspots, header, overlay and Findings
-            // but never touched the panels, and the "Next" button sits above
-            // their top edge so it is never covered. A student with Info or
+            // but never touched the panels, and the "Next" button sat above
+            // their top edge so it was never covered. A student with Info or
             // Vocab open could tap Next and be left reading location 1's
             // content over location 2's scene, with nothing marking it stale.
             //
@@ -3504,32 +3387,10 @@
             loadLocation(currentLocation);
         }
 
-        // One location-nav button: "Next →" everywhere except the LAST location,
-        // where there is no next scene — there it becomes "← Previous" (scenarios
-        // ship 2 locations). Was `(+1) % length`, which wrapped the last scene back
-        // to the first under a misleading "Next" label.
-        window.navLocation = function() {
-            var isLast = currentLocation >= locations.length - 1;
-            goToLocation(isLast ? currentLocation - 1 : currentLocation + 1);
-        };
-        // Back-compat alias (advances if possible, never wraps).
+        // Advances if possible, never wraps.
         window.nextLocation = function() {
             goToLocation(Math.min(currentLocation + 1, locations.length - 1));
         };
-
-        // Reflect direction on the nav button: label + arrow side flip on the last
-        // location; the button hides entirely for single-location scenes.
-        function updateNavButton() {
-            var btn = document.getElementById('obs-next-btn');
-            var lbl = document.getElementById('lbl-next');
-            if (!btn || !lbl) return;
-            if (locations.length <= 1) { btn.style.display = 'none'; return; }
-            btn.style.display = '';
-            var isLast = currentLocation >= locations.length - 1;
-            lbl.textContent = isLast ? t('previous') : t('next');
-            btn.setAttribute('aria-label', isLast ? t('previous') : t('next'));
-            btn.classList.toggle('is-prev', isLast);
-        }
 
         /**
          * Every way OUT of the AR view, and why it replaces rather
@@ -3579,16 +3440,6 @@
             leaveViewer('index.html');
         };
 
-        // Explicit exit to the scenario list (the bottom-bar "Scenario"
-        // button). view=scenarios tells index.html to show the list instead
-        // of auto-resuming the saved in-progress scene.
-        window.backToScenarios = function() {
-            var p = new URLSearchParams();
-            p.set('view', 'scenarios');
-            if (currentLang) p.set('lang', currentLang);
-            leaveViewer('index.html?' + p.toString());
-        };
-
         // Smart back: go back to the in-app AR screen with enough
         // context for index.html to restore it (scenario + location).
         // Relying on history.back() alone was unreliable because the
@@ -3612,6 +3463,7 @@
         // top of an already-open panel. closeAllPanels() closes all five;
         // pass the id of the panel you are about to open so it is left alone.
         function closeAllPanels(exceptId) {
+            setMoreMenu(false);
             if (exceptId !== 'dialogue-container') {
                 if (window.dialogueSystem) { try { window.dialogueSystem.hide(); } catch (e) {} }
                 var dlg = document.getElementById('dialogue-container');
@@ -3636,6 +3488,69 @@
             }
         }
         window.closeAllPanels = closeAllPanels;
+
+        // ── More: the station's information, its characters, its vocabulary ──
+        // One button in the bar opens the three (owner's decision of
+        // 7 Dec 2026; they were three buttons of their own). A row opens its
+        // panel as its button did, and the menu closes; a tap anywhere else,
+        // Escape, or another panel opening closes it too. Focus goes to the
+        // first row, and back to More when the menu closes with it inside,
+        // so a panel opened from a row hands focus back to More on closing.
+        function moreMenuOpen() {
+            var m = document.getElementById('more-menu');
+            return !!(m && !m.hidden);
+        }
+        function setMoreMenu(open) {
+            var m = document.getElementById('more-menu');
+            var b = document.getElementById('more-btn');
+            if (!m || !b) return;
+            if (open) {
+                m.style.left = Math.max(0, b.offsetLeft) + 'px';
+                m.hidden = false;
+                b.setAttribute('aria-expanded', 'true');
+                var first = m.querySelector('button');
+                if (first && typeof first.focus === 'function') first.focus();
+            } else if (!m.hidden) {
+                var inside = !!(document.activeElement && m.contains(document.activeElement));
+                m.hidden = true;
+                b.setAttribute('aria-expanded', 'false');
+                if (inside && typeof b.focus === 'function') b.focus();
+            }
+        }
+        window.toggleMoreMenu = function () { setMoreMenu(!moreMenuOpen()); };
+        window.openFromMore = function (which) {
+            setMoreMenu(false);
+            if (which === 'info') window.toggleInfoPanel();
+            else if (which === 'characters') window.toggleAgentsPanel();
+            else if (which === 'vocab') window.toggleVocabPanel();
+        };
+        (function wireMoreMenu() {
+            // Capture: an overlay ring stops its click from bubbling, and a
+            // tap on the scene still closes the menu.
+            document.addEventListener('click', function (e) {
+                if (!moreMenuOpen()) return;
+                var m = document.getElementById('more-menu');
+                var b = document.getElementById('more-btn');
+                if ((m && m.contains(e.target)) || (b && b.contains(e.target))) return;
+                setMoreMenu(false);
+            }, true);
+            document.addEventListener('keydown', function (e) {
+                if ((e.key === 'Escape' || e.key === 'Esc') && moreMenuOpen()) {
+                    e.preventDefault();
+                    var b = document.getElementById('more-btn');
+                    setMoreMenu(false);
+                    if (b && typeof b.focus === 'function') b.focus();
+                }
+            });
+            // Tab out of the menu closes it too.
+            var menu = document.getElementById('more-menu');
+            if (menu && typeof menu.addEventListener === 'function') menu.addEventListener('focusout', function (e) {
+                var to = e.relatedTarget;
+                var b = document.getElementById('more-btn');
+                if (!to || menu.contains(to) || (b && b.contains(to))) return;
+                setMoreMenu(false);
+            });
+        })();
 
         window.toggleInfoPanel = function() {
             var panel = document.getElementById('ar-info-panel');
@@ -3733,9 +3648,10 @@
             var locTitle = (scenarioLoc && scenarioLoc.name)
                 ? ((typeof scenarioLoc.name === 'object') ? (scenarioLoc.name[currentLang] || scenarioLoc.name.en || loc.name) : scenarioLoc.name)
                 : loc.name;
+            // Where the terms are: Vocabulary is a row of the bar's More.
             var vocabHint = (currentLang === 'el')
-                ? 'Πάτα <strong>Λεξιλόγιο</strong> για τους όρους'
-                : 'Tap <strong>Vocab</strong> for technical terms';
+                ? 'Για τους όρους, πάτα <strong>Περισσότερα</strong> και μετά <strong>Λεξιλόγιο</strong>.'
+                : 'For the technical terms, tap <strong>More</strong>, then <strong>Vocabulary</strong>.';
 
             contentEl.innerHTML =
                 '<div style="margin-bottom: 12px;"><strong style="color: #121A24;">' + esc(locTitle) + '</strong></div>' +
@@ -3786,11 +3702,14 @@
                 // The guide keeps off the picture, in the camera view and in
                 // the screen view (a tip covered rings 1-2: user test of
                 // 3 Dec 2026, R17): its lines go to the slot at the top of
-                // the findings panel, in full while the panel is idle, as a
-                // one-line chip while a clue's card is open (a tap opens it).
+                // the findings panel. Each arrives as a one-line chip with
+                // the speaker's face and opens only on a tap, which
+                // dialogue-system.js logs as guide_line_opened. A line that
+                // arrived open covered the panel's idle line and the card
+                // under it (owner's test of 7 Dec 2026).
                 host: function () {
                     var dock = document.getElementById('cam-guide-dock');
-                    if (dock) return { el: dock, dock: true, open: !Findings.busy() };
+                    if (dock) return { el: dock, dock: true, open: false };
                     return document.getElementById('scene-container');
                 },
                 // A share: a chip, not the dialogue panel (R17).
@@ -3805,20 +3724,27 @@
 
         // A share, as dialogue-system.js's 'perspective-shared' listener
         // hands it over (onShare above; only where that listener speaks, the
-        // asymmetric arm). A teammate's share: a chip over the findings
-        // panel's header for a few seconds, naming the role and how many of
-        // the team's pieces are in. The student's own share shows nothing:
-        // they know, and it came back from the team's record on entry, as a
-        // pop-up thanking them for it (user test of 3 Dec 2026, R17).
+        // asymmetric arm). A teammate's share that arrives while the student
+        // is in the AR view: a chip over the station's name in the header
+        // for a few seconds, naming the role and how many of the team's
+        // pieces are in. Nothing for the student's own share: they know, and
+        // it came back from the team's record on entry as a pop-up thanking
+        // them (user test of 3 Dec 2026, R17). Nothing either for the shares
+        // already in the team's record when the view opens (armTeamShareSync
+        // marks them as replayed): the station page showed them, and on
+        // entry the chip announced them as news (owner's test of 7 Dec 2026,
+        // "The Critic shared their piece (3 of 4)").
         // Returns true: the share is handled, no panel opens.
         var shareChipTimer = null;
+        var shareReplaying = false;
         var SHARE_CHIP_MS = 5000;
         function showShareChip(detail, held) {
             var role = detail && detail.role;
             if (!role) return false;
             if ((held || []).indexOf(role) !== -1) return true;
-            var panel = document.getElementById('inspection-findings');
-            if (!panel) return false;
+            if (shareReplaying) return true;
+            var host = document.getElementById('ar-head-mid');
+            if (!host) return false;
             var chip = document.getElementById('sv-share-chip');
             if (!chip) {
                 chip = document.createElement('div');
@@ -3826,7 +3752,7 @@
                 chip.className = 'sv-share-chip';
                 chip.setAttribute('role', 'status');
                 chip.setAttribute('aria-live', 'polite');
-                panel.appendChild(chip);
+                host.appendChild(chip);
             }
             var done = 0, total = 0;
             try {
@@ -3848,10 +3774,12 @@
             span.textContent = text;
             chip.appendChild(span);
             chip.classList.add('show');
+            host.classList.add('is-sharing');
             if (shareChipTimer) clearTimeout(shareChipTimer);
             shareChipTimer = setTimeout(function () {
                 shareChipTimer = null;
                 chip.classList.remove('show');
+                host.classList.remove('is-sharing');
             }, SHARE_CHIP_MS);
             return true;
         }
@@ -4414,18 +4342,35 @@
                     !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
                 // Same id as app.js _teamShareDocRef: `__` between the parts.
                 var shareDocId = shareTeamId + '__' + currentScenario.id + '__loc' + currentLocation;
+                // What the record holds when the view opens was shared
+                // before the student came in: it is applied as a replay,
+                // with no chip (showShareChip). That is the first snapshot,
+                // and, where the device's cache answered first, everything
+                // up to the server's first answer; hence the metadata
+                // changes, or a cached record the server confirms unchanged
+                // would leave the next real share counted as a replay. A
+                // share in a later snapshot arrived while the student was
+                // here, and shows the chip.
+                var settled = false;
                 teamShareUnsub = firebase.firestore().collection('teamShares').doc(shareDocId)
-                    .onSnapshot(function (snap) {
+                    .onSnapshot({ includeMetadataChanges: true }, function (snap) {
+                        var replay = !settled;
+                        if (!(snap && snap.metadata && snap.metadata.fromCache)) settled = true;
                         if (!snap || !snap.exists) return;
                         var shares = (snap.data() || {}).shares || {};
-                        Object.keys(shares).forEach(function (role) {
-                            var info = shares[role] || {};
-                            try {
-                                window.RashomonNarrative.applyRemoteShare(
-                                    role, info.method || 'described_it',
-                                    info.at ? Date.parse(info.at) : Date.now());
-                            } catch (e) { /* idempotent — next snapshot retries */ }
-                        });
+                        shareReplaying = replay;
+                        try {
+                            Object.keys(shares).forEach(function (role) {
+                                var info = shares[role] || {};
+                                try {
+                                    window.RashomonNarrative.applyRemoteShare(
+                                        role, info.method || 'described_it',
+                                        info.at ? Date.parse(info.at) : Date.now());
+                                } catch (e) { /* idempotent — next snapshot retries */ }
+                            });
+                        } finally {
+                            shareReplaying = false;
+                        }
                     }, function (e) { console.warn('[SceneViewer] teamShares listener:', e); });
             } catch (e) { /* sharing sync is best-effort on the scene viewer */ }
         }

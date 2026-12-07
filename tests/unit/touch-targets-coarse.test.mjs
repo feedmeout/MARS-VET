@@ -93,12 +93,19 @@ test('the student app and the progress page, control by control', () => {
     assert.match(v3, /\.bv3-tile-btn \{[^}]*min-height: 64px;/);
 });
 
-test('the scene viewer: zoom, Next, Back and a panel\'s close', () => {
-    const c = flat(coarse(read('scene-viewer.html')));
+test('the scene viewer: zoom, Back, a panel\'s close, and the bar and More\'s rows everywhere', () => {
+    const sv = read('scene-viewer.html');
+    const c = flat(coarse(sv));
     assert.match(c, /\.zoom-ctrl button \{ width: 44px; height: 44px; \}/);
-    assert.match(c, /#observation-tracker \.obs-next-btn \{ min-height: 44px; \}/);
     assert.match(c, /\.back-btn \{ min-height: 44px; \}/);
     assert.match(c, /\.dialogue-close \{ width: 44px; height: 44px; \}/);
+    // The strip's "Next" went with the strip (7 Dec 2026): Next is on the
+    // station page. The bar's three buttons and More's three rows are 44 px
+    // tall at every pointer.
+    assert.doesNotMatch(sv, /obs-next-btn/);
+    const all = flat(sv.replace(/\/\*[\s\S]*?\*\//g, ' '));
+    assert.match(all, /\.control-btn \{ flex: 1 1 0; min-width: 0; max-width: 150px; min-height: 44px;/);
+    assert.match(all, /\.more-menu button \{ display: flex; align-items: center; gap: 10px; min-height: 44px;/);
 });
 
 test('the closes drawn on the scene are 44 px boxes; the rings keep their 40 px', () => {

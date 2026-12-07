@@ -7,9 +7,9 @@
  * Recorder and pressed "← Back": the student app opened on "Research Study
  * Consent - You are invited to participate in a research study"
  * (marsvet-usertest p1-partner, shots 059 and 060; FINDINGS A6). Every exit of
- * the scene viewer (goBackSmart, backToScenarios, backToApp, goToReport) goes
- * to index.html, and the camera demo sets up no team, class or consent behind
- * a station. The same testers, and the expert review (p6-37), found the page a
+ * the scene viewer (goBackSmart, backToApp, goToReport; the bar's Scenario,
+ * backToScenarios, until 7 Dec 2026) goes to index.html, and the camera demo
+ * sets up no team, class or consent behind a station. The same testers, and the expert review (p6-37), found the page a
  * research control panel: five research settings first, then 30 stations
  * with four role buttons each, no steps, the last setting cut off on a phone.
  *
@@ -26,7 +26,7 @@
  *
  *   1. demoReturn: null outside a camera-demo tab; inside one, the kept address
  *      of the demo page, or the page itself, never anything else;
- *   2. the scene viewer's four exits, run: a camera-demo tab goes back to the
+ *   2. the scene viewer's three exits, run: a camera-demo tab goes back to the
  *      demo page (the report leaving its note), a student's tab and the
  *      ordinary demo's still go to index.html with the same addresses;
  *   3. index.html's head, run: a camera-demo tab leaves for the demo page
@@ -138,7 +138,6 @@ function viewer(flags, kept) {
         "var currentLocation = 1, currentLang = 'el', currentRole = 'recorder';",
         lift(VIEWER, 'function leaveViewer('),
         lift(VIEWER, 'window.backToApp = function') + ';',
-        lift(VIEWER, 'window.backToScenarios = function') + ';',
         lift(VIEWER, 'window.goBackSmart = function') + ';',
         lift(VIEWER, 'function goToReport()'),
         'window.goToReport = goToReport;',
@@ -153,14 +152,13 @@ test('the scene viewer\'s exits: back to the demo page in a camera-demo tab, to 
     for (const [name, flags] of [['a student\'s tab', {}], ['the ordinary demo', ORDINARY_DEMO]]) {
         const v = viewer(flags, 'camera-demo.html#cd-feat');
         assert.deepEqual(v.press('goBackSmart'), [back], `${name}: Back`);
-        assert.deepEqual(v.press('backToScenarios'), ['index.html?view=scenarios&lang=el'], `${name}: Scenario`);
         assert.deepEqual(v.press('backToApp'), ['index.html'], `${name}: back to the app`);
         assert.deepEqual(v.press('goToReport'), [back + '&writing=1'], `${name}: the report`);
         assert.equal(v.session.getItem('camera-demo-said'), null, `${name}: no note for the demo page`);
     }
 
     const demo = viewer(CAMERA_DEMO, 'camera-demo.html#st-tourism-03_tourism_03_loc2');
-    for (const fn of ['goBackSmart', 'backToScenarios', 'backToApp']) {
+    for (const fn of ['goBackSmart', 'backToApp']) {
         assert.deepEqual(demo.press(fn), ['camera-demo.html#st-tourism-03_tourism_03_loc2'], `camera demo: ${fn}`);
     }
     assert.equal(demo.session.getItem('camera-demo-said'), null, 'Back leaves no note');

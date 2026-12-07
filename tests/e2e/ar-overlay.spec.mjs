@@ -1326,7 +1326,7 @@ test('AR_SYMMETRIC: every role renders the COMPLETE ring set and it equals the r
             // by construction (both derive from ARHotspots.visibleSubset).
             await expect(page.locator('.arov-hotspot')).toHaveCount(ids.length);
             expect(state.total).toBe(ids.length);
-            await expect(page.locator('#obs-count')).toContainText(`0 / ${state.total}`);
+            await expect(page.locator('#obs-count')).toContainText(`0/${state.total}`);
             // The set is the location's COMPLETE authored set (both scenes ship 5),
             // including clues the role would NOT see under ASYM.
             expect(ids.length).toBe(5);
@@ -1352,7 +1352,7 @@ test('AR_SYMMETRIC: completion is reachable — judging every rendered ring reac
     await expect
         .poll(() => markedTotal(page))
         .toBe(n);
-    await expect(page.locator('#observation-tracker')).toHaveClass(/complete/);
-    await expect(page.locator('#obs-count')).toContainText(`${n} / ${n}`);
+    await expect(page.locator('#obs-count')).toHaveClass(/complete/);
+    await expect(page.locator('#obs-count')).toContainText(`${n}/${n}`);
     await expect(page.locator('#fd-report')).toHaveClass(/ready/);
 });

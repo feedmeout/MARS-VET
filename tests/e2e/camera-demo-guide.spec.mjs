@@ -54,12 +54,6 @@ test.describe('camera demo: the page and the way back', () => {
         await expect(page.locator('#cd-all')).toHaveJSProperty('open', true);
         await expect(row).toBeInViewport();
 
-        // The bottom bar's "Scenario" leads back as well.
-        await row.locator('.roles a', { hasText: 'Critic' }).click();
-        await page.waitForURL(/\/scene-viewer\.html\?scenario=tourism-03&location=1&role=critic&/);
-        await page.locator('button:has(#lbl-scenario)').click();
-        await page.waitForURL(new RegExp('/camera-demo\\.html#st-' + ROW + '$'));
-
         // The report button (it shows once every clue is logged) leads back
         // with a note on where the report is written in class.
         await row.locator('.roles a', { hasText: 'Navigator' }).click();

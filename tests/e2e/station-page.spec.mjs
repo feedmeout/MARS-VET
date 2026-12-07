@@ -110,14 +110,16 @@ test('the shared brief on a phone: nothing folded, every piece and job in view, 
     await expect(page.locator('#rashomon-timeline-panel')).toBeHidden();
 });
 
-test('in the AR View a teammate’s share is a chip over the findings panel, no pop-up, and never Maria', async ({ page }) => {
+test('in the AR View a teammate’s share is a chip over the station’s name, no pop-up, and never Maria', async ({ page }) => {
     await enterAs(page);
     await page.click('#scene-doorway .bv3-door');
     await page.waitForURL(/\/scene-viewer\.html/);
     await page.waitForFunction(() => window.dialogueSystem && window.dialogueSystem._guide && window.dialogueSystem._guide.scenarioId);
     await page.evaluate(() => document.dispatchEvent(new CustomEvent('perspective-shared', { detail: { role: 'narrator' } })));
     // R17 (user test of 3 Dec 2026): the dialogue panel blocked the scene.
-    const chip = page.locator('#inspection-findings #sv-share-chip.show');
+    // Since 7 Dec 2026 the chip is in the header: the findings panel has no
+    // header row.
+    const chip = page.locator('.ar-header #sv-share-chip.show');
     await expect(chip).toContainText('The Narrator shared their piece');
     await expect(chip).not.toContainText('Maria');
     await expect(page.locator('#dialogue-container')).not.toHaveClass(/active/);
@@ -125,4 +127,36 @@ test('in the AR View a teammate’s share is a chip over the findings panel, no 
     await page.evaluate(() => document.dispatchEvent(new CustomEvent('perspective-shared', { detail: { role: 'navigator' } })));
     await expect(chip).toContainText('The Narrator');
     await expect(page.locator('#dialogue-container')).not.toHaveClass(/active/);
+});
+
+// The owner's test of 7 Dec 2026: on every entry to the AR View the chip
+// announced a share made before («The Critic shared their piece (3 of 4)»),
+// which the station page had shown. The team's record as it stands when the
+// view opens is a replay: no chip. A share made while the student is in the
+// view still shows one.
+test('in the AR View a share already in the team’s record makes no chip on entry; one made there does', async ({ page }) => {
+    await enterAs(page);
+    const RECORD = 'T001__week0-ministry-01__loc0';
+    const share = (role, by) => page.evaluate(({ id, role, by }) => window.MARSVET_DEMO_DB.mutate((store) => {
+        store.teamShares = store.teamShares || {};
+        const doc = store.teamShares[id] || { teamId: 'T001', scenarioId: 'week0-ministry-01', locationIndex: 0, shares: {} };
+        doc.shares = doc.shares || {};
+        doc.shares[role] = { method: 'described_it', at: new Date().toISOString(), by };
+        store.teamShares[id] = doc;
+    }), { id: RECORD, role, by });
+    // A teammate shared before the student opened the AR View.
+    await share('critic', 'demo-student-c');
+    await page.click('#scene-doorway .bv3-door');
+    await page.waitForURL(/\/scene-viewer\.html/);
+    await page.waitForFunction(() => window.dialogueSystem && window.dialogueSystem._guide && window.dialogueSystem._guide.scenarioId);
+    // The record has been read: the critic's share is applied, and no chip came.
+    await page.waitForFunction(() => {
+        const sc = window.RashomonNarrative && window.RashomonNarrative.getStoryCompleteness();
+        return !!(sc && sc.sharedRoles && sc.sharedRoles.indexOf('critic') !== -1);
+    });
+    await page.waitForTimeout(400);
+    await expect(page.locator('#sv-share-chip.show')).toHaveCount(0);
+    // A teammate shares while the student is in the view.
+    await share('narrator', 'demo-student-a');
+    await expect(page.locator('.ar-header #sv-share-chip.show')).toContainText('The Narrator shared their piece');
 });

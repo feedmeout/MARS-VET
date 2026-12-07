@@ -148,7 +148,7 @@ function makeDom() {
     // The band, shaped like the markup in scene-viewer.html.
     const band = node('section', 'inspection-findings');
     const kids = (parent, list) => list.map(([tag, id, cls]) => { const c = node(tag, id); if (cls) c.className = cls; parent.appendChild(c); return c; });
-    kids(band, [['span', 'fd-eyebrow'], ['span', 'fd-dots']]);
+    kids(band, [['h2', 'fd-eyebrow']]);
     const empty = node('div', 'fd-empty'); empty.className = 'fd-empty'; band.appendChild(empty);
     const ic = node('div'); empty.appendChild(ic); kids(ic, [['span', null, 'micon micon-target']]);
     kids(empty, [['span', 'fd-empty-text']]);

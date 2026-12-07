@@ -4646,8 +4646,10 @@ class MARSVETApp {
         const resume = params.get('resume');
         const writing = params.get('writing');
 
-        // The AR scene's "Scenario" button exits with view=scenarios — show
-        // the scenario list instead of auto-resuming the in-progress scene.
+        // A "Pick a scenario" link (student-progress.html) asks with
+        // view=scenarios, as the AR view's "Scenario" button did until
+        // 7 Dec 2026: show the scenario list instead of auto-resuming the
+        // in-progress scene.
         if (params.get('view') === 'scenarios') this._pendingView = 'scenarios';
 
         if (scenarioId) {

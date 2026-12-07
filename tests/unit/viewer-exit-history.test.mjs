@@ -72,7 +72,10 @@ test('no exit from the AR view pushes a history entry', () => {
 });
 
 test('each exit button routes through the one helper', () => {
-    for (const fn of ['backToApp', 'backToScenarios', 'goBackSmart']) {
+    // The bar's "Scenario" (backToScenarios) went on 7 Dec 2026: ← Back
+    // leads to the station page, and the scenario list is reached from there.
+    assert.doesNotMatch(CODE, /backToScenarios/, 'no Scenario exit left');
+    for (const fn of ['backToApp', 'goBackSmart']) {
         const body = lift(fn);
         assert.match(body, /leaveViewer\(/, `${fn} must exit through leaveViewer`);
         assert.doesNotMatch(body, /location\.href/, `${fn} must not push`);
@@ -99,7 +102,6 @@ test('the exits still carry the context index.html needs to restore', () => {
     assert.match(back, /p\.set\('resume', 'ar'\)/);
     assert.match(back, /p\.set\('scenario', scenarioId\)/);
     assert.match(back, /p\.set\('location', String\(currentLocation\)\)/);
-    assert.match(lift('backToScenarios'), /p\.set\('view', 'scenarios'\)/);
 });
 
 test('the paper-arm redirects were already replacing — unchanged', () => {

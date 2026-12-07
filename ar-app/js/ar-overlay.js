@@ -991,6 +991,10 @@
     function renderGuide(t, reduced, active, reportStart) {
         var g = S.dom.guide;
         if (S.guideRemoved) { g.style.opacity = 0; return; }
+        // Off for the host (quietGuide): out of the page, so its dismiss
+        // button is out of the tab order too.
+        if (S.quietGuide) { g.style.opacity = 0; g.style.display = 'none'; return; }
+        if (g.style.display === 'none') g.style.display = '';
         // While a fault is pinned the diagnosis card is the one reading
         // surface — a second text bubble alongside it is clutter, and on a
         // letterboxed phone the guide's bottom-left zone is exactly where
@@ -1232,6 +1236,10 @@
         // loupe), suppress the foot-docked diagnosis callout. Re-read every
         // (re)activation so an in-app navigation keeps the mode.
         S.suppressCallout = !!ctx.suppressCallout;
+        // A host that says what to do in its own words (scene-viewer.html)
+        // turns the scan-in caption off: quietGuide. Re-read every
+        // activation, like suppressCallout.
+        S.quietGuide = !!ctx.quietGuide;
         // Option B: a ring tap focuses the clue in the findings band but does
         // NOT mark it — the logged verdict marks it (the band clicks the hidden
         // .scene-hotspot). The ring then greens off ARHotspots state, synced via

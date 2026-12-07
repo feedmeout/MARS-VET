@@ -863,7 +863,8 @@ class DialogueSystem {
     //                voice and one cooldown.
     // The intervention below 20 (showCollaborationFeedback) speaks the same
     // character's worried lines in the dialogue panel, as it always has.
-    // Every line shown is logged as the LA event `guide_line`.
+    // Every line shown is logged as the LA event `guide_line`, and every
+    // opening of a docked line (it arrives folded) as `guide_line_opened`.
 
     /**
      * Tell the guide where the student is. scene-viewer.html calls it on
@@ -1136,6 +1137,7 @@ class DialogueSystem {
             if (!host.open && n.classList) n.classList.add('gd-new');
         }
         this._guideBubble = n;
+        n.__shownAt = t;
         const chars = (n.__plain || '').length;
         const ms = Math.max(DialogueSystem.GUIDE_SHOW_MIN_MS, Math.min(DialogueSystem.GUIDE_SHOW_MAX_MS, 4000 + 55 * chars));
         // A docked line folds to its chip when its time is up (or another
@@ -1179,11 +1181,11 @@ class DialogueSystem {
         if (dock) x.setAttribute('aria-expanded', 'false');
         x.addEventListener('click', (e) => {
             if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
-            if (n.__dock) this._guideOpen(n, !n.__open);
+            if (n.__dock) this._guideTap(n);
             else this._guideClose();
         });
         // A docked chip opens and folds from anywhere on it.
-        if (dock) n.addEventListener('click', () => this._guideOpen(n, !n.__open));
+        if (dock) n.addEventListener('click', () => this._guideTap(n));
         head.appendChild(name);
         head.appendChild(tag);
         body.appendChild(head);
@@ -1224,6 +1226,19 @@ class DialogueSystem {
         if (n.classList) { if (n.__open) n.classList.add('gd-open'); else n.classList.remove('gd-open'); }
         if (n.__parts && n.__parts.x) n.__parts.x.setAttribute('aria-expanded', n.__open ? 'true' : 'false');
         this._guidePaint(n);
+    }
+
+    /**
+     * The student's tap on a docked line: it opens, or folds again. Each
+     * opening is logged (guide_line_opened): a line arrives folded on the
+     * AR view and is read in full only when opened (owner's decision of
+     * 7 Dec 2026).
+     */
+    _guideTap(n) {
+        if (!n || !n.__dock) return;
+        const open = !n.__open;
+        this._guideOpen(n, open);
+        if (open) this._guideLogOpened(n);
     }
 
     /** Fold an open docked line (scene-viewer.html, when a clue's card opens under it). */
@@ -1301,6 +1316,34 @@ class DialogueSystem {
                 delivery: delivery,
                 health: (typeof o.health === 'number') ? o.health : null,
                 generic: !!o.generic
+            });
+        } catch (e) { /* telemetry never blocks the guide */ }
+    }
+
+    /**
+     * One LA event each time the student opens a docked line: the line's
+     * own fields as guide_line logged them, which opening of the line it is
+     * (1 for the first), and the seconds since the line arrived.
+     */
+    _guideLogOpened(n) {
+        n.__opens = (n.__opens || 0) + 1;
+        const LA = window.LA;
+        if (!LA || typeof LA.logEvent !== 'function') return;
+        const o = n.__line || {};
+        const who = n.__who || {};
+        const c = this._guide || {};
+        try {
+            LA.logEvent('guide_line_opened', {
+                kind: o.kind || null,
+                level: o.level || null,
+                trigger: o.trigger || null,
+                scenario_id: c.scenarioId || null,
+                location_id: c.locationId || null,
+                location_index: (typeof c.locationIndex === 'number') ? c.locationIndex : null,
+                speaker: who.id || null,
+                role: o.role || null,
+                opening: n.__opens,
+                seconds_after_shown: (typeof n.__shownAt === 'number') ? Math.max(0, Math.round((Date.now() - n.__shownAt) / 1000)) : null
             });
         } catch (e) { /* telemetry never blocks the guide */ }
     }
