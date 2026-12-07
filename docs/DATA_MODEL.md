@@ -1298,7 +1298,6 @@ The GDPR right-to-erasure queue.
   the owner's account only, not an admin they promote); `write: if false` for every
   client, the admin included. A collection-group query matches no rule. `wipe-firestore.mjs`
   never deletes it; `wipe-firebase.mjs` keeps it unless `--include-archive` is passed.
-  See [RESEARCH_ARCHIVE.md](RESEARCH_ARCHIVE.md).
 
 ### researchStages
 
@@ -1402,7 +1401,7 @@ Both default-deny and exist only in the wipe script's lists:
 | `scripts/process-deletion-requests.mjs` | The erasure processor and the live path (`functions/index.js` mirrors it but is not deployed): marks the cascade, writes `erasureAudit`, redacts teams / paperProgress / roleRotationHistory / teamShares / finalizedBy / tombstones, purges, and progresses `deletionRequests.status`. `--cancel <id>` undoes a mark within the grace window |
 | `scripts/wipe-firestore.mjs` | Deletes every doc in `WIPE_COLLECTIONS`; preserves `secureSettings`, `diagnosticQuizzes`, `customScenarios`, `settings`, `sessionControl`, `subjects`, `assets`, `researchArchive` and `researchStages` (`PRESERVED_BY_DEFAULT`). `--preset=demo` clears session/progress/team state while keeping identities, config, compliance records and the research archive. Never deletes the archive: an `--only=` naming `researchArchive` or `researchStages`, or a path inside one, is refused |
 | `scripts/wipe-firebase.mjs` | The scorched-earth wipe — can clear every collection including the preserved ones, and every Auth user. Keeps `researchArchive` and `researchStages` (and refuses `--collections` naming either or a path inside one) unless `--include-archive` is passed, and then deletes them recursively |
-| `scripts/import-research-archive.mjs` | Writes `researchArchive/{study}` from a study folder outside the repository, then reads it back; dry run by default, `--confirm=archive-<study>` to write ([RESEARCH_ARCHIVE.md](RESEARCH_ARCHIVE.md)) |
+| `scripts/import-research-archive.mjs` | Writes `researchArchive/{study}` from a study folder outside the repository, then reads it back; dry run by default, `--confirm=archive-<study>` to write |
 | `scripts/set-teacher-pin.mjs` | Writes `secureSettings/teacherActivation.pinHash` |
 | `scripts/repair-pseudonym-ids.mjs` | Reads and rewrites `pseudonymised_ids` rows |
 | `scripts/purge-auth-accounts.mjs` | Reads `deletedStudents`, deletes the matching Firebase **Auth** users |

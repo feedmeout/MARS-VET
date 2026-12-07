@@ -33,7 +33,7 @@
  *     analytics/export-seams.js says the tone line and the overlay chips are
  *     no longer drawn, and nothing loads the deleted module (case 7). The
  *     six-facet sentence is the manuscript authors' to reword or accept;
- *     docs/px/P3_CLAIMS_CHECK.md does not pin it (it covers C1 to C4 only),
+ *     the P3 claims check does not pin it (it covers C1 to C4 only),
  *     so no claims entry is asserted here.
  *
  * Checked by mutation (3 Dec 2026, scratch copy): a catalogue perspective

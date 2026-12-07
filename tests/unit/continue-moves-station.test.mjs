@@ -1,7 +1,7 @@
 /**
  * "Continue →" after a station's report did not move the narrative engine to
- * the next station in real classes (review/REPORT.md decision 1,
- * review/STUDENT-PATH.md P6).
+ * the next station in real classes (the demo review, decision 1,
+ * the student-path review, P6).
  *
  * proceedAfterWriting raised currentLocationIndex but RashomonNarrative stayed
  * on the previous station until the next page load, so in the AR + Asymmetric
@@ -11,7 +11,7 @@
  * Previous (navigateLocation) always did.
  *
  * FIX: the same move for every class (_advanceNarrativeToStation). The cut-off
- * date for the analysis is in docs/px/STATION_SHARE_FAULT.md.
+ * date for the analysis is in the owner's note on the fault.
  *
  * Fails against the unmodified tree: 3 of 3 (only the demo-guarded
  * _advanceNarrativeInDemo moved the engine; real classes had no move).

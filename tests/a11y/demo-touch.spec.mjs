@@ -69,6 +69,10 @@ test('a11y: the open demo\'s teacher screens, the DEMO bar included, have no cri
     await page.locator('[data-cl-tab="content-editor"]').click();
     await page.locator('#btn-create-story').click();
     await expect(page.locator('#story-specialization')).toBeVisible();
+    // The sub-tabs fade their colours over 0.2 s (.data-tab-btn), and a scan taken
+    // mid-fade reads a contrast nobody sees. Scan once they have settled, as the
+    // other screens here are.
+    await settle(page);
     bad.push(...await blocking(page, 'scenario editor'));
     await page.locator('[data-cl-tab="instructional-materials"]').click();
     await settle(page);

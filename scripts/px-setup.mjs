@@ -447,7 +447,7 @@ Two things only the Firebase console can do (sign in there with the same Google 
      User actions > untick "Enable create (sign-up)" > Save.
   2. Service-account key: ${CONSOLE.serviceAccount}
      "Generate new private key" > "Generate key". Save the file OUTSIDE this folder
-     (docs/px/PX_RUNBOOK.md suggests where); never commit it or send it to anyone.`);
+     (the PX runbook suggests where); never commit it or send it to anyone.`);
 }
 
 function check(ctx) {

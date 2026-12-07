@@ -8,7 +8,7 @@
  * "Tourism 2B" deleted and created again came back as the same C01, and the
  * Teams tab — which resolves teams by that classId — showed the deleted
  * class's teams and rosters, any research arm on them included. That is the
- * documented recovery route for a T1 near-miss (PX_TASK_MAP: delete the class
+ * documented recovery route for a T1 near-miss (the PX task map: delete the class
  * and create it again), and in the study it attaches an old cohort to a new
  * class of the same name.
  *

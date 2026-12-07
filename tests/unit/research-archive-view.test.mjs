@@ -332,16 +332,6 @@ test('a study still to run shows its booked days, and the booking never moves it
     assert.equal(RA.plannedRange({ id: 'stage-w1', kind: 'platform', label: 'x', from: '', to: '' }), '');
 });
 
-test('the booked days are the ones the project plan gives', () => {
-    const plan = read('docs/PROJECT_MANAGEMENT.md');
-    for (const p of RA.PROGRAMME.filter((x) => x.planned)) {
-        const row = plan.split('\n').find((line) => line.startsWith('| ') && line.includes(` ${p.name} |`));
-        assert.ok(row, `docs/PROJECT_MANAGEMENT.md has no row for ${p.name}`);
-        assert.ok(row.includes(RA.formatRange(p.planned.from, p.planned.to)),
-            `${p.name}: the plan and PROGRAMME give different days`);
-    }
-});
-
 test('a programme study is saved under the programme\'s name', () => {
     const now = { __serverTimestamp: true };
     const doc = RA.stageDocument({ id: 'formative-evaluation', kind: 'platform', label: 'P3 pilot', note: 'Lyceum', from: '2026-10-30', to: '2026-10-31' }, 1, 'uid-1', now);

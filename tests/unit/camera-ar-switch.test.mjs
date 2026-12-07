@@ -7,7 +7,7 @@
  * student in an AR class sees each station that has a card through the camera,
  * the consent screen carries its camera line, the hub has "Station cards".
  * Setting the switch back to `false` must restore everything as it was, and
- * the P3 claims check (docs/px/P3_CLAIMS_CHECK.md, C4) and the copy linter's
+ * the P3 claims check (the P3 claims check, C4) and the copy linter's
  * `no-markers` rule describe that switched-off app. So this file pins both:
  *
  *   1. the switch ships on, live host included, with no opt-in;

@@ -415,6 +415,17 @@ async function openDevice(context, page, { condition = 'AR_ASYMMETRIC', teamSize
 
 /** Into a scenario at its first station, as the scenario picker does. */
 async function startScenario(page, scenarioId, { role = 'navigator', guest = false, specialization = 'hvac-refrigeration' } = {}) {
+    // js/briefing-v2.js puts its card in place on a 100 ms timer once window.app
+    // exists. A student never starts a scenario that soon, but the test can, and
+    // on GitHub's faster runners (from 29 Nov 2026) it did. The station was drawn
+    // with the old card, v2 repainted it, and the arrival's calls came out as a
+    // v2 repaint (language-repaint and guest-solo on every run, asymmetric-single
+    // and merged-roles-team-of-3 now and then). Start once v2 is in place, as it
+    // always is by the time a student taps. A page without v2 starts at once.
+    await page.waitForFunction(() => {
+        const v2 = [...document.scripts].some((s) => /(^|\/)briefing-v2\.js(\?|$)/.test(s.getAttribute('src') || ''));
+        return !v2 || !!(window.app && window.app.__bv2InstancePatched);
+    });
     await page.evaluate(({ id, role, guest, specialization }) => {
         const app = window.app;
         app.currentRole = role;

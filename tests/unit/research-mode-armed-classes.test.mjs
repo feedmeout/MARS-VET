@@ -1,5 +1,5 @@
 /**
- * Decisions 8 and 9 of review/REPORT.md.
+ * Decisions 8 and 9 of the demo review.
  *
  * 8. Research mode turns on by itself for a teacher with a class in a research
  *    arm: the study controls show from the first page load on any browser,

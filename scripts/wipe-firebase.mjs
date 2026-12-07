@@ -47,7 +47,7 @@
  *
  * The research archive holds finished studies' records, written by
  * scripts/import-research-archive.mjs, and how the hub's Admin tab lays them
- * out (docs/RESEARCH_ARCHIVE.md). A clean slate for the platform keeps it.
+ * out. A clean slate for the platform keeps it.
  *
  * NOTE: wiping the `teachers` collection signs nobody out, but it DOES remove
  * teacher activation — every teacher (you included) must re-activate via the
@@ -98,7 +98,7 @@ export function firestoreTargets(rootIds, { only = [], includeArchive = false } 
         const archived = only.filter(inArchive);
         if (archived.length && !includeArchive) {
             throw new Error(`${archived.join(', ')}: in the research archive, which a wipe keeps. ` +
-                'To delete it, add --include-archive (see docs/RESEARCH_ARCHIVE.md first).');
+                'To delete it, add --include-archive.');
         }
         return { targets: [...only], kept: [] };
     }

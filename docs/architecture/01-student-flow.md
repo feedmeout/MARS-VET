@@ -899,7 +899,7 @@ demo) adds six things:
   `submittedByRole: 'recorder'` and `demoSimulated: true`. The decision
   system mirrors it as any Recorder's answer and says "Your Recorder
   (simulated in the demo) confirmed your suggestion: B."
-- **One story for the visitor** (decisions 17 and 20 of review/REPORT.md, and
+- **One story for the visitor** (decisions 17 and 20 of the demo review, and
   the user test of 2 Dec 2026; all behind the flag below): in the team block a
   told teammate's piece opens under the four tiles to its clue and key detail
   (in class the tile is the role and a tick, the piece being spoken), with a
@@ -936,7 +936,7 @@ demo) adds six things:
 - **After a report** ("Continue →", `proceedAfterWriting`) the next station
   starts with its own sharing state in every class: `_advanceNarrativeToStation`
   moves `RashomonNarrative` as Next and Previous do. Before that fix (decision
-  1 of `review/REPORT.md`) only the demo did; see `docs/px/STATION_SHARE_FAULT.md`.
+  1 of the demo review) only the demo did.
 
 ## PWA notes
 

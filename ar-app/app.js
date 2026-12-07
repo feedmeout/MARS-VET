@@ -10288,7 +10288,7 @@ class MARSVETApp {
      * every class, right under the station line (and the training guide on
      * Week 0), before the scene doorway, the team block and the words.
      *
-     * Decision 27 of review/REPORT.md and the user test of 2 Dec 2026 (p3,
+     * Decision 27 of the demo review and the user test of 2 Dec 2026 (p3,
      * p4, p6) put the card first in the demo and in a class without a
      * research arm, and kept a class with an arm on its old page (the card
      * after the scenario, Key Information and the word list). The station
@@ -10529,7 +10529,7 @@ class MARSVETApp {
 
     // ── The open demo's simulated teammates, told as one story ─────────────
     //
-    // Decision 17 (review/REPORT.md) and the user test of 2 Dec 2026 (p1, p3,
+    // Decision 17 (the demo review) and the user test of 2 Dec 2026 (p1, p3,
     // p4, p6). In class, a teammate who presses "Mark shared" has told the
     // team their piece out loud, and the Story Timeline only ticks the role:
     // the piece is theirs to say (renderTimelineAssembly). The open demo's
@@ -14729,8 +14729,8 @@ class MARSVETApp {
      * Timeline full ("Full Story Assembled!"), "✓ Shared!", the role card's
      * Read tab on the previous perspective, and a share made then was recorded
      * with the previous station's number (AR + Asymmetric arm). Fixed for real
-     * classes on the owner's decision 1 (review/REPORT.md), which corrects the
-     * recorded station; docs/px/STATION_SHARE_FAULT.md tells the analysis
+     * classes on the owner's decision 1 (the demo review), which corrects the
+     * recorded station; the owner's note on the fault tells the analysis
      * which shares before the fix to treat with care. The engine moves as
      * Next moves it; advanceLocation records nothing itself.
      * @private
