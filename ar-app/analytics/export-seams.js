@@ -511,8 +511,10 @@
             'first share. Vocabulary is a row of chips whose meaning opens on a tap; vocabulary_interaction ' +
             'is logged when a meaning opens, not on every tap, and before every definition was in view, ' +
             'so tap counts are not comparable across the seam. The station\'s scene picture is shown, ' +
-            'frosted, as a button into the AR view (every arm and class). On a phone the AR View and ' +
-            'Writing Task buttons stay at the foot of the screen. The shared brief is no longer folded on ' +
+            'frosted, as a button into the AR view (every arm and class), and it is the only AR View ' +
+            'button on the page: Writing Task, Previous and Next sit after the words, with no bar at the ' +
+            'foot of the screen and no station dots, and from 768 px wide (900 px in the plan) the card ' +
+            'has the left column (owner\'s request of 7 Dec 2026). The shared brief is no longer folded on ' +
             'a phone in a class without an arm. Paper rows are untouched (the printed slips follow in a ' +
             'later change).',
         fixCommittedUtc: '2026-12-03',

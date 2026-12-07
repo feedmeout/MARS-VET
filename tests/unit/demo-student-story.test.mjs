@@ -359,7 +359,10 @@ test('in Greek mode the box shows what the report copies in English (Thanos, 3 D
     s1.share('navigator', 'narrator');
     s1.app._renderDemoTeamShared();
     const b1 = s1.doc.getElementById('writing-demo-shared').innerHTML;
-    assert.match(b1, /<ul lang="en"[^>]*><li>One frame is empty\. The engraving underneath reads/, 'the found sentence, in English');
+    // The found sentence is the one the AR loupe completes (the scene
+    // config's), never the clue's expectedDiagnosis (the case above), and it
+    // stays in English in Greek mode.
+    assert.match(b1, /<ul lang="en"[^>]*><li>The empty frame is reserved for the next certified team\./, 'the found sentence, in English');
     const s2 = appRealm({ role: 'critic', loc: 1, lang: 'el' });
     const a2 = s2.el(); s2.el().appendChild(a2);
     s2.doc._query['#writing-screen .writing-area'] = a2;

@@ -78,9 +78,12 @@ test('the student’s own card comes first, after the guide and the station line
     await expect(guide.locator('summary')).toContainText('Training mission');
     const card2 = page.locator('#ar-content .bv3-card').filter({ visible: true }).first();
     await expect(card2).toBeVisible();
-    const bar = await page.locator('#ar-screen .bv3-bar').boundingBox();
+    // No bar at the foot of the screen since 7 Dec 2026: the card starts
+    // within the screen itself.
     const box2 = await card2.boundingBox();
-    expect(box2.y + 120).toBeLessThan(bar.y);
+    expect(box2.y + 120).toBeLessThan(page.viewportSize().height);
+    await expect(page.locator('#ar-screen .bv3-bar')).toHaveCount(0);
+    await expect(page.locator('#ar-screen #ar-camera-btn')).toHaveCount(0);
     await guide.locator('summary').click();
     await expect(guide).toHaveJSProperty('open', true);
 });
@@ -109,7 +112,7 @@ test('the shared brief on a phone: nothing folded, every piece and job in view, 
 
 test('in the AR View a teammate’s share is a chip over the findings panel, no pop-up, and never Maria', async ({ page }) => {
     await enterAs(page);
-    await page.click('#ar-camera-btn');
+    await page.click('#scene-doorway .bv3-door');
     await page.waitForURL(/\/scene-viewer\.html/);
     await page.waitForFunction(() => window.dialogueSystem && window.dialogueSystem._guide && window.dialogueSystem._guide.scenarioId);
     await page.evaluate(() => document.dispatchEvent(new CustomEvent('perspective-shared', { detail: { role: 'narrator' } })));

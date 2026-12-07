@@ -1,15 +1,16 @@
 /**
  * The first screen of a station on a phone: the student's clue and key
  * detail are in view before any scrolling (pre-scene plan, section 5.3, the
- * first-screen rule; Fable's correction 1: re-measured with the fixed
- * phone bar).
+ * first-screen rule; Fable's correction 1 measured it against the fixed
+ * phone bar, which the owner's request of 7 Dec 2026 took away, so the
+ * screen's own foot is the line now).
  *
  * A class view at 390 x 844 (a role-divided class in the asymmetric arm, a
  * team of four, default text size, the page scrolled to the top), for every
- * role of every station in ALLOW below: the clue list ends above the top of
- * the fixed phone bar (AR View + Writing Task, briefing-v3.css .bv3-bar),
- * and the key detail at least starts above it. The boxes are read from the
- * page, so the header, the station line and the card's own lines all count.
+ * role of every station in ALLOW below: the clue list ends within the
+ * screen, and the key detail at least starts within it. The boxes are read
+ * from the page, so the header, the station line and the card's own lines
+ * all count.
  *
  * The rule is for the rewritten texts (claude/prescene-texts, about 130
  * words a role and station): the texts of before run to about 540 words and
@@ -106,14 +107,13 @@ function measure(page) {
         const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height }; };
         const card = document.querySelector('#ar-content .bv3-card');
         const clue = card && card.querySelector('.bv3-clue-box');
-        const bar = document.querySelector('#ar-screen .bv3-bar');
         return {
             scrollY: window.scrollY,
+            screen: window.innerHeight,
             card: box(card),
             clue: box(clue),
             key: box(card && card.querySelector('.bv3-key')),
-            bar: box(bar),
-            barFixed: !!bar && getComputedStyle(bar).position === 'fixed',
+            bar: document.querySelectorAll('#ar-screen .bv3-bar').length,
             textSize: getComputedStyle(document.documentElement).fontSize,
         };
     });
@@ -121,7 +121,7 @@ function measure(page) {
 
 for (const station of ALLOW) {
     for (const role of ROLES) {
-        test(`${station.name}, ${role}: the clue ends above the phone bar and the key detail starts above it`, async ({ page, context }) => {
+        test(`${station.name}, ${role}: the clue ends within the first screen and the key detail starts within it`, async ({ page, context }) => {
             test.skip(!TEXTS_LANDED && !ALWAYS,
                 `${station.name} still has the texts from before the rewrite: the first-screen rule applies from the `
                 + 'content branch (claude/prescene-texts, seam PRESCENE-TEXT-V2). FIRST_SCREEN_ALWAYS=1 measures a candidate.');
@@ -129,15 +129,15 @@ for (const station of ALLOW) {
             await openStation(page, station, role);
             const m = await measure(page);
             expect(m.scrollY, 'the page is at its top').toBe(0);
-            expect(m.barFixed, 'the phone bar is fixed to the foot of the screen').toBe(true);
-            expect(m.bar.top, 'the bar sits at the foot of an 844 px screen').toBeGreaterThan(844 - 120);
+            expect(m.screen, 'an 844 px screen').toBe(844);
+            expect(m.bar, 'no bar at the foot of the screen (7 Dec 2026)').toBe(0);
             expect(m.clue, 'the card has its clue').not.toBeNull();
             expect(m.key, 'the card has its key detail').not.toBeNull();
-            expect(m.clue.bottom, `the clue list ends above the phone bar (${Math.round(m.clue.bottom)} vs ${Math.round(m.bar.top)})`)
-                .toBeLessThanOrEqual(m.bar.top);
-            expect(m.key.top, `the key detail starts above the phone bar (${Math.round(m.key.top)} vs ${Math.round(m.bar.top)})`)
-                .toBeLessThan(m.bar.top);
-            test.info().annotations.push({ type: 'first screen', description: `${role}: clue ends ${Math.round(m.clue.bottom)}, key detail ${Math.round(m.key.top)}-${Math.round(m.key.bottom)}, bar ${Math.round(m.bar.top)}` });
+            expect(m.clue.bottom, `the clue list ends within the screen (${Math.round(m.clue.bottom)} vs ${m.screen})`)
+                .toBeLessThanOrEqual(m.screen);
+            expect(m.key.top, `the key detail starts within the screen (${Math.round(m.key.top)} vs ${m.screen})`)
+                .toBeLessThan(m.screen);
+            test.info().annotations.push({ type: 'first screen', description: `${role}: clue ends ${Math.round(m.clue.bottom)}, key detail ${Math.round(m.key.top)}-${Math.round(m.key.bottom)}, screen ${m.screen}` });
         });
     }
 }

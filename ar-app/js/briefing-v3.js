@@ -352,7 +352,7 @@
     /**
      * The scene doorway: the station's scene as a picture that is itself
      * the one button into the AR view (openARCameraView, which logs
-     * ar_view_opened, as the bottom bar's AR View does). Its name is its
+     * ar_view_opened, as the old bottom bar's AR View did). Its name is its
      * label; the picture has an empty alt.
      *   v.lang, v.image ('' for none), v.again
      */
@@ -666,8 +666,8 @@
      * station's own scene image (sceneImage); a teacher's scene without one
      * gets the doorway as a plain button (its photo shows in the scene
      * illustration below it, as before). The same rule marks the page for
-     * the bottom bar: before the scene its AR View is the primary action,
-     * after it the writing task.
+     * the Writing Task button: an outline before the scene (the doorway is
+     * the filled action), filled after it.
      */
     function doorway(app, scenario, location) {
         var host = document.getElementById('scene-doorway');

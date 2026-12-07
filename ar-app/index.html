@@ -645,8 +645,9 @@
             <!-- The station page (js/briefing-v3.js, briefing-v3.css; app.js
                  renders it per station): the station line, then the role card
                  (or the shared team brief) in the main column, then the scene
-                 doorway, the team block (share button and team pieces) and the
-                 words. On a desktop the last three sit beside the card. -->
+                 doorway, the team block (share button and team pieces), the
+                 words and the way on (Writing Task, Previous, Next). From
+                 768 px wide everything after the card sits beside it. -->
             <div id="ar-content" class="ar-content">
                 <!-- The station line: what happened and what the team must
                      decide (content.scenario), the dictionary's words in it
@@ -688,6 +689,26 @@
                         <div id="vocab-content"></div>
                     </section>
 
+                    <!-- Moving on: Writing Task, then Previous and Next, at the
+                         end of this column (on a phone, at the end of the
+                         page). No bar at the foot of the screen, no station
+                         dots and no second AR View button: the scene doorway
+                         above is the way into the AR view (owner's request of
+                         7 Dec 2026, briefing-v3.css "moving on"). -->
+                    <nav class="ar-navigation" role="navigation" aria-label="Location navigation" data-i18n-aria-label="ar.nav.region">
+                        <button id="writing-task-btn" class="nav-btn primary" aria-label="Open writing task" data-i18n-aria-label="a11y.writingTask"><span class="micon micon-square-pen" aria-hidden="true"></span> <span data-i18n="ar.nav.writingTask">Writing Task</span></button>
+                        <button id="prev-location-btn" class="nav-btn" disabled aria-label="Previous location" data-i18n-aria-label="a11y.prevLocation" data-i18n="ar.nav.previous">← Previous</button>
+                        <button id="next-location-btn" class="nav-btn" aria-label="Next location" data-i18n-aria-label="a11y.nextLocation" data-i18n="ar.nav.next">Next →</button>
+                    </nav>
+                    <!-- Why "Next" is greyed out. It is disabled until the location's
+                         writing task has a saved response, which is deliberate — but a
+                         disabled button with no reason beside it is indistinguishable
+                         from a broken one, and on a phone there is no hover to reveal a
+                         title. Filled in by updateNavigationHint(); empty (and taking no
+                         space) whenever Next is available or the only block is being
+                         on the last location. -->
+                    <p id="next-blocked-hint" role="status" style="display: none; margin: 8px 16px 0; font-size: 0.85rem; color: #5B6573; text-align: center;"></p>
+
                     <!-- Key Information Panel (shown to students before AR) -->
                     <div id="key-info-panel" class="content-panel key-info-panel">
                         <div class="panel-header">
@@ -713,29 +734,11 @@
             </div>
 
             <!-- Station progress dots (Duolingo-style): one pill per
-                 location, the current one stretched, finished ones filled. -->
+                 location, the current one stretched, finished ones filled.
+                 Not drawn on the station page since 7 Dec 2026 (the header
+                 says "Station 1/2"; briefing-v3.css "moving on"); kept so
+                 updateLocationDots always has its element. -->
             <div id="location-dots" class="location-dots" aria-hidden="true"></div>
-
-            <!-- Navigation -->
-            <nav class="ar-navigation" role="navigation" aria-label="Location navigation" data-i18n-aria-label="ar.nav.region">
-                <button id="prev-location-btn" class="nav-btn" disabled aria-label="Previous location" data-i18n-aria-label="a11y.prevLocation" data-i18n="ar.nav.previous">← Previous</button>
-                <!-- On a phone these two stay at the foot of the screen
-                     (briefing-v3.css .bv3-bar); Previous and Next stay at the
-                     end of the page. On a wider screen the four sit in a row. -->
-                <div class="bv3-bar">
-                <button id="ar-camera-btn" class="nav-btn ar-view-btn" onclick="openARCameraView()" aria-label="Open AR View" data-i18n-aria-label="a11y.arView"><span class="micon micon-camera" aria-hidden="true"></span> <span data-i18n="ar.nav.arView">AR View</span></button>
-                <button id="writing-task-btn" class="nav-btn primary" aria-label="Open writing task" data-i18n-aria-label="a11y.writingTask"><span class="micon micon-square-pen" aria-hidden="true"></span> <span data-i18n="ar.nav.writingTask">Writing Task</span></button>
-                </div>
-                <button id="next-location-btn" class="nav-btn" aria-label="Next location" data-i18n-aria-label="a11y.nextLocation" data-i18n="ar.nav.next">Next →</button>
-            </nav>
-            <!-- Why "Next" is greyed out. It is disabled until the location's
-                 writing task has a saved response, which is deliberate — but a
-                 disabled button with no reason beside it is indistinguishable
-                 from a broken one, and on a phone there is no hover to reveal a
-                 title. Filled in by updateNavigationHint(); empty (and taking no
-                 space) whenever Next is available or the only block is being
-                 on the last location. -->
-            <p id="next-blocked-hint" role="status" style="display: none; margin: 8px 16px 0; font-size: 0.85rem; color: #5B6573; text-align: center;"></p>
         </div>
 
         <!-- LEGACY / UNREACHABLE — in-page camera view from the retired

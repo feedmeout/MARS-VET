@@ -5,9 +5,9 @@
    One reading path, top to bottom, nothing behind a tab or a fold:
    the station line, the role card (who you are, what to tell your team,
    the key detail, your job), the scene doorway, the team block (the
-   share button and the four pieces), the words. On a desktop the card
-   takes the left column and the doorway, the team block and the words
-   the right.
+   share button and the four pieces), the words, then Writing Task,
+   Previous and Next. From 768 px wide (a tablet or a desktop) the card
+   takes the left column and everything after it the right.
 
    Inside the app's own language: Commissioner, the steel page, white
    cards with hairline borders, squared radii, the engineer blue for
@@ -481,10 +481,10 @@
     color: #3E4A57;
 }
 .bv3-strip-count.is-full { color: #1F7A4D; }
-.bv3-strip-head .bv3-share { flex: 0 0 auto; }
-@media (max-width: 600px) {
-    .bv3-strip-head .bv3-share { flex: 1 1 100%; margin: 4px 0 2px; }
-}
+/* The button has the block's full width at every size, on its own row
+   under the heading and the count (owner's request of 7 Dec 2026: one
+   full-width button, as in his design of the page). */
+.bv3-strip-head .bv3-share { flex: 1 1 100%; margin: 4px 0 2px; }
 
 /* The four pieces sit as one square: the station's whole story. A told
    piece fills with its role's tint. */
@@ -645,77 +645,52 @@
 .bv3-def-term { margin: 0; font-weight: 700; color: #121A24; }
 .bv3-def-text { margin: 2px 0 0; font-size: 0.9375rem; line-height: 1.5; color: #3E4A57; }
 
-/* ---------- the bottom bar ---------- */
+/* ---------- moving on ---------- */
 
-/* No pulsing halo round AR View (app-styles.css .ar-view-btn): the only
-   ring it shows is the keyboard focus ring. */
-#ar-screen #ar-camera-btn.ar-view-btn { animation: none; }
+/* Writing Task, then Previous and Next, at the end of the side column
+   (on a phone, at the end of the page). No bar at the foot of the screen,
+   no station dots and no AR View button besides the scene doorway, which
+   is the way into the scene (owner's request of 7 Dec 2026; until then
+   the four buttons were a row at the end of the page, and on a phone AR
+   View and Writing Task were pinned to the foot of the screen). Writing
+   Task has the full width; Previous and Next share the row under it. */
+#ar-screen .bv3-side .ar-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: none;
+    margin: 0;
+}
+#ar-screen .bv3-side .ar-navigation .nav-btn {
+    flex: 1 1 calc(50% - 4px);
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+#ar-screen .bv3-side .ar-navigation #writing-task-btn { flex-basis: 100%; }
+#ar-screen .location-dots { display: none; }
 #ar-screen .nav-btn:focus-visible {
     outline: 3px solid #0D5DC1;
     outline-offset: 2px;
 }
 
-/* Before the student has opened the scene at this station, the bar's
-   AR button is its primary action; once back from the scene, the writing
-   task is again (the doorway then says "Open AR View again"). */
-#ar-screen:not(.bv3-scene-seen) #ar-camera-btn.ar-view-btn {
-    background: var(--accent, #0D5DC1) !important;
-}
+/* Before the student has opened the scene at this station, the doorway is
+   the page's filled action and Writing Task waits as an outline; once back
+   from the scene, Writing Task is filled (the doorway then says "Open AR
+   View again"). */
 #ar-screen:not(.bv3-scene-seen) #writing-task-btn.nav-btn.primary {
     background: #fff;
     color: var(--accent, #0D5DC1);
     border-color: var(--accent, #0D5DC1);
 }
 
-/* On a phone AR View and Writing Task stay at the foot of the screen, one
-   row; Previous and Next stay at the end of the page. The page keeps room
-   for the bar at its end and when the browser scrolls a focused control
-   into view, and what floats at the foot ("Need help?", the demo ribbon,
-   the phase notices) sits above it. On a wider screen the four buttons are
-   one row at the end of the page, as before. */
-.bv3-bar { display: contents; }
-@media (max-width: 600px) {
-    #ar-screen { --bv3-bar-h: calc(64px + env(safe-area-inset-bottom, 0px)); }
-    #ar-screen .bv3-bar {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 40;
-        display: flex;
-        gap: 8px;
-        padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
-        background: rgba(237, 241, 245, 0.97);
-        border-top: 1px solid #D0D7DE;
-        box-shadow: 0 -2px 8px rgba(11, 16, 24, 0.06);
-    }
-    #ar-screen .bv3-bar .nav-btn {
-        flex: 1 1 0;
-        order: 0;
-        width: auto;
-        min-width: 0;
-        min-height: 48px;
-        margin: 0;
-    }
-    #ar-screen.active { padding-bottom: calc(20px + var(--bv3-bar-h)); }
-    html:has(#ar-screen.active) { scroll-padding-bottom: calc(var(--bv3-bar-h, 64px) + 12px); }
-    body:has(#ar-screen.active) .phase-notice {
-        bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-    }
-    /* Nothing floats over the station page (user test of 2 Dec 2026, B11).
-       The DEMO bar is at the top of the page and "Need help?" is in the
-       page, at the end of the screen (js/demo-mode.js, app.js
-       _relocateChromeIntoScreen, app-styles.css); here "Need help?" keeps
-       the bar's room under it, so the bar never covers it. */
-    #ar-screen.active #student-help-btn {
-        margin-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-    }
-    #ar-screen.active:has(#student-help-btn) { padding-bottom: 20px; }
-}
 /* On a wide screen "Need help?" floats in the bottom-left corner, and the
    station page's two columns (1,100 px) reach that corner up to a window
    about 1,360 px wide, where it would sit on the card. On the station page
-   it is in the page at every width: at the end, under the bar's row. */
+   it is in the page at every width: at the end of the page. */
 @media (min-width: 901px) {
     #ar-screen.active #student-help-btn {
         position: static !important;
@@ -727,12 +702,15 @@
 
 /* ---------- layout ---------- */
 
-/* Phone: one column. The two column wrappers step aside so the card, the
-   doorway, the pieces and the words are one list; the collaboration bar,
-   which collaboration-ui.js puts after the card, goes to the end. */
+/* Phone (under 768 px): one column. The two column wrappers step aside so
+   the card, the doorway, the pieces, the words and the way on are one list;
+   the collaboration bar, which collaboration-ui.js puts after the card,
+   goes after the words, and Writing Task, Previous and Next close the page. */
 .bv3-main,
 .bv3-side { display: contents; }
 #ar-content #living-story-health-indicator { order: 20; }
+#ar-content .ar-navigation { order: 30; }
+#ar-content #next-blocked-hint { order: 31; }
 #ar-screen .ar-content { gap: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -745,12 +723,12 @@
    "…" that said there was more goes. */
 .demo-piece[open] > summary .demo-piece-more { display: none; }
 
-/* Desktop: the card on the left, the scene, the pieces and the words on
-   the right, in a column as wide as the header and the bar. */
-@media (min-width: 900px) {
+/* Tablets and desktops (768 px and up; 900 px until the owner's request
+   of 7 Dec 2026): the card on the left, the scene, the pieces, the words
+   and the way on on the right, in a column as wide as the header. */
+@media (min-width: 768px) {
     #ar-screen .ar-header,
-    #ar-screen .ar-content,
-    #ar-screen .ar-navigation {
+    #ar-screen .ar-content {
         max-width: 1100px;
     }
     #ar-screen .ar-content {
@@ -782,6 +760,8 @@
         gap: 16px 24px;
         align-items: start;
     }
+    #ar-content:has(.bv3-brief) > .bv3-side > .ar-navigation,
+    #ar-content:has(.bv3-brief) > .bv3-side > #next-blocked-hint { grid-column: 1 / -1; }
     .bv3-brief-grid { grid-template-columns: 1fr 1fr; gap: 16px 24px; }
     .bv3-brief-piece + .bv3-brief-piece { margin-top: 0; }
     .bv3-card { padding: 14px 20px 20px; }

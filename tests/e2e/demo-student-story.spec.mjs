@@ -130,7 +130,7 @@ test('the team block and the writing page give the visitor the team’s pieces, 
 test('at a decision the simulated Recorder confirms the visitor’s suggestion within seconds', async ({ page }) => {
     test.setTimeout(60_000);
     await enterAs(page, 'navigator');
-    await page.click('#ar-camera-btn');
+    await page.click('#scene-doorway .bv3-door');
     await page.waitForURL(/\/scene-viewer\.html/);
     await page.locator('button.control-btn.primary', { hasText: 'Decide' }).click();
     const options = page.locator('.decision-option');

@@ -168,7 +168,9 @@ test('every button in the AR nav uses one convention', () => {
     const nav = INDEX.slice(INDEX.indexOf('<nav class="ar-navigation"'),
                             INDEX.indexOf('</nav>', INDEX.indexOf('<nav class="ar-navigation"')));
     const buttons = nav.match(/<button[^>]*>/g) || [];
-    assert.equal(buttons.length, 4, 'prev, AR view, writing task, next');
+    // Writing task, previous, next: since 7 Dec 2026 the scene doorway is
+    // the station page's one AR View button, so the nav has no second one.
+    assert.equal(buttons.length, 3, 'writing task, prev, next');
     for (const b of buttons) {
         assert.match(b, /data-i18n-aria-label="/,
             'aria-label wins over content, so an unlocalised one is heard: ' + b.slice(0, 70));

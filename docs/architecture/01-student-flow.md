@@ -486,15 +486,18 @@ read, see, tell. Top to bottom: the training guide (Week 0), the station line
 scene doorway (`#scene-doorway`: the station's `sceneImage`, frosted, as one
 button into `openARCameraView`), the team block (`#rashomon-timeline-panel`:
 "Mark shared with my team" and the four pieces), the words
-(`#vocab-panel`: chips that open their meaning), then Key Information and
-"What to Observe" where a station still has them. On a desktop (900 px and
-up) the card is the left column and the doorway, team block and words the
-right. On a phone AR View and Writing Task stay at the foot of the screen
-(`.bv3-bar`) and Previous and Next stay at the end of the page. Before the
-student has opened the station's scene (an `ar_view_opened` in the session's
-events, or the scene's stored findings or taps), AR View is the bar's primary
-button; after it the doorway reads "Open AR View again" and Writing Task is
-primary. Decision 27 put the card first in the demo and in a class without an
+(`#vocab-panel`: chips that open their meaning), the way on
+(`.ar-navigation` in `.bv3-side`: Writing Task across the column, Previous
+and Next under it, and the hint on why Next waits), then Key Information and
+"What to Observe" where a station still has them. Since the owner's request
+of 7 Dec 2026 there is no bar at the foot of the screen, no station dots and
+no AR View button besides the doorway, and the card is the left column from
+768 px wide (900 px before), with everything after it on the right; on a
+phone the way on closes the page. Before the student has opened the
+station's scene (an `ar_view_opened` in the session's events, or the scene's
+stored findings or taps), the doorway is the filled action and Writing Task
+an outline; after it the doorway reads "Open AR View again" and Writing Task
+is filled. Decision 27 put the card first in the demo and in a class without an
 arm and kept a study class on its old page; the station page overturns that
 pin: the card is first in every class. The training guide is in full at the
 first station and one folded line (`details.training-guide--folded`) after it

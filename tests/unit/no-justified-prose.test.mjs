@@ -165,12 +165,13 @@ test('the briefing card is still the single frame it was made into', () => {
 });
 
 test('the desktop two-column job panel survives the edit', () => {
-    // Gated at 900px: the card on the left, the scene, the pieces and the
-    // words on the right, within 1,100 px. Recorded because a phone-width
-    // split would put the card's text on a measure too narrow to read, the
-    // defect this file is about.
+    // Gated at 768px (900 px until the owner's request of 7 Dec 2026, so a
+    // tablet has the two columns too): the card on the left, the scene, the
+    // pieces, the words and the way on on the right, within 1,100 px.
+    // Recorded because a phone-width split would put the card's text on a
+    // measure too narrow to read, the defect this file is about.
     const CSS = code(read('ar-app/briefing-v3.css'));
-    const at = CSS.indexOf('@media (min-width: 900px) {');
+    const at = CSS.indexOf('@media (min-width: 768px) {');
     assert.notEqual(at, -1, 'the wide-screen layout');
     const wide = CSS.slice(at);
     assert.match(wide, /#ar-screen \.ar-content \{\s*display: grid;\s*grid-template-columns: minmax\(0, 7fr\) minmax\(0, 5fr\);/);
@@ -181,6 +182,6 @@ test('the desktop two-column job panel survives the edit', () => {
     assert.match(narrow, /\.bv3-main,\s*\.bv3-side \{ display: contents; \}/);
     for (const sel of ['.ar-content', '#ar-content', '.bv3-card', '.bv3-brief-grid', '.bv3-piece']) {
         const re = new RegExp(sel.replace(/[.#]/g, '\\$&') + '\\s*\\{[^}]*grid-template-columns');
-        assert.ok(!re.test(narrow), sel + ' is split into columns below 900 px');
+        assert.ok(!re.test(narrow), sel + ' is split into columns below 768 px');
     }
 });

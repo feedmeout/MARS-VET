@@ -260,11 +260,14 @@ test('case 5: every team-addressed card leads with the team name and falls back 
 });
 
 test('case 6: the student-facing AR copy names AR View, not a camera or a marker', () => {
-    // Reachable: the AR View button's spoken label. It reuses the visible
-    // label's words (WCAG 2.5.3), as a11y.writingTask does.
+    // The AR View button's spoken label. It reuses the visible label's words
+    // (WCAG 2.5.3), as a11y.writingTask does. Since 7 Dec 2026 the station
+    // page's one way into the AR view is the scene doorway (js/briefing-v3.js,
+    // its visible text is its name), so the key is registered but unreachable.
     const arView = entry(LOGIN, 'a11y.arView');
     assert.deepEqual(arView, { en: 'Open AR View', el: 'Άνοιγμα Προβολής AR' });
-    assert.match(INDEX, /aria-label="Open AR View" data-i18n-aria-label="a11y\.arView"/);
+    assert.doesNotMatch(INDEX, /id="ar-camera-btn"/);
+    assert.match(read('ar-app/js/briefing-v3.js'), /door:\s*\{ en: 'Open AR View', el: 'Άνοιξε την Προβολή AR' \}/);
     // Unreachable today but registered: none may describe a camera or marker.
     for (const key of ['a11y.arView', 'app.obsRemainingAR', 'state-permission.eyebrow',
         'state-permission.title', 'state-permission.body', 'tracking-strip.msg', 'arcam.guideDefault',
