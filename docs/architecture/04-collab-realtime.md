@@ -756,7 +756,10 @@ open decision. **One voice:** `window.GuideVoice` (same file) keeps one line on
 screen and one 90 s cooldown between a mood line, collab-scene's nudge and an
 intervention; an open dialogue panel holds the stage; a hint or a prompt takes
 over a bubble or a nudge but never a panel. Each line shown logs `guide_line`
-(`kind` hint | role_prompt | mood, `level`, `trigger`, `speaker`, `delivery`). Typewriter at
+(`kind` hint | role_prompt | mood, `level`, `trigger`, `speaker`, `delivery`).
+On the AR page a line docks in the findings panel's slot as a one-line chip
+that opens only on a tap (since 7 December 2026), and each opening logs
+`guide_line_opened`. Typewriter at
 25 ms/char with tap-to-skip; `_cancelTyping` clears timers **and** state, since a
 stale `_fullText` once resurrected the previous NPC's line over an instant
 message. Dialogues without options always end on a localized "Continue"
@@ -779,8 +782,11 @@ Realtime wiring (`_setupLivingStoryListeners`):
   renders it in the decision panel.
 - `perspective-shared` (AR_ASYMMETRIC only) → a brief instant acknowledgment
   naming the role, and the timeframe only when the event carries one. A
-  teammate's share (`applyRemoteShare`) carries none, so on the AR page the
-  acknowledgment names the role alone.
+  teammate's share (`applyRemoteShare`) carries none. A page whose guide
+  context has `onShare` presents the share itself and no panel opens: the AR
+  page shows a chip over the station's name (R17), and since 7 December 2026
+  only for a share that arrives while the student is there, not for the ones
+  already in the team's record on entry (`docs/architecture/05-ar-runtime.md`).
   The panel presents it in the scenario guide's name (`_presentAsGuide`: the
   character `js/guide-lines.js` names for the station, Inspector Pixel in the
   training mission; decision 16 of the demo review), where it said "Maria

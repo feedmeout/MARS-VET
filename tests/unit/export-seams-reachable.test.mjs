@@ -202,8 +202,11 @@ test('every seam is published, including the two that were stranded', () => {
     // CAMERA-AR-CHOICE: a student can turn the camera on or off in the AR
     // view (owner's request of 7 December 2026); ar_camera_choice marks each
     // press and ar_overlay_activated's view says which view each station ran in.
+    // AR-VIEW-TIDY: the AR view lost its Next (the station page moves between
+    // stations) and the guide's lines arrive folded (the same day);
+    // guide_line_opened marks each line opened.
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
-        '33b-paper-id-namespace,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DEPTH-ALL,DEPTH-WEEK0,INTERDEP-SHARE-BUTTON,LIVELY-ALL,LIVELY-WEEK0,O-07,R14-PAPER-SYM-KIT');
+        '33b-paper-id-namespace,AR-VIEW-TIDY,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DEPTH-ALL,DEPTH-WEEK0,INTERDEP-SHARE-BUTTON,LIVELY-ALL,LIVELY-WEEK0,O-07,R14-PAPER-SYM-KIT');
 });
 
 test('a REAL load publishes the live O-07 constants, not "unknown"', () => {

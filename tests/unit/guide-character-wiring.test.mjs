@@ -728,12 +728,54 @@ test('in the camera view a line docks in the findings panel, folds to a chip aft
     assert.equal(dock.children.length, 0, 'a line about the station left behind goes');
 });
 
-test('the scene viewer docks the guide off the picture in both views, folds it over a new clue card, and "Next clue" opens the clue on the card', () => {
+// The AR view's lines arrive folded and open only on a tap (owner's decision
+// of 7 Dec 2026), so a line read in full is a line opened: each opening is
+// logged as guide_line_opened, with the line's own fields, which opening of
+// the line it is, and the seconds since it came.
+test('a tap that opens a docked line logs guide_line_opened; a fold, by the student or the page, logs nothing', () => {
+    const p = page();
+    const dock = p.doc.createElement('div');
+    p.doc.body.appendChild(dock);
+    p.context('hvac-refrigeration-01', 0, { host: () => ({ el: dock, dock: true, open: false }) });
+    assert.equal(p.ds.showHint('hotspot:temp_display_warning'), true);
+    const b = dock.children[0];
+    assert.doesNotMatch(b.className, /\bgd-open\b/, 'it arrives folded');
+    assert.match(b.className, /\bgd-new\b/, 'flashing once, so it is seen');
+    const opened = () => p.events.filter((e) => e.t === 'guide_line_opened');
+    assert.equal(opened().length, 0, 'nothing on arrival');
+
+    p.tick(3000);
+    b.click();
+    assert.match(b.className, /\bgd-open\b/, 'a tap on the chip opens it');
+    assert.equal(opened().length, 1);
+    const d = opened()[0].data;
+    const shown = p.guideEvents()[0].data;
+    for (const k of ['kind', 'level', 'trigger', 'scenario_id', 'location_id', 'location_index', 'speaker', 'role']) {
+        assert.deepEqual(d[k], shown[k], `${k} as guide_line logged it`);
+    }
+    assert.equal(d.trigger, 'hotspot:temp_display_warning');
+    assert.equal(d.opening, 1, 'the first opening');
+    assert.equal(d.seconds_after_shown, 3, 'three seconds after it came');
+
+    b.click();
+    assert.doesNotMatch(b.className, /\bgd-open\b/, 'a second tap folds it');
+    assert.equal(opened().length, 1, 'folding logs nothing');
+    b.children[2].click();
+    assert.equal(opened().length, 2, 'the button opens it too');
+    assert.equal(opened()[1].data.opening, 2, 'the second opening');
+    p.ds.guideFold();
+    assert.doesNotMatch(b.className, /\bgd-open\b/);
+    assert.equal(opened().length, 2, 'a fold by the page logs nothing');
+});
+
+test('the scene viewer docks the guide off the picture in both views, folded, folds it over a new clue card, and "Next clue" opens the clue on the card', () => {
     const arm = SV.slice(SV.indexOf('function armGuide(loc) {'), SV.indexOf('// ── NPC Dialogue ──'));
     // In the camera view first; in the screen view too since a tip covered
-    // rings 1-2 (user test of 3 Dec 2026, R17).
-    assert.match(arm, /var dock = document\.getElementById\('cam-guide-dock'\);\s*if \(dock\) return \{ el: dock, dock: true, open: !Findings\.busy\(\) \};/,
-        'the dock in both views');
+    // rings 1-2 (user test of 3 Dec 2026, R17). Every line arrives folded
+    // and opens only on a tap (owner's decision of 7 Dec 2026): one that
+    // arrived open covered the panel's idle line and the card under it.
+    assert.match(arm, /var dock = document\.getElementById\('cam-guide-dock'\);\s*if \(dock\) return \{ el: dock, dock: true, open: false \};/,
+        'the dock in both views, never opening by itself');
     assert.match(arm, /return document\.getElementById\('scene-container'\);\s*\}/, 'the scene only without the slot');
     assert.match(SV, /<div class="cam-guide-dock" id="cam-guide-dock"><\/div>/, 'an empty slot (:empty hides it)');
     assert.match(SV, /\.cam-guide-dock \{ display: block;[^}]*\}\s*\.cam-guide-dock:empty \{ display: none; \}/, 'shown in the screen view, empty takes no room');

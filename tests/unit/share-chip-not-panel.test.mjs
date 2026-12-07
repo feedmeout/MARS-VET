@@ -10,10 +10,18 @@
  *
  * Now: dialogue-system.js's 'perspective-shared' listener hands the share to
  * the page's guide context (onShare) and opens no panel when the page takes
- * it. scene-viewer.html shows a teammate's share as a chip over the findings
- * panel's header (no taps, under every dialog) and nothing for the student's
- * own role; the guide's lines dock at the top of the findings panel in the
- * screen view too, never over the picture.
+ * it. scene-viewer.html shows a teammate's share as a chip (no taps, under
+ * every dialog) and nothing for the student's own role; the guide's lines
+ * dock at the top of the findings panel in the screen view too, never over
+ * the picture.
+ *
+ * The owner's test of 7 Dec 2026: on every entry to the AR view the chip
+ * announced «The Critic shared their piece (3 of 4)», a share made minutes
+ * before on the station page, which had shown it. Now the shares already in
+ * the team's record when the view opens are applied as a replay, with no
+ * chip; only a share that arrives while the student is in the view shows
+ * one. And the chip sits over the station's name in the header: the
+ * findings panel lost its header row the same day.
  *
  * Run via:  cd tests && node --test unit/share-chip-not-panel.test.mjs
  */
@@ -128,10 +136,10 @@ function el(tag) {
 }
 
 function chipPage(lang, completeness) {
-    const panel = el('section');
+    const panel = el('div');
     const timers = [];
     const byId = () => (id) => {
-        if (id === 'inspection-findings') return panel;
+        if (id === 'ar-head-mid') return panel;
         return panel.children.find((c) => c.id === id) || null;
     };
     const ctx = {
@@ -149,22 +157,24 @@ function chipPage(lang, completeness) {
         lift(SV, 'var shareChipTimer = null;', 'return true;\n        }'),
         'this.showShareChip = showShareChip;',
     ].join('\n'), ctx);
-    return { show: (d, held) => ctx.showShareChip(d, held), panel, timers };
+    return { show: (d, held) => ctx.showShareChip(d, held), panel, timers, ctx };
 }
 
 const ONE = { sharedRoles: ['narrator'], missingRoles: ['navigator', 'recorder', 'critic'] };
 
-test('a teammate\'s share: a chip over the findings panel, naming the role and the count, that goes', () => {
+test('a teammate\'s share: a chip over the station\'s name, naming the role and the count, that goes', () => {
     const p = chipPage('en', ONE);
     assert.equal(p.show({ role: 'narrator', remote: true }, ['navigator']), true, 'handled: no panel');
     const chip = p.panel.children.find((c) => c.id === 'sv-share-chip');
-    assert.ok(chip, 'the chip is in the findings panel');
+    assert.ok(chip, 'the chip is in the header, over the station\'s name');
     assert.equal(chip.textContent, 'The Narrator shared their piece (1 of 4)');
     assert.equal(chip.getAttribute('role'), 'status');
     assert.equal(chip.getAttribute('aria-live'), 'polite');
     assert.ok(chip.classList.contains('show'));
+    assert.ok(p.panel.classList.contains('is-sharing'), 'the station line and name step aside');
     p.timers.at(-1)();
     assert.equal(chip.classList.contains('show'), false, 'gone after a few seconds');
+    assert.equal(p.panel.classList.contains('is-sharing'), false, 'and they come back');
 
     const g = chipPage('el', ONE);
     g.show({ role: 'narrator' }, ['navigator']);
@@ -178,15 +188,111 @@ test('the student\'s own share shows nothing, a combined role included', () => {
     assert.equal(p.panel.children.length, 0, 'no chip for your own share');
 });
 
+test('a share replayed from the team\'s record shows nothing either', () => {
+    const p = chipPage('en', ONE);
+    p.ctx.shareReplaying = true;
+    assert.equal(p.show({ role: 'narrator', remote: true }, ['navigator']), true, 'handled: no panel');
+    assert.equal(p.panel.children.length, 0, 'no chip');
+    p.ctx.shareReplaying = false;
+    p.show({ role: 'narrator', remote: true }, ['navigator']);
+    assert.equal(p.panel.children.length, 1, 'a share arriving in the view does');
+});
+
+// ── the team's record: a replay on arrival, news after ─────────────────────
+
+/**
+ * The scene viewer's share listener over a fake Firestore document. The
+ * record's snapshots are fed by hand; a share applied goes, as in the page,
+ * through RashomonNarrative (new roles only) to the page's onShare.
+ */
+function recordPage() {
+    const chips = [];
+    let listen = null;
+    const applied = new Set();
+    const ctx = {
+        console: { log() {}, warn() {}, error() {} },
+        currentScenario: { id: 'week0-ministry-01' }, currentLocation: 0,
+        window: {},
+        firebase: {
+            apps: [{}],
+            firestore: () => ({
+                collection: (c) => ({
+                    doc: (id) => ({
+                        onSnapshot: (options, next, error) => {
+                            listen = { collection: c, id, options, next, error };
+                            return () => { listen = null; };
+                        },
+                    }),
+                }),
+            }),
+        },
+        Date, Object,
+    };
+    vm.createContext(ctx);
+    vm.runInContext([
+        'var shareReplaying = false;',
+        lift(SV, 'var teamShareUnsub = null;', '/* sharing sync is best-effort on the scene viewer */ }\n        }'),
+        'this.armTeamShareSync = armTeamShareSync;',
+        // As initSubsystems does, after the lifted declarations.
+        "shareTeamId = 'T1';",
+    ].join('\n'), ctx);
+    // RashomonNarrative fires 'perspective-shared' for a role it did not have;
+    // dialogue-system hands it to the page, which shows the chip unless replaying.
+    ctx.window.RashomonNarrative = {
+        applyRemoteShare(role) {
+            if (applied.has(role)) return;
+            applied.add(role);
+            if (!vm.runInContext('shareReplaying', ctx)) chips.push(role);
+        },
+    };
+    ctx.armTeamShareSync();
+    const snap = (shares, fromCache) => listen.next({
+        exists: true, metadata: { fromCache, hasPendingWrites: false },
+        data: () => ({ shares: Object.fromEntries(shares.map((r) => [r, { method: 'described_it', at: '2026-12-07T10:00:00Z' }])) }),
+    });
+    return { chips, snap, listen: () => listen };
+}
+
+test('the shares in the record when the view opens make no chip; one that arrives later does', () => {
+    // A device whose cache answers first: the cached record, then the
+    // server's first answer (with a share the cache had not seen), are both
+    // the record as it was on arrival.
+    const p = recordPage();
+    assert.equal(p.listen().collection, 'teamShares');
+    assert.equal(p.listen().id, 'T1__week0-ministry-01__loc0');
+    assert.equal(JSON.stringify(p.listen().options), '{"includeMetadataChanges":true}',
+        'the server\'s answer reaches the page even when it changes nothing');
+    p.snap(['critic'], true);
+    p.snap(['critic', 'recorder'], false);
+    assert.deepEqual(p.chips, [], 'no chip on entry');
+    p.snap(['critic', 'recorder', 'narrator'], false);
+    assert.deepEqual(p.chips, ['narrator'], 'a share made while the student is here');
+
+    // A cached record the server confirms unchanged: the next share is news.
+    const q = recordPage();
+    q.snap(['critic'], true);
+    q.snap(['critic'], false);
+    q.snap(['critic', 'narrator'], false);
+    assert.deepEqual(q.chips, ['narrator']);
+
+    // No cache: the first answer is the server's.
+    const r = recordPage();
+    r.snap(['critic', 'recorder'], false);
+    assert.deepEqual(r.chips, []);
+    r.snap(['critic', 'recorder', 'narrator'], false);
+    assert.deepEqual(r.chips, ['narrator']);
+});
+
 test('the chip takes no taps, sits under every dialog, and the guide docks off the picture in both views', () => {
     const css = lift(SV, '.sv-share-chip {', '}');
     assert.match(css, /position: absolute;/);
     assert.match(css, /pointer-events: none;/, 'a tap goes through it');
     const z = Number(/z-index: (\d+);/.exec(css)[1]);
     assert.ok(z < 300, 'under the dialogue panel (300) and the Decision dialog (400)');
-    assert.match(SV, /#inspection-findings \{ position: relative; \}/, 'placed in the findings panel');
+    assert.match(SV, /\.ar-head-mid \{ position: relative;/, 'placed over the station\'s name');
+    assert.match(SV, /<div class="ar-head-mid" id="ar-head-mid">/);
     const arm = SV.slice(SV.indexOf('function armGuide(loc) {'), SV.indexOf('// ── NPC Dialogue ──'));
-    assert.match(arm, /if \(dock\) return \{ el: dock, dock: true, open: !Findings\.busy\(\) \};/,
+    assert.match(arm, /if \(dock\) return \{ el: dock, dock: true, open: false \};/,
         'the dock in the screen view too, not only with the camera on');
     assert.match(arm, /onShare: function \(detail\) \{ return showShareChip\(detail, roles\); \}/);
     assert.match(SV, /\.cam-guide-dock \{ display: block;/, 'the slot shows in the screen view');

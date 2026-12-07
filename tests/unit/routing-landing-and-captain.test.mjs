@@ -7,8 +7,9 @@
  * introduced _mayRunScenario() precisely because `teamVerified` alone excludes
  * guests by definition — _isGuestSolo() IS `!teamId && !teamVerified &&
  * isGuestMode()`, so a guest can never satisfy a teamVerified gate. The
- * scene-viewer "Scenario" exit routes through that helper now. Pinned rather
- * than re-fixed.
+ * view=scenarios branch (the scene viewer's "Scenario" exit, until
+ * 7 Dec 2026, and the progress page's "Pick a scenario" links) routes through
+ * that helper now. Pinned rather than re-fixed.
  *
  * ── "Pick a scenario →" landed on Team Setup ─────────────────────────
  *
@@ -72,7 +73,7 @@ test('the guest predicate is why teamVerified alone was wrong', () => {
     assert.match(APP.slice(at, at + 300), /!this\.teamId && !this\.teamVerified/);
 });
 
-test('the AR "Scenario" exit routes through the guest-aware gate', () => {
+test('the view=scenarios branch routes through the guest-aware gate', () => {
     // The guest-solo fix. If it regresses, that defect becomes live again.
     const at = APP.indexOf("if (this._pendingView === 'scenarios') {");
     assert.notEqual(at, -1, 'the view=scenarios branch is gone');
@@ -88,10 +89,12 @@ test('and the helper admits guests', () => {
     assert.match(APP.slice(at, at + 160), /this\.teamVerified \|\| this\._isGuestSolo\(\)/);
 });
 
-test('the viewer still sends the parameter that branch reads', () => {
-    // Two files, one contract.
-    assert.match(VIEWER, /p\.set\('view', 'scenarios'\)/);
+test('the progress page still sends the parameter that branch reads, and the AR view no longer does', () => {
+    // Two files, one contract. The AR view's bar had a "Scenario" exit
+    // that sent it too, until 7 Dec 2026: ← Back leads to the station page.
+    assert.match(PROGRESS, /href="index\.html\?view=scenarios"/);
     assert.match(APP, /params\.get\('view'\) === 'scenarios'/);
+    assert.doesNotMatch(VIEWER, /'view', 'scenarios'/);
 });
 
 // ---------------------------------------------------------------------------

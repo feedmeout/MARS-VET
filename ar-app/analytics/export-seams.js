@@ -366,6 +366,35 @@
         notFolded: 'No correction is applied: the view is the student\'s choice, not an error. Split or ' +
             'control AR rows on the view (data.view) as the analysis needs; paper rows are untouched.'
     }, {
+        id: 'AR-VIEW-TIDY',
+        metric: 'how an AR student moves between stations and meets the guide character\'s lines (guide_line, ' +
+            'guide_line_opened, hotspot_location_start against station_content_delivered)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (owner\'s decision) the AR view was tidied. It has no Next or Previous ' +
+            'button: a student goes back to the station page to move to another station, so the station page ' +
+            'and its role card come before every scene. Before it, Next inside the AR view opened the next ' +
+            'station\'s scene and skipped its role card. The guide character\'s lines in the AR view arrive ' +
+            'folded to one line and open only on a tap; before, a line arrived open in full whenever no clue ' +
+            'card was open. A teammate\'s share shows a notice in the AR view only when it arrives while the ' +
+            'student is there; the shares already made, which the station page shows, no longer announce ' +
+            'themselves on entry. Nothing else in the research record changed.',
+        fixCommittedUtc: '2026-12-07',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the ' +
+            'merge, so there is no single cutoff. A session with a guide_line_opened row is after it.',
+        detection: 'guide_line_opened (data.trigger, data.opening, data.seconds_after_shown) marks each tap that ' +
+            'opens a line; guide_line still marks each line shown (data.delivery "dock" in the AR view), so after ' +
+            'the change it counts lines offered, not lines read. A station change inside the AR view shows as a ' +
+            'hotspot_location_start for a new station with no station_content_delivered for that station before ' +
+            'it in the session; after the change such rows come only from a direct link to a station\'s scene.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the interface, not an error. Compare guide-line ' +
+            'exposure across the date with guide_line_opened, not guide_line alone; paper rows are untouched.'
+    }, {
         id: 'LIVELY-WEEK0',
         metric: 'what an AR student sees at the training scenario\'s stations (ar_overlay_* and the time spent there)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
