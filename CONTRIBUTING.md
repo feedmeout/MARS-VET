@@ -3,8 +3,7 @@
 This file is for anyone who changes the repository: the maintainer, a
 university team or a contractor. The app is in use in a live study with minors,
 so some rules are stricter than usual. Set-up steps are in
-[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md). Known debt is in
-[docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
+[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 
 ## Working rules while a study is live
 
@@ -87,9 +86,7 @@ waited more than 14 days for review and fails the run if so. It can also be
 run by hand, with a dry-run option. Marked data still exists during the
 window, so exports and dashboards must skip documents marked for erasure.
 `functions/index.js` holds an equivalent Cloud Function that is not deployed.
-If you change the erasure logic, change both and test both. Known gaps are
-listed under "Erasure and retention" in
-[docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
+If you change the erasure logic, change both and test both.
 
 ## Pull request checklist
 
@@ -108,6 +105,5 @@ listed under "Erasure and retention" in
 ## Other conventions
 
 The engineering conventions and the product decisions that are not to be
-reversed are in [docs/OPERATIONS.md](docs/OPERATIONS.md). The security model is
-in [docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md). To report a
+reversed are in [docs/OPERATIONS.md](docs/OPERATIONS.md). To report a
 vulnerability, follow [SECURITY.md](SECURITY.md).

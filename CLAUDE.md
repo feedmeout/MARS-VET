@@ -23,3 +23,10 @@ Rules for every Claude session in this repository.
   made from this repository's main and commit them fresh.
 - Commit no personal data, such as real names or e-mail addresses of students,
   teachers or participants, and no research exports.
+- Keep the README to the description, the links to the Student App, the
+  Teacher Hub and the Demo, and the licence. Add no other links to it.
+- The internal docs (known limitations, the security model, the research
+  archive, project management, the evaluation walkthrough, the PX study folder
+  and the demo review) are kept outside this repository, with the owner. Add no
+  research, study, review or internal planning documents here, and refer to
+  them in code by a plain description, never by a file path.

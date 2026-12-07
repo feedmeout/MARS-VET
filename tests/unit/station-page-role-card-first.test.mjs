@@ -1,7 +1,7 @@
 /**
  * The station page: the student's own role card first, the training guide
  * once, the shared brief folded on a phone, and the AR View's share line in
- * the scenario guide's name (decisions 11, 16 and 27 of review/REPORT.md).
+ * the scenario guide's name (decisions 11, 16 and 27 of the demo review).
  *
  * What was wrong, as the user test of 2 Dec 2026 met it (marsvet-usertest/
  * FINDINGS.md B3; p3, a student on a phone in English, p4 in Greek, p6 a UX

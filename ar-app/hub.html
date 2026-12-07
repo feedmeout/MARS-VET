@@ -41,7 +41,7 @@
          changes no ordering and does nothing on a healthy load beyond clearing
          its own timer. See js/boot-watchdog.js. -->
     <script src="js/boot-watchdog.js"></script>
-    <!-- QRCode library — self-hosted, same-origin (no CDN fallback; see docs/SECURITY_MODEL.md) -->
+    <!-- QRCode library — self-hosted, same-origin (no CDN fallback) -->
     <script src="vendor/qrcode.min.js"></script>
     <!-- Firebase SDK for auth check -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
@@ -3490,7 +3490,7 @@
 
         /* Logged-in students (Teams tab). On a phone the team menu stays beside
            the name at up to about half the row, so a row is about 60 px
-           (review/REPORT.md, decision 27; it was about 95 px with the menu on
+           (the demo review, decision 27; it was about 95 px with the menu on
            a line of its own); the tick box gets a finger-sized target; a
            disabled action looks disabled. */
         #mc-student-roster-container .mcsr-tickwrap { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -6px 0 -6px -6px; cursor: pointer; }
@@ -5283,7 +5283,7 @@ Remember to:
                      .materials-section with no sub-tab it could never gain
                      .active, so the only link to paper-survey.html was
                      permanently display:none. Research mode only
-                     (decision 9, review/REPORT.md): it is study data
+                     (decision 9, the demo review): it is study data
                      collection for the Paper arms. -->
                 <div class="mv-research-only" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border, #D0D7DE);">
                     <span class="materials-label" data-i18n="hub.pm.survey.label">Paper micro-survey — the 3 data-collection questions after each station. Open on one device and pass it around the team.</span>
@@ -5344,7 +5344,7 @@ Remember to:
         </div>
     </div>
 
-    <!-- Data Collection Tab: research mode only (decision 9, review/REPORT.md). -->
+    <!-- Data Collection Tab: research mode only (decision 9, the demo review). -->
     <div id="data" class="ah-subtab-content mv-research-only" style="display: none;">
         <div class="section-card">
             <h2><span class="micon micon-microscope" aria-hidden="true"></span> <span data-i18n="hub.an.data.title">Learning Analytics</span></h2>
@@ -5881,7 +5881,7 @@ Remember to:
              the owner chose: studies recorded outside the platform
              (read-only, researchArchive) and studies run on MARS-VET itself.
              Shown to the designated admin only; js/research-archive.js
-             renders #ra-body and un-hides the card (docs/RESEARCH_ARCHIVE.md). -->
+             renders #ra-body and un-hides the card. -->
         <div class="section-card" id="ra-card" hidden>
             <h2><span class="micon micon-book-open-text" aria-hidden="true"></span> <span data-i18n="hub.ra.title">Research programme</span></h2>
             <div id="ra-body"></div>
@@ -7539,7 +7539,7 @@ Remember to:
 
             if (typeof SCENARIOS_DATA !== 'undefined') {
                 // Grouped and named the way the Session tab's list names them
-                // (review/REPORT.md, decision 24): "Training · Title", then each
+                // (the demo review, decision 24): "Training · Title", then each
                 // subject's weeks as "Week 4 · Title" under the subject's name,
                 // then the Library as "Subject · Title". It read "Tourism &
                 // Hospitality - Week 4: Title", one flat list, with Week 0 under
@@ -7621,7 +7621,7 @@ Remember to:
         });
 
         // The three print buttons show only once a scenario is chosen
-        // (review/REPORT.md, decision 30). Run on every change of the
+        // (the demo review, decision 30). Run on every change of the
         // scenario select and after the list is rebuilt.
         function pmSyncPrintButtons() {
             const select = document.getElementById('cards-scenario-select');
@@ -9082,7 +9082,7 @@ Remember to:
         // The class detail view is a tab strip (Teams · Session · Grading ·
         // Settings) with no separate "overview". A class opens on Teams, or on
         // Session while its lesson runs (mcDefaultTabFor); Settings comes last
-        // (review/REPORT.md follow-up, user test of 2 Dec 2026: a class that
+        // (the demo review's follow-up, user test of 2 Dec 2026: a class that
         // opened on its settings form, research and scoring jargon first,
         // was the first thing every tester met).
         let mcActiveSubtab = 'teams';
@@ -11588,7 +11588,7 @@ Remember to:
         }
 
         // A team size in plain words: "Pair", "Team of 3", "Team of 4"
-        // (review/REPORT.md, decision 5; display only, every class).
+        // (the demo review, decision 5; display only, every class).
         function mcTeamSizeLabel(n) {
             const v = parseInt(n, 10);
             if (v === 2) return hubT('hub.team.size.2', 'Pair');
@@ -13613,7 +13613,7 @@ Remember to:
         window.mcSetResearchMode = mcSetResearchMode;
 
         // Research mode on by itself for a teacher with a class in a research
-        // arm (decision 8, review/REPORT.md): the study controls show from
+        // arm (decision 8, the demo review): the study controls show from
         // the first page load on any browser, without the switch. Display
         // only. Called when the class pins arrive (sign-in hydration and the
         // live listener); the stored key then paints the next load at once.
@@ -15429,7 +15429,7 @@ Remember to:
         const MC_GRADING_REUSE_MS = 10 * 60 * 1000;
 
         // "Submitted by" in a class without a research arm names the student,
-        // for their own teacher (review/REPORT.md, decision 15): it read the
+        // for their own teacher (the demo review, decision 15): it read the
         // pseudonym ("Submitted by: S903"), a code the teacher could match to
         // nobody. A study class keeps the pseudonym, because the grading may
         // be part of the study: a class pinned to an arm, or a team carrying
@@ -18462,8 +18462,8 @@ Remember to:
 
         // The teacher evaluation's accounts. The study ran on a test server of
         // its own, not on the platform's project, so /teachers never held
-        // them: one account per teacher, eighteen in all (the study's record,
-        // docs/RESEARCH_ARCHIVE.md). Listed for the designated admin only, as
+        // them: one account per teacher, eighteen in all (the study's record
+        // in the research archive). Listed for the designated admin only, as
         // the research records are, as "Teacher 01" to "Teacher 18" with no
         // address: every participant's identity stays protected. No other
         // detail: every account had the same sample class, so a line about

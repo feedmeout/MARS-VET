@@ -16,8 +16,7 @@ Read the warning under "Running the app locally" before you open any page.
 | git | any recent | `scripts/bump-version.mjs` reads the current commit |
 
 `npm run test:rules` uses the `firebase-tools` copy that `npm ci` installs in
-`tests/node_modules`. That copy is older than the one used for deploys. See
-[KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+`tests/node_modules`. That copy is older than the one used for deploys.
 
 On Windows, set `core.autocrlf` to `false` or `input` before you clone. With
 `autocrlf=true`, some unit tests fail because of CRLF line endings and path
@@ -72,8 +71,7 @@ There are two safe ways to run them.
    from `127.0.0.1` or `localhost`, and the pages then use the project
    `demo-ar-vet-px`. Set `window.MARSVET_USE_EMULATOR` before
    `firebase-config.js` runs, or set `sessionStorage['px-emulator']`. The
-   emulator rig is described in [px/PX_RUNBOOK.md](px/PX_RUNBOOK.md) and
-   [OPERATIONS.md](OPERATIONS.md).
+   emulator rig is described in [OPERATIONS.md](OPERATIONS.md).
 
 If neither applies, assume the page talks to the live project.
 

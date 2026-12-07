@@ -70,12 +70,10 @@ holds itself to.
 
 - [`OPERATIONS.md`](OPERATIONS.md) — how to run, test and change the app without breaking the classroom; the engineering conventions and the deliberate product decisions
 - [`DEPLOY.md`](DEPLOY.md) — deployment, database resets, account administration
-- [`SECURITY_MODEL.md`](SECURITY_MODEL.md) — the security posture, in prose
 - [`APPCHECK.md`](APPCHECK.md) — App Check setup and its current parked state
 - [`AR_SCENE_PLAYBOOK.md`](AR_SCENE_PLAYBOOK.md) — authoring AR scenes
 - [`GETTING_STARTED.md`](GETTING_STARTED.md) — install, run the test suites and run the app locally without touching the live project
 - [`../CONTRIBUTING.md`](../CONTRIBUTING.md) — maintainer handover: working rules while a study is live, test strategy, erasure pipeline and pull request checklist
-- [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) — known debt, grouped by area, with the fix and when it can be done
 
 ## Keeping the document accurate
 

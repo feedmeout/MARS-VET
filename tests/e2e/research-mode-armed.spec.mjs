@@ -1,6 +1,6 @@
 /**
  * Research mode turns on by itself for a teacher with a class in a research
- * arm (review/REPORT.md, decision 8), in a real browser.
+ * arm (the demo review, decision 8), in a real browser.
  *
  * The hub's sign-in hydration can write the class pins before the rest of
  * hub.html has run. With the fake backend the pins arrived 32 ms in, the pins

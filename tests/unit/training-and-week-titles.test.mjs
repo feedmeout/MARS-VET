@@ -1,6 +1,6 @@
 /**
  * Week 0 is "Training" on every ordinary screen, and Print Materials names a
- * scenario "Week 4 · Title" as the Session tab does (review/REPORT.md,
+ * scenario "Week 4 · Title" as the Session tab does (the demo review,
  * decisions 15 and 24).
  *
  * What was wrong: the training scenario was "Week 0" in the class badge

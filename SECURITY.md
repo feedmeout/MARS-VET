@@ -12,7 +12,3 @@ details become public.
 
 The deployed app (https://ar-vet.web.app), the Firestore and Storage rules in
 the repository, and the operational scripts under `scripts/`.
-
-The architecture — trust boundaries, authorization model, data pipeline, and
-supply-chain policy — is documented in
-[`docs/SECURITY_MODEL.md`](docs/SECURITY_MODEL.md).

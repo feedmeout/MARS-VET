@@ -1,4 +1,0 @@
-desktop station-week0-narrator: page height 3849px
-desktop station-week1-narrator: page height 1947px
-phone station-week0-narrator: page height 5116px
-phone station-week1-narrator: page height 2540px

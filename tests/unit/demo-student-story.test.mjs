@@ -1,6 +1,6 @@
 /**
  * The open demo's student view tells one story (decisions 17 and 20 of
- * review/REPORT.md, and the user test of 2 Dec 2026).
+ * the demo review, and the user test of 2 Dec 2026).
  *
  * What was wrong, as the testers met it on the live build (p1 a partner on a
  * laptop, p3 and p4 students on phones in English and Greek, p6 a UX expert;

@@ -170,8 +170,8 @@ See its file header for the targeted flags (`--only=<collection>`,
 **The scorched-earth option is `scripts/wipe-firebase.mjs`** — it can wipe
 *every* Firestore collection (including the preserved ones above) and delete
 *every* Auth user. Use it only when that is genuinely what you want. Both scripts
-keep the research archive (`researchArchive`, and its stage layout `researchStages`,
-[RESEARCH_ARCHIVE.md](RESEARCH_ARCHIVE.md)): `wipe-firestore.mjs` never deletes it,
+keep the research archive (`researchArchive`, and its stage layout `researchStages`):
+`wipe-firestore.mjs` never deletes it,
 and `wipe-firebase.mjs` deletes it only when you add `--include-archive`:
 
 ```bash

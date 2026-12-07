@@ -1,5 +1,5 @@
 /**
- * "Take all off" for the teams of a deleted class (review/REPORT.md,
+ * "Take all off" for the teams of a deleted class (the demo review,
  * decision 14).
  *
  * What was wrong: deleting a class keeps its teams and their students, by

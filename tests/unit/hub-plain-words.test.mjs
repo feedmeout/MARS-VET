@@ -1,6 +1,6 @@
 /**
  * Plain words on the teacher hub's ordinary screens; research terms stay
- * behind Research mode (review/REPORT.md, decisions 15 and 24, and the user
+ * behind Research mode (the demo review, decisions 15 and 24, and the user
  * test of 2 Dec 2026, B6).
  *
  * What was wrong: a Greek vocational teacher met "CEFR level", "Deliberation

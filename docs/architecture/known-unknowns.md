@@ -98,8 +98,7 @@ Confirmed defects left as they are while the live study and the PX usability
 study run on the current build (after 15 Nov). Each entry gives where it is and
 the agreed fix.
 
-None open: every entry listed here was fixed before the pilot (October 2026),
-with the PX task glitches noted in `docs/px/PX_TASK_MAP.md`.
+None open: every entry listed here was fixed before the pilot (October 2026).
 
 ---
 

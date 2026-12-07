@@ -444,7 +444,7 @@
     function teamBrief(app, location) {
         var lang = langOf(app);
         var order = window.MARSVET_BriefModel.order(location);
-        // Decision 11 of review/REPORT.md: in the demo and in a class without
+        // Decision 11 of the demo review: in the demo and in a class without
         // a research arm each piece is worded for the whole team ("The torn
         // piece … reads:", no "Share this with your team."); the study's
         // shared arm keeps the words it had.

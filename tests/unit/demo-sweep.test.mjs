@@ -1,6 +1,6 @@
 /**
  * Item 7 of the demo fix: the sweep of every teacher and student screen
- * (review/SWEEP.md, review/STUDENT-PATH.md). Each test pins one fix:
+ * (the demo sweep, the student-path review). Each test pins one fix:
  *
  *   - the hub's main menu on a phone: compact, wrapping, and not pinned
  *     over the page (its phone rule had lost to the later .tab-btn rule);
@@ -183,7 +183,7 @@ test('the writing task tells the visitor, at the top, that the teammates are sim
 
 test('after a report the next station starts with its own sharing state, in the demo and in every class', () => {
     // Rewritten on purpose: the demo-only guard is gone (owner's decision 1,
-    // review/REPORT.md); tests/unit/continue-moves-station.test.mjs runs it.
+    // the demo review); tests/unit/continue-moves-station.test.mjs runs it.
     const at = APP.indexOf('    _advanceNarrativeToStation() {');
     assert.notEqual(at, -1);
     const fn = APP.slice(at, APP.indexOf('\n    }\n', at) + 6);

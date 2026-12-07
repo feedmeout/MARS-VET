@@ -1,5 +1,5 @@
 /**
- * The teacher hub's decided display fixes (review/REPORT.md, decisions 5, 14,
+ * The teacher hub's decided display fixes (the demo review, decisions 5, 14,
  * 27 and 30), in the open demo, at the widths the user test of 2 Dec 2026
  * used (a 1366 px laptop and a 390 px phone):
  *

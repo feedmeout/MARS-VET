@@ -1187,7 +1187,7 @@ const Dashboard = {
             };
 
             // At the time the team's session started (decision 34,
-            // review/REPORT.md), not when this page first saw it: on load
+            // the demo review), not when this page first saw it: on load
             // every team "joined" at once and sat on top of the feed.
             const startedMs = this._activityMs(sessionData.startTime)
                 || this._activityMs(this.classSession && this.classSession.startTime);
@@ -4447,7 +4447,7 @@ const Dashboard = {
      * cannot be read is skipped instead of stopping every later repaint.
      * An event stamped more than a minute after it arrived (a device clock
      * running fast) takes its arrival time, so it cannot sit on top of the
-     * feed (decision 33, review/REPORT.md).
+     * feed (decision 33, the demo review).
      */
     renderActivityFeed() {
         const feed = document.getElementById('activity-feed');
@@ -4582,7 +4582,7 @@ const Dashboard = {
 
         const et = event.eventType || event.type || 'event';
         const data = event.data || {};
-        // The team's name (decision 32, review/REPORT.md): the students' LA
+        // The team's name (decision 32, the demo review): the students' LA
         // events carry their session id, which the sessions listener maps to
         // the team (updateGroup, _sessionTeam), not the team's name.
         const sessionTeam = (event.sessionId && Dashboard._sessionTeam && Dashboard._sessionTeam[event.sessionId]) || null;
