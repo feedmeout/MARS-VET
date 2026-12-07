@@ -67,7 +67,9 @@ test.describe('on a phone', () => {
         // The bar: at the foot of the screen wherever the form is scrolled to.
         const bar = page.locator('#writing-actions');
         await expect(page.locator('#writing-fill-count')).toHaveText('0 of 10 blanks filled');
-        await expect(bar).toContainText('Report time');
+        // No report clock in it (owner's test of 7 Dec 2026, second round).
+        await expect(bar).not.toContainText('Report time');
+        await expect(page.locator('#writing-screen .writing-task-timer')).toHaveCount(0);
         const fields = page.locator('#structured-response input.template-field');
         await fields.nth(6).scrollIntoViewIfNeeded();
         await fields.nth(6).fill('Pixel loaded the report');
@@ -85,20 +87,23 @@ test.describe('on a phone', () => {
     // the DEMO bar is at the top of the page, in its flow, and "Need help?"
     // sits in the page at the end of the form's column, above the room kept
     // for the Submit bar (tests/unit/help-button-in-page.test.mjs).
-    test('in Greek the clock stays whole beside or above the button; the DEMO bar and "Need help?" stay off the bar and the Undo strip', async ({ page }) => {
-        // Greek from the station on, as a Greek class plays it.
+    test('in Greek the count stays whole beside or above the button; the DEMO bar and "Need help?" stay off the bar and the Undo strip', async ({ page }) => {
+        // Greek from the station on, as a Greek class plays it. The bar
+        // holds the count and the button: no report clock since the owner's
+        // test of 7 Dec 2026 (second round).
         await openWriting(page, 'navigator', 'el');
-        await expect(page.locator('#writing-status .writing-timer-label')).toHaveText('Χρόνος αναφοράς');
+        await expect(page.locator('#writing-status .writing-timer-label')).toHaveCount(0);
+        await expect(page.locator('#writing-fill-count')).toContainText('10');
         await expect(page.locator('#submit-btn')).toContainText('Στείλε την αναφορά');
         const rect = (sel) => page.locator(sel).evaluate((el) => {
             const r = el.getBoundingClientRect();
             return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, position: getComputedStyle(el).position };
         });
         const apart = (a, b) => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
-        const clock = await rect('#writing-status .writing-task-timer');
+        const count = await rect('#writing-fill-count');
         const btn = await rect('#submit-btn');
-        expect(clock.right <= btn.left || clock.bottom <= btn.top, 'the button does not cover the clock').toBe(true);
-        expect(clock.right).toBeLessThanOrEqual(390);
+        expect(count.right <= btn.left || count.bottom <= btn.top, 'the button does not cover the count').toBe(true);
+        expect(count.right).toBeLessThanOrEqual(390);
         const ribbon = await rect('#marsvet-demo-ribbon');
         expect(ribbon.position, 'the DEMO bar is in the page').not.toBe('fixed');
         expect(ribbon.bottom).toBeLessThanOrEqual((await rect('#writing-actions')).top);
@@ -181,22 +186,19 @@ test('empty blanks are asked about, the review names no role, and the result say
     await expect(result.locator('.integration-score-how')).toContainText('mixes the checked answers (most of it)');
 });
 
-test('«Γράψε στα αγγλικά» over the English form in Greek, the lesson clock labelled, one clock for the report', async ({ page }) => {
+test('«Γράψε στα αγγλικά» over the English form in Greek, the lesson clock labelled and the one clock in sight', async ({ page }) => {
     await openWriting(page);
     const note = page.locator('#writing-lang-note');
     await expect(note).toBeHidden();
     await expect(page.locator('#writing-screen .session-timer-label')).toHaveText('Lesson');
-    await expect(page.locator('#writing-status .writing-timer-label')).toHaveText('Report time');
-    await expect(page.locator('#writing-screen .writing-task-timer')).toHaveCount(1);
-    // One clock in sight (R8): the lesson clock steps aside until its last
-    // five minutes.
-    await expect(page.locator('#writing-screen #session-timer-container')).toBeHidden();
-    await expect(page.locator('#writing-status .writing-task-timer')).toBeVisible();
+    // One clock in sight (R8), the lesson's: the report has no clock of its
+    // own since the owner's test of 7 Dec 2026 (second round).
+    await expect(page.locator('#writing-screen .writing-task-timer')).toHaveCount(0);
+    await expect(page.locator('#writing-screen #session-timer-container')).toBeVisible();
     await page.locator('#language-toggle-btn .mv-lang-opt[data-lang="el"]').click();
     await expect(note).toBeVisible();
     await expect(note).toHaveText('Γράψε στα αγγλικά');
     await expect(page.locator('#writing-screen .session-timer-label')).toHaveText('Μάθημα');
-    await expect(page.locator('#writing-status .writing-timer-label')).toHaveText('Χρόνος αναφοράς');
     // The switch ignores a second tap within 200 ms of the first (app.js toggleLanguage).
     await page.waitForTimeout(300);
     await page.locator('#language-toggle-btn .mv-lang-opt[data-lang="en"]').click();

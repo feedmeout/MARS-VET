@@ -585,6 +585,11 @@ class DecisionSystem {
      * only escape was tapping Decide in the bottom bar again, which nothing
      * tells the student to do.
      *
+     * The pulsing button is gone (owner's test of 7 Dec 2026, second round:
+     * a second way to the same decision). The Decide button is the way back
+     * now, and scene-viewer.html's triggerDecisionPoint calls this for a
+     * decision that was left open, so it too reopens through the re-arm.
+     *
      * The clock RESUMES rather than restarts — a team does not earn a fresh
      * thirty seconds by opening a panel — and the re-arm is gated on the hold
      * still being up, so an already-timed-out decision is not armed into a
@@ -619,8 +624,8 @@ class DecisionSystem {
             // fresh 30 seconds for having opened a panel. Gated on the hold
             // still being up, so an already-timed-out decision is not re-armed
             // into a second `decision-timeout`.
-            // R20 — one implementation, so the pulsing reminder in
-            // scene-viewer.html cannot skip it. See reopen().
+            // R20 — one implementation, so no way back into a decision can
+            // skip it (the Decide button calls reopen() directly). See reopen().
             this.reopen();
             return;
         }
@@ -728,6 +733,13 @@ class DecisionSystem {
     renderOptions(options) {
         if (!this.optionsElement) return;
 
+        // A confirm step open under the old options goes with them: the
+        // option it points at is about to be redrawn (a language switch, the
+        // Recorder's seat changing hands), and the step would stay under a
+        // list with every option hidden.
+        if (this._dismissActiveConfirm) {
+            try { this._dismissActiveConfirm({ keepFocus: true }); } catch (e) { /* the redraw goes on */ }
+        }
         this.optionsElement.innerHTML = '';
         // The suggestion summary belongs to the previous render — the live
         // subscription re-adds it as teammate suggestions arrive.
@@ -793,12 +805,13 @@ class DecisionSystem {
             return;
         }
 
-        // Styled in-app confirmation (replaces the native confirm() dialog,
-        // which broke the immersive design — it showed the raw "ar-vet.web.app
-        // says…" browser chrome). Resolves true on confirm, false on "choose
-        // again". Localised EN/EL inside _styledConfirm.
+        // The confirm step, in the Decide page under the chosen option
+        // (replaces the native confirm() dialog, which broke the immersive
+        // design — it showed the raw "ar-vet.web.app says…" browser chrome).
+        // Resolves true on confirm, false on "choose again". Localised EN/EL
+        // inside _styledConfirm.
         const answerText = this.getText(option.text);
-        const confirmChoice = await this._styledConfirm(answerText);
+        const confirmChoice = await this._styledConfirm(answerText, buttonElement);
         if (!confirmChoice) {
             return;
         }
@@ -978,70 +991,89 @@ class DecisionSystem {
     }
 
     /**
-     * Styled in-app confirmation, replacing the native confirm() that rendered
-     * the browser's "<site> says…" chrome and broke the immersive design.
-     * Returns a Promise<boolean> — true = confirm, false = choose again.
+     * The sender's confirm, a step in the Decide page itself (owner's test of
+     * 7 Dec 2026, second round: one layer at a time). It was a card over a
+     * dimmed screen, over the Decide card, and it showed the chosen answer a
+     * second time in a box of its own. Now the other options step aside, the
+     * chosen one stays where it was, and the question and its two buttons
+     * come under it; "Choose again" brings the options back. Before the card
+     * it was the native confirm(), which showed the browser's "<site> says…"
+     * chrome. Returns a Promise<boolean>: true = confirm, false = choose again.
+     *
+     * @param {string} answerText the chosen answer, said in the step only
+     *   where there is no option list to point at
+     * @param {Element} [chosen] the option button that was tapped
      */
-    _styledConfirm(answerText) {
+    _styledConfirm(answerText, chosen) {
         return new Promise((resolve) => {
             const el = this.language === 'el';
             this._injectConfirmStyles();
-            // Any previous dialog is stale (defensive — one confirm at a time).
+            // Any previous step is stale (defensive — one confirm at a time).
             if (this._dismissActiveConfirm) this._dismissActiveConfirm();
-            // R11 — the option button that opened the confirm. Focus goes back to it
+            const list = this.optionsElement;
+            const inList = !!(chosen && list && list.parentNode && chosen.parentNode === list);
+            // R11 — the option that opened the confirm. Focus goes back to it
             // on "Choose again", so the student resumes where they were.
-            const opener = document.activeElement;
-            const overlay = document.createElement('div');
-            overlay.className = 'decision-confirm-overlay';
-            // R11 — an id, because MarsArDialogs' stack is keyed on one. The confirm
-            // card is appended to <body>, so it is a SIBLING of the decision
-            // modal, not a child: the AR dialog manager's capture-phase
-            // keydown owned Tab and Escape and applied the MODAL's trap to
-            // them. Tab pulled the student out of the confirm and back into
-            // the modal it covers; Escape closed that modal instead of the confirm
-            // card. Registering it below puts it on top, where it belongs.
-            overlay.id = 'decision-confirm';
-            overlay.innerHTML = `
-                <div class="decision-confirm-card" role="dialog" aria-modal="true" aria-labelledby="dc-head">
-                    <div class="decision-confirm-head" id="dc-head">${el ? 'Επιβεβαίωση επιλογής' : 'Confirm your answer'}</div>
-                    <div class="decision-confirm-body">
-                        <p class="decision-confirm-q">${el ? 'Θέλεις να διαλέξεις αυτή την απάντηση;' : 'Do you want to select the answer below?'}</p>
-                        <div class="decision-confirm-answer"></div>
-                        <div class="decision-confirm-actions">
-                            <button type="button" class="decision-confirm-cancel">${el ? 'Διάλεξε ξανά' : 'Choose again'}</button>
-                            <button type="button" class="decision-confirm-ok">${el ? 'Επιβεβαίωση' : 'Confirm'}</button>
-                        </div>
-                    </div>
+            // Passed in: a tap does not focus a button in Safari.
+            const opener = chosen || document.activeElement;
+            const step = document.createElement('div');
+            step.className = 'decision-confirm';
+            // R11 — an id, because MarsArDialogs' stack is keyed on one: the
+            // step is pushed on top of the Decide page, so Tab stays in it
+            // and Escape means "Choose again", not "close the page".
+            step.id = 'decision-confirm';
+            step.setAttribute('role', 'group');
+            step.setAttribute('aria-labelledby', 'dc-q');
+            step.innerHTML = `
+                <p class="decision-confirm-q" id="dc-q">${el ? 'Θέλεις να διαλέξεις αυτή την απάντηση;' : 'Do you want to select this answer?'}</p>
+                <div class="decision-confirm-answer" hidden></div>
+                <div class="decision-confirm-actions">
+                    <button type="button" class="decision-confirm-cancel">${el ? 'Διάλεξε ξανά' : 'Choose again'}</button>
+                    <button type="button" class="decision-confirm-ok">${el ? 'Επιβεβαίωση' : 'Confirm'}</button>
                 </div>`;
-            // textContent (not innerHTML) for the answer — never inject markup.
-            overlay.querySelector('.decision-confirm-answer').textContent = answerText;
-            const done = (val) => {
+            if (!inList) {
+                // No option list to point at: the step says the answer.
+                // textContent (not innerHTML) — never inject markup.
+                const said = step.querySelector('.decision-confirm-answer');
+                said.textContent = answerText;
+                said.hidden = false;
+            }
+            const done = (val, keepFocus) => {
                 if (this._dismissActiveConfirm === dismiss) this._dismissActiveConfirm = null;
                 const dialogs = window.MarsArDialogs;
-                if (dialogs && dialogs.popTransient) dialogs.popTransient(overlay);
-                try { overlay.remove(); } catch (e) {}
-                if (opener && opener.isConnected && typeof opener.focus === 'function') {
+                if (dialogs && dialogs.popTransient) dialogs.popTransient(step);
+                try { step.remove(); } catch (e) {}
+                if (list && list.classList) list.classList.remove('is-confirming');
+                if (chosen && chosen.classList) chosen.classList.remove('is-chosen');
+                if (!keepFocus && opener && opener.isConnected && typeof opener.focus === 'function') {
                     try { opener.focus(); } catch (e) { /* best effort */ }
                 }
                 resolve(val);
             };
-            // Exposed so _applyRemoteAnswer can cancel an open dialog when the
-            // official team answer lands mid-confirmation (see selectOption).
-            const dismiss = () => done(false);
+            // Exposed so _applyRemoteAnswer can cancel an open step when the
+            // official team answer lands mid-confirmation (see selectOption),
+            // and renderOptions when the options it points at are redrawn
+            // (keepFocus: the student is on the language switch, say).
+            const dismiss = (opts) => done(false, !!(opts && opts.keepFocus));
             this._dismissActiveConfirm = dismiss;
-            overlay.querySelector('.decision-confirm-ok').addEventListener('click', () => done(true));
-            overlay.querySelector('.decision-confirm-cancel').addEventListener('click', () => done(false));
-            // Tap the dim backdrop = choose again.
-            overlay.addEventListener('click', (e) => { if (e.target === overlay) done(false); });
-            document.body.appendChild(overlay);
+            step.querySelector('.decision-confirm-ok').addEventListener('click', () => done(true));
+            step.querySelector('.decision-confirm-cancel').addEventListener('click', () => done(false));
+            if (inList) {
+                list.classList.add('is-confirming');
+                chosen.classList.add('is-chosen');
+                list.parentNode.insertBefore(step, list.nextSibling);
+            } else {
+                (this.container || document.body).appendChild(step);
+            }
             // Guarded: index.html loads decision-system.js with no #decision-container
             // and no MarsArDialogs at all.
             const dialogs = window.MarsArDialogs;
-            if (dialogs && dialogs.pushTransient) dialogs.pushTransient(overlay, dismiss);
-            // After the push, so today's initial focus is preserved —
+            if (dialogs && dialogs.pushTransient) dialogs.pushTransient(step, dismiss);
+            // After the push, so the step's first focus is Confirm —
             // focusInto would otherwise land on "Choose again".
-            const ok = overlay.querySelector('.decision-confirm-ok');
+            const ok = step.querySelector('.decision-confirm-ok');
             if (ok && ok.focus) ok.focus();
+            this._bringIntoView(step);
         });
     }
 
@@ -1050,15 +1082,15 @@ class DecisionSystem {
         const s = document.createElement('style');
         s.id = 'decision-confirm-styles';
         s.textContent = `
-            .decision-confirm-overlay{position:fixed;inset:0;background:rgba(8,12,20,.6);z-index:100001;display:flex;align-items:center;justify-content:center;padding:20px;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);font-family:'Commissioner',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
-            .decision-confirm-card{background:#fff;border-radius:14px;max-width:380px;width:100%;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.4);animation:dcfin .18s ease-out;}
-            @keyframes dcfin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
-            .decision-confirm-head{background:#0D5DC1;color:#fff;font-weight:700;font-size:1rem;padding:14px 18px;}
-            .decision-confirm-body{padding:18px;}
-            .decision-confirm-q{margin:0 0 10px;color:#3E4A57;font-size:.95rem;}
-            .decision-confirm-answer{background:#EEF2F6;border-left:4px solid #0D5DC1;border-radius:8px;padding:12px 14px;color:#121A24;font-weight:600;font-size:1rem;line-height:1.4;margin-bottom:18px;}
+            .decision-options.is-confirming .decision-option:not(.is-chosen){display:none;}
+            .decision-option.is-chosen{border-color:#0D5DC1;background:#E8F0FB;}
+            .decision-option.is-chosen .option-letter{background:#0D5DC1;}
+            .decision-confirm{margin:14px 0 0;}
+            .decision-confirm-q{margin:0 0 10px;color:#121A24;font-size:1rem;font-weight:600;line-height:1.4;}
+            .decision-confirm-answer{background:#EEF2F6;border-left:4px solid #0D5DC1;border-radius:8px;padding:12px 14px;color:#121A24;font-weight:600;font-size:1rem;line-height:1.4;margin-bottom:14px;}
+            .decision-confirm-answer[hidden]{display:none;}
             .decision-confirm-actions{display:flex;gap:10px;}
-            .decision-confirm-actions button{flex:1;padding:13px;border-radius:8px;font-size:.95rem;font-weight:700;cursor:pointer;}
+            .decision-confirm-actions button{flex:1;min-height:44px;padding:12px;border-radius:8px;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;}
             .decision-confirm-cancel{background:#fff;color:#3E4A57;border:1.5px solid #D0D7DE;}
             .decision-confirm-ok{background:#0D5DC1;color:#fff;border:none;}
             .decision-confirm-ok:active,.decision-confirm-cancel:active{transform:scale(.98);}
@@ -1114,24 +1146,33 @@ class DecisionSystem {
     }
 
     /**
-     * N2 (user test, round 2): the feedback opens below the card's own scroll
-     * fold, so on a phone (and on a 1280x800 laptop) Continue sat under the
-     * card's bottom edge, a thin strip of it showing beside the tab bar.
-     * Scroll the card itself (it is the scroller: max-height 85vh, overflow
-     * auto), never the page, until Continue is in full view.
+     * N2 (user test, round 2): the feedback opens below the fold, so on a
+     * phone (and on a 1280x800 laptop) Continue sat under the bottom edge,
+     * a thin strip of it showing. The Decide page scrolls itself (it is the
+     * scroller: under the header to the bottom of the screen, overflow auto),
+     * never the body, until Continue is in full view.
      */
     _revealContinue() {
         if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
-        const card = document.getElementById('decision-container');
-        const btn = document.getElementById('decision-continue-btn');
-        if (!card || !btn || typeof btn.getBoundingClientRect !== 'function'
-            || typeof card.getBoundingClientRect !== 'function') return;
+        this._bringIntoView(document.getElementById('decision-continue-btn'));
+    }
+
+    /**
+     * Scroll the Decide page until `node` is in full view, 12 px clear of
+     * the bottom edge: Continue after the feedback, and the confirm step
+     * under the chosen option.
+     */
+    _bringIntoView(node) {
+        if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+        const page = document.getElementById('decision-container');
+        if (!page || !node || typeof node.getBoundingClientRect !== 'function'
+            || typeof page.getBoundingClientRect !== 'function') return;
         const go = () => {
-            const c = card.getBoundingClientRect();
-            const b = btn.getBoundingClientRect();
+            const c = page.getBoundingClientRect();
+            const b = node.getBoundingClientRect();
             if (!b.height) return;   // hidden: nothing to bring into view
             const below = b.bottom + 12 - c.bottom;
-            if (below > 0) card.scrollTop += below;
+            if (below > 0) page.scrollTop += below;
         };
         if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go);
         else go();
@@ -1165,10 +1206,11 @@ class DecisionSystem {
             ? Math.min(full, Math.ceil(n))
             : full;
 
-        if (this.timerElement) {
-            this.timerElement.style.display = 'inline-block';
-            this.updateTimerDisplay();
-        }
+        // No countdown on the card (owner's test of 7 Dec 2026, second round:
+        // "Discuss: 10s" read as ten seconds to decide). The window still
+        // runs, unseen: it is how long the sender's options wait for the
+        // team, and the analytics measure against it.
+        this.updateTimerDisplay();
 
         this.discussionTimer = setInterval(() => {
             this.discussionTime--;
@@ -1187,36 +1229,25 @@ class DecisionSystem {
         }
     }
 
+    /**
+     * The countdown is not shown (owner's test of 7 Dec 2026, second round):
+     * a clock on the card read as a deadline, and there is none, only the
+     * window the sender's options wait. The element stays in the page,
+     * hidden and empty, so nothing that looks it up breaks.
+     */
     updateTimerDisplay() {
         if (this.timerElement) {
-            this.timerElement.textContent = (typeof window.i18nT === 'function')
-                ? window.i18nT('decision.discussTimer', '⏱️ Discuss: {n}s').replace('{n}', this.discussionTime)
-                : `⏱️ Discuss: ${this.discussionTime}s`;
-
-            // The last stretch turns red: ten seconds, or the last third of a
-            // shorter window, so a 10 s class is not red from its first second.
-            const full = this.discussionWindowSeconds || DISCUSSION_WINDOW_SECONDS;
-            if (this.discussionTime <= Math.min(10, Math.floor(full / 3))) {
-                this.timerElement.style.background = 'rgba(252, 129, 129, 0.3)';
-            } else {
-                this.timerElement.style.background = 'rgba(255,255,255,0.2)';
-            }
+            this.timerElement.hidden = true;
+            this.timerElement.textContent = '';
         }
     }
 
     onTimerEnd() {
         this.stopTimer();
-
-        if (this.timerElement) {
-            this.timerElement.textContent = (typeof window.i18nT === 'function')
-                ? window.i18nT('decision.timeToDecide', '⏱️ Time to decide!')
-                : '⏱️ Time to decide!';
-        }
-
-        const buttons = this.optionsElement.querySelectorAll('.decision-option');
-        buttons.forEach(btn => {
-            btn.style.animation = 'pulse 0.5s ease-in-out 3';
-        });
+        // No "Time to decide!" and no pulsing options: the end of the window
+        // only lets the sender send (owner's test of 7 Dec 2026, second
+        // round: no clock and no alarm on the card).
+        this.updateTimerDisplay();
 
         // Log timeout event for analytics
         const lastEntry = this.decisionHistory[this.decisionHistory.length - 1];
@@ -1556,8 +1587,8 @@ class DecisionSystem {
             // why their options are disabled instead of a silent lockout.
             if (this._discussHoldActive()) {
                 this.optionsElement.parentNode.insertBefore(line(this._t('decision.discussHold',
-                    'Discuss first. You can send when the timer ends or all have suggested.',
-                    'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν τελειώσει ο χρόνος ή προτείνουν όλοι.')), this.optionsElement);
+                    'Discuss first. You can send when all have suggested.',
+                    'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.')), this.optionsElement);
                 return;
             }
             if (heir && this._heldRoles().indexOf(heir) !== -1) {
@@ -1573,13 +1604,14 @@ class DecisionSystem {
             'Suggest an answer. The {role} sends it.',
             'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.').replace('{role}', this._roleLabel(who)));
 
+        // The status line starts empty: "Waiting for the Recorder…" said the
+        // lead line's "The Recorder sends it" a second time (owner's test of
+        // 7 Dec 2026, second round). It speaks when there is news, such as
+        // the team's answer arriving.
         const status = document.createElement('div');
         status.id = 'decision-gate-status';
         status.className = 'decision-gate-status';
         status.setAttribute('role', 'status');
-        status.textContent = this._t('decision.waitingForRecorder',
-            'Waiting for the {role}…',
-            'Περιμένουμε τον {role}…').replace('{role}', this._roleLabel(who, 'acc'));
         note.appendChild(status);
 
         this.optionsElement.parentNode.insertBefore(note, this.optionsElement);
@@ -1811,11 +1843,9 @@ class DecisionSystem {
                             // clock. Stop the timer and unlock the options.
                             if (this._discussHoldActive() && this._allSuggestionsIn()) {
                                 this.stopTimer();
-                                if (this.timerElement) {
-                                    this.timerElement.textContent = (typeof window.i18nT === 'function')
-                                        ? window.i18nT('decision.timeToDecide', '⏱️ Time to decide!')
-                                        : '⏱️ Time to decide!';
-                                }
+                                // No "Time to decide!": the card shows no
+                                // clock (updateTimerDisplay).
+                                this.updateTimerDisplay();
                                 this._liftDiscussHold();
                             }
                         }

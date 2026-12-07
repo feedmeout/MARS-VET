@@ -23,13 +23,18 @@
  *      sentence until the shorter station texts land).
  *   4. The role card prints a scene once: where the role's piece already
  *      holds the scene word for word, the scene's own line is not drawn.
- *   5. The writing supports are one row of chips each; Full and Minimal are
- *      chosen by the same switch as before.
+ *   5. Each writing support's chips wrap onto as many rows as they need,
+ *      every chip in view (owner's test of 7 Dec 2026, second round: they
+ *      were one sideways row each, and a student would have had to think of
+ *      scrolling right); Full and Minimal are chosen by the same switch as
+ *      before.
  *   6. The Decide card's cue is one line, its suggestions are badges on the
  *      options, and no card offers the no-Recorder link (the Recorder's
  *      seat passes by itself, js/recorder-seat.js).
  *   7. Every station_content_delivered row of the new pages carries
- *      reading 'cut1', and the AR view logs character_line_opened.
+ *      reading 'cut1' ('cut2' since the second round the same day, seam
+ *      SAID-ONCE, which keeps all of this cut), and the AR view logs
+ *      character_line_opened.
  *
  * Fails against the unmodified tree: cases 2 to 7 (7 of 8). Case 1 passed
  * there too: the look-behind came with the first draft of the said line and
@@ -226,13 +231,14 @@ test('4. the role card prints a scene the piece already holds once, and a scene 
 
 // ── 5. the supports ─────────────────────────────────────────────────────────
 
-test('5. each writing support is one sideways row of chips', () => {
+test('5. each writing support wraps its chips, every chip in view', () => {
     const row = CSS.match(/\.ws-chips\s*\{[^}]*\}/);
     assert.ok(row, 'the chip row has a rule');
-    assert.match(row[0], /flex-wrap:\s*nowrap/);
-    assert.match(row[0], /overflow-x:\s*auto/);
+    assert.match(row[0], /flex-wrap:\s*wrap/);
+    assert.doesNotMatch(row[0], /overflow-x|nowrap/, 'no sideways row to scroll');
     const chip = CSS.match(/\.ws-chip\s*\{[^}]*\}/);
-    assert.ok(chip && /white-space:\s*nowrap/.test(chip[0]), 'a chip never wraps');
+    assert.ok(chip && /white-space:\s*normal/.test(chip[0]) && /max-width:\s*100%/.test(chip[0]),
+        'a chip longer than the column wraps inside it');
 });
 
 // ── 6. the Decide card ──────────────────────────────────────────────────────
@@ -283,8 +289,8 @@ test('6. the Decide cue is one line, the suggestions are badges, and nothing off
 
 // ── 7. the research record ──────────────────────────────────────────────────
 
-test('7. station rows carry reading cut1, and a character line opened is logged', () => {
-    assert.equal((APP.match(/\{ brief: 'v3', reading: 'cut1' \}/g) || []).length, 2, 'both delivery sites');
+test('7. station rows carry the reading marker (cut2 since the second round), and a character line opened is logged', () => {
+    assert.equal((APP.match(/\{ brief: 'v3', reading: 'cut2' \}/g) || []).length, 2, 'both delivery sites');
     assert.match(LA, /\.\.\.\(page\.reading \? \{ reading: String\(page\.reading\) \} : \{\}\)/, 'the tracker passes it on');
     // The tracker keeps it: run trackStationContentDelivery.
     const logged = [];

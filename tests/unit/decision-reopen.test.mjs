@@ -33,6 +33,13 @@
  * and both callers use it. triggerDecision's behaviour is unchanged by
  * construction.
  *
+ * The pulsing button is gone since the owner's test of 7 Dec 2026 (second
+ * round): it was a second way to the same decision. The Decide button is the
+ * way back now. For a decision opened and left (← Back, Escape, or another
+ * panel), triggerDecisionPoint closes the other panels and calls reopen(),
+ * which also shows a team answer that came in meanwhile with its Continue;
+ * asking for the next unanswered decision would skip that answer.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -72,25 +79,79 @@ test('the resume branch delegates rather than repeating it', () => {
     assert.match(branch, /this\.reopen\(\);/);
 });
 
-test('the pulsing reminder goes through the engine, not the DOM', () => {
+/** triggerDecisionPoint's branch for a decision that was opened and left. */
+function leftOpenBranch() {
     const b = code(SV);
-    const at = b.indexOf("reminder.onclick = function() {");
-    assert.notEqual(at, -1, 'the reminder must still be built');
-    const handler = b.slice(at, b.indexOf('};', b.indexOf('reminder.remove();', at)));
-    assert.match(handler, /window\.decisionSystem\.reopen\(\)/);
-    assert.match(handler, /closeAllPanels\('decision-container'\)/,
+    const at = b.indexOf('window.triggerDecisionPoint = function() {');
+    assert.notEqual(at, -1, 'the Decide button\'s handler moved');
+    const fn = b.slice(at, b.indexOf('\n        };', at));
+    const from = fn.indexOf('if (decisionLeftOpen()) {');
+    assert.notEqual(from, -1, 'the Decide button must know a decision left open');
+    return fn.slice(from, fn.indexOf('return;', from));
+}
+
+test('the Decide button goes back to a decision left open through the engine', () => {
+    const branch = leftOpenBranch();
+    assert.match(branch, /ds\.reopen\(\)/);
+    assert.match(branch, /closeAllPanels\('decision-container'\)/,
         'reopening must not stack on another open panel');
-    assert.match(handler, /reminder\.remove\(\)/);
+    assert.ok(branch.indexOf("closeAllPanels('decision-container')") < branch.indexOf('ds.reopen()'),
+        'close first, or the close strips the .active the reopen sets');
+    // The test for "left open": a current decision, its page not showing.
+    const b = code(SV);
+    const at = b.indexOf('function decisionLeftOpen() {');
+    assert.match(b.slice(at, at + 400), /ds && ds\.currentDecision && !\(page && page\.classList\.contains\('active'\)\)/);
+    // It is asked BEFORE the next unanswered decision is looked for.
+    const fn = b.slice(b.indexOf('window.triggerDecisionPoint = function() {'));
+    assert.ok(fn.indexOf('if (decisionLeftOpen()) {') < fn.indexOf('getNextUnansweredDecision'));
 });
 
-test('it degrades to the old behaviour if the engine is missing', () => {
-    // A reminder that throws would leave the student with no way back at all,
-    // which is worse than a reminder that reopens a frozen panel.
+test('it degrades to the bare open if the engine is missing', () => {
+    // A Decide button that throws would leave the student with no way back
+    // at all, which is worse than one that reopens a frozen panel.
+    const branch = leftOpenBranch();
+    assert.match(branch, /typeof ds\.reopen === 'function'/);
+    assert.match(branch, /classList\.add\('active'\)/, 'the fallback still opens it');
+});
+
+test('nothing else builds a way back: no pulsing button', () => {
     const b = code(SV);
-    const at = b.indexOf("reminder.onclick = function() {");
-    const handler = b.slice(at, b.indexOf('};', b.indexOf('reminder.remove();', at)));
-    assert.match(handler, /typeof window\.decisionSystem\.reopen === 'function'/);
-    assert.match(handler, /classList\.add\('active'\)/, 'the fallback still opens it');
+    assert.ok(!/decision-reminder/.test(b), 'the pulsing button is gone');
+    const min = b.indexOf('window.minimizeDecision = function() {');
+    assert.notEqual(min, -1);
+    const minFn = b.slice(min, b.indexOf('};', min));
+    assert.ok(!/createElement|appendChild/.test(minFn), 'minimising builds nothing');
+});
+
+test('every way into a decision closes the other panels first, and the close spares the decision', () => {
+    // From the pulsing button's own pin (retired with it, 7 Dec 2026): a bare
+    // classList.add stacked the decision over Characters, Vocab or Info.
+    const b = code(SV);
+    const fn = b.slice(b.indexOf('window.triggerDecisionPoint = function() {'));
+    assert.match(fn, /closeAllPanels\('decision-container'\);\s*ds\.triggerDecision\(next\.id\)/,
+        'the next unanswered decision opens after the others close');
+    assert.ok(!/closeAllPanels\(\)/.test(fn.slice(0, fn.indexOf('\n        };'))),
+        "a bare closeAllPanels() would strip the .active the engine is about to set");
+    // And closeAllPanels honours the exemption it is given.
+    const close = b.slice(b.indexOf('function closeAllPanels(exceptId) {'));
+    const closeFn = close.slice(0, close.indexOf('\n        }\n'));
+    assert.match(closeFn, /if \(exceptId !== 'decision-container'\)/);
+    assert.match(closeFn, /dec\.classList\.remove\('active'\)/);
+});
+
+test('the Decide button marks a decision left open, in both languages', () => {
+    const b = code(SV);
+    const at = b.indexOf('function updateDecideButtonState() {');
+    const fn = b.slice(at, b.indexOf('\n        }\n', at));
+    assert.match(fn, /btn\.classList\.toggle\('is-pending', left\)/);
+    assert.match(fn, /state\.textContent = left \? t\('decisionPending'\) : ''/);
+    // A decision left with its feedback unread is not "Done".
+    assert.match(fn, /var allDone = !left && /);
+    assert.match(SV, /decisionPending: 'Decision pending'/);
+    const el = SV.indexOf('decisionPending:', SV.indexOf('decisionPending:') + 1);
+    assert.notEqual(el, -1, 'decisionPending needs a second (Greek) entry');
+    assert.match(SV.slice(el, el + 120), /[Ͱ-Ͽ]/, 'the Greek entry must be real Greek');
+    assert.match(SV, /id="decide-btn"[^>]*aria-describedby="decide-state"/);
 });
 
 test('the clock resumes, it does not restart', () => {
@@ -121,8 +182,7 @@ test('the other two ways out of a decision are untouched', () => {
     const b = code(SV);
     const min = b.indexOf('window.minimizeDecision = function() {');
     assert.notEqual(min, -1);
-    const minFn = b.slice(min, b.indexOf('};', b.indexOf('appendChild(reminder)', min)));
-    assert.ok(!/reopen\(\)/.test(minFn.slice(0, minFn.indexOf('reminder.onclick'))),
-        'minimising is not reopening');
+    const minFn = b.slice(min, b.indexOf('};', min));
+    assert.ok(!/reopen\(\)|stopTimer|\.hide\(\)/.test(minFn), 'minimising is not reopening, and the clock runs on');
     assert.match(b, /window\.continueAfterDecision = function\(\) \{\s*if \(window\.decisionSystem\) window\.decisionSystem\.continue\(\);/);
 });

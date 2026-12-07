@@ -159,7 +159,9 @@ test('the analytics frame in the hub has a title', () => {
 test('the three scroll boxes take keyboard focus and have a name', () => {
     assert.match(ANALYTICS, /<div class="activity-feed" id="activity-feed" tabindex="0" role="region" aria-labelledby="activity-feed-title">/);
     assert.match(ANALYTICS, /id="activity-feed-title">Live Activity</);
-    assert.match(INDEX, /id="ws-example-text"[^>]*tabindex="0" role="region" aria-labelledby="ws-example-title"/);
+    // Named by its own label since the panel lost its visible title (owner's
+    // test of 7 Dec 2026, second round: the toggle above names it already).
+    assert.match(INDEX, /id="ws-example-text"[^>]*tabindex="0" role="region" aria-label="Worked example" data-i18n-aria-label="writing\.supports\.example"/);
     assert.match(LB, /<div class="lb8-table-wrap" tabindex="0" role="region" aria-label="\$\{this\._t\('leaderboard\.table\.aria', 'Team rankings'\)\}">/);
 });
 

@@ -100,7 +100,9 @@ test('both entry points reach it — boot and the toggle', () => {
 
 test('the AR page has Greek names for every control it labels', () => {
     const body = code(VIEWER);
-    for (const key of ['a11yClose', 'a11yMinimize', 'a11yZoomIn', 'a11yZoomOut',
+    // a11yMinimize went with Decide's "−" (owner's test of 7 Dec 2026,
+    // second round: Decide is a page, closed by the header's ← Back).
+    for (const key of ['a11yClose', 'a11yZoomIn', 'a11yZoomOut',
                        'a11yZoomReset']) {
         const en = body.indexOf('en: {');
         const el = body.indexOf('el: {', en);
@@ -129,15 +131,15 @@ test('the glyph-only zoom buttons localise their tooltip too', () => {
     assert.match(body, /el\.title = el\.getAttribute\('aria-label'\) \|\| '';/);
 });
 
-test('the dismiss buttons are discriminated on a STABLE attribute', () => {
-    // The original suggestion keyed on the current title/label. applyChromeLang
-    // re-runs on every toggle and rewrites those, so a label-based
-    // discriminator relabels Minimize as Close on the second pass.
+test('every dismiss button is named Close, in the page\'s language', () => {
+    // They were told apart by their onclick (Close or Minimize), never by
+    // the current title or label, which applyChromeLang rewrites on every
+    // toggle. Since Decide's "−" went (owner's test of 7 Dec 2026, second
+    // round) all of them close, so all of them say so.
     const body = fnBody(code(VIEWER), 'applyChromeLang');
-    assert.match(body, /querySelectorAll\('\.dialogue-close'\)/);
-    assert.match(body, /var on = b\.getAttribute\('onclick'\) \|\| '';/);
-    assert.match(body, /\/minimi\/i\.test\(on\) \? t\('a11yMinimize'\) : t\('a11yClose'\)/);
-    assert.ok(!/b\.title === 'Minimize'/.test(body), 'no label-based discriminator');
+    assert.match(body, /querySelectorAll\('\.dialogue-close'\),\s*function \(b\) \{ b\.setAttribute\('aria-label', t\('a11yClose'\)\); \}/);
+    assert.ok(!/b\.title === 'Minimize'|a11yMinimize/.test(body), 'no label-based discriminator, no Minimize');
+    assert.ok(!/onclick="minimizeDecision\(\)"/.test(VIEWER), 'no "−" left to name');
 });
 
 test('the language toggle says what it does', () => {

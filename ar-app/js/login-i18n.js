@@ -855,9 +855,8 @@
         // collaborative-writing gate copy. scene-viewer.html carries a local
         // shim of the decision.* keys (it does not load login-i18n.js).
         'decision.gateNote': { en: 'Suggest an answer. The {role} sends it.', el: 'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.' },
-        'decision.waitingForRecorder': { en: 'Waiting for the {role}…', el: 'Περιμένουμε τον {role}…' },
         'decision.you': { en: 'You', el: 'Εσύ' },
-        'decision.discussHold': { en: 'Discuss first. You can send when the timer ends or all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν τελειώσει ο χρόνος ή προτείνουν όλοι.' },
+        'decision.discussHold': { en: 'Discuss first. You can send when all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.' },
         'decision.answeredByRecorder':  { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
         'decision.answeredByTeam':      { en: 'Answered by your team.', el: 'Απάντησε η ομάδα σου.' },
         'decision.seatTaken': { en: "The Recorder is away. You send the team's answer.", el: 'Ο Καταγραφέας λείπει. Στέλνεις εσύ την απάντηση της ομάδας.' },
@@ -1033,7 +1032,6 @@
         'writing.fullSupport':        { en: 'Full Support',                                               el: 'Πλήρης υποστήριξη' },
         'writing.minimalSupport':     { en: 'Minimal Support',                                            el: 'Ελάχιστη υποστήριξη' },
         'writing.noScaffolding':      { en: 'No scaffolding available for the current level',             el: 'Δεν υπάρχει διαθέσιμη υποστήριξη για αυτό το επίπεδο' },
-        'writing.hintsHeading':       { en: 'Hints for your response:',                                   el: 'Υποδείξεις για την απάντησή σου:' },
         'writing.noTemplate':         { en: 'The response template is not available for the current scenario.', el: 'Το πρότυπο απάντησης δεν είναι διαθέσιμο για αυτό το σενάριο.' },
         // LOW-scaffolding checklist fallbacks (no HIGH template / no headings).
         'writing.checklistFollowTask':{ en: 'Follow the task instruction to complete your response.',      el: 'Ακολούθησε την οδηγία της εργασίας για να ολοκληρώσεις την απάντησή σου.' },

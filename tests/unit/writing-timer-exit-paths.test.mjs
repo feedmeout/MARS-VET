@@ -46,6 +46,11 @@
  * DOM and a controllable clock, so the assertions are about how much time a
  * student actually has left.
  *
+ * Since the owner's test of 7 Dec 2026 (second round) the app starts no
+ * report clock, so the module's suspend/stop pins below hold for a module the
+ * app only stops. Its expiry handler went with the start call; the screen
+ * predicate stays, failing closed, for the phase notices.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -282,22 +287,12 @@ test('it is a SEPARATE predicate from _writingTaskInProgress, on purpose', () =>
         'the claim predicate must still fail SAFE in its own direction');
 });
 
-test('the expiry actually calls it', () => {
+test('no expiry handler is left to call it', () => {
+    // The report timer's onExpire guarded its auto-submit with the predicate;
+    // it went with the report's clock (owner's test of 7 Dec 2026, second
+    // round). A handler left behind could not be reached and would only rot.
     const c = code(APP);
-    const at = c.search(/onExpire:\s*async\s*\(locationIndex\)\s*=>\s*\{/);
-    assert.notEqual(at, -1);
-    // Bounded by the handler's real end rather than a byte count. code()
-    // strips comments to blank lines, and the fix added enough commentary
-    // above the guard to push it past a fixed 1200-char window — a passing
-    // assertion that had stopped looking at the code. Same class as an earlier fix's
-    // slice(at, at + 900); the harness gets fixed, never the assertion.
-    const handler = c.slice(at, c.indexOf('// Log role compliance action', at) !== -1
-        ? c.indexOf('// Log role compliance action', at)
-        : at + 4000);
-    assert.ok(/_writingScreenIsUp/.test(handler), 'the handler extract missed the guard entirely');
-    // The guard settles the deadline overlay before returning. It
-    // still refuses to submit, which is all the row cares about.
-    assert.match(handler, /if \(!this\._writingScreenIsUp\(\)\) \{ settle\(true, 'draft'\); return; \}/);
-    assert.ok(handler.indexOf('_writingScreenIsUp') < handler.indexOf('submitWritingTask'),
-        'the guard must precede the submit');
+    assert.equal(c.search(/onExpire:\s*async\s*\(locationIndex\)\s*=>\s*\{/), -1);
+    // The predicate's remaining caller: the writing phase's "now" notice.
+    assert.match(c, /if \(at === phases\.length - 1 && this\._writingScreenIsUp\(\)\) return '';/);
 });

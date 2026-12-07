@@ -170,9 +170,12 @@ test('the gate copy is bilingual and names whoever holds the seat', () => {
     const gate = code(member(DS, '_renderGateNote(canSubmit) {'));
     assert.match(gate, /'Suggest an answer\. The \{role\} sends it\.'/);
     assert.match(gate, /'Πρότεινε μια απάντηση\. Τη στέλνει ο \{role\}\.'/);
-    assert.match(gate, /'Waiting for the \{role\}…'/);
-    assert.match(gate, /'Περιμένουμε τον \{role\}…'/);
-    // The Greek accusative for "τον …".
+    // Said once (owner's test of 7 Dec 2026, second round): no "Waiting for
+    // the {role}…" under the lead line, which says who sends already. The
+    // status line is there, empty, for the news that comes later.
+    assert.ok(!/Waiting for the \{role\}/.test(gate) && !/Περιμένουμε τον/.test(gate));
+    assert.match(gate, /status\.id = 'decision-gate-status';/);
+    // The Greek accusative for "τον …", kept for any line that needs it.
     const label = code(member(DS, '_roleLabel(role, kase) {'));
     assert.match(label, /recorder: 'Καταγραφέα', critic: 'Κριτικό'/);
 });

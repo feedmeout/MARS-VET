@@ -127,9 +127,13 @@ function viewer(flags, kept) {
     const session = store(flags);
     if (kept) session.setItem('camera-demo-return', kept);
     const went = [];
+    // The Decide page, closed unless a case opens it (← Back closes it first).
+    const decide = { open: false, classList: { contains: (c) => c === 'active' && decide.open } };
     const win = {
         location: { replace: (u) => went.push(u), set href(u) { went.push('PUSH ' + u); } },
         sessionStorage: session, URLSearchParams, console,
+        document: { getElementById: (id) => (id === 'decision-container' ? decide : null) },
+        minimizeDecision: () => { went.push('CLOSE decide'); decide.open = false; },
     };
     win.window = win;
     win.CameraARConfig = config(session);
@@ -144,7 +148,7 @@ function viewer(flags, kept) {
     ].join('\n');
     vm.runInContext(src, vm.createContext(win), { filename: 'scene-viewer exits' });
     const press = (fn) => { went.length = 0; win[fn](); return went.slice(); };
-    return { press, session };
+    return { press, session, decide };
 }
 
 test('the scene viewer\'s exits: back to the demo page in a camera-demo tab, to the student app everywhere else', () => {
@@ -165,6 +169,17 @@ test('the scene viewer\'s exits: back to the demo page in a camera-demo tab, to 
     assert.deepEqual(demo.press('goToReport'), ['camera-demo.html#st-tourism-03_tourism_03_loc2'], 'camera demo: the report');
     assert.equal(demo.session.getItem('camera-demo-said'), 'report', 'the report leaves the demo page its note');
     assert.deepEqual(viewer(CAMERA_DEMO).press('goBackSmart'), ['camera-demo.html'], 'nothing kept: the demo page itself');
+
+    // On the Decide page, ← Back is one step: back to the scene, and the
+    // page goes nowhere (owner's test of 7 Dec 2026, second round: Decide
+    // covers the scene, and the header's ← Back is its way out).
+    for (const flags of [{}, CAMERA_DEMO]) {
+        const v = viewer(flags, 'camera-demo.html#cd-feat');
+        v.decide.open = true;
+        assert.deepEqual(v.press('goBackSmart'), ['CLOSE decide'], 'Back from Decide: the scene');
+        const then = v.press('goBackSmart');
+        assert.ok(then.length === 1 && /^(index|camera-demo)\.html/.test(then[0]), 'then Back leaves the scene as before: ' + then);
+    }
 });
 
 // ── 3. index.html, run ──────────────────────────────────────────────────────

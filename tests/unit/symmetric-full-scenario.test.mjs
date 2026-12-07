@@ -118,6 +118,11 @@ for (const lang of ['en', 'el']) {
                     // A scene the role's own piece already holds whole is printed
                     // once, as the piece (whose every line is checked below).
                     if (field === 'scene' && sameText(want, pick(cluesOf(loc)[role], lang))) { carried++; continue; }
+                    // So is a witness line the piece or the scene holds whole
+                    // (owner's test of 7 Dec 2026, second round: every tourism
+                    // card printed it twice, once in grey and once in the clue).
+                    if (field === 'witness' && (sameText(want, pick(cluesOf(loc)[role], lang))
+                        || sameText(want, pick(p.scene, lang)))) { carried++; continue; }
                     assert.ok(html.includes(esc(want)), `${id} ${role}.${field} missing`);
                     checked++;
                 }
@@ -138,9 +143,10 @@ for (const lang of ['en', 'el']) {
             assert.equal((text(html).match(MARKER) || []).length, 0, `${id}: a role marker is left on the shared brief`);
             assert.doesNotMatch(html, /class="pf-|Τόνος|>Tone\b|AR overlay/, `${id}: the tone line or the overlay chips are drawn (D2)`);
         }
-        assert.ok(checked + carried > 1000, 'the walk checked ' + checked + ' fields and lines, ' + carried + ' scenes held by the piece');
-        // 56 of the English cards (and their Greek pairs) repeat the scene inside the piece.
-        assert.ok(carried > 40 && carried < 140, 'scenes printed once, as the piece: ' + carried);
+        assert.ok(checked + carried > 1000, 'the walk checked ' + checked + ' fields and lines, ' + carried + ' scenes and witness lines held by the piece');
+        // 56 of the English cards (49 Greek) repeat the scene inside the
+        // piece, and 30 (21 Greek) a witness line the piece or scene holds.
+        assert.ok(carried > 40 && carried < 140, 'scenes and witness lines printed once: ' + carried);
     });
 }
 

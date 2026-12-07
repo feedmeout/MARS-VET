@@ -168,10 +168,17 @@
         // student tells, and what the printed slip carries. No card has a
         // scene line that holds more than its clue, so nothing is lost.
         if (sameText(scene, clueText)) scene = '';
+        // The witness line too (owner's test of 7 Dec 2026, second round): in
+        // 50 of the catalogue's 256 role cards, English and Greek, it was the
+        // opening of the clue word for word (every tourism station), so the
+        // card printed it in grey and again under "Tell your team". Printed
+        // once, in the clue; also when a scene line kept above already holds it.
+        var who = text(p.witness, lang).trim();
+        if (who && (sameText(who, clueText) || (scene && sameText(who, scene)))) who = '';
         return {
             role: role,
             when: text(p.timeframe, lang).trim(),
-            who: text(p.witness, lang).trim(),
+            who: who,
             scene: scene,
             clueText: clueText,
             clueHeading: blocks.length ? blocks[0].head : '',

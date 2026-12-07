@@ -7651,10 +7651,9 @@ class MARSVETApp {
      * status line (#phase-notice). It never blocks, takes focus, pauses,
      * redirects or submits anything: the phases stay suggestions.
      *
-     * The writing phase is left to WritingTaskTimer, which owns that
-     * boundary (it auto-submits) and already warns at one minute and thirty
-     * seconds against the writing deadline; a second countdown measuring a
-     * different interval would contradict it.
+     * The writing phase has no warning: no boundary follows it but the end
+     * of the lesson, which the lesson clock announces. The report has no
+     * clock of its own (owner's test of 7 Dec 2026, second round).
      * @private
      */
     _armPhaseNotices() {
@@ -7697,9 +7696,9 @@ class MARSVETApp {
      *
      * None for: the read-only revision screen (untimed), an event from a
      * station the student is no longer on, the last phase's warning (no
-     * boundary follows it but the writing deadline), the first phase's
+     * boundary follows it but the end of the lesson), the first phase's
      * "now" (arriving at the station says it), and the writing phase's
-     * "now" while the writing screen, with its own countdown, is up.
+     * "now" while the writing screen is up (the team is writing already).
      * @private
      */
     _phaseNoticeText(kind, detail) {
@@ -9657,9 +9656,11 @@ class MARSVETApp {
                         this.currentRole,
                         // The station page drawn (seam BRIEF-V3): rows
                         // without it were shown the earlier page. `reading`
-                        // (seam READING-LOAD): the page and AR view of the
-                        // reading-load cut of 7 Dec 2026.
-                        { brief: 'v3', reading: 'cut1' }
+                        // (seams READING-LOAD and SAID-ONCE): 'cut1' was the
+                        // reading-load cut of 7 Dec 2026; 'cut2' the second
+                        // round the same day (things said once, the Decide
+                        // page, the untimed report), which keeps all of cut1.
+                        { brief: 'v3', reading: 'cut2' }
                     );
                 }
             }
@@ -9680,7 +9681,7 @@ class MARSVETApp {
                         // label in analytics/la-module.js.
                         condition || 'not_assigned',
                         this.currentRole,
-                        { brief: 'v3', reading: 'cut1' }
+                        { brief: 'v3', reading: 'cut2' }
                     );
                 }
             }
@@ -11647,61 +11648,6 @@ class MARSVETApp {
         this.firstInputTracked = true;
     }
 
-    /**
-     * How long the writing countdown runs, in ms.
-     *
-     * The writing screen IS the station's Integrated Output phase, so the
-     * countdown is that phase's planned length: the `output` entry of the
-     * station's own `phases` when it has them, else the scenario's (five
-     * minutes in every shipped scenario). An explicit numeric
-     * writingTask.timeLimit (minutes) still wins. A scenario with no phase
-     * data (the Week-0 practice mission, teacher-authored scenarios) gets the
-     * timer's own five-minute default. The old fallback was a flat ten
-     * minutes, and no scenario sets writingTask.timeLimit, so every station
-     * wrote for twice the phase the 4/11/5 design gives it.
-     * @private
-     */
-    _writingTimeLimitMs(scenario, location) {
-        const FALLBACK_MS = (window.WritingTaskTimer &&
-            Number(window.WritingTaskTimer.defaultTimeLimit) > 0)
-            ? Number(window.WritingTaskTimer.defaultTimeLimit)
-            : 5 * 60 * 1000;
-        const minutes = (v) => {
-            const n = typeof v === 'number' ? v : (typeof v === 'string' ? Number(v) : NaN);
-            return Number.isFinite(n) && n > 0 ? n : 0;
-        };
-        const task = location && location.writingTask;
-        const explicit = minutes(task && task.timeLimit);
-        if (explicit) return explicit * 60 * 1000;
-        const outputOf = (phases) => (Array.isArray(phases)
-            ? phases.find(p => p && (p.id || p.phaseId) === 'output') : null);
-        const phase = outputOf(location && location.phases) || outputOf(scenario && scenario.phases);
-        const planned = minutes(phase && (phase.duration || phase.durationMinutes));
-        return planned ? planned * 60 * 1000 : FALLBACK_MS;
-    }
-
-    /**
-     * The report time, fitted to the form (re-test of 3 Dec 2026, R8, p1 p3
-     * p4: "5 minutes for 13 blanks", and a report that ran out of time is
-     * sent as it stands). The planned Integrated Output (_writingTimeLimitMs)
-     * stays the floor; a form with more blanks than it allows 30 seconds
-     * each gets 30 seconds a blank, rounded up to the minute: 10 blanks or
-     * fewer keep the planned five minutes, 13 get seven. An explicit
-     * writingTask.timeLimit is the author's and stays exactly as set; the
-     * lesson clock the teacher sets is untouched and still ends the lesson.
-     * @param {number} blanks  the form's blanks (0 for a freeform report)
-     * @private
-     */
-    _reportTimeMs(scenario, location, blanks) {
-        const planned = this._writingTimeLimitMs(scenario, location);
-        const set = location && location.writingTask && location.writingTask.timeLimit;
-        const n = typeof set === 'number' ? set : (typeof set === 'string' ? Number(set) : NaN);
-        if (Number.isFinite(n) && n > 0) return planned;
-        const PER_BLANK_MS = 30 * 1000;
-        const fit = Math.ceil(((Number(blanks) || 0) * PER_BLANK_MS) / 60000) * 60000;
-        return Math.max(planned, fit);
-    }
-
     showWritingTask() {
         const location = this.currentScenario.locations[this.currentLocationIndex];
         const task = location.writingTask;
@@ -11976,117 +11922,20 @@ class MARSVETApp {
         if (this._revisionReadOnly()) {
             try { this._setWritingSurfacesReadOnly(true); } catch (e) { /* no form */ }
             this._renderRevisionAnswers(location);
-            // Revision is untimed: nothing here can be submitted, so a
-            // countdown would only end in a "Time's Up!" overlay claiming the
-            // (refused) response was sent. Drop any parked deadline as well.
-            try {
-                if (window.WritingTaskTimer && typeof window.WritingTaskTimer.stop === 'function') {
-                    window.WritingTaskTimer.stop();
-                }
-            } catch (e) { /* non-fatal */ }
         }
 
-        // Start writing task timer if configured (never on the read-only
-        // revision screen — see above)
-        if (window.WritingTaskTimer && !this._revisionReadOnly()) {
-            // The Integrated Output phase's own length (5 min), not a
-            // flat ten — see _writingTimeLimitMs — and longer when the form
-            // has more blanks than it allows time for (_reportTimeMs, R8).
-            const form = document.getElementById('structured-response');
-            const blanks = (form && form.offsetParent !== null) ? form.querySelectorAll('input.template-field').length : 0;
-            const timeLimit = this._reportTimeMs(this.currentScenario, location, blanks);
-
-            window.WritingTaskTimer.start({
-                timeLimit: timeLimit,
-                locationIndex: this.currentLocationIndex,
-                // The deadline is keyed by scenario as well as location,
-                // so a practice mission's parked deadline cannot resume as the
-                // live scenario's at the same index.
-                scenarioId: (this.currentScenario && this.currentScenario.id) || null,
-                // In the Submit bar, beside "4 of 10 blanks filled": the one
-                // clock that governs the report, labelled "Report time", in
-                // view while the form scrolls (user test of 2 Dec 2026). The
-                // top of .writing-content where the bar is missing.
-                container: document.getElementById('writing-status') ? '#writing-status' : '.writing-content',
-                // Async so the await below is legal; the timer does not
-                // await the handler, which is fine because every failure is handled here.
-                onExpire: async (locationIndex) => {
-                    // Time-up must SUBMIT, not just stash. The old
-                    // saveDraft-and-advance wrote the report only to the LOCAL
-                    // device's localStorage: no writing_submission event was
-                    // ever produced, so the teacher's Grading tab showed
-                    // nothing for the location while the student was told
-                    // "your work has been saved". Mirror the session-clock
-                    // expiry (session-timer.js), which force-submits; fall
-                    // back to save+advance only if the submit path throws.
-                    // Do not fire while a submit is already in flight
-                    // (the student is on the review sheet), and do not fire at
-                    // all once they have left the writing screen. The wrapper's
-                    // guard already makes the expiry a no-op, but firing here would
-                    // still log a spurious expiry against a location the team
-                    // has moved on from.
-                    // Every path out of the handler must say what
-                    // it did. The overlay is already on screen claiming
-                    // nothing yet; leaving it unsettled is the bug.
-                    const settle = (ok, reason) => {
-                        try {
-                            if (window.WritingTaskTimer &&
-                                typeof window.WritingTaskTimer.settleExpiry === 'function') {
-                                window.WritingTaskTimer.settleExpiry(ok, reason);
-                            }
-                        } catch (e) { /* never let the notice break the handler */ }
-                    };
-                    // A manual submit is already in flight — the student is on
-                    // the review sheet. Their work IS going; the deadline just
-                    // has nothing to add.
-                    if (this._submitting) { settle(true, 'inflight'); return; }
-                    // Fails closed. The guard once read
-                    // `writingScreen && !writingScreen.classList...`, so a
-                    // MISSING #writing-screen made the whole condition false
-                    // and skipped the guard — force-submitting on behalf of a
-                    // student who was not there. The expiry now requires
-                    // positive proof the student is on the writing screen:
-                    // "don't know" means "don't submit". Auto-submitting the
-                    // wrong thing is unrecoverable; a missed deadline is not.
-                    // Not on the writing screen: the auto-submit refuses to file on
-                    // behalf of an absent student, so nothing is filed. The
-                    // draft autosave still holds their text on the device,
-                    // and that distinction is exactly what the old
-                    // "saved automatically" line blurred.
-                    if (!this._writingScreenIsUp()) { settle(true, 'draft'); return; }
-                    // The try/catch below was DEAD CODE. submitWritingTask is
-                    // `async`, so everything it can go wrong with — including a
-                    // synchronous throw in its own body — surfaces as a
-                    // REJECTED PROMISE, never as a synchronous throw the
-                    // enclosing try could see. The fallback below therefore
-                    // never ran: when the submit failed on a timer expiry, the
-                    // student's draft was not saved, they were not advanced,
-                    // and the failure surfaced only as an unhandled rejection
-                    // in the console.
-                    //
-                    // Awaiting the promise is what makes the catch real. The
-                    // timer does not await onExpire, so the handler stays
-                    // fire-and-forget from its point of view — the handling is
-                    // entirely internal, which is why it must be complete.
-                    try {
-                        await this.submitWritingTask(true);
-                        settle(true, 'submitted');
-                    } catch (e) {
-                        console.warn('[App] Auto-submit failed on timer expiry; ' +
-                                     'saving the draft and advancing instead:', e);
-                        this.saveDraft(true);
-                        // The student is told the truth and has to
-                        // acknowledge it. The advance still happens: the
-                        // deadline is the deadline, and stranding them on a
-                        // dead writing screen helps nobody.
-                        settle(false, 'failed');
-                        setTimeout(() => {
-                            this.proceedAfterWriting();
-                        }, 2500);
-                    }
-                }
-            });
-        }
+        // No report clock (owner's test of 7 Dec 2026, second round: "let
+        // them take as much time as they want"). The team writes for as long
+        // as it needs, and the lesson clock ends the lesson: at its end
+        // session-timer.js sends a report in progress (autoSubmitWriting),
+        // which this countdown did after five minutes, or seven for a long
+        // form. WritingTaskTimer is no longer started; a deadline a tab
+        // parked before the change is dropped here, so none comes back.
+        try {
+            if (window.WritingTaskTimer && typeof window.WritingTaskTimer.stop === 'function') {
+                window.WritingTaskTimer.stop();
+            }
+        } catch (e) { /* non-fatal */ }
 
         // Log role compliance action.
         //
@@ -12542,12 +12391,15 @@ class MARSVETApp {
             ? this._resolveWritingSupports(level, scaffold) : null;
         const hintsShown = !supports || supports.shown.hints;
 
-        // Show hints in scaffold-content area
+        // Show hints in scaffold-content area. No heading: the "Hints"
+        // toggle above names the panel (owner's test of 7 Dec 2026, second
+        // round: each support named once), and the list carries the name for
+        // a screen reader.
         let html = '';
         if (scaffold.hints && scaffold.hints.length) {
+            const hintsName = window.i18nT ? window.i18nT('writing.supports.hints', 'Hints') : 'Hints';
             html += `
-                <h4 style="margin: 0 0 10px; font-size: 0.95em; color: #3E4A57;">${window.i18nT ? window.i18nT('writing.hintsHeading', 'Hints for your response:') : 'Hints for your response:'}</h4>
-                <ul class="hints-list" style="margin: 0; padding-left: 0; font-size: 0.9em;">
+                <ul class="hints-list" aria-label="${this.escapeHTML(hintsName)}" style="margin: 0; padding-left: 0; font-size: 0.9em;">
                     ${scaffold.hints.map(h => `<li style="margin-bottom: 6px;">${this.escapeHTML(this.getText(h))}</li>`).join('')}
                 </ul>
             `;
@@ -13916,9 +13768,10 @@ class MARSVETApp {
             return;
         }
         // An AUTO-submit must never re-file a location that has already
-        // been submitted. The per-location writing timer can fire
-        // submitWritingTask(true), which (with CASES + CollabUI enabled) shows
-        // integration feedback, renders a Continue button and RETURNS —
+        // been submitted. A submit (the Recorder's own, or the report timer's
+        // while it ran: it is no longer started, owner's test of 7 Dec 2026,
+        // second round) can show, with CASES + CollabUI enabled,
+        // integration feedback, render a Continue button and RETURN —
         // leaving the Recorder on the writing screen with the inputs still
         // filled and the submit already committed. If they do not tap
         // Continue, the 45-minute session clock expires and calls it AGAIN:
@@ -14062,8 +13915,8 @@ class MARSVETApp {
 
         // surface the pre-submit review modal so the Recorder
         // sees a checklist (vocab matches, role contributions, length)
-        // before the response goes out. Skip on auto-submit (timer-driven)
-        // because we can't pause a hard deadline waiting for a tap.
+        // before the response goes out. Skip on auto-submit (the lesson
+        // clock's) because we can't pause a hard deadline waiting for a tap.
         // Skip if the helper module isn't loaded either.
         if (!isAutoSubmit && window.MarsStates) {
             // Stop the writing timer BEFORE suspending on the modal, not

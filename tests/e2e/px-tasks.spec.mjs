@@ -586,7 +586,12 @@ async function t5(p, browser) {
             && window.decisionSystem.getNextUnansweredDecision()), null, { timeout: 20_000 });
         await phone.evaluate(() => window.decisionSystem.triggerDecision(window.decisionSystem.getNextUnansweredDecision().id));
         expect(await phone.evaluate(() => window.decisionSystem.discussionWindowSeconds)).toBe(20);
-        await expect(phone.locator('#decision-timer')).toHaveText(/\b(20|19|18)s\b/);
+        // The window runs unseen since 7 Dec 2026 (owner's test, second
+        // round: no clock on the Decide page); the engine counts it.
+        const left = await phone.evaluate(() => window.decisionSystem.discussionTime);
+        expect(left).toBeGreaterThanOrEqual(18);
+        expect(left).toBeLessThanOrEqual(20);
+        await expect(phone.locator('#decision-timer')).toBeHidden();
         await shot(phone, p.order, 'T5-student-20s');
     } finally {
         await device.close();
