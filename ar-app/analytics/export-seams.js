@@ -491,6 +491,53 @@
         notFolded: 'No correction is applied: the lively clues are a design change to the camera view, ' +
             'not an error. Split or control AR rows on data.lively (or the date with the boundary above) ' +
             'as the analysis needs; paper rows are untouched.'
+    }, {
+        id: 'BRIEF-V3',
+        metric: 'what a student reads and does on the station page before the scene: the time to ' +
+            'share (cases_info_sharing, rashomon_sharing), vocabulary_interaction counts, ar_view_opened ' +
+            'and station durations',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The station page before the scene was redrawn (js/briefing-v3.js; owner\'s request of ' +
+            '2 December 2026), one page for every class. The role card has no tabs (before: "Your job" ' +
+            'and "Read"): who the student is and when, the role\'s piece as a list, its key detail inside ' +
+            'the card and the job, in every role-divided class (before, a class without an arm saw no ' +
+            'who, when, scene or key detail). The card comes first in every class (before, a class with ' +
+            'a research arm had it after the scenario, key information and the word list). The "Mark ' +
+            'shared with my team" button moved from the card to a team block after the scene picture, so ' +
+            'in the asymmetric arm the share is pressed after the scene doorway rather than straight ' +
+            'after reading (a behaviour change). The tone line and the AR overlay chips are no longer ' +
+            'drawn. The Story Timeline became the team block: the four roles, told or not yet, the same ' +
+            'content (role and tick in class), shown from the station\'s opening rather than from the ' +
+            'first share. Vocabulary is a row of chips whose meaning opens on a tap; vocabulary_interaction ' +
+            'is logged when a meaning opens, not on every tap, and before every definition was in view, ' +
+            'so tap counts are not comparable across the seam. The station\'s scene picture is shown, ' +
+            'frosted, as a button into the AR view (every arm and class), and it is the only AR View ' +
+            'button on the page: Writing Task, Previous and Next sit after the words, with no bar at the ' +
+            'foot of the screen and no station dots, and from 768 px wide (900 px in the plan) the card ' +
+            'has the left column (owner\'s request of 7 Dec 2026). The shared brief is no longer folded on ' +
+            'a phone in a class without an arm. Paper rows are untouched (the printed slips follow in a ' +
+            'later change).',
+        fixCommittedUtc: '2026-12-03',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after ' +
+            'the merge. Detect it per row instead.',
+        detection: 'station_content_delivered carries data.brief: \'v3\' from this build on; rows ' +
+            'without it were shown the earlier page. A student\'s later events at the same station follow ' +
+            'the page their station_content_delivered names. Event counts: before this build the old ' +
+            'page repainted the briefing by calling showRoleActions again (js/briefing-v2.js), so every ' +
+            'return from the AR view logged station_content_delivered twice (and ' +
+            'cases_exclusive_info_viewed twice in the asymmetric arm), and so did a shared brief drawn ' +
+            'in the first few seconds after a page load. From this build each fires once per arrival. ' +
+            'Dedupe those two events per student, station and arrival before counting, or do not ' +
+            'compare their raw counts across the boundary.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the station page is a design change, not an error. Split ' +
+            'or control station-page measures (vocabulary taps, time to share, time to the scene) on ' +
+            'data.brief; the content of what is shared and decided is unchanged.'
     }],
     };
     }

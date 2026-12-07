@@ -18,7 +18,7 @@
  * window.LA, window.CASES and window.RashomonNarrative, so the boot of the
  * return from the AR view is recorded too. The page is driven through the
  * controls the plan keeps (share-info-btn-<n>, .vocab-item[data-vocab-idx],
- * #ar-camera-btn) and the app's own functions (startScenario,
+ * the scene doorway) and the app's own functions (startScenario,
  * navigateLocation, setLanguage).
  *
  * The cases: one role in a team of four (arrival, a word tapped, the share,
@@ -483,7 +483,9 @@ test('one role in a team of four: arrival, a word, the share, the AR view and th
     expect(steps[2][1].state.teamShares).toEqual(['navigator:described_it']);
 
     await stay(page);
-    await tap(page, '#ar-camera-btn');
+    // The scene doorway: the page's one AR View button since 7 Dec 2026. It
+    // calls openARCameraView() as the old bar's AR View did.
+    await tap(page, '#scene-doorway .bv3-door');
     await page.waitForURL(/\/scene-viewer\.html/);
     steps.push(['open the AR view', await takeStep(page)]);
     expect(events(steps[3][1], 'ar_view_opened')).toHaveLength(1);

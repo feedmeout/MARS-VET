@@ -33,6 +33,19 @@
  * Fails against the unmodified tree: cases 1 to 6 (6 of 7). Case 7 pins
  * what the fix leaves alone.
  *
+ * Cases 2, 3 and 4 rewritten 3 Dec 2026 for the v3 station page: the Story
+ * Timeline became the team block, drawn by js/briefing-v3.js renderStrip
+ * from app.js renderTimelineAssembly. They now run that real pair on the
+ * device (brief-model.js and briefing-v3.js loaded, the block's host
+ * stubbed) and pin the same rule there: a teammate's share shows the
+ * sharer's role and a tick ("Told"), the count, and nothing the sharer
+ * holds, in English and in Greek (each role named in the nominative, the
+ * waiting ones "Όχι ακόμα"), and the device's own share follows the same
+ * rule. Markup only changed: the rule is the same.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): a class tile that prints
+ * the shared role's key detail, or its timeframe, fails cases 2 to 4.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -163,27 +176,42 @@ const escape = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
 
-/** The real renderTimelineAssembly on a device, returning the panel's innerHTML. */
+/**
+ * The real renderTimelineAssembly on a device, drawing through the real team
+ * block (brief-model.js, briefing-v3.js), returning what the block shows.
+ */
 function storyTimeline(R, lang = 'en') {
-    const fn = new Function('window', 'document',
-        'return function ' + body(APP, '    renderTimelineAssembly() {'));
-    const panel = { id: '', innerHTML: '' };
-    const document = {
-        getElementById: (id) => (id === 'navigator-actions' ? { appendChild() {} } : null),
-        createElement: () => panel,
+    const blockBody = { innerHTML: '', querySelector: () => null };
+    let built = false;
+    const host = {
+        hidden: true,
+        set innerHTML(v) { built = /bv3-strip-body/.test(v); },
+        querySelector: (sel) => (!built ? null : sel === '.bv3-strip-body' ? blockBody : sel === '.bv3-strip-live' ? { textContent: '' } : null),
     };
-    const window = {
-        ConditionSystem: { shouldShowTimelineAssembly: () => true },
+    const page = {
+        console: { log() {}, warn() {}, error() {} }, Date,
+        document: { addEventListener() {}, getElementById: (id) => (id === 'rashomon-timeline-panel' ? host : null) },
+        ConditionSystem: { getCondition: () => 'AR_ASYMMETRIC', shouldShowTimelineAssembly: () => true },
         RashomonNarrative: R,
     };
+    page.window = page;
+    page.globalThis = page;
+    vm.createContext(page);
+    for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) vm.runInContext(read('ar-app/' + f), page);
+    const fn = new Function('window', 'return function ' + body(APP, '    renderTimelineAssembly() {'));
     const app = {
         currentLanguage: lang, currentRole: 'navigator', teamId: 'T1',
+        currentScenario: SCENARIO, currentLocationIndex: 0,
+        _sharedInformation: () => false, _isGuestSolo: () => false,
         _rosterMembers: () => [], _getTeamSize: () => 4,
+        _getEffectiveRoles: () => ['navigator'],
         _escapeHtml: escape,
     };
-    fn(window, document).call(app);
-    return panel.innerHTML;
+    fn(page).call(app);
+    return built ? blockBody.innerHTML : '';
 }
+/** One tile of the team block, by the role's name as drawn. */
+const tile = (html, name) => (html.match(new RegExp('<li class="bv3-tile[^"]*"[^>]*><span class="bv3-tile-name">(?:(?!</li>)[\\s\\S])*?<span>' + name + '</span>(?:(?!</li>)[\\s\\S])*?</li>')) || [''])[0];
 
 /** The real collaboration-ui.js timeline cards for the device's assembled timeline. */
 function timelineCards(R) {
@@ -228,13 +256,17 @@ test('case 2: the Story Timeline row is the sharer\'s role and a tick', () => {
     const d = device();
     d.R.applyRemoteShare('narrator', 'described_it', Date.now());
     const html = storyTimeline(d.R, 'en');
-    assertNoPrivateText(html, 'en', 'Story Timeline');
-    assert.match(html, />Narrator<\/div>/, 'the row names the role that shared');
-    assert.match(html, /Narrator<\/div>\s*<\/div>\s*<span[^>]*>✓<\/span>/, 'and carries the tick');
-    // The rest of the panel is as it was.
-    assert.ok(html.includes('1/4 perspectives shared'));
+    assert.ok(html, 'the team block is drawn');
+    assertNoPrivateText(html, 'en', 'team block');
+    const row = tile(html, 'Narrator');
+    assert.ok(row, 'the row names the role that shared');
+    assert.match(row, /<span class="bv3-tile-state"><span class="micon micon-check" aria-hidden="true"><\/span><span>Told<\/span><\/span>/,
+        'and carries the tick');
+    assert.doesNotMatch(row, /<button|bv3-strip-piece/, 'and opens nothing in class');
+    // The rest of the block: the count, and the others waiting.
+    assert.ok(html.includes('1 of 4 told'));
     for (const role of ['Navigator', 'Recorder', 'Critic']) {
-        assert.ok(html.includes(`Waiting for ${role}...`), `the ${role} row still waits`);
+        assert.match(tile(html, role), /<span>Not yet<\/span>/, `the ${role} row still waits`);
     }
 });
 
@@ -242,24 +274,27 @@ test('case 3: the Greek timeline names the role in the nominative, with nothing 
     const d = device({ lang: 'el' });
     d.R.applyRemoteShare('narrator', 'described_it', Date.now());
     const html = storyTimeline(d.R, 'el');
-    assertNoPrivateText(html, 'el', 'Greek Story Timeline');
-    assert.match(html, />Αφηγητής<\/div>/, 'Αφηγητής, not the accusative of the waiting rows');
-    assert.ok(html.includes('Περιμένουμε τον Πλοηγό…'), 'the waiting rows keep their accusative');
+    assertNoPrivateText(html, 'el', 'Greek team block');
+    assert.match(tile(html, 'Αφηγητής'), /<span>Ειπώθηκε<\/span>/, 'Αφηγητής, in the nominative, told');
+    for (const name of ['Πλοηγός', 'Καταγραφέας', 'Κριτικός']) {
+        assert.match(tile(html, name), /<span>Όχι ακόμα<\/span>/, name + ' waits, also named in the nominative');
+    }
+    assert.ok(html.includes('1 από 4 ειπώθηκαν'));
 });
 
 test('case 4: every shared row follows the rule, the device\'s own share too', () => {
-    // The panel is the same on every device of the team, so the row cannot
+    // The block is the same on every device of the team, so the row cannot
     // depend on who is looking at it.
     const d = device();
     d.R.markPerspectiveShared('navigator', 'described_it');
     d.R.applyRemoteShare('narrator', 'described_it', Date.now());
     const html = storyTimeline(d.R, 'en');
-    assertNoPrivateText(html, 'en', 'Story Timeline');
+    assertNoPrivateText(html, 'en', 'team block');
     assert.ok(!html.includes('NAVIGATOR TIME') && !html.includes('navigator private detail'),
         'the own row printed its own piece');
-    assert.match(html, />Navigator<\/div>/);
-    assert.match(html, />Narrator<\/div>/);
-    assert.ok(html.includes('2/4 perspectives shared'));
+    assert.match(tile(html, 'Navigator'), /<span class="bv3-tag">You<\/span>[\s\S]*<span>Told<\/span>/);
+    assert.match(tile(html, 'Narrator'), /<span>Told<\/span>/);
+    assert.ok(html.includes('2 of 4 told'));
 });
 
 test('case 5: the timeline cards in collaboration-ui.js follow the same rule', () => {

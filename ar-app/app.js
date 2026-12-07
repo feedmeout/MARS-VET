@@ -8601,19 +8601,12 @@ class MARSVETApp {
             return !!(el && el.classList.contains('active'));
         })();
         if (this.currentScenario && !completionActive) {
-            // renderCurrentLocation → showRoleActions rebuilds the
-            // briefing card from scratch, and the card is rendered with
-            // data-tab hardcoded to `hasJob ? 'job' : 'read'`. So a student
-            // reading their report on the "Read" tab who switched EN/EL was
-            // thrown back to "Your job" with no way to tell why.
+            // renderCurrentLocation → showRoleActions rebuilds the station
+            // page from scratch. What a student opened on it (a word's
+            // meaning, a teammate's piece in the demo) is held by
+            // js/briefing-v3.js per station and drawn open again, and the
+            // page keeps its height, so the reader stays where they were.
             //
-            // Both calls are synchronous (renderCurrentLocation →
-            // showRoleActions, no await, no rAF), so the card exists again by
-            // the time restoreTab runs. If either ever becomes async the restore
-            // stops working silently — hence the test pinning that they are
-            // not.
-            var keepTab = (window.MarsBriefingV2 && window.MarsBriefingV2.currentTab)
-                ? window.MarsBriefingV2.currentTab() : null;
             // A translation pass, not a lifecycle event. The guard is the same
             // shape as the completion-screen fix twelve lines below: tapping
             // EN/EL must repaint the copy, not re-enter the station.
@@ -8634,9 +8627,6 @@ class MARSVETApp {
                 this.renderCurrentLocation();
             } finally {
                 this._retranslating = false;
-            }
-            if (keepTab && window.MarsBriefingV2 && window.MarsBriefingV2.restoreTab) {
-                window.MarsBriefingV2.restoreTab(keepTab);
             }
         } else if (this.currentScenario && completionActive) {
             // The toggle on the COMPLETION screen used to re-render the
@@ -9162,22 +9152,11 @@ class MARSVETApp {
             if (infoOverlayPanel) infoOverlayPanel.style.display = 'none';
         }
 
-        // Vocabulary: a section the student can fold (index.html <details>),
-        // with the word count in its heading. Open in class; folded in the
-        // demo, where a phone page should stay short.
+        // Vocabulary: the station's words as chips, each opening its meaning
+        // on a tap (renderVocabulary). Nothing folds and nothing is counted
+        // here; the open word survives a language repaint.
         const vocabContent = this.renderVocabulary(content.vocabulary);
         document.getElementById('vocab-content').innerHTML = vocabContent;
-        const vocabCount = document.getElementById('vocab-count');
-        const nWords = Array.isArray(content.vocabulary) ? content.vocabulary.length : 0;
-        if (vocabCount) {
-            vocabCount.textContent = nWords === 1
-                ? window.i18nT('panel.vocabCountOne', '· 1 word')
-                : (nWords ? window.i18nT('panel.vocabCount', '· {n} words').replace('{n}', nWords) : '');
-        }
-        const vocabPanel = document.getElementById('vocab-panel');
-        if (vocabPanel && vocabPanel.tagName === 'DETAILS' && !this._retranslating) {
-            vocabPanel.open = !this._isDemoMode();
-        }
 
         // Update navigation buttons
         this._refreshLocationNav();
@@ -9290,24 +9269,12 @@ class MARSVETApp {
     }
 
     renderVocabulary(vocabulary) {
-        if (!vocabulary || !vocabulary.length) {
-            return `<p>${window.i18nT('app.noVocabForLocation', 'No vocabulary for the current location.')}</p>`;
-        }
-
-        // Custom-scenario vocabulary is teacher-entered free text. The term
-        // is passed to the click handler via a data-index lookup rather than
-        // an inline JS string: single-quote escaping alone let a term with a
-        // double quote break out of the HTML attribute entirely.
-        return `
-            <div class="vocab-grid">
-                ${vocabulary.map((v, idx) => `
-                    <div class="vocab-item" data-vocab-idx="${idx}" onclick="window.app.trackVocabTapAt(this)" style="cursor: pointer;">
-                        <div class="vocab-term">${this.escapeHTML(v.term)}</div>
-                        <div class="vocab-def">${this.escapeHTML(this.getText(v.definition))}</div>
-                    </div>
-                `).join('')}
-            </div>
-        `;
+        // The station's words as chips (js/briefing-v3.js): a tap shows the
+        // word's meaning under the row, in the language in use; a second tap
+        // closes it. Each chip keeps the .vocab-item class, its
+        // data-vocab-idx and the onclick that counts the tap
+        // (trackVocabTapAt), as the grid had.
+        return window.MarsBriefingV3 ? window.MarsBriefingV3.words(this, vocabulary) : '';
     }
 
     /**
@@ -9315,6 +9282,11 @@ class MARSVETApp {
      * instead of serialising it into the onclick attribute.
      */
     trackVocabTapAt(el) {
+        // A word chip (js/briefing-v3.js) opens its meaning on one tap and
+        // closes it on the next: only the opening is a look-up. The chip's
+        // own listener flips aria-expanded after this handler runs, so "true"
+        // here means the tap is closing it.
+        if (el && typeof el.getAttribute === 'function' && el.getAttribute('aria-expanded') === 'true') return;
         const termEl = el && el.querySelector('.vocab-term');
         const idx = el ? Number(el.getAttribute('data-vocab-idx')) : -1;
         this.trackVocabTap(termEl ? termEl.textContent : '', idx);
@@ -9485,6 +9457,14 @@ class MARSVETApp {
      * @private
      */
     _renderLocationScene(scenario, location) {
+        // The scene doorway (js/briefing-v3.js): the station's scene picture
+        // as the button into the AR view, under the role card. It calls
+        // openARCameraView like the bottom bar's AR View, so each entry logs
+        // one ar_view_opened.
+        if (window.MarsBriefingV3 && typeof window.MarsBriefingV3.doorway === 'function') {
+            try { window.MarsBriefingV3.doorway(this, scenario, location); }
+            catch (e) { console.warn('[v3] scene doorway failed:', e); }
+        }
         if (!window.ARHotspots || typeof window.ARHotspots.renderSceneIllustration !== 'function') return;
         const host = document.getElementById('scene-illustration-host');
         if (!host) return;
@@ -9642,30 +9622,6 @@ class MARSVETApp {
             const condition = window.ConditionSystem ? window.ConditionSystem.getCondition() : null;
             const isSymmetricCondition = this._sharedInformation(condition);
 
-            // Build clean, simple role card with role-specific colors
-            const roleCardColors = {
-                navigator: { bg: '#E7F1E3', headerBg: '#DCEDDF', border: '#1F7A4D', text: '#1F4A36', icon: '<span class="micon micon-compass" aria-hidden="true"></span>' },
-                narrator: { bg: '#F5EDDC', headerBg: '#F0E4C8', border: '#A05F12', text: '#6B4514', icon: '<span class="micon micon-mic" aria-hidden="true"></span>' },
-                recorder: { bg: '#E4EEF3', headerBg: '#D8E6ED', border: '#11657D', text: '#1F4A55', icon: '<span class="micon micon-square-pen" aria-hidden="true"></span>' },
-                critic: { bg: '#EEF1F8', headerBg: '#E2E7F3', border: '#4E5F94', text: '#333F66', icon: '<span class="micon micon-search" aria-hidden="true"></span>' }
-            };
-            const cardColors = roleCardColors[this.currentRole] || roleCardColors.navigator;
-
-            // Render the briefing content FIRST, then pick the wrapper based on
-            // what actually came back — never on the briefing-v2 patch flag.
-            // Gating on the flag (`__bv2Patched`) let any paint that landed
-            // before js/briefing-v2.js installed wrap the briefing in the
-            // legacy framed .role-card + duplicate role header — the dual-frame,
-            // narrow-centred box reported by teachers. Deciding from the
-            // rendered HTML makes that race impossible:
-            //   - the briefing-v2 `.bv2-card` draws its OWN frame and role
-            //     header, so its wrapper is frameless and headerless (the card
-            //     is the single frame, full column width like sibling panels);
-            //   - the symmetric render and the legacy asymmetric fallback
-            //     (used only if briefing-v2 never installs) draw no frame of
-            //     their own, so they keep the single framed wrapper with the
-            //     role-name header — still exactly one box.
-
             // AR_SYMMETRIC CONDITION: Show ALL information combined (no asymmetry)
             let innerContent;
             if (isSymmetricCondition) {
@@ -9690,7 +9646,10 @@ class MARSVETApp {
                         // not_assigned: shared content from the class setting
                         // must not be labelled with an arm it never had.
                         condition || 'not_assigned',
-                        this.currentRole
+                        this.currentRole,
+                        // The station page drawn (seam BRIEF-V3): rows
+                        // without it were shown the earlier page.
+                        { brief: 'v3' }
                     );
                 }
             }
@@ -9710,40 +9669,17 @@ class MARSVETApp {
                         // logged as not_assigned, matching the session-level
                         // label in analytics/la-module.js.
                         condition || 'not_assigned',
-                        this.currentRole
+                        this.currentRole,
+                        { brief: 'v3' }
                     );
                 }
             }
             innerContent = innerContent || '';
 
-            const isBv2Card = innerContent.indexOf('class="bv2-card"') !== -1;
-            // Frame + header only around content that has neither of its own.
-            // Empty asymmetric content (a location with nothing role-specific)
-            // stays frameless so no empty box is drawn.
-            const useFrame = isSymmetricCondition || (!isBv2Card && innerContent.trim() !== '');
-            // Over the SHARED brief the heading names the brief, not a role:
-            // "Narrator" headed a page that holds every role's information
-            // (and is itself a role). The student's own role is a chip.
-            const headTitle = isSymmetricCondition
-                ? window.i18nT('panel.teamBrief', 'Team brief')
-                : roleName;
-            const roleChip = isSymmetricCondition
-                ? `<span style="margin-left: auto; font-size: 0.78rem; font-weight: 600; color: ${cardColors.border}; border: 1px solid ${cardColors.border}; border-radius: 999px; padding: 1px 9px;">${window.i18nT('panel.yourRole', 'Your role: {role}').replace('{role}', roleName)}</span>`
-                : '';
-            const legacyHeader = useFrame ? `
-                    <div style="background: #fff; padding: 12px 16px; border-bottom: 1px solid #D0D7DE;">
-                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                            <span style="font-size: 1.1em; color: ${cardColors.border};">${cardColors.icon}</span>
-                            <span style="font-weight: 700; color: #121A24; font-size: 1rem; letter-spacing: 0.01em;">${headTitle}</span>
-                            ${roleChip}
-                        </div>
-                    </div>` : '';
-            const roleCardStyle = useFrame
-                ? `background: white; border-radius: 6px; box-shadow: 0 1px 2px rgba(11,16,24,0.05); overflow: hidden; border: 1px solid #D0D7DE; border-left: 3px solid ${cardColors.border};`
-                : 'background: transparent; overflow: visible;';
-            const roleContent = `
-                <div class="role-card" style="${roleCardStyle}">${legacyHeader}
-            ` + innerContent + `</div>`;
+            // The role card and the shared brief draw their own frame and
+            // heading (js/briefing-v3.js), so the wrapper is a plain box; a
+            // location with nothing role-specific leaves it empty.
+            const roleContent = '<div class="role-card">' + innerContent + '</div>';
 
             // Insert role content
             let roleContentContainer = roleElement.querySelector('.role-specific-content');
@@ -9753,169 +9689,28 @@ class MARSVETApp {
                 roleElement.appendChild(roleContentContainer);
             }
             roleContentContainer.innerHTML = roleContent;
+
+            // The team's four pieces, drawn with the card so a station opens
+            // with its count ("0 of 4 told") and a revisit with the shares it
+            // has. renderTimelineAssembly decides whether this class has them
+            // (the asymmetric arm, not a guest) and clears them otherwise.
+            // Display only: it files nothing.
+            this.renderTimelineAssembly();
         }
     }
 
     /**
-     * AR_ASYMMETRIC CONDITION: Render role-specific content (information asymmetry)
-     * Each role sees different exclusive information
-     * REDESIGNED: Clear visual hierarchy with distinct sections
+     * AR_ASYMMETRIC CONDITION (and a role-divided class without an arm, a
+     * guest, the demo): the student's own role card, drawn by
+     * js/briefing-v3.js (MarsBriefingV3.roleCard). Who they are and where,
+     * the clue only their role holds as a list (the opening role marker
+     * stripped: role-marker.js stripLeading), its key detail, their job and
+     * the share button, with no tabs. A seat that holds two roles gets both
+     * pieces and one button. The card files cases_exclusive_info_viewed once
+     * per held role per render, never on a language repaint.
      */
     renderAsymmetricConditionContent(location, roleName) {
-        let content = '';
-        const roleColors = {
-            navigator: { bg: '#E7F1E3', border: '#1F7A4D', icon: '<span class="micon micon-compass" aria-hidden="true"></span>' },
-            narrator: { bg: '#F5EDDC', border: '#A05F12', icon: '<span class="micon micon-mic" aria-hidden="true"></span>' },
-            recorder: { bg: '#E4EEF3', border: '#11657D', icon: '<span class="micon micon-square-pen" aria-hidden="true"></span>' },
-            critic: { bg: '#EEF1F8', border: '#4E5F94', icon: '<span class="micon micon-search" aria-hidden="true"></span>' }
-        };
-        const colors = roleColors[this.currentRole] || roleColors.navigator;
-        const lang = this.currentLanguage || 'en';
-
-        // === RASHOMON NARRATIVE PERSPECTIVE (AR_ASYMMETRIC only) ===
-        // Supports combined roles: shows all perspectives for roles the student holds
-        if (window.ConditionSystem && window.ConditionSystem.isAsymmetric() &&
-            window.RashomonNarrative && window.RashomonNarrative.isActive()) {
-
-            const effectiveRoles = this._getEffectiveRoles();
-
-            effectiveRoles.forEach(role => {
-                const rawPerspective = window.RashomonNarrative.getRawPerspective(role);
-                if (!rawPerspective) return;
-
-                // A Scene Builder perspective can carry a key detail and
-                // nothing else, and getText() throws on a missing field.
-                const field = (v) => (v ? (this.getText(v) || '') : '');
-                const perspective = {
-                    role: role,
-                    timeframe: field(rawPerspective.timeframe),
-                    witness: field(rawPerspective.witness),
-                    scene: field(rawPerspective.scene),
-                    keyDetail: field(rawPerspective.keyDetail)
-                };
-                // Emotional tone + AR overlay, the other two facets
-                // (js/perspective-facets.js returns escaped HTML or '').
-                const facetsHTML = (window.PerspectiveFacets && typeof window.PerspectiveFacets.html === 'function')
-                    ? window.PerspectiveFacets.html(rawPerspective, lang) : '';
-
-                const perspColors = roleColors[role] || roleColors.navigator;
-                const roleIcon = perspColors.icon;
-                content += `
-                    <div class="rashomon-perspective-section" style="padding: 14px 16px; border-bottom: 1px solid #D0D7DE;">
-                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
-                            <span class="perspective-badge" style="font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-size: 0.78rem; background: #fff; color: ${perspColors.border}; border: 1px solid ${perspColors.border}; padding: 3px 9px; border-radius: 3px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px;">
-                                ${roleIcon} ${this._escapeHtml(perspective.timeframe)}
-                            </span>
-                        </div>
-                        <div style="font-size: 0.85em; font-style: italic; color: #5B6573; margin-bottom: 8px;">
-                            ${this._escapeHtml(perspective.witness)}
-                        </div>
-                        ${facetsHTML}
-                        <div style="font-size: 0.9em; line-height: 1.7; color: #3E4A57; margin-bottom: 12px;">
-                            ${this._escapeHtml(perspective.scene)}
-                        </div>
-                        <div class="perspective-key-detail" style="margin-top: 4px;">
-                            <div style="font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-size: 0.75rem; color: #57626E; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px;">
-                                ${window.i18nT('panel.keyDetail', 'Your Key Detail')}
-                            </div>
-                            <div style="font-size: 0.88em; line-height: 1.6; color: #121A24; background: #F2F5F8; border: 1px solid #D0D7DE; border-left: 3px solid #0D5DC1; border-radius: 4px; padding: 10px 12px;">
-                                ${this._escapeHtml(perspective.keyDetail)}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-        }
-        // === END RASHOMON SECTION ===
-
-        // Determine all roles the student holds (handles combined roles for smaller teams)
-        const allMyRoles = this._getEffectiveRoles();
-
-        // SECTION 1: Your Task (Role Instructions) — show for all combined roles
-        // Check both content.roleInstructions (Templates 1-4) and location.roleSpecificInstructions (Templates 5-6)
-        const roleInstructions = location.content?.roleInstructions || location.roleSpecificInstructions;
-        if (roleInstructions) {
-            const instructionTexts = allMyRoles
-                .filter(r => roleInstructions[r])
-                .map(r => this.getText(roleInstructions[r]));
-
-            if (instructionTexts.length > 0) {
-                const combinedInstructions = instructionTexts.join('\n\n');
-                const formattedInstructions = this.formatRoleInstructions(combinedInstructions);
-
-                content += `
-                    <div style="padding: 14px 16px; border-bottom: 1px solid #D0D7DE;">
-                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 10px;">
-                            <span style="font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-size: 0.78rem; font-weight: 700; color: #57626E; text-transform: uppercase; letter-spacing: 0.06em;">
-                                ${allMyRoles.length > 1 ? window.i18nT('panel.yourTasksCombined', 'Your Tasks (Combined Role)') : window.i18nT('panel.yourTask', 'Your Task')}
-                            </span>
-                        </div>
-                        <div style="font-size: 0.9em; line-height: 1.7; color: #3E4A57;">
-                            ${formattedInstructions}
-                        </div>
-                    </div>
-                `;
-            }
-        }
-
-        // SECTION 2: Your Exclusive Info (MUST SHARE!) — show for all combined roles
-        // Check both content.roleExclusiveInfo (Templates 1-4) and location.roleExclusiveInfo (Templates 5-6)
-        const roleExclusiveInfo = location.content?.roleExclusiveInfo || location.roleExclusiveInfo;
-        if (roleExclusiveInfo) {
-            const exclusiveBlocks = allMyRoles.filter(r => roleExclusiveInfo[r]);
-
-            if (exclusiveBlocks.length > 0) {
-                // Track that exclusive info was viewed in CASES
-                if (window.CASES && this.casesEnabled) {
-                    exclusiveBlocks.forEach(role => {
-                        window.CASES.trackExclusiveInfoViewed(
-                            role,
-                            this.currentLocationIndex,
-                            `exclusive_${role}`
-                        );
-                    });
-                }
-
-                // Build combined exclusive info content
-                let exclusiveHTML = '';
-                const roleNames = { navigator: window.i18nT('role.navigator', 'Navigator'), narrator: window.i18nT('role.narrator', 'Narrator'), recorder: window.i18nT('role.recorder', 'Recorder'), critic: window.i18nT('role.critic', 'Critic') };
-
-                exclusiveBlocks.forEach((role, idx) => {
-                    let exclusiveText = this.getText(roleExclusiveInfo[role]);
-                    // Remove "🎤 NARRATOR ONLY:" and similar redundant prefixes
-                    // — the LEADING one only. The card is genuinely private to
-                    // the role, and the interior headings separate the blocks
-                    // of a concatenated string. See js/role-marker.js.
-                    exclusiveText = window.MARSVET_RoleMarker.stripLeading(exclusiveText);
-
-                    // If multiple roles, add a role label header for each block
-                    if (exclusiveBlocks.length > 1) {
-                        const roleColor = roleColors[role] || roleColors.navigator;
-                        exclusiveHTML += `
-                            <div style="font-size: 0.75em; font-weight: 700; color: ${roleColor.border}; text-transform: uppercase; letter-spacing: 0.5px; margin-${idx > 0 ? 'top: 14px; padding-top: 12px; border-top: 1px dashed #D0D7DE;' : 'bottom: 4px;'}">
-                                ${roleColor.icon} ${window.i18nT('panel.asRole', 'As {role}:').replace('{role}', roleNames[role])}
-                            </div>
-                        `;
-                    }
-                    exclusiveHTML += `<div style="margin-bottom: 8px;">${this.formatExclusiveInfo(exclusiveText)}</div>`;
-                });
-
-                content += `
-                    <div style="padding: 14px 16px; border-top: 1px solid #D0D7DE;">
-                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
-                            <span style="font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-size: 0.78rem; background: #121A24; color: #fff; padding: 3px 10px; border-radius: 3px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;">
-                                ${exclusiveBlocks.length > 1 ? window.i18nT('panel.secretInfoCombined', 'Secret Info (Combined Role)') : window.i18nT('panel.secretInfo', 'Secret Info')}
-                            </span>
-                        </div>
-                        <div style="font-size: 0.88em; line-height: 1.6; color: #121A24; margin-bottom: 12px; background: repeating-linear-gradient(135deg, #121A24 0 5px, #C8D0D9 5px 10px) left / 6px 100% no-repeat, #F2F5F8; border: 1px solid #D0D7DE; border-radius: 4px; padding: 12px 14px 12px 20px;">
-                            ${exclusiveHTML}
-                        </div>
-                    </div>
-                `;
-            }
-        }
-
-        return content;
+        return window.MarsBriefingV3 ? window.MarsBriefingV3.roleCard(this, location) : '';
     }
 
     /**
@@ -9992,130 +9787,20 @@ class MARSVETApp {
     }
 
     /**
-     * AR_SYMMETRIC CONDITION: Render combined content (no asymmetry)
-     * All roles see the same combined information
+     * AR_SYMMETRIC CONDITION (and a Shared class, and Week 0 in every arm):
+     * the team brief, the same page for every role, drawn by
+     * js/briefing-v3.js (MarsBriefingV3.teamBrief). Every role's piece in the
+     * station's time order, each with its clock, who and scene line, clue and
+     * key detail, then every role's job, the student's own role marked. The
+     * role markers go wherever they stand (role-marker.js stripAll): every
+     * role's evidence is on one page, as the printed symmetric kit prints it.
+     * Nothing is folded, in any class (before, the demo and a class without an
+     * arm folded two sections on a phone); there the pieces keep decision
+     * 11's team wording (_teamWordedPiece), and the study's shared arm keeps
+     * the words it had.
      */
     renderSymmetricConditionContent(location) {
-        // Everyone reads the same brief in the symmetric arm — styled with the same
-        // design language as the redesigned asymmetric briefing card
-        // (uppercase kickers, per-role accent rules, numbered steps) so the
-        // two conditions feel like one product. Styles live in app-styles.css
-        // under .symc-*.
-        // The same four accents as the role card (js/briefing-v2.js ROLE),
-        // darkened with it for contrast on 2 Dec 2026. Display only.
-        const ACCENT = { navigator: '#356B4F', narrator: '#8F5A14', recorder: '#2A6F7C', critic: '#7A4FA3' };
-        const roleLabels = {
-            navigator: { icon: '<span class="micon micon-compass" aria-hidden="true"></span>', label: window.i18nT('panel.navInfo', 'Navigator info') },
-            narrator: { icon: '<span class="micon micon-mic" aria-hidden="true"></span>', label: window.i18nT('panel.contextInfo', 'Narrator info') },
-            recorder: { icon: '<span class="micon micon-square-pen" aria-hidden="true"></span>', label: window.i18nT('panel.docInfo', 'Recorder info') },
-            critic: { icon: '<span class="micon micon-search" aria-hidden="true"></span>', label: window.i18nT('panel.qualityInfo', 'Critic info') }
-        };
-        const roleNames = {
-            navigator: window.i18nT('role.navigator', 'Navigator'),
-            narrator: window.i18nT('role.narrator', 'Narrator'),
-            recorder: window.i18nT('role.recorder', 'Recorder'),
-            critic: window.i18nT('role.critic', 'Critic')
-        };
-        const roles = ['navigator', 'narrator', 'recorder', 'critic'];
-        // Decision 11 (the demo review): in the demo and in a class without
-        // a research arm, a phone gets "All perspectives" and "Team tasks"
-        // folded (the shared brief ran to 4,700-5,500 px), and each piece is
-        // worded for the whole team. The study's shared arm keeps all of it in
-        // view, in the words it had.
-        const study = typeof this._hasResearchArm === 'function' ? this._hasResearchArm() : true;
-        const foldOnPhone = !study && typeof window.matchMedia === 'function'
-            && window.matchMedia('(max-width: 600px)').matches;
-        const section = (kickClass, kickKey, kickText, html) => (foldOnPhone
-            ? `<details class="symc-fold"><summary class="symc-kick ${kickClass}">${window.i18nT(kickKey, kickText)}</summary>${html}</details>`
-            : `<div class="symc-kick ${kickClass}">${window.i18nT(kickKey, kickText)}</div>` + html);
-
-        let content = '<div class="symc">';
-        content += `<div class="symc-intro">${window.i18nT('panel.reviewAll', 'Review all the information below and work with your team to complete the task.')}</div>`;
-
-        // Every role's information, shown to everyone — one labelled,
-        // accent-ruled section per role instead of a flat grey stack.
-        // Check both content.roleExclusiveInfo (Templates 1-4) and
-        // location.roleExclusiveInfo (Templates 5-6).
-        const roleExclusiveInfo = location.content?.roleExclusiveInfo || location.roleExclusiveInfo || {};
-        let infoHTML = '';
-        roles.forEach(role => {
-            const info = roleExclusiveInfo[role];
-            if (!info) return;
-            let infoText = this.getText(info);
-            // Every heading goes: some strings concatenate two blocks, so a
-            // second "NAVIGATOR ONLY:" appears mid-text after a blank line,
-            // and the symmetric panel shows every role's evidence to everyone. See
-            // js/role-marker.js — the printed kit reaches the same text.
-            infoText = window.MARSVET_RoleMarker.stripAll(infoText);
-            // "Your torn piece … Share this with your team." spoke to the
-            // piece's holder, on a page every role reads (decision 11).
-            if (!study) infoText = MARSVETApp._teamWordedPiece(infoText);
-            infoHTML += `
-                <div class="symc-sec" style="--sc:${ACCENT[role]}">
-                    <div class="symc-sec-head">${roleLabels[role].icon} ${roleLabels[role].label}</div>
-                    <div class="symc-sec-body">${this._escapeHtml(infoText)}</div>
-                </div>`;
-        });
-        if (infoHTML) {
-            content += `<div class="symc-kick">${window.i18nT('panel.allTeamInfo', 'All Team Information:')}</div>` + infoHTML;
-        }
-
-        // Every role's perspective, shown to everyone: timeframe, witness,
-        // scene and key detail, plus the tone line and overlay chips. The
-        // shared brief carries the whole scenario, as the printed symmetric
-        // kit does (hub.html prints every role's key detail on each slip).
-        // Read from the location data rather than RashomonNarrative, whose
-        // role-keyed view belongs to the asymmetric arm.
-        const perspectives = location.content?.narrativePerspectives || location.narrativePerspectives || {};
-        const lang = this.currentLanguage || 'en';
-        // A Scene Builder perspective can carry a key detail and nothing
-        // else, and getText() does not take a missing field.
-        const field = (v) => (v ? (this.getText(v) || '') : '');
-        let perspHTML = '';
-        roles.forEach(role => {
-            const p = perspectives[role];
-            if (!p) return;
-            const when = field(p.timeframe);
-            const witness = field(p.witness);
-            const scene = field(p.scene);
-            const keyDetail = field(p.keyDetail);
-            const facets = (window.PerspectiveFacets && typeof window.PerspectiveFacets.html === 'function')
-                ? window.PerspectiveFacets.html(p, lang) : '';
-            if (!when && !witness && !scene && !keyDetail && !facets) return;
-            perspHTML += `
-                <div class="symc-sec symc-persp" style="--sc:${ACCENT[role]}">
-                    <div class="symc-sec-head">${roleLabels[role].icon} ${roleNames[role]}</div>
-                    ${when ? `<div class="symc-persp-when">${this._escapeHtml(when)}</div>` : ''}
-                    ${witness ? `<div class="symc-persp-lead">${this._escapeHtml(witness)}</div>` : ''}
-                    ${scene ? `<div class="symc-sec-body">${this._escapeHtml(scene)}</div>` : ''}
-                    ${keyDetail ? `<div class="symc-persp-kd"><b>${window.i18nT('panel.keyDetailShort', 'Key Detail:')}</b>${this._escapeHtml(keyDetail)}</div>` : ''}
-                    ${facets}
-                </div>`;
-        });
-        if (perspHTML) {
-            content += section('symc-kick-persp', 'panel.allPerspectives', 'All Perspectives:', perspHTML);
-        }
-
-        // Team tasks — one labelled block per role with the shared 01/02/03
-        // step formatting, instead of four multi-step sentences crammed into
-        // anonymous bullets.
-        const roleInstructions = location.content?.roleInstructions || {};
-        let tasksHTML = '';
-        roles.forEach(role => {
-            const instruction = roleInstructions[role];
-            if (!instruction) return;
-            tasksHTML += `
-                <div class="symc-sec" style="--sc:${ACCENT[role]}">
-                    <div class="symc-sec-head">${roleLabels[role].icon} ${roleNames[role]}</div>
-                    <div class="symc-tasks">${this.formatRoleInstructions(this.getText(instruction))}</div>
-                </div>`;
-        });
-        if (tasksHTML) {
-            content += section('symc-kick-tasks', 'panel.teamTasks', 'Team Tasks:', tasksHTML);
-        }
-
-        content += '</div>';
-        return content;
+        return window.MarsBriefingV3 ? window.MarsBriefingV3.teamBrief(this, location) : '';
     }
 
     /**
@@ -10333,190 +10018,76 @@ class MARSVETApp {
     }
 
     /**
-     * Render the timeline assembly panel showing shared Rashomon perspectives.
-     * Called when 'perspective-shared' event fires.
+     * The team block under the scene doorway, drawn by js/briefing-v3.js
+     * (MarsBriefingV3.renderStrip): the "Mark shared with my team" button
+     * (read, see, then tell: it is no longer under the card) and the four
+     * pieces, one tile per role in the station's time order, told or not
+     * yet, the student's own marked, with the count ("2 of 4 told"). Called
+     * with every render of the station (showRoleActions) and when
+     * 'perspective-shared' fires.
+     *
+     * A seat that reads the role-divided card and has a team gets the block;
+     * the shared brief and a guest do not (there is nobody to tell, or
+     * nothing private to tell). The tiles are the asymmetric arm's, as the
+     * Story Timeline was: the Rashomon engine keeps who has told. A class
+     * without an arm gets the button alone, as its card had it. A tile shows
+     * the role and a tick and nothing the sharer holds: the block is on every
+     * teammate's device, and in the asymmetric arm the piece is the sharer's
+     * to say. Only the open demo, whose teammates are simulated and cannot
+     * speak, opens a told teammate's tile to the piece (decision 17).
      */
     renderTimelineAssembly() {
+        const strip = window.MarsBriefingV3;
+        if (!strip || !this.currentScenario) return;
+        const location = this.currentScenario.locations[this.currentLocationIndex];
+        const condition = window.ConditionSystem ? window.ConditionSystem.getCondition() : null;
+        if (!location || this._sharedInformation(condition)
+            || (typeof this._isGuestSolo === 'function' && this._isGuestSolo())) {
+            strip.clearStrip();
+            return;
+        }
+
         // Timeline assembly is ONLY for AR_ASYMMETRIC condition
-        if (!window.ConditionSystem || !window.ConditionSystem.shouldShowTimelineAssembly()) {
-            return;
-        }
-        if (!window.RashomonNarrative || !window.RashomonNarrative.isActive()) {
-            return;
-        }
-
-        const lang = this.currentLanguage || 'en';
-        const assembled = window.RashomonNarrative.assemblePerspectives(lang);
-        if (!assembled) return;
-
-        // Find or create timeline container
-        const roleElement = document.getElementById(`${this.currentRole}-actions`);
-        if (!roleElement) return;
-
-        let timelinePanel = document.getElementById('rashomon-timeline-panel');
-        if (!timelinePanel) {
-            timelinePanel = document.createElement('div');
-            timelinePanel.id = 'rashomon-timeline-panel';
-            roleElement.appendChild(timelinePanel);
-        } else if (!roleElement.contains(timelinePanel)) {
-            // Painted under the role the student holds now, never in another
-            // role's (hidden) block.
-            roleElement.appendChild(timelinePanel);
-        }
-
-        const roleIcons = { navigator: '<span class="micon micon-compass" aria-hidden="true"></span>', narrator: '<span class="micon micon-mic" aria-hidden="true"></span>', recorder: '<span class="micon micon-square-pen" aria-hidden="true"></span>', critic: '<span class="micon micon-search" aria-hidden="true"></span>' };
-        const roleNames = lang === 'el'
-            ? { navigator: 'Πλοηγό', narrator: 'Αφηγητή', recorder: 'Καταγραφέα', critic: 'Κριτικό' }
-            : { navigator: 'Navigator', narrator: 'Narrator', recorder: 'Recorder', critic: 'Critic' };
-        // The nominative, for the shared rows. roleNames above is the
-        // accusative the Greek "Waiting for …" line needs.
-        const roleTitles = lang === 'el'
-            ? { navigator: 'Πλοηγός', narrator: 'Αφηγητής', recorder: 'Καταγραφέας', critic: 'Κριτικός' }
-            : roleNames;
-        const sharedCount = assembled.timeline.length;
-        const totalCount = assembled.timeline.length + (assembled.missingRoles?.length || 0);
-
-        const timelineTitle = lang === 'el' ? 'Τα κομμάτια της ιστορίας' : 'Story Timeline';
-        const sharedLabel = lang === 'el'
-            ? `${sharedCount} από ${totalCount} κομμάτια`
-            : `${sharedCount}/${totalCount} perspectives shared`;
-
-        let timelineHTML = `
-            <div class="timeline-assembly-panel" style="margin-top: 12px; padding: 14px; background: white; border-radius: 6px; border: 1px solid #D0D7DE;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                    <span style="font-weight: 700; font-size: 0.85em; color: #3E4A57;">${timelineTitle}</span>
-                    <span style="font-size: 0.75em; background: ${assembled.completeness === 100 ? '#11657D' : '#121A24'}; color: white; padding: 2px 8px; border-radius: 6px; font-weight: 600;">
-                        ${sharedLabel}
-                    </span>
-                </div>
-        `;
-
-        // Roles the timeline expects: all four, in every team. Four roles
-        // operate in every team of two, three or four; a smaller team holds
-        // some of them in pairs (TeamComposition.seatsFor).
-        const allRoles = ['navigator', 'narrator', 'recorder', 'critic'];
-        // PRESENCE, not capacity. The team size decides which roles a
-        // paired seat covers when only one of the pair was shared,
-        // which is "can the perspective ever arrive?" — a GATE, and gates
-        // take presence (js/team-size.js: capacity for scoring, presence for
-        // gating).
-        //
-        // The identical question was fixed in _rashomonOptions — same page,
-        // same completeness number — and stopped there, so the two disagreed:
-        // RashomonNarrative sized itself to 3 for a maxSize-4 team with three
-        // students while the timeline still rendered a Critic row it could never fill.
-        //
-        // The comment that stood here defended capacity because "joined-member
-        // counts under-read a 4-team whose members are still arriving". That
-        // is a real risk and forGating is what answers it — checked by running
-        // the real module:
-        //
-        //   maxSize 4, three joined              capacity 4  forGating 3
-        //   maxSize 4, three joined, roster 4    capacity 4  forGating 4
-        //   maxSize 4, nobody joined yet         capacity 4  forGating 4
-        //
-        // A teammate the teacher has rostered still counts. Only a seat nobody
-        // was ever assigned to stops being demanded.
-        const teamSize = window.TeamSize
-            ? window.TeamSize.forGating(this._rosterMembers(), this.teamId)
-            : (this._getTeamSize ? this._getTeamSize() : 4);
-        // Teams of two and three keep the combined-role coverage: a share by
-        // the paired seat covers both of its roles.
-        const coveredBySharing = new Set();
-        assembled.timeline.forEach(t => coveredBySharing.add(t.role));
-        if (window.TeamComposition && (teamSize === 2 || teamSize === 3)) {
-            assembled.timeline.forEach(t => {
-                const combined = window.TeamComposition.getCombinedRoles(t.role, teamSize);
-                combined.forEach(r => coveredBySharing.add(r));
-            });
-        }
-
-        // The open demo only: the simulated teammates cannot speak, so each
-        // shared piece is written under its role (decision 17; see
-        // _demoPieceText). In class the row stays the role and a tick.
-        const demoPieces = window.MARSVET_DEMO_SIMULATED_TEAM === true;
-        allRoles.forEach(role => {
-            const entry = assembled.timeline.find(t => t.role === role);
-            if (entry) {
-                // The sharer's role and a tick, and nothing they hold. The
-                // row printed the shared perspective's timeframe and the
-                // first 80 characters of its key detail, and the panel is
-                // on every teammate's device, so one press of "Mark shared"
-                // put the sharer's private evidence on all of their screens
-                // in the arm whose design is that each student holds a
-                // piece the others must hear about. The press records that
-                // the student shared; the sharing itself is spoken.
-                const piece = demoPieces ? this._demoPieceText(role) : '';
-                const pieceHTML = piece
-                    ? `<div style="font-size: 0.85em; color: #1E2936; margin-top: 4px; line-height: 1.45;">${this._demoPieceHTML(piece)}</div>`
-                    : '';
-                timelineHTML += `
-                    <div style="display: flex; gap: 10px; padding: 10px; margin-bottom: 6px; background: #EDF1F5; border-radius: 8px; border-left: 4px solid #11657D;">
-                        <span style="font-size: 1.1em;">${roleIcons[role] || '<span class="micon micon-user-round" aria-hidden="true"></span>'}</span>
-                        <div style="flex: 1;${piece ? ' min-width: 0;' : ''}">
-                            <div style="font-size: 0.8em; font-weight: 600; color: #3E4A57;">${roleTitles[role] || role}</div>${pieceHTML}
-                        </div>
-                        <span style="font-size: max(0.75rem, 0.7em); color: #11657D; font-weight: 600;">✓</span>
-                    </div>
-                `;
-            } else if (coveredBySharing.has(role)) {
-                // Role is covered by a combined-role teammate
-                const coveredTitle = lang === 'el' ? 'Καλύφθηκε (συνδυασμένος ρόλος)' : 'Covered (combined role)';
-                const coveredSub = lang === 'el' ? 'Το είπε συμπαίκτης με συνδυασμένο ρόλο' : 'Shared by combined-role teammate';
-                timelineHTML += `
-                    <div style="display: flex; gap: 10px; padding: 10px; margin-bottom: 6px; background: #EFF7F1; border-radius: 8px; border-left: 4px solid #A5D2B5;">
-                        <span style="font-size: 1.1em;">${roleIcons[role] || '<span class="micon micon-user-round" aria-hidden="true"></span>'}</span>
-                        <div style="flex: 1;">
-                            <div style="font-size: 0.8em; font-weight: 600; color: #11657D;">${coveredTitle}</div>
-                            <div style="font-size: 0.75em; color: #3E4A57;">${coveredSub}</div>
-                        </div>
-                        <span style="font-size: max(0.75rem, 0.7em); color: #11657D; font-weight: 600;">✓</span>
-                    </div>
-                `;
-            } else {
-                const missingTitle = lang === 'el' ? 'Λείπει το κομμάτι' : 'Missing perspective';
-                const waitingFor = lang === 'el'
-                    ? `Περιμένουμε τον ${roleNames[role] || role}…`
-                    : `Waiting for ${roleNames[role] || role}...`;
-                // "Waiting for …" was #D0D7DE on #EDF1F5 in a row dimmed to
-                // 70 %: about 1.1:1, unreadable. Only the icon stays dimmed.
-                timelineHTML += `
-                    <div style="display: flex; gap: 10px; padding: 10px; margin-bottom: 6px; background: #EDF1F5; border-radius: 8px; border-left: 4px solid #D0D7DE;">
-                        <span style="font-size: 1.1em; opacity: 0.7;">${roleIcons[role] || '<span class="micon micon-user-round" aria-hidden="true"></span>'}</span>
-                        <div style="flex: 1;">
-                            <div style="font-size: 0.8em; font-weight: 600; color: #57626E;">${missingTitle}</div>
-                            <div style="font-size: 0.75em; color: #5B6573;">${waitingFor}</div>
-                        </div>
-                        <span style="font-size: max(0.75rem, 0.7em); color: #8A95A1;">○</span>
-                    </div>
-                `;
+        let pieces = null;
+        if (window.ConditionSystem && window.ConditionSystem.shouldShowTimelineAssembly()
+            && window.RashomonNarrative && window.RashomonNarrative.isActive()) {
+            const assembled = window.RashomonNarrative.assemblePerspectives(this.currentLanguage || 'en');
+            if (assembled) {
+                // PRESENCE, not capacity. The team size decides which roles a
+                // paired seat covers when only one of the pair was shared,
+                // which is "can the perspective ever arrive?" — a GATE, and gates
+                // take presence (js/team-size.js: capacity for scoring, presence
+                // for gating). The same question is answered in _rashomonOptions,
+                // on the same page, for the same count; the two must agree:
+                //
+                //   maxSize 4, three joined              capacity 4  forGating 3
+                //   maxSize 4, three joined, roster 4    capacity 4  forGating 4
+                //   maxSize 4, nobody joined yet         capacity 4  forGating 4
+                //
+                // A teammate the teacher has rostered still counts. Only a seat
+                // nobody was ever assigned to stops being demanded.
+                const teamSize = window.TeamSize
+                    ? window.TeamSize.forGating(this._rosterMembers(), this.teamId)
+                    : (this._getTeamSize ? this._getTeamSize() : 4);
+                // Teams of two and three keep the combined-role coverage: a
+                // share by the paired seat covers both of its roles.
+                const shared = assembled.timeline.map(t => t.role);
+                const coveredBySharing = new Set(shared);
+                if (window.TeamComposition && (teamSize === 2 || teamSize === 3)) {
+                    shared.forEach(role => {
+                        window.TeamComposition.getCombinedRoles(role, teamSize).forEach(r => coveredBySharing.add(r));
+                    });
+                }
+                pieces = {
+                    order: window.MARSVET_BriefModel.order(location),
+                    shared: shared,
+                    covered: [...coveredBySharing].filter(r => shared.indexOf(r) === -1),
+                    mine: (typeof this._getEffectiveRoles === 'function' && this._getEffectiveRoles()) || [this.currentRole],
+                    demo: window.MARSVET_DEMO_SIMULATED_TEAM === true
+                };
             }
-        });
-
-        if (assembled.completeness === 100) {
-            const assembledMsg = lang === 'el'
-                ? 'Έχουμε όλη την ιστορία! Η ομάδα σου μπορεί να γράψει την αναφορά.'
-                : 'Full Story Assembled! Ready to write your team report.';
-            timelineHTML += `
-                <div style="text-align: center; padding: 10px; margin-top: 6px; background: #EFF7F1; border: 1px solid #C9E7D2; border-radius: 8px; font-size: 0.85em; font-weight: 600; color: #1B5E3C;">
-                    ${assembledMsg}
-                </div>
-            `;
         }
-
-        // Said once, so a partner does not take the written pieces for what a
-        // class sees: there, teammates tell each other their pieces.
-        if (demoPieces && sharedCount > 0) {
-            const demoLine = lang === 'el'
-                ? 'Δοκιμή: τα κομμάτια των εικονικών συμπαικτών σου γράφονται εδώ. Στην τάξη οι συμπαίκτες τα λένε δυνατά.'
-                : 'Demo: your simulated teammates’ pieces are written here. In class, teammates read them aloud.';
-            timelineHTML += `
-                <div style="margin-top: 8px; font-size: 0.8em; color: #5B3205; line-height: 1.4;">${demoLine}</div>
-            `;
-        }
-
-        timelineHTML += '</div>';
-        timelinePanel.innerHTML = timelineHTML;
+        strip.renderStrip(this, location, pieces);
     }
 
 
@@ -10680,7 +10251,7 @@ class MARSVETApp {
         const asym = !this._sharedInformation(_guideCond);
         const steps = [
             ['micon-book-open-text', asym
-                ? t('train.s1', 'Read “Your job” below — it is different for every role, on purpose')
+                ? t('train.s1', 'Read your card below. It is different for every role, on purpose')
                 : t('train.s1.sym', 'Everyone sees all four report pieces below; read yours aloud when it is your turn')],
             ['micon-camera',         t('train.s2', 'Open AR View and tap the flagged spots to mark what you observe')],
             ['micon-mic',            asym
@@ -10713,34 +10284,34 @@ class MARSVETApp {
     }
 
     /**
-     * Where the student's own role card sits on the station page.
+     * Where the student's own role card sits on the station page: first, in
+     * every class, right under the station line (and the training guide on
+     * Week 0), before the scene doorway, the team block and the words.
      *
-     * Decision 27 of the demo review, and the user test of 2 Dec 2026 (p3,
-     * p4, p6): about 330 words over three phone screens (the scene, "Your
-     * Scenario", "Key Information", the word list) came before the card that
-     * holds the student's piece, their job and the one button to press. In
-     * the demo and in a class without a research arm the card (#role-actions)
-     * now comes first in the station's content, after the training guide that
-     * points to it ("Read 'Your job' below"); a class with an arm keeps the
-     * card after the content, as the study's page has it. Layout only: the
-     * card and everything in it are the same.
+     * Decision 27 of the demo review and the user test of 2 Dec 2026 (p3,
+     * p4, p6) put the card first in the demo and in a class without a
+     * research arm, and kept a class with an arm on its old page (the card
+     * after the scenario, Key Information and the word list). The station
+     * page of 3 Dec 2026 (briefing-v3, seam BRIEF-V3) is one page for every
+     * class, so the card is first there too. index.html already holds the
+     * card in its column (#bv3-main); this puts it back if anything moved it.
      * @private
      */
     _placeRoleCard() {
         const actions = document.getElementById('role-actions');
         const content = document.getElementById('ar-content');
-        if (!actions || !content || !content.parentNode) return;
-        const study = typeof this._hasResearchArm === 'function' ? this._hasResearchArm() : true;
-        if (study) {
-            if (actions.parentNode !== content.parentNode || actions.previousElementSibling !== content) {
-                content.parentNode.insertBefore(actions, content.nextSibling);
-            }
-            actions.classList.remove('role-actions--first');
-            return;
+        if (!actions || !content) return;
+        const main = document.getElementById('bv3-main');
+        if (main && content.contains(main)) {
+            if (main.firstElementChild !== actions) main.insertBefore(actions, main.firstChild);
+        } else {
+            const line = document.getElementById('scenario-panel');
+            const guide = document.getElementById('training-guide');
+            const after = (line && line.parentNode === content) ? line
+                : ((guide && guide.parentNode === content) ? guide : null);
+            const before = after ? after.nextSibling : content.firstChild;
+            if (before !== actions) content.insertBefore(actions, before);
         }
-        const guide = document.getElementById('training-guide');
-        const before = (guide && guide.parentNode === content) ? guide.nextSibling : content.firstChild;
-        if (before !== actions) content.insertBefore(actions, before);
         actions.classList.add('role-actions--first');
     }
 
@@ -11012,12 +10583,18 @@ class MARSVETApp {
 
     /**
      * What a teammate's role sees in the scene at the current station that
-     * none of the visitor's roles sees: each such clue's finding. The
-     * visitor finds their own clues in the AR view. Asked of the one
-     * visibility predicate (ARHotspots.isVisibleTo), with the value the
-     * briefing hands it, so the demo lists exactly the clues the AR view
-     * showed the teammate and not the visitor; none when the class shares
-     * everything.
+     * none of the visitor's roles sees: each such clue as the teammate's
+     * finding would read. The visitor finds their own clues in the AR view.
+     * Asked of the one visibility predicate (ARHotspots.isVisibleTo), with
+     * the value the briefing hands it, so the demo lists exactly the clues
+     * the AR view showed the teammate and not the visitor; none when the
+     * class shares everything.
+     *
+     * A finding reads as the AR loupe makes it: the clue's finished sentence
+     * (_demoClueSentence), or the clue's label where the scene has no
+     * sentence for it. Never the clue's expectedDiagnosis: the loupe never
+     * shows a student that text, and the printed slips are to match the loupe
+     * (owner's decision, 3 Dec 2026).
      * @private
      */
     _demoTeammateFindings(role) {
@@ -11032,8 +10609,8 @@ class MARSVETApp {
                 ? window.ConditionSystem.getCondition() : null;
             const visibility = this._visibilityCondition(arm);
             return spots
-                .filter((h) => h && h.expectedDiagnosis && hs.isVisibleTo(h, role, visibility) && !hs.isVisibleTo(h, mine, visibility))
-                .map((h) => this.getText(h.expectedDiagnosis) || '')
+                .filter((h) => h && hs.isVisibleTo(h, role, visibility) && !hs.isVisibleTo(h, mine, visibility))
+                .map((h) => this._demoClueSentence(h.id) || (h.label ? (this.getText(h.label) || '') : ''))
                 .filter(Boolean);
         } catch (e) {
             return [];
@@ -11041,16 +10618,83 @@ class MARSVETApp {
     }
 
     /**
-     * One shared piece for the demo's timeline and writing page: short ones
-     * in full, long ones (the later weeks run to 300 words a role) folded
-     * under their first words.
+     * A clue's finding as the AR loupe completes it: the scene config's
+     * sentence for the clue (note: pre + the right word + post, as
+     * scene-viewer.html buildSentence makes it), in the language in use.
+     * '' when the station's scene config is not on the page or the clue has
+     * no sentence. (js/clue-judgement.js, on its way with the printed
+     * slips, answers the same question as forClue(...).cloze; this stays
+     * small so the two can be merged.)
+     * @private
+     */
+    _demoClueSentence(hotspotId) {
+        try {
+            const scenario = this.currentScenario;
+            const loc = scenario && Array.isArray(scenario.locations) ? scenario.locations[this.currentLocationIndex] : null;
+            const scenes = scenario && window.AR_SCENES ? window.AR_SCENES[scenario.id] : null;
+            const entry = scenes && loc ? (scenes[loc.id] || scenes[this.currentLocationIndex]) : null;
+            const visual = entry && entry.visuals ? entry.visuals[hotspotId] : null;
+            const note = visual && visual.note;
+            if (!note || !note.pre || !note.post) return '';
+            const right = Array.isArray(note.options) ? note.options.find((o) => o && o.ok) : null;
+            const word = right ? right.word : note.term;
+            if (!word) return '';
+            const pick = (v) => (v ? (this.getText(v) || '') : '');
+            return (pick(note.pre) + pick(word) + pick(note.post)).trim();
+        } catch (e) {
+            return '';
+        }
+    }
+
+    /**
+     * The station's scene config (js/ar-scenes/<scenario>_<location>.js)
+     * holds the loupe's sentences, and this page does not load the configs.
+     * The demo loads the current station's once, when its writing page
+     * lists the team's findings, and lists them again when it arrives.
+     * @private
+     */
+    _demoLoadSceneConfig() {
+        const scenario = this.currentScenario;
+        const loc = scenario && Array.isArray(scenario.locations) ? scenario.locations[this.currentLocationIndex] : null;
+        if (!scenario || !loc || !loc.id || loc.customSceneId) return;
+        if (window.AR_SCENES && window.AR_SCENES[scenario.id] && window.AR_SCENES[scenario.id][loc.id]) return;
+        const key = scenario.id + '_' + loc.id;
+        this._demoSceneLoads = this._demoSceneLoads || {};
+        if (this._demoSceneLoads[key]) return;
+        this._demoSceneLoads[key] = true;
+        try {
+            const s = document.createElement('script');
+            s.src = 'js/ar-scenes/' + encodeURIComponent(key) + '.js';
+            s.onload = () => { try { this._renderDemoTeamShared(); } catch (e) { /* display only */ } };
+            document.head.appendChild(s);
+        } catch (e) { /* the labels stand in */ }
+    }
+
+    /**
+     * One shared piece for the demo's writing page: short ones in full, long
+     * ones (the later weeks run to 300 words a role) folded under their first
+     * words. Opened, the piece reads once: the summary keeps the first words
+     * and the text goes on from the next word, and the "…" goes
+     * (briefing-v3.css). It used to repeat the whole text under the summary,
+     * so its first words stood twice.
      * @private
      */
     _demoPieceHTML(text) {
-        const body = `<div class="demo-piece-text" style="white-space: pre-line;">${this.escapeHTML(text)}</div>`;
-        if (text.length <= 280) return body;
-        const head = text.replace(/\s+/g, ' ').slice(0, 90).replace(/\s+\S*$/, '');
-        return `<details class="demo-piece"><summary style="cursor: pointer;">${this.escapeHTML(head)} …</summary>${body}</details>`;
+        const body = (t) => `<div class="demo-piece-text" style="white-space: pre-line;">${this.escapeHTML(t)}</div>`;
+        if (text.length <= 280) return body(text);
+        // The first words: as many whole words as fit in 90 characters (at
+        // least one), and the place in the text, as written, where they end.
+        const words = [...text.matchAll(/\S+/g)];
+        let n = 0;
+        let len = 0;
+        while (n < words.length && (n === 0 || len + 1 + words[n][0].length <= 90)) {
+            len += (n ? 1 : 0) + words[n][0].length;
+            n++;
+        }
+        const end = words[n - 1].index + words[n - 1][0].length;
+        const head = words.slice(0, n).map((w) => w[0]).join(' ');
+        const rest = text.slice(end).replace(/^\s+/, '');
+        return `<details class="demo-piece"><summary style="cursor: pointer;">${this.escapeHTML(head)}<span class="demo-piece-more"> …</span></summary>${body(rest)}</details>`;
     }
 
     /**
@@ -11074,6 +10718,9 @@ class MARSVETApp {
             || !cs || typeof cs.shouldShowTimelineAssembly !== 'function' || !cs.shouldShowTimelineAssembly()) return drop();
         const area = document.querySelector('#writing-screen .writing-area');
         if (!area || !area.parentNode) return drop();
+        // The loupe's sentences for the teammates' findings (drawn again
+        // when the station's scene config arrives).
+        if (typeof this._demoLoadSceneConfig === 'function') this._demoLoadSceneConfig();
         const lang = this.currentLanguage || 'en';
         const t = (k, f) => (window.i18nT ? window.i18nT(k, f) : f);
         const assembled = rn.assemblePerspectives(lang) || {};
@@ -15092,9 +14739,10 @@ class MARSVETApp {
         const rn = window.RashomonNarrative;
         if (rn && typeof rn.isActive === 'function' && rn.isActive() && typeof rn.advanceLocation === 'function') {
             rn.advanceLocation(this.currentLocationIndex);
-            // The Story Timeline is painted only when someone shares, so it
-            // kept the last station's "Full Story Assembled!". Gone, as at the
-            // first station, until the first share here repaints it.
+            // The team block (js/briefing-v3.js) still shows the last
+            // station's pieces. It goes; the render of the new station that
+            // follows (showRoleActions → renderTimelineAssembly) draws the
+            // station's own, putting its host back in place.
             const stale = document.getElementById('rashomon-timeline-panel');
             if (stale) stale.remove();
         }

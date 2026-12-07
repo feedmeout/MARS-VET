@@ -27,6 +27,16 @@
  *    from the rollout of that renderer, when whether it ran at all was the
  *    open question.
  *
+ * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js, and the
+ * note in it recording the removed line, are gone. Case 9 now pins the same
+ * property on the page that replaced it: js/brief-model.js and
+ * js/briefing-v3.js hold no console call at all, and drawing a station (the
+ * card, the shared brief, the team block, the words, the doorway) writes
+ * nothing to the console. Cases 1 to 8 are unchanged.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): a console.log in
+ * roleCard fails case 9.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -35,13 +45,15 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const LA = read('ar-app/analytics/la-module.js');
 const DASH = read('ar-app/teacher-dashboard/dashboard.js');
-const BV2 = read('ar-app/js/briefing-v2.js');
+const BV3 = read('ar-app/js/briefing-v3.js');
+const MODEL = read('ar-app/js/brief-model.js');
 
 const code = (src) => src
     .replace(/^[ \t]*\/\/.*$/gm, '')
@@ -130,8 +142,43 @@ test('removeGroup kept its docblock', () => {
 // ── 3. the per-render line ───────────────────────────────────────────────
 
 test('the briefing no longer announces itself on every render', () => {
-    const b = code(BV2);
-    assert.ok(!/NEW render running/.test(b));
-    assert.match(BV2, /\(Removed\) a per-render "NEW render running" console line/,
-        'and the file says what was there and why it went');
+    for (const [name, src] of [['briefing-v3.js', BV3], ['brief-model.js', MODEL]]) {
+        assert.ok(!/console\.\w+\(/.test(code(src)), name + ' writes to the console');
+    }
+    // Draw a station with a console that records every call.
+    const said = [];
+    const spy = new Proxy({}, { get: (t, k) => (...a) => said.push(k + ': ' + a.join(' ')) });
+    const body = { innerHTML: '', querySelector: () => null };
+    let built = false;
+    const strip = {
+        hidden: true,
+        set innerHTML(v) { built = /bv3-strip-body/.test(v); },
+        querySelector: (sel) => (!built ? null : sel === '.bv3-strip-body' ? body : sel === '.bv3-strip-live' ? { textContent: '' } : null),
+    };
+    const door = { innerHTML: '' };
+    const ctx = {
+        console: spy, Date,
+        document: { addEventListener() {}, getElementById: (id) => ({ 'rashomon-timeline-panel': strip, 'scene-doorway': door }[id] || null) },
+        CASES: { trackExclusiveInfoViewed() {} },
+    };
+    ctx.window = ctx;
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) vm.runInContext(read('ar-app/' + f), ctx);
+    const loc = { sceneImage: 'images/x.svg', content: {
+        roleExclusiveInfo: { navigator: { en: 'NAVIGATOR ONLY: The van left at 7:12 PM.' } },
+        narrativePerspectives: { navigator: { timeframe: { en: '19:00' }, keyDetail: { en: 'TES-12.' } } },
+        vocabulary: [{ term: 'superheat', definition: { en: 'Heat above boiling.' } }],
+    } };
+    const app = {
+        currentLanguage: 'en', currentRole: 'navigator', currentLocationIndex: 0, currentScenario: { id: 'c-01' },
+        casesEnabled: true, _getEffectiveRoles: () => ['navigator'], _isGuestSolo: () => false, _hasResearchArm: () => true,
+    };
+    const V = ctx.MarsBriefingV3;
+    assert.ok(V.roleCard(app, loc) && V.teamBrief(app, loc) && V.words(app, loc.content.vocabulary), 'the station draws');
+    V.renderStrip(app, loc, { order: ['navigator', 'narrator', 'recorder', 'critic'], shared: [], covered: [], mine: ['navigator'], demo: false });
+    V.doorway(app, app.currentScenario, loc);
+    assert.match(body.innerHTML, /0 of 4 told/, 'the team block draws');
+    assert.match(door.innerHTML, /Open AR View/, 'the doorway draws');
+    assert.deepEqual(said, [], 'a station render writes nothing to the console');
 });

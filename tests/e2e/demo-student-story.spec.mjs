@@ -15,6 +15,16 @@
  * same record the simulation writes (teamShares/T001__<scenario>__loc<n>,
  * by demo-student-a/b/c); the app reads them through its own listener.
  * The unit test tests/unit/demo-student-story.test.mjs pins the parts.
+ *
+ * The first case rewritten 3 Dec 2026 for the v3 station page: the Story
+ * Timeline became the team block (js/briefing-v3.js). Decision 17 holds
+ * there: once the simulated teammates have told, each told teammate's tile
+ * opens to that teammate's piece (one at a time, closed until tapped),
+ * worded for the team, under the demo note; the visitor's own tile opens
+ * nothing, their piece being on their card. On the writing page a
+ * teammate's finding now reads as the AR loupe completes it, not as the
+ * clue's expected diagnosis (owner's decision of 3 Dec 2026; the unit test
+ * pins the same).
  */
 import { test, expect } from '../fixtures.mjs';
 
@@ -42,7 +52,8 @@ async function enterAs(page, role) {
 
 /** Share the visitor's piece, then the simulated teammates' (written at once). */
 async function shareAll(page, loc) {
-    await page.locator('.bv2-sharebtn').filter({ visible: true }).first().click();
+    // The share button is in the station page's team block (briefing-v3).
+    await page.locator('.bv3-share').filter({ visible: true }).first().click();
     await page.evaluate(({ id, loc }) => {
         const mine = window.app._getEffectiveRoles();
         const others = ['navigator', 'narrator', 'recorder', 'critic'].filter((r) => mine.indexOf(r) === -1);
@@ -56,7 +67,7 @@ async function shareAll(page, loc) {
             store.teamShares[id] = doc;
         });
     }, { id: `T001__${SCENARIO}__loc${loc}`, loc });
-    await expect(page.locator('#rashomon-timeline-panel')).toContainText('4/4 perspectives shared');
+    await expect(page.locator('#rashomon-timeline-panel')).toContainText('4 of 4 told');
 }
 
 /** Fill the report's first blanks, send it, and go on. */
@@ -71,14 +82,29 @@ async function sendReport(page, values) {
     await cont.click();
 }
 
-test('the timeline and the writing page give the visitor the team’s pieces, and the form is theirs from the start', async ({ page }) => {
+test('the team block and the writing page give the visitor the team’s pieces, and the form is theirs from the start', async ({ page }) => {
     await enterAs(page, 'navigator');
     await shareAll(page, 0);
-    const timeline = page.locator('#rashomon-timeline-panel');
-    await expect(timeline).toContainText('09:05 — The machine beeped politely three times. Nobody listened. It beeped less politely.');
-    await expect(timeline).toContainText('09:15 — Inspector Pixel filed Form 4-4');
-    await expect(timeline).not.toContainText('Your torn piece');
-    await expect(timeline).toContainText('Demo: your simulated teammates’ pieces are written here. In class, teammates read them aloud.');
+    const block = page.locator('#rashomon-timeline-panel');
+    await expect(block).toContainText('All four told. Write the report together.');
+    await expect(block).toContainText('Demo: tap a told piece to read it. In class, teammates say their pieces out loud.');
+    // A told teammate's tile opens to their piece, closed until it is tapped.
+    const narratorBtn = block.locator('.bv3-tile-btn[aria-controls="bv3-piece-narrator"]');
+    const narrator = block.locator('#bv3-piece-narrator');
+    await expect(narrator).toBeHidden();
+    await narratorBtn.click();
+    await expect(narratorBtn).toHaveAttribute('aria-expanded', 'true');
+    await expect(narrator).toBeVisible();
+    await expect(narrator).toContainText('09:05 — The machine beeped politely three times. Nobody listened. It beeped less politely.');
+    // One at a time: the Critic's opens, the Narrator's closes.
+    await block.locator('.bv3-tile-btn[aria-controls="bv3-piece-critic"]').click();
+    await expect(block.locator('#bv3-piece-critic')).toBeVisible();
+    await expect(block.locator('#bv3-piece-critic')).toContainText('09:15 — Inspector Pixel filed Form 4-4');
+    await expect(narrator).toBeHidden();
+    await expect(block).not.toContainText('Your torn piece');
+    // The visitor's own piece is on their card: their tile opens nothing.
+    await expect(block.locator('.bv3-tile.is-mine')).toHaveCount(1);
+    await expect(block.locator('.bv3-tile.is-mine .bv3-tile-btn')).toHaveCount(0);
 
     await page.click('#writing-task-btn');
     await expect(page.locator('#writing-screen')).toHaveClass(/active/);
@@ -88,7 +114,10 @@ test('the timeline and the writing page give the visitor the team’s pieces, an
     const shared = page.locator('#writing-demo-shared');
     await expect(shared).toContainText('What your team shared');
     await expect(shared).toContainText('Navigator (You)');
-    await expect(shared).toContainText('One frame is empty. The engraving underneath reads');   // the Narrator's clue
+    // The Narrator's finding, as the AR loupe completes it (the scene config's
+    // sentence), never the clue's expected diagnosis, which the loupe never shows.
+    await expect(shared).toContainText('Found in the scene:The empty frame is reserved for the next certified team.');
+    await expect(shared).not.toContainText('The engraving underneath reads');
 
     // The note's one button: to the form, the cursor in its first blank.
     await expect(page.locator('#writing-demo-note')).toContainText('Demo: your three teammates are simulated');
@@ -101,7 +130,7 @@ test('the timeline and the writing page give the visitor the team’s pieces, an
 test('at a decision the simulated Recorder confirms the visitor’s suggestion within seconds', async ({ page }) => {
     test.setTimeout(60_000);
     await enterAs(page, 'navigator');
-    await page.click('#ar-camera-btn');
+    await page.click('#scene-doorway .bv3-door');
     await page.waitForURL(/\/scene-viewer\.html/);
     await page.locator('button.control-btn.primary', { hasText: 'Decide' }).click();
     const options = page.locator('.decision-option');

@@ -49,6 +49,32 @@
  *
  * Fails against the unmodified tree: 16 of 16.
  *
+ * Cases 1 and 2 rewritten 3 Dec 2026 for the v3 station page: the Story
+ * Timeline became the team block (js/briefing-v3.js renderStrip, drawn by
+ * app.js renderTimelineAssembly), and the realm now loads js/brief-model.js
+ * and js/briefing-v3.js with the block's host. Decision 17 holds there: in
+ * the demo each told teammate's tile opens to that teammate's piece, worded
+ * for the team (no "Your torn piece", no "Share this with your team", no
+ * role marker), in the station's time order, under a demo note; in class a
+ * tile is the role and a tick and nothing the sharer holds. The visitor's
+ * own piece is on their card, so their tile is "You" and opens nothing. A
+ * long piece is no longer folded under its first words: the pieces are short
+ * now, so an opened piece is shown in full, never cut. Greek pieces are the
+ * Greek cards. The other cases are unchanged.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): a piece drawn in class
+ * too fails case 1; the demo piece without the team wording fails cases 1
+ * and 2; the visitor's own tile opening their piece fails case 1; a piece
+ * cut to its first 90 characters fails cases 1 and 2.
+ *
+ * The case "a long piece on the writing page ..." added 3 Dec 2026: on
+ * the writing page a long piece still folds under its first words (app.js
+ * _demoPieceHTML), and opened it read its first words twice, in the
+ * summary and again at the head of the text under it. Now the text goes
+ * on from the next word and the "…" goes when the piece opens. Checked by
+ * mutation: the whole text back under the summary, the "…" outside its
+ * span, or the rule that hides it removed, fails it.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
@@ -153,7 +179,12 @@ function appRealm({ demo = true, lang = 'en', role = 'navigator', scenarioId = '
     ctx.self = ctx;
     vm.createContext(ctx);
     for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js', 'js/role-marker.js',
-        'js/ar-hotspots.js', 'js/condition-system.js', 'js/rashomon-narrative.js']) {
+        // The station page (the team block is drawn by briefing-v3.js).
+        'js/brief-model.js', 'js/briefing-v3.js',
+        'js/ar-hotspots.js', 'js/condition-system.js', 'js/rashomon-narrative.js',
+        // The loupe's sentences for the teammates' findings (the demo loads
+        // the station's scene config on the page; here it is loaded first).
+        'js/ar-scenes/week0-ministry-01_calibration_office.js', 'js/ar-scenes/week0-ministry-01_licensing_counter.js']) {
         vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
     }
     if (demo) {
@@ -166,23 +197,38 @@ function appRealm({ demo = true, lang = 'en', role = 'navigator', scenarioId = '
     ctx.ConditionSystem.shouldShowTimelineAssembly = () => true;
     const scenario = ctx.SCENARIOS_DATA['hvac-refrigeration'].scenarios.find((s) => s.id === scenarioId);
     const names = ['renderTimelineAssembly', '_demoPieceText', '_demoPieceHTML', '_demoTeammateFindings',
+        '_demoClueSentence', '_demoLoadSceneConfig',
         '_renderDemoTeamShared', '_visibilityCondition', 'getText', '_roleLabel', ...methods];
     vm.runInContext('globalThis.__app = {' + [...new Set(names)].map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
     const app = Object.assign(ctx.__app, {
         currentLanguage: lang, currentRole: role, currentScenario: scenario, currentLocationIndex: loc, teamId: 'T001',
         _getEffectiveRoles() { return [this.currentRole]; },
         _rosterMembers: () => null, _getTeamSize: () => 4,
+        // A role-divided demo class, not a guest (the team block's two gates).
+        _sharedInformation: () => false, _isGuestSolo: () => false,
         // App.escapeHTML, as written (its /'/g reads as a string to the
         // extractor above, so it is restated rather than lifted).
         escapeHTML: (s) => (s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
             .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')),
     }, extra);
+    // The class's static _teamWordedPiece, which the team block reaches as
+    // app.constructor._teamWordedPiece (the demo's pieces, worded for the team).
+    const at = APP.indexOf('\n    static _teamWordedPiece(');
+    const wording = APP.slice(at + 12, APP.indexOf('\n    }\n', at) + 6);
+    Object.defineProperty(app, 'constructor', { value: vm.runInContext('({' + wording + '})', ctx) });
     ctx.app = app;
     ctx.RashomonNarrative.init(scenario, role, loc, { teamSize: 4, teamId: 'T001' });
     const share = (...roles) => roles.forEach((r) => ctx.RashomonNarrative.applyRemoteShare(r, 'described_it', 1));
-    // The station page's role block, where the timeline is painted.
+    // The station page's role block, and the team block's host (index.html
+    // #rashomon-timeline-panel): its section, body and live line.
     const block = el();
     block.id = role + '-actions';
+    const host = el();
+    host.id = 'rashomon-timeline-panel';
+    const body = { innerHTML: '', querySelector: () => null };
+    let built = false;
+    Object.defineProperty(host, 'innerHTML', { get: () => (built ? body.innerHTML : ''), set: (v) => { built = /bv3-strip-body/.test(v); } });
+    host.querySelector = (sel) => (!built ? null : sel === '.bv3-strip-body' ? body : sel === '.bv3-strip-live' ? { textContent: '' } : null);
     return { ctx, app, doc, el, share, cells };
 }
 
@@ -192,44 +238,70 @@ const panelHTML = (r) => (r.doc.getElementById('rashomon-timeline-panel') || {})
 // 1. Decision 17: the simulated teammates' pieces can be read.
 // ---------------------------------------------------------------------------
 
+/** A teammate's opened piece in the team block: the hidden panel its tile controls. */
+const piecePanel = (html, role) => {
+    const at = html.indexOf('<div class="bv3-strip-piece" id="bv3-piece-' + role + '" hidden>');
+    if (at === -1) return '';
+    const next = html.indexOf('<div class="bv3-strip-piece"', at + 10);
+    return html.slice(at, next === -1 ? undefined : next);
+};
+
 test('the Story Timeline writes each shared piece under its role in the demo, and only the tick in class', () => {
     const demo = appRealm({ role: 'navigator' });
     demo.share('navigator', 'narrator', 'recorder', 'critic');
     demo.app.renderTimelineAssembly();
     const html = panelHTML(demo);
-    assert.match(html, /4\/4 perspectives shared/);
-    assert.match(html, /Narrator<\/div><div[^>]*><div class="demo-piece-text"[^>]*>09:05 — The machine beeped politely three times\. Nobody listened\. It beeped less politely\./,
-        'the Narrator’s piece, under the Narrator');
-    assert.match(html, /09:00 — Inspector Pixel loaded the report/, 'the visitor’s own piece too: the whole story, in time order');
-    assert.ok(html.indexOf('09:00') < html.indexOf('09:05') && html.indexOf('09:05') < html.indexOf('09:10')
-        && html.indexOf('09:10') < html.indexOf('09:15'), 'in the station’s time order');
+    assert.match(html, /4 of 4 told/);
+    assert.match(html, /All four told\. Write the report together\./);
+    // Each told teammate's tile opens to their piece, under their role.
+    for (const role of ['narrator', 'recorder', 'critic']) {
+        assert.match(html, new RegExp('<button type="button" class="bv3-tile-btn" aria-expanded="false" aria-controls="bv3-piece-' + role + '"'), role + ' opens');
+    }
+    const narrator = piecePanel(html, 'narrator');
+    assert.match(narrator, /<h3 class="bv3-piece-role">[^]*?Narrator<\/span><\/h3>/, 'under the Narrator');
+    assert.match(narrator, /<p class="bv3-clue-lead">The torn piece of the calibration report reads:<\/p><p class="bv3-clue-line">&quot;09:05 — The machine beeped politely three times\. Nobody listened\. It beeped less politely\.&quot;<\/p>/,
+        'the Narrator’s piece, worded for the team');
+    // The visitor's own piece is on their card: their tile is "You" and opens nothing.
+    assert.match(html, /<li class="bv3-tile is-told is-mine"[^>]*><span class="bv3-tile-name">[^]*?Navigator<\/span><span class="bv3-tag">You<\/span>/);
+    assert.ok(!html.includes('bv3-piece-navigator') && !html.includes('09:00 — Inspector Pixel'), 'not repeated in the block');
+    assert.ok(html.indexOf('09:05') < html.indexOf('09:10') && html.indexOf('09:10') < html.indexOf('09:15'), 'in the station’s time order');
     assert.doesNotMatch(html, /Your torn piece|Share this with your team|NARRATOR ONLY/, 'the card’s words to its holder are left out');
-    assert.match(html, /Demo: your simulated teammates’ pieces are written here\. In class, teammates read them aloud\./);
+    assert.match(html, /Demo: tap a told piece to read it\. In class, teammates say their pieces out loud\./);
 
     // A real class: the role and a tick, and nothing the sharer holds.
     const cls = appRealm({ role: 'navigator', demo: false });
     cls.share('navigator', 'narrator', 'recorder', 'critic');
     cls.app.renderTimelineAssembly();
     const plain = panelHTML(cls);
-    assert.match(plain, /Full Story Assembled!/);
-    assert.doesNotMatch(plain, /09:0|09:1|beeped|demo-piece|Demo:/);
+    assert.match(plain, /4 of 4 told/);
+    assert.match(plain, /All four told\./);
+    assert.doesNotMatch(plain, /09:0|09:1|beeped|bv3-strip-piece|bv3-tile-btn|Demo:/);
 });
 
-test('in Greek the pieces are the Greek cards, and a long piece folds under its first words', () => {
+test('in Greek the pieces are the Greek cards, and a long piece is shown whole', () => {
+    // Was "… and a long piece folds under its first words". A long piece is
+    // no longer folded: the second half pins that an opened piece is shown
+    // in full.
     const el = appRealm({ role: 'critic', lang: 'el' });
     el.share('narrator');
     el.app.renderTimelineAssembly();
     const html = panelHTML(el);
-    assert.match(html, /09:05 — Η μηχανή έκανε ευγενικά μπιπ τρεις φορές/);
+    assert.match(piecePanel(html, 'narrator'), /09:05 — Η μηχανή έκανε ευγενικά μπιπ τρεις φορές/);
     assert.doesNotMatch(html, /Το κομμάτι της αναφοράς σας γράφει|Μοιραστείτε το με την ομάδα σας/);
-    assert.match(html, /Δοκιμή: τα κομμάτια των εικονικών συμπαικτών σου γράφονται εδώ\./);
+    assert.match(html, /Το κομμάτι της αναφοράς γράφει:/, 'worded for the team, in Greek');
+    assert.match(html, /Δοκιμή: πάτησε ένα κομμάτι που ειπώθηκε για να το διαβάσεις\./);
 
-    // Week 2's pieces run past 100 words: folded, the opening words shown.
+    // Week 2's pieces run past 100 words: shown whole, every line, nothing cut.
     const long = appRealm({ role: 'navigator', scenarioId: 'hvac-refrigeration-02' });
     long.share('narrator');
     long.app.renderTimelineAssembly();
-    const lh = panelHTML(long);
-    assert.match(lh, /<details class="demo-piece"><summary[^>]*>[^<]{20,} …<\/summary><div class="demo-piece-text"/);
+    const lh = piecePanel(panelHTML(long), 'narrator');
+    const authored = long.ctx.MARSVET_RoleMarker.stripLeading(long.app.currentScenario.locations[0].content.roleExclusiveInfo.narrator.en);
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const lines = authored.split('\n').map((l) => l.trim()).filter(Boolean);
+    assert.ok(authored.split(/\s+/).length > 100, 'the premise: a piece past 100 words');
+    for (const line of lines) assert.ok(lh.includes(esc(line)), 'in full: ' + line.slice(0, 40));
+    assert.doesNotMatch(lh, /<details|<summary| …</, 'not folded, not cut');
 });
 
 test('the writing page lists what the team shared, with what each teammate’s role found in the scene', () => {
@@ -246,8 +318,11 @@ test('the writing page lists what the team shared, with what each teammate’s r
     assert.match(box.innerHTML, /What your team shared/);
     assert.match(box.innerHTML, /Navigator \(You\)/, 'the visitor’s own piece is marked theirs');
     // The Narrator alone sees the licence wall: the slip's "the empty frame
-    // is reserved for" blank, which a Navigator could not fill.
-    assert.match(box.innerHTML, /Found in the scene:[\s\S]*One frame is empty\. The engraving underneath reads: &#39;RESERVED FOR: the next certified team\.&#39;/);
+    // is reserved for" blank, which a Navigator could not fill. Listed as the
+    // AR loupe completes it (the scene config's sentence), never as the
+    // clue's expectedDiagnosis, which the loupe never shows (3 Dec 2026).
+    assert.match(box.innerHTML, /Found in the scene:[\s\S]*The empty frame is reserved for the next certified team\./);
+    assert.doesNotMatch(box.innerHTML, /The engraving underneath reads/, 'not the expected diagnosis');
     // The error code is the Navigator's own clue (and the Critic's): not repeated.
     assert.doesNotMatch(box.innerHTML, /TEAMWORK-REQUIRED\. The machine restarts/);
     // Station 2: the route code and the motto the application asks for.
@@ -284,7 +359,10 @@ test('in Greek mode the box shows what the report copies in English (Thanos, 3 D
     s1.share('navigator', 'narrator');
     s1.app._renderDemoTeamShared();
     const b1 = s1.doc.getElementById('writing-demo-shared').innerHTML;
-    assert.match(b1, /<ul lang="en"[^>]*><li>One frame is empty\. The engraving underneath reads/, 'the found sentence, in English');
+    // The found sentence is the one the AR loupe completes (the scene
+    // config's), never the clue's expectedDiagnosis (the case above), and it
+    // stays in English in Greek mode.
+    assert.match(b1, /<ul lang="en"[^>]*><li>The empty frame is reserved for the next certified team\./, 'the found sentence, in English');
     const s2 = appRealm({ role: 'critic', loc: 1, lang: 'el' });
     const a2 = s2.el(); s2.el().appendChild(a2);
     s2.doc._query['#writing-screen .writing-area'] = a2;
@@ -295,6 +373,45 @@ test('in Greek mode the box shows what the report copies in English (Thanos, 3 D
     assert.match(b2, /<div lang="en">[\s\S]*Four voices, one story\./, 'the piece, in English');
     assert.doesNotMatch(b2, /Τέσσερις φωνές/);
     assert.equal(s2.app.currentLanguage, 'el', 'the page language is put back');
+});
+
+test('a long piece on the writing page folds under its first words, and opened it reads once', () => {
+    // Week 2's pieces run past 100 words. Opened, the summary's words were
+    // followed by the whole text again, so the first words stood twice
+    // (3 Dec 2026); now the text goes on from the next word.
+    const r = appRealm({ role: 'navigator', scenarioId: 'hvac-refrigeration-02' });
+    const area = r.el();
+    r.el().appendChild(area);
+    r.doc._query['#writing-screen .writing-area'] = area;
+    r.share('narrator');
+    r.app._renderDemoTeamShared();
+    const html = r.doc.getElementById('writing-demo-shared').innerHTML;
+    const piece = r.app._demoPieceText('narrator');
+    assert.ok(piece.length > 280, 'the premise: a long piece');
+    const m = html.match(/<details class="demo-piece"><summary[^>]*>([^<]*)<span class="demo-piece-more"> …<\/span><\/summary><div class="demo-piece-text"[^>]*>([^<]*)<\/div><\/details>/);
+    assert.ok(m, 'folded, its "…" marked as the part that goes when it opens');
+    const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const flat = (s) => s.replace(/\s+/g, ' ').trim();
+    const head = decode(m[1]);
+    const rest = decode(m[2]);
+    assert.ok(head.length > 20 && head.length <= 90, 'the first words: ' + head);
+    assert.ok(flat(piece).startsWith(head), 'the summary is the opening of the piece');
+    assert.equal(flat(head + ' ' + rest), flat(piece), 'opened, the piece reads once, whole and in order');
+    assert.ok(!flat(rest).startsWith(head.split(' ').slice(0, 3).join(' ')), 'the first words are not repeated under the summary');
+    assert.equal(rest, piece.slice(piece.length - rest.length), 'the rest is the text as written, its line breaks kept');
+    // The "…" goes when the piece opens, on the page that draws the writing task.
+    assert.match(read('ar-app/briefing-v3.css'), /\n\.demo-piece\[open\] > summary \.demo-piece-more \{ display: none; \}/);
+    assert.match(read('ar-app/index.html'), /<link rel="stylesheet" href="briefing-v3\.css">/);
+    // A short piece (the training mission's) is shown whole, not folded.
+    const s = appRealm({ role: 'navigator' });
+    const a2 = s.el();
+    s.el().appendChild(a2);
+    s.doc._query['#writing-screen .writing-area'] = a2;
+    s.share('narrator');
+    s.app._renderDemoTeamShared();
+    const short = s.doc.getElementById('writing-demo-shared').innerHTML;
+    assert.match(short, /<div class="demo-piece-text"[^>]*>[^<]*09:05 — The machine beeped politely three times\./);
+    assert.doesNotMatch(short, /<details|demo-piece-more/);
 });
 
 // ---------------------------------------------------------------------------

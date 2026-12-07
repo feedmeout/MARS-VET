@@ -54,6 +54,18 @@
  * Asserted here so a later change cannot "finish the job" and quietly delete
  * the teammates the metrics exist to notice.
  *
+ * Case "the timeline sizes its role set by presence" rewritten 3 Dec 2026
+ * for the v3 station page: the Story Timeline became the team block, and
+ * its rows are no longer a local `allRoles` list in renderTimelineAssembly
+ * but the station's time order from js/brief-model.js (order()), which is
+ * all four roles for every station, in timelineOrder where the station gives
+ * one. The case pins that (by running order() over the catalogue and over
+ * partial or odd orders) next to the unchanged presence gate.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): order() keeping only the
+ * roles a station's timelineOrder names, or dropping the Critic, fails that
+ * case.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -155,9 +167,33 @@ test('the timeline sizes its role set by presence', () => {
     const region = code(body(APP, '    renderTimelineAssembly() {'));
     assert.match(region, /window\.TeamSize\s*\n?\s*\? window\.TeamSize\.forGating\(this\._rosterMembers\(\), this\.teamId\)/,
         'which roles a paired seat covers is a gate');
-    assert.match(region, /const allRoles = \['navigator', 'narrator', 'recorder', 'critic'\];/,
-        'four rows in every team');
-    assert.ok(!/allRoles\.filter\(r => r !== 'critic'\)/.test(region), 'the Critic filter is gone');
+    // Four rows in every team: the station's time order, every role in it.
+    assert.match(region, /order: window\.MARSVET_BriefModel\.order\(location\),/, 'the rows are the station\'s four roles');
+    assert.ok(!/filter\(r => r !== 'critic'\)|!== 'critic'/.test(region), 'the Critic filter is gone');
+    const ctx = { console: { log() {}, warn() {}, error() {} } };
+    ctx.window = ctx;
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js', 'js/brief-model.js']) {
+        vm.runInContext(read('ar-app/' + f), ctx);
+    }
+    const four = ['navigator', 'narrator', 'recorder', 'critic'];
+    const order = (loc) => [...ctx.MARSVET_BriefModel.order(loc)];
+    let stations = 0;
+    for (const b of Object.values(ctx.SCENARIOS_DATA)) {
+        for (const s of b.scenarios) {
+            for (const loc of s.locations) {
+                assert.deepEqual(order(loc).slice().sort(), four.slice().sort(), s.id + ': four rows');
+                stations++;
+            }
+        }
+    }
+    assert.ok(stations >= 30, 'every station: ' + stations);
+    assert.deepEqual(order({}), four, 'no order given: the four in role order');
+    assert.deepEqual(order({ content: { timelineOrder: ['critic', 'navigator'] } }), ['critic', 'navigator', 'narrator', 'recorder'],
+        'a partial order keeps its roles first and still gives four rows');
+    assert.deepEqual(order({ content: { timelineOrder: ['critic', 'inspector', 'critic'] } }), ['critic', 'navigator', 'narrator', 'recorder'],
+        'an unknown or repeated role adds no row');
     assert.match(region, /\(teamSize === 2 \|\| teamSize === 3\)/,
         'a paired seat covers both of its roles in teams of two and three');
 });

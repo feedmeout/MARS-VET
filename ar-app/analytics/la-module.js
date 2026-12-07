@@ -945,10 +945,10 @@ class LearningAnalytics {
      * Track station content delivery (RESEARCH CRITICAL)
      * Records what content was shown based on condition
      */
-    trackStationContentDelivery(locationIndex, locationName, contentType, condition, role) {
+    trackStationContentDelivery(locationIndex, locationName, contentType, condition, role, page) {
         if (!this.isActive) return;
 
-        this.logEvent('station_content_delivered', {
+        this.logEvent('station_content_delivered', Object.assign({
             locationIndex,
             locationName,
             contentType, // 'role-specific' or 'shared'
@@ -959,10 +959,17 @@ class LearningAnalytics {
             // The same fact in the vocabulary the hotspot events use, so one
             // field answers "role-divided or shared" across both families.
             visibility: contentType === 'shared' ? 'shared' : 'role',
-            role,
+            role
+        }, (page && typeof page === 'object') ? {
+            // Which station page and texts were shown, when the caller says
+            // (the seams BRIEF-V3 and PRESCENE-TEXT-V2 in
+            // analytics/export-seams.js): `brief` and `text` only.
+            ...(page.brief ? { brief: String(page.brief) } : {}),
+            ...(page.text != null ? { text: page.text } : {})
+        } : {}, {
             timestamp: new Date().toISOString(),
             researchRelevant: true
-        });
+        }));
     }
 
     /**

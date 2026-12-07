@@ -453,7 +453,7 @@
         // Week 0 training guide (the "how the session works" strip shown on
         // practice scenarios above the role briefing).
         'train.title':                { en: 'Training mission — how the session works',                    el: 'Εκπαιδευτική αποστολή — πώς λειτουργεί' },
-        'train.s1':                   { en: 'Read “Your job” below — it is different for every role, on purpose', el: 'Διάβασε «Η δουλειά σου» πιο κάτω — είναι σκόπιμα διαφορετική για κάθε ρόλο' },
+        'train.s1':                   { en: 'Read your card below. It is different for every role, on purpose', el: 'Διάβασε την κάρτα σου πιο κάτω. Είναι σκόπιμα διαφορετική για κάθε ρόλο' },
         // Symmetric-condition variants: that card has no “Your job” tab and
         // no share button, so the steps must not name them.
         'train.s1.sym':               { en: 'Everyone sees all four report pieces below; read yours aloud when it is your turn', el: 'Όλοι βλέπουν και τα τέσσερα κομμάτια της αναφοράς πιο κάτω· διάβασε το δικό σου δυνατά όταν έρθει η σειρά σου' },

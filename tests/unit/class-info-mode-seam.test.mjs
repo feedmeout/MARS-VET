@@ -332,7 +332,9 @@ test('case 12: la-module keeps the visibility field it is handed', () => {
         'logHotspotObservationSet(details = {}) {']) {
         assert.match(body(LA, sig), /visibility: details\.visibility \|\| null,/, sig);
     }
-    const station = body(LA, 'trackStationContentDelivery(locationIndex, locationName, contentType, condition, role) {');
+    // The sixth parameter (the station page's fields, seam BRIEF-V3) is
+    // optional; the five the test is about are unchanged.
+    const station = body(LA, 'trackStationContentDelivery(locationIndex, locationName, contentType, condition, role, page) {');
     assert.match(station, /visibility: contentType === 'shared' \? 'shared' : 'role',/);
     assert.match(station, /\n\s*condition,\n/, 'the condition passes through as given');
 });

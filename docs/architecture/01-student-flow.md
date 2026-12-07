@@ -14,7 +14,7 @@ symbol, not the line.
 | Consent | `ConsentManager` in `ar-app/app.js`, `ar-app/js/guest-mode.js`, `ar-app/js/data-erasure.js` |
 | Class/session link | `ar-app/js/session-join.js`, `ar-app/js/session-resume.js`, `ar-app/js/session-lock.js`, `ar-app/js/session-timer.js` |
 | Teams & roles | `ar-app/js/team-manager.js`, `ar-app/js/role-rotation.js`, `ar-app/js/team-size.js`, `ar-app/js/team-composition.js` |
-| Role briefing UI | `ar-app/js/briefing-v2.js` (+ `briefing-v2.css`) |
+| Station page (role card, team brief, scene doorway, team block, words) | `ar-app/js/brief-model.js` (what a role reads, pure), `ar-app/js/briefing-v3.js` (+ `briefing-v3.css`) |
 | Decisions | `ar-app/js/decision-system.js` (UI hosted by `scene-viewer.html`) |
 | AR scene | `ar-app/scene-viewer.html`, `ar-app/js/ar-hotspots.js`, `ar-app/js/ar-session-guard.js` |
 | Progress / grades / leaderboard | `ar-app/student-progress.html`, `ar-app/js/leaderboard-system.js`, `ar-app/js/leaderboard-ui.js` |
@@ -141,8 +141,9 @@ elements toggled by an `active` class.
    `role-rotation`, `role-compliance`, `writing-task-timer`,
    `offline-manager`, `team-manager`, `data-erasure`, `session-join`,
    `login-i18n`, `session-resume`, `ms-states`, `vocab-popup`, `vocab`,
-   `tour`, `tour-steps`, `ui-dialogs`, **`app.js`**, **`briefing-v2.js`**
-   (which overrides one app method). The page loads the split scenario
+   `tour`, `tour-steps`, `ui-dialogs`, **`app.js`**; `brief-model` and
+   `briefing-v3` load before `app.js` (after `role-marker`) as plain globals
+   that app.js calls when it renders a station. The page loads the split scenario
    catalogue, never `scenarios-data.js`. `ar-hotspots` is loaded here for
    scene illustrations only — its observation gate is inert on `index.html`
    behind `window.MARSVET_INDEX_OBSERVATION_GATE` (app.js).
@@ -469,27 +470,42 @@ station's duration and phase logs (persisted station clock
 `marsvet-station-clock`), writes the resume pointer `marsvet-active-scenario`
 `{scenarioId, locationIndex, role, ts}`, re-keys the `teamShares` listener,
 renders the Week-0 training guide when `scenario.practice`, tracks the visit,
-paints header and badge, the scene illustration
-(`ARHotspots.renderSceneIllustration` — spec scenes or teacher `customScenes`),
-the narrative with tappable vocab spans, Key Information, "What to Observe",
-Vocabulary, nav buttons and dots, then `showRoleActions()` and
+paints header and badge, the scene doorway and the scene illustration
+(`_renderLocationScene`: `MarsBriefingV3.doorway`, and
+`ARHotspots.renderSceneIllustration` for a teacher's `customScenes`), the
+station line with tappable vocab spans, Key Information, "What to Observe",
+the words, nav buttons and dots, then `showRoleActions()` (the card or the
+team brief, then the team block through `renderTimelineAssembly`) and
 `_placeRoleCard()`.
 
-**The page's order** (decision 27 of the demo review; user test of 2 Dec
-2026): in the demo and in a class without a research arm (`_hasResearchArm`:
-no arm in `ConditionSystem`, none on the team record) `_placeRoleCard` moves
-the student's own card (`#role-actions`) to the top of `#ar-content`, after the
-training guide that points to it, so the student's piece, job and share button
-come before the scene, "Your Scenario", "Key Information" and the word list;
-the training guide is in full at the first station and one folded line
-(`details.training-guide--folded`) after it. A class with an arm keeps its
-page: the card after the content, the guide at every station. On a phone the
-shared brief folds "All Perspectives" and "Team Tasks" (`details.symc-fold`)
-in the demo and in a class without an arm, and each role's piece there is
-worded for the whole team (`MARSVETApp._teamWordedPiece`: "The torn piece of
-the calibration report reads: …", without "Share this with your team.");
-the study's shared arm keeps all of it in view, in the words it had
-(decision 11). Layout and wording only.
+**The page's order** (the station page of 3 Dec 2026, `js/briefing-v3.js`,
+seam `BRIEF-V3`; owner's request of 2 Dec 2026): one page for every class,
+read, see, tell. Top to bottom: the training guide (Week 0), the station line
+(`#scenario-panel`, a plain line), the role card or the shared team brief
+(`#role-actions` in `#bv3-main`, first in every class: `_placeRoleCard`), the
+scene doorway (`#scene-doorway`: the station's `sceneImage`, frosted, as one
+button into `openARCameraView`), the team block (`#rashomon-timeline-panel`:
+"Mark shared with my team" and the four pieces), the words
+(`#vocab-panel`: chips that open their meaning), the way on
+(`.ar-navigation` in `.bv3-side`: Writing Task across the column, Previous
+and Next under it, and the hint on why Next waits), then Key Information and
+"What to Observe" where a station still has them. Since the owner's request
+of 7 Dec 2026 there is no bar at the foot of the screen, no station dots and
+no AR View button besides the doorway, and the card is the left column from
+768 px wide (900 px before), with everything after it on the right; on a
+phone the way on closes the page. Before the student has opened the
+station's scene (an `ar_view_opened` in the session's events, or the scene's
+stored findings or taps), the doorway is the filled action and Writing Task
+an outline; after it the doorway reads "Open AR View again" and Writing Task
+is filled. Decision 27 put the card first in the demo and in a class without an
+arm and kept a study class on its old page; the station page overturns that
+pin: the card is first in every class. The training guide is in full at the
+first station and one folded line (`details.training-guide--folded`) after it
+outside a study class, as before. The shared brief is no longer folded
+anywhere; in the demo and in a class without an arm each role's piece there
+is still worded for the whole team (`MARSVETApp._teamWordedPiece`: "The torn
+piece of the calibration report reads: …", without "Share this with your
+team."), and the study's shared arm keeps the words it had (decision 11).
 
 **Role content is the study's core manipulation** (`showRoleActions`,
 app.js). The branch is `app._sharedInformation(condition)` on
@@ -524,35 +540,43 @@ and the LA dashboard's scoring panels and gradebook export
 (`scoredSessions`) skip it, while the research export keeps its rows as week 0.
 
 - **Asymmetric (default branch)** → `renderAsymmetricConditionContent`
-  (app.js), overridden by `ar-app/js/briefing-v2.js`: a two-tab card —
-  "Read" (the role's private Rashomon perspective: timeframe, witness
-  account, report, the emotional-tone line and the AR-overlay chips, KEY
-  DETAIL box) and "Your job" (tasks plus what to share),
-  with a **"Mark shared with my team"** button wired to
-  `window.app.markInfoShared()` (`js/briefing-v2.js`). Combined roles in
-  small teams render both roles' chips. Solo and guest students get solo copy.
-  The tone and overlay are authoring keys (`emotionalTone`,
-  `arVisuals.overlays`); `js/perspective-facets.js` labels them in EN/EL for
-  the card and for the fallback card in app.js.
-- **AR_SYMMETRIC** → `renderSymmetricConditionContent`: every
-  role's evidence on one card, with "NAVIGATOR ONLY:" style headers stripped
-  by `js/role-marker.js`, then **All Perspectives** — every role's timeframe,
-  witness, scene, key detail, tone and overlay chips, read from the
-  location's `narrativePerspectives` (the printed symmetric kit prints every
-  role's key detail on each slip) — then the team tasks.
+  (app.js), a thin call to `MarsBriefingV3.roleCard` (`js/briefing-v3.js`):
+  one card with no tabs. Its items come from `MARSVET_BriefModel.forRole`
+  (`js/brief-model.js`, pure, the same calls the printed slips are to use):
+  the role's name and clock (`timeframe`), "Only you can see your card", the
+  who and scene line (`witness`, `scene`), "Tell your team" with the clue
+  (`roleExclusiveInfo`, the opening marker stripped by `js/role-marker.js`
+  `stripLeading`, one line a list item; a long teacher text is shown in full
+  as paragraphs), the key detail on the role's colour, and "Your job". A seat
+  that holds two roles (a team of two or three) gets both role names in the
+  heading, "Small team: you hold two roles", both pieces and "Your jobs". A
+  guest gets "Private to you" and "What only you know". The card files
+  `cases_exclusive_info_viewed` per held role (never on a language repaint).
+  `emotionalTone` and `arVisuals` are authoring keys and are not drawn.
+- **AR_SYMMETRIC** (and a Shared class, and Week 0 in every arm) →
+  `renderSymmetricConditionContent`, a thin call to
+  `MarsBriefingV3.teamBrief`: "Team brief", every role's piece in the
+  station's time order (clock, who and scene line, clue with every marker
+  stripped by `stripAll`, key detail), the student's own marked "Your role",
+  then "Everyone's job". No share button and no team block.
 
-**Sharing**: `markInfoShared()` (app.js) tracks the share in CASES per
-held role, marks the Rashomon perspective shared, and publishes to the
-Firestore **`teamShares`** doc `{teamId}_{scenarioId}_loc{N}` (app.js)
-holding a `shares` map. Every teammate's listener (`_armTeamShareSync`,
-app.js) applies remote shares via `RashomonNarrative.applyRemoteShare`, so
-timeline assembly and completeness converge across devices without
-double-logging. When all perspectives are in, the asymmetric arm renders the
-timeline assembly panel (`renderTimelineAssembly`, app.js). The panel's
-**Story Timeline** shows each shared role as its name and a tick. It never
-shows the shared perspective's timeframe or key detail: in the asymmetric arm
-that is the sharer's private piece, and the panel is on every teammate's
-device.
+**Sharing**: the **"Mark shared with my team"** button is in the team block
+after the scene doorway (read, see, tell), an outline in the role's colour,
+with its id `share-info-btn-<n>` and its handler. `markInfoShared()` (app.js)
+tracks the share in CASES per held role, marks the Rashomon perspective
+shared, and publishes to the Firestore **`teamShares`** doc
+`{teamId}_{scenarioId}_loc{N}` (app.js) holding a `shares` map. Every
+teammate's listener (`_armTeamShareSync`, app.js) applies remote shares via
+`RashomonNarrative.applyRemoteShare`, so the team block and completeness
+converge across devices without double-logging. `renderTimelineAssembly`
+(app.js) draws the team block with every render of the station and on each
+`perspective-shared`: in the asymmetric arm the four pieces in time order,
+told or not yet, the student's own tagged "You", and the count ("2 of 4
+told"; "All four told. Write the report together." at four), with a polite
+announcement of a newly told piece; in a class without an arm the button
+alone; nothing on the shared brief or for a guest. A tile shows the role and
+a tick only: in the asymmetric arm the piece is the sharer's to say, and the
+block is on every teammate's device.
 
 Navigation is Previous/Next plus swipe. **Next is disabled until the current
 location's writing task has a saved response**, with an on-screen reason line
@@ -879,9 +903,10 @@ demo) adds six things:
   system mirrors it as any Recorder's answer and says "Your Recorder
   (simulated in the demo) confirmed your suggestion: B."
 - **One story for the visitor** (decisions 17 and 20 of the demo review, and
-  the user test of 2 Dec 2026; all behind the flag below): the Story Timeline
-  writes each shared piece under its role (in class the row is the role and a
-  tick, the piece being spoken), with a line saying so; the writing task is
+  the user test of 2 Dec 2026; all behind the flag below): in the team block a
+  told teammate's piece opens under the four tiles to its clue and key detail
+  (in class the tile is the role and a tick, the piece being spoken), with a
+  line saying so; the writing task is
   the visitor's from the start in every role (`_demoVisitorWrites`), so the
   demo note's button is no longer a takeover: "Go to the form" moves to the
   form's first blank (`_demoGoToForm`); "What your team shared" above the form

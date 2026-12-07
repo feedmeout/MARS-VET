@@ -1,0 +1,768 @@
+/* ============================================================
+   briefing-v3.css — the station page before the scene
+   (js/briefing-v3.js draws it; app.js calls it by name)
+
+   One reading path, top to bottom, nothing behind a tab or a fold:
+   the station line, the role card (who you are, what to tell your team,
+   the key detail, your job), the scene doorway, the team block (the
+   share button and the four pieces), the words, then Writing Task,
+   Previous and Next. From 768 px wide (a tablet or a desktop) the card
+   takes the left column and everything after it the right.
+
+   Inside the app's own language: Commissioner, the steel page, white
+   cards with hairline borders, squared radii, the engineer blue for
+   actions. Each role's colour marks whose words they are (the card's top
+   edge, the clue's bullets, the key detail, the share button, the team
+   piece); text in a role colour uses the darker set, so it reads at AA on
+   white and on the role's tint.
+
+   Sizes in rem (the html clamp and the student's text-size control apply);
+   nothing under 0.75rem; motion only where a student's action asks for
+   it, and none under prefers-reduced-motion.
+
+   Justified text removed for good, and kept out here: MEASURED in Chromium
+   at 390 px on the old card's ~43-character measure, justification left
+   gaps of 5.8x (EN) and 3.8x (EL) the natural space between words, and
+   Chromium has no Greek hyphenation, so hyphens:auto cannot rescue it
+   (see briefing-v2.css in git history; app-styles.css and ar-overlay.js
+   follow the same policy). Ragged right throughout.
+   ============================================================ */
+
+/* ---------- the page frame ---------- */
+
+/* The station line: what happened and what the team must decide. A plain
+   line under the header (it keeps the quote rule the scenario text had),
+   no panel and no heading. */
+#ar-screen .bv3-line {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+}
+#ar-screen .bv3-line .bv3-line-text {
+    margin: 2px 0 0;
+    padding: 0 0 0 0.875rem;
+    border-left: 3px solid var(--story-500, #A8265C);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #121A24;
+    max-width: 68ch;
+}
+
+/* The column's gap spaces the training guide (Week 0) like the rest. */
+#ar-content > .training-guide { margin-bottom: 0; }
+
+/* Empty hosts take no room in the column's gap. */
+#ar-content .scene-illustration-host:empty,
+#scene-doorway:empty,
+#rashomon-timeline-panel:empty,
+#rashomon-timeline-panel[hidden] { display: none; }
+
+/* The card sits in the main column; it brings no frame of its own around
+   the frame the card draws. */
+#ar-screen .bv3-main .role-actions,
+#ar-screen #ar-content .role-actions {
+    max-width: none;
+    margin: 0;
+}
+#ar-screen .role-specific-content > .role-card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+}
+
+/* A long station name wraps to a second line on a phone instead of
+   being cut ("The Morning (Discovery and Initi…"). */
+@media (max-width: 480px) {
+    #ar-screen .ar-header .location-info h3 {
+        white-space: normal;
+        text-overflow: clip;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        line-height: 1.25;
+    }
+}
+
+/* ---------- the role card ---------- */
+
+.bv3-card,
+.bv3-brief {
+    --ink: #1F7A4D;
+    --tint: #E7F1E3;
+    background: #fff;
+    border: 1px solid #D0D7DE;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(11, 16, 24, 0.05);
+    color: #121A24;
+}
+.bv3-card {
+    border-top: 4px solid var(--ink);
+    padding: 10px 16px 16px;
+}
+.bv3-card *,
+.bv3-brief *,
+.bv3-strip *,
+.bv3-door * { box-sizing: border-box; }
+
+.bv3-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+    margin-bottom: 6px;
+}
+.bv3-card-name {
+    flex: 1 1 auto;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: #121A24;
+}
+.bv3-card-icons { display: inline-flex; gap: 4px; color: var(--ink); }
+.bv3-clock {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    font-family: var(--font-condensed, 'Roboto Condensed', 'Arial Narrow', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+.bv3-clock .micon { flex: none; }
+.bv3-lock {
+    flex-basis: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #57626E;
+}
+.bv3-merged {
+    margin: 6px 0 0;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #EDF1F5;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #3E4A57;
+}
+
+/* who you are and where: one short paragraph */
+.bv3-who {
+    margin: 0 0 8px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #3E4A57;
+}
+
+/* section headings in the card: sentence case, the role's ink */
+.bv3-h {
+    margin: 0 0 6px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+}
+
+/* the clue: what only this role knows, one fact a line */
+.bv3-clue-lead {
+    margin: 0 0 4px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #121A24;
+}
+.bv3-clue-box > * + .bv3-clue-lead { margin-top: 10px; }
+.bv3-clue {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+}
+.bv3-clue li,
+.bv3-clue-line {
+    position: relative;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: #121A24;
+    overflow-wrap: anywhere;
+}
+.bv3-clue li { padding-left: 18px; }
+.bv3-clue li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.52em;
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--ink);
+}
+.bv3-clue-line { margin: 0; white-space: pre-line; }
+.bv3-clue-box > * + .bv3-clue-line,
+.bv3-clue-box > * + .bv3-clue { margin-top: 6px; }
+
+/* the key detail: one fact more, on the role's tint */
+.bv3-key {
+    margin-top: 12px;
+    padding: 8px 12px 10px;
+    border-left: 4px solid var(--ink);
+    border-radius: 4px;
+    background: var(--tint);
+}
+.bv3-key-h {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 2px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+}
+.bv3-key p {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: #121A24;
+}
+
+/* a merged seat: each role's piece under its own name */
+.bv3-card .bv3-piece + .bv3-piece {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed #C3CBD4;
+}
+.bv3-piece-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    margin-bottom: 6px;
+}
+.bv3-piece-role {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--ink);
+}
+.bv3-tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 3px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.5;
+    vertical-align: middle;
+}
+
+/* the job */
+.bv3-job {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #E3E7EC;
+}
+.bv3-job-text {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #121A24;
+}
+.bv3-steps {
+    margin: 0;
+    padding-left: 1.4em;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #121A24;
+}
+.bv3-steps li + li { margin-top: 3px; }
+.bv3-jobs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+.bv3-jobs > li {
+    border-left: 3px solid var(--ink);
+    padding-left: 10px;
+}
+.bv3-jobs-role {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+/* "Mark shared with my team": in the team block, after the scene (read,
+   see, tell), an outline in the role's ink, so the only filled control
+   before it is the way into the scene. markInfoShared() paints it green
+   and disables it; the text turns white with it. */
+.bv3-share {
+    --ink: #1F7A4D;
+    min-height: 44px;
+    margin: 0 0 0 auto;
+    padding: 8px 16px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+}
+.bv3-share:hover:not(:disabled) { background: var(--tint, #F4F6F9); }
+.bv3-share:disabled {
+    background: #1F7A4D;
+    border-color: #15613B;
+    color: #fff;
+    cursor: default;
+}
+.bv3-share:focus-visible,
+.bv3-door:focus-visible,
+.bv3-chip:focus-visible,
+.bv3-tile-btn:focus-visible {
+    outline: 3px solid #0D5DC1;
+    outline-offset: 2px;
+}
+
+/* ---------- the shared team brief ---------- */
+
+.bv3-brief { padding: 14px 16px 16px; }
+.bv3-brief-head { margin-bottom: 12px; }
+.bv3-brief-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #121A24;
+}
+.bv3-brief-lead {
+    margin: 4px 0 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: #57626E;
+}
+.bv3-brief-grid {
+    display: grid;
+    gap: 12px;
+}
+.bv3-brief-piece {
+    border-top: 3px solid var(--ink);
+    padding-top: 10px;
+}
+.bv3-brief-piece + .bv3-brief-piece { margin-top: 4px; }
+.bv3-brief-piece.is-mine {
+    border-top-width: 5px;
+}
+.bv3-brief-jobs-h { margin-top: 16px; color: #121A24; }
+.bv3-brief-jobs > li.is-mine { background: #F4F6F9; border-radius: 0 4px 4px 0; padding: 6px 8px 6px 10px; }
+
+/* ---------- the scene doorway ---------- */
+
+.bv3-door {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #121A24;
+    color: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+/* The picture is frosted: it says where the scene is, and the scene's
+   clues stay for the AR view. It clears a little under the finger. */
+.bv3-door-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(3px) saturate(0.8) brightness(0.92);
+    transform: scale(1.06);
+    transition: filter 0.25s ease, transform 0.25s ease;
+}
+.bv3-door::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(18, 26, 36, 0) 40%, rgba(18, 26, 36, 0.7) 100%);
+}
+.bv3-door-label {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    background: #0D5DC1;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+    box-shadow: 0 2px 6px rgba(11, 16, 24, 0.25);
+}
+.bv3-door-label .micon { font-size: 1.15rem; }
+.bv3-door.is-again .bv3-door-label { background: #121A24; }
+.bv3-door:hover .bv3-door-img,
+.bv3-door:focus-visible .bv3-door-img {
+    filter: blur(1.5px) saturate(0.95) brightness(0.97);
+    transform: scale(1.03);
+}
+@media (max-width: 600px) {
+    .bv3-door.has-image { aspect-ratio: auto; height: 120px; }
+    .bv3-door-label { left: 10px; bottom: 10px; }
+}
+/* A teacher's scene without a picture: the doorway is a plain bar. */
+.bv3-door:not(.has-image) { aspect-ratio: auto; background: transparent; }
+.bv3-door:not(.has-image)::after { display: none; }
+.bv3-door:not(.has-image) .bv3-door-label { position: static; width: 100%; justify-content: center; }
+
+/* ---------- the team's four pieces ---------- */
+
+.bv3-strip-head,
+.bv3-words-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 10px;
+    margin: 0 2px 8px;
+}
+.bv3-strip-title,
+.bv3-words-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #121A24;
+}
+.bv3-strip-count {
+    font-family: var(--font-condensed, 'Roboto Condensed', 'Arial Narrow', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #3E4A57;
+}
+.bv3-strip-count.is-full { color: #1F7A4D; }
+/* The button has the block's full width at every size, on its own row
+   under the heading and the count (owner's request of 7 Dec 2026: one
+   full-width button, as in his design of the page). */
+.bv3-strip-head .bv3-share { flex: 1 1 100%; margin: 4px 0 2px; }
+
+/* The four pieces sit as one square: the station's whole story. A told
+   piece fills with its role's tint. */
+.bv3-square {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    border: 1px solid #C3CBD4;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #C3CBD4;
+}
+.bv3-tile {
+    position: relative;
+    min-height: 64px;
+    padding: 10px 12px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    color: #57626E;
+}
+.bv3-tile.is-told,
+.bv3-tile.is-covered { background: var(--tint); color: var(--ink); }
+.bv3-tile.is-told::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--ink);
+}
+.bv3-tile-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #121A24;
+}
+.bv3-tile-name .micon { color: var(--ink); }
+.bv3-tile-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.bv3-tile.is-waiting .bv3-tile-state { color: #57626E; }
+.bv3-tile.has-piece { padding: 0; }
+.bv3-tile-btn {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+    min-height: 64px;
+    padding: 10px 34px 10px 12px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.bv3-tile-btn::after {
+    content: '';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    background: currentColor;
+    -webkit-mask: var(--bv3-chev) center / contain no-repeat;
+    mask: var(--bv3-chev) center / contain no-repeat;
+    transition: transform 0.2s ease;
+}
+.bv3-tile-btn[aria-expanded="true"]::after { transform: rotate(180deg); }
+.bv3-strip { --bv3-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+.bv3-strip-piece {
+    margin-top: 8px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #D0D7DE;
+    border-radius: 8px;
+}
+.bv3-strip-piece[hidden] { display: none; }
+.bv3-strip-done {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 2px 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #1F7A4D;
+}
+.bv3-strip-note {
+    margin: 8px 2px 0;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #57626E;
+}
+
+/* ---------- the words ---------- */
+
+#ar-screen .bv3-words { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+#ar-screen .bv3-words #vocab-content { padding: 0; }
+.bv3-words-head { justify-content: flex-start; }
+.bv3-words-hint { margin: 0; font-size: 0.8125rem; color: #57626E; }
+.bv3-words-none { margin: 0 2px; color: #57626E; }
+.bv3-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+/* .vocab-item keeps the class the app counts taps with; the grid card
+   look it had (app-styles.css) is overridden here. */
+.bv3-chips .vocab-item.bv3-chip {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #B6C0CA;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: none;
+    color: #121A24;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+}
+.bv3-chips .vocab-item.bv3-chip .vocab-term { font-weight: inherit; color: inherit; line-height: inherit; }
+.bv3-chips .vocab-item.bv3-chip[aria-expanded="true"] {
+    background: #121A24;
+    border-color: #121A24;
+    color: #fff;
+}
+.bv3-def {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #D0D7DE;
+    border-left: 4px solid #11657D;
+    border-radius: 4px;
+}
+/* empty, it stays in the page (a live region must exist before it speaks) */
+.bv3-def:empty { margin: 0; padding: 0; border: 0; }
+.bv3-def-term { margin: 0; font-weight: 700; color: #121A24; }
+.bv3-def-text { margin: 2px 0 0; font-size: 0.9375rem; line-height: 1.5; color: #3E4A57; }
+
+/* ---------- moving on ---------- */
+
+/* Writing Task, then Previous and Next, at the end of the side column
+   (on a phone, at the end of the page). No bar at the foot of the screen,
+   no station dots and no AR View button besides the scene doorway, which
+   is the way into the scene (owner's request of 7 Dec 2026; until then
+   the four buttons were a row at the end of the page, and on a phone AR
+   View and Writing Task were pinned to the foot of the screen). Writing
+   Task has the full width; Previous and Next share the row under it. */
+#ar-screen .bv3-side .ar-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: none;
+    margin: 0;
+}
+#ar-screen .bv3-side .ar-navigation .nav-btn {
+    flex: 1 1 calc(50% - 4px);
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+#ar-screen .bv3-side .ar-navigation #writing-task-btn { flex-basis: 100%; }
+#ar-screen .location-dots { display: none; }
+#ar-screen .nav-btn:focus-visible {
+    outline: 3px solid #0D5DC1;
+    outline-offset: 2px;
+}
+
+/* Before the student has opened the scene at this station, the doorway is
+   the page's filled action and Writing Task waits as an outline; once back
+   from the scene, Writing Task is filled (the doorway then says "Open AR
+   View again"). */
+#ar-screen:not(.bv3-scene-seen) #writing-task-btn.nav-btn.primary {
+    background: #fff;
+    color: var(--accent, #0D5DC1);
+    border-color: var(--accent, #0D5DC1);
+}
+
+/* On a wide screen "Need help?" floats in the bottom-left corner, and the
+   station page's two columns (1,100 px) reach that corner up to a window
+   about 1,360 px wide, where it would sit on the card. On the station page
+   it is in the page at every width: at the end of the page. */
+@media (min-width: 901px) {
+    #ar-screen.active #student-help-btn {
+        position: static !important;
+        width: max-content;
+        min-height: 44px;
+        margin: 24px auto 8px;
+    }
+}
+
+/* ---------- layout ---------- */
+
+/* Phone (under 768 px): one column. The two column wrappers step aside so
+   the card, the doorway, the pieces, the words and the way on are one list;
+   the collaboration bar, which collaboration-ui.js puts after the card,
+   goes after the words, and Writing Task, Previous and Next close the page. */
+.bv3-main,
+.bv3-side { display: contents; }
+#ar-content #living-story-health-indicator { order: 20; }
+#ar-content .ar-navigation { order: 30; }
+#ar-content #next-blocked-hint { order: 31; }
+#ar-screen .ar-content { gap: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .bv3-door-img,
+    .bv3-tile-btn::after { transition: none; }
+}
+
+/* The open demo's writing page: a long shared piece folds under its first
+   words (app.js _demoPieceHTML). Opened, the text goes on from them, so the
+   "…" that said there was more goes. */
+.demo-piece[open] > summary .demo-piece-more { display: none; }
+
+/* Tablets and desktops (768 px and up; 900 px until the owner's request
+   of 7 Dec 2026): the card on the left, the scene, the pieces, the words
+   and the way on on the right, in a column as wide as the header. */
+@media (min-width: 768px) {
+    #ar-screen .ar-header,
+    #ar-screen .ar-content {
+        max-width: 1100px;
+    }
+    #ar-screen .ar-content {
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: 16px 24px;
+        align-items: start;
+    }
+    #ar-content > * { grid-column: 1 / -1; }
+    #ar-content > .bv3-main,
+    #ar-content > .bv3-side {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+    }
+    #ar-content > .bv3-main { grid-column: 1; }
+    #ar-content > .bv3-side { grid-column: 2; }
+    #ar-content #living-story-health-indicator { order: 0; }
+
+    /* The shared brief is everyone's page: it takes both columns, its four
+       pieces two by two, and the doorway and the words go side by side
+       under it. */
+    #ar-content:has(.bv3-brief) > .bv3-main { grid-column: 1 / -1; }
+    #ar-content:has(.bv3-brief) > .bv3-side {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 16px 24px;
+        align-items: start;
+    }
+    #ar-content:has(.bv3-brief) > .bv3-side > .ar-navigation,
+    #ar-content:has(.bv3-brief) > .bv3-side > #next-blocked-hint { grid-column: 1 / -1; }
+    .bv3-brief-grid { grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+    .bv3-brief-piece + .bv3-brief-piece { margin-top: 0; }
+    .bv3-card { padding: 14px 20px 20px; }
+}
