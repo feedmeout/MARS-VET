@@ -25,13 +25,18 @@
  *    bank, where a tap adds the word to the report. The AR view's panel and
  *    its More row went; the other two stay. The dictionary popup still loads
  *    in the AR view (initVocabForScene, pinned by ar-surface-modules).
+ * 4. The Week 0 guide's hint at the licensing counter's complaints bell told
+ *    the student to tap a highlighted word to hear it. The AR view marks no
+ *    words (counted in a browser: none at load, in Station Info or in a
+ *    character's line), and with the panel gone nothing there opens a word,
+ *    so the hint went; the station keeps its two other hints.
  *
  * The research record: seams GENERIC-JOBS-GONE (every arm; the paper arms'
  * kit too, so its boundary is the teacher's printing) and AR-VOCAB-GONE (the
  * AR arms), both dated in the AR arms by station_content_delivered's reading
  * "cut3".
  *
- * Fails against the unmodified tree: cases 1, 2, 3, 5, 6 and 7 (6 of 7).
+ * Fails against the unmodified tree: cases 1, 2, 3, 5, 6, 7 and 8 (7 of 8).
  * Case 4 passed there too: it holds the two places that stay. Case 7 needs
  * no change to the card, which already drew no job section for a role
  * without a job; it failed there because tourism-01 still had its lines.
@@ -208,4 +213,24 @@ test('7. the card and the shared brief draw no job section where no role has a j
         assert.doesNotMatch(brief, /bv3-brief-jobs/, 'shared brief ' + lang);
         assert.match(card, /bv3-card/, 'the card itself still draws');
     }
+});
+
+// ── 8. no guide line asks for a tap on a marked word ────────────────────────
+
+test('8. no guide line asks for a tap on a highlighted word, and the licensing counter keeps two hints', () => {
+    const GL = read('ar-app/js/guide-lines.js');
+    const lines = code(GL);
+    assert.doesNotMatch(lines, /highlighted word|επισημασμένη λέξη/, 'a guide line still points to marked words');
+    assert.doesNotMatch(lines, /H\('hotspot:complaints_bell'/, 'the bell still has its hint');
+    const ctx = { window: {}, console: { log() {}, warn() {}, error() {} }, Date, Math, JSON, Object, Array, String, Number };
+    ctx.window = ctx;
+    vm.createContext(ctx);
+    for (const f of ['ar-app/scenarios-shared.js', 'ar-app/scenarios-hvac.js', 'ar-app/scenarios-tourism.js', 'ar-app/js/guide-lines.js']) {
+        vm.runInContext(read(f), ctx, { filename: f });
+    }
+    const hints = ctx.GuideLines.SCENARIOS['week0-ministry-01'].locations.licensing_counter.hints;
+    assert.equal(hints.map((h) => h.trigger).join(','), 'hotspot:licence_form,decision:dp2_shortcut_stamp',
+        'the licence form and the shortcut decision keep their hints');
+    assert.equal(ctx.GuideLines.hint('week0-ministry-01', 'licensing_counter', 'hotspot:complaints_bell'), null,
+        'the bell has no hint of its own');
 });

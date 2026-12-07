@@ -175,9 +175,9 @@
                         H('hotspot:licence_form',
                           "The form needs every section. Log each finding here first; the report button unlocks once all are logged.",
                           "Το έντυπο θέλει όλες τις ενότητες. Καταγράψτε πρώτα κάθε εύρημα εδώ· το κουμπί της αναφοράς ξεκλειδώνει όταν καταγραφούν όλα."),
-                        H('hotspot:complaints_bell',
-                          "Tap a highlighted word to hear it and read its meaning. The Ministry values precise vocabulary.",
-                          "Πατήστε μια επισημασμένη λέξη για να την ακούσετε και να δείτε τη σημασία της. Το Υπουργείο εκτιμά το ακριβές λεξιλόγιο."),
+                        // No hint at the complaints bell since 8 Dec 2026: it
+                        // asked for a tap on a highlighted word, and the AR view
+                        // marks none (its Vocabulary panel went the same day).
                         H('decision:dp2_shortcut_stamp',
                           "A shortcut? Before you vote, ask the Critic what the checklist still needs, then decide as a team.",
                           "Παράκαμψη; Πριν ψηφίσετε, ρωτήστε τον Κριτικό τι λείπει ακόμη από τη λίστα ελέγχου και αποφασίστε ως ομάδα.")

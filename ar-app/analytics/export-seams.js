@@ -588,7 +588,9 @@
         summary: 'From 8 December 2026 (owner\'s request) the AR view has no Vocabulary panel: its More menu opens ' +
             'Station Info and Characters. Before, a third row opened the station\'s word list with each word\'s ' +
             'meaning, the same list the station page shows as its Words chips and the writing page as its word bank, ' +
-            'where a tap adds the word to the report. Both of those stay as they were.',
+            'where a tap adds the word to the report. Both of those stay as they were. The Week 0 guide\'s hint at the ' +
+            'licensing counter\'s complaints bell, which asked the student to tap a highlighted word to hear it, went ' +
+            'the same day: the AR view marks no words, so the station keeps its two other hints.',
         fixCommittedUtc: '2026-12-08',
         boundaryIsApproximate: true,
         boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so there ' +
@@ -598,7 +600,8 @@
         detection: 'No event of its own. Before the date, a word opened from the panel that the app\'s dictionary ' +
             'holds logged vocabulary_interaction from the AR view, without data.locationIndex (the AR page has no app ' +
             'to name the station); after it, the AR view opens no words. Date the rows by the session\'s ' +
-            'station_content_delivered.data.reading ("cut3").',
+            'station_content_delivered.data.reading ("cut3"). guide_line rows with trigger "hotspot:complaints_bell" end ' +
+            'on the same date.',
         columns: {
             raw: null,
             corrected: null,
