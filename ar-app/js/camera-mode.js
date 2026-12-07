@@ -46,6 +46,14 @@
  * clue, so a student who lowers the phone to answer still sees it, until the
  * card is found again (with the hold off, also until the clue is closed).
  *
+ * The student's choice (owner's request of 7 December 2026): wherever the
+ * camera could run at a station (usable(): the switch, the ordinary demo
+ * included, or the camera demo, at a station fit for it), the AR view has a
+ * camera button. It turns the camera off, back to the screen view, or on
+ * where it did not start by itself (the ordinary demo, after a fallback).
+ * The choice holds for the tab (CameraARConfig.wanted()), and each press
+ * logs ar_camera_choice {scenario, location, role, on} (choose()).
+ *
  * Each fallback logs one event,
  * ar_camera_fallback {scenario, location, role, reason}, the same scenario,
  * location and role fields ar_overlay_activated carries. Where the camera
@@ -115,6 +123,12 @@
 
     function cfg() { return global.CameraARConfig || null; }
     function enabled() { var c = cfg(); return !!(c && c.enabled()); }
+    // Where the camera can run in this tab at all, and whether a station
+    // opens in it: the student's choice for the tab, else the switch
+    // (CameraARConfig.available and wanted; owner's request of 7 December
+    // 2026). A config without them answers with enabled(), as before.
+    function available() { var c = cfg(); return !!(c && (typeof c.available === 'function' ? c.available() : c.enabled())); }
+    function wanted() { var c = cfg(); return !!(c && (typeof c.wanted === 'function' ? c.wanted() : c.enabled())); }
     function holdOn() { var c = cfg(); return !!(c && typeof c.hold === 'function' && c.hold()); }
     // The line saying that the card stays shows once per page (every station
     // keeps its card), the first time a card is held.
@@ -124,14 +138,28 @@
     // ── decisions ───────────────────────────────────────────────────────
 
     /**
-     * Whether a station opens in the camera. The switch (or a camera-demo tab,
-     * js/camera-ar-config.js), then the station: a built-in scene with neutral
-     * target art (teacher-authored scenes have no printed card), a student
-     * role (a teacher or observer preview keeps the screen view) and not a
-     * paper arm.
+     * Whether a station opens in the camera. The student's choice for the
+     * tab, else the switch (or a camera-demo tab, js/camera-ar-config.js),
+     * then the station (stationFits).
      */
     function eligible(info) {
-        if (!info || !enabled()) return false;
+        if (!info || !wanted()) return false;
+        return stationFits(info);
+    }
+
+    /**
+     * Whether the camera could run at a station: the camera mode available
+     * in the tab and the station fit for it. The AR view's camera button
+     * shows wherever it is true (owner's request of 7 December 2026).
+     */
+    function usable(info) { return !!info && available() && stationFits(info); }
+
+    /**
+     * The station itself: a built-in scene with neutral target art
+     * (teacher-authored scenes have no printed card), a student role (a
+     * teacher or observer preview keeps the screen view) and not a paper arm.
+     */
+    function stationFits(info) {
         if (STUDENT_ROLES.indexOf(info.role) === -1) return false;
         if (typeof info.condition === 'string' && info.condition.indexOf('PAPER') === 0) return false;
         var scene = info.scene;
@@ -488,7 +516,13 @@
         return global.navigator.mediaDevices.getUserMedia({
             audio: false,
             video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }
-        }).then(function (s) { liveStream = s; return s; });
+        }).then(function (s) {
+            // The camera turned off (the AR view's button) or the station left
+            // while the browser asked: the camera stops at once, never kept.
+            if (!cur) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* gone */ } return s; }
+            liveStream = s;
+            return s;
+        });
     }
 
     /** Whether the browser will ask (so the pre-prompt line is worth showing). */
@@ -1148,6 +1182,19 @@
         } catch (e) { /* telemetry never blocks the view */ }
     }
 
+    // The AR view's camera button (owner's request of 7 December 2026): one
+    // event per press, ar_camera_choice {scenario, location, role, on}, with
+    // the same scenario, location and role fields as ar_camera_fallback.
+    function logChoice(info, on) {
+        try {
+            if (global.LA && typeof global.LA.logEvent === 'function') {
+                global.LA.logEvent('ar_camera_choice', {
+                    scenario: info.scenarioId, location: info.locationIndex, role: info.role, on: !!on
+                });
+            }
+        } catch (e) { /* telemetry never blocks the view */ }
+    }
+
     /**
      * The scene viewer asks, for every overlay activation, whether this
      * station opens in the camera. Returns the overlay's camera frame
@@ -1331,6 +1378,22 @@
 
     function startCurrent() { if (cur && cur.start) cur.start(); }
 
+    /**
+     * The student pressed the AR view's camera button (owner's request of
+     * 7 December 2026): on opens the station in the camera, off goes back to
+     * the screen view. The choice holds for the tab (CameraARConfig.setChoice)
+     * and logs ar_camera_choice. Off leaves the camera at once (its time is
+     * logged and the stream stops). Either way the scene viewer then
+     * re-activates the station, which asks forStation again.
+     */
+    function choose(on, info) {
+        var c = cfg();
+        if (c && typeof c.setChoice === 'function') c.setChoice(!!on);
+        if (info) logChoice(info, !!on);
+        hideNotice();
+        if (!on) { leave(); stopStream(); }
+    }
+
     function setLang(l) {
         lang = l === 'el' ? 'el' : 'en';
         if (cur && cur.depth) cur.depth.setLang(lang);
@@ -1368,6 +1431,9 @@
         start: startCurrent,
         retry: retry,
         leave: leave,
+        // The AR view's camera button (owner's request of 7 December 2026).
+        usable: usable,
+        choose: choose,
         setLang: setLang,
         // Where the current station's run stands (tests read the timings:
         // the camera going live, the first lock, both performance.now()).
@@ -1414,7 +1480,7 @@
         // stand in for, and the pure parts.
         _deps: deps,
         _logic: {
-            eligible: eligible, mindUrlFor: mindUrlFor, reasonForCameraError: reasonForCameraError,
+            eligible: eligible, usable: usable, stationFits: stationFits, mindUrlFor: mindUrlFor, reasonForCameraError: reasonForCameraError,
             createSession: createSession, projectArt: projectArt, homography: homography,
             cardTransform: cardTransform, coverFit: coverFit, applyH: applyH, zoomTarget: zoomTarget, zoomPan: zoomPan,
             stageFit: stageFit, pinQuad: pinQuad, h3: h3, shift: shift, css3d: css3d, applyH3: applyH3,

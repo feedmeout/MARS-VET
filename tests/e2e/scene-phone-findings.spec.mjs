@@ -9,6 +9,11 @@
  * R15: on a 1280 x 800 desktop the scene was a 425 x 285 picture with half
  * the screen an empty findings panel under it. Now the two sit side by side,
  * about 60/40, the picture as large as its column allows.
+ *
+ * The owner's test of 7 Dec 2026: in Safari on an iPhone the open card's
+ * question sat out of sight under the guide's slot while its two calls
+ * showed. Now the question stays in view with its calls, and a panel too
+ * short for its card tightens (.fd-tight).
  */
 import { test, expect } from '../fixtures.mjs';
 
@@ -69,6 +74,39 @@ test.describe('findings panel on a phone', () => {
         });
         expect(outside, 'every word inside the panel').toEqual([]);
     });
+});
+
+// The owner's test of 7 Dec 2026: in Safari on an iPhone (393 x 696 of page
+// with the browser's bars, the demo's bar on top) the panel scrolled the two
+// calls into view and the question went up under the guide's slot. A touch
+// screen, as there: its 44 px targets take more of the panel.
+test.describe('findings panel on an iPhone in Safari', () => {
+    test.use({ viewport: { width: 393, height: 696 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+    test.beforeEach(async ({}, testInfo) => {
+        test.skip(testInfo.project.name !== 'chromium', 'one run; the device is set here');
+    });
+
+    for (const lang of ['en', 'el']) {
+        test(`393 x 696, the demo, ${lang}: the open card's question and both calls are in the panel`, async ({ page }) => {
+            await page.addInitScript(() => { try { sessionStorage.setItem('marsvet-demo-mode', '1'); } catch (e) {} });
+            await page.goto(`/scene-viewer.html?scenario=tourism-x1&location=0&role=narrator&lang=${lang}`);
+            await waitActive(page);
+            // As on the phone: the guide's line has arrived in its slot first.
+            await page.waitForFunction(() => !!document.querySelector('#cam-guide-dock .gd-bubble'), null, { timeout: 15000 });
+            await page.locator('.arov-hotspot').filter({ has: page.locator('.dot', { hasText: /^2$/ }) }).first().click();
+            await expect(page.locator('#fd-opts .fd-opt')).toHaveCount(2);
+            const seen = await page.evaluate(() => {
+                const m = document.querySelector('.fd-main').getBoundingClientRect();
+                const inside = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top >= m.top - 1 && r.bottom <= m.bottom + 1; };
+                return {
+                    question: (document.getElementById('fd-q').textContent || '').trim().length > 0 && inside(document.getElementById('fd-q')),
+                    calls: [...document.querySelectorAll('#fd-opts .fd-opt')].map(inside),
+                };
+            });
+            expect(seen.question, 'the question').toBe(true);
+            expect(seen.calls, 'both calls').toEqual([true, true]);
+        });
+    }
 });
 
 test.describe('the scene on a desktop', () => {

@@ -180,6 +180,40 @@ test('"Try camera again" returns to the camera', async ({ page, baseURL }) => {
     } finally { await browser.close(); }
 });
 
+// The student's camera button (owner's request of 7 December 2026). In the
+// ordinary demo, as shipped, a station opens on the screen with "Camera" in
+// the findings panel's header: it opens the station in the camera, on the
+// card, and reads "Picture", which goes back to the screen view.
+test('the camera button: "Camera" opens the station in the camera, "Picture" goes back to the screen view', async ({ page, baseURL }) => {
+    test.setTimeout(90000);
+    const { file } = await cardFor(page, baseURL, 'tourism-x1_tourism_x1_loc1');
+    const { browser, page: p, base } = await cameraPage(baseURL, file, {
+        switchOn: 'shipped',
+        init: () => { try { sessionStorage.setItem('marsvet-demo-mode', '1'); } catch (e) { /* no storage */ } },
+    });
+    try {
+        await p.goto(base + station('tourism-x1', 0, 'narrator'));
+        await p.waitForFunction(() => window.AROverlay && window.AROverlay._state.active, null, { timeout: 15000 });
+        const btn = p.locator('#fd-cam');
+        await expect(btn).toBeVisible();
+        await expect(btn).toHaveText('Camera');
+        await expect(p.locator('.cam-stage')).toHaveCount(0);
+        await btn.click();
+        await expect(p.locator('.cam-stage')).toHaveCount(1);
+        await waitLock(p);
+        const st = await camState(p);
+        expect(st.fallback).toBeNull();
+        expect(st.locked).toBe(true);
+        await expect(btn).toHaveText('Picture');
+        await btn.click();
+        await expect(p.locator('.cam-stage')).toHaveCount(0);
+        await expect(btn).toHaveText('Camera');
+        expect(await p.evaluate(() => ({ cam: window.CameraAR.state(), choice: sessionStorage.getItem('marsvet-camera-choice'),
+            inWrapper: window.AROverlay._state.root.parentNode === document.getElementById('scene-image-wrapper') })))
+            .toEqual({ cam: null, choice: 'off', inWrapper: true });
+    } finally { await browser.close(); }
+});
+
 test('switched off, the AR view never asks for the camera', async ({ page, baseURL }) => {
     test.setTimeout(60000);
     const { file } = await cardFor(page, baseURL, 'hvac-refrigeration-01_walk_in_cooler');
