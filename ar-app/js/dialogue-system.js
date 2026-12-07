@@ -1124,14 +1124,18 @@ class DialogueSystem {
         if (!host) return false;
         const who = this._guideSpeaker();
         this._guideClose();
-        const n = this._guideBuild(o, who, host.inline, host.dock);
+        // A line in the decision card arrives folded too, as on the AR view
+        // (owner's test of 7 Dec 2026: the tip sat open over the question);
+        // a tap opens it, and the opening is logged (guide_line_opened).
+        const fold = !!(host.dock || host.inline);
+        const n = this._guideBuild(o, who, host.inline, fold);
         if (!n) return false;
         if (host.inline && host.el.firstChild && typeof host.el.insertBefore === 'function') {
             host.el.insertBefore(n, host.el.firstChild);
         } else {
             host.el.appendChild(n);
         }
-        if (host.dock) {
+        if (fold) {
             this._guideOpen(n, !!host.open);
             // A line that arrives folded flashes its chip once, so it is seen.
             if (!host.open && n.classList) n.classList.add('gd-new');
@@ -1644,6 +1648,7 @@ DialogueSystem.GUIDE_CSS = [
     '.gd-dock .gd-x::before{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-7px 0 0 -5px;border-right:2px solid #F7F9FB;border-bottom:2px solid #F7F9FB;transform:rotate(45deg)}',
     '.gd-dock.gd-open .gd-x::before{margin-top:-2px;transform:rotate(-135deg)}',
     '.gd-dock.gd-new{animation:gd-new 1.1s ease-out 2}',
+    '.gd-bubble.gd-inline.gd-dock{position:relative;top:auto;left:auto;right:auto;margin:0 0 10px;box-shadow:none;z-index:auto}',
     '@keyframes gd-new{0%{box-shadow:0 0 0 0 rgba(143,179,217,.85)}100%{box-shadow:0 0 0 10px rgba(143,179,217,0)}}',
     '@media (prefers-reduced-motion: reduce){.gd-dock.gd-new{animation:none}}'
 ].join('\n');

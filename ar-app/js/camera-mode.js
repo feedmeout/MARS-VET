@@ -666,6 +666,7 @@
             '.cam-stage.is-held .cam-caption{padding:6px 10px;font-size:12px}',
             '.cam-stage.is-held.is-zoomed .cam-caption{left:8px;top:8px;bottom:auto;transform:none;max-width:calc(100% - 150px);text-align:left;padding:6px 10px;font-size:12px}',
             '.cam-notice{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:40;width:min(92%,460px);display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(11,16,24,.95);color:#F7F9FB;border:1px solid rgba(247,249,251,.16);border-left:4px solid #0D5DC1;border-radius:9px;padding:9px 34px 9px 12px;font:500 clamp(12px,3.2vw,14px)/1.3 "Commissioner",system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5)}',
+            '.cam-notice.cam-notice--inline{position:relative;left:auto;top:auto;transform:none;z-index:auto;width:auto;margin:0 0 8px;box-shadow:none;flex:none}',
             '.cam-notice .cam-msg{flex:1 1 200px}',
             '.cam-notice .cam-retry{flex:0 0 auto;border:0;border-radius:6px;background:#0D5DC1;color:#fff;font:700 13px/1 "Commissioner",system-ui,sans-serif;padding:10px 12px;min-height:40px;cursor:pointer}',
             '.cam-notice .cam-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(247,249,251,.16);color:#F7F9FB;font:700 15px/1 sans-serif;cursor:pointer}',
@@ -869,7 +870,19 @@
         retry.addEventListener('click', function (e) { e.stopPropagation(); hideNotice(); onRetry(); });
         x.addEventListener('click', function (e) { e.stopPropagation(); hideNotice(); });
         n.appendChild(msg); n.appendChild(retry); n.appendChild(x);
-        container.appendChild(n);
+        // One layer at a time (owner's test of 7 Dec 2026): on the AR view the
+        // notice sits at the top of the findings panel, in the page's flow,
+        // never over the scene; elsewhere (the camera demo) over the scene as
+        // before.
+        var doc = global.document;
+        var panel = doc && doc.getElementById ? doc.getElementById('inspection-findings') : null;
+        if (panel) {
+            n.classList.add('cam-notice--inline');
+            var dock = doc.getElementById('cam-guide-dock');
+            panel.insertBefore(n, dock && dock.parentNode === panel ? dock.nextSibling : panel.firstChild);
+        } else {
+            container.appendChild(n);
+        }
         notice = n;
     }
 

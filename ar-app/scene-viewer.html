@@ -975,6 +975,31 @@
             border-top: 1px solid #0a0d14;
             padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
         }
+        /* One layer at a time (owner's test of 7 Dec 2026). Station Info, a
+           character's line, Vocabulary and Characters sit inside the findings
+           panel and open in its place: the findings and the report button
+           step aside while one is open (.has-layer, MarsArDialogs), so a
+           panel never covers the scene or a clue's card. */
+        #inspection-findings > .ar-info-panel,
+        #inspection-findings > .dialogue-container {
+            position: static;
+            top: auto; left: auto; right: auto; bottom: auto;
+            transform: none;
+            width: auto; max-width: none;
+            margin: 0;
+            max-height: none;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            box-shadow: none;
+            backdrop-filter: none;
+            z-index: auto;
+            animation: none;
+        }
+        #inspection-findings > .dialogue-container:not(.active) { display: none; }
+        #inspection-findings.has-layer > .fd-main,
+        #inspection-findings.has-layer > .fd-report { display: none; }
+        #inspection-findings > .dialogue-container .dialogue-text { font-size: 1.05rem; line-height: 1.5; }
         @media (orientation: portrait) {
             .scene-container { flex: 0 0 auto; }
             .scene-image-wrapper { width: 100%; height: auto; max-height: none; }
@@ -1330,38 +1355,68 @@
             </button>
             <div class="fd-prefill" id="fd-prefill"></div>
         </div>
+        <!-- One layer at a time (owner's test of 7 Dec 2026: a character's
+             box sat over the clue card over the scene). Station Info, a
+             character's line, Vocabulary and Characters open HERE, in the
+             findings panel's place: while one is open the findings and the
+             report button step aside (.has-layer, set by MarsArDialogs),
+             and closing it brings them back. Nothing floats over the scene
+             or the questions; Decide stays a sheet of its own. -->
+        <!-- Info Panel -->
+        <div id="ar-info-panel" class="ar-info-panel">
+            <div class="info-panel-header">
+                <span class="info-panel-icon"><span class="micon micon-clipboard-list" aria-hidden="true"></span></span>
+                <span class="info-panel-title" id="info-panel-title">Location Info</span>
+                <button class="dialogue-close" onclick="toggleInfoPanel()" aria-label="Close" style="margin-left: auto;">×</button>
+            </div>
+            <div class="info-panel-content" id="ar-info-content"></div>
+        </div>
+
+        <!-- NPC Dialogue Container -->
+        <div id="dialogue-container" class="dialogue-container">
+            <div class="dialogue-header">
+                <div class="npc-avatar" id="npc-avatar"><span class="micon micon-user-round" aria-hidden="true"></span></div>
+                <div class="npc-info">
+                    <div class="npc-name" id="npc-name">NPC</div>
+                    <div class="npc-role" id="npc-role">Character</div>
+                </div>
+                <button class="dialogue-close" onclick="closeDialogue()" aria-label="Close">×</button>
+            </div>
+            <div class="dialogue-body">
+                <div class="dialogue-text" id="dialogue-text"></div>
+            </div>
+            <div class="dialogue-options" id="dialogue-options"></div>
+        </div>
+
+        <!-- Vocabulary Panel -->
+        <div id="vocab-panel" class="ar-info-panel" style="display: none;">
+            <div class="info-panel-header">
+                <span class="info-panel-icon"><span class="micon micon-book-open-text" aria-hidden="true"></span></span>
+                <span class="info-panel-title" id="vocab-panel-title">Key Vocabulary</span>
+                <button class="dialogue-close" onclick="toggleVocabPanel()" aria-label="Close" style="margin-left: auto;">×</button>
+            </div>
+            <div class="info-panel-content" id="vocab-panel-content">
+                <div id="vocab-terms-list"></div>
+            </div>
+        </div>
+
+        <!-- Characters Panel -->
+        <div id="agents-panel" class="ar-info-panel" style="display: none;">
+            <div class="info-panel-header">
+                <span class="info-panel-icon"><span class="micon micon-users" aria-hidden="true"></span></span>
+                <span class="info-panel-title" id="agents-panel-title">Characters</span>
+                <button class="dialogue-close" onclick="toggleAgentsPanel()" aria-label="Close" style="margin-left: auto;">×</button>
+            </div>
+            <div class="info-panel-content" id="agents-panel-content">
+                <div id="agents-list"></div>
+            </div>
+        </div>
     </section>
 
 
 
     <!-- Zoom indicator -->
     <div class="zoom-indicator" id="zoom-indicator">1.0x</div>
-
-    <!-- Info Panel -->
-    <div id="ar-info-panel" class="ar-info-panel">
-        <div class="info-panel-header">
-            <span class="info-panel-icon"><span class="micon micon-clipboard-list" aria-hidden="true"></span></span>
-            <span class="info-panel-title" id="info-panel-title">Location Info</span>
-            <button class="dialogue-close" onclick="toggleInfoPanel()" aria-label="Close" style="margin-left: auto;">×</button>
-        </div>
-        <div class="info-panel-content" id="ar-info-content"></div>
-    </div>
-
-    <!-- NPC Dialogue Container -->
-    <div id="dialogue-container" class="dialogue-container">
-        <div class="dialogue-header">
-            <div class="npc-avatar" id="npc-avatar"><span class="micon micon-user-round" aria-hidden="true"></span></div>
-            <div class="npc-info">
-                <div class="npc-name" id="npc-name">NPC</div>
-                <div class="npc-role" id="npc-role">Character</div>
-            </div>
-            <button class="dialogue-close" onclick="closeDialogue()" aria-label="Close">×</button>
-        </div>
-        <div class="dialogue-body">
-            <div class="dialogue-text" id="dialogue-text"></div>
-        </div>
-        <div class="dialogue-options" id="dialogue-options"></div>
-    </div>
 
     <!-- Decision Point Container -->
     <div id="decision-container" class="decision-container">
@@ -1380,30 +1435,6 @@
             <p class="feedback-text" id="feedback-text"></p>
             <p class="feedback-points" id="feedback-points"></p>
             <button class="decision-continue-btn" id="decision-continue-btn" onclick="continueAfterDecision()">Continue</button>
-        </div>
-    </div>
-
-    <!-- Vocabulary Panel -->
-    <div id="vocab-panel" class="ar-info-panel" style="display: none;">
-        <div class="info-panel-header">
-            <span class="info-panel-icon"><span class="micon micon-book-open-text" aria-hidden="true"></span></span>
-            <span class="info-panel-title" id="vocab-panel-title">Key Vocabulary</span>
-            <button class="dialogue-close" onclick="toggleVocabPanel()" aria-label="Close" style="margin-left: auto;">×</button>
-        </div>
-        <div class="info-panel-content" id="vocab-panel-content">
-            <div id="vocab-terms-list"></div>
-        </div>
-    </div>
-
-    <!-- Characters Panel -->
-    <div id="agents-panel" class="ar-info-panel" style="display: none;">
-        <div class="info-panel-header">
-            <span class="info-panel-icon"><span class="micon micon-users" aria-hidden="true"></span></span>
-            <span class="info-panel-title" id="agents-panel-title">Characters</span>
-            <button class="dialogue-close" onclick="toggleAgentsPanel()" aria-label="Close" style="margin-left: auto;">×</button>
-        </div>
-        <div class="info-panel-content" id="agents-panel-content">
-            <div id="agents-list"></div>
         </div>
     </div>
 
@@ -1755,14 +1786,14 @@
             // Recorder gate (decision-system.js): only the Recorder logs the
             // official team answer; teammates suggest an option and watch the
             // Recorder's answer land live. Keys mirror login-i18n.js.
-            'decision.gateNote': { en: "Discuss with your team. The Recorder submits the team's answer. Tap an option to suggest it.", el: 'Συζήτησε με την ομάδα σου. Την απάντηση της ομάδας τη στέλνει ο Καταγραφέας. Πάτα μια επιλογή για να την προτείνεις.' },
+            'decision.gateNote': { en: 'Suggest an answer. The Recorder sends it.', el: 'Πρότεινε μια απάντηση. Τη στέλνει ο Καταγραφέας.' },
             'decision.gateUnlock': { en: 'No Recorder in your team? Submit the answer yourself.', el: 'Δεν υπάρχει Καταγραφέας στην ομάδα σου; Στείλε εσύ την απάντηση.' },
-            'decision.waitingForRecorder': { en: 'Waiting for your Recorder to submit the team answer…', el: 'Περιμένουμε τον Καταγραφέα να στείλει την απάντηση της ομάδας…' },
-            'decision.suggestionSent': { en: 'Your suggestion for the Recorder: {opt}', el: 'Η πρότασή σου για τον Καταγραφέα: {opt}' },
+            'decision.waitingForRecorder': { en: 'Waiting for the Recorder…', el: 'Περιμένουμε τον Καταγραφέα…' },
+            'decision.you': { en: 'You', el: 'Εσύ' },
+            'decision.discussHold': { en: 'Discuss first. You can send when the timer ends or all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν τελειώσει ο χρόνος ή προτείνουν όλοι.' },
             'decision.answeredByRecorder': { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
             'decision.answeredByTeam': { en: 'Answered by your team.', el: 'Απάντησε η ομάδα σου.' },
-            'decision.teamSuggestions': { en: 'Team suggestions:', el: 'Προτάσεις ομάδας:' },
-            'decision.submitUnlocked': { en: 'You can submit the team answer from your device.', el: 'Μπορείς να στείλεις την απάντηση της ομάδας από αυτή τη συσκευή.' },
+            'decision.submitUnlocked': { en: "You send the team's answer now.", el: 'Τώρα στέλνεις εσύ την απάντηση της ομάδας.' },
             // vocab-popup.js asks for the vocab.close key on its close button's
             // aria-label; login-i18n.js carries it but is not loaded on the
             // page, so the shim must — a Greek screen-reader session was
@@ -2243,7 +2274,10 @@
                     // On a ring tap, hand the findings panel the marker's point +
                     // that hotspot's reading / observed / expected / judgment
                     // (from the scene config — never the diagnosis).
-                    onInspect: function (info) { Findings.focus(info); },
+                    // A ring tap with a panel open in the findings panel's
+                    // place (Station Info, Characters, a character's line,
+                    // Vocabulary) closes it first, so the clue's card shows.
+                    onInspect: function (info) { if (window.closeLayers) window.closeLayers(); Findings.focus(info); },
                     onReport: goToReport
                 });
                 // Camera AR mode (js/camera-mode.js, behind the switch in
@@ -3489,6 +3523,21 @@
         }
         window.closeAllPanels = closeAllPanels;
 
+        /** Close what opens in the findings panel's place, and nothing else (not Decide). */
+        function closeLayers() {
+            setMoreMenu(false);
+            if (window.dialogueSystem) { try { window.dialogueSystem.hide(); } catch (e) {} }
+            var dlg = document.getElementById('dialogue-container');
+            if (dlg) dlg.classList.remove('active');
+            ['agents-panel', 'vocab-panel'].forEach(function (id) {
+                var n = document.getElementById(id);
+                if (n) { n.style.display = 'none'; n.classList.remove('active'); }
+            });
+            var inf = document.getElementById('ar-info-panel');
+            if (inf) inf.classList.remove('active');
+        }
+        window.closeLayers = closeLayers;
+
         // ── More: the station's information, its characters, its vocabulary ──
         // One button in the bar opens the three (owner's decision of
         // 7 Dec 2026; they were three buttons of their own). A row opens its
@@ -3648,16 +3697,12 @@
             var locTitle = (scenarioLoc && scenarioLoc.name)
                 ? ((typeof scenarioLoc.name === 'object') ? (scenarioLoc.name[currentLang] || scenarioLoc.name.en || loc.name) : scenarioLoc.name)
                 : loc.name;
-            // Where the terms are: Vocabulary is a row of the bar's More.
-            var vocabHint = (currentLang === 'el')
-                ? 'Για τους όρους, πάτα <strong>Περισσότερα</strong> και μετά <strong>Λεξιλόγιο</strong>.'
-                : 'For the technical terms, tap <strong>More</strong>, then <strong>Vocabulary</strong>.';
-
+            // No line pointing to Vocabulary: it is the row under Station
+            // Info in the same More menu (owner's test of 7 Dec 2026).
             contentEl.innerHTML =
                 '<div style="margin-bottom: 12px;"><strong style="color: #121A24;">' + esc(locTitle) + '</strong></div>' +
                 (intro ? '<div style="font-size: 0.9em; color: #3E4A57; margin-bottom: 12px; line-height: 1.5;">' + esc(intro).replace(/\n/g, '<br>') + '</div>' : '') +
-                arHtml +
-                '<p style="margin-top: 12px; font-size: 0.85em; color: #3E4A57;">' + vocabHint + '</p>';
+                arHtml;
         }
 
         // ── The guide character (js/guide-lines.js, js/dialogue-system.js) ──
@@ -3822,13 +3867,26 @@
             // (nameEl), the form its Greek story uses.
             var name = (currentLang === 'el' && char.nameEl) ? char.nameEl : (char.name || 'Character');
             var role = localized(char.role);
-            var pieces = [t('greetingPrefix') + name + (role ? ' — ' + role : '') + '.'];
-            var desc = localized(char.description);
-            var keyInfo = localized(char.keyInfo);
-            var personality = localized(char.personality);
-            if (desc) pieces.push(desc);
-            if (keyInfo) pieces.push(keyInfo);
-            if (personality && pieces.length < 3) pieces.push('(' + personality + ')');
+            // One line in the character's own words (owner's test of 7 Dec
+            // 2026: a greeting, a bio and the facts ran to 60 words and
+            // more). The header already names them. A character without a
+            // line (a teacher-made scenario) says what they know.
+            var said = localized(char.line) || localized(char.keyInfo) || localized(char.description);
+            var pieces = [said];
+            try {
+                var LAx = window.LA;
+                if (LAx && typeof LAx.logEvent === 'function') {
+                    var here = locations[currentLocation];
+                    LAx.logEvent('character_line_opened', {
+                        scenario_id: (currentScenario && currentScenario.id) || null,
+                        location_id: (here && here.id) || null,
+                        location_index: currentLocation,
+                        character_id: char.id || null,
+                        character_type: char.type || null,
+                        authored_line: !!char.line
+                    });
+                }
+            } catch (e) { /* telemetry never blocks the line */ }
             try {
                 var avatarGlyph = (typeof ds.resolveAvatarGlyph === 'function')
                     ? ds.resolveAvatarGlyph(char.avatar) : '\u{1F9D1}';
@@ -3920,7 +3978,13 @@
             var list = document.getElementById('agents-list');
             if (list) {
                 list.innerHTML = '';
-                var characters = currentScenario ? (currentScenario.characters || []) : [];
+                // Only the characters this station uses (a character's
+                // `stations`, when the scenario gives one; every station
+                // otherwise), owner's test of 7 Dec 2026.
+                var here = locations[currentLocation];
+                var characters = (currentScenario ? (currentScenario.characters || []) : []).filter(function (c) {
+                    return !(c && Array.isArray(c.stations) && c.stations.length && here && here.id && c.stations.indexOf(here.id) === -1);
+                });
 
                 if (characters.length === 0) {
                     list.innerHTML = '<p style="color: #3E4A57; padding: 10px; text-align: center;">' + t('noCharacters') + '</p>';
@@ -3931,7 +3995,6 @@
                         var color = typeColors[char.type] || '#121A24';
                         var name = (currentLang === 'el' && char.nameEl) ? char.nameEl : (char.name || t('unknown'));
                         var role = typeof char.role === 'string' ? char.role : (char.role && (char.role[currentLang] || char.role.en) || '');
-                        var desc = typeof char.description === 'string' ? char.description : (char.description && (char.description[currentLang] || char.description.en) || '');
                         // Resolve through the dialogue system's avatar map so the
                         // card never shows a raw internal ID like "manager_male".
                         var dlg = window.dialogueSystem;
@@ -3948,17 +4011,17 @@
                         var card = document.createElement('div');
                         card.style.cssText = 'background: #EDF1F5; border-radius: 6px; padding: 12px; margin-bottom: 8px; border-left: 4px solid ' + color + '; cursor: pointer; transition: transform 0.15s;';
                         card.innerHTML =
-                            '<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">' +
+                            '<div style="display: flex; align-items: center; gap: 10px;">' +
                                 '<span style="font-size: 1.6em; flex-shrink: 0;">' + escC(avatar) + '</span>' +
                                 '<div style="flex: 1; min-width: 0; overflow-wrap: anywhere;">' +
                                     '<div style="font-weight: 600; font-size: 0.95em; color: #121A24;">' + escC(name) + '</div>' +
                                     '<div style="font-size: 0.8em; color: #3E4A57;">' + escC(role) + '</div>' +
                                 '</div>' +
                                 '<span style="font-size: max(0.75rem, 0.65em); background: ' + color + '; color: white; padding: 2px 8px; border-radius: 6px; font-weight: 600; text-transform: uppercase;">' + escC(typeLabel) + '</span>' +
-                            '</div>' +
-                            '<p style="font-size: 0.82em; color: #3E4A57; margin: 0; line-height: 1.4;">' + escC(desc.substring(0, 120)) + (desc.length > 120 ? '...' : '') + '</p>' +
-                            '<div style="margin-top: 8px; text-align: right;">' +
-                                '<span style="font-size: 0.75em; color: ' + color + '; font-weight: 600;">' + t('tapToTalk') + '</span>' +
+                                // Name, job and type only: what a character
+                                // says is one line, a tap away (no bio to
+                                // read first; owner's test of 7 Dec 2026).
+                                '<span class="micon micon-message-circle" aria-hidden="true" style="flex-shrink: 0; font-size: 1.2em; color: ' + color + ';"></span>' +
                             '</div>';
                         // The keyboard-affordance idiom, applied to the cards it skipped.
                         // "a plain div with onclick is invisible to the
@@ -3976,14 +4039,19 @@
                             // character + location (e.g. Maria); otherwise greet
                             // from the scenario character's own data so clicking
                             // Nikos/Elena/etc. shows THEIR text, not Maria's.
-                            var matchedKey = matchHardcodedNPC(char.id);
-                            var hasLocDlg = matchedKey && ds.npcs[matchedKey].dialogues
-                                && ds.npcs[matchedKey].dialogues[loc && loc.id]
-                                && ds.npcs[matchedKey].dialogues[loc.id].greeting;
-                            if (hasLocDlg) {
-                                ds.setNPC(matchedKey);
-                                ds.showGreeting(loc.id);
-                                return;
+                            // A character with a line of their own says it
+                            // (owner's test of 7 Dec 2026); the authored
+                            // dialogue trees stay for characters without one.
+                            if (!char.line) {
+                                var matchedKey = matchHardcodedNPC(char.id);
+                                var hasLocDlg = matchedKey && ds.npcs[matchedKey].dialogues
+                                    && ds.npcs[matchedKey].dialogues[loc && loc.id]
+                                    && ds.npcs[matchedKey].dialogues[loc.id].greeting;
+                                if (hasLocDlg) {
+                                    ds.setNPC(matchedKey);
+                                    ds.showGreeting(loc.id);
+                                    return;
+                                }
                             }
                             presentScenarioCharacterGreeting(char);
                         };
@@ -4916,13 +4984,17 @@
         var REGISTRY = [
             { id: 'decision-container', labelledBy: 'decision-title',
               close: function () { if (window.minimizeDecision) window.minimizeDecision(); } },
-            { id: 'dialogue-container', labelledBy: 'npc-name',
+            // inPage: opens in the findings panel's place (7 Dec 2026), so it
+            // is a labelled region of the page, not a modal dialog: Escape
+            // still closes it and focus still goes in and comes back, but Tab
+            // is not held inside, and the rest of the page is not hidden.
+            { id: 'dialogue-container', labelledBy: 'npc-name', inPage: true,
               close: function () { if (window.closeDialogue) window.closeDialogue(); } },
-            { id: 'ar-info-panel', labelledBy: 'info-panel-title',
+            { id: 'ar-info-panel', labelledBy: 'info-panel-title', inPage: true,
               close: function () { if (window.toggleInfoPanel) window.toggleInfoPanel(); } },
-            { id: 'vocab-panel', labelledBy: 'vocab-panel-title',
+            { id: 'vocab-panel', labelledBy: 'vocab-panel-title', inPage: true,
               close: function () { if (window.toggleVocabPanel) window.toggleVocabPanel(); } },
-            { id: 'agents-panel', labelledBy: 'agents-panel-title',
+            { id: 'agents-panel', labelledBy: 'agents-panel-title', inPage: true,
               close: function () { if (window.toggleAgentsPanel) window.toggleAgentsPanel(); } }
         ];
 
@@ -4968,11 +5040,23 @@
         }
 
         function markUp(entry, node) {
-            if (node.getAttribute('role') !== 'dialog') node.setAttribute('role', 'dialog');
-            node.setAttribute('aria-modal', 'true');
+            var role = entry.inPage ? 'region' : 'dialog';
+            if (node.getAttribute('role') !== role) node.setAttribute('role', role);
+            if (entry.inPage) node.removeAttribute('aria-modal');
+            else node.setAttribute('aria-modal', 'true');
             if (entry.labelledBy && el(entry.labelledBy)) {
                 node.setAttribute('aria-labelledby', entry.labelledBy);
             }
+        }
+
+        /** The findings panel steps aside while an in-page panel is open. */
+        function syncLayer() {
+            var host = el('inspection-findings');
+            if (!host) return;
+            var any = REGISTRY.some(function (entry) {
+                return entry.inPage && isOpen(el(entry.id));
+            });
+            host.classList.toggle('has-layer', any);
         }
 
         /**
@@ -5001,7 +5085,7 @@
                     focusInto(node);
                 } else if (!open && at !== -1) {
                     stack.splice(at, 1);
-                    node.removeAttribute('aria-modal');
+                    if (!entry.inPage) node.removeAttribute('aria-modal');
                     if (!stack.length && restoreTo && restoreTo.focus) {
                         // Only if focus is still stranded in the thing that
                         // just closed — never yank it from wherever the
@@ -5015,6 +5099,7 @@
                     }
                 }
             });
+            syncLayer();
         }
 
         function topNode() {
@@ -5069,7 +5154,11 @@
 
             if (key !== 'Tab') return;
             // Keep Tab inside the dialog. Without the trap, Tab walks straight
-            // out into the bottom control bar the modal is covering.
+            // out into the bottom control bar the modal is covering. An
+            // in-page panel covers nothing, so Tab moves on as on any page.
+            var topId = stack[stack.length - 1];
+            var topEntry = REGISTRY.filter(function (r) { return r.id === topId; })[0];
+            if (topEntry && topEntry.inPage) return;
             var node = topNode();
             if (!node) return;
             var list = focusablesIn(node);

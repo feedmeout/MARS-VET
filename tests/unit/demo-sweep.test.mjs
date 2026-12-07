@@ -158,23 +158,24 @@ test('only the open demo’s student entry says the team is simulated', () => {
     }
 });
 
-// Updated on branch claude/demo-student-story: the note still says, at the
-// top and in the demo only, that the teammates are simulated and do not type,
-// but the visitor no longer has to take the report over. The form is theirs
-// from the start (_demoVisitorWrites), so the note shows for every role and
-// its button goes to the form (tests/unit/demo-student-story.test.mjs).
-test('the writing task tells the visitor, at the top, that the teammates are simulated, with a way to the form', () => {
+// Rewritten on 7 Dec 2026 (owner's iPhone test of the demo): the orange note
+// under the progress strip ("Demo: your three teammates are simulated and do
+// not type, so the report waits for you." and its "Go to the form" button)
+// went, with the box of the team's whole pieces. One short line now leads the
+// teammates' lines right above the form (_renderDemoTeamShared), and
+// _applyDemoWriterNote only takes away a note an older build left.
+test('the writing task says, right above the form and in the demo only, that the visitor writes for the team', () => {
     const at = APP.indexOf('    _applyDemoWriterNote(show) {');
     assert.notEqual(at, -1);
     const fn = APP.slice(at, APP.indexOf('\n    }\n', at) + 6);
-    assert.match(fn, /if \(!show \|\| window\.MARSVET_DEMO_SIMULATED_TEAM !== true\) return;/, 'demo only');
-    assert.match(fn, /const strip = document\.getElementById\('writing-progress-strip'\);/);
-    assert.match(fn, /strip\.parentNode\.insertBefore\(note, strip\.nextSibling\);/, 'under the progress strip');
-    assert.match(fn, /btn\.addEventListener\('click', \(\) => this\._demoGoToForm\(\)\);/, 'the button goes to the form');
-    // Shown while the visitor writes (always, in the demo); never to a watcher.
-    assert.match(APP, /if \(canWrite\) \{\s*this\._applyDemoWriterNote\(demoWrites\);/);
-    assert.match(APP, /writingArea\.insertBefore\(banner, writingArea\.firstChild\);\s*(\/\/[^\n]*\n\s*)*this\._applyDemoWriterNote\(false\);/);
-    for (const k of ['writing.demoNote', 'writing.demoGoToForm', 'onboard.demoSimulated']) {
+    assert.match(fn, /const old = document\.getElementById\('writing-demo-note'\);\s*if \(old\) old\.remove\(\);/, 'an old note goes');
+    assert.doesNotMatch(fn, /createElement|_demoGoToForm|writing-progress-strip/, 'and nothing is drawn there now');
+    const tells = APP.slice(APP.indexOf('    _renderDemoTeamShared() {'));
+    assert.match(tells.slice(0, 4000), /if \(window\.MARSVET_DEMO_SIMULATED_TEAM !== true\) return drop\(\);/, 'demo only');
+    assert.match(tells.slice(0, 6000), /t\('writing\.demoNote', 'Demo: you write for the team\.'\)/);
+    assert.match(tells.slice(0, 6000), /area\.parentNode\.insertBefore\(box, area\);/, 'right above the form');
+    assert.doesNotMatch(APP, /_demoGoToForm\(/, 'no "Go to the form" left');
+    for (const k of ['writing.demoNote', 'writing.demoTeamShared', 'onboard.demoSimulated']) {
         const line = I18N.slice(I18N.indexOf(`'${k}':`), I18N.indexOf('},', I18N.indexOf(`'${k}':`)));
         assert.match(line, /en: '[^']+'/, k + ' English');
         assert.match(line, /el: '[^']+'/, k + ' Greek');

@@ -108,14 +108,18 @@ test('the greeting is still assembled with blank lines between pieces', () => {
         'the paragraph breaks come from here and must stay');
 });
 
-test('it still assembles all four pieces', () => {
-    // If a piece were dropped, the paragraphs would render correctly and say
-    // less — a fix that looks right and loses content.
+test('a character says one line: their own, else what they know, else who they are', () => {
+    // Owner's test of 7 Dec 2026: a greeting, a bio, the facts and a
+    // personality ran to 60 words and more. A character now says one line
+    // (char.line, written for every catalogue character); a teacher-made
+    // character without one says its keyInfo, and failing that its
+    // description. The panel's header names the character, so no greeting.
     const g = code(body(SRC, 'function presentScenarioCharacterGreeting(char)'));
-    assert.match(g, /localized\(char\.description\)/);
-    assert.match(g, /localized\(char\.keyInfo\)/);
-    assert.match(g, /localized\(char\.personality\)/);
-    assert.match(g, /t\('greetingPrefix'\)/);
+    assert.match(g, /var said = localized\(char\.line\) \|\| localized\(char\.keyInfo\) \|\| localized\(char\.description\);/);
+    assert.match(g, /var pieces = \[said\];/);
+    assert.ok(!/localized\(char\.personality\)/.test(g), 'no personality line');
+    assert.ok(!/t\('greetingPrefix'\)/.test(g), 'no "Hi, I am" greeting');
+    assert.match(g, /LAx\.logEvent\('character_line_opened'/, 'an opened line is logged');
 });
 
 test('the pieces are still localised per-language', () => {

@@ -164,15 +164,19 @@ test('populateAgentsPanel does not open or close anything', () => {
     assert.ok(!/closeAllPanels/.test(p));
 });
 
-test('the character cards still render what they did', () => {
-    // The extraction is a move, not a rewrite.
+test('the character cards show name, job and type, for the station\'s characters only', () => {
+    // Owner's test of 7 Dec 2026: no bio on the cards (what a character says
+    // is one line, a tap away), and only the characters the station uses (a
+    // character's `stations`, where the scenario gives one).
     const p = code(body('function populateAgentsPanel()'));
     assert.match(p, /char\.role\[currentLang\]/);
-    assert.match(p, /char\.description\[currentLang\]/);
-    assert.match(p, /t\('tapToTalk'\)/);
+    assert.ok(!/char\.description/.test(p), 'no bio on the card');
+    assert.match(p, /c\.stations\.indexOf\(here\.id\) === -1/, 'only the station\'s characters');
+    assert.match(p, /t\('tapToTalk'\)/, 'the card still names its action for a screen reader');
     assert.match(p, /t\('noCharacters'\)/);
     assert.match(p, /resolveAvatarGlyph/);
     assert.match(p, /matchHardcodedNPC\(char\.id\)/, 'the tap-to-talk wiring must survive');
+    assert.match(p, /if \(!char\.line\)/, 'a character with a line says it before any authored tree');
     assert.match(p, /presentScenarioCharacterGreeting\(char\)/);
 });
 

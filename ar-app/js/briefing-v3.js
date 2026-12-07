@@ -89,8 +89,8 @@
         covered:    { en: 'Told with a paired role', el: 'Ειπώθηκε μαζί με άλλο ρόλο' },
         you:        { en: 'You', el: 'Εσύ' },
         announce:   { en: '{role} told their piece. {n} of {t} told.', el: '{role}: το κομμάτι ειπώθηκε. {n} από {t}.' },
-        demoNote:   { en: 'Demo: tap a told piece to read it. In class, teammates say their pieces out loud.',
-                      el: 'Δοκιμή: πάτησε ένα κομμάτι που ειπώθηκε για να το διαβάσεις. Στην τάξη οι συμπαίκτες λένε τα κομμάτια τους δυνατά.' },
+        demoNote:   { en: 'Demo: tap a teammate to see what they said.',
+                      el: 'Δοκιμή: πάτησε έναν συμπαίκτη για να δεις τι είπε.' },
         words:      { en: 'Words', el: 'Λέξεις' },
         wordsHint:  { en: 'Tap a word to see what it means.', el: 'Πάτησε μια λέξη για να δεις τι σημαίνει.' },
         noWords:    { en: 'No vocabulary for the current location.', el: 'Δεν υπάρχει λεξιλόγιο για τη στάση.' }
@@ -268,6 +268,60 @@
     }
 
     /**
+     * What a simulated teammate says when the demo visitor taps their tile:
+     * one line, as speech (owner's decision of 7 Dec 2026: teammates tell
+     * one key fact each, never a block of text).
+     */
+    var SAID_MAX_WORDS = 30;
+    function saidLine(m) {
+        if (!m) return '';
+        // The piece itself when it is short (the training mission's pinned
+        // pieces; every station once the shorter station texts land), else
+        // its key detail. The line is shown as speech, so a line quoted
+        // whole loses its marks; a closing mark that ends a quoted phrase
+        // inside the line stays with its opening one.
+        var unquote = function (t) {
+            var line = String(t || '').trim();
+            var whole = line.match(/^["\u201C\u00AB]\s*([\s\S]*?)\s*["\u201D\u00BB]$/);
+            return (whole && !/["\u201C\u201D\u00AB\u00BB]/.test(whole[1])) ? whole[1] : line;
+        };
+        var words = function (t) { return String(t || '').split(/\s+/).filter(Boolean).length; };
+        // A long text says its opening sentences, as many as fit the line,
+        // and always the whole first one: a line is never cut inside a
+        // sentence. Today's key details often open with one long sentence;
+        // the shorter station texts bring each under the limit.
+        var opening = function (t) {
+            // A sentence ends at . ! or ? (a closing quote or bracket may
+            // follow) before a space, or at a blank line. No look-behind in
+            // the pattern: Safari before 16.4 rejects it and would drop this
+            // whole file on older iPhones.
+            var sentences = String(t || '').trim()
+                .replace(/\n\s*\n/g, '\u0000')
+                .replace(/([.!?]["'\u201D\u2019\u00BB)]?)\s+/g, '$1\u0000')
+                .split('\u0000')
+                .map(function (x) { return x.replace(/\s+/g, ' ').trim(); })
+                .filter(Boolean);
+            var out = [];
+            for (var i = 0; i < sentences.length; i++) {
+                if (out.length && words(out.concat(sentences[i]).join(' ')) > SAID_MAX_WORDS) break;
+                out.push(sentences[i]);
+            }
+            return out.join(' ');
+        };
+        var clue = (m.clueLines || []).join(' ').trim();
+        if (clue && words(clue) <= SAID_MAX_WORDS) return unquote(clue);
+        if (m.keyDetail) return unquote(opening(m.keyDetail));
+        return unquote(opening((m.clueLines && m.clueLines[0]) || ''));
+    }
+    function saidHTML(m, lang) {
+        var line = saidLine(m);
+        if (!line) return '';
+        return '<p class="bv3-said" style="' + inkStyle(m.role) + '">'
+            + '<span class="bv3-said-who">' + icon(meta(m.role).icon) + '<span>' + esc(roleName(m.role, lang || 'en')) + '</span></span>'
+            + '<q class="bv3-said-line">' + esc(line) + '</q></p>';
+    }
+
+    /**
      * The team block: its heading, the share button, and (where the class
      * tracks who has told) the four pieces.
      *   v.lang, v.demo,
@@ -309,7 +363,7 @@
                     + '<button type="button" class="bv3-tile-btn" aria-expanded="false" aria-controls="' + pid + '"'
                     + ' onclick="window.MarsBriefingV3.togglePiece(this)">' + inner + '</button></li>';
                 pieces += '<div class="bv3-strip-piece" id="' + pid + '" hidden>'
-                    + pieceHTML(t.piece, { lang: lang, h: 3, label: true, tell: '', who: false })
+                    + saidHTML(t.piece, lang)
                     + '</div>';
             } else {
                 html += '<li class="' + cls + '" style="' + inkStyle(t.role) + '">' + inner + '</li>';
@@ -695,8 +749,10 @@
             strip: stripHTML,
             words: wordsHTML,
             doorway: doorwayHTML,
-            piece: pieceHTML
+            piece: pieceHTML,
+            said: saidHTML
         },
+        saidLine: saidLine,
         ROLE: ROLE,
         T: T
     };

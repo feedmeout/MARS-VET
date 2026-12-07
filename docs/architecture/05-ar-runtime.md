@@ -146,8 +146,25 @@ Body regions (ids as rendered):
   `#cam-guide-dock`, the scroll region `.fd-main` > `.fd-stack` (centred by
   auto margins, never by `justify-content: safe center`, which Safari does not
   honour), `#fd-report-btn` and the `#fd-report-notes` draft.
-- Panels: `#ar-info-panel`, `#dialogue-container`, `#decision-container`,
-  `#vocab-panel`, `#agents-panel`.
+- Panels: `#ar-info-panel` (Station Info), `#dialogue-container` (a
+  character's line), `#vocab-panel` and `#agents-panel` (Characters) sit
+  inside `#inspection-findings` and open in its place, one at a time: while
+  one is open the panel carries `.has-layer`, which hides `.fd-main` and the
+  report button, and closing it brings them back (`MarsArDialogs`, entries
+  marked `inPage`, `role="region"` without `aria-modal` and without a focus
+  trap; a tap on a clue closes them through `closeLayers`). The camera's
+  notice (`.cam-notice--inline`, `js/camera-mode.js`) sits at the top of the
+  same panel. `#decision-container` stays a sheet of its own. Until 7 December
+  2026 (owner's test, seam `READING-LOAD`) these panels floated over the
+  scene, and a character's box could sit over a clue's card over the scene.
+- Characters (`#agents-list`, `showAgents`): the scenario's characters whose
+  `stations` name the current location, or every character when a character
+  has no `stations`; each card shows the name, the job and the type, no
+  description. A tap opens the character's `line` in their own words
+  (`presentScenarioCharacterGreeting`; a character without a `line`, as a
+  teacher-made scenario may have, says its `keyInfo`, else its description)
+  and logs `character_line_opened`. The authored dialogue trees of
+  `js/dialogue-system.js` still answer for characters without a `line`.
 - `.bottom-controls` — More (`#more-btn`; its `#more-menu` opens Station Info,
   Characters and Vocabulary, and closes on a row, a tap elsewhere, Escape or
   another panel opening), the camera (`#fd-cam`, where the station can use it)
@@ -1195,7 +1212,12 @@ SCENARIOS_DATA
       ├─ languageFocus[]   string[]
       ├─ phases, prerequisite, collaborationSettings, groupSizeAdaptation
       ├─ characters[]      {id,name,role,type,description{en,el},personality{en,el},
-      │                     goal{en,el},obstacle{en,el},keyInfo{en,el},avatar}
+      │                     goal{en,el},obstacle{en,el},keyInfo{en,el},avatar,
+      │                     line{en,el}?, stations[]?}
+      │                     line: what the character says when tapped in the AR
+      │                     view, first person, at most 15 words in each language;
+      │                     stations: the location ids the character appears at
+      │                     (absent: every station). Both from 7 Dec 2026.
       ├─ collaborativeRoles  { navigator|narrator|recorder|critic : {title,titleEl,icon,
       │                        type,requiredGroupSize?,description,descriptionEl,
       │                        responsibilities[],canCombineWith[]} }
@@ -1640,6 +1662,7 @@ rather than gating the write.
 | `collab_scene_state` | `js/collab-scene.js` on a scene change | `scenario_id`, `location_index`, `health`, `density`, `fog`, `previous_density`, `previous_fog` |
 | `guide_line` | `js/dialogue-system.js` for each guide line shown | `kind` (`hint` / `role_prompt` / `mood`), `level`, `trigger` (`hotspot:<id>`, `decision:<id>`, `location_entry`, `health`, `intervention`), `scenario_id`, `location_id`, `location_index`, `speaker`, `role`, `delivery` (`bubble` / `inline` / `dialogue`, and `dock` in the findings panel's slot; a docked line arrives folded since 7 December 2026), `health`, `generic` |
 | `guide_line_opened` | `js/dialogue-system.js` for each tap that opens a docked line (from 7 December 2026, seam `AR-VIEW-TIDY`) | `kind`, `level`, `trigger`, `scenario_id`, `location_id`, `location_index`, `speaker`, `role` (as `guide_line` logged the line), `opening` (1 for the line's first), `seconds_after_shown` |
+| `character_line_opened` | `scene-viewer.html` `presentScenarioCharacterGreeting`, for each tap on a character in Characters (from 7 December 2026, seam `READING-LOAD`) | `scenario_id`, `location_id`, `location_index`, `character_id`, `character_type`, `authored_line` (true when the character has a `line`; false when its `keyInfo` or description was said) |
 
 The header comment on the `logHotspot*` block states the design intent plainly:
 `source='paper_form'` makes the paper arm's observation set comparable while tap

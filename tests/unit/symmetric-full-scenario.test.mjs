@@ -104,8 +104,9 @@ const jobsOf = (loc) => (loc.content && loc.content.roleInstructions) || loc.rol
 
 for (const lang of ['en', 'el']) {
     test(`every role's perspective reaches the shared brief, every location (${lang})`, () => {
-        const { brief, MARKER, stripAll } = briefRealm();
-        let checked = 0;
+        const { ctx, brief, MARKER, stripAll } = briefRealm();
+        const sameText = ctx.MARSVET_BriefModel.sameText;
+        let checked = 0, carried = 0;
         for (const { id, loc } of CATALOGUE) {
             const html = brief(loc, lang);
             const np = perspectivesOf(loc);
@@ -114,6 +115,9 @@ for (const lang of ['en', 'el']) {
                 for (const field of ['timeframe', 'witness', 'scene', 'keyDetail']) {
                     const want = pick(p[field], lang).trim();
                     if (!want) continue;
+                    // A scene the role's own piece already holds whole is printed
+                    // once, as the piece (whose every line is checked below).
+                    if (field === 'scene' && sameText(want, pick(cluesOf(loc)[role], lang))) { carried++; continue; }
                     assert.ok(html.includes(esc(want)), `${id} ${role}.${field} missing`);
                     checked++;
                 }
@@ -134,7 +138,9 @@ for (const lang of ['en', 'el']) {
             assert.equal((text(html).match(MARKER) || []).length, 0, `${id}: a role marker is left on the shared brief`);
             assert.doesNotMatch(html, /class="pf-|Τόνος|>Tone\b|AR overlay/, `${id}: the tone line or the overlay chips are drawn (D2)`);
         }
-        assert.ok(checked > 1000, 'the walk checked ' + checked + ' fields and lines');
+        assert.ok(checked + carried > 1000, 'the walk checked ' + checked + ' fields and lines, ' + carried + ' scenes held by the piece');
+        // 56 of the English cards (and their Greek pairs) repeat the scene inside the piece.
+        assert.ok(carried > 40 && carried < 140, 'scenes printed once, as the piece: ' + carried);
     });
 }
 

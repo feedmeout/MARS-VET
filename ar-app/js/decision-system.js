@@ -779,6 +779,8 @@ class DecisionSystem {
             }
             this.optionsElement.appendChild(btn);
         });
+        // Suggestions already in (a resumed decision, a repaint).
+        this._renderSuggestionBadges();
     }
 
     async selectOption(option, buttonElement) {
@@ -1500,97 +1502,85 @@ class DecisionSystem {
         return ['A', 'B', 'C', 'D', 'E', 'F'][idx] || String(idx + 1);
     }
 
-    // Gate note above the options for non-submitters: explains who submits,
-    // carries the live status line, and offers the no-Recorder fallback. When
-    // the device CAN submit via the fallback, a short confirmation banner
-    // replaces it; the Recorder sees nothing extra.
+    // The cue above the options: one line (owner's test of 7 Dec 2026; it
+    // was a three-line box). Non-submitters read who sends and that a tap
+    // suggests (the tap is the vote, and it lifts the discuss hold, so the
+    // cue stays), with the live status beside it and, in a class, the
+    // no-Recorder fallback. The submitter, while the discuss hold runs, reads
+    // why the options wait; a fallback-unlocked teammate reads that they send
+    // now; the Recorder after the hold reads nothing extra. Who suggested
+    // what shows on the options themselves (_renderSuggestionBadges).
     _renderGateNote(canSubmit) {
         const prior = document.getElementById('decision-gate-note');
         if (prior) prior.remove();
         if (!this.optionsElement || !this.optionsElement.parentNode) return;
+        const line = (text) => {
+            this._injectGateStyles();
+            const note = document.createElement('div');
+            note.id = 'decision-gate-note';
+            note.className = 'decision-gate-note';
+            const lead = document.createElement('div');
+            lead.className = 'decision-gate-lead';
+            lead.textContent = text;
+            note.appendChild(lead);
+            return note;
+        };
         if (canSubmit) {
             // DISCUSS HOLD: while the shared window runs, the submitter sees
             // why their options are disabled instead of a silent lockout.
             if (this._discussHoldActive()) {
-                this._injectGateStyles();
-                const banner = document.createElement('div');
-                banner.id = 'decision-gate-note';
-                banner.className = 'decision-gate-note';
-                const lead = document.createElement('div');
-                lead.className = 'decision-gate-lead';
-                lead.textContent = this._t('decision.discussHold',
-                    'Discuss with your team first — you can submit when the timer ends or every teammate has made a suggestion.',
-                    'Συζήτησε πρώτα με την ομάδα σου — μπορείς να στείλεις την απάντηση όταν τελειώσει ο χρόνος ή όταν όλοι οι συμπαίκτες έχουν κάνει πρόταση.');
-                banner.appendChild(lead);
-                this.optionsElement.parentNode.insertBefore(banner, this.optionsElement);
+                this.optionsElement.parentNode.insertBefore(line(this._t('decision.discussHold',
+                    'Discuss first. You can send when the timer ends or all have suggested.',
+                    'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν τελειώσει ο χρόνος ή προτείνουν όλοι.')), this.optionsElement);
                 return;
             }
             if (this.submitUnlocked && this.currentRole && this.currentRole !== 'recorder') {
-                this._injectGateStyles();
-                const banner = document.createElement('div');
-                banner.id = 'decision-gate-note';
-                banner.className = 'decision-gate-note';
-                const lead = document.createElement('div');
-                lead.className = 'decision-gate-lead';
-                lead.textContent = this._t('decision.submitUnlocked',
-                    'You can submit the team answer from your device.',
-                    'Μπορείς να στείλεις την απάντηση της ομάδας από αυτή τη συσκευή.');
-                banner.appendChild(lead);
-                this.optionsElement.parentNode.insertBefore(banner, this.optionsElement);
+                this.optionsElement.parentNode.insertBefore(line(this._t('decision.submitUnlocked',
+                    "You send the team's answer now.",
+                    'Τώρα στέλνεις εσύ την απάντηση της ομάδας.')), this.optionsElement);
             }
             return;
         }
-        this._injectGateStyles();
 
-        const note = document.createElement('div');
-        note.id = 'decision-gate-note';
-        note.className = 'decision-gate-note';
-
-        const lead = document.createElement('div');
-        lead.className = 'decision-gate-lead';
-        lead.textContent = this._t('decision.gateNote',
-            "Discuss with your team. The Recorder submits the team's answer. Tap an option to suggest it.",
-            'Συζήτησε με την ομάδα σου. Την απάντηση της ομάδας τη στέλνει ο Καταγραφέας. Πάτα μια επιλογή για να την προτείνεις.');
-        note.appendChild(lead);
+        const note = line(this._t('decision.gateNote',
+            'Suggest an answer. The Recorder sends it.',
+            'Πρότεινε μια απάντηση. Τη στέλνει ο Καταγραφέας.'));
 
         const status = document.createElement('div');
         status.id = 'decision-gate-status';
         status.className = 'decision-gate-status';
+        status.setAttribute('role', 'status');
         status.textContent = this._t('decision.waitingForRecorder',
-            'Waiting for your Recorder to submit the team answer…',
-            'Περιμένουμε τον Καταγραφέα να στείλει την απάντηση της ομάδας…');
+            'Waiting for the Recorder…',
+            'Περιμένουμε τον Καταγραφέα…');
         note.appendChild(status);
 
-        const unlock = document.createElement('button');
-        unlock.type = 'button';
-        unlock.id = 'decision-gate-unlock';   // #68/#69 — found by the reveal
-        unlock.className = 'decision-gate-unlock';
-        unlock.textContent = this._t('decision.gateUnlock',
-            'No Recorder in your team? Submit the answer yourself.',
-            'Δεν υπάρχει Καταγραφέας στην ομάδα σου; Στείλε εσύ την απάντηση.');
-        unlock.onclick = () => this._unlockSubmission();
-        // #68/#69 — the code here used to be `if (this._recorderClaimed === true)
-        // unlock.style.display = 'none';` and nothing ever put it back. A team
-        // whose Recorder was absent, offline, or whose phone died sat on
-        // "Waiting for your Recorder…" with no escape, and lost the decision
-        // activity for the whole session — the deadlock half of the same
-        // mechanism #15 got wrong in the other direction by always offering it.
-        //
-        // Now: hidden while a claimed Recorder might still be coming, revealed
-        // once they have stayed silent past the grace window. Presence, not
-        // enrolment — the same rule as the writing gate, off the same constant.
-        //
-        // Unknown still fails OPEN: a genuinely recorder-less team is never
-        // dead-ended, and never has to wait for a timer either.
-        // R22 — one implementation, shared with the async path. See
-        // _applyGateUnlockState: the render used to be the only place that armed the
-        // reveal, and the claim usually arrives after the render has run.
-        this._applyGateUnlockState(unlock);
-        note.appendChild(unlock);
-        this._checkRecorderClaim();
+        // The open demo's Recorder is simulated and always answers
+        // (js/demo-mode.js), so the demo never offers the fallback.
+        const demo = (typeof window !== 'undefined') && window.MARSVET_DEMO_SIMULATED_TEAM === true;
+        if (!demo) {
+            const unlock = document.createElement('button');
+            unlock.type = 'button';
+            unlock.id = 'decision-gate-unlock';   // #68/#69 — found by the reveal
+            unlock.className = 'decision-gate-unlock';
+            unlock.textContent = this._t('decision.gateUnlock',
+                'No Recorder in your team? Submit the answer yourself.',
+                'Δεν υπάρχει Καταγραφέας στην ομάδα σου; Στείλε εσύ την απάντηση.');
+            unlock.onclick = () => this._unlockSubmission();
+            // #68/#69 — hidden while a claimed Recorder might still be
+            // coming, revealed once they have stayed silent past the grace
+            // window. Presence, not enrolment — the same rule as the writing
+            // gate, off the same constant. Unknown still fails OPEN: a
+            // genuinely recorder-less team is never dead-ended. R22 — one
+            // implementation, shared with the async path
+            // (_applyGateUnlockState).
+            this._applyGateUnlockState(unlock);
+            note.appendChild(unlock);
+            this._checkRecorderClaim();
+        }
 
         this.optionsElement.parentNode.insertBefore(note, this.optionsElement);
-        if (this._suggestionSelection) this._showSuggestionStatus(this._suggestionSelection);
+        this._renderSuggestionBadges();
     }
 
     // ── No-Recorder fallback gating (Minor 7) ───────────────────────────────
@@ -1766,10 +1756,10 @@ class DecisionSystem {
         note.appendChild(status);
     }
 
+    // The student's own suggestion shows as a "You" badge on its option
+    // (_renderSuggestionBadges); the status line keeps saying who sends.
     _showSuggestionStatus(optionId) {
-        this._setGateStatus(this._t('decision.suggestionSent',
-            'Your suggestion for the Recorder: {opt}',
-            'Η πρότασή σου για τον Καταγραφέα: {opt}').replace('{opt}', this._optionLetter(optionId)));
+        this._renderSuggestionBadges();
     }
 
     // Advisory pick for non-submitters: highlights the choice, records it as
@@ -1788,33 +1778,52 @@ class DecisionSystem {
         this._showSuggestionStatus(option.id);
     }
 
-    // Small "Team suggestions" line above the options on the SUBMITTER's view,
-    // so the Recorder sees what teammates proposed before answering.
+    // Who suggested what, on the options themselves, for every member: each
+    // option carries a small badge per role that suggested it, and "You" for
+    // this device's own pick (owner's test of 7 Dec 2026; the Recorder used
+    // to read a "Team suggestions: Navigator — A · Critic — B" line, and the
+    // others "Your suggestion for the Recorder: B"). The badges sit inside
+    // the option, so a screen reader reads them with it.
     _renderSuggestionSummary() {
-        if (!this.optionsElement || !this.optionsElement.parentNode) return;
+        this._renderSuggestionBadges();
+    }
+
+    _renderSuggestionBadges() {
+        if (!this.optionsElement || typeof this.optionsElement.querySelectorAll !== 'function') return;
         const prior = document.getElementById('decision-suggestions');
-        if (!this._canSubmit() || this.answerSelected) {
-            if (prior) prior.remove();
-            return;
-        }
+        if (prior) prior.remove();
+        const byOption = {};
+        const add = (optionId, label) => {
+            if (optionId == null) return;
+            const k = String(optionId);
+            (byOption[k] = byOption[k] || []).push(label);
+        };
         const suggestions = this._remoteSuggestions || {};
-        const entries = Object.keys(suggestions)
-            .filter(role => role !== this.currentRole)
-            .map(role => this._roleLabel(role) + ' — ' + (this._optionLetter(suggestions[role]) || '?'));
-        if (!entries.length) {
-            if (prior) prior.remove();
-            return;
+        Object.keys(suggestions).forEach((role) => {
+            if (role !== this.currentRole) add(suggestions[role], this._roleLabel(role));
+        });
+        if (this._suggestionSelection != null && !this.answerSelected) {
+            add(this._suggestionSelection, this._t('decision.you', 'You', 'Εσύ'));
         }
         this._injectGateStyles();
-        let box = prior;
-        if (!box) {
-            box = document.createElement('div');
-            box.id = 'decision-suggestions';
-            box.className = 'decision-suggestions';
-            this.optionsElement.parentNode.insertBefore(box, this.optionsElement);
-        }
-        box.textContent = this._t('decision.teamSuggestions',
-            'Team suggestions:', 'Προτάσεις ομάδας:') + ' ' + entries.join(' · ');
+        this.optionsElement.querySelectorAll('.decision-option').forEach((btn) => {
+            const id = btn.dataset ? btn.dataset.optionId : null;
+            let host = btn.querySelector('.decision-badges');
+            const labels = (id != null && byOption[String(id)]) || [];
+            if (!labels.length) { if (host) host.remove(); return; }
+            if (!host) {
+                host = document.createElement('span');
+                host.className = 'decision-badges';
+                btn.appendChild(host);
+            }
+            host.textContent = '';
+            labels.forEach((l) => {
+                const b = document.createElement('span');
+                b.className = 'decision-badge';
+                b.textContent = l;
+                host.appendChild(b);
+            });
+        });
     }
 
     _injectGateStyles() {
@@ -1822,9 +1831,11 @@ class DecisionSystem {
         const s = document.createElement('style');
         s.id = 'decision-gate-styles';
         s.textContent = `
-            .decision-gate-note{background:#E4EEF3;border-left:4px solid #11657D;border-radius:8px;padding:12px 14px;margin-bottom:12px;color:#1F4A55;}
-            .decision-gate-lead{font-size:0.88rem;line-height:1.45;font-weight:600;}
-            .decision-gate-status{font-size:0.82rem;margin-top:6px;color:#3E4A57;}
+            .decision-gate-note{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 10px;color:#1F4A55;}
+            .decision-gate-lead{font-size:0.9rem;line-height:1.4;font-weight:600;}
+            .decision-gate-status{font-size:0.82rem;color:#3E4A57;}
+            .decision-option .decision-badges{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:auto;align-self:center;}
+            .decision-badge{font-size:0.75rem;line-height:1.3;font-weight:700;padding:2px 8px;border-radius:999px;background:#EEEDFE;color:#3C3489;white-space:nowrap;}
             .decision-gate-unlock{margin-top:8px;background:none;border:none;padding:0;color:#0D5DC1;font-weight:600;font-size:0.8rem;text-decoration:underline;cursor:pointer;}
             .decision-suggestions{background:#F2F5F8;border-left:4px solid #0D5DC1;border-radius:8px;padding:10px 12px;margin-bottom:12px;color:#3E4A57;font-size:0.85rem;}
             .decision-option-readonly{opacity:0.8;border-style:dashed;}

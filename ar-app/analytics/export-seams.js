@@ -395,6 +395,38 @@
         notFolded: 'No correction is applied: the change is to the interface, not an error. Compare guide-line ' +
             'exposure across the date with guide_line_opened, not guide_line alone; paper rows are untouched.'
     }, {
+        id: 'READING-LOAD',
+        metric: 'how much an AR student reads at a station, and how the team\'s suggestions and the characters ' +
+            'reach them (station_content_delivered, character_line_opened, decision_vote and decision_made timing)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (owner\'s decision, after testing a station on a phone) the reading at a ' +
+            'station was cut without removing station content. The role card and the shared brief print a ' +
+            'role\'s scene once when the role\'s own piece already holds it word for word (before, both were ' +
+            'printed). The writing page lost its "collect the missing viewpoint" prompt; in the asymmetric arm a ' +
+            'row of four role ticks under the task shows who has told the class. The task shows its first sentence ' +
+            'when the form below lists the rest, and the writing supports are each one sideways row of chips ' +
+            '(the Full and Minimal supports themselves are unchanged). In the AR view the Characters list shows ' +
+            'the station\'s own characters by name and job, and a tap shows one line in the character\'s own words ' +
+            '(before, a greeting, a description and the character\'s notes, often 60 words and more); Station ' +
+            'Info, Vocabulary, Characters, a character\'s line and the camera notice open in the findings ' +
+            'panel\'s place, one at a time, and never over the scene or a clue\'s card. The Decide card shows ' +
+            'one line on who sends the answer, and the team\'s suggestions as small role badges on the options ' +
+            '(before, a three-line box and a separate line of suggestions); the guide\'s tip on it arrives folded.',
+        fixCommittedUtc: '2026-12-07',
+        boundaryIsApproximate: false,
+        boundaryNote: 'Every station_content_delivered row of the new pages carries reading "cut1"; rows without it ' +
+            'were shown the earlier pages. The AR view and the Decide card load with the same deployment, so a ' +
+            'session\'s station rows date its AR rows too, save for a device that kept an older AR page open.',
+        detection: 'station_content_delivered.data.reading === "cut1". character_line_opened (data.character_id, ' +
+            'data.authored_line) marks each character line opened after the change.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the interface, not an error. Compare reading time, ' +
+            'character use and suggestion timing across the date with the reading field; paper rows are untouched.'
+    }, {
         id: 'LIVELY-WEEK0',
         metric: 'what an AR student sees at the training scenario\'s stations (ar_overlay_* and the time spent there)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],

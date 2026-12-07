@@ -196,8 +196,7 @@ function appRealm({ demo = true, lang = 'en', role = 'navigator', scenarioId = '
     ctx.ConditionSystem.isAsymmetric = () => true;
     ctx.ConditionSystem.shouldShowTimelineAssembly = () => true;
     const scenario = ctx.SCENARIOS_DATA['hvac-refrigeration'].scenarios.find((s) => s.id === scenarioId);
-    const names = ['renderTimelineAssembly', '_demoPieceText', '_demoPieceHTML', '_demoTeammateFindings',
-        '_demoClueSentence', '_demoLoadSceneConfig',
+    const names = ['renderTimelineAssembly', '_demoSaidLine', '_clearDemoTellTimer',
         '_renderDemoTeamShared', '_visibilityCondition', 'getText', '_roleLabel', ...methods];
     vm.runInContext('globalThis.__app = {' + [...new Set(names)].map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
     const app = Object.assign(ctx.__app, {
@@ -246,27 +245,30 @@ const piecePanel = (html, role) => {
     return html.slice(at, next === -1 ? undefined : next);
 };
 
-test('the Story Timeline writes each shared piece under its role in the demo, and only the tick in class', () => {
+test('the team block opens each told teammate to one spoken line in the demo, and only the tick in class', () => {
+    // Owner's decision of 7 Dec 2026: a simulated teammate tells one line,
+    // never a block of text (Decision 17 stands: the visitor hears what the
+    // report asks for).
     const demo = appRealm({ role: 'navigator' });
     demo.share('navigator', 'narrator', 'recorder', 'critic');
     demo.app.renderTimelineAssembly();
     const html = panelHTML(demo);
     assert.match(html, /4 of 4 told/);
     assert.match(html, /All four told\. Write the report together\./);
-    // Each told teammate's tile opens to their piece, under their role.
     for (const role of ['narrator', 'recorder', 'critic']) {
         assert.match(html, new RegExp('<button type="button" class="bv3-tile-btn" aria-expanded="false" aria-controls="bv3-piece-' + role + '"'), role + ' opens');
     }
     const narrator = piecePanel(html, 'narrator');
-    assert.match(narrator, /<h3 class="bv3-piece-role">[^]*?Narrator<\/span><\/h3>/, 'under the Narrator');
-    assert.match(narrator, /<p class="bv3-clue-lead">The torn piece of the calibration report reads:<\/p><p class="bv3-clue-line">&quot;09:05 — The machine beeped politely three times\. Nobody listened\. It beeped less politely\.&quot;<\/p>/,
-        'the Narrator’s piece, worded for the team');
+    // The training mission's pinned piece is short: said whole, as speech,
+    // without its quote marks and without the lead-in that names the paper.
+    assert.match(narrator, /<p class="bv3-said"[^>]*><span class="bv3-said-who">[^]*?Narrator<\/span><\/span><q class="bv3-said-line">09:05 — The machine beeped politely three times\. Nobody listened\. It beeped less politely\.<\/q><\/p>/);
+    assert.doesNotMatch(narrator, /bv3-clue|bv3-key|The torn piece/, 'no card, no key detail box, no lead-in');
     // The visitor's own piece is on their card: their tile is "You" and opens nothing.
     assert.match(html, /<li class="bv3-tile is-told is-mine"[^>]*><span class="bv3-tile-name">[^]*?Navigator<\/span><span class="bv3-tag">You<\/span>/);
     assert.ok(!html.includes('bv3-piece-navigator') && !html.includes('09:00 — Inspector Pixel'), 'not repeated in the block');
     assert.ok(html.indexOf('09:05') < html.indexOf('09:10') && html.indexOf('09:10') < html.indexOf('09:15'), 'in the station’s time order');
     assert.doesNotMatch(html, /Your torn piece|Share this with your team|NARRATOR ONLY/, 'the card’s words to its holder are left out');
-    assert.match(html, /Demo: tap a told piece to read it\. In class, teammates say their pieces out loud\./);
+    assert.match(html, /Demo: tap a teammate to see what they said\./);
 
     // A real class: the role and a tick, and nothing the sharer holds.
     const cls = appRealm({ role: 'navigator', demo: false });
@@ -275,143 +277,119 @@ test('the Story Timeline writes each shared piece under its role in the demo, an
     const plain = panelHTML(cls);
     assert.match(plain, /4 of 4 told/);
     assert.match(plain, /All four told\./);
-    assert.doesNotMatch(plain, /09:0|09:1|beeped|bv3-strip-piece|bv3-tile-btn|Demo:/);
+    assert.doesNotMatch(plain, /09:0|09:1|beeped|bv3-strip-piece|bv3-tile-btn|bv3-said|Demo:/);
 });
 
-test('in Greek the pieces are the Greek cards, and a long piece is shown whole', () => {
-    // Was "… and a long piece folds under its first words". A long piece is
-    // no longer folded: the second half pins that an opened piece is shown
-    // in full.
+test('in Greek the line is the Greek card’s; a long piece is said as its key detail’s opening', () => {
     const el = appRealm({ role: 'critic', lang: 'el' });
     el.share('narrator');
     el.app.renderTimelineAssembly();
     const html = panelHTML(el);
-    assert.match(piecePanel(html, 'narrator'), /09:05 — Η μηχανή έκανε ευγενικά μπιπ τρεις φορές/);
+    assert.match(piecePanel(html, 'narrator'), /<q class="bv3-said-line">09:05 — Η μηχανή έκανε ευγενικά μπιπ τρεις φορές/);
     assert.doesNotMatch(html, /Το κομμάτι της αναφοράς σας γράφει|Μοιραστείτε το με την ομάδα σας/);
-    assert.match(html, /Το κομμάτι της αναφοράς γράφει:/, 'worded for the team, in Greek');
-    assert.match(html, /Δοκιμή: πάτησε ένα κομμάτι που ειπώθηκε για να το διαβάσεις\./);
+    assert.match(html, /Δοκιμή: πάτησε έναν συμπαίκτη για να δεις τι είπε\./);
 
-    // Week 2's pieces run past 100 words: shown whole, every line, nothing cut.
+    // Week 2's pieces run past 100 words: the line is the role's key detail.
     const long = appRealm({ role: 'navigator', scenarioId: 'hvac-refrigeration-02' });
     long.share('narrator');
     long.app.renderTimelineAssembly();
     const lh = piecePanel(panelHTML(long), 'narrator');
-    const authored = long.ctx.MARSVET_RoleMarker.stripLeading(long.app.currentScenario.locations[0].content.roleExclusiveInfo.narrator.en);
-    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    const lines = authored.split('\n').map((l) => l.trim()).filter(Boolean);
+    const loc = long.app.currentScenario.locations[0];
+    const authored = long.ctx.MARSVET_RoleMarker.stripLeading(loc.content.roleExclusiveInfo.narrator.en);
     assert.ok(authored.split(/\s+/).length > 100, 'the premise: a piece past 100 words');
-    for (const line of lines) assert.ok(lh.includes(esc(line)), 'in full: ' + line.slice(0, 40));
-    assert.doesNotMatch(lh, /<details|<summary| …</, 'not folded, not cut');
+    const key = long.ctx.MARSVET_BriefModel.forRole(loc, 'narrator', 'en').keyDetail;
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    // That key detail runs to 70 words: the line is its opening sentence,
+    // as many sentences as fit 30 words (always the first).
+    const first = key.split(/(?<=[.!?])\s+/)[0];
+    assert.ok(lh.includes('<q class="bv3-said-line">' + esc(first) + '</q>'), 'one line: the key detail’s opening: ' + first);
+    assert.ok(first.split(/\s+/).length <= 30);
+    const second = authored.split('\n').map((l) => l.trim()).filter(Boolean)[1] || '';
+    assert.ok(second && !lh.includes(esc(second)), 'not the piece itself');
 });
 
-test('the writing page lists what the team shared, with what each teammate’s role found in the scene', () => {
-    const r = appRealm({ role: 'navigator' });
+/** The writing page's realm: the form in its parent, the lines at once unless a test asks for the stagger. */
+function writingRealm(opts, stagger = 0) {
+    const r = appRealm(opts);
     const area = r.el();
     const parent = r.el();
     parent.appendChild(area);
     r.doc._query['#writing-screen .writing-area'] = area;
+    if (stagger === 0) r.app._demoTellStaggerMs = 0;
+    return Object.assign(r, { area, parent });
+}
+
+test('the writing page says, above the form, one line from each teammate who told, in the station’s time order', () => {
+    const r = writingRealm({ role: 'navigator' });
     r.share('navigator', 'narrator', 'recorder', 'critic');
     r.app._renderDemoTeamShared();
     const box = r.doc.getElementById('writing-demo-shared');
-    assert.ok(box, 'the box is made');
-    assert.equal(parent.children.indexOf(box), parent.children.indexOf(area) - 1, 'right above the form');
-    assert.match(box.innerHTML, /What your team shared/);
-    assert.match(box.innerHTML, /Navigator \(You\)/, 'the visitor’s own piece is marked theirs');
-    // The Narrator alone sees the licence wall: the slip's "the empty frame
-    // is reserved for" blank, which a Navigator could not fill. Listed as the
-    // AR loupe completes it (the scene config's sentence), never as the
-    // clue's expectedDiagnosis, which the loupe never shows (3 Dec 2026).
-    assert.match(box.innerHTML, /Found in the scene:[\s\S]*The empty frame is reserved for the next certified team\./);
-    assert.doesNotMatch(box.innerHTML, /The engraving underneath reads/, 'not the expected diagnosis');
-    // The error code is the Navigator's own clue (and the Critic's): not repeated.
-    assert.doesNotMatch(box.innerHTML, /TEAMWORK-REQUIRED\. The machine restarts/);
+    assert.ok(box, 'the lines are made');
+    assert.equal(r.parent.children.indexOf(box), r.parent.children.indexOf(r.area) - 1, 'right above the form');
+    const html = box.innerHTML;
+    assert.match(html, /^<p class="wd-tells-lead">Demo: you write for the team\.<\/p>/);
+    assert.match(html, /<q class="wd-tell-line" lang="en">09:05 — The machine beeped politely three times\. Nobody listened\. It beeped less politely\.<\/q>/);
+    assert.equal((html.match(/class="wd-tell"/g) || []).length, 3, 'one line per teammate, none for the visitor');
+    assert.doesNotMatch(html, /09:00 — Inspector Pixel|\(You\)/, 'not the visitor’s own piece');
+    assert.doesNotMatch(html, /Found in the scene|<details|What your team shared|simulated/, 'no box of pieces, no findings, no note');
+    assert.ok(html.indexOf('09:05') < html.indexOf('09:10') && html.indexOf('09:10') < html.indexOf('09:15'), 'in the station’s time order');
     // Station 2: the route code and the motto the application asks for.
-    const s2 = appRealm({ role: 'critic', loc: 1 });
-    const a2 = s2.el(); s2.el().appendChild(a2);
-    s2.doc._query['#writing-screen .writing-area'] = a2;
+    const s2 = writingRealm({ role: 'critic', loc: 1 });
     s2.share('navigator', 'narrator');
     s2.app._renderDemoTeamShared();
     const b2 = s2.doc.getElementById('writing-demo-shared').innerHTML;
     assert.match(b2, /MA-45/);
     assert.match(b2, /Four voices, one story\./);
 
-    // No box in class, or in a class on Shared information (every brief
+    // No lines in class, or in a class on Shared information (every brief
     // carries all four pieces there).
-    const cls = appRealm({ role: 'navigator', demo: false });
-    const a3 = cls.el(); cls.el().appendChild(a3);
-    cls.doc._query['#writing-screen .writing-area'] = a3;
+    const cls = writingRealm({ role: 'navigator', demo: false });
     cls.share('narrator');
     cls.app._renderDemoTeamShared();
     assert.equal(cls.doc.getElementById('writing-demo-shared'), null);
-    const shared = appRealm({ role: 'navigator' });
+    const shared = writingRealm({ role: 'navigator' });
     shared.ctx.ConditionSystem.shouldShowTimelineAssembly = () => false;
-    const a4 = shared.el(); shared.el().appendChild(a4);
-    shared.doc._query['#writing-screen .writing-area'] = a4;
     shared.share('narrator');
     shared.app._renderDemoTeamShared();
     assert.equal(shared.doc.getElementById('writing-demo-shared'), null);
 });
 
-test('in Greek mode the box shows what the report copies in English (Thanos, 3 Dec 2026)', () => {
-    const s1 = appRealm({ role: 'navigator', lang: 'el' });
-    const a1 = s1.el(); s1.el().appendChild(a1);
-    s1.doc._query['#writing-screen .writing-area'] = a1;
-    s1.share('navigator', 'narrator');
-    s1.app._renderDemoTeamShared();
-    const b1 = s1.doc.getElementById('writing-demo-shared').innerHTML;
-    // The found sentence is the one the AR loupe completes (the scene
-    // config's), never the clue's expectedDiagnosis (the case above), and it
-    // stays in English in Greek mode.
-    assert.match(b1, /<ul lang="en"[^>]*><li>The empty frame is reserved for the next certified team\./, 'the found sentence, in English');
-    const s2 = appRealm({ role: 'critic', loc: 1, lang: 'el' });
-    const a2 = s2.el(); s2.el().appendChild(a2);
-    s2.doc._query['#writing-screen .writing-area'] = a2;
+test('in Greek mode the lines stay in English, as the report is written (Thanos, 3 Dec 2026)', () => {
+    const s2 = writingRealm({ role: 'critic', loc: 1, lang: 'el' });
     s2.share('navigator', 'narrator');
     s2.app._renderDemoTeamShared();
     const b2 = s2.doc.getElementById('writing-demo-shared').innerHTML;
-    assert.match(b2, /MA-45/);
-    assert.match(b2, /<div lang="en">[\s\S]*Four voices, one story\./, 'the piece, in English');
+    assert.match(b2, /<q class="wd-tell-line" lang="en">[^<]*MA-45/);
+    assert.match(b2, /<q class="wd-tell-line" lang="en">[^<]*Four voices, one story\./);
     assert.doesNotMatch(b2, /Τέσσερις φωνές/);
-    assert.equal(s2.app.currentLanguage, 'el', 'the page language is put back');
+    assert.equal(s2.app.currentLanguage, 'el', 'the page language is untouched');
 });
 
-test('a long piece on the writing page folds under its first words, and opened it reads once', () => {
-    // Week 2's pieces run past 100 words. Opened, the summary's words were
-    // followed by the whole text again, so the first words stood twice
-    // (3 Dec 2026); now the text goes on from the next word.
-    const r = appRealm({ role: 'navigator', scenarioId: 'hvac-refrigeration-02' });
-    const area = r.el();
-    r.el().appendChild(area);
-    r.doc._query['#writing-screen .writing-area'] = area;
-    r.share('narrator');
+test('on arrival the lines come one at a time, the next teammate shown as speaking; a repaint keeps them', () => {
+    const r = writingRealm({ role: 'navigator' }, 'stagger');
+    const timers = [];
+    r.ctx.setTimeout = (fn, ms) => { timers.push({ fn, ms }); return timers.length; };
+    r.ctx.clearTimeout = () => {};
+    r.share('narrator', 'recorder', 'critic');
     r.app._renderDemoTeamShared();
-    const html = r.doc.getElementById('writing-demo-shared').innerHTML;
-    const piece = r.app._demoPieceText('narrator');
-    assert.ok(piece.length > 280, 'the premise: a long piece');
-    const m = html.match(/<details class="demo-piece"><summary[^>]*>([^<]*)<span class="demo-piece-more"> …<\/span><\/summary><div class="demo-piece-text"[^>]*>([^<]*)<\/div><\/details>/);
-    assert.ok(m, 'folded, its "…" marked as the part that goes when it opens');
-    const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-    const flat = (s) => s.replace(/\s+/g, ' ').trim();
-    const head = decode(m[1]);
-    const rest = decode(m[2]);
-    assert.ok(head.length > 20 && head.length <= 90, 'the first words: ' + head);
-    assert.ok(flat(piece).startsWith(head), 'the summary is the opening of the piece');
-    assert.equal(flat(head + ' ' + rest), flat(piece), 'opened, the piece reads once, whole and in order');
-    assert.ok(!flat(rest).startsWith(head.split(' ').slice(0, 3).join(' ')), 'the first words are not repeated under the summary');
-    assert.equal(rest, piece.slice(piece.length - rest.length), 'the rest is the text as written, its line breaks kept');
-    // The "…" goes when the piece opens, on the page that draws the writing task.
-    assert.match(read('ar-app/briefing-v3.css'), /\n\.demo-piece\[open\] > summary \.demo-piece-more \{ display: none; \}/);
-    assert.match(read('ar-app/index.html'), /<link rel="stylesheet" href="briefing-v3\.css">/);
-    // A short piece (the training mission's) is shown whole, not folded.
-    const s = appRealm({ role: 'navigator' });
-    const a2 = s.el();
-    s.el().appendChild(a2);
-    s.doc._query['#writing-screen .writing-area'] = a2;
-    s.share('narrator');
-    s.app._renderDemoTeamShared();
-    const short = s.doc.getElementById('writing-demo-shared').innerHTML;
-    assert.match(short, /<div class="demo-piece-text"[^>]*>[^<]*09:05 — The machine beeped politely three times\./);
-    assert.doesNotMatch(short, /<details|demo-piece-more/);
+    const lines = () => (r.doc.getElementById('writing-demo-shared').innerHTML.match(/class="wd-tell"/g) || []).length;
+    const speaking = () => /class="wd-tell is-speaking" aria-hidden="true"/.test(r.doc.getElementById('writing-demo-shared').innerHTML);
+    assert.equal(lines(), 1, 'the first line at once');
+    assert.ok(speaking(), 'the next teammate is speaking');
+    assert.equal(timers.length, 1);
+    assert.equal(timers[0].ms, 2500);
+    timers.shift().fn();
+    assert.equal(lines(), 2);
+    assert.ok(speaking());
+    timers.shift().fn();
+    assert.equal(lines(), 3);
+    assert.ok(!speaking(), 'everyone has spoken');
+    assert.equal(timers.length, 0, 'nothing more to wait for');
+    r.app._renderDemoTeamShared();
+    assert.equal(lines(), 3, 'a repaint (a language toggle, a new share) keeps what is on screen');
+    assert.equal(timers.length, 0);
+    // The box is a live region, so a screen reader hears each line arrive.
+    assert.equal(r.doc.getElementById('writing-demo-shared').getAttribute('aria-live'), 'polite');
 });
 
 // ---------------------------------------------------------------------------
@@ -453,7 +431,7 @@ test('in the demo the form is the visitor’s from the start, in every role, wit
     for (const role of ['navigator', 'narrator', 'recorder', 'critic']) {
         const d = writingGate({ demo: true, role });
         assert.ok(d.calls.includes('surfaces-readonly:false'), role + ' writes');
-        assert.ok(d.calls.includes('demo-note:true'), role + ' gets the note with its button');
+        assert.ok(d.calls.includes('demo-note:true'), role + ': an old note is cleared (the lines above the form say it now)');
         assert.ok(!d.calls.includes('watch'), role + ' watches nobody');
         assert.equal(d.banner, null, 'no "The Recorder writes your team’s response" banner');
     }
@@ -465,32 +443,6 @@ test('in the demo the form is the visitor’s from the start, in every role, wit
     assert.equal(cls.app._writerUnlocked, undefined, 'nothing is unlocked for a real student');
     const rec = writingGate({ demo: false, role: 'recorder' });
     assert.ok(rec.calls.includes('demo-note:false'), 'a real Recorder: no note');
-});
-
-test('"Go to the form" puts the cursor in the first empty blank and brings it into view', () => {
-    const { doc, el } = miniDom();
-    const field = (value, extra = {}) => Object.assign(el('input'), { value, type: 'text', readOnly: false, disabled: false }, extra);
-    const filled = field('Team Demo');
-    const box = field('', { type: 'checkbox' });
-    const hidden = field('');
-    hidden.getBoundingClientRect = () => ({ width: 0, height: 0 });
-    const blank = field('');
-    const later = field('');
-    const area = el();
-    area.querySelectorAll = () => [filled, box, hidden, blank, later];
-    doc._query['#writing-screen .writing-area'] = area;
-    const ctx = { document: doc };
-    vm.createContext(ctx);
-    vm.runInContext('globalThis.__g = {' + methodSource(APP, '_demoGoToForm') + '};', ctx);
-    ctx.__g._demoGoToForm();
-    assert.equal(doc.activeElement, blank, 'the first visible, empty text field');
-    assert.deepEqual({ ...blank.scrolled }, { behavior: 'smooth', block: 'center' });
-    assert.equal(filled.focused, false);
-    // The note's button is that, and a tap target of 44 px.
-    const note = methodSource(APP, '_applyDemoWriterNote');
-    assert.match(note, /btn\.addEventListener\('click', \(\) => this\._demoGoToForm\(\)\);/);
-    assert.match(note, /min-height:44px/);
-    assert.match(note, /t\('writing\.demoGoToForm', 'Go to the form'\)/);
 });
 
 // ---------------------------------------------------------------------------
@@ -527,9 +479,15 @@ function openDemo({ role = 'navigator', page = '/scene-viewer.html', decisions =
             .forEach((id) => cb({ id, data: () => JSON.parse(JSON.stringify(store.teamDecisions[id])) })),
     });
     const hold = { active: false };
+    const handlers = {};
     const window = {
         location: { pathname: page, search: '?role=' + role },
-        decisionSystem: { _discussHoldActive: () => hold.active },
+        addEventListener: (type, fn) => { handlers[type] = fn; },
+        decisionSystem: {
+            _discussHoldActive: () => hold.active,
+            teamId: 'T001', scenarioId: 'week0-ministry-01', locationIndex: 0,
+            _teamDecisionDocId: (id) => 'T001__week0-ministry-01__' + id,
+        },
         MARSVET_DEMO_DB: { read: () => store, mutate: (fn) => { fn(store); if (listener) listener(snap()); } },
         firebase: {
             firestore: () => ({
@@ -562,35 +520,77 @@ function openDemo({ role = 'navigator', page = '/scene-viewer.html', decisions =
         s.teamDecisions[id] = Object.assign(s.teamDecisions[id] || { teamId: 'T001', decisionId: id.split('__').pop() }, { suggestions: sug });
     });
     const run = (ms) => timers.splice(0).forEach((t) => { if (ms === undefined || t.ms === ms) t.f(); });
-    return { store, timers, suggest, run, hold, listening: () => !!listener };
+    return { store, timers, suggest, run, hold, handlers, listening: () => !!listener };
 }
 
-test('about five seconds after the visitor’s suggestion the simulated Recorder confirms it, once, through the team’s decision record', () => {
+test('about five seconds after the visitor’s suggestion, and once the simulated teammates have suggested, the simulated Recorder confirms it, once, through the team’s decision record', () => {
+    const ID = 'T001__week0-ministry-01__dp1';
     const d = openDemo({ role: 'navigator' });
     assert.ok(d.listening(), 'the AR page listens to the demo team’s decisions');
-    d.suggest('T001__week0-ministry-01__dp1', { navigator: 'b' });
+    d.suggest(ID, { navigator: 'b' });
     const answer = d.timers.filter((t) => t.ms === 5000);
     assert.equal(answer.length, 1, 'one confirmation, about five seconds on');
-    d.suggest('T001__week0-ministry-01__dp1', { navigator: 'c' });   // the visitor changes their mind
+    d.suggest(ID, { navigator: 'c' });   // the visitor changes their mind
     assert.equal(d.timers.filter((t) => t.ms === 5000).length, 1, 'still one');
     d.run(5000);
-    const doc = d.store.teamDecisions['T001__week0-ministry-01__dp1'];
-    assert.equal(doc.optionId, 'c', 'the latest suggestion');
+    // The simulated Narrator and Critic have not suggested yet (owner's test
+    // of 7 Dec 2026: the visitor sees the team's badges before the answer
+    // goes in): the answer waits for them, checked each second.
+    assert.equal(d.store.teamDecisions[ID].optionId, undefined, 'not before the team has suggested');
+    assert.deepEqual(d.timers.map((t) => t.ms), [1000], 'looked at again a second later');
+    d.suggest(ID, { navigator: 'c', narrator: 'a', critic: 'b' });
+    d.run(1000);
+    const doc = d.store.teamDecisions[ID];
+    assert.equal(doc.optionId, 'c', 'the visitor’s latest suggestion');
     assert.equal(doc.submittedByRole, 'recorder');
     assert.equal(doc.demoSimulated, true, 'the record says the simulation answered');
+
+    // Twelve seconds at most: a run whose simulated suggestions never come
+    // still gets its answer.
+    const slow = openDemo({ role: 'navigator' });
+    slow.suggest('T001__s__dp3', { navigator: 'a' });
+    slow.run(5000);
+    for (let i = 0; i < 11; i++) slow.run(1000);
+    assert.equal(slow.store.teamDecisions['T001__s__dp3'].optionId, undefined, 'still waiting after eleven checks');
+    slow.run(1000);
+    assert.equal(slow.store.teamDecisions['T001__s__dp3'].optionId, 'a', 'answered at the twelfth');
 
     // Like a real Recorder, not inside the decision's discussion window: the
     // answer waits for it, checked each second, so no "Discuss" clock stops
     // half-way under the answer.
     const w = openDemo({ role: 'critic' });
     w.hold.active = true;
-    w.suggest('T001__s__dp2', { critic: 'a' });
+    w.suggest('T001__s__dp2', { critic: 'a', navigator: 'b', narrator: 'c' });
     w.run(5000);
     assert.equal(w.store.teamDecisions['T001__s__dp2'].optionId, undefined, 'not while the window runs');
     assert.deepEqual(w.timers.map((t) => t.ms), [1000], 'looked at again a second later');
     w.hold.active = false;
     w.run(1000);
     assert.equal(w.store.teamDecisions['T001__s__dp2'].optionId, 'a', 'then answered');
+});
+
+test('at each decision the simulated teammates who are not the Recorder suggest, 3 s apart, never the same option, never over an answer', () => {
+    const d = openDemo({ role: 'navigator' });
+    assert.equal(typeof d.handlers['decision-triggered'], 'function', 'the AR page listens for decisions');
+    const decision = { id: 'dp1', options: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] };
+    d.handlers['decision-triggered']({ detail: { decision } });
+    assert.deepEqual(d.timers.map((t) => t.ms).sort((x, y) => x - y), [3000, 6000], 'two teammates, 3 s apart');
+    d.run();
+    const sug = d.store.teamDecisions['T001__week0-ministry-01__dp1'].suggestions;
+    assert.deepEqual(Object.keys(sug).sort(), ['critic', 'narrator'], 'the Narrator and the Critic; the Recorder sends');
+    assert.notEqual(sug.narrator, sug.critic, 'two teammates never pick the same option');
+    // The picks follow the decision's id, never the options' correctness: the
+    // same decision gives the same picks, whatever option is right.
+    const again = openDemo({ role: 'navigator' });
+    again.handlers['decision-triggered']({ detail: { decision: { id: 'dp1', options: [{ id: 'a', correct: true }, { id: 'b' }, { id: 'c' }] } } });
+    again.run();
+    assert.deepEqual({ ...again.store.teamDecisions['T001__week0-ministry-01__dp1'].suggestions }, { ...sug });
+    // Never over an answer already in.
+    const late = openDemo({ role: 'navigator' });
+    late.store.teamDecisions['T001__week0-ministry-01__dp1'] = { teamId: 'T001', decisionId: 'dp1', optionId: 'b' };
+    late.handlers['decision-triggered']({ detail: { decision } });
+    late.run();
+    assert.equal(late.store.teamDecisions['T001__week0-ministry-01__dp1'].suggestions, undefined);
 });
 
 test('the simulated Recorder never answers for a visitor who is the Recorder, over an answer already in, or off the student pages', () => {
@@ -864,7 +864,7 @@ test('once the station’s report is sent the demo shows no phase notice (nor, s
 // ---------------------------------------------------------------------------
 
 test('every new student-facing text has its Greek, in the table its screen reads', () => {
-    for (const k of ['writing.demoGoToForm', 'writing.demoTeamShared', 'writing.demoFoundInScene', 'decision.demoRecorderConfirmed',
+    for (const k of ['writing.demoNote', 'writing.demoTeamShared', 'writing.toldTicks', 'decision.you', 'decision.discussHold', 'decision.demoRecorderConfirmed',
         'comp.closing', 'completion.demoSimulated', 'progress.demo.sampleNote', 'leaderboard.demo.note']) {
         const at = I18N.indexOf(`'${k}':`);
         assert.notEqual(at, -1, k);
