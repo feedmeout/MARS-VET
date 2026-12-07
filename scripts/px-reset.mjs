@@ -89,7 +89,10 @@ export async function accountDataRefs(ctx, s) {
         refs.push(...await docsWithIdPrefix(ctx, 'teamDecisions', `${id}__`));
         refs.push(...await docsWithIdPrefix(ctx, 'pendingSubmissions', `${id}__`));
     }
-    for (const key of channelKeys) refs.push(...await docsWithIdPrefix(ctx, 'teamDrafts', `${key}__`));
+    for (const key of channelKeys) {
+        refs.push(...await docsWithIdPrefix(ctx, 'teamDrafts', `${key}__`));
+        refs.push(...await docsWithIdPrefix(ctx, 'teamSeats', `${key}__`));
+    }
     for (const c of ['hints', 'nudges', 'interventions', 'help-requests', 'pendingSubmissions', 'teamDrafts', 'events']) {
         refs.push(...await docsWhereIn(ctx, c, 'teamId', teamIds));
     }

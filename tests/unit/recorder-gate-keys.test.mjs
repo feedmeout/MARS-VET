@@ -36,6 +36,19 @@
  *    at the end of the 30-second discussion. The recorder deadlock came back
  *    through the async door.
  *
+ * REWRITTEN 7 Dec 2026 (owner's decision, seam RECORDER-SEAT): the hatch,
+ * its reveal and the claim lookup are gone. Who sends is now decided by the
+ * Recorder's seat (js/recorder-seat.js) from the scenario's check-in record,
+ * not from role claims, so the two document ids can no longer disagree about
+ * anything that matters; and the two directions this pin guarded are pinned
+ * on the seat instead. Too early: never inside the grace window, measured on
+ * the server's clock from the Recorder's last check-in at any station, or
+ * from the scenario's first check-in when the Recorder never came, however
+ * often the others check in; the rules refuse an early seat by request.time;
+ * and a takeover that is due is not real on any device until the heir has
+ * written it. Too late: a team whose Recorder is away gets its sender
+ * without anyone tapping anything.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -50,135 +63,86 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const DS = read('ar-app/js/decision-system.js');
-const APP = read('ar-app/app.js');
+const SEAT = read('ar-app/js/recorder-seat.js');
 
 const code = (src) => src
     .replace(/^[ \t]*\/\/.*$/gm, '')
     .replace(/\/\*[\s\S]*?\*\//g, '');
 
-/** Balanced-brace class method. */
-function method(src, sig) {
-    const at = src.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' must still be defined');
-    const open = src.indexOf('{', at + sig.length - 1);
-    let depth = 0;
-    for (let i = open; i < src.length; i++) {
-        if (src[i] === '{') depth++;
-        else if (src[i] === '}') { depth--; if (depth === 0) return src.slice(at, i + 1); }
-    }
-    throw new Error('unbalanced: ' + sig);
-}
-
-/**
- * The REAL _applyGateUnlockState, executed. It touches only a button-like
- * object, a timer and document.getElementById, all of which are stubbed here,
- * so lifting it keeps the decision under test rather than a paraphrase.
- */
-function gate({ claimed }) {
-    // A static GETTER, not an assignment — read it as the expression it is
-    // rather than retyping 90000 here, so a change to the grace window moves
-    // the test with it.
+/** decide(), with the grace window the real DecisionSystem declares. */
+function decide() {
     const m = /RECORDER_QUIET_MS\(\)\s*\{\s*return\s+([^;]+);/.exec(DS);
     assert.ok(m, 'RECORDER_QUIET_MS must still be declared');
-    const QUIET = Function('return ' + m[1])();
-
-    const btn = { style: { display: 'PRISTINE' } };
-    const timers = [];
-    const ctx = {
-        DecisionSystem: { RECORDER_QUIET_MS: QUIET },
-        document: { getElementById: () => btn },
-        console: { warn() {}, log() {} },
-        setTimeout: (fn) => timers.push(fn),
-        clearTimeout: () => {},
-    };
+    const ctx = { DecisionSystem: { RECORDER_QUIET_MS: Function('return ' + m[1])() } };
+    ctx.window = ctx;
+    ctx.globalThis = ctx;
     vm.createContext(ctx);
-    vm.runInContext('var __fn = ' + method(code(DS), '_applyGateUnlockState(btn) {')
-        .trim().replace(/^_applyGateUnlockState\s*\(btn\)\s*\{/, 'function (btn) {'), ctx);
-
-    const self = {
-        _recorderClaimed: claimed,
-        _gateRevealTimer: null,
-        _clearGateRevealTimer() { this._gateRevealTimer = null; },
-    };
-    ctx.__fn.call(self, btn);
-    return {
-        display: btn.style.display,
-        armed: timers.length,
-        fireReveal: () => { timers.forEach((f) => f.call(self)); return btn.style.display; },
-        quietMs: QUIET,
-    };
+    vm.runInContext(SEAT, ctx);
+    return { decide: ctx.MARSVET_RecorderSeat.decide, quiet: ctx.DecisionSystem.RECORDER_QUIET_MS };
 }
+const s = (n) => n * 1000;
 
-// ── the reveal, on both paths ────────────────────────────────────────────
+// ── never too early ────────────────────────────────────────────────────────
 
-test('a confirmed claim hides the hatch AND schedules its reveal', () => {
-    const g = gate({ claimed: true });
-    assert.equal(g.display, 'none');
-    assert.equal(g.armed, 1, 'hiding without arming is the deadlock the recorder-gate fix closed');
+test('inside the grace window the Recorder keeps the seat, however quiet at the keys', () => {
+    const { decide: d, quiet } = decide();
+    assert.equal(d({ firstAt: 0, beats: { recorder: 0 } }, 0, quiet - 1).holder, 'recorder');
+    assert.equal(d({ firstAt: 0, beats: { recorder: 0 } }, 0, quiet - 1).reason, 'present');
+    // One check-in later, from any station, the Recorder is still there.
+    assert.equal(d({ firstAt: 0, beats: { recorder: s(30), critic: s(100) } }, 3, s(100)).reason, 'present');
 });
 
-test('and the reveal actually puts it back', () => {
-    const g = gate({ claimed: true });
-    assert.equal(g.fireReveal(), '', 'after RECORDER_QUIET_MS the team gets its way out');
+test('a Recorder who has not arrived yet has the same window, from the scenario\'s first check-in, whoever else checks in', () => {
+    const { decide: d, quiet } = decide();
+    const r = d({ firstAt: 0, beats: { critic: quiet - 2, navigator: quiet - 1 } }, 0, quiet - 1);
+    assert.deepEqual([r.holder, r.reason], ['recorder', 'grace']);
 });
 
-test('an UNKNOWN claim shows it, and arms nothing', () => {
-    // The first render of every decision, before the Firestore read lands.
-    const g = gate({ claimed: undefined });
-    assert.equal(g.display, '');
-    assert.equal(g.armed, 0, 'nothing to reveal — it is already visible');
+test('the clock is the server\'s, never the device\'s', () => {
+    const src = code(SEAT);
+    const body = src.slice(src.indexOf('function decide('), src.indexOf('function heirOf('));
+    assert.ok(!/Date\.now\(\)/.test(body), 'decide() compares server times only');
+    // The device's sense of "now" is the record's newest server time plus the
+    // time since it arrived, on the page's own monotonic clock.
+    assert.match(src, /return c\.anchor\.server \+ \(clock\(\) - c\.anchor\.local\);/);
+    // The rules make every check-in the server's time and refuse an early seat.
+    const rules = read('firestore.rules');
+    assert.match(rules, /\(!\('recorder' in changed\) \|\| beats\.recorder == request\.time\)/);
+    assert.match(rules, /request\.time > beats\.recorder \+ duration\.value\(90, 's'\)/);
+    assert.match(rules, /request\.time > before\.firstAt \+ duration\.value\(90, 's'\)/);
 });
 
-test('an explicit "nobody claimed" shows it too', () => {
-    const g = gate({ claimed: false });
-    assert.equal(g.display, '');
-    assert.equal(g.armed, 0);
+test('a takeover that is due is not real on any device until the heir has written it', () => {
+    const b = code(SEAT);
+    assert.match(b, /publish\(d\.reason === 'seated' \? \{ holder: d\.holder, reason: 'seated' \} : \{ holder: 'recorder', reason: d\.reason \}\);/);
+    // Written once, in a transaction that decides again on the server's record.
+    assert.match(b, /store\.runTransaction\(function \(tx\) \{/);
+    assert.match(b, /if \(!data \|\| now\.reason !== 'due'\) return null;/);
 });
 
-test('both paths go through the one implementation', () => {
-    // The async path used to set display directly and skip the timer, which
-    // is how the deadlock returned. If either stops calling
-    // _applyGateUnlockState, they can drift apart again.
-    const b = code(DS);
-    assert.match(method(b, '_refreshGateUnlockVisibility() {'), /this\._applyGateUnlockState\(/);
-    assert.match(method(b, '_renderGateNote(canSubmit) {'), /this\._applyGateUnlockState\(unlock\)/);
-    assert.ok(!/btn\.style\.display = \(this\._recorderClaimed === true\)/.test(b),
-        'the old one-liner that hid without arming must be gone');
+test('role claims decide nothing any more', () => {
+    // The claims documents ({teamId}_w{week} / _wpending) were where the two
+    // ids disagreed; neither the gate nor the seat reads them now.
+    assert.ok(!/roleRotationHistory|_wpending|_recorderClaimed/.test(code(DS)), 'decision-system.js');
+    assert.ok(!/roleRotationHistory|_wpending/.test(code(SEAT)), 'recorder-seat.js');
 });
 
-// ── the two document ids ─────────────────────────────────────────────────
+// ── never too late ─────────────────────────────────────────────────────────
 
-test('the claim is looked for under BOTH ids the writer can use', () => {
-    const b = method(code(DS), '_checkRecorderClaim() {');
-    assert.match(b, /const ids = \[this\.teamId \+ '_w' \+ week, this\.teamId \+ '_wpending'\];/);
-    assert.match(b, /found\.some\(Boolean\)/, 'a claim in EITHER document is a real claim');
-});
-
-test('the premise — the writer really does choose between them', () => {
-    // If _roleCoordDocId ever stops emitting _wpending, reading it becomes
-    // harmless rather than wrong — but the test should be revisited, not left as
-    // a stale assumption.
-    const b = method(code(APP), '_roleCoordDocId(week) {');
-    assert.match(b, /if \(this\._classWeekConfirmed === true\) return this\.teamId \+ '_w' \+ week;/);
-    assert.match(b, /return this\.teamId \+ '_wpending';/);
-});
-
-test('and the reader genuinely cannot see _classWeekConfirmed', () => {
-    // The reason the reader could not simply mirror the writer: decision-system
-    // runs on scene-viewer.html, which loads no app.js. Reading both ids is
-    // the only thing available to it.
-    assert.ok(!/_classWeekConfirmed/.test(code(DS)),
-        'if decision-system ever gains access to it, prefer mirroring the writer');
-    const viewer = read('ar-app/scene-viewer.html');
-    assert.match(viewer, /src="js\/decision-system\.js"/);
-    assert.ok(!/src="app\.js"/.test(viewer), 'app.js is still not loaded there');
-});
-
-test('a read failure still fails OPEN', () => {
-    // Unknown must never dead-end a team: every branch of the lookup resolves
-    // to false rather than rejecting, and false shows the hatch.
-    const b = method(code(DS), '_checkRecorderClaim() {');
-    assert.match(b, /\.catch\(\(\) => false\)/, 'a denied or offline read is "not claimed"');
-    assert.match(b, /\.catch\(\(\) => \{ \/\* unknown — fail open \*\/ \}\)|\.catch\(\(\) => \{\s*\}\)/,
-        'and the outer promise cannot throw into the render');
+test('once the window has passed the seat falls due, and a teammate takes it: the last stand-in, else the Critic, the Narrator, the Navigator', () => {
+    const { decide: d, quiet } = decide();
+    const late = quiet + 1;
+    const silent = d({ firstAt: 0, beats: { recorder: 0, critic: late, narrator: late } }, 0, late);
+    assert.deepEqual([silent.reason, silent.why], ['due', 'silent']);
+    const absent = d({ firstAt: 0, beats: { critic: late, narrator: late, navigator: late } }, 0, late);
+    assert.deepEqual([absent.reason, absent.why], ['due', 'absent']);
+    const ctx = { DecisionSystem: { RECORDER_QUIET_MS: quiet } };
+    ctx.window = ctx;
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(SEAT, ctx);
+    const S = ctx.MARSVET_RecorderSeat;
+    assert.deepEqual(['critic', 'narrator', 'navigator'].map((h) => S.heirDelay(h, {})), [0, s(15), s(30)]);
+    assert.equal(S.heirDelay('navigator', { seats: { 0: { role: 'navigator' } }, newSeat: '0' }), 0);
+    assert.equal(S.heirOf(['recorder', 'critic']), null, 'never the Recorder\'s own phone');
 });

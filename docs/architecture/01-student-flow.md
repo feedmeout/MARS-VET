@@ -648,8 +648,9 @@ immediately. Findings logged in AR appear read-only above the report form
 `window.decisionSystem`) only completes `init()` on a page with
 `#decision-container`, i.e. `scene-viewer.html`. `index.html` loads the file
 anyway: `DecisionSystem.RECORDER_QUIET_MS` (decision-system.js, 90 s) is
-the authoritative constant for both surfaces, and `app.js` reads it back off
-the class (app.js) so the writing gate and the decision gate cannot drift.
+the authoritative constant for both surfaces, and the Recorder's seat
+(`js/recorder-seat.js`, loaded before it on both pages) reads it back off the
+class, so the writing gate and the decision gate cannot drift.
 
 - **Content** — a built-in HVAC Week-1 set over two stations (dp1–dp6; `type`
   is `diagnostic`, `communication`, `diagnostic`, `procedural`,
@@ -678,21 +679,31 @@ the class (app.js) so the writing gate and the decision gate cannot drift.
   scene load.
   Minimising and reopening the panel resumes the clock rather than restarting
   it, capped at the window the decision opened with.
-- **Recorder gate** — only the Recorder, or a device unlocked by the fallback
-  after the claimed Recorder has been silent for `RECORDER_QUIET_MS`, submits
-  the **official team answer**; other roles' taps are advisory suggestions.
+- **Recorder gate** — only the holder of the Recorder's seat submits the
+  **official team answer**; other roles' taps are advisory suggestions. The
+  seat is the Recorder's while their phone checks in, from any station of the
+  scenario; when it has been silent for `RECORDER_QUIET_MS`, or the Recorder
+  never came, it passes by itself, for the rest of that station, to a teammate
+  there (the last to stand in, else the Critic, the Narrator, the Navigator;
+  `teamSeats`, `js/recorder-seat.js`; the rule and the record are in
+  04-collab-realtime.md). Nothing on the card asks the team to take it.
+  Until 7 Dec 2026 a link ("No Recorder in your team? Submit the answer
+  yourself.") let any teammate unlock the options.
   Both go to the Firestore **`teamDecisions`** doc
   `{teamId}__{scenarioId}__{decisionId}` (`_teamDecisionDocId`,
   decision-system.js): suggestions merge into a `suggestions` map of
   role → optionId (`_publishSuggestion`); the official pick writes
-  `optionId` and `submittedByRole` (`_publishOfficialAnswer`).
+  `optionId` and `submittedByRole` (`_publishOfficialAnswer`), which the rules
+  keep as first written.
 - **What the card says** (owner's test of 7 Dec 2026, seam `READING-LOAD`):
   one line above the options, "Suggest an answer. The Recorder sends it."
   (`_renderGateNote`), with the status beside it ("Waiting for the
-  Recorder…") and, in a class, the no-Recorder link; the Recorder, during the
-  discussion window, reads "Discuss first. You can send when the timer ends
-  or all have suggested."; a fallback sender reads "You send the team's
-  answer now.". Who suggested what shows on the options themselves, a small
+  Recorder…"), both naming the seat's holder once it has passed ("… The Critic
+  sends it."; Greek in the accusative, «Τη στέλνει ο Κριτικός.», «Περιμένουμε
+  τον Κριτικό…»); the Recorder, during the discussion window, reads "Discuss
+  first. You can send when the timer ends or all have suggested."; the heir
+  reads "The Recorder is away. You send the team's answer." («Ο Καταγραφέας
+  λείπει. Στέλνεις εσύ την απάντηση της ομάδας.»). Who suggested what shows on the options themselves, a small
   badge per role and "You" for this device's pick (`_renderSuggestionBadges`,
   inside the option so a screen reader reads it with the option). Before, a
   three-line box, "Your suggestion for the Recorder: B" and a separate "Team
@@ -774,15 +785,19 @@ line, with the button to write unchanged.
 - **Autosave**: 1 s debounce on both surfaces → `saveDraft(true)` →
   `this.responses[scenarioId][key]` and `localStorage marsvet-responses`.
 - **Recorder-only writing** (`_applyWritingRoleGate`, app.js): the
-  designated writer is whoever effectively holds Recorder
+  designated writer is whoever holds the Recorder's seat
   (`_isDesignatedWriter`, app.js — merged roles count; solo and `noteam`
-  channels are always writable). Everyone else sees the same form read-only,
+  channels are always writable; the seat passes as at a decision, above). Everyone else sees the same form read-only,
   mirroring the Recorder's keystrokes live through the Firestore
   **`teamDrafts`** doc `{channel}__{scenarioId}__loc{N}`, where the channel is
   the teamId, else `code_<TEAMCODE>`, else `noteam` (`marsvetTeamChannelKey`,
-  app.js; `_publishDraft` / `_subscribeTeamDraft`). Watchers get a status
-  banner and a takeover link, hidden while the Recorder's broadcast is fresher
-  than `RECORDER_QUIET_MS` (`_recorderRecentlyActive`, app.js). A
+  app.js; `_publishDraft` / `_subscribeTeamDraft`). Watchers get one line
+  ("The Recorder is writing. Tell them what you found." / «Ο Καταγραφέας
+  γράφει. Πες του τι βρήκες.», naming the heir once the seat has passed); the
+  heir's form opens with "The Recorder is away. You write the team's report."
+  and the Recorder's last broadcast carried over (`_seedFallbackFromRecorder`).
+  Until 7 Dec 2026 watchers also had a takeover link, hidden while the
+  Recorder's broadcast was fresher than `RECORDER_QUIET_MS`. A
   watcher's Submit is relabelled Continue and just advances.
 - A per-task `WritingTaskTimer` auto-submits on expiry, guarded so it fires
   only while the writing screen is up and never during an in-flight submit.
@@ -959,7 +974,7 @@ demo) adds six things:
   start the decision's id sets, never the same option for two teammates and
   never chosen for being right. The simulated Recorder waits for those
   suggestions (twelve seconds at most) before it confirms the visitor's. The
-  demo offers no "No Recorder" link: its Recorder always answers.
+  demo never passes the Recorder's seat: its Recorder always answers.
 - **Every class** (the report-form work of the same day): the station's
   phase notices stop once its report is sent, from this device or a
   teammate's (`_reportSentHere`, `_noteTeamReportSent` from the
@@ -976,9 +991,8 @@ demo) adds six things:
   visitor's own team name. Real classes run none of it.
 - **What the simulated team changes in the app** (`window.
   MARSVET_DEMO_SIMULATED_TEAM`): Team Setup says "Members: 1/4 · 3 more are
-  simulated in this demo"; the writing task tells a visitor who is not the
-  Recorder that nobody else types, with a "Write it yourself" button (the same
-  takeover as `_unlockWriting`); and the review before sending counts the
+  simulated in this demo"; the writing task is the visitor's whatever their
+  role (`_demoVisitorWrites`, above); and the review before sending counts the
   simulated seats.
 - **After a report** ("Continue →", `proceedAfterWriting`) the next station
   starts with its own sharing state in every class: `_advanceNarrativeToStation`

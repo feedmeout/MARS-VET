@@ -153,8 +153,8 @@ failures landing in *other* files.
 
 | File | Cases | What it guards |
 |---|---|---|
-| `rules.test.mjs` | 383 | The declared security boundaries of `firestore.rules`. One invariant per `test()`, verbosely named so a CI failure names what regressed. |
-| `adversarial.test.mjs` | 23 | The attacker's side: given an anonymous student token, what is actually reachable. Where an attack succeeds and that is accepted, the test says so and names the decision. |
+| `rules.test.mjs` | 429 | The declared security boundaries of `firestore.rules`. One invariant per `test()`, verbosely named so a CI failure names what regressed. |
+| `adversarial.test.mjs` | 25 | The attacker's side: given an anonymous student token, what is actually reachable. Where an attack succeeds and that is accepted, the test says so and names the decision. |
 | `student-readable-secrets.test.mjs` | 10 | Two collections a rostered (non-anonymous) student could read — `secureSettings` (the activation PIN hash) and `client_errors` (the crash log). |
 | `undo-and-revision.test.mjs` | 9 | Two writes the rules refused, so two features never worked — Team Undo's `retractedAt` merge against `isValidTeamDraft()`'s `hasOnly()` key set. |
 | `student-reads-own-grades.test.mjs` | 12 | A student may read their own team's grades and nobody else's; the negative cases are the point. |

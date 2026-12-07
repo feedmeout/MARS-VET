@@ -854,14 +854,13 @@
         // option and watch the Recorder's answer land live. Mirrors the
         // collaborative-writing gate copy. scene-viewer.html carries a local
         // shim of the decision.* keys (it does not load login-i18n.js).
-        'decision.gateNote': { en: 'Suggest an answer. The Recorder sends it.', el: 'Πρότεινε μια απάντηση. Τη στέλνει ο Καταγραφέας.' },
-        'decision.gateUnlock':          { en: 'No Recorder in your team? Submit the answer yourself.', el: 'Δεν υπάρχει Καταγραφέας στην ομάδα σου; Στείλε εσύ την απάντηση.' },
-        'decision.waitingForRecorder': { en: 'Waiting for the Recorder…', el: 'Περιμένουμε τον Καταγραφέα…' },
+        'decision.gateNote': { en: 'Suggest an answer. The {role} sends it.', el: 'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.' },
+        'decision.waitingForRecorder': { en: 'Waiting for the {role}…', el: 'Περιμένουμε τον {role}…' },
         'decision.you': { en: 'You', el: 'Εσύ' },
         'decision.discussHold': { en: 'Discuss first. You can send when the timer ends or all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν τελειώσει ο χρόνος ή προτείνουν όλοι.' },
         'decision.answeredByRecorder':  { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
         'decision.answeredByTeam':      { en: 'Answered by your team.', el: 'Απάντησε η ομάδα σου.' },
-        'decision.submitUnlocked': { en: "You send the team's answer now.", el: 'Τώρα στέλνεις εσύ την απάντηση της ομάδας.' },
+        'decision.seatTaken': { en: "The Recorder is away. You send the team's answer.", el: 'Ο Καταγραφέας λείπει. Στέλνεις εσύ την απάντηση της ομάδας.' },
         // Feedback-impact lines (student-progress.html renderFeedback).
         'progress.feedbackImpact.excellent': { en: 'Outstanding impact — your work met a professional standard.', el: 'Εξαιρετική επίδραση — η δουλειά σου έφτασε σε επαγγελματικό επίπεδο.' },
         'progress.feedbackImpact.good':      { en: 'Positive impact — solid professional conduct.', el: 'Θετική επίδραση — σταθερή επαγγελματική συμπεριφορά.' },

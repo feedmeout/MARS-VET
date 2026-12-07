@@ -300,9 +300,9 @@ test('decision gate: a non-Recorder cannot submit — a tap is a suggestion, not
         () => window.decisionSystem.triggerDecision(window.decisionSystem.getNextUnansweredDecision().id));
     await expect(page.locator('#decision-container')).toHaveClass(/active/);
 
-    // gate note explains who submits, with the no-Recorder fallback link
+    // the gate note says who sends, and offers no link to take it over
     await expect(page.locator('#decision-gate-note')).toBeVisible();
-    await expect(page.locator('.decision-gate-unlock')).toHaveText(/No Recorder/i);
+    await expect(page.locator('.decision-gate-unlock')).toHaveCount(0);
 
     // options render read-only for submission, described by the gate note
     const first = page.locator('#decision-options .decision-option').first();
@@ -323,7 +323,11 @@ test('decision gate: a non-Recorder cannot submit — a tap is a suggestion, not
     expect(await page.evaluate(() => window.decisionSystem.hasRoleVoted('navigator'))).toBe(true);
 });
 
-test('decision gate: the "No Recorder" fallback unlocks submission for another member', async ({ page }) => {
+test('decision gate: when the Recorder\'s seat passes to the Critic, the Critic sends, held to the discuss window', async ({ page }) => {
+    // Owner's decision of 7 Dec 2026: no "No Recorder in your team?" link.
+    // The seat module (js/recorder-seat.js) decides who sends from the
+    // station's check-ins; here it is told the seat has passed, as the
+    // station's record would tell it, and the Decide card follows.
     await seedTeam(page, 'critic');
     await page.goto(viewer('critic'));
     await waitActive(page);
@@ -333,25 +337,45 @@ test('decision gate: the "No Recorder" fallback unlocks submission for another m
     await page.evaluate(
         () => window.decisionSystem.triggerDecision(window.decisionSystem.getNextUnansweredDecision().id));
     await expect(page.locator('#decision-gate-note')).toBeVisible();
-
-    // unlock: no longer a readonly suggester — but the fallback submitter is
-    // held to the SAME discuss window the Recorder would be (Minor 6).
-    await page.locator('.decision-gate-unlock').click();
+    await expect(page.locator('#decision-gate-note')).toContainText('Suggest an answer. The Recorder sends it.');
+    await expect(page.locator('.decision-gate-unlock')).toHaveCount(0);
     const first = page.locator('#decision-options .decision-option').first();
+    await expect(first).toHaveClass(/decision-option-readonly/);
+
+    await page.evaluate(() => {
+        window.MARSVET_RecorderSeat.state = () => ({ holder: 'critic', reason: 'seated' });
+        document.dispatchEvent(new CustomEvent('recorder-seat-changed', { detail: { holder: 'critic', reason: 'seated' } }));
+    });
+    // The Critic sends now, held to the SAME discuss window the Recorder would be (Minor 6).
     await expect(first).not.toHaveClass(/decision-option-readonly/);
     await expect(first).toHaveClass(/decision-option-hold/);
     await expect(first).toBeDisabled();
-
-    // discuss window over → options unlock…
     await page.evaluate(() => window.decisionSystem.onTimerEnd());
     await expect(first).toBeEnabled();
+    await expect(page.locator('#decision-gate-note')).toContainText("The Recorder is away. You send the team's answer.");
 
-    // …and the full submit flow (confirm → feedback) now works for the critic
+    // …and the full submit flow (confirm → feedback) works for the critic
     await first.click();
     await page.locator('.decision-confirm-ok').click();
     await expect(page.locator('#decision-feedback')).toHaveClass(/active/);
     expect(await page.evaluate(
         () => window.decisionSystem.getHistory().slice(-1)[0].submittedByRole)).toBe('critic');
+});
+
+test('decision gate: once the seat has passed to the Critic, everyone else waits for the Critic', async ({ page }) => {
+    await seedTeam(page, 'navigator');
+    await page.goto(viewer('navigator'));
+    await waitActive(page);
+    await page.waitForFunction(
+        () => !!(window.decisionSystem && window.decisionSystem.decisionPoints
+            && window.decisionSystem.decisionPoints.dp1_diagnosis_priority), null, { timeout: 10000 });
+    await page.evaluate(() => {
+        window.MARSVET_RecorderSeat.state = () => ({ holder: 'critic', reason: 'seated' });
+        window.decisionSystem.triggerDecision(window.decisionSystem.getNextUnansweredDecision().id);
+    });
+    await expect(page.locator('#decision-gate-note')).toContainText('Suggest an answer. The Critic sends it.');
+    await expect(page.locator('#decision-gate-status')).toHaveText('Waiting for the Critic…');
+    await expect(page.locator('#decision-options .decision-option').first()).toHaveClass(/decision-option-readonly/);
 });
 
 // Minor 6: the Recorder no longer gets an instant official submit while the

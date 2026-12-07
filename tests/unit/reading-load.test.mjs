@@ -26,7 +26,8 @@
  *   5. The writing supports are one row of chips each; Full and Minimal are
  *      chosen by the same switch as before.
  *   6. The Decide card's cue is one line, its suggestions are badges on the
- *      options, and the open demo never offers the no-Recorder link.
+ *      options, and no card offers the no-Recorder link (the Recorder's
+ *      seat passes by itself, js/recorder-seat.js).
  *   7. Every station_content_delivered row of the new pages carries
  *      reading 'cut1', and the AR view logs character_line_opened.
  *
@@ -236,14 +237,13 @@ test('5. each writing support is one sideways row of chips', () => {
 
 // ── 6. the Decide card ──────────────────────────────────────────────────────
 
-test('6. the Decide cue is one line, the suggestions are badges, and the demo offers no link', () => {
+test('6. the Decide cue is one line, the suggestions are badges, and nothing offers a link', () => {
     const gate = method(DS, '_renderGateNote(canSubmit) {');
-    assert.match(gate, /'Suggest an answer\. The Recorder sends it\.'/);
-    assert.match(gate, /'Πρότεινε μια απάντηση\. Τη στέλνει ο Καταγραφέας\.'/);
-    // The link is made only outside the open demo.
-    const demoAt = gate.indexOf('const demo = ');
-    const linkAt = gate.indexOf("unlock.id = 'decision-gate-unlock'");
-    assert.ok(demoAt > 0 && linkAt > demoAt && /if \(!demo\) \{/.test(gate.slice(demoAt, linkAt)), 'the link waits on !demo');
+    assert.match(gate, /'Suggest an answer\. The \{role\} sends it\.'/);
+    assert.match(gate, /'Πρότεινε μια απάντηση\. Τη στέλνει ο \{role\}\.'/);
+    // No "No Recorder in your team?" link, in the demo or in a class: the
+    // Recorder's seat passes by itself (js/recorder-seat.js).
+    assert.doesNotMatch(gate, /decision-gate-unlock|createElement\('button'\)/);
     assert.doesNotMatch(DS, /'decision\.teamSuggestions'|'decision\.suggestionSent'/, 'the old lines are gone');
     // Run the badges on a fake options list: two teammates and this device.
     const created = [];
