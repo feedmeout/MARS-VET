@@ -848,6 +848,59 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     border-radius: var(--radius);
     border-left: 3px solid var(--story-500, #A8265C);
 }
+
+/* Who has told, as four role marks under the task (app.js _renderToldTicks):
+   the asymmetric arm's news without the sentence it used to be. */
+.wt-ticks { display: flex; gap: 8px; list-style: none; margin: -4px 0 14px; padding: 0; }
+.wt-tick {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px dashed #A9B4C0;
+    color: #57626E;
+    background: #fff;
+    font-size: 1.05rem;
+}
+.wt-tick.is-told { border: 2px solid var(--ink, #1F7A4D); color: var(--ink, #1F7A4D); background: var(--tint, #E7F1E3); }
+.wt-tick .wt-check {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #1F7A4D;
+    color: #fff;
+    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* The open demo's team, one line each, right above the form
+   (app.js _renderDemoTeamShared). */
+.wd-tells { margin: 0 0 14px; }
+.wd-tells-lead { margin: 0 0 6px; font-size: 0.8125rem; font-weight: 600; color: #57626E; }
+.wd-tells-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.wd-tell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid #D0D7DE;
+    border-radius: 12px;
+}
+.wd-tell-who { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; font-weight: 700; }
+.wd-tell-line { font-size: 0.98rem; line-height: 1.45; color: #1F2A37; quotes: "\201C" "\201D"; }
+.wd-tell.is-speaking { flex-direction: row; align-items: center; gap: 8px; color: #57626E; }
+.wd-tell-dots { font-weight: 700; letter-spacing: 2px; animation: wd-pulse 1.2s ease-in-out infinite; }
+@keyframes wd-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .wd-tell-dots { animation: none; } }
 /* The ≤360px escape hatches that used to sit here went with the
    justification they patched. 360px was the wrong threshold in any case: the
    measurements above were taken at 390px, where the rivers are already
@@ -1056,24 +1109,47 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     font-size: 0.85rem;
     color: #2A3556;
 }
+/* Each support is one sideways row of chips (owner's test of 7 Dec 2026:
+   a long list of full-width chips made the supports a scroll of their own).
+   The row scrolls on its own axis and fades out at its right edge, so a row
+   with more chips reads as one that goes on; the last chip, scrolled to,
+   clears the fade (the spacer after it, which Safari keeps where it drops a
+   scroller's end padding). A tap on a chip does not take the caret out of
+   the field (app.js cancels its mousedown). Which supports open on arrival
+   is unchanged: the research design decides that. */
 .ws-chips {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    margin: 0 -12px;
+    padding: 2px 0 6px 12px;
+    scroll-padding-left: 12px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+.ws-chips::after {
+    content: '';
+    flex: 0 0 20px;
 }
 .ws-chip {
+    flex: none;
     min-height: 36px;
     padding: 4px 12px;
     border: 1px solid #0E5468;
-    border-radius: 6px;
+    border-radius: 999px;
     background: #FFFFFF;
     color: #121A24;
     font-size: 0.9rem;
     cursor: pointer;
-    max-width: 100%;
+    white-space: nowrap;
     text-align: left;
-    overflow-wrap: anywhere;
 }
+/* The word bank's "Tap a word …" line went: the chips say it. */
+#ws-word-bank .ws-panel-note { display: none; }
 .ws-example-text {
     white-space: pre-wrap;
     background: #FFFFFF;

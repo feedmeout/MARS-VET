@@ -681,7 +681,9 @@ init that actually runs on the live-session and resume paths), and from
   the location's `timelineOrder`. `getStoryCompleteness()` returns
   `{percentage, sharedRoles, missingRoles, isComplete}`. `getWritingPrompt(lang)`
   produces the complete or partial bilingual prompt sized to the team's
-  real role set.
+  real role set; the writing page has not called it since 7 Dec 2026 (seam
+  `READING-LOAD`), and reads `getStoryCompleteness()` for its four role
+  marks instead (app.js `_renderToldTicks`).
 
 ## Living Story engine — `ar-app/js/living-story.js`
 

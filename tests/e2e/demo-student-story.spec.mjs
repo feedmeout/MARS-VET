@@ -25,6 +25,14 @@
  * teammate's finding now reads as the AR loupe completes it, not as the
  * clue's expected diagnosis (owner's decision of 3 Dec 2026; the unit test
  * pins the same).
+ *
+ * Rewritten 7 Dec 2026 (the owner's phone test: a wall of text). A told
+ * teammate's tile opens to one line of what they said, never their whole
+ * piece; the writing page shows the teammates' lines one at a time under
+ * "Demo: you write for the team." (no "What your team shared" box, no note,
+ * no button to the form); at a decision the simulated Narrator and Critic
+ * suggest as badges on the options before the simulated Recorder confirms,
+ * and the demo offers no "No Recorder" link.
  */
 import { test, expect } from '../fixtures.mjs';
 
@@ -82,24 +90,24 @@ async function sendReport(page, values) {
     await cont.click();
 }
 
-test('the team block and the writing page give the visitor the team’s pieces, and the form is theirs from the start', async ({ page }) => {
+test('the team block and the writing page give the visitor one line from each teammate, and the form is theirs from the start', async ({ page }) => {
     await enterAs(page, 'navigator');
     await shareAll(page, 0);
     const block = page.locator('#rashomon-timeline-panel');
     await expect(block).toContainText('All four told. Write the report together.');
-    await expect(block).toContainText('Demo: tap a told piece to read it. In class, teammates say their pieces out loud.');
-    // A told teammate's tile opens to their piece, closed until it is tapped.
+    await expect(block).toContainText('Demo: tap a teammate to see what they said.');
+    // A told teammate's tile opens to one line of what they said, closed until it is tapped.
     const narratorBtn = block.locator('.bv3-tile-btn[aria-controls="bv3-piece-narrator"]');
     const narrator = block.locator('#bv3-piece-narrator');
     await expect(narrator).toBeHidden();
     await narratorBtn.click();
     await expect(narratorBtn).toHaveAttribute('aria-expanded', 'true');
     await expect(narrator).toBeVisible();
-    await expect(narrator).toContainText('09:05 — The machine beeped politely three times. Nobody listened. It beeped less politely.');
+    await expect(narrator.locator('.bv3-said')).toHaveCount(1);
+    await expect(narrator.locator('.bv3-said-line')).toHaveText('09:05 — The machine beeped politely three times. Nobody listened. It beeped less politely.');
     // One at a time: the Critic's opens, the Narrator's closes.
     await block.locator('.bv3-tile-btn[aria-controls="bv3-piece-critic"]').click();
-    await expect(block.locator('#bv3-piece-critic')).toBeVisible();
-    await expect(block.locator('#bv3-piece-critic')).toContainText('09:15 — Inspector Pixel filed Form 4-4');
+    await expect(block.locator('#bv3-piece-critic .bv3-said-line')).toContainText('09:15 — Inspector Pixel filed Form 4-4');
     await expect(narrator).toBeHidden();
     await expect(block).not.toContainText('Your torn piece');
     // The visitor's own piece is on their card: their tile opens nothing.
@@ -110,24 +118,32 @@ test('the team block and the writing page give the visitor the team’s pieces, 
     await expect(page.locator('#writing-screen')).toHaveClass(/active/);
     // No takeover to find: the Navigator writes, and no watcher banner says otherwise.
     await expect(page.locator('#writing-role-gate')).toHaveCount(0);
-    await expect(page.locator('#structured-response input.template-field').first()).toBeEditable();
-    const shared = page.locator('#writing-demo-shared');
-    await expect(shared).toContainText('What your team shared');
-    await expect(shared).toContainText('Navigator (You)');
-    // The Narrator's finding, as the AR loupe completes it (the scene config's
-    // sentence), never the clue's expected diagnosis, which the loupe never shows.
-    await expect(shared).toContainText('Found in the scene:The empty frame is reserved for the next certified team.');
-    await expect(shared).not.toContainText('The engraving underneath reads');
-
-    // The note's one button: to the form, the cursor in its first blank.
-    await expect(page.locator('#writing-demo-note')).toContainText('Demo: your three teammates are simulated');
-    await page.click('#writing-demo-goto-btn');
     const first = page.locator('#structured-response input.template-field').first();
-    await expect(first).toBeFocused();
-    await expect(first).toBeInViewport();
+    await expect(first).toBeEditable();
+    // The teammates' lines arrive one at a time, in the station's time order,
+    // the next teammate shown as speaking, under one lead line.
+    const tells = page.locator('#writing-demo-shared');
+    await expect(tells.locator('.wd-tells-lead')).toHaveText('Demo: you write for the team.');
+    const said = tells.locator('li.wd-tell:not(.is-speaking)');
+    await expect(said).toHaveCount(1);
+    await expect(tells.locator('li.wd-tell.is-speaking')).toHaveCount(1);
+    await expect(said).toHaveCount(3, { timeout: 12_000 });
+    await expect(tells.locator('li.wd-tell.is-speaking')).toHaveCount(0);
+    await expect(said.nth(0)).toContainText('Narrator');
+    await expect(said.nth(0).locator('q.wd-tell-line')).toHaveText('09:05 — The machine beeped politely three times. Nobody listened. It beeped less politely.');
+    await expect(said.nth(2)).toContainText('Critic');
+    for (const line of await tells.locator('q.wd-tell-line').allTextContents()) {
+        expect(line.split(/\s+/).length, line).toBeLessThanOrEqual(30);
+    }
+    // Nothing else to read on the way to the form.
+    await expect(tells).not.toContainText('What your team shared');
+    await expect(tells).not.toContainText('Found in the scene');
+    await expect(page.locator('#writing-demo-note')).toHaveCount(0);
+    await expect(page.locator('#writing-demo-goto-btn')).toHaveCount(0);
+    await expect(page.locator('#writing-told')).toHaveCount(0);
 });
 
-test('at a decision the simulated Recorder confirms the visitor’s suggestion within seconds', async ({ page }) => {
+test('at a decision the simulated teammates suggest, then the simulated Recorder confirms the visitor’s suggestion', async ({ page }) => {
     test.setTimeout(60_000);
     await enterAs(page, 'navigator');
     await page.click('#scene-doorway .bv3-door');
@@ -135,10 +151,19 @@ test('at a decision the simulated Recorder confirms the visitor’s suggestion w
     await page.locator('button.control-btn.primary', { hasText: 'Decide' }).click();
     const options = page.locator('.decision-option');
     await expect(options.first()).toBeVisible();
+    // One line says who sends; the demo offers no link to send it yourself.
+    await expect(page.locator('#decision-gate-note .decision-gate-lead')).toHaveText('Suggest an answer. The Recorder sends it.');
+    await expect(page.locator('#decision-gate-unlock')).toHaveCount(0);
     await options.nth(1).click();
+    await expect(options.nth(1).locator('.decision-badge', { hasText: 'You' })).toBeVisible();
+    // The simulated Narrator and Critic suggest too, as badges on the options;
+    // the Recorder's seat sends, it does not suggest.
+    const badges = page.locator('.decision-option .decision-badge');
+    await expect(badges.filter({ hasText: 'Narrator' })).toHaveCount(1, { timeout: 10_000 });
+    await expect(badges.filter({ hasText: 'Critic' })).toHaveCount(1, { timeout: 10_000 });
+    await expect(badges.filter({ hasText: 'Recorder' })).toHaveCount(0);
     const status = page.locator('#decision-gate-status');
-    await expect(status).toContainText('Your suggestion for the Recorder: B');
-    await expect(status).toContainText('Your Recorder (simulated in the demo) confirmed your suggestion: B.', { timeout: 15_000 });
+    await expect(status).toContainText('Your Recorder (simulated in the demo) confirmed your suggestion: B.', { timeout: 20_000 });
     await expect(options.nth(1)).toHaveClass(/selected/);
 });
 

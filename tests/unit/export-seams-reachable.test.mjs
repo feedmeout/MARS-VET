@@ -205,8 +205,12 @@ test('every seam is published, including the two that were stranded', () => {
     // AR-VIEW-TIDY: the AR view lost its Next (the station page moves between
     // stations) and the guide's lines arrive folded (the same day);
     // guide_line_opened marks each line opened.
+    // READING-LOAD: the reading at a station was cut (the same day): the
+    // scene printed once, the writing prompt gone, one layer at a time in the
+    // AR view, one line per character, the Decide card's suggestions as
+    // badges; station_content_delivered's reading says where.
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
-        '33b-paper-id-namespace,AR-VIEW-TIDY,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DEPTH-ALL,DEPTH-WEEK0,INTERDEP-SHARE-BUTTON,LIVELY-ALL,LIVELY-WEEK0,O-07,R14-PAPER-SYM-KIT');
+        '33b-paper-id-namespace,AR-VIEW-TIDY,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DEPTH-ALL,DEPTH-WEEK0,INTERDEP-SHARE-BUTTON,LIVELY-ALL,LIVELY-WEEK0,O-07,R14-PAPER-SYM-KIT,READING-LOAD');
 });
 
 test('a REAL load publishes the live O-07 constants, not "unknown"', () => {

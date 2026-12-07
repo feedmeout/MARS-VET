@@ -1201,6 +1201,22 @@
                     return;
                 }
             } catch (e) { /* answer now */ }
+            // Nor before the simulated teammates have suggested (section 6
+            // below), so the visitor sees the team's badges before the
+            // answer goes in, as a class would. Checked each second, for
+            // twelve seconds at most.
+            try {
+                var now = window.MARSVET_DEMO_DB.read();
+                var pending = now.teamDecisions && now.teamDecisions[id];
+                var heldNow = visitorRoles();
+                var waitingFor = ROLES.filter(function (r) {
+                    return heldNow.indexOf(r) === -1 && r !== 'recorder' && !((pending && pending.suggestions) || {})[r];
+                });
+                if (pending && !pending.optionId && waitingFor.length && (tries || 0) < 12) {
+                    setTimeout(function () { answerAsRecorder(id, (tries || 0) + 1); }, 1000);
+                    return;
+                }
+            } catch (e) { /* answer now */ }
             try {
                 var wrote = false;
                 window.MARSVET_DEMO_DB.mutate(function (store) {
@@ -1241,6 +1257,65 @@
             } catch (e) { /* simulation is best-effort */ }
         };
         if (/\/index\.html$|\/scene-viewer\.html$|\/$/.test(window.location.pathname)) watchDecisions();
+
+        // 6. The simulated teammates suggest too (owner's test of 7 Dec 2026:
+        //    a decision showed no team at all). On each decision, every
+        //    simulated teammate who does not hold the Recorder's seat taps an
+        //    option, SUGGEST_GAP_MS apart, through the same teamDecisions
+        //    record a real teammate's tap writes, so the options show their
+        //    badges (decision-system.js _renderSuggestionBadges). Their picks
+        //    are a fixed rotation over the options, from a start the
+        //    decision's id sets: two teammates never pick the same option,
+        //    so there is something to talk over, and no pick is chosen for
+        //    being right, so a student who opens the demo cannot read an
+        //    answer off them (learning-design review of 7 Dec 2026). Never
+        //    over an answer already in, never twice.
+        var SUGGEST_GAP_MS = 3000;
+        var suggestTimers = [];
+        var spreadPick = function (decision, slot) {
+            var opts = (decision && decision.options) || [];
+            if (!opts.length) return null;
+            var key = String(decision.id);
+            var h = 2166136261;
+            for (var k = 0; k < key.length; k++) { h ^= key.charCodeAt(k); h = Math.imul(h, 16777619) >>> 0; }
+            return String(opts[(h + slot) % opts.length].id);
+        };
+        var onDecision = function (e) {
+            var d = e && e.detail && e.detail.decision;
+            var ds = window.decisionSystem;
+            if (!d || !ds || !window.MARSVET_DEMO_DB || String(ds.teamId || '') !== 'T001') return;
+            if (typeof ds._teamDecisionDocId !== 'function') return;
+            var held = visitorRoles();
+            if (!held.length) return;
+            var mates = ROLES.filter(function (r) { return held.indexOf(r) === -1 && r !== 'recorder'; });
+            var docId = ds._teamDecisionDocId(d.id);
+            suggestTimers.forEach(function (t) { clearTimeout(t); });
+            suggestTimers = [];
+            mates.forEach(function (role, i) {
+                suggestTimers.push(setTimeout(function () {
+                    try {
+                        var pick = spreadPick(d, i);
+                        if (pick === null) return;
+                        window.MARSVET_DEMO_DB.mutate(function (store) {
+                            if (!store.teamDecisions) store.teamDecisions = {};
+                            var doc = store.teamDecisions[docId] || {
+                                teamId: 'T001', scenarioId: String(ds.scenarioId || ''),
+                                locationIndex: ds.locationIndex || 0, decisionId: String(d.id)
+                            };
+                            if (doc.optionId) return;                       // answered meanwhile
+                            if (!doc.suggestions) doc.suggestions = {};
+                            if (doc.suggestions[role]) return;              // suggested already
+                            doc.suggestions[role] = pick;
+                            doc.updatedAt = Date.now();
+                            store.teamDecisions[docId] = doc;
+                        });
+                    } catch (err) { /* simulation is best-effort */ }
+                }, SUGGEST_GAP_MS * (i + 1)));
+            });
+        };
+        if (/\/scene-viewer\.html$/.test(window.location.pathname) && typeof window.addEventListener === 'function') {
+            window.addEventListener('decision-triggered', onDecision);
+        }
     }
 
     // ---- The sample HVAC class at work (user test, 3 Dec 2026, R4) --------

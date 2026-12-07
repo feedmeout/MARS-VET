@@ -63,6 +63,11 @@
  * and shows a long key detail whole (nothing is cut, so no entity can be cut
  * in half). Case 6: the count and the waiting tiles.
  *
+ * Rewritten 7 Dec 2026 (reading load): the open demo's told tile no longer
+ * opens to the whole piece. It says one line, the short piece or the
+ * opening sentences of the key detail, and never the clock. Case 4b now
+ * pins that line: escaped, cut only at a sentence end and before escaping.
+ *
  * Checked by mutation (3 Dec 2026, scratch copy): a class tile that carries
  * the teammate's piece fails cases 1, 2, 3 and 5; the key detail concatenated
  * without esc() fails cases 4 and 4b; the clock without esc() fails cases 4
@@ -128,9 +133,9 @@ function page(extra = {}) {
  * The perspective is in the engine's timeline entry (as RashomonNarrative
  * assembles it) and in the station's data (where the v3 page reads a piece).
  */
-function renderTimeline(entry, { demo = false } = {}) {
+function renderTimeline(entry, { demo = false, clue = 'NARRATOR ONLY: Every table is booked tonight.' } = {}) {
     const location = { id: 'tl-loc', content: {
-        roleExclusiveInfo: { narrator: { en: 'NARRATOR ONLY: Every table is booked tonight.' } },
+        roleExclusiveInfo: { narrator: { en: clue } },
         narrativePerspectives: { narrator: { timeframe: { en: entry.timeframe }, keyDetail: { en: entry.keyDetail } } },
     } };
     const p = page({
@@ -201,17 +206,22 @@ test('case 4: the role card escapes all four perspective fields', () => {
     assert.match(APP, /renderAsymmetricConditionContent\(location, roleName\) \{\s*return window\.MarsBriefingV3 \? window\.MarsBriefingV3\.roleCard\(this, location\) : '';\s*\}/);
 });
 
-test('case 4b: the demo\'s opened teammate piece escapes the clock and key detail it prints, and cuts nothing', () => {
-    // Decision 17: in the open demo a told teammate's tile opens to their
-    // piece, clock and key detail included. Escaped there, and whole.
-    const html = renderTimeline({ timeframe: '12:15 ' + PAYLOAD, keyDetail: 'Door: ' + PAYLOAD }, { demo: true });
-    assert.ok(!html.includes('<img'), 'markup reached the opened piece');
-    assert.ok(html.includes('12:15 ' + escape(PAYLOAD)), 'the clock, as text');
-    assert.ok(html.includes('Door: ' + escape(PAYLOAD)), 'the key detail, as text');
-    const long = 'x'.repeat(79) + '<' + 'y'.repeat(30);
-    const whole = renderTimeline({ timeframe: 'T', keyDetail: long }, { demo: true });
-    assert.ok(whole.includes(escape(long)), 'a long key detail is shown whole, escaped once');
-    assert.ok(!/&am(?!p;)|&l(?!t;)/.test(whole), 'no entity cut in half');
+test('case 4b: in the open demo a told teammate says one line, escaped, and never their clock', () => {
+    // The open demo's told tile carries one line of what the teammate said:
+    // their piece when it is short, else the opening sentences of their key
+    // detail (js/briefing-v3.js saidLine). Escaped there; the clock is never
+    // printed, and a long key detail is cut at a sentence end before it is
+    // escaped, so no entity is cut in half.
+    const short = renderTimeline({ timeframe: '12:15 ' + PAYLOAD, keyDetail: 'Door: open.' }, { demo: true, clue: 'NARRATOR ONLY: Door: ' + PAYLOAD });
+    assert.ok(!short.includes('<img'), 'markup reached the said line');
+    assert.ok(short.includes('<q class="bv3-said-line">Door: ' + escape(PAYLOAD) + '</q>'), 'the short piece, as text');
+    assert.ok(!short.includes('12:15'), 'the clock is not printed');
+    const longClue = 'NARRATOR ONLY: ' + Array(40).fill('word').join(' ') + '.';
+    const keyDetail = 'Door: ' + PAYLOAD + ' & more. ' + Array(40).fill('tail').join(' ') + '.';
+    const long = renderTimeline({ timeframe: 'T', keyDetail }, { demo: true, clue: longClue });
+    assert.ok(long.includes('<q class="bv3-said-line">Door: ' + escape(PAYLOAD) + ' &amp; more.</q>'), 'a long piece says its key detail\'s first sentence, escaped once');
+    assert.ok(!long.includes('tail tail'), 'and stops at the sentence end');
+    assert.ok(!/&am(?!p;)|&l(?!t;)/.test(long), 'no entity cut in half');
 });
 
 test('case 5: a real catalogue timeframe is not shown either; the role is', () => {

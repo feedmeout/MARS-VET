@@ -532,8 +532,8 @@ sees the full information in every arm, so the symmetric arm is never exposed
 to the asymmetry manipulation, and the training guide reads the same,
 shared-brief wording for every arm. The same rule gives the scene viewer the
 full hotspot and ring set (`visibilityCondition = 'PRACTICE_SHARED'`), keeps
-`LivingStory` from starting, and drops the writing prompt's
-missing-perspective nudge; the arm still tags the telemetry (hotspot events
+`LivingStory` from starting, and shows no told marks on the writing page;
+the arm still tags the telemetry (hotspot events
 log `visibility: 'shared'`). The training scenario is excluded from all
 scoring: the standings, the hub's Grading lists (`mcLoadPendingSubmissions`)
 and the LA dashboard's scoring panels and gradebook export
@@ -552,7 +552,13 @@ and the LA dashboard's scoring panels and gradebook export
   heading, "Small team: you hold two roles", both pieces and "Your jobs". A
   guest gets "Private to you" and "What only you know". The card files
   `cases_exclusive_info_viewed` per held role (never on a language repaint).
-  `emotionalTone` and `arVisuals` are authoring keys and are not drawn.
+  `emotionalTone` and `arVisuals` are authoring keys and are not drawn. Since
+  7 Dec 2026 (seam `READING-LOAD`) a scene line that the role's own clue
+  already holds word for word is not drawn, so the card prints it once, in
+  the clue (`MARSVET_BriefModel.sameText`; 56 of the 120 English cards, and
+  their Greek pairs, repeated the scene there). A scene that says anything
+  the clue does not is drawn as before, so no station content is lost; the
+  shared brief follows the same model.
 - **AR_SYMMETRIC** (and a Shared class, and Week 0 in every arm) →
   `renderSymmetricConditionContent`, a thin call to
   `MarsBriefingV3.teamBrief`: "Team brief", every role's piece in the
@@ -680,8 +686,20 @@ the class (app.js) so the writing gate and the decision gate cannot drift.
   decision-system.js): suggestions merge into a `suggestions` map of
   role → optionId (`_publishSuggestion`); the official pick writes
   `optionId` and `submittedByRole` (`_publishOfficialAnswer`).
-- **Live sync** — every teammate subscribes the doc (`_subscribeTeamDecision`). Suggestions stream into per-member vote telemetry and the on-screen
-  summary; an arriving official answer is mirrored by `_applyRemoteAnswer`, which locks the options, shows the same NPC feedback, records
+- **What the card says** (owner's test of 7 Dec 2026, seam `READING-LOAD`):
+  one line above the options, "Suggest an answer. The Recorder sends it."
+  (`_renderGateNote`), with the status beside it ("Waiting for the
+  Recorder…") and, in a class, the no-Recorder link; the Recorder, during the
+  discussion window, reads "Discuss first. You can send when the timer ends
+  or all have suggested."; a fallback sender reads "You send the team's
+  answer now.". Who suggested what shows on the options themselves, a small
+  badge per role and "You" for this device's pick (`_renderSuggestionBadges`,
+  inside the option so a screen reader reads it with the option). Before, a
+  three-line box, "Your suggestion for the Recorder: B" and a separate "Team
+  suggestions:" line said it. The guide's tip on the card arrives folded to
+  one line (`js/dialogue-system.js`).
+- **Live sync** — every teammate subscribes the doc (`_subscribeTeamDecision`). Suggestions stream into per-member vote telemetry and the
+  option badges; an arriving official answer is mirrored by `_applyRemoteAnswer`, which locks the options, shows the same NPC feedback, records
   history with `remote:true`, cancels an open confirm dialog on a would-be
   second submitter, and dispatches `decision-made`.
 - **Selection** — `selectOption` runs a styled confirm, guards the
@@ -693,9 +711,18 @@ the class (app.js) so the writing gate and the decision gate cannot drift.
 
 `showWritingTask()` (app.js) opens `#writing-screen` for
 `location.writingTask`: progress strip, task-type badge, the authored
-bilingual instruction (with a Rashomon "still to gather" nudge in the
-asymmetric arm while incomplete), the AR-findings box, the hotspot checklist,
-and **scaffolding**:
+bilingual instruction, the AR-findings box, the hotspot checklist, and the
+scaffolding below. Since the owner's test of 7 Dec 2026 (seam `READING-LOAD`)
+the instruction shows its first sentence when the form below lists the rest
+(`_renderTaskInstruction`; the whole instruction where there is no
+template), and nothing is added to it: the Rashomon "still to gather" nudge
+(`RashomonNarrative.getWritingPrompt`) is gone, and in the asymmetric arm
+four role marks under the task show who has told the class (`#writing-told`,
+`_renderToldTicks`, a tick on each role that has told; never on the training
+scenario, nor in the symmetric arm or the demo). A watcher's banner is one
+line, with the button to write unchanged.
+
+**Scaffolding**:
 
 - Level is week-based — `ResearchConfig.getScaffoldingLevel`
   (`js/research-config.js`): week 0 HIGH, weeks 1–3 HIGH, weeks 4–6 LOW,
@@ -713,7 +740,11 @@ and **scaffolding**:
   example. A word-bank or starter chip inserts through `insertStarter` into the
   blank last written in (HIGH) or the textarea (LOW), never into a watcher's
   read-only form. Toggles are logged (`writing_support_toggled`), the delivery
-  once per task (`scaffolding_intensity_delivered`).
+  once per task (`scaffolding_intensity_delivered`). Each support's chips are
+  one sideways row (`.ws-chips`, faded at its right edge where more chips
+  follow) since 7 Dec 2026; before, each chip took a row of its own and the
+  supports ran to a long scroll. Which supports a level shows and opens is
+  unchanged.
 - **Layout** (every class, since the user test of 2 Dec 2026): the form comes
   first and flows in the page; `renderStructuredTemplate` puts each line in a
   `.tpl-line` block, each blank in a `label.tpl-field` with the words before
@@ -902,20 +933,33 @@ demo) adds six things:
   `submittedByRole: 'recorder'` and `demoSimulated: true`. The decision
   system mirrors it as any Recorder's answer and says "Your Recorder
   (simulated in the demo) confirmed your suggestion: B."
-- **One story for the visitor** (decisions 17 and 20 of the demo review, and
-  the user test of 2 Dec 2026; all behind the flag below): in the team block a
-  told teammate's piece opens under the four tiles to its clue and key detail
-  (in class the tile is the role and a tick, the piece being spoken), with a
-  line saying so; the writing task is
-  the visitor's from the start in every role (`_demoVisitorWrites`), so the
-  demo note's button is no longer a takeover: "Go to the form" moves to the
-  form's first blank (`_demoGoToForm`); "What your team shared" above the form
-  lists the pieces in time order with what each teammate's role found in the
-  scene (`_renderDemoTeamShared`); the simulated teammates' shares
-  count in the visitor's teamwork score (`_trackDemoTeammateShares`); and
-  Scenario Complete lists the whole team and takes "Times you shared something"
-  and "Contributions" (pieces shared, reports sent, decisions taken part in)
-  from the run's own records (`_demoRunCounts`).
+- **One story for the visitor** (decisions 17 and 20 of the demo review, the
+  user test of 2 Dec 2026 and the owner's test of 7 Dec 2026; all behind the
+  flag below): in the team block a told teammate's tile opens under the four
+  tiles to one line of what they said (`MarsBriefingV3.saidLine`: their piece
+  when it runs to 30 words or fewer, else the opening sentences of their key
+  detail that fit 30 words, always the whole first sentence; in class the
+  tile is the role and a tick, the piece being spoken), with "Demo: tap a
+  teammate to see what they said."; the writing task is the visitor's from
+  the start in every role (`_demoVisitorWrites`); above the form, under
+  "Demo: you write for the team.", each teammate who has told says that line,
+  in time order, one at a time on the first arrival (`_renderDemoTeamShared`,
+  `_demoTellStaggerMs` apart, 2.5 s, the next teammate shown as speaking),
+  in English, the language of the report. Before 7 Dec 2026 a note with a
+  "Go to the form" button and "What your team shared", each teammate's whole
+  piece and findings, stood there. The simulated teammates' shares count in
+  the visitor's teamwork score (`_trackDemoTeammateShares`); and Scenario
+  Complete lists the whole team and takes "Times you shared something" and
+  "Contributions" (pieces shared, reports sent, decisions taken part in) from
+  the run's own records (`_demoRunCounts`).
+- **The demo's decisions** (owner's test of 7 Dec 2026): on each decision the
+  simulated teammates who do not hold the Recorder's seat suggest, 3 s apart,
+  through the same `teamDecisions` record a real tap writes, so the options
+  show their badges; their picks are a fixed rotation over the options from a
+  start the decision's id sets, never the same option for two teammates and
+  never chosen for being right. The simulated Recorder waits for those
+  suggestions (twelve seconds at most) before it confirms the visitor's. The
+  demo offers no "No Recorder" link: its Recorder always answers.
 - **Every class** (the report-form work of the same day): the station's
   phase notices stop once its report is sent, from this device or a
   teammate's (`_reportSentHere`, `_noteTeamReportSent` from the

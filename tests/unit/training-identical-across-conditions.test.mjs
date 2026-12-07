@@ -35,6 +35,11 @@
  * teamBrief, run on the real training scenario) is the same page, byte for
  * byte, in all four research arms. The other cases are unchanged.
  *
+ * 7 Dec 2026 (reading load): the writing page's "collect the missing
+ * viewpoint" nudge is gone; its case now pins that no writing-prompt site is
+ * left and that the told ticks which replaced it never show on the training
+ * scenario (or in the symmetric arm).
+ *
  * Checked by mutation (3 Dec 2026, scratch copy): a teamBrief that varies
  * with ConditionSystem.getCondition() fails case 7; showRoleActions
  * dispatching on isAsymmetric() instead of _sharedInformation fails case 7.
@@ -178,11 +183,32 @@ test('the training guide reads the same in every arm', () => {
     assert.ok(!/train\.s1</.test(out[0]) && !/train\.s3</.test(out[0]), 'never the role-card wording');
 });
 
-test('the writing prompt adds no "collect the missing viewpoint" nudge on the training scenario', () => {
-    const sites = APP.split('window.RashomonNarrative.getWritingPrompt(').length - 1;
-    assert.equal(sites, 2, 'two writing-prompt sites');
-    const guarded = APP.match(/window\.ConditionSystem\.isAsymmetric\(\)\s*\n\s*&& !this\._isPracticeRun\(\)\s*\n\s*&& typeof window\.RashomonNarrative\.getStoryCompleteness === 'function'/g) || [];
-    assert.equal(guarded.length, 2, 'both gate on the training scenario');
+test('the writing page adds no "collect the missing viewpoint" nudge, and no told ticks on the training scenario', () => {
+    // The nudge (RashomonNarrative.getWritingPrompt) left the writing page
+    // with the reading-load cut (7 Dec 2026). The one cue left, the told
+    // ticks under the task, is the asymmetric arm's, never the training
+    // scenario's: run the real method on both.
+    assert.equal(APP.split('window.RashomonNarrative.getWritingPrompt(').length - 1, 0, 'no writing-prompt site');
+    const run = ({ practice, asym }) => {
+        let inserted = null;
+        const host = { parentNode: { insertBefore: (el) => { inserted = el; } }, nextSibling: null };
+        const doc = {
+            getElementById: (id) => (id === 'task-instruction' ? host : null),
+            createElement: () => ({ setAttribute() {}, innerHTML: '' }),
+        };
+        const win = {
+            RashomonNarrative: { isActive: () => true, getStoryCompleteness: () => ({ sharedRoles: ['narrator'], missingRoles: ['navigator', 'recorder', 'critic'] }) },
+            ConditionSystem: { isAsymmetric: () => asym },
+        };
+        const app = new Function('window', 'document', 'return {' + methodSrc('_renderToldTicks() {') + '};')(win, doc);
+        Object.assign(app, { _isPracticeRun: () => practice, _roleLabel: (r) => r, escapeHTML: (x) => x, currentScenario: null, currentLocationIndex: 0 });
+        app._renderToldTicks();
+        return inserted;
+    };
+    const shown = run({ practice: false, asym: true });
+    assert.ok(shown && /wt-tick is-told/.test(shown.innerHTML), 'a class station of the asymmetric arm shows the ticks');
+    assert.equal(run({ practice: true, asym: true }), null, 'the training scenario never does');
+    assert.equal(run({ practice: false, asym: false }), null, 'nor the symmetric arm');
 });
 
 // ── the AR view ─────────────────────────────────────────────────────────────

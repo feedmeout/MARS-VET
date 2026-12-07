@@ -372,7 +372,7 @@ test('decision gate: the Recorder is held to the discuss window before the offic
     const first = page.locator('#decision-options .decision-option').first();
     await expect(first).toHaveClass(/decision-option-hold/);
     await expect(first).toBeDisabled();
-    await expect(page.locator('#decision-gate-note')).toContainText(/Discuss with your team/i);
+    await expect(page.locator('#decision-gate-note')).toContainText(/Discuss first/i);
 
     // every teammate's suggestion arriving lifts the hold without waiting out
     // the clock (the other lift — timer end — is pinned by the fallback test)

@@ -291,24 +291,36 @@ test('Tab from outside is pulled back in', () => {
 // Semantics.
 // ---------------------------------------------------------------------------
 
-test('all five overlays are marked up as dialogs', () => {
+// Since 7 Dec 2026 four of the five open in the findings panel's place, in
+// the page (owner's test: a character's box sat over the clue card over the
+// scene). Those four are labelled regions, not modal dialogs; Decide stays a
+// sheet over the view and stays a dialog.
+const IN_PAGE = ['dialogue-container', 'ar-info-panel', 'vocab-panel', 'agents-panel'];
+
+test('Decide is a dialog; the four panels in the findings panel\'s place are labelled regions', () => {
     // The finding named all five, and the page had zero role="dialog".
     const w = makeWorld();
     w.api._start();
     for (const id of PANELS) {
         const node = w.byId.get(id);
-        assert.equal(node.getAttribute('role'), 'dialog', id);
+        assert.equal(node.getAttribute('role'), IN_PAGE.includes(id) ? 'region' : 'dialog', id);
         assert.equal(node.getAttribute('aria-labelledby'), TITLES[id], id + ' needs a name');
     }
 });
 
-test('aria-modal appears while open and goes away when closed', () => {
+test('aria-modal appears on Decide while open and goes away when closed; never on a panel in the page', () => {
     // A permanent aria-modal on a hidden node tells a screen reader the rest
-    // of the page is inert when it is not.
+    // of the page is inert when it is not; a panel in the page leaves the
+    // rest of the page as it is.
     const w = makeWorld();
+    const dec = w.byId.get('decision-container');
+    w.open('decision-container');
+    assert.equal(dec.getAttribute('aria-modal'), 'true');
+    w.close('decision-container');
+    assert.equal(dec.getAttribute('aria-modal'), null);
     const node = w.byId.get('agents-panel');
     w.open('agents-panel');
-    assert.equal(node.getAttribute('aria-modal'), 'true');
+    assert.equal(node.getAttribute('aria-modal'), null);
     w.close('agents-panel');
     assert.equal(node.getAttribute('aria-modal'), null);
 });

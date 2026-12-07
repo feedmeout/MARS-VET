@@ -213,7 +213,13 @@ test('the team block: the button keeps its id and handler; role and tick only in
     const demo = V.html.strip({ lang: 'en', tiles: tiles(true), button: null, demo: true });
     assert.match(demo, /<button type="button" class="bv3-tile-btn" aria-expanded="false" aria-controls="bv3-piece-navigator"/);
     assert.match(demo, /<div class="bv3-strip-piece" id="bv3-piece-navigator" hidden>/);
-    assert.equal((demo.match(/The call came|From the dispatch log|7:12/g) || []).length > 0, true);
+    // In the demo a told piece opens to one spoken line (owner's decision of
+    // 7 Dec 2026): the piece when it is short, else the role's key detail.
+    const said = V.saidLine(M.forRole(loc, 'navigator', 'en'));
+    assert.ok(said && said.split(/\s+/).length <= 40, 'one line: ' + said);
+    assert.match(demo, /<p class="bv3-said"[^>]*><span class="bv3-said-who">[^]*?Navigator<\/span><\/span><q class="bv3-said-line">/);
+    assert.ok(demo.includes(said.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')), 'the line itself');
+    assert.doesNotMatch(demo, /bv3-clue-box|bv3-key-h/, 'never the whole card');
     const done = V.html.strip({ lang: 'en', tiles: null, button: { ...button, done: true, label: '✓ Shared!' } });
     assert.match(done, /id="share-info-btn-0"[^>]* disabled>✓ Shared!<\/button>/);
     assert.doesNotMatch(done, /bv3-square/, 'no tiles where the class tracks none');

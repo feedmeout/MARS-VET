@@ -22,6 +22,11 @@
  * caption is off. On the iPhone the card now fits the panel as it is. A
  * phone held sideways shows the scene and the panel side by side: stacked,
  * the scene was a strip 24 px tall.
+ *
+ * The owner's test of 7 Dec 2026 (reading load): a character's box sat over
+ * a clue's card over the scene. Station Info, Characters, a character's line
+ * and Vocabulary now open one at a time in the findings panel's place, under
+ * the scene, and closing one brings the findings back.
  */
 import { test, expect } from '../fixtures.mjs';
 
@@ -188,6 +193,70 @@ test.describe('findings panel on an iPhone in Safari', () => {
         await more.click();
         await page.locator('#location-title').click();
         await expect(menu, 'a tap elsewhere').toBeHidden();
+    });
+    test('393 x 696: one layer at a time, in the findings panel\'s place: Station Info, Characters and a character\'s line never cover the scene, and closing one brings the findings back', async ({ page }) => {
+        await page.addInitScript(() => { try { sessionStorage.setItem('marsvet-demo-mode', '1'); } catch (e) {} });
+        await page.goto('/scene-viewer.html?scenario=tourism-01&location=0&role=narrator&lang=en');
+        await waitActive(page);
+        const box = (sel) => page.evaluate((s) => {
+            const el = document.querySelector(s);
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom, h: r.height };
+        }, sel);
+        const scene = await box('#scene-image-wrapper');
+        const panel = await box('#inspection-findings');
+        const findings = page.locator('#inspection-findings');
+        const inPanel = async (sel) => {
+            const b = await box(sel);
+            expect(b.h, sel + ' is open').toBeGreaterThan(80);
+            expect(b.top, sel + ' starts in the panel').toBeGreaterThanOrEqual(panel.top - 1);
+            expect(b.bottom, sel + ' ends in the panel').toBeLessThanOrEqual(panel.bottom + 1);
+            expect(b.top, sel + ' is under the scene').toBeGreaterThanOrEqual(scene.bottom - 1);
+        };
+        const more = page.locator('#more-btn');
+        const rows = page.locator('#more-menu button');
+
+        await more.click();
+        await rows.nth(0).click();
+        await expect(page.locator('#ar-info-panel')).toHaveClass(/active/);
+        await expect(findings).toHaveClass(/has-layer/);
+        await expect(page.locator('.fd-main')).toBeHidden();
+        await inPanel('#ar-info-panel');
+
+        // Characters replaces Station Info: one layer, the station's own
+        // characters, each a name and a job with no bio.
+        await more.click();
+        await rows.nth(1).click();
+        await expect(page.locator('#agents-panel')).toHaveClass(/active/);
+        await expect(page.locator('#ar-info-panel')).not.toHaveClass(/active/);
+        await inPanel('#agents-panel');
+        const cards = page.locator('#agents-list > *');
+        const expected = await page.evaluate(() => {
+            const all = [];
+            for (const k in window.SCENARIOS_DATA) for (const s of (window.SCENARIOS_DATA[k].scenarios || [])) if (s.id === 'tourism-01') all.push(s);
+            const s = all[0];
+            const here = s.locations[0].id;
+            return s.characters.filter((c) => !(Array.isArray(c.stations) && c.stations.length && c.stations.indexOf(here) === -1)).length;
+        });
+        await expect(cards).toHaveCount(expected);
+        expect(await page.locator('#agents-list p').count(), 'no bio on a card').toBe(0);
+
+        // A character says one line, in the same place.
+        await cards.first().click();
+        await expect(page.locator('#dialogue-container')).toHaveClass(/active/);
+        await expect(page.locator('#agents-panel')).not.toHaveClass(/active/);
+        await inPanel('#dialogue-container');
+        await expect.poll(async () => (await page.locator('#dialogue-text').innerText()).trim().split(/\s+/).length,
+            { message: 'the whole line, typed out', timeout: 8000 }).toBeGreaterThan(5);
+        await page.waitForTimeout(2500);
+        const said = (await page.locator('#dialogue-text').innerText()).trim();
+        expect(said.split(/\s+/).length, said).toBeLessThanOrEqual(15);
+
+        // Closing it brings the findings back.
+        await page.locator('#dialogue-container .dialogue-close').click();
+        await expect(findings).not.toHaveClass(/has-layer/);
+        await expect(page.locator('.fd-main')).toBeVisible();
     });
 });
 

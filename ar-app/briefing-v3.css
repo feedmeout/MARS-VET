@@ -582,6 +582,17 @@
     border-radius: 8px;
 }
 .bv3-strip-piece[hidden] { display: none; }
+/* A told teammate's line in the demo: who, then what they said, as speech. */
+.bv3-said { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.bv3-said-who {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--ink, #1E2936);
+}
+.bv3-said-line { font-size: 1rem; line-height: 1.45; color: #1F2A37; quotes: "\201C" "\201D"; }
 .bv3-strip-done {
     display: flex;
     align-items: center;
