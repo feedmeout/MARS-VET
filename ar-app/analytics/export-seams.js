@@ -549,6 +549,64 @@
             'writing time across the date as if the limit were the same; the Integrated Output phase is no longer ' +
             'timed.'
     }, {
+        id: 'GENERIC-JOBS-GONE',
+        metric: 'a role\'s job at a station (the role card\'s "Your job", the shared brief\'s "Everyone\'s job", the ' +
+            'printed kit\'s mat and role slips) and the reading it adds (station_content_delivered and the time on the ' +
+            'station page)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'From 8 December 2026 (owner\'s request) no role is given a job that repeats what its card already ' +
+            'says, and no station content was removed. At the twelve stations of tourism-01 to tourism-06 every role ' +
+            'had the same three general lines (the Navigator\'s began "Guide the team through the sharing sequence", ' +
+            'the Narrator\'s "Read your role\'s information carefully", the Recorder\'s "Document what each team ' +
+            'member shares", the Critic\'s "Listen carefully as your teammates share"). Those stations now give no ' +
+            'role a job: the role card and the shared brief have no job section there, and the kit prints each ' +
+            'role\'s quarter of the mat without steps. Seventeen role jobs elsewhere (week0-ministry-01, both ' +
+            'stations, all four roles; hvac-refrigeration-01, station 1, and hvac-refrigeration-x1, both stations, ' +
+            'the Navigator, the Narrator and the Critic) lost a last step that only told the student to tell the team ' +
+            '("Read your report piece aloud to the team", "Say your role\'s info out loud — the form needs it", "Talk ' +
+            'your role\'s info through with the team"), which the card\'s "Tell your team" and the brief\'s "Read ' +
+            'yours aloud when it is your turn" already say. Each keeps its first two steps, in English and Greek.',
+        fixCommittedUtc: '2026-12-08',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms the change reaches a device when it loads the bundle deployed after the merge; ' +
+            'every station_content_delivered row of the new pages carries reading "cut3" (seam SAID-ONCE has ' +
+            '"cut2"). In the paper arms the boundary is when the teacher printed the kit, not when the code shipped, ' +
+            'and paper leaves no timestamp (as for R14-PAPER-SYM-KIT).',
+        detection: 'station_content_delivered.data.reading === "cut3" in the AR arms. Not detectable from the data in ' +
+            'the paper arms: it must come from the teacher\'s printing record.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the lines went as repeats, not as errors. Compare reading time at a ' +
+            'station across the date with the reading field, and in the paper arms with the printing record.'
+    }, {
+        id: 'AR-VOCAB-GONE',
+        metric: 'where an AR student opens a station\'s words (vocabulary_interaction) and the time spent in the AR view',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 8 December 2026 (owner\'s request) the AR view has no Vocabulary panel: its More menu opens ' +
+            'Station Info and Characters. Before, a third row opened the station\'s word list with each word\'s ' +
+            'meaning, the same list the station page shows as its Words chips and the writing page as its word bank, ' +
+            'where a tap adds the word to the report. Both of those stay as they were.',
+        fixCommittedUtc: '2026-12-08',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so there ' +
+            'is no single cutoff. The AR view loads with the station pages of reading "cut3" (seam GENERIC-JOBS-GONE), ' +
+            'so a session whose station rows carry "cut3" had no Vocabulary panel, save for a device that kept an ' +
+            'older AR page open.',
+        detection: 'No event of its own. Before the date, a word opened from the panel that the app\'s dictionary ' +
+            'holds logged vocabulary_interaction from the AR view, without data.locationIndex (the AR page has no app ' +
+            'to name the station); after it, the AR view opens no words. Date the rows by the session\'s ' +
+            'station_content_delivered.data.reading ("cut3").',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the interface, not an error. Count vocabulary ' +
+            'lookups across the date by page; the station page and the writing page are unchanged.'
+    }, {
         id: 'LIVELY-WEEK0',
         metric: 'what an AR student sees at the training scenario\'s stations (ar_overlay_* and the time spent there)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],

@@ -487,20 +487,20 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Open the AR view and find all marked spots\n2. Watch the clock — 20 minutes per station\n3. Read your report piece aloud to the team",
-                  "el": "1. Ανοίξτε την προβολή AR και βρείτε όλα τα σημεία\n2. Προσέχετε το ρολόι — 20 λεπτά ανά σταθμό\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Open the AR view and find all marked spots\n2. Watch the clock — 20 minutes per station",
+                  "el": "1. Ανοίξτε την προβολή AR και βρείτε όλα τα σημεία\n2. Προσέχετε το ρολόι — 20 λεπτά ανά σταθμό"
                 },
                 "narrator": {
-                  "en": "1. Read the station text aloud to the team\n2. Describe what you see in the AR view\n3. Read your report piece aloud to the team",
-                  "el": "1. Διαβάστε το κείμενο του σταθμού δυνατά\n2. Περιγράψτε τι βλέπετε στην προβολή AR\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Read the station text aloud to the team\n2. Describe what you see in the AR view",
+                  "el": "1. Διαβάστε το κείμενο του σταθμού δυνατά\n2. Περιγράψτε τι βλέπετε στην προβολή AR"
                 },
                 "recorder": {
-                  "en": "1. Type the team's answers into the calibration slip\n2. Ask teammates to repeat anything unclear\n3. Read your report piece aloud to the team",
-                  "el": "1. Πληκτρολογήστε τις απαντήσεις της ομάδας στο δελτίο βαθμονόμησης\n2. Ζητήστε να επαναλάβουν ό,τι δεν είναι σαφές\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Type the team's answers into the calibration slip\n2. Ask teammates to repeat anything unclear",
+                  "el": "1. Πληκτρολογήστε τις απαντήσεις της ομάδας στο δελτίο βαθμονόμησης\n2. Ζητήστε να επαναλάβουν ό,τι δεν είναι σαφές"
                 },
                 "critic": {
-                  "en": "1. Check every field before the team moves on\n2. Challenge one answer — ask 'are we sure?'\n3. Read your report piece aloud to the team",
-                  "el": "1. Ελέγξτε κάθε πεδίο πριν προχωρήσει η ομάδα\n2. Αμφισβητήστε μία απάντηση — ρωτήστε «είμαστε σίγουροι;»\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Check every field before the team moves on\n2. Challenge one answer — ask 'are we sure?'",
+                  "el": "1. Ελέγξτε κάθε πεδίο πριν προχωρήσει η ομάδα\n2. Αμφισβητήστε μία απάντηση — ρωτήστε «είμαστε σίγουροι;»"
                 }
               },
               "roleExclusiveInfo": {
@@ -987,20 +987,20 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Find all marked spots at the counter\n2. Keep an eye on the session clock\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Βρείτε όλα τα σημεία στο γκισέ\n2. Προσέχετε το ρολόι της συνεδρίας\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Find all marked spots at the counter\n2. Keep an eye on the session clock",
+                  "el": "1. Βρείτε όλα τα σημεία στο γκισέ\n2. Προσέχετε το ρολόι της συνεδρίας"
                 },
                 "narrator": {
-                  "en": "1. Read Stavroula's instructions aloud\n2. Read the finished application aloud before submitting\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Διαβάστε δυνατά τις οδηγίες της Σταυρούλας\n2. Διαβάστε δυνατά την έτοιμη αίτηση πριν την υποβολή\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Read Stavroula's instructions aloud\n2. Read the finished application aloud before submitting",
+                  "el": "1. Διαβάστε δυνατά τις οδηγίες της Σταυρούλας\n2. Διαβάστε δυνατά την έτοιμη αίτηση πριν την υποβολή"
                 },
                 "recorder": {
-                  "en": "1. Type the application — one section at a time\n2. Ask each teammate for their section's information\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Πληκτρολογήστε την αίτηση — μία ενότητα τη φορά\n2. Ζητήστε από κάθε μέλος την πληροφορία της ενότητάς του\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Type the application — one section at a time\n2. Ask each teammate for their section's information",
+                  "el": "1. Πληκτρολογήστε την αίτηση — μία ενότητα τη φορά\n2. Ζητήστε από κάθε μέλος την πληροφορία της ενότητάς του"
                 },
                 "critic": {
-                  "en": "1. Check every section against your checklist\n2. Approve the form ONLY when complete\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Ελέγξτε κάθε ενότητα με τη λίστα σας\n2. Εγκρίνετε την αίτηση ΜΟΝΟ όταν είναι πλήρης\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Check every section against your checklist\n2. Approve the form ONLY when complete",
+                  "el": "1. Ελέγξτε κάθε ενότητα με τη λίστα σας\n2. Εγκρίνετε την αίτηση ΜΟΝΟ όταν είναι πλήρης"
                 }
               },
               "roleExclusiveInfo": {
@@ -1905,20 +1905,20 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Guide team through checklist\n2. Monitor time\n3. Talk your role's info through with the team",
-                  "el": "1. Καθοδηγήστε την ομάδα στη λίστα ελέγχου\n2. Παρακολουθήστε τον χρόνο\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Guide team through checklist\n2. Monitor time",
+                  "el": "1. Καθοδηγήστε την ομάδα στη λίστα ελέγχου\n2. Παρακολουθήστε τον χρόνο"
                 },
                 "narrator": {
-                  "en": "1. Read scenario aloud\n2. Describe what you observe\n3. Talk your role's info through with the team",
-                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Περιγράψτε τι παρατηρείτε\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Read scenario aloud\n2. Describe what you observe",
+                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Περιγράψτε τι παρατηρείτε"
                 },
                 "recorder": {
                   "en": "1. Fill in the template\n2. Ask team to clarify values\n3. Double-check before submitting",
                   "el": "1. Συμπληρώστε το πρότυπο\n2. Ζητήστε από την ομάδα διευκρινίσεις για τις τιμές\n3. Ελέγξτε ξανά πριν από την υποβολή"
                 },
                 "critic": {
-                  "en": "1. Check all fields are complete\n2. Verify logic and accuracy\n3. Talk your role's info through with the team",
-                  "el": "1. Ελέγξτε ότι όλα τα πεδία είναι συμπληρωμένα\n2. Επαληθεύστε τη λογική και την ακρίβεια\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Check all fields are complete\n2. Verify logic and accuracy",
+                  "el": "1. Ελέγξτε ότι όλα τα πεδία είναι συμπληρωμένα\n2. Επαληθεύστε τη λογική και την ακρίβεια"
                 }
               },
               "roleExclusiveInfo": {
@@ -10323,20 +10323,20 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Lead the inspection along the run, from the test gauge to wall sleeve W2\n2. Keep the team to 15 minutes\n3. Talk your role's info through with the team",
-                  "el": "1. Καθοδηγήστε την επιθεώρηση κατά μήκος του δικτύου, από το μανόμετρο της δοκιμής ως το χιτώνιο W2\n2. Φροντίστε η ομάδα να μην ξεπεράσει τα 15 λεπτά\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Lead the inspection along the run, from the test gauge to wall sleeve W2\n2. Keep the team to 15 minutes",
+                  "el": "1. Καθοδηγήστε την επιθεώρηση κατά μήκος του δικτύου, από το μανόμετρο της δοκιμής ως το χιτώνιο W2\n2. Φροντίστε η ομάδα να μην ξεπεράσει τα 15 λεπτά"
                 },
                 "narrator": {
-                  "en": "1. Read the scenario aloud\n2. Describe what each joint and support looks like\n3. Talk your role's info through with the team",
-                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Περιγράψτε πώς φαίνεται κάθε συγκόλληση και κάθε στήριγμα\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Read the scenario aloud\n2. Describe what each joint and support looks like",
+                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Περιγράψτε πώς φαίνεται κάθε συγκόλληση και κάθε στήριγμα"
                 },
                 "recorder": {
                   "en": "1. Fill in the test record\n2. Ask the team for every reading with its time and unit\n3. Double-check before submitting",
                   "el": "1. Συμπληρώστε το δελτίο δοκιμής\n2. Ζητήστε από την ομάδα κάθε ένδειξη με την ώρα και τη μονάδα της\n3. Ελέγξτε ξανά πριν την υποβολή"
                 },
                 "critic": {
-                  "en": "1. Check every field of the record is complete\n2. Check the result matches the readings\n3. Talk your role's info through with the team",
-                  "el": "1. Ελέγξτε ότι κάθε πεδίο του δελτίου είναι συμπληρωμένο\n2. Ελέγξτε ότι το αποτέλεσμα συμφωνεί με τις ενδείξεις\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Check every field of the record is complete\n2. Check the result matches the readings",
+                  "el": "1. Ελέγξτε ότι κάθε πεδίο του δελτίου είναι συμπληρωμένο\n2. Ελέγξτε ότι το αποτέλεσμα συμφωνεί με τις ενδείξεις"
                 }
               },
               "roleExclusiveInfo": {
@@ -11037,20 +11037,20 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Lead the checks in order: vacuum, valves, cylinder, mounting, sheet\n2. Keep the team to 15 minutes\n3. Talk your role's info through with the team",
-                  "el": "1. Καθοδηγήστε τους ελέγχους με τη σειρά: κενό, βάνες, φιάλη, στήριξη, φύλλο\n2. Φροντίστε η ομάδα να μην ξεπεράσει τα 15 λεπτά\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Lead the checks in order: vacuum, valves, cylinder, mounting, sheet\n2. Keep the team to 15 minutes",
+                  "el": "1. Καθοδηγήστε τους ελέγχους με τη σειρά: κενό, βάνες, φιάλη, στήριξη, φύλλο\n2. Φροντίστε η ομάδα να μην ξεπεράσει τα 15 λεπτά"
                 },
                 "narrator": {
-                  "en": "1. Read the scenario aloud\n2. Explain each finding in words the client understands\n3. Talk your role's info through with the team",
-                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Εξηγήστε κάθε εύρημα με λόγια που καταλαβαίνει ο πελάτης\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Read the scenario aloud\n2. Explain each finding in words the client understands",
+                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Εξηγήστε κάθε εύρημα με λόγια που καταλαβαίνει ο πελάτης"
                 },
                 "recorder": {
                   "en": "1. Write the message to the client\n2. Check every number with the team: microns, kg, times\n3. Read the message back before submitting",
                   "el": "1. Γράψτε το μήνυμα προς τον πελάτη\n2. Ελέγξτε κάθε αριθμό με την ομάδα: microns, kg, ώρες\n3. Διαβάστε ξανά το μήνυμα πριν την υποβολή"
                 },
                 "critic": {
-                  "en": "1. Check the plan is realistic for the Thursday delivery\n2. Check the tone is clear and polite\n3. Talk your role's info through with the team",
-                  "el": "1. Ελέγξτε ότι το σχέδιο είναι ρεαλιστικό για την παράδοση της Πέμπτης\n2. Ελέγξτε ότι ο τόνος είναι σαφής και ευγενικός\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Check the plan is realistic for the Thursday delivery\n2. Check the tone is clear and polite",
+                  "el": "1. Ελέγξτε ότι το σχέδιο είναι ρεαλιστικό για την παράδοση της Πέμπτης\n2. Ελέγξτε ότι ο τόνος είναι σαφής και ευγενικός"
                 }
               },
               "roleExclusiveInfo": {

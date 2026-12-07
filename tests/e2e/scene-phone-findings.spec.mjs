@@ -24,9 +24,11 @@
  * the scene was a strip 24 px tall.
  *
  * The owner's test of 7 Dec 2026 (reading load): a character's box sat over
- * a clue's card over the scene. Station Info, Characters, a character's line
- * and Vocabulary now open one at a time in the findings panel's place, under
- * the scene, and closing one brings the findings back.
+ * a clue's card over the scene. Station Info, Characters and a character's
+ * line now open one at a time in the findings panel's place, under the
+ * scene, and closing one brings the findings back. (Vocabulary did too until
+ * 8 Dec 2026, when it went from the AR view: the station page's Words list
+ * and the writing page's word bank carry the same words.)
  */
 import { test, expect } from '../fixtures.mjs';
 
@@ -150,7 +152,7 @@ test.describe('findings panel on an iPhone in Safari', () => {
         expect(fit.scrolled, 'and needs no scroll').toBe(0);
     });
 
-    test('393 x 696: More opens Station Info, Characters and Vocabulary over the bar; a row opens its panel; Escape or a tap elsewhere closes it', async ({ page }) => {
+    test('393 x 696: More opens Station Info and Characters over the bar; a row opens its panel; Escape or a tap elsewhere closes it', async ({ page }) => {
         await page.addInitScript(() => { try { sessionStorage.setItem('marsvet-demo-mode', '1'); } catch (e) {} });
         await page.goto('/scene-viewer.html?scenario=tourism-x1&location=0&role=narrator&lang=en');
         await waitActive(page);
@@ -160,7 +162,7 @@ test.describe('findings panel on an iPhone in Safari', () => {
         await more.click();
         await expect(more).toHaveAttribute('aria-expanded', 'true');
         const rows = menu.locator('button');
-        await expect(rows).toHaveText(['Station Info', 'Characters', 'Vocabulary']);
+        await expect(rows).toHaveText(['Station Info', 'Characters']);
         await expect(rows.first()).toBeFocused();
         const at = await page.evaluate(() => {
             const m = document.getElementById('more-menu').getBoundingClientRect();
@@ -173,11 +175,11 @@ test.describe('findings panel on an iPhone in Safari', () => {
         expect(at.right).toBeLessThanOrEqual(393);
         for (const h of at.rows) expect(h, '44 px to a finger').toBeGreaterThanOrEqual(44);
 
-        await rows.nth(2).click();
+        await rows.nth(1).click();
         await expect(menu).toBeHidden();
-        await expect(page.locator('#vocab-panel')).toHaveClass(/active/);
+        await expect(page.locator('#agents-panel')).toHaveClass(/active/);
         await page.keyboard.press('Escape');
-        await expect(page.locator('#vocab-panel')).not.toHaveClass(/active/);
+        await expect(page.locator('#agents-panel')).not.toHaveClass(/active/);
         await expect(more, 'focus back on More').toBeFocused();
 
         await more.click();

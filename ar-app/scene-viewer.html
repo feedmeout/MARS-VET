@@ -591,9 +591,11 @@
 
         /* ── Bottom controls (footer row of body flex) ──
            Three buttons (owner's decision of 7 Dec 2026): More, which opens
-           the station's information, its characters and its vocabulary;
-           the camera, where the station can use it (it was in the findings
-           panel's header); Decide, the one filled button. Scenario went:
+           the station's information and its characters (its vocabulary
+           went on 8 Dec 2026: the station page's Words list and the
+           writing page's word bank carry the same words); the camera,
+           where the station can use it (it was in the findings panel's
+           header); Decide, the one filled button. Scenario went:
            ← Back leads to the station page, and on from there. Each button
            is 44 px tall, its word under its icon, so the Greek words fit
            three to a row from 360 px. */
@@ -722,7 +724,7 @@
             opacity: 1;
         }
 
-        /* ── Info / Vocab / Agents panels ── */
+        /* ── Info / Agents panels ── */
         .ar-info-panel {
             position: fixed;
             top: 130px;
@@ -754,7 +756,7 @@
         .info-panel-header {
             display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
         }
-        /* The close of a light panel (Station info, Vocabulary, Characters):
+        /* The close of a light panel (Station info, Characters):
            dark on light. It was the dialogue's white × on the panels' white,
            so it could not be seen (7 Dec 2026), and More's rows are now the
            way into these panels. */
@@ -945,7 +947,7 @@
             .control-btn { flex-direction: row; gap: 6px; padding: 3px 9px; }
             .control-btn .icon { font-size: 1.05rem; }
 
-            .ar-info-panel, #vocab-panel, #agents-panel {
+            .ar-info-panel, #agents-panel {
                 top: max(8px, env(safe-area-inset-top));
                 max-height: 86vh;
             }
@@ -991,7 +993,7 @@
             padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
         }
         /* One layer at a time (owner's test of 7 Dec 2026). Station Info, a
-           character's line, Vocabulary and Characters sit inside the findings
+           character's line and Characters sit inside the findings
            panel and open in its place: the findings and the report button
            step aside while one is open (.has-layer, MarsArDialogs), so a
            panel never covers the scene or a clue's card. */
@@ -1372,7 +1374,7 @@
         </div>
         <!-- One layer at a time (owner's test of 7 Dec 2026: a character's
              box sat over the clue card over the scene). Station Info, a
-             character's line, Vocabulary and Characters open HERE, in the
+             character's line and Characters open HERE, in the
              findings panel's place: while one is open the findings and the
              report button step aside (.has-layer, set by MarsArDialogs),
              and closing it brings them back. Nothing floats over the scene
@@ -1401,18 +1403,6 @@
                 <div class="dialogue-text" id="dialogue-text"></div>
             </div>
             <div class="dialogue-options" id="dialogue-options"></div>
-        </div>
-
-        <!-- Vocabulary Panel -->
-        <div id="vocab-panel" class="ar-info-panel" style="display: none;">
-            <div class="info-panel-header">
-                <span class="info-panel-icon"><span class="micon micon-book-open-text" aria-hidden="true"></span></span>
-                <span class="info-panel-title" id="vocab-panel-title">Key Vocabulary</span>
-                <button class="dialogue-close" onclick="toggleVocabPanel()" aria-label="Close" style="margin-left: auto;">×</button>
-            </div>
-            <div class="info-panel-content" id="vocab-panel-content">
-                <div id="vocab-terms-list"></div>
-            </div>
         </div>
 
         <!-- Characters Panel -->
@@ -1480,7 +1470,6 @@
         <div class="more-menu" id="more-menu" role="group" aria-labelledby="lbl-more" hidden>
             <button type="button" onclick="openFromMore('info')"><span class="micon micon-info" aria-hidden="true"></span><span id="lbl-info">Station Info</span></button>
             <button type="button" onclick="openFromMore('characters')"><span class="micon micon-users" aria-hidden="true"></span><span id="lbl-characters">Characters</span></button>
-            <button type="button" onclick="openFromMore('vocab')"><span class="micon micon-book-open-text" aria-hidden="true"></span><span id="lbl-vocab">Vocabulary</span></button>
         </div>
     </div>
 
@@ -1608,8 +1597,10 @@
 
         // ── Bring the vocabulary dictionary up on the AR surface ──
         //
-        // The scene viewer loads vocab.js and vocab-popup.js and has a whole Key
-        // Vocabulary panel, but nothing ever called MarsVocab.init(). Only
+        // The scene viewer loads vocab.js and vocab-popup.js, but nothing ever
+        // called MarsVocab.init() (it had a Key Vocabulary panel of its own
+        // then; that went on 8 Dec 2026, a third copy of the station page's
+        // Words list and the writing page's word bank). Only
         // app.js does (_loadVocabSpec), and app.js is not loaded here — the
         // scene viewer is a separate page.
         //
@@ -1680,15 +1671,13 @@
                 a11yZoomReset: 'Reset zoom',
                 back: 'Back',
                 talk: 'Talk',
-                // The bar's More and the three rows of its menu.
+                // The bar's More and the two rows of its menu.
                 more: 'More',
                 characters: 'Characters',
                 info: 'Station Info',
-                vocab: 'Vocabulary',
                 decide: 'Decide',
                 done: 'Done',
                 locationInfo: 'Station Info',
-                keyVocabulary: 'Key Vocabulary',
                 charactersPanel: 'Characters',
                 decisionPoint: 'Decision Point',
                 continue: 'Continue',
@@ -1741,11 +1730,9 @@
                 more: 'Περισσότερα',
                 characters: 'Χαρακτήρες',
                 info: 'Πληροφορίες σταθμού',
-                vocab: 'Λεξιλόγιο',
                 decide: 'Απόφαση',
                 done: 'Ολοκληρώθηκε',
                 locationInfo: 'Πληροφορίες σταθμού',
-                keyVocabulary: 'Βασικό λεξιλόγιο',
                 charactersPanel: 'Χαρακτήρες',
                 decisionPoint: 'Σημείο απόφασης',
                 continue: 'Συνέχεια',
@@ -1898,9 +1885,7 @@
             set('lbl-more', t('more'));
             set('lbl-characters', t('characters'));
             set('lbl-info', t('info'));
-            set('lbl-vocab', t('vocab'));
             set('info-panel-title', t('locationInfo'));
-            set('vocab-panel-title', t('keyVocabulary'));
             set('agents-panel-title', t('charactersPanel'));
             set('decision-title', t('decisionPoint'));
             set('decision-continue-btn', t('continue'));
@@ -2307,8 +2292,8 @@
                     // that hotspot's reading / observed / expected / judgment
                     // (from the scene config — never the diagnosis).
                     // A ring tap with a panel open in the findings panel's
-                    // place (Station Info, Characters, a character's line,
-                    // Vocabulary) closes it first, so the clue's card shows.
+                    // place (Station Info, Characters, a character's line)
+                    // closes it first, so the clue's card shows.
                     onInspect: function (info) { if (window.closeLayers) window.closeLayers(); Findings.focus(info); },
                     onReport: goToReport
                 });
@@ -3533,7 +3518,7 @@
         // others. Previously each opener closed only an ad-hoc subset — Info,
         // Vocab and Characters closed each other, but nothing closed Talk
         // (dialogue) or Decide (Decision Point) — so those two could stack on
-        // top of an already-open panel. closeAllPanels() closes all five;
+        // top of an already-open panel. closeAllPanels() closes all four;
         // pass the id of the panel you are about to open so it is left alone.
         function closeAllPanels(exceptId) {
             setMoreMenu(false);
@@ -3550,10 +3535,6 @@
                 var inf = document.getElementById('ar-info-panel');
                 if (inf) inf.classList.remove('active');
             }
-            if (exceptId !== 'vocab-panel') {
-                var voc = document.getElementById('vocab-panel');
-                if (voc) { voc.style.display = 'none'; voc.classList.remove('active'); }
-            }
             if (exceptId !== 'decision-container') {
                 if (window.decisionSystem) { try { window.decisionSystem.hide(); } catch (e) {} }
                 var dec = document.getElementById('decision-container');
@@ -3568,19 +3549,19 @@
             if (window.dialogueSystem) { try { window.dialogueSystem.hide(); } catch (e) {} }
             var dlg = document.getElementById('dialogue-container');
             if (dlg) dlg.classList.remove('active');
-            ['agents-panel', 'vocab-panel'].forEach(function (id) {
-                var n = document.getElementById(id);
-                if (n) { n.style.display = 'none'; n.classList.remove('active'); }
-            });
+            var ag = document.getElementById('agents-panel');
+            if (ag) { ag.style.display = 'none'; ag.classList.remove('active'); }
             var inf = document.getElementById('ar-info-panel');
             if (inf) inf.classList.remove('active');
         }
         window.closeLayers = closeLayers;
 
-        // ── More: the station's information, its characters, its vocabulary ──
-        // One button in the bar opens the three (owner's decision of
-        // 7 Dec 2026; they were three buttons of their own). A row opens its
-        // panel as its button did, and the menu closes; a tap anywhere else,
+        // ── More: the station's information and its characters ──
+        // One button in the bar opens both (owner's decision of
+        // 7 Dec 2026; they were buttons of their own). Its third row,
+        // Vocabulary, went on 8 Dec 2026: the station page's Words list and
+        // the writing page's word bank already carry the station's words.
+        // A row opens its panel as its button did, and the menu closes; a tap anywhere else,
         // Escape, or another panel opening closes it too. Focus goes to the
         // first row, and back to More when the menu closes with it inside,
         // so a panel opened from a row hands focus back to More on closing.
@@ -3610,7 +3591,6 @@
             setMoreMenu(false);
             if (which === 'info') window.toggleInfoPanel();
             else if (which === 'characters') window.toggleAgentsPanel();
-            else if (which === 'vocab') window.toggleVocabPanel();
         };
         (function wireMoreMenu() {
             // Capture: an overlay ring stops its click from bubbling, and a
@@ -3731,10 +3711,11 @@
                 }
             }
 
-            // No line pointing to Vocabulary: it is the row under Station
-            // Info in the same More menu (owner's test of 7 Dec 2026). No
-            // station name either: the header over the scene says it
-            // (second round of the same test: one place for each thing).
+            // No line pointing to Vocabulary: the station page's Words list
+            // and the writing page's word bank carry the station's words
+            // (owner's tests of 7 and 8 Dec 2026). No station name either:
+            // the header over the scene says it (second round of the test of
+            // 7 Dec 2026: one place for each thing).
             contentEl.innerHTML =
                 (intro ? '<div style="font-size: 0.9em; color: #3E4A57; margin-bottom: 12px; line-height: 1.5;">' + esc(intro).replace(/\n/g, '<br>') + '</div>' : '') +
                 arHtml;
@@ -4006,7 +3987,6 @@
                 .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
-        // Vocab — it just wasn't named.
         function populateAgentsPanel() {
             var panel = document.getElementById('agents-panel');
             if (!panel) return;
@@ -4059,9 +4039,8 @@
                                 '<span class="micon micon-message-circle" aria-hidden="true" style="flex-shrink: 0; font-size: 1.2em; color: ' + color + ';"></span>' +
                             '</div>';
                         // The keyboard-affordance idiom, applied to the cards it skipped.
-                        // "a plain div with onclick is invisible to the
-                        // keyboard" (the vocabulary chips below say so in as
-                        // many words): the cards carry a "Tap to talk" caption and
+                        // A plain div with onclick is invisible to the
+                        // keyboard: the cards carry a "Tap to talk" caption and
                         // nothing else, so a keyboard or screen-reader student
                         // could not talk to any character in the scene.
                         var openCharacter = function() {
@@ -4103,90 +4082,6 @@
                     });
                 }
             }
-        }
-
-        // ── Vocabulary panel ──
-        window.toggleVocabPanel = function() {
-            var panel = document.getElementById('vocab-panel');
-
-            var isOpen = !!panel.style.display && panel.style.display !== 'none';
-
-            // Only one action-bar panel open at a time.
-            closeAllPanels();
-
-            if (!isOpen) {
-                panel.style.display = 'block';
-                panel.classList.add('active');
-                populateVocabPanel();
-            }
-        };
-
-        function populateVocabPanel() {
-            var termsList = document.getElementById('vocab-terms-list');
-            if (!termsList) return;
-
-            // Show the location's vocabulary dictionary — term + definition,
-            // localised — rather than the bare hotspot link labels (which carried
-            // no definitions and never localised). The dictionary lives at
-            // content.vocabulary[] for most scenarios and at location.vocabulary[]
-            // for the Template 5-6 HVAC scenarios (which store the Greek in a
-            // separate greekTranslation key).
-            var loc = locations[currentLocation];
-            var scenarioLoc = currentScenario && currentScenario.locations[currentLocation];
-            var vocab = (scenarioLoc && scenarioLoc.content && scenarioLoc.content.vocabulary)
-                || (scenarioLoc && scenarioLoc.vocabulary)
-                || (loc && loc.content && loc.content.vocabulary) || [];
-
-            function defOf(entry) {
-                var d = entry.definition;
-                if (d && typeof d === 'object') return d[currentLang] || d.en || '';
-                if (currentLang === 'el' && entry.greekTranslation) return entry.greekTranslation;
-                return d || '';
-            }
-
-            termsList.innerHTML = '';
-            if (!vocab.length) {
-                var empty = document.createElement('div');
-                empty.style.cssText = 'color: #3E4A57; padding: 10px; text-align: center;';
-                empty.textContent = (currentLang === 'el')
-                    ? 'Δεν υπάρχει λεξιλόγιο για αυτή τη θέση.'
-                    : 'No vocabulary for the current location.';
-                termsList.appendChild(empty);
-                return;
-            }
-
-            vocab.forEach(function(entry) {
-                var term = entry.term || '';
-                var def = defOf(entry);
-                var chip = document.createElement('div');
-                chip.style.cssText = 'background: white; border-left: 3px solid #11657D; padding: 10px 12px; margin-bottom: 10px; border-radius: 0 8px 8px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1);' + (def ? ' cursor: pointer;' : '');
-                var t = document.createElement('div');
-                t.style.cssText = 'font-weight: 600; color: #121A24;';
-                t.textContent = term;
-                chip.appendChild(t);
-                if (def) {
-                    var d = document.createElement('div');
-                    d.style.cssText = 'font-size: 0.85em; color: #3E4A57; margin-top: 4px; line-height: 1.45;';
-                    d.textContent = def;
-                    chip.appendChild(d);
-                    if (window.VocabPopup) {
-                        // A plain div with onclick is invisible to the
-                        // keyboard, so the Speak / mark-known popup was
-                        // mouse-only. Same idiom as the inline .vocab-word:
-                        // tabbable, announced as a button, Enter/Space opens.
-                        var open = function() { window.VocabPopup.show(term, def); };
-                        chip.setAttribute('role', 'button');
-                        chip.setAttribute('tabindex', '0');
-                        chip.onclick = open;
-                        chip.onkeydown = function(ev) {
-                            if (ev.key !== 'Enter' && ev.key !== ' ') return;
-                            ev.preventDefault();
-                            open();
-                        };
-                    }
-                }
-                termsList.appendChild(chip);
-            });
         }
 
         // ── Decision Point ──
@@ -4324,7 +4219,6 @@
                 return n && n.classList.contains('active') && n.style.display !== 'none';
             };
             if (open('ar-info-panel')) populateInfoPanel();
-            if (open('vocab-panel')) populateVocabPanel();
             if (open('agents-panel')) populateAgentsPanel();
         }
 
@@ -5022,9 +4916,10 @@
     })();
 
     /* ====================================================================
-       Dialog semantics for the five AR overlays.
+       Dialog semantics for the four AR overlays (five until the Vocabulary
+       panel went on 8 Dec 2026).
 
-       Decide, Talk, Info, Vocabulary and Characters all open as centred
+       Decide, Talk, Info and Characters all open as centred
        fixed overlays over the camera view, and none of them behaved like a
        dialog: a grep of scene-viewer.html for `role="dialog"`, `aria-modal`,
        `.focus()`, `keydown` and `Escape` returned ZERO matches.
@@ -5038,9 +4933,9 @@
        scene.
 
        Why an observer rather than editing the five open paths: they do not
-       share one. Info/Vocab/Characters toggle from scene-viewer.html, Talk goes
+       share one. Info/Characters toggle from scene-viewer.html, Talk goes
        through dialogueSystem.hide(), and the decision modal is opened by
-       decision-system.js adding `.active`. All five DO agree on how "open"
+       decision-system.js adding `.active`. All four DO agree on how "open"
        looks, so watching that is the one hook that covers the decision
        modal without reaching into another module.
 
@@ -5072,8 +4967,6 @@
               close: function () { if (window.closeDialogue) window.closeDialogue(); } },
             { id: 'ar-info-panel', labelledBy: 'info-panel-title', inPage: true,
               close: function () { if (window.toggleInfoPanel) window.toggleInfoPanel(); } },
-            { id: 'vocab-panel', labelledBy: 'vocab-panel-title', inPage: true,
-              close: function () { if (window.toggleVocabPanel) window.toggleVocabPanel(); } },
             { id: 'agents-panel', labelledBy: 'agents-panel-title', inPage: true,
               close: function () { if (window.toggleAgentsPanel) window.toggleAgentsPanel(); } }
         ];
@@ -5092,8 +4985,8 @@
         function el(id) { return document.getElementById(id); }
 
         /**
-         * All five agree on the signal: `.active` plus not display:none. Vocab and
-         * Characters also toggle inline display, which is why both halves
+         * All four agree on the signal: `.active` plus not display:none.
+         * Characters also toggles inline display, which is why both halves
          * are needed.
          */
         function isOpen(node) {

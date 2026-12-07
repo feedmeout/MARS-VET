@@ -215,8 +215,12 @@ test('every seam is published, including the two that were stranded', () => {
     // same day. What the pages said twice is said once, Decide is a page of
     // its own with no countdown, and the report has no clock;
     // station_content_delivered's reading "cut2" dates all three.
+    // GENERIC-JOBS-GONE, AR-VOCAB-GONE: the third round (8 December 2026).
+    // No role's job repeats its card (every arm, the printed kit too), and
+    // the AR view has no Vocabulary panel; reading "cut3" dates both in the
+    // AR arms.
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
-        '33b-paper-id-namespace,AR-VIEW-TIDY,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DECIDE-PAGE,DEPTH-ALL,DEPTH-WEEK0,INTERDEP-SHARE-BUTTON,LIVELY-ALL,LIVELY-WEEK0,O-07,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-SEAT,REPORT-UNTIMED,SAID-ONCE');
+        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DECIDE-PAGE,DEPTH-ALL,DEPTH-WEEK0,GENERIC-JOBS-GONE,INTERDEP-SHARE-BUTTON,LIVELY-ALL,LIVELY-WEEK0,O-07,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-SEAT,REPORT-UNTIMED,SAID-ONCE');
 });
 
 test('a REAL load publishes the live O-07 constants, not "unknown"', () => {

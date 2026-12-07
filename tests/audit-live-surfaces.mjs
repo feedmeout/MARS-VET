@@ -135,15 +135,15 @@ for (const sc of SCENES) {
         add(sc, 'Talk', `greeting contains ${sc.domain === 'hvac' ? 'tourism' : 'HVAC'}-domain term(s) [${foreign.join(', ')}]`);
     } catch (e) { add(sc, 'Talk', 'threw: ' + e.message); }
 
-    // ── VOCAB panel ──────────────────────────────────────────────────────
+    // ── No word list in the AR view ──────────────────────────────────────
+    // The Vocabulary panel and its More row went on 8 Dec 2026 (owner's
+    // request): the station page's Words list and the writing page's word
+    // bank carry the same words, so a third copy here is a regression.
     try {
-      const vocabCount = await page.evaluate(() => {
-        if (typeof window.toggleVocabPanel !== 'function') return -1;
-        window.toggleVocabPanel();
-        const list = document.getElementById('vocab-terms-list');
-        return list ? list.children.length : 0;
-      });
-      if (vocabCount === 0) add(sc, 'Vocab', 'vocabulary panel rendered no terms');
+      const left = await page.evaluate(() =>
+        document.querySelectorAll('#vocab-panel, #vocab-terms-list, #lbl-vocab').length
+        + (typeof window.toggleVocabPanel === 'function' ? 1 : 0));
+      if (left) add(sc, 'Vocab', 'the AR view still has a Vocabulary panel or More row');
     } catch (e) { add(sc, 'Vocab', 'threw: ' + e.message); }
 
   } catch (e) {
@@ -236,7 +236,7 @@ for (const sc of SCENES.filter((s) => s.location === 0)) {
 await browser.close();
 
 // ── Report ───────────────────────────────────────────────────────────────
-console.log(`\nLive-surface audit — ${checked} scenario×location surfaces exercised (Decide / Talk / Vocab)`
+console.log(`\nLive-surface audit — ${checked} scenario×location surfaces exercised (Decide / Talk / no Vocab)`
   + `, ${scenarioChecks} scenarios checked for role-blind Info panel + cross-track bleed after a decision.`);
 if (findings.length === 0) {
   console.log('CLEAN — every control rendered non-empty, scenario-authored, single-domain content.');

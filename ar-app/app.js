@@ -9656,11 +9656,13 @@ class MARSVETApp {
                         this.currentRole,
                         // The station page drawn (seam BRIEF-V3): rows
                         // without it were shown the earlier page. `reading`
-                        // (seams READING-LOAD and SAID-ONCE): 'cut1' was the
-                        // reading-load cut of 7 Dec 2026; 'cut2' the second
-                        // round the same day (things said once, the Decide
-                        // page, the untimed report), which keeps all of cut1.
-                        { brief: 'v3', reading: 'cut2' }
+                        // (seams READING-LOAD, SAID-ONCE, GENERIC-JOBS-GONE):
+                        // 'cut1' was the reading-load cut of 7 Dec 2026; 'cut2'
+                        // the second round the same day (things said once, the
+                        // Decide page, the untimed report); 'cut3' the third,
+                        // of 8 Dec 2026 (no general job lines, no Vocabulary in
+                        // the AR view). Each keeps the cuts before it.
+                        { brief: 'v3', reading: 'cut3' }
                     );
                 }
             }
@@ -9681,7 +9683,7 @@ class MARSVETApp {
                         // label in analytics/la-module.js.
                         condition || 'not_assigned',
                         this.currentRole,
-                        { brief: 'v3', reading: 'cut2' }
+                        { brief: 'v3', reading: 'cut3' }
                     );
                 }
             }
