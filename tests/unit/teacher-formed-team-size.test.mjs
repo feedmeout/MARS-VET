@@ -1,6 +1,6 @@
 /**
  * A team the teacher formed no longer asks its first student for a team size
- * (review/REPORT.md, decision 12, every class).
+ * (the demo review, decision 12, every class).
  *
  * What was wrong: "Form teams of 4" in the hub's Teams tab made new teams with
  * no size (maxSize null, captainId null). The first student of each one to
@@ -8,7 +8,7 @@
  * Students, 4 Students (Standard)), although the teacher had just chosen it,
  * and a teenager tapping the first option set the team's size for the study.
  *
- * How it was seen: the review of the demo fix (review/REPORT.md, decision 12)
+ * How it was seen: the review of the demo fix (the demo review, decision 12)
  * and the code: hub.html formTeams called TeamManager.createMultipleTeams
  * without the sizes it had just worked out, and app.js offers the size
  * question to the first member of any team whose `captainId` is empty (the

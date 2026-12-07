@@ -2612,7 +2612,7 @@ service cloud.firestore {
     // and stays refused for everyone. Access is granted when ANY matching
     // rule allows it, so a wildcard added later could still open the archive;
     // tests/firestore-rules/research-archive-access.test.mjs fails if one
-    // does. docs/RESEARCH_ARCHIVE.md.
+    // does.
     match /researchArchive/{document=**} {
       allow read: if isDesignatedAdmin();
       allow write: if false;

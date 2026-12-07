@@ -130,7 +130,7 @@ test('a key for another project is refused under the sandbox id', () => {
 
 test('credentials are never written inside the repository', () => {
     assert.equal(lib.isInsideRepo(resolve(repo, 'px-accounts.csv')), true);
-    assert.equal(lib.isInsideRepo(resolve(repo, 'docs/px/new-dir/px.csv')), true);
+    assert.equal(lib.isInsideRepo(resolve(repo, 'docs/new-dir/px.csv')), true);
     assert.equal(lib.isInsideRepo(join(tmpdir(), 'px-accounts.csv')), false);
     const target = { mode: 'sandbox' };
     assert.throws(() => lib.resolveCredentialsPath(target, resolve(repo, 'px.csv')), /inside the repository/);

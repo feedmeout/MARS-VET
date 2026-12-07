@@ -1,7 +1,7 @@
 /**
  * The six PX usability tasks, played in a real browser against the local
  * emulators the way a participant does them, in both task orders that
- * docs/px/PX_TASK_MAP.md describes, then the optional seventh:
+ * the PX task map describes, then the optional seventh:
  *
  *   PX01, the recommended order: T1, T2, T4, T3, T5, T6.
  *   PX02, the brief's order: T1, T2, T3, then T4 after the moderator's
@@ -17,14 +17,14 @@
  * the moderator's `px-sim cue` itself. T5 also opens a student device of the
  * class, which picks the 20-second window up from the stored class record.
  *
- * Before the tasks comes the orientation (docs/px/PX_RUNBOOK.md,
+ * Before the tasks comes the orientation (the PX runbook,
  * "Orientation (before the tasks)"): a learner station of the Tourism
  * scenario in Greek, reached as a guest in a fresh browser with nothing
  * written, and, on PX01, the completed station every Demo session holds,
  * opened from the Demo class's Grading tab before T1.
  *
  * After each task a screenshot goes to PX_SCREENSHOT_DIR (default
- * docs/px/screens/, where the committed PNGs illustrate the task map).
+ * tests/test-results-px/screens/, which git ignores).
  *
  * Runs only under `npm run test:px`, which boots the Firestore and Auth
  * emulators as demo-ar-vet-px, provisions PX01 and PX02, runs the simulator
@@ -47,7 +47,7 @@ const ON = process.env.PX_EMULATOR === '1';
 const PROJECT = 'demo-ar-vet-px';
 const FS_HOST = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
 const DOCS = `http://${FS_HOST}/v1/projects/${PROJECT}/databases/(default)/documents`;
-const SHOTS = process.env.PX_SCREENSHOT_DIR || resolve(repo, 'docs/px/screens');
+const SHOTS = process.env.PX_SCREENSHOT_DIR || resolve(repo, 'tests/test-results-px/screens');
 const LOOPBACK = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/;
 
 // Names the sandbox seeds, from the builders that seed them.
@@ -82,7 +82,7 @@ const SCENARIO_ID = 'tourism-04';
 test.skip(({ baseURL }) => !LOOPBACK.test(baseURL || ''), 'PX specs run only against a loopback server');
 test.skip(!ON, 'PX emulator rig only: npm run test:px');
 test.skip(({ isMobile, browserName }) => isMobile || browserName !== 'chromium', 'the teacher tasks run on desktop chromium');
-// The PX sessions run in English (docs/px quotes the English texts). The
+// The PX sessions run in English (the PX documents quote the English texts). The
 // teacher pages follow the browser's language on a first visit since 2 Dec
 // 2026, so the rig names the locale rather than trusting the machine's.
 test.use({ pxEmulator: true, viewport: { width: 1380, height: 1000 }, locale: 'en-US' });
@@ -526,7 +526,7 @@ async function t3(p) {
 /**
  * The fallback for T3 before T4: the moderator republishes the Demo session
  * and the participant reloads the hub, opens the Demo class and its Teams
- * tab once, as docs/px/PX_RUNBOOK.md says.
+ * tab once, as the PX runbook says.
  */
 async function restartDemo(p) {
     const { page, s } = p;
@@ -600,7 +600,7 @@ async function t6(p) {
     await page.getByRole('button', { name: 'Print Materials' }).click();
     // The same tab under either name: "Physical Cards (Control Condition)" in
     // research mode, "Printed station kits (no app)" in the ordinary view
-    // (item 2). Which one a PX session shows is the owner's call (review/REPORT.md).
+    // (item 2). Which one a PX session shows is the owner's call (the demo review).
     await page.getByRole('button', { name: /^(Physical Cards \(Control Condition\)|Printed station kits \(no app\))$/ }).click();
     const cards = page.locator('#cards-section');
     await expect(cards).toBeVisible();

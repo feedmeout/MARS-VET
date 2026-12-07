@@ -29,7 +29,7 @@
  *       docs/APPCHECK.md's call-site inventory and pinned that one slice, so
  *       two live references outlasted it: the loader comment in
  *       scripts/build-scenarios.mjs and the student-app inventory in
- *       docs/SECURITY_MODEL.md. The build comment was wrong twice over — it
+ *       the security model document. The build comment was wrong twice over — it
  *       also claimed pages "pull only the sectors they need", while all five
  *       consuming pages load shared + both sectors.
  *

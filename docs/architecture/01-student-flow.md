@@ -475,7 +475,7 @@ the narrative with tappable vocab spans, Key Information, "What to Observe",
 Vocabulary, nav buttons and dots, then `showRoleActions()` and
 `_placeRoleCard()`.
 
-**The page's order** (decision 27 of review/REPORT.md; user test of 2 Dec
+**The page's order** (decision 27 of the demo review; user test of 2 Dec
 2026): in the demo and in a class without a research arm (`_hasResearchArm`:
 no arm in `ConditionSystem`, none on the team record) `_placeRoleCard` moves
 the student's own card (`#role-actions`) to the top of `#ar-content`, after the
@@ -878,7 +878,7 @@ demo) adds six things:
   `submittedByRole: 'recorder'` and `demoSimulated: true`. The decision
   system mirrors it as any Recorder's answer and says "Your Recorder
   (simulated in the demo) confirmed your suggestion: B."
-- **One story for the visitor** (decisions 17 and 20 of review/REPORT.md, and
+- **One story for the visitor** (decisions 17 and 20 of the demo review, and
   the user test of 2 Dec 2026; all behind the flag below): the Story Timeline
   writes each shared piece under its role (in class the row is the role and a
   tick, the piece being spoken), with a line saying so; the writing task is
@@ -914,7 +914,7 @@ demo) adds six things:
 - **After a report** ("Continue →", `proceedAfterWriting`) the next station
   starts with its own sharing state in every class: `_advanceNarrativeToStation`
   moves `RashomonNarrative` as Next and Previous do. Before that fix (decision
-  1 of `review/REPORT.md`) only the demo did.
+  1 of the demo review) only the demo did.
 
 ## PWA notes
 

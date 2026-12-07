@@ -2404,7 +2404,7 @@
         'hub.roster.tookOff':           { en: '{name} is off {team} and can be placed now.', el: 'Ο/Η {name} βγήκε από την ομάδα {team} και μπορεί τώρα να μπει σε ομάδα.' },
         'hub.roster.skip.orphan':       { en: 'On a team of a class not in your list (take them off it under “Placed in another class” first): {names}', el: 'Σε ομάδα τάξης που δεν είναι στη λίστα σας (αφαιρέστε τους πρώτα από αυτή, στο «Σε άλλη τάξη»): {names}' },
         'team.createdOne':              { en: 'Created 1 team. Place students in it from the list above; they join automatically, no code.', el: 'Δημιουργήθηκε 1 ομάδα. Βάλτε μαθητές σε αυτήν από τη λίστα πιο πάνω· μπαίνουν αυτόματα, χωρίς κωδικό.' },
-        // Display fixes of 2 Dec 2026 (review/REPORT.md, decisions 5, 14, 30).
+        // Display fixes of 2 Dec 2026 (the demo review, decisions 5, 14, 30).
         // Team sizes in plain words (the roster's Form teams menu, the team cards).
         'hub.team.size.2':              { en: 'Pair',                                                 el: 'Ζευγάρι' },
         'hub.team.size.3':              { en: 'Team of 3',                                            el: 'Ομάδα των 3' },
@@ -2425,7 +2425,7 @@
         // Print Materials: the labels of the address box and the scenario list.
         'hub.pm.baseUrl.label':         { en: 'Address the QR code opens',                            el: 'Η διεύθυνση που ανοίγει ο κωδικός QR' },
         'hub.pm.scenario.label':        { en: 'Scenario',                                             el: 'Σενάριο' },
-        // Wording of 2 Dec 2026 (review/REPORT.md, decisions 15 and 24): Week 0 is
+        // Wording of 2 Dec 2026 (the demo review, decisions 15 and 24): Week 0 is
         // "Training", the print kit's Information options in plain words, the
         // Scenario editor's weeks by their writing help, "1 word".
         'hub.mc.session.training':      { en: 'Training',                                             el: 'Εκπαίδευση' },

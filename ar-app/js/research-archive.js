@@ -37,7 +37,7 @@
  * The pure helpers at the top are exported for
  * tests/unit/research-archive-view.test.mjs, and the e2e spec
  * tests/e2e/research-archive.spec.mjs drives the section on hub.html.
- * docs/RESEARCH_ARCHIVE.md.
+ * The archive itself is described outside the repository.
  */
 (function (root) {
     'use strict';
@@ -68,7 +68,7 @@
     // the study's imported records (researchArchive/{archive}); the others
     // record on the platform itself. `planned` holds the first and last days
     // of data collection booked for a study still to run
-    // (docs/PROJECT_MANAGEMENT.md): its card shows them until the owner sets
+    // (the project plan): its card shows them until the owner sets
     // the study's own days in Arrange, and they never make a study Under way
     // or Completed. The two classroom evaluations are one data collection.
     const PROGRAMME = [

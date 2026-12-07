@@ -2,7 +2,7 @@
  * The research archive without Firebase: what a study folder must hold, how
  * its files are checked, and the documents and hashes that
  * scripts/import-research-archive.mjs writes and reads back.
- * docs/RESEARCH_ARCHIVE.md describes the archive for people.
+ * Its notes for people are kept outside the repository.
  *
  * A study folder lives outside the repository. It holds one
  * `<STUDY>_import_manifest.json` and the CSV files the manifest lists, each
@@ -296,7 +296,7 @@ function checkManifest(m) {
     }
     const cfg = STUDIES[id];
     if (!cfg) {
-        throw new ArchiveError(`no import rules for study ${id} yet: add an entry to STUDIES in scripts/research-archive-lib.mjs (docs/RESEARCH_ARCHIVE.md)`);
+        throw new ArchiveError(`no import rules for study ${id} yet: add an entry to STUDIES in scripts/research-archive-lib.mjs`);
     }
     if (!Array.isArray(m.files)) throw new ArchiveError('the manifest has no files list');
     const seen = new Set();

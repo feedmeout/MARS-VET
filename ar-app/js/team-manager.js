@@ -51,7 +51,7 @@ const TeamManager = {
 
     // The captain slot of a team the TEACHER formed at a known size (the
     // hub's "Form teams", createTeam's `size` option). Its first student is
-    // not asked for a team size (review/REPORT.md, decision 12, every class):
+    // not asked for a team size (the demo review, decision 12, every class):
     // the student app offers the size question only to the first member of a
     // team with no captain (app.js, `!team.captainId`), and so does the join
     // transaction below, so a team carrying this mark takes the plain member
