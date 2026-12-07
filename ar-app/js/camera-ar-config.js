@@ -114,6 +114,39 @@
 
     function enabled() { return (switchOn() && !ordinaryDemo()) || testOptIn() || cameraDemo(); }
 
+    // ── THE STUDENT'S CHOICE ────────────────────────────────────────────
+    // Owner's request of 7 December 2026: in the AR view a student can turn
+    // the camera on or off. available() says where the camera can run at
+    // all: the switch (the ordinary demo too), a local test opt-in or the
+    // camera demo; the scene viewer shows its camera button there, at a
+    // station with a printed card. The choice holds for the tab
+    // (sessionStorage 'marsvet-camera-choice': 'on' or 'off'). With none
+    // made, a station opens as enabled() says: in the camera in an AR class
+    // and in the camera demo, on the screen in the ordinary demo. wanted()
+    // is the result. With the switch off nothing changes: available() is
+    // false on every real host outside the camera demo.
+    var CHOICE_KEY = 'marsvet-camera-choice';
+    var choiceMemo = null;   // the choice where the tab's storage refuses it
+    function available() { return switchOn() || testOptIn() || cameraDemo(); }
+    function choice() {
+        try {
+            var v = global.sessionStorage ? global.sessionStorage.getItem(CHOICE_KEY) : null;
+            if (v === 'on' || v === 'off') return v;
+        } catch (e) { /* the memo below */ }
+        return choiceMemo;
+    }
+    function setChoice(on) {
+        choiceMemo = on ? 'on' : 'off';
+        try { if (global.sessionStorage) global.sessionStorage.setItem(CHOICE_KEY, choiceMemo); } catch (e) { /* the memo holds it */ }
+    }
+    function wanted() {
+        if (!available()) return false;
+        var c = choice();
+        if (c === 'on') return true;
+        if (c === 'off') return false;
+        return enabled();
+    }
+
     // Lively clues (js/ar-lively.js; owner's requests of 27 November 2026):
     // the card's own parts move with its clues, in the camera view. Which
     // stations' lively blocks run in this tab:
@@ -228,6 +261,11 @@
         depthButton: { en: 'Tap to see in 3D', el: 'Πάτησε για να δεις σε 3D' },
         depthHint: { en: 'Tilt the phone a little to look inside.',
             el: 'Γείρε λίγο το κινητό για να δεις μέσα.' },
+        // The AR view's camera button (owner's request of 7 December 2026),
+        // in the findings panel's header: from the screen view it opens the
+        // station in the camera, from the camera it goes back to the picture.
+        toCamera: { en: 'Camera', el: 'Κάμερα' },
+        toScreen: { en: 'Picture', el: 'Εικόνα' },
         // Consent screen (student): one line.
         consentLine: { en: 'Camera pictures used to find the station cards stay on your device. Nothing is stored or uploaded.',
             el: 'Οι εικόνες της κάμερας που βρίσκουν τις κάρτες των σταθμών μένουν στη συσκευή σου. Τίποτα δεν αποθηκεύεται ούτε ανεβαίνει.' },
@@ -304,6 +342,11 @@
         copy: copy,
         COPY: COPY,
         addConsentLine: addConsentLine,
+        // The student's choice (owner's request of 7 December 2026).
+        available: available,
+        choice: choice,
+        setChoice: setChoice,
+        wanted: wanted,
         // Read by the switch tests; never consulted at runtime. The switch
         // as this tab sees it (a local test may run its tab switched off).
         SWITCH: switchOn()

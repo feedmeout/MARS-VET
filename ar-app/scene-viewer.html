@@ -1063,6 +1063,20 @@
         .fd-dots { display: flex; gap: 7px; align-items: center; }
         .fd-dots i { width: 8px; height: 8px; border-radius: 50%; background: #2c3550; transition: background .2s; }
         .fd-dots i[data-done="1"] { background: var(--fd-ok); }
+        /* The camera button (owner's request of 7 December 2026). Where the
+           camera can run at the station (CameraAR.usable), the band's header
+           carries it, under the picture and clear of the scene's art and
+           rings: "Camera" from the screen view, "Picture" from the camera.
+           Its words are the camera mode's own (js/camera-ar-config.js); with
+           the switch off it never shows. 32 px tall, 44 px to a finger. */
+        .fd-cam { position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 32px; margin-left: 10px; padding: 0 12px; border-radius: 16px; border: 1px solid #3a4a6a; background: #16203a; color: #e7ecf6; font-family: 'Commissioner', sans-serif; font-weight: 700; font-size: 0.8125rem; line-height: 1; cursor: pointer; }
+        .fd-cam[hidden] { display: none; }
+        .fd-cam::before { content: ''; position: absolute; left: -4px; right: -4px; top: -6px; bottom: -6px; }
+        .fd-cam .micon { font-size: 1rem; color: var(--fd-beacon-400); }
+        .fd-cam.is-on { background: #0D5DC1; border-color: #0D5DC1; color: #fff; }
+        .fd-cam.is-on .micon { color: #fff; }
+        .fd-cam:focus-visible { outline: 2px solid #5FCB99; outline-offset: 2px; }
+        #inspection-findings.has-cam .fd-dots { margin-left: auto; }
 
         /* Scroll region between the header and the CTA. The active task (idle
            prompt or focused card) and the report sheet sit at their natural
@@ -1210,6 +1224,33 @@
            Empty, it takes no room. */
         .cam-guide-dock { display: block; position: relative; flex: none; height: 44px; margin: 0 0 8px; z-index: 6; }
         .cam-guide-dock:empty { display: none; }
+        /* A panel too short for what it shows: in Safari on an iPhone the
+           open card's question sat under the guide's slot, scrolled up out
+           of sight while the two calls showed (owner's test of 7 Dec 2026).
+           fitPanel() sets .fd-tight when the panel's content would not fit:
+           the band's header gives way (the tracker's "n / m observed" keeps
+           the count), the card tightens (its calls stay 46 px tall), and the
+           camera button moves into the guide's row, icon only. */
+        #inspection-findings.fd-tight { padding-top: 4px; }
+        #inspection-findings.fd-tight .fd-band-h { height: 0; min-height: 0; margin: 0; }
+        #inspection-findings.fd-tight .fd-band-h .t, #inspection-findings.fd-tight .fd-dots { display: none; }
+        #inspection-findings.fd-tight .fd-cam { position: absolute; top: 4px; right: 16px; z-index: 7; width: 44px; min-height: 44px; margin: 0; padding: 0; justify-content: center; border-radius: 12px; }
+        #inspection-findings.fd-tight .fd-cam .fd-cam-lbl { display: none; }
+        #inspection-findings.fd-tight .fd-cam::before { display: none; }
+        #inspection-findings.fd-tight .cam-guide-dock { margin-bottom: 4px; }
+        #inspection-findings.fd-tight.has-cam .cam-guide-dock { display: block; margin-right: 52px; }
+        #inspection-findings.fd-tight .fd-card { padding-top: 4px; padding-bottom: 6px; }
+        #inspection-findings.fd-tight .fd-reading { margin-top: 0; }
+        #inspection-findings.fd-tight .fd-reading b { font-size: 0.9375rem; }
+        #inspection-findings.fd-tight .fd-opts { margin-top: 6px; }
+        #inspection-findings.fd-tight .fd-opt { min-height: 46px; }
+        /* On a phone the reading line is two rows, each label beside its own
+           value: wrapped as one line, "EXPECTED" ended the first row and its
+           value began the second (owner's test of 7 Dec 2026). */
+        @media (max-width: 480px) {
+            .fd-reading { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 2px; align-items: baseline; }
+            .fd-reading .fd-sep { display: none; }
+        }
         /* A teammate's share (R17): a chip over the findings panel's header
            row for a few seconds. It takes no taps, never covers the picture,
            and every dialog sits above it. */
@@ -1300,6 +1341,9 @@
         <div class="fd-band-h">
             <span class="t"><span class="micon micon-clipboard-list" aria-hidden="true"></span><span id="fd-eyebrow">Inspection findings</span></span>
             <span class="fd-dots" id="fd-dots"></span>
+            <!-- The camera button (see .fd-cam): hidden until the station can
+                 use the camera, its words set from the camera mode's copy. -->
+            <button type="button" class="fd-cam" id="fd-cam" hidden aria-labelledby="fd-cam-lbl"><span class="micon micon-camera" aria-hidden="true"></span><span class="fd-cam-lbl" id="fd-cam-lbl"></span></button>
         </div>
         <!-- The guide character's slot in the camera view (see .cam-guide-dock). -->
         <div class="cam-guide-dock" id="cam-guide-dock"></div>
@@ -2304,6 +2348,7 @@
             if (cameraFrame && window.CameraAR) {
                 try { window.CameraAR.start(); } catch (e) { console.warn('[SceneViewer] camera start failed:', e); }
             }
+            updateCameraButton();
         }
 
         // Which camera frame, if any, the station's overlay goes into. Asked on
@@ -2323,7 +2368,7 @@
                 activateOverlayForLocation(locRef, locIndex);
                 try { Findings.setScene(); } catch (e) { /* the band re-reads on the next tap */ }
             };
-            return window.CameraAR.forStation({
+            var info = {
                 scenarioId: ctx.scenarioId, locationId: ctx.locationId, locationIndex: locIndex,
                 role: ctx.role, condition: currentCondition,
                 scene: window.AROverlay._sceneFor ? window.AROverlay._sceneFor(ctx) : null,
@@ -2331,8 +2376,57 @@
                 entryKey: key + '#' + cameraEntrySeq,
                 onFallback: reactivate,
                 onRetry: reactivate
-            });
+            };
+            // The camera button asks about the same station (updateCameraButton).
+            camStation = { info: info, reactivate: reactivate };
+            return window.CameraAR.forStation(info);
         }
+
+        // ── The camera button (owner's request of 7 December 2026) ──
+        // Where the camera could run at the station (CameraAR.usable: the
+        // switch, the ordinary demo included, or the camera demo; a station
+        // with a printed card; a student role; not a paper arm) and the
+        // overlay has rings to show, the findings panel's header carries a
+        // button. "Camera" opens the station in the camera, "Picture" goes
+        // back to the screen view. The choice holds for the tab and logs
+        // ar_camera_choice (CameraAR.choose); the station then starts a
+        // fresh camera run, logged as a visit of its own.
+        var camStation = null;   // { info, reactivate }: the station cameraFrameFor last asked about
+        function cameraOn() {
+            var st = (window.CameraAR && typeof window.CameraAR.state === 'function') ? window.CameraAR.state() : null;
+            return !!(st && !st.fallback);
+        }
+        function updateCameraButton() {
+            var btn = document.getElementById('fd-cam');
+            if (!btn) return;
+            var CAM = window.CameraAR, CFG = window.CameraARConfig;
+            var overlayUp = !!(window.AROverlay && window.AROverlay._state && window.AROverlay._state.active);
+            var show = !!(camStation && overlayUp && CAM && typeof CAM.usable === 'function' && CAM.usable(camStation.info)
+                && CFG && typeof CFG.copy === 'function');
+            btn.hidden = !show;
+            var band = document.getElementById('inspection-findings');
+            if (band && band.classList) band.classList.toggle('has-cam', show);
+            if (show) {
+                var on = cameraOn();
+                btn.classList.toggle('is-on', on);
+                var lbl = document.getElementById('fd-cam-lbl');
+                if (lbl) lbl.textContent = CFG.copy(currentLang, on ? 'toScreen' : 'toCamera');
+                var ic = btn.querySelector('.micon');
+                if (ic) ic.className = 'micon ' + (on ? 'micon-image' : 'micon-camera');
+            }
+            // The header's height moved: the panel fits itself again.
+            if (typeof Findings !== 'undefined' && Findings && typeof Findings.fit === 'function') Findings.fit();
+        }
+        function toggleStationCamera() {
+            if (!camStation || !window.CameraAR || typeof window.CameraAR.choose !== 'function') return;
+            window.CameraAR.choose(!cameraOn(), camStation.info);
+            freshCameraEntry = true;
+            camStation.reactivate();
+        }
+        (function () {
+            var btn = document.getElementById('fd-cam');
+            if (btn && typeof btn.addEventListener === 'function') btn.addEventListener('click', toggleStationCamera);
+        })();
         // Set on a genuine new entry to a station (loadLocation's freshEntry),
         // so returning to a station is a new entry with the camera again.
         var freshCameraEntry = false;
@@ -2485,6 +2579,15 @@
                 booted = true;
                 if (els.back) els.back.addEventListener('click', toPicker);
                 if (els.go) els.go.addEventListener('click', onGo);
+                // The panel fits itself again when its room changes: a resize
+                // or turn, a guide line arriving in its slot, late fonts.
+                try {
+                    window.addEventListener('resize', refit);
+                    window.addEventListener('orientationchange', function () { setTimeout(refit, 250); });
+                    var dock = $('cam-guide-dock');
+                    if (dock && typeof MutationObserver === 'function') new MutationObserver(refit).observe(dock, { childList: true });
+                    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+                } catch (e) { /* the panel scrolls as before */ }
                 // Re-render the dots + report gate (and a focused card) on every
                 // ARHotspots change — a logged verdict marks the clue, which
                 // notifies here.
@@ -3226,6 +3329,7 @@
                         els.report.classList.remove('ready');
                         els.prefill.textContent = '';
                     }
+                    fitPanel();
                     return;
                 }
 
@@ -3273,13 +3377,18 @@
                 } else {
                     els.go.classList.remove('show');
                 }
+                fitPanel();
                 keepActionInView();
             }
 
-            // The step to act on stays in sight: the panel scrolls, only as
-            // far as it must, to the word hint, the words, "Next clue" or the
-            // calls. On a phone the third word sat under the panel's bottom
-            // edge (user test of 3 Dec 2026, R10).
+            // The step to act on stays in sight, and so does what it asks:
+            // the panel scrolls, only as far as it must, to the word hint, the
+            // words, "Next clue" or the calls, never so far that the question
+            // over the calls (or the sentence over the words) leaves the top.
+            // On a phone the third word sat under the panel's bottom edge
+            // (user test of 3 Dec 2026, R10); in Safari on an iPhone the calls
+            // came into view and the question went up under the guide's slot
+            // (owner's test of 7 Dec 2026).
             function keepActionInView() {
                 try {
                     var main = (els.card && typeof els.card.closest === 'function') ? els.card.closest('.fd-main') : null;
@@ -3288,17 +3397,59 @@
                         || (els.go.classList.contains('show') ? els.go : null)
                         || (els.opts.classList.contains('show') ? els.opts : null);
                     if (!target || typeof target.getBoundingClientRect !== 'function') return;
-                    var box = main.getBoundingClientRect();
-                    var r = target.getBoundingClientRect();
-                    if (r.bottom > box.bottom) main.scrollTop += Math.max(0, Math.min(r.bottom - box.bottom + 8, r.top - box.top));
+                    // What the step asks: the question over the calls, the
+                    // sentence over the words or their hint; and the line that
+                    // leads into it, the reading over the question, the
+                    // definition over the sentence.
+                    var shown = function (el) { return !!(el && el.offsetParent); };
+                    var prompt = null, lead = null;
+                    if (target === els.opts) { prompt = els.q; lead = els.reading; }
+                    else if (target !== els.go) { prompt = els.build.querySelector('.fd-sentence'); lead = els.build.querySelector('.fd-gloss'); }
+                    if (!shown(prompt)) prompt = null;
+                    if (!prompt || !shown(lead)) lead = null;
+                    var at = function (el) { return el.getBoundingClientRect(); };
+                    var box = at(main);
+                    // The first line to keep in sight: the lead when the whole
+                    // step fits the panel, else the prompt.
+                    var first = prompt || target;
+                    if (lead && at(target).bottom - at(lead).top <= box.height - 4) first = lead;
+                    // Scrolled past it by an earlier step: back down to it.
+                    var top = at(first).top;
+                    if (top < box.top + 2) main.scrollTop -= Math.ceil(box.top + 2 - top);
+                    var over = at(target).bottom - (box.bottom - 4);
+                    if (over > 0) {
+                        var room = Math.floor(at(first).top - box.top - 2);
+                        // A lead left out goes out whole, so no line is cut in
+                        // half under the top edge.
+                        main.scrollTop += Math.max(0, (lead && first !== lead) ? room : Math.min(Math.ceil(over), room));
+                    }
                 } catch (e) { /* never in the card's way */ }
+            }
+
+            // A panel too short for what it shows gets .fd-tight (see the
+            // CSS), measured in the full layout every time, so the class
+            // never flips back and forth. On every render, a resize or turn,
+            // a guide line arriving in its slot and the camera button coming
+            // or going (owner's test of 7 Dec 2026).
+            function fitPanel() {
+                try {
+                    var band = els.band, main = band && typeof band.querySelector === 'function' ? band.querySelector('.fd-main') : null;
+                    if (!main) return;
+                    band.classList.remove('fd-tight');
+                    if (main.scrollHeight > main.clientHeight + 1) band.classList.add('fd-tight');
+                } catch (e) { /* the panel scrolls as before */ }
+            }
+            function refit() {
+                if (!booted) return;
+                fitPanel();
+                if (active != null) keepActionInView();
             }
 
             // Whether a clue's card is open (the guide's docked line then
             // arrives folded, so it never lands over the card).
             function busy() { return active != null; }
 
-            return { boot: boot, setScene: setScene, focus: focus, toPicker: toPicker, busy: busy };
+            return { boot: boot, setScene: setScene, focus: focus, toPicker: toPicker, busy: busy, fit: refit };
         })();
         window.Findings = Findings;
 
@@ -4138,6 +4289,7 @@
             applyChromeLang();
             if (window.AROverlay) window.AROverlay.setLang(currentLang);
             if (window.CameraAR) window.CameraAR.setLang(currentLang);
+            updateCameraButton();
             // Re-localise the decision/dialogue subsystems on a mid-scene toggle.
             // decisionSystem.setLanguage also repaints an OPEN decision (question,
             // options, recorder-gate note) in place; dialogue follows on its next

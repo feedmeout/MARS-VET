@@ -343,6 +343,29 @@
             'control AR rows on the view (data.view, or the date with the boundary above) as the ' +
             'analysis needs; paper rows are untouched.'
     }, {
+        id: 'CAMERA-AR-CHOICE',
+        metric: 'the AR medium itself, per student: which view each AR station ran in once a student used the camera button',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (owner\'s request) the AR view has a camera button wherever the camera can ' +
+            'run at a station. A student turns the camera off, and the station shows the drawn scene, or on where ' +
+            'it did not start by itself (after a fallback). The choice holds for the rest of the browser tab, so ' +
+            'later stations open in the chosen view. Before it, a student in an AR class saw every station that ' +
+            'has a printed card through the camera unless it fell back (CAMERA-AR-ON).',
+        fixCommittedUtc: '2026-12-07',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The button reaches a device when that device loads the bundle deployed after the ' +
+            'merge, so there is no single cutoff. Detect the view per station instead.',
+        detection: 'ar_camera_choice (data.location, data.role, data.on) marks each press. ar_overlay_activated ' +
+            'carries data.view ("camera" or "screen") for every activation, the one after a press included, and ' +
+            'ar_camera_time the seconds of each camera visit.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the view is the student\'s choice, not an error. Split or ' +
+            'control AR rows on the view (data.view) as the analysis needs; paper rows are untouched.'
+    }, {
         id: 'LIVELY-WEEK0',
         metric: 'what an AR student sees at the training scenario\'s stations (ar_overlay_* and the time spent there)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],

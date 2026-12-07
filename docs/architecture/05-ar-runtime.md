@@ -821,6 +821,23 @@ live, which here means tracking running on the camera image; only before the
 first lock at a station). Every new station entry starts with the camera again.
 Each fallback logs `ar_camera_fallback` {scenario, location, role, reason}.
 
+**The student's camera button** (owner's request of 7 December 2026). Wherever
+the camera could run at a station (`CameraAR.usable`: the switch, the ordinary
+demo included, or the camera demo; a station with a printed card; a student
+role; not a paper arm) and the overlay has rings to show, the findings panel's
+header carries a button: "Camera" from the screen view, "Picture" from the
+camera. It turns the camera off, back to the screen view, or on where it did
+not start by itself (the ordinary demo, after a fallback). The choice holds for
+the tab (`CameraARConfig.setChoice`, sessionStorage `marsvet-camera-choice`);
+with none made, a station opens as before (`CameraARConfig.wanted()`: in the
+camera in an AR class and the camera demo, on the screen in the ordinary demo).
+Each press logs `ar_camera_choice` {scenario, location, role, on} and starts a
+fresh camera run for the station, logged as a visit of its own. A camera turned
+off while the browser still asks for it is stopped the moment it opens. Its
+words are the camera mode's own (`toCamera`, `toScreen` in
+`js/camera-ar-config.js`). On a panel too short for what it shows (`.fd-tight`)
+the button moves into the guide's row, icon only.
+
 **A turned phone.** When the phone turns, its camera image swaps its sides
 (640 x 480 to 480 x 640). The frame loop sees the new size, drops the pose
 and the steady card, and asks the session to restart the tracker
