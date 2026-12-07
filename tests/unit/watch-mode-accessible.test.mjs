@@ -226,10 +226,13 @@ test('the English fallbacks in app.js match the keys', () => {
     }
 });
 
-test('the banner still offers the way out of watch mode', () => {
-    // A watcher with no Recorder must still be able to take over writing.
-    // The row is about perception, not about removing an affordance.
+test('the way out of watch mode no longer needs a tap', () => {
+    // A watcher with no Recorder must still end up writing. Until 7 Dec 2026
+    // the banner carried a takeover link; since then the Recorder's seat
+    // passes by itself (js/recorder-seat.js) and the gate follows it, so the
+    // banner says who writes and nothing asks the watcher to act.
     const at = APP.indexOf("banner.id = 'writing-role-gate'");
     const near = APP.slice(at, at + 1600);
-    assert.match(near, /_unlockWriting\(\)/);
+    assert.doesNotMatch(near, /_unlockWriting\(\)|<button/);
+    assert.match(APP, /document\.addEventListener\('recorder-seat-changed', \(\) => \{[\s\S]{0,200}this\._applyWritingRoleGate\(\)/);
 });

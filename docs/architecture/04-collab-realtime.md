@@ -602,16 +602,70 @@ differently-paced teammates computed different ids for the same decision and
 waited on a document nobody would write.
 
 Teammates merge advisory `suggestions: { role → optionId }` (`_publishSuggestion`,
-merge-set); the Recorder — or the no-Recorder fallback after
-`RECORDER_QUIET_MS` (90 s, static getter; the authoritative constant
-lives here because scene-viewer does not load `app.js`) — merges the official
-`optionId` (`_publishOfficialAnswer`). Every device's
+merge-set); whoever holds the Recorder's seat (below) merges the official
+`optionId` (`_publishOfficialAnswer`), written once: the rules keep `optionId` and
+`submittedByRole` as first written (`keepsTeamAnswer`, 7 Dec 2026). Every device's
 `_subscribeTeamDecision` mirrors: suggestions feed vote telemetry and
 lift the discuss-hold once everyone has weighed in; an `optionId` triggers
 `_applyRemoteAnswer` (lock options, cancel a second submitter's confirm dialog,
 record in decisionHistory so all devices agree). Rules
 (`firestore.rules`, `match /teamDecisions`) mirror `teamDrafts`: open read, shape-validated writes,
 teacher-only delete, same acknowledged forgery gap.
+
+### `teamSeats` — the Recorder's seat
+
+`ar-app/js/recorder-seat.js` (`window.MARSVET_RecorderSeat`), from 7 December 2026
+(owner's decision; seam `RECORDER-SEAT`). Only the seat's holder writes the
+team's report and sends the team's answer at a decision. Until that day a
+teammate could take the seat with a link ("No Recorder in your team? …"); now the
+app hands it on by itself, and nothing on the screen asks the team to.
+
+- **The record.** One document per team and scenario,
+  `teamSeats/{team}__{scenarioId}`: `firstAt` (the scenario's first check-in),
+  `beats.<role>` (each role's last check-in) and `seats.<station>` (the station's
+  seat, once it has passed). The rules make every time the server's own.
+- **Check-ins.** Every device checks in when it opens a station page
+  (`app.js _enterSeat` from `renderCurrentLocation`), the writing page
+  (`showWritingTask`) or the AR view (`scene-viewer.html enterSeat`, at load and
+  on a station change); the first check-in makes the document with `firstAt`.
+  The Recorder's device also checks in every 30 s, wherever it is in the
+  scenario, while the page is on screen (and again when it comes back on
+  screen). The shell stops checking in on leaving the scenario's screens.
+- **The rule** (`decide`, pure). With `RECORDER_QUIET_MS` (90 s, read off
+  `DecisionSystem`), measured in the server's times: the Recorder holds a
+  station's seat while their last check-in, from any station, is within the
+  window, so a Recorder still writing the last station's report keeps it and
+  the team waits; the seat falls due when the Recorder has been quiet for the
+  window, or never checked in and `firstAt` is that old. Typing has nothing to do
+  with it, so a Recorder who reads before writing keeps the seat.
+- **The takeover.** A due seat goes to a device at that station that follows
+  the record (the writing page or the AR view) and holds no Recorder's role:
+  the teammate who stood in last takes it at once, else the Critic, then the
+  Narrator 15 s later, then the Navigator 15 s after that (a team of two already
+  pairs the Recorder with the Critic). The device estimates the server's time
+  from the record's newest time and the time since it arrived, and writes
+  `seats.<n>` in a transaction; the rules let a station's seat be written once,
+  and only when `request.time` shows the 90 s of silence (`isNewTeamSeat`), so a
+  device that guesses early is refused and tries again 10 s later. Every device
+  keeps the Recorder as the holder until the written seat arrives, then follows
+  it for the rest of the station (`recorder-seat-changed`): the heir's writing
+  form opens with the Recorder's last broadcast carried over
+  (`_seedFallbackFromRecorder`) and its Decide options open, everyone else's
+  banner and cue name the heir, and a Recorder whose phone comes back watches and
+  suggests there and holds the seat again at the next station. The heir's device
+  logs `recorder_seat_handover`. Nothing is decided from a snapshot served from
+  the cache or carrying the device's own pending write, and a device off screen
+  takes no seat, so an offline phone or one in a pocket hands nothing on.
+- **Not run** in the open demo (its Recorder is simulated), without a team id, or
+  without Firestore; the Recorder then keeps the seat. No role's piece of the
+  story moves with it.
+- **The screen stays on.** The Recorder's device asks for a Screen Wake Lock
+  while in the scenario, so a phone that would otherwise sleep does not hand
+  the seat on; it is released on leaving.
+- **Cost.** Two check-ins a minute from each team's Recorder and a few per
+  station from each device, one roster read per write in the rules, and one read
+  per write for each device that follows the record, within the Spark plan for
+  a class at a time.
 
 ### Teacher → student channels: `hints`, `nudges`, `interventions`
 
@@ -1013,6 +1067,7 @@ only among the owning teacher's documents, never cross-teacher by class name.
 | Team shares | `teamShares/{team}_{scen}_loc{N}` doc | `_armTeamShareSync` from `renderCurrentLocation`, re-keyed per station | previous station's unsub |
 | Team draft mirror | `teamDrafts/{draftId}` doc | `_subscribeTeamDraft`; re-pointed by the team-channel heal | `_unsubscribeTeamDraft` |
 | Team decision | `teamDecisions/{team}__{scen}__{decision}` doc | `decision-system.js _subscribeTeamDecision`, per decision | `_unsubscribeTeamDecision` |
+| Recorder's seat | `teamSeats/{team}__{scen}` doc | `recorder-seat.js enter` with `listen`, from `app.js _enterSeat` (`showWritingTask`; the station page checks in without following) | `enter` without `listen`; `leave` (a new scenario, the scenario's screens left, page unload) |
 | Submit backstop | `classSessions/{adopted sessionId}` doc | `session-lock.js setupSessionListener`; re-pointed by `adoptSession` | replaced on re-subscribe |
 | Resume banner | `classSessions/{sessionId}` doc | `session-resume.js` init / `adoptSession` | Leave/Continue action; doc deleted |
 
@@ -1020,7 +1075,9 @@ only among the owning teacher's documents, never cross-teacher by class name.
 
 Exactly one `onSnapshot` in the page itself — `teamShares/{...}`, re-keyed per
 station — plus the `classSessions/{linked sessionId}` watch inside
-`ar-app/js/ar-session-guard.js` and its localStorage clock poll. No
+`ar-app/js/ar-session-guard.js` and its localStorage clock poll, the
+`teamDecisions` follow inside `decision-system.js`, and the `teamSeats` follow
+inside `recorder-seat.js` (`enterSeat`, one record per scenario, from 7 Dec 2026). No
 roster, team or role listeners; the page reads the `marsvet-team` blob.
 
 ### Teacher hub (`ar-app/hub.html`)

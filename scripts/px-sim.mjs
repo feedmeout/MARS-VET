@@ -408,6 +408,7 @@ export async function simDataRefs(ctx, s) {
         refs.push(...await docsWithIdPrefix(ctx, 'teamDrafts', `${id}__`));
         refs.push(...await docsWithIdPrefix(ctx, 'teamShares', `${id}_`));
         refs.push(...await docsWithIdPrefix(ctx, 'teamDecisions', `${id}__`));
+        refs.push(...await docsWithIdPrefix(ctx, 'teamSeats', `${id}__`));
         refs.push(...await docsWithIdPrefix(ctx, 'roleRotationHistory', `${id}_w`));
         refs.push(...await docsWithIdPrefix(ctx, 'pendingSubmissions', `${id}__`));
     }

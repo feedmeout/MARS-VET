@@ -114,7 +114,7 @@ openARCameraView, which navigates to scene-viewer.html".
    `js/contribution-types.js`, `analytics/la-module.js`.
 8. Story/decision subsystems: `js/role-marker.js`, `js/condition-system.js`,
    `js/guide-lines.js`, `js/dialogue-system.js`, `js/team-size.js`, `js/team-composition.js`,
-   `js/decision-text.js`, `js/decision-system.js`, `js/narrative-branching.js`,
+   `js/decision-text.js`, `js/recorder-seat.js`, `js/decision-system.js`, `js/narrative-branching.js`,
    `js/rashomon-narrative.js`, `js/living-story.js`, `js/collab-scene.js`.
 
 `ar-app/js/offline-manager.js` loads at the foot (last `<script>` tag on the page).
@@ -286,7 +286,10 @@ location shape the rest of the page sees**:
   stays the page's one station change in place (the browser tests use it).
   **There is no observation gate on moving on** — the gate is on the writing
   submit in `app.js`.
-- `goToLocation(index)` on an actual change: `RashomonNarrative.advanceLocation()`,
+- `goToLocation(index)` on an actual change: `enterSeat()` (a check-in to the
+  scenario's `teamSeats` record from the new station, so the Recorder's seat is
+  read there; it is first entered at load, after `setTeamContext`),
+  `RashomonNarrative.advanceLocation()`,
   then `armTeamShareSync()` (the `teamShares` doc is keyed
   `<teamId>_<scenarioId>_loc<index>`, so the listener must be re-keyed), then
   `closeAllPanels()`, then `loadLocation`.
@@ -663,9 +666,11 @@ whose visible set is empty.
   - **Scenario not found** — dead-end state described under `loadScenarioData`.
   - **Image load failure** — `showPlaceholder()`.
   - **Firebase absent / offline** — the head comment names the page's
-    two Firestore uses and states the viewer "stays fully functional without it
-    (offline / unconfigured)": the read-only `customScenarios` overlay, and
-    `decision-system.js`'s shared `teamDecisions` doc. `overlayCustomScenarios()`
+    three Firestore uses and states the viewer "stays fully functional without it
+    (offline / unconfigured)": the read-only `customScenarios` overlay,
+    `decision-system.js`'s shared `teamDecisions` doc, and the scenario's
+    `teamSeats` record (`js/recorder-seat.js`, `enterSeat()`; without
+    Firestore the Recorder keeps the seat). `overlayCustomScenarios()`
     and the paper-arm authoritative cross-check both guard on
     `typeof firebase === 'undefined' || !window.IS_FIREBASE_CONFIGURED`;
     `armTeamShareSync()`'s `teamShares` listener guards on `firebase.apps.length`
@@ -1656,7 +1661,8 @@ rather than gating the write.
 | `ar_overlay_cta` | `ar-overlay.js onReport` | — |
 | `language_changed` | `scene-viewer.html toggleLanguage` (`surface: 'scene'`); the student shell's toggle logs the same event from `app.js setLanguage` (`surface: 'app'`, plus `screen`) | `from`, `to`, `surface`, `scenario`, `location`, `role`, `condition` |
 | `finding_attempt` | `scene-viewer.html` Findings `logAttempt` | `locationKey`, `hotspotId`, `step: 'judgement'\|'cloze'`, `choice`, `correct`, `scenario`, `location`, `role`, `condition` |
-| `decision_vote`, `decision_recorder_gate_unlocked` | `js/decision-system.js` | carries `locationIndex`, set by the viewer |
+| `decision_vote` | `js/decision-system.js` | carries `locationIndex`, set by the viewer. `decision_recorder_gate_unlocked` came from here until 7 Dec 2026 and is no longer logged |
+| `recorder_seat_handover` | `js/recorder-seat.js`, on the heir's device, once per station (from 7 December 2026, seam `RECORDER-SEAT`) | `scenario_id`, `location_index`, `to_role`, `reason` (`silent`: the Recorder's phone stopped checking in; `absent`: no Recorder checked in), `quiet_seconds` |
 | `rashomon_sharing` | `js/rashomon-narrative.js` | `sharing_order`, `sharing_method`, `story_completeness` |
 | `living_story_health` | `js/living-story.js` every 30 s | `overall`, `breakdown`, `trend` |
 | `collab_scene_state` | `js/collab-scene.js` on a scene change | `scenario_id`, `location_index`, `health`, `density`, `fog`, `previous_density`, `previous_fog` |

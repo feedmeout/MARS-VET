@@ -409,7 +409,7 @@ function writingGate({ demo, role }) {
     if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
     ctx.i18nT = (k, f) => f;
     vm.createContext(ctx);
-    vm.runInContext('globalThis.__g = {' + ['_applyWritingRoleGate', '_demoVisitorWrites', '_isDesignatedWriter']
+    vm.runInContext('globalThis.__g = {' + ['_applyWritingRoleGate', '_demoVisitorWrites', '_isDesignatedWriter', '_seatHolder', '_penLine']
         .map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
     const app = Object.assign(ctx.__g, {
         currentRole: role, currentLanguage: 'en', teamId: 'T001',
@@ -419,7 +419,7 @@ function writingGate({ demo, role }) {
         _setWritingSurfacesReadOnly: (v) => calls.push('surfaces-readonly:' + v),
         _applyResponsePlaceholder: (v) => calls.push('placeholder-writer:' + v),
         _unsubscribeTeamDraft() {}, _subscribeTeamDraft: () => calls.push('watch'),
-        _seedFallbackFromRecorder() {}, _publishDraft() {}, _syncWritingUnlockVisibility() {},
+        _seedFallbackFromRecorder() {}, _publishDraft() {},
         _roleLabel: (r) => r,
         _applyDemoWriterNote: (show) => calls.push('demo-note:' + show),
     });
@@ -439,7 +439,7 @@ test('in the demo the form is the visitor’s from the start, in every role, wit
     assert.ok(cls.calls.includes('surfaces-readonly:true'), 'a real Navigator watches the Recorder’s form');
     assert.ok(cls.calls.includes('watch'));
     assert.ok(cls.calls.includes('demo-note:false'));
-    assert.ok(cls.banner, 'the watcher banner, with its takeover link, as before');
+    assert.ok(cls.banner, 'the watcher banner, as before (no takeover link since the Recorder\'s seat, 7 Dec 2026)');
     assert.equal(cls.app._writerUnlocked, undefined, 'nothing is unlocked for a real student');
     const rec = writingGate({ demo: false, role: 'recorder' });
     assert.ok(rec.calls.includes('demo-note:false'), 'a real Recorder: no note');
@@ -600,7 +600,8 @@ test('the simulated Recorder never answers for a visitor who is the Recorder, ov
 
     const took = openDemo({ role: 'critic' });
     took.suggest('T001__s__dp1', { critic: 'a' });
-    // The visitor answered through "No Recorder in your team?" meanwhile.
+    // An answer is in meanwhile (until 7 Dec 2026 the visitor could send it
+    // through "No Recorder in your team?"; the guard stays).
     took.store.teamDecisions['T001__s__dp1'].optionId = 'b';
     took.store.teamDecisions['T001__s__dp1'].submittedByRole = 'critic';
     took.run(5000);

@@ -61,13 +61,16 @@
     <script src="scenarios-shared.js"></script>
     <script src="scenarios-hvac.js"></script>
     <script src="scenarios-tourism.js"></script>
-    <!-- Firestore (compat) — two uses here: (1) read-only overlay of
+    <!-- Firestore (compat) — three uses here: (1) read-only overlay of
          teacher-published customScenarios over the static bundles so
          registry-subject scenarios open in the scene viewer too; (2) the
          decision-system's shared team-answer doc (teamDecisions) — the
-         Recorder broadcasts the official Decision Point answer and
-         teammates' devices follow it live. The viewer stays fully
-         functional without it (offline / unconfigured). -->
+         holder of the Recorder's seat broadcasts the official Decision Point
+         answer and teammates' devices follow it live; (3) the scenario's
+         check-in record (teamSeats, js/recorder-seat.js) that passes the
+         Recorder's seat on when the Recorder's phone goes quiet. The viewer
+         stays fully functional without it (offline / unconfigured); the
+         Recorder then keeps the seat. -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
     <!-- App Check (V) — loaded SYNCHRONOUSLY and BEFORE firebase-config.js so the
          very first Firestore call on the page already carries a token. The
@@ -151,8 +154,9 @@
     <script src="js/camera-mode.js"></script>
     <!-- window.LA did not exist on the scene viewer, so every research event
          fired from the AR screen was silently dropped: decision_vote
-         (decision-system.js logVoteEvent), decision_recorder_gate_unlocked,
-         and rashomon_sharing. All three are guarded on `window.LA` with no
+         (decision-system.js logVoteEvent), decision_recorder_gate_unlocked
+         (no longer logged since 7 Dec 2026; recorder_seat_handover took its
+         place), and rashomon_sharing. All three are guarded on `window.LA` with no
          fallback, and decisions and perspective-sharing happen ONLY here — so
          the voting-pattern and information-sharing telemetry the collaboration
          analysis depends on was captured nowhere at all.
@@ -203,8 +207,9 @@
          Must load BEFORE anything that asks how big the team is. -->
     <script src="js/team-size.js"></script>
     <!-- The combined-role fix was inert on the SCENE VIEWER — the only page
-         decisions happen on. Both guards it added (_holdsRecorderSeat,
-         _recorderClaimedFromLocalTeam) resolve the Recorder seat through
+         decisions happen on. Both guards it added (_holdsRecorderSeat, and
+         _recorderClaimedFromLocalTeam until the Recorder's seat replaced it
+         on 7 Dec 2026) resolve the Recorder seat through
          TeamComposition.getCombinedRoles, and both open with
          `if (!TC) return false`. The module was never loaded here, so that
          branch is what ran and the bare role comparison it replaced was
@@ -222,6 +227,7 @@
          index.html loads it after its consumers and still works. -->
     <script src="js/team-composition.js"></script>
     <script src="js/decision-text.js"></script>
+    <script src="js/recorder-seat.js"></script>
     <script src="js/decision-system.js"></script>
     <!-- Decisions HAPPEN on the scene viewer, and until now the only
          'decision-made' listener that fed the completion screen's summary
@@ -1786,14 +1792,13 @@
             // Recorder gate (decision-system.js): only the Recorder logs the
             // official team answer; teammates suggest an option and watch the
             // Recorder's answer land live. Keys mirror login-i18n.js.
-            'decision.gateNote': { en: 'Suggest an answer. The Recorder sends it.', el: 'Πρότεινε μια απάντηση. Τη στέλνει ο Καταγραφέας.' },
-            'decision.gateUnlock': { en: 'No Recorder in your team? Submit the answer yourself.', el: 'Δεν υπάρχει Καταγραφέας στην ομάδα σου; Στείλε εσύ την απάντηση.' },
-            'decision.waitingForRecorder': { en: 'Waiting for the Recorder…', el: 'Περιμένουμε τον Καταγραφέα…' },
+            'decision.gateNote': { en: 'Suggest an answer. The {role} sends it.', el: 'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.' },
+            'decision.waitingForRecorder': { en: 'Waiting for the {role}…', el: 'Περιμένουμε τον {role}…' },
             'decision.you': { en: 'You', el: 'Εσύ' },
             'decision.discussHold': { en: 'Discuss first. You can send when the timer ends or all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν τελειώσει ο χρόνος ή προτείνουν όλοι.' },
             'decision.answeredByRecorder': { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
             'decision.answeredByTeam': { en: 'Answered by your team.', el: 'Απάντησε η ομάδα σου.' },
-            'decision.submitUnlocked': { en: "You send the team's answer now.", el: 'Τώρα στέλνεις εσύ την απάντηση της ομάδας.' },
+            'decision.seatTaken': { en: "The Recorder is away. You send the team's answer.", el: 'Ο Καταγραφέας λείπει. Στέλνεις εσύ την απάντηση της ομάδας.' },
             // vocab-popup.js asks for the vocab.close key on its close button's
             // aria-label; login-i18n.js carries it but is not loaded on the
             // page, so the shim must — a Greek screen-reader session was
@@ -1998,6 +2003,30 @@
                 }
             } catch (e) { /* the picked role alone */ }
             return [role];
+        }
+
+        // The Recorder's seat at this station (js/recorder-seat.js, owner's
+        // decision of 7 Dec 2026): the device checks in from here and follows
+        // the scenario's record, so the Decide card's gate knows who sends
+        // when the Recorder is not there. The team is the marsvet-team blob's,
+        // as the Decide gate's; no team, the open demo or no Firestore:
+        // nothing to follow, and the Recorder keeps the seat.
+        function enterSeat() {
+            var S = window.MARSVET_RecorderSeat;
+            if (!S || typeof S.enter !== 'function' || !currentScenario) return;
+            var team = null;
+            try {
+                var blob = JSON.parse(localStorage.getItem('marsvet-team') || 'null');
+                if (blob && blob.teamId) team = blob.teamId;
+            } catch (e) { /* no team on the device */ }
+            if (!team || window.MARSVET_DEMO_SIMULATED_TEAM === true) { S.leave(); return; }
+            S.enter({
+                team: team,
+                scenarioId: currentScenario.id,
+                locationIndex: currentLocation,
+                roles: seatRolesFor(currentRole),
+                listen: true
+            });
         }
 
         // ── Load a location ──
@@ -3377,6 +3406,7 @@
             var from = currentLocation;
             currentLocation = Math.max(0, Math.min(locations.length - 1, index));
             if (window.decisionSystem) window.decisionSystem.locationIndex = currentLocation;
+            if (currentLocation !== from) enterSeat();
             // loadLocation rebuilds hotspots, header, overlay and Findings
             // but never touched the panels, and the "Next" button sat above
             // their top edge so it was never covered. A student with Info or
@@ -4504,6 +4534,7 @@
                 }
                 if (typeof window.decisionSystem.setTeamContext === 'function') {
                     window.decisionSystem.setTeamContext({ teamId: gateTeamId, scenarioId: currentScenario.id });
+                    enterSeat();
                     // Ask the shared resolver rather than handing it
                     // the scene viewer's own reading. gateTeamSize came from the same
                     // `marsvet-team` blob js/team-size.js reads, only earlier

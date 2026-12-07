@@ -367,6 +367,65 @@ service cloud.firestore {
         strUnder(request.resource.data, 'submittedByRole', 64);
     }
 
+    // The team's answer to a decision is written once (owner's decision of
+    // 7 Dec 2026, with the Recorder's seat): once `optionId` is in, a later
+    // write may merge suggestions but never change the answer or who sent
+    // it, so two senders can never overwrite each other.
+    function keepsTeamAnswer() {
+      return resource == null || resource.data.get('optionId', null) == null || (
+        request.resource.data.get('optionId', null) == resource.data.optionId &&
+        request.resource.data.get('submittedByRole', null) == resource.data.get('submittedByRole', null));
+    }
+
+    // The Recorder's seat (js/recorder-seat.js, seam RECORDER-SEAT): one
+    // record per team and scenario. `firstAt` (the scenario's first check-in)
+    // and each role's last check-in, `beats.<role>`, are request.time, so no
+    // device can stamp a time of its own. `seats.<station>` names the
+    // teammate the Recorder's seat passed to at a station. Each station's
+    // seat is written once, never moved or removed, and only when the record
+    // shows the Recorder's silence by the server's clock: 90 s (the client's
+    // DecisionSystem.RECORDER_QUIET_MS) since the Recorder's last check-in,
+    // or since `firstAt` when the Recorder never checked in. `newSeat` names
+    // the station a write adds, so the new seat can be read without walking
+    // the map.
+    function isNewTeamSeat(s, before) {
+      let beats = before.get('beats', {});
+      return s is map && s.keys().hasOnly(['role', 'reason', 'at']) && s.keys().hasAll(['role', 'reason', 'at']) &&
+        s.role in ['critic', 'narrator', 'navigator'] && s.at == request.time && (
+          (s.reason == 'silent' && ('recorder' in beats) &&
+            request.time > beats.recorder + duration.value(90, 's')) ||
+          (s.reason == 'absent' && !('recorder' in beats) &&
+            request.time > before.firstAt + duration.value(90, 's')));
+    }
+
+    function isValidTeamSeat() {
+      let d = request.resource.data;
+      let creating = resource == null;
+      let before = creating ? {} : resource.data;
+      let beats = d.get('beats', {});
+      let changed = beats.diff(before.get('beats', {})).affectedKeys();
+      let seats = d.get('seats', {});
+      let seatDiff = seats.diff(before.get('seats', {}));
+      return d.keys().hasOnly(['teamId', 'scenarioId', 'firstAt', 'beats', 'seats', 'newSeat']) &&
+        d.keys().hasAll(['teamId', 'scenarioId', 'firstAt', 'beats']) &&
+        strUnder(d, 'teamId', 256) && strUnder(d, 'scenarioId', 256) &&
+        (creating
+          ? d.firstAt == request.time
+          : (d.teamId == before.teamId && d.scenarioId == before.scenarioId && d.firstAt == before.firstAt)) &&
+        beats is map && beats.keys().hasOnly(['navigator', 'narrator', 'recorder', 'critic']) &&
+        (!('navigator' in changed) || beats.navigator == request.time) &&
+        (!('narrator' in changed) || beats.narrator == request.time) &&
+        (!('recorder' in changed) || beats.recorder == request.time) &&
+        (!('critic' in changed) || beats.critic == request.time) &&
+        seats is map && seatDiff.removedKeys().size() == 0 && seatDiff.changedKeys().size() == 0 &&
+        (seatDiff.addedKeys().size() == 0
+          ? d.get('newSeat', null) == before.get('newSeat', null)
+          : (!creating && seatDiff.addedKeys().size() == 1 &&
+              d.get('newSeat', null) is string && d.newSeat.matches('^[0-9]{1,2}$') &&
+              seatDiff.addedKeys().hasOnly([d.newSeat]) &&
+              isNewTeamSeat(seats[d.newSeat], before)));
+    }
+
     // ==========================================
     // USER & AUTH COLLECTIONS
     // ==========================================
@@ -1136,7 +1195,7 @@ service cloud.firestore {
       // point, so the roster read costs little.
       allow get: if teamStaff(decisionDocId.split('__')[0]) || onTeamRoster(decisionDocId.split('__')[0]);
       allow list: if teamStaff(resource.data.teamId) || onTeamRoster(resource.data.teamId);
-      allow create, update: if isValidTeamDecision()
+      allow create, update: if isValidTeamDecision() && keepsTeamAnswer()
         && request.resource.data.get('teamId', '') == decisionDocId.split('__')[0]
         && onTeamRoster(request.resource.data.teamId);
       // Delete is limited to the team's staff. The shape validators above do
@@ -1146,6 +1205,20 @@ service cloud.firestore {
       // `classSessions` only). Erasure is unaffected: the cascade runs through
       // the Admin SDK, which bypasses rules.
       allow delete: if teamStaff(decisionDocId.split('__')[0]);
+    }
+
+    // The Recorder's seat, one record per team and scenario
+    // ({team}__{scenario}, js/recorder-seat.js). Read and written by the
+    // team, as teamDecisions: check-ins are server-timed and a station's
+    // seat, written once and only after the Recorder's silence, stays for
+    // the station (isValidTeamSeat). Delete is the team's staff's only; the
+    // erasure cascade runs through the Admin SDK.
+    match /teamSeats/{seatDocId} {
+      allow get: if teamStaff(seatDocId.split('__')[0]) || onTeamRoster(seatDocId.split('__')[0]);
+      allow create, update: if isValidTeamSeat()
+        && request.resource.data.get('teamId', '') == seatDocId.split('__')[0]
+        && onTeamRoster(request.resource.data.teamId);
+      allow delete: if teamStaff(seatDocId.split('__')[0]);
     }
 
     // Published class standings - the PII-free leaderboard snapshot the

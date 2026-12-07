@@ -136,6 +136,7 @@ const WIPE_COLLECTIONS = [
     'observer_codes',
     'teamShares',
     'teamDecisions',
+    'teamSeats',
     'teamDrafts',
     'teacherConditions',
     'teacherClasses',
@@ -213,6 +214,7 @@ const DEMO_RESET_COLLECTIONS = [
     'observer_codes',         // progress data, like paperProgress
     'teamShares',
     'teamDecisions',
+    'teamSeats',
     'teamDrafts',
     'teacherConditions',
     'teacherClasses',

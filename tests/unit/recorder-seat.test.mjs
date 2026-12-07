@@ -1,0 +1,555 @@
+/**
+ * The Recorder's seat (js/recorder-seat.js, seam RECORDER-SEAT).
+ *
+ * The owner's phone test of 7 Dec 2026 met "No Recorder in your team? Submit
+ * the answer yourself." on the Decide card: one more line to read and one
+ * more choice in the middle of a decision. His decision: the app sees for
+ * itself that the Recorder is not there and hands the seat on, with nothing
+ * on the screen asking the team to do it.
+ *
+ * The first build kept one record per station, with every phone checking in
+ * on the clock, and passed a suite of single snapshots. Run as a lesson it
+ * failed twice. With the Recorder absent and three teammates on screen, the
+ * window counted from the oldest of the teammates' last check-ins, which
+ * their own check-ins kept young, so the seat never passed. And a Recorder
+ * still writing the last station's report counted as absent at the next
+ * station, so the seat passed away from a Recorder who was there. The record
+ * is now one per team and scenario: the Recorder checks in wherever they
+ * are, `firstAt` dates the scenario, and cases 6 to 9 run whole lessons
+ * through a stand-in server that keeps the rules' own conditions (90 s of
+ * the Recorder's silence by the server's clock, each station's seat once).
+ *
+ * What this suite runs, on the real module:
+ *   1. decide(): a written seat holds; else the Recorder while checked in
+ *      within 90 s, wherever they are; else due, 'silent' (90 s since the
+ *      Recorder's last check-in) or 'absent' (never, and 90 s since
+ *      firstAt). heirOf() and heirDelay(): never a phone holding the
+ *      Recorder's role; the last stand-in at once, else the Critic, the
+ *      Narrator 15 s later, the Navigator 15 s after that.
+ *   2. Check-ins: the first opens the record with `firstAt`; a repaint of
+ *      the same station within 20 s does not check in again; only the
+ *      Recorder's phone checks in on the clock, every 30 s; off screen,
+ *      nothing.
+ *   3. Never in the open demo, without a team, without Firestore, or
+ *      without a known role.
+ *   4. A cached record, or one with this device's write pending, decides
+ *      nothing.
+ *   5. The Recorder's phone asks the screen to stay on; leaving lets go.
+ *   6. The Recorder absent, three teammates on screen and coming and going:
+ *      the seat passes 90 s after the scenario opened, to the Critic, who
+ *      logs it once and keeps it at the next station at once.
+ *   7. The Recorder still writing the last station's report while the team
+ *      waits at the next: no seat passes, for as long as the Recorder's
+ *      phone checks in.
+ *   8. The Recorder's phone dies: the seat passes 90 s after its last
+ *      check-in; back on, the Recorder watches the rest of that station and
+ *      holds the next.
+ *   9. A Critic whose phone is off screen takes nothing; the Narrator takes
+ *      the seat 15 s later. A takeover the server refuses is tried again.
+ *  10. The rules' 90 s and the client's window are one number.
+ *  11. The pages: both load the module before decision-system.js and the
+ *      service worker keeps it; the shell checks in from the station page
+ *      and follows the record from the writing page, and stops off the
+ *      scenario's screens; the AR view follows it from its load and on a
+ *      station change.
+ *
+ * Fails against the unmodified tree: every case (11 of 11; the module did
+ * not exist). The first build's two faults, put back one at a time: the
+ * absent Recorder's window counted from the oldest of the teammates' last
+ * check-ins fails cases 1 and 6 (2 of 10); a record per station fails
+ * cases 2, 4, 6, 7 and 8 (5 of 10).
+ *
+ * Run via:  cd tests && npm run test:unit
+ */
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = resolve(here, '..', '..');
+const SEAT = readFileSync(resolve(repo, 'ar-app', 'js', 'recorder-seat.js'), 'utf8');
+const RULES = readFileSync(resolve(repo, 'firestore.rules'), 'utf8');
+const DS = readFileSync(resolve(repo, 'ar-app', 'js', 'decision-system.js'), 'utf8');
+const APP = readFileSync(resolve(repo, 'ar-app', 'app.js'), 'utf8');
+const INDEX = readFileSync(resolve(repo, 'ar-app', 'index.html'), 'utf8');
+const SCENE = readFileSync(resolve(repo, 'ar-app', 'scene-viewer.html'), 'utf8');
+const SW = readFileSync(resolve(repo, 'ar-app', 'sw.js'), 'utf8');
+
+const s = (n) => n * 1000;
+const QUIET = s(90);
+const LATENCY = 50;
+const ROLES = ['navigator', 'narrator', 'recorder', 'critic'];
+const HEIRS = ['critic', 'narrator', 'navigator'];
+const SERVER = { __server: true };
+
+const ms = (t) => (t && typeof t.toMillis === 'function') ? t.toMillis() : (typeof t === 'number' ? t : null);
+const stampAt = (t) => ({ toMillis: () => t });
+
+/** Deep copy of a record, server times kept as times. */
+function clone(v) {
+    if (v === null || typeof v !== 'object') return v;
+    if (typeof v.toMillis === 'function') return stampAt(v.toMillis());
+    if (Array.isArray(v)) return v.map(clone);
+    const out = {};
+    for (const k of Object.keys(v)) out[k] = clone(v[k]);
+    return out;
+}
+
+/**
+ * A stand-in for Firestore around one team's scenario record: a server clock
+ * (virtual), snapshots delivered LATENCY ms after each write, transactions,
+ * and the conditions firestore.rules puts on the record (isValidTeamSeat,
+ * isNewTeamSeat), so a takeover the real server would refuse is refused here.
+ */
+function world({ quiet = QUIET } = {}) {
+    let now = 0;
+    let seq = 0;
+    const timers = [];
+    const sched = {
+        setTimeout: (fn, wait) => { const t = { at: now + Math.max(0, Number(wait) || 0), fn, id: ++seq, off: false }; timers.push(t); return t.id; },
+        clearTimeout: (id) => { const t = timers.find((x) => x.id === id); if (t) t.off = true; },
+    };
+    const MAIN = 'teamSeats/T025__tourism-01';
+    const server = {
+        docs: {}, listeners: [], log: [], refuseNext: 0,
+        get doc() { return this.docs[MAIN] || null; },
+        paths() { return Object.keys(this.docs).sort(); },
+    };
+
+    const stamp = (v) => {
+        if (v === SERVER) return stampAt(now);
+        if (v === null || typeof v !== 'object' || typeof v.toMillis === 'function') return v;
+        const out = Array.isArray(v) ? [] : {};
+        for (const k of Object.keys(v)) out[k] = stamp(v[k]);
+        return out;
+    };
+    const merge = (a, b) => {
+        const out = clone(a);
+        for (const k of Object.keys(b)) {
+            const v = b[k];
+            out[k] = (v && typeof v === 'object' && typeof v.toMillis !== 'function' && out[k] && typeof out[k] === 'object' && typeof out[k].toMillis !== 'function')
+                ? merge(out[k], v) : clone(v);
+        }
+        return out;
+    };
+    const refuse = (why) => { const e = new Error('permission-denied: ' + why); e.code = 'permission-denied'; throw e; };
+
+    function check(before, after, who) {
+        const t = now;
+        if (server.refuseNext > 0 && after.seats && Object.keys(after.seats).length > Object.keys((before && before.seats) || {}).length) {
+            server.refuseNext--;
+            refuse('refused on purpose');
+        }
+        if (!Object.keys(after).every((k) => ['teamId', 'scenarioId', 'firstAt', 'beats', 'seats', 'newSeat'].includes(k))) refuse('key');
+        if (!['teamId', 'scenarioId', 'firstAt', 'beats'].every((k) => k in after)) refuse('missing');
+        if (!before) { if (ms(after.firstAt) !== t) refuse('firstAt'); }
+        else if (ms(after.firstAt) !== ms(before.firstAt) || after.teamId !== before.teamId || after.scenarioId !== before.scenarioId) refuse('changed');
+        const bb = (before && before.beats) || {};
+        for (const r of Object.keys(after.beats || {})) {
+            if (!ROLES.includes(r)) refuse('role');
+            if (ms(after.beats[r]) !== ms(bb[r]) && ms(after.beats[r]) !== t) refuse('beat time');
+        }
+        for (const r of Object.keys(bb)) if (!(after.beats && r in after.beats)) refuse('beat removed');
+        const bs = (before && before.seats) || {};
+        const as = after.seats || {};
+        for (const k of Object.keys(bs)) {
+            if (!(k in as) || as[k].role !== bs[k].role || as[k].reason !== bs[k].reason || ms(as[k].at) !== ms(bs[k].at)) refuse('seat moved');
+        }
+        const added = Object.keys(as).filter((k) => !(k in bs));
+        if (!added.length) {
+            if ((after.newSeat ?? null) !== ((before && before.newSeat) ?? null)) refuse('newSeat');
+            return;
+        }
+        if (!before || added.length !== 1 || added[0] !== after.newSeat || !/^[0-9]{1,2}$/.test(after.newSeat)) refuse('seat key');
+        const seat = as[added[0]];
+        if (!HEIRS.includes(seat.role) || ms(seat.at) !== t) refuse('seat');
+        const rec = ms(bb.recorder);
+        if (seat.reason === 'silent') { if (rec === null || !(t > rec + quiet)) refuse('the Recorder is not quiet yet'); }
+        else if (seat.reason === 'absent') { if (rec !== null || !(t > ms(before.firstAt) + quiet)) refuse('the scenario is young'); }
+        else refuse('reason');
+        server.log.push({ t, who, station: added[0], seat: clone(seat) });
+    }
+
+    function snapOf(doc, meta = {}) {
+        const data = doc ? clone(doc) : null;
+        return { exists: !!doc, data: () => clone(data), metadata: { fromCache: false, hasPendingWrites: false, ...meta } };
+    }
+
+    function apply(op, who, path) {
+        const before = server.docs[path] ? clone(server.docs[path]) : null;
+        const data = stamp(op.data);
+        let after;
+        if (op.kind === 'set') after = (op.merge && before) ? merge(before, data) : data;
+        else {
+            if (!before) refuse('no record');
+            after = clone(before);
+            for (const k of Object.keys(data)) {
+                const path = k.split('.');
+                let o = after;
+                for (let i = 0; i < path.length - 1; i++) { o[path[i]] = (o[path[i]] && typeof o[path[i]] === 'object') ? o[path[i]] : {}; o = o[path[i]]; }
+                o[path[path.length - 1]] = data[k];
+            }
+        }
+        check(before, after, who);
+        server.docs[path] = after;
+        const shot = clone(after);
+        for (const l of server.listeners) {
+            if (l.path === path) sched.setTimeout(() => { if (!l.off) l.cb(snapOf(shot)); }, LATENCY);
+        }
+    }
+
+    function firebaseFor(who) {
+        const refs = {};
+        const refFor = (path) => refs[path] || (refs[path] = {
+            path,
+            set: (data, opts) => { try { apply({ kind: 'set', data, merge: !!(opts && opts.merge) }, who, path); return Promise.resolve(); } catch (e) { return Promise.reject(e); } },
+            onSnapshot: (opts, cb) => {
+                const l = { who, path, cb, off: false };
+                server.listeners.push(l);
+                const shot = server.docs[path] ? clone(server.docs[path]) : null;
+                sched.setTimeout(() => { if (!l.off) l.cb(snapOf(shot)); }, LATENCY);
+                return () => { l.off = true; };
+            },
+        });
+        const store = {
+            collection: (name) => ({ doc: (id) => refFor(name + '/' + id) }),
+            runTransaction: (fn) => {
+                const ops = [];
+                const tx = {
+                    get: (r) => Promise.resolve(snapOf(server.docs[r.path] || null)),
+                    set: (r, data, opts) => { ops.push({ kind: 'set', data, merge: !!(opts && opts.merge), path: r.path }); },
+                    update: (r, data) => { ops.push({ kind: 'update', data, path: r.path }); },
+                };
+                return Promise.resolve().then(() => fn(tx)).then((res) => { for (const op of ops) apply(op, who, op.path); return res; });
+            },
+        };
+        const firestore = () => store;
+        firestore.FieldValue = { serverTimestamp: () => SERVER };
+        return { apps: [{}], firestore, refFor };
+    }
+
+    /** A phone: the real module in its own realm, on this world's clock and server. */
+    function phone(name, { roles, team = 'T025', scenarioId = 'tourism-01', demo = false, noDb = false, wake = true } = {}) {
+        const logged = [];
+        const events = [];
+        const locks = [];
+        const listeners = {};
+        const document = {
+            visibilityState: 'visible',
+            addEventListener: (type, fn) => { (listeners[type] = listeners[type] || []).push(fn); },
+            dispatchEvent: (e) => { events.push(e); return true; },
+        };
+        const fb = noDb ? undefined : firebaseFor(name);
+        const ctx = {
+            console: { log() {}, warn() {}, error() {} },
+            document,
+            performance: { now: () => now },
+            setTimeout: sched.setTimeout,
+            clearTimeout: sched.clearTimeout,
+            CustomEvent: function (type, init) { this.type = type; this.detail = init && init.detail; },
+            firebase: fb,
+            LA: { logEvent: (type, data) => logged.push({ type, data }) },
+            DecisionSystem: { RECORDER_QUIET_MS: quiet },
+            navigator: wake ? { wakeLock: { request: () => { const l = { released: false, release() { this.released = true; }, addEventListener() {} }; locks.push(l); return Promise.resolve(l); } } } : {},
+            MARSVET_DEMO_SIMULATED_TEAM: demo ? true : undefined,
+        };
+        ctx.window = ctx;
+        ctx.globalThis = ctx;
+        vm.createContext(ctx);
+        vm.runInContext(SEAT, ctx, { filename: 'recorder-seat.js' });
+        const S = ctx.MARSVET_RecorderSeat;
+        const visibility = (v) => { document.visibilityState = v; (listeners.visibilitychange || []).forEach((f) => f()); };
+        return {
+            name, S, logged, events, locks, ref: fb && fb.refFor('teamSeats/' + team + '__' + scenarioId),
+            at: (loc, listen) => S.enter({ team, scenarioId, locationIndex: loc, roles, listen }),
+            holder: () => (S.state() || {}).holder,
+            hide: () => visibility('hidden'),
+            show: () => visibility('visible'),
+            // The phone dies: its timers and its listener stop with it.
+            dies: () => { S.leave(); for (const l of server.listeners) if (l.who === name) l.off = true; },
+            handovers: () => logged.filter((e) => e.type === 'recorder_seat_handover').map((e) => ({ ...e.data })),
+        };
+    }
+
+    const settle = async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setImmediate(r)); };
+    /** Let `wait` ms pass on the virtual clock, running every timer due on the way. */
+    async function run(wait) {
+        await settle();
+        const end = now + wait;
+        for (;;) {
+            const next = timers.filter((t) => !t.off && t.at <= end).sort((a, b) => a.at - b.at || a.id - b.id)[0];
+            if (!next) { now = end; await settle(); return; }
+            now = next.at;
+            next.off = true;
+            next.fn();
+            await settle();
+        }
+    }
+    return { phone, run, settle, server, now: () => now };
+}
+
+// ── 1. the rule ──────────────────────────────────────────────────────────
+
+test('1. decide(): a written seat holds; else the Recorder while checked in within 90 s; else due, silent or absent', () => {
+    const { phone } = world();
+    const { S } = phone('x', { roles: ['critic'] });
+    const rec = (t, extra = {}) => ({ firstAt: 0, beats: { recorder: t, critic: s(1) }, ...extra });
+    assert.deepEqual({ ...S.decide(rec(s(10)), 2, s(50)) }, { holder: 'recorder', reason: 'present', dueAt: s(100) });
+    assert.deepEqual({ ...S.decide(rec(s(10)), 2, s(100)) }, { holder: 'recorder', reason: 'due', why: 'silent', since: s(10), dueAt: s(100) });
+    // The Recorder never checked in: 90 s from the scenario's first check-in,
+    // however recently the others checked in.
+    const none = { firstAt: s(5), beats: { critic: s(94), narrator: s(93), navigator: s(92) } };
+    assert.deepEqual({ ...S.decide(none, 0, s(94)) }, { holder: 'recorder', reason: 'grace', dueAt: s(95) });
+    assert.deepEqual({ ...S.decide(none, 0, s(95)) }, { holder: 'recorder', reason: 'due', why: 'absent', since: s(5), dueAt: s(95) });
+    // A station's written seat, and only that station's.
+    const seated = rec(s(10), { seats: { 1: { role: 'narrator', reason: 'silent', at: s(120) } }, newSeat: '1' });
+    assert.deepEqual({ ...S.decide(seated, 1, s(500)) }, { holder: 'narrator', reason: 'seated' });
+    assert.equal(S.decide(seated, 2, s(500)).reason, 'due');
+    assert.equal(S.decide({ ...seated, beats: { recorder: s(480) } }, 2, s(500)).holder, 'recorder', 'the Recorder back: theirs at the next station');
+    assert.equal(S.decide(rec(s(10), { seats: { 1: { role: 'recorder' } } }), 1, s(50)).reason, 'present', 'a seat naming the Recorder is no seat');
+    assert.equal(S.decide(null, 0, s(50)).reason, 'unknown');
+    assert.equal(S.decide(rec(s(10)), 0, null).reason, 'unknown', 'no clock, no takeover');
+    // Firestore Timestamps and {seconds, nanoseconds} read alike.
+    assert.equal(S.decide({ firstAt: { seconds: 0, nanoseconds: 0 }, beats: { recorder: { toMillis: () => 0 } } }, 0, s(91)).why, 'silent');
+    assert.equal(S.docId('T025', 'tourism-01'), 'T025__tourism-01');
+    // Who would take it, and when.
+    assert.equal(S.heirOf(['critic']), 'critic');
+    assert.equal(S.heirOf(['navigator', 'narrator']), 'narrator');
+    assert.equal(S.heirOf(['recorder', 'critic']), null, 'a phone holding the Recorder\'s role never takes the seat');
+    assert.deepEqual(['critic', 'narrator', 'navigator'].map((h) => S.heirDelay(h, {})), [0, s(15), s(30)]);
+    const after = { seats: { 0: { role: 'navigator', reason: 'absent', at: 1 } }, newSeat: '0' };
+    assert.deepEqual(['critic', 'narrator', 'navigator'].map((h) => S.heirDelay(h, after)), [s(15), s(30), 0], 'the last stand-in first');
+});
+
+// ── 2. check-ins ─────────────────────────────────────────────────────────
+
+test('2. check-ins: the first opens the record with firstAt; no second within 20 s; only the Recorder on the clock; off screen nothing', async () => {
+    const w = world();
+    const critic = w.phone('critic', { roles: ['critic'] });
+    critic.at(0, false);
+    await w.run(0);
+    assert.deepEqual(w.server.paths(), ['teamSeats/T025__tourism-01'], 'one record for the team\'s scenario');
+    assert.deepEqual(Object.keys(w.server.doc).sort(), ['beats', 'firstAt', 'scenarioId', 'teamId']);
+    assert.equal(ms(w.server.doc.firstAt), 0);
+    assert.equal(ms(w.server.doc.beats.critic), 0);
+    await w.run(s(10));
+    critic.at(0, false);                                  // a repaint
+    await w.run(0);
+    assert.equal(ms(w.server.doc.beats.critic), 0, 'no second check-in within 20 s');
+    critic.at(1, false);                                  // the next station
+    await w.run(0);
+    assert.equal(ms(w.server.doc.beats.critic), s(10));
+    assert.deepEqual(w.server.paths(), ['teamSeats/T025__tourism-01'], 'the same record at every station');
+    await w.run(s(120));
+    assert.equal(ms(w.server.doc.beats.critic), s(10), 'the others do not check in on the clock');
+    // The Recorder's phone: on the clock, every 30 s, while on screen.
+    const rec = w.phone('recorder', { roles: ['recorder'] });
+    rec.at(1, false);
+    await w.run(0);
+    assert.equal(ms(w.server.doc.firstAt), 0, 'the record is opened once');
+    const start = w.now();
+    await w.run(s(61));
+    assert.equal(ms(w.server.doc.beats.recorder), start + s(60));
+    rec.hide();
+    await w.run(s(90));
+    assert.equal(ms(w.server.doc.beats.recorder), start + s(60), 'off screen, nothing');
+    rec.show();
+    await w.run(0);
+    assert.equal(ms(w.server.doc.beats.recorder), w.now(), 'back on screen, at once');
+});
+
+// ── 3. where it never runs ───────────────────────────────────────────────
+
+test('3. never in the open demo, without a team, without Firestore, or without a known role', async () => {
+    const w = world();
+    const demo = w.phone('demo', { roles: ['critic'], demo: true });
+    assert.equal(demo.at(0, true), null);
+    const noTeam = w.phone('noteam', { roles: ['critic'], team: 'noteam' });
+    assert.equal(noTeam.at(0, true), null);
+    const noDb = w.phone('nodb', { roles: ['critic'], noDb: true });
+    assert.equal(noDb.at(0, true), null);
+    const odd = w.phone('odd', { roles: ['teacher'] });
+    assert.equal(odd.at(0, true), null);
+    await w.run(s(200));
+    assert.deepEqual(w.server.paths(), [], 'nothing was written');
+    assert.equal(demo.S.state(), null);
+});
+
+// ── 4. cache and pending writes ──────────────────────────────────────────
+
+test('4. a cached record, or one with this device\'s write pending, decides nothing', async () => {
+    const w = world();
+    const critic = w.phone('critic', { roles: ['critic'] });
+    let cb = null;
+    critic.ref.onSnapshot = (opts, fn) => { cb = fn; return () => {}; };
+    critic.at(0, true);
+    await w.run(0);
+    const seated = { teamId: 'T025', scenarioId: 'tourism-01', firstAt: stampAt(0), beats: {}, seats: { 0: { role: 'narrator', reason: 'absent', at: stampAt(s(95)) } }, newSeat: '0' };
+    cb({ exists: true, data: () => seated, metadata: { fromCache: true, hasPendingWrites: false } });
+    assert.equal(critic.holder(), 'recorder');
+    cb({ exists: true, data: () => seated, metadata: { fromCache: false, hasPendingWrites: true } });
+    assert.equal(critic.holder(), 'recorder');
+    cb({ exists: true, data: () => seated, metadata: { fromCache: false, hasPendingWrites: false } });
+    assert.equal(critic.holder(), 'narrator', 'what the server confirmed');
+    assert.equal(critic.events.at(-1).type, 'recorder-seat-changed');
+    assert.deepEqual({ ...critic.events.at(-1).detail }, { holder: 'narrator', reason: 'seated' });
+});
+
+// ── 5. the screen stays on ───────────────────────────────────────────────
+
+test('5. the Recorder\'s phone asks the screen to stay on, and lets go on leaving', async () => {
+    const w = world();
+    const rec = w.phone('recorder', { roles: ['recorder'] });
+    rec.at(0, true);
+    await w.run(0);
+    assert.equal(rec.locks.length, 1);
+    rec.S.leave();
+    assert.equal(rec.locks[0].released, true);
+    assert.equal(rec.S.state(), null);
+    const critic = w.phone('critic', { roles: ['critic'] });
+    critic.at(0, true);
+    await w.run(0);
+    assert.equal(critic.locks.length, 0, 'not for the others');
+});
+
+// ── 6 to 9. lessons ──────────────────────────────────────────────────────
+
+test('6. the Recorder absent, three teammates on screen: the seat passes 90 s after the scenario opened, to the Critic, and stays with them', async () => {
+    const w = world();
+    const critic = w.phone('critic', { roles: ['critic'] });
+    const narrator = w.phone('narrator', { roles: ['narrator'] });
+    const navigator = w.phone('navigator', { roles: ['navigator'] });
+    const team = [critic, narrator, navigator];
+    team.forEach((p) => p.at(0, false));                  // the station page
+    await w.run(s(25));
+    team.forEach((p) => p.at(0, true));                   // the AR view
+    // The teammates come and go between pages, checking in again and again:
+    // the window still counts from the scenario's first check-in.
+    for (let t = 0; t < 5; t++) {
+        await w.run(s(12));
+        team.forEach((p) => p.at(0, true));
+    }
+    assert.ok(w.now() < s(90));
+    team.forEach((p) => assert.equal(p.holder(), 'recorder', 'within the window, the Recorder may still come'));
+    await w.run(s(91) - w.now());
+    team.forEach((p) => assert.equal(p.holder(), 'critic', p.name));
+    assert.deepEqual(w.server.log.map((e) => [e.who, e.station, e.seat.role, e.seat.reason]), [['critic', '0', 'critic', 'absent']]);
+    assert.deepEqual(critic.handovers(), [{ scenario_id: 'tourism-01', location_index: 0, to_role: 'critic', reason: 'absent', quiet_seconds: 90 }]);
+    assert.deepEqual([narrator.handovers(), navigator.handovers()], [[], []], 'logged once, by the heir');
+    // The next station: the Critic stands in again at once.
+    await w.run(s(200));
+    team.forEach((p) => p.at(1, true));
+    await w.run(s(2));
+    team.forEach((p) => assert.equal(p.holder(), 'critic', p.name + ' at station 1'));
+    assert.deepEqual(w.server.log.map((e) => [e.station, e.seat.role]), [['0', 'critic'], ['1', 'critic']]);
+});
+
+test('7. the Recorder still writing the last station\'s report: the team waits at the next, and no seat passes', async () => {
+    const w = world();
+    const rec = w.phone('recorder', { roles: ['recorder'] });
+    const critic = w.phone('critic', { roles: ['critic'] });
+    const pair = w.phone('pair', { roles: ['navigator', 'narrator'] });
+    [rec, critic, pair].forEach((p) => p.at(0, false));
+    await w.run(s(60));
+    rec.at(0, true);                                      // the Recorder writes station 0's report...
+    critic.at(1, true);                                   // ...while the others went on to station 1
+    pair.at(1, true);
+    await w.run(s(8 * 60));
+    assert.deepEqual(w.server.log, [], 'no seat passed');
+    assert.equal(w.server.doc.seats, undefined);
+    [rec, critic, pair].forEach((p) => assert.equal(p.holder(), 'recorder', p.name));
+    rec.at(1, true);
+    await w.run(s(120));
+    [rec, critic, pair].forEach((p) => assert.equal(p.holder(), 'recorder', p.name + ' at station 1'));
+    assert.deepEqual(w.server.log, []);
+});
+
+test('8. the Recorder\'s phone dies: the seat passes 90 s after its last check-in; back on, the Recorder watches that station and holds the next', async () => {
+    const w = world();
+    const rec = w.phone('recorder', { roles: ['recorder'] });
+    const critic = w.phone('critic', { roles: ['critic'] });
+    const narrator = w.phone('narrator', { roles: ['narrator'] });
+    [rec, critic, narrator].forEach((p) => p.at(1, true));
+    await w.run(s(100));
+    rec.dies();
+    const last = ms(w.server.doc.beats.recorder);
+    await w.run(last + s(89) - w.now());
+    [critic, narrator].forEach((p) => assert.equal(p.holder(), 'recorder', 'not before 90 s'));
+    await w.run(s(2));
+    [critic, narrator].forEach((p) => assert.equal(p.holder(), 'critic', p.name));
+    assert.deepEqual(w.server.log.map((e) => [e.who, e.station, e.seat.reason]), [['critic', '1', 'silent']]);
+    assert.equal(critic.handovers()[0].quiet_seconds, 90);
+    // The Recorder's phone comes back, on the same station: the Critic keeps it.
+    const back = w.phone('recorder', { roles: ['recorder'] });
+    back.at(1, true);
+    await w.run(s(5));
+    assert.equal(back.holder(), 'critic');
+    // The next station: the Recorder's again, for everyone.
+    [back, critic, narrator].forEach((p) => p.at(2, true));
+    await w.run(s(200));
+    [back, critic, narrator].forEach((p) => assert.equal(p.holder(), 'recorder', p.name + ' at station 2'));
+    assert.equal(w.server.log.length, 1);
+});
+
+test('9. a Critic off screen takes nothing, the Narrator takes the seat 15 s later; a refused takeover is tried again', async () => {
+    const w = world();
+    const critic = w.phone('critic', { roles: ['critic'] });
+    const narrator = w.phone('narrator', { roles: ['narrator'] });
+    critic.at(0, true);
+    narrator.at(0, true);
+    await w.run(s(30));
+    critic.hide();                                        // the Critic's phone face down
+    w.server.refuseNext = 1;                              // the server refuses the first takeover
+    await w.run(s(90 + 15) - w.now() + 300);
+    assert.equal(narrator.holder(), 'recorder', 'refused once');
+    await w.run(s(11));
+    assert.equal(narrator.holder(), 'narrator', 'tried again 10 s later');
+    assert.deepEqual(w.server.log.map((e) => [e.who, e.seat.role]), [['narrator', 'narrator']]);
+    critic.show();
+    await w.run(s(1));
+    assert.equal(critic.holder(), 'narrator');
+    assert.deepEqual(critic.handovers(), []);
+});
+
+// ── 10. one number ───────────────────────────────────────────────────────
+
+test('10. the rules\' 90 s and the client\'s window are one number', () => {
+    const inRules = RULES.match(/duration\.value\((\d+), 's'\)/g) || [];
+    assert.equal(inRules.length, 2, 'isNewTeamSeat: silent and absent');
+    assert.ok(inRules.every((m) => m === "duration.value(90, 's')"));
+    assert.match(DS, /static get RECORDER_QUIET_MS\(\) \{ return 90 \* 1000; \}/);
+});
+
+// ── 11. the pages ────────────────────────────────────────────────────────
+
+/** The body of a method or function, from its opening line to its closing brace at the same indent. */
+function body(src, opening) {
+    const i = src.indexOf(opening);
+    assert.ok(i !== -1, opening);
+    const indent = src.slice(src.lastIndexOf('\n', i) + 1, i);
+    const end = src.indexOf('\n' + indent + '}', i);
+    return src.slice(i, end);
+}
+
+test('11. the pages load the module first, check in from the station page, follow from the writing page and the AR view, and stop off the scenario', () => {
+    for (const [name, page] of [['index.html', INDEX], ['scene-viewer.html', SCENE]]) {
+        const seat = page.indexOf('<script src="js/recorder-seat.js"></script>');
+        assert.ok(seat !== -1 && seat < page.indexOf('<script src="js/decision-system.js"></script>'), name);
+    }
+    assert.match(SW, /'\/js\/recorder-seat\.js'/);
+    assert.match(body(APP, '    renderCurrentLocation('), /this\._enterSeat\(false\);/);
+    assert.match(body(APP, '    showWritingTask() {'), /this\._enterSeat\(true\);/);
+    const enterSeat = body(APP, '    _enterSeat(listen) {');
+    assert.match(enterSeat, /const team = this\.teamId \? String\(this\.teamId\) : '';/, 'the team\'s own id, as the rules check it');
+    assert.match(enterSeat, /listen: !!listen/);
+    const show = body(APP, '    showScreen(screenId) {');
+    assert.match(show, /screenId === 'scenario-screen' \|\| screenId === 'waiting-room-screen'/);
+    assert.match(show, /S\.leave\(\)/);
+    const scene = body(SCENE, '        function enterSeat() {');
+    assert.match(scene, /listen: true/);
+    assert.match(scene, /roles: seatRolesFor\(currentRole\)/);
+    assert.match(body(SCENE, '        function goToLocation(index) {'), /if \(currentLocation !== from\) enterSeat\(\);/);
+});

@@ -209,8 +209,10 @@ test('every seam is published, including the two that were stranded', () => {
     // scene printed once, the writing prompt gone, one layer at a time in the
     // AR view, one line per character, the Decide card's suggestions as
     // badges; station_content_delivered's reading says where.
+    // RECORDER-SEAT: the Recorder's seat passes to a teammate by itself when
+    // the Recorder is away (the same day); recorder_seat_handover marks each.
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
-        '33b-paper-id-namespace,AR-VIEW-TIDY,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DEPTH-ALL,DEPTH-WEEK0,INTERDEP-SHARE-BUTTON,LIVELY-ALL,LIVELY-WEEK0,O-07,R14-PAPER-SYM-KIT,READING-LOAD');
+        '33b-paper-id-namespace,AR-VIEW-TIDY,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DEPTH-ALL,DEPTH-WEEK0,INTERDEP-SHARE-BUTTON,LIVELY-ALL,LIVELY-WEEK0,O-07,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-SEAT');
 });
 
 test('a REAL load publishes the live O-07 constants, not "unknown"', () => {

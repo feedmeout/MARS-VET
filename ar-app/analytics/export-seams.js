@@ -427,6 +427,40 @@
         notFolded: 'No correction is applied: the change is to the interface, not an error. Compare reading time, ' +
             'character use and suggestion timing across the date with the reading field; paper rows are untouched.'
     }, {
+        id: 'RECORDER-SEAT',
+        metric: 'who sends the team\'s answer at a decision and writes the team\'s report when the Recorder is not there ' +
+            '(decision_made.submittedByRole, the report\'s submitting role, recorder_seat_handover, ' +
+            'decision_recorder_gate_unlocked, writing_recorder_gate_unlocked)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (owner\'s decision) the app hands the Recorder\'s seat on by itself. The ' +
+            'Recorder\'s phone checks in every 30 seconds while the scenario is on its screen, at any station ' +
+            '(teamSeats, one record per team and scenario). When the Recorder has not checked in for 90 seconds by ' +
+            'the server\'s clock, or never checked in and the scenario opened 90 seconds before, a teammate at the ' +
+            'station who follows the record (the last one to stand in, else the Critic, the Narrator, the Navigator) ' +
+            'writes the report and sends the decisions for the rest of that station, and a Recorder whose phone ' +
+            'comes back suggests and watches there and holds the seat again at the next station. A Recorder who is ' +
+            'still at an earlier station keeps the seat. Before, a teammate had to tap ' +
+            '"No Recorder in your team? ..." (decision_recorder_gate_unlocked, writing_recorder_gate_unlocked), offered ' +
+            'at once when no Recorder claim was known and after 90 seconds otherwise. Since the same day the team\'s ' +
+            'answer to a decision is written once, so a second sender can no longer overwrite it. No role\'s piece ' +
+            'of the story moves with the seat.',
+        fixCommittedUtc: '2026-12-07',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so there ' +
+            'is no single cutoff. A session with a recorder_seat_handover row is after it; one with an unlock row is ' +
+            'before it.',
+        detection: 'recorder_seat_handover (data.to_role, data.reason "silent" or "absent", data.quiet_seconds) marks ' +
+            'each handover, logged once by the teammate\'s device that took the seat; decision_made rows after it ' +
+            'carry that teammate\'s role as submittedByRole. decision_recorder_gate_unlocked and ' +
+            'writing_recorder_gate_unlocked are no longer logged.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to who may send, not an error. Count handovers with ' +
+            'recorder_seat_handover after the date and with the two unlock events before it; paper rows are untouched.'
+    }, {
         id: 'LIVELY-WEEK0',
         metric: 'what an AR student sees at the training scenario\'s stations (ar_overlay_* and the time spent there)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],

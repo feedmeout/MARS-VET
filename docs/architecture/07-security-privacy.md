@@ -210,7 +210,8 @@ deny.
 | `writingSubmissions` | `isTeacher()` | — | — | — | legacy, no live writer |
 | `pendingSubmissions` | **`true`** | shape + `status=='pending'` | full valid overwrite **only while not `final`**, or a `{status,finalizedAt,finalizedBy}` diff that lands on `final` | **only while not `final`** (or no doc) | key-lock + caps |
 | `teamDrafts` | **`true`** | shape | shape | teacher | key-lock + caps |
-| `teamDecisions` | **`true`** | shape | shape | teacher | key-lock + caps |
+| `teamDecisions` | **`true`** | shape | shape; `optionId` and `submittedByRole` kept as first written | teacher | key-lock + caps |
+| `teamSeats` | roster or team staff | roster, shape, `firstAt` and check-ins `== request.time` | same; a station's seat added once (an heir's role, `request.time`, only after the Recorder's 90 s of silence by `request.time`), never changed | team staff | key-lock + server time |
 | `classLeaderboards/{classId}` | **`true`** | teacher, `classId.split('__')[0] == uid`, key-lock, ≤200 teams, `publishedBy == uid` | same | own-prefix teacher, or admin | id binding |
 | `gradingDecisions/{eventId}` | teacher, own stamp (`teacherUid == uid`), or admin, **or** a student whose token email is in `teams/{doc.teamId}.roster` | teacher, `teacherUid == uid` | teacher, own or legacy-null `teacherUid` | teacher, own or legacy-null `teacherUid` | owner stamp + roster scope |
 | `customScenarios` | **`true`** | teacher, `ownerUid == uid` | owner or admin | owner or admin | owner stamp |

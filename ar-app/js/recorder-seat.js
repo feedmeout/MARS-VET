@@ -1,0 +1,497 @@
+/**
+ * The Recorder's seat (owner's test of 7 Dec 2026, seam RECORDER-SEAT).
+ *
+ * Only the Recorder writes the team's report and sends the team's answer at
+ * a decision. A team whose Recorder was absent, or whose Recorder's phone
+ * died, used to find a link instead ("No Recorder in your team? Submit the
+ * answer yourself."), one more line to read and one more choice to make in
+ * the middle of the work. The owner's decision: the app sees for itself that
+ * the Recorder is not there and hands the seat on, and nothing on the screen
+ * asks the team to do it.
+ *
+ * HOW THE APP KNOWS. One record per team and scenario,
+ * teamSeats/{team}__{scenario}. The Recorder's phone checks in every 30 s
+ * while the scenario is on its screen, at any station and on any of its
+ * pages (the station page, the AR view, the writing page): a write of the
+ * server's own time under `beats.recorder`. Every phone checks in when it
+ * opens a station page, the AR view or the writing page, and the scenario's
+ * first check-in sets `firstAt`. Only the server's times are compared, so a
+ * phone whose own clock is wrong changes nothing.
+ *
+ * THE RULE (decide, pure), at a station:
+ *   - The station's seat is in the record: whoever it names holds it.
+ *   - The Recorder has checked in within 90 s, wherever they are in the
+ *     scenario: the Recorder holds it. A Recorder still finishing the last
+ *     station's report, or one who writes slowly, keeps it, and the team
+ *     waits for them.
+ *   - The Recorder checked in and has been quiet for 90 s since (the phone
+ *     died, went dark or left the scenario), or never checked in and the
+ *     scenario's first check-in is 90 s old: the seat is due to pass.
+ * A due seat passes to a teammate at the station who follows the record (in
+ * the AR view or on the writing page): whoever took the last seat the
+ * Recorder left, else the Critic, then the Narrator 15 s later, then the
+ * Navigator 15 s after that (a team of two already pairs the Recorder with
+ * the Critic, TeamComposition). The heir's own phone writes
+ * `seats.<station>` in a transaction. The rules let each station's seat be
+ * written once, and only when the record shows the Recorder's silence by the
+ * server's clock. From then on every phone reads the same holder for the rest
+ * of the station, so a Recorder whose phone comes back cannot make two
+ * writers; at the next station the Recorder holds the seat again once their
+ * phone checks in.
+ *
+ * WHAT IT NEVER DOES. It decides nothing on a record served from the device's
+ * cache or with its own write still pending: an offline device cannot see
+ * its teammates, so it hands nothing on. A phone that is not on screen takes
+ * no seat. It never moves a role's piece of the story: the heir keeps their
+ * own card, and the absent Recorder's piece stays unread, as for any absent
+ * student (js/team-size.js: capacity for scoring). It never runs in the open
+ * demo, whose Recorder is simulated, or without a team.
+ *
+ * The Recorder's device asks the screen to stay on while in the scenario
+ * (Screen Wake Lock, where the browser has it), so a phone that would
+ * otherwise sleep does not hand the seat on.
+ *
+ * Research record: the heir's device logs `recorder_seat_handover`
+ * ({scenario_id, location_index, to_role, reason: 'silent' | 'absent',
+ * quiet_seconds}); the answers and reports it sends carry its own role as
+ * before.
+ */
+(function (global) {
+    'use strict';
+
+    var ROLES = ['navigator', 'narrator', 'recorder', 'critic'];
+    var HEIRS = ['critic', 'narrator', 'navigator'];
+    var COLLECTION = 'teamSeats';
+    var BEAT_MS = 30 * 1000;          // the Recorder's check-ins
+    var HEIR_STEP_MS = 15 * 1000;     // the Narrator waits this long after the Critic, the Navigator twice
+    var CHECKIN_GAP_MS = 20 * 1000;   // a page that repaints the station does not check in again sooner
+    var RETRY_MS = 10 * 1000;         // a takeover the server refused: try again
+    var RETRIES = 6;
+    var MARGIN_MS = 250;
+
+    /** The grace window: DecisionSystem's, the one both gates read. */
+    function quietMs() {
+        var DS = global.DecisionSystem;
+        var v = DS && DS.RECORDER_QUIET_MS;
+        return (typeof v === 'number' && v > 0) ? v : 90 * 1000;
+    }
+
+    /** A Firestore Timestamp, a Date or a number of ms, as ms (else null). */
+    function ms(t) {
+        if (t == null) return null;
+        if (typeof t === 'number') return isFinite(t) ? t : null;
+        if (typeof t.toMillis === 'function') { try { return t.toMillis(); } catch (e) { return null; } }
+        if (t instanceof Date) return t.getTime();
+        if (typeof t.seconds === 'number') return t.seconds * 1000 + Math.floor((t.nanoseconds || 0) / 1e6);
+        return null;
+    }
+
+    /** A station index as the record keys it: 0 to 99. */
+    function stationOf(loc) {
+        var n = Number(loc);
+        return (isFinite(n) && n >= 0 && n < 100) ? Math.floor(n) : 0;
+    }
+
+    /**
+     * Who holds the seat at a station, from the scenario's record alone.
+     * @param {object|null} data  { firstAt, beats: { role: time }, seats: { '<n>': { role, reason, at } } }
+     * @param {number} loc        the station
+     * @param {number|null} now   the server's time now, in ms, as far as the device knows it
+     * @param {number} [quiet]    the grace window in ms
+     * @returns {{holder: string, reason: string, why?: string, since?: number, dueAt?: number}}
+     *   holder an heir with reason 'seated' (the record names them); else holder
+     *   'recorder' with reason 'present' (checked in within the window),
+     *   'grace' (never checked in, the scenario is young), 'due' (a takeover is
+     *   due; `why` 'silent' or 'absent') or 'unknown' (no record, no clock).
+     */
+    function decide(data, loc, now, quiet) {
+        var q = (typeof quiet === 'number' && quiet > 0) ? quiet : quietMs();
+        if (!data || typeof data !== 'object') return { holder: 'recorder', reason: 'unknown' };
+        var seats = (data.seats && typeof data.seats === 'object') ? data.seats : {};
+        var seat = seats[String(stationOf(loc))];
+        if (seat && typeof seat === 'object' && HEIRS.indexOf(seat.role) !== -1) {
+            return { holder: seat.role, reason: 'seated' };
+        }
+        var rec = ms(data.beats && typeof data.beats === 'object' ? data.beats.recorder : null);
+        var since = rec !== null ? rec : ms(data.firstAt);
+        var n = (typeof now === 'number' && isFinite(now)) ? now : null;
+        if (since === null || n === null) return { holder: 'recorder', reason: 'unknown' };
+        var dueAt = since + q;
+        if (n < dueAt) return { holder: 'recorder', reason: rec !== null ? 'present' : 'grace', dueAt: dueAt };
+        return { holder: 'recorder', reason: 'due', why: rec !== null ? 'silent' : 'absent', since: since, dueAt: dueAt };
+    }
+
+    /** The heir role a device would take the seat as: none while it holds the Recorder's. */
+    function heirOf(roles) {
+        if (!roles || roles.indexOf('recorder') !== -1) return null;
+        for (var i = 0; i < HEIRS.length; i++) if (roles.indexOf(HEIRS[i]) !== -1) return HEIRS[i];
+        return null;
+    }
+
+    /**
+     * How long after a seat falls due this heir waits: none for whoever took
+     * the last seat, so one teammate stands in for the rest of the scenario;
+     * else the Critic, the Narrator and the Navigator, 15 s apart.
+     */
+    function heirDelay(heir, data) {
+        var last = null;
+        try {
+            var key = data && data.newSeat;
+            var s = key != null && data.seats ? data.seats[String(key)] : null;
+            if (s && HEIRS.indexOf(s.role) !== -1) last = s.role;
+        } catch (e) { /* no seat yet */ }
+        if (last === heir) return 0;
+        return (HEIRS.indexOf(heir) + (last ? 1 : 0)) * HEIR_STEP_MS;
+    }
+
+    /** The newest server time in the record, in ms. */
+    function newest(data) {
+        if (!data || typeof data !== 'object') return null;
+        var best = ms(data.firstAt);
+        var take = function (t) { var v = ms(t); if (v !== null && (best === null || v > best)) best = v; };
+        var beats = (data.beats && typeof data.beats === 'object') ? data.beats : {};
+        Object.keys(beats).forEach(function (r) { take(beats[r]); });
+        var seats = (data.seats && typeof data.seats === 'object') ? data.seats : {};
+        Object.keys(seats).forEach(function (k) { if (seats[k]) take(seats[k].at); });
+        return best;
+    }
+
+    /** The record's id for a team's scenario. */
+    function docId(team, scenarioId) {
+        return String(team) + '__' + String(scenarioId || 'noscen');
+    }
+
+    // ── The scenario a device is in ───────────────────────────────────────
+    var cur = null;
+
+    function clock() {
+        var p = global.performance;
+        return (p && typeof p.now === 'function') ? p.now() : Date.now();
+    }
+
+    /** The page's Firestore, set up as decision-system.js _getDb sets it up. */
+    function db() {
+        try {
+            var fb = global.firebase;
+            if (!fb || typeof fb.firestore !== 'function') return null;
+            if (!fb.apps || !fb.apps.length) {
+                if (!global.IS_FIREBASE_CONFIGURED || !global.FIREBASE_CONFIG) return null;
+                fb.initializeApp(global.FIREBASE_CONFIG);
+            }
+            return fb.firestore();
+        } catch (e) { return null; }
+    }
+    function serverTime() {
+        try { return global.firebase.firestore.FieldValue.serverTimestamp(); } catch (e) { return null; }
+    }
+    function onScreen() {
+        var d = global.document;
+        return !d || !d.visibilityState || d.visibilityState === 'visible';
+    }
+    function beatsFor(roles, ts) {
+        var beats = {};
+        roles.forEach(function (r) { if (ROLES.indexOf(r) !== -1) beats[r] = ts; });
+        return beats;
+    }
+
+    /**
+     * Check in: the scenario's record gets this device's roles at the
+     * server's time, and is made, with `firstAt`, when it is not there yet.
+     */
+    function checkIn() {
+        var c = cur;
+        var store = db();
+        if (!c || !store || !onScreen()) return;
+        var ts = serverTime();
+        if (!ts) return;
+        c.lastCheckIn = clock();
+        try {
+            store.runTransaction(function (tx) {
+                return tx.get(c.ref).then(function (snap) {
+                    if (snap && snap.exists) {
+                        tx.set(c.ref, { beats: beatsFor(c.roles, ts) }, { merge: true });
+                    } else {
+                        tx.set(c.ref, { teamId: c.team, scenarioId: c.scenarioId, firstAt: ts, beats: beatsFor(c.roles, ts) });
+                    }
+                });
+            }).then(function () { if (cur === c) c.known = true; })
+              .catch(function () { /* offline or refused: the next check-in tries again */ });
+        } catch (e) { /* no transactions: nothing to share */ }
+    }
+
+    /** The Recorder's check-in on the clock: a plain merge once the record is known. */
+    function beat() {
+        var c = cur;
+        if (!c || c.roles.indexOf('recorder') === -1 || !onScreen()) return;
+        if (!c.known) { checkIn(); return; }
+        var ts = serverTime();
+        if (!ts) return;
+        try {
+            c.ref.set({ beats: beatsFor(c.roles, ts) }, { merge: true })
+                .catch(function () { if (cur === c) c.known = false; });
+        } catch (e) { c.known = false; }
+    }
+
+    function scheduleBeat() {
+        var c = cur;
+        if (!c) return;
+        if (c.beatTimer) clearTimeout(c.beatTimer);
+        c.beatTimer = null;
+        if (c.roles.indexOf('recorder') === -1) return;
+        c.beatTimer = setTimeout(function () {
+            if (cur !== c) return;
+            beat();
+            scheduleBeat();
+        }, BEAT_MS);
+    }
+
+    function clearTake(c) {
+        if (c && c.takeTimer) { clearTimeout(c.takeTimer); c.takeTimer = null; }
+    }
+
+    function follow() {
+        var c = cur;
+        if (!c || c.unsub) return;
+        try {
+            c.unsub = c.ref.onSnapshot({ includeMetadataChanges: true }, onSnap, function () { /* listener error: the seat stays as it was */ });
+        } catch (e) { c.unsub = null; }
+    }
+
+    function unfollow() {
+        var c = cur;
+        if (!c) return;
+        if (typeof c.unsub === 'function') { try { c.unsub(); } catch (e) {} }
+        c.unsub = null;
+        clearTake(c);
+    }
+
+    /** The server's time now, as far as this device knows it: the record's newest time, plus the time since it arrived. */
+    function estNow() {
+        var c = cur;
+        if (!c || !c.anchor) return null;
+        return c.anchor.server + (clock() - c.anchor.local);
+    }
+
+    function onSnap(snap) {
+        var c = cur;
+        if (!c || !snap) return;
+        // Never on a cached record or one with this device's write pending:
+        // only what the server has confirmed may hand the seat on.
+        if (snap.metadata && (snap.metadata.fromCache || snap.metadata.hasPendingWrites)) return;
+        c.data = snap.exists ? (snap.data() || null) : null;
+        var t = newest(c.data);
+        if (t !== null && (!c.anchor || t > c.anchor.server)) c.anchor = { server: t, local: clock() };
+        c.tries = 0;
+        evaluate();
+    }
+
+    function publish(state) {
+        var c = cur;
+        if (!c) return;
+        var prev = c.state;
+        c.state = state;
+        if (prev && prev.holder === state.holder && prev.reason === state.reason) return;
+        try {
+            if (typeof global.CustomEvent === 'function' && global.document && typeof global.document.dispatchEvent === 'function') {
+                global.document.dispatchEvent(new global.CustomEvent('recorder-seat-changed', { detail: { holder: state.holder, reason: state.reason } }));
+            }
+        } catch (e) { /* listeners re-read state() on their next paint */ }
+    }
+
+    /**
+     * Read the seat at the device's station and, on an heir's phone that
+     * follows the record, set the time to take it. Until the record names
+     * an heir, the Recorder holds the seat on every device: a takeover is
+     * only real once it is written.
+     */
+    function evaluate() {
+        var c = cur;
+        if (!c) return;
+        var d = decide(c.data, c.loc, estNow());
+        publish(d.reason === 'seated' ? { holder: d.holder, reason: 'seated' } : { holder: 'recorder', reason: d.reason });
+        clearTake(c);
+        if (!c.heir || !c.unsub || typeof d.dueAt !== 'number') return;
+        var wait = d.dueAt + heirDelay(c.heir, c.data) - estNow();
+        c.takeTimer = setTimeout(function () {
+            if (cur !== c) return;
+            c.takeTimer = null;
+            attempt();
+        }, Math.max(0, wait) + MARGIN_MS);
+    }
+
+    /** The heir's own device writes the station's seat, once, in a transaction. */
+    function attempt() {
+        var c = cur;
+        var store = db();
+        if (!c || !store || !c.heir || !c.unsub || c.taking) return;
+        if (!onScreen()) return;                 // a phone in a pocket takes no seat; back on screen, evaluate() again
+        var d = decide(c.data, c.loc, estNow());
+        if (d.reason !== 'due' || estNow() < d.dueAt + heirDelay(c.heir, c.data)) { evaluate(); return; }
+        var ts = serverTime();
+        if (!ts) return;
+        var loc = c.loc;
+        var key = String(loc);
+        var heir = c.heir;
+        c.taking = true;
+        store.runTransaction(function (tx) {
+            return tx.get(c.ref).then(function (snap) {
+                var data = (snap && snap.exists) ? snap.data() : null;
+                var now = decide(data, loc, estNow());
+                if (!data || now.reason !== 'due') return null;
+                var update = { newSeat: key };
+                update['seats.' + key] = { role: heir, reason: now.why, at: ts };
+                tx.update(c.ref, update);
+                return now;
+            });
+        }).then(function (took) {
+            if (cur !== c) return;
+            c.taking = false;
+            if (!took) { evaluate(); return; }    // the record moved on: follow it
+            try {
+                var LA = global.LA;
+                if (LA && typeof LA.logEvent === 'function') {
+                    var n = estNow();
+                    LA.logEvent('recorder_seat_handover', {
+                        scenario_id: String(c.scenarioId || ''),
+                        location_index: loc,
+                        to_role: heir,
+                        reason: took.why,
+                        quiet_seconds: (typeof n === 'number' && typeof took.since === 'number') ? Math.round((n - took.since) / 1000) : null
+                    });
+                }
+            } catch (e) { /* the research log never blocks the seat */ }
+        }).catch(function () {
+            // Refused (the server's clock says not yet, or a teammate took
+            // the seat first) or offline: try again shortly; the next record
+            // that arrives starts the count again.
+            if (cur !== c) return;
+            c.taking = false;
+            if (c.tries >= RETRIES) return;
+            c.tries++;
+            clearTake(c);
+            c.takeTimer = setTimeout(function () {
+                if (cur !== c) return;
+                c.takeTimer = null;
+                attempt();
+            }, RETRY_MS);
+        });
+    }
+
+    function wakeLock(on) {
+        var c = cur;
+        if (!c) return;
+        var nav = global.navigator;
+        if (!on) {
+            if (c.wake && typeof c.wake.release === 'function') { try { c.wake.release(); } catch (e) {} }
+            c.wake = null;
+            return;
+        }
+        if (c.wake || !nav || !nav.wakeLock || typeof nav.wakeLock.request !== 'function' || !onScreen()) return;
+        try {
+            nav.wakeLock.request('screen').then(function (lock) {
+                if (cur !== c) { try { lock.release(); } catch (e) {} return; }
+                c.wake = lock;
+                if (lock && typeof lock.addEventListener === 'function') {
+                    lock.addEventListener('release', function () { if (cur === c && c.wake === lock) c.wake = null; });
+                }
+            }).catch(function () { /* refused (battery saver, policy): the check-ins still run */ });
+        } catch (e) { /* no wake lock: the check-ins still run */ }
+    }
+
+    function onVisibility() {
+        var c = cur;
+        if (!c || !onScreen()) return;
+        if (c.roles.indexOf('recorder') !== -1) {
+            beat();
+            scheduleBeat();
+            wakeLock(true);
+        } else if (c.lastCheckIn === null || clock() - c.lastCheckIn >= CHECKIN_GAP_MS) {
+            // Back on screen: a fresh check-in also gives this device a fresh
+            // reading of the server's time.
+            checkIn();
+        }
+        evaluate();
+    }
+
+    /**
+     * Enter a station: check in, and with `listen` follow the record and
+     * keep state() current. Within one scenario the record stays; a new
+     * scenario starts another.
+     *   opts: { team, scenarioId, locationIndex, roles: [...], listen }
+     */
+    function enter(opts) {
+        if (!opts || !opts.team || opts.team === 'noteam' || !Array.isArray(opts.roles) || !opts.roles.length) { leave(); return null; }
+        if (global.MARSVET_DEMO_SIMULATED_TEAM === true) { leave(); return null; }
+        var store = db();
+        if (!store) { leave(); return null; }
+        var roles = opts.roles.map(function (r) { return String(r || '').toLowerCase(); }).filter(function (r) { return ROLES.indexOf(r) !== -1; });
+        if (!roles.length) { leave(); return null; }
+        var key = docId(opts.team, opts.scenarioId);
+        var loc = stationOf(opts.locationIndex);
+        var fresh = !cur || cur.key !== key;
+        if (fresh) {
+            leave();
+            cur = {
+                key: key,
+                ref: store.collection(COLLECTION).doc(key),
+                team: String(opts.team),
+                scenarioId: String(opts.scenarioId || ''),
+                loc: loc,
+                roles: roles,
+                heir: heirOf(roles),
+                unsub: null, data: null, anchor: null,
+                beatTimer: null, takeTimer: null, tries: 0, taking: false,
+                known: false, lastCheckIn: null, wake: null,
+                state: { holder: 'recorder', reason: 'unknown' }
+            };
+        }
+        var c = cur;
+        var moved = !fresh && (c.loc !== loc || c.roles.join() !== roles.join());
+        if (moved) {
+            c.loc = loc;
+            c.roles = roles;
+            c.heir = heirOf(roles);
+            c.tries = 0;
+        }
+        if (fresh || moved || c.lastCheckIn === null || clock() - c.lastCheckIn >= CHECKIN_GAP_MS) checkIn();
+        if (fresh || moved) scheduleBeat();
+        wakeLock(c.roles.indexOf('recorder') !== -1);
+        if (opts.listen) follow(); else unfollow();
+        evaluate();
+        return c;
+    }
+
+    function leave() {
+        var c = cur;
+        if (!c) return;
+        if (c.beatTimer) clearTimeout(c.beatTimer);
+        clearTake(c);
+        if (typeof c.unsub === 'function') { try { c.unsub(); } catch (e) {} }
+        wakeLock(false);
+        cur = null;
+    }
+
+    /** Who holds the seat at the station this device is at, as far as it knows. */
+    function state() {
+        return cur ? { holder: cur.state.holder, reason: cur.state.reason, key: cur.key + '__loc' + cur.loc } : null;
+    }
+
+    if (global.document && typeof global.document.addEventListener === 'function') {
+        global.document.addEventListener('visibilitychange', onVisibility);
+    }
+
+    global.MARSVET_RecorderSeat = {
+        ROLES: ROLES.slice(),
+        HEIRS: HEIRS.slice(),
+        COLLECTION: COLLECTION,
+        BEAT_MS: BEAT_MS,
+        HEIR_STEP_MS: HEIR_STEP_MS,
+        decide: decide,
+        heirOf: heirOf,
+        heirDelay: heirDelay,
+        docId: docId,
+        enter: enter,
+        leave: leave,
+        state: state
+    };
+}(typeof window !== 'undefined' ? window : globalThis));

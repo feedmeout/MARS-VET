@@ -37,18 +37,14 @@ class DecisionSystem {
         // supplies the student's role + team context; without them the gate
         // stays open so solo/guest/legacy flows are never blocked.
         this.currentRole = null;        // the student's fixed team role
-        this.submitUnlocked = false;    // manual no-Recorder fallback (session-scoped)
         this.teamId = null;             // shared team-answer context (setTeamContext)
         this.scenarioId = null;
-        // DISCUSS HOLD (Minor 6): in team mode the SUBMITTER (Recorder or the
-        // unlocked fallback) is held to the same discussion window as
-        // everyone else — the official submit stays disabled until the timer
-        // reaches 0 or every teammate's suggestion is in.
+        // DISCUSS HOLD (Minor 6): in team mode the SUBMITTER (the Recorder,
+        // or the teammate the Recorder's seat passed to) is held to the same
+        // discussion window as everyone else — the official submit stays
+        // disabled until the timer reaches 0 or every teammate's suggestion
+        // is in.
         this._discussHold = false;
-        // No-Recorder fallback gating (Minor 7): true/false once the weekly
-        // claims doc resolves, null = unknown (fail open).
-        this._recorderClaimed = null;
-        this._recorderClaimChecked = false;
         this._teamDecisionUnsub = null; // live subscription to the shared team answer
         this._remoteSuggestions = {};   // teammates' advisory picks {role: optionId}
         this._suggestionSelection = null; // the student's advisory pick (optionId)
@@ -1387,18 +1383,31 @@ class DecisionSystem {
         ctx = ctx || {};
         this.teamId = ctx.teamId || null;
         this.scenarioId = ctx.scenarioId || null;
-        // Kick off the recorder-claim lookup now so the answer is usually in
-        // before the first gate note renders (Minor 7).
-        this._checkRecorderClaim();
+        this._followSeat();
+    }
+
+    /**
+     * Repaint an open decision when the Recorder's seat moves
+     * (js/recorder-seat.js dispatches recorder-seat-changed): the heir's
+     * options open, everyone else's cue names the heir. Registered once.
+     * @private
+     */
+    _followSeat() {
+        if (this._seatListening || typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+        this._seatListening = true;
+        document.addEventListener('recorder-seat-changed', () => {
+            if (this.currentDecision && !this.answerSelected && this.optionsElement) {
+                this.renderOptions(this.currentDecision.options);
+            }
+        });
     }
 
     // Is the LOCAL student allowed to log the official team answer?
     _canSubmit() {
         // Session over (ar-session-guard on the AR surface): nothing submits
-        // after the deadline, whatever the seat. Checked FIRST — the manual
-        // fallback below must not reopen an expired session either.
+        // after the deadline, whatever the seat. Checked FIRST — the
+        // Recorder's seat below must not reopen an expired session either.
         if (window.MARSVET_SESSION_OVER === true) return false;
-        if (this.submitUnlocked) return true;   // manual fallback (no Recorder present)
         // No team context → solo/guest/cleared-storage/direct-link session.
         // There is no Recorder to wait for and no shared team doc to sync
         // through (_subscribeTeamDecision/_publishSuggestion no-op without a
@@ -1407,7 +1416,35 @@ class DecisionSystem {
         // role to 'navigator', so checking currentRole alone is not enough.
         if (!this.teamId) return true;
         if (!this.currentRole) return true;     // no role assigned → don't block (degenerate)
+        // The Recorder's seat (js/recorder-seat.js, owner's decision of
+        // 7 Dec 2026): once the station's record hands it to a teammate
+        // because the Recorder is not there, only that teammate sends, and a
+        // Recorder whose phone comes back suggests like everyone else.
+        const seat = this._seatHolder();
+        if (seat && seat !== 'recorder') return this._heldRoles().indexOf(seat) !== -1;
         return this._holdsRecorderSeat();
+    }
+
+    /** Who holds the Recorder's seat at this station, as the seat module knows it ('recorder' or an heir), or null. */
+    _seatHolder() {
+        try {
+            const S = (typeof window !== 'undefined') && window.MARSVET_RecorderSeat;
+            const st = (S && typeof S.state === 'function') ? S.state() : null;
+            return (st && typeof st.holder === 'string') ? st.holder : null;
+        } catch (e) { return null; }
+    }
+
+    /** The roles this student holds, combined roles included (as _holdsRecorderSeat counts them). */
+    _heldRoles() {
+        const role = String(this.currentRole || '').toLowerCase();
+        const TC = (typeof window !== 'undefined') && window.TeamComposition;
+        try {
+            if (TC && typeof TC.getCombinedRoles === 'function') {
+                const combined = TC.getCombinedRoles(role, this._teamSizeForRoles());
+                if (Array.isArray(combined) && combined.length) return combined.map((r) => String(r).toLowerCase());
+            }
+        } catch (e) { /* the literal role below */ }
+        return [role];
     }
 
     /**
@@ -1457,25 +1494,6 @@ class DecisionSystem {
         return null;
     }
 
-    // Manual fallback mirroring the writing gate: if the team has no Recorder
-    // present, another member may submit the answer from their device.
-    _unlockSubmission() {
-        this.submitUnlocked = true;
-        try {
-            if (window.LA && window.LA.logEvent) {
-                window.LA.logEvent('decision_recorder_gate_unlocked', {
-                    role: this.currentRole,
-                    decisionId: this.currentDecision ? this.currentDecision.id : null,
-                    locationIndex: this.locationIndex
-                });
-            }
-        } catch (e) { /* analytics must never break the quiz */ }
-        if (this.currentDecision && !this.answerSelected) {
-            this.renderOptions(this.currentDecision.options);
-            this._renderSuggestionSummary();
-        }
-    }
-
     // Localised gate copy: routed through window.i18nT ('decision.*' keys on
     // pages with an i18n table or shim), with inline EN/EL fallbacks so the
     // gate stays bilingual on pages without one.
@@ -1487,9 +1505,12 @@ class DecisionSystem {
         return fallback;
     }
 
-    _roleLabel(role) {
+    /** A role's name; `acc` gives the Greek accusative ("τον Καταγραφέα"). */
+    _roleLabel(role, kase) {
         const map = (this.language === 'el')
-            ? { navigator: 'Πλοηγός', narrator: 'Αφηγητής', recorder: 'Καταγραφέας', critic: 'Κριτικός' }
+            ? (kase === 'acc'
+                ? { navigator: 'Πλοηγό', narrator: 'Αφηγητή', recorder: 'Καταγραφέα', critic: 'Κριτικό' }
+                : { navigator: 'Πλοηγός', narrator: 'Αφηγητής', recorder: 'Καταγραφέας', critic: 'Κριτικός' })
             : { navigator: 'Navigator', narrator: 'Narrator', recorder: 'Recorder', critic: 'Critic' };
         return map[role] || (role ? role.charAt(0).toUpperCase() + role.slice(1) : '');
     }
@@ -1505,11 +1526,14 @@ class DecisionSystem {
     // The cue above the options: one line (owner's test of 7 Dec 2026; it
     // was a three-line box). Non-submitters read who sends and that a tap
     // suggests (the tap is the vote, and it lifts the discuss hold, so the
-    // cue stays), with the live status beside it and, in a class, the
-    // no-Recorder fallback. The submitter, while the discuss hold runs, reads
-    // why the options wait; a fallback-unlocked teammate reads that they send
-    // now; the Recorder after the hold reads nothing extra. Who suggested
-    // what shows on the options themselves (_renderSuggestionBadges).
+    // cue stays), with the live status beside it. Who sends is whoever holds
+    // the Recorder's seat (js/recorder-seat.js): the Recorder, or the
+    // teammate it passed to when the Recorder was not there; nothing on the
+    // screen asks the team to hand it on (the "No Recorder in your team?"
+    // link went the same day). The submitter, while the discuss hold runs,
+    // reads why the options wait; the teammate the seat passed to reads that
+    // they send; the Recorder after the hold reads nothing extra. Who
+    // suggested what shows on the options themselves (_renderSuggestionBadges).
     _renderGateNote(canSubmit) {
         const prior = document.getElementById('decision-gate-note');
         if (prior) prior.remove();
@@ -1525,6 +1549,8 @@ class DecisionSystem {
             note.appendChild(lead);
             return note;
         };
+        const seat = this._seatHolder();
+        const heir = (seat && seat !== 'recorder') ? seat : null;
         if (canSubmit) {
             // DISCUSS HOLD: while the shared window runs, the submitter sees
             // why their options are disabled instead of a silent lockout.
@@ -1534,203 +1560,30 @@ class DecisionSystem {
                     'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν τελειώσει ο χρόνος ή προτείνουν όλοι.')), this.optionsElement);
                 return;
             }
-            if (this.submitUnlocked && this.currentRole && this.currentRole !== 'recorder') {
-                this.optionsElement.parentNode.insertBefore(line(this._t('decision.submitUnlocked',
-                    "You send the team's answer now.",
-                    'Τώρα στέλνεις εσύ την απάντηση της ομάδας.')), this.optionsElement);
+            if (heir && this._heldRoles().indexOf(heir) !== -1) {
+                this.optionsElement.parentNode.insertBefore(line(this._t('decision.seatTaken',
+                    "The Recorder is away. You send the team's answer.",
+                    'Ο Καταγραφέας λείπει. Στέλνεις εσύ την απάντηση της ομάδας.')), this.optionsElement);
             }
             return;
         }
 
+        const who = heir || 'recorder';
         const note = line(this._t('decision.gateNote',
-            'Suggest an answer. The Recorder sends it.',
-            'Πρότεινε μια απάντηση. Τη στέλνει ο Καταγραφέας.'));
+            'Suggest an answer. The {role} sends it.',
+            'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.').replace('{role}', this._roleLabel(who)));
 
         const status = document.createElement('div');
         status.id = 'decision-gate-status';
         status.className = 'decision-gate-status';
         status.setAttribute('role', 'status');
         status.textContent = this._t('decision.waitingForRecorder',
-            'Waiting for the Recorder…',
-            'Περιμένουμε τον Καταγραφέα…');
+            'Waiting for the {role}…',
+            'Περιμένουμε τον {role}…').replace('{role}', this._roleLabel(who, 'acc'));
         note.appendChild(status);
-
-        // The open demo's Recorder is simulated and always answers
-        // (js/demo-mode.js), so the demo never offers the fallback.
-        const demo = (typeof window !== 'undefined') && window.MARSVET_DEMO_SIMULATED_TEAM === true;
-        if (!demo) {
-            const unlock = document.createElement('button');
-            unlock.type = 'button';
-            unlock.id = 'decision-gate-unlock';   // #68/#69 — found by the reveal
-            unlock.className = 'decision-gate-unlock';
-            unlock.textContent = this._t('decision.gateUnlock',
-                'No Recorder in your team? Submit the answer yourself.',
-                'Δεν υπάρχει Καταγραφέας στην ομάδα σου; Στείλε εσύ την απάντηση.');
-            unlock.onclick = () => this._unlockSubmission();
-            // #68/#69 — hidden while a claimed Recorder might still be
-            // coming, revealed once they have stayed silent past the grace
-            // window. Presence, not enrolment — the same rule as the writing
-            // gate, off the same constant. Unknown still fails OPEN: a
-            // genuinely recorder-less team is never dead-ended. R22 — one
-            // implementation, shared with the async path
-            // (_applyGateUnlockState).
-            this._applyGateUnlockState(unlock);
-            note.appendChild(unlock);
-            this._checkRecorderClaim();
-        }
 
         this.optionsElement.parentNode.insertBefore(note, this.optionsElement);
         this._renderSuggestionBadges();
-    }
-
-    // ── No-Recorder fallback gating (Minor 7) ───────────────────────────────
-    // Resolve whether a teammate holds the Recorder role in the current week.
-    // Sources, in order:
-    //   1. the on-device mirror of the claims map — team members[].role,
-    //      which app.js _syncMemberRole keeps in step with the weekly claims
-    //      doc. Readable with NO auth, so it works on the scene viewer
-    //      (which loads no auth SDK at all);
-    //   2. the weekly claims doc itself (roleRotationHistory/{teamId}_w{week})
-    //      for pages that do carry an auth context.
-    // One-shot per page; any failure (offline, rules, missing doc) leaves
-    // the state unknown, which KEEPS the fallback visible (fail open — it
-    // must stay a true fallback for genuinely recorder-less teams).
-    _recorderClaimedFromLocalTeam() {
-        // #43 — combined-role aware, like _holdsRecorderSeat above. A bare
-        // role === 'recorder' scan reports "no Recorder claimed" for a
-        // 2-member dyad whose critic-seat holder actually HOLDS the recorder
-        // seat. Left alone, that would pair with the _canSubmit fix to produce
-        // exactly the two-submitter clash #15 describes: the dyad's recorder
-        // could submit, while their teammate still saw an unlock fallback and
-        // could submit too. Unknown state still fails OPEN — a genuinely
-        // recorder-less team must keep its fallback.
-        const hasRecorder = (members) => {
-            if (!Array.isArray(members) || members.length === 0) return false;
-            const TC = (typeof window !== 'undefined') && window.TeamComposition;
-            return members.some((m) => {
-                if (!m || typeof m !== 'object') return false;
-                const role = String(m.role || '').toLowerCase();
-                if (role === 'recorder') return true;
-                if (!TC || typeof TC.getCombinedRoles !== 'function') return false;
-                try {
-                    const combined = TC.getCombinedRoles(role, members.length);
-                    return Array.isArray(combined) && combined.indexOf('recorder') !== -1;
-                } catch (e) { return false; }
-            });
-        };
-        try {
-            const blob = JSON.parse(localStorage.getItem('marsvet-team') || 'null');
-            if (blob && hasRecorder(blob.teamMembers)) return true;
-        } catch (e) { /* keep looking */ }
-        try {
-            const stored = JSON.parse(localStorage.getItem('marsvet_teams') || 'null');
-            const t = (stored && Array.isArray(stored.teams))
-                ? stored.teams.find((x) => x && x.id === this.teamId) : null;
-            if (t && hasRecorder(t.members)) return true;
-        } catch (e) { /* unknown */ }
-        return false;
-    }
-
-    _checkRecorderClaim() {
-        if (this._recorderClaimChecked) return;
-        this._recorderClaimChecked = true;
-        if (!this.teamId) return;
-        if (this._recorderClaimedFromLocalTeam()) {
-            this._recorderClaimed = true;
-            this._refreshGateUnlockVisibility();
-            return;
-        }
-        const db = this._getDb();
-        if (!db) return;
-        let week = 1;
-        try {
-            // Preserve week 0 (the training session): `|| 1` would collapse
-            // a stored "0" to 1 and read the wrong roleRotationHistory doc
-            // ({teamId}_w1 instead of _w0), breaking the Recorder gate check
-            // exactly during onboarding.
-            const parsed = parseInt(localStorage.getItem('marsvet-current-week') || '1', 10);
-            week = Number.isFinite(parsed) ? parsed : 1;
-        } catch (e) { /* week 1 */ }
-        try {
-            // R22 — BOTH DOC IDS, because the writer picks between them and
-            // the reader cannot tell which it chose.
-            //
-            // app.js's _roleCoordDocId writes {teamId}_w{week} only when
-            // _classWeekConfirmed === true — the class record matched the
-            // student's team AND was served fresh — and {teamId}_wpending
-            // otherwise. Offline, a cache-served class record, or a team name
-            // that did not match all leave it unconfirmed, so _wpending is a
-            // normal state, not an edge case.
-            //
-            // The reader hardcoded _w{week} and had no way to do better:
-            // _classWeekConfirmed lives on window.app, and decision-system
-            // also runs on scene-viewer.html, which does not load app.js. So
-            // for every unconfirmed team the read found no document, roles was
-            // {}, _recorderClaimed stayed false, and the "No Recorder in your
-            // team? Submit the answer yourself." link appeared IMMEDIATELY —
-            // with none of the RECORDER_QUIET_MS grace it exists to enforce.
-            // The Recorder gate is a study manipulation, so any teammate
-            // bypassing it on the first decision contaminates the condition
-            // and misattributes submittedByRole.
-            //
-            // Reading both is strictly better than guessing: a claim in
-            // EITHER document is a real claim made by a real teammate, so
-            // reading both adds no false positives — and a false positive is the
-            // direction that matters, since it would hide the escape hatch
-            // from a team whose Recorder really is absent.
-            const ids = [this.teamId + '_w' + week, this.teamId + '_wpending'];
-            Promise.all(ids.map((id) => db.collection('roleRotationHistory').doc(id).get()
-                .then((snap) => !!((snap && snap.exists && snap.data() && snap.data().roles) || {}).recorder)
-                .catch(() => false)))
-                .then((found) => {
-                    this._recorderClaimed = found.some(Boolean);
-                    this._refreshGateUnlockVisibility();
-                })
-                .catch(() => { /* unknown — fail open */ });
-        } catch (e) { /* unknown — fail open */ }
-    }
-
-    /**
-     * R22 — hiding the escape hatch has to arm its reveal, not just hide it.
-     *
-     * _renderGateNote hides the unlock button AND schedules the
-     * RECORDER_QUIET_MS reveal, so a claimed Recorder who then goes silent
-     * does not dead-end their team. But it can only do that when the claim is
-     * already known, and _checkRecorderClaim — which it calls on its LAST
-     * line — resolves asynchronously off a Firestore read.
-     *
-     * So on the first render of every decision the claim is unknown, the
-     * button correctly shows (unknown fails open), and then the method hid
-     * it again with no timer behind it. The reveal that the grace window
-     * exists to produce never happened, and the team waited for the next
-     * renderOptions() — which _liftDiscussHold only fires at the end of the
-     * 30-second discussion. A team whose Recorder had left was told to wait
-     * for them with no way out for the whole of that window.
-     *
-     * Both paths now go through one place, so they cannot drift again.
-     * @private
-     */
-    _applyGateUnlockState(btn) {
-        if (!btn) return;
-        this._clearGateRevealTimer();
-        if (this._recorderClaimed !== true) {
-            btn.style.display = '';       // unknown, or nobody claimed — fail open
-            return;
-        }
-        btn.style.display = 'none';
-        this._gateRevealTimer = setTimeout(() => {
-            this._gateRevealTimer = null;
-            // Re-read the node: the gate may have been re-rendered or torn
-            // down while the window elapsed, and writing to a detached
-            // element would silently do nothing.
-            const live = document.getElementById('decision-gate-unlock');
-            if (live) live.style.display = '';
-        }, DecisionSystem.RECORDER_QUIET_MS);
-    }
-
-    _refreshGateUnlockVisibility() {
-        this._applyGateUnlockState(
-            document.querySelector('#decision-gate-note .decision-gate-unlock'));
     }
 
     _setGateStatus(text) {
@@ -1744,7 +1597,6 @@ class DecisionSystem {
     // Collapse the note to just the answered status (or remove it when there
     // is nothing left to say) and stop any pending unlock reveal.
     _finalizeGateNote(statusText) {
-        this._clearGateRevealTimer();
         const note = document.getElementById('decision-gate-note');
         if (!note) return;
         if (!statusText) { note.remove(); return; }
@@ -1836,7 +1688,6 @@ class DecisionSystem {
             .decision-gate-status{font-size:0.82rem;color:#3E4A57;}
             .decision-option .decision-badges{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:auto;align-self:center;}
             .decision-badge{font-size:0.75rem;line-height:1.3;font-weight:700;padding:2px 8px;border-radius:999px;background:#EEEDFE;color:#3C3489;white-space:nowrap;}
-            .decision-gate-unlock{margin-top:8px;background:none;border:none;padding:0;color:#0D5DC1;font-weight:600;font-size:0.8rem;text-decoration:underline;cursor:pointer;}
             .decision-suggestions{background:#F2F5F8;border-left:4px solid #0D5DC1;border-radius:8px;padding:10px 12px;margin-bottom:12px;color:#3E4A57;font-size:0.85rem;}
             .decision-option-readonly{opacity:0.8;border-style:dashed;}
             .decision-option-readonly.suggested{opacity:1;border-style:solid;border-color:#0D5DC1;background:#E4EEF3;}
@@ -1980,12 +1831,13 @@ class DecisionSystem {
             try { this._teamDecisionUnsub(); } catch (e) {}
         }
         this._teamDecisionUnsub = null;
-        this._clearGateRevealTimer();   // #68/#69 — never outlive the gate
     }
 
     /**
-     * #68/#69 — how long a claimed Recorder may stay silent before the rest of
-     * the team may submit the answer themselves.
+     * #68/#69 — how long the Recorder may stay away (no check-in at the
+     * station) before the Recorder's seat passes to a teammate
+     * (js/recorder-seat.js; before 7 Dec 2026, before a link let a teammate
+     * submit the answer themselves).
      *
      * THE AUTHORITATIVE VALUE FOR BOTH SURFACES. It lives here rather than in
      * app.js because scene-viewer.html — the page decisions actually happen on
@@ -2007,7 +1859,7 @@ class DecisionSystem {
      * localStorage because scene-viewer.html does not run app.js: app.js
      * caches the matched class's value as `marsvet-deliberation-seconds` when
      * the class record arrives (_applyClassSettings), the same way the week
-     * reaches _checkRecorderClaim. Every teammate's device resolves the same
+     * reaches the AR page. Every teammate's device resolves the same
      * class record, so their clocks agree. Missing, unreadable, non-integer
      * or out-of-range is the 30-second default, so stale or hand-edited
      * storage can never produce a 0 s or 999 s hold.
@@ -2049,14 +1901,6 @@ class DecisionSystem {
             if (stored && isArm(stored.condition)) return stored.condition;
         } catch (e) { /* unreadable or corrupt — no arm */ }
         return null;
-    }
-
-    /** #68/#69 — stop the pending reveal. Safe to call when none is armed. */
-    _clearGateRevealTimer() {
-        if (this._gateRevealTimer) {
-            clearTimeout(this._gateRevealTimer);
-            this._gateRevealTimer = null;
-        }
     }
 
     // A teammate (normally the Recorder) logged the official team answer:

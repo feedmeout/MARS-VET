@@ -11,7 +11,9 @@
  * sent", everyone else's says "Recorder submitted". Both true by coincidence.
  *
  * It breaks on the documented no-Recorder fallback — the escape that exists
- * precisely because the Recorder is absent. Then EVERY screen said "Recorder
+ * precisely because the Recorder is absent (a link until 7 Dec 2026; since
+ * then the Recorder's seat passes to a teammate by itself,
+ * js/recorder-seat.js). Then EVERY screen said "Recorder
  * submitted", including the screen of the student who had just pressed the
  * button, about a Recorder who is not in the room. And in a dyad, where one
  * student holds the recorder seat through combined roles, the submitter was
@@ -95,7 +97,7 @@ test('a teammate is told the RECORDER sent it, when the recorder did', () => {
     assert.match(r.text, /Recorder submitted/);
 });
 
-test('the no-Recorder fallback names the teammate who actually submitted', () => {
+test('a teammate holding the Recorder\'s seat is named as the one who submitted', () => {
     // The defect. Every screen used to say "Recorder submitted" here.
     const r = labelFor({ role: 'navigator', mine: false });
     assert.equal(r.labelKey, 'submit-review.sent-by');

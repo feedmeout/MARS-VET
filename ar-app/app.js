@@ -4491,6 +4491,17 @@ class MARSVETApp {
         // is typing. Placed AFTER the class flip so _writingTaskInProgress()
         // reads the new screen, not the old one.
         try { this._flushDeferredRoleCoord(); } catch (e) { /* non-fatal */ }
+        // Out of the scenario (its list, the waiting room, the landing or the
+        // consent screen): the Recorder's seat is no longer this device's to
+        // keep, so its check-ins stop (js/recorder-seat.js). The completion
+        // screen keeps them, as teammates may still be at the last station.
+        if (screenId === 'scenario-screen' || screenId === 'waiting-room-screen'
+            || screenId === 'landing-screen' || screenId === 'consent-screen') {
+            try {
+                const S = window.MARSVET_RecorderSeat;
+                if (S && typeof S.leave === 'function') S.leave();
+            } catch (e) { /* non-fatal */ }
+        }
         // "Back to Location" is a bare onclick="showScreen('ar-screen')",
         // so nothing ended the writing task: the interval kept ticking against
         // a hidden screen and firing warnings at nobody. Suspending here covers
@@ -5611,10 +5622,11 @@ class MARSVETApp {
             //
             // The call passed this.currentRole, the role of whoever is LOOKING.
             // So every device in the team read the strip off its own seat:
-            // with the no-Recorder fallback in use, all of them were told
+            // with the Recorder's seat passed to a teammate (then a link, the
+            // seat itself since 7 Dec 2026), all of them were told
             // "Recorder submitted" — including the student who had just
             // pressed the button, and about a Recorder who is absent by
-            // construction, which is the only reason that fallback exists.
+            // construction, which is the only reason the seat passes.
             //
             // submittedByRole comes off the pending doc, so every device
             // agrees; `mine` is decided by student id, not by role, because
@@ -9071,6 +9083,9 @@ class MARSVETApp {
         // location in real time (re-keys the teamShares listener).
         this._armTeamShareSync();
 
+        // Check in at the station for the Recorder's seat (js/recorder-seat.js).
+        this._enterSeat(false);
+
         // Training scenarios (Week 0) open with an explicit "how the
         // session works" strip — the whole point of the practice week is
         // teaching the observe → share → write → check → submit loop.
@@ -10339,7 +10354,7 @@ class MARSVETApp {
 
     // Is the current student allowed to type/submit the team response?
     _isDesignatedWriter() {
-        if (this._writerUnlocked) return true;          // manual fallback (solo / no Recorder)
+        if (this._writerUnlocked) return true;          // the open demo's visitor (_demoVisitorWrites)
         if (!this.currentRole) return true;             // no role assigned → don't block (degenerate/solo)
         // No team channel at all (no id AND no code) → a true solo session
         // (e.g. the guest path): there is no Recorder to wait for, so any
@@ -10354,10 +10369,82 @@ class MARSVETApp {
             const roles = (typeof this._getEffectiveRoles === 'function')
                 ? (this._getEffectiveRoles() || [this.currentRole])
                 : [this.currentRole];
+            // The Recorder's seat (js/recorder-seat.js, owner's decision of
+            // 7 Dec 2026): once the scenario's record hands this station's
+            // seat to a teammate because the Recorder is not there, that
+            // teammate writes, and a Recorder whose phone comes back watches
+            // like everyone else.
+            const seat = this._seatHolder();
+            if (seat && seat !== 'recorder') return roles.indexOf(seat) !== -1;
             return roles.indexOf('recorder') !== -1;
         } catch (e) {
             return this.currentRole === 'recorder';
         }
+    }
+
+    /** One line with the pen icon, built as nodes (no markup from text). @private */
+    _penLine(text, css) {
+        const row = document.createElement('div');
+        row.style.cssText = css;
+        const icon = document.createElement('span');
+        icon.className = 'micon micon-square-pen';
+        icon.setAttribute('aria-hidden', 'true');
+        const words = document.createElement('span');
+        words.textContent = text;
+        row.appendChild(icon);
+        row.appendChild(words);
+        return row;
+    }
+
+    /** Who holds the Recorder's seat at this station ('recorder' or a teammate's role), or null. @private */
+    _seatHolder() {
+        try {
+            const S = window.MARSVET_RecorderSeat;
+            const st = (S && typeof S.state === 'function') ? S.state() : null;
+            return (st && typeof st.holder === 'string') ? st.holder : null;
+        } catch (e) { return null; }
+    }
+
+    /**
+     * Check in for the Recorder's seat (js/recorder-seat.js), at the station
+     * on screen: the scenario's record learns where this device is, and the
+     * Recorder's device keeps checking in on the clock, so the app can tell
+     * when the Recorder is not there; `listen` where the seat decides what
+     * the student can do (the writing page). Never in the open demo, whose
+     * Recorder is simulated, nor without a team id.
+     * @private
+     */
+    _enterSeat(listen) {
+        try {
+            const S = window.MARSVET_RecorderSeat;
+            if (!S || typeof S.enter !== 'function') return;
+            // The team's own id, as the AR page's and the Decide gate's: the
+            // rules let a roster member check in for a team they are on, so
+            // a channel made of the team code alone has no seat to pass.
+            const team = this.teamId ? String(this.teamId) : '';
+            if (!team || !this.currentScenario || window.MARSVET_DEMO_SIMULATED_TEAM === true) {
+                S.leave();
+                return;
+            }
+            const roles = (typeof this._getEffectiveRoles === 'function' && this._getEffectiveRoles()) || [this.currentRole];
+            S.enter({
+                team,
+                scenarioId: this.currentScenario.id,
+                locationIndex: this.currentLocationIndex || 0,
+                roles,
+                listen: !!listen
+            });
+            if (!this._seatFollowing && typeof document.addEventListener === 'function') {
+                this._seatFollowing = true;
+                // The seat moved while the writing page is open: the
+                // teammate it passed to can now write, everyone else's
+                // banner names them.
+                document.addEventListener('recorder-seat-changed', () => {
+                    const screen = document.getElementById('writing-screen');
+                    if (screen && screen.classList.contains('active')) this._applyWritingRoleGate();
+                });
+            }
+        } catch (e) { /* the seat is best-effort: the Recorder keeps it */ }
     }
 
     _roleLabel(role) {
@@ -10366,80 +10453,6 @@ class MARSVETApp {
             ? { navigator: 'Πλοηγός', narrator: 'Αφηγητής', recorder: 'Καταγραφέας', critic: 'Κριτικός' }
             : { navigator: 'Navigator', narrator: 'Narrator', recorder: 'Recorder', critic: 'Critic' };
         return map[role] || (role ? role.charAt(0).toUpperCase() + role.slice(1) : '');
-    }
-
-    // Manual fallback for solo testing or a team whose Recorder is absent: lets
-    // the CURRENT device write the response despite a non-recorder role. Session-scoped.
-    /**
-     * How long a Recorder may go quiet before the team may take over.
-     *
-     * TUNABLE ASSUMPTION, and a pedagogical one rather than a technical one:
-     * it trades "a teammate hijacks the response while the Recorder is
-     * thinking" against "the team is stranded because the Recorder's phone
-     * died". 90s is long enough to cover reading the prompt and composing a
-     * first sentence, short enough that a dead device does not cost the
-     * activity. Worth revisiting after a real session.
-     */
-    static get RECORDER_QUIET_MS() {
-        // ONE authoritative value, owned by DecisionSystem because
-        // scene-viewer.html loads that file and not app.js. Read at call
-        // time rather than captured, so the two gates cannot drift.
-        //
-        // The fallback is for the (currently non-existent) case of a page
-        // loading app.js without decision-system.js; index.html loads
-        // decision-system first, so in practice the class is always there. A
-        // test asserts the literal below is the only one, so the fallback cannot
-        // quietly become a second source of truth.
-        const owner = (typeof DecisionSystem !== 'undefined') ? DecisionSystem : null;
-        const v = owner && owner.RECORDER_QUIET_MS;
-        return (typeof v === 'number' && v > 0) ? v : 90 * 1000;
-    }
-
-    /**
-     * Is the Recorder demonstrably working right now?
-     *
-     * The unlock link used to be rendered unconditionally, so any teammate
-     * could tap "No Recorder in your team? Write the response yourself." on a
-     * team that plainly HAS one. Two devices then became designated writers
-     * and clobbered each other's draft and submission — the app itself
-     * offering the button that loses a teammate's work.
-     *
-     * The signal is already arriving: the Recorder broadcasts their draft as
-     * they type (_publishDraft → _applyDraftToReadOnlyForm), and each payload
-     * carries updatedAt. Recent broadcast means present and working; silence
-     * past the grace window means the fallback is a genuine fallback again.
-     *
-     * Deliberately NOT keyed on "a Recorder is claimed": that is the
-     * same mistake as on the other surface, where a claimed-but-absent
-     * Recorder strands the team with no way out.
-     */
-    _recorderRecentlyActive() {
-        const d = this._lastDraftData;
-        if (!d || typeof d.updatedAt !== 'number') return false;
-        const age = Date.now() - d.updatedAt;
-        // A clock-skewed future timestamp counts as active rather than
-        // flipping the gate open; skew must not hand out the writer seat.
-        if (age < 0) return true;
-        return age < MARSVETApp.RECORDER_QUIET_MS;
-    }
-
-    /**
-     * Show or hide the takeover link to match the Recorder's activity.
-     * Called when the banner is built and again on every broadcast, so the
-     * link disappears as soon as the Recorder starts and reappears if they
-     * go quiet. No timer: the broadcasts themselves are the clock.
-     */
-    _syncWritingUnlockVisibility() {
-        const btn = document.getElementById('writing-unlock-btn');
-        if (!btn) return;
-        const hide = this._recorderRecentlyActive();
-        btn.style.display = hide ? 'none' : '';
-    }
-
-    _unlockWriting() {
-        this._writerUnlocked = true;
-        try { if (window.LA && LA.logEvent) LA.logEvent('writing_recorder_gate_unlocked', { role: this.currentRole }); } catch (e) {}
-        this._applyWritingRoleGate();
     }
 
     /**
@@ -10464,8 +10477,8 @@ class MARSVETApp {
     /**
      * The open demo: does the visitor write the report? Always, once the
      * writing screen opens: nobody else in the demo team types. Sets the
-     * same flag as the takeover (_unlockWriting) without its research
-     * event, because nobody took the report over. Real classes: false, and
+     * flag the Recorder-only gate honours (_isDesignatedWriter), with no
+     * research event, because nobody took the report over. Real classes: false, and
      * nothing changes.
      * @private
      */
@@ -10743,11 +10756,24 @@ class MARSVETApp {
             this._setWritingSurfacesReadOnly(false);
             this._applyResponsePlaceholder(true);
             this._unsubscribeTeamDraft();        // recorder writes, doesn't watch
-            // Manual fallback (a non-recorder chose to write because the Recorder
-            // is absent): carry the Recorder's last broadcast into the now-editable
-            // form, and keep it visible as a read-only reference, so nothing the
-            // team already wrote is lost.
-            if (this._writerUnlocked && this.currentRole && this.currentRole !== 'recorder') {
+            // The Recorder's seat passed to this student (js/recorder-seat.js):
+            // one line says so, and the Recorder's last broadcast is carried
+            // into the now-editable form, kept visible as a read-only
+            // reference, so nothing the team already wrote is lost.
+            const seat = this._seatHolder();
+            const seated = !!(seat && seat !== 'recorder' && !demoWrites);
+            const priorSeatNote = document.getElementById('writing-seat-note');
+            if (priorSeatNote && !seated) priorSeatNote.remove();
+            if (seated && writingArea) {
+                if (!priorSeatNote) {
+                    const note = this._penLine(el
+                        ? 'Ο Καταγραφέας λείπει. Γράφεις εσύ την αναφορά της ομάδας.'
+                        : "The Recorder is away. You write the team's report.",
+                        'display:flex; align-items:center; gap:8px; background:#E4EEF3; border-left:4px solid #11657D; border-radius:8px; padding:10px 14px; margin-bottom:12px; color:#1F4A55; font-size:0.95rem; line-height:1.45; font-weight:600;');
+                    note.id = 'writing-seat-note';
+                    note.setAttribute('role', 'status');
+                    writingArea.insertBefore(note, writingArea.firstChild);
+                }
                 this._seedFallbackFromRecorder(writingArea, el);
             }
             if (submitBtn) {
@@ -10756,15 +10782,17 @@ class MARSVETApp {
             }
             // Broadcast the current state immediately (debounced), so teammates
             // who subscribed before the first keystroke — and any text carried
-            // over by the no-Recorder fallback — appear without waiting for the
-            // writer to type again.
+            // over when the Recorder's seat passed — appear without waiting for
+            // the writer to type again.
             this._publishDraft();
             return;
         }
 
-        // Non-recorder: the form stays fully visible but read-only, mirroring
-        // the Recorder's typing live; relabel Submit → Continue, offer unlock.
+        // Not the writer: the form stays fully visible but read-only,
+        // mirroring the writer's typing live; Submit is relabelled Continue.
         if (writingArea) {
+            const priorSeatNote = document.getElementById('writing-seat-note');
+            if (priorSeatNote) priorSeatNote.remove();
             writingArea.classList.add('wa-readonly');
             this._setWritingSurfacesReadOnly(true);
             this._applyResponsePlaceholder(false);
@@ -10777,23 +10805,22 @@ class MARSVETApp {
             banner.setAttribute('role', 'status');
             banner.style.cssText = 'background:#E4EEF3; border-left:4px solid #11657D; border-radius:8px; padding:13px 15px; margin-bottom:14px; color:#1F4A55;';
             // One line (owner's test of 7 Dec 2026): who writes, and what this
-            // student does. The form under it fills as the Recorder types.
+            // student does. The form under it fills as the writer types. The
+            // writer is whoever holds the Recorder's seat: the Recorder, or
+            // the teammate it passed to when the Recorder was not there
+            // (js/recorder-seat.js). No link asks the team to take it over:
+            // the app hands the seat on by itself (the same day).
+            const seat = this._seatHolder();
+            const who = this._roleLabel(seat && seat !== 'recorder' ? seat : 'recorder');
             const lead = el
-                ? 'Ο Καταγραφέας γράφει. Πες του τι βρήκες.'
-                : 'The Recorder is writing. Tell them what you found.';
-            const unlock = el ? 'Δεν υπάρχει Καταγραφέας; Γράψε εσύ την απάντηση.' : 'No Recorder in your team? Write the response yourself.';
-            banner.innerHTML = `<div style="display:flex; align-items:center; gap:8px; font-size:0.95rem; line-height:1.45; font-weight:600;"><span class="micon micon-square-pen" aria-hidden="true"></span><span>${lead}</span></div>`
-                + `<button type="button" id="writing-unlock-btn" onclick="window.app && window.app._unlockWriting()" style="margin-top:10px; background:none; border:none; padding:0; color:#0D5DC1; font-weight:600; font-size:0.8rem; text-decoration:underline; cursor:pointer;">${unlock}</button>`;
+                ? 'Ο ' + who + ' γράφει. Πες του τι βρήκες.'
+                : 'The ' + who + ' is writing. Tell them what you found.';
+            banner.appendChild(this._penLine(lead, 'display:flex; align-items:center; gap:8px; font-size:0.95rem; line-height:1.45; font-weight:600;'));
             writingArea.insertBefore(banner, writingArea.firstChild);
             // No demo note here: in the open demo the visitor always writes
             // (_demoVisitorWrites), so a watcher is only ever the read-only
             // review of a sent report, with nothing to go and fill in.
             this._applyDemoWriterNote(false);
-
-            // Hide the takeover link while the Recorder is demonstrably
-            // typing. Runs before the subscription so a stale broadcast from a
-            // previous location cannot leave it wrongly hidden.
-            this._syncWritingUnlockVisibility();
 
             this._subscribeTeamDraft();
         }
@@ -11346,14 +11373,11 @@ class MARSVETApp {
         }
         const text = data ? (data.text || '') : '';
         if (text && text.trim()) {
-            // Remember the latest broadcast so the manual "write it yourself"
-            // fallback can carry it over if the student takes over writing.
+            // Remember the latest broadcast so it can be carried over if the
+            // Recorder's seat passes to this student (_applyWritingRoleGate).
             this._lastDraftText = text;
         }
         this._lastDraftData = data || null;
-        // A fresh broadcast means the Recorder is working, so the
-        // takeover link goes away; silence past the window brings it back.
-        try { this._syncWritingUnlockVisibility(); } catch (e) { /* non-fatal */ }
 
         const structured = document.getElementById('structured-response');
         const structuredVisible = structured && structured.style.display !== 'none';
@@ -11703,10 +11727,11 @@ class MARSVETApp {
         // location's cached broadcast so the scaffold re-lock can never
         // mirror old answers into the fresh template. The cached broadcast
         // TEXT goes with it: it feeds _seedFallbackFromRecorder, and a
-        // teammate who took over writing (the no-Recorder fallback is
-        // session-scoped) would otherwise find the new location's fresh
-        // textarea silently pre-filled — then autosaved and re-broadcast
-        // under the NEW location's key — with the old location's draft.
+        // teammate who writes again at the next station (the Recorder still
+        // away, so the seat passes there too) would otherwise find the new
+        // location's fresh textarea silently pre-filled — then autosaved and
+        // re-broadcast under the NEW location's key — with the old location's
+        // draft.
         this._lastDraftData = null;
         this._lastDraftText = '';
         // The takeover's "Carried over from your Recorder" reference box is
@@ -12078,6 +12103,9 @@ class MARSVETApp {
         // Recorder-only writing: lock the response surfaces for non-recorders.
         // Applied last so it wins over the submit-button reset above; targets the
         // containers so it holds even after scaffolding rebuilds their contents.
+        // The writing page follows the Recorder's seat (js/recorder-seat.js),
+        // so the gate knows who writes when the Recorder is not there.
+        this._enterSeat(true);
         this._applyWritingRoleGate();
 
         // "4 of 10 blanks filled" beside Submit, kept up to date as the form
@@ -14303,9 +14331,10 @@ class MARSVETApp {
                 teamId: this.teamId,
                 recorderStudentId: this.studentId,
                 // The seat the device is actually in. Not assumed to be
-                // the Recorder: the no-Recorder fallback exists precisely so a
-                // teammate can submit, and that is the case the undo strip was
-                // getting wrong on every device in the team.
+                // the Recorder: the Recorder's seat passes to a teammate when
+                // the Recorder is away, precisely so a teammate can submit,
+                // and that is the case the undo strip was getting wrong on
+                // every device in the team.
                 submittedByRole: this.currentRole || '',
                 scenarioId: this.currentScenario.id,
                 locationIndex: this.currentLocationIndex,
