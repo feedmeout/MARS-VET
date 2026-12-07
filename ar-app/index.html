@@ -841,7 +841,13 @@
                     <div id="writing-autosave-indicator" style="font-size: 0.8rem; color: #0E5468;"><span class="micon micon-check" aria-hidden="true"></span> <span data-i18n="writing.autosaving">Auto-saving as you type</span></div>
                 </div>
 
-                <div id="task-type" class="task-badge"></div>
+                <!-- The task's genre ("Guest arrival record") is kept for the
+                     language switch (app.js _renderTaskTypeBadge) but not shown:
+                     the instruction under it names the document in the
+                     student's language and the form's first line is its title,
+                     so the badge made three of one name (owner's test of
+                     7 Dec 2026, second round). -->
+                <div id="task-type" class="task-badge" hidden></div>
                 <div id="task-instruction" class="task-instruction"></div>
 
                 <!-- «Γράψε στα αγγλικά»: the report is written in English, and a
@@ -883,10 +889,10 @@
                 </div>
 
                 <!-- The Submit bar: at the foot of the screen while the form
-                     scrolls under it (app-styles.css), with the report's own clock ("Report
-                     time 4:58", js/writing-task-timer.js mounts it in
-                     #writing-status) and "4 of 10 blanks filled" beside the
-                     button (app.js _updateFillCount). -->
+                     scrolls under it (app-styles.css), with "4 of 10 blanks
+                     filled" beside the button (app.js _updateFillCount). The
+                     report has no clock of its own (owner's test of
+                     7 Dec 2026, second round): the lesson clock ends it. -->
                 <div id="writing-actions" class="writing-actions">
                     <div id="writing-status" class="writing-status">
                         <span id="writing-fill-count" class="writing-fill-count"></span>
@@ -934,21 +940,18 @@
                          panel is #scaffold-content below. -->
                     <div id="writing-supports" class="writing-supports" hidden>
                         <div id="ws-toggles" class="ws-toggles" role="group" aria-label="Writing supports" data-i18n-aria-label="writing.supports.label"></div>
-                        <div id="ws-word-bank" class="ws-panel" style="display: none;">
-                            <div class="ws-panel-title"><span class="micon micon-book-open-text" aria-hidden="true"></span> <span data-i18n="writing.supports.wordBank">Word bank</span></div>
+                        <div id="ws-word-bank" class="ws-panel" role="group" aria-label="Word bank" data-i18n-aria-label="writing.supports.wordBank" style="display: none;">
                             <p class="ws-panel-note" data-i18n="writing.supports.wordBankHelp">Tap a word to add it where you are writing.</p>
                             <div id="ws-word-bank-terms" class="ws-chips" lang="en"></div>
                         </div>
                         <!-- Sentence starters: filled from getSentenceStarters;
                              a tap adds the starter where the student writes. -->
-                        <div id="sentence-starters" class="sentence-starters ws-panel" style="display: none;">
-                            <div class="ws-panel-title"><span class="micon micon-lightbulb" aria-hidden="true"></span> <span data-i18n="writing.sentenceStarters">Sentence starters</span></div>
+                        <div id="sentence-starters" class="sentence-starters ws-panel" role="group" aria-label="Sentence starters" data-i18n-aria-label="writing.supports.starters" style="display: none;">
                             <div id="starter-buttons" class="ws-chips" lang="en"></div>
                         </div>
-                        <div id="ws-example" class="ws-panel" style="display: none;">
-                            <div class="ws-panel-title"><span class="micon micon-file-text" aria-hidden="true"></span> <span data-i18n="writing.supports.example" id="ws-example-title">Worked example</span></div>
+                        <div id="ws-example" class="ws-panel" role="group" aria-label="Worked example" data-i18n-aria-label="writing.supports.example" style="display: none;">
                             <p class="ws-panel-note" data-i18n="writing.supports.exampleNote">A model text for a similar case, in the same format. Use it as a guide, then write your team's own text.</p>
-                            <div id="ws-example-text" class="ws-example-text" lang="en" tabindex="0" role="region" aria-labelledby="ws-example-title"></div>
+                            <div id="ws-example-text" class="ws-example-text" lang="en" tabindex="0" role="region" aria-label="Worked example" data-i18n-aria-label="writing.supports.example"></div>
                         </div>
                     </div>
                     <div id="scaffold-content" class="scaffold-content"></div>

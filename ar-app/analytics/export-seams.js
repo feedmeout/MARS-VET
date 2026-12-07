@@ -414,10 +414,11 @@
             '(before, a three-line box and a separate line of suggestions); the guide\'s tip on it arrives folded.',
         fixCommittedUtc: '2026-12-07',
         boundaryIsApproximate: false,
-        boundaryNote: 'Every station_content_delivered row of the new pages carries reading "cut1"; rows without it ' +
-            'were shown the earlier pages. The AR view and the Decide card load with the same deployment, so a ' +
-            'session\'s station rows date its AR rows too, save for a device that kept an older AR page open.',
-        detection: 'station_content_delivered.data.reading === "cut1". character_line_opened (data.character_id, ' +
+        boundaryNote: 'Every station_content_delivered row of the new pages carries reading "cut1", or "cut2" from the ' +
+            'second cut the same day (seam SAID-ONCE), which keeps every change of this one; rows without it were shown ' +
+            'the earlier pages. The AR view and the Decide card load with the same deployment, so a session\'s station ' +
+            'rows date its AR rows too, save for a device that kept an older AR page open.',
+        detection: 'station_content_delivered.data.reading is "cut1" or "cut2". character_line_opened (data.character_id, ' +
             'data.authored_line) marks each character line opened after the change.',
         columns: {
             raw: null,
@@ -460,6 +461,93 @@
         },
         notFolded: 'No correction is applied: the change is to who may send, not an error. Count handovers with ' +
             'recorder_seat_handover after the date and with the two unlock events before it; paper rows are untouched.'
+    }, {
+        id: 'SAID-ONCE',
+        metric: 'how much an AR student reads at a station and on the writing page (station_content_delivered and the ' +
+            'time on each page)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (owner\'s test, second round) what the station pages said twice is said once, ' +
+            'and no station content was removed. The role card and the shared brief print a role\'s witness line once ' +
+            'when the role\'s piece or its scene line already holds it (before, 30 English and 21 Greek cards printed ' +
+            'it twice, every tourism station among them). The writing supports wrap their chips onto as many rows as ' +
+            'they need, every chip in view (before, each support was one sideways row a student had to scroll), and ' +
+            'each support, the hints included, is named once by its toggle (before, again as the panel\'s title). ' +
+            'The writing page no longer shows the task\'s genre badge, which the instruction and the form\'s title ' +
+            'name already. In the AR view, Station Info no longer prints the station\'s name, which the header ' +
+            'shows, and the Decide page has no "Waiting for the Recorder" line under "The Recorder sends it". The ' +
+            'Full and Minimal supports themselves are unchanged.',
+        fixCommittedUtc: '2026-12-07',
+        boundaryIsApproximate: false,
+        boundaryNote: 'Every station_content_delivered row of the new pages carries reading "cut2" (the earlier cut of ' +
+            'the same day carried "cut1", seam READING-LOAD). The writing page and the AR view load with the same ' +
+            'deployment, save for a device that kept an older page open.',
+        detection: 'station_content_delivered.data.reading === "cut2".',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the interface, not an error. Compare reading time ' +
+            'across the date with the reading field; paper rows are untouched.'
+    }, {
+        id: 'DECIDE-PAGE',
+        metric: 'how an AR team reaches its answer at a decision (decision_made timing: timeToDecideSeconds, ' +
+            'discussionDurationSeconds, timeToConsensusSeconds; decision-timeout)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (owner\'s test, second round) Decide is a page that covers the scene, the ' +
+            'findings panel and the bar, under the header, whose Back closes it. Before, it was a card in the middle of ' +
+            'the scene, and the scene, the findings panel and the bar showed around it. The discussion window still ' +
+            'runs and still holds the sender\'s options (30 seconds, or the class\'s own 10 to 60), but no countdown ' +
+            'shows, and its end shows no "Time to decide!" and no pulsing options: it only lets the sender send. ' +
+            'Before, "Discuss: 30s" counted down on the card. The sender\'s confirm is a step in the page under the ' +
+            'chosen option (before, a card over a dimmed screen that showed the answer again), and a decision left ' +
+            'open is reopened from the Decide button, which carries a dot (before, from a pulsing "Decision Pending" ' +
+            'button of its own over the bar).',
+        fixCommittedUtc: '2026-12-07',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so there ' +
+            'is no single cutoff. The AR view loads with the station pages of reading "cut2" (seam SAID-ONCE), so a ' +
+            'session whose station rows carry "cut2" had the Decide page too, save for a device that kept an older AR ' +
+            'page open.',
+        detection: 'No event of its own: date the decision rows by the session\'s station_content_delivered.data.reading ' +
+            '("cut2"). decision_made.discussionWindowSeconds still records the window in force.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the interface, not an error. Compare decision timing ' +
+            'across the date with the reading field; paper rows are untouched.'
+    }, {
+        id: 'REPORT-UNTIMED',
+        metric: 'how long a team writes its report and when it is sent (task_phase_time, writing_submission timing, ' +
+            'writing_timer_started, writing_timer_warning, writing_timer_expired, session_expired_no_submission)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (owner\'s test, second round: "let them take as much time as they want") the ' +
+            'report has no clock of its own. A team writes for as long as it needs, and the lesson clock (45 minutes ' +
+            'by default) ends the lesson and sends a report in progress (session_expired). Before, the writing page ran ' +
+            'the Integrated Output phase as a countdown, "Report time", of five minutes, or 30 seconds a blank on a ' +
+            'longer form (seven minutes for 13 blanks), and sent the report as it stood when it ran out. The phase ' +
+            'notices are unchanged and still call the timing a guide, not a lock. The writing page shows the lesson ' +
+            'clock throughout; before, only in the lesson\'s last five minutes. The paper arms never open the app: ' +
+            'their phase plan, which the teacher runs from the kit, is unchanged, so the teacher-graded written ' +
+            'output of the AR arms is no longer written under the same phase limit as before.',
+        fixCommittedUtc: '2026-12-07',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so there ' +
+            'is no single cutoff. A session with a writing_timer_started row is before it; one whose station rows carry ' +
+            'reading "cut2" is after it.',
+        detection: 'writing_timer_started, writing_timer_warning and writing_timer_expired are no longer logged. A ' +
+            'report that the timer used to send at its deadline is now sent by the team, or by the lesson clock at the ' +
+            'end of the lesson.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the time a team may take, not an error. Do not compare ' +
+            'writing time across the date as if the limit were the same; the Integrated Output phase is no longer ' +
+            'timed.'
     }, {
         id: 'LIVELY-WEEK0',
         metric: 'what an AR student sees at the training scenario\'s stations (ar_overlay_* and the time spent there)',

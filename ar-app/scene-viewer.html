@@ -650,6 +650,15 @@
         /* More while its menu is open; the camera while the station is in it. */
         .control-btn[aria-expanded="true"] { background: rgba(255,255,255,0.32); }
         .control-btn.is-on { background: rgba(13,93,193,0.45); box-shadow: inset 0 0 0 1px #5C8FD6; }
+        /* Decide while a decision is opened and left (updateDecideButtonState):
+           a dot on its icon. It was a pulsing "Decision Pending" button of
+           its own over the bar, a second way to the same decision. */
+        .control-btn .icon { position: relative; }
+        .control-btn.is-pending .icon::after {
+            content: ''; position: absolute; top: -2px; right: -7px;
+            width: 9px; height: 9px; border-radius: 50%;
+            background: #F2B544; box-shadow: 0 0 0 2px #0D5DC1;
+        }
 
         /* More's menu: three rows over the bar, from the More button's left
            edge (setMoreMenu places it). Each row opens its panel as its own
@@ -844,33 +853,33 @@
         .dialogue-option:active { transform: scale(0.98); }
         .dialogue-option.selected { border-color: var(--secondary); background: #EFF7F1; }
 
-        /* ── Decision Point ── */
+        /* ── Decide: a page of its own ──
+           It takes everything under the header, the scene, the findings
+           panel and the bar (owner's test of 7 Dec 2026, second round:
+           "make the Decide window cover the whole screen of the scene"). It
+           was a card in the middle of the scene, with the scene, the
+           findings panel and the bar around it. The header stays, and its
+           ← Back brings the scene back (goBackSmart). The page starts where
+           the header ends (--sv-head-bottom, measured by placeDecidePage:
+           the station's name takes one line or two), keeps its content in
+           one column of at most 640 px and scrolls by itself. While it is
+           open, what it covers takes no taps and no focus (MarsArDialogs,
+           page: true). */
         .decision-container {
-            position: fixed; top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            background: white; border-radius: 8px;
-            box-shadow: 0 12px 48px rgba(0,0,0,0.4);
-            max-width: 400px; width: 90%; max-height: 85vh;
-            overflow-y: auto; -webkit-overflow-scrolling: touch;
+            position: fixed; top: var(--sv-head-bottom, 0px); bottom: 0; left: 0; right: 0;
+            max-width: 1400px; margin-inline: auto;
+            background: #FFFFFF; color: var(--text);
+            overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+            padding-bottom: env(safe-area-inset-bottom);
             display: none; z-index: 400;
         }
-        .decision-container.active { display: block; animation: zoomIn 0.3s ease-out; }
-        @keyframes zoomIn {
-            from { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
-            to   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-        }
-        .decision-header {
-            background: var(--accent);
-            color: white; padding: 16px 20px; text-align: center;
-        }
-        .decision-header h2 {
-            font-size: 1.1rem; display: flex; align-items: center;
-            justify-content: center; gap: 8px; margin: 0;
-        }
-        .decision-timer {
-            background: rgba(255,255,255,0.2); padding: 4px 12px;
-            border-radius: 8px; font-size: 0.9rem; margin-top: 8px; display: inline-block;
-        }
+        .decision-container.active { display: block; animation: decideIn 0.2s ease-out; }
+        /* It takes focus itself as it opens (MarsArDialogs): no ring round the whole page. */
+        .decision-container:focus { outline: none; }
+        @keyframes decideIn { from { opacity: 0; } to { opacity: 1; } }
+        .decision-header { background: var(--accent); color: white; padding: 12px 20px; }
+        .decision-header h2 { font-size: 1.1rem; margin: 0 auto; max-width: 600px; }
+        .decision-body, .decision-feedback { max-width: 640px; margin-inline: auto; box-sizing: border-box; }
         .decision-body { padding: 20px; }
         .decision-question {
             font-size: 1.05rem; font-weight: 500; color: var(--text);
@@ -1424,14 +1433,15 @@
     <!-- Zoom indicator -->
     <div class="zoom-indicator" id="zoom-indicator">1.0x</div>
 
-    <!-- Decision Point Container -->
+    <!-- Decide: a page under the header (see .decision-container). The
+         header's ← Back closes it, and so does Escape; it had a "−" of its
+         own, and a pulsing "Decision Pending" button stood in for it once
+         it was down. The Decide button does that now (updateDecideButtonState).
+         No countdown shows (decision-system.js, updateTimerDisplay). -->
     <div id="decision-container" class="decision-container">
-        <div class="decision-header" style="display: flex; align-items: center; gap: 10px;">
-            <h2 style="flex: 1;" id="decision-title">Decision Point</h2>
-            <!-- No number here: the window is per class (10 to 60 s), and
-                 updateTimerDisplay writes the real countdown before show(). -->
-            <div class="decision-timer" id="decision-timer">⏱️ Discuss</div>
-            <button class="dialogue-close" onclick="minimizeDecision()" aria-label="Minimize" title="Minimize">−</button>
+        <div class="decision-header">
+            <h2 id="decision-title">Decision Point</h2>
+            <div class="decision-timer" id="decision-timer" hidden></div>
         </div>
         <div class="decision-body">
             <p class="decision-question" id="decision-question">What should you check first?</p>
@@ -1459,10 +1469,13 @@
             <span class="icon" aria-hidden="true"><span class="micon micon-camera" aria-hidden="true"></span></span>
             <span class="fd-cam-lbl" id="fd-cam-lbl"></span>
         </button>
-        <button type="button" class="control-btn primary" onclick="triggerDecisionPoint()">
+        <button type="button" class="control-btn primary" id="decide-btn" onclick="triggerDecisionPoint()" aria-describedby="decide-state">
             <span class="icon" aria-hidden="true"><span class="micon micon-circle-help" aria-hidden="true"></span></span>
             <span id="lbl-decide">Decide</span>
         </button>
+        <!-- What the Decide button's dot says, for a screen reader: a decision
+             was opened and left, its answer or its feedback still to come. -->
+        <span class="sr-only" id="decide-state"></span>
         <!-- More's menu (see .more-menu): each row opens its panel. -->
         <div class="more-menu" id="more-menu" role="group" aria-labelledby="lbl-more" hidden>
             <button type="button" onclick="openFromMore('info')"><span class="micon micon-info" aria-hidden="true"></span><span id="lbl-info">Station Info</span></button>
@@ -1662,7 +1675,6 @@
                 // of them announcing English over already-localised Greek text,
                 // which also breaks voice control (WCAG 2.5.3 Label in Name).
                 a11yClose: 'Close',
-                a11yMinimize: 'Minimize',
                 a11yZoomIn: 'Zoom in',
                 a11yZoomOut: 'Zoom out',
                 a11yZoomReset: 'Reset zoom',
@@ -1680,7 +1692,8 @@
                 charactersPanel: 'Characters',
                 decisionPoint: 'Decision Point',
                 continue: 'Continue',
-                decisionPending: 'Decision Pending',
+                // Said by the Decide button's dot (updateDecideButtonState).
+                decisionPending: 'Decision pending',
                 loading: 'Loading…',
                 location: 'Station',
                 scenarioNotFound: 'Scenario not found',
@@ -1720,7 +1733,6 @@
             },
             el: {
                 a11yClose: 'Κλείσιμο',
-                a11yMinimize: 'Ελαχιστοποίηση',
                 a11yZoomIn: 'Μεγέθυνση',
                 a11yZoomOut: 'Σμίκρυνση',
                 a11yZoomReset: 'Επαναφορά ζουμ',
@@ -1793,9 +1805,8 @@
             // official team answer; teammates suggest an option and watch the
             // Recorder's answer land live. Keys mirror login-i18n.js.
             'decision.gateNote': { en: 'Suggest an answer. The {role} sends it.', el: 'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.' },
-            'decision.waitingForRecorder': { en: 'Waiting for the {role}…', el: 'Περιμένουμε τον {role}…' },
             'decision.you': { en: 'You', el: 'Εσύ' },
-            'decision.discussHold': { en: 'Discuss first. You can send when the timer ends or all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν τελειώσει ο χρόνος ή προτείνουν όλοι.' },
+            'decision.discussHold': { en: 'Discuss first. You can send when all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.' },
             'decision.answeredByRecorder': { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
             'decision.answeredByTeam': { en: 'Answered by your team.', el: 'Απάντησε η ομάδα σου.' },
             'decision.seatTaken': { en: "The Recorder is away. You send the team's answer.", el: 'Ο Καταγραφέας λείπει. Στέλνεις εσύ την απάντηση της ομάδας.' },
@@ -1867,19 +1878,11 @@
                 if (el) el.title = el.getAttribute('aria-label') || '';
             });
             aria('fd-back', t('findClues'));
-            // The five overlay dismiss buttons. Discriminated on the stable
-            // onclick attribute, NOT on the current title/label — applyChromeLang()
-            // re-runs on every toggle and rewrites those, so a label-based
-            // discriminator mislabels on the second pass.
+            // The panels' × buttons. All of them close now: Decide's "−" went
+            // with its card (the Decide page closes with ← Back).
             Array.prototype.forEach.call(
                 document.querySelectorAll('.dialogue-close'),
-                function (b) {
-                    var on = b.getAttribute('onclick') || '';
-                    var label = /minimi/i.test(on) ? t('a11yMinimize') : t('a11yClose');
-                    b.setAttribute('aria-label', label);
-                    // Only the Minimize glyph carries a visible tooltip.
-                    if (b.hasAttribute('title')) b.title = label;
-                });
+                function (b) { b.setAttribute('aria-label', t('a11yClose')); });
             var set = function (id, value) {
                 var el = document.getElementById(id);
                 if (el) el.textContent = value;
@@ -3510,6 +3513,12 @@
         // browser sometimes rebuilds index.html from scratch and
         // lands the student on the team-setup screen, not ar-screen.
         window.goBackSmart = function() {
+            // On the Decide page, ← Back is one step: back to the scene.
+            var decide = document.getElementById('decision-container');
+            if (decide && decide.classList.contains('active') && window.minimizeDecision) {
+                window.minimizeDecision();
+                return;
+            }
             var p = new URLSearchParams();
             p.set('resume', 'ar');
             if (scenarioId) p.set('scenario', scenarioId);
@@ -3722,15 +3731,11 @@
                 }
             }
 
-            // Localised location title (the data carries {en, el}; the flattened
-            // loc.name is English-only).
-            var locTitle = (scenarioLoc && scenarioLoc.name)
-                ? ((typeof scenarioLoc.name === 'object') ? (scenarioLoc.name[currentLang] || scenarioLoc.name.en || loc.name) : scenarioLoc.name)
-                : loc.name;
             // No line pointing to Vocabulary: it is the row under Station
-            // Info in the same More menu (owner's test of 7 Dec 2026).
+            // Info in the same More menu (owner's test of 7 Dec 2026). No
+            // station name either: the header over the scene says it
+            // (second round of the same test: one place for each thing).
             contentEl.innerHTML =
-                '<div style="margin-bottom: 12px;"><strong style="color: #121A24;">' + esc(locTitle) + '</strong></div>' +
                 (intro ? '<div style="font-size: 0.9em; color: #3E4A57; margin-bottom: 12px; line-height: 1.5;">' + esc(intro).replace(/\n/g, '<br>') + '</div>' : '') +
                 arHtml;
         }
@@ -4185,62 +4190,58 @@
         }
 
         // ── Decision Point ──
+        /**
+         * A decision opened and left: ← Back, Escape, or another panel took
+         * the page while the team's answer, or its feedback, was still to
+         * come. The Decide button is the one way back to it (it had a
+         * pulsing "Decision Pending" button of its own, a second way to
+         * the same thing).
+         */
+        function decisionLeftOpen() {
+            var ds = window.decisionSystem;
+            var page = document.getElementById('decision-container');
+            return !!(ds && ds.currentDecision && !(page && page.classList.contains('active')));
+        }
+
         window.triggerDecisionPoint = function() {
-            if (window.decisionSystem) {
-                if (window.decisionSystem.areAllDecisionsComplete && window.decisionSystem.areAllDecisionsComplete()) {
-                    updateDecideButtonState();
-                    return;
-                }
-                var next = window.decisionSystem.getNextUnansweredDecision
-                    ? window.decisionSystem.getNextUnansweredDecision() : null;
-                if (next) {
-                    // Only one action-bar panel open at a time.
-                    closeAllPanels('decision-container');
-                    window.decisionSystem.triggerDecision(next.id);
-                }
+            var ds = window.decisionSystem;
+            if (!ds) return;
+            // Only one page at a time: whatever else is open closes. The
+            // exception is the decision itself, whose .active the engine is
+            // about to set.
+            if (decisionLeftOpen()) {
+                // Back to the one that was left, through the engine: reopen()
+                // re-arms the discuss window that hide() stopped (a bare
+                // classList.add left every option disabled), and it shows a
+                // team answer that came in meanwhile, with its Continue.
+                // Asking for the next unanswered decision skipped that answer,
+                // or found none and greyed the button out.
+                closeAllPanels('decision-container');
+                if (typeof ds.reopen === 'function') ds.reopen();
+                else document.getElementById('decision-container').classList.add('active');
+                updateDecideButtonState();
+                return;
+            }
+            if (ds.areAllDecisionsComplete && ds.areAllDecisionsComplete()) {
+                updateDecideButtonState();
+                return;
+            }
+            var next = ds.getNextUnansweredDecision ? ds.getNextUnansweredDecision() : null;
+            if (next) {
+                closeAllPanels('decision-container');
+                ds.triggerDecision(next.id);
             }
         };
 
         window.continueAfterDecision = function() {
             if (window.decisionSystem) window.decisionSystem.continue();
-            var reminder = document.getElementById('decision-reminder');
-            if (reminder) reminder.remove();
+            updateDecideButtonState();
         };
 
+        /** Back to the scene: the decision stays open, and the Decide button marks it. */
         window.minimizeDecision = function() {
             document.getElementById('decision-container').classList.remove('active');
-            if (!document.getElementById('decision-reminder')) {
-                var reminder = document.createElement('button');
-                reminder.id = 'decision-reminder';
-                reminder.textContent = t('decisionPending');
-                reminder.style.cssText = 'position: fixed; bottom: 80px; right: 20px; padding: 10px 15px; background: #D9A04E; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; z-index: 200; box-shadow: 0 4px 15px rgba(237,137,54,0.4); animation: hotspot-pulse 2s infinite;';
-                reminder.onclick = function() {
-                    // The handler was a bare classList.add, so reopening a
-                    // minimized decision stacked it on top of whatever panel
-                    // the student had opened in the meantime (Characters,
-                    // Vocab, Info). Every other way of opening a decision
-                    // already closes the rest first — see triggerDecision's
-                    // caller a few lines above, which passes the same argument.
-                    // The exception is the decision itself: closeAllPanels
-                    // would otherwise strip the .active it is about to set.
-                    closeAllPanels('decision-container');
-                    // Through the engine, not the DOM. A bare
-                    // classList.add reopened the panel with its discuss clock
-                    // dead: closeAllPanels() on the way INTO Vocab/Info/
-                    // Characters had already called hide() → stopTimer(), and
-                    // the re-arm that fixes that lives in decisionSystem. With
-                    // no clock there is no onTimerEnd, so _liftDiscussHold is
-                    // never reached and every option stays disabled — the team
-                    // could not answer the decision from the reminder button at all.
-                    if (window.decisionSystem && typeof window.decisionSystem.reopen === 'function') {
-                        window.decisionSystem.reopen();
-                    } else {
-                        document.getElementById('decision-container').classList.add('active');
-                    }
-                    reminder.remove();
-                };
-                document.body.appendChild(reminder);
-            }
+            updateDecideButtonState();
         };
 
         function updateDecideButtonState() {
@@ -4250,7 +4251,10 @@
             var labelEl = document.getElementById('lbl-decide');
             if (!labelEl) return;
             var btn = labelEl.closest('.control-btn');
-            var allDone = window.decisionSystem && typeof window.decisionSystem.areAllDecisionsComplete === 'function' && window.decisionSystem.areAllDecisionsComplete();
+            var left = decisionLeftOpen();
+            // A decision left with its feedback still to read is not done,
+            // even if its answer was the last one.
+            var allDone = !left && window.decisionSystem && typeof window.decisionSystem.areAllDecisionsComplete === 'function' && window.decisionSystem.areAllDecisionsComplete();
             if (allDone) {
                 if (btn) { btn.style.opacity = '0.4'; btn.style.pointerEvents = 'none'; }
                 labelEl.textContent = t('done');
@@ -4258,8 +4262,46 @@
                 if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = ''; }
                 labelEl.textContent = t('decide');
             }
+            if (btn) btn.classList.toggle('is-pending', left);
+            var state = document.getElementById('decide-state');
+            if (state) state.textContent = left ? t('decisionPending') : '';
         }
         window.addEventListener('decision-complete', updateDecideButtonState);
+
+        /**
+         * The Decide page starts where the header ends (.decision-container's
+         * top). The header is one line or two (the station's name), lower on
+         * a phone with a notch and under the open demo's DEMO bar, so its
+         * edge is measured: when the page opens, and when the header or the
+         * window changes size. Each time the page opens or closes, the
+         * Decide button's mark follows too (closeAllPanels closes the page
+         * without passing through minimizeDecision).
+         */
+        function placeDecidePage() {
+            var head = document.querySelector('.ar-header');
+            if (!head) return;
+            // Unrounded: a header 84.3 px tall would otherwise leave a hairline
+            // of the scene between it and the page.
+            var edge = Math.max(0, head.getBoundingClientRect().bottom || 0);
+            document.documentElement.style.setProperty('--sv-head-bottom', edge + 'px');
+        }
+        window.placeDecidePage = placeDecidePage;
+        (function () {
+            placeDecidePage();
+            window.addEventListener('resize', placeDecidePage);
+            window.addEventListener('orientationchange', placeDecidePage);
+            try {
+                var head = document.querySelector('.ar-header');
+                if (head && typeof ResizeObserver === 'function') new ResizeObserver(placeDecidePage).observe(head);
+                var page = document.getElementById('decision-container');
+                if (page && typeof MutationObserver === 'function') {
+                    new MutationObserver(function () {
+                        if (page.classList.contains('active')) placeDecidePage();
+                        updateDecideButtonState();
+                    }).observe(page, { attributes: true, attributeFilter: ['class'] });
+                }
+            } catch (e) { /* the first measure stays */ }
+        })();
 
         // ── Language toggle ──
         // The scenario data has English ('en') and Greek ('el') strings
@@ -5013,7 +5055,14 @@
         // the visible control does — including the "one panel at a time"
         // bookkeeping in closeAllPanels().
         var REGISTRY = [
-            { id: 'decision-container', labelledBy: 'decision-title',
+            // page: Decide is a page under the header (owner's test of 7 Dec
+            // 2026, second round), not a card over the scene. It is a
+            // labelled region like the in-page panels, Tab is not held in
+            // it, and the header's ← Back stays in reach; what it covers (the
+            // scene, the findings panel, the bar) is made inert while it is
+            // open, so focus and taps cannot land on what cannot be seen.
+            // The findings panel does not step aside for it (syncLayer).
+            { id: 'decision-container', labelledBy: 'decision-title', inPage: true, page: true,
               close: function () { if (window.minimizeDecision) window.minimizeDecision(); } },
             // inPage: opens in the findings panel's place (7 Dec 2026), so it
             // is a labelled region of the page, not a modal dialog: Escape
@@ -5059,8 +5108,19 @@
             );
         }
 
-        /** Move focus into a dialog that has just opened. */
-        function focusInto(node) {
+        /**
+         * Move focus into a dialog that has just opened. A page (Decide) takes
+         * focus itself, so its name is read and Tab goes on to the guide's
+         * tip, the question and the options in order; its first control is
+         * the guide's tip, which the guide can replace a moment later, and
+         * focus on a replaced node falls back to the body.
+         */
+        function focusInto(node, entry) {
+            if (entry && entry.page) {
+                node.setAttribute('tabindex', '-1');
+                node.focus();
+                return;
+            }
             var list = focusablesIn(node);
             if (list.length) { list[0].focus(); return; }
             // Nothing focusable yet (options render asynchronously). Focus the
@@ -5085,9 +5145,51 @@
             var host = el('inspection-findings');
             if (!host) return;
             var any = REGISTRY.some(function (entry) {
-                return entry.inPage && isOpen(el(entry.id));
+                return entry.inPage && !entry.page && isOpen(el(entry.id));
             });
             host.classList.toggle('has-layer', any);
+        }
+
+        // What a page made inert when it opened, so that closing it gives
+        // back exactly that and leaves alone anything inert for its own reasons.
+        var covered = [];
+
+        /** Fixed above the page (a notice, a banner): it is not covered. */
+        function floatsAbove(child, page) {
+            try {
+                var cs = window.getComputedStyle(child);
+                if (cs.position !== 'fixed') return false;
+                var z = parseInt(cs.zIndex, 10);
+                var mine = parseInt(window.getComputedStyle(page).zIndex, 10) || 0;
+                return isFinite(z) && z > mine;
+            } catch (e) { return false; }
+        }
+
+        /**
+         * A page (Decide) covers everything under the header: the body's
+         * other children take no focus and no taps while it is open. The
+         * header, the open demo's DEMO bar and the page itself stay, and so
+         * do a live region (the offline line, which must still be read out)
+         * and anything fixed above the page.
+         */
+        function syncCover() {
+            var page = null;
+            REGISTRY.forEach(function (entry) {
+                if (entry.page && isOpen(el(entry.id))) page = el(entry.id);
+            });
+            if (page && !covered.length) {
+                Array.prototype.forEach.call(document.body.children, function (child) {
+                    if (child === page || child.contains(page)) return;
+                    if (child.matches && child.matches('.ar-header, #marsvet-demo-ribbon, script, style, ' +
+                        '[role="status"], [role="alert"], [aria-live]')) return;
+                    if (child.hasAttribute('inert') || floatsAbove(child, page)) return;
+                    child.setAttribute('inert', '');
+                    covered.push(child);
+                });
+            } else if (!page && covered.length) {
+                covered.forEach(function (child) { child.removeAttribute('inert'); });
+                covered = [];
+            }
         }
 
         /**
@@ -5113,10 +5215,13 @@
                     }
                     stack.push(entry.id);
                     markUp(entry, node);
-                    focusInto(node);
+                    focusInto(node, entry);
                 } else if (!open && at !== -1) {
                     stack.splice(at, 1);
                     if (!entry.inPage) node.removeAttribute('aria-modal');
+                    // What a page covered takes focus again first: the
+                    // Decide button it returns to is in the covered bar.
+                    syncCover();
                     if (!stack.length && restoreTo && restoreTo.focus) {
                         // Only if focus is still stranded in the thing that
                         // just closed — never yank it from wherever the
@@ -5131,6 +5236,7 @@
                 }
             });
             syncLayer();
+            syncCover();
         }
 
         function topNode() {

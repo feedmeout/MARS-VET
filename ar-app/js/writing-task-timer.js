@@ -12,6 +12,12 @@
  *   - Phase 1: Individual Discovery = 4 min
  *   - Phase 2: Collaborative Sharing = 11 min
  *   - Phase 3: Integrated Output = 5 min (WritingTaskTimer)
+ *
+ * Not started since 7 Dec 2026 (owner's test, second round: "let them take
+ * as much time as they want"). The report is untimed and the lesson clock
+ * ends the lesson (session-timer.js). app.js only calls stop() as the writing
+ * screen opens, which drops a deadline a tab parked before the change, and
+ * suspend() on the way off it, which does nothing with no clock running.
  */
 
 const WritingTaskTimer = {

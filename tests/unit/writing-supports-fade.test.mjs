@@ -467,10 +467,16 @@ test('case 9: the supports markup is escaped and labelled', () => {
     // The static markup: a labelled group, bilingual keys, the model text marked English.
     const INDEX = read('ar-app/index.html');
     assert.match(INDEX, /<div id="ws-toggles" class="ws-toggles" role="group" aria-label="Writing supports" data-i18n-aria-label="writing\.supports\.label"><\/div>/);
-    // Its scroll box a keyboard can reach, named by its heading (axe
-    // scrollable-region-focusable, 2 Dec 2026).
-    assert.match(INDEX, /<div id="ws-example-text" class="ws-example-text" lang="en" tabindex="0" role="region" aria-labelledby="ws-example-title"><\/div>/);
-    assert.match(INDEX, /<span data-i18n="writing\.supports\.example" id="ws-example-title">Worked example<\/span>/);
+    // Its scroll box a keyboard can reach (axe scrollable-region-focusable,
+    // 2 Dec 2026), named by a label of its own: the panel's visible title
+    // went, since the toggle above names it (owner's test of 7 Dec 2026,
+    // second round), and so did each panel's.
+    assert.match(INDEX, /<div id="ws-example-text" class="ws-example-text" lang="en" tabindex="0" role="region" aria-label="Worked example" data-i18n-aria-label="writing\.supports\.example"><\/div>/);
+    assert.ok(!/class="ws-panel-title"/.test(INDEX), 'no panel repeats its toggle as a title');
+    for (const [id, key, name] of [['ws-word-bank', 'wordBank', 'Word bank'], ['sentence-starters', 'starters', 'Sentence starters'],
+                                   ['ws-example', 'example', 'Worked example']]) {
+        assert.match(INDEX, new RegExp('id="' + id + '"[^>]*role="group" aria-label="' + name + '" data-i18n-aria-label="writing\\.supports\\.' + key + '"'), id);
+    }
     const I18N = read('ar-app/js/login-i18n.js');
     for (const k of ['writing.supports.label', 'writing.supports.wordBank', 'writing.supports.starters',
         'writing.supports.example', 'writing.supports.hints', 'writing.supports.wordBankHelp', 'writing.supports.exampleNote']) {

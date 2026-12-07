@@ -34,8 +34,9 @@
  *   - the station's own events are compared with their data; the session's
  *     other events (session_start, cefr level, timer…) by type only;
  *   - station_content_delivered may carry the two fields PR-C adds
- *     (brief: 'v3', text: 2), and reading: 'cut1' from the reading-load
- *     cut (seam READING-LOAD), and nothing else new.
+ *     (brief: 'v3', text: 2), and reading: 'cut2' from the reading-load
+ *     cuts (seams READING-LOAD, 'cut1', and SAID-ONCE, 'cut2'), and nothing
+ *     else new.
  * Besides the golden comparison, each case checks the rules of section 5.6
  * directly (one station_content_delivered per arrival, none on a repaint, one
  * cases_exclusive_info_viewed per held role and arrival, asymmetric only).
@@ -89,8 +90,8 @@ const STATION_EVENTS = new Set([
     'rashomon_sharing', 'ar_view_opened', 'vocabulary_interaction', 'language_changed',
 ]);
 /** What PR-C may add to station_content_delivered (plan 5.6), and the
- *  reading-load cut of 7 Dec 2026 (seam READING-LOAD). */
-const ALLOWED_NEW_FIELDS = { station_content_delivered: { brief: 'v3', reading: 'cut1', text: 2 } };
+ *  reading-load cuts of 7 Dec 2026 (seams READING-LOAD and SAID-ONCE). */
+const ALLOWED_NEW_FIELDS = { station_content_delivered: { brief: 'v3', reading: 'cut2', text: 2 } };
 
 test.beforeEach(async ({}, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium', 'one run is enough: the events do not depend on the device profile');

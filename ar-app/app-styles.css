@@ -764,6 +764,7 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     text-transform: uppercase;
     margin-bottom: 15px;
 }
+.task-badge[hidden] { display: none; }
 
 /* Week 0 training guide — the numbered "how the session works" strip
    pinned above the role briefing on practice scenarios only. */
@@ -1099,44 +1100,26 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     border-radius: 8px;
     background: #D8E6ED;
 }
-.ws-panel-title {
-    font-weight: 600;
-    color: #0E5468;
-    margin-bottom: 6px;
-}
 .ws-panel-note {
     margin: 0 0 8px;
     font-size: 0.85rem;
     color: #2A3556;
 }
-/* Each support is one sideways row of chips (owner's test of 7 Dec 2026:
-   a long list of full-width chips made the supports a scroll of their own).
-   The row scrolls on its own axis and fades out at its right edge, so a row
-   with more chips reads as one that goes on; the last chip, scrolled to,
-   clears the fade (the spacer after it, which Safari keeps where it drops a
-   scroller's end padding). A tap on a chip does not take the caret out of
-   the field (app.js cancels its mousedown). Which supports open on arrival
-   is unchanged: the research design decides that. */
+/* Each support's chips wrap onto as many rows as they need, every chip in
+   view (owner's test of 7 Dec 2026, second round: a sideways row that
+   faded at its edge assumed students would think of scrolling it, and they
+   will not). A long sentence starter wraps inside its own chip. A tap on a
+   chip does not take the caret out of the field (app.js cancels its
+   mousedown). Which supports open on arrival is unchanged: the research
+   design decides that. */
 .ws-chips {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 8px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    margin: 0 -12px;
-    padding: 2px 0 6px 12px;
-    scroll-padding-left: 12px;
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
-}
-.ws-chips::after {
-    content: '';
-    flex: 0 0 20px;
 }
 .ws-chip {
     flex: none;
+    max-width: 100%;
     min-height: 36px;
     padding: 4px 12px;
     border: 1px solid #0E5468;
@@ -1145,7 +1128,8 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     color: #121A24;
     font-size: 0.9rem;
     cursor: pointer;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
     text-align: left;
 }
 /* The word bank's "Tap a word …" line went: the chips say it. */
@@ -7526,9 +7510,10 @@ body.mv-writing-up:has(#submit-btn[data-pending="true"]) .phase-notice {
     }
 }
 
-/* On the writing screen the lesson clock is the second clock: small and
-   quiet, labelled "Lesson"; the report's own clock is in the Submit bar.
-   Near the end of the lesson it takes its warning colours back. */
+/* On the writing screen the lesson clock is small and quiet, labelled
+   "Lesson". It is the page's only clock: the report has none of its own
+   since the owner's test of 7 Dec 2026 (second round). Near the end of the
+   lesson it takes its warning colours back. */
 .session-timer-label {
     font-weight: 600;
 }
@@ -7558,13 +7543,11 @@ body.mv-writing-up:has(#submit-btn[data-pending="true"]) .phase-notice {
     border-color: #B3261E;
 }
 /* One clock on the writing page (re-test of 3 Dec 2026, R8: "Lesson 44:57"
-   above "Report time 4:58", p1 p3 p4): the report's own, in the Submit bar.
-   The lesson clock steps aside until the lesson's last five minutes, when it
-   comes back in its warning colours above, because then the lesson may end
-   before the report time does. !important: the slot shows it inline. */
-#writing-screen .session-timer-slot .session-timer-container:not(.warning):not(.critical):not(.expired) {
-    display: none !important;
-}
+   above "Report time 4:58", p1 p3 p4). It was the report's own, in the
+   Submit bar, with the lesson clock out of sight until the lesson's last five
+   minutes. The report is untimed since the owner's test of 7 Dec 2026
+   (second round), so the one clock is the lesson's, shown as on every other
+   page: the team can see how much of the lesson is left. */
 
 /* On a phone the label sits over the time, so "Lesson 44:52" takes no
    more width than the clock alone did and the station header keeps its
@@ -7616,8 +7599,15 @@ body.mv-writing-up:has(#submit-btn[data-pending="true"]) .phase-notice {
     font-size: 0.85rem;
     color: #3E4A57;
 }
+/* Each support is named once (owner's test of 7 Dec 2026, second round).
+   Folded, the summary lists what is inside; open, the toggles name the
+   supports, so the list goes, and so do the level's name ("Full Support",
+   "Minimal Support": the supports on offer are the level) and each panel's
+   own title (app.js _renderWritingSupports labels the panels for screen
+   readers). */
+#writing-screen .writing-help[open] .writing-help-list,
 #writing-screen .writing-help > #scaffolding-level-indicator {
-    margin: 0 16px 12px !important;
+    display: none !important;
 }
 #writing-screen .writing-help[open] {
     padding-bottom: 8px;

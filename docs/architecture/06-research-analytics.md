@@ -370,7 +370,7 @@ emitted.
 | `scaffolding_selection` | `level, locationIndex` | 1 |
 | `scaffolding_intensity_delivered` | `locationIndex`, which supports started shown (`wordBankShown, sentenceStartersShown, templateShown, checklistShown, examplesShown, hintsShown`), `scaffoldingMode`, counts, `fadeLevel` (`HIGH`/`LOW`), `cefrLevel`, `intensityScore` | `app.js _resolveWritingSupports`, once per task and level |
 | `writing_support_toggled` | `locationIndex, support` (`wordBank`/`sentenceStarters`/`examples`/`hints`), `shown, fadeLevel, cefrLevel` | `app.js toggleWritingSupport` |
-| `writing_timer_started/warning/expired` | timer state | `js/writing-task-timer.js` |
+| `writing_timer_started/warning/expired` | timer state. Logged until 7 December 2026, when the report became untimed and the timer is no longer started (seam `REPORT-UNTIMED`) | `js/writing-task-timer.js` |
 | `writing_submission_undone`, `writing_submission_draft_restored`, `empty_submission_blocked`, `autosave_quota_failed`, `draft_publish_failed`, `team_submission_sync_failed`, `team_submission_retract_failed` | operational context | `ar-app/app.js` |
 | `writing_recorder_gate_unlocked` | `role`: a teammate took over the report with the "No Recorder in your team?" link. Logged until 7 December 2026, when the link went; `recorder_seat_handover` marks a handover since (seam `RECORDER-SEAT`) | `ar-app/app.js` |
 | `writing_submission_undone_by_team`, `late_submission_attempt` | | `js/session-lock.js` |

@@ -178,31 +178,14 @@ test('the writing timer is stopped BEFORE the review modal is awaited', () => {
         'the timer must be stopped before suspending on the review modal');
 });
 
-test('onExpire refuses to fire mid-submit or off-screen', () => {
-    // The fix made the onExpire handler `async` so it can await the submit. The locator
-    // is matched loosely on the property name rather than the exact signature,
-    // and the extract is asserted non-empty: indexOf returning -1 turns
-    // slice(-1, n) into a near-empty string, and every assertion below would
-    // then fail for a locator reason rather than a product one.
-    const onExpireAt = APP.search(/onExpire:\s*(?:async\s*)?\(locationIndex\)\s*=>\s*\{/);
-    assert.notEqual(onExpireAt, -1, 'onExpire must still exist');
-    const onExpire = APP.slice(onExpireAt, APP.indexOf('// Log role compliance action'));
-    assert.ok(onExpire.length > 200, 'the extracted handler must not be empty');
-    // The guard now REPORTS as well as refuses: it settles the
-    // deadline overlay before returning, because the overlay is already on
-    // screen and leaving it unsettled was the bug. The refusal itself is
-    // unchanged, so the assertion follows the shape rather than the
-    // punctuation: still an early return, still before any submit.
-    assert.match(onExpire, /if \(this\._submitting\) \{ settle\(true, 'inflight'\); return; \}/,
-        'onExpire must not fire while a submit is in flight');
-    // The fix extracted the inline DOM check into a named predicate, so the
-    // assertion follows it there. Same guarantee, and strictly stronger: the
-    // inline form read `writingScreen && !writingScreen.classList…`, which a
-    // MISSING #writing-screen made false — skipping the guard and
-    // force-submitting for a student who was not there. The predicate fails
-    // CLOSED instead.
-    assert.match(onExpire, /if \(!this\._writingScreenIsUp\(\)\) \{ settle\(true, 'draft'\); return; \}/,
-        'onExpire must not fire once the student has left the writing screen');
+test('no report-timer expiry is left to fire mid-submit or off-screen', () => {
+    // The two guards this case pinned sat in the report timer's onExpire,
+    // which went with the report's clock (owner's test of 7 Dec 2026, second
+    // round: the report is untimed). The lesson clock's auto-submit checks
+    // the screen itself (autosubmit-stale-dom.test.mjs), and the in-flight
+    // guard is the wrapper's, for every caller.
+    assert.doesNotMatch(APP, /onExpire:\s*(?:async\s*)?\(locationIndex\)\s*=>\s*\{/);
+    // The screen predicate stays, failing CLOSED, for the phase notices.
     const predAt = APP.indexOf('_writingScreenIsUp() {');
     assert.notEqual(predAt, -1, 'the screen predicate must exist');
     const pred = APP.slice(predAt, APP.indexOf('\n    }', predAt));
@@ -211,9 +194,6 @@ test('onExpire refuses to fire mid-submit or off-screen', () => {
         'the screen check must use the app-wide active-class convention');
     assert.match(pred, /catch \(e\) \{\s*return false;/,
         'and it must fail CLOSED — "don\'t know" cannot mean "submit"');
-    assert.ok(onExpire.indexOf('if (this._submitting) return;')
-              < onExpire.indexOf('this.submitWritingTask(true)'),
-        'the guards must run before the submit call');
 });
 
 test('every auto caller goes through the guarded wrapper', () => {

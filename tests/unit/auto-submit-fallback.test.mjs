@@ -27,6 +27,11 @@
  * assertions: the point is precisely that the OLD arrangement cannot catch,
  * so the test has to run it.
  *
+ * The report's own clock is no longer started (owner's test of 7 Dec 2026,
+ * second round: the report is untimed), so the timer-expiry handler this
+ * file first fixed is gone with it. The lesson clock's auto-submit and the
+ * Submit button are the call sites left, and are pinned below.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -74,39 +79,12 @@ test('awaiting makes the same catch live', async () => {
     assert.equal(fallbackRan, true, 'awaiting routes the rejection into the catch');
 });
 
-test('onExpire awaits the submit', () => {
-    // Structural, because onExpire is a closure inside showWritingTask that
-    // cannot be extracted without the surrounding 8k-line class. What matters
-    // is one token, and its absence is the whole finding.
-    const start = APP.indexOf('onExpire: async (locationIndex)');
-    assert.notEqual(start, -1, 'onExpire must be async');
-    const body = APP.slice(start, APP.indexOf('// Log role compliance action'));
-    assert.ok(body.length > 200, 'the extracted handler must not be empty');
-    assert.match(body, /await this\.submitWritingTask\(true\)/,
-        'the submit must be awaited or the catch below it is dead again');
-});
-
-test('the fallback still saves the draft and advances', () => {
-    // The behaviour the dead catch was supposed to provide: on failure the
-    // student keeps their work and is moved on rather than stranded.
-    const start = APP.indexOf('onExpire: async (locationIndex)');
-    const body = APP.slice(start, APP.indexOf('// Log role compliance action'));
-    const catchAt = body.indexOf('} catch (e) {');
-    assert.notEqual(catchAt, -1, 'the fallback must still exist');
-    const tail = body.slice(catchAt);
-    assert.match(tail, /this\.saveDraft\(true\)/, 'the draft must be saved');
-    assert.match(tail, /this\.proceedAfterWriting\(\)/, 'and the student advanced');
-});
-
-test('the pre-submit guards still run before the submit', () => {
-    // Making onExpire async must not have reordered the re-entrancy and
-    // active-screen checks the fix put in front of it.
-    const start = APP.indexOf('onExpire: async (locationIndex)');
-    const body = APP.slice(start, APP.indexOf('// Log role compliance action'));
-    assert.ok(body.indexOf('if (this._submitting) return;') < body.indexOf('await this.submitWritingTask'),
-        'the in-flight guard must still precede the submit');
-    assert.ok(body.indexOf("classList.contains('active')") < body.indexOf('await this.submitWritingTask'),
-        'the active-screen guard must still precede the submit');
+test('no report clock, so no expiry handler: the lesson clock is the one auto-submit', () => {
+    // The handler that awaited the submit and fell back to save-and-advance
+    // lived in the report timer's onExpire; with no report timer started, a
+    // copy of it left behind would be dead code nothing could reach.
+    assert.doesNotMatch(APP, /onExpire: async \(locationIndex\)/);
+    assert.doesNotMatch(APP, /WritingTaskTimer\.start\(/);
 });
 
 test('the session-timer sibling handles its rejection', () => {

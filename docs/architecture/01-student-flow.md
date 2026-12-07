@@ -659,8 +659,14 @@ class, so the writing gate and the decision gate cannot drift.
   `npcResponse`), replaced
   wholesale by the active scenario's authored `decisionPoints` via
   `normalizeScenarioDecisionPoints` (decision-system.js).
-- **Trigger** — the viewer's Decide button calls `triggerDecision(next.id)`
-  for the next unanswered decision (scene-viewer.html). In team mode
+- **Trigger** — the viewer's Decide button (`triggerDecisionPoint`,
+  scene-viewer.html) reopens a decision that was opened and left (← Back,
+  Escape, or another panel) through `reopen()`, which also shows a team answer
+  that came in meanwhile with its Continue; otherwise it calls
+  `triggerDecision(next.id)` for the next unanswered decision. A decision left
+  open marks the button with a dot, said to a screen reader as "Decision
+  pending" (`updateDecideButtonState`); until 7 Dec 2026 a pulsing "Decision
+  Pending" button of its own floated over the bar. In team mode
   (`teamId` and team size > 1) a **discussion window** holds even the
   submitter's options disabled; the hold lifts when the timer ends or every
   teammate's suggestion is in. The window is 30 seconds
@@ -677,8 +683,11 @@ class, so the writing gate and the decision gate cannot drift.
   `decision_made` records the window in force, so 30 for those decisions. The
   AR page has no live listener, so a teacher's change applies from the next
   scene load.
-  Minimising and reopening the panel resumes the clock rather than restarting
-  it, capped at the window the decision opened with.
+  Leaving and reopening the page resumes the clock rather than restarting
+  it, capped at the window the decision opened with. The window runs unseen
+  (owner's test of 7 Dec 2026, second round): `#decision-timer` stays hidden
+  and empty, and its end says nothing on the page ("Discuss: 10s" and "Time to
+  decide!" read as a time limit on the decision, which there is not).
 - **Recorder gate** — only the holder of the Recorder's seat submits the
   **official team answer**; other roles' taps are advisory suggestions. The
   seat is the Recorder's while their phone checks in, from any station of the
@@ -695,13 +704,23 @@ class, so the writing gate and the decision gate cannot drift.
   role → optionId (`_publishSuggestion`); the official pick writes
   `optionId` and `submittedByRole` (`_publishOfficialAnswer`), which the rules
   keep as first written.
+- **The page** (owner's test of 7 Dec 2026, second round, seam
+  `DECIDE-PAGE`): Decide takes everything under the header, the scene, the
+  findings panel and the bar, and scrolls by itself, its content in one column
+  of at most 640 px (`.decision-container`, top at `--sv-head-bottom`, which
+  `placeDecidePage` measures). The header stays: its ← Back
+  (`goBackSmart`) closes the page first, and Escape does too. MarsArDialogs
+  marks it a labelled region (`page: true`), gives it focus itself, holds no
+  Tab in it, and makes what it covers inert while it is open. It was a card in
+  the middle of the scene with a "−" of its own.
 - **What the card says** (owner's test of 7 Dec 2026, seam `READING-LOAD`):
   one line above the options, "Suggest an answer. The Recorder sends it."
-  (`_renderGateNote`), with the status beside it ("Waiting for the
-  Recorder…"), both naming the seat's holder once it has passed ("… The Critic
-  sends it."; Greek in the accusative, «Τη στέλνει ο Κριτικός.», «Περιμένουμε
-  τον Κριτικό…»); the Recorder, during the discussion window, reads "Discuss
-  first. You can send when the timer ends or all have suggested."; the heir
+  (`_renderGateNote`), naming the seat's holder once it has passed ("… The
+  Critic sends it."; «Τη στέλνει ο Κριτικός.»). The status line under it
+  starts empty and speaks when there is news (the team's answer); its
+  "Waiting for the Recorder…" said the lead line again and went on 7 Dec 2026
+  (second round). The Recorder, during the discussion window, reads "Discuss
+  first. You can send when all have suggested."; the heir
   reads "The Recorder is away. You send the team's answer." («Ο Καταγραφέας
   λείπει. Στέλνεις εσύ την απάντηση της ομάδας.»). Who suggested what shows on the options themselves, a small
   badge per role and "You" for this device's pick (`_renderSuggestionBadges`,
@@ -713,10 +732,14 @@ class, so the writing gate and the decision gate cannot drift.
   option badges; an arriving official answer is mirrored by `_applyRemoteAnswer`, which locks the options, shows the same NPC feedback, records
   history with `remote:true`, cancels an open confirm dialog on a would-be
   second submitter, and dispatches `decision-made`.
-- **Selection** — `selectOption` runs a styled confirm, guards the
+- **Selection** — `selectOption` runs the confirm step, guards the
   remote-answer race, records the submitter's vote, computes
   consensus/voting-pattern research fields, shows feedback with points, and
-  publishes the official answer.
+  publishes the official answer. The confirm is a step in the page
+  (`_styledConfirm`): the other options step aside, the chosen one stays, and
+  "Do you want to select this answer?" with Choose again / Confirm comes under
+  it. Until 7 Dec 2026 it was a card over a dimmed screen that showed the
+  chosen answer a second time.
 
 ## Writing task, drafts, submission
 
@@ -764,9 +787,8 @@ line, with the button to write unchanged.
   every class") gives every blank 44 px and, on a phone, a row of its own.
   The wrappers add no text: `_serializeStructuredTemplate` returns the same
   report as before, which the hub's answer key relies on. The Submit bar
-  (`#writing-actions`) stays at the foot of the screen with the report's own
-  clock ("Report time", `WritingTaskTimer` mounted in `#writing-status`) and
-  "4 of 10 blanks filled" (`_updateFillCount`); where they do not fit beside
+  (`#writing-actions`) stays at the foot of the screen with
+  "4 of 10 blanks filled" (`_updateFillCount`); where it does not fit beside
   the button (Greek on a phone) the button takes a row of its own below them,
   and on a wider screen "Need help?" and the phase notices sit just above the
   bar at its measured height (`_trackWritingBar`, `--mv-writing-bar`) until
@@ -781,7 +803,7 @@ line, with the button to write unchanged.
   without one and in the demo (`_setWritingHelpOnArrival`); a teacher's live
   "Add scaffolding" opens it. In the Greek app «Γράψε στα αγγλικά» stands over
   an English form (`_applyWriteInEnglishNote`). The lesson clock in the header
-  is labelled "Lesson" and is the quiet one on this screen.
+  is labelled "Lesson", small and quiet, and is the screen's only clock.
 - **Autosave**: 1 s debounce on both surfaces → `saveDraft(true)` →
   `this.responses[scenarioId][key]` and `localStorage marsvet-responses`.
 - **Recorder-only writing** (`_applyWritingRoleGate`, app.js): the
@@ -799,12 +821,13 @@ line, with the button to write unchanged.
   Until 7 Dec 2026 watchers also had a takeover link, hidden while the
   Recorder's broadcast was fresher than `RECORDER_QUIET_MS`. A
   watcher's Submit is relabelled Continue and just advances.
-- A per-task `WritingTaskTimer` auto-submits on expiry, guarded so it fires
-  only while the writing screen is up and never during an in-flight submit.
-  Its length is the Integrated Output phase (`App._writingTimeLimitMs`): the
-  `output` entry of the station's or the scenario's `phases` (5 min in every
-  shipped scenario), an explicit numeric `writingTask.timeLimit` (minutes) if
-  one is authored, else `WritingTaskTimer.defaultTimeLimit` (5 min).
+- The report is untimed (owner's test of 7 Dec 2026, second round, seam
+  `REPORT-UNTIMED`): the team writes for as long as it needs, and the lesson
+  clock ends the lesson, sending a report in progress
+  (`SessionTimer.autoSubmitWriting`). `showWritingTask` starts no
+  `WritingTaskTimer` and drops a deadline a tab parked before the change.
+  Until then a per-task timer ran the Integrated Output phase (5 min, 30 s a
+  blank on a long form) and auto-submitted on expiry.
 
 **Submission** — `submitWritingTask` (app.js) guards re-entry and
 delegates to `_submitWritingTaskInner` (app.js), which runs, in order:

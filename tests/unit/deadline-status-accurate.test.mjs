@@ -28,6 +28,13 @@
  * stays until dismissed — telling a teacher is the recoverable action that
  * actually exists here.
  *
+ * ── No report deadline since 7 Dec 2026 ──────────────────────────────────────
+ *
+ * The owner's test of 7 Dec 2026 (second round) took the report's own clock
+ * away: "let them take as much time as they want", and the lesson clock ends
+ * the lesson. app.js no longer starts WritingTaskTimer, so no expiry reaches
+ * an onExpire handler; the module's notice is pinned below as it stands.
+ *
  * ── The 40-minute finding is already fixed earlier ──────────────────────────────────
  *
  * "Session Complete hardcodes 40 minutes for a 45-minute session" is that
@@ -233,29 +240,17 @@ test('settling with nothing open does nothing', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The wiring — every path out of onExpire reports.
+// The wiring — none since 7 Dec 2026: the app starts no report clock.
 // ---------------------------------------------------------------------------
 
-test('all four onExpire paths settle', () => {
-    const at = APP.indexOf('onExpire: async (locationIndex) => {');
-    assert.notEqual(at, -1, 'the handler moved');
-    const body = APP.slice(at, APP.indexOf('\n            });', at));
-    assert.match(body, /if \(this\._submitting\) \{ settle\(true, 'inflight'\); return; \}/);
-    assert.match(body, /if \(!this\._writingScreenIsUp\(\)\) \{ settle\(true, 'draft'\); return; \}/);
-    assert.match(body, /await this\.submitWritingTask\(true\);\s*\n\s*settle\(true, 'submitted'\);/);
-    assert.match(body, /settle\(false, 'failed'\);/);
-    // No `return` may escape without settling.
-    const returns = (body.match(/return;/g) || []).length;
-    const settles = (body.match(/settle\(/g) || []).length;
-    assert.ok(settles >= returns, 'a path returns without reporting: ' + settles + ' settles vs ' + returns + ' returns');
-});
-
-test('the settle helper can never break the handler', () => {
-    // It runs inside the deadline path; a throw here would take the submit
-    // with it, which is the opposite of the point.
-    const at = APP.indexOf('const settle = (ok, reason) => {');
-    assert.notEqual(at, -1);
-    assert.match(APP.slice(at, at + 600), /catch \(e\) \{/);
+test('the app starts no report clock, so no deadline reaches the student', () => {
+    // The four onExpire paths and their settle helper went with the start
+    // call (owner's test of 7 Dec 2026, second round). A handler left
+    // behind could not be reached; the lesson clock's own expiry is
+    // session-timer.js's.
+    assert.doesNotMatch(APP, /WritingTaskTimer\.start\(/);
+    assert.doesNotMatch(APP, /onExpire: async \(locationIndex\) => \{/);
+    assert.doesNotMatch(APP, /settleExpiry\(/);
 });
 
 test('the notification still fires BEFORE the submit', () => {

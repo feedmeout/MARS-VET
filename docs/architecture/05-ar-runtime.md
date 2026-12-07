@@ -154,9 +154,20 @@ Body regions (ids as rendered):
   marked `inPage`, `role="region"` without `aria-modal` and without a focus
   trap; a tap on a clue closes them through `closeLayers`). The camera's
   notice (`.cam-notice--inline`, `js/camera-mode.js`) sits at the top of the
-  same panel. `#decision-container` stays a sheet of its own. Until 7 December
-  2026 (owner's test, seam `READING-LOAD`) these panels floated over the
-  scene, and a character's box could sit over a clue's card over the scene.
+  same panel. Until 7 December 2026 (owner's test, seam `READING-LOAD`) these
+  panels floated over the scene, and a character's box could sit over a
+  clue's card over the scene.
+- `#decision-container` is a page of its own under the header (owner's test
+  of 7 Dec 2026, second round, seam `DECIDE-PAGE`): it covers the scene, the
+  findings panel and the bar to the bottom of the screen, from the header's
+  measured edge (`--sv-head-bottom`, `placeDecidePage`), and scrolls by
+  itself. The header's ← Back closes it first (`goBackSmart`), then leaves the
+  scene as before. `MarsArDialogs` marks it `page`: a labelled region that
+  takes focus itself, with no focus trap, and while it is open the body's
+  other children except the header, the DEMO bar, live regions and anything
+  fixed above it are `inert` (`syncCover`), so focus and taps cannot land on
+  what it covers. It was a card in the middle of the scene, 90 % wide, with a
+  "−" that left a pulsing "Decision Pending" button over the bar.
 - Characters (`#agents-list`, `showAgents`): the scenario's characters whose
   `stations` name the current location, or every character when a character
   has no `stations`; each card shows the name, the job and the type, no
@@ -168,7 +179,9 @@ Body regions (ids as rendered):
 - `.bottom-controls` — More (`#more-btn`; its `#more-menu` opens Station Info,
   Characters and Vocabulary, and closes on a row, a tap elsewhere, Escape or
   another panel opening), the camera (`#fd-cam`, where the station can use it)
-  and Decide. Every button is 44 px tall.
+  and Decide (`#decide-btn`), which carries a dot while a decision is opened
+  and left, said by `#decide-state` to a screen reader. Every button is 44 px
+  tall.
 
 Until 7 December 2026 (owner's decision; seam `AR-VIEW-TIDY`) a strip under the
 header (`#observation-tracker`) held the instruction, a progress bar, "n / m
