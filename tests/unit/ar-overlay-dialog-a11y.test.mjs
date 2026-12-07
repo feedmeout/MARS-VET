@@ -26,12 +26,17 @@
  *
  * Since the owner's test of 7 Dec 2026 (second round: "make the Decide window
  * cover the whole screen of the scene") Decide is a page under the header,
- * not a sheet over the scene. It is a labelled region like the four panels in
+ * not a sheet over the scene. It is a labelled region like the panels in
  * the findings panel's place, Tab is not held in it (the header's ← Back,
  * its way out, stays in reach), and what it covers, the scene, the findings
  * panel and the bar, is inert while it is open, so neither Tab nor a tap can
  * land on what cannot be seen. Its confirm is a step inside it, still pushed
  * on the stack: Escape means "Choose again" and Tab stays in its two buttons.
+ *
+ * Since 8 Dec 2026 (owner's request) there are four: the Vocabulary panel
+ * went, a third copy of the station page's Words list and the writing page's
+ * word bank, so the registry, the fake page and the cases below name Decide,
+ * Talk, Info and Characters.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -104,10 +109,9 @@ function makeNode(id, doc) {
 }
 
 const PANELS = ['decision-container', 'dialogue-container', 'ar-info-panel',
-                'vocab-panel', 'agents-panel'];
+                'agents-panel'];
 const TITLES = { 'decision-container': 'decision-title', 'dialogue-container': 'npc-name',
-                 'ar-info-panel': 'info-panel-title', 'vocab-panel': 'vocab-panel-title',
-                 'agents-panel': 'agents-panel-title' };
+                 'ar-info-panel': 'info-panel-title', 'agents-panel': 'agents-panel-title' };
 
 function makeWorld({ buttonsPer = 2 } = {}) {
     const byId = new Map();
@@ -124,8 +128,8 @@ function makeWorld({ buttonsPer = 2 } = {}) {
 
     for (const id of PANELS) {
         const node = makeNode(id, doc);
-        // Vocab and Characters start hidden inline, as in the page.
-        if (id === 'vocab-panel' || id === 'agents-panel') node.style.display = 'none';
+        // Characters starts hidden inline, as in the page.
+        if (id === 'agents-panel') node.style.display = 'none';
         for (let i = 0; i < buttonsPer; i++) {
             const b = makeNode(id + '-btn' + i, doc);
             node.children.push(b);
@@ -143,7 +147,6 @@ function makeWorld({ buttonsPer = 2 } = {}) {
         minimizeDecision: () => { closed.push('decision-container'); shut(byId.get('decision-container')); },
         closeDialogue: () => { closed.push('dialogue-container'); shut(byId.get('dialogue-container')); },
         toggleInfoPanel: () => { closed.push('ar-info-panel'); shut(byId.get('ar-info-panel')); },
-        toggleVocabPanel: () => { closed.push('vocab-panel'); shut(byId.get('vocab-panel')); },
         toggleAgentsPanel: () => { closed.push('agents-panel'); shut(byId.get('agents-panel')); },
     };
 
@@ -209,7 +212,7 @@ test('focus is NOT yanked back if the student has moved on', () => {
     const w = makeWorld();
     w.doc.activeElement = w.trigger;
     w.open('ar-info-panel');
-    const elsewhere = w.byId.get('vocab-panel-title');
+    const elsewhere = w.byId.get('agents-panel-title');
     w.doc.activeElement = elsewhere;
     w.close('ar-info-panel');
     assert.equal(w.doc.activeElement, elsewhere);
@@ -241,14 +244,14 @@ test('Escape closes the dialog', () => {
 });
 
 test('Escape uses the page\'s OWN close path, not a bare class removal', () => {
-    // toggleVocabPanel/closeAllPanels carry the "one panel at a time"
+    // toggleAgentsPanel/closeAllPanels carry the "one panel at a time"
     // bookkeeping. Ripping `.active` off directly would leave that state
     // disagreeing with the screen.
     const w = makeWorld();
-    w.open('vocab-panel');
+    w.open('agents-panel');
     w.key('Escape');
-    assert.deepEqual(w.closed, ['vocab-panel'],
-        'it should have gone through window.toggleVocabPanel');
+    assert.deepEqual(w.closed, ['agents-panel'],
+        'it should have gone through window.toggleAgentsPanel');
 });
 
 test('Escape with nothing open is left alone', () => {
@@ -366,12 +369,12 @@ test('a panel in the findings panel\'s place covers nothing, and the findings pa
 // Semantics.
 // ---------------------------------------------------------------------------
 
-// Since 7 Dec 2026 four of the five open in the findings panel's place, in
+// Since 7 Dec 2026 all but Decide open in the findings panel's place, in
 // the page (owner's test: a character's box sat over the clue card over the
-// scene), and Decide is a page under the header (second round). All five are
-// labelled regions, not modal dialogs.
-test('all five are labelled regions: four in the findings panel\'s place, Decide a page of its own', () => {
-    // The finding named all five, and the page had zero role="dialog" or name.
+// scene), and Decide is a page under the header (second round). All four
+// (five until 8 Dec 2026) are labelled regions, not modal dialogs.
+test('all four are labelled regions: three in the findings panel\'s place, Decide a page of its own', () => {
+    // The finding named all of them, and the page had zero role="dialog" or name.
     const w = makeWorld();
     w.api._start();
     for (const id of PANELS) {
@@ -405,7 +408,7 @@ test('every registered id and title exists in the page', () => {
     }
 });
 
-test('the registry covers exactly the five overlays the audit named', () => {
+test('the registry covers exactly the overlays the audit named, less Vocabulary', () => {
     // Joined, not deepEqual: the registry array is built inside the VM
     // realm, so it fails a prototype-identity check its contents pass.
     const ids = Array.from(makeWorld().api._registry, (r) => r.id).sort();
@@ -417,7 +420,7 @@ test('the registry covers exactly the five overlays the audit named', () => {
 // ---------------------------------------------------------------------------
 
 test('sync() is idempotent', () => {
-    // It runs on every attribute mutation of five nodes. Re-entering the
+    // It runs on every attribute mutation of four nodes. Re-entering the
     // open path each time would re-steal focus while a student types.
     const w = makeWorld();
     w.doc.activeElement = w.trigger;
@@ -431,11 +434,11 @@ test('sync() is idempotent', () => {
 });
 
 test('a hidden panel that still carries .active is not treated as open', () => {
-    // Vocab and Characters toggle BOTH display and the class, and
-    // closeAllPanels() sets display first. Reading only the class would call
-    // a hidden panel open and move focus into it.
+    // Characters toggles BOTH display and the class, and closeAllPanels()
+    // sets display first. Reading only the class would call a hidden panel
+    // open and move focus into it.
     const w = makeWorld();
-    const node = w.byId.get('vocab-panel');
+    const node = w.byId.get('agents-panel');
     node.classList.add('active');
     node.style.display = 'none';
     w.api.sync();
@@ -443,10 +446,10 @@ test('a hidden panel that still carries .active is not treated as open', () => {
 });
 
 test('every overlay keeps a visible way out', () => {
-    // The four panels keep their ×. Decide's "−" went with the sheet: the
+    // The three panels keep their ×. Decide's "−" went with the sheet: the
     // header's ← Back closes the page first (goBackSmart), as Escape does.
     for (const onclick of ['toggleInfoPanel()', 'closeDialogue()',
-                           'toggleVocabPanel()', 'toggleAgentsPanel()']) {
+                           'toggleAgentsPanel()']) {
         assert.ok(SRC.includes('onclick="' + onclick + '"'), 'lost the close control for ' + onclick);
     }
     assert.ok(SRC.includes('aria-label="Close"'));
@@ -463,7 +466,7 @@ test('the keydown listener is registered in capture, on the document', () => {
 });
 
 // ---------------------------------------------------------------------------
-// A dialog built AFTER start(), on top of one of the five.
+// A dialog built AFTER start(), on top of one of the four.
 //
 // decision-system.js builds its "Confirm your answer" card when an option is
 // picked and appends it to <body>, so it is a SIBLING of #decision-container,

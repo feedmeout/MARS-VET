@@ -24,6 +24,11 @@
  * which is far too large to instantiate, and the panels' populate functions
  * read module-scope scenario state. They pin the wiring, not the rendering.
  *
+ * Since 8 Dec 2026 (owner's request) the AR view has no Vocabulary panel (a
+ * third copy of the station page's Words list and the writing page's word
+ * bank), so the cases below cover the two panels left, Info and Characters,
+ * and hold that nothing still tries to repaint the one that went.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -83,12 +88,12 @@ test('the language toggle repaints an open panel', () => {
         'refreshOpenPanels must run after loadLocation');
 });
 
-test('all three panels are covered, not just the two named', () => {
+test('both panels are covered, Characters too, and not the Vocabulary that went', () => {
     const r = code(body('function refreshOpenPanels()'));
     assert.match(r, /populateInfoPanel\(\)/);
-    assert.match(r, /populateVocabPanel\(\)/);
     assert.match(r, /populateAgentsPanel\(\)/,
         'Characters is language-dependent too and was not in the finding');
+    assert.doesNotMatch(r, /populateVocabPanel|vocab-panel/, 'the Vocabulary panel went on 8 Dec 2026');
 });
 
 test('it repaints only what is actually open', () => {
@@ -97,8 +102,8 @@ test('it repaints only what is actually open', () => {
     const r = code(body('function refreshOpenPanels()'));
     assert.match(r, /classList\.contains\('active'\)/);
     assert.match(r, /style\.display !== 'none'/,
-        'Vocab and Characters toggle display as well as the class');
-    for (const id of ['ar-info-panel', 'vocab-panel', 'agents-panel']) {
+        'Characters toggles display as well as the class');
+    for (const id of ['ar-info-panel', 'agents-panel']) {
         assert.match(r, new RegExp("open\\('" + id + "'\\)"));
     }
 });
@@ -205,7 +210,7 @@ test('tapping a character still closes the panel first', () => {
 test('the populate functions it calls all exist', () => {
     // A name that resolves to nothing would throw inside the toggle and take
     // the language switch down with it.
-    for (const name of ['populateInfoPanel', 'populateVocabPanel', 'populateAgentsPanel']) {
+    for (const name of ['populateInfoPanel', 'populateAgentsPanel']) {
         assert.match(SRC, new RegExp('function ' + name + '\\(\\)'), name + ' is missing');
     }
 });

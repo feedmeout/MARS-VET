@@ -695,20 +695,20 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Open the AR view and find all marked spots\n2. Watch the clock — 20 minutes per station\n3. Read your report piece aloud to the team",
-                  "el": "1. Ανοίξτε την προβολή AR και βρείτε όλα τα σημεία\n2. Προσέχετε το ρολόι — 20 λεπτά ανά σταθμό\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Open the AR view and find all marked spots\n2. Watch the clock — 20 minutes per station",
+                  "el": "1. Ανοίξτε την προβολή AR και βρείτε όλα τα σημεία\n2. Προσέχετε το ρολόι — 20 λεπτά ανά σταθμό"
                 },
                 "narrator": {
-                  "en": "1. Read the station text aloud to the team\n2. Describe what you see in the AR view\n3. Read your report piece aloud to the team",
-                  "el": "1. Διαβάστε το κείμενο του σταθμού δυνατά\n2. Περιγράψτε τι βλέπετε στην προβολή AR\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Read the station text aloud to the team\n2. Describe what you see in the AR view",
+                  "el": "1. Διαβάστε το κείμενο του σταθμού δυνατά\n2. Περιγράψτε τι βλέπετε στην προβολή AR"
                 },
                 "recorder": {
-                  "en": "1. Type the team's answers into the calibration slip\n2. Ask teammates to repeat anything unclear\n3. Read your report piece aloud to the team",
-                  "el": "1. Πληκτρολογήστε τις απαντήσεις της ομάδας στο δελτίο βαθμονόμησης\n2. Ζητήστε να επαναλάβουν ό,τι δεν είναι σαφές\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Type the team's answers into the calibration slip\n2. Ask teammates to repeat anything unclear",
+                  "el": "1. Πληκτρολογήστε τις απαντήσεις της ομάδας στο δελτίο βαθμονόμησης\n2. Ζητήστε να επαναλάβουν ό,τι δεν είναι σαφές"
                 },
                 "critic": {
-                  "en": "1. Check every field before the team moves on\n2. Challenge one answer — ask 'are we sure?'\n3. Read your report piece aloud to the team",
-                  "el": "1. Ελέγξτε κάθε πεδίο πριν προχωρήσει η ομάδα\n2. Αμφισβητήστε μία απάντηση — ρωτήστε «είμαστε σίγουροι;»\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Check every field before the team moves on\n2. Challenge one answer — ask 'are we sure?'",
+                  "el": "1. Ελέγξτε κάθε πεδίο πριν προχωρήσει η ομάδα\n2. Αμφισβητήστε μία απάντηση — ρωτήστε «είμαστε σίγουροι;»"
                 }
               },
               "roleExclusiveInfo": {
@@ -1195,20 +1195,20 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Find all marked spots at the counter\n2. Keep an eye on the session clock\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Βρείτε όλα τα σημεία στο γκισέ\n2. Προσέχετε το ρολόι της συνεδρίας\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Find all marked spots at the counter\n2. Keep an eye on the session clock",
+                  "el": "1. Βρείτε όλα τα σημεία στο γκισέ\n2. Προσέχετε το ρολόι της συνεδρίας"
                 },
                 "narrator": {
-                  "en": "1. Read Stavroula's instructions aloud\n2. Read the finished application aloud before submitting\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Διαβάστε δυνατά τις οδηγίες της Σταυρούλας\n2. Διαβάστε δυνατά την έτοιμη αίτηση πριν την υποβολή\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Read Stavroula's instructions aloud\n2. Read the finished application aloud before submitting",
+                  "el": "1. Διαβάστε δυνατά τις οδηγίες της Σταυρούλας\n2. Διαβάστε δυνατά την έτοιμη αίτηση πριν την υποβολή"
                 },
                 "recorder": {
-                  "en": "1. Type the application — one section at a time\n2. Ask each teammate for their section's information\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Πληκτρολογήστε την αίτηση — μία ενότητα τη φορά\n2. Ζητήστε από κάθε μέλος την πληροφορία της ενότητάς του\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Type the application — one section at a time\n2. Ask each teammate for their section's information",
+                  "el": "1. Πληκτρολογήστε την αίτηση — μία ενότητα τη φορά\n2. Ζητήστε από κάθε μέλος την πληροφορία της ενότητάς του"
                 },
                 "critic": {
-                  "en": "1. Check every section against your checklist\n2. Approve the form ONLY when complete\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Ελέγξτε κάθε ενότητα με τη λίστα σας\n2. Εγκρίνετε την αίτηση ΜΟΝΟ όταν είναι πλήρης\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Check every section against your checklist\n2. Approve the form ONLY when complete",
+                  "el": "1. Ελέγξτε κάθε ενότητα με τη λίστα σας\n2. Εγκρίνετε την αίτηση ΜΟΝΟ όταν είναι πλήρης"
                 }
               },
               "roleExclusiveInfo": {
@@ -2113,20 +2113,20 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Guide team through checklist\n2. Monitor time\n3. Talk your role's info through with the team",
-                  "el": "1. Καθοδηγήστε την ομάδα στη λίστα ελέγχου\n2. Παρακολουθήστε τον χρόνο\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Guide team through checklist\n2. Monitor time",
+                  "el": "1. Καθοδηγήστε την ομάδα στη λίστα ελέγχου\n2. Παρακολουθήστε τον χρόνο"
                 },
                 "narrator": {
-                  "en": "1. Read scenario aloud\n2. Describe what you observe\n3. Talk your role's info through with the team",
-                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Περιγράψτε τι παρατηρείτε\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Read scenario aloud\n2. Describe what you observe",
+                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Περιγράψτε τι παρατηρείτε"
                 },
                 "recorder": {
                   "en": "1. Fill in the template\n2. Ask team to clarify values\n3. Double-check before submitting",
                   "el": "1. Συμπληρώστε το πρότυπο\n2. Ζητήστε από την ομάδα διευκρινίσεις για τις τιμές\n3. Ελέγξτε ξανά πριν από την υποβολή"
                 },
                 "critic": {
-                  "en": "1. Check all fields are complete\n2. Verify logic and accuracy\n3. Talk your role's info through with the team",
-                  "el": "1. Ελέγξτε ότι όλα τα πεδία είναι συμπληρωμένα\n2. Επαληθεύστε τη λογική και την ακρίβεια\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Check all fields are complete\n2. Verify logic and accuracy",
+                  "el": "1. Ελέγξτε ότι όλα τα πεδία είναι συμπληρωμένα\n2. Επαληθεύστε τη λογική και την ακρίβεια"
                 }
               },
               "roleExclusiveInfo": {
@@ -10531,20 +10531,20 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Lead the inspection along the run, from the test gauge to wall sleeve W2\n2. Keep the team to 15 minutes\n3. Talk your role's info through with the team",
-                  "el": "1. Καθοδηγήστε την επιθεώρηση κατά μήκος του δικτύου, από το μανόμετρο της δοκιμής ως το χιτώνιο W2\n2. Φροντίστε η ομάδα να μην ξεπεράσει τα 15 λεπτά\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Lead the inspection along the run, from the test gauge to wall sleeve W2\n2. Keep the team to 15 minutes",
+                  "el": "1. Καθοδηγήστε την επιθεώρηση κατά μήκος του δικτύου, από το μανόμετρο της δοκιμής ως το χιτώνιο W2\n2. Φροντίστε η ομάδα να μην ξεπεράσει τα 15 λεπτά"
                 },
                 "narrator": {
-                  "en": "1. Read the scenario aloud\n2. Describe what each joint and support looks like\n3. Talk your role's info through with the team",
-                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Περιγράψτε πώς φαίνεται κάθε συγκόλληση και κάθε στήριγμα\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Read the scenario aloud\n2. Describe what each joint and support looks like",
+                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Περιγράψτε πώς φαίνεται κάθε συγκόλληση και κάθε στήριγμα"
                 },
                 "recorder": {
                   "en": "1. Fill in the test record\n2. Ask the team for every reading with its time and unit\n3. Double-check before submitting",
                   "el": "1. Συμπληρώστε το δελτίο δοκιμής\n2. Ζητήστε από την ομάδα κάθε ένδειξη με την ώρα και τη μονάδα της\n3. Ελέγξτε ξανά πριν την υποβολή"
                 },
                 "critic": {
-                  "en": "1. Check every field of the record is complete\n2. Check the result matches the readings\n3. Talk your role's info through with the team",
-                  "el": "1. Ελέγξτε ότι κάθε πεδίο του δελτίου είναι συμπληρωμένο\n2. Ελέγξτε ότι το αποτέλεσμα συμφωνεί με τις ενδείξεις\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Check every field of the record is complete\n2. Check the result matches the readings",
+                  "el": "1. Ελέγξτε ότι κάθε πεδίο του δελτίου είναι συμπληρωμένο\n2. Ελέγξτε ότι το αποτέλεσμα συμφωνεί με τις ενδείξεις"
                 }
               },
               "roleExclusiveInfo": {
@@ -11245,20 +11245,20 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Lead the checks in order: vacuum, valves, cylinder, mounting, sheet\n2. Keep the team to 15 minutes\n3. Talk your role's info through with the team",
-                  "el": "1. Καθοδηγήστε τους ελέγχους με τη σειρά: κενό, βάνες, φιάλη, στήριξη, φύλλο\n2. Φροντίστε η ομάδα να μην ξεπεράσει τα 15 λεπτά\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Lead the checks in order: vacuum, valves, cylinder, mounting, sheet\n2. Keep the team to 15 minutes",
+                  "el": "1. Καθοδηγήστε τους ελέγχους με τη σειρά: κενό, βάνες, φιάλη, στήριξη, φύλλο\n2. Φροντίστε η ομάδα να μην ξεπεράσει τα 15 λεπτά"
                 },
                 "narrator": {
-                  "en": "1. Read the scenario aloud\n2. Explain each finding in words the client understands\n3. Talk your role's info through with the team",
-                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Εξηγήστε κάθε εύρημα με λόγια που καταλαβαίνει ο πελάτης\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Read the scenario aloud\n2. Explain each finding in words the client understands",
+                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Εξηγήστε κάθε εύρημα με λόγια που καταλαβαίνει ο πελάτης"
                 },
                 "recorder": {
                   "en": "1. Write the message to the client\n2. Check every number with the team: microns, kg, times\n3. Read the message back before submitting",
                   "el": "1. Γράψτε το μήνυμα προς τον πελάτη\n2. Ελέγξτε κάθε αριθμό με την ομάδα: microns, kg, ώρες\n3. Διαβάστε ξανά το μήνυμα πριν την υποβολή"
                 },
                 "critic": {
-                  "en": "1. Check the plan is realistic for the Thursday delivery\n2. Check the tone is clear and polite\n3. Talk your role's info through with the team",
-                  "el": "1. Ελέγξτε ότι το σχέδιο είναι ρεαλιστικό για την παράδοση της Πέμπτης\n2. Ελέγξτε ότι ο τόνος είναι σαφής και ευγενικός\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Check the plan is realistic for the Thursday delivery\n2. Check the tone is clear and polite",
+                  "el": "1. Ελέγξτε ότι το σχέδιο είναι ρεαλιστικό για την παράδοση της Πέμπτης\n2. Ελέγξτε ότι ο τόνος είναι σαφής και ευγενικός"
                 }
               },
               "roleExclusiveInfo": {
@@ -12304,20 +12304,20 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Open the AR view and find all marked spots\n2. Watch the clock — 20 minutes per station\n3. Read your report piece aloud to the team",
-                  "el": "1. Ανοίξτε την προβολή AR και βρείτε όλα τα σημεία\n2. Προσέχετε το ρολόι — 20 λεπτά ανά σταθμό\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Open the AR view and find all marked spots\n2. Watch the clock — 20 minutes per station",
+                  "el": "1. Ανοίξτε την προβολή AR και βρείτε όλα τα σημεία\n2. Προσέχετε το ρολόι — 20 λεπτά ανά σταθμό"
                 },
                 "narrator": {
-                  "en": "1. Read the station text aloud to the team\n2. Describe what you see in the AR view\n3. Read your report piece aloud to the team",
-                  "el": "1. Διαβάστε το κείμενο του σταθμού δυνατά\n2. Περιγράψτε τι βλέπετε στην προβολή AR\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Read the station text aloud to the team\n2. Describe what you see in the AR view",
+                  "el": "1. Διαβάστε το κείμενο του σταθμού δυνατά\n2. Περιγράψτε τι βλέπετε στην προβολή AR"
                 },
                 "recorder": {
-                  "en": "1. Type the team's answers into the calibration slip\n2. Ask teammates to repeat anything unclear\n3. Read your report piece aloud to the team",
-                  "el": "1. Πληκτρολογήστε τις απαντήσεις της ομάδας στο δελτίο βαθμονόμησης\n2. Ζητήστε να επαναλάβουν ό,τι δεν είναι σαφές\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Type the team's answers into the calibration slip\n2. Ask teammates to repeat anything unclear",
+                  "el": "1. Πληκτρολογήστε τις απαντήσεις της ομάδας στο δελτίο βαθμονόμησης\n2. Ζητήστε να επαναλάβουν ό,τι δεν είναι σαφές"
                 },
                 "critic": {
-                  "en": "1. Check every field before the team moves on\n2. Challenge one answer — ask 'are we sure?'\n3. Read your report piece aloud to the team",
-                  "el": "1. Ελέγξτε κάθε πεδίο πριν προχωρήσει η ομάδα\n2. Αμφισβητήστε μία απάντηση — ρωτήστε «είμαστε σίγουροι;»\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Check every field before the team moves on\n2. Challenge one answer — ask 'are we sure?'",
+                  "el": "1. Ελέγξτε κάθε πεδίο πριν προχωρήσει η ομάδα\n2. Αμφισβητήστε μία απάντηση — ρωτήστε «είμαστε σίγουροι;»"
                 }
               },
               "roleExclusiveInfo": {
@@ -12804,20 +12804,20 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Find all marked spots at the counter\n2. Keep an eye on the session clock\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Βρείτε όλα τα σημεία στο γκισέ\n2. Προσέχετε το ρολόι της συνεδρίας\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Find all marked spots at the counter\n2. Keep an eye on the session clock",
+                  "el": "1. Βρείτε όλα τα σημεία στο γκισέ\n2. Προσέχετε το ρολόι της συνεδρίας"
                 },
                 "narrator": {
-                  "en": "1. Read Stavroula's instructions aloud\n2. Read the finished application aloud before submitting\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Διαβάστε δυνατά τις οδηγίες της Σταυρούλας\n2. Διαβάστε δυνατά την έτοιμη αίτηση πριν την υποβολή\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Read Stavroula's instructions aloud\n2. Read the finished application aloud before submitting",
+                  "el": "1. Διαβάστε δυνατά τις οδηγίες της Σταυρούλας\n2. Διαβάστε δυνατά την έτοιμη αίτηση πριν την υποβολή"
                 },
                 "recorder": {
-                  "en": "1. Type the application — one section at a time\n2. Ask each teammate for their section's information\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Πληκτρολογήστε την αίτηση — μία ενότητα τη φορά\n2. Ζητήστε από κάθε μέλος την πληροφορία της ενότητάς του\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Type the application — one section at a time\n2. Ask each teammate for their section's information",
+                  "el": "1. Πληκτρολογήστε την αίτηση — μία ενότητα τη φορά\n2. Ζητήστε από κάθε μέλος την πληροφορία της ενότητάς του"
                 },
                 "critic": {
-                  "en": "1. Check every section against your checklist\n2. Approve the form ONLY when complete\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Ελέγξτε κάθε ενότητα με τη λίστα σας\n2. Εγκρίνετε την αίτηση ΜΟΝΟ όταν είναι πλήρης\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Check every section against your checklist\n2. Approve the form ONLY when complete",
+                  "el": "1. Ελέγξτε κάθε ενότητα με τη λίστα σας\n2. Εγκρίνετε την αίτηση ΜΟΝΟ όταν είναι πλήρης"
                 }
               },
               "roleExclusiveInfo": {
@@ -13706,24 +13706,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"daily arrivals log\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You are the first point of contact at the front desk. A VIP guest, Mr. David Harrington, arrives at 23:15 for a late check-in. His booking confirmation (Reference: HRG-20247891) shows a 5-night stay in a Superior Sea-View Room. He has three special requests on file: guaranteed late check-in after 23:00, a room on an upper floor with an unobstructed sea view, and a note about dietary requirements. The guest looks tired from travelling and expects a smooth, fast process.",
@@ -14144,24 +14126,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"dining reservation\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You identify the problem that disrupts the check-in procedure. When the team attempts to assign Room 507 to Mr. Harrington, the Property Management System generates a maintenance alert. The alert states: \"Room 507 — bathroom water leak reported at 21:30. Maintenance team dispatched. Status: In Progress.\" This means the room cannot be occupied tonight. You must inform the team about the problem and start the resolution process by checking what alternative options exist without downgrading the guest's experience.\n\nNAVIGATOR ONLY: You begin the guest orientation process. Now that Mr. Harrington is checked into Suite 502, you walk him through the hotel information folder in the room. The folder includes a resort map, restaurant menus, spa brochure, and an activities schedule. The hotel offers three restaurants (a buffet restaurant for breakfast, a Mediterranean à la carte restaurant, and a rooftop cocktail bar with light bites), a full-service spa, two swimming pools, and a private beach. You must present these services in a logical order and highlight what is included in the room rate versus what costs extra.",
@@ -15016,24 +14980,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"complaint\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold the original event booking records for the Aegean Finance Group conference. The contract was signed four months before the event. It included the Panorama Conference Hall for all plenary sessions, two breakout rooms (Olympus Room and Athena Room) for workshops, full AV equipment with sound system, and a detailed schedule of three daily coffee breaks. The total package was priced at €18,500 for the 3-day event, which the client considered a premium rate.",
@@ -15453,24 +15399,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"budget cut\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold the events coordinator's personal timeline from Day 1 of the conference. The coordinator, Elena, arrived at 07:00 to supervise the setup. She noticed immediately that the banquet team had not started preparations for the coffee break. At 07:15 she called the banquet kitchen but no one answered. At 09:20, after the projector failure, she sent an urgent email to the General Manager requesting emergency technical support and permission to call an external AV company. She made several decisions throughout the morning to keep the event running, including borrowing a projector from the business centre.\n\nNAVIGATOR ONLY: You hold a detailed comparison between the original contract and what was actually delivered during the conference. The comparison document lists 12 specific items from the contract alongside the actual delivery. Several major discrepancies are visible: the dedicated AV technician was reduced to on-call support, the conference Wi-Fi network was not activated, and one of the two promised breakout rooms was not available. The contract clearly states that any changes to the agreed services require written approval from the client.",
@@ -16417,24 +16345,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"valuables\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You are the morning shift housekeeping supervisor at the Poseidon Bay Resort. Every day at 07:00, you conduct a room status inspection of all VIP-designated rooms before the day shift begins. This morning, you checked Room 318, assigned to Mr. and Mrs. Baxter, a couple from the United Kingdom staying for seven nights. The room was quiet and the guests were still inside, so you did not enter. You followed the standard inspection protocol: you checked the corridor outside the room, confirmed that no \"Do Not Disturb\" sign was displayed, and verified the room status on the housekeeping management system. Room 318 was listed as \"occupied — service requested\" for the day, meaning the guests wanted daily cleaning.",
@@ -16882,24 +16792,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"incident report update\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You now share additional information from the morning inspection that you did not initially think was important. During your 07:00 round, you also noticed that the corridor CCTV camera on the third floor had a small maintenance notice attached to it. You recorded this in your logbook as routine. The hotel's technical department had scheduled a firmware update for the third-floor camera system. Additionally, a guest from Room 320, two doors down from the Baxters, had called the night desk at 06:30 to complain about noise in the corridor early that morning.\n\nNAVIGATOR ONLY: At 19:30, the sailing excursion returns to the hotel marina. The security team and the front desk manager meet Mr. Baxter in the lobby to discuss the situation. Mr. Baxter is surprised and concerned to learn about the missing items report. He explains that the sailing trip was delayed by bad weather, and his mobile phone lost signal as soon as the boat left the harbour. He had no idea his wife had reported the items missing. He cooperates fully with the investigation and is willing to explain his movements during the morning.",
@@ -17925,24 +17817,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"outstanding invoice\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold the shift log entry for the Front Desk department. The summer reservations system is still active, but booking volume has dropped significantly since September began. There are two important off-season group bookings currently in the system: a wedding party of 45 guests arriving on 18 October and a corporate retreat for 30 people scheduled for 15–17 November. Both bookings were made through different channels — the wedding was booked directly by the family, and the corporate retreat came through an Athens-based travel agency. The system also shows 14 individual loyalty programme members who have flagged issues with their points during the summer that remain unresolved.",
@@ -18337,24 +18211,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"alcohol licence\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold the room-by-room status report for the housekeeping handover. Of the hotel's 120 rooms, 85 are now vacant and have received a standard end-of-season cleaning. However, 18 rooms have been flagged for additional attention. Room 205 on the second floor has visible water damage on the ceiling from a leaking pipe above — this was reported by guests twice during August but was only temporarily patched. Room 312 has a broken in-room electronic safe that has been out of order since July. Six ground-floor rooms need deep carpet cleaning due to sand accumulation over the summer. The priority refurbishment list for winter includes repainting 15 rooms and replacing bathroom fixtures in the east wing.\n\nNAVIGATOR ONLY: You hold the restaurant and bar operations handover documentation. The hotel's main restaurant, Taverna Thalassa, will switch from its full summer menu to a reduced off-season menu from 15 October. The head chef has prepared a proposed winter menu, but it has not yet been approved by management. Three key supplier contracts are expiring at the end of October: the fresh fish supplier from the local port, the organic vegetable farm on the mainland, and the artisan bread bakery. All three need to be renegotiated for reduced winter volumes. The hotel's alcohol licence is valid until 31 March next year, but the renewal application must be submitted 60 days before expiry. The kitchen's commercial dishwasher is due for service, and the pizza oven needs a new thermostat.",
@@ -19376,24 +19232,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"formal complaint\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold the GUEST IMPACT analysis for the double-booking crisis. Three rooms have been double-booked, affecting six guest parties. The first double-booked room involves a honeymoon couple, Mr. and Mrs. Andreou, who chose the Meltemi Beach Hotel specifically because of its private beach access and romantic sea-view rooms — their booking was made six months in advance. The second room involves Elena Maris, a well-known travel journalist on a professional assignment to review boutique hotels in the Greek islands for a major travel magazine. The third room belongs to Mr. Dimitris Katsaros, a loyal returning guest who has stayed at the hotel nine times over the past six years and is celebrating his 40th wedding anniversary with his wife this weekend.",
@@ -19809,24 +19647,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"regulatory compliance\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold updated GUEST IMPACT information with new complications. The Poseidon Palace, the partner hotel, has just called to inform the team that due to their own high occupancy, they can only accommodate 2 rooms, not 3 — this means Option A cannot fully work as originally planned unless a third alternative is found. The villa rental option under Option C also has a new problem: the available villa is located in the hills, approximately 30 minutes by car from the town centre and the beach, with limited public transport. Additionally, the honeymoon couple specifically chose the Meltemi Beach Hotel because Mr. Andreou proposed to his wife on this same beach two years ago — this stay has deep personal significance beyond a standard honeymoon trip, and walking them would cause serious emotional distress.\n\nNAVIGATOR ONLY: You hold the final GUEST IMPACT projections with all complications factored in. Under Option A (walk to partner hotel): Only 2 guests can go to the Poseidon Palace, not 3 — and Mr. Katsaros cannot be one of them due to his mobility issue. So Option A alone cannot solve the crisis; it must be combined with another solution for the third guest. Best case: the two guests at the partner hotel have a comfortable stay and receive generous compensation. Worst case: the honeymoon couple is walked and their once-in-a-lifetime trip is ruined, creating lasting negative feelings. Under Option B (suite upgrades): The three affected guests stay at the Meltemi and receive a superior room experience, but three existing suite guests are displaced. Best case: affected guests feel valued by the upgrade and existing suite guests accept relocation gracefully. Worst case: the displaced suite guests, including the corporate clients, feel punished for someone else's error and refuse to return.",
@@ -20847,24 +20667,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"sponsor contract\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold the EVENT COORDINATOR briefing for the \"Aegean Flavours\" festival. The festival organiser, Ms. Fontaine from the International Culinary Arts Network, wants outdoor cooking stations set up on the pool terrace, a celebrity chef welcome reception on the rooftop bar, live music during the wine tastings, and a seated gala dinner for 200 guests in the main ballroom. International guests include official delegations from 8 countries — Japan, Mexico, France, Italy, Lebanon, India, Morocco, and Sweden — each with specific cultural protocols and dietary requirements. The festival timeline is extremely tight: full setup must begin in exactly 2 weeks, with a final rehearsal day before the public opening.",
@@ -21280,24 +21082,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"contingency plan\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold updated EVENT COORDINATOR information with new conflicts. The celebrity chef for the rooftop welcome reception, Chef Dupont, has just announced that he is bringing his own film crew — 5 people with professional camera and lighting equipment — and they require exclusive use of the rooftop bar for 3 hours to film a segment for a French television programme. As a result, the rooftop cannot be used for other festival activities during this time, and regular hotel guests would lose access to the rooftop bar for the entire evening. The organiser, Ms. Fontaine, also wants to add a children's cooking workshop to the programme to attract families, but there is no obvious space or time slot available. Additionally, the Japanese and Lebanese delegations have conflicting requirements for the welcome ceremony: the Japanese delegation expects a formal, quiet reception with no alcohol served during the opening speech, while the Lebanese delegation has planned a traditional toast with arak as part of their cultural greeting.\n\nNAVIGATOR ONLY: You hold the EVENT COORDINATOR negotiation position with areas of flexibility. Ms. Fontaine has reviewed all the constraints and is willing to make specific compromises. She can reduce the chef count from 12 to 8 active chefs if the quality and variety of cuisines remain strong — but going below 8 would damage the festival's international reputation. She is flexible on the rooftop reception timing: Chef Dupont's filming can be reduced from 3 hours to 90 minutes if he receives a dedicated space for a private meet-and-greet with VIP guests. The children's workshop can be moved to the hotel garden area on the morning of Day 2, avoiding conflict with main festival activities. For the cultural conflict, she proposes two separate welcome moments — a formal Japanese-style opening followed by a Mediterranean-style toast 20 minutes later.",

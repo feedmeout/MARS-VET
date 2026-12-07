@@ -565,6 +565,13 @@ and the LA dashboard's scoring panels and gradebook export
   station's time order (clock, who and scene line, clue with every marker
   stripped by `stripAll`, key detail), the student's own marked "Your role",
   then "Everyone's job". No share button and no team block.
+- A station that gives no role a job has no job section on the card or in the
+  brief. Since 8 Dec 2026 (owner's request, seam `GENERIC-JOBS-GONE`) that is
+  the twelve stations of tourism-01 to tourism-06, whose four roles had the
+  same three general lines, and no job ends with a step that only says to
+  tell the team, which the card's "Tell your team" and the brief's lead
+  already say (17 jobs lost that step: week0-ministry-01, hvac-refrigeration-01
+  station 1 and hvac-refrigeration-x1). The printed kit follows the same data.
 
 **Sharing**: the **"Mark shared with my team"** button is in the team block
 after the scene doorway (read, see, tell), an outline in the role's colour,

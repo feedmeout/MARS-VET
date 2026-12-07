@@ -147,7 +147,7 @@ Body regions (ids as rendered):
   auto margins, never by `justify-content: safe center`, which Safari does not
   honour), `#fd-report-btn` and the `#fd-report-notes` draft.
 - Panels: `#ar-info-panel` (Station Info), `#dialogue-container` (a
-  character's line), `#vocab-panel` and `#agents-panel` (Characters) sit
+  character's line) and `#agents-panel` (Characters) sit
   inside `#inspection-findings` and open in its place, one at a time: while
   one is open the panel carries `.has-layer`, which hides `.fd-main` and the
   report button, and closing it brings them back (`MarsArDialogs`, entries
@@ -156,7 +156,10 @@ Body regions (ids as rendered):
   notice (`.cam-notice--inline`, `js/camera-mode.js`) sits at the top of the
   same panel. Until 7 December 2026 (owner's test, seam `READING-LOAD`) these
   panels floated over the scene, and a character's box could sit over a
-  clue's card over the scene.
+  clue's card over the scene. A Vocabulary panel (`#vocab-panel`, the
+  station's word list) went on 8 December 2026 (owner's request, seam
+  `AR-VOCAB-GONE`): the station page's Words list and the writing page's
+  word bank carry the same words.
 - `#decision-container` is a page of its own under the header (owner's test
   of 7 Dec 2026, second round, seam `DECIDE-PAGE`): it covers the scene, the
   findings panel and the bar to the bottom of the screen, from the header's
@@ -176,8 +179,8 @@ Body regions (ids as rendered):
   teacher-made scenario may have, says its `keyInfo`, else its description)
   and logs `character_line_opened`. The authored dialogue trees of
   `js/dialogue-system.js` still answer for characters without a `line`.
-- `.bottom-controls` — More (`#more-btn`; its `#more-menu` opens Station Info,
-  Characters and Vocabulary, and closes on a row, a tap elsewhere, Escape or
+- `.bottom-controls` — More (`#more-btn`; its `#more-menu` opens Station Info
+  and Characters, and closes on a row, a tap elsewhere, Escape or
   another panel opening), the camera (`#fd-cam`, where the station can use it)
   and Decide (`#decide-btn`), which carries a dot while a decision is opened
   and left, said by `#decide-state` to a screen reader. Every button is 44 px
@@ -1262,7 +1265,7 @@ SCENARIOS_DATA
 | `characterId` | 6 | `scene-viewer` `resolveDialogueCharacter(loc)` |
 | `keyInformation` | 6 | `app.js` |
 | `marker` | 4 | not read |
-| `vocabulary` | 4 | `scene-viewer` `populateVocabPanel` fallback (Template 5–6 HVAC; Greek in `greekTranslation`) |
+| `vocabulary` | 4 | moved to `content.vocabulary` by `js/scenario-normalize.js` (Template 5–6 HVAC; Greek in `greekTranslation`) |
 | `roleSpecificInstructions` | 4 | `app.js`, `js/scenario-normalize.js`, `js/condition-system.js`, `js/brief-model.js` |
 | `customSceneId` | 0 in built-ins | `loadLocation` custom-scene branch; written by the hub |
 
@@ -1276,7 +1279,7 @@ SCENARIOS_DATA
 | `arContent[]` | 28 | `populateInfoPanel` cards; `app.js populateARContent`; `cases-framework.getRoleDifferentiatedARContent` |
 | `roleExclusiveInfo` `{role:{en,el}}` | 28 | `app.js`, `hub.html`, `brief-model.js`, `condition-system.js` — **not** the AR page |
 | `narrativePerspectives` `{role:{...}}` | 28 | `rashomon-narrative.js`, `brief-model.js`, `hub.html` |
-| `vocabulary[]` | 24 | `populateVocabPanel` |
+| `vocabulary[]` | 24 | not the AR page since 8 Dec 2026 (`app.js` `renderVocabulary`, the station page's Words list, and the writing page's word bank) |
 | `roleInstructions` `{role:{en,el}}` | 24 | `app.js`, `condition-system.js`, `brief-model.js` |
 | `timelineOrder` | 6 | `rashomon-narrative.js` (checked before `location.timelineOrder`) |
 
@@ -1331,10 +1334,12 @@ npcResponse, points, isOptimal}]}`; `reflection: true` (no `correctAnswer` and n
   pronunciation: "/ɪˈvæpəreɪtər kɔɪlz/" }
 ```
 
-`populateVocabPanel` reads `content.vocabulary` → `location.vocabulary` →
-`loc.content.vocabulary`, and for Template 5–6 HVAC entries falls back to
+The AR page does not show it since 8 December 2026 (seam `AR-VOCAB-GONE`);
+until then `populateVocabPanel` read `content.vocabulary` → `location.vocabulary`
+→ `loc.content.vocabulary`, and for Template 5–6 HVAC entries fell back to
 `entry.greekTranslation` when the language is `el`. A separate global dictionary
-lives in `ar-app/js/vocab-spec.json` and drives `MarsVocab` / `VocabPopup`.
+lives in `ar-app/js/vocab-spec.json` and drives `MarsVocab` / `VocabPopup`,
+which the AR page still loads (`initVocabForScene`).
 
 **Answer keys** are on the writing task, not the AR data:
 `location.writingTask.scaffolding.{high,low}` where `high.answers[]` is one

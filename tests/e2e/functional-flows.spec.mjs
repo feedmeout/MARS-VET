@@ -620,12 +620,14 @@ test('a decision on a tourism scene pulls in no HVAC content', async ({ page }) 
 });
 
 // ── side panels ─────────────────────────────────────────────────────────────
-test('panels: vocab / info / agents each toggle open (visible + active) and closed', async ({ page }) => {
+// Info and Characters. The Vocabulary panel went on 8 Dec 2026 (owner's
+// request): the station page's Words list and the writing page's word bank
+// carry the same words.
+test('panels: info / agents each toggle open (visible + active) and closed', async ({ page }) => {
     await page.goto(viewer('navigator'));
     await waitActive(page);
 
     for (const [fn, panel] of [
-        ['toggleVocabPanel', '#vocab-panel'],
         ['toggleInfoPanel', '#ar-info-panel'],
         ['toggleAgentsPanel', '#agents-panel'],
     ]) {
@@ -637,22 +639,14 @@ test('panels: vocab / info / agents each toggle open (visible + active) and clos
     }
 });
 
-test('panels: vocab panel lists terms WITH definitions (not bare labels)', async ({ page }) => {
+test('panels: the AR view lists no words; More opens Station Info and Characters only', async ({ page }) => {
     await page.goto(viewer('navigator'));
     await waitActive(page);
-    await page.evaluate(() => window.toggleVocabPanel());
-    await expect(page.locator('#vocab-panel')).toHaveClass(/active/);
-    // chips are rendered from the vocabulary[] dictionary, each term + definition
-    await expect
-        .poll(() => page.locator('#vocab-terms-list > *').count())
-        .toBeGreaterThan(0);
-    // every chip carries a definition line (term div + definition div), not just a label
-    const withDefs = await page.evaluate(() => {
-        const chips = [...document.querySelectorAll('#vocab-terms-list > *')];
-        return { total: chips.length, withDef: chips.filter((c) => c.children.length > 1).length };
-    });
-    expect(withDefs.withDef).toBe(withDefs.total);
-    expect(withDefs.total).toBeGreaterThan(0);
+    expect(await page.locator('#vocab-panel, #vocab-terms-list, #lbl-vocab').count()).toBe(0);
+    expect(await page.evaluate(() => typeof window.toggleVocabPanel)).toBe('undefined');
+    expect(await page.locator('#more-menu button').count()).toBe(2);
+    // The dictionary popup still loads on the page.
+    await expect.poll(() => page.evaluate(() => !!(window.__vocabSpec && window.__vocabSpec.dict))).toBe(true);
 });
 
 // Regression guard (issue role-info-duplication): the role-exclusive briefing
@@ -757,15 +751,15 @@ test('chrome localisation: scene-viewer chrome follows the EN/EL toggle', async 
     // NOTE: the bottom-bar "Talk" button (lbl-talk) was removed from
     // scene-viewer.html (dialogue now opens from the Characters panel). Since
     // 7 Dec 2026 the bar is More, the camera (its words are the camera
-    // mode's) and Decide; More's rows are Station Info, Characters and
-    // Vocabulary; the findings count sits over the station's name, and Next
-    // is on the station page.
+    // mode's) and Decide; More's rows are Station Info and Characters (its
+    // Vocabulary row went on 8 Dec 2026); the findings count sits over the
+    // station's name, and Next is on the station page.
     const labels = () => page.evaluate(() => ({
         // The «ΕΛ | EN» switch: the option marked as in use.
         langBtn: document.querySelector('#lang-toggle [aria-pressed="true"]').textContent.trim(),
         bar: ['lbl-more', 'lbl-decide']
             .map((id) => document.getElementById(id).textContent.trim()),
-        more: ['lbl-info', 'lbl-characters', 'lbl-vocab']
+        more: ['lbl-info', 'lbl-characters']
             .map((id) => document.getElementById(id).textContent.trim()),
         infoTitle: document.getElementById('info-panel-title').textContent.trim(),
         badge: document.getElementById('location-badge').textContent.trim(),
@@ -778,7 +772,7 @@ test('chrome localisation: scene-viewer chrome follows the EN/EL toggle', async 
     let s = await labels();
     expect(s.langBtn).toBe('ΕΛ');                       // toggle reflects ?lang=el (no desync)
     expect(s.bar).toEqual(['Περισσότερα', 'Απόφαση']);
-    expect(s.more).toEqual(['Πληροφορίες σταθμού', 'Χαρακτήρες', 'Λεξιλόγιο']);
+    expect(s.more).toEqual(['Πληροφορίες σταθμού', 'Χαρακτήρες']);
     expect(s.infoTitle).toBe('Πληροφορίες σταθμού');
     expect(s.badge).toMatch(/^Σταθμός /);
     expect(s.count).toMatch(/^Ευρήματα \d+\/\d+$/);
@@ -792,7 +786,7 @@ test('chrome localisation: scene-viewer chrome follows the EN/EL toggle', async 
     s = await labels();
     expect(s.langBtn).toBe('EN');
     expect(s.bar).toEqual(['More', 'Decide']);
-    expect(s.more).toEqual(['Station Info', 'Characters', 'Vocabulary']);
+    expect(s.more).toEqual(['Station Info', 'Characters']);
     expect(s.infoTitle).toBe('Station Info');
     expect(s.badge).toMatch(/^Station /);
     expect(s.count).toMatch(/^Findings \d+\/\d+$/);
