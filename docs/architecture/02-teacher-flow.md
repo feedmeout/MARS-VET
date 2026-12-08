@@ -356,6 +356,28 @@ teacher's fold or unfold is kept per browser (`mvet-attn-folded`,
 `mcSyncAttnRail`, called from `mcUpdateSessionUI` and `mcV2ApplyMode`). On a
 phone the class list takes the whole width.
 
+On a phone (up to 600 px, 699 px where the My Classes columns stack) the hub
+keeps one layout of its own (the owner's review of 8 Dec 2026): the header in
+two rows (the logo beside Logout, the teacher's name and school beside the
+language switch, `.hub-who`); the tabs in one row, each an icon over its name,
+with a short name where the long one will not fit (`.tab-lbl-short`,
+`hub.nav.short.*`: Classes, Library); one padding around the content; no build
+tag. With no class open, the introduction alone asks for one (no "Select a
+class to begin" and no empty card); with one open (`#my-classes.mc-has-class`,
+`mcMarkClassOpen`), the sidebar's second "My Classes" title and the
+introduction go, and the class is named once, in its header: the Session tab's
+"Session controls for" line and the name in its status box, and the Grading
+tab's title (kept for screen readers), are not drawn. A team card puts its
+size beside its seats and lists a student who has joined once, as a member
+(`.tm8-chip--joined`: the member's × removes the student from the team and
+its roster alike, so the roster shows only who has not joined); Settings puts
+each control under its description, full width; a student in Students is one
+short row, the name beside Remove and the team under it; Content Library's
+and Analytics' sub-tabs sit two to a row. Running text (the introductions,
+hints, notes, help, the report being graded) is justified on every screen,
+Greek breaking at syllables, English never. `tests/e2e/teacher-phone.spec.mjs`
+measures it at 390 px and checks a 1366 px laptop keeps its layout.
+
 - **Sidebar** (`mcRenderClassList`) lists classes from `getClasses()`
   (which synthesises a `Default Class` sandbox entry whenever
   `localStorage['marsvet-classes']` is absent, empty or unparseable, so the
@@ -957,6 +979,9 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   `analytics/teacher-dashboard.html#research-export` in a new tab, where the
   Research Export panel opens on arrival — the research tables and the paper arm's
   observer-coding export, one click from the live view.
+  On a phone (up to 600 px) the header is four short rows: the way back beside
+  the language switch, the title and its connection, the session code, then
+  the buttons side by side, each an icon over its word.
 - **End summary** (`_showEndSummary`): when the session ends here or elsewhere
   (`endCurrentSession`, the doc listener, `_checkEndedElsewhere`), "Session ended
   at HH:MM" with the class and the number of teams that took part, a line that
@@ -1030,7 +1055,10 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   detail modal with Dismiss (15-minute cooldown; a stuck alert's cooldown ends when
   the rule clears it, so the team's next stall is raised at once, as the rail
   raises it) and Mark Resolved. Each alert has an id of its own (a counter beside
-  the time), so Dismiss on one team's banner never dismisses another's.
+  the time), so Dismiss on one team's banner never dismisses another's. On a
+  phone the bar leaves a stuck team to the "Needs attention" card right under
+  it, which carries the same team with its hint (`updateAlertBar`); every other
+  alert keeps its place in the bar.
 - **CEFR management block** (`renderCEFRPanel`) — present in code but
   **inert on the shipped page**. `index.html` loads no CEFR module and has no
   `#cefr-panel` element, so the function returns at its element guard;

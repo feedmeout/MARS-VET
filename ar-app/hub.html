@@ -3611,6 +3611,172 @@
             #mc-student-roster-container .mcsr-tickwrap { width: 44px; height: 44px; margin: -8px 0 -8px -8px; }
             #mc-student-roster-container .mcsr-tickwrap input { width: 20px; height: 20px; }
         }
+
+        /* ── The hub on a phone ──────────────────────────────────────────
+           The owner's review of 8 Dec 2026: "Teacher view from mobile phone
+           is messed up visual/UI-UX-wise." Measured at 390 px before this
+           block: the header took 210 px for a logo, a name and three
+           buttons; the five tabs wrapped onto two uneven rows; two paddings
+           (30 px around the tab, 25 px inside its card) left 280 px for the
+           content, so every line wrapped twice; a class's name stood three
+           times above its Session controls; a student took a 150 px card;
+           the build tag floated over the page. Desktop layouts are
+           unchanged: every layout rule below sits under max-width 600 px
+           (699 px where the My Classes columns already stack); the two
+           outside them hide the phone's short tab names and change nothing
+           on a wide screen. */
+        .tab-btn .tab-lbl-short { display: none; }
+        .hub-who { display: contents; }
+
+        @media (max-width: 600px) {
+            /* The header in two rows: the logo and Logout, then the
+               teacher's name and school beside the language switch. */
+            .main-header { padding: 10px 12px; }
+            .main-header-inner {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: center !important;
+                gap: 8px 10px !important;
+            }
+            /* The badge drops under the logo when the two do not fit beside
+               Logout (the Greek "Εκπαιδευτικός" at 360 px). */
+            .main-header h1 { margin: 0 !important; gap: 4px 8px !important; flex-wrap: wrap; justify-content: flex-start !important; }
+            .main-header h1 svg { width: 112px !important; }
+            .main-header h1 > span { font-size: 0.8rem !important; padding: 2px 7px !important; letter-spacing: 0.04em !important; }
+            .main-header-inner > div:first-child { text-align: left; min-width: 0; }
+            #user-info { display: contents; }
+            #user-info .logout-btn { grid-column: 2; grid-row: 1; justify-self: end; padding: 6px 12px !important; }
+            #user-info .hub-who {
+                grid-column: 1; grid-row: 2; min-width: 0;
+                display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; text-align: left;
+            }
+            #teacher-name { margin: 0 !important; font-size: 0.92rem; overflow-wrap: anywhere; }
+            #teacher-school-btn { padding: 0 !important; text-align: left; }
+            #user-info .mv-lang-switch { grid-column: 2; grid-row: 2; justify-self: end; margin: 0 !important; }
+
+            /* The tabs in one row, each an icon over its name (a short
+               name where the long one would not fit). */
+            .tab-nav { flex-wrap: nowrap; justify-content: stretch; }
+            .tab-nav .tab-btn {
+                flex: 1 1 0; min-width: 0;
+                display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+                padding: 7px 2px 5px; font-size: 0.75rem; line-height: 1.15; text-align: center;
+                overflow-wrap: anywhere;
+            }
+            .tab-nav .tab-btn .micon { font-size: 1.2rem; }
+            .tab-nav .tab-btn.has-short .tab-lbl { display: none; }
+            .tab-nav .tab-btn.has-short .tab-lbl-short { display: block; }
+
+            /* One padding, not two. */
+            .tab-content { padding: 10px 8px 24px; }
+            .section-card { padding: 16px 14px; margin-bottom: 12px; }
+            .section-card h2 { font-size: 1.2rem; margin-bottom: 10px; }
+            .mc-subtab-content { padding: 12px 0 !important; }
+            #mc-detail-header { margin-bottom: 10px !important; padding-bottom: 10px !important; }
+
+            /* The build tag covered the last lines and buttons of a page. */
+            #build-badge { display: none !important; }
+
+            /* Session: the class is named once, in its header. */
+            .mc-session-for, .mc-session-name { display: none; }
+            .mc-session-state { margin-left: 0 !important; }
+            #mc-active-session-controls > .btn { flex: 1 1 auto; }
+            .mc-session-print .btn { width: 100%; }
+
+            /* Grading: the title repeats the class's header, so it is read
+               out but not drawn; the report reads at the page's size. */
+            .mc-grading-head { justify-content: flex-end !important; margin-bottom: 10px !important; }
+            .mc-grading-head h3 {
+                position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+                clip: rect(0, 0, 0, 0); white-space: nowrap;
+            }
+            .mc-grading-report { font-size: 0.92rem; }
+            .mc-grade-card { padding: 12px !important; }
+            .mc-grading-split .mc-grading-report { padding: 10px; }
+
+            /* Teams: the four figures in one short row, the toolbar in one
+               line, and a card with its size and seats on one line. */
+            .tm8-stats-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+            .tm8-stat-box { padding: 8px 2px; }
+            .tm8-stat-num { font-size: 1.25rem; }
+            .tm8-stat-label { font-size: 0.75rem; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
+            .tm8-toolbar { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+            .tm8-create-inline, .tm8-toolbar-actions { justify-content: flex-start; gap: 6px; }
+            .tm8-toolbar .tm8-input-num { width: 52px; padding: 8px 4px; }
+            .tm8-toolbar .tm8-btn { padding: 8px 12px; }
+            .tm8-carousel { gap: 12px; }
+            .tm8-card-body { padding: 12px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+            .tm8-card-body > *, .tm8-card-body > span > div { flex: 1 1 100%; }
+            .tm8-card-body > .tm8-card-size { flex: 1 1 auto; margin: 0 !important; }
+            .tm8-card-body > .tm8-avatars { flex: 0 0 auto; margin: 0; gap: 4px; }
+            .tm8-avatar { width: 26px; height: 26px; font-size: 0.75rem; }
+            .tm8-card-members { margin-top: 10px; }
+            .tm8-member-tag, .tm8-chip { font-size: 0.85rem !important; }
+            /* A student who has joined is listed once, as a member: the
+               member's × takes them off the team and its roster alike
+               (TeamManagerUI.removeMember), so the roster shows only who
+               has not joined yet. */
+            .tm8-roster .tm8-chip--joined, .tm8-roster--joined { display: none !important; }
+
+            /* Settings: each control under its description, full width. */
+            .mc-set-row { padding: 14px !important; gap: 10px !important; }
+            .mc-set-ctl { flex: 1 1 100% !important; width: 100% !important; }
+
+            /* Students: the name beside Remove, the team under the name. */
+            .mcs-row {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: 6px 10px !important;
+                padding: 10px 12px !important;
+            }
+            .mcs-row > .mcs-who { grid-column: 1; grid-row: 1; }
+            .mcs-row > button { grid-column: 2; grid-row: 1; }
+            .mcs-row > .mcs-badge { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+
+            /* Content Library and Analytics: their sub-tabs two to a row
+               (four rows of one before), a subject's tag under its name
+               when the two do not fit side by side. */
+            .cl-subtabs > .data-tab-btn, .ah-subtabs > .data-tab-btn {
+                flex: 1 1 calc(50% - 6px) !important; min-width: 0 !important; padding: 9px 8px !important;
+            }
+            #subjects-list > div { flex-wrap: wrap; gap: 8px 12px !important; padding: 12px !important; }
+
+            /* The analytics page fills the screen once scrolled to: no
+               640 px floor taller than the screen. */
+            .dashboard-embed { height: calc(100vh - 24px); height: calc(100dvh - 24px); min-height: 480px; }
+
+            .help-step { padding: 12px; }
+            .section-card > p:last-child { margin-bottom: 0 !important; }
+        }
+
+        @media (max-width: 699px) {
+            /* My Classes, its columns stacked: one title; with a class open
+               no introduction asking for one, and with none no empty class
+               column under it. */
+            #mc-sidebar > h3 { display: none; }
+            #my-classes.mc-has-class .section-card > p[data-i18n="hub.mc.intro"] { display: none; }
+            #my-classes:not(.mc-has-class) #mc-detail { display: none; }
+            #mc-new-class-status:empty { display: none; }
+            #mc-layout { gap: 14px !important; }
+            /* The panel's fold sits under the class, not beside it: no
+               arrows pointing at a side that is not there. */
+            .mc-attn-toggle [aria-hidden="true"] { display: none; }
+            .mc-attn-toggle { justify-content: center; }
+        }
+
+        /* Running text is justified, as the owner asked on 8 Dec 2026 ("Text
+           should be fully justified where possible"), the rule the student
+           pages follow. Greek breaks at syllables where the browser can,
+           English never. Headings, names, buttons, chips and centred notes
+           keep their own alignment. */
+        .section-card > p, .mc-hint, .mc-grading-note, .mc-grading-report, .mc-set-help,
+        #mc-research-mode-help, #help-research-mode-help, .help-step__body p, .mc-session-print > span {
+            text-align: justify;
+        }
+        :is(.section-card > p, .mc-hint, .mc-grading-note, .mc-grading-report, .mc-set-help,
+        #mc-research-mode-help, #help-research-mode-help, .help-step__body p, .mc-session-print > span):lang(el) {
+            -webkit-hyphens: auto; hyphens: auto;
+        }
     </style>
 </head>
 <body>
@@ -3647,6 +3813,10 @@
                 </h1>
             </div>
             <div id="user-info" style="text-align: right;">
+                <!-- The name and the school, one group: on a desktop it adds
+                     nothing (display: contents); on a phone it is the
+                     header's second row, beside the language switch. -->
+                <div class="hub-who">
                 <div id="teacher-name" style="font-weight: 600; margin-bottom: 5px;"></div>
                 <!-- The teacher's school (owner decision, 30 October 2026: a
                      School field on the teacher profile). Stored on the
@@ -3664,6 +3834,7 @@
                     text-decoration: underline;
                     text-underline-offset: 2px;
                 "><span class="micon micon-graduation-cap" aria-hidden="true"></span> <span id="teacher-school-label"></span></button>
+                </div>
                 <!-- The language switch «ΕΛ | EN», the same as the student pages'
                      (js/lang-switch.js); the choice holds on every teacher page. -->
                 <div class="mv-lang-switch mv-lang-switch--dark" role="group" aria-label="Language" style="margin: 0 8px 6px 0;"><button type="button" class="mv-lang-opt" data-lang="el" lang="el" aria-label="Ελληνικά" aria-pressed="false" onclick="window.HubI18n && window.HubI18n.choose('el')">ΕΛ</button><button type="button" class="mv-lang-opt" data-lang="en" lang="en" aria-label="English" aria-pressed="true" onclick="window.HubI18n && window.HubI18n.choose('en')">EN</button></div>
@@ -3689,12 +3860,12 @@
         style="display:none; position:fixed; bottom:8px; right:10px; z-index:60; background:rgba(18,26,36,0.06); border:1px solid rgba(18,26,36,0.12); color:var(--text-muted); font-size:0.75rem; letter-spacing:0.03em; padding:2px 9px; border-radius:6px; cursor:pointer;"></button>
 
     <nav class="tab-nav">
-        <button class="tab-btn active" onclick="showTab('my-classes', this)"><span class="micon micon-user-round" aria-hidden="true"></span> <span data-i18n="hub.nav.myClasses">My Classes</span></button>
-        <button class="tab-btn" onclick="showTab('students', this)"><span class="micon micon-users" aria-hidden="true"></span> <span data-i18n="hub.nav.students">Students</span></button>
-        <button class="tab-btn" onclick="showTab('content-library', this)"><span class="micon micon-book-open-text" aria-hidden="true"></span> <span data-i18n="hub.nav.contentLibrary">Content Library</span></button>
-        <button class="tab-btn" onclick="showTab('analytics-hub', this)"><span class="micon micon-chart-column" aria-hidden="true"></span> <span data-i18n="hub.nav.analytics">Analytics</span></button>
-        <button class="tab-btn" onclick="showTab('help', this)"><span class="micon micon-circle-help" aria-hidden="true"></span> <span data-i18n="hub.nav.help">Help</span></button>
-        <button class="tab-btn" onclick="showTab('admin', this)" id="admin-tab-btn" style="display: none;"><span class="micon micon-users" aria-hidden="true"></span> <span data-i18n="hub.nav.admin">Admin</span><span id="admin-pending-badge" style="display:none;background:#B3261E;color:#fff;border-radius:10px;padding:0 6px;font-size:0.75rem;font-weight:700;margin-left:5px;vertical-align:middle;"></span></button>
+        <button class="tab-btn has-short active" onclick="showTab('my-classes', this)"><span class="micon micon-user-round" aria-hidden="true"></span> <span class="tab-lbl" data-i18n="hub.nav.myClasses">My Classes</span><span class="tab-lbl-short" data-i18n="hub.nav.short.myClasses">Classes</span></button>
+        <button class="tab-btn" onclick="showTab('students', this)"><span class="micon micon-users" aria-hidden="true"></span> <span class="tab-lbl" data-i18n="hub.nav.students">Students</span></button>
+        <button class="tab-btn has-short" onclick="showTab('content-library', this)"><span class="micon micon-book-open-text" aria-hidden="true"></span> <span class="tab-lbl" data-i18n="hub.nav.contentLibrary">Content Library</span><span class="tab-lbl-short" data-i18n="hub.nav.short.contentLibrary">Library</span></button>
+        <button class="tab-btn has-short" onclick="showTab('analytics-hub', this)"><span class="micon micon-chart-column" aria-hidden="true"></span> <span class="tab-lbl" data-i18n="hub.nav.analytics">Analytics</span><span class="tab-lbl-short" data-i18n="hub.nav.short.analytics">Analytics</span></button>
+        <button class="tab-btn" onclick="showTab('help', this)"><span class="micon micon-circle-help" aria-hidden="true"></span> <span class="tab-lbl" data-i18n="hub.nav.help">Help</span></button>
+        <button class="tab-btn" onclick="showTab('admin', this)" id="admin-tab-btn" style="display: none;"><span class="micon micon-users" aria-hidden="true"></span> <span class="tab-lbl" data-i18n="hub.nav.admin">Admin</span><span id="admin-pending-badge" style="display:none;background:#B3261E;color:#fff;border-radius:10px;padding:0 6px;font-size:0.75rem;font-weight:700;margin-left:5px;vertical-align:middle;"></span></button>
     </nav>
 
     <!-- Overview tab removed — the hub now lands directly on My Classes (the
@@ -6676,14 +6847,14 @@ Remember to:
             _row(s) {
                 const a = this._assignment(s.email);
                 let badge;
-                if (a.kind === 'member') badge = '<span style="background:#E7F1E3;border:1px solid #BFE0C4;color:#1F7A4D;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;">' + this._esc(hubT('hub.students.badge.in', 'In {team} · {cls}').replace('{team}', a.team.name).replace('{cls}', this._classNameFor(a.team))) + '</span>';
-                else if (a.kind === 'roster') badge = '<span style="background:#EAF0FB;border:1px solid #C3D6F2;color:#1A4F9C;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;">' + this._esc(hubT('hub.students.badge.assigned', 'Assigned · {team}').replace('{team}', a.team.name)) + '</span>';
-                else badge = '<span style="background:#F3F4F6;border:1px solid #DDE1E6;color:#57626E;border-radius:12px;padding:3px 10px;font-size:0.75rem;white-space:nowrap;">' + this._esc(hubT('hub.students.badge.unassigned', 'Unassigned')) + '</span>';
+                if (a.kind === 'member') badge = '<span class="mcs-badge" style="background:#E7F1E3;border:1px solid #BFE0C4;color:#1F7A4D;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;">' + this._esc(hubT('hub.students.badge.in', 'In {team} · {cls}').replace('{team}', a.team.name).replace('{cls}', this._classNameFor(a.team))) + '</span>';
+                else if (a.kind === 'roster') badge = '<span class="mcs-badge" style="background:#EAF0FB;border:1px solid #C3D6F2;color:#1A4F9C;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;">' + this._esc(hubT('hub.students.badge.assigned', 'Assigned · {team}').replace('{team}', a.team.name)) + '</span>';
+                else badge = '<span class="mcs-badge" style="background:#F3F4F6;border:1px solid #DDE1E6;color:#57626E;border-radius:12px;padding:3px 10px;font-size:0.75rem;white-space:nowrap;">' + this._esc(hubT('hub.students.badge.unassigned', 'Unassigned')) + '</span>';
                 const name = s.name ? this._esc(s.name) : '<span style="color:#57626E;font-style:italic;">' + this._esc(hubT('hub.students.noName', '(no name)')) + '</span>';
                 // flex-wrap and a 140 px basis for the name: at 390 px the
                 // badge and Remove left the name 3 px ("Student" / "E").
-                return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:11px 12px;border:1px solid #ECEFF3;border-radius:9px;margin-bottom:8px;background:#fff;">'
-                    + '<div style="min-width:0;flex:1 1 140px;"><div style="font-weight:600;color:#1E2936;overflow-wrap:anywhere;">' + name + '</div>'
+                return '<div class="mcs-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:11px 12px;border:1px solid #ECEFF3;border-radius:9px;margin-bottom:8px;background:#fff;">'
+                    + '<div class="mcs-who" style="min-width:0;flex:1 1 140px;"><div style="font-weight:600;color:#1E2936;overflow-wrap:anywhere;">' + name + '</div>'
                     + '<div style="font-size:0.8rem;color:#57626E;overflow:hidden;text-overflow:ellipsis;">' + (this._esc(s.email) || '—') + '</div></div>'
                     + badge
                     + '<button data-mcs-act="remove" data-mcs-docid="' + this._esc(s.docId) + '" data-mcs-email="' + this._esc(s.email) + '" title="' + this._esc(hubT('hub.students.remove', 'Remove')) + '" style="flex:none;padding:6px 11px;border:1px solid #E2C3C1;background:#fff;color:#B3261E;border-radius:7px;font-size:0.78rem;font-weight:600;cursor:pointer;">' + this._esc(hubT('hub.students.remove', 'Remove')) + '</button>'
@@ -8995,12 +9166,22 @@ Remember to:
             } catch (e) { /* the page stays where it is */ }
         }
 
+        // #my-classes carries .mc-has-class while a class is open. On a phone
+        // it decides what the page leaves out: with a class open, the
+        // introduction that asks for one; with none, the class column, whose
+        // "Select a class to begin" and empty card repeated that introduction.
+        function mcMarkClassOpen(selected) {
+            const root = document.getElementById('my-classes');
+            if (root) root.classList.toggle('mc-has-class', !!selected);
+        }
+
         function mcRenderDetailHeader() {
             const titleEl = document.getElementById('mc-detail-title');
             const subtitleEl = document.getElementById('mc-detail-subtitle');
             if (!titleEl || !subtitleEl) return;
 
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
+            mcMarkClassOpen(selected);
 
             if (!selected) {
                 titleEl.textContent = hubT('hub.mc.detailPlaceholder', 'Select a class to begin');
@@ -12517,7 +12698,7 @@ Remember to:
 
 
             pane.innerHTML = `
-                <div style="margin-bottom: 14px; font-size: 0.9rem; color: var(--text);">
+                <div class="mc-session-for" style="margin-bottom: 14px; font-size: 0.9rem; color: var(--text);">
                     <span style="display: inline-block; padding: 6px 12px; background: #F5EDDC; color: #73430C; border-radius: 6px; font-weight: 600;">
                         ${hubT('hub.mc.session.controlsFor', 'Session controls for:')} ${mcClassLabelHtml(selected, { sector: false, longBadge: true })}
                     </span>
@@ -13032,8 +13213,8 @@ Remember to:
             statusContent.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                     <div>
-                        <strong style="font-size: 1.1rem;">${mcV2Escape(currentSession.className)}</strong>
-                        <span style="background: ${stateColor}; color: white; padding: 3px 10px; border-radius: 6px; font-size: 0.8rem; margin-left: 10px;">
+                        <strong class="mc-session-name" style="font-size: 1.1rem;">${mcV2Escape(currentSession.className)}</strong>
+                        <span class="mc-session-state" style="background: ${stateColor}; color: white; padding: 3px 10px; border-radius: 6px; font-size: 0.8rem; margin-left: 10px;">
                             ${stateIcon} ${stateText}
                         </span>
                     </div>
@@ -13501,13 +13682,13 @@ Remember to:
             // the right (wraps on narrow screens). Keeps the tab calm and
             // scannable instead of a stack of heavy cards.
             const row = (title, help, control, statusId) => `
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding: 16px;">
+                <div class="mc-set-row" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding: 16px;">
                     <div style="flex: 1 1 230px; min-width: 0;">
                         <div style="font-weight: 600; font-size: 0.92rem; color: var(--text);">${title}</div>
-                        ${help ? `<div style="font-size: 0.8rem; color: var(--text-light); margin-top: 2px; line-height: 1.4;">${help}</div>` : ''}
+                        ${help ? `<div class="mc-set-help" style="font-size: 0.8rem; color: var(--text-light); margin-top: 2px; line-height: 1.4;">${help}</div>` : ''}
                         ${statusId ? `<div id="${statusId}" style="font-size: 0.8rem; color: var(--text-light); margin-top: 4px; min-height: 1em;"></div>` : ''}
                     </div>
-                    <div style="flex: 0 0 210px; width: 210px; max-width: 100%;">${control}</div>
+                    <div class="mc-set-ctl" style="flex: 0 0 210px; width: 210px; max-width: 100%;">${control}</div>
                 </div>`;
             const divider = `<div style="height: 1px; background: #EEF1F4;"></div>`;
             // Fixed-width control column (210px above) so the condition / week /
@@ -14323,14 +14504,14 @@ Remember to:
             }
 
             pane.innerHTML = `
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+                <div class="mc-grading-head" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
                     <h3 style="margin: 0;"><span class="micon micon-square-pen" aria-hidden="true"></span> ${hubT('hub.mc.grading.titleFor', 'Grading for {name}').replace('{name}', () => mcClassLabelHtml(selected, { sector: false, longBadge: true }))}</h3>
                     <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.85rem;" onclick="mcLoadPendingSubmissions()">
                         <span class="micon micon-rotate-cw" aria-hidden="true"></span> ${hubT('hub.mc.grading.refresh', 'Refresh')}
                     </button>
                 </div>
 
-                <p style="margin: 0 0 14px 0; font-size: 0.85rem; color: var(--text-light);">
+                <p class="mc-grading-note" style="margin: 0 0 14px 0; font-size: 0.85rem; color: var(--text-light);">
                     ${hubT('hub.mc.grading.teamNote', 'Each card is one team’s report. Where the app auto-checked the answers, a suggested grade is shown — confirm or edit it. The grade is recorded once for the whole team; collaborative work is graded together, not per student.')}
                     ${hubT('hub.mc.grading.trainingNote', 'Training reports are not listed: the training scenario is excluded from all scoring.')}
                 </p>
@@ -15748,7 +15929,7 @@ Remember to:
                     pendingEl.innerHTML = pending.map(g => {
                         const when = fmtWhen(g.canonical && g.canonical.timestamp);
                         return `
-                            <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--accent);">
+                            <div class="mc-grade-card" style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--accent);">
                                 <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
                                     <strong>👥 ${teamLabelOf(g)}</strong>
                                     <span style="font-size: 0.8rem; color: var(--text-light);">${when}</span>
@@ -15807,7 +15988,7 @@ Remember to:
                         const grade = esc(g.grade || hubT('hub.mc.grading.gradedBadge', 'Graded'));
                         const feedback = esc(g.feedback) || `<em>${hubT('hub.mc.grading.noFeedback', 'No feedback was recorded.')}</em>`;
                         return `
-                            <details style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                            <details class="mc-grade-card" style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
                                 <summary style="cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; list-style: none;">
                                     <strong>👥 ${teamLabelOf(g)}</strong>
                                     <span style="display: inline-flex; align-items: center; gap: 8px;">
@@ -15937,6 +16118,7 @@ Remember to:
                 if (!screen) return;
 
                 const selected = window.AppState ? AppState.getSelectedClassName() : null;
+                mcMarkClassOpen(selected);
 
                 if (!selected) {
                     screen.style.display = 'block';
@@ -15986,7 +16168,7 @@ Remember to:
 
         function mcV2EmptyStateHTML() {
             return `
-                <div style="padding: 40px 24px; text-align: center; background: white; border: 1px dashed #E1E7ED; border-radius: var(--radius); max-width: 520px; margin: 0 auto;">
+                <div class="mc-empty-state" style="padding: 40px 24px; text-align: center; background: white; border: 1px dashed #E1E7ED; border-radius: var(--radius); max-width: 520px; margin: 0 auto;">
                     <div style="font-size: 2.5rem; margin-bottom: 12px;"><span class="micon micon-book-open" aria-hidden="true"></span></div>
                     <h3 style="margin: 0 0 8px 0;">${hubT('hub.mc.cls.noClass', 'No class selected')}</h3>
                     <p style="color: var(--text-light); margin: 0;">
