@@ -539,6 +539,17 @@
                behind a scrollbar. They wrap instead. */
             .tab-navigation { flex-wrap: wrap; overflow-x: visible; }
             .tab-btn { flex: 1 1 auto; justify-content: center; padding: 9px 12px; white-space: normal; }
+            /* The owner's review of 8 Dec 2026: on a phone the five figures
+               took five full-width cards, 600 px, before anything else. Two
+               to a row, smaller, and one padding for the page. */
+            .dashboard-container { padding: 12px; }
+            .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+            .kpi-card { padding: 12px; }
+            .kpi-value { font-size: 1.45rem; }
+            .kpi-label { font-size: 0.78rem; }
+            .dashboard-header { padding: 12px; }
+            .dashboard-header h1 { font-size: 1.05rem; }
+            .header-actions .btn { padding: 8px 12px; font-size: 0.85rem; }
         }
 
         /* Large screens have room for the KPI row and the paired panels to sit
