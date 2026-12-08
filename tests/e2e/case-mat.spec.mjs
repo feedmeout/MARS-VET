@@ -121,7 +121,11 @@ test('case mat: desk/quads/report sheets, role-gated meaning only on slips, word
         await expect(slips1.locator('.cm-slip')).toHaveCount(4);
         const navSlip = slips1.locator('.cm-slip[data-role="navigator"]');
         await expect(navSlip.locator('.cm-sl-clock')).toContainText('9:00 AM');
-        await expect(navSlip.locator('.cm-sl-who')).toContainText('You hold the shift log entry');
+        // The witness line is printed once, in the clue, where the clue opens
+        // with it, as on the AR card (seam SAID-ONCE): no who line on this
+        // slip, and its words are in the clue.
+        await expect(navSlip.locator('.cm-sl-who')).toHaveCount(0);
+        await expect(navSlip).toContainText('You hold the shift log entry');
         await expect(navSlip).toContainText('wedding party of 45');
         await expect(navSlip.locator('.cm-kd-text')).not.toBeEmpty();
         await expect(navSlip).not.toContainText('NAVIGATOR ONLY');
@@ -183,7 +187,10 @@ test('case mat: desk/quads/report sheets, role-gated meaning only on slips, word
         const symNav = symSlips.locator('.cm-slip[data-role="navigator"]');
         await expect(symNav.locator('.cm-sl-piece')).toHaveCount(4);
         await expect(symNav.locator('.cm-sl-piece.is-mine')).toHaveAttribute('data-role', 'navigator');
-        await expect(symNav.locator('.cm-sl-jobs li.is-mine')).toHaveCount(1);
+        // No job list: this scenario's roles have no jobs since 8 Dec 2026
+        // (seam GENERIC-JOBS-GONE); where a station has jobs, the kit golden
+        // (prescene-kit-golden) holds the symmetric card's list.
+        await expect(symNav.locator('.cm-sl-jobs')).toHaveCount(0);
         await expect(symNav).not.toContainText(/(NAVIGATOR|NARRATOR|RECORDER|CRITIC) ONLY/);
         await expect(out.locator('.cm-sheet[data-cm="slips"][data-station="1"][data-part="checks"] .cm-checkpage[data-role="critic"] .cm-clue')).toHaveCount(4);
         await page.evaluate(() => window.generateCaseMats('a4'));

@@ -32,7 +32,9 @@
  *
  * Rewritten on purpose for layout (b) and the 10:30 decision: the judgement
  * moved from the slip to the check page, and a Greek kit's copied text from
- * Greek to English.
+ * Greek to English. Updated on 8 December 2026, when main came into the
+ * slips: the hub now loads js/option-order.js, so the expected calls and
+ * words are read in its fixed order, as the kit prints them.
  *
  * Uses the fake-Firebase fixture so hub.html's auth gate passes; the scenarios
  * are built in, so nothing is seeded. From tests/, against a local server
@@ -55,6 +57,10 @@ const PATHS = repoPaths(REPO);
 const KIT = loadKitText(PATHS);
 const DATA = parseScenariosData(readFileSync(PATHS.data, 'utf8'));
 const CJ = createRequire(import.meta.url)(resolve(REPO, 'ar-app/js/clue-judgement.js'));
+// The hub loads js/option-order.js with the scene configs, so the kit prints
+// each clue's calls and words in the card's fixed order; the expected values
+// are read through the same module (clue-judgement.js finds it as a global).
+globalThis.MarsOptionOrder = createRequire(import.meta.url)(resolve(REPO, 'ar-app/js/option-order.js'));
 const ROLES = ['navigator', 'narrator', 'recorder', 'critic'];
 
 const squash = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
