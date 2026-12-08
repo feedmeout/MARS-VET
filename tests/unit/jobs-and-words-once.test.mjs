@@ -189,8 +189,10 @@ test('5. the AR view closes and registers four overlays, the Vocabulary panel no
 
 // ── 6. the research record ──────────────────────────────────────────────────
 
-test('6. both seams are published, and the station rows carry reading "cut3"', () => {
-    assert.equal((APP.match(/\{ brief: 'v3', reading: 'cut3' \}/g) || []).length, 2, 'both delivery sites');
+test('6. both seams are published, and the station rows carry reading "cut3" or a later cut', () => {
+    // Each cut keeps the ones before it: "cut4" (seam ONE-LAYER, the same
+    // day) still dates this one.
+    assert.equal((APP.match(/\{ brief: 'v3', reading: 'cut[3-9]' \}/g) || []).length, 2, 'both delivery sites');
     const jobs = SEAMS.slice(SEAMS.indexOf("id: 'GENERIC-JOBS-GONE'"));
     assert.ok(SEAMS.includes("id: 'GENERIC-JOBS-GONE'"));
     assert.match(jobs.slice(0, 700), /affectedConditions: \['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'\]/);

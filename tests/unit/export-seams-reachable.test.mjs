@@ -219,8 +219,11 @@ test('every seam is published, including the two that were stranded', () => {
     // No role's job repeats its card (every arm, the printed kit too), and
     // the AR view has no Vocabulary panel; reading "cut3" dates both in the
     // AR arms.
+    // ONE-LAYER, JUSTIFIED-TEXT: the fourth round, the same day. One thing
+    // at a time under the AR scene and nothing over it, and running text
+    // fully justified; reading "cut4".
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
-        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DECIDE-PAGE,DEPTH-ALL,DEPTH-WEEK0,GENERIC-JOBS-GONE,INTERDEP-SHARE-BUTTON,LIVELY-ALL,LIVELY-WEEK0,O-07,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-SEAT,REPORT-UNTIMED,SAID-ONCE');
+        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DECIDE-PAGE,DEPTH-ALL,DEPTH-WEEK0,GENERIC-JOBS-GONE,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,LIVELY-ALL,LIVELY-WEEK0,O-07,ONE-LAYER,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-SEAT,REPORT-UNTIMED,SAID-ONCE');
 });
 
 test('a REAL load publishes the live O-07 constants, not "unknown"', () => {

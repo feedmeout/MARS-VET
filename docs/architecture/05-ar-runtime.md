@@ -149,8 +149,9 @@ Body regions (ids as rendered):
 - Panels: `#ar-info-panel` (Station Info), `#dialogue-container` (a
   character's line) and `#agents-panel` (Characters) sit
   inside `#inspection-findings` and open in its place, one at a time: while
-  one is open the panel carries `.has-layer`, which hides `.fd-main` and the
-  report button, and closing it brings them back (`MarsArDialogs`, entries
+  one is open the panel carries `.has-layer`, which hides `.fd-main`, the
+  report button, the guide's slot, a camera notice and a collaboration nudge
+  (since 8 December 2026, seam `ONE-LAYER`), and closing it brings them back (`MarsArDialogs`, entries
   marked `inPage`, `role="region"` without `aria-modal` and without a focus
   trap; a tap on a clue closes them through `closeLayers`). The camera's
   notice (`.cam-notice--inline`, `js/camera-mode.js`) sits at the top of the
@@ -181,7 +182,9 @@ Body regions (ids as rendered):
   `js/dialogue-system.js` still answer for characters without a `line`.
 - `.bottom-controls` — More (`#more-btn`; its `#more-menu` opens Station Info
   and Characters, and closes on a row, a tap elsewhere, Escape or
-  another panel opening), the camera (`#fd-cam`, where the station can use it)
+  another panel opening; while it is open `#inspection-findings` carries
+  `.has-menu`, which hides its content in place, so the menu sits over an
+  empty space, seam `ONE-LAYER`), the camera (`#fd-cam`, where the station can use it)
   and Decide (`#decide-btn`), which carries a dot while a decision is opened
   and left, said by `#decide-state` to a screen reader. Every button is 44 px
   tall.
@@ -602,9 +605,11 @@ the same settled frame is rendered directly.
 - The end-of-scene affordances (`.arov-cta` "Begin inspection report" and the
   `.arov-collab` share nudge) are gated on `allObserved()` — every fault logged
   — not on elapsed time. With `suppressCallout` true the on-scene CTA is
-  suppressed entirely (the Findings band owns that button); the collaboration
-  nudge still shows, and it is built only when the role's set contains no
-  root-cause fault (`!S.hasRoot`).
+  suppressed entirely (the Findings band owns that button), and so, since
+  8 December 2026, is the collaboration nudge (seam `ONE-LAYER`): it is built
+  only when the role's set contains no root-cause fault (`!S.hasRoot`) and the
+  host has no findings panel, and in the scene viewer the band's all-done line
+  carries its sentence (`findShare`) instead.
 - `renderCallout` returns immediately under `suppressCallout`, hiding the
   foot-docked diagnosis card with both `opacity: 0` **and** `visibility: hidden`
   so its close button cannot swallow taps. That card is the only thing that
@@ -813,8 +818,14 @@ few millimetres across, and the guide's bubble covered the card):
   speaker's face, flashing once, and opens only on a tap: one that arrived open
   covered the panel's idle line and the card under it (owner's test). A clue's
   card folds an open line (`guideFold`), and an open line folds again when its
-  time is up. The slot is a fixed 44 px and a line opens over the panel, so
-  nothing in the panel moves. These lines log `guide_line` with `delivery:
+  time is up. The chip is 44 px tall; since 8 December 2026 an opened line
+  takes the room it needs in the page's flow and pushes the findings down
+  (it opened over the panel, and over Characters: owner's test, seam
+  `ONE-LAYER`), and the panel refits when a line opens or folds. The slot is
+  hidden while a panel is open (`.has-layer`). The concerned nudge of
+  `js/collab-scene.js` sits right under the slot (`noticeAfter`, class
+  `cs-inline`), never over the scene, and is not delivered while a panel or
+  the More menu is open (`quiet`). These lines log `guide_line` with `delivery:
   'dock'`, and each opening logs `guide_line_opened`. The overlay's own caption
   over the scene ("Inspect the scene.", then the share-with-your-team line) is
   off in both views (`quietGuide` in the overlay context).

@@ -1621,7 +1621,10 @@ DialogueSystem.GUIDE_CSS = [
     '.gd-head{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline;margin-bottom:2px}',
     '.gd-name{font-weight:700;color:#F3C77E}',
     '.gd-tag{font-size:12px;color:#C9D3DE}',
-    '.gd-text{white-space:pre-line;overflow-wrap:anywhere}',
+    // Justified, as all running text students read (owner, 8 Dec 2026); a
+    // folded chip is one line and keeps its ellipsis.
+    '.gd-text{white-space:pre-line;overflow-wrap:anywhere;text-align:justify}',
+    '.gd-text:lang(el){-webkit-hyphens:auto;hyphens:auto}',
     '.gd-x{position:absolute;top:5px;right:5px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(247,249,251,.14);color:#F7F9FB;font:700 15px/1 "Commissioner",sans-serif;cursor:pointer;pointer-events:auto}',
     // A 44 px target on a touch screen (it was 24 px: user test, 2 Dec
     // 2026); the round mark keeps its size in the middle of it.
@@ -1633,10 +1636,12 @@ DialogueSystem.GUIDE_CSS = [
     '.gd-mood.gd-concerned{border-left-color:#D9A04E}',
     '.gd-mood.gd-worried{border-left-color:#E8857C}',
     // Docked (the camera view keeps the guide off the camera image): a
-    // one-line chip in a slot of its own at the top of the findings panel,
-    // opening downward over the panel on a tap, so nothing below it moves.
-    // The whole chip is the tap target; the button gives 44 px and a chevron.
-    '.gd-bubble.gd-dock{top:0;left:0;right:0;max-width:none;z-index:6;align-items:center;min-height:44px;padding:5px 46px 5px 8px;box-shadow:0 10px 26px rgba(0,0,0,.5);pointer-events:auto;cursor:pointer}',
+    // one-line chip in a slot of its own at the top of the findings panel.
+    // A tap opens it in the page's flow, pushing the findings down: it
+    // opened over them until 8 Dec 2026 (owner's test, the open line over
+    // the Characters panel). The whole chip is the tap target; the button
+    // gives 44 px and a chevron.
+    '.gd-bubble.gd-dock{position:relative;top:auto;left:auto;right:auto;max-width:none;z-index:auto;align-items:center;min-height:44px;padding:5px 46px 5px 8px;box-shadow:none;pointer-events:auto;cursor:pointer}',
     '.gd-dock .gd-avatar{width:28px;height:28px;font-size:16px}',
     '.gd-dock .gd-body{flex:1 1 auto}',
     '.gd-dock:not(.gd-open) .gd-body{display:flex;align-items:baseline;gap:6px}',

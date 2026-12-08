@@ -833,15 +833,14 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     font-weight: 500;
     line-height: 1.6;
     white-space: pre-line; /* render the \n\n between task + sharing nudge */
-    /* text-align:justify + hyphens:auto removed. MEASURED in Chromium
-       at a 390px viewport: .task-instruction is a 41-character measure and the widest
+    /* Justified again since 8 Dec 2026, at the owner's request (the rule
+       is at the end of this file, one policy for the prose students read).
+       From 3 Dec it was ragged right: MEASURED in Chromium at a 390px
+       viewport, .task-instruction is a 41-character measure and the widest
        inter-word gap ran 2.9x the natural space width in English, 8.9x in
-       Greek — 41.6px of white space inside one line. hyphens:auto did not
-       rescue it, because Chromium ships no Greek hyphenation dictionary and
-       Greek is half of a bilingual study. Same change on .panel-body and
-       .symc-sec-body below, on .bv2-* in briefing-v2.css and on
-       .arov-guide .g1 in js/ar-overlay.js — one policy for the prose
-       students read, so it cannot come back on a single surface. */
+       Greek, because Chromium ships no Greek hyphenation dictionary. That
+       is the cost the owner accepted: some lines on a phone open wide
+       gaps. */
     margin-bottom: 20px;
     padding: 15px;
     background: var(--card-bg);
@@ -7769,3 +7768,25 @@ details.symc-fold > summary.symc-kick-tasks {
 .scenario-card.demo-start > .scenario-play { grid-row: 2 / span 3; }
 .scenario-card.demo-start .scenario-eyebrow { color: var(--accent); }
 .scenario-card.demo-start h3 { font-size: 1.2rem; }
+
+/* ── Running text, fully justified ─────────────────────────────────────────
+   The owner's rule for anything students read, asked for in the app on
+   8 Dec 2026: the consent text, the role hint, the training guide's steps,
+   the writing task's instruction, its notes and its hints. Headings, form
+   labels, chips, buttons and centred notes keep their own alignment. */
+.consent-section p,
+.consent-list li,
+.consent-checkbox span,
+.consent-contact p,
+.role-selection .role-hint,
+.training-guide li > span:not(.micon),
+.task-instruction,
+.writing-lang-note,
+.scene-observations,
+#checklist-items,
+.hints-list li { text-align: justify; }
+/* Greek is broken at syllables where the browser can, as Greek print is;
+   English words stay whole for the students learning them. */
+:is(.consent-section p, .consent-list li, .consent-checkbox span, .consent-contact p,
+    .role-selection .role-hint, .training-guide li > span:not(.micon), .task-instruction,
+    .writing-lang-note, .scene-observations, #checklist-items, .hints-list li):lang(el) { -webkit-hyphens: auto; hyphens: auto; }

@@ -610,6 +610,63 @@
         notFolded: 'No correction is applied: the change is to the interface, not an error. Count vocabulary ' +
             'lookups across the date by page; the station page and the writing page are unchanged.'
     }, {
+        id: 'ONE-LAYER',
+        metric: 'what the AR view shows under its scene and over it: the guide\'s line (guide_line, guide_line_opened), ' +
+            'the collaboration nudge (living_story_nudge) and the overlay\'s collaboration note',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 8 December 2026 (owner\'s request) the space between the AR view\'s scene and its bar shows one ' +
+            'thing at a time. While Station Info, Characters or a character\'s line is open, the guide\'s folded line, ' +
+            'a camera notice and a collaboration nudge are hidden with the findings and come back when it closes. ' +
+            'Before, the guide\'s line stayed above the panel and, opened, lay over it. The guide\'s line now opens in ' +
+            'the page\'s flow and pushes the findings down, and More\'s menu opens over an empty space, what is under ' +
+            'the scene hidden in place. The overlay\'s collaboration note ("Share what you found with your team to find ' +
+            'the cause."), drawn over the top of the scene once a role without the cause had found every clue, is now ' +
+            'the second sentence of the findings panel\'s all-done line. LivingStory\'s concerned nudge sits under the ' +
+            'guide\'s slot in the panel, not over the scene, and is not delivered while a panel or the menu is open.',
+        fixCommittedUtc: '2026-12-08',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so ' +
+            'there is no single cutoff. Every station_content_delivered row of the new pages carries reading "cut4" ' +
+            '(seam GENERIC-JOBS-GONE has "cut3").',
+        detection: 'station_content_delivered.data.reading === "cut4". A guide line that arrives while a panel is open ' +
+            'is logged (guide_line) when it arrives and seen when the panel closes, so its time on screen can start ' +
+            'later than its row says; guide_line_opened is unaffected. living_story_nudge rows can fall, since a nudge ' +
+            'is not delivered while a panel or the menu is open.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the interface, not an error. Compare guide_line_opened ' +
+            'and living_story_nudge rates across the date with the reading field.'
+    }, {
+        id: 'JUSTIFIED-TEXT',
+        metric: 'how the running text students read is set, and the reading time it may change (the station page, ' +
+            'the writing page and the AR view\'s panels)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'From 8 December 2026 (owner\'s request, his rule for anything students read) running text is fully ' +
+            'justified: the station\'s line, the clue, the key detail, a job, the shared brief, a word\'s meaning, the ' +
+            'consent text, the training guide\'s steps, the writing task\'s instruction and hints, and in the AR view ' +
+            'Station Info, a character\'s line, the guide\'s open line, the clue\'s question, sentence and gloss, the ' +
+            'collaboration nudge and Decide\'s question and feedback. It reverses the ragged right of 3 December, ' +
+            'measured then at up to 8.9x the natural word gap on a phone in Greek. Greek may break at syllables where ' +
+            'the browser can; English words are never broken. Both arms\' briefs share the same classes, so the ' +
+            'change is the same in both, and the paper arms\' printed deck was justified already.',
+        fixCommittedUtc: '2026-12-08',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge. In the ' +
+            'AR arms station rows of the new pages carry reading "cut4"; a page with no such row (the consent and ' +
+            'writing pages of a paper class) is dated by the deploy alone.',
+        detection: 'station_content_delivered.data.reading === "cut4" in the AR arms; elsewhere the session\'s date ' +
+            'against the deploy of 8 December 2026.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to how text is set, not an error. Compare reading and ' +
+            'writing times across the date.'
+    }, {
         id: 'LIVELY-WEEK0',
         metric: 'what an AR student sees at the training scenario\'s stations (ar_overlay_* and the time spent there)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
