@@ -224,10 +224,13 @@ test('the dialog this fixes is still the one the submit flow shows', () => {
 
 test('the undo strip is untouched — it is not inside the dialog', () => {
     // .ms-review-undo is documented in the component header as if it were a
-    // child of .ms-submit-review, but showUndoWindow appends it to the body
-    // as its own fixed strip. It is deliberately outside the row's scope.
+    // child of .ms-submit-review, but showUndoWindow puts it in the page as
+    // its own strip (placeInPage: after the Submit bar, or under a screen's
+    // header, since the owner's phone test of 8 Dec 2026; it was fixed over
+    // the screen's foot). It is deliberately outside the row's scope.
     assert.match(MS_STATES, /strip\.className = 'ms-review-undo'/);
-    assert.match(MS_STATES, /position:fixed;[^']*bottom:20px/);
+    assert.match(MS_STATES, /placeInPage\(strip\);/);
+    assert.doesNotMatch(MS_STATES, /position:fixed;[^']*bottom:20px/);
     for (const [name, css] of COPIES) {
         const rule = block(css, '.ms-review-undo');
         assert.equal(decls(rule, 'max-height').length, 0, name);

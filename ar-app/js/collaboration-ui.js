@@ -208,6 +208,10 @@ class CollaborationUI {
                syllables where the browser can, English never. */
             .integration-details > div, .integration-blanks .blank-text { text-align: justify; }
             .integration-details > div:lang(el), .integration-blanks .blank-text:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
+            /* The headline ("Report check: 1 of 3 checked answers match") is
+               a heading, set left: justified in the narrow column beside the
+               score it opened gaps wider than its words. */
+            .integration-details > div.integration-headline { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
 
             .integration-details {
                 flex: 1;
@@ -701,7 +705,7 @@ class CollaborationUI {
             <div class="integration-score">
                 <div class="score-circle ${scoreClass}">${scorePercent}%</div>
                 <div class="integration-details">
-                    <div style="font-weight: 600; font-size: 1.1em;">
+                    <div class="integration-headline" style="font-weight: 600; font-size: 1.1em;">
                         ${esc(headline)}
                     </div>
                     <div style="font-size: 0.9em; color: #3E4A57;">
@@ -1053,9 +1057,13 @@ class CollaborationUI {
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
         // Where it stands: right under the active screen's header (its
-        // role="banner" row), or at the top of the screen when it has none.
+        // role="banner" row, or the top row of a screen without one), or at
+        // the top of the screen when it has neither.
         const screen = document.querySelector('.screen.active');
-        const banner = screen ? screen.querySelector(':scope > [role="banner"]') : null;
+        const banner = screen ? screen.querySelector(':scope > [role="banner"], :scope > .screen-topbar') : null;
+        // A change in the page above what the student is reading leaves it
+        // where it is (window.mvKeepView, js/ui-dialogs.js).
+        const keep = (change) => (typeof window.mvKeepView === 'function' ? window.mvKeepView(change) : change());
         const viewH = (typeof window !== 'undefined' && window.innerHeight) || 0;
         if (opts && opts.onlyInView && banner && typeof banner.getBoundingClientRect === 'function'
             && banner.getBoundingClientRect().bottom < 0) {
@@ -1067,7 +1075,7 @@ class CollaborationUI {
         // Remove existing nudge if present
         const existing = document.getElementById('living-story-nudge-notification');
         if (existing) {
-            existing.remove();
+            keep(() => existing.remove());
         }
 
         const nudge = document.createElement('div');
@@ -1109,16 +1117,18 @@ class CollaborationUI {
         // Dismiss on close button
         const closeBtn = nudge.querySelector('button');
         if (closeBtn) {
-            closeBtn.addEventListener('click', () => nudge.remove());
+            closeBtn.addEventListener('click', () => keep(() => nudge.remove()));
         }
 
-        if (banner && typeof banner.insertAdjacentElement === 'function') {
-            banner.insertAdjacentElement('afterend', nudge);
-        } else if (screen && typeof screen.insertBefore === 'function') {
-            screen.insertBefore(nudge, screen.firstChild);
-        } else {
-            document.body.appendChild(nudge);
-        }
+        keep(() => {
+            if (banner && typeof banner.insertAdjacentElement === 'function') {
+                banner.insertAdjacentElement('afterend', nudge);
+            } else if (screen && typeof screen.insertBefore === 'function') {
+                screen.insertBefore(nudge, screen.firstChild);
+            } else {
+                document.body.appendChild(nudge);
+            }
+        });
         // Further down the page, the notice is brought into view.
         if (typeof nudge.getBoundingClientRect === 'function' && typeof nudge.scrollIntoView === 'function') {
             const r = nudge.getBoundingClientRect();
@@ -1134,7 +1144,7 @@ class CollaborationUI {
             setTimeout(() => {
                 if (nudge.parentNode) {
                     nudge.style.animation = 'rashomon-nudge-slide-out 0.3s ease forwards';
-                    setTimeout(() => nudge.remove(), 300);
+                    setTimeout(() => keep(() => nudge.remove()), 300);
                 }
             }, 8000);
         }

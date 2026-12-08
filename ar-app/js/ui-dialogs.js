@@ -8,6 +8,8 @@
 //   window.mvPrompt(message, default?, opts?) -> Promise<string|null>
 //   window.mvAlert(message, opts?)   -> Promise<void>   (fire-and-forget OK)
 //   window.mvToast(message)          -> transient bottom toast (3.2 s)
+//   window.mvKeepView(change)        -> runs change(), what the reader looks
+//                                       at staying where it is (Safari too)
 // opts: { title, okText, cancelText, danger }
 // ============================================================================
 (function (w, d) {
@@ -218,5 +220,33 @@
         // 3.2 s is the project's success-toast lifetime (OPERATIONS.md) — the
         // same figure the attention rail's toast uses; mvToast lived 2.8 s.
         setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 3200);
+    };
+    // Change the page above what the reader is looking at without moving
+    // what they look at. Notices stand in the page, under a screen's header,
+    // not over it (the owner's phone test of 8 Dec 2026, one layer at a
+    // time), so one can come or go above a student reading further down.
+    // Chrome and Firefox hold the view still by themselves (CSS scroll
+    // anchoring); Safari has none, and the text jumped by the notice's
+    // height. There the element at the top of the view is measured before
+    // and after the change, and the page scrolled back by the difference.
+    // The change itself always runs; the rest is display only.
+    const anchored = !!(w.CSS && typeof w.CSS.supports === 'function' && w.CSS.supports('overflow-anchor', 'auto'));
+    w.mvKeepView = (change) => {
+        let mark = null;
+        let before = 0;
+        if (!anchored && (w.scrollY || w.pageYOffset || 0) > 0) {
+            try {
+                mark = d.elementFromPoint(Math.round((w.innerWidth || 0) / 2), 2);
+                if (mark) before = mark.getBoundingClientRect().top;
+            } catch (e) { mark = null; }
+        }
+        const out = change();
+        if (mark && mark.isConnected) {
+            try {
+                const moved = mark.getBoundingClientRect().top - before;
+                if (Math.abs(moved) >= 1) w.scrollBy(0, moved);
+            } catch (e) { /* display only */ }
+        }
+        return out;
     };
 })(window, document);

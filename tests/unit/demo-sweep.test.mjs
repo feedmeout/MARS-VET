@@ -271,16 +271,21 @@ test('at phone width the Story & Content Editor wraps its rows, and the LA dashb
     assert.match(HUB, /<input type="checkbox" id="mcsr-select-all" aria-label="\$\{this\._esc\(hubT\('hub\.roster\.selectAll', 'Select all waiting'\)\)\}"/);
 });
 
-test('on a phone the fixed "Response sent · undo" strips span the screen, and the LA dashboard’s tabs wrap', () => {
+test('the "Response sent · undo" strips stand in the page, a row wide, and the LA dashboard’s tabs wrap', () => {
+    // Fixed over the screen's foot they squeezed their message into a column
+    // on a phone and covered the page's own buttons; since the owner's phone
+    // test of 8 Dec 2026 (one layer at a time) both strips, the pending one
+    // and showUndoWindow's, stand in the page (js/ms-states.js placeInPage)
+    // and take the row's width, the countdown and Undo wrapping under the
+    // message where they do not fit beside it.
     const css = read('ar-app/app-styles.css');
-    const at = css.indexOf('#ms-review-undo-strip,\n    body > .ms-review-undo {');
-    assert.notEqual(at, -1, 'both fixed strips: the pending one and showUndoWindow’s');
-    const opened = css.lastIndexOf('@media (max-width: 480px) {', at);
-    assert.notEqual(opened, -1);
-    assert.doesNotMatch(css.slice(opened, at), /\n\}/, 'inside the phone rule, not after it');
-    const rule = css.slice(at, css.indexOf('}', at));
-    assert.match(rule, /left: 12px !important;\s*right: 12px !important;\s*bottom: calc\(52px \+ env\(safe-area-inset-bottom, 0px\)\) !important;\s*transform: none !important;/,
-        'the inline left: 50% and translateX(-50%) give way on a phone, and the strip clears "Need help?"');
+    assert.equal(css.indexOf('#ms-review-undo-strip,\n    body > .ms-review-undo {'), -1, 'no phone rule for fixed strips');
+    const rule = css.slice(css.indexOf('.ms-review-undo {'), css.indexOf('}', css.indexOf('.ms-review-undo {')));
+    assert.doesNotMatch(rule, /position: fixed/);
+    assert.match(rule, /flex-wrap: wrap;/);
+    assert.match(css, /\.ms-review-undo \.label \{ flex: 1 1 14em; min-width: 0; \}/);
+    const ms = read('ar-app/js/ms-states.js');
+    assert.doesNotMatch(ms, /position:fixed; left:50%; transform:translateX\(-50%\); bottom:20px/);
     const la = LA_HTML.slice(LA_HTML.indexOf('@media (max-width: 640px) {'), LA_HTML.indexOf('@media (min-width: 1600px)'));
     assert.match(la, /\.tab-navigation \{ flex-wrap: wrap; overflow-x: visible; \}/);
 });
@@ -365,7 +370,7 @@ test('the Teams tab explains Ready, Progress and a card’s count; Delete class 
     assert.match(HUB, /mvConfirm\(confirmText, \{/);
 });
 
-test('the student notes: the tour waits in the open demo, room at the bottom, the feedback in view, timers per set of roles', () => {
+test('the student notes: the tour waits in the open demo, room at the bottom, the feedback in view with the strip, timers per set of roles', () => {
     assert.match(DEMO, /if \(!localStorage\.getItem\('mars-vet:tour-seen-v1'\)\) localStorage\.setItem\('mars-vet:tour-seen-v1', 'demo'\);/);
     // The room at the bottom was for the ribbon and "Need help?" floating
     // there. Since 2 Dec 2026 the DEMO bar is at the top of the page and, on a
@@ -373,13 +378,18 @@ test('the student notes: the tour waits in the open demo, room at the bottom, th
     // the foot, so no screen needs the room.
     assert.doesNotMatch(DEMO, /padding-bottom:56px/);
     assert.match(CSS_APP, /@media \(max-width: 900px\) \{\s*#student-help-btn \{\s*position: static !important;/);
-    // After Submit, Continue clears the "Response sent · undo" strip fixed at
-    // the bottom of the screen: room below the feedback, a scroll margin as
-    // tall as the strip's cover, and the feedback from its top only when it
-    // and the button fit above the strip.
+    // After Submit the page shows what follows the Submit bar from the bar
+    // down: the bar, the "Response sent · undo" strip (in the page right
+    // after the bar since 8 Dec 2026), then the feedback from its top down to
+    // its Continue. It waits, briefly, for the strip still to come: one put
+    // in during the move pushed Continue off the screen. No room is kept for
+    // a strip over the foot any more.
     const after = APP.slice(APP.indexOf('feedbackSection.appendChild(continueBtn);'), APP.indexOf('return; // Wait for user to click continue'));
-    assert.match(after, /const room = Math\.max\(200, strip \? Math\.round\(window\.innerHeight - strip\.getBoundingClientRect\(\)\.top\) \+ 16 : 0\);/);
-    assert.match(after, /feedbackSection\.style\.marginBottom = room \+ 'px';\s*continueBtn\.style\.scrollMarginBottom = room \+ 'px';/);
-    assert.match(after, /if \(span \+ room <= window\.innerHeight\) feedbackSection\.scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\);\s*else continueBtn\.scrollIntoView\(\{ behavior: 'smooth', block: 'end' \}\);/);
+    assert.doesNotMatch(after, /const room = /);
+    assert.match(after, /feedbackSection\.style\.marginBottom = '';\s*continueBtn\.style\.scrollMarginBottom = '';/);
+    assert.match(after, /const top = \(bar && bar\.getClientRects\(\)\.length\) \? bar : feedbackSection;/);
+    assert.match(after, /top\.scrollIntoView\(\{ behavior: still \? 'auto' : 'smooth', block: 'start' \}\)/);
+    assert.match(after, /if \(top !== bar \|\| stripIn\(\) \|\| typeof MutationObserver !== 'function'\) move\(\);/);
+    assert.match(after, /setTimeout\(\(\) => \{ wait\.disconnect\(\); move\(\); \}, 400\);/);
     assert.match(DEMO, /var heldKey = docId \+ '\|' \+ held\.slice\(\)\.sort\(\)\.join\(','\);\s*if \(watched\[heldKey\]\) return;/);
 });

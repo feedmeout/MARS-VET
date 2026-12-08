@@ -112,11 +112,11 @@
         /* ── Tabbed sections ──────────────────────────────────────────────
            The page used to be one long top-to-bottom scroll of six stacked
            sections. Group them into four tabs so students land on a focused
-           view and switch with one tap instead of hunting by scrolling. */
+           view and switch with one tap instead of hunting by scrolling.
+           The row stays in the page and scrolls away with it: it stuck to
+           the top of the screen with the sections sliding under it (the
+           owner's phone test of 8 Dec 2026, one layer at a time). */
         .tabs {
-            position: sticky;
-            top: 0;
-            z-index: 50;
             display: flex;
             gap: 4px;
             background: var(--card);

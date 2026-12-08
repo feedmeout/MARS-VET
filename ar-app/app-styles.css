@@ -1349,18 +1349,33 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     white-space: nowrap;
 }
 
-/* Landing-screen profile button — a compact icon chip pinned to the top-left
-   corner (the language chip owns the top-right on the landing screen), not a
+/* The top row of a screen without a header (Team Setup, the waiting room,
+   the end of a scenario, the consent form): the profile button on the left
+   where there is one, the «ΕΛ | EN» switch on the right. In the page, so
+   both scroll away with it. Fixed in the screen's corners they stood over
+   the logo once the page moved, and the switch over the scenario list's
+   first Play (the owner's phone test of 8 Dec 2026, one layer at a time).
+   10 px from the screen's top edge, as the fixed switch was, so the
+   tour's "Skip tour" pill still drops just below it on the language step. */
+.screen-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    min-height: 46px;
+    margin: -10px 0 0;
+}
+.screen-topbar > #landing-me-btn { margin-right: auto; }
+/* The row now holds the space the corner buttons stood over: the logo
+   comes up by as much, so Team Setup starts where it did. */
+.screen-topbar + .landing-content .logo-container { padding-top: 16px; }
+
+/* Landing-screen profile button — a compact icon chip at the left of the
+   screen's top row (the language switch takes its right), not a
    form-footer button. It sits outside any .header, so it must explicitly
    shed the full-width block layout of the base .secondary-btn. The 44px
    minimum keeps a comfortable tap target around the icon. */
 #landing-me-btn {
-    position: fixed;
-    /* Below the open demo's DEMO bar (js/demo-mode.js publishes its
-       height; 0 outside the demo), not over its "DEMO". */
-    top: calc(14px + var(--mv-demo-bar-h, 0px));
-    left: 14px;
-    z-index: 30;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2555,46 +2570,42 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     background: #B3261E;
 }
 
-/* Passive phase notice (app.js _showPhaseNotice). A floating status line,
-   never a modal: no backdrop, it takes no focus, and only the notice itself
-   catches taps, so everything around it stays usable. */
+/* Passive phase notice (app.js _showPhaseNotice). A status line in the
+   page, under the screen's header where the coaching notes stand (the
+   owner's phone test of 8 Dec 2026, one layer at a time): it floated at the
+   screen's foot over the page. Never a modal: it takes no focus and blocks
+   nothing. */
 .phase-notice {
-    position: fixed;
-    left: 50%;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%);
-    z-index: 9000;
-    width: max-content;
-    max-width: min(92vw, 460px);
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 8px 10px 14px;
-    background: #1E2936;
-    color: #F7F9FB;
-    border-left: 4px solid #D9A04E;
-    border-radius: 10px;
-    box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.45);
+    margin: 0 0 15px;
+    padding: 8px 8px 8px 14px;
+    background: #FBF3E4;
+    color: #4A3008;
+    border: 2px solid #D9A04E;
+    border-radius: 6px;
     font-size: 0.9rem;
-    line-height: 1.4;
+    line-height: 1.45;
 }
 .phase-notice[hidden] { display: none; }
-.phase-notice .micon { flex: none; font-size: 1.1rem; color: #F3CD92; }
-.phase-notice-text { flex: 1 1 auto; min-width: 0; }
+.phase-notice .micon { flex: none; font-size: 1.1rem; color: #A05F12; }
+.phase-notice-text { flex: 1 1 auto; min-width: 0; text-align: justify; }
+.phase-notice-text:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
 .phase-notice-close {
     flex: none;
     width: 36px;
     height: 36px;
     border: none;
     border-radius: 50%;
-    background: rgba(247, 249, 251, 0.12);
-    color: #F7F9FB;
+    background: rgba(74, 48, 8, 0.08);
+    color: #4A3008;
     font-size: 1.25rem;
     line-height: 1;
     cursor: pointer;
 }
-.phase-notice-close:hover { background: rgba(247, 249, 251, 0.24); }
-.phase-notice-close:focus-visible { outline: 3px solid #F3CD92; outline-offset: 2px; }
+.phase-notice-close:hover { background: rgba(74, 48, 8, 0.16); }
+.phase-notice-close:focus-visible { outline: 3px solid #A05F12; outline-offset: 2px; }
 
 /* ==========================================
    Team Composition Check
@@ -5631,14 +5642,17 @@ h1,
 }
 
 /* The 30-second undo strip — shown AFTER submit, until window
-   expires or user taps "Undo". Lives at the bottom of the page
-   as a pinned ribbon. */
+   expires or user taps "Undo". It stands in the page (js/ms-states.js
+   placeInPage): on the writing page right after the Submit bar, elsewhere
+   under the screen's header. It was pinned over the foot of the screen
+   (the owner's phone test of 8 Dec 2026, one layer at a time). */
 .ms-review-undo {
     position: relative;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    margin: 0 auto;
+    gap: 8px 12px;
+    margin: 12px auto;
     max-width: 520px;
     padding: 12px 16px;
     background: var(--ink-800, #121A24);
@@ -5680,22 +5694,14 @@ h1,
     cursor: pointer;
 }
 .ms-review-undo button:hover { background: rgba(247, 249, 251, 0.08); }
-/* On a phone the strip (fixed at left: 50%, shrink-to-fit, from its inline
-   style) squeezed its message into a column about 100 px wide: 143 px tall in
-   English at 390 px, taller in Greek, over the page's own buttons. It spans
-   the screen instead, above the "Need help?" button (fixed 12 px from the
-   bottom, about 30 px tall), which a full-width strip would hide. Both fixed
-   strips: the pending one (#ms-review-undo-strip) and showUndoWindow's,
-   which goes straight into <body>. */
+/* The message takes the row; the countdown and Undo stand together at its
+   right, beside the message on a wider screen and under it on a phone.
+   Before, a shrink-to-fit strip squeezed it to a column about 100 px
+   wide. */
+.ms-review-undo .label { flex: 1 1 14em; min-width: 0; }
+.ms-review-undo .countdown { margin-left: auto; }
 @media (max-width: 480px) {
-    #ms-review-undo-strip,
-    body > .ms-review-undo {
-        left: 12px !important;
-        right: 12px !important;
-        bottom: calc(52px + env(safe-area-inset-bottom, 0px)) !important;
-        transform: none !important;
-        max-width: none;
-    }
+    .ms-review-undo .label { flex-basis: 100%; }
 }
 
 /* Undo progress bar — drains across the bottom */
@@ -7392,41 +7398,21 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
 }
 .writing-lang-note[hidden] { display: none; }
 
-/* The Submit bar: fixed at the foot of the screen while the form scrolls
-   under it (position: sticky cannot work here: body is its own scroll
-   container, overflow-x hidden on both html and body). The content keeps
-   room for it at its end. Once the report is sent the bar goes back into
-   the page, so the feedback and its Continue follow it unobstructed.
-   The count and the clock sit beside the button while they fit there at
-   their full width; where they do not (Greek on a phone: "Χρόνος αναφοράς"
-   and "Στείλε την αναφορά") the button takes its own row, full width, below
-   them, instead of covering the clock. */
+/* The Submit bar: in the page, at the end of the form, where the last blank
+   leads to it (the owner's phone test of 8 Dec 2026, one layer at a time).
+   It stood fixed at the foot of the screen with the form scrolling under it,
+   and on a phone, with the keyboard up, it took a slice of the little room
+   left for the blank being typed. The count of filled blanks stands beside
+   the button while both fit on one row; where they do not (Greek on a
+   phone, "Στείλε την αναφορά") the button takes its own row, full width,
+   below the count. */
 #writing-screen .writing-actions {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 900;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 12px;
-    padding: 10px max(12px, calc((100vw - 600px) / 2)) calc(10px + env(safe-area-inset-bottom, 0px));
-    background: #FFFFFF;
-    border-top: 1px solid #D0D7DE;
-    box-shadow: 0 -4px 12px rgba(11, 16, 24, 0.08);
-}
-#writing-screen .writing-content {
-    padding-bottom: calc(var(--mv-writing-bar, 80px) + 24px);
-}
-#writing-screen .writing-actions:has(#submit-btn[data-submitted="true"]),
-#writing-screen .writing-actions:has(#submit-btn[data-pending="true"]) {
-    position: static;
     margin: 16px 0 0;
     padding: 10px 0;
-    background: transparent;
-    border-top: none;
-    box-shadow: none;
 }
 /* flex-grow 1 against the status's 999: beside the status the button keeps
    its own width; on a row of its own it fills it. */
@@ -7472,28 +7458,6 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
 .writing-status .writing-timer-display {
     font-variant-numeric: tabular-nums;
 }
-/* "Need help?" (on a wider screen) and the phase notices float at the
-   screen's foot; on the writing screen they sit just above the bar, whose
-   height (one row or two, by language and width) body carries as
-   --mv-writing-bar (app.js _trackWritingBar). Once the report is sent the
-   bar is back in the page and they go back to the foot, off the "Undo"
-   strip. The demo's DEMO bar is at the top of the page (js/demo-mode.js),
-   and on a phone "Need help?" sits in the page (below). */
-body.mv-writing-up #student-help-btn {
-    bottom: calc(var(--mv-writing-bar, 80px) + 8px) !important;
-}
-body.mv-writing-up .phase-notice {
-    bottom: calc(var(--mv-writing-bar, 80px) + 8px);
-}
-body.mv-writing-up:has(#submit-btn[data-submitted="true"]) #student-help-btn,
-body.mv-writing-up:has(#submit-btn[data-pending="true"]) #student-help-btn {
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
-}
-body.mv-writing-up:has(#submit-btn[data-submitted="true"]) .phase-notice,
-body.mv-writing-up:has(#submit-btn[data-pending="true"]) .phase-notice {
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-}
-
 /* "Need help?" on a phone: in the page, at the end of the screen's content
    (app.js _relocateChromeIntoScreen puts it there), 44 px tall. Floating in
    the bottom-left corner it covered option C of a decision, the word bank
