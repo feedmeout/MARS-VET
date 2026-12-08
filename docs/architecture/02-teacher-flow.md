@@ -375,7 +375,11 @@ each control under its description, full width; a student in Students is one
 short row, the name beside Remove and the team under it; Content Library's
 and Analytics' sub-tabs sit two to a row. Running text (the introductions,
 hints, notes, help, the report being graded) is justified on every screen,
-Greek breaking at syllables, English never. `tests/e2e/teacher-phone.spec.mjs`
+Greek breaking at syllables, English never; a sweep of every tab in both
+languages and in research mode (8 Dec 2026) added the Help tab's lead, list,
+notes and role table (each role's icon and name on one line), the scenario
+editor's steps, the Session and Grading lines and the grading key
+(`tests/e2e/justified-everywhere.spec.mjs`). `tests/e2e/teacher-phone.spec.mjs`
 measures it at 390 px and checks a 1366 px laptop keeps its layout.
 
 - **Sidebar** (`mcRenderClassList`) lists classes from `getClasses()`

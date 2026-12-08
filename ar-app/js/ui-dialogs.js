@@ -37,7 +37,10 @@
         @keyframes mvFade{from{opacity:0}to{opacity:1}}
         .mv-dialog{background:#fff;border-radius:14px;max-width:440px;width:100%;margin:auto;max-height:90vh;max-height:90dvh;overflow-y:auto;box-shadow:0 18px 50px -12px rgba(0,0,0,.45);padding:22px 22px 18px;font-family:inherit}
         .mv-dialog-title{margin:0 0 10px;font-size:1.1rem;color:var(--text,#1a2233)}
-        .mv-dialog-body{font-size:.95rem;line-height:1.5;color:var(--text-light,#5b6470)}
+        /* The message is running text, justified as the owner asked on 8 Dec
+           2026; Greek breaks at syllables where the browser can. */
+        .mv-dialog-body{font-size:.95rem;line-height:1.5;color:var(--text-light,#5b6470);text-align:justify}
+        .mv-dialog-body:lang(el){-webkit-hyphens:auto;hyphens:auto}
         .mv-dialog-input{width:100%;margin-top:14px;padding:9px 11px;border:1px solid #cdd4de;border-radius:9px;font-size:.95rem;box-sizing:border-box}
         .mv-dialog-note-label{display:block;margin-top:14px;font-size:.9rem;color:var(--text-light,#5b6470)}
         .mv-dialog-note{width:100%;margin-top:6px;padding:9px 11px;border:1px solid #cdd4de;border-radius:9px;font-size:.95rem;font-family:inherit;box-sizing:border-box;resize:vertical}

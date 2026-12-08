@@ -60,6 +60,15 @@
             .path { padding: 14px; gap: 10px; }
             .btns a { width: 100%; }
         }
+        /* Running text is justified, as the owner asked on 8 Dec 2026 ("Text
+           should be fully justified where possible"): the pitch, each path's
+           line, the notes, the small print and the consent text. The
+           walkthrough's centred lines keep their centred look, their last
+           line centred. Greek breaks at syllables where the browser can,
+           English never. */
+        .pitch, .path p, .note, .fine, .dlg p, .dlg li { text-align: justify; }
+        #walk .sub, #walk .note { text-align: justify; text-align-last: center; }
+        :is(.pitch, .path p, .note, .fine, .dlg p, .dlg li):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
     </style>
 </head>
 <body>
@@ -128,6 +137,49 @@
 // the student and teacher entries below run the ordinary demo, in the open
 // demo's namespace, with the camera switch as it is.
 try { sessionStorage.removeItem('marsvet-camera-demo'); } catch (e) { /* storage unavailable */ }
+
+// A new visit starts the open demo afresh (the owner's question of 8 Dec 2026:
+// what happens when a tester removes a student, and is the demo reset for the
+// next visit?). The open demo lives in this browser's storage under its own
+// prefix (js/demo-storage.js), so no other visitor and nothing real is ever
+// touched, but it stayed there after a visitor closed the tab without "Exit":
+// the next visit in the same browser found the students they had removed or
+// moved. A tab that does not carry the demo flag yet is a new visit, and its
+// first entry empties the open demo's keys, the visitor's language kept; the
+// entry then seeds the sample again. A tab already in the demo (back on this
+// page during a visit) keeps its demo, so the student and the teacher side
+// still share one class. Capturing, so the flag is read before the entry
+// links' own handlers set it.
+(function () {
+    var PREFIX = 'demo-open:';
+    function freshStart() {
+        var api = window.MARSVET_DEMO_STORAGE;
+        if (api && api.isolated) {
+            // This page already runs inside a demo namespace.
+            if (api.prefix !== PREFIX) return;
+            var kept = localStorage.getItem('marsvet_language');
+            api.wipe();
+            if (kept === 'el' || kept === 'en') localStorage.setItem('marsvet_language', kept);
+            return;
+        }
+        var keep = localStorage.getItem(PREFIX + 'marsvet_language');
+        var gone = [];
+        for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (k && k.indexOf(PREFIX) === 0) gone.push(k);
+        }
+        gone.forEach(function (k) { localStorage.removeItem(k); });
+        if (keep === 'el' || keep === 'en') localStorage.setItem(PREFIX + 'marsvet_language', keep);
+    }
+    document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a.student, a.teacher') : null;
+        if (!a) return;
+        try {
+            if (sessionStorage.getItem('marsvet-demo-mode') === '1') return;
+            freshStart();
+        } catch (err) { /* storage unavailable: the demo as it is */ }
+    }, true);
+})();
 
 // The open demo's teacher entry. Before the hub loads, the walkthrough's class
 // at work (four simulated teams in a running session, js/demo-walkthrough.js

@@ -877,9 +877,13 @@ Nudges are deliberately not rendered here; `collaboration-ui` owns that toast.
   `perspective-shared` refreshes the status panel, timeline and completeness
   (asymmetric only); `living-story-update` replaces the health indicator in place
   or, on first update, inserts it after `#role-actions`;
-  `living-story-nudge` calls `showNudge` (fixed top-center toast, auto
-  dismiss for positive types, sticky for concern) and sets
-  `e.detail.delivered = true`.
+  `living-story-nudge` calls `showNudge` (auto dismiss for positive types,
+  sticky for concern) and sets `e.detail.delivered = true` when it showed the
+  nudge. Since 8 Dec 2026 the notice stands in the page under the active
+  screen's header (`[role="banner"]`) and pushes the page down, never over it
+  (it was a fixed toast over the header); a coaching nudge is shown, and
+  counted, only while that place is in view (`{ onlyInView: true }`), and a
+  teacher's hint further down the page is scrolled into view.
 - `createIntegrationFeedback(validationResult)` — the bilingual
   post-submission summary, with a role-integration-only deduction attributed as
   such rather than blaming correct answers.
@@ -1121,8 +1125,13 @@ turn, rather than spinning.
 page script, gives every demo tab its own localStorage namespace (`demo-open:`
 for the open demo, `demo-walk:` for the walkthrough), so nothing the demo
 writes reaches a real session in the same browser. The exit link empties that
-namespace. The replay of the teachers' evaluation session runs on top of
-both.
+namespace, and so does a new visit: a tab that enters the open demo from
+`demo.html` for the first time (no demo flag yet) empties `demo-open:` first,
+the visitor's language kept, while a tab already in the demo keeps it. The
+sample (`demo-mode.js` `seedSample`) is seeded once per visit
+(`marsvet-demo-sample-data`), so a student the visitor removed or a team they
+deleted stays gone on a reload. The replay of the teachers' evaluation
+session runs on top of both.
 
 The open demo reaches every teacher surface without an account. Its "Enter
 as a teacher" (`demo.html`) puts the walkthrough's class at work in the open

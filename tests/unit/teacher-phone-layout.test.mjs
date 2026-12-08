@@ -176,6 +176,8 @@ test('5. running text on the teacher pages is justified; only Greek breaks at sy
     // The attention card's sentence, in the hub and on the live dashboard.
     assert.match(ATTN_CSS, /\.attn-card \.attn-detail \{[^}]*text-align: justify;/);
     assert.match(ATTN_CSS, /\.attn-card \.attn-detail:lang\(el\) \{ -webkit-hyphens: auto; hyphens: auto; \}/);
-    // No button, tab or chip is justified.
-    for (const s of just) assert.doesNotMatch(s, /btn|tab|chip|badge|summary|label/, s);
+    // No button, tab, chip or form label is justified (.materials-label is
+    // the print materials' description line, running text since the second
+    // sweep of 8 Dec 2026).
+    for (const s of just) assert.doesNotMatch(s, /btn|tab|chip|badge|summary|(^|[\s,>+~(])label\b/, s);
 });

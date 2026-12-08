@@ -526,6 +526,18 @@
             font-size: 1.2rem; cursor: pointer; padding: 2px 6px;
         }
         .update-banner-close:hover { color: white; }
+
+        /* Running text is justified, as the owner asked on 8 Dec 2026 ("Text
+           should be fully justified where possible"): the page's notes, the
+           research tab's line and the teacher's feedback. An empty tab's line,
+           centred under its icon, keeps its centred look: justified, its last
+           line centred. Greek breaks at syllables where the browser can,
+           English never. */
+        [data-i18n="progress.paper.kpiNote"], [data-i18n="progress.demo.sampleNote"],
+        [data-i18n="progress.research.body"], .feedback-text { text-align: justify; }
+        .empty-state p { text-align: justify; text-align-last: center; }
+        :is([data-i18n="progress.paper.kpiNote"], [data-i18n="progress.demo.sampleNote"],
+            [data-i18n="progress.research.body"], .feedback-text, .empty-state p):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
     </style>
 </head>
 <body>

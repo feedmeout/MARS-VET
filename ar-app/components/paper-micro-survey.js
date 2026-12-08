@@ -414,6 +414,10 @@ class PaperMicroSurvey {
                 border-bottom: none;
             }
 
+            /* The question is running text, justified as the owner asked
+               on 8 Dec 2026; Greek breaks at syllables where the browser
+               can, English never. */
+            .question-text:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
             .question-text {
                 display: block;
                 width: 100%;
@@ -423,6 +427,7 @@ class PaperMicroSurvey {
                 color: #333;
                 font-size: 1em;
                 line-height: 1.4;
+                text-align: justify;
             }
 
             .yes-no-options {

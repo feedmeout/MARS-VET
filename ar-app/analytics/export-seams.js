@@ -612,7 +612,8 @@
     }, {
         id: 'ONE-LAYER',
         metric: 'what the AR view shows under its scene and over it: the guide\'s line (guide_line, guide_line_opened), ' +
-            'the collaboration nudge (living_story_nudge) and the overlay\'s collaboration note',
+            'the collaboration nudge (living_story_nudge) and the overlay\'s collaboration note; and from the second ' +
+            'sweep of the same day where the station page and the writing page show the nudge and a teacher\'s hint',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
         summary: 'From 8 December 2026 (owner\'s request) the space between the AR view\'s scene and its bar shows one ' +
             'thing at a time. While Station Info, Characters or a character\'s line is open, the guide\'s folded line, ' +
@@ -622,7 +623,12 @@
             'the scene hidden in place. The overlay\'s collaboration note ("Share what you found with your team to find ' +
             'the cause."), drawn over the top of the scene once a role without the cause had found every clue, is now ' +
             'the second sentence of the findings panel\'s all-done line. LivingStory\'s concerned nudge sits under the ' +
-            'guide\'s slot in the panel, not over the scene, and is not delivered while a panel or the menu is open.',
+            'guide\'s slot in the panel, not over the scene, and is not delivered while a panel or the menu is open. ' +
+            'A second sweep the same day (the owner\'s phone test) did the same on the student app\'s own pages: on the ' +
+            'station page and the writing page the nudge and a teacher\'s hint stood fixed over the screen\'s header ' +
+            '(back button, lesson clock, language switch) and now stand under it, in the page. A nudge that comes ' +
+            'while the student is further down the page is not shown and not delivered; a teacher\'s hint then is ' +
+            'scrolled into view.',
         fixCommittedUtc: '2026-12-08',
         boundaryIsApproximate: true,
         boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so ' +
@@ -631,7 +637,8 @@
         detection: 'station_content_delivered.data.reading === "cut4". A guide line that arrives while a panel is open ' +
             'is logged (guide_line) when it arrives and seen when the panel closes, so its time on screen can start ' +
             'later than its row says; guide_line_opened is unaffected. living_story_nudge rows can fall, since a nudge ' +
-            'is not delivered while a panel or the menu is open.',
+            'is not delivered while a panel or the menu is open, nor, from the second sweep (dated by its deploy ' +
+            'alone), on the station or writing page while the student is further down the page.',
         columns: {
             raw: null,
             corrected: null,
@@ -642,7 +649,8 @@
     }, {
         id: 'JUSTIFIED-TEXT',
         metric: 'how the running text students read is set, and the reading time it may change (the station page, ' +
-            'the writing page and the AR view\'s panels)',
+            'the writing page and the AR view\'s panels; from the second sweep also the progress page, the research ' +
+            'questionnaire and the paper kiosk)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
         summary: 'From 8 December 2026 (owner\'s request, his rule for anything students read) running text is fully ' +
             'justified: the station\'s line, the clue, the key detail, a job, the shared brief, a word\'s meaning, the ' +
@@ -651,12 +659,18 @@
             'collaboration nudge and Decide\'s question and feedback. It reverses the ragged right of 3 December, ' +
             'measured then at up to 8.9x the natural word gap on a phone in Greek. Greek may break at syllables where ' +
             'the browser can; English words are never broken. Both arms\' briefs share the same classes, so the ' +
-            'change is the same in both, and the paper arms\' printed deck was justified already.',
+            'change is the same in both, and the paper arms\' printed deck was justified already. A second sweep the ' +
+            'same day (the owner\'s phone test) justified the rest of what students read: the station\'s key ' +
+            'information and the card\'s who-you-are line, the writing supports\' note and model text, the ' +
+            'teammates\' lines, the review\'s checklist and the result\'s lines, the progress page\'s notes and the ' +
+            'teacher\'s feedback, the research questionnaire\'s items, stems and scale keys (wording unchanged), the ' +
+            'paper kiosk\'s notes and questions, the tour, the dialogs and the sign-in alerts.',
         fixCommittedUtc: '2026-12-08',
         boundaryIsApproximate: true,
         boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge. In the ' +
             'AR arms station rows of the new pages carry reading "cut4"; a page with no such row (the consent and ' +
-            'writing pages of a paper class) is dated by the deploy alone.',
+            'writing pages of a paper class) is dated by the deploy alone, as is the second sweep, which adds no ' +
+            'reading marker.',
         detection: 'station_content_delivered.data.reading === "cut4" in the AR arms; elsewhere the session\'s date ' +
             'against the deploy of 8 December 2026.',
         columns: {

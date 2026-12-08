@@ -203,6 +203,11 @@ class CollaborationUI {
             .integration-blanks .blank-empty .blank-status { color: #4A5563; }
             .integration-blanks .blank-expected { display: block; color: #1E2936; font-size: 0.92em; }
             .integration-score-how { font-size: 0.85em; color: #3E4A57; margin-top: 4px; }
+            /* The result's lines and each blank's verdict are running text,
+               justified as the owner asked on 8 Dec 2026; Greek breaks at
+               syllables where the browser can, English never. */
+            .integration-details > div, .integration-blanks .blank-text { text-align: justify; }
+            .integration-details > div:lang(el), .integration-blanks .blank-text:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
 
             .integration-details {
                 flex: 1;
@@ -270,14 +275,20 @@ class CollaborationUI {
                 font-family: inherit;
             }
 
+            /* The nudge stands in the page under the screen's header (see
+               showNudge), so it fades in and out where it stands. */
             @keyframes rashomon-nudge-slide-in {
-                from { opacity: 0; transform: translate(-50%, -20px); }
-                to { opacity: 1; transform: translate(-50%, 0); }
+                from { opacity: 0; transform: translateY(-6px); }
+                to { opacity: 1; transform: translateY(0); }
             }
 
             @keyframes rashomon-nudge-slide-out {
-                from { opacity: 1; transform: translate(-50%, 0); }
-                to { opacity: 0; transform: translate(-50%, -20px); }
+                from { opacity: 1; transform: translateY(0); }
+                to { opacity: 0; transform: translateY(-6px); }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .living-story-nudge { animation: none !important; }
             }
         `;
         document.head.appendChild(styles);
@@ -1009,12 +1020,25 @@ class CollaborationUI {
     // ==========================================
 
     /**
-     * Display a Living Story nudge as a non-modal notification.
+     * Display a Living Story nudge, or a teacher's hint, as a non-modal notice.
+     *
+     * One layer at a time (the owner's phone test of 8 Dec 2026: "not
+     * overlapping layers of sub-windows"): the notice stood fixed over the
+     * top of the screen, over the station's header and its back button, the
+     * lesson clock and the language switch. It now stands in the page, under
+     * the active screen's header, and pushes the page down while it shows.
+     * A notice that arrives while the student is further down the page is
+     * scrolled into view, unless `opts.onlyInView` asks for it to be shown
+     * only where the student is already looking: then it is not shown at all
+     * and the call returns false, so the caller does not count it as
+     * delivered (the AR view's rule for its own nudge, PR #12).
      *
      * @param {string} nudgeText - The nudge message to display
      * @param {string} type - Type: 'encouragement', 'suggestion', 'concern', 'intervention'
+     * @param {{onlyInView?: boolean}} [opts]
+     * @returns {boolean} whether the notice was shown
      */
-    showNudge(nudgeText, type) {
+    showNudge(nudgeText, type, opts) {
         const typeStyles = {
             encouragement: { bg: '#E7F1E3', border: '#1F7A4D', color: '#1F4A36', icon: '<span class="micon micon-star" aria-hidden="true"></span>' },
             suggestion: { bg: '#E4EEF3', border: '#11657D', color: '#1F4A55', icon: '<span class="micon micon-lightbulb" aria-hidden="true"></span>' },
@@ -1027,6 +1051,18 @@ class CollaborationUI {
         // so it is escaped the way createIntegrationFeedback escapes its text.
         const esc = (s) => String(s == null ? '' : s)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        // Where it stands: right under the active screen's header (its
+        // role="banner" row), or at the top of the screen when it has none.
+        const screen = document.querySelector('.screen.active');
+        const banner = screen ? screen.querySelector(':scope > [role="banner"]') : null;
+        const viewH = (typeof window !== 'undefined' && window.innerHeight) || 0;
+        if (opts && opts.onlyInView && banner && typeof banner.getBoundingClientRect === 'function'
+            && banner.getBoundingClientRect().bottom < 0) {
+            // The student has scrolled past the header: the place is out of
+            // sight, and a notice there would go unseen.
+            return false;
+        }
 
         // Remove existing nudge if present
         const existing = document.getElementById('living-story-nudge-notification');
@@ -1052,11 +1088,9 @@ class CollaborationUI {
         nudge.setAttribute('aria-live', urgent ? 'assertive' : 'polite');
         nudge.setAttribute('aria-atomic', 'true');
         nudge.style.cssText = `
-            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-            max-width: 380px; width: 90%; padding: 12px 16px;
+            position: relative; margin: 0 0 15px; padding: 12px 16px;
             background: ${style.bg}; border: 2px solid ${style.border};
-            border-radius: 6px; z-index: 9998;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+            border-radius: 6px;
             animation: rashomon-nudge-slide-in 0.3s ease;
             display: flex; align-items: flex-start; gap: 10px;
         `;
@@ -1064,7 +1098,7 @@ class CollaborationUI {
         nudge.innerHTML = `
             <span style="font-size: 1.2em; flex-shrink: 0;">${style.icon}</span>
             <div style="flex: 1;">
-                <div style="font-size: 0.85em; color: ${style.color}; line-height: 1.5;">${esc(nudgeText)}</div>
+                <div style="font-size: 0.85em; color: ${style.color}; line-height: 1.5; text-align: justify;">${esc(nudgeText)}</div>
             </div>
             <button style="
                 background: none; border: none; cursor: pointer; font-size: 1.1em;
@@ -1078,7 +1112,21 @@ class CollaborationUI {
             closeBtn.addEventListener('click', () => nudge.remove());
         }
 
-        document.body.appendChild(nudge);
+        if (banner && typeof banner.insertAdjacentElement === 'function') {
+            banner.insertAdjacentElement('afterend', nudge);
+        } else if (screen && typeof screen.insertBefore === 'function') {
+            screen.insertBefore(nudge, screen.firstChild);
+        } else {
+            document.body.appendChild(nudge);
+        }
+        // Further down the page, the notice is brought into view.
+        if (typeof nudge.getBoundingClientRect === 'function' && typeof nudge.scrollIntoView === 'function') {
+            const r = nudge.getBoundingClientRect();
+            if (r.top < 0 || (viewH && r.bottom > viewH)) {
+                const still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+                nudge.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+            }
+        }
 
         // Auto-dismiss for positive types, stay for negative
         const autoDismiss = (type === 'encouragement' || type === 'suggestion');
@@ -1090,6 +1138,7 @@ class CollaborationUI {
                 }
             }, 8000);
         }
+        return true;
     }
 
     // ==========================================
@@ -1166,11 +1215,15 @@ class CollaborationUI {
             // nudge is not shown then, so it is not logged as delivered.
             if (this._shareNudgeIsLate(e.detail && e.detail.nudge)) return;
             if (e.detail && e.detail.nudge) {
-                this.showNudge(e.detail.nudge.text, e.detail.nudge.type);
+                // Shown only where the student is looking (it stands under the
+                // header, never over the page): a student further down the
+                // page is not interrupted, and the nudge is not delivered.
+                const where = { onlyInView: true };
+                const shown = this.showNudge(e.detail.nudge.text, e.detail.nudge.type, where);
                 // Acknowledge it. LivingStory logs living_story_nudge
                 // only for a dispatch a renderer took, so a page that does not
                 // load collaboration-ui.js can no longer record a nudge nobody saw.
-                e.detail.delivered = true;
+                if (shown !== false) e.detail.delivered = true;
             }
         });
     }
