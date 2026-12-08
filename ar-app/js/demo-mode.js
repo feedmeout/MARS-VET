@@ -1482,6 +1482,17 @@
     try {
         var store = JSON.parse(localStorage.getItem('__fakefs') || '{}') || {};
         if (!store.teams) store.teams = {};
+        // Seeded once in the open demo's own storage (js/demo-storage.js): the
+        // sample's teams, students and report are put in on the first load of
+        // a visit and never again, so a team the visitor deleted or a student
+        // they removed stays as they left it when a page loads again. Every
+        // load used to put back whatever was missing: a removed student came
+        // back on the next reload while also standing under Removed (the
+        // owner's question of 8 Dec 2026). A new visit starts afresh
+        // (demo.html), as do "Restart the demo" and "Exit".
+        var SAMPLE_SEEDED_KEY = 'marsvet-demo-sample-data';
+        var ownNamespace = typeof window !== 'undefined' && !!(window.MARSVET_DEMO_STORAGE && window.MARSVET_DEMO_STORAGE.isolated);
+        var sampleSeeded = ownNamespace && localStorage.getItem(SAMPLE_SEEDED_KEY) === '1';
 
         // The seeded team's id has to sit INSIDE the allocatable T### range.
         //
@@ -1532,7 +1543,7 @@
         var SAMPLE = 'abcdefghijk'.split('');
         var WAITING = 'lmno'.split('');
         var sampleEmail = function (l) { return 'student' + l + '@classroom.local'; };
-        if (!store.teams.T001) {
+        if (!sampleSeeded && !store.teams.T001) {
             store.teams.T001 = {
                 id: 'T001', name: 'Team Demo', code: 'MARS-DEMO', classId: 'C00',
                 condition: null, createdAt: nowIso,
@@ -1547,7 +1558,7 @@
         // beside a new "Team Apollo".
         [['T002', 'Team Phoenix', 'MARS-DEMO2', ['d', 'e', 'f', 'g']],
          ['T003', 'Team Odyssey', 'MARS-DEMO3', ['h', 'i', 'j', 'k']]].forEach(function (t) {
-            if (store.teams[t[0]]) return;
+            if (sampleSeeded || store.teams[t[0]]) return;
             store.teams[t[0]] = {
                 id: t[0], name: t[1], code: t[2], classId: 'C00',
                 condition: null, createdAt: nowIso,
@@ -1560,9 +1571,11 @@
         SAMPLE.concat(WAITING).map(function (l) {
             return ['demo-student-' + l, 'Student ' + l.toUpperCase(), sampleEmail(l)];
         }).forEach(function (d) {
-            if (!store.students[d[0]]) {
+            if (!sampleSeeded && !store.students[d[0]]) {
                 store.students[d[0]] = { uid: d[0], name: d[1], email: d[2], role: 'student' };
             }
+            // A student the visitor removed has no record to stamp.
+            if (!store.students[d[0]]) return;
             // teacherUids is what makes a student VISIBLE to a teacher:
             // hub.html's MCStudentQuery may only ask two scoped questions —
             // `teacherUids array-contains <me>` and `teacherUids == []` — and
@@ -1592,7 +1605,7 @@
         // Seeded once; grading it is the visitor's.
         if (!store.events) store.events = {};
         var REPORT_EVENT = 'evt_open_hvac_t002_loc0';
-        if (!store.events[REPORT_EVENT]) {
+        if (!sampleSeeded && !store.events[REPORT_EVENT]) {
             var reportAtMs = Math.floor((Date.now() - 24 * 60 * 60 * 1000) / 60000) * 60000;
             var reportAt = new Date(reportAtMs).toISOString();
             var dateLine = new Date(reportAtMs).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -1689,6 +1702,7 @@
             };
         }
         localStorage.setItem('__fakefs', JSON.stringify(store));
+        if (ownNamespace) localStorage.setItem(SAMPLE_SEEDED_KEY, '1');
 
         // The TEACHER half of the demo had nothing to show. The seed
         // above gives the student app a team to join, but the hub reads its

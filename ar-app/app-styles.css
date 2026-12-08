@@ -7772,8 +7772,11 @@ details.symc-fold > summary.symc-kick-tasks {
 /* ── Running text, fully justified ─────────────────────────────────────────
    The owner's rule for anything students read, asked for in the app on
    8 Dec 2026: the consent text, the role hint, the training guide's steps,
-   the writing task's instruction, its notes and its hints. Headings, form
-   labels, chips, buttons and centred notes keep their own alignment. */
+   the writing task's instruction, its notes and its hints; since the second
+   sweep of that day also the station's key information, the team line, the
+   writing supports' note and model text, the teammates' lines on the writing
+   page, the review's checklist and the sent line. Headings, form labels,
+   chips, buttons and counters keep their own alignment. */
 .consent-section p,
 .consent-list li,
 .consent-checkbox span,
@@ -7784,9 +7787,24 @@ details.symc-fold > summary.symc-kick-tasks {
 .writing-lang-note,
 .scene-observations,
 #checklist-items,
-.hints-list li { text-align: justify; }
+.hints-list li,
+.key-info-intro,
+.key-info-list > li,
+#team-members-info,
+.ws-panel-note,
+.ws-example-text,
+.wd-tell-line,
+.ms-review-checklist li > span:not(.tick),
+.ms-review-undo .label { text-align: justify; }
+/* A sentence set centred under its control (the consent line, the tour's
+   card) keeps its centred look: justified, its last line centred. */
+#consent-status-text,
+#ms-tour-body { text-align: justify; text-align-last: center; }
 /* Greek is broken at syllables where the browser can, as Greek print is;
    English words stay whole for the students learning them. */
 :is(.consent-section p, .consent-list li, .consent-checkbox span, .consent-contact p,
     .role-selection .role-hint, .training-guide li > span:not(.micon), .task-instruction,
-    .writing-lang-note, .scene-observations, #checklist-items, .hints-list li):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
+    .writing-lang-note, .scene-observations, #checklist-items, .hints-list li,
+    .key-info-intro, .key-info-list > li, #team-members-info, .ws-panel-note, .ws-example-text,
+    .wd-tell-line, .ms-review-checklist li > span:not(.tick), .ms-review-undo .label,
+    #consent-status-text, #ms-tour-body):lang(el) { -webkit-hyphens: auto; hyphens: auto; }

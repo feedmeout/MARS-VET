@@ -1509,6 +1509,7 @@ sweep over `marsvet-`, `marsvet_`, `marsvet:`, `mvet:`, `mvet_`, `mvet-`, `mars-
 | `demo-open:<key>`, `demo-walk:<key>` | everything a demonstration tab stores, the open demo's and the walkthrough's apart: `ar-app/js/demo-storage.js` puts the tab's keys under its prefix, so `__fakefs` and the rest of a demo never meet a real session's keys. Neither prefix is an app prefix, so a real tab's clean-ups (sign-out, "delete my data", the sandbox reset) leave a running demo alone |
 | `marsvet-walkthrough`, `marsvet-walkthrough-sim` (inside `demo-walk:`) | the walkthrough of the teachers' evaluation session: its state (session, simulated teams, alert, guide step) and which tab moves the class on (`ar-app/js/demo-walkthrough.js`) |
 | `marsvet-demo-restart` (inside `demo-open:`) | when the open demo was last restarted from the DEMO bar (`ar-app/js/demo-mode.js` restartDemo); every other open-demo tab reloads when it changes |
+| `marsvet-demo-sample-data` (inside `demo-open:`) | the visit's sample teams, students and report are in (`ar-app/js/demo-mode.js` seedSample); later loads add nothing, so what the visitor removed stays removed. Gone with the namespace on "Exit", "Restart the demo" and a new visit (`demo.html`) |
 | `marsvet-session-lock`, `marsvet-late-attempts` | retired keys, actively removed on boot by `ar-app/js/session-lock.js` |
 
 ### sessionStorage (per tab)

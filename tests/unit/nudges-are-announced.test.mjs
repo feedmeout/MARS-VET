@@ -122,10 +122,14 @@ test('case 4: the fallback that settled the intent still announces', () => {
         'the fallback toast still demonstrates the intended pattern');
 });
 
-test('case 5: the visual design is untouched', () => {
-    // The fix adds semantics only; a sighted student must see exactly what
-    // they saw before.
+test('case 5: the notice stands in the page under the header, never over it', () => {
+    // The fix above added semantics only. Since the owner's phone test of
+    // 8 Dec 2026 ("not overlapping layers of sub-windows") the notice is no
+    // longer fixed over the top of the screen (position: fixed, z-index 9998,
+    // over the station's header): it stands under the active screen's header
+    // and pushes the page down.
     const el = renderNudge('encouragement');
-    assert.match(el.style.cssText, /position: fixed/);
-    assert.match(el.style.cssText, /z-index: 9998/);
+    assert.doesNotMatch(el.style.cssText, /position: fixed/);
+    assert.doesNotMatch(el.style.cssText, /z-index/);
+    assert.match(SRC, /banner\.insertAdjacentElement\('afterend', nudge\)/);
 });

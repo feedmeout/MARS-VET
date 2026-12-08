@@ -783,8 +783,10 @@
 /* ---------- running text, fully justified ---------- */
 /* The owner's rule for anything students read, asked for on the station
    page on 8 Dec 2026: the station's line, the clue, the key detail, a job,
-   the brief's lead, a word's meaning and the said line. Headings, names,
-   chips, buttons and one-line notes keep their own alignment. */
+   the brief's lead, a word's meaning and the said line; since the second
+   sweep of that day also who you are on the card, the words' hint and the
+   all-told line. Headings, names, chips, buttons and one-line notes keep
+   their own alignment. */
 .bv3-line-text,
 .bv3-clue-lead,
 .bv3-clue-line,
@@ -797,10 +799,14 @@
 .bv3-said,
 .bv3-merged,
 .bv3-strip-note,
-.bv3-words-none { text-align: justify; }
+.bv3-words-none,
+.bv3-who,
+.bv3-words-hint,
+.bv3-strip-done > span { text-align: justify; }
 /* Greek is broken at syllables where the browser can, as Greek print is,
    so a justified line on a phone has no wide gaps. English is not: its
    words stay whole for the students learning them. */
 :is(.bv3-line-text, .bv3-clue-lead, .bv3-clue-line, .bv3-clue li, .bv3-steps li,
     .bv3-job-text, .bv3-key p, .bv3-brief-lead, .bv3-def-text, .bv3-said,
-    .bv3-merged, .bv3-strip-note, .bv3-words-none):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
+    .bv3-merged, .bv3-strip-note, .bv3-words-none, .bv3-who, .bv3-words-hint,
+    .bv3-strip-done > span):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
