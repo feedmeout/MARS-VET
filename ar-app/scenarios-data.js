@@ -278,6 +278,10 @@ const SCENARIOS_DATA = {
               "en": "The Ministry certifies teams, not individuals — the story only completes when every role has spoken and the others have listened.",
               "el": "Το Υπουργείο πιστοποιεί ομάδες, όχι άτομα — η ιστορία ολοκληρώνεται μόνο όταν κάθε ρόλος έχει μιλήσει και οι υπόλοιποι έχουν ακούσει."
             },
+            "line": {
+              "en": "The Ministry certifies teams, not individuals. Every role speaks, and everyone listens.",
+              "el": "Το Υπουργείο πιστοποιεί ομάδες, όχι άτομα. Κάθε ρόλος μιλά και όλοι ακούν."
+            },
             "avatar": "🤖"
           },
           {
@@ -308,6 +312,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Explains exactly what a complete application needs — one contribution from every role.",
               "el": "Εξηγεί τι ακριβώς χρειάζεται μια πλήρης αίτηση — μία συνεισφορά από κάθε ρόλο."
+            },
+            "line": {
+              "en": "A complete application needs one contribution from every role. No exceptions.",
+              "el": "Μια πλήρης αίτηση χρειάζεται μία συνεισφορά από κάθε ρόλο. Χωρίς εξαιρέσεις."
             },
             "avatar": "manager_female"
           }
@@ -687,20 +695,20 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Open the AR view and find all marked spots\n2. Watch the clock — 20 minutes per station\n3. Read your report piece aloud to the team",
-                  "el": "1. Ανοίξτε την προβολή AR και βρείτε όλα τα σημεία\n2. Προσέχετε το ρολόι — 20 λεπτά ανά σταθμό\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Open the AR view and find all marked spots\n2. Watch the clock — 20 minutes per station",
+                  "el": "1. Ανοίξτε την προβολή AR και βρείτε όλα τα σημεία\n2. Προσέχετε το ρολόι — 20 λεπτά ανά σταθμό"
                 },
                 "narrator": {
-                  "en": "1. Read the station text aloud to the team\n2. Describe what you see in the AR view\n3. Read your report piece aloud to the team",
-                  "el": "1. Διαβάστε το κείμενο του σταθμού δυνατά\n2. Περιγράψτε τι βλέπετε στην προβολή AR\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Read the station text aloud to the team\n2. Describe what you see in the AR view",
+                  "el": "1. Διαβάστε το κείμενο του σταθμού δυνατά\n2. Περιγράψτε τι βλέπετε στην προβολή AR"
                 },
                 "recorder": {
-                  "en": "1. Type the team's answers into the calibration slip\n2. Ask teammates to repeat anything unclear\n3. Read your report piece aloud to the team",
-                  "el": "1. Πληκτρολογήστε τις απαντήσεις της ομάδας στο δελτίο βαθμονόμησης\n2. Ζητήστε να επαναλάβουν ό,τι δεν είναι σαφές\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Type the team's answers into the calibration slip\n2. Ask teammates to repeat anything unclear",
+                  "el": "1. Πληκτρολογήστε τις απαντήσεις της ομάδας στο δελτίο βαθμονόμησης\n2. Ζητήστε να επαναλάβουν ό,τι δεν είναι σαφές"
                 },
                 "critic": {
-                  "en": "1. Check every field before the team moves on\n2. Challenge one answer — ask 'are we sure?'\n3. Read your report piece aloud to the team",
-                  "el": "1. Ελέγξτε κάθε πεδίο πριν προχωρήσει η ομάδα\n2. Αμφισβητήστε μία απάντηση — ρωτήστε «είμαστε σίγουροι;»\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Check every field before the team moves on\n2. Challenge one answer — ask 'are we sure?'",
+                  "el": "1. Ελέγξτε κάθε πεδίο πριν προχωρήσει η ομάδα\n2. Αμφισβητήστε μία απάντηση — ρωτήστε «είμαστε σίγουροι;»"
                 }
               },
               "roleExclusiveInfo": {
@@ -1187,20 +1195,20 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Find all marked spots at the counter\n2. Keep an eye on the session clock\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Βρείτε όλα τα σημεία στο γκισέ\n2. Προσέχετε το ρολόι της συνεδρίας\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Find all marked spots at the counter\n2. Keep an eye on the session clock",
+                  "el": "1. Βρείτε όλα τα σημεία στο γκισέ\n2. Προσέχετε το ρολόι της συνεδρίας"
                 },
                 "narrator": {
-                  "en": "1. Read Stavroula's instructions aloud\n2. Read the finished application aloud before submitting\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Διαβάστε δυνατά τις οδηγίες της Σταυρούλας\n2. Διαβάστε δυνατά την έτοιμη αίτηση πριν την υποβολή\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Read Stavroula's instructions aloud\n2. Read the finished application aloud before submitting",
+                  "el": "1. Διαβάστε δυνατά τις οδηγίες της Σταυρούλας\n2. Διαβάστε δυνατά την έτοιμη αίτηση πριν την υποβολή"
                 },
                 "recorder": {
-                  "en": "1. Type the application — one section at a time\n2. Ask each teammate for their section's information\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Πληκτρολογήστε την αίτηση — μία ενότητα τη φορά\n2. Ζητήστε από κάθε μέλος την πληροφορία της ενότητάς του\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Type the application — one section at a time\n2. Ask each teammate for their section's information",
+                  "el": "1. Πληκτρολογήστε την αίτηση — μία ενότητα τη φορά\n2. Ζητήστε από κάθε μέλος την πληροφορία της ενότητάς του"
                 },
                 "critic": {
-                  "en": "1. Check every section against your checklist\n2. Approve the form ONLY when complete\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Ελέγξτε κάθε ενότητα με τη λίστα σας\n2. Εγκρίνετε την αίτηση ΜΟΝΟ όταν είναι πλήρης\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Check every section against your checklist\n2. Approve the form ONLY when complete",
+                  "el": "1. Ελέγξτε κάθε ενότητα με τη λίστα σας\n2. Εγκρίνετε την αίτηση ΜΟΝΟ όταν είναι πλήρης"
                 }
               },
               "roleExclusiveInfo": {
@@ -1639,6 +1647,10 @@ const SCENARIOS_DATA = {
               "en": "Reveals industry best practices, the importance of documentation for liability protection, and how to explain technical issues to non-technical customers.",
               "el": "Αποκαλύπτει βέλτιστες πρακτικές του κλάδου, τη σημασία της τεκμηρίωσης για την προστασία από νομική ευθύνη και πώς να εξηγείτε τεχνικά ζητήματα σε μη τεχνικούς πελάτες."
             },
+            "line": {
+              "en": "Write down everything you check. Good records protect you and the customer.",
+              "el": "Καταγράψτε ό,τι ελέγχετε. Τα καλά αρχεία προστατεύουν εσάς και τον πελάτη."
+            },
             "avatar": "technician_female_senior"
           },
           {
@@ -1668,6 +1680,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Provides context about recent temperature issues, when problems started, and operational constraints (lunch service 12-3 PM cannot be interrupted).",
               "el": "Παρέχει πληροφορίες για πρόσφατα προβλήματα θερμοκρασίας, πότε ξεκίνησαν και λειτουργικούς περιορισμούς (το μεσημεριανό σερβίρισμα, 12-3 μ.μ., δεν μπορεί να διακοπεί)."
+            },
+            "line": {
+              "en": "The temperature has been rising lately. Lunch service, 12 to 3, cannot stop.",
+              "el": "Η θερμοκρασία ανεβαίνει τελευταία. Το μεσημεριανό σερβίρισμα, 12 με 3, δεν μπορεί να σταματήσει."
             },
             "avatar": "manager_male"
           },
@@ -1699,6 +1715,13 @@ const SCENARIOS_DATA = {
               "en": "Reveals business priorities: wants to avoid busy season breakdowns (summer for tourists), interested in energy savings, needs to justify expenses to her accountant.",
               "el": "Αποκαλύπτει επιχειρηματικές προτεραιότητες: θέλει να αποφύγει βλάβες στην υψηλή σεζόν (το καλοκαίρι, με τους τουρίστες), ενδιαφέρεται για εξοικονόμηση ενέργειας και πρέπει να αιτιολογεί τα έξοδα στον λογιστή της."
             },
+            "line": {
+              "en": "A breakdown in the tourist season hurts us most. Show me what each option costs.",
+              "el": "Μια βλάβη στην τουριστική περίοδο μάς κοστίζει ακριβά. Δείξτε μου τι κοστίζει κάθε επιλογή."
+            },
+            "stations": [
+              "condenser_unit"
+            ],
             "avatar": "owner_female"
           }
         ],
@@ -2090,20 +2113,20 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Guide team through checklist\n2. Monitor time\n3. Talk your role's info through with the team",
-                  "el": "1. Καθοδηγήστε την ομάδα στη λίστα ελέγχου\n2. Παρακολουθήστε τον χρόνο\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Guide team through checklist\n2. Monitor time",
+                  "el": "1. Καθοδηγήστε την ομάδα στη λίστα ελέγχου\n2. Παρακολουθήστε τον χρόνο"
                 },
                 "narrator": {
-                  "en": "1. Read scenario aloud\n2. Describe what you observe\n3. Talk your role's info through with the team",
-                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Περιγράψτε τι παρατηρείτε\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Read scenario aloud\n2. Describe what you observe",
+                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Περιγράψτε τι παρατηρείτε"
                 },
                 "recorder": {
                   "en": "1. Fill in the template\n2. Ask team to clarify values\n3. Double-check before submitting",
                   "el": "1. Συμπληρώστε το πρότυπο\n2. Ζητήστε από την ομάδα διευκρινίσεις για τις τιμές\n3. Ελέγξτε ξανά πριν από την υποβολή"
                 },
                 "critic": {
-                  "en": "1. Check all fields are complete\n2. Verify logic and accuracy\n3. Talk your role's info through with the team",
-                  "el": "1. Ελέγξτε ότι όλα τα πεδία είναι συμπληρωμένα\n2. Επαληθεύστε τη λογική και την ακρίβεια\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Check all fields are complete\n2. Verify logic and accuracy",
+                  "el": "1. Ελέγξτε ότι όλα τα πεδία είναι συμπληρωμένα\n2. Επαληθεύστε τη λογική και την ακρίβεια"
                 }
               },
               "roleExclusiveInfo": {
@@ -3074,6 +3097,10 @@ const SCENARIOS_DATA = {
               "en": "Reveals that the dry evaporator coils indicate no refrigerant was flowing, and explains how thermal mass causes a delay between compressor failure and temperature alarm.",
               "el": "Αποκαλύπτει ότι τα ξηρά πηνία εξατμιστή υποδεικνύουν ότι δεν έρεε ψυκτικό, και εξηγεί πώς η θερμική μάζα προκαλεί καθυστέρηση μεταξύ της αστοχίας συμπιεστή και του συναγερμού θερμοκρασίας."
             },
+            "line": {
+              "en": "Dry evaporator coils mean no refrigerant was flowing. Read what the equipment tells you.",
+              "el": "Ξηρά πηνία εξατμιστή σημαίνουν ότι δεν έρεε ψυκτικό. Διαβάστε τι σας λέει ο εξοπλισμός."
+            },
             "avatar": "technician_male_senior"
           },
           {
@@ -3103,6 +3130,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Confirms the store closed at 10 PM with normal operations, and reveals that the maintenance service contract lapsed 6 months ago due to budget cuts.",
               "el": "Επιβεβαιώνει ότι το κατάστημα έκλεισε στις 10 μ.μ. ενώ όλα λειτουργούσαν κανονικά, και αποκαλύπτει ότι το συμβόλαιο υπηρεσιών συντήρησης έληξε πριν 6 μήνες λόγω περικοπών προϋπολογισμού."
+            },
+            "line": {
+              "en": "We closed normally at 10 PM. Our maintenance contract ended six months ago.",
+              "el": "Κλείσαμε κανονικά στις 10 μ.μ. Το συμβόλαιο συντήρησης έληξε πριν από έξι μήνες."
             },
             "avatar": "manager_female"
           },
@@ -3134,6 +3165,10 @@ const SCENARIOS_DATA = {
               "en": "Explains that the insurance policy covers equipment failure but has a negligence clause; partial claims may be approved if maintenance neglect was only a contributing factor, not the sole cause.",
               "el": "Εξηγεί ότι το ασφαλιστήριο καλύπτει αστοχία εξοπλισμού αλλά έχει ρήτρα αμέλειας· μπορεί να εγκριθεί μερική αποζημίωση αν η αμέλεια συντήρησης ήταν μόνο συμβάλλων παράγοντας, όχι η μοναδική αιτία."
             },
+            "line": {
+              "en": "The policy covers equipment failure, not negligence. Was maintenance part of the cause?",
+              "el": "Το ασφαλιστήριο καλύπτει την αστοχία εξοπλισμού, όχι την αμέλεια. Έπαιξε ρόλο η συντήρηση;"
+            },
             "avatar": "professional_male"
           },
           {
@@ -3163,6 +3198,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Provides the exact alarm time (2:47 AM), confirms he tried calling the emergency number three times with no answer, and mentions he noticed the compressor room was unusually quiet when he did his 1 AM rounds.",
               "el": "Παρέχει την ακριβή ώρα συναγερμού (2:47 π.μ.), επιβεβαιώνει ότι προσπάθησε να καλέσει τον αριθμό έκτακτης ανάγκης τρεις φορές χωρίς απάντηση, και αναφέρει πως πρόσεξε ότι το μηχανοστάσιο ήταν ασυνήθιστα ήσυχο όταν έκανε τον γύρο ελέγχου στη 1 π.μ."
+            },
+            "line": {
+              "en": "The alarm went off at 2:47 AM. I called the emergency number three times.",
+              "el": "Ο συναγερμός χτύπησε στις 2:47 π.μ. Κάλεσα τρεις φορές τον αριθμό έκτακτης ανάγκης."
             },
             "avatar": "worker_male"
           }
@@ -4470,6 +4509,10 @@ const SCENARIOS_DATA = {
               "en": "Reveals that the salesperson oversold the unit's capabilities and that he identified technical limitations during installation that were not documented.",
               "el": "Αποκαλύπτει ότι ο πωλητής υπερπώλησε τις δυνατότητες της μονάδας και ότι εντόπισε τεχνικούς περιορισμούς κατά την εγκατάσταση που δεν τεκμηριώθηκαν."
             },
+            "line": {
+              "en": "I installed it correctly. The salesperson promised more than this unit can do.",
+              "el": "Την εγκατέστησα σωστά. Ο πωλητής υποσχέθηκε περισσότερα απ' όσα μπορεί να κάνει αυτή η μονάδα."
+            },
             "avatar": "technician_male"
           },
           {
@@ -4499,6 +4542,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Reveals that the salesperson promised the unit would be 'perfect' without proper assessment, and that she received no written information about system limitations.",
               "el": "Αποκαλύπτει ότι ο πωλητής υποσχέθηκε ότι η μονάδα θα ήταν 'τέλεια' χωρίς σωστή αξιολόγηση, και ότι δεν έλαβε γραπτές πληροφορίες για τους περιορισμούς του συστήματος."
+            },
+            "line": {
+              "en": "The salesperson said it would be perfect. Nobody gave me anything in writing.",
+              "el": "Ο πωλητής είπε ότι θα ήταν τέλεια. Κανείς δεν μου έδωσε τίποτα γραπτώς."
             },
             "avatar": "customer_female"
           },
@@ -4530,6 +4577,10 @@ const SCENARIOS_DATA = {
               "en": "Reveals company policy gaps between sales promises and technical reality, and proposes multiple resolution options that balance all parties' interests.",
               "el": "Αποκαλύπτει κενά πολιτικής της εταιρείας μεταξύ υποσχέσεων πωλήσεων και τεχνικής πραγματικότητας, και προτείνει πολλαπλές επιλογές επίλυσης που εξισορροπούν τα συμφέροντα όλων."
             },
+            "line": {
+              "en": "Sales promised one thing, and the unit does another. I want a fair solution.",
+              "el": "Οι πωλήσεις υποσχέθηκαν ένα πράγμα και η μονάδα κάνει άλλο. Θέλω μια δίκαιη λύση."
+            },
             "avatar": "manager_male"
           },
           {
@@ -4559,6 +4610,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Provides diplomatic language templates and mediation techniques that help transform confrontational exchanges into collaborative problem-solving.",
               "el": "Παρέχει πρότυπα διπλωματικής γλώσσας και τεχνικές διαμεσολάβησης που βοηθούν στη μετατροπή αντιπαραθέσεων σε συνεργατική επίλυση προβλημάτων."
+            },
+            "line": {
+              "en": "Say what you noticed, not who is to blame. Then ask what they need.",
+              "el": "Πείτε τι παρατηρήσατε, όχι ποιος φταίει. Μετά ρωτήστε τι χρειάζονται."
             },
             "avatar": "professional_female"
           }
@@ -5912,6 +5967,10 @@ const SCENARIOS_DATA = {
               "en": "Reveals the overall project status (60% complete), the breaker delivery time (8 PM), and the tight bend warning for ODU-3 line 3",
               "el": "Αποκαλύπτει τη συνολική κατάσταση του έργου (60% ολοκληρωμένο), τον χρόνο παράδοσης του διακόπτη (8 μμ) και την προειδοποίηση για τη στενή καμπύλη στη γραμμή 3 της ODU-3"
             },
+            "line": {
+              "en": "60% done, breaker at 8 PM. Mind the tight bend on ODU-3, line 3.",
+              "el": "Έγινε το 60%, ο διακόπτης έρχεται στις 20:00. Προσοχή στη στενή καμπύλη, ODU-3 γραμμή 3."
+            },
             "avatar": "technician_male_senior"
           },
           {
@@ -5941,6 +6000,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Reveals the Room 105 condensate drain problem and temporary fix, the missing fittings for Room 207, and exact tool locations",
               "el": "Αποκαλύπτει το πρόβλημα αποστράγγισης συμπυκνώματος στο Δωμάτιο 105 και την προσωρινή επιδιόρθωση, τα ελλείποντα εξαρτήματα για το Δωμάτιο 207 και τις ακριβείς θέσεις εργαλείων"
+            },
+            "line": {
+              "en": "Room 105's drain has a temporary fix. Room 207 still needs its fittings.",
+              "el": "Η αποστράγγιση στο Δωμάτιο 105 έχει προσωρινή επιδιόρθωση. Το 207 θέλει ακόμη εξαρτήματα."
             },
             "avatar": "technician_female"
           },
@@ -5972,6 +6035,10 @@ const SCENARIOS_DATA = {
               "en": "Identifies gaps in the handover documentation and asks critical clarifying questions about safety procedures",
               "el": "Εντοπίζει κενά στην τεκμηρίωση παράδοσης και κάνει κρίσιμες διευκρινιστικές ερωτήσεις για τις διαδικασίες ασφαλείας"
             },
+            "line": {
+              "en": "Before I take over, tell me what is unsafe and what is unfinished.",
+              "el": "Πριν αναλάβω, πείτε μου τι δεν είναι ασφαλές και τι δεν έχει τελειώσει."
+            },
             "avatar": "technician_male"
           },
           {
@@ -6001,6 +6068,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Asks practical questions about where tools are stored, which rooms are accessible, and what specific parts are needed",
               "el": "Κάνει πρακτικές ερωτήσεις για το πού αποθηκεύονται τα εργαλεία, ποια δωμάτια είναι προσβάσιμα και ποια συγκεκριμένα εξαρτήματα χρειάζονται"
+            },
+            "line": {
+              "en": "Where are the tools, which rooms can I enter, and which parts do I need?",
+              "el": "Πού είναι τα εργαλεία, σε ποια δωμάτια μπορώ να μπω και ποια εξαρτήματα χρειάζομαι;"
             },
             "avatar": "technician_female_junior"
           }
@@ -7241,6 +7312,10 @@ const SCENARIOS_DATA = {
               "en": "Reveals the technical diagnosis and explains the trade-offs between repair options, including the risks of using non-standard parts.",
               "el": "Αποκαλύπτει την τεχνική διάγνωση και εξηγεί τα υπέρ και τα κατά κάθε επιλογής επισκευής, συμπεριλαμβανομένων των κινδύνων χρήσης μη τυποποιημένων ανταλλακτικών."
             },
+            "line": {
+              "en": "I can repair it tonight with a non-standard part, but that has risks.",
+              "el": "Μπορώ να το επισκευάσω απόψε με μη τυποποιημένο ανταλλακτικό, αλλά αυτό έχει κινδύνους."
+            },
             "avatar": "technician-senior-male"
           },
           {
@@ -7270,6 +7345,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Provides context on the financial stakes (3,000 EUR inventory, full reservations) and reveals that the inspector often visits on Saturday nights.",
               "el": "Παρέχει πλαίσιο για τα οικονομικά διακυβεύματα (απόθεμα 3.000 EUR, πλήρεις κρατήσεις) και αποκαλύπτει ότι η επιθεωρήτρια συχνά επισκέπτεται τα Σάββατα βράδυ."
+            },
+            "line": {
+              "en": "Saturday is full, €3,000 of seafood is inside, and the inspector often visits.",
+              "el": "Το Σάββατο είμαστε γεμάτοι, μέσα έχει θαλασσινά 3.000 € και η επιθεωρήτρια έρχεται συχνά."
             },
             "avatar": "customer-female-owner"
           },
@@ -7301,6 +7380,10 @@ const SCENARIOS_DATA = {
               "en": "Confirms parts availability (or lack thereof) and reveals that the correct valve can only arrive Monday morning. Can suggest other technicians who might have spare parts.",
               "el": "Επιβεβαιώνει τη διαθεσιμότητα ανταλλακτικών (ή την έλλειψή της) και αποκαλύπτει ότι η σωστή βαλβίδα μπορεί να φτάσει μόνο Δευτέρα πρωί. Μπορεί να προτείνει άλλους τεχνικούς που μπορεί να έχουν ανταλλακτικά."
             },
+            "line": {
+              "en": "The correct valve can only arrive on Monday morning. I can ask other technicians.",
+              "el": "Η σωστή βαλβίδα μπορεί να έρθει μόνο Δευτέρα πρωί. Μπορώ να ρωτήσω άλλους τεχνικούς."
+            },
             "avatar": "dispatcher-male"
           },
           {
@@ -7330,6 +7413,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Explains the temperature thresholds (product above 5C for more than 2 hours must be discarded) and reveals that documentation of the repair timeline could help justify temporary exceptions.",
               "el": "Εξηγεί τα όρια θερμοκρασίας (προϊόν πάνω από 5C για περισσότερο από 2 ώρες πρέπει να απορριφθεί) και αποκαλύπτει ότι η τεκμηρίωση του χρονολογίου της επισκευής θα μπορούσε να βοηθήσει στην αιτιολόγηση προσωρινών εξαιρέσεων."
+            },
+            "line": {
+              "en": "Food above 5°C for over two hours must go. Record your repair times.",
+              "el": "Τρόφιμα πάνω από 5°C για πάνω από δύο ώρες απορρίπτονται. Καταγράψτε τους χρόνους της επισκευής."
             },
             "avatar": "inspector-female"
           }
@@ -8554,6 +8641,10 @@ const SCENARIOS_DATA = {
               "en": "CFD modeling shows that obstructions above 2.6m height have minimal impact on cold aisle airflow, potentially offering a compromise solution.",
               "el": "Η μοντελοποίηση CFD δείχνει ότι τα εμπόδια πάνω από 2,6m ύψος έχουν ελάχιστη επίδραση στη ροή αέρα του ψυχρού διαδρόμου, προσφέροντας δυνητικά μια λύση συμβιβασμού."
             },
+            "line": {
+              "en": "Our CFD model shows obstructions above 2.6 m barely affect cold-aisle airflow.",
+              "el": "Στο μοντέλο CFD, εμπόδια πάνω από 2,6m ελάχιστα επηρεάζουν τη ροή αέρα στον ψυχρό διάδρομο."
+            },
             "avatar": "engineer-hvac-male"
           },
           {
@@ -8583,6 +8674,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "A secondary cable tray route exists through the ceiling plenum that adds only 12m instead of 45m, but requires coordination with fire suppression systems.",
               "el": "Υπάρχει μια δευτερεύουσα διαδρομή καλωδιοσκάλας μέσα από το κενό της ψευδοροφής που προσθέτει μόνο 12m αντί για 45m, αλλά απαιτεί συντονισμό με τα συστήματα πυρόσβεσης."
+            },
+            "line": {
+              "en": "A ceiling route adds 12 m of cable, not 45 m, but needs fire-system coordination.",
+              "el": "Από την ψευδοροφή προστίθενται 12m καλωδίου, όχι 45m, αλλά χρειάζεται συντονισμός με την πυρόσβεση."
             },
             "avatar": "engineer-electrical-female"
           },
@@ -8614,6 +8709,10 @@ const SCENARIOS_DATA = {
               "en": "Management has a contingency fund of 25,000 EUR available for critical integration issues, but it requires joint team justification to access.",
               "el": "Η διοίκηση διαθέτει αποθεματικό ταμείο 25.000 EUR για κρίσιμα ζητήματα ενοποίησης των συστημάτων, αλλά απαιτεί κοινή αιτιολόγηση των ομάδων για πρόσβαση."
             },
+            "line": {
+              "en": "There is a €25,000 contingency fund, but only for a joint, justified request.",
+              "el": "Υπάρχει αποθεματικό 25.000 €, αλλά μόνο για κοινό και τεκμηριωμένο αίτημα των ομάδων."
+            },
             "avatar": "manager-construction-male"
           },
           {
@@ -8644,6 +8743,13 @@ const SCENARIOS_DATA = {
               "en": "She has authority to approve expedited procurement if teams present a unified solution, potentially reducing lead times on modified components by 50%.",
               "el": "Έχει εξουσία να εγκρίνει επιταχυμένη προμήθεια αν οι ομάδες παρουσιάσουν ενοποιημένη λύση, μειώνοντας δυνητικά τους χρόνους παράδοσης τροποποιημένων εξαρτημάτων κατά 50%."
             },
+            "line": {
+              "en": "Bring me one unified solution, and I may halve the delivery time for parts.",
+              "el": "Φέρτε μου μία κοινή λύση και ίσως μειώσω στο μισό τον χρόνο παράδοσης των εξαρτημάτων."
+            },
+            "stations": [
+              "electrical-room"
+            ],
             "avatar": "director-technical-female"
           }
         ],
@@ -9905,6 +10011,10 @@ const SCENARIOS_DATA = {
               "en": "Explains test pressures, hold times and vacuum limits, and why a failed test is repaired and repeated, never topped up.",
               "el": "Εξηγεί πιέσεις δοκιμής, χρόνους διατήρησης και όρια κενού, και γιατί μια αποτυχημένη δοκιμή επισκευάζεται και επαναλαμβάνεται, ποτέ δεν συμπληρώνεται με άζωτο."
             },
+            "line": {
+              "en": "A failed pressure test is repaired and repeated, never topped up.",
+              "el": "Μια αποτυχημένη δοκιμή πίεσης επισκευάζεται και επαναλαμβάνεται, ποτέ δεν συμπληρώνεται."
+            },
             "avatar": "engineer-hvac-male"
           },
           {
@@ -9935,6 +10045,10 @@ const SCENARIOS_DATA = {
               "en": "Knows which joints were brazed with nitrogen flowing, where the pipe clips should be, and when the unit was moved on its plinth.",
               "el": "Ξέρει ποιες συγκολλήσεις έγιναν με ροή αζώτου, πού πρέπει να μπουν τα στηρίγματα και πότε μετακινήθηκε η μονάδα πάνω στη βάση της."
             },
+            "line": {
+              "en": "I know which joints were brazed with nitrogen, and when the unit was moved.",
+              "el": "Ξέρω ποιες συγκολλήσεις έγιναν με ροή αζώτου και πότε μετακινήθηκε η μονάδα."
+            },
             "avatar": "technician_female"
           },
           {
@@ -9964,6 +10078,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Gives the deadlines: delivery on Thursday at 06:00, audit on Friday at 10:00.",
               "el": "Δίνει τις προθεσμίες: παράδοση την Πέμπτη στις 06:00, έλεγχος την Παρασκευή στις 10:00."
+            },
+            "line": {
+              "en": "The first delivery is Thursday at 06:00. The audit is Friday at 10:00.",
+              "el": "Η πρώτη παράδοση είναι την Πέμπτη στις 06:00. Ο έλεγχος είναι την Παρασκευή στις 10:00."
             },
             "avatar": "manager_male"
           }
@@ -10413,20 +10531,20 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Lead the inspection along the run, from the test gauge to wall sleeve W2\n2. Keep the team to 15 minutes\n3. Talk your role's info through with the team",
-                  "el": "1. Καθοδηγήστε την επιθεώρηση κατά μήκος του δικτύου, από το μανόμετρο της δοκιμής ως το χιτώνιο W2\n2. Φροντίστε η ομάδα να μην ξεπεράσει τα 15 λεπτά\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Lead the inspection along the run, from the test gauge to wall sleeve W2\n2. Keep the team to 15 minutes",
+                  "el": "1. Καθοδηγήστε την επιθεώρηση κατά μήκος του δικτύου, από το μανόμετρο της δοκιμής ως το χιτώνιο W2\n2. Φροντίστε η ομάδα να μην ξεπεράσει τα 15 λεπτά"
                 },
                 "narrator": {
-                  "en": "1. Read the scenario aloud\n2. Describe what each joint and support looks like\n3. Talk your role's info through with the team",
-                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Περιγράψτε πώς φαίνεται κάθε συγκόλληση και κάθε στήριγμα\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Read the scenario aloud\n2. Describe what each joint and support looks like",
+                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Περιγράψτε πώς φαίνεται κάθε συγκόλληση και κάθε στήριγμα"
                 },
                 "recorder": {
                   "en": "1. Fill in the test record\n2. Ask the team for every reading with its time and unit\n3. Double-check before submitting",
                   "el": "1. Συμπληρώστε το δελτίο δοκιμής\n2. Ζητήστε από την ομάδα κάθε ένδειξη με την ώρα και τη μονάδα της\n3. Ελέγξτε ξανά πριν την υποβολή"
                 },
                 "critic": {
-                  "en": "1. Check every field of the record is complete\n2. Check the result matches the readings\n3. Talk your role's info through with the team",
-                  "el": "1. Ελέγξτε ότι κάθε πεδίο του δελτίου είναι συμπληρωμένο\n2. Ελέγξτε ότι το αποτέλεσμα συμφωνεί με τις ενδείξεις\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Check every field of the record is complete\n2. Check the result matches the readings",
+                  "el": "1. Ελέγξτε ότι κάθε πεδίο του δελτίου είναι συμπληρωμένο\n2. Ελέγξτε ότι το αποτέλεσμα συμφωνεί με τις ενδείξεις"
                 }
               },
               "roleExclusiveInfo": {
@@ -11127,20 +11245,20 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Lead the checks in order: vacuum, valves, cylinder, mounting, sheet\n2. Keep the team to 15 minutes\n3. Talk your role's info through with the team",
-                  "el": "1. Καθοδηγήστε τους ελέγχους με τη σειρά: κενό, βάνες, φιάλη, στήριξη, φύλλο\n2. Φροντίστε η ομάδα να μην ξεπεράσει τα 15 λεπτά\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Lead the checks in order: vacuum, valves, cylinder, mounting, sheet\n2. Keep the team to 15 minutes",
+                  "el": "1. Καθοδηγήστε τους ελέγχους με τη σειρά: κενό, βάνες, φιάλη, στήριξη, φύλλο\n2. Φροντίστε η ομάδα να μην ξεπεράσει τα 15 λεπτά"
                 },
                 "narrator": {
-                  "en": "1. Read the scenario aloud\n2. Explain each finding in words the client understands\n3. Talk your role's info through with the team",
-                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Εξηγήστε κάθε εύρημα με λόγια που καταλαβαίνει ο πελάτης\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Read the scenario aloud\n2. Explain each finding in words the client understands",
+                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Εξηγήστε κάθε εύρημα με λόγια που καταλαβαίνει ο πελάτης"
                 },
                 "recorder": {
                   "en": "1. Write the message to the client\n2. Check every number with the team: microns, kg, times\n3. Read the message back before submitting",
                   "el": "1. Γράψτε το μήνυμα προς τον πελάτη\n2. Ελέγξτε κάθε αριθμό με την ομάδα: microns, kg, ώρες\n3. Διαβάστε ξανά το μήνυμα πριν την υποβολή"
                 },
                 "critic": {
-                  "en": "1. Check the plan is realistic for the Thursday delivery\n2. Check the tone is clear and polite\n3. Talk your role's info through with the team",
-                  "el": "1. Ελέγξτε ότι το σχέδιο είναι ρεαλιστικό για την παράδοση της Πέμπτης\n2. Ελέγξτε ότι ο τόνος είναι σαφής και ευγενικός\n3. Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα"
+                  "en": "1. Check the plan is realistic for the Thursday delivery\n2. Check the tone is clear and polite",
+                  "el": "1. Ελέγξτε ότι το σχέδιο είναι ρεαλιστικό για την παράδοση της Πέμπτης\n2. Ελέγξτε ότι ο τόνος είναι σαφής και ευγενικός"
                 }
               },
               "roleExclusiveInfo": {
@@ -11769,6 +11887,10 @@ const SCENARIOS_DATA = {
               "en": "The Ministry certifies teams, not individuals — the story only completes when every role has spoken and the others have listened.",
               "el": "Το Υπουργείο πιστοποιεί ομάδες, όχι άτομα — η ιστορία ολοκληρώνεται μόνο όταν κάθε ρόλος έχει μιλήσει και οι υπόλοιποι έχουν ακούσει."
             },
+            "line": {
+              "en": "The Ministry certifies teams, not individuals. Every role speaks, and everyone listens.",
+              "el": "Το Υπουργείο πιστοποιεί ομάδες, όχι άτομα. Κάθε ρόλος μιλά και όλοι ακούν."
+            },
             "avatar": "🤖"
           },
           {
@@ -11799,6 +11921,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Explains exactly what a complete application needs — one contribution from every role.",
               "el": "Εξηγεί τι ακριβώς χρειάζεται μια πλήρης αίτηση — μία συνεισφορά από κάθε ρόλο."
+            },
+            "line": {
+              "en": "A complete application needs one contribution from every role. No exceptions.",
+              "el": "Μια πλήρης αίτηση χρειάζεται μία συνεισφορά από κάθε ρόλο. Χωρίς εξαιρέσεις."
             },
             "avatar": "manager_female"
           }
@@ -12178,20 +12304,20 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Open the AR view and find all marked spots\n2. Watch the clock — 20 minutes per station\n3. Read your report piece aloud to the team",
-                  "el": "1. Ανοίξτε την προβολή AR και βρείτε όλα τα σημεία\n2. Προσέχετε το ρολόι — 20 λεπτά ανά σταθμό\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Open the AR view and find all marked spots\n2. Watch the clock — 20 minutes per station",
+                  "el": "1. Ανοίξτε την προβολή AR και βρείτε όλα τα σημεία\n2. Προσέχετε το ρολόι — 20 λεπτά ανά σταθμό"
                 },
                 "narrator": {
-                  "en": "1. Read the station text aloud to the team\n2. Describe what you see in the AR view\n3. Read your report piece aloud to the team",
-                  "el": "1. Διαβάστε το κείμενο του σταθμού δυνατά\n2. Περιγράψτε τι βλέπετε στην προβολή AR\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Read the station text aloud to the team\n2. Describe what you see in the AR view",
+                  "el": "1. Διαβάστε το κείμενο του σταθμού δυνατά\n2. Περιγράψτε τι βλέπετε στην προβολή AR"
                 },
                 "recorder": {
-                  "en": "1. Type the team's answers into the calibration slip\n2. Ask teammates to repeat anything unclear\n3. Read your report piece aloud to the team",
-                  "el": "1. Πληκτρολογήστε τις απαντήσεις της ομάδας στο δελτίο βαθμονόμησης\n2. Ζητήστε να επαναλάβουν ό,τι δεν είναι σαφές\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Type the team's answers into the calibration slip\n2. Ask teammates to repeat anything unclear",
+                  "el": "1. Πληκτρολογήστε τις απαντήσεις της ομάδας στο δελτίο βαθμονόμησης\n2. Ζητήστε να επαναλάβουν ό,τι δεν είναι σαφές"
                 },
                 "critic": {
-                  "en": "1. Check every field before the team moves on\n2. Challenge one answer — ask 'are we sure?'\n3. Read your report piece aloud to the team",
-                  "el": "1. Ελέγξτε κάθε πεδίο πριν προχωρήσει η ομάδα\n2. Αμφισβητήστε μία απάντηση — ρωτήστε «είμαστε σίγουροι;»\n3. Διαβάστε δυνατά το κομμάτι της αναφοράς σας στην ομάδα"
+                  "en": "1. Check every field before the team moves on\n2. Challenge one answer — ask 'are we sure?'",
+                  "el": "1. Ελέγξτε κάθε πεδίο πριν προχωρήσει η ομάδα\n2. Αμφισβητήστε μία απάντηση — ρωτήστε «είμαστε σίγουροι;»"
                 }
               },
               "roleExclusiveInfo": {
@@ -12678,20 +12804,20 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Find all marked spots at the counter\n2. Keep an eye on the session clock\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Βρείτε όλα τα σημεία στο γκισέ\n2. Προσέχετε το ρολόι της συνεδρίας\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Find all marked spots at the counter\n2. Keep an eye on the session clock",
+                  "el": "1. Βρείτε όλα τα σημεία στο γκισέ\n2. Προσέχετε το ρολόι της συνεδρίας"
                 },
                 "narrator": {
-                  "en": "1. Read Stavroula's instructions aloud\n2. Read the finished application aloud before submitting\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Διαβάστε δυνατά τις οδηγίες της Σταυρούλας\n2. Διαβάστε δυνατά την έτοιμη αίτηση πριν την υποβολή\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Read Stavroula's instructions aloud\n2. Read the finished application aloud before submitting",
+                  "el": "1. Διαβάστε δυνατά τις οδηγίες της Σταυρούλας\n2. Διαβάστε δυνατά την έτοιμη αίτηση πριν την υποβολή"
                 },
                 "recorder": {
-                  "en": "1. Type the application — one section at a time\n2. Ask each teammate for their section's information\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Πληκτρολογήστε την αίτηση — μία ενότητα τη φορά\n2. Ζητήστε από κάθε μέλος την πληροφορία της ενότητάς του\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Type the application — one section at a time\n2. Ask each teammate for their section's information",
+                  "el": "1. Πληκτρολογήστε την αίτηση — μία ενότητα τη φορά\n2. Ζητήστε από κάθε μέλος την πληροφορία της ενότητάς του"
                 },
                 "critic": {
-                  "en": "1. Check every section against your checklist\n2. Approve the form ONLY when complete\n3. Say your role's info out loud — the form needs it",
-                  "el": "1. Ελέγξτε κάθε ενότητα με τη λίστα σας\n2. Εγκρίνετε την αίτηση ΜΟΝΟ όταν είναι πλήρης\n3. Πείτε δυνατά την πληροφορία του ρόλου σας — τη χρειάζεται η αίτηση"
+                  "en": "1. Check every section against your checklist\n2. Approve the form ONLY when complete",
+                  "el": "1. Ελέγξτε κάθε ενότητα με τη λίστα σας\n2. Εγκρίνετε την αίτηση ΜΟΝΟ όταν είναι πλήρης"
                 }
               },
               "roleExclusiveInfo": {
@@ -13130,6 +13256,10 @@ const SCENARIOS_DATA = {
               "en": "Reveals industry best practices, hotel policies, and strategic thinking behind hospitality decisions.",
               "el": "Αποκαλύπτει βέλτιστες πρακτικές του κλάδου, πολιτικές του ξενοδοχείου και τη στρατηγική σκέψη στην οποία βασίζονται οι αποφάσεις στη φιλοξενία."
             },
+            "line": {
+              "en": "I expect every request honoured and every problem solved before the guest notices.",
+              "el": "Περιμένω να τηρείται κάθε αίτημα και να λύνεται κάθε πρόβλημα πριν το καταλάβει ο πελάτης."
+            },
             "avatar": "hotel_manager_female"
           },
           {
@@ -13160,6 +13290,10 @@ const SCENARIOS_DATA = {
               "en": "Provides context about hotel operations, guest relations protocols, and practical workarounds.",
               "el": "Δίνει πληροφορίες για τη λειτουργία του ξενοδοχείου, τα πρωτόκολλα σχέσεων με τους πελάτες και πρακτικές λύσεις."
             },
+            "line": {
+              "en": "I run reception. Tell me early about any problem with the VIP's arrival.",
+              "el": "Έχω την ευθύνη της υποδοχής. Πείτε μου νωρίς κάθε πρόβλημα με την άφιξη του VIP."
+            },
             "avatar": "front_desk_male"
           },
           {
@@ -13189,6 +13323,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Reveals guest expectations, service quality benchmarks, and the impact of hotel decisions on guest satisfaction.",
               "el": "Αποκαλύπτει τις προσδοκίες των πελατών, τους δείκτες ποιότητας εξυπηρέτησης και την επίδραση των αποφάσεων του ξενοδοχείου στην ικανοποίηση των πελατών."
+            },
+            "line": {
+              "en": "I travel a lot. I notice every detail, and I remember every promise.",
+              "el": "Ταξιδεύω πολύ. Προσέχω κάθε λεπτομέρεια και θυμάμαι κάθε υπόσχεση."
             },
             "avatar": "guest_male_vip"
           }
@@ -13568,24 +13706,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"daily arrivals log\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You are the first point of contact at the front desk. A VIP guest, Mr. David Harrington, arrives at 23:15 for a late check-in. His booking confirmation (Reference: HRG-20247891) shows a 5-night stay in a Superior Sea-View Room. He has three special requests on file: guaranteed late check-in after 23:00, a room on an upper floor with an unobstructed sea view, and a note about dietary requirements. The guest looks tired from travelling and expects a smooth, fast process.",
@@ -14006,24 +14126,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"dining reservation\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You identify the problem that disrupts the check-in procedure. When the team attempts to assign Room 507 to Mr. Harrington, the Property Management System generates a maintenance alert. The alert states: \"Room 507 — bathroom water leak reported at 21:30. Maintenance team dispatched. Status: In Progress.\" This means the room cannot be occupied tonight. You must inform the team about the problem and start the resolution process by checking what alternative options exist without downgrading the guest's experience.\n\nNAVIGATOR ONLY: You begin the guest orientation process. Now that Mr. Harrington is checked into Suite 502, you walk him through the hotel information folder in the room. The folder includes a resort map, restaurant menus, spa brochure, and an activities schedule. The hotel offers three restaurants (a buffet restaurant for breakfast, a Mediterranean à la carte restaurant, and a rooftop cocktail bar with light bites), a full-service spa, two swimming pools, and a private beach. You must present these services in a logical order and highlight what is included in the room rate versus what costs extra.",
@@ -14467,6 +14569,10 @@ const SCENARIOS_DATA = {
               "en": "Reveals that she was off-site at a regional tourism board meeting on Day 1 and did not see the events coordinator's urgent email until 14:00, by which time the CEO's keynote had already been delivered without visuals and the client had made a formal verbal complaint.",
               "el": "Αποκαλύπτει ότι ήταν εκτός ξενοδοχείου σε συνάντηση του περιφερειακού τουριστικού συμβουλίου την Ημέρα 1 και δεν είδε το επείγον email της συντονίστριας εκδηλώσεων μέχρι τις 14:00, όταν η κεντρική ομιλία του CEO είχε ήδη γίνει χωρίς οπτικό υλικό και ο πελάτης είχε ήδη υποβάλει επίσημο προφορικό παράπονο."
             },
+            "line": {
+              "en": "I was off-site on Day 1. I saw Elena's urgent email only at 14:00.",
+              "el": "Την Ημέρα 1 ήμουν εκτός ξενοδοχείου. Είδα το επείγον email της Έλενας μόλις στις 14:00."
+            },
             "avatar": "hotel_manager_female"
           },
           {
@@ -14497,6 +14603,13 @@ const SCENARIOS_DATA = {
               "en": "Confirms that the contract specified a dedicated AV technician for all three days, a premium package at €18,500, and two breakout rooms. Reveals the total cost of the failed conference including lost productivity and rebooking costs.",
               "el": "Επιβεβαιώνει ότι η σύμβαση προέβλεπε αποκλειστικό τεχνικό AV για τις τρεις ημέρες, premium πακέτο €18.500, και δύο breakout rooms. Αποκαλύπτει το συνολικό κόστος του αποτυχημένου συνεδρίου, μαζί με τη χαμένη παραγωγικότητα και το κόστος των νέων κρατήσεων."
             },
+            "line": {
+              "en": "We paid €18,500 for a dedicated AV technician on all three days.",
+              "el": "Πληρώσαμε €18.500 για αποκλειστικό τεχνικό AV και τις τρεις ημέρες."
+            },
+            "stations": [
+              "tourism_02_loc1"
+            ],
             "avatar": "professional_female"
           },
           {
@@ -14527,6 +14640,13 @@ const SCENARIOS_DATA = {
               "en": "Explains that the insurance policy covers service failures but has a negligence clause; reveals that the events department staffing budget was cut by 30% and that he dismissed Elena's written warning about under-resourcing.",
               "el": "Εξηγεί ότι η ασφάλιση καλύπτει αποτυχίες υπηρεσιών αλλά έχει ρήτρα αμέλειας· αποκαλύπτει ότι ο προϋπολογισμός στελέχωσης του τμήματος εκδηλώσεων μειώθηκε κατά 30% και ότι απέρριψε τη γραπτή προειδοποίηση της Έλενας για την έλλειψη πόρων."
             },
+            "line": {
+              "en": "I cut the events staffing budget by 30%, and I dismissed Elena's warning.",
+              "el": "Μείωσα κατά 30% τον προϋπολογισμό στελέχωσης των εκδηλώσεων και απέρριψα την προειδοποίηση της Έλενας."
+            },
+            "stations": [
+              "tourism_02_loc2"
+            ],
             "avatar": "professional_male"
           },
           {
@@ -14557,6 +14677,13 @@ const SCENARIOS_DATA = {
               "en": "Provides the exact timeline from Day 1: she noticed the banquet team had not started preparations at 07:00, called the kitchen at 07:15 with no answer, sent an urgent email to the GM at 09:20 after the projector failure, and borrowed a projector from the business centre as an emergency measure.",
               "el": "Παρέχει το ακριβές χρονοδιάγραμμα της Ημέρας 1: παρατήρησε ότι το τμήμα banquet δεν είχε ξεκινήσει τις προετοιμασίες στις 07:00, κάλεσε την κουζίνα στις 07:15 χωρίς απάντηση, έστειλε επείγον email στη γενική διευθύντρια στις 09:20, μετά τη βλάβη του προβολέα, και δανείστηκε έναν προβολέα από το business centre ως έκτακτο μέτρο."
             },
+            "line": {
+              "en": "At 07:15 I called the kitchen. No answer. At 09:20 I emailed the general manager.",
+              "el": "Στις 07:15 κάλεσα την κουζίνα. Καμία απάντηση. Στις 09:20 έστειλα email στη γενική διευθύντρια."
+            },
+            "stations": [
+              "tourism_02_loc2"
+            ],
             "avatar": "worker_female"
           }
         ],
@@ -14853,24 +14980,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"complaint\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold the original event booking records for the Aegean Finance Group conference. The contract was signed four months before the event. It included the Panorama Conference Hall for all plenary sessions, two breakout rooms (Olympus Room and Athena Room) for workshops, full AV equipment with sound system, and a detailed schedule of three daily coffee breaks. The total package was priced at €18,500 for the 3-day event, which the client considered a premium rate.",
@@ -15290,24 +15399,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"budget cut\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold the events coordinator's personal timeline from Day 1 of the conference. The coordinator, Elena, arrived at 07:00 to supervise the setup. She noticed immediately that the banquet team had not started preparations for the coffee break. At 07:15 she called the banquet kitchen but no one answered. At 09:20, after the projector failure, she sent an urgent email to the General Manager requesting emergency technical support and permission to call an external AV company. She made several decisions throughout the morning to keep the event running, including borrowing a projector from the business centre.\n\nNAVIGATOR ONLY: You hold a detailed comparison between the original contract and what was actually delivered during the conference. The comparison document lists 12 specific items from the contract alongside the actual delivery. Several major discrepancies are visible: the dedicated AV technician was reduced to on-call support, the conference Wi-Fi network was not activated, and one of the two promised breakout rooms was not available. The contract clearly states that any changes to the agreed services require written approval from the client.",
@@ -15773,6 +15864,10 @@ const SCENARIOS_DATA = {
               "en": "Concludes that no theft occurred and recommends a single procedural change: an automatic notification to both registered guests whenever an in-room safe combination is reset, which would have prevented the five-hour misunderstanding.",
               "el": "Καταλήγει ότι δεν υπήρξε κλοπή και προτείνει μία διαδικαστική αλλαγή: αυτόματη ειδοποίηση και στους δύο εγγεγραμμένους πελάτες κάθε φορά που επαναφέρεται ο κωδικός του χρηματοκιβωτίου, κάτι που θα είχε αποτρέψει την πεντάωρη παρεξήγηση."
             },
+            "line": {
+              "en": "A missing item is not always a theft. Check every record before you accuse anyone.",
+              "el": "Κάτι που λείπει δεν σημαίνει πάντα κλοπή. Ελέγξτε κάθε αρχείο πριν κατηγορήσετε κάποιον."
+            },
             "avatar": "professional_male"
           },
           {
@@ -15802,6 +15897,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Insists that her husband, James, left at 08:00 and would not return until evening and that only housekeeping could have entered, a statement that is later contradicted by the key card log showing his entry at 11:15.",
               "el": "Επιμένει ότι ο σύζυγός της, James, έφυγε στις 08:00 και δεν θα επέστρεφε παρά το βράδυ και ότι μόνο το προσωπικό ορόφων μπορούσε να μπει, δήλωση που αργότερα διαψεύδεται από το αρχείο καρτών που δείχνει την είσοδό του στις 11:15."
+            },
+            "line": {
+              "en": "James left at eight. Only housekeeping could have entered our room.",
+              "el": "Ο James έφυγε στις οκτώ. Μόνο το προσωπικό ορόφων μπορούσε να μπει στο δωμάτιό μας."
             },
             "avatar": "professional_female"
           },
@@ -15833,6 +15932,13 @@ const SCENARIOS_DATA = {
               "en": "Confirms that he entered the room at 11:15, locked the valuables in the safe with a new code, called reception from the room phone at 11:20 to ask how to set a safe combination, and slipped a note reading 'Moved everything to the safe — J' under the printed schedule, resolving the apparent theft as a guest miscommunication.",
               "el": "Επιβεβαιώνει ότι μπήκε στο δωμάτιο στις 11:15, κλείδωσε τα τιμαλφή στο χρηματοκιβώτιο με νέο κωδικό, κάλεσε τη ρεσεψιόν από το τηλέφωνο του δωματίου στις 11:20 για να ρωτήσει πώς ορίζεται ο συνδυασμός του χρηματοκιβωτίου και έβαλε κάτω από το έντυπο πρόγραμμα ένα σημείωμα που έγραφε «Τα μετέφερα όλα στο χρηματοκιβώτιο — J», αποσαφηνίζοντας ότι η φαινομενική κλοπή ήταν παρεξήγηση μεταξύ των πελατών."
             },
+            "line": {
+              "en": "I came back at 11:15 and locked everything in the safe with a new code.",
+              "el": "Γύρισα στις 11:15 και κλείδωσα τα πάντα στο χρηματοκιβώτιο με νέο κωδικό."
+            },
+            "stations": [
+              "tourism_03_loc2"
+            ],
             "avatar": "guest_male_vip"
           },
           {
@@ -15862,6 +15968,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Discovers that key card #318-B issued to Mr. Baxter was used at 11:15 and that the lobby cameras show him returning from the marina at 11:08, proving the sailing excursion departed late and explaining his presence in the room.",
               "el": "Ανακαλύπτει ότι η κάρτα #318-B που είχε εκδοθεί στον κ. Baxter χρησιμοποιήθηκε στις 11:15 και ότι οι κάμερες του λόμπι τον δείχνουν να επιστρέφει από τη μαρίνα στις 11:08, αποδεικνύοντας ότι η εκδρομή αναχώρησε αργότερα και εξηγώντας την παρουσία του στο δωμάτιο."
+            },
+            "line": {
+              "en": "The key card log shows card 318-B opened the room at 11:15.",
+              "el": "Το αρχείο καρτών δείχνει ότι η κάρτα 318-B άνοιξε το δωμάτιο στις 11:15."
             },
             "avatar": "professional_male"
           }
@@ -16235,24 +16345,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"valuables\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You are the morning shift housekeeping supervisor at the Poseidon Bay Resort. Every day at 07:00, you conduct a room status inspection of all VIP-designated rooms before the day shift begins. This morning, you checked Room 318, assigned to Mr. and Mrs. Baxter, a couple from the United Kingdom staying for seven nights. The room was quiet and the guests were still inside, so you did not enter. You followed the standard inspection protocol: you checked the corridor outside the room, confirmed that no \"Do Not Disturb\" sign was displayed, and verified the room status on the housekeeping management system. Room 318 was listed as \"occupied — service requested\" for the day, meaning the guests wanted daily cleaning.",
@@ -16700,24 +16792,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"incident report update\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You now share additional information from the morning inspection that you did not initially think was important. During your 07:00 round, you also noticed that the corridor CCTV camera on the third floor had a small maintenance notice attached to it. You recorded this in your logbook as routine. The hotel's technical department had scheduled a firmware update for the third-floor camera system. Additionally, a guest from Room 320, two doors down from the Baxters, had called the night desk at 06:30 to complain about noise in the corridor early that morning.\n\nNAVIGATOR ONLY: At 19:30, the sailing excursion returns to the hotel marina. The security team and the front desk manager meet Mr. Baxter in the lobby to discuss the situation. Mr. Baxter is surprised and concerned to learn about the missing items report. He explains that the sailing trip was delayed by bad weather, and his mobile phone lost signal as soon as the boat left the harbour. He had no idea his wife had reported the items missing. He cooperates fully with the investigation and is willing to explain his movements during the morning.",
@@ -17279,6 +17353,10 @@ const SCENARIOS_DATA = {
               "en": "Must decide whether the winter team reports the four-day restaurant closure caused by a failed hygiene inspection to the parent company, an issue the outgoing manager flagged 'to be discussed with the general manager before reporting'.",
               "el": "Πρέπει να αποφασίσει αν η χειμερινή ομάδα θα αναφέρει στη μητρική εταιρεία το τετραήμερο κλείσιμο του εστιατορίου λόγω αποτυχίας στον υγειονομικό έλεγχο, ζήτημα που ο απερχόμενος διευθυντής επισήμανε ως «προς συζήτηση με τη γενική διεύθυνση πριν την αναφορά»."
             },
+            "line": {
+              "en": "Every open issue must be handed over, even the ones nobody wants to report.",
+              "el": "Κάθε ανοιχτό ζήτημα πρέπει να παραδοθεί, ακόμη κι αυτά που κανείς δεν θέλει να αναφέρει."
+            },
             "avatar": "hotel_manager_female"
           },
           {
@@ -17309,6 +17387,13 @@ const SCENARIOS_DATA = {
               "en": "His unsigned contract is a hidden handover risk: human resources has flagged that without his signature in time, the hotel cannot legally fill the night auditor role before the winter season begins.",
               "el": "Η ανυπόγραφη σύμβασή του αποτελεί κρυφό κίνδυνο της παράδοσης: το τμήμα ανθρώπινου δυναμικού έχει επισημάνει ότι χωρίς την υπογραφή του εγκαίρως, το ξενοδοχείο δεν μπορεί νομικά να καλύψει τη θέση του νυχτερινού ελεγκτή πριν ξεκινήσει η χειμερινή σεζόν."
             },
+            "line": {
+              "en": "I said yes to the winter contract, but I have not signed it yet.",
+              "el": "Είπα ναι στη χειμερινή σύμβαση, αλλά δεν την έχω υπογράψει ακόμη."
+            },
+            "stations": [
+              "tourism_04_loc1"
+            ],
             "avatar": "front_desk_male"
           },
           {
@@ -17339,6 +17424,13 @@ const SCENARIOS_DATA = {
               "en": "Reveals that the 25,000 euro F&B revenue shortfall stems largely from a four-day restaurant closure due to a failed hygiene inspection that has not yet been reported to the parent company.",
               "el": "Αποκαλύπτει ότι η υστέρηση εσόδων F&B ύψους 25.000 ευρώ οφείλεται κατά κύριο λόγο σε τετραήμερο κλείσιμο του εστιατορίου λόγω αποτυχίας στον υγειονομικό έλεγχο, το οποίο δεν έχει αναφερθεί ακόμη στη μητρική εταιρεία."
             },
+            "line": {
+              "en": "Most of the €25,000 shortfall comes from four days when the restaurant was closed.",
+              "el": "Η υστέρηση των 25.000 ευρώ οφείλεται κυρίως στο τετραήμερο κλείσιμο του εστιατορίου."
+            },
+            "stations": [
+              "tourism_04_loc2"
+            ],
             "avatar": "professional_male"
           },
           {
@@ -17369,6 +17461,13 @@ const SCENARIOS_DATA = {
               "en": "Is the only witness who can provide the written statement required to support the hotel's insurance claim for the July pool-deck slip incident.",
               "el": "Είναι η μόνη μάρτυρας που μπορεί να παράσχει τη γραπτή κατάθεση που απαιτείται για να υποστηριχθεί η ασφαλιστική απαίτηση του ξενοδοχείου για το περιστατικό ολίσθησης στο deck της πισίνας τον Ιούλιο."
             },
+            "line": {
+              "en": "I saw the July slip on the pool deck. I leave on 30 September.",
+              "el": "Είδα την ολίσθηση στο deck της πισίνας τον Ιούλιο. Φεύγω στις 30 Σεπτεμβρίου."
+            },
+            "stations": [
+              "tourism_04_loc2"
+            ],
             "avatar": "worker_female"
           }
         ],
@@ -17718,24 +17817,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"outstanding invoice\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold the shift log entry for the Front Desk department. The summer reservations system is still active, but booking volume has dropped significantly since September began. There are two important off-season group bookings currently in the system: a wedding party of 45 guests arriving on 18 October and a corporate retreat for 30 people scheduled for 15–17 November. Both bookings were made through different channels — the wedding was booked directly by the family, and the corporate retreat came through an Athens-based travel agency. The system also shows 14 individual loyalty programme members who have flagged issues with their points during the summer that remain unresolved.",
@@ -18130,24 +18211,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"alcohol licence\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold the room-by-room status report for the housekeeping handover. Of the hotel's 120 rooms, 85 are now vacant and have received a standard end-of-season cleaning. However, 18 rooms have been flagged for additional attention. Room 205 on the second floor has visible water damage on the ceiling from a leaking pipe above — this was reported by guests twice during August but was only temporarily patched. Room 312 has a broken in-room electronic safe that has been out of order since July. Six ground-floor rooms need deep carpet cleaning due to sand accumulation over the summer. The priority refurbishment list for winter includes repainting 15 rooms and replacing bathroom fixtures in the east wing.\n\nNAVIGATOR ONLY: You hold the restaurant and bar operations handover documentation. The hotel's main restaurant, Taverna Thalassa, will switch from its full summer menu to a reduced off-season menu from 15 October. The head chef has prepared a proposed winter menu, but it has not yet been approved by management. Three key supplier contracts are expiring at the end of October: the fresh fish supplier from the local port, the organic vegetable farm on the mainland, and the artisan bread bakery. All three need to be renegotiated for reduced winter volumes. The hotel's alcohol licence is valid until 31 March next year, but the renewal application must be submitted 60 days before expiry. The kitchen's commercial dishwasher is due for service, and the pizza oven needs a new thermostat.",
@@ -18688,6 +18751,10 @@ const SCENARIOS_DATA = {
               "en": "Concludes that the three guests need three different answers and that the journalist must not be the guest who is relocated, recommending a coordinated hybrid solution documented in writing.",
               "el": "Καταλήγει ότι οι τρεις πελάτες χρειάζονται τρεις διαφορετικές λύσεις και ότι η δημοσιογράφος δεν πρέπει να είναι αυτή που θα μετακινηθεί, προτείνοντας μια συντονισμένη υβριδική λύση τεκμηριωμένη γραπτώς."
             },
+            "line": {
+              "en": "Three guests, three different problems. One answer for everyone will not work.",
+              "el": "Τρεις πελάτες, τρία διαφορετικά προβλήματα. Μία απάντηση για όλους δεν θα πετύχει."
+            },
             "avatar": "professional_male"
           },
           {
@@ -18717,6 +18784,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Published a highly critical article about a rival hotel's overbooking disaster two weeks ago; any mishandling here would likely become a direct follow-up story, while a good experience would lift the hotel's reputation.",
               "el": "Δημοσίευσε πριν δύο εβδομάδες ένα έντονα επικριτικό άρθρο για το φιάσκο υπερκράτησης ανταγωνιστικού ξενοδοχείου· οποιοσδήποτε κακός χειρισμός εδώ πιθανότατα θα γινόταν άμεση συνέχεια, ενώ μια καλή εμπειρία θα ανέβαζε τη φήμη του ξενοδοχείου."
+            },
+            "line": {
+              "en": "Two weeks ago I wrote about a rival hotel's overbooking. You could be next.",
+              "el": "Πριν δύο εβδομάδες έγραψα για την υπερκράτηση ενός ανταγωνιστικού ξενοδοχείου. Μπορεί να είστε οι επόμενοι."
             },
             "avatar": "professional_female"
           },
@@ -18748,6 +18819,10 @@ const SCENARIOS_DATA = {
               "en": "His mobility issue rules out the partner hotel, and his anniversary booking used a 30% promotional discount, making a refund based on the discounted rate during such a celebration potentially damaging to the relationship.",
               "el": "Το πρόβλημα κινητικότητάς του αποκλείει το συνεργαζόμενο ξενοδοχείο, και η κράτηση της επετείου του έγινε με προωθητική έκπτωση 30%, καθιστώντας μια επιστροφή χρημάτων βάσει της εκπτωτικής τιμής δυνητικά επιζήμια για τη σχέση σε μια τέτοια γιορτή."
             },
+            "line": {
+              "en": "This weekend is our 40th anniversary, and my mobility rules out the partner hotel.",
+              "el": "Το Σαββατοκύριακο γιορτάζουμε την 40ή επέτειο γάμου μας. Λόγω κινητικότητας αποκλείεται το συνεργαζόμενο ξενοδοχείο."
+            },
             "avatar": "guest_male_vip"
           },
           {
@@ -18778,6 +18853,13 @@ const SCENARIOS_DATA = {
               "en": "His cost-control directive frames every option, but the financial team estimates that well-handled recovery and positive media coverage could generate 8,000 to 15,000 euro in new bookings over six months.",
               "el": "Η οδηγία του για έλεγχο κόστους καθορίζει κάθε επιλογή, αλλά η οικονομική ομάδα εκτιμά ότι ένας καλός χειρισμός και θετική δημοσιότητα θα μπορούσαν να αποφέρουν 8.000 έως 15.000 ευρώ σε νέες κρατήσεις μέσα σε έξι μήνες."
             },
+            "line": {
+              "en": "We are €8,500 over budget. Control costs, but remember that good press brings bookings.",
+              "el": "Είμαστε 8.500€ πάνω από τον προϋπολογισμό. Ελέγξτε το κόστος, αλλά η καλή δημοσιότητα φέρνει κρατήσεις."
+            },
+            "stations": [
+              "tourism_05_loc2"
+            ],
             "avatar": "professional_male"
           }
         ],
@@ -19150,24 +19232,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"formal complaint\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold the GUEST IMPACT analysis for the double-booking crisis. Three rooms have been double-booked, affecting six guest parties. The first double-booked room involves a honeymoon couple, Mr. and Mrs. Andreou, who chose the Meltemi Beach Hotel specifically because of its private beach access and romantic sea-view rooms — their booking was made six months in advance. The second room involves Elena Maris, a well-known travel journalist on a professional assignment to review boutique hotels in the Greek islands for a major travel magazine. The third room belongs to Mr. Dimitris Katsaros, a loyal returning guest who has stayed at the hotel nine times over the past six years and is celebrating his 40th wedding anniversary with his wife this weekend.",
@@ -19583,24 +19647,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"regulatory compliance\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold updated GUEST IMPACT information with new complications. The Poseidon Palace, the partner hotel, has just called to inform the team that due to their own high occupancy, they can only accommodate 2 rooms, not 3 — this means Option A cannot fully work as originally planned unless a third alternative is found. The villa rental option under Option C also has a new problem: the available villa is located in the hills, approximately 30 minutes by car from the town centre and the beach, with limited public transport. Additionally, the honeymoon couple specifically chose the Meltemi Beach Hotel because Mr. Andreou proposed to his wife on this same beach two years ago — this stay has deep personal significance beyond a standard honeymoon trip, and walking them would cause serious emotional distress.\n\nNAVIGATOR ONLY: You hold the final GUEST IMPACT projections with all complications factored in. Under Option A (walk to partner hotel): Only 2 guests can go to the Poseidon Palace, not 3 — and Mr. Katsaros cannot be one of them due to his mobility issue. So Option A alone cannot solve the crisis; it must be combined with another solution for the third guest. Best case: the two guests at the partner hotel have a comfortable stay and receive generous compensation. Worst case: the honeymoon couple is walked and their once-in-a-lifetime trip is ruined, creating lasting negative feelings. Under Option B (suite upgrades): The three affected guests stay at the Meltemi and receive a superior room experience, but three existing suite guests are displaced. Best case: affected guests feel valued by the upgrade and existing suite guests accept relocation gracefully. Worst case: the displaced suite guests, including the corporate clients, feel punished for someone else's error and refuse to return.",
@@ -20143,6 +20189,10 @@ const SCENARIOS_DATA = {
               "en": "Endorses the integrated solution: keeping the chef count above the sponsor threshold via satellite stations, the branding compromise that retains both Chef Dupont and Naxos Gold, and using Mrs. Papadaki to fast-track the sound permit.",
               "el": "Υιοθετεί την ολοκληρωμένη λύση: τη διατήρηση του αριθμού των σεφ πάνω από το όριο των χορηγών μέσω δορυφορικών σταθμών, τον συμβιβασμό προβολής που διατηρεί τόσο τον σεφ Dupont όσο και τη Naxos Gold, και τη χρήση της κας Παπαδάκη για την επίσπευση της άδειας ήχου."
             },
+            "line": {
+              "en": "I need a safe, legal plan within budget that I can defend to the owners.",
+              "el": "Χρειάζομαι ένα ασφαλές και νόμιμο σχέδιο, εντός προϋπολογισμού, που να μπορώ να υπερασπιστώ στους ιδιοκτήτες."
+            },
             "avatar": "hotel_manager_female"
           },
           {
@@ -20172,6 +20222,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Reveals the chef-count and seated-dinner conditions tied to the 25,000 euro sponsor contract, and the insurance rule requiring 15 metres between any open-flame station and the pool, which cuts terrace capacity from eight stations to five.",
               "el": "Αποκαλύπτει τους όρους για τον αριθμό των σεφ και το επίσημο δείπνο που συνδέονται με τη χορηγία των 25.000 ευρώ, καθώς και τον ασφαλιστικό κανόνα που απαιτεί 15 μέτρα μεταξύ κάθε σταθμού με ανοιχτή φλόγα και της πισίνας, μειώνοντας τη χωρητικότητα της βεράντας από οκτώ σταθμούς σε πέντε."
+            },
+            "line": {
+              "en": "The €25,000 sponsor wants at least ten chefs and a seated gala for 200.",
+              "el": "Ο χορηγός των 25.000 € θέλει τουλάχιστον δέκα σεφ και επίσημο δείπνο για 200 άτομα."
             },
             "avatar": "professional_female"
           },
@@ -20203,6 +20257,10 @@ const SCENARIOS_DATA = {
               "en": "Will not sign off on food safety with only four temporary staff for a 500-guest event, and proposes partnering with two local restaurants, Taverna Thalassa and Ouzeri Paradosi, to host satellite stations for four additional chefs.",
               "el": "Δεν θα εγγυηθεί την ασφάλεια τροφίμων με μόνο τέσσερις έκτακτους εργαζομένους για εκδήλωση 500 ατόμων, και προτείνει συνεργασία με δύο τοπικά εστιατόρια, την Taverna Thalassa και το Ouzeri Paradosi, για τη φιλοξενία δορυφορικών σταθμών για τέσσερις επιπλέον σεφ."
             },
+            "line": {
+              "en": "With only four temporary staff for 500 guests, I cannot sign off food safety.",
+              "el": "Με μόνο τέσσερις έκτακτους εργαζόμενους για 500 άτομα, δεν μπορώ να εγγυηθώ την ασφάλεια τροφίμων."
+            },
             "avatar": "professional_male"
           },
           {
@@ -20232,6 +20290,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Has stated in writing that he will withdraw if commercial branding is visible near the cooking stations; if he leaves, three allied French and Italian chefs leave too, dropping the chef count from twelve to eight.",
               "el": "Έχει δηλώσει γραπτώς ότι θα αποχωρήσει αν υπάρχει ορατή εμπορική προβολή κοντά στους σταθμούς μαγειρικής· αν φύγει, αποχωρούν και τρεις συνεργαζόμενοι Γάλλοι και Ιταλοί σεφ, μειώνοντας τον αριθμό από δώδεκα σε οκτώ."
+            },
+            "line": {
+              "en": "If I see branding near the cooking stations, I leave, and my friends follow.",
+              "el": "Αν δω εμπορική προβολή κοντά στους σταθμούς μαγειρικής, φεύγω, και οι φίλοι μου με ακολουθούν."
             },
             "avatar": "professional_male"
           }
@@ -20605,24 +20667,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"sponsor contract\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold the EVENT COORDINATOR briefing for the \"Aegean Flavours\" festival. The festival organiser, Ms. Fontaine from the International Culinary Arts Network, wants outdoor cooking stations set up on the pool terrace, a celebrity chef welcome reception on the rooftop bar, live music during the wine tastings, and a seated gala dinner for 200 guests in the main ballroom. International guests include official delegations from 8 countries — Japan, Mexico, France, Italy, Lebanon, India, Morocco, and Sweden — each with specific cultural protocols and dietary requirements. The festival timeline is extremely tight: full setup must begin in exactly 2 weeks, with a final rehearsal day before the public opening.",
@@ -21038,24 +21082,6 @@ const SCENARIOS_DATA = {
                   "example": "Use \"contingency plan\" in a professional hospitality context."
                 }
               ],
-              "roleInstructions": {
-                "navigator": {
-                  "en": "1. Guide the team through the sharing sequence\n2. Ensure everyone shares their information\n3. Keep track of time and signal transitions",
-                  "el": "1. Καθοδηγήστε την ομάδα στη σειρά με την οποία μοιράζεστε τις πληροφορίες\n2. Βεβαιωθείτε ότι όλοι μοιράζονται τις πληροφορίες τους\n3. Παρακολουθήστε τον χρόνο και δώστε το σήμα για κάθε αλλαγή"
-                },
-                "narrator": {
-                  "en": "1. Read your role's information carefully\n2. Share your information with the team verbally\n3. Explain your KEY DETAIL and its significance",
-                  "el": "1. Διαβάστε προσεκτικά τις πληροφορίες του ρόλου σας\n2. Μοιραστείτε τις πληροφορίες σας προφορικά με την ομάδα\n3. Εξηγήστε το ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ σας και γιατί είναι σημαντικό"
-                },
-                "recorder": {
-                  "en": "1. Document what each team member shares\n2. Record key details in the writing template\n3. Verify entries with the team before moving on",
-                  "el": "1. Καταγράψτε τι μοιράζεται κάθε μέλος\n2. Σημειώστε βασικές λεπτομέρειες στο πρότυπο\n3. Επαληθεύστε τις καταχωρήσεις με την ομάδα πριν προχωρήσετε"
-                },
-                "critic": {
-                  "en": "1. Listen carefully as your teammates share their information aloud\n2. Identify gaps or contradictions\n3. Verify that all KEY DETAILS have been shared",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται τις πληροφορίες τους φωναχτά\n2. Εντοπίστε κενά ή αντιφάσεις\n3. Επαληθεύστε ότι όλα τα ΒΑΣΙΚΑ ΣΤΟΙΧΕΙΑ έχουν ειπωθεί δυνατά"
-                }
-              },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: You hold updated EVENT COORDINATOR information with new conflicts. The celebrity chef for the rooftop welcome reception, Chef Dupont, has just announced that he is bringing his own film crew — 5 people with professional camera and lighting equipment — and they require exclusive use of the rooftop bar for 3 hours to film a segment for a French television programme. As a result, the rooftop cannot be used for other festival activities during this time, and regular hotel guests would lose access to the rooftop bar for the entire evening. The organiser, Ms. Fontaine, also wants to add a children's cooking workshop to the programme to attract families, but there is no obvious space or time slot available. Additionally, the Japanese and Lebanese delegations have conflicting requirements for the welcome ceremony: the Japanese delegation expects a formal, quiet reception with no alcohol served during the opening speech, while the Lebanese delegation has planned a traditional toast with arak as part of their cultural greeting.\n\nNAVIGATOR ONLY: You hold the EVENT COORDINATOR negotiation position with areas of flexibility. Ms. Fontaine has reviewed all the constraints and is willing to make specific compromises. She can reduce the chef count from 12 to 8 active chefs if the quality and variety of cuisines remain strong — but going below 8 would damage the festival's international reputation. She is flexible on the rooftop reception timing: Chef Dupont's filming can be reduced from 3 hours to 90 minutes if he receives a dedicated space for a private meet-and-greet with VIP guests. The children's workshop can be moved to the hotel garden area on the morning of Day 2, avoiding conflict with main festival activities. For the cultural conflict, she proposes two separate welcome moments — a formal Japanese-style opening followed by a Mediterranean-style toast 20 minutes later.",
@@ -21600,6 +21626,10 @@ const SCENARIOS_DATA = {
               "en": "Knows the platform's reply rules: reply within 72 hours, and never publish room numbers, staff names, booking details or compensation.",
               "el": "Γνωρίζει τους κανόνες απάντησης της πλατφόρμας: απάντηση μέσα σε 72 ώρες, και ποτέ δημοσίευση αριθμών δωματίων, ονομάτων προσωπικού, στοιχείων κράτησης ή αποζημίωσης."
             },
+            "line": {
+              "en": "We reply within 72 hours, and never publish room numbers, staff names or compensation.",
+              "el": "Απαντάμε μέσα σε 72 ώρες και δεν δημοσιεύουμε ποτέ αριθμούς δωματίων, ονόματα προσωπικού ή αποζημιώσεις."
+            },
             "avatar": "hotel_manager_female"
           },
           {
@@ -21629,6 +21659,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Her review names four problems, the wait for the room, the bathroom, the breakfast buffet on her second morning and a €46 dinner she never ate, and says nobody at reception was interested.",
               "el": "Η κριτική της αναφέρει τέσσερα προβλήματα (την αναμονή για το δωμάτιο, το μπάνιο, τον μπουφέ πρωινού το δεύτερο πρωί και ένα δείπνο €46 που δεν έφαγε ποτέ) και λέει ότι κανείς στη ρεσεψιόν δεν ενδιαφέρθηκε."
+            },
+            "line": {
+              "en": "I waited almost two hours for my room, and nobody at reception was interested.",
+              "el": "Περίμενα σχεδόν δύο ώρες για το δωμάτιό μου και κανείς στη ρεσεψιόν δεν ενδιαφέρθηκε."
             },
             "avatar": "professional_female"
           },
@@ -21660,6 +21694,13 @@ const SCENARIOS_DATA = {
               "en": "Confirms the approval limits: the Front Office Manager may sign gestures up to €100; anything above €100 needs his signature.",
               "el": "Επιβεβαιώνει τα όρια έγκρισης: ο Διευθυντής Υποδοχής μπορεί να υπογράψει χειρονομίες έως €100· για ποσά πάνω από €100 χρειάζεται η δική του υπογραφή."
             },
+            "line": {
+              "en": "The Front Office Manager may sign up to €100. Anything above that needs me.",
+              "el": "Ο Διευθυντής Υποδοχής υπογράφει έως €100. Για οτιδήποτε παραπάνω χρειάζεται εμένα."
+            },
+            "stations": [
+              "tourism_x1_loc2"
+            ],
             "avatar": "manager_male"
           },
           {
@@ -21689,6 +21730,10 @@ const SCENARIOS_DATA = {
             "keyInfo": {
               "en": "Confirms the complaint at 20:40 on 13 May and that no complaint form was opened.",
               "el": "Επιβεβαιώνει το παράπονο στις 13 Μαΐου, στις 20:40 και ότι δεν άνοιξε έντυπο παραπόνου."
+            },
+            "line": {
+              "en": "At 20:40 on 13 May she complained about the bathroom. I opened no complaint form.",
+              "el": "Στις 20:40, στις 13 Μαΐου, παραπονέθηκε για το μπάνιο. Δεν άνοιξα έντυπο παραπόνου."
             },
             "avatar": "front_desk_male"
           }

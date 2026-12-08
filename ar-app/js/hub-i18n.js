@@ -104,6 +104,10 @@
         'hub.nav.analytics':       { en: 'Analytics',                                                                el: 'Αναλυτικά στοιχεία' },
         'hub.nav.help':            { en: 'Help',                                                                     el: 'Βοήθεια' },
         'hub.nav.admin':           { en: 'Admin',                                                                    el: 'Διαχείριση' },
+        // The same tabs on a phone, where all of them share one row.
+        'hub.nav.short.myClasses':      { en: 'Classes',                                                          el: 'Τάξεις' },
+        'hub.nav.short.contentLibrary': { en: 'Library',                                                          el: 'Βιβλιοθήκη' },
+        'hub.nav.short.analytics':      { en: 'Analytics',                                                        el: 'Αναλυτικά' },
 
         // ── Overview tab: Quick Access ─────────────────────────────────
         'hub.overview.quickAccess':        { en: 'Quick Access',                                                     el: 'Γρήγορη πρόσβαση' },

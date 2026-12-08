@@ -63,6 +63,13 @@
  * "1)" at a word's start) alike, the pieces both the slip and the A3 role box
  * hold.
  *
+ * Updated on purpose on 8 December 2026, when main came into the slips: a
+ * slip prints a role's witness or scene line once, in the clue, where the
+ * clue already says it, as the AR card does (seam SAID-ONCE), so on a slip
+ * such a line is checked through the clue's lines (saidOnceOnSlip). Main's
+ * other rounds of 7 and 8 December changed what the stations print (no
+ * general job lines, GENERIC-JOBS-GONE), so both files were regenerated.
+ *
  * From tests/, against a local server with the Firebase key blanked:
  *   KIT_GOLDEN_UPDATE=1 BASE_URL=http://127.0.0.1:<port> npx playwright test e2e/prescene-kit-golden.spec.mjs --project=chromium
  *
@@ -74,7 +81,7 @@ import { chromium } from '@playwright/test';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseScenariosData, repoPaths, loadKitText, loadRoleMarker, loadNormalizer } from '../../scripts/prescene-sources.mjs';
+import { parseScenariosData, repoPaths, loadKitText, loadRoleMarker, loadNormalizer, loadBriefModel } from '../../scripts/prescene-sources.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(here, '..', '..');
@@ -85,6 +92,7 @@ const PATHS = repoPaths(REPO);
 const KIT = loadKitText(PATHS);
 const MARKER = loadRoleMarker(PATHS);
 const NORMALIZE = loadNormalizer(PATHS);
+const BM = loadBriefModel(PATHS);
 const DATA = parseScenariosData(readFileSync(PATHS.data, 'utf8'));
 const ROLES = ['navigator', 'narrator', 'recorder', 'critic'];
 const ROLE_LABELS = {
@@ -209,6 +217,22 @@ function fieldPieces(scenario, li, lang) {
     (c.vocabulary || []).forEach((v, i) => put(`vocabulary[${i}]`, [tl(v.term, lang), tl(v.definition, lang)]));
     put('writingTask.instruction', [tlx(loc.writingTask && loc.writingTask.instruction)]);
     return out;
+}
+
+/**
+ * A witness or scene line that a slip leaves out because its clue already
+ * says it (or, for the witness, the scene line kept above it): the brief
+ * model prints it once, as the AR card does (seam SAID-ONCE, 7 Dec 2026),
+ * and the slips take their text from the model. Its words are then on the
+ * slip in the clue's lines, which are checked as the clue. The other places
+ * (the A3 mat's role boxes, the deck, the check pages) are not the model's
+ * and are checked as before.
+ */
+function saidOnceOnSlip(scenario, li, field, lang, place) {
+    const f = /^(navigator|narrator|recorder|critic)\.(witness|scene)$/.exec(field);
+    if (!f || !/^slips#\d+\/(navigator|narrator|recorder|critic)$/.test(place)) return false;
+    const m = BM.forRole(NORMALIZE(clone(scenario)).locations[li], f[1], lang);
+    return !(f[2] === 'witness' ? m.who : m.scene);
 }
 
 /** The role markers in a text ("NAVIGATOR ONLY:"), by js/role-marker.js's own pattern. */
@@ -410,6 +434,7 @@ test('the printed kit: every authored field lands on the same sheet, for every s
                                     strings[sk][f] = pieces.length === 1 ? pieces[0] : pieces;
                                 }
                                 for (const place of sortedFields[`station ${st}: ${f}`] || []) {
+                                    if (saidOnceOnSlip(scenario, li, f, lang, place)) continue;
                                     const text = real.places.get(place) || '';
                                     for (const piece of pieces) {
                                         expect(text.includes(piece), `${key} ${lang}: "${piece.slice(0, 60)}" (${f}) printed on ${place}`).toBe(true);

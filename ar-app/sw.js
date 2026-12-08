@@ -87,6 +87,7 @@ const CACHE_FILES = [
     '/js/collaboration-ui.js',
     '/js/narrative-branching.js',
     '/js/decision-text.js',
+    '/js/recorder-seat.js',
     '/js/decision-system.js',
     '/js/rashomon-narrative.js',
     '/js/living-story.js',

@@ -981,6 +981,9 @@ class MARSVETApp {
         // The passive phase timer's warnings reach the student as a
         // dismissable status line, never a block (see _armPhaseNotices).
         this._armPhaseNotices();
+        // The language switch and the rest of a screen's own chrome go with
+        // whichever screen is up, however it came up (_watchActiveScreen).
+        this._watchActiveScreen();
 
         // Subject picker is registry-driven: built-ins render immediately
         // (offline-safe), teacher-created subjects from the Firestore
@@ -1051,11 +1054,12 @@ class MARSVETApp {
             if (window.ConditionSystem && window.ConditionSystem.shouldShowTimelineAssembly()) {
                 this.renderTimelineAssembly();
             }
-            // The open demo: a teammate who shares while the visitor writes
-            // joins "What your team shared" on the writing page.
-            if (window.MARSVET_DEMO_SIMULATED_TEAM === true) {
-                const ws = document.getElementById('writing-screen');
-                if (ws && ws.classList.contains('active')) this._renderDemoTeamShared();
+            // A teammate who tells while the writing page is open: their role
+            // mark ticks, and in the open demo their line joins the others.
+            const ws = document.getElementById('writing-screen');
+            if (ws && ws.classList.contains('active')) {
+                this._renderToldTicks();
+                if (window.MARSVET_DEMO_SIMULATED_TEAM === true) this._renderDemoTeamShared();
             }
         });
 
@@ -4480,16 +4484,23 @@ class MARSVETApp {
         });
         const screen = document.getElementById(screenId);
         screen.classList.add('active');
-        // The writing screen's Submit bar sits at the foot of the screen;
-        // "Need help?" (on a wider screen) and the phase notices move above
-        // it while it is up (app-styles.css, body.mv-writing-up). Display only.
-        try { document.body.classList.toggle('mv-writing-up', screenId === 'writing-screen'); } catch (e) { /* non-fatal */ }
         // The writing screen has just been left (or was never on):
         // the screen switch is the earliest moment a deferred role-coordination
         // re-arm can run without flipping the recorder gate under someone who
         // is typing. Placed AFTER the class flip so _writingTaskInProgress()
         // reads the new screen, not the old one.
         try { this._flushDeferredRoleCoord(); } catch (e) { /* non-fatal */ }
+        // Out of the scenario (its list, the waiting room, the landing or the
+        // consent screen): the Recorder's seat is no longer this device's to
+        // keep, so its check-ins stop (js/recorder-seat.js). The completion
+        // screen keeps them, as teammates may still be at the last station.
+        if (screenId === 'scenario-screen' || screenId === 'waiting-room-screen'
+            || screenId === 'landing-screen' || screenId === 'consent-screen') {
+            try {
+                const S = window.MARSVET_RecorderSeat;
+                if (S && typeof S.leave === 'function') S.leave();
+            } catch (e) { /* non-fatal */ }
+        }
         // "Back to Location" is a bare onclick="showScreen('ar-screen')",
         // so nothing ended the writing task: the interval kept ticking against
         // a hidden screen and firing warnings at nobody. Suspending here covers
@@ -4590,6 +4601,33 @@ class MARSVETApp {
         } catch (e) { /* non-fatal */ }
     }
 
+    /**
+     * Keep a screen's own chrome (the language switch, the session clock,
+     * "Need help?") in whichever screen is up, however it came up.
+     * showScreen moves them, but the consent gate and the consent decision
+     * swap the consent form and Team Setup by their class alone, and the
+     * switch then stood fixed in the screen's corner over the page (the
+     * owner's phone test of 8 Dec 2026, one layer at a time). Display only.
+     * @private
+     */
+    _watchActiveScreen() {
+        if (this._activeScreenWatched) return;
+        this._activeScreenWatched = true;
+        const relocate = () => {
+            const screen = document.querySelector('.screen.active');
+            if (screen) { try { this._relocateChromeIntoScreen(screen); } catch (e) { /* display only */ } }
+        };
+        if (typeof MutationObserver === 'function') {
+            try {
+                const watch = new MutationObserver((records) => {
+                    if (records.some((r) => r.target && r.target.classList && r.target.classList.contains('active'))) relocate();
+                });
+                document.querySelectorAll('.screen').forEach((s) => watch.observe(s, { attributes: true, attributeFilter: ['class'] }));
+            } catch (e) { /* showScreen still moves them */ }
+        }
+        relocate();
+    }
+
     // Move the global session timer + language toggle into the active
     // screen's banner slots if it has them. Screens that opt in declare
     // <div class="session-timer-slot"></div> / <div class="lang-toggle-slot"></div>
@@ -4624,11 +4662,11 @@ class MARSVETApp {
             else if (!slot && lang.parentElement !== document.body) document.body.appendChild(lang);
         }
         // "Need help?" goes with the screen, to the end of its content (on
-        // the writing screen, inside .writing-content, ahead of the room kept
-        // for the Submit bar). On a phone it sits there in the page and covers
-        // nothing (app-styles.css, "Need help?" on a phone); it floated in the
-        // bottom-left corner over option C, the word bank and the text-size
-        // buttons (user test, 2 Dec 2026). Wider screens keep it floating in
+        // the writing screen, inside .writing-content, after the form, the
+        // Submit bar and "Help me write"). On a phone it sits there in the
+        // page and covers nothing (app-styles.css, "Need help?" on a phone);
+        // it floated in the bottom-left corner over option C, the word bank
+        // and the text-size buttons (user test, 2 Dec 2026). Wider screens keep it floating in
         // that corner: no ancestor here makes a containing block for it.
         // Display only.
         const help = document.getElementById('student-help-btn');
@@ -4646,8 +4684,10 @@ class MARSVETApp {
         const resume = params.get('resume');
         const writing = params.get('writing');
 
-        // The AR scene's "Scenario" button exits with view=scenarios — show
-        // the scenario list instead of auto-resuming the in-progress scene.
+        // A "Pick a scenario" link (student-progress.html) asks with
+        // view=scenarios, as the AR view's "Scenario" button did until
+        // 7 Dec 2026: show the scenario list instead of auto-resuming the
+        // in-progress scene.
         if (params.get('view') === 'scenarios') this._pendingView = 'scenarios';
 
         if (scenarioId) {
@@ -5608,10 +5648,11 @@ class MARSVETApp {
             //
             // The call passed this.currentRole, the role of whoever is LOOKING.
             // So every device in the team read the strip off its own seat:
-            // with the no-Recorder fallback in use, all of them were told
+            // with the Recorder's seat passed to a teammate (then a link, the
+            // seat itself since 7 Dec 2026), all of them were told
             // "Recorder submitted" — including the student who had just
             // pressed the button, and about a Recorder who is absent by
-            // construction, which is the only reason that fallback exists.
+            // construction, which is the only reason the seat passes.
             //
             // submittedByRole comes off the pending doc, so every device
             // agrees; `mine` is decided by student id, not by role, because
@@ -7636,10 +7677,9 @@ class MARSVETApp {
      * status line (#phase-notice). It never blocks, takes focus, pauses,
      * redirects or submits anything: the phases stay suggestions.
      *
-     * The writing phase is left to WritingTaskTimer, which owns that
-     * boundary (it auto-submits) and already warns at one minute and thirty
-     * seconds against the writing deadline; a second countdown measuring a
-     * different interval would contradict it.
+     * The writing phase has no warning: no boundary follows it but the end
+     * of the lesson, which the lesson clock announces. The report has no
+     * clock of its own (owner's test of 7 Dec 2026, second round).
      * @private
      */
     _armPhaseNotices() {
@@ -7682,9 +7722,9 @@ class MARSVETApp {
      *
      * None for: the read-only revision screen (untimed), an event from a
      * station the student is no longer on, the last phase's warning (no
-     * boundary follows it but the writing deadline), the first phase's
+     * boundary follows it but the end of the lesson), the first phase's
      * "now" (arriving at the station says it), and the writing phase's
-     * "now" while the writing screen, with its own countdown, is up.
+     * "now" while the writing screen is up (the team is writing already).
      * @private
      */
     _phaseNoticeText(kind, detail) {
@@ -7743,6 +7783,7 @@ class MARSVETApp {
      * @private
      */
     _showPhaseNotice(text, autoHideMs) {
+        const keep = (change) => (typeof window.mvKeepView === 'function' ? window.mvKeepView(change) : change());
         let box = document.getElementById('phase-notice');
         if (!box) {
             box = document.createElement('div');
@@ -7764,15 +7805,41 @@ class MARSVETApp {
             box.appendChild(icon);
             box.appendChild(msg);
             box.appendChild(close);
-            document.body.appendChild(box);
         }
         this._labelPhaseNoticeClose(box);
-        box.hidden = false;
+        // Placed, and shown, before its words are written: a live region
+        // announces a change to what is already in the document.
+        keep(() => {
+            this._placePhaseNotice(box);
+            box.hidden = false;
+        });
         const msg = box.querySelector('.phase-notice-text');
         if (msg) msg.textContent = text;
         if (this._phaseNoticeTimer) { clearTimeout(this._phaseNoticeTimer); this._phaseNoticeTimer = null; }
         if (autoHideMs > 0) {
             this._phaseNoticeTimer = setTimeout(() => this._hidePhaseNotice(), autoHideMs);
+        }
+    }
+
+    /**
+     * Where the phase notice stands: in the page, right under the active
+     * screen's header (its role="banner" row, or the top row of a screen
+     * without one), where the coaching notes stand, or at the top of the
+     * screen. It floated at the screen's foot over the page until the
+     * owner's phone test of 8 Dec 2026 (one layer at a time). Display only.
+     * @private
+     */
+    _placePhaseNotice(box) {
+        const screen = (typeof document.querySelector === 'function')
+            ? document.querySelector('.screen.active') : null;
+        const head = (screen && typeof screen.querySelector === 'function')
+            ? screen.querySelector(':scope > [role="banner"], :scope > .screen-topbar') : null;
+        if (head && typeof head.insertAdjacentElement === 'function') {
+            if (head.nextElementSibling !== box) head.insertAdjacentElement('afterend', box);
+        } else if (screen && typeof screen.insertBefore === 'function') {
+            if (screen.firstElementChild !== box) screen.insertBefore(box, screen.firstChild);
+        } else if (box.parentNode !== document.body) {
+            document.body.appendChild(box);
         }
     }
 
@@ -7827,6 +7894,8 @@ class MARSVETApp {
         this._phaseNoticeLast = null;
         const box = document.getElementById('phase-notice');
         if (!box) return;
+        // In the page: what the student is reading further down stays put.
+        if (typeof window.mvKeepView === 'function' && !box.hidden) window.mvKeepView(() => { box.hidden = true; });
         box.hidden = true;
         const msg = box.querySelector('.phase-notice-text');
         if (msg) msg.textContent = '';
@@ -8703,25 +8772,15 @@ class MARSVETApp {
                 const wLoc = this.currentScenario &&
                     this.currentScenario.locations[this.currentLocationIndex];
                 const wTask = wLoc && wLoc.writingTask;
-                const instrEl = document.getElementById('task-instruction');
-                if (wTask && instrEl) {
-                    // Same composition as showWritingTask: the authored
-                    // instruction plus the asymmetric-condition nudge.
-                    let promptText = this.getText(wTask.instruction);
-                    if (window.RashomonNarrative && window.RashomonNarrative.isActive()
-                        && window.ConditionSystem && window.ConditionSystem.isAsymmetric()
-                        && !this._isPracticeRun()
-                        && typeof window.RashomonNarrative.getStoryCompleteness === 'function') {
-                        const compl = window.RashomonNarrative.getStoryCompleteness();
-                        if (compl && !compl.isComplete) {
-                            const nudge = window.RashomonNarrative.getWritingPrompt(lang);
-                            if (nudge) promptText += '\n\n' + nudge;
-                        }
-                    }
-                    instrEl.textContent = promptText;
-                }
                 if (wTask && this.currentScaffolding && this._activeScaffoldLevel) {
                     this.switchScaffoldLevel(this._activeScaffoldLevel, { preserveWork: true });
+                }
+                // Same as showWritingTask: the task line, the role marks and
+                // the demo's team lines, in the new language.
+                if (wTask) {
+                    this._renderTaskInstruction();
+                    this._renderToldTicks();
+                    this._renderDemoTeamShared();
                 }
                 // «Γράψε στα αγγλικά» comes with Greek and goes with English;
                 // the count beside Submit follows the language too.
@@ -9077,6 +9136,9 @@ class MARSVETApp {
         // Follow teammates' "Mark shared with my team" clicks for the CURRENT
         // location in real time (re-keys the teamShares listener).
         this._armTeamShareSync();
+
+        // Check in at the station for the Recorder's seat (js/recorder-seat.js).
+        this._enterSeat(false);
 
         // Training scenarios (Week 0) open with an explicit "how the
         // session works" strip — the whole point of the practice week is
@@ -9648,8 +9710,16 @@ class MARSVETApp {
                         condition || 'not_assigned',
                         this.currentRole,
                         // The station page drawn (seam BRIEF-V3): rows
-                        // without it were shown the earlier page.
-                        { brief: 'v3' }
+                        // without it were shown the earlier page. `reading`
+                        // (seams READING-LOAD, SAID-ONCE, GENERIC-JOBS-GONE,
+                        // ONE-LAYER): 'cut1' was the reading-load cut of 7 Dec
+                        // 2026; 'cut2' the second round the same day (things
+                        // said once, the Decide page, the untimed report);
+                        // 'cut3' the third, of 8 Dec 2026 (no general job
+                        // lines, no Vocabulary in the AR view); 'cut4' the
+                        // fourth, the same day (justified text, one thing at a
+                        // time under the AR scene). Each keeps the cuts before.
+                        { brief: 'v3', reading: 'cut4' }
                     );
                 }
             }
@@ -9670,7 +9740,7 @@ class MARSVETApp {
                         // label in analytics/la-module.js.
                         condition || 'not_assigned',
                         this.currentRole,
-                        { brief: 'v3' }
+                        { brief: 'v3', reading: 'cut4' }
                     );
                 }
             }
@@ -10344,7 +10414,7 @@ class MARSVETApp {
 
     // Is the current student allowed to type/submit the team response?
     _isDesignatedWriter() {
-        if (this._writerUnlocked) return true;          // manual fallback (solo / no Recorder)
+        if (this._writerUnlocked) return true;          // the open demo's visitor (_demoVisitorWrites)
         if (!this.currentRole) return true;             // no role assigned → don't block (degenerate/solo)
         // No team channel at all (no id AND no code) → a true solo session
         // (e.g. the guest path): there is no Recorder to wait for, so any
@@ -10359,10 +10429,82 @@ class MARSVETApp {
             const roles = (typeof this._getEffectiveRoles === 'function')
                 ? (this._getEffectiveRoles() || [this.currentRole])
                 : [this.currentRole];
+            // The Recorder's seat (js/recorder-seat.js, owner's decision of
+            // 7 Dec 2026): once the scenario's record hands this station's
+            // seat to a teammate because the Recorder is not there, that
+            // teammate writes, and a Recorder whose phone comes back watches
+            // like everyone else.
+            const seat = this._seatHolder();
+            if (seat && seat !== 'recorder') return roles.indexOf(seat) !== -1;
             return roles.indexOf('recorder') !== -1;
         } catch (e) {
             return this.currentRole === 'recorder';
         }
+    }
+
+    /** One line with the pen icon, built as nodes (no markup from text). @private */
+    _penLine(text, css) {
+        const row = document.createElement('div');
+        row.style.cssText = css;
+        const icon = document.createElement('span');
+        icon.className = 'micon micon-square-pen';
+        icon.setAttribute('aria-hidden', 'true');
+        const words = document.createElement('span');
+        words.textContent = text;
+        row.appendChild(icon);
+        row.appendChild(words);
+        return row;
+    }
+
+    /** Who holds the Recorder's seat at this station ('recorder' or a teammate's role), or null. @private */
+    _seatHolder() {
+        try {
+            const S = window.MARSVET_RecorderSeat;
+            const st = (S && typeof S.state === 'function') ? S.state() : null;
+            return (st && typeof st.holder === 'string') ? st.holder : null;
+        } catch (e) { return null; }
+    }
+
+    /**
+     * Check in for the Recorder's seat (js/recorder-seat.js), at the station
+     * on screen: the scenario's record learns where this device is, and the
+     * Recorder's device keeps checking in on the clock, so the app can tell
+     * when the Recorder is not there; `listen` where the seat decides what
+     * the student can do (the writing page). Never in the open demo, whose
+     * Recorder is simulated, nor without a team id.
+     * @private
+     */
+    _enterSeat(listen) {
+        try {
+            const S = window.MARSVET_RecorderSeat;
+            if (!S || typeof S.enter !== 'function') return;
+            // The team's own id, as the AR page's and the Decide gate's: the
+            // rules let a roster member check in for a team they are on, so
+            // a channel made of the team code alone has no seat to pass.
+            const team = this.teamId ? String(this.teamId) : '';
+            if (!team || !this.currentScenario || window.MARSVET_DEMO_SIMULATED_TEAM === true) {
+                S.leave();
+                return;
+            }
+            const roles = (typeof this._getEffectiveRoles === 'function' && this._getEffectiveRoles()) || [this.currentRole];
+            S.enter({
+                team,
+                scenarioId: this.currentScenario.id,
+                locationIndex: this.currentLocationIndex || 0,
+                roles,
+                listen: !!listen
+            });
+            if (!this._seatFollowing && typeof document.addEventListener === 'function') {
+                this._seatFollowing = true;
+                // The seat moved while the writing page is open: the
+                // teammate it passed to can now write, everyone else's
+                // banner names them.
+                document.addEventListener('recorder-seat-changed', () => {
+                    const screen = document.getElementById('writing-screen');
+                    if (screen && screen.classList.contains('active')) this._applyWritingRoleGate();
+                });
+            }
+        } catch (e) { /* the seat is best-effort: the Recorder keeps it */ }
     }
 
     _roleLabel(role) {
@@ -10373,127 +10515,30 @@ class MARSVETApp {
         return map[role] || (role ? role.charAt(0).toUpperCase() + role.slice(1) : '');
     }
 
-    // Manual fallback for solo testing or a team whose Recorder is absent: lets
-    // the CURRENT device write the response despite a non-recorder role. Session-scoped.
-    /**
-     * How long a Recorder may go quiet before the team may take over.
-     *
-     * TUNABLE ASSUMPTION, and a pedagogical one rather than a technical one:
-     * it trades "a teammate hijacks the response while the Recorder is
-     * thinking" against "the team is stranded because the Recorder's phone
-     * died". 90s is long enough to cover reading the prompt and composing a
-     * first sentence, short enough that a dead device does not cost the
-     * activity. Worth revisiting after a real session.
-     */
-    static get RECORDER_QUIET_MS() {
-        // ONE authoritative value, owned by DecisionSystem because
-        // scene-viewer.html loads that file and not app.js. Read at call
-        // time rather than captured, so the two gates cannot drift.
-        //
-        // The fallback is for the (currently non-existent) case of a page
-        // loading app.js without decision-system.js; index.html loads
-        // decision-system first, so in practice the class is always there. A
-        // test asserts the literal below is the only one, so the fallback cannot
-        // quietly become a second source of truth.
-        const owner = (typeof DecisionSystem !== 'undefined') ? DecisionSystem : null;
-        const v = owner && owner.RECORDER_QUIET_MS;
-        return (typeof v === 'number' && v > 0) ? v : 90 * 1000;
-    }
-
-    /**
-     * Is the Recorder demonstrably working right now?
-     *
-     * The unlock link used to be rendered unconditionally, so any teammate
-     * could tap "No Recorder in your team? Write the response yourself." on a
-     * team that plainly HAS one. Two devices then became designated writers
-     * and clobbered each other's draft and submission — the app itself
-     * offering the button that loses a teammate's work.
-     *
-     * The signal is already arriving: the Recorder broadcasts their draft as
-     * they type (_publishDraft → _applyDraftToReadOnlyForm), and each payload
-     * carries updatedAt. Recent broadcast means present and working; silence
-     * past the grace window means the fallback is a genuine fallback again.
-     *
-     * Deliberately NOT keyed on "a Recorder is claimed": that is the
-     * same mistake as on the other surface, where a claimed-but-absent
-     * Recorder strands the team with no way out.
-     */
-    _recorderRecentlyActive() {
-        const d = this._lastDraftData;
-        if (!d || typeof d.updatedAt !== 'number') return false;
-        const age = Date.now() - d.updatedAt;
-        // A clock-skewed future timestamp counts as active rather than
-        // flipping the gate open; skew must not hand out the writer seat.
-        if (age < 0) return true;
-        return age < MARSVETApp.RECORDER_QUIET_MS;
-    }
-
-    /**
-     * Show or hide the takeover link to match the Recorder's activity.
-     * Called when the banner is built and again on every broadcast, so the
-     * link disappears as soon as the Recorder starts and reappears if they
-     * go quiet. No timer: the broadcasts themselves are the clock.
-     */
-    _syncWritingUnlockVisibility() {
-        const btn = document.getElementById('writing-unlock-btn');
-        if (!btn) return;
-        const hide = this._recorderRecentlyActive();
-        btn.style.display = hide ? 'none' : '';
-    }
-
-    _unlockWriting() {
-        this._writerUnlocked = true;
-        try { if (window.LA && LA.logEvent) LA.logEvent('writing_recorder_gate_unlocked', { role: this.currentRole }); } catch (e) {}
-        this._applyWritingRoleGate();
-    }
-
     /**
      * The open demo's writing task: the visitor writes, whatever their role.
      *
-     * The demo's three teammates are simulated (js/demo-mode.js): they share
-     * their pieces but never type. So for the Navigator, the Narrator and the
-     * Critic the report waited for a Recorder who never came. A demo note
-     * under the progress strip once offered "Write it yourself", but in the
-     * user test of 2 Dec 2026 (p3, p4) a tap on it only made the note go:
-     * the form sat two and a half screens further down, and nothing on the
-     * screen moved. Now the form is the visitor's from the start
-     * (_demoVisitorWrites, in _applyWritingRoleGate), and the note's one
-     * button takes the visitor to the form and puts the cursor in its first
-     * blank (_demoGoToForm). For every role, the Recorder included: the
-     * form is as far down for them. Real classes never get it: the flag is
-     * set only by the open demo's student entry.
+     * The demo's three teammates are simulated (js/demo-mode.js). In class
+     * the Recorder types and the others tell the Recorder what they found;
+     * in the demo the visitor writes for the team, and the simulated
+     * teammates tell their facts, one line each, above the form
+     * (_renderDemoTeamShared). The orange note that explained the
+     * simulation, its "Go to the form" button and the box of the team's
+     * whole pieces went on 7 Dec 2026 (owner's iPhone test: too much to
+     * read; the form now sits under three short lines). This only takes
+     * away a note an older build may have left. Real classes never had it.
      * @private
      */
     _applyDemoWriterNote(show) {
         const old = document.getElementById('writing-demo-note');
         if (old) old.remove();
-        if (!show || window.MARSVET_DEMO_SIMULATED_TEAM !== true) return;
-        const strip = document.getElementById('writing-progress-strip');
-        if (!strip || !strip.parentNode) return;
-        const t = (k, f) => (window.i18nT ? window.i18nT(k, f) : f);
-        const note = document.createElement('div');
-        note.id = 'writing-demo-note';
-        note.setAttribute('role', 'note');
-        note.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; background:#FFF4E5; border:1px solid #F0C48A; border-left:4px solid #B3540A; border-radius:8px; padding:10px 12px; margin-bottom:14px; color:#5B3205; font-size:0.9rem; line-height:1.4;';
-        const text = document.createElement('span');
-        text.style.cssText = 'flex:1 1 220px;';
-        text.textContent = t('writing.demoNote', 'Demo: your three teammates are simulated and do not type, so the report waits for you.');
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.id = 'writing-demo-goto-btn';
-        btn.textContent = t('writing.demoGoToForm', 'Go to the form');
-        btn.style.cssText = 'flex:none; background:#B3540A; color:#fff; border:none; border-radius:6px; padding:10px 16px; min-height:44px; font-weight:700; font-size:0.9rem; cursor:pointer;';
-        btn.addEventListener('click', () => this._demoGoToForm());
-        note.appendChild(text);
-        note.appendChild(btn);
-        strip.parentNode.insertBefore(note, strip.nextSibling);
     }
 
     /**
      * The open demo: does the visitor write the report? Always, once the
      * writing screen opens: nobody else in the demo team types. Sets the
-     * same flag as the takeover (_unlockWriting) without its research
-     * event, because nobody took the report over. Real classes: false, and
+     * flag the Recorder-only gate honours (_isDesignatedWriter), with no
+     * research event, because nobody took the report over. Real classes: false, and
      * nothing changes.
      * @private
      */
@@ -10504,246 +10549,209 @@ class MARSVETApp {
         return true;
     }
 
-    /**
-     * The demo note's button: to the form, with the cursor in its first
-     * empty blank (the first field when none is empty), so the visitor sees
-     * the screen move and can type at once.
-     * @private
-     */
-    _demoGoToForm() {
-        const area = document.querySelector('#writing-screen .writing-area');
-        if (!area) return;
-        const fields = Array.from(area.querySelectorAll('input, textarea')).filter((f) => {
-            if (f.readOnly || f.disabled || /^(checkbox|radio|hidden|button|submit)$/i.test(f.type || '')) return false;
-            const r = f.getBoundingClientRect();
-            return r.width > 0 && r.height > 0;
-        });
-        const first = fields.find((f) => !String(f.value || '').trim()) || fields[0];
-        if (!first) {
-            area.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            return;
-        }
-        try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); }
-        first.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    // ── The open demo's simulated teammates, told as one story ─────────────
+    // ── The open demo's simulated teammates tell one fact each ─────────────
     //
-    // Decision 17 (the demo review) and the user test of 2 Dec 2026 (p1, p3,
-    // p4, p6). In class, a teammate who presses "Mark shared" has told the
-    // team their piece out loud, and the Story Timeline only ticks the role:
-    // the piece is theirs to say (renderTimelineAssembly). The open demo's
-    // three teammates are simulated and say nothing, so the timeline read
-    // "Full Story Assembled!" over four ticks, and the report then asked for
-    // the 09:05 piece, the empty frame's engraving and the Narrator's motto,
-    // which the visitor had seen nowhere. In the demo only, each shared piece
-    // is written under its role on the timeline, and the writing page lists
-    // what the team shared, with what each teammate's role could see in the
-    // scene that the visitor's could not. Real classes never get any of it:
-    // the flag is set only by the open demo's student entry.
+    // In class, a teammate who presses "Mark shared" has told the team their
+    // piece out loud, and the screen only ticks the role: the piece is theirs
+    // to say. The demo's three teammates are simulated and cannot speak, so
+    // the demo writes what each one says, as one line: the piece itself when
+    // it is short (the training mission's pinned pieces, and every station
+    // once the shorter station texts land), else the role's key detail
+    // (MarsBriefingV3.saidLine, the same line the station page's team block
+    // opens to). Decision 17 of the demo review stands: the report never asks
+    // for a piece the visitor could not hear. Owner's decision of 7 Dec 2026:
+    // teammates tell one key fact each, never a block of text, and the lines
+    // arrive one at a time while the visitor writes.
 
     /**
-     * The text of a role's piece at the current station: what that role's
-     * card says to share (roleExclusiveInfo, without its "NAVIGATOR ONLY:"
-     * heading and the closing "Share this with your team."), or, where a
-     * station has none, the role's perspective (timeframe and key detail).
-     * '' when there is nothing.
+     * One teammate's line at the current station, in English (the report is
+     * written in English). '' when the role has nothing to say.
      * @private
      */
-    _demoPieceText(role) {
+    _demoSaidLine(role) {
         try {
             const loc = this.currentScenario && Array.isArray(this.currentScenario.locations)
                 ? this.currentScenario.locations[this.currentLocationIndex] : null;
-            if (!loc || !role) return '';
-            const info = (loc.content && loc.content.roleExclusiveInfo) || loc.roleExclusiveInfo;
-            let text = (info && info[role]) ? (this.getText(info[role]) || '') : '';
-            if (text) {
-                if (window.MARSVET_RoleMarker && typeof window.MARSVET_RoleMarker.stripLeading === 'function') {
-                    text = window.MARSVET_RoleMarker.stripLeading(text);
-                }
-                // Said to the card's holder, not to the team that reads it:
-                // the closing "Share this with your team.", and an opening
-                // "Your torn piece … reads:" before a quoted piece (the
-                // training mission's cards), whose "Your" on a teammate's
-                // row read as the visitor's. The quote then stands alone.
-                text = text.replace(/\n\s*\n\s*(Share this with your team\.|Μοιραστείτε το με την ομάδα σας\.)\s*$/, '').trim();
-                const quoted = text.match(/^[^\n]*(?:reads|γράφει):\s*\n\s*[\u0022\u00AB\u201C]([\s\S]+)[\u0022\u00BB\u201D]$/);
-                return (quoted ? quoted[1] : text).trim();
-            }
-            const rn = window.RashomonNarrative;
-            const p = (rn && typeof rn.getRawPerspective === 'function') ? rn.getRawPerspective(role) : null;
-            if (!p) return '';
-            const when = p.timeframe ? (this.getText(p.timeframe) || '') : '';
-            const key = p.keyDetail ? (this.getText(p.keyDetail) || '') : '';
-            return [when, key].filter(Boolean).join(': ');
+            const BM = window.MARSVET_BriefModel;
+            const BV = window.MarsBriefingV3;
+            if (!loc || !role || !BM || typeof BM.forRole !== 'function' || !BV || typeof BV.saidLine !== 'function') return '';
+            // The pieces worded for the team, as the station page's team
+            // block words them (the class's static _teamWordedPiece).
+            const reword = (this.constructor && typeof this.constructor._teamWordedPiece === 'function')
+                ? this.constructor._teamWordedPiece : null;
+            return BV.saidLine(BM.forRole(loc, role, 'en', { transform: reword })) || '';
         } catch (e) {
             return '';
         }
     }
 
     /**
-     * What a teammate's role sees in the scene at the current station that
-     * none of the visitor's roles sees: each such clue as the teammate's
-     * finding would read. The visitor finds their own clues in the AR view.
-     * Asked of the one visibility predicate (ARHotspots.isVisibleTo), with
-     * the value the briefing hands it, so the demo lists exactly the clues
-     * the AR view showed the teammate and not the visitor; none when the
-     * class shares everything.
-     *
-     * A finding reads as the AR loupe makes it: the clue's finished sentence
-     * (_demoClueSentence), or the clue's label where the scene has no
-     * sentence for it. Never the clue's expectedDiagnosis: the loupe never
-     * shows a student that text, and the printed slips are to match the loupe
-     * (owner's decision, 3 Dec 2026).
-     * @private
-     */
-    _demoTeammateFindings(role) {
-        try {
-            const hs = window.ARHotspots;
-            const loc = this.currentScenario && Array.isArray(this.currentScenario.locations)
-                ? this.currentScenario.locations[this.currentLocationIndex] : null;
-            const spots = loc ? ((loc.content && loc.content.hotspots) || loc.hotspots || []) : [];
-            if (!hs || typeof hs.isVisibleTo !== 'function' || !Array.isArray(spots) || !role) return [];
-            const mine = (typeof this._getEffectiveRoles === 'function' && this._getEffectiveRoles()) || [this.currentRole];
-            const arm = (window.ConditionSystem && typeof window.ConditionSystem.getCondition === 'function')
-                ? window.ConditionSystem.getCondition() : null;
-            const visibility = this._visibilityCondition(arm);
-            return spots
-                .filter((h) => h && hs.isVisibleTo(h, role, visibility) && !hs.isVisibleTo(h, mine, visibility))
-                .map((h) => this._demoClueSentence(h.id) || (h.label ? (this.getText(h.label) || '') : ''))
-                .filter(Boolean);
-        } catch (e) {
-            return [];
-        }
-    }
-
-    /**
-     * A clue's finding as the AR loupe completes it: the scene config's
-     * sentence for the clue (note: pre + the right word + post, as
-     * scene-viewer.html buildSentence makes it), in the language in use.
-     * '' when the station's scene config is not on the page or the clue has
-     * no sentence. (js/clue-judgement.js, on its way with the printed
-     * slips, answers the same question as forClue(...).cloze; this stays
-     * small so the two can be merged.)
-     * @private
-     */
-    _demoClueSentence(hotspotId) {
-        try {
-            const scenario = this.currentScenario;
-            const loc = scenario && Array.isArray(scenario.locations) ? scenario.locations[this.currentLocationIndex] : null;
-            const scenes = scenario && window.AR_SCENES ? window.AR_SCENES[scenario.id] : null;
-            const entry = scenes && loc ? (scenes[loc.id] || scenes[this.currentLocationIndex]) : null;
-            const visual = entry && entry.visuals ? entry.visuals[hotspotId] : null;
-            const note = visual && visual.note;
-            if (!note || !note.pre || !note.post) return '';
-            const right = Array.isArray(note.options) ? note.options.find((o) => o && o.ok) : null;
-            const word = right ? right.word : note.term;
-            if (!word) return '';
-            const pick = (v) => (v ? (this.getText(v) || '') : '');
-            return (pick(note.pre) + pick(word) + pick(note.post)).trim();
-        } catch (e) {
-            return '';
-        }
-    }
-
-    /**
-     * The station's scene config (js/ar-scenes/<scenario>_<location>.js)
-     * holds the loupe's sentences, and this page does not load the configs.
-     * The demo loads the current station's once, when its writing page
-     * lists the team's findings, and lists them again when it arrives.
-     * @private
-     */
-    _demoLoadSceneConfig() {
-        const scenario = this.currentScenario;
-        const loc = scenario && Array.isArray(scenario.locations) ? scenario.locations[this.currentLocationIndex] : null;
-        if (!scenario || !loc || !loc.id || loc.customSceneId) return;
-        if (window.AR_SCENES && window.AR_SCENES[scenario.id] && window.AR_SCENES[scenario.id][loc.id]) return;
-        const key = scenario.id + '_' + loc.id;
-        this._demoSceneLoads = this._demoSceneLoads || {};
-        if (this._demoSceneLoads[key]) return;
-        this._demoSceneLoads[key] = true;
-        try {
-            const s = document.createElement('script');
-            s.src = 'js/ar-scenes/' + encodeURIComponent(key) + '.js';
-            s.onload = () => { try { this._renderDemoTeamShared(); } catch (e) { /* display only */ } };
-            document.head.appendChild(s);
-        } catch (e) { /* the labels stand in */ }
-    }
-
-    /**
-     * One shared piece for the demo's timeline and writing page: short ones
-     * in full, long ones (the later weeks run to 300 words a role) folded
-     * under their first words.
-     * @private
-     */
-    _demoPieceHTML(text) {
-        const body = `<div class="demo-piece-text" style="white-space: pre-line;">${this.escapeHTML(text)}</div>`;
-        if (text.length <= 280) return body;
-        const head = text.replace(/\s+/g, ' ').slice(0, 90).replace(/\s+\S*$/, '');
-        return `<details class="demo-piece"><summary style="cursor: pointer;">${this.escapeHTML(head)} …</summary>${body}</details>`;
-    }
-
-    /**
-     * The open demo's "What your team shared" box, right above the form on
-     * the writing page: each shared piece in the station's time order (the
-     * order the slip asks for), the visitor's own marked as theirs, and under
-     * a teammate's piece what their role found in the scene. Built when the
-     * writing task opens and again on every share, so a teammate who shares
-     * while the visitor writes appears. Only where the Story Timeline runs
-     * (role-divided information): in a Shared class every brief already
-     * carries all four pieces.
+     * The open demo's team lines, right above the form: "Demo: you write for
+     * the team." and, under it, each teammate who has told, in the station's
+     * time order, as who + what they said. On the first arrival at a station
+     * the lines come one at a time (_demoTellStaggerMs apart, 0 for at once),
+     * with the next teammate shown as speaking; a teammate who tells later
+     * joins when they do (the perspective-shared listener). Only where the
+     * team's pieces are divided by role (the Story Timeline runs): in a
+     * Shared class every brief already carries all four pieces.
      * @private
      */
     _renderDemoTeamShared() {
         const old = document.getElementById('writing-demo-shared');
-        const drop = () => { if (old) old.remove(); };
+        const drop = () => { if (old) old.remove(); this._clearDemoTellTimer(); };
         if (window.MARSVET_DEMO_SIMULATED_TEAM !== true) return drop();
         const rn = window.RashomonNarrative;
         const cs = window.ConditionSystem;
-        if (!rn || typeof rn.isActive !== 'function' || !rn.isActive() || typeof rn.assemblePerspectives !== 'function'
+        if (!rn || typeof rn.isActive !== 'function' || !rn.isActive() || typeof rn.getStoryCompleteness !== 'function'
             || !cs || typeof cs.shouldShowTimelineAssembly !== 'function' || !cs.shouldShowTimelineAssembly()) return drop();
         const area = document.querySelector('#writing-screen .writing-area');
         if (!area || !area.parentNode) return drop();
-        // The loupe's sentences for the teammates' findings (drawn again
-        // when the station's scene config arrives).
-        if (typeof this._demoLoadSceneConfig === 'function') this._demoLoadSceneConfig();
-        const lang = this.currentLanguage || 'en';
-        const t = (k, f) => (window.i18nT ? window.i18nT(k, f) : f);
-        const assembled = rn.assemblePerspectives(lang) || {};
+        const loc = this.currentScenario && Array.isArray(this.currentScenario.locations)
+            ? this.currentScenario.locations[this.currentLocationIndex] : null;
+        const BM = window.MARSVET_BriefModel;
         const mine = (typeof this._getEffectiveRoles === 'function' && this._getEffectiveRoles()) || [this.currentRole];
-        // Greek mode (Thanos, 3 Dec 2026): the English task stays English.
-        // The pieces and the "found in the scene" sentences are what the
-        // report copies, so they are read in English; the headings stay Greek.
-        const inEnglish = (fn) => {
-            const keep = this.currentLanguage;
-            this.currentLanguage = 'en';
-            try { return fn(); } finally { this.currentLanguage = keep; }
+        const completeness = rn.getStoryCompleteness() || {};
+        const told = (completeness.sharedRoles || []).filter((r) => mine.indexOf(r) === -1);
+        const order = (BM && loc && typeof BM.order === 'function') ? BM.order(loc) : ['navigator', 'narrator', 'recorder', 'critic'];
+        const roles = order.filter((r) => told.indexOf(r) !== -1 && this._demoSaidLine(r));
+        // Which lines are on screen at this station: the first arrival
+        // reveals them one at a time; a repaint (a language toggle, a new
+        // share) keeps what is already there.
+        const key = (this.currentScenario && this.currentScenario.id) + '::' + this.currentLocationIndex;
+        if (!this._demoTells || this._demoTells.key !== key) {
+            this._clearDemoTellTimer();
+            this._demoTells = { key, shown: [], timer: null };
+        }
+        const st = this._demoTells;
+        const stagger = (typeof this._demoTellStaggerMs === 'number') ? this._demoTellStaggerMs : 2500;
+        const queued = roles.filter((r) => st.shown.indexOf(r) === -1);
+        if (queued.length && (stagger <= 0 || !st.shown.length)) {
+            // The first line comes at once; with no stagger, all of them.
+            (stagger <= 0 ? queued : queued.slice(0, 1)).forEach((r) => st.shown.push(r));
+        }
+        const pending = roles.filter((r) => st.shown.indexOf(r) === -1);
+        if (pending.length && !st.timer) {
+            st.timer = setTimeout(() => {
+                st.timer = null;
+                if (this._demoTells !== st) return;
+                st.shown.push(pending[0]);
+                this._renderDemoTeamShared();
+            }, stagger);
+        }
+        const t = (k, f) => (window.i18nT ? window.i18nT(k, f) : f);
+        const BV = window.MarsBriefingV3;
+        const meta = (r) => (BV && BV.ROLE && BV.ROLE[r]) || { icon: 'micon-user-round', ink: '#1E2936' };
+        const row = (r, line) => {
+            const m = meta(r);
+            const who = `<span class="wd-tell-who" style="color:${m.ink}"><span class="micon ${m.icon}" aria-hidden="true"></span><span>${this.escapeHTML(this._roleLabel(r))}</span></span>`;
+            return line
+                ? `<li class="wd-tell">${who}<q class="wd-tell-line" lang="en">${this.escapeHTML(line)}</q></li>`
+                : `<li class="wd-tell is-speaking" aria-hidden="true">${who}<span class="wd-tell-dots">…</span></li>`;
         };
-        const rows = (assembled.timeline || []).map((entry) => {
-            const own = mine.indexOf(entry.role) !== -1;
-            const piece = inEnglish(() => this._demoPieceText(entry.role));
-            const found = own ? [] : inEnglish(() => this._demoTeammateFindings(entry.role));
-            if (!piece && !found.length) return '';
-            const who = this._roleLabel(entry.role) + (own ? t('leaderboard.you', ' (You)') : '');
-            const items = found.map((f) => '<li>' + this.escapeHTML(f) + '</li>').join('');
-            const foundHTML = found.length
-                ? `<div style="margin-top: 6px; font-weight: 600;">${this.escapeHTML(t('writing.demoFoundInScene', 'Found in the scene:'))}</div>`
-                    + `<ul lang="en" style="margin: 2px 0 0 18px; padding: 0;">${items}</ul>`
-                : '';
-            return `<li style="margin: 0 0 10px; list-style: none;">
-                    <div style="font-weight: 700; color: #11657D;">${this.escapeHTML(who)}</div>
-                    ${piece ? '<div lang="en">' + this._demoPieceHTML(piece) + '</div>' : ''}${foundHTML}
-                </li>`;
-        }).filter(Boolean);
-        if (!rows.length) return drop();
-        const box = old || document.createElement('div');
+        const items = order.filter((r) => st.shown.indexOf(r) !== -1).map((r) => row(r, this._demoSaidLine(r)));
+        if (pending.length) items.push(row(pending[0], ''));
+        const box = old || document.createElement('section');
         box.id = 'writing-demo-shared';
-        box.setAttribute('role', 'region');
-        box.setAttribute('aria-label', t('writing.demoTeamShared', 'What your team shared'));
-        box.style.cssText = 'background:#F1F6F9; border:1px solid #BFD7E0; border-left:4px solid #11657D; border-radius:8px; padding:12px 14px; margin-bottom:14px; color:#1F2A37; font-size:0.92rem; line-height:1.5;';
-        box.innerHTML = `<div style="font-weight: 700; margin-bottom: 8px; color: #1E2936;">${this.escapeHTML(t('writing.demoTeamShared', 'What your team shared'))}</div>`
-            + `<ul style="margin: 0; padding: 0;">${rows.join('')}</ul>`;
+        box.className = 'wd-tells';
+        box.setAttribute('aria-label', t('writing.demoTeamShared', 'What your teammates told you'));
+        box.setAttribute('aria-live', 'polite');
+        box.innerHTML = `<p class="wd-tells-lead">${this.escapeHTML(t('writing.demoNote', 'Demo: you write for the team.'))}</p>`
+            + (items.length ? `<ul class="wd-tells-list">${items.join('')}</ul>` : '');
         if (!old) area.parentNode.insertBefore(box, area);
+    }
+
+    /** Stop a pending line of the demo's team (a new station, a page that left the demo). @private */
+    _clearDemoTellTimer() {
+        if (this._demoTells && this._demoTells.timer) {
+            clearTimeout(this._demoTells.timer);
+            this._demoTells.timer = null;
+        }
+    }
+
+    /**
+     * Who has told, as four small role marks beside the task, in a class
+     * whose pieces are divided by role (the asymmetric arm, Story Timeline
+     * running, not the training mission). It replaces the sentence that was
+     * added under the task ("Perspectives shared so far: …. Still to gather:
+     * …. Collect the missing viewpoints …", RashomonNarrative
+     * getWritingPrompt): the same news, without the reading (owner's test of
+     * 7 Dec 2026). The marks carry the names for a screen reader. The open
+     * demo shows its teammates' lines instead (_renderDemoTeamShared).
+     * @private
+     */
+    _renderToldTicks() {
+        const old = document.getElementById('writing-told');
+        const drop = () => { if (old) old.remove(); };
+        const host = document.getElementById('task-instruction');
+        if (!host || !host.parentNode) return drop();
+        if (window.MARSVET_DEMO_SIMULATED_TEAM === true) return drop();
+        const rn = window.RashomonNarrative;
+        const cs = window.ConditionSystem;
+        if (!rn || typeof rn.isActive !== 'function' || !rn.isActive()
+            || !cs || typeof cs.isAsymmetric !== 'function' || !cs.isAsymmetric()
+            || (typeof this._isPracticeRun === 'function' && this._isPracticeRun())
+            || typeof rn.getStoryCompleteness !== 'function') return drop();
+        const c = rn.getStoryCompleteness();
+        if (!c) return drop();
+        const shared = c.sharedRoles || [];
+        const all = shared.concat((c.missingRoles || []).filter((r) => shared.indexOf(r) === -1));
+        if (!all.length) return drop();
+        const loc = this.currentScenario && Array.isArray(this.currentScenario.locations)
+            ? this.currentScenario.locations[this.currentLocationIndex] : null;
+        const BM = window.MARSVET_BriefModel;
+        const order = (BM && loc && typeof BM.order === 'function') ? BM.order(loc) : ['navigator', 'narrator', 'recorder', 'critic'];
+        const roles = order.filter((r) => all.indexOf(r) !== -1);
+        const BV = window.MarsBriefingV3;
+        const meta = (r) => (BV && BV.ROLE && BV.ROLE[r]) || { icon: 'micon-user-round', ink: '#1E2936', tint: '#EDF1F5' };
+        const t = (k, f) => (window.i18nT ? window.i18nT(k, f) : f);
+        const names = (list) => list.map((r) => this._roleLabel(r)).join(', ');
+        const told = roles.filter((r) => shared.indexOf(r) !== -1);
+        const waiting = roles.filter((r) => shared.indexOf(r) === -1);
+        const label = t('writing.toldTicks', 'Told: {told}. Not yet: {waiting}.')
+            .replace('{told}', told.length ? names(told) : '—')
+            .replace('{waiting}', waiting.length ? names(waiting) : '—');
+        const box = old || document.createElement('ul');
+        box.id = 'writing-told';
+        box.className = 'wt-ticks';
+        box.setAttribute('role', 'list');
+        box.setAttribute('aria-label', label);
+        box.innerHTML = roles.map((r) => {
+            const m = meta(r);
+            const done = shared.indexOf(r) !== -1;
+            return `<li class="wt-tick${done ? ' is-told' : ''}" style="--ink:${m.ink};--tint:${m.tint || '#EDF1F5'}">`
+                + `<span class="micon ${m.icon}" aria-hidden="true"></span>`
+                + (done ? '<span class="wt-check micon micon-check" aria-hidden="true"></span>' : '')
+                + `<span class="sr-only">${this.escapeHTML(this._roleLabel(r))}</span></li>`;
+        }).join('');
+        if (!old) host.parentNode.insertBefore(box, host.nextSibling);
+    }
+
+    /**
+     * The task above the form. Where the full template is on screen (Full
+     * Support with a template), it already lists everything the task asks
+     * for, so the task shows its first sentence: "Write the hotel's public
+     * reply to Ms Brennan's review." Elsewhere (Minimal Support, no template)
+     * the whole instruction stays, as the research design gives it (owner's
+     * test of 7 Dec 2026; the learning-design review kept Minimal Support's
+     * text whole).
+     * @private
+     */
+    _renderTaskInstruction() {
+        const el = document.getElementById('task-instruction');
+        const loc = this.currentScenario && Array.isArray(this.currentScenario.locations)
+            ? this.currentScenario.locations[this.currentLocationIndex] : null;
+        const task = loc && loc.writingTask;
+        if (!el || !task) return;
+        const full = String(this.getText(task.instruction) || '').trim();
+        const sr = document.getElementById('structured-response');
+        const templateOnScreen = !!(this._writingSupports && this._writingSupports.template)
+            && !!(sr && sr.style.display !== 'none' && typeof sr.querySelector === 'function' && sr.querySelector('input, textarea'));
+        let text = full;
+        if (templateOnScreen) {
+            const m = full.match(/^([\s\S]+?[.!?])(\s|$)/);
+            if (m) text = m[1].trim();
+        }
+        el.textContent = text;
     }
 
     // Toggle the writing surfaces between editable (Recorder / unlocked) and
@@ -10808,11 +10816,24 @@ class MARSVETApp {
             this._setWritingSurfacesReadOnly(false);
             this._applyResponsePlaceholder(true);
             this._unsubscribeTeamDraft();        // recorder writes, doesn't watch
-            // Manual fallback (a non-recorder chose to write because the Recorder
-            // is absent): carry the Recorder's last broadcast into the now-editable
-            // form, and keep it visible as a read-only reference, so nothing the
-            // team already wrote is lost.
-            if (this._writerUnlocked && this.currentRole && this.currentRole !== 'recorder') {
+            // The Recorder's seat passed to this student (js/recorder-seat.js):
+            // one line says so, and the Recorder's last broadcast is carried
+            // into the now-editable form, kept visible as a read-only
+            // reference, so nothing the team already wrote is lost.
+            const seat = this._seatHolder();
+            const seated = !!(seat && seat !== 'recorder' && !demoWrites);
+            const priorSeatNote = document.getElementById('writing-seat-note');
+            if (priorSeatNote && !seated) priorSeatNote.remove();
+            if (seated && writingArea) {
+                if (!priorSeatNote) {
+                    const note = this._penLine(el
+                        ? 'Ο Καταγραφέας λείπει. Γράφεις εσύ την αναφορά της ομάδας.'
+                        : "The Recorder is away. You write the team's report.",
+                        'display:flex; align-items:center; gap:8px; background:#E4EEF3; border-left:4px solid #11657D; border-radius:8px; padding:10px 14px; margin-bottom:12px; color:#1F4A55; font-size:0.95rem; line-height:1.45; font-weight:600;');
+                    note.id = 'writing-seat-note';
+                    note.setAttribute('role', 'status');
+                    writingArea.insertBefore(note, writingArea.firstChild);
+                }
                 this._seedFallbackFromRecorder(writingArea, el);
             }
             if (submitBtn) {
@@ -10821,19 +10842,20 @@ class MARSVETApp {
             }
             // Broadcast the current state immediately (debounced), so teammates
             // who subscribed before the first keystroke — and any text carried
-            // over by the no-Recorder fallback — appear without waiting for the
-            // writer to type again.
+            // over when the Recorder's seat passed — appear without waiting for
+            // the writer to type again.
             this._publishDraft();
             return;
         }
 
-        // Non-recorder: the form stays fully visible but read-only, mirroring
-        // the Recorder's typing live; relabel Submit → Continue, offer unlock.
+        // Not the writer: the form stays fully visible but read-only,
+        // mirroring the writer's typing live; Submit is relabelled Continue.
         if (writingArea) {
+            const priorSeatNote = document.getElementById('writing-seat-note');
+            if (priorSeatNote) priorSeatNote.remove();
             writingArea.classList.add('wa-readonly');
             this._setWritingSurfacesReadOnly(true);
             this._applyResponsePlaceholder(false);
-            const role = this._roleLabel(this.currentRole);
             const banner = document.createElement('div');
             banner.id = 'writing-role-gate';
             // The banner is the only thing that tells a student they are
@@ -10842,25 +10864,23 @@ class MARSVETApp {
             // accept their typing and was told nothing about why.
             banner.setAttribute('role', 'status');
             banner.style.cssText = 'background:#E4EEF3; border-left:4px solid #11657D; border-radius:8px; padding:13px 15px; margin-bottom:14px; color:#1F4A55;';
+            // One line (owner's test of 7 Dec 2026): who writes, and what this
+            // student does. The form under it fills as the writer types. The
+            // writer is whoever holds the Recorder's seat: the Recorder, or
+            // the teammate it passed to when the Recorder was not there
+            // (js/recorder-seat.js). No link asks the team to take it over:
+            // the app hands the seat on by itself (the same day).
+            const seat = this._seatHolder();
+            const who = this._roleLabel(seat && seat !== 'recorder' ? seat : 'recorder');
             const lead = el
-                ? `<strong>Ο Καταγραφέας γράφει την απάντηση της ομάδας.</strong>`
-                : `<strong>The Recorder writes your team's response.</strong>`;
-            const body = el
-                ? `Ως <strong>${role}</strong>, μοιράσου ό,τι βρήκες ώστε να το συμπεριλάβει ο Καταγραφέας. Η φόρμα ενημερώνεται ζωντανά καθώς γράφει — δεν μπορείς να την αλλάξεις.`
-                : `As the <strong>${role}</strong>, share what you found so your Recorder can include it. The form below updates live as they write — you just can't edit it.`;
-            const unlock = el ? 'Δεν υπάρχει Καταγραφέας; Γράψε εσύ την απάντηση.' : 'No Recorder in your team? Write the response yourself.';
-            banner.innerHTML = `<div style="font-size:0.95rem; line-height:1.45;">${lead}<br>${body}</div>`
-                + `<button type="button" id="writing-unlock-btn" onclick="window.app && window.app._unlockWriting()" style="margin-top:10px; background:none; border:none; padding:0; color:#0D5DC1; font-weight:600; font-size:0.85rem; text-decoration:underline; cursor:pointer;">${unlock}</button>`;
+                ? 'Ο ' + who + ' γράφει. Πες του τι βρήκες.'
+                : 'The ' + who + ' is writing. Tell them what you found.';
+            banner.appendChild(this._penLine(lead, 'display:flex; align-items:center; gap:8px; font-size:0.95rem; line-height:1.45; font-weight:600;'));
             writingArea.insertBefore(banner, writingArea.firstChild);
             // No demo note here: in the open demo the visitor always writes
             // (_demoVisitorWrites), so a watcher is only ever the read-only
             // review of a sent report, with nothing to go and fill in.
             this._applyDemoWriterNote(false);
-
-            // Hide the takeover link while the Recorder is demonstrably
-            // typing. Runs before the subscription so a stale broadcast from a
-            // previous location cannot leave it wrongly hidden.
-            this._syncWritingUnlockVisibility();
 
             this._subscribeTeamDraft();
         }
@@ -11413,14 +11433,11 @@ class MARSVETApp {
         }
         const text = data ? (data.text || '') : '';
         if (text && text.trim()) {
-            // Remember the latest broadcast so the manual "write it yourself"
-            // fallback can carry it over if the student takes over writing.
+            // Remember the latest broadcast so it can be carried over if the
+            // Recorder's seat passes to this student (_applyWritingRoleGate).
             this._lastDraftText = text;
         }
         this._lastDraftData = data || null;
-        // A fresh broadcast means the Recorder is working, so the
-        // takeover link goes away; silence past the window brings it back.
-        try { this._syncWritingUnlockVisibility(); } catch (e) { /* non-fatal */ }
 
         const structured = document.getElementById('structured-response');
         const structuredVisible = structured && structured.style.display !== 'none';
@@ -11690,61 +11707,6 @@ class MARSVETApp {
         this.firstInputTracked = true;
     }
 
-    /**
-     * How long the writing countdown runs, in ms.
-     *
-     * The writing screen IS the station's Integrated Output phase, so the
-     * countdown is that phase's planned length: the `output` entry of the
-     * station's own `phases` when it has them, else the scenario's (five
-     * minutes in every shipped scenario). An explicit numeric
-     * writingTask.timeLimit (minutes) still wins. A scenario with no phase
-     * data (the Week-0 practice mission, teacher-authored scenarios) gets the
-     * timer's own five-minute default. The old fallback was a flat ten
-     * minutes, and no scenario sets writingTask.timeLimit, so every station
-     * wrote for twice the phase the 4/11/5 design gives it.
-     * @private
-     */
-    _writingTimeLimitMs(scenario, location) {
-        const FALLBACK_MS = (window.WritingTaskTimer &&
-            Number(window.WritingTaskTimer.defaultTimeLimit) > 0)
-            ? Number(window.WritingTaskTimer.defaultTimeLimit)
-            : 5 * 60 * 1000;
-        const minutes = (v) => {
-            const n = typeof v === 'number' ? v : (typeof v === 'string' ? Number(v) : NaN);
-            return Number.isFinite(n) && n > 0 ? n : 0;
-        };
-        const task = location && location.writingTask;
-        const explicit = minutes(task && task.timeLimit);
-        if (explicit) return explicit * 60 * 1000;
-        const outputOf = (phases) => (Array.isArray(phases)
-            ? phases.find(p => p && (p.id || p.phaseId) === 'output') : null);
-        const phase = outputOf(location && location.phases) || outputOf(scenario && scenario.phases);
-        const planned = minutes(phase && (phase.duration || phase.durationMinutes));
-        return planned ? planned * 60 * 1000 : FALLBACK_MS;
-    }
-
-    /**
-     * The report time, fitted to the form (re-test of 3 Dec 2026, R8, p1 p3
-     * p4: "5 minutes for 13 blanks", and a report that ran out of time is
-     * sent as it stands). The planned Integrated Output (_writingTimeLimitMs)
-     * stays the floor; a form with more blanks than it allows 30 seconds
-     * each gets 30 seconds a blank, rounded up to the minute: 10 blanks or
-     * fewer keep the planned five minutes, 13 get seven. An explicit
-     * writingTask.timeLimit is the author's and stays exactly as set; the
-     * lesson clock the teacher sets is untouched and still ends the lesson.
-     * @param {number} blanks  the form's blanks (0 for a freeform report)
-     * @private
-     */
-    _reportTimeMs(scenario, location, blanks) {
-        const planned = this._writingTimeLimitMs(scenario, location);
-        const set = location && location.writingTask && location.writingTask.timeLimit;
-        const n = typeof set === 'number' ? set : (typeof set === 'string' ? Number(set) : NaN);
-        if (Number.isFinite(n) && n > 0) return planned;
-        const PER_BLANK_MS = 30 * 1000;
-        const fit = Math.ceil(((Number(blanks) || 0) * PER_BLANK_MS) / 60000) * 60000;
-        return Math.max(planned, fit);
-    }
-
     showWritingTask() {
         const location = this.currentScenario.locations[this.currentLocationIndex];
         const task = location.writingTask;
@@ -11770,10 +11732,11 @@ class MARSVETApp {
         // location's cached broadcast so the scaffold re-lock can never
         // mirror old answers into the fresh template. The cached broadcast
         // TEXT goes with it: it feeds _seedFallbackFromRecorder, and a
-        // teammate who took over writing (the no-Recorder fallback is
-        // session-scoped) would otherwise find the new location's fresh
-        // textarea silently pre-filled — then autosaved and re-broadcast
-        // under the NEW location's key — with the old location's draft.
+        // teammate who writes again at the next station (the Recorder still
+        // away, so the seat passes there too) would otherwise find the new
+        // location's fresh textarea silently pre-filled — then autosaved and
+        // re-broadcast under the NEW location's key — with the old location's
+        // draft.
         this._lastDraftData = null;
         this._lastDraftText = '';
         // The takeover's "Carried over from your Recorder" reference box is
@@ -11800,20 +11763,13 @@ class MARSVETApp {
         // HVAC-flavoured "reconstruct the timeline of events" boilerplate, so a
         // tourism team was told to interview "witnesses" instead of writing the
         // hospitality report the scenario actually defines.
-        let writingPromptText = this.getText(task.instruction);
-        // Not on the training scenario: it runs with shared information in
-        // every arm, so no teammate's perspective is missing (_isPracticeRun).
-        if (window.RashomonNarrative && window.RashomonNarrative.isActive()
-            && window.ConditionSystem && window.ConditionSystem.isAsymmetric()
-            && !this._isPracticeRun()
-            && typeof window.RashomonNarrative.getStoryCompleteness === 'function') {
-            const completeness = window.RashomonNarrative.getStoryCompleteness();
-            if (completeness && !completeness.isComplete) {
-                const nudge = window.RashomonNarrative.getWritingPrompt(this.currentLanguage || 'en');
-                if (nudge) writingPromptText += '\n\n' + nudge;
-            }
-        }
-        document.getElementById('task-instruction').textContent = writingPromptText;
+        // Drawn here in full so the screen is never empty, and again after
+        // the scaffolding loads (_renderTaskInstruction), which knows whether
+        // the template is on screen. Who has told shows as four role marks
+        // under it in the asymmetric arm (_renderToldTicks), where a sentence
+        // used to be appended (RashomonNarrative getWritingPrompt).
+        document.getElementById('task-instruction').textContent = this.getText(task.instruction);
+        this._renderToldTicks();
 
         // (Removed) the collapsible "Story Context" panel. Students have already
         // read the scenario and done the AR experience by the writing step, so the
@@ -11824,11 +11780,13 @@ class MARSVETApp {
         // "Logged to the report" is finally true (the in-scene Finding Builder
         // and the report screen are separate pages sharing same-origin localStorage).
         this.renderSceneObservations();
-        // The open demo: what the simulated teammates shared, above the form.
+        // The open demo: what the simulated teammates say, above the form.
         this._renderDemoTeamShared();
 
         // Load scaffolding
         this.loadScaffolding(task.scaffolding);
+        // The task line, now that the template's place is known.
+        this._renderTaskInstruction();
         // «Γράψε στα αγγλικά» over an English form in the Greek app, and
         // "Help me write" open or folded as the class's design says.
         if (typeof this._applyWriteInEnglishNote === 'function') this._applyWriteInEnglishNote();
@@ -12023,117 +11981,20 @@ class MARSVETApp {
         if (this._revisionReadOnly()) {
             try { this._setWritingSurfacesReadOnly(true); } catch (e) { /* no form */ }
             this._renderRevisionAnswers(location);
-            // Revision is untimed: nothing here can be submitted, so a
-            // countdown would only end in a "Time's Up!" overlay claiming the
-            // (refused) response was sent. Drop any parked deadline as well.
-            try {
-                if (window.WritingTaskTimer && typeof window.WritingTaskTimer.stop === 'function') {
-                    window.WritingTaskTimer.stop();
-                }
-            } catch (e) { /* non-fatal */ }
         }
 
-        // Start writing task timer if configured (never on the read-only
-        // revision screen — see above)
-        if (window.WritingTaskTimer && !this._revisionReadOnly()) {
-            // The Integrated Output phase's own length (5 min), not a
-            // flat ten — see _writingTimeLimitMs — and longer when the form
-            // has more blanks than it allows time for (_reportTimeMs, R8).
-            const form = document.getElementById('structured-response');
-            const blanks = (form && form.offsetParent !== null) ? form.querySelectorAll('input.template-field').length : 0;
-            const timeLimit = this._reportTimeMs(this.currentScenario, location, blanks);
-
-            window.WritingTaskTimer.start({
-                timeLimit: timeLimit,
-                locationIndex: this.currentLocationIndex,
-                // The deadline is keyed by scenario as well as location,
-                // so a practice mission's parked deadline cannot resume as the
-                // live scenario's at the same index.
-                scenarioId: (this.currentScenario && this.currentScenario.id) || null,
-                // In the Submit bar, beside "4 of 10 blanks filled": the one
-                // clock that governs the report, labelled "Report time", in
-                // view while the form scrolls (user test of 2 Dec 2026). The
-                // top of .writing-content where the bar is missing.
-                container: document.getElementById('writing-status') ? '#writing-status' : '.writing-content',
-                // Async so the await below is legal; the timer does not
-                // await the handler, which is fine because every failure is handled here.
-                onExpire: async (locationIndex) => {
-                    // Time-up must SUBMIT, not just stash. The old
-                    // saveDraft-and-advance wrote the report only to the LOCAL
-                    // device's localStorage: no writing_submission event was
-                    // ever produced, so the teacher's Grading tab showed
-                    // nothing for the location while the student was told
-                    // "your work has been saved". Mirror the session-clock
-                    // expiry (session-timer.js), which force-submits; fall
-                    // back to save+advance only if the submit path throws.
-                    // Do not fire while a submit is already in flight
-                    // (the student is on the review sheet), and do not fire at
-                    // all once they have left the writing screen. The wrapper's
-                    // guard already makes the expiry a no-op, but firing here would
-                    // still log a spurious expiry against a location the team
-                    // has moved on from.
-                    // Every path out of the handler must say what
-                    // it did. The overlay is already on screen claiming
-                    // nothing yet; leaving it unsettled is the bug.
-                    const settle = (ok, reason) => {
-                        try {
-                            if (window.WritingTaskTimer &&
-                                typeof window.WritingTaskTimer.settleExpiry === 'function') {
-                                window.WritingTaskTimer.settleExpiry(ok, reason);
-                            }
-                        } catch (e) { /* never let the notice break the handler */ }
-                    };
-                    // A manual submit is already in flight — the student is on
-                    // the review sheet. Their work IS going; the deadline just
-                    // has nothing to add.
-                    if (this._submitting) { settle(true, 'inflight'); return; }
-                    // Fails closed. The guard once read
-                    // `writingScreen && !writingScreen.classList...`, so a
-                    // MISSING #writing-screen made the whole condition false
-                    // and skipped the guard — force-submitting on behalf of a
-                    // student who was not there. The expiry now requires
-                    // positive proof the student is on the writing screen:
-                    // "don't know" means "don't submit". Auto-submitting the
-                    // wrong thing is unrecoverable; a missed deadline is not.
-                    // Not on the writing screen: the auto-submit refuses to file on
-                    // behalf of an absent student, so nothing is filed. The
-                    // draft autosave still holds their text on the device,
-                    // and that distinction is exactly what the old
-                    // "saved automatically" line blurred.
-                    if (!this._writingScreenIsUp()) { settle(true, 'draft'); return; }
-                    // The try/catch below was DEAD CODE. submitWritingTask is
-                    // `async`, so everything it can go wrong with — including a
-                    // synchronous throw in its own body — surfaces as a
-                    // REJECTED PROMISE, never as a synchronous throw the
-                    // enclosing try could see. The fallback below therefore
-                    // never ran: when the submit failed on a timer expiry, the
-                    // student's draft was not saved, they were not advanced,
-                    // and the failure surfaced only as an unhandled rejection
-                    // in the console.
-                    //
-                    // Awaiting the promise is what makes the catch real. The
-                    // timer does not await onExpire, so the handler stays
-                    // fire-and-forget from its point of view — the handling is
-                    // entirely internal, which is why it must be complete.
-                    try {
-                        await this.submitWritingTask(true);
-                        settle(true, 'submitted');
-                    } catch (e) {
-                        console.warn('[App] Auto-submit failed on timer expiry; ' +
-                                     'saving the draft and advancing instead:', e);
-                        this.saveDraft(true);
-                        // The student is told the truth and has to
-                        // acknowledge it. The advance still happens: the
-                        // deadline is the deadline, and stranding them on a
-                        // dead writing screen helps nobody.
-                        settle(false, 'failed');
-                        setTimeout(() => {
-                            this.proceedAfterWriting();
-                        }, 2500);
-                    }
-                }
-            });
-        }
+        // No report clock (owner's test of 7 Dec 2026, second round: "let
+        // them take as much time as they want"). The team writes for as long
+        // as it needs, and the lesson clock ends the lesson: at its end
+        // session-timer.js sends a report in progress (autoSubmitWriting),
+        // which this countdown did after five minutes, or seven for a long
+        // form. WritingTaskTimer is no longer started; a deadline a tab
+        // parked before the change is dropped here, so none comes back.
+        try {
+            if (window.WritingTaskTimer && typeof window.WritingTaskTimer.stop === 'function') {
+                window.WritingTaskTimer.stop();
+            }
+        } catch (e) { /* non-fatal */ }
 
         // Log role compliance action.
         //
@@ -12150,6 +12011,9 @@ class MARSVETApp {
         // Recorder-only writing: lock the response surfaces for non-recorders.
         // Applied last so it wins over the submit-button reset above; targets the
         // containers so it holds even after scaffolding rebuilds their contents.
+        // The writing page follows the Recorder's seat (js/recorder-seat.js),
+        // so the gate knows who writes when the Recorder is not there.
+        this._enterSeat(true);
         this._applyWritingRoleGate();
 
         // "4 of 10 blanks filled" beside Submit, kept up to date as the form
@@ -12157,7 +12021,6 @@ class MARSVETApp {
         // mirrored typing).
         if (typeof this._bindFillCount === 'function') this._bindFillCount();
         if (typeof this._updateFillCount === 'function') this._updateFillCount();
-        if (typeof this._trackWritingBar === 'function') this._trackWritingBar();
     }
 
     /**
@@ -12273,31 +12136,6 @@ class MARSVETApp {
         const update = () => { try { this._updateFillCount(); } catch (e) { /* display only */ } };
         area.addEventListener('input', update);
         area.addEventListener('change', update);
-    }
-
-    /**
-     * The Submit bar's height, on body as --mv-writing-bar. The bar is one
-     * row or two (in Greek on a phone the button takes a row of its own
-     * under the clock), and what floats at the screen's foot ("Need help?",
-     * the demo ribbon, the phase notices) sits just above it, while the form
-     * keeps room for it at its end (app-styles.css). Display only.
-     * @private
-     */
-    _trackWritingBar() {
-        if (this._writingBarTracked) return;
-        const bar = document.getElementById('writing-actions');
-        if (!bar || typeof bar.getBoundingClientRect !== 'function') return;
-        this._writingBarTracked = true;
-        const paint = () => {
-            try {
-                const h = Math.ceil(bar.getBoundingClientRect().height);
-                if (h > 0) document.body.style.setProperty('--mv-writing-bar', h + 'px');
-            } catch (e) { /* display only */ }
-        };
-        paint();
-        if (typeof ResizeObserver === 'function') {
-            try { new ResizeObserver(paint).observe(bar); } catch (e) { /* the CSS default stands */ }
-        }
     }
 
     /**
@@ -12586,12 +12424,15 @@ class MARSVETApp {
             ? this._resolveWritingSupports(level, scaffold) : null;
         const hintsShown = !supports || supports.shown.hints;
 
-        // Show hints in scaffold-content area
+        // Show hints in scaffold-content area. No heading: the "Hints"
+        // toggle above names the panel (owner's test of 7 Dec 2026, second
+        // round: each support named once), and the list carries the name for
+        // a screen reader.
         let html = '';
         if (scaffold.hints && scaffold.hints.length) {
+            const hintsName = window.i18nT ? window.i18nT('writing.supports.hints', 'Hints') : 'Hints';
             html += `
-                <h4 style="margin: 0 0 10px; font-size: 0.95em; color: #3E4A57;">${window.i18nT ? window.i18nT('writing.hintsHeading', 'Hints for your response:') : 'Hints for your response:'}</h4>
-                <ul class="hints-list" style="margin: 0; padding-left: 0; font-size: 0.9em;">
+                <ul class="hints-list" aria-label="${this.escapeHTML(hintsName)}" style="margin: 0; padding-left: 0; font-size: 0.9em;">
                     ${scaffold.hints.map(h => `<li style="margin-bottom: 6px;">${this.escapeHTML(this.getText(h))}</li>`).join('')}
                 </ul>
             `;
@@ -13960,9 +13801,10 @@ class MARSVETApp {
             return;
         }
         // An AUTO-submit must never re-file a location that has already
-        // been submitted. The per-location writing timer can fire
-        // submitWritingTask(true), which (with CASES + CollabUI enabled) shows
-        // integration feedback, renders a Continue button and RETURNS —
+        // been submitted. A submit (the Recorder's own, or the report timer's
+        // while it ran: it is no longer started, owner's test of 7 Dec 2026,
+        // second round) can show, with CASES + CollabUI enabled,
+        // integration feedback, render a Continue button and RETURN —
         // leaving the Recorder on the writing screen with the inputs still
         // filled and the submit already committed. If they do not tap
         // Continue, the 45-minute session clock expires and calls it AGAIN:
@@ -14106,8 +13948,8 @@ class MARSVETApp {
 
         // surface the pre-submit review modal so the Recorder
         // sees a checklist (vocab matches, role contributions, length)
-        // before the response goes out. Skip on auto-submit (timer-driven)
-        // because we can't pause a hard deadline waiting for a tap.
+        // before the response goes out. Skip on auto-submit (the lesson
+        // clock's) because we can't pause a hard deadline waiting for a tap.
         // Skip if the helper module isn't loaded either.
         if (!isAutoSubmit && window.MarsStates) {
             // Stop the writing timer BEFORE suspending on the modal, not
@@ -14375,9 +14217,10 @@ class MARSVETApp {
                 teamId: this.teamId,
                 recorderStudentId: this.studentId,
                 // The seat the device is actually in. Not assumed to be
-                // the Recorder: the no-Recorder fallback exists precisely so a
-                // teammate can submit, and that is the case the undo strip was
-                // getting wrong on every device in the team.
+                // the Recorder: the Recorder's seat passes to a teammate when
+                // the Recorder is away, precisely so a teammate can submit,
+                // and that is the case the undo strip was getting wrong on
+                // every device in the team.
                 submittedByRole: this.currentRole || '',
                 scenarioId: this.currentScenario.id,
                 locationIndex: this.currentLocationIndex,
@@ -14558,21 +14401,39 @@ class MARSVETApp {
                     feedbackSection.appendChild(continueBtn);
                     // The feedback and its Continue appear below the Submit
                     // button, off-screen, and nothing brought them into view.
-                    // They must also clear the "Response sent · undo" strip,
-                    // fixed at the bottom of the screen for 30 s (on a phone
-                    // about 160 px with its offset, and Continue sat under
-                    // it). Room below the feedback lets the page scroll the
-                    // button above the strip; the feedback shows from its top when it and
-                    // the button fit above the strip, else the button comes
-                    // up to just above it with the feedback above.
+                    // The page now shows what follows the bar from the bar
+                    // down: its "Submitted", the "Response sent · undo"
+                    // strip (in the page right after the bar since the
+                    // owner's phone test of 8 Dec 2026, js/ms-states.js; it
+                    // was fixed over the screen's foot, and Continue needed
+                    // room to clear it), then the feedback, read from its top
+                    // down to its Continue. The strip comes a moment after
+                    // this (the team's pending report arrives through a
+                    // listener), so the page waits for it, briefly, before it
+                    // moves: a strip put in during the move pushed Continue
+                    // off the screen.
                     try {
-                        const strip = document.getElementById('ms-review-undo-strip');
-                        const room = Math.max(200, strip ? Math.round(window.innerHeight - strip.getBoundingClientRect().top) + 16 : 0);
-                        feedbackSection.style.marginBottom = room + 'px';
-                        continueBtn.style.scrollMarginBottom = room + 'px';
-                        const span = continueBtn.getBoundingClientRect().bottom - feedbackSection.getBoundingClientRect().top;
-                        if (span + room <= window.innerHeight) feedbackSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        else continueBtn.scrollIntoView({ behavior: 'smooth', block: 'end' });
+                        feedbackSection.style.marginBottom = '';
+                        continueBtn.style.scrollMarginBottom = '';
+                        const bar = document.getElementById('writing-actions');
+                        const top = (bar && bar.getClientRects().length) ? bar : feedbackSection;
+                        const stripIn = () => {
+                            const next = top === bar ? bar.nextElementSibling : null;
+                            return !!(next && next.classList && next.classList.contains('ms-review-undo'));
+                        };
+                        const still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+                        let moved = false;
+                        const move = () => {
+                            if (moved) return;
+                            moved = true;
+                            try { top.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); } catch (e) { /* display only */ }
+                        };
+                        if (top !== bar || stripIn() || typeof MutationObserver !== 'function') move();
+                        else {
+                            const wait = new MutationObserver(() => { if (stripIn()) { wait.disconnect(); move(); } });
+                            wait.observe(bar.parentNode, { childList: true });
+                            setTimeout(() => { wait.disconnect(); move(); }, 400);
+                        }
                     } catch (e) { /* display only */ }
 
                     return; // Wait for user to click continue

@@ -199,11 +199,34 @@ test('every seam is published, including the two that were stranded', () => {
     // two Week 0 stations of LIVELY-WEEK0); ar_overlay_activated's lively says where.
     // BRIEF-V3: the station page before the scene was redrawn;
     // station_content_delivered's brief says where.
+    // CAMERA-AR-CHOICE: a student can turn the camera on or off in the AR
+    // view (owner's request of 7 December 2026); ar_camera_choice marks each
+    // press and ar_overlay_activated's view says which view each station ran in.
+    // AR-VIEW-TIDY: the AR view lost its Next (the station page moves between
+    // stations) and the guide's lines arrive folded (the same day);
+    // guide_line_opened marks each line opened.
+    // READING-LOAD: the reading at a station was cut (the same day): the
+    // scene printed once, the writing prompt gone, one layer at a time in the
+    // AR view, one line per character, the Decide card's suggestions as
+    // badges; station_content_delivered's reading says where.
+    // RECORDER-SEAT: the Recorder's seat passes to a teammate by itself when
+    // the Recorder is away (the same day); recorder_seat_handover marks each.
+    // SAID-ONCE, DECIDE-PAGE, REPORT-UNTIMED: the owner's second round the
+    // same day. What the pages said twice is said once, Decide is a page of
+    // its own with no countdown, and the report has no clock;
+    // station_content_delivered's reading "cut2" dates all three.
+    // GENERIC-JOBS-GONE, AR-VOCAB-GONE: the third round (8 December 2026).
+    // No role's job repeats its card (every arm, the printed kit too), and
+    // the AR view has no Vocabulary panel; reading "cut3" dates both in the
+    // AR arms.
+    // ONE-LAYER, JUSTIFIED-TEXT: the fourth round, the same day. One thing
+    // at a time under the AR scene and nothing over it, and running text
+    // fully justified; reading "cut4".
     // PAPER-KIT-LOUPE: the printed slips ask the AR loupe's judgement instead
     // of printing each clue's expected finding; the teacher's print date is
     // the boundary, as for R14-PAPER-SYM-KIT.
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
-        '33b-paper-id-namespace,BRIEF-V3,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DEPTH-ALL,DEPTH-WEEK0,INTERDEP-SHARE-BUTTON,LIVELY-ALL,LIVELY-WEEK0,O-07,PAPER-KIT-LOUPE,R14-PAPER-SYM-KIT');
+        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DECIDE-PAGE,DEPTH-ALL,DEPTH-WEEK0,GENERIC-JOBS-GONE,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,LIVELY-ALL,LIVELY-WEEK0,O-07,ONE-LAYER,PAPER-KIT-LOUPE,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-SEAT,REPORT-UNTIMED,SAID-ONCE');
 });
 
 test('a REAL load publishes the live O-07 constants, not "unknown"', () => {

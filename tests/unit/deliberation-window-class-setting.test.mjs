@@ -260,9 +260,12 @@ test('case 11: the timeout analytic measures against the same window', () => {
     const ev = events.find((e) => e.type === 'decision-timeout');
     assert.ok(ev, 'decision-timeout must still be dispatched');
     assert.equal(ev.detail.discussionTime, 15, '20 s window, 5 s left: 15 s spent discussing');
-    // A short window is not red from its first second.
+    // The window runs unseen (owner's test of 7 Dec 2026, second round: a
+    // clock on the card read as ten seconds to decide). Its element stays,
+    // hidden and empty, and its end says nothing on the card.
     const show = body(DS, 'updateTimerDisplay() {');
-    assert.match(show, /this\.discussionTime <= Math\.min\(10, Math\.floor\(full \/ 3\)\)/);
+    assert.match(show, /this\.timerElement\.hidden = true;\s*this\.timerElement\.textContent = '';/);
+    assert.doesNotMatch(body(DS, 'onTimerEnd() {'), /timeToDecide|animation/);
 });
 
 test('case 12: decision_made records the window on both ends of the bridge', () => {

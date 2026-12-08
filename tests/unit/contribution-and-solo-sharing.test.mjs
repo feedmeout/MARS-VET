@@ -45,6 +45,25 @@
  * So `method` is 'described_it' for EVERY info-sharing event the study has
  * recorded. A constant in the dataset, not a variable.
  *
+ * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js is gone. The
+ * share button now sits in the team block after the scene doorway (read,
+ * see, then tell), drawn by js/briefing-v3.js shareButton/renderStrip, and
+ * the card's team framing is its lock line and the heading over the clue.
+ * The solo cases (7 to 13) pin the same rules there, by running the module:
+ * solo is the app's answer and fails safe; a guest gets no button at all,
+ * not even the done one a recorded share would give a team; a team student
+ * gets the button with its id and handler; the two team-framing strings have
+ * solo variants, EN and EL, that the solo card uses; and the solo card keeps
+ * the clue and the key detail. app.js renderTimelineAssembly still clears
+ * the whole block for a guest. The other cases are unchanged.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): isSolo without its
+ * try/catch fails case 7; shareButton without its solo check fails cases 8
+ * and 9; its solo check moved after the done state fails case 9; a solo
+ * lock line naming the team fails case 11; the card drawing the team heading
+ * for a guest fails case 12; the solo card dropping the clue fails cases
+ * 12 and 13.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -53,6 +72,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -60,7 +80,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
 const APP = read('ar-app/app.js');
 const COLLAB = read('ar-app/js/collaboration-ui.js');
-const BV2 = read('ar-app/js/briefing-v2.js');
+const BV3 = read('ar-app/js/briefing-v3.js');
 
 /** Every source file a page could load, for exists-anywhere checks. */
 function allSources() {
@@ -145,13 +165,48 @@ test('the study keeps its contribution signal, from typing', () => {
 // A solo student is not asked to share with a team.
 // ---------------------------------------------------------------------------
 
-/** The real solo predicate, lifted. */
+/** The real solo predicate, lifted from briefing-v3.js. */
 function isSoloFn() {
-    const at = BV2.indexOf('function isSolo(app) {');
+    const at = BV3.indexOf('function isSolo(app) {');
     assert.notEqual(at, -1, 'isSolo not found');
-    const end = BV2.indexOf('\n  }', at);
-    return new Function('return (' + BV2.slice(at, end + 4) + ')')();
+    const end = BV3.indexOf('\n    }', at);
+    return new Function('return (' + BV3.slice(at, end + 6) + ')')();
 }
+
+/**
+ * The real module, with the team block's host: what renderStrip draws, or
+ * '' when it clears the block. `shared` answers isPerspectiveShared.
+ */
+function stationPage({ shared = false } = {}) {
+    const body = { innerHTML: '', querySelector: () => null };
+    let built = false;
+    const host = {
+        hidden: true,
+        set innerHTML(v) { built = /bv3-strip-body/.test(v); },
+        querySelector: (sel) => (!built ? null : sel === '.bv3-strip-body' ? body : sel === '.bv3-strip-live' ? { textContent: '' } : null),
+    };
+    const ctx = {
+        console: { log() {}, warn() {}, error() {} },
+        Date,
+        document: { addEventListener() {}, getElementById: (id) => (id === 'rashomon-timeline-panel' ? host : null) },
+        RashomonNarrative: { isActive: () => true, isPerspectiveShared: () => shared },
+    };
+    ctx.window = ctx;
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) {
+        vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
+    }
+    return { V: ctx.MarsBriefingV3, M: ctx.MARSVET_BriefModel, drawn: () => (built ? body.innerHTML : '') };
+}
+const SOLO_LOC = { content: {
+    roleExclusiveInfo: { critic: { en: 'CRITIC ONLY: The contract lapsed in May.\nNobody renewed it.' } },
+    narrativePerspectives: { critic: { keyDetail: { en: 'The invoice is unpaid.' } } },
+} };
+const seat = (solo) => ({
+    currentLanguage: 'en', currentRole: 'critic', currentLocationIndex: 2, currentScenario: { id: 'solo-01' },
+    _getEffectiveRoles: () => ['critic'], _isGuestSolo: () => solo,
+});
 
 test('solo is decided by the app, and fails safe', () => {
     const isSolo = isSoloFn();
@@ -166,58 +221,66 @@ test('solo is decided by the app, and fails safe', () => {
 
 test('a solo student gets NO share button', () => {
     // The finding. The button is not cosmetic — see the analytics test below.
-    const at = BV2.indexOf('if (isSolo(app)) {');
-    assert.notEqual(at, -1, 'the solo branch is missing');
-    const body = BV2.slice(at, BV2.indexOf('} else if (alreadyShared)', at));
-    assert.match(body, /shareBtnHTML = '';/);
+    const p = stationPage();
+    p.V.renderStrip(seat(true), SOLO_LOC, null);
+    assert.equal(p.drawn(), '', 'a guest: the block is cleared, no button');
+    assert.doesNotMatch(p.drawn(), /share-info-btn|markInfoShared/);
+    // And app.js clears the whole block for a guest before it gets that far.
+    const tl = APP.slice(APP.indexOf('\n    renderTimelineAssembly() {'));
+    assert.match(tl.slice(0, 900), /\|\| \(typeof this\._isGuestSolo === 'function' && this\._isGuestSolo\(\)\)\) \{\s*strip\.clearStrip\(\);\s*return;/);
 });
 
 test('the solo branch is checked BEFORE the already-shared branch', () => {
     // Otherwise a solo student who somehow has a share recorded would get the
     // disabled "✓ Shared!" button — still a team affordance.
-    const iSolo = BV2.indexOf('if (isSolo(app)) {');
-    const iAlready = BV2.indexOf('} else if (alreadyShared) {');
-    assert.ok(iSolo !== -1 && iAlready !== -1 && iSolo < iAlready);
+    const p = stationPage({ shared: true });
+    p.V.renderStrip(seat(true), SOLO_LOC, null);
+    assert.doesNotMatch(p.drawn(), /Shared!|share-info-btn/, 'no done button either');
+    const team = stationPage({ shared: true });
+    team.V.renderStrip(seat(false), SOLO_LOC, null);
+    assert.match(team.drawn(), /id="share-info-btn-2"[^>]* disabled>✓ Shared!<\/button>/, 'a team revisit: the done button');
 });
 
 test('a team student still gets the button', () => {
     // The row must not remove the affordance the study depends on.
-    assert.match(BV2, /onclick="window\.app\.markInfoShared\(\)"/);
+    const p = stationPage();
+    p.V.renderStrip(seat(false), SOLO_LOC, null);
+    assert.match(p.drawn(), /<button type="button" class="bv3-share" id="share-info-btn-2"[^>]*onclick="window\.app\.markInfoShared\(\)">Mark shared with my team<\/button>/);
 });
 
 test('both team-framing strings have a solo variant, EN and EL', () => {
-    for (const key of ['privateSolo', 'toShareSolo']) {
-        const at = BV2.indexOf(key + ':');
-        assert.notEqual(at, -1, key + ' is not defined');
-        // Bounded to the CURRENT entry: a fixed byte window ran into the next key
-        // and matched its text instead.
-        const entry = BV2.slice(at, BV2.indexOf('}', at) + 1);
-        assert.match(entry, /en: '/, key + ' needs English');
-        assert.match(entry, /el: '/, key + ' needs Greek');
-        assert.ok(!/team|ομάδα/i.test(entry), key + ' still mentions a team: ' + entry);
+    const { V } = stationPage();
+    for (const [team, solo] of [['lock', 'lockSolo'], ['tell', 'tellSolo']]) {
+        assert.ok(V.T[team] && V.T[team].en && V.T[team].el, team + ' is defined');
+        const entry = V.T[solo];
+        assert.ok(entry, solo + ' is not defined');
+        assert.ok(entry.en, solo + ' needs English');
+        assert.ok(entry.el, solo + ' needs Greek');
+        assert.ok(!/team|ομάδα/i.test(entry.en + ' ' + entry.el), solo + ' still mentions a team: ' + JSON.stringify(entry));
     }
 });
 
-test('and both are actually used at their call sites', () => {
-    assert.match(BV2, /isSolo\(app\) \? T\.privateSolo : T\.privateLine/);
-    assert.match(BV2, /isSolo\(app\) \? T\.toShareSolo : T\.toShare/);
+test('and both are actually used where a guest reads them', () => {
+    const { V } = stationPage();
+    for (const lang of ['en', 'el']) {
+        const html = V.roleCard({ ...seat(true), currentLanguage: lang }, SOLO_LOC);
+        assert.ok(html.includes(V.T.lockSolo[lang]), lang + ': the solo lock line');
+        assert.ok(html.includes(V.T.tellSolo[lang]), lang + ': the solo heading over the clue');
+        assert.ok(!html.includes(V.T.lock[lang]) && !html.includes(V.T.tell[lang]), lang + ': not the team wording');
+    }
 });
 
 test('the solo student keeps the CONTENT', () => {
     // Their role-exclusive info is their briefing, not a team artefact. Only
-    // the framing changes — the exclusive-info block is outside the branch.
-    // Anchored on the ASSIGNMENT, not on the element it opens with.
-    // The anchor pinned `shareHTML = '<div class="bv2-kick bv2-kick-share">` and
-    // broke when that label became a real <h3> — while the property it
-    // exists for (the exclusive-info block is outside the solo branch) was
-    // untouched. The tag was never the point.
-    // Anchored on the share heading's CLASS, which is what identifies the share
-    // block, rather than on the element that carries it — `shareHTML = ` on
-    // its own matches the `var shareHTML = '';` declaration far above, and
-    // the old anchor pinned a <div> that has since become a real <h3>.
-    const at = BV2.indexOf('bv2-kick bv2-kick-share');
-    assert.notEqual(at, -1, 'the share heading is gone');
-    assert.match(BV2.slice(at, at + 320), /bv2-share-info.*exHTML/s);
+    // the framing changes: the clue and the key detail are on the guest's
+    // card exactly as on a team student's.
+    const { V } = stationPage();
+    const solo = V.roleCard(seat(true), SOLO_LOC);
+    const team = V.roleCard(seat(false), SOLO_LOC);
+    const content = (html) => (html.match(/<div class="bv3-clue-box">[\s\S]*?<\/div><div class="bv3-key">[\s\S]*?<\/div>/) || [''])[0];
+    assert.ok(content(solo).includes('The contract lapsed in May.'), 'the clue');
+    assert.ok(content(solo).includes('The invoice is unpaid.'), 'the key detail');
+    assert.equal(content(solo), content(team), 'the same content as a team student\'s card');
 });
 
 test('markInfoShared really does write research data', () => {

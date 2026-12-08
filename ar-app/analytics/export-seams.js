@@ -383,6 +383,358 @@
             'control AR rows on the view (data.view, or the date with the boundary above) as the ' +
             'analysis needs; paper rows are untouched.'
     }, {
+        id: 'CAMERA-AR-CHOICE',
+        metric: 'the AR medium itself, per student: which view each AR station ran in once a student used the camera button',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (owner\'s request) the AR view has a camera button wherever the camera can ' +
+            'run at a station. A student turns the camera off, and the station shows the drawn scene, or on where ' +
+            'it did not start by itself (after a fallback). The choice holds for the rest of the browser tab, so ' +
+            'later stations open in the chosen view. Before it, a student in an AR class saw every station that ' +
+            'has a printed card through the camera unless it fell back (CAMERA-AR-ON).',
+        fixCommittedUtc: '2026-12-07',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The button reaches a device when that device loads the bundle deployed after the ' +
+            'merge, so there is no single cutoff. Detect the view per station instead.',
+        detection: 'ar_camera_choice (data.location, data.role, data.on) marks each press. ar_overlay_activated ' +
+            'carries data.view ("camera" or "screen") for every activation, the one after a press included, and ' +
+            'ar_camera_time the seconds of each camera visit.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the view is the student\'s choice, not an error. Split or ' +
+            'control AR rows on the view (data.view) as the analysis needs; paper rows are untouched.'
+    }, {
+        id: 'AR-VIEW-TIDY',
+        metric: 'how an AR student moves between stations and meets the guide character\'s lines (guide_line, ' +
+            'guide_line_opened, hotspot_location_start against station_content_delivered)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (owner\'s decision) the AR view was tidied. It has no Next or Previous ' +
+            'button: a student goes back to the station page to move to another station, so the station page ' +
+            'and its role card come before every scene. Before it, Next inside the AR view opened the next ' +
+            'station\'s scene and skipped its role card. The guide character\'s lines in the AR view arrive ' +
+            'folded to one line and open only on a tap; before, a line arrived open in full whenever no clue ' +
+            'card was open. A teammate\'s share shows a notice in the AR view only when it arrives while the ' +
+            'student is there; the shares already made, which the station page shows, no longer announce ' +
+            'themselves on entry. Nothing else in the research record changed.',
+        fixCommittedUtc: '2026-12-07',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the ' +
+            'merge, so there is no single cutoff. A session with a guide_line_opened row is after it.',
+        detection: 'guide_line_opened (data.trigger, data.opening, data.seconds_after_shown) marks each tap that ' +
+            'opens a line; guide_line still marks each line shown (data.delivery "dock" in the AR view), so after ' +
+            'the change it counts lines offered, not lines read. A station change inside the AR view shows as a ' +
+            'hotspot_location_start for a new station with no station_content_delivered for that station before ' +
+            'it in the session; after the change such rows come only from a direct link to a station\'s scene.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the interface, not an error. Compare guide-line ' +
+            'exposure across the date with guide_line_opened, not guide_line alone; paper rows are untouched.'
+    }, {
+        id: 'READING-LOAD',
+        metric: 'how much an AR student reads at a station, and how the team\'s suggestions and the characters ' +
+            'reach them (station_content_delivered, character_line_opened, decision_vote and decision_made timing)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (owner\'s decision, after testing a station on a phone) the reading at a ' +
+            'station was cut without removing station content. The role card and the shared brief print a ' +
+            'role\'s scene once when the role\'s own piece already holds it word for word (before, both were ' +
+            'printed). The writing page lost its "collect the missing viewpoint" prompt; in the asymmetric arm a ' +
+            'row of four role ticks under the task shows who has told the class. The task shows its first sentence ' +
+            'when the form below lists the rest, and the writing supports are each one sideways row of chips ' +
+            '(the Full and Minimal supports themselves are unchanged). In the AR view the Characters list shows ' +
+            'the station\'s own characters by name and job, and a tap shows one line in the character\'s own words ' +
+            '(before, a greeting, a description and the character\'s notes, often 60 words and more); Station ' +
+            'Info, Vocabulary, Characters, a character\'s line and the camera notice open in the findings ' +
+            'panel\'s place, one at a time, and never over the scene or a clue\'s card. The Decide card shows ' +
+            'one line on who sends the answer, and the team\'s suggestions as small role badges on the options ' +
+            '(before, a three-line box and a separate line of suggestions); the guide\'s tip on it arrives folded.',
+        fixCommittedUtc: '2026-12-07',
+        boundaryIsApproximate: false,
+        boundaryNote: 'Every station_content_delivered row of the new pages carries reading "cut1", or "cut2" from the ' +
+            'second cut the same day (seam SAID-ONCE), which keeps every change of this one; rows without it were shown ' +
+            'the earlier pages. The AR view and the Decide card load with the same deployment, so a session\'s station ' +
+            'rows date its AR rows too, save for a device that kept an older AR page open.',
+        detection: 'station_content_delivered.data.reading is "cut1" or "cut2". character_line_opened (data.character_id, ' +
+            'data.authored_line) marks each character line opened after the change.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the interface, not an error. Compare reading time, ' +
+            'character use and suggestion timing across the date with the reading field; paper rows are untouched.'
+    }, {
+        id: 'RECORDER-SEAT',
+        metric: 'who sends the team\'s answer at a decision and writes the team\'s report when the Recorder is not there ' +
+            '(decision_made.submittedByRole, the report\'s submitting role, recorder_seat_handover, ' +
+            'decision_recorder_gate_unlocked, writing_recorder_gate_unlocked)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (owner\'s decision) the app hands the Recorder\'s seat on by itself. The ' +
+            'Recorder\'s phone checks in every 30 seconds while the scenario is on its screen, at any station ' +
+            '(teamSeats, one record per team and scenario). When the Recorder has not checked in for 90 seconds by ' +
+            'the server\'s clock, or never checked in and the scenario opened 90 seconds before, a teammate at the ' +
+            'station who follows the record (the last one to stand in, else the Critic, the Narrator, the Navigator) ' +
+            'writes the report and sends the decisions for the rest of that station, and a Recorder whose phone ' +
+            'comes back suggests and watches there and holds the seat again at the next station. A Recorder who is ' +
+            'still at an earlier station keeps the seat. Before, a teammate had to tap ' +
+            '"No Recorder in your team? ..." (decision_recorder_gate_unlocked, writing_recorder_gate_unlocked), offered ' +
+            'at once when no Recorder claim was known and after 90 seconds otherwise. Since the same day the team\'s ' +
+            'answer to a decision is written once, so a second sender can no longer overwrite it. No role\'s piece ' +
+            'of the story moves with the seat.',
+        fixCommittedUtc: '2026-12-07',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so there ' +
+            'is no single cutoff. A session with a recorder_seat_handover row is after it; one with an unlock row is ' +
+            'before it.',
+        detection: 'recorder_seat_handover (data.to_role, data.reason "silent" or "absent", data.quiet_seconds) marks ' +
+            'each handover, logged once by the teammate\'s device that took the seat; decision_made rows after it ' +
+            'carry that teammate\'s role as submittedByRole. decision_recorder_gate_unlocked and ' +
+            'writing_recorder_gate_unlocked are no longer logged.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to who may send, not an error. Count handovers with ' +
+            'recorder_seat_handover after the date and with the two unlock events before it; paper rows are untouched.'
+    }, {
+        id: 'SAID-ONCE',
+        metric: 'how much an AR student reads at a station and on the writing page (station_content_delivered and the ' +
+            'time on each page)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (owner\'s test, second round) what the station pages said twice is said once, ' +
+            'and no station content was removed. The role card and the shared brief print a role\'s witness line once ' +
+            'when the role\'s piece or its scene line already holds it (before, 30 English and 21 Greek cards printed ' +
+            'it twice, every tourism station among them). The writing supports wrap their chips onto as many rows as ' +
+            'they need, every chip in view (before, each support was one sideways row a student had to scroll), and ' +
+            'each support, the hints included, is named once by its toggle (before, again as the panel\'s title). ' +
+            'The writing page no longer shows the task\'s genre badge, which the instruction and the form\'s title ' +
+            'name already. In the AR view, Station Info no longer prints the station\'s name, which the header ' +
+            'shows, and the Decide page has no "Waiting for the Recorder" line under "The Recorder sends it". The ' +
+            'Full and Minimal supports themselves are unchanged.',
+        fixCommittedUtc: '2026-12-07',
+        boundaryIsApproximate: false,
+        boundaryNote: 'Every station_content_delivered row of the new pages carries reading "cut2" (the earlier cut of ' +
+            'the same day carried "cut1", seam READING-LOAD). The writing page and the AR view load with the same ' +
+            'deployment, save for a device that kept an older page open.',
+        detection: 'station_content_delivered.data.reading === "cut2".',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the interface, not an error. Compare reading time ' +
+            'across the date with the reading field; paper rows are untouched.'
+    }, {
+        id: 'DECIDE-PAGE',
+        metric: 'how an AR team reaches its answer at a decision (decision_made timing: timeToDecideSeconds, ' +
+            'discussionDurationSeconds, timeToConsensusSeconds; decision-timeout)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (owner\'s test, second round) Decide is a page that covers the scene, the ' +
+            'findings panel and the bar, under the header, whose Back closes it. Before, it was a card in the middle of ' +
+            'the scene, and the scene, the findings panel and the bar showed around it. The discussion window still ' +
+            'runs and still holds the sender\'s options (30 seconds, or the class\'s own 10 to 60), but no countdown ' +
+            'shows, and its end shows no "Time to decide!" and no pulsing options: it only lets the sender send. ' +
+            'Before, "Discuss: 30s" counted down on the card. The sender\'s confirm is a step in the page under the ' +
+            'chosen option (before, a card over a dimmed screen that showed the answer again), and a decision left ' +
+            'open is reopened from the Decide button, which carries a dot (before, from a pulsing "Decision Pending" ' +
+            'button of its own over the bar).',
+        fixCommittedUtc: '2026-12-07',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so there ' +
+            'is no single cutoff. The AR view loads with the station pages of reading "cut2" (seam SAID-ONCE), so a ' +
+            'session whose station rows carry "cut2" had the Decide page too, save for a device that kept an older AR ' +
+            'page open.',
+        detection: 'No event of its own: date the decision rows by the session\'s station_content_delivered.data.reading ' +
+            '("cut2"). decision_made.discussionWindowSeconds still records the window in force.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the interface, not an error. Compare decision timing ' +
+            'across the date with the reading field; paper rows are untouched.'
+    }, {
+        id: 'REPORT-UNTIMED',
+        metric: 'how long a team writes its report and when it is sent (task_phase_time, writing_submission timing, ' +
+            'writing_timer_started, writing_timer_warning, writing_timer_expired, session_expired_no_submission)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 7 December 2026 (owner\'s test, second round: "let them take as much time as they want") the ' +
+            'report has no clock of its own. A team writes for as long as it needs, and the lesson clock (45 minutes ' +
+            'by default) ends the lesson and sends a report in progress (session_expired). Before, the writing page ran ' +
+            'the Integrated Output phase as a countdown, "Report time", of five minutes, or 30 seconds a blank on a ' +
+            'longer form (seven minutes for 13 blanks), and sent the report as it stood when it ran out. The phase ' +
+            'notices are unchanged and still call the timing a guide, not a lock. The writing page shows the lesson ' +
+            'clock throughout; before, only in the lesson\'s last five minutes. The paper arms never open the app: ' +
+            'their phase plan, which the teacher runs from the kit, is unchanged, so the teacher-graded written ' +
+            'output of the AR arms is no longer written under the same phase limit as before.',
+        fixCommittedUtc: '2026-12-07',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so there ' +
+            'is no single cutoff. A session with a writing_timer_started row is before it; one whose station rows carry ' +
+            'reading "cut2" is after it.',
+        detection: 'writing_timer_started, writing_timer_warning and writing_timer_expired are no longer logged. A ' +
+            'report that the timer used to send at its deadline is now sent by the team, or by the lesson clock at the ' +
+            'end of the lesson.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the time a team may take, not an error. Do not compare ' +
+            'writing time across the date as if the limit were the same; the Integrated Output phase is no longer ' +
+            'timed.'
+    }, {
+        id: 'GENERIC-JOBS-GONE',
+        metric: 'a role\'s job at a station (the role card\'s "Your job", the shared brief\'s "Everyone\'s job", the ' +
+            'printed kit\'s mat and role slips) and the reading it adds (station_content_delivered and the time on the ' +
+            'station page)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'From 8 December 2026 (owner\'s request) no role is given a job that repeats what its card already ' +
+            'says, and no station content was removed. At the twelve stations of tourism-01 to tourism-06 every role ' +
+            'had the same three general lines (the Navigator\'s began "Guide the team through the sharing sequence", ' +
+            'the Narrator\'s "Read your role\'s information carefully", the Recorder\'s "Document what each team ' +
+            'member shares", the Critic\'s "Listen carefully as your teammates share"). Those stations now give no ' +
+            'role a job: the role card and the shared brief have no job section there, and the kit prints each ' +
+            'role\'s quarter of the mat without steps. Seventeen role jobs elsewhere (week0-ministry-01, both ' +
+            'stations, all four roles; hvac-refrigeration-01, station 1, and hvac-refrigeration-x1, both stations, ' +
+            'the Navigator, the Narrator and the Critic) lost a last step that only told the student to tell the team ' +
+            '("Read your report piece aloud to the team", "Say your role\'s info out loud — the form needs it", "Talk ' +
+            'your role\'s info through with the team"), which the card\'s "Tell your team" and the brief\'s "Read ' +
+            'yours aloud when it is your turn" already say. Each keeps its first two steps, in English and Greek.',
+        fixCommittedUtc: '2026-12-08',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms the change reaches a device when it loads the bundle deployed after the merge; ' +
+            'every station_content_delivered row of the new pages carries reading "cut3" (seam SAID-ONCE has ' +
+            '"cut2"). In the paper arms the boundary is when the teacher printed the kit, not when the code shipped, ' +
+            'and paper leaves no timestamp (as for R14-PAPER-SYM-KIT).',
+        detection: 'station_content_delivered.data.reading === "cut3" in the AR arms. Not detectable from the data in ' +
+            'the paper arms: it must come from the teacher\'s printing record.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the lines went as repeats, not as errors. Compare reading time at a ' +
+            'station across the date with the reading field, and in the paper arms with the printing record.'
+    }, {
+        id: 'AR-VOCAB-GONE',
+        metric: 'where an AR student opens a station\'s words (vocabulary_interaction) and the time spent in the AR view',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 8 December 2026 (owner\'s request) the AR view has no Vocabulary panel: its More menu opens ' +
+            'Station Info and Characters. Before, a third row opened the station\'s word list with each word\'s ' +
+            'meaning, the same list the station page shows as its Words chips and the writing page as its word bank, ' +
+            'where a tap adds the word to the report. Both of those stay as they were. The Week 0 guide\'s hint at the ' +
+            'licensing counter\'s complaints bell, which asked the student to tap a highlighted word to hear it, went ' +
+            'the same day: the AR view marks no words, so the station keeps its two other hints.',
+        fixCommittedUtc: '2026-12-08',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so there ' +
+            'is no single cutoff. The AR view loads with the station pages of reading "cut3" (seam GENERIC-JOBS-GONE), ' +
+            'so a session whose station rows carry "cut3" had no Vocabulary panel, save for a device that kept an ' +
+            'older AR page open.',
+        detection: 'No event of its own. Before the date, a word opened from the panel that the app\'s dictionary ' +
+            'holds logged vocabulary_interaction from the AR view, without data.locationIndex (the AR page has no app ' +
+            'to name the station); after it, the AR view opens no words. Date the rows by the session\'s ' +
+            'station_content_delivered.data.reading ("cut3"). guide_line rows with trigger "hotspot:complaints_bell" end ' +
+            'on the same date.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the interface, not an error. Count vocabulary ' +
+            'lookups across the date by page; the station page and the writing page are unchanged.'
+    }, {
+        id: 'ONE-LAYER',
+        metric: 'what the AR view shows under its scene and over it: the guide\'s line (guide_line, guide_line_opened), ' +
+            'the collaboration nudge (living_story_nudge) and the overlay\'s collaboration note; from the second ' +
+            'sweep of the same day where the station page and the writing page show the nudge and a teacher\'s hint; ' +
+            'and from the third where the writing page\'s Submit bar, the undo strip (writing_submission_undone_by_team, ' +
+            'writing_submission_undone), the ' +
+            'phase notices and the language switch stand',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 8 December 2026 (owner\'s request) the space between the AR view\'s scene and its bar shows one ' +
+            'thing at a time. While Station Info, Characters or a character\'s line is open, the guide\'s folded line, ' +
+            'a camera notice and a collaboration nudge are hidden with the findings and come back when it closes. ' +
+            'Before, the guide\'s line stayed above the panel and, opened, lay over it. The guide\'s line now opens in ' +
+            'the page\'s flow and pushes the findings down, and More\'s menu opens over an empty space, what is under ' +
+            'the scene hidden in place. The overlay\'s collaboration note ("Share what you found with your team to find ' +
+            'the cause."), drawn over the top of the scene once a role without the cause had found every clue, is now ' +
+            'the second sentence of the findings panel\'s all-done line. LivingStory\'s concerned nudge sits under the ' +
+            'guide\'s slot in the panel, not over the scene, and is not delivered while a panel or the menu is open. ' +
+            'A second sweep the same day (the owner\'s phone test) did the same on the student app\'s own pages: on the ' +
+            'station page and the writing page the nudge and a teacher\'s hint stood fixed over the screen\'s header ' +
+            '(back button, lesson clock, language switch) and now stand under it, in the page. A nudge that comes ' +
+            'while the student is further down the page is not shown and not delivered; a teacher\'s hint then is ' +
+            'scrolled into view. A third sweep the same day (the owner\'s go-ahead after the same test) put in the ' +
+            'page what still stood over the student app\'s pages. The writing page\'s Submit bar, fixed at the ' +
+            'foot of the screen with the form scrolling under it, now comes right after the form, so a student ' +
+            'scrolls to it. The "Response sent, undo" strip, fixed over the screen\'s foot for 30 seconds on every ' +
+            'teammate\'s device, stands right after the Submit bar on the writing page and under the header on ' +
+            'any other page, so a teammate further down that page does not see it. The phase notice ("About 30 ' +
+            'seconds left in ..."), which floated at the foot, stands under the header the same way. The language ' +
+            'switch, and on Team Setup the profile button, fixed in the screen\'s corners, stand in each screen\'s ' +
+            'header or top row; the class banner and the progress page\'s tabs no longer stick to the top.',
+        fixCommittedUtc: '2026-12-08',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so ' +
+            'there is no single cutoff. Every station_content_delivered row of the new pages carries reading "cut4" ' +
+            '(seam GENERIC-JOBS-GONE has "cut3").',
+        detection: 'station_content_delivered.data.reading === "cut4". A guide line that arrives while a panel is open ' +
+            'is logged (guide_line) when it arrives and seen when the panel closes, so its time on screen can start ' +
+            'later than its row says; guide_line_opened is unaffected. living_story_nudge rows can fall, since a nudge ' +
+            'is not delivered while a panel or the menu is open, nor, from the second sweep (dated by its deploy ' +
+            'alone), on the station or writing page while the student is further down the page. From the third ' +
+            'sweep (dated by its deploy alone) writing_submission_undone_by_team can fall, the strip being out of sight on ' +
+            'a teammate\'s page further down, and the phase notices are seen only near the top of the page; the ' +
+            'phasetimer rows are logged as before.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the interface, not an error. Compare guide_line_opened ' +
+            'and living_story_nudge rates across the date with the reading field.'
+    }, {
+        id: 'JUSTIFIED-TEXT',
+        metric: 'how the running text students read is set, and the reading time it may change (the station page, ' +
+            'the writing page and the AR view\'s panels; from the second sweep also the progress page, the research ' +
+            'questionnaire and the paper kiosk)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'From 8 December 2026 (owner\'s request, his rule for anything students read) running text is fully ' +
+            'justified: the station\'s line, the clue, the key detail, a job, the shared brief, a word\'s meaning, the ' +
+            'consent text, the training guide\'s steps, the writing task\'s instruction and hints, and in the AR view ' +
+            'Station Info, a character\'s line, the guide\'s open line, the clue\'s question, sentence and gloss, the ' +
+            'collaboration nudge and Decide\'s question and feedback. It reverses the ragged right of 3 December, ' +
+            'measured then at up to 8.9x the natural word gap on a phone in Greek. Greek may break at syllables where ' +
+            'the browser can; English words are never broken. Both arms\' briefs share the same classes, so the ' +
+            'change is the same in both, and the paper arms\' printed deck was justified already. A second sweep the ' +
+            'same day (the owner\'s phone test) justified the rest of what students read: the station\'s key ' +
+            'information and the card\'s who-you-are line, the writing supports\' note and model text, the ' +
+            'teammates\' lines, the review\'s checklist and the result\'s lines, the progress page\'s notes and the ' +
+            'teacher\'s feedback, the research questionnaire\'s items, stems and scale keys (wording unchanged), the ' +
+            'paper kiosk\'s notes and questions, the tour, the dialogs and the sign-in alerts.',
+        fixCommittedUtc: '2026-12-08',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge. In the ' +
+            'AR arms station rows of the new pages carry reading "cut4"; a page with no such row (the consent and ' +
+            'writing pages of a paper class) is dated by the deploy alone, as is the second sweep, which adds no ' +
+            'reading marker.',
+        detection: 'station_content_delivered.data.reading === "cut4" in the AR arms; elsewhere the session\'s date ' +
+            'against the deploy of 8 December 2026.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to how text is set, not an error. Compare reading and ' +
+            'writing times across the date.'
+    }, {
         id: 'LIVELY-WEEK0',
         metric: 'what an AR student sees at the training scenario\'s stations (ar_overlay_* and the time spent there)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
@@ -551,8 +903,10 @@
             'first share. Vocabulary is a row of chips whose meaning opens on a tap; vocabulary_interaction ' +
             'is logged when a meaning opens, not on every tap, and before every definition was in view, ' +
             'so tap counts are not comparable across the seam. The station\'s scene picture is shown, ' +
-            'frosted, as a button into the AR view (every arm and class). On a phone the AR View and ' +
-            'Writing Task buttons stay at the foot of the screen. The shared brief is no longer folded on ' +
+            'frosted, as a button into the AR view (every arm and class), and it is the only AR View ' +
+            'button on the page: Writing Task, Previous and Next sit after the words, with no bar at the ' +
+            'foot of the screen and no station dots, and from 768 px wide (900 px in the plan) the card ' +
+            'has the left column (owner\'s request of 7 Dec 2026). The shared brief is no longer folded on ' +
             'a phone in a class without an arm. Paper rows are untouched (the printed slips follow in a ' +
             'later change).',
         fixCommittedUtc: '2026-12-03',

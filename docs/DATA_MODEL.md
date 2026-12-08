@@ -519,16 +519,54 @@ The transactional 30 s team-undo window.
   `where('teamId', …)` rather than reconstructing the id.
 - **Writers** (student devices): a teammate's advisory pick → `set({teamId, scenarioId,
   locationIndex, decisionId, suggestions: {<role>: optionId}, updatedAt}, {merge:true})`
-  (`_publishSuggestion`); the Recorder (or a no-Recorder fallback) official
-  answer → `set({...ids, optionId, submittedByRole, updatedAt}, {merge:true})`
+  (`_publishSuggestion`); whoever holds the Recorder's seat (the Recorder, or the
+  teammate the seat passed to, see teamSeats) writes the official answer →
+  `set({...ids, optionId, submittedByRole, updatedAt}, {merge:true})`
   (`_publishOfficialAnswer`).
 - **Readers**: teammates via an `onSnapshot` on the doc (`_subscribeTeamDecision`) — suggestions become
   vote telemetry and `optionId` mirrors the official answer; completion truth via
   `where('teamId', …).where('scenarioId', …)` in `app.js`.
 - **Rules**: TEAM-SCOPED reads and writes (`onTeamRoster`, the doc id's `teamId`;
   teachers read); `create, update` via `isValidTeamDecision()`, which
-  validates the *merged* result so one key-lock covers both write shapes; `delete`
+  validates the *merged* result so one key-lock covers both write shapes; since
+  7 Dec 2026 `keepsTeamAnswer()` keeps `optionId` and `submittedByRole` as first
+  written (a later merge may add suggestions, never change the answer); `delete`
   teacher-only.
+
+### teamSeats
+
+- **Path**: `teamSeats/{teamId}__{scenarioId}` — `MARSVET_RecorderSeat.docId`
+  (`ar-app/js/recorder-seat.js`), one per team and scenario, from 7 Dec 2026 (seam
+  `RECORDER-SEAT`). Only a device with a team id takes part.
+- **Fields**: `teamId`, `scenarioId`, `firstAt` (the scenario's first check-in),
+  `beats` (`{<role>: <the role's last check-in>}`), `seats`
+  (`{'<station>': {role, reason: 'silent'|'absent', at}}`, a station's seat once it
+  has passed) and `newSeat` (the station key the last seat write added). Every time
+  is the server's.
+- **Writers** (student devices): a check-in, a transaction that makes the doc with
+  `firstAt` when it is missing and otherwise merges `beats: {<role>:
+  serverTimestamp()}` under every role the device holds, when the device opens a
+  station page, the AR view or the writing page (`app.js _enterSeat`,
+  `scene-viewer.html enterSeat`; a repaint of the same station within 20 s does not
+  check in again); the Recorder's device also merges its beat every 30 s while the
+  page is on screen. A station's seat: a transaction's `update({'seats.<n>': {role,
+  reason, at: serverTimestamp()}, newSeat: '<n>'})` by the teammate's own device when
+  the Recorder has not checked in for 90 s, or never checked in and `firstAt` is 90 s
+  old; the device is one at that station that follows the doc (the last to stand in,
+  else the Critic, then the Narrator 15 s later, then the Navigator).
+- **Readers**: the writing page and the AR view follow the doc (`onSnapshot` with
+  metadata; a cached snapshot or one with the device's own write pending decides
+  nothing) and repaint on `recorder-seat-changed`.
+- **Rules**: TEAM-SCOPED reads and writes, as teamDecisions; `isValidTeamSeat()`
+  key-locks the doc and the roles, requires `firstAt` and every changed check-in to be
+  `request.time` (no device stamps a time of its own) and keeps `teamId`,
+  `scenarioId` and `firstAt` as made; `isNewTeamSeat()` lets one station's seat be
+  added per write, to a teammate's role, with the server's time, and only when
+  `request.time` is more than 90 s after the Recorder's last check-in (`silent`) or
+  after `firstAt` when the Recorder never checked in (`absent`); a seat is never
+  changed or removed; `delete` the team's staff only.
+- **Personal data**: none (role names and server times); cleared with the team's
+  other records by `scripts/wipe-firestore.mjs` and `scripts/px-reset.mjs`.
 
 ### teams
 
@@ -1471,6 +1509,7 @@ sweep over `marsvet-`, `marsvet_`, `marsvet:`, `mvet:`, `mvet_`, `mvet-`, `mars-
 | `demo-open:<key>`, `demo-walk:<key>` | everything a demonstration tab stores, the open demo's and the walkthrough's apart: `ar-app/js/demo-storage.js` puts the tab's keys under its prefix, so `__fakefs` and the rest of a demo never meet a real session's keys. Neither prefix is an app prefix, so a real tab's clean-ups (sign-out, "delete my data", the sandbox reset) leave a running demo alone |
 | `marsvet-walkthrough`, `marsvet-walkthrough-sim` (inside `demo-walk:`) | the walkthrough of the teachers' evaluation session: its state (session, simulated teams, alert, guide step) and which tab moves the class on (`ar-app/js/demo-walkthrough.js`) |
 | `marsvet-demo-restart` (inside `demo-open:`) | when the open demo was last restarted from the DEMO bar (`ar-app/js/demo-mode.js` restartDemo); every other open-demo tab reloads when it changes |
+| `marsvet-demo-sample-data` (inside `demo-open:`) | the visit's sample teams, students and report are in (`ar-app/js/demo-mode.js` seedSample); later loads add nothing, so what the visitor removed stays removed. Gone with the namespace on "Exit", "Restart the demo" and a new visit (`demo.html`) |
 | `marsvet-session-lock`, `marsvet-late-attempts` | retired keys, actively removed on boot by `ar-app/js/session-lock.js` |
 
 ### sessionStorage (per tab)

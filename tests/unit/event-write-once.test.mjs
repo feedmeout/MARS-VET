@@ -45,6 +45,18 @@
  * After, same journey: 1 row, then 1, then 1, reading
  *   team_id="T001" session_number=1 loc=0 role=navigator order=1
  *
+ * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js is gone, and
+ * the station page's own start of the Rashomon engine (for a student whose
+ * path did not start it) is in js/briefing-v3.js roleCard. Case 13 reads it
+ * there and runs it: the engine started from the station page carries the
+ * team and the week (app._rashomonOptions()), as the other two call sites
+ * do. Every other case is unchanged; the share guard still lives in
+ * rashomon-narrative.js, and the button's done state (briefing-v3
+ * shareButton) still reads isPerspectiveShared, as briefing-v2's did.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): roleCard starting the
+ * engine without the options argument fails case 13.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -53,6 +65,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -61,7 +74,7 @@ const FS = read('ar-app/analytics/firebase-service.js');
 const LA = read('ar-app/analytics/la-module.js');
 const RN = read('ar-app/js/rashomon-narrative.js');
 const APP = read('ar-app/app.js');
-const BV2 = read('ar-app/js/briefing-v2.js');
+const BV3 = read('ar-app/js/briefing-v3.js');
 const SV = read('ar-app/scene-viewer.html');
 
 const code = (src) => src
@@ -208,8 +221,26 @@ test('every Rashomon init passes the identity', () => {
     // Three call sites. Two passed three arguments, and options is the only
     // way _teamId and _sessionNumber are ever set.
     assert.match(code(APP), /window\.RashomonNarrative\.init\(scenario, this\.currentRole,\s*this\.currentLocationIndex, this\._rashomonOptions\(\)\)/);
-    assert.match(code(BV2), /app\.currentLocationIndex \|\| 0,\s*\(typeof app\._rashomonOptions === 'function'\) \? app\._rashomonOptions\(\) : undefined\)/);
+    assert.match(code(BV3), /app\.currentLocationIndex \|\| 0,\s*\(typeof app\._rashomonOptions === 'function'\) \? app\._rashomonOptions\(\) : undefined\)/);
     assert.match(code(SV), /sessionNumber: isFinite\(rashomonWeek\) \? rashomonWeek : null/);
+    // The station page's call, run: the engine it starts knows the team and week.
+    const inits = [];
+    const ctx = { console: { log() {}, warn() {}, error() {} }, document: { addEventListener() {}, getElementById: () => null } };
+    ctx.window = ctx;
+    ctx.globalThis = ctx;
+    ctx.ConditionSystem = { isAsymmetric: () => true };
+    ctx.RashomonNarrative = { isActive: () => false, init: (...a) => inits.push(a) };
+    vm.createContext(ctx);
+    for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) vm.runInContext(read('ar-app/' + f), ctx);
+    const scenario = { id: 'hvac-refrigeration-05' };
+    ctx.MarsBriefingV3.roleCard({
+        currentScenario: scenario, currentRole: 'navigator', currentLocationIndex: 1, currentLanguage: 'en',
+        _rashomonOptions: () => ({ teamId: 'T001', sessionNumber: 1 }), _getEffectiveRoles: () => ['navigator'],
+    }, { content: { roleExclusiveInfo: { navigator: { en: 'NAVIGATOR ONLY: x' } } } });
+    assert.equal(inits.length, 1);
+    assert.equal(inits[0][0], scenario);
+    assert.deepEqual([inits[0][1], inits[0][2]], ['navigator', 1]);
+    assert.deepEqual({ ...inits[0][3] }, { teamId: 'T001', sessionNumber: 1 }, 'the row is filed under the team and the week');
 });
 
 test('the shell helper names the team and the week', () => {

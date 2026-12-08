@@ -195,7 +195,7 @@
         'writing.teamResponse.watching': { en: 'Your Recorder writes here. Their answer appears as they type — share what you found so it goes in.',
                                            el: 'Εδώ γράφει ο Καταγραφέας σου. Η απάντησή του εμφανίζεται καθώς γράφει — μοιράσου ό,τι βρήκες για να μπει μέσα.' },
         'writing.whatToInclude':      { en: 'What to Include:',                                       el: 'Τι να βάλεις:' },
-        'writing.sentenceStarters':   { en: 'Sentence starters (tap one to use it):',                 el: 'Για να ξεκινήσεις (πάτα μια φράση για να μπει):' },
+        'writing.sentenceStarters':   { en: 'Sentence starters',                                      el: 'Για να ξεκινήσεις' },
         // The report form, every class (app.js): the count beside Submit,
         // «Γράψε στα αγγλικά» over an English form in the Greek app, and the
         // one section the writing supports fold into.
@@ -692,9 +692,10 @@
         // pieces, the simulated Recorder at a decision, the Scenario Complete
         // card and the progress page's sample numbers. Kept together, apart
         // from the older demo block at the end of the table.
-        'writing.demoGoToForm':       { en: 'Go to the form', el: 'Πήγαινε στη φόρμα' },
-        'writing.demoTeamShared':     { en: 'What your team shared', el: 'Τι μοιράστηκε η ομάδα σου' },
-        'writing.demoFoundInScene':   { en: 'Found in the scene:', el: 'Βρήκε στη σκηνή:' },
+        'writing.demoTeamShared':     { en: 'What your teammates told you', el: 'Τι σου είπαν οι συμπαίκτες σου' },
+        // Who has told, as role marks under the task (app.js _renderToldTicks):
+        // read by a screen reader only.
+        'writing.toldTicks':          { en: 'Told: {told}. Not yet: {waiting}.', el: 'Ειπώθηκαν: {told}. Όχι ακόμα: {waiting}.' },
         'decision.demoRecorderConfirmed': { en: 'Your Recorder (simulated in the demo) confirmed your suggestion: {opt}.',
                                         el: 'Ο Καταγραφέας σου (εικονικός στη δοκιμή) επιβεβαίωσε την πρότασή σου: {opt}.' },
         'completion.demoSimulated':   { en: 'simulated', el: 'εικονικός' },
@@ -853,14 +854,12 @@
         // option and watch the Recorder's answer land live. Mirrors the
         // collaborative-writing gate copy. scene-viewer.html carries a local
         // shim of the decision.* keys (it does not load login-i18n.js).
-        'decision.gateNote':            { en: "Discuss with your team. The Recorder submits the team's answer. Tap an option to suggest it.", el: 'Συζήτησε με την ομάδα σου. Την απάντηση της ομάδας τη στέλνει ο Καταγραφέας. Πάτα μια επιλογή για να την προτείνεις.' },
-        'decision.gateUnlock':          { en: 'No Recorder in your team? Submit the answer yourself.', el: 'Δεν υπάρχει Καταγραφέας στην ομάδα σου; Στείλε εσύ την απάντηση.' },
-        'decision.waitingForRecorder':  { en: 'Waiting for your Recorder to submit the team answer…', el: 'Περιμένουμε τον Καταγραφέα να στείλει την απάντηση της ομάδας…' },
-        'decision.suggestionSent':      { en: 'Your suggestion for the Recorder: {opt}', el: 'Η πρότασή σου για τον Καταγραφέα: {opt}' },
+        'decision.gateNote': { en: 'Suggest an answer. The {role} sends it.', el: 'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.' },
+        'decision.you': { en: 'You', el: 'Εσύ' },
+        'decision.discussHold': { en: 'Discuss first. You can send when all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.' },
         'decision.answeredByRecorder':  { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
         'decision.answeredByTeam':      { en: 'Answered by your team.', el: 'Απάντησε η ομάδα σου.' },
-        'decision.teamSuggestions':     { en: 'Team suggestions:', el: 'Προτάσεις ομάδας:' },
-        'decision.submitUnlocked':      { en: 'You can submit the team answer from your device.', el: 'Μπορείς να στείλεις την απάντηση της ομάδας από αυτή τη συσκευή.' },
+        'decision.seatTaken': { en: "The Recorder is away. You send the team's answer.", el: 'Ο Καταγραφέας λείπει. Στέλνεις εσύ την απάντηση της ομάδας.' },
         // Feedback-impact lines (student-progress.html renderFeedback).
         'progress.feedbackImpact.excellent': { en: 'Outstanding impact — your work met a professional standard.', el: 'Εξαιρετική επίδραση — η δουλειά σου έφτασε σε επαγγελματικό επίπεδο.' },
         'progress.feedbackImpact.good':      { en: 'Positive impact — solid professional conduct.', el: 'Θετική επίδραση — σταθερή επαγγελματική συμπεριφορά.' },
@@ -1033,7 +1032,6 @@
         'writing.fullSupport':        { en: 'Full Support',                                               el: 'Πλήρης υποστήριξη' },
         'writing.minimalSupport':     { en: 'Minimal Support',                                            el: 'Ελάχιστη υποστήριξη' },
         'writing.noScaffolding':      { en: 'No scaffolding available for the current level',             el: 'Δεν υπάρχει διαθέσιμη υποστήριξη για αυτό το επίπεδο' },
-        'writing.hintsHeading':       { en: 'Hints for your response:',                                   el: 'Υποδείξεις για την απάντησή σου:' },
         'writing.noTemplate':         { en: 'The response template is not available for the current scenario.', el: 'Το πρότυπο απάντησης δεν είναι διαθέσιμο για αυτό το σενάριο.' },
         // LOW-scaffolding checklist fallbacks (no HIGH template / no headings).
         'writing.checklistFollowTask':{ en: 'Follow the task instruction to complete your response.',      el: 'Ακολούθησε την οδηγία της εργασίας για να ολοκληρώσεις την απάντησή σου.' },
@@ -1479,9 +1477,7 @@
         // The open demo's simulated teammates (js/demo-mode.js): Team Setup,
         // and the writing task for every role but the Recorder.
         'onboard.demoSimulated':      { en: '3 more are simulated in the demo',                            el: 'οι άλλοι 3 είναι εικονικοί συμπαίκτες σε αυτή τη δοκιμή' },
-        'writing.demoNote':           { en: 'Demo: your three teammates are simulated and do not type, so the report waits for you.',
-                                        el: 'Δοκιμή: οι τρεις συμπαίκτες σου είναι εικονικοί και δεν γράφουν, οπότε η αναφορά περιμένει εσένα.' },
-        'writing.demoWriteBtn':       { en: 'Write it yourself',                                            el: 'Γράψε την εσύ' },
+        'writing.demoNote':           { en: 'Demo: you write for the team.',                              el: 'Δοκιμή: γράφεις εσύ για την ομάδα.' },
     };
 
     function getLanguage() {

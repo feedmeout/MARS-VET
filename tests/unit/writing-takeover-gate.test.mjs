@@ -23,6 +23,17 @@
  * BEHAVIOURAL: the real predicate and the real visibility sync are lifted out
  * and run, so the assertions are about whether the button is actually shown.
  *
+ * REWRITTEN 7 Dec 2026 (owner's decision, seam RECORDER-SEAT): the link is
+ * gone, and with it the broadcast predicate. A Recorder who reads the task
+ * before typing broadcast nothing, and the link came back over their work;
+ * the owner asked for no link at all. The writer is now whoever holds the
+ * Recorder's seat (js/recorder-seat.js): the Recorder, or, once the
+ * station's record says the Recorder was away for the grace window, the
+ * first present of the Critic, the Narrator and the Navigator, for the rest
+ * of the station. The data-loss guarantee this pin exists for holds on the
+ * seat: exactly one writer per station, a Recorder whose phone comes back
+ * watches, and the heir starts from the Recorder's last broadcast.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -63,163 +74,65 @@ function member(sig) {
     return APP.slice(at, i + 1).trim();
 }
 
-/**
- * Build a live class carrying the REAL predicate, sync and constant.
- * The class name is referenced inside the predicate, so it must match the
- * real one — a mismatch throws at call time and `node --check` never sees it.
- */
-function makeApp({ button = null } = {}) {
-    const src = [member('static get RECORDER_QUIET_MS()'),
-                 member('_recorderRecentlyActive()'),
-                 member('_syncWritingUnlockVisibility()')].join('\n');
-    const doc = { getElementById: (id) => (id === 'writing-unlock-btn' ? button : null) };
-    const C = new Function('document', 'return class MARSVETApp {\n' + src + '\n}')(doc);
-    return new C();
+/** The real _isDesignatedWriter and _seatHolder, with the seat module saying who holds the seat. */
+function writer({ role, roles = [role], seat = null, channel = 'T1', unlocked = false }) {
+    const win = { MARSVET_RecorderSeat: seat ? { state: () => ({ holder: seat }) } : undefined };
+    const C = new Function('window', 'return class MARSVETApp {\n'
+        + member('_isDesignatedWriter() {') + '\n' + member('_seatHolder() {') + '\n}')(win);
+    const app = new C();
+    Object.assign(app, {
+        currentRole: role, _writerUnlocked: unlocked,
+        _teamChannelKey: () => channel, _getEffectiveRoles: () => roles,
+    });
+    return app._isDesignatedWriter();
 }
 
-const btn = () => ({ style: { display: '' } });
-const QUIET_MS = 90 * 1000;
-
 // ---------------------------------------------------------------------------
-// The predicate.
+// Exactly one writer per station.
 // ---------------------------------------------------------------------------
 
-test('a Recorder who just broadcast counts as active', () => {
-    const a = makeApp();
-    a._lastDraftData = { updatedAt: Date.now() };
-    assert.equal(a._recorderRecentlyActive(), true);
+test('with the Recorder there, only the Recorder writes', () => {
+    assert.equal(writer({ role: 'recorder', seat: 'recorder' }), true);
+    assert.equal(writer({ role: 'critic', seat: 'recorder' }), false);
+    // Before the station's record is read at all: the Recorder, as before.
+    assert.equal(writer({ role: 'recorder' }), true);
+    assert.equal(writer({ role: 'critic' }), false);
 });
 
-test('a Recorder who has gone quiet does not', () => {
-    const a = makeApp();
-    a._lastDraftData = { updatedAt: Date.now() - (QUIET_MS + 5000) };
-    assert.equal(a._recorderRecentlyActive(), false);
+test('once the seat has passed, the heir writes and a Recorder whose phone comes back watches', () => {
+    assert.equal(writer({ role: 'critic', seat: 'critic' }), true);
+    assert.equal(writer({ role: 'recorder', seat: 'critic' }), false);
+    assert.equal(writer({ role: 'navigator', seat: 'critic' }), false);
+    // A paired seat holding the heir's role writes as a whole.
+    assert.equal(writer({ role: 'navigator', roles: ['navigator', 'narrator'], seat: 'narrator' }), true);
 });
 
-test('a Recorder who never broadcast does not', () => {
-    // The genuinely recorder-less team. They must keep their fallback — the fallback
-    // is what stops the fix becoming the decision-surface deadlock on the writing surface.
-    const a = makeApp();
-    a._lastDraftData = null;
-    assert.equal(a._recorderRecentlyActive(), false);
-});
-
-test('a malformed payload does not count as active', () => {
-    // Missing or non-numeric updatedAt must not silently read as "present",
-    // which would hide the fallback from a team that needs it.
-    const a = makeApp();
-    for (const bad of [{}, { updatedAt: null }, { updatedAt: 'soon' }, { updatedAt: undefined }]) {
-        a._lastDraftData = bad;
-        assert.equal(a._recorderRecentlyActive(), false, JSON.stringify(bad));
-    }
-});
-
-test('clock skew counts as ACTIVE, not as a way in', () => {
-    // A future timestamp is nonsense, but the safe reading is "someone is
-    // there" — skew must never hand out the writer seat.
-    const a = makeApp();
-    a._lastDraftData = { updatedAt: Date.now() + 60000 };
-    assert.equal(a._recorderRecentlyActive(), true);
-});
-
-test('the boundary is the stated grace window', () => {
-    const a = makeApp();
-    a._lastDraftData = { updatedAt: Date.now() - (QUIET_MS - 3000) };
-    assert.equal(a._recorderRecentlyActive(), true, 'just inside must be active');
-    a._lastDraftData = { updatedAt: Date.now() - (QUIET_MS + 3000) };
-    assert.equal(a._recorderRecentlyActive(), false, 'just outside must not be');
+test('a solo session and the open demo\'s visitor are never gated', () => {
+    assert.equal(writer({ role: 'critic', channel: 'noteam' }), true);
+    assert.equal(writer({ role: 'critic', seat: 'recorder', unlocked: true }), true);
 });
 
 // ---------------------------------------------------------------------------
-// What the student actually sees.
+// No link, and nothing lost.
 // ---------------------------------------------------------------------------
 
-test('the takeover link is HIDDEN while the Recorder is typing', () => {
-    // The finding, as the student experiences it.
-    const b = btn();
-    const a = makeApp({ button: b });
-    a._lastDraftData = { updatedAt: Date.now() };
-    a._syncWritingUnlockVisibility();
-    assert.equal(b.style.display, 'none');
+test('nothing on the writing page asks the team to take the report over', () => {
+    assert.ok(!/writing-unlock-btn|_unlockWriting|_syncWritingUnlockVisibility|_recorderRecentlyActive/.test(code(APP)));
+    assert.ok(!/No Recorder in your team\?/.test(APP));
 });
 
-test('it comes BACK when the Recorder goes quiet', () => {
-    // Otherwise the fix would trade one deadlock for another on the writing surface.
-    const b = btn();
-    const a = makeApp({ button: b });
-    a._lastDraftData = { updatedAt: Date.now() };
-    a._syncWritingUnlockVisibility();
-    assert.equal(b.style.display, 'none');
-    a._lastDraftData = { updatedAt: Date.now() - (QUIET_MS + 5000) };
-    a._syncWritingUnlockVisibility();
-    assert.equal(b.style.display, '', 'a stranded team must get its fallback back');
+test('the heir starts from the Recorder\'s last broadcast, with one line saying why', () => {
+    const gate = code(member('_applyWritingRoleGate() {'));
+    assert.match(gate, /const seated = !!\(seat && seat !== 'recorder' && !demoWrites\);/);
+    assert.match(gate, /this\._seedFallbackFromRecorder\(writingArea, el\);/);
+    assert.match(APP, /"The Recorder is away\. You write the team's report\."/);
+    // Everyone else is told who writes.
+    assert.match(gate, /'The ' \+ who \+ ' is writing\. Tell them what you found\.'/);
 });
 
-test('a recorder-less team sees it from the start', () => {
-    const b = btn();
-    const a = makeApp({ button: b });
-    a._lastDraftData = null;
-    a._syncWritingUnlockVisibility();
-    assert.equal(b.style.display, '');
-});
-
-test('no button on screen is not an error', () => {
-    // The sync runs on every broadcast, including on surfaces where the
-    // banner is not rendered (the Recorder's own device).
-    const a = makeApp({ button: null });
-    a._lastDraftData = { updatedAt: Date.now() };
-    assert.doesNotThrow(() => a._syncWritingUnlockVisibility());
-});
-
-// ---------------------------------------------------------------------------
-// Wiring.
-// ---------------------------------------------------------------------------
-
-test('the button carries the id the sync targets', () => {
-    // A renamed id would leave the sync a silent no-op and the link always
-    // visible — the original bug, with tests still passing.
-    assert.match(code(APP), /id="writing-unlock-btn"/);
-    assert.match(code(member('_syncWritingUnlockVisibility()')),
-        /getElementById\('writing-unlock-btn'\)/);
-});
-
-test('visibility is synced when the banner is built', () => {
-    const at = code(APP).indexOf('id="writing-unlock-btn"');
-    const near = code(APP).slice(at, at + 900);
-    assert.match(near, /this\._syncWritingUnlockVisibility\(\)/);
-});
-
-test('and again on every broadcast', () => {
-    // The broadcasts are the clock; without the re-sync the link never updates
-    // after first render.
-    const at = code(APP).indexOf('this._lastDraftData = data || null;');
-    assert.notEqual(at, -1);
-    assert.match(code(APP).slice(at, at + 260), /_syncWritingUnlockVisibility\(\)/);
-});
-
-test('the takeover itself still works when offered', () => {
-    // The row narrows WHEN the fallback appears. It must not remove it.
-    const u = code(member('_unlockWriting()'));
-    assert.match(u, /this\._writerUnlocked = true;/);
-    assert.match(u, /_applyWritingRoleGate\(\)/);
-    assert.match(u, /writing_recorder_gate_unlocked/, 'the research event must survive');
-});
-
-test('the gate is keyed on presence, NOT on a claimed role', () => {
-    // Keying on "a Recorder is claimed" is the mistake: it strands a
-    // team whose Recorder is absent. Pin the distinction.
-    const p = code(member('_recorderRecentlyActive()'));
-    assert.ok(!/recorderClaimed|hasRecorder|=== 'recorder'/.test(p),
-        'presence, not enrolment');
-    assert.match(p, /_lastDraftData/);
-});
-
-test('the class reference in the predicate resolves', () => {
-    // It reads MARSVETApp.RECORDER_QUIET_MS. A wrong class name parses fine
-    // and throws only when a student is standing there — which is exactly
-    // what happened while the fix was being written.
-    const p = code(member('_recorderRecentlyActive()'));
-    const m = p.match(/([A-Za-z_$][\w$]*)\.RECORDER_QUIET_MS/);
-    assert.ok(m, 'the constant must be referenced by class name');
-    assert.match(APP, new RegExp('class ' + m[1] + '\\b'), m[1] + ' is not the class name');
+test('the writing page follows the seat, and repaints when it moves', () => {
+    const show = code(member('showWritingTask() {'));
+    assert.ok(show.indexOf('this._enterSeat(true);') !== -1 && show.indexOf('this._enterSeat(true);') < show.lastIndexOf('this._applyWritingRoleGate();'),
+        'the seat is followed before the gate is drawn');
+    assert.match(code(member('_enterSeat(listen) {')), /document\.addEventListener\('recorder-seat-changed'/);
 });

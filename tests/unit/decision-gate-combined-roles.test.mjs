@@ -23,6 +23,14 @@
  * submit too. That is precisely the two-writer clash finding the fix describes,
  * newly created by a partial fix. Both are combined-role aware now.
  *
+ * REWRITTEN 7 Dec 2026 with the Recorder's seat (js/recorder-seat.js): the
+ * link, the manual unlock (submitUnlocked) and the claim scan are gone. The
+ * second half is now _heldRoles, the roles _canSubmit compares with the
+ * seat's holder once the seat has passed to a teammate: combined-role aware
+ * as well, so a dyad's critic-seat holder is the Recorder, never an heir
+ * besides. The seat cases below run the real methods with the seat module
+ * stubbed to say who holds it.
+ *
  * BEHAVIOURAL: the two functions are lifted out and run against a stubbed
  * TeamComposition, so the assertions are about who can actually submit.
  *
@@ -77,7 +85,7 @@ function method(sig) {
  * alone is a syntax error, which is how the harness failed first time.
  */
 function methodsLiteral() {
-    return ['_canSubmit() {', '_holdsRecorderSeat() {', '_teamSizeForRoles() {']
+    return ['_canSubmit() {', '_holdsRecorderSeat() {', '_teamSizeForRoles() {', '_seatHolder() {', '_heldRoles() {']
         .map((sig) => method(sig).trim())
         .join(',\n');
 }
@@ -114,11 +122,12 @@ function realTeamComposition() {
  * Build an object carrying the real _canSubmit / _holdsRecorderSeat /
  * _teamSizeForRoles, with the given state.
  */
-function gate({ role, teamMembers = null, stored = null, submitUnlocked = false,
+function gate({ role, teamMembers = null, stored = null, seat = null,
                 teamId = 'T1', tc = realTeamComposition() } = {}) {
     const src = methodsLiteral();
     const ctx = {
-        window: { TeamComposition: tc },
+        window: { TeamComposition: tc,
+                  MARSVET_RecorderSeat: seat ? { state: () => ({ holder: seat, reason: seat === 'recorder' ? 'present' : 'seated' }) } : undefined },
         localStorage: {
             getItem: (k) => (k === 'marsvet-team' && stored ? JSON.stringify(stored) : null),
         },
@@ -128,9 +137,8 @@ function gate({ role, teamMembers = null, stored = null, submitUnlocked = false,
     ctx.globalThis = ctx;
     vm.createContext(ctx);
     vm.runInContext(`var obj = { currentRole: null, teamId: null, teamMembers: null,
-                                 submitUnlocked: false,
                                  ${src} };`, ctx);
-    Object.assign(ctx.obj, { currentRole: role, teamId, teamMembers, submitUnlocked });
+    Object.assign(ctx.obj, { currentRole: role, teamId, teamMembers });
     return ctx.obj;
 }
 
@@ -198,8 +206,7 @@ test('unreadable storage does not hand out the recorder seat', () => {
     };
     ctx.globalThis = ctx;
     vm.createContext(ctx);
-    vm.runInContext(`var obj = { currentRole: 'critic', teamId: 'T1', teamMembers: null,
-                                 submitUnlocked: false, ${src} };`, ctx);
+    vm.runInContext(`var obj = { currentRole: 'critic', teamId: 'T1', teamMembers: null, ${src} };`, ctx);
     // Size unknown → TeamComposition defaults to a full team → no merge.
     assert.equal(ctx.obj._canSubmit(), false);
 });
@@ -218,18 +225,31 @@ test('an absent TeamComposition falls back the same way', () => {
                   String, Array, Object, JSON, Error, console: { warn() {} } };
     ctx.globalThis = ctx;
     vm.createContext(ctx);
-    vm.runInContext(`var obj = { currentRole: 'critic', teamId: 'T1', teamMembers: null,
-                                 submitUnlocked: false, ${src} };`, ctx);
+    vm.runInContext(`var obj = { currentRole: 'critic', teamId: 'T1', teamMembers: null, ${src} };`, ctx);
     assert.equal(ctx.obj._canSubmit(), false);
 });
 
 // ---------------------------------------------------------------------------
-// The escape hatches the gate already had must survive.
+// The Recorder's seat (7 Dec 2026): who sends once the seat has passed.
 // ---------------------------------------------------------------------------
 
-test('the manual unlock still bypasses the gate', () => {
-    const g = gate({ role: 'navigator', teamMembers: [{}, {}, {}], submitUnlocked: true });
-    assert.equal(g._canSubmit(), true);
+test('once the seat has passed to the Critic, the Critic sends and nobody else does', () => {
+    const four = [{ role: 'recorder' }, { role: 'critic' }, { role: 'navigator' }, { role: 'narrator' }];
+    assert.equal(gate({ role: 'critic', teamMembers: four, seat: 'critic' })._canSubmit(), true);
+    assert.equal(gate({ role: 'navigator', teamMembers: four, seat: 'critic' })._canSubmit(), false);
+    // A Recorder whose phone comes back suggests like everyone else.
+    assert.equal(gate({ role: 'recorder', teamMembers: four, seat: 'critic' })._canSubmit(), false);
+    // With the Recorder there, the seat is theirs as before.
+    assert.equal(gate({ role: 'recorder', teamMembers: four, seat: 'recorder' })._canSubmit(), true);
+    assert.equal(gate({ role: 'critic', teamMembers: four, seat: 'recorder' })._canSubmit(), false);
+});
+
+test('the seat passes to a combined seat as a whole', () => {
+    // Team of three: one student holds Navigator+Narrator; the seat passed to
+    // the Narrator reaches them.
+    const three = [{ role: 'recorder' }, { role: 'critic' }, { role: 'navigator' }];
+    assert.equal(gate({ role: 'navigator', teamMembers: three, seat: 'narrator' })._canSubmit(), true);
+    assert.equal(gate({ role: 'critic', teamMembers: three, seat: 'narrator' })._canSubmit(), false);
 });
 
 test('a solo or guest session is never gated', () => {
@@ -244,25 +264,21 @@ test('a missing role is never gated', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The second half — the earlier fix the _canSubmit change would otherwise have broken.
+// The second half — the roles the gate compares with the seat's holder.
 // ---------------------------------------------------------------------------
 
-test('the recorder-claim scan counts a dyad combined seat', () => {
-    // Left literal, it would report "no Recorder claimed" for the dyad just
-    // un-blocked — showing the teammate an unlock link while the recorder can
-    // also submit. Two submitters: exactly the clash the fix describes.
-    const src = code(method('_recorderClaimedFromLocalTeam() {'));
-    assert.match(src, /getCombinedRoles\(role, members\.length\)/);
-    assert.ok(!/members\.some\(\(m\) => m && typeof m === 'object' &&\s*String\(m\.role \|\| ''\)\.toLowerCase\(\) === 'recorder'\)/.test(src),
-        'the literal-only scan must be gone');
+test('the roles held count a dyad combined seat', () => {
+    // Left literal, a dyad's critic-seat holder would read as the Critic
+    // alone: an heir the seat could pass to while they ARE the Recorder.
+    const g = gate({ role: 'critic', teamMembers: [{ role: 'critic' }, { role: 'navigator' }] });
+    assert.deepEqual([...g._heldRoles()].sort(), ['critic', 'recorder']);
+    const src = code(method('_heldRoles() {'));
+    assert.match(src, /TC\.getCombinedRoles\(role, this\._teamSizeForRoles\(\)\)/);
 });
 
-test('it still fails OPEN when the state is unknown', () => {
-    // A genuinely recorder-less team must keep its fallback — that is what
-    // makes it a fallback rather than a lock.
-    const src = code(method('_recorderClaimedFromLocalTeam() {'));
-    assert.match(src, /if \(!Array\.isArray\(members\) \|\| members\.length === 0\) return false;/);
-    assert.match(src, /catch \(e\) \{ return false; \}/);
+test('and fall back to the picked role when the composition cannot answer', () => {
+    const boom = { getCombinedRoles() { throw new Error('nope'); } };
+    assert.deepEqual([...gate({ role: 'critic', teamMembers: [{}, {}], tc: boom })._heldRoles()], ['critic']);
 });
 
 // ---------------------------------------------------------------------------

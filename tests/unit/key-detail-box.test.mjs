@@ -16,6 +16,27 @@
  *
  * Fails against the unmodified tree: cases 1 through 6 (6 of 7).
  *
+ * Rewritten 3 Dec 2026 for the v3 station page (js/briefing-v3.js): the
+ * key detail is inside the card again, on purpose. The 2026-08 decision
+ * made it a separate box because a tab hid it; the v3 card has no tabs, so
+ * the clue, the key detail and the job are all in view at once, and the
+ * owner's review of the card (3 Dec 2026) put the key detail in it, under
+ * the clue, on the role's tint with the role-colour bar, in regular weight.
+ * The property the box existed for is what is pinned now: the key detail is
+ * always visible (no tab, no fold, nothing hidden), it is a real section with
+ * its own heading, it sits after the clue and before the job, a seat of two
+ * roles shows each role's key detail under that role's name, a perspective
+ * holding only a key detail still shows it, and app.js wraps the card in a
+ * plain box (no legacy frame around the card's own).
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): the key detail drawn
+ * after the job fails cases 1, 3 and 5; its heading as a plain div fails
+ * cases 2 and 4; the key block marked hidden fails cases 1 to 6; the key
+ * detail in bold fails case 4; every piece showing the first role's key
+ * detail fails case 5; a key detail dropped when the clue is empty fails
+ * case 6; a legacy frame put back around the card in showRoleActions fails
+ * case 7.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -29,44 +50,27 @@ import vm from 'node:vm';
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
-const BV2 = read('ar-app/js/briefing-v2.js');
+const CSS = read('ar-app/briefing-v3.css');
 
-/**
- * Run briefing-v2.js for real and render one asymmetric briefing through the
- * override it installs. The app stub is the minimum isRealApp() accepts.
- */
-function render({ roles = ['narrator'], perspectives } = {}) {
-    const ctx = {
-        console: { log() {}, warn() {}, error() {} },
-        setTimeout, clearTimeout,
-        Array, Object, String, Boolean, Number, Math, JSON, Date, RegExp, Error,
-        document: {
-            querySelector: () => null,
-            querySelectorAll: () => [],
-            addEventListener() {},
-            documentElement: {},
-        },
-    };
+/** Run the real card (brief-model.js + briefing-v3.js) for the roles a seat holds. */
+function render({ roles = ['narrator'], perspectives, clues } = {}) {
+    const ctx = { console: { log() {}, warn() {}, error() {} }, document: { addEventListener() {}, getElementById: () => null } };
     ctx.window = ctx;
-    ctx.MutationObserver = function () { return { observe() {} }; };
-    function AppStub() {}
-    AppStub.prototype.showRoleActions = function () {};
-    AppStub.prototype.renderAsymmetricConditionContent = function () { return ''; };
-    const app = new AppStub();
-    app.currentRole = roles[0];
-    app.currentLanguage = 'en';
-    app.currentScenario = { id: 'week-1' };
-    app._getEffectiveRoles = () => roles;
-    app.getText = (v) => (v && typeof v === 'object' ? v.en : (v || ''));
-    ctx.window.app = app;
-    ctx.window.ConditionSystem = { isAsymmetric: () => true };
-    ctx.window.RashomonNarrative = {
-        isActive: () => true,
-        getRawPerspective: (role) => (perspectives || {})[role] || null,
-    };
+    ctx.globalThis = ctx;
     vm.createContext(ctx);
-    vm.runInContext(BV2, ctx);
-    return app.renderAsymmetricConditionContent.call(app, { name: { en: 'Loc' } }, 'Narrator');
+    for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) {
+        vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
+    }
+    const location = { content: {
+        narrativePerspectives: perspectives || {},
+        roleExclusiveInfo: clues || Object.fromEntries(roles.map((r) => [r, { en: r.toUpperCase() + ' ONLY: The ' + r + ' clue.\nA second line.' }])),
+        roleInstructions: Object.fromEntries(roles.map((r) => [r, { en: 'Do the ' + r + ' job.' }])),
+    } };
+    const app = {
+        currentRole: roles[0], currentLanguage: 'en', currentLocationIndex: 0, currentScenario: { id: 'week-1' },
+        _getEffectiveRoles: () => roles, _isGuestSolo: () => false,
+    };
+    return ctx.MarsBriefingV3.roleCard(app, location);
 }
 
 const P = (over = {}) => ({
@@ -76,40 +80,48 @@ const P = (over = {}) => ({
     keyDetail: { en: 'You have been propping the cooler door open with a crate.' },
     ...over,
 });
+const keyBlocks = (html) => [...html.matchAll(/<div class="bv3-key">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
 
-test('case 1: the key detail renders as a separate box AFTER the card', () => {
+test('case 1: the key detail is in the card, after the clue and before the job', () => {
     const html = render({ perspectives: { narrator: P() } });
-    const cardEnd = html.lastIndexOf('</div>', html.indexOf('<section'));
-    assert.ok(html.includes('class="content-panel bv2-keybox"'),
-        'the box wears the Vocabulary panel\'s own .content-panel dress');
-    assert.ok(html.indexOf('bv2-keybox') > html.indexOf('bv2-card'),
-        'and stands after the card, not inside it');
-    assert.ok(cardEnd !== -1, 'the card closes before the box opens');
+    assert.match(html, /^<article class="bv3-card/);
+    const cardEnd = html.lastIndexOf('</article>');
+    const at = html.indexOf('<div class="bv3-key">');
+    assert.ok(at !== -1 && at < cardEnd, 'inside the card, not a box beside it');
+    assert.ok(html.indexOf('class="bv3-clue-box"') < at, 'after the clue');
+    assert.ok(at < html.indexOf('class="bv3-job"'), 'and before the job');
 });
 
-test('case 2: the box has the panel header the Vocabulary box has', () => {
+test('case 2: it is a section of the card with its own heading', () => {
     const html = render({ perspectives: { narrator: P() } });
-    assert.match(html, /<div class="panel-header bv2-keybox-head"><span class="panel-icon" aria-hidden="true">🔑<\/span><h3 class="bv2-ktab">KEY DETAIL<\/h3><\/div>/);
+    assert.match(html, /<div class="bv3-key"><h3 class="bv3-key-h"><span class="micon micon-key" aria-hidden="true"><\/span>Key detail<\/h3><p>/);
 });
 
-test('case 3: the Read tab no longer carries the key detail', () => {
+test('case 3: nothing hides it: no tab, no fold, no hidden region', () => {
     const html = render({ perspectives: { narrator: P() } });
-    const readPanel = html.slice(html.indexOf('bv2-panel-read'), html.indexOf('</div>', html.indexOf('bv2-panel-read')));
-    const insideCard = html.slice(0, html.indexOf('<section'));
-    assert.ok(!insideCard.includes('bv2-key"'),
-        'no .bv2-key block inside the card at all');
-    assert.ok(!readPanel.includes('propping the cooler door'),
-        'the detail text left the tab');
+    assert.doesNotMatch(html, /role="tab|<details|<summary|\shidden[\s>=]/, 'the card hides nothing');
+    for (const m of html.matchAll(/<(\w+)\b([^>]*)aria-hidden="true"/g)) {
+        assert.match(m[0], /^<span class="micon /, 'only the icons are hidden from a screen reader: ' + m[0]);
+    }
+    const at = html.indexOf('<div class="bv3-key">');
+    const before = html.slice(0, at);
+    // Every element still open around the key detail is the card or its piece.
+    const open = [...before.matchAll(/<(article|div|section)\b([^>]*)>/g)].length - [...before.matchAll(/<\/(article|div|section)>/g)].length;
+    assert.equal(open, 2, 'it sits directly in the piece, in the card');
+    assert.doesNotMatch(CSS, /\.bv3-key\s*\{[^}]*display:\s*none/, 'and no rule takes it out of view');
 });
 
-test('case 4: the detail text is in the box', () => {
+test('case 4: the detail text is in the block, on the role\'s tint, in regular weight', () => {
     const html = render({ perspectives: { narrator: P() } });
-    const box = html.slice(html.indexOf('<section'));
+    const [box] = keyBlocks(html);
     assert.ok(box.includes('propping the cooler door open'), 'the fact itself');
-    assert.match(box, /<div class="bv2-key"><p>/, 'in the .bv2-key body block');
+    const rule = (sel) => CSS.slice(CSS.indexOf('\n' + sel + ' {'), CSS.indexOf('}', CSS.indexOf('\n' + sel + ' {')));
+    assert.match(rule('.bv3-key'), /border-left: 4px solid var\(--ink\);/, 'the role-colour bar');
+    assert.match(rule('.bv3-key'), /background: var\(--tint\);/, 'on the role\'s tint');
+    assert.match(rule('.bv3-key p'), /font-weight: 400;/, 'regular weight, not a second shout');
 });
 
-test('case 5: merged roles keep their attribution chips', () => {
+test('case 5: merged roles keep their attribution', () => {
     const html = render({
         roles: ['recorder', 'critic'],
         perspectives: {
@@ -117,34 +129,36 @@ test('case 5: merged roles keep their attribution chips', () => {
             critic: P({ keyDetail: { en: 'The critic fact.' } }),
         },
     });
-    const box = html.slice(html.indexOf('<section'));
-    assert.ok(box.includes('The recorder fact.'));
-    assert.ok(box.includes('The critic fact.'));
-    assert.equal((box.match(/bv2-rolechip/g) || []).length, 2,
-        'one chip per role, inside the box');
+    const pieces = [...html.matchAll(/<div class="bv3-piece" data-role="(\w+)"[\s\S]*?(?=<div class="bv3-piece"|<div class="bv3-job">)/g)];
+    assert.deepEqual(pieces.map((m) => m[1]), ['recorder', 'critic'], 'one piece per role, in order');
+    assert.match(pieces[0][0], /Recorder<\/span><\/h3>[\s\S]*The recorder fact\./, 'the Recorder\'s fact under the Recorder');
+    assert.match(pieces[1][0], /Critic<\/span><\/h3>[\s\S]*The critic fact\./, 'the Critic\'s fact under the Critic');
+    assert.ok(!pieces[0][0].includes('The critic fact.') && !pieces[1][0].includes('The recorder fact.'));
+    assert.equal(keyBlocks(html).length, 2);
 });
 
-test('case 6: a keyDetail-only perspective still gets its box, and no empty Read block', () => {
-    // A perspective whose only content is the key detail used to render an
-    // empty .bv2-persp shell in the Read tab. Now the box carries the fact
-    // and the tab carries nothing.
+test('case 6: a keyDetail-only perspective still gets its key detail, and no empty block', () => {
+    // A perspective whose only content is the key detail (a Scene Builder
+    // scene) must not leave empty shells for the parts it lacks.
     const html = render({
-        perspectives: {
-            narrator: { timeframe: null, witness: null, scene: null, keyDetail: { en: 'Only this.' } },
-        },
+        perspectives: { narrator: { timeframe: null, witness: null, scene: null, keyDetail: { en: 'Only this.' } } },
+        clues: {},
     });
     assert.ok(html.includes('Only this.'), 'the fact renders');
-    assert.ok(html.includes('bv2-keybox'), 'in its box');
-    assert.ok(!html.includes('bv2-persp'), 'and no empty Read shell is left behind');
+    assert.equal(keyBlocks(html).length, 1, 'in its block');
+    assert.ok(!html.includes('bv3-who') && !html.includes('bv3-clue-box') && !html.includes('bv3-clock'),
+        'and no empty who line, clue or clock is left behind');
 });
 
-test('case 7: app.js still recognises the output as a bv2 card (no legacy frame)', () => {
-    // showRoleActions wraps innerContent in a legacy frame unless it detects
-    // the new card by indexOf('class="bv2-card"'). The box is APPENDED, so
-    // detection must survive.
-    const html = render({ perspectives: { narrator: P() } });
-    assert.ok(html.indexOf('class="bv2-card"') !== -1);
+test('case 7: app.js wraps the card in a plain box, with no legacy frame', () => {
+    // showRoleActions used to wrap innerContent in a legacy frame unless it
+    // detected the v2 card. The v3 card and brief draw their own frame and
+    // heading; the wrapper is a plain box whatever is in it.
     const APP = read('ar-app/app.js');
-    assert.match(APP, /indexOf\('class="bv2-card"'\) !== -1/,
-        'the detection this case exists to protect');
+    const at = APP.indexOf('\n    showRoleActions() {');
+    const fn = APP.slice(at, APP.indexOf('\n    }\n', at));
+    assert.match(fn, /const roleContent = '<div class="role-card">' \+ innerContent \+ '<\/div>';/);
+    assert.doesNotMatch(fn, /indexOf\('class="bv[23]-card"'\)/, 'no detection, no second frame');
+    assert.match(CSS, /#ar-screen \.role-specific-content > \.role-card \{\s*background: transparent;\s*border: 0;\s*box-shadow: none;/,
+        'and the box draws no frame of its own');
 });

@@ -32,6 +32,20 @@
  * student switches: docs/AR_SCENE_PLAYBOOK.md section 8).
  *
  * Fails against the unmodified tree: 18 of 18.
+ *
+ * Two cases rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js is
+ * gone, and the station page's own words (the card, the team block that
+ * replaced the Story Timeline, the words) are in js/briefing-v3.js's
+ * bilingual table. Case 7 sweeps that file for the plural voice instead of
+ * briefing-v2.js; case 8 reads the share button's Greek label there (still
+ * «Το είπα στην ομάδα», quoted by train.s3) and pins the team block's Greek,
+ * which moved there from app.js renderTimelineAssembly: «Τα κομμάτια της
+ * ομάδας», «{n} από {t} ειπώθηκαν», «Ειπώθηκαν και τα τέσσερα. Γράψε την
+ * αναφορά μαζί με την ομάδα σου.». The other cases are unchanged.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): a plural imperative
+ * («Γράψτε … σας») in briefing-v3.js fails case 7 (and case 8, whose line it
+ * is); the share label changed without train.s3 fails case 8.
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
@@ -193,7 +207,7 @@ test('the AR page, the decision gate and the student modules speak in the singul
     // The student modules whose Greek is the app's own voice (not a scene
     // character's lines, which address the team).
     for (const file of ['ar-app/js/session-timer.js', 'ar-app/js/ar-session-guard.js', 'ar-app/js/collab-scene.js',
-                        'ar-app/js/ar-overlay.js', 'ar-app/js/boot-watchdog.js', 'ar-app/js/briefing-v2.js',
+                        'ar-app/js/ar-overlay.js', 'ar-app/js/boot-watchdog.js', 'ar-app/js/briefing-v3.js',
                         'ar-app/js/ms-states.js']) {
         const code = read(file).split('\n').filter((l) => !/^\s*(\/\/|\*)/.test(l)).join('\n');
         for (const s of greek(code)) assert.deepEqual(pluralWords(s), [], `${file}: ${s}`);
@@ -214,18 +228,25 @@ test('the main path reads like a teenager would say it, and the steps quote the 
     assert.equal(el('completion.teamWork'), 'Η δουλειά της ομάδας σου');
     assert.equal(el('writing.autosaving'), 'Αποθηκεύεται μόνο του όσο γράφεις');
     // The training step names the share button by its Greek label.
-    const briefing = read('ar-app/js/briefing-v2.js');
-    const btn = briefing.match(/shareBtn:\s*\{ en: '[^']*', el: '([^']*)' \}/)[1];
+    const briefing = read('ar-app/js/briefing-v3.js');
+    const btn = briefing.match(/share:\s*\{ en: '[^']*', el: '([^']*)' \}/)[1];
     assert.equal(btn, 'Το είπα στην ομάδα');
     assert.ok(el('train.s3').includes(`«${btn}»`), 'train.s3 quotes the button');
     // The tour names the start button by its Greek label.
     assert.ok(el('tour.s5.title').includes(`«${el('onboard.startBtn')}»`));
     // One name for the writing task on the button and on the page.
     assert.equal(el('ar.nav.writingTask'), el('writing.title'));
-    // The timeline's Greek, in app.js
-    assert.match(APP, /'Τα κομμάτια της ιστορίας'/);
-    assert.match(APP, /\$\{sharedCount\} από \$\{totalCount\} κομμάτια/);
-    assert.match(APP, /'Έχουμε όλη την ιστορία! Η ομάδα σου μπορεί να γράψει την αναφορά\.'/);
+    // The team block's Greek (the Story Timeline's, before), in briefing-v3.js.
+    const ctx = { console: { log() {}, warn() {}, error() {} }, document: { addEventListener() {}, getElementById: () => null } };
+    ctx.window = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(briefing, ctx);
+    const T = ctx.MarsBriefingV3.T;
+    assert.equal(T.strip.el, 'Τα κομμάτια της ομάδας');
+    assert.equal(T.count.el, '{n} από {t} ειπώθηκαν');
+    assert.equal(T.allTold.el, 'Ειπώθηκαν και τα τέσσερα. Γράψε την αναφορά μαζί με την ομάδα σου.');
+    assert.equal(T.shared.el, el('panel.sharedDone'), 'the done label is the one the share writes');
+    assert.ok(!/Τα κομμάτια της ιστορίας|κομμάτια της ιστορίας|Έχουμε όλη την ιστορία/.test(APP), 'no second copy left in app.js');
     // Time: «1 λ. 40 δ.», a no-break space between number and unit.
     assert.equal(el('duration.minutesSuffix'), ' λ.');
     assert.equal(el('duration.secondsSuffix'), ' δ.');

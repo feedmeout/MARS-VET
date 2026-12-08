@@ -23,7 +23,10 @@
  *   6. the camera wording lives only in the camera mode's own files — the
  *      copy linter exempts exactly those from `no-markers` and nothing else;
  *   7. the camera permission follows the task: camera=(self) on
- *      scene-viewer.html, camera=() on every other route.
+ *      scene-viewer.html, camera=() on every other route;
+ *   8. the student's camera button (owner's request of 7 December 2026):
+ *      available wherever the camera can run, the ordinary demo included;
+ *      its choice holds for the tab; switched off, neither button nor camera.
  * "Switched off" is the shipped config with that one line set to false.
  *
  * Run via:  cd tests && npm run test:unit
@@ -280,4 +283,53 @@ test('camera=(self) on scene-viewer.html only, camera=() everywhere else', () =>
     // Both blocks that set camera=() still do.
     const blocks = FB.hosting.headers.filter((b) => b.headers.some((h) => h.key === 'Permissions-Policy' && /camera=\(\)/.test(h.value)));
     assert.deepEqual(blocks.map((b) => b.source), ['**/*.html', '/']);
+});
+
+// ── 7. the student's choice (owner's request of 7 December 2026) ─────────
+// The AR view's camera button shows wherever the camera can run
+// (available()); a station opens in the camera when the student chose it,
+// else as the switch says (wanted()). The choice holds for the tab.
+test('as shipped, the camera button\'s choice decides, wherever the camera can run', () => {
+    for (const host of ['ar-vet.web.app', '127.0.0.1']) {
+        const student = load({ host, config: CONFIG }).win.CameraARConfig;
+        assert.equal(student.available(), true, `${host}: a student has the button`);
+        assert.equal(student.wanted(), true, `${host}: ...and the station opens in the camera`);
+        assert.equal(load({ host, config: CONFIG, session: { 'marsvet-camera-choice': 'off' } }).win.CameraARConfig.wanted(), false,
+            `${host}: turned off, it stays off for the tab`);
+        const demo = load({ host, config: CONFIG, session: { 'marsvet-demo-mode': '1' } }).win.CameraARConfig;
+        assert.equal(demo.available(), true, `${host}: the ordinary demo has the button`);
+        assert.equal(demo.wanted(), false, `${host}: ...and opens on the screen`);
+        assert.equal(load({ host, config: CONFIG, session: { 'marsvet-demo-mode': '1', 'marsvet-camera-choice': 'on' } }).win.CameraARConfig.wanted(),
+            true, `${host}: turned on, the ordinary demo opens in the camera`);
+    }
+    // A tab whose storage refuses the write keeps the choice for the page.
+    const memo = load({ config: CONFIG }).win.CameraARConfig;
+    memo.setChoice(false);
+    assert.equal(memo.choice(), 'off');
+    assert.equal(memo.wanted(), false);
+    memo.setChoice(true);
+    assert.equal(memo.wanted(), true);
+});
+
+test('switched off, no camera button and no camera, whatever the tab chose', () => {
+    for (const host of ['ar-vet.web.app', 'example.org']) {
+        for (const session of [{}, { 'marsvet-camera-choice': 'on' }, { 'marsvet-demo-mode': '1', 'marsvet-camera-choice': 'on' }]) {
+            const cfg = load({ host, session }).win.CameraARConfig;
+            assert.equal(cfg.available(), false, `${host} ${JSON.stringify(session)}`);
+            assert.equal(cfg.wanted(), false, `${host} ${JSON.stringify(session)}`);
+        }
+    }
+    const info = {
+        scenarioId: 'tourism-x1', locationId: 'tourism_x1_loc1', locationIndex: 0, role: 'narrator', condition: 'AR_ASYMMETRIC',
+        scene: { targetImg: 'images/scenes/tourism-x1_tourism_x1_loc1_target.svg' },
+    };
+    const off = load({ session: { 'marsvet-camera-choice': 'on' }, extra: [['camera-mode.js', MODE]] }).win.CameraAR;
+    assert.equal(off.usable(info), false, 'no station can use the camera');
+    assert.equal(off._logic.eligible(info), false, 'and none opens in it');
+    // The same station, as shipped: usable, except for a teacher, a paper arm or a scene with no printed card.
+    const on = load({ config: CONFIG, extra: [['camera-mode.js', MODE]] }).win.CameraAR;
+    assert.equal(on.usable(info), true);
+    assert.equal(on.usable({ ...info, role: 'teacher' }), false, 'a teacher preview');
+    assert.equal(on.usable({ ...info, condition: 'PAPER_ASYMMETRIC' }), false, 'a paper arm');
+    assert.equal(on.usable({ ...info, scene: { targetImg: null } }), false, 'a scene with no printed card');
 });

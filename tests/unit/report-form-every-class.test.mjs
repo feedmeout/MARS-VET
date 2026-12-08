@@ -46,6 +46,11 @@
  * stop per station; no phase notice once the station's report is sent, from
  * this device or a teammate's.
  *
+ * Since the owner's test of 7 Dec 2026 (second round: "let them take as much
+ * time as they want") the report has no clock at all: the bar holds the count
+ * and Submit, and the lesson clock, which sends a report in progress when the
+ * lesson ends, is the only one.
+ *
  * Executed for real where it can be: the renderer, the counts, the closing
  * line, the notices and the review's vocabulary count run in node:vm with
  * small stubs; the renderer over every authored template, against the port
@@ -248,20 +253,19 @@ test('the stylesheet: 44 px blanks, a row each on a phone, 44 px checkbox lines,
     assert.match(phone, /label\.tpl-field \{\s*display: block;/);
     assert.match(phone, /\.tpl-field input\.template-field \{\s*display: block;\s*width: 100%;/);
     assert.ok(!/\.structured-template \{[^}]*max-height/.test(CSS.slice(CSS.indexOf('The report form, every class'))), 'no height cap');
-    // The Submit bar takes a second row rather than covering its clock (in
-    // Greek on a phone "Στείλε την αναφορά" ran over "Χρόνος αναφοράς"), and
-    // what floats at the foot follows its height, then goes back to the foot
-    // once the report is sent (it had covered the Undo strip).
+    // The Submit bar takes a second row instead of covering the count (in
+    // Greek on a phone "Στείλε την αναφορά" ran over it).
     assert.match(block('#writing-screen .writing-actions'), /flex-wrap: wrap;/);
     assert.match(block('.writing-status'), /flex: 999 1 0px;/);
-    // What floats there since 2 Dec 2026: "Need help?" on a wider screen and
-    // the phase notices. The DEMO bar is at the top of the page and, on a
-    // phone, "Need help?" sits in the page (tests/unit/demo-ribbon-taps.test.mjs,
-    // help-button-in-page.test.mjs).
-    assert.match(CSS, /body\.mv-writing-up #student-help-btn \{\s*bottom: calc\(var\(--mv-writing-bar, 80px\) \+ 8px\) !important;/);
-    assert.match(CSS, /body\.mv-writing-up:has\(#submit-btn\[data-pending="true"\]\) #student-help-btn \{\s*bottom: calc\(12px \+ env\(safe-area-inset-bottom, 0px\)\) !important;/);
+    // In the page at the end of the form since the owner's phone test of
+    // 8 Dec 2026 (one layer at a time): it stood fixed at the foot of the
+    // screen with the form scrolling under it. Nothing is lifted over it any
+    // more, and no room is kept for it.
+    assert.doesNotMatch(block('#writing-screen .writing-actions'), /position: (fixed|sticky|absolute)|z-index|bottom:/);
+    assert.match(block('#writing-screen .writing-actions'), /margin: 16px 0 0;\s*padding: 10px 0;/);
+    assert.doesNotMatch(CSS, /mv-writing-up|--mv-writing-bar/);
     assert.doesNotMatch(CSS, /--marsvet-ribbon-bottom/);
-    assert.match(APP, /if \(typeof this\._trackWritingBar === 'function'\) this\._trackWritingBar\(\);/);
+    assert.doesNotMatch(APP, /_trackWritingBar|mv-writing-up/);
 });
 
 test('the page: the form first, then the Submit bar with its count, then "Help me write"', () => {
@@ -275,8 +279,9 @@ test('the page: the form first, then the Submit bar with its count, then "Help m
         assert.ok(at('id="' + id + '"') > at('<details id="scaffolding-section"'), id + ' is in "Help me write"');
     }
     assert.match(scr, /<summary class="writing-help-summary">[^\n]*data-i18n="writing\.help\.title">Help me write<\/span>/);
-    // The bar holds the report's clock: the timer mounts in it.
-    assert.match(APP, /container: document\.getElementById\('writing-status'\) \? '#writing-status' : '\.writing-content',/);
+    // The bar holds the count and Submit, and no report clock: nothing
+    // starts one (owner's test of 7 Dec 2026, second round).
+    assert.doesNotMatch(APP, /WritingTaskTimer\.start\(/);
 });
 
 test('"4 of 10 blanks filled", "1 of 1 blank filled", "35 words", nothing without a form', () => {
@@ -403,15 +408,20 @@ test('the vocabulary count: any form of the word, two-word terms whole, and the 
 
 // ── 3. One clock ────────────────────────────────────────────────────────────
 
-test('one clock: "Report time" beside Submit; the lesson clock labelled and quiet on the writing page', () => {
-    assert.match(I18N, /'writing\.timer\.remaining': +\{ en: 'Report time', +el: 'Χρόνος αναφοράς' \}/);
+test('one clock: the lesson\'s, labelled and quiet on the writing page; the report has none', () => {
     assert.match(I18N, /'sessionTimer\.label': +\{ en: 'Lesson', +el: 'Μάθημα' \}/);
-    assert.match(read('ar-app/js/writing-task-timer.js'), /<span class="writing-timer-label" data-i18n="writing\.timer\.remaining">/);
     assert.match(read('ar-app/js/session-timer.js'), /<span class="session-timer-label" data-i18n="sessionTimer\.label">\$\{label\}<\/span>/);
     const quiet = CSS.slice(CSS.indexOf('#writing-screen .session-timer-slot .session-timer-container {'));
     assert.match(quiet, /^#writing-screen \.session-timer-slot \.session-timer-container \{\s*padding: 2px 8px;\s*font-size: 0\.8rem;/);
-    // The time limits themselves are untouched.
-    assert.match(APP, /return planned \? planned \* 60 \* 1000 : FALLBACK_MS;/);
+    // No "Report time" since the owner's test of 7 Dec 2026 (second round):
+    // the report is not timed, and a deadline a tab parked before is dropped
+    // as the writing screen opens. The lesson clock still sends a report in
+    // progress when the lesson ends.
+    const show = methodSource(APP, 'showWritingTask');
+    assert.doesNotMatch(show, /WritingTaskTimer\.start\(/);
+    assert.match(show, /window\.WritingTaskTimer\.stop\(\);/);
+    assert.doesNotMatch(APP, /_reportTimeMs|_writingTimeLimitMs/, 'no report length is worked out');
+    assert.match(read('ar-app/js/session-timer.js'), /handleExpiration\(\) \{[\s\S]*?this\.autoSubmitWriting\(\);/);
 });
 
 // ── 4. After sending ────────────────────────────────────────────────────────

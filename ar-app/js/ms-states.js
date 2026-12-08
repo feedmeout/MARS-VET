@@ -44,6 +44,40 @@
         return String(str).replace(/\{(\w+)\}/g, (m, k) => (values[k] != null ? values[k] : m));
     }
 
+    // A change to the page that leaves what the student is reading where it
+    // is (window.mvKeepView, js/ui-dialogs.js), or the change alone where
+    // that is not loaded.
+    function keepView(change) {
+        return (typeof window.mvKeepView === 'function') ? window.mvKeepView(change) : change();
+    }
+
+    /**
+     * Put an undo strip in the page, never over it (the owner's phone test of
+     * 8 Dec 2026, one layer at a time). On the writing page it goes right
+     * after the Submit bar, where the report was just sent, ahead of the
+     * feedback and its Continue; on any other screen right under the
+     * header, where the coaching notes stand. Until then it was fixed over
+     * the screen's foot, on top of the page's own buttons.
+     */
+    function placeInPage(strip) {
+        keepView(() => {
+            const screen = (typeof document.querySelector === 'function')
+                ? document.querySelector('.screen.active') : null;
+            const find = (sel) => (screen && typeof screen.querySelector === 'function') ? screen.querySelector(sel) : null;
+            const bar = find('#writing-actions');
+            const head = bar ? null : find(':scope > [role="banner"], :scope > .screen-topbar');
+            const after = bar || head;
+            if (after && typeof after.insertAdjacentElement === 'function') after.insertAdjacentElement('afterend', strip);
+            else if (screen && typeof screen.insertBefore === 'function') screen.insertBefore(strip, screen.firstChild);
+            else document.body.appendChild(strip);
+        });
+    }
+
+    // Take a strip out of the page, what the student is reading staying put.
+    function takeOut(strip) {
+        if (strip.parentNode) keepView(() => strip.remove());
+    }
+
     function illusPath() {
         // Resolve the path to assets/illustrations.svg relative to whatever
         // page is loading us (ar-app/index.html, ar-app/student-login.html, etc.)
@@ -333,9 +367,7 @@
         const seconds = options.seconds || 30;
         const strip = document.createElement('div');
         strip.className = 'ms-review-undo';
-        // The strip is fixed to the bottom of the screen so it sits
-        // above the writing area without blocking it.
-        strip.style.cssText = 'position:fixed; left:50%; transform:translateX(-50%); bottom:20px; z-index:9999;';
+        // In the page, right after the Submit bar (placeInPage).
 
         const announce = document.createElement('div');
         announce.setAttribute('role', 'status');
@@ -350,7 +382,7 @@
             <button type="button" data-ms-undo>${escapeHtml(t('submit-review.undo', 'Undo'))}</button>
         `;
         strip.appendChild(announce);
-        document.body.appendChild(strip);
+        placeInPage(strip);
 
         const countdownEl = strip.querySelector('[data-ms-countdown]');
         let remaining = seconds;
@@ -382,7 +414,7 @@
                 countdownEl.textContent = '0' + t('submit-review.countdown-suffix', 's');
                 clearInterval(interval);
                 live = false;
-                strip.remove();
+                takeOut(strip);
                 if (typeof options.onExpire === 'function') options.onExpire();
                 return;
             }
@@ -396,7 +428,7 @@
         strip.querySelector('[data-ms-undo]').addEventListener('click', () => {
             clearInterval(interval);
             live = false;
-            strip.remove();
+            takeOut(strip);
             if (typeof options.onUndo === 'function') options.onUndo();
         });
 
@@ -409,7 +441,7 @@
             if (!live) return false;
             live = false;
             clearInterval(interval);
-            strip.remove();
+            takeOut(strip);
             return true;
         };
 
@@ -419,7 +451,7 @@
         // early. The countdown runs on unseen, so the commit still comes on
         // expiry (onExpire), and dispose() still stops it.
         strip.hide = function () {
-            if (strip.parentNode) strip.remove();
+            takeOut(strip);
         };
 
         return strip;
@@ -433,7 +465,8 @@
      * on role and the countdown is `pendingUntil - Date.now()` each frame.
      *
      * @param {object} opts
-     *   .host          — container to append the strip to (defaults to body)
+     *   .host          — container to append the strip to (by default it
+     *                    stands in the page: placeInPage)
      *   .role          — 'recorder' | other — picks the label key
      *   .pendingUntil  — ms-since-epoch deadline. Strip auto-dismisses when
      *                    Date.now() >= pendingUntil. Use the doc's
@@ -445,7 +478,7 @@
      *   removed by another teammate, or status='final').
      */
     function renderUndoStrip(opts = {}) {
-        const host = opts.host || document.body;
+        const host = opts.host || null;
         const pendingUntil = Number(opts.pendingUntil) || (Date.now() + 30_000);
 
         // Say who submitted, not what seat the reader is in.
@@ -497,7 +530,7 @@
         // exists to offer were drowned by a machine-gun of numbers. The
         // announcements now come from a dedicated sr-only region, on a human
         // cadence — the same shape showUndoWindow above already uses.
-        strip.style.cssText = 'position:fixed; left:50%; transform:translateX(-50%); bottom:20px; z-index:9999;';
+        // In the page (placeInPage), as showUndoWindow's.
 
         // {role} is substituted AFTER translation, so the Greek string can put
         // the role wherever Greek wants it.
@@ -523,7 +556,8 @@
         announce.style.cssText = 'position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden;';
         strip.appendChild(announce);
 
-        host.appendChild(strip);
+        if (host) host.appendChild(strip);
+        else placeInPage(strip);
 
         const countdownEl = strip.querySelector('[data-ms-countdown]');
         const undoBtn = strip.querySelector('[data-ms-undo]');
@@ -588,7 +622,7 @@
                 if (disposed) return false;
                 disposed = true;
                 if (rafId) cancelAnimationFrame(rafId);
-                if (strip.parentNode) strip.remove();
+                takeOut(strip);
                 return true;
             },
             isDisposed() { return disposed; }

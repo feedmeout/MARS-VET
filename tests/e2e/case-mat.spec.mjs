@@ -131,8 +131,13 @@ test('case mat: desk/quads/report sheets, role-gated meaning only on slips, word
         await expect(slips1.locator('.cm-clue')).toHaveCount(0);
         // A4 slips carry the role's task-steps (the dropped quads sheet's
         // content), so every role that has instructions gets a task block.
-        await expect(slips1.locator('.cm-slip-tasks').first()).toBeVisible();
-        await expect(navSlip.locator('.cm-slip-tasks ol li').first()).toBeVisible();
+        // Season Handover's stations have none since 8 Dec 2026: their four
+        // roles had the same three general lines, which repeated the card,
+        // and went (seam GENERIC-JOBS-GONE). So no slip here has a task block;
+        // where a station has jobs, the kit golden (prescene-kit-golden) holds
+        // them on the slips.
+        await expect(slips1.locator('.cm-slip-tasks')).toHaveCount(0);
+        await expect(navSlip).toBeVisible();
 
         // The check pages: one per role, a sheet each on A4, in the slips' run.
         // The gated labels land here, on the pages of the roles that see them.

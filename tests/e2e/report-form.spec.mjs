@@ -39,7 +39,7 @@ async function openWriting(page, role = 'navigator', lang = 'en') {
 test.describe('on a phone', () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-    test('the form flows in the page, 44 px blanks a row each, and the Submit bar stays with its count', async ({ page }) => {
+    test('the form flows in the page, 44 px blanks a row each, and the Submit bar follows it with its count', async ({ page }) => {
         await openWriting(page);
         const layout = await page.evaluate(() => {
             const tpl = document.querySelector('#structured-response .structured-template');
@@ -64,17 +64,36 @@ test.describe('on a phone', () => {
         expect(layout.helpAfter, '"Help me write" comes after the form and the Submit bar').toBe(true);
         expect(layout.helpOpen, 'the demo has no research arm: folded').toBe(false);
 
-        // The bar: at the foot of the screen wherever the form is scrolled to.
+        // The bar: in the page right after the form, its count beside the
+        // button (the owner's phone test of 8 Dec 2026, one layer at a time;
+        // it stood fixed at the foot of the screen with the form under it).
         const bar = page.locator('#writing-actions');
         await expect(page.locator('#writing-fill-count')).toHaveText('0 of 10 blanks filled');
-        await expect(bar).toContainText('Report time');
+        // No report clock in it (owner's test of 7 Dec 2026, second round).
+        await expect(bar).not.toContainText('Report time');
+        await expect(page.locator('#writing-screen .writing-task-timer')).toHaveCount(0);
         const fields = page.locator('#structured-response input.template-field');
         await fields.nth(6).scrollIntoViewIfNeeded();
         await fields.nth(6).fill('Pixel loaded the report');
         await expect(page.locator('#writing-fill-count')).toHaveText('1 of 10 blanks filled');
-        const box = await bar.boundingBox();
-        expect(box.y + box.height).toBeGreaterThan(844 - 2);
-        expect(box.y).toBeGreaterThan(844 - 140);
+        const placed = await page.evaluate(() => {
+            const b = document.getElementById('writing-actions');
+            const area = document.querySelector('#writing-screen .writing-area');
+            return { position: getComputedStyle(b).position, after: area.nextElementSibling === b,
+                gap: Math.round(b.getBoundingClientRect().top - area.getBoundingClientRect().bottom) };
+        });
+        expect(placed.position, 'in the page').toBe('static');
+        expect(placed.after, 'right after the form').toBe(true);
+        expect(placed.gap).toBeLessThanOrEqual(24);
+        // The middle of the form: nothing at the screen's foot but the page.
+        await fields.nth(2).scrollIntoViewIfNeeded();
+        await page.evaluate(() => window.scrollBy(0, -200));
+        const foot = await page.evaluate(() => {
+            const el = document.elementFromPoint(195, innerHeight - 10);
+            return !!(el && el.closest('#writing-actions'));
+        });
+        expect(foot, 'the bar is not over the form').toBe(false);
+        await bar.scrollIntoViewIfNeeded();
         await expect(page.locator('#submit-btn')).toBeInViewport();
     });
 
@@ -83,22 +102,26 @@ test.describe('on a phone', () => {
     // raised over a bar that was back in the page, covered the strip's Undo.
     // Since 2 Dec 2026 (a11y and touch fixes) nothing floats there on a phone:
     // the DEMO bar is at the top of the page, in its flow, and "Need help?"
-    // sits in the page at the end of the form's column, above the room kept
-    // for the Submit bar (tests/unit/help-button-in-page.test.mjs).
-    test('in Greek the clock stays whole beside or above the button; the DEMO bar and "Need help?" stay off the bar and the Undo strip', async ({ page }) => {
-        // Greek from the station on, as a Greek class plays it.
+    // sits in the page at the end of the form's column
+    // (tests/unit/help-button-in-page.test.mjs). Since 8 Dec 2026 the bar and
+    // the "Response sent · undo" strip are in the page too.
+    test('in Greek the count stays whole beside or above the button; the DEMO bar and "Need help?" stay off the bar and the Undo strip', async ({ page }) => {
+        // Greek from the station on, as a Greek class plays it. The bar
+        // holds the count and the button: no report clock since the owner's
+        // test of 7 Dec 2026 (second round).
         await openWriting(page, 'navigator', 'el');
-        await expect(page.locator('#writing-status .writing-timer-label')).toHaveText('Χρόνος αναφοράς');
+        await expect(page.locator('#writing-status .writing-timer-label')).toHaveCount(0);
+        await expect(page.locator('#writing-fill-count')).toContainText('10');
         await expect(page.locator('#submit-btn')).toContainText('Στείλε την αναφορά');
         const rect = (sel) => page.locator(sel).evaluate((el) => {
             const r = el.getBoundingClientRect();
             return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, position: getComputedStyle(el).position };
         });
         const apart = (a, b) => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
-        const clock = await rect('#writing-status .writing-task-timer');
+        const count = await rect('#writing-fill-count');
         const btn = await rect('#submit-btn');
-        expect(clock.right <= btn.left || clock.bottom <= btn.top, 'the button does not cover the clock').toBe(true);
-        expect(clock.right).toBeLessThanOrEqual(390);
+        expect(count.right <= btn.left || count.bottom <= btn.top, 'the button does not cover the count').toBe(true);
+        expect(count.right).toBeLessThanOrEqual(390);
         const ribbon = await rect('#marsvet-demo-ribbon');
         expect(ribbon.position, 'the DEMO bar is in the page').not.toBe('fixed');
         expect(ribbon.bottom).toBeLessThanOrEqual((await rect('#writing-actions')).top);
@@ -113,13 +136,21 @@ test.describe('on a phone', () => {
         expect(h.bottom - h.top).toBeGreaterThanOrEqual(44);
         expect(apart(h, await rect('#writing-actions')), '"Need help?" is off the Submit bar').toBe(true);
 
-        // Sent: the bar is back in the page; neither the DEMO bar nor
-        // "Need help?" is over the Undo button.
+        // Sent: the strip stands in the page right after the bar, ahead of
+        // the feedback; neither the DEMO bar nor "Need help?" is over its Undo.
         await page.locator('#structured-response input.template-field').nth(2).fill('4');
         await page.click('#submit-btn');
         await page.locator('[data-ms-submit]').click();
         const undo = page.locator('.ms-review-undo [data-ms-undo]');
         await expect(undo).toBeVisible();
+        const strip = await page.evaluate(() => {
+            const st = document.querySelector('.ms-review-undo');
+            return { position: getComputedStyle(st).position, afterBar: document.getElementById('writing-actions').nextElementSibling === st,
+                beforeFeedback: st.nextElementSibling === document.getElementById('feedback-section') };
+        });
+        expect(strip.position, 'in the page').toBe('relative');
+        expect(strip.afterBar, 'right after the Submit bar').toBe(true);
+        expect(strip.beforeFeedback, 'ahead of the feedback').toBe(true);
         const u = await rect('.ms-review-undo [data-ms-undo]');
         expect(apart(await rect('#marsvet-demo-ribbon'), u), 'the DEMO bar is off the Undo button').toBe(true);
         expect(apart(await rect('#student-help-btn'), u), '"Need help?" is off the Undo button').toBe(true);
@@ -181,22 +212,19 @@ test('empty blanks are asked about, the review names no role, and the result say
     await expect(result.locator('.integration-score-how')).toContainText('mixes the checked answers (most of it)');
 });
 
-test('«Γράψε στα αγγλικά» over the English form in Greek, the lesson clock labelled, one clock for the report', async ({ page }) => {
+test('«Γράψε στα αγγλικά» over the English form in Greek, the lesson clock labelled and the one clock in sight', async ({ page }) => {
     await openWriting(page);
     const note = page.locator('#writing-lang-note');
     await expect(note).toBeHidden();
     await expect(page.locator('#writing-screen .session-timer-label')).toHaveText('Lesson');
-    await expect(page.locator('#writing-status .writing-timer-label')).toHaveText('Report time');
-    await expect(page.locator('#writing-screen .writing-task-timer')).toHaveCount(1);
-    // One clock in sight (R8): the lesson clock steps aside until its last
-    // five minutes.
-    await expect(page.locator('#writing-screen #session-timer-container')).toBeHidden();
-    await expect(page.locator('#writing-status .writing-task-timer')).toBeVisible();
+    // One clock in sight (R8), the lesson's: the report has no clock of its
+    // own since the owner's test of 7 Dec 2026 (second round).
+    await expect(page.locator('#writing-screen .writing-task-timer')).toHaveCount(0);
+    await expect(page.locator('#writing-screen #session-timer-container')).toBeVisible();
     await page.locator('#language-toggle-btn .mv-lang-opt[data-lang="el"]').click();
     await expect(note).toBeVisible();
     await expect(note).toHaveText('Γράψε στα αγγλικά');
     await expect(page.locator('#writing-screen .session-timer-label')).toHaveText('Μάθημα');
-    await expect(page.locator('#writing-status .writing-timer-label')).toHaveText('Χρόνος αναφοράς');
     // The switch ignores a second tap within 200 ms of the first (app.js toggleLanguage).
     await page.waitForTimeout(300);
     await page.locator('#language-toggle-btn .mv-lang-opt[data-lang="en"]').click();

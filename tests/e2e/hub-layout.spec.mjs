@@ -116,7 +116,11 @@ test('on a phone: "Delete all teams" waits in a menu, and each × is a 44 px tar
     await expect(container.getByRole('button', { name: 'Delete all teams' })).toBeHidden();
     await container.locator('.tm8-more > summary').click();
     await expect(container.getByRole('button', { name: 'Delete all teams' })).toBeVisible();
-    const boxes = await container.locator('.tm8-card').first().locator('.tm8-x').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    // The × targets in sight: on a phone a student who has joined is listed
+    // once, as a member, so the roster's own row for them is not drawn
+    // (teacher-phone.spec.mjs).
+    const boxes = (await container.locator('.tm8-card').first().locator('.tm8-x').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON())))
+        .filter((b) => b.width > 0 && b.height > 0);
     expect(boxes.length).toBeGreaterThan(3);
     for (const b of boxes) {
         expect(b.width).toBeGreaterThanOrEqual(44);

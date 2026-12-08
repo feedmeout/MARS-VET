@@ -18,9 +18,28 @@
  * rewritten. Selecting a tab now has exactly one implementation (applyTab),
  * shared by the click path and the restore path, so they cannot drift.
  *
- * The tests are BEHAVIOURAL: briefing-v2.js loads whole, so the real tab/restore
- * functions run against a small DOM and the assertions are about what ends up
- * selected. The app.js wiring is necessarily structural.
+ * Rewritten 3 Dec 2026 for the v3 station page: "the language toggle keeps
+ * the open word and the opened piece". The card has no tabs any more: clue,
+ * key detail and job are all in view. What a student can still open on the
+ * page is a word's meaning (a word chip) and, in the open demo, a told
+ * teammate's piece (a tile of the team block). The EN/EL toggle still
+ * rebuilds the page from scratch, so the same defect would now close either
+ * of them; js/briefing-v3.js holds the open word per station (words(),
+ * reset on a new station) and reads the open piece off the page before it
+ * redraws the team block (renderStrip). The tests run the real module
+ * against a small DOM built from the HTML it draws: the open word and the
+ * open piece survive the repaint, in the new language; a new station opens
+ * nothing; opening one closes the other of its kind (one implementation,
+ * shared by the tap and the repaint, as applyTab was); a repaint with
+ * nothing open opens nothing; and an open piece whose tile is gone is not
+ * forced. The app.js wiring is pinned as before: the repaint is synchronous
+ * and marked as a translation pass.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): the word memory reset on
+ * every call fails cases 1 and 6; never reset fails cases 2 and 6; the open
+ * piece read after the redraw fails cases 3, 4 and 6; a toggle that leaves
+ * the other piece open fails case 4; the repaint run without _retranslating
+ * fails case 7.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -34,196 +53,253 @@ import vm from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const BV2 = readFileSync(resolve(repo, 'ar-app', 'js', 'briefing-v2.js'), 'utf8');
-const APP = readFileSync(resolve(repo, 'ar-app', 'app.js'), 'utf8');
+const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const APP = read('ar-app/app.js');
+const BV3 = read('ar-app/js/briefing-v3.js');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 // ---------------------------------------------------------------------------
-// A DOM just large enough for a card with a tab strip.
+// A DOM just large enough for the page's two disclosures: the elements are
+// parsed out of the HTML the module draws, so the module's own markup is
+// what the selectors run against.
 // ---------------------------------------------------------------------------
 
-function makeCard({ tabs = ['job', 'read'], tab = 'job' } = {}) {
-    const attrs = new Map([['data-tab', tab]]);
-    const buttons = tabs.map((name) => {
-        const cls = new Set(name === tab ? ['bv2-tab', 'on'] : ['bv2-tab']);
-        const bAttrs = new Map([['data-bv2-tab', name]]);
-        const btn = {
-            name,
-            classList: {
-                add: (c) => cls.add(c),
-                remove: (c) => cls.delete(c),
-                contains: (c) => cls.has(c),
-            },
-            getAttribute: (k) => (bAttrs.has(k) ? bAttrs.get(k) : null),
-            closest: () => card,
-        };
-        return btn;
-    });
-    const card = {
-        getAttribute: (k) => (attrs.has(k) ? attrs.get(k) : null),
-        setAttribute: (k, v) => attrs.set(k, v),
-        querySelectorAll: () => buttons.slice(),
-        querySelector: (sel) => {
-            const m = sel.match(/data-bv2-tab="([^"]+)"/);
-            if (!m) return null;
-            return buttons.filter((b) => b.name === m[1])[0] || null;
-        },
-        _buttons: buttons,
+const decode = (s) => String(s).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+function element(attrs, inner, owner) {
+    const e = {
+        attrs, owner,
+        getAttribute: (k) => (k in attrs ? attrs[k] : null),
+        setAttribute: (k, v) => { attrs[k] = String(v); },
+        get hidden() { return 'hidden' in attrs; },
+        set hidden(v) { if (v) attrs.hidden = ''; else delete attrs.hidden; },
+        _inner: inner,
+        get innerHTML() { return e._inner; },
+        set innerHTML(v) { e._inner = v; },
+        querySelector: (sel) => (sel === '.vocab-term'
+            ? { textContent: decode((inner.match(/<span class="vocab-term">([^<]*)<\/span>/) || ['', ''])[1]) } : null),
+        closest: (sel) => (matches(e, sel) ? e : owner.closest(sel)),
     };
-    return card;
+    return e;
+}
+function matches(e, sel) {
+    const m = sel.match(/^([.#])([\w-]+)((?:\[[\w-]+="[^"]*"\])*)$/);
+    if (!m) return false;
+    let ok = m[1] === '#' ? e.attrs.id === m[2] : String(e.attrs.class || '').split(/\s+/).includes(m[2]);
+    for (const a of m[3].matchAll(/\[([\w-]+)="([^"]*)"\]/g)) ok = ok && e.attrs[a[1]] === a[2];
+    return ok;
+}
+/** A container whose innerHTML is parsed into the buttons and divs it holds. */
+function container(name, closestNames = []) {
+    let html = '';
+    let els = [];
+    const c = {
+        get innerHTML() { return html; },
+        set innerHTML(v) {
+            html = v;
+            els = [...v.matchAll(/<(button|div|section|p)\b([^>]*)>/g)].map((m) => {
+                const attrs = {};
+                for (const a of m[2].matchAll(/([\w-]+)(?:="([^"]*)")?/g)) attrs[a[1]] = a[2] === undefined ? '' : a[2];
+                const rest = v.slice(m.index + m[0].length);
+                const end = rest.indexOf('</' + m[1] + '>');
+                return element(attrs, end === -1 ? '' : rest.slice(0, end), c);
+            });
+        },
+        all: () => els,
+        querySelector: (sel) => els.find((e) => matches(e, sel)) || null,
+        querySelectorAll: (sel) => els.filter((e) => matches(e, sel)),
+        closest: (sel) => (closestNames.includes(sel) ? c : null),
+        hidden: false,
+    };
+    return c;
 }
 
-/** Load briefing-v2.js for real, with `card` as the only .bv2-card present. */
-function load(card) {
-    const ctx = {
-        window: {}, document: {
-            querySelector: (sel) => (sel === '.bv2-card' ? card : null),
-            querySelectorAll: () => [],
-            addEventListener() {},
-            createElement: () => ({ style: {}, classList: { add() {}, remove() {} },
-                                    setAttribute() {}, appendChild() {} }),
-        },
-        console: { log() {}, warn() {}, error() {} },
-        // Every global the module consults must be present: an absent one
-        // throws at load and every assertion below fails for a reason that
-        // has nothing to do with tabs.
-        setTimeout, clearTimeout, setInterval, clearInterval,
-        Array, Object, String, Boolean, Number, Math, JSON, Date, RegExp, Error,
+/** The module on a page holding the words box and the team block's host. */
+function page() {
+    const vocab = container('vocab', ['#vocab-content']);
+    const body = container('body', ['.bv3-strip-body']);
+    const live = { textContent: '' };
+    let built = false;
+    const host = {
+        hidden: true,
+        set innerHTML(v) { built = /bv3-strip-body/.test(v); },
+        get innerHTML() { return built ? body.innerHTML : ''; },
+        querySelector: (sel) => (!built ? null
+            : sel === '.bv3-strip-body' ? body : sel === '.bv3-strip-live' ? live : body.querySelector(sel)),
     };
+    const listeners = {};
+    const ctx = {
+        console: { log() {}, warn() {}, error() {} },
+        Date,
+        document: {
+            addEventListener: (t, f) => { (listeners[t] = listeners[t] || []).push(f); },
+            getElementById: (id) => {
+                if (id === 'rashomon-timeline-panel') return host;
+                if (id === 'vocab-content') return vocab;
+                return vocab.querySelector('#' + id) || body.querySelector('#' + id);
+            },
+        },
+    };
+    ctx.window = ctx;
     ctx.globalThis = ctx;
     vm.createContext(ctx);
-    vm.runInContext(BV2, ctx);
-    const api = ctx.window.MarsBriefingV2;
-    assert.ok(api, 'briefing-v2.js did not export MarsBriefingV2');
-    return api;
+    for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) {
+        vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
+    }
+    const V = ctx.MarsBriefingV3;
+    return {
+        V, ctx, vocab, body,
+        /** renderCurrentLocation's line for the words. */
+        drawWords: (app, list) => { vocab.innerHTML = V.words(app, list); },
+        /** A tap on a chip, through the module's own click listener. */
+        tapWord: (idx) => {
+            const chip = vocab.querySelector('.bv3-chip[data-vocab-idx="' + idx + '"]');
+            assert.ok(chip, 'chip ' + idx + ' is drawn');
+            for (const f of listeners.click || []) f({ target: { closest: (sel) => (sel === '.bv3-chip' ? chip : null) } });
+        },
+        openWord: () => vocab.querySelectorAll('.bv3-chip[aria-expanded="true"]').map((c) => c.getAttribute('data-vocab-idx')),
+        defText: () => decode((vocab.querySelector('#bv3-word-def') || { innerHTML: '' }).innerHTML.replace(/<[^>]+>/g, ' ')).trim(),
+        openPieces: () => body.querySelectorAll('.bv3-tile-btn[aria-expanded="true"]').map((b) => b.getAttribute('aria-controls')),
+        shownPanels: () => body.querySelectorAll('.bv3-strip-piece').filter((p) => !p.hidden).map((p) => p.attrs.id),
+        tile: (role) => body.querySelector('.bv3-tile-btn[aria-controls="bv3-piece-' + role + '"]'),
+    };
 }
 
-const selected = (card) => card._buttons.filter((b) => b.classList.contains('on')).map((b) => b.name);
+const VOCAB = [
+    { term: 'superheat', definition: { en: 'Heat above boiling point.', el: 'Θερμότητα πάνω από το σημείο βρασμού.' } },
+    { term: 'hunting', definition: { en: 'A valve that keeps swinging.', el: 'Βαλβίδα που ταλαντεύεται.' } },
+    { term: 'evaporator', definition: { en: 'Where the refrigerant boils.', el: 'Εκεί που βράζει το ψυκτικό.' } },
+];
+const LOCATION = { content: { roleExclusiveInfo: {
+    navigator: { en: 'NAVIGATOR ONLY: The van left at 7:12 PM.', el: 'ΜΟΝΟ ΠΛΟΗΓΟΣ: Το βαν έφυγε στις 7:12 μ.μ.' },
+    narrator: { en: 'NARRATOR ONLY: Every table is booked.', el: 'ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Όλα τα τραπέζια είναι κλεισμένα.' },
+    recorder: { en: 'RECORDER ONLY: The log says 4 °C.', el: 'ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το ημερολόγιο γράφει 4 °C.' },
+    critic: { en: 'CRITIC ONLY: The contract lapsed in May.', el: 'ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το συμβόλαιο έληξε τον Μάιο.' },
+} } };
+const appAt = (loc = 0) => ({
+    currentLanguage: 'en', currentRole: 'navigator', currentLocationIndex: loc,
+    currentScenario: { id: 'toggle-01' }, _getEffectiveRoles: () => ['navigator'], _isGuestSolo: () => false,
+});
+// The open demo, two teammates told (renderTimelineAssembly's argument).
+const TOLD = { order: ['navigator', 'narrator', 'recorder', 'critic'], shared: ['narrator', 'critic'], covered: [], mine: ['navigator'], demo: true };
 
 // ---------------------------------------------------------------------------
 // Behaviour.
 // ---------------------------------------------------------------------------
 
-test('a rebuilt card can be put back on the tab that was showing', () => {
-    // The finding. The rebuild always lands on 'job'; restoreTab is what undoes it.
-    const card = makeCard({ tab: 'job' });      // as freshly rebuilt
-    const api = load(card);
-    assert.equal(api.restoreTab('read'), true);
-    assert.equal(card.getAttribute('data-tab'), 'read');
+test('an open word stays open through the EN/EL repaint, its meaning in the new language', () => {
+    const p = page();
+    const app = appAt();
+    p.drawWords(app, VOCAB);
+    assert.deepEqual(p.openWord(), [], 'nothing open on arrival');
+    p.tapWord(1);
+    assert.deepEqual(p.openWord(), ['1']);
+    assert.match(p.defText(), /hunting\s+A valve that keeps swinging\./);
+    // The toggle: renderCurrentLocation draws the words again, from scratch.
+    app.currentLanguage = 'el';
+    p.drawWords(app, VOCAB);
+    assert.deepEqual(p.openWord(), ['1'], 'the open word survives the rebuild');
+    assert.match(p.defText(), /hunting\s+Βαλβίδα που ταλαντεύεται\./, 'its meaning in Greek');
 });
 
-test('restoring also moves the highlighted button', () => {
-    // data-tab alone would show the read panel with "Your job" still lit —
-    // worse than the bug, because the card would contradict itself.
-    const card = makeCard({ tab: 'job' });
-    const api = load(card);
-    api.restoreTab('read');
-    assert.deepEqual(selected(card).join(','), 'read');
+test('a new station opens nothing, and a list that shrank does not keep a stale word', () => {
+    const p = page();
+    const app = appAt(0);
+    p.drawWords(app, VOCAB);
+    p.tapWord(2);
+    app.currentLocationIndex = 1;
+    p.drawWords(app, VOCAB);
+    assert.deepEqual(p.openWord(), [], 'the next station starts closed');
+    assert.equal(p.defText(), '');
+    // Back at a station whose list is now shorter than the open index.
+    app.currentLocationIndex = 0;
+    p.drawWords(app, VOCAB);
+    p.tapWord(2);
+    p.drawWords(app, VOCAB.slice(0, 2));
+    assert.deepEqual(p.openWord(), [], 'an index past the list is dropped, not forced');
 });
 
-test('the tab showing before a rebuild can be read back', () => {
-    const card = makeCard({ tab: 'read' });
-    const api = load(card);
-    assert.equal(api.currentTab(), 'read');
+test('an opened teammate piece stays open through the repaint, in the new language', () => {
+    const p = page();
+    const app = appAt();
+    p.V.renderStrip(app, LOCATION, TOLD);
+    assert.deepEqual(p.openPieces(), [], 'nothing open on arrival');
+    p.V.togglePiece(p.tile('narrator'));
+    assert.deepEqual(p.openPieces(), ['bv3-piece-narrator']);
+    assert.deepEqual(p.shownPanels(), ['bv3-piece-narrator']);
+    // The toggle: showRoleActions → renderTimelineAssembly draws the block again.
+    app.currentLanguage = 'el';
+    p.V.renderStrip(app, LOCATION, TOLD);
+    assert.deepEqual(p.openPieces(), ['bv3-piece-narrator'], 'the open piece survives the rebuild');
+    assert.deepEqual(p.shownPanels(), ['bv3-piece-narrator'], 'and its text is shown, not just its button');
+    assert.match(p.body.innerHTML, /Όλα τα τραπέζια είναι κλεισμένα\./, 'in Greek');
 });
 
-test('currentTab is null when there is no card', () => {
-    // The AR screen is not always showing a briefing; setLanguage must not
-    // throw on the scenario list.
-    const api = load(null);
-    assert.equal(api.currentTab(), null);
-    assert.equal(api.restoreTab('read'), false);
+test('one implementation: opening one closes the other, on a tap and after a repaint alike', () => {
+    const p = page();
+    const app = appAt();
+    p.V.renderStrip(app, LOCATION, TOLD);
+    p.V.togglePiece(p.tile('narrator'));
+    p.V.togglePiece(p.tile('critic'));
+    assert.deepEqual(p.openPieces(), ['bv3-piece-critic'], 'one piece open at a time');
+    assert.deepEqual(p.shownPanels(), ['bv3-piece-critic']);
+    const before = { open: p.openPieces(), shown: p.shownPanels() };
+    p.V.renderStrip(app, LOCATION, TOLD);
+    assert.deepEqual({ open: p.openPieces(), shown: p.shownPanels() }, before, 'the repaint leaves the state the tap left');
+    p.V.togglePiece(p.tile('critic'));
+    assert.deepEqual(p.openPieces(), [], 'a second tap closes it');
+    // The words, the same: one meaning at a time.
+    p.drawWords(app, VOCAB);
+    p.tapWord(0);
+    p.tapWord(2);
+    assert.deepEqual(p.openWord(), ['2']);
+    p.tapWord(2);
+    assert.deepEqual(p.openWord(), [], 'a second tap closes the meaning');
 });
 
-test('restoring a tab the card does not have is refused', () => {
-    // A single-tab card (report-only, or job-only) has no strip. Forcing
-    // data-tab would show a panel with no control to leave it.
-    const card = makeCard({ tabs: ['read'], tab: 'read' });
-    const api = load(card);
-    assert.equal(api.restoreTab('job'), false);
-    assert.equal(card.getAttribute('data-tab'), 'read', 'it must be left alone');
-});
-
-test('restoring nothing is a no-op, not a reset', () => {
-    const card = makeCard({ tab: 'read' });
-    const api = load(card);
-    assert.equal(api.restoreTab(null), false);
-    assert.equal(card.getAttribute('data-tab'), 'read');
-});
-
-test('clicking a tab still works and still deselects the others', () => {
-    // The click path was refactored to share applyTab; it must be unchanged
-    // in behaviour.
-    const card = makeCard({ tab: 'job' });
-    const api = load(card);
-    const readBtn = card._buttons.filter((b) => b.name === 'read')[0];
-    api.tab(readBtn, 'read');
-    assert.equal(card.getAttribute('data-tab'), 'read');
-    assert.deepEqual(selected(card).join(','), 'read');
-});
-
-test('restore and click leave the card in the same state', () => {
-    // They share applyTab precisely so they cannot drift apart.
-    const a = makeCard({ tab: 'job' });
-    const apiA = load(a);
-    apiA.tab(a._buttons.filter((b) => b.name === 'read')[0], 'read');
-
-    const b = makeCard({ tab: 'job' });
-    const apiB = load(b);
-    apiB.restoreTab('read');
-
-    assert.equal(a.getAttribute('data-tab'), b.getAttribute('data-tab'));
-    assert.equal(selected(a).join(','), selected(b).join(','));
+test('a repaint with nothing open opens nothing, and a piece whose tile is gone is not forced', () => {
+    const p = page();
+    const app = appAt();
+    p.V.renderStrip(app, LOCATION, TOLD);
+    p.V.renderStrip(app, LOCATION, TOLD);
+    assert.deepEqual(p.openPieces(), []);
+    p.V.togglePiece(p.tile('narrator'));
+    // The Narrator's tile is no longer a told teammate's piece (a class, not
+    // the demo): nothing to reopen, and no error.
+    assert.doesNotThrow(() => p.V.renderStrip(app, LOCATION, { ...TOLD, demo: false }));
+    assert.deepEqual(p.openPieces(), []);
+    assert.doesNotMatch(p.body.innerHTML, /bv3-strip-piece|Every table is booked/, 'in class no piece is drawn at all');
 });
 
 // ---------------------------------------------------------------------------
 // Wiring and the assumption it rests on.
 // ---------------------------------------------------------------------------
 
-test('setLanguage captures the tab before re-rendering and puts it back after', () => {
-    const at = APP.indexOf('// Re-render current view if a scenario is active');
-    assert.notEqual(at, -1, 'the setLanguage re-render site moved');
-    // Widened from 1400: the block grew when the language re-render was
-    // marked as a translation pass rather than a station arrival, and a fixed
-    // byte window silently pushed restoreTab out of view. Slice to the end of
-    // the branch instead of guessing a length.
-    const block = code(APP.slice(at, at + 3200));
-    const iCapture = block.indexOf('MarsBriefingV2.currentTab()');
-    const iRender = block.indexOf('this.renderCurrentLocation()');
-    const iRestore = block.indexOf('MarsBriefingV2.restoreTab(keepTab)');
-    assert.ok(iCapture !== -1 && iRender !== -1 && iRestore !== -1, 'wiring missing');
-    assert.ok(iCapture < iRender, 'the tab must be read BEFORE the card is destroyed');
-    assert.ok(iRender < iRestore, 'and restored AFTER it is rebuilt');
+test('the memory is per station, and the open piece is read before the block is redrawn', () => {
+    const b = code(BV3);
+    const words = b.slice(b.indexOf('function words(app, vocabulary) {'), b.indexOf('function toggleWord(chip) {'));
+    assert.match(words, /if \(wordMemo\.key !== key\) wordMemo = \{ key: key, open: -1 \};/, 'reset only on a new station');
+    const strip = b.slice(b.indexOf('function renderStrip(app, location, s) {'), b.indexOf('function clearStrip() {'));
+    const iRead = strip.indexOf(".bv3-tile-btn[aria-expanded=\"true\"]");
+    const iDraw = strip.indexOf('body.innerHTML = stripHTML(');
+    const iOpen = strip.indexOf('if (btn) setPiece(btn, true);');
+    assert.ok(iRead !== -1 && iDraw !== -1 && iOpen !== -1, 'wiring missing');
+    assert.ok(iRead < iDraw, 'the open piece must be read BEFORE the block is redrawn');
+    assert.ok(iDraw < iOpen, 'and opened again AFTER');
+    // The restore matches on the region's id, not on an onclick string.
+    assert.match(strip, /\.bv3-tile-btn\[aria-controls="' \+ openId \+ '"\]/);
 });
 
-test('the re-render really is synchronous', () => {
-    // The restore runs on the next line. If renderCurrentLocation or
-    // showRoleActions ever became async, the card would not exist yet and
-    // the fix would fail silently.
+test('setLanguage repaints synchronously, as a translation pass', () => {
+    // The page is rebuilt on the line that follows the flag. If
+    // renderCurrentLocation or showRoleActions ever became async, the memory
+    // would be read before the page existed and the open state lost.
     assert.match(APP, /\n    renderCurrentLocation\(\) \{/, 'renderCurrentLocation must not be async');
     assert.match(APP, /\n    showRoleActions\(\) \{/, 'showRoleActions must not be async');
-});
-
-test('the tab buttons carry the name the restore matches on', () => {
-    assert.match(BV2, /data-bv2-tab="job"/);
-    assert.match(BV2, /data-bv2-tab="read"/);
-});
-
-test('the restore does not match on the onclick string', () => {
-    // That would work today and break silently the moment the handler is
-    // rewritten.
-    const at = BV2.indexOf('restoreTab: function');
-    const fn = code(BV2.slice(at, at + 800));
-    assert.ok(!/onclick/.test(fn));
-    assert.match(fn, /\.bv2-tab\[data-bv2-tab="/);
-});
-
-test('selecting a tab has exactly one implementation', () => {
-    // Before, `tab` owned the logic; a second copy in the restore path would
-    // drift the first time either changed.
-    const stripped = code(BV2);
-    assert.equal((stripped.match(/function applyTab\(/g) || []).length, 1);
-    assert.equal((stripped.match(/classList\.remove\('on'\)/g) || []).length, 1,
-        'deselect logic must live only in applyTab');
+    const at = APP.indexOf('// Re-render current view if a scenario is active');
+    assert.notEqual(at, -1, 'the setLanguage re-render site moved');
+    const block = code(APP.slice(at, APP.indexOf('} else if (this.currentScenario && completionActive) {', at)));
+    assert.match(block, /this\._retranslating = true;\s*try \{\s*this\.renderCurrentLocation\(\);\s*\} finally \{\s*this\._retranslating = false;\s*\}/);
+    assert.ok(!/MarsBriefingV2|restoreTab|currentTab/.test(block), 'no tab to capture and restore any more');
 });

@@ -50,12 +50,17 @@
             font-size: 26px; margin-bottom: 16px;
         }
         h1 { font-size: 1.25rem; margin-bottom: 10px; }
-        p { color: #3E4A57; font-size: .95rem; margin-bottom: 12px; }
+        /* Running text is justified (the owner's rule, 8 Dec 2026): the
+           centred sentence keeps its centred look with its last line centred,
+           and the note is justified to both edges. Greek breaks at syllables
+           where the browser can. */
+        p { color: #3E4A57; font-size: .95rem; margin-bottom: 12px; text-align: justify; text-align-last: center; }
         .note {
             background: #EFF7F1; border-left: 3px solid #1F7A4D; border-radius: 8px;
             padding: 10px 12px; font-size: .87rem; color: #1B5E3C;
-            text-align: left; margin: 16px 0 20px;
+            text-align: justify; margin: 16px 0 20px;
         }
+        :is(p, .note):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
         .actions { display: flex; flex-direction: column; gap: 10px; }
         button, a.btn {
             display: block; width: 100%; padding: 13px 16px; border-radius: 10px;

@@ -112,7 +112,11 @@
         '.cs-reduced .cs-deco,.cs-reduced .cs-fog,.cs-nudge.cs-reduced{animation:none!important;transition:none!important}',
         '@media (prefers-reduced-motion: reduce){.cs-deco,.cs-fog,.cs-nudge{animation:none!important;transition:none!important}}',
         '.cs-nudge{position:absolute;top:8px;left:8px;z-index:40;max-width:min(320px,calc(100% - 16px));box-sizing:border-box;background:rgba(11,16,24,.92);border:1px solid rgba(247,249,251,.16);border-left:4px solid #D9A04E;border-radius:8px;padding:8px 34px 8px 10px;color:#F7F9FB;font:500 13px/1.35 "Commissioner",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none;opacity:1;transition:opacity .3s ease}',
+        // In the page's flow under the guide's slot (opts.noticeAfter), not over the scene.
+        '.cs-nudge.cs-inline{position:relative;top:auto;left:auto;z-index:auto;max-width:none;margin:0 0 8px;box-shadow:none;flex:none}',
         '.cs-nudge-title{font-weight:700;color:#F3C77E;margin-bottom:2px}',
+        '.cs-nudge-text{text-align:justify}',
+        '.cs-nudge-text:lang(el){-webkit-hyphens:auto;hyphens:auto}',
         '.cs-nudge-x{position:absolute;top:5px;right:5px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(247,249,251,.14);color:#F7F9FB;font:700 15px/1 "Commissioner",sans-serif;cursor:pointer;pointer-events:auto}',
         '.cs-nudge-x:focus-visible{outline:2px solid #5FCB99;outline-offset:2px}',
         // A 44 px target on a touch screen (it was 24 px: user test, 2 Dec
@@ -146,6 +150,13 @@
      * @param {Object} opts
      * @param {Element} opts.wrapperEl - the zoomed scene wrapper (layers go inside)
      * @param {Element} [opts.noticeHost] - where the nudge sits (the scene container)
+     * @param {Element} [opts.noticeAfter] - a child of noticeHost the nudge goes
+     *   right after, in the host's flow (the AR view: the guide's slot at the
+     *   top of the findings panel, since 8 Dec 2026, so no note sits over the
+     *   scene); it then takes the class cs-inline
+     * @param {function(): boolean} [opts.quiet] - true while the nudge must not
+     *   show (the AR view: a panel or a menu has the space); a nudge then is
+     *   not delivered, so LivingStory logs none a student could not see
      * @param {string} [opts.lang] - 'en' | 'el'
      * @param {function(): {scenarioId:string, locationIndex:number}} [opts.context]
      * @param {boolean} [opts.reducedMotion] - defaults to the media query
@@ -162,6 +173,7 @@
         if (!doc || !wrapper) return null;
         if (wrapper.__collabScene) return wrapper.__collabScene;
         var host = o.noticeHost || wrapper;
+        var after = (o.noticeAfter && o.noticeAfter.parentNode === host) ? o.noticeAfter : null;
         var now = o.now || function () { return Date.now(); };
         var later = o.setTimeout || function (fn, ms) { return global.setTimeout(fn, ms); };
         var cancel = o.clearTimeout || function (id) { global.clearTimeout(id); };
@@ -241,6 +253,7 @@
          */
         function onNudge(detail) {
             if (!running() || !detail || !detail.nudge || !detail.nudge.text) return false;
+            try { if (typeof o.quiet === 'function' && o.quiet()) return false; } catch (e) { /* shown as before */ }
             var t = now();
             if (lastNudgeAt !== null && (t - lastNudgeAt) < NUDGE_COOLDOWN_MS) return false;
             // One voice with the guide character (GuideVoice): not over a
@@ -258,7 +271,7 @@
                 ? 'neutral'
                 : moodFor(typeof detail.health === 'number' ? detail.health : (state ? state.score : 50));
             if (noticeMood !== 'worried' && noticeMood !== 'concerned') noticeMood = 'neutral';
-            var n = el(doc, 'div', 'cs-nudge cs-nudge-' + noticeMood + (reduced ? ' cs-reduced' : ''));
+            var n = el(doc, 'div', 'cs-nudge cs-nudge-' + noticeMood + (reduced ? ' cs-reduced' : '') + (after ? ' cs-inline' : ''));
             n.setAttribute('role', 'status');
             n.setAttribute('aria-live', 'polite');
             var title = el(doc, 'div', 'cs-nudge-title');
@@ -278,7 +291,8 @@
             n.__x = x;
             notice = n;
             paintNotice();
-            host.appendChild(n);
+            if (after && after.parentNode === host) host.insertBefore(n, after.nextSibling);
+            else host.appendChild(n);
             hideTimer = later(closeNotice, NUDGE_SHOW_MS);
             if (V) V.claim('nudge', NUDGE_SHOW_MS, closeNotice, t);
             detail.delivered = true;

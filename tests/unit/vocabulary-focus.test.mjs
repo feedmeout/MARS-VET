@@ -224,18 +224,18 @@ test('showForTerm records the opener it was actually called from', () => {
         'the two inline .vocab-word handlers must still record their own trigger');
 });
 
-// ── the chips that open it are reachable without a mouse ────────────────────
+// ── the chips that opened it from the AR view ───────────────────────────────
+//
+// They were keyboard-operable (role, tabindex, Enter and Space) until they went
+// with the AR view's Vocabulary panel on 8 Dec 2026 (owner's request: the
+// station page's Words list and the writing page's word bank carry the same
+// words). The station page's chips are <button>s (js/briefing-v3.js wordsHTML).
 
-test('the Vocab panel chips are keyboard-operable', () => {
-    // Brace-matched, not a byte window: a fixed slice truncates the moment a
-    // comment grows inside the block, and fails while the property holds.
-    assert.equal((VIEWER.match(/if \(window\.VocabPopup\) \{/g) || []).length, 1,
-        'more than one chip wiring block — this test would only check the first');
-    const block = body(VIEWER, 'if (window.VocabPopup) {');
-    assert.match(block, /chip\.setAttribute\('role', 'button'\)/, 'announced as a control');
-    assert.match(block, /chip\.setAttribute\('tabindex', '0'\)/, 'reachable by Tab');
-    assert.match(block, /ev\.key !== 'Enter' && ev\.key !== ' '/, 'Enter and Space open it');
-    assert.match(block, /chip\.onclick = open;/, 'and the mouse path is the same call');
+test('the AR view has no Vocab panel chips left, and the station page\'s chips are buttons', () => {
+    assert.equal((VIEWER.match(/if \(window\.VocabPopup\) \{/g) || []).length, 0,
+        'a chip wiring block is back in the AR view');
+    assert.ok(!/id="vocab-terms-list"/.test(VIEWER), 'the panel\'s list is back');
+    assert.match(read('ar-app/js/briefing-v3.js'), /'<button type="button" class="vocab-item bv3-chip"/);
 });
 
 // ── the dead orchestrator ───────────────────────────────────────────────────

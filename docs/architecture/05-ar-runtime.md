@@ -114,7 +114,7 @@ openARCameraView, which navigates to scene-viewer.html".
    `js/contribution-types.js`, `analytics/la-module.js`.
 8. Story/decision subsystems: `js/role-marker.js`, `js/condition-system.js`,
    `js/guide-lines.js`, `js/dialogue-system.js`, `js/team-size.js`, `js/team-composition.js`,
-   `js/decision-text.js`, `js/decision-system.js`, `js/narrative-branching.js`,
+   `js/decision-text.js`, `js/recorder-seat.js`, `js/decision-system.js`, `js/narrative-branching.js`,
    `js/rashomon-narrative.js`, `js/living-story.js`, `js/collab-scene.js`.
 
 `ar-app/js/offline-manager.js` loads at the foot (last `<script>` tag on the page).
@@ -133,17 +133,68 @@ floor.
 
 Body regions (ids as rendered):
 
-- `#back-btn`, `#location-badge`, `#location-title`, `#lang-toggle` — header.
-- `#observation-tracker` with `#obs-instruction`, `#obs-progress-fill`,
-  `#obs-count`, `#obs-next-btn`.
+- `#back-btn`, `#ar-head-mid`, `#lang-toggle` — header. `#ar-head-mid` holds
+  the station line (`#location-badge` and `#obs-count`, "Station 1/2 ·
+  Findings 0/3", green with a tick once every finding is logged) over
+  `#location-title`; a teammate's share shows over it for a few seconds
+  (`#sv-share-chip`, see the Rashomon notes below).
 - `#scene-container` → `#scene-image-wrapper` → `#scene-image` plus injected
   `.scene-hotspot` divs and the overlay root; `#zoom-ctrl` inside the container,
   `#zoom-indicator` as a sibling below it.
-- `#inspection-findings` — the Inspection Findings band (`#fd-*` ids),
-  including `#fd-report-btn` and the `#fd-report-notes` draft.
-- Panels: `#ar-info-panel`, `#dialogue-container`, `#decision-container`,
-  `#vocab-panel`, `#agents-panel`.
-- `.bottom-controls` — Scenario / Characters / Info / Vocab / Decide.
+- `#inspection-findings` — the Inspection Findings band (`#fd-*` ids): no
+  header row (`#fd-eyebrow` names it for a screen reader), the guide's slot
+  `#cam-guide-dock`, the scroll region `.fd-main` > `.fd-stack` (centred by
+  auto margins, never by `justify-content: safe center`, which Safari does not
+  honour), `#fd-report-btn` and the `#fd-report-notes` draft.
+- Panels: `#ar-info-panel` (Station Info), `#dialogue-container` (a
+  character's line) and `#agents-panel` (Characters) sit
+  inside `#inspection-findings` and open in its place, one at a time: while
+  one is open the panel carries `.has-layer`, which hides `.fd-main`, the
+  report button, the guide's slot, a camera notice and a collaboration nudge
+  (since 8 December 2026, seam `ONE-LAYER`), and closing it brings them back (`MarsArDialogs`, entries
+  marked `inPage`, `role="region"` without `aria-modal` and without a focus
+  trap; a tap on a clue closes them through `closeLayers`). The camera's
+  notice (`.cam-notice--inline`, `js/camera-mode.js`) sits at the top of the
+  same panel. Until 7 December 2026 (owner's test, seam `READING-LOAD`) these
+  panels floated over the scene, and a character's box could sit over a
+  clue's card over the scene. A Vocabulary panel (`#vocab-panel`, the
+  station's word list) went on 8 December 2026 (owner's request, seam
+  `AR-VOCAB-GONE`): the station page's Words list and the writing page's
+  word bank carry the same words.
+- `#decision-container` is a page of its own under the header (owner's test
+  of 7 Dec 2026, second round, seam `DECIDE-PAGE`): it covers the scene, the
+  findings panel and the bar to the bottom of the screen, from the header's
+  measured edge (`--sv-head-bottom`, `placeDecidePage`), and scrolls by
+  itself. The header's ← Back closes it first (`goBackSmart`), then leaves the
+  scene as before. `MarsArDialogs` marks it `page`: a labelled region that
+  takes focus itself, with no focus trap, and while it is open the body's
+  other children except the header, the DEMO bar, live regions and anything
+  fixed above it are `inert` (`syncCover`), so focus and taps cannot land on
+  what it covers. It was a card in the middle of the scene, 90 % wide, with a
+  "−" that left a pulsing "Decision Pending" button over the bar.
+- Characters (`#agents-list`, `showAgents`): the scenario's characters whose
+  `stations` name the current location, or every character when a character
+  has no `stations`; each card shows the name, the job and the type, no
+  description. A tap opens the character's `line` in their own words
+  (`presentScenarioCharacterGreeting`; a character without a `line`, as a
+  teacher-made scenario may have, says its `keyInfo`, else its description)
+  and logs `character_line_opened`. The authored dialogue trees of
+  `js/dialogue-system.js` still answer for characters without a `line`.
+- `.bottom-controls` — More (`#more-btn`; its `#more-menu` opens Station Info
+  and Characters, and closes on a row, a tap elsewhere, Escape or
+  another panel opening; while it is open `#inspection-findings` carries
+  `.has-menu`, which hides its content in place, so the menu sits over an
+  empty space, seam `ONE-LAYER`), the camera (`#fd-cam`, where the station can use it)
+  and Decide (`#decide-btn`), which carries a dot while a decision is opened
+  and left, said by `#decide-state` to a screen reader. Every button is 44 px
+  tall.
+
+Until 7 December 2026 (owner's decision; seam `AR-VIEW-TIDY`) a strip under the
+header (`#observation-tracker`) held the instruction, a progress bar, "n / m
+observed" and Next/Previous; the findings panel had a header row («Inspection
+findings», a dot per clue, the camera button); and the bar was Scenario /
+Characters / Info / Vocab / Decide. On a 393 x 696 iPhone page the open card
+had 120 px of the panel; it has 190 px now and fits without scrolling.
 
 Everything after the `UI_STRINGS` table is one IIFE.
 
@@ -197,8 +248,8 @@ registered — and therefore runs — before `boot()`.
 
 Resets `currentScenario = null`, then walks **every** key of `SCENARIOS_DATA`
 and every `category.scenarios[]` looking for `id === scenarioId`. Not found →
-`#location-title` shows `t('scenarioNotFound')`, and `#inspection-findings` +
-`#observation-tracker` are hidden and the badge blanked (a real dead end, not
+`#location-title` shows `t('scenarioNotFound')`, and `#inspection-findings` and
+the header's station line (`.ar-meta`) are hidden (a real dead end, not
 half-loaded chrome); the header back button is the way out.
 
 Found → `locations` is a flattened projection, and **the projection is the only
@@ -240,25 +291,30 @@ location shape the rest of the page sees**:
    condition, { resetForGuest, visibilityCondition, seatRoles })`. `resetForGuest` is true only on a genuine
    new-scene entry — the key is `scenarioId::locationId::role`, so a language
    flip (which re-runs `loadLocation`) does not reset a guest's taps.
-6. Header title/badge, `updateNavButton()`, `syncObservationUIFromState()`,
-   `resetZoom()`.
+6. Header title and station line, `syncObservationUIFromState()` (the
+   header's findings count), `resetZoom()`.
 7. `activateOverlayForLocation(loc, currentLocation)`.
 8. `Findings.setScene()`.
 
 ### Station navigation and exits
 
-- One nav button (`#obs-next-btn`): "Next" everywhere except the last location,
-  where it flips to "Previous"; hidden entirely for single-location scenarios.
-  **There is no observation gate on the nav button** — the gate is on the writing
+- No Next or Previous in the AR view since 7 December 2026 (owner's
+  decision): `← Back` leads to the station page, which moves between stations,
+  so each station's role card comes before its scene. Next inside the view
+  skipped it, and with it the jigsaw's own piece. `window.nextLocation()`
+  stays the page's one station change in place (the browser tests use it).
+  **There is no observation gate on moving on** — the gate is on the writing
   submit in `app.js`.
-- `goToLocation(index)` on an actual change: `RashomonNarrative.advanceLocation()`,
+- `goToLocation(index)` on an actual change: `enterSeat()` (a check-in to the
+  scenario's `teamSeats` record from the new station, so the Recorder's seat is
+  read there; it is first entered at load, after `setTeamContext`),
+  `RashomonNarrative.advanceLocation()`,
   then `armTeamShareSync()` (the `teamShares` doc is keyed
   `<teamId>_<scenarioId>_loc<index>`, so the listener must be re-keyed), then
   `closeAllPanels()`, then `loadLocation`.
 - Every exit goes through `leaveViewer(url)` = `window.location.replace(url)`,
   not `href`, so the viewer does not stay on the history stack:
   - `goBackSmart()` → `index.html?resume=ar&scenario&location&lang&role`
-  - `backToScenarios()` → `index.html?view=scenarios&lang`
   - `backToApp()` → `index.html`
   - `goToReport()` → `index.html?resume=ar&scenario&location&lang&role&writing=1`
 
@@ -549,9 +605,11 @@ the same settled frame is rendered directly.
 - The end-of-scene affordances (`.arov-cta` "Begin inspection report" and the
   `.arov-collab` share nudge) are gated on `allObserved()` — every fault logged
   — not on elapsed time. With `suppressCallout` true the on-scene CTA is
-  suppressed entirely (the Findings band owns that button); the collaboration
-  nudge still shows, and it is built only when the role's set contains no
-  root-cause fault (`!S.hasRoot`).
+  suppressed entirely (the Findings band owns that button), and so, since
+  8 December 2026, is the collaboration nudge (seam `ONE-LAYER`): it is built
+  only when the role's set contains no root-cause fault (`!S.hasRoot`) and the
+  host has no findings panel, and in the scene viewer the band's all-done line
+  carries its sentence (`findShare`) instead.
 - `renderCallout` returns immediately under `suppressCallout`, hiding the
   foot-docked diagnosis card with both `opacity: 0` **and** `visibility: hidden`
   so its close button cannot swallow taps. That card is the only thing that
@@ -568,7 +626,7 @@ background art (device panels, memos, signage) the passes cannot otherwise see.
 
 `scene-viewer.html`'s `setCalloutDock()` publishes the bottom bar's real height
 as `--arov-dock-bottom` on `:root`, refreshed on `resize`/`orientationchange`,
-because the bar wraps to two rows on a phone.
+so a callout docks over the bar at any size.
 
 ### Animation primitives
 
@@ -629,9 +687,11 @@ whose visible set is empty.
   - **Scenario not found** — dead-end state described under `loadScenarioData`.
   - **Image load failure** — `showPlaceholder()`.
   - **Firebase absent / offline** — the head comment names the page's
-    two Firestore uses and states the viewer "stays fully functional without it
-    (offline / unconfigured)": the read-only `customScenarios` overlay, and
-    `decision-system.js`'s shared `teamDecisions` doc. `overlayCustomScenarios()`
+    three Firestore uses and states the viewer "stays fully functional without it
+    (offline / unconfigured)": the read-only `customScenarios` overlay,
+    `decision-system.js`'s shared `teamDecisions` doc, and the scenario's
+    `teamSeats` record (`js/recorder-seat.js`, `enterSeat()`; without
+    Firestore the Recorder keeps the seat). `overlayCustomScenarios()`
     and the paper-arm authoritative cross-check both guard on
     `typeof firebase === 'undefined' || !window.IS_FIREBASE_CONFIGURED`;
     `armTeamShareSync()`'s `teamShares` listener guards on `firebase.apps.length`
@@ -750,20 +810,31 @@ few millimetres across, and the guide's bubble covered the card):
 - *The first ring's beacon.* Until the first ring tap at a station, the first
   open ring sends out a wide white beacon (`.arov-hotspot.is-beacon`, camera
   frame only), so a first-time student sees where to tap.
-- *The guide in the findings panel.* In the camera view the guide character's
-  lines (`dialogue-system.js`) dock in a slot at the top of the findings panel
+- *The guide in the findings panel.* The guide character's lines
+  (`dialogue-system.js`) dock in a slot at the top of the findings panel
   (`#cam-guide-dock`; the scene viewer's guide host returns `{ el, dock: true,
-  open }` while `AROverlay.cameraActive()`): in full while the panel is idle, as
-  a one-line chip while a clue's card is open (the card folds an open line,
-  `guideFold`), folding to the chip when its time is up instead of going, and
-  opening on a tap. The slot is a fixed 44 px and a line opens over the panel,
-  so nothing in the panel moves. These lines log `guide_line` with `delivery:
-  'dock'`. The overlay's own in-frame guide line is off in the camera frame.
+  open: false }`), in the camera view and, since R17, in the screen view too.
+  Since 7 December 2026 every line arrives as a one-line chip with the
+  speaker's face, flashing once, and opens only on a tap: one that arrived open
+  covered the panel's idle line and the card under it (owner's test). A clue's
+  card folds an open line (`guideFold`), and an open line folds again when its
+  time is up. The chip is 44 px tall; since 8 December 2026 an opened line
+  takes the room it needs in the page's flow and pushes the findings down
+  (it opened over the panel, and over Characters: owner's test, seam
+  `ONE-LAYER`), and the panel refits when a line opens or folds. The slot is
+  hidden while a panel is open (`.has-layer`). The concerned nudge of
+  `js/collab-scene.js` sits right under the slot (`noticeAfter`, class
+  `cs-inline`), never over the scene, and is not delivered while a panel or
+  the More menu is open (`quiet`). These lines log `guide_line` with `delivery:
+  'dock'`, and each opening logs `guide_line_opened`. The overlay's own caption
+  over the scene ("Inspect the scene.", then the share-with-your-team line) is
+  off in both views (`quietGuide` in the overlay context).
 - *Sideways.* On a phone held sideways (landscape, height up to 520 px) the
-  camera view and the findings panel sit side by side (`body.cam-active`, set by
-  `camera-mode.js` while the stage is up, turns the page into a grid), so the
-  camera keeps the full height: about 490 x 280 on an 844 x 390 phone, where
-  the stacked layout left a strip about 100 px tall.
+  scene and the findings panel sit side by side (the page is a grid at that
+  size), so the camera view keeps the full height: about 490 x 280 on an 844 x
+  390 phone, where the stacked layout left a strip about 100 px tall. The
+  screen view has the same layout since 7 December 2026: stacked under the
+  strip it had then, its scene was 24 px tall.
 - *The steady view* (owner's second phone test, 27 November 2026: the view
   "shaking a lot", enough to cause nausea). Two things shook it. The overlay was
   laid on the newest camera image with the pose of an older frame (the tracker
@@ -821,6 +892,22 @@ live, which here means tracking running on the camera image; only before the
 first lock at a station). Every new station entry starts with the camera again.
 Each fallback logs `ar_camera_fallback` {scenario, location, role, reason}.
 
+**The student's camera button** (owner's request of 7 December 2026). Wherever
+the camera could run at a station (`CameraAR.usable`: the switch, the ordinary
+demo included, or the camera demo; a station with a printed card; a student
+role; not a paper arm) and the overlay has rings to show, the bar carries a
+button (in the findings panel's header until the bar had room for it, the same
+day): "Camera" from the screen view, "Picture" from the camera. It turns the camera off, back to the screen view, or on where it did
+not start by itself (the ordinary demo, after a fallback). The choice holds for
+the tab (`CameraARConfig.setChoice`, sessionStorage `marsvet-camera-choice`);
+with none made, a station opens as before (`CameraARConfig.wanted()`: in the
+camera in an AR class and the camera demo, on the screen in the ordinary demo).
+Each press logs `ar_camera_choice` {scenario, location, role, on} and starts a
+fresh camera run for the station, logged as a visit of its own. A camera turned
+off while the browser still asks for it is stopped the moment it opens. Its
+words are the camera mode's own (`toCamera`, `toScreen` in
+`js/camera-ar-config.js`).
+
 **A turned phone.** When the phone turns, its camera image swaps its sides
 (640 x 480 to 480 x 640). The frame loop sees the new size, drops the pose
 and the steady card, and asks the session to restart the tracker
@@ -873,8 +960,8 @@ by subject and week, folds under "All stations"; the research team's settings
 "Advanced options (for the research team)". Both folds ship closed; the
 settings work as before. The full-screen card says what to do with it.
 
-**The way back from a demo station.** The scene viewer's exits (Back, the
-bottom bar's Scenario, the report button) go to the student app
+**The way back from a demo station.** The scene viewer's exits (Back and the
+report button; the bar's Scenario until 7 December 2026) go to the student app
 (`index.html`), which the camera demo never sets up: from a station opened in
 the demo, Back showed the research consent form. In a camera-demo tab
 `leaveViewer()` goes instead to `CameraARConfig.demoReturn()`: the view of
@@ -1159,7 +1246,12 @@ SCENARIOS_DATA
       ├─ languageFocus[]   string[]
       ├─ phases, prerequisite, collaborationSettings, groupSizeAdaptation
       ├─ characters[]      {id,name,role,type,description{en,el},personality{en,el},
-      │                     goal{en,el},obstacle{en,el},keyInfo{en,el},avatar}
+      │                     goal{en,el},obstacle{en,el},keyInfo{en,el},avatar,
+      │                     line{en,el}?, stations[]?}
+      │                     line: what the character says when tapped in the AR
+      │                     view, first person, at most 15 words in each language;
+      │                     stations: the location ids the character appears at
+      │                     (absent: every station). Both from 7 Dec 2026.
       ├─ collaborativeRoles  { navigator|narrator|recorder|critic : {title,titleEl,icon,
       │                        type,requiredGroupSize?,description,descriptionEl,
       │                        responsibilities[],canCombineWith[]} }
@@ -1186,7 +1278,7 @@ SCENARIOS_DATA
 | `characterId` | 6 | `scene-viewer` `resolveDialogueCharacter(loc)` |
 | `keyInformation` | 6 | `app.js` |
 | `marker` | 4 | not read |
-| `vocabulary` | 4 | `scene-viewer` `populateVocabPanel` fallback (Template 5–6 HVAC; Greek in `greekTranslation`) |
+| `vocabulary` | 4 | moved to `content.vocabulary` by `js/scenario-normalize.js` (Template 5–6 HVAC; Greek in `greekTranslation`) |
 | `roleSpecificInstructions` | 4 | `app.js`, `js/scenario-normalize.js`, `js/condition-system.js`, `js/brief-model.js` |
 | `customSceneId` | 0 in built-ins | `loadLocation` custom-scene branch; written by the hub |
 
@@ -1200,7 +1292,7 @@ SCENARIOS_DATA
 | `arContent[]` | 28 | `populateInfoPanel` cards; `app.js populateARContent`; `cases-framework.getRoleDifferentiatedARContent` |
 | `roleExclusiveInfo` `{role:{en,el}}` | 28 | `app.js`, `hub.html`, `brief-model.js`, `condition-system.js` — **not** the AR page |
 | `narrativePerspectives` `{role:{...}}` | 28 | `rashomon-narrative.js`, `brief-model.js`, `hub.html` |
-| `vocabulary[]` | 24 | `populateVocabPanel` |
+| `vocabulary[]` | 24 | not the AR page since 8 Dec 2026 (`app.js` `renderVocabulary`, the station page's Words list, and the writing page's word bank) |
 | `roleInstructions` `{role:{en,el}}` | 24 | `app.js`, `condition-system.js`, `brief-model.js` |
 | `timelineOrder` | 6 | `rashomon-narrative.js` (checked before `location.timelineOrder`) |
 
@@ -1255,10 +1347,12 @@ npcResponse, points, isOptimal}]}`; `reflection: true` (no `correctAnswer` and n
   pronunciation: "/ɪˈvæpəreɪtər kɔɪlz/" }
 ```
 
-`populateVocabPanel` reads `content.vocabulary` → `location.vocabulary` →
-`loc.content.vocabulary`, and for Template 5–6 HVAC entries falls back to
+The AR page does not show it since 8 December 2026 (seam `AR-VOCAB-GONE`);
+until then `populateVocabPanel` read `content.vocabulary` → `location.vocabulary`
+→ `loc.content.vocabulary`, and for Template 5–6 HVAC entries fell back to
 `entry.greekTranslation` when the language is `el`. A separate global dictionary
-lives in `ar-app/js/vocab-spec.json` and drives `MarsVocab` / `VocabPopup`.
+lives in `ar-app/js/vocab-spec.json` and drives `MarsVocab` / `VocabPopup`,
+which the AR page still loads (`initVocabForScene`).
 
 **Answer keys** are on the writing task, not the AR data:
 `location.writingTask.scaffolding.{high,low}` where `high.answers[]` is one
@@ -1418,8 +1512,16 @@ in time; only sharing all perspectives reconstructs the story.
   listener, which fires the same `perspective-shared` and
   `rashomon-completeness-changed` events but records no research data (the
   sharing device already logged it). The remote `perspective-shared` names
-  the role and carries no timeframe or key detail, so the NPC's
-  acknowledgment here names the role only.
+  the role and carries no timeframe or key detail. The page presents it
+  itself (the guide context's `onShare`, R17): a teammate's share is a chip
+  over the station's name in the header for 5 s ("The Narrator shared their
+  piece (2 of 4)"), the student's own share nothing. Since 7 December 2026
+  only a share that arrives while the student is in the AR view shows the
+  chip: the record as it stands on arrival (the first snapshot, and up to the
+  server's first answer where the device's cache answered first, hence
+  `includeMetadataChanges`) is applied as a replay (`shareReplaying`). The
+  station page showed those shares, and on entry the chip announced them as
+  news (owner's test).
 - Guest mode (`ConsentManager.isGuestMode()`, falling back to
   `window.MARSVET_isGuestMode()` because `app.js` is absent here) updates the map
   and fires UI events but writes no sharing history.
@@ -1558,7 +1660,8 @@ Three stores and one event stream.
 | Rashomon share ledger | `marsvet-rashomon-shared` | `rashomon-narrative.js _recordPersistedShare` | its own duplicate guard |
 
 **Subscribers.** `ARHotspots.subscribe(cb)` is used three times: the
-observation-tracker strip (`renderObservationState`), the Findings band
+header's findings count (`renderObservationState`; a strip of its own under
+the header until 7 December 2026), the Findings band
 (re-render on every change), and — in `deferMark` mode — `ar-overlay.js`, which
 mirrors `items[].marked` into `S.logged` so a ring greens on the verdict.
 `app.js` subscribes too, for the writing task's checklist panel.
@@ -1601,11 +1704,14 @@ rather than gating the write.
 | `ar_overlay_cta` | `ar-overlay.js onReport` | — |
 | `language_changed` | `scene-viewer.html toggleLanguage` (`surface: 'scene'`); the student shell's toggle logs the same event from `app.js setLanguage` (`surface: 'app'`, plus `screen`) | `from`, `to`, `surface`, `scenario`, `location`, `role`, `condition` |
 | `finding_attempt` | `scene-viewer.html` Findings `logAttempt` | `locationKey`, `hotspotId`, `step: 'judgement'\|'cloze'`, `choice`, `correct`, `scenario`, `location`, `role`, `condition` |
-| `decision_vote`, `decision_recorder_gate_unlocked` | `js/decision-system.js` | carries `locationIndex`, set by the viewer |
+| `decision_vote` | `js/decision-system.js` | carries `locationIndex`, set by the viewer. `decision_recorder_gate_unlocked` came from here until 7 Dec 2026 and is no longer logged |
+| `recorder_seat_handover` | `js/recorder-seat.js`, on the heir's device, once per station (from 7 December 2026, seam `RECORDER-SEAT`) | `scenario_id`, `location_index`, `to_role`, `reason` (`silent`: the Recorder's phone stopped checking in; `absent`: no Recorder checked in), `quiet_seconds` |
 | `rashomon_sharing` | `js/rashomon-narrative.js` | `sharing_order`, `sharing_method`, `story_completeness` |
 | `living_story_health` | `js/living-story.js` every 30 s | `overall`, `breakdown`, `trend` |
 | `collab_scene_state` | `js/collab-scene.js` on a scene change | `scenario_id`, `location_index`, `health`, `density`, `fog`, `previous_density`, `previous_fog` |
-| `guide_line` | `js/dialogue-system.js` for each guide line shown | `kind` (`hint` / `role_prompt` / `mood`), `level`, `trigger` (`hotspot:<id>`, `decision:<id>`, `location_entry`, `health`, `intervention`), `scenario_id`, `location_id`, `location_index`, `speaker`, `role`, `delivery` (`bubble` / `inline` / `dialogue`, and `dock` in the camera view, behind its switch), `health`, `generic` |
+| `guide_line` | `js/dialogue-system.js` for each guide line shown | `kind` (`hint` / `role_prompt` / `mood`), `level`, `trigger` (`hotspot:<id>`, `decision:<id>`, `location_entry`, `health`, `intervention`), `scenario_id`, `location_id`, `location_index`, `speaker`, `role`, `delivery` (`bubble` / `inline` / `dialogue`, and `dock` in the findings panel's slot; a docked line arrives folded since 7 December 2026), `health`, `generic` |
+| `guide_line_opened` | `js/dialogue-system.js` for each tap that opens a docked line (from 7 December 2026, seam `AR-VIEW-TIDY`) | `kind`, `level`, `trigger`, `scenario_id`, `location_id`, `location_index`, `speaker`, `role` (as `guide_line` logged the line), `opening` (1 for the line's first), `seconds_after_shown` |
+| `character_line_opened` | `scene-viewer.html` `presentScenarioCharacterGreeting`, for each tap on a character in Characters (from 7 December 2026, seam `READING-LOAD`) | `scenario_id`, `location_id`, `location_index`, `character_id`, `character_type`, `authored_line` (true when the character has a `line`; false when its `keyInfo` or description was said) |
 
 The header comment on the `logHotspot*` block states the design intent plainly:
 `source='paper_form'` makes the paper arm's observation set comparable while tap
@@ -1690,7 +1796,7 @@ The engine is scene-agnostic: adding a scene means adding data, never editing
    89–114) and the same path to `CACHE_FILES` in `ar-app/sw.js`; add both SVGs
    to `OPTIONAL_CACHE_FILES`.
 6. **Check the three agreements**: rendered rings = `visibleSubset` output =
-   the observation-tracker denominator; `visuals` keys ⊆ hotspot ids; `order`
+   the findings count's denominator; `visuals` keys ⊆ hotspot ids; `order`
    values unique and starting at 1 (they drive ring numbering, the Findings
    breadcrumb "CLUE n OF m" and the report-draft order).
 7. **Bilingual or nothing.** Every `label`, `reading`, `observed`, `expected`,

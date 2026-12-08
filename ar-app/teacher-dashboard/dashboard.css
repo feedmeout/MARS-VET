@@ -2304,3 +2304,75 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     justify-content: flex-end;
     flex-wrap: wrap;
 }
+
+/* --- A phone: the header ------------------------------------------------ */
+/* The owner's review of 8 Dec 2026 ("teacher view from mobile phone is
+   messed up"): at 390 px the header ran to six rows, 205 px, with the
+   language switch alone on the last one. Now four short rows: the way back
+   beside the language switch; the title and its connection; the session
+   code; the controls side by side, each an icon over its word (the words
+   stay, as the user test of 2 Dec 2026 asked). */
+@media (max-width: 600px) {
+    .dashboard-header {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px 10px;
+    }
+    .header-left,
+    .header-right {
+        display: contents;
+    }
+    .back-link {
+        grid-column: 1 / 4;
+        grid-row: 1;
+        max-width: 100%;
+        white-space: normal;
+        overflow: visible;
+    }
+    .dashboard-header .mv-lang-switch {
+        grid-column: 4;
+        grid-row: 1;
+        justify-self: end;
+    }
+    .header-title {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        gap: 10px;
+    }
+    .session-code-display {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        justify-self: start;
+        margin: 0;
+    }
+    .header-right .btn {
+        flex-direction: column;
+        justify-content: center;
+        align-self: stretch;
+        gap: 2px;
+        min-width: 0;
+        padding: 6px 2px;
+        font-size: 0.75rem;
+        line-height: 1.15;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .header-right .btn .btn-icon {
+        font-size: 1.05rem;
+    }
+}
+
+/* Running text is justified, as the owner asked on 8 Dec 2026 ("Text should
+   be fully justified where possible"): the activity feed's lines, the map's
+   help, the actions' hint and note, the hints' line, a report and a
+   suggestion's reason. An empty panel's line, centred under its icon, keeps
+   its centred look: justified, its last line centred. Greek breaks at
+   syllables where the browser can, English never. */
+.activity-title, .spatial-help, .actions-hint, .actions-note, .stat-note, .toggle-help,
+.team-report, .suggestion-reason, .share-caption { text-align: justify; }
+.empty-text { text-align: justify; text-align-last: center; }
+:is(.activity-title, .spatial-help, .actions-hint, .actions-note, .stat-note, .toggle-help,
+    .team-report, .suggestion-reason, .share-caption, .empty-text):lang(el) { -webkit-hyphens: auto; hyphens: auto; }

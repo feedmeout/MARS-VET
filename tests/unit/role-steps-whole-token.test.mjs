@@ -121,7 +121,13 @@ test('case 2: an INLINE list ("…inspection: 1) …, 2) …") still renders 01-
 test('case 3: a newline-separated list still renders one row per step', () => {
     const text = roleText(0, 0, 'navigator');
     assert.match(text, /^1\. [^\n]+\n2\. /, 'premise: the built-in brief is "1. …\\n2. …"');
-    assert.deepEqual(stepNumbers(render(text)), ['01', '02', '03']);
+    // One row per line, the count read from the data: the brief had a third
+    // step, "Talk your role's info through with the team", until it went as a
+    // repeat of the card's "Tell your team" (8 Dec 2026). A three-step list
+    // keeps the case's original shape.
+    const lines = text.split('\n').length;
+    assert.deepEqual(stepNumbers(render(text)), Array.from({ length: lines }, (_, i) => '0' + (i + 1)));
+    assert.deepEqual(stepNumbers(render('1. One\n2. Two\n3. Three')), ['01', '02', '03']);
     // Two-digit steps are still steps; a three-digit "step" is a number in
     // prose (nobody writes a 100-item brief; rooms, times and readings do).
     assert.deepEqual(stepNumbers(render('9. Nine\n10. Ten\n11. Eleven')), ['09', '10', '11']);

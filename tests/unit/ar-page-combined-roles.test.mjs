@@ -24,6 +24,13 @@
  * logged decision_recorder_gate_unlocked for every decision. A team that had a
  * Recorder was recorded as a team that had none, on every decision it made.
  *
+ * REWRITTEN 7 Dec 2026 with the Recorder's seat (js/recorder-seat.js): the
+ * hatch and its claim scan (_recorderClaimedFromLocalTeam) are gone, and the
+ * second half of the fix is now _heldRoles, the roles the gate compares with
+ * the seat's holder: a dyad's critic-seat holder holds the Recorder's role,
+ * so its device is the Recorder at the station and never a teammate the seat
+ * passes to. Both halves still need the global, and flip together.
+ *
  * WHY THE EXISTING TEST COULD NOT SEE IT: decision-gate-combined-roles.test.mjs
  * lifts the real getCombinedRoles out of source — the logic under test is
  * genuine — but it supplies `window.TeamComposition` itself, in its own vm
@@ -109,7 +116,7 @@ function realTeamComposition() {
  */
 function gate({ role, blob, composition }) {
     const src = ['_canSubmit() {', '_holdsRecorderSeat() {', '_teamSizeForRoles() {',
-                 '_recorderClaimedFromLocalTeam() {']
+                 '_seatHolder() {', '_heldRoles() {']
         .map((sig) => method(DS, sig)).join(',\n');
     const ctx = {
         window: { TeamComposition: composition, MARSVET_SESSION_OVER: false },
@@ -121,8 +128,7 @@ function gate({ role, blob, composition }) {
     };
     ctx.globalThis = ctx;
     vm.createContext(ctx);
-    vm.runInContext('var obj = { currentRole: null, teamId: "T1", teamMembers: null,'
-        + ' submitUnlocked: false, ' + src + ' };', ctx);
+    vm.runInContext('var obj = { currentRole: null, teamId: "T1", teamMembers: null, ' + src + ' };', ctx);
     ctx.obj.currentRole = role;
     return ctx.obj;
 }
@@ -137,16 +143,16 @@ test('WITHOUT window.TeamComposition the dyad fix does not exist', () => {
     const g = gate({ role: 'critic', blob: DYAD, composition: undefined });
     assert.equal(g._canSubmit(), false,
         'the critic-seat holder is blocked on every decision — the combined-role fix undone');
-    assert.equal(g._recorderClaimedFromLocalTeam(), false,
-        'and their team reads as recorder-less, so every answer goes through '
-        + 'the manual bypass and is logged as one');
+    assert.deepEqual([...g._heldRoles()], ['critic'],
+        'and the gate reads their seat as the Critic alone, a teammate the '
+        + 'Recorder\'s seat could pass to while they are the Recorder');
 });
 
 test('WITH it, both halves of the combined-role fix come back', () => {
     const tc = realTeamComposition();
     const g = gate({ role: 'critic', blob: DYAD, composition: tc });
     assert.equal(g._canSubmit(), true);
-    assert.equal(g._recorderClaimedFromLocalTeam(), true,
+    assert.ok([...g._heldRoles()].includes('recorder'),
         'both halves must flip together, or the dyad gets two submitters');
 });
 
@@ -220,7 +226,8 @@ test('and every consumer still degrades if the module is missing', () => {
     // which is what made the defect quiet rather than fatal.
     const guard = /if \(!TC \|\| typeof TC\.getCombinedRoles !== 'function'\) return false;/;
     assert.match(method(DS, '_holdsRecorderSeat() {'), guard);
-    assert.match(method(DS, '_recorderClaimedFromLocalTeam() {'), guard);
+    // _heldRoles falls back to the picked role alone.
+    assert.match(method(DS, '_heldRoles() {'), /return \[role\];/);
     assert.match(read('ar-app/js/condition-system.js'),
         /\(window\.TeamComposition && userRole\)\s*\?[\s\S]{0,120}:\s*\[userRole\]/);
     assert.match(read('ar-app/app.js'), /if \(window\.TeamComposition && this\.currentRole\) \{/);

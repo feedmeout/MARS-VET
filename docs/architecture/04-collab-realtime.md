@@ -345,8 +345,9 @@ is already held. Teardown is `_teardownLiveSession`.
   re-points the listener mid-page and resets the lock flags — init reads the
   linkage at DOMContentLoaded, which for a fresh lesson still names the previous
   *ended* document. It also owns the pending-submission window (below).
-- **`ar-app/js/session-resume.js`** — the sticky "In class: X · Leave / Continue
-  independently" banner, with its own `onSnapshot` on
+- **`ar-app/js/session-resume.js`** — the "In class: X · Leave / Continue
+  independently" banner at the top of the page (in its flow since
+  8 December 2026; it stuck to the top of the screen), with its own `onSnapshot` on
   `classSessions/{sessionId}`; `adoptSession()` re-points
   after admission; the Leave button is withheld while the live clock is open;
   `_watchedSessionId` is released on action so a same-id re-admission can re-arm.
@@ -416,8 +417,10 @@ expiry and lock-out.
 The warnings reach the student through `App._armPhaseNotices()` (armed in
 `init`): `phase-warning` shows "About 30 seconds left in {phase}. Next: {next}.
 Move on when your team is ready." and `phase-enter` (from the second phase on)
-shows "Now: {phase}, about {n} min." in one dismissable `#phase-notice` line
-whose text is a `role="status"` live region (`phaseTimer.*` keys in
+shows "Now: {phase}, about {n} min." in one dismissable `#phase-notice` line,
+in the page under the screen's header where the coaching notes stand
+(`_placePhaseNotice`; it floated at the screen's foot until 8 December 2026,
+seam `ONE-LAYER`), whose text is a `role="status"` live region (`phaseTimer.*` keys in
 `js/login-i18n.js`, phase names from the scenario's bilingual `phases[].name`).
 It never blocks, focuses, pauses or redirects. Silent for the last phase's
 warning (the writing deadline is `WritingTaskTimer`'s, which warns on its own),
@@ -602,16 +605,70 @@ differently-paced teammates computed different ids for the same decision and
 waited on a document nobody would write.
 
 Teammates merge advisory `suggestions: { role → optionId }` (`_publishSuggestion`,
-merge-set); the Recorder — or the no-Recorder fallback after
-`RECORDER_QUIET_MS` (90 s, static getter; the authoritative constant
-lives here because scene-viewer does not load `app.js`) — merges the official
-`optionId` (`_publishOfficialAnswer`). Every device's
+merge-set); whoever holds the Recorder's seat (below) merges the official
+`optionId` (`_publishOfficialAnswer`), written once: the rules keep `optionId` and
+`submittedByRole` as first written (`keepsTeamAnswer`, 7 Dec 2026). Every device's
 `_subscribeTeamDecision` mirrors: suggestions feed vote telemetry and
 lift the discuss-hold once everyone has weighed in; an `optionId` triggers
 `_applyRemoteAnswer` (lock options, cancel a second submitter's confirm dialog,
 record in decisionHistory so all devices agree). Rules
 (`firestore.rules`, `match /teamDecisions`) mirror `teamDrafts`: open read, shape-validated writes,
 teacher-only delete, same acknowledged forgery gap.
+
+### `teamSeats` — the Recorder's seat
+
+`ar-app/js/recorder-seat.js` (`window.MARSVET_RecorderSeat`), from 7 December 2026
+(owner's decision; seam `RECORDER-SEAT`). Only the seat's holder writes the
+team's report and sends the team's answer at a decision. Until that day a
+teammate could take the seat with a link ("No Recorder in your team? …"); now the
+app hands it on by itself, and nothing on the screen asks the team to.
+
+- **The record.** One document per team and scenario,
+  `teamSeats/{team}__{scenarioId}`: `firstAt` (the scenario's first check-in),
+  `beats.<role>` (each role's last check-in) and `seats.<station>` (the station's
+  seat, once it has passed). The rules make every time the server's own.
+- **Check-ins.** Every device checks in when it opens a station page
+  (`app.js _enterSeat` from `renderCurrentLocation`), the writing page
+  (`showWritingTask`) or the AR view (`scene-viewer.html enterSeat`, at load and
+  on a station change); the first check-in makes the document with `firstAt`.
+  The Recorder's device also checks in every 30 s, wherever it is in the
+  scenario, while the page is on screen (and again when it comes back on
+  screen). The shell stops checking in on leaving the scenario's screens.
+- **The rule** (`decide`, pure). With `RECORDER_QUIET_MS` (90 s, read off
+  `DecisionSystem`), measured in the server's times: the Recorder holds a
+  station's seat while their last check-in, from any station, is within the
+  window, so a Recorder still writing the last station's report keeps it and
+  the team waits; the seat falls due when the Recorder has been quiet for the
+  window, or never checked in and `firstAt` is that old. Typing has nothing to do
+  with it, so a Recorder who reads before writing keeps the seat.
+- **The takeover.** A due seat goes to a device at that station that follows
+  the record (the writing page or the AR view) and holds no Recorder's role:
+  the teammate who stood in last takes it at once, else the Critic, then the
+  Narrator 15 s later, then the Navigator 15 s after that (a team of two already
+  pairs the Recorder with the Critic). The device estimates the server's time
+  from the record's newest time and the time since it arrived, and writes
+  `seats.<n>` in a transaction; the rules let a station's seat be written once,
+  and only when `request.time` shows the 90 s of silence (`isNewTeamSeat`), so a
+  device that guesses early is refused and tries again 10 s later. Every device
+  keeps the Recorder as the holder until the written seat arrives, then follows
+  it for the rest of the station (`recorder-seat-changed`): the heir's writing
+  form opens with the Recorder's last broadcast carried over
+  (`_seedFallbackFromRecorder`) and its Decide options open, everyone else's
+  banner and cue name the heir, and a Recorder whose phone comes back watches and
+  suggests there and holds the seat again at the next station. The heir's device
+  logs `recorder_seat_handover`. Nothing is decided from a snapshot served from
+  the cache or carrying the device's own pending write, and a device off screen
+  takes no seat, so an offline phone or one in a pocket hands nothing on.
+- **Not run** in the open demo (its Recorder is simulated), without a team id, or
+  without Firestore; the Recorder then keeps the seat. No role's piece of the
+  story moves with it.
+- **The screen stays on.** The Recorder's device asks for a Screen Wake Lock
+  while in the scenario, so a phone that would otherwise sleep does not hand
+  the seat on; it is released on leaving.
+- **Cost.** Two check-ins a minute from each team's Recorder and a few per
+  station from each device, one roster read per write in the rules, and one read
+  per write for each device that follows the record, within the Spark plan for
+  a class at a time.
 
 ### Teacher → student channels: `hints`, `nudges`, `interventions`
 
@@ -681,7 +738,9 @@ init that actually runs on the live-session and resume paths), and from
   the location's `timelineOrder`. `getStoryCompleteness()` returns
   `{percentage, sharedRoles, missingRoles, isComplete}`. `getWritingPrompt(lang)`
   produces the complete or partial bilingual prompt sized to the team's
-  real role set.
+  real role set; the writing page has not called it since 7 Dec 2026 (seam
+  `READING-LOAD`), and reads `getStoryCompleteness()` for its four role
+  marks instead (app.js `_renderToldTicks`).
 
 ## Living Story engine — `ar-app/js/living-story.js`
 
@@ -756,7 +815,10 @@ open decision. **One voice:** `window.GuideVoice` (same file) keeps one line on
 screen and one 90 s cooldown between a mood line, collab-scene's nudge and an
 intervention; an open dialogue panel holds the stage; a hint or a prompt takes
 over a bubble or a nudge but never a panel. Each line shown logs `guide_line`
-(`kind` hint | role_prompt | mood, `level`, `trigger`, `speaker`, `delivery`). Typewriter at
+(`kind` hint | role_prompt | mood, `level`, `trigger`, `speaker`, `delivery`).
+On the AR page a line docks in the findings panel's slot as a one-line chip
+that opens only on a tap (since 7 December 2026), and each opening logs
+`guide_line_opened`. Typewriter at
 25 ms/char with tap-to-skip; `_cancelTyping` clears timers **and** state, since a
 stale `_fullText` once resurrected the previous NPC's line over an instant
 message. Dialogues without options always end on a localized "Continue"
@@ -779,8 +841,11 @@ Realtime wiring (`_setupLivingStoryListeners`):
   renders it in the decision panel.
 - `perspective-shared` (AR_ASYMMETRIC only) → a brief instant acknowledgment
   naming the role, and the timeframe only when the event carries one. A
-  teammate's share (`applyRemoteShare`) carries none, so on the AR page the
-  acknowledgment names the role alone.
+  teammate's share (`applyRemoteShare`) carries none. A page whose guide
+  context has `onShare` presents the share itself and no panel opens: the AR
+  page shows a chip over the station's name (R17), and since 7 December 2026
+  only for a share that arrives while the student is there, not for the ones
+  already in the team's record on entry (`docs/architecture/05-ar-runtime.md`).
   The panel presents it in the scenario guide's name (`_presentAsGuide`: the
   character `js/guide-lines.js` names for the station, Inspector Pixel in the
   training mission; decision 16 of the demo review), where it said "Maria
@@ -815,9 +880,13 @@ Nudges are deliberately not rendered here; `collaboration-ui` owns that toast.
   `perspective-shared` refreshes the status panel, timeline and completeness
   (asymmetric only); `living-story-update` replaces the health indicator in place
   or, on first update, inserts it after `#role-actions`;
-  `living-story-nudge` calls `showNudge` (fixed top-center toast, auto
-  dismiss for positive types, sticky for concern) and sets
-  `e.detail.delivered = true`.
+  `living-story-nudge` calls `showNudge` (auto dismiss for positive types,
+  sticky for concern) and sets `e.detail.delivered = true` when it showed the
+  nudge. Since 8 Dec 2026 the notice stands in the page under the active
+  screen's header (`[role="banner"]`) and pushes the page down, never over it
+  (it was a fixed toast over the header); a coaching nudge is shown, and
+  counted, only while that place is in view (`{ onlyInView: true }`), and a
+  teacher's hint further down the page is scrolled into view.
 - `createIntegrationFeedback(validationResult)` — the bilingual
   post-submission summary, with a role-integration-only deduction attributed as
   such rather than blaming correct answers.
@@ -1005,6 +1074,7 @@ only among the owning teacher's documents, never cross-teacher by class name.
 | Team shares | `teamShares/{team}_{scen}_loc{N}` doc | `_armTeamShareSync` from `renderCurrentLocation`, re-keyed per station | previous station's unsub |
 | Team draft mirror | `teamDrafts/{draftId}` doc | `_subscribeTeamDraft`; re-pointed by the team-channel heal | `_unsubscribeTeamDraft` |
 | Team decision | `teamDecisions/{team}__{scen}__{decision}` doc | `decision-system.js _subscribeTeamDecision`, per decision | `_unsubscribeTeamDecision` |
+| Recorder's seat | `teamSeats/{team}__{scen}` doc | `recorder-seat.js enter` with `listen`, from `app.js _enterSeat` (`showWritingTask`; the station page checks in without following) | `enter` without `listen`; `leave` (a new scenario, the scenario's screens left, page unload) |
 | Submit backstop | `classSessions/{adopted sessionId}` doc | `session-lock.js setupSessionListener`; re-pointed by `adoptSession` | replaced on re-subscribe |
 | Resume banner | `classSessions/{sessionId}` doc | `session-resume.js` init / `adoptSession` | Leave/Continue action; doc deleted |
 
@@ -1012,7 +1082,9 @@ only among the owning teacher's documents, never cross-teacher by class name.
 
 Exactly one `onSnapshot` in the page itself — `teamShares/{...}`, re-keyed per
 station — plus the `classSessions/{linked sessionId}` watch inside
-`ar-app/js/ar-session-guard.js` and its localStorage clock poll. No
+`ar-app/js/ar-session-guard.js` and its localStorage clock poll, the
+`teamDecisions` follow inside `decision-system.js`, and the `teamSeats` follow
+inside `recorder-seat.js` (`enterSeat`, one record per scenario, from 7 Dec 2026). No
 roster, team or role listeners; the page reads the `marsvet-team` blob.
 
 ### Teacher hub (`ar-app/hub.html`)
@@ -1056,8 +1128,13 @@ turn, rather than spinning.
 page script, gives every demo tab its own localStorage namespace (`demo-open:`
 for the open demo, `demo-walk:` for the walkthrough), so nothing the demo
 writes reaches a real session in the same browser. The exit link empties that
-namespace. The replay of the teachers' evaluation session runs on top of
-both.
+namespace, and so does a new visit: a tab that enters the open demo from
+`demo.html` for the first time (no demo flag yet) empties `demo-open:` first,
+the visitor's language kept, while a tab already in the demo keeps it. The
+sample (`demo-mode.js` `seedSample`) is seeded once per visit
+(`marsvet-demo-sample-data`), so a student the visitor removed or a team they
+deleted stays gone on a reload. The replay of the teachers' evaluation
+session runs on top of both.
 
 The open demo reaches every teacher surface without an account. Its "Enter
 as a teacher" (`demo.html`) puts the walkthrough's class at work in the open

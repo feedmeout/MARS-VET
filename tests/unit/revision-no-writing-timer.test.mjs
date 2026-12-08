@@ -26,6 +26,11 @@
  * Fails against the unmodified tree: 2 of 4 (cases 3 and 4 pin what must
  * stay, and passed before as well).
  *
+ * Since the owner's test of 7 Dec 2026 (second round) no writing screen is
+ * timed, revision or not: showWritingTask starts no clock and drops a parked
+ * deadline on every entry. Cases 1, 2 and 4 pin that now; the lock and the
+ * mirror (case 3) are as they were.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -61,22 +66,18 @@ function methodBody(signature) {
 
 const SHOW = code(methodBody('showWritingTask() {'));
 
-test('case 1: the writing timer is not started on the revision screen', () => {
-    assert.match(SHOW, /if \(window\.WritingTaskTimer && !this\._revisionReadOnly\(\)\) \{/,
-        'WritingTaskTimer.start must be gated on not being in revision');
-    const startAt = SHOW.indexOf('window.WritingTaskTimer.start({');
-    assert.notEqual(startAt, -1, 'the live path still starts the timer');
-    const guardAt = SHOW.indexOf('if (window.WritingTaskTimer && !this._revisionReadOnly()) {');
-    assert.ok(guardAt !== -1 && guardAt < startAt && startAt - guardAt < 400,
-        'the guard is the condition immediately enclosing start()');
+test('case 1: the writing timer is not started, on the revision screen or any other', () => {
+    assert.doesNotMatch(SHOW, /WritingTaskTimer\.start\(/, 'no report clock at all');
 });
 
-test('case 2: the revision branch drops any parked deadline', () => {
+test('case 2: every entry drops a parked deadline, revision included', () => {
+    // After the revision branch, not inside it, so a live entry drops one too.
     const revAt = SHOW.indexOf('if (this._revisionReadOnly()) {');
     assert.notEqual(revAt, -1);
-    const branch = SHOW.slice(revAt, SHOW.indexOf('window.WritingTaskTimer.start({', revAt));
-    assert.match(branch, /window\.WritingTaskTimer\.stop\(\)/,
-        'stop() must run inside the revision branch, before any start() could');
+    const stopAt = SHOW.indexOf('window.WritingTaskTimer.stop()', revAt);
+    assert.ok(stopAt !== -1, 'stop() runs as the screen opens');
+    const branchEnd = SHOW.indexOf('this._renderRevisionAnswers(location);', revAt);
+    assert.ok(stopAt > branchEnd, 'and outside the revision branch');
 });
 
 test('case 3: the read-only lock and answer mirror are still on that branch', () => {
@@ -84,7 +85,9 @@ test('case 3: the read-only lock and answer mirror are still on that branch', ()
     assert.match(SHOW, /this\._renderRevisionAnswers\(location\);/);
 });
 
-test('case 4: the expiry handler still settles a real submit as "submitted"', () => {
-    // The live path is untouched: the overlay's outcome line depends on it.
-    assert.match(SHOW, /await this\.submitWritingTask\(true\);\s*settle\(true, 'submitted'\);/);
+test('case 4: no expiry handler is left behind to claim a submit', () => {
+    // The two overlays this file was about came from the timer's expiry;
+    // with no timer there is nothing to settle, and no handler should claim
+    // "sent" on its behalf.
+    assert.doesNotMatch(SHOW, /settle\(true, 'submitted'\)|onExpire/);
 });

@@ -28,17 +28,15 @@
  *
  * THE CARD'S RULES, AS READ IN scene-viewer.html, AND KEPT HERE
  *
- *   Order. The card lists the judgement's options and the cloze's words in
- *   their authored order (j.opts.forEach / note.options.forEach); nothing in
- *   the scene viewer or ar-overlay.js shuffles them. So does forClue. In the
- *   shipped configs that puts the right word first at every clue and the
- *   right call first at most of them, on the card and on the slip alike.
- *   When js/option-order.js is on the page (window.MarsOptionOrder, the
- *   card's own fixed reordering per clue), forClue orders both lists through
- *   it with the card's keys, [scenarioId, locationId, clueId, part] joined by
- *   "|", part 'call' for the judgement and 'cloze' for the words, so the slip
- *   keeps the card's order either way. Each option carries its `ok`, so the
- *   answers are named by their text in any order.
+ *   Order. The card shows the judgement's options and the cloze's words in
+ *   js/option-order.js's fixed order for the clue (window.MarsOptionOrder),
+ *   keyed by [scenarioId, locationId, clueId, part] joined by "|", part
+ *   'call' for the judgement and 'cloze' for the words, since the configs
+ *   list the right option first at nearly every clue. forClue orders both
+ *   lists through it with the same keys (the kit loads it with the configs),
+ *   so the slip prints the card's order; without it, the authored order.
+ *   Each option carries its `ok`, so the answers are named by their text in
+ *   any order.
  *
  *   The observed value. The card's "observed" line prints the config's
  *   `reading` when one is authored, else its `observed`

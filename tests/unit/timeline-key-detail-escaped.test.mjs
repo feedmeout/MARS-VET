@@ -45,6 +45,34 @@
  * Fails against the tree before the escaping: cases 1 through 5 (5 of 6).
  * Against the tree before the role-only row: cases 1, 2, 3, 5 and 6.
  *
+ * Rewritten 3 Dec 2026 for the v3 station page: the Story Timeline became
+ * the team block (js/briefing-v3.js renderStrip, drawn by app.js
+ * renderTimelineAssembly), and app.js keeps no legacy card of its own (its
+ * renderAsymmetricConditionContent is a call into MarsBriefingV3.roleCard).
+ * The old harness lifted renderTimelineAssembly alone, so once the method
+ * drew through the module it returned an empty panel and cases 1 to 3
+ * passed on nothing. The harness now runs the real pair (role-marker.js,
+ * brief-model.js, briefing-v3.js and the method), with the shared
+ * perspective both in the engine's assembled timeline and in the station's
+ * own data, where the v3 page reads a piece from, and every case first
+ * checks that the block was drawn. Cases 1, 2, 3 and 5: in class no part of
+ * a shared perspective reaches the block, raw or escaped, and the tile names
+ * the role. Case 4 runs the real role card with markup in all four fields.
+ * Case 4b is new: the one place the v3 page does print a teammate's clock
+ * and key detail, the open demo's opened piece (decision 17), escapes them,
+ * and shows a long key detail whole (nothing is cut, so no entity can be cut
+ * in half). Case 6: the count and the waiting tiles.
+ *
+ * Rewritten 7 Dec 2026 (reading load): the open demo's told tile no longer
+ * opens to the whole piece. It says one line, the short piece or the
+ * opening sentences of the key detail, and never the clock. Case 4b now
+ * pins that line: escaped, cut only at a sentence end and before escaping.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): a class tile that carries
+ * the teammate's piece fails cases 1, 2, 3 and 5; the key detail concatenated
+ * without esc() fails cases 4 and 4b; the clock without esc() fails cases 4
+ * and 4b; a waiting tile drawn as told fails case 6.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -53,15 +81,12 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const APP = read('ar-app/app.js');
-
-function code(s) {
-    return s.replace(/^[ \t]*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
-}
 
 /** A method body, brace-matched from its signature (never byte offsets). */
 function body(src, sig) {
@@ -81,21 +106,40 @@ const escape = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
 
-/**
- * Run the real renderTimelineAssembly with one shared perspective and return
- * what it put into the timeline panel's innerHTML. window/document are the
- * method's free variables; the app instance is the minimum it reads.
- */
-function renderTimeline(entry) {
-    const fn = new Function('window', 'document',
-        'return function ' + body(APP, '    renderTimelineAssembly() {'));
-    const panel = { id: '', innerHTML: '' };
-    const document = {
-        getElementById: (id) => (id === 'narrator-actions' ? { appendChild() {} } : null),
-        createElement: () => panel,
+/** role-marker.js, brief-model.js and briefing-v3.js in one realm, the team block's host stubbed. */
+function page(extra = {}) {
+    const blockBody = { innerHTML: '', querySelector: () => null };
+    let built = false;
+    const host = {
+        hidden: true,
+        set innerHTML(v) { built = /bv3-strip-body/.test(v); },
+        querySelector: (sel) => (!built ? null : sel === '.bv3-strip-body' ? blockBody : sel === '.bv3-strip-live' ? { textContent: '' } : null),
     };
-    const window = {
-        ConditionSystem: { shouldShowTimelineAssembly: () => true },
+    const ctx = {
+        console: { log() {}, warn() {}, error() {} }, Date,
+        document: { addEventListener() {}, getElementById: (id) => (id === 'rashomon-timeline-panel' ? host : null) },
+        ...extra,
+    };
+    ctx.window = ctx;
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
+    return { ctx, drawn: () => (built ? blockBody.innerHTML : '') };
+}
+
+/**
+ * Run the real renderTimelineAssembly, the Narrator's perspective shared,
+ * seen on the Navigator's device, and return what the team block shows.
+ * The perspective is in the engine's timeline entry (as RashomonNarrative
+ * assembles it) and in the station's data (where the v3 page reads a piece).
+ */
+function renderTimeline(entry, { demo = false, clue = 'NARRATOR ONLY: Every table is booked tonight.' } = {}) {
+    const location = { id: 'tl-loc', content: {
+        roleExclusiveInfo: { narrator: { en: clue } },
+        narrativePerspectives: { narrator: { timeframe: { en: entry.timeframe }, keyDetail: { en: entry.keyDetail } } },
+    } };
+    const p = page({
+        ConditionSystem: { getCondition: () => 'AR_ASYMMETRIC', shouldShowTimelineAssembly: () => true },
         RashomonNarrative: {
             isActive: () => true,
             assemblePerspectives: () => ({
@@ -104,19 +148,28 @@ function renderTimeline(entry) {
                 completeness: 25,
             }),
         },
-    };
+        ...(demo ? { MARSVET_DEMO_SIMULATED_TEAM: true } : {}),
+    });
+    const fn = new Function('window', 'return function ' + body(APP, '    renderTimelineAssembly() {'));
     const app = {
-        currentLanguage: 'en', currentRole: 'narrator',
-        _rosterMembers: () => [], _getTeamSize: () => 4,
+        currentLanguage: 'en', currentRole: 'navigator', teamId: 'T1',
+        currentScenario: { id: 'tl-01', locations: [location] }, currentLocationIndex: 0,
+        _sharedInformation: () => false, _isGuestSolo: () => false,
+        _rosterMembers: () => [], _getTeamSize: () => 4, _getEffectiveRoles: () => ['navigator'],
         _escapeHtml: escape,
     };
-    fn(window, document).call(app);
-    return panel.innerHTML;
+    fn(p.ctx).call(app);
+    const html = p.drawn();
+    assert.match(html, /<h2 id="bv3-strip-title"/, 'the team block is drawn');
+    return html;
 }
+
+/** The Narrator's tile, as drawn. */
+const narratorTile = (html) => (html.match(/<li class="bv3-tile[^"]*"[^>]*>(?:(?!<\/li>)[\s\S])*?<span>Narrator<\/span>(?:(?!<\/li>)[\s\S])*?<\/li>/) || [''])[0];
 
 const PAYLOAD = '<img src=x onerror=alert(1)>';
 
-test('case 1: a key detail carrying markup never reaches the timeline, raw or escaped', () => {
+test('case 1: a key detail carrying markup never reaches the team block, raw or escaped', () => {
     const html = renderTimeline({ timeframe: '12:15 PM', keyDetail: 'Door: ' + PAYLOAD });
     assert.ok(!html.includes(PAYLOAD), 'raw markup reached innerHTML');
     assert.ok(!html.includes('Door: '), 'the key detail is printed at all');
@@ -130,37 +183,64 @@ test('case 2: nor does the timeframe', () => {
 });
 
 test('case 3: no excerpt of the key detail is printed, at any length', () => {
-    // The row printed the first 80 characters. A short key detail fitted
-    // whole, a long one was cut; neither appears now.
+    // The Story Timeline printed the first 80 characters. A short key detail
+    // fitted whole, a long one was cut; neither appears now.
     for (const keyDetail of ['short one', 'x'.repeat(79) + '<' + 'y'.repeat(30)]) {
         const html = renderTimeline({ timeframe: 'T', keyDetail });
-        assert.ok(!html.includes(keyDetail.slice(0, 9)), 'an excerpt reached the timeline');
+        assert.ok(!html.includes(keyDetail.slice(0, 9)), 'an excerpt reached the team block');
         assert.ok(!html.includes(keyDetail.slice(-9)), 'or its end');
     }
 });
 
-test('case 4: the legacy asymmetric card escapes all four perspective fields', () => {
-    const src = code(body(APP, '    renderAsymmetricConditionContent(location, roleName) {'));
-    for (const field of ['timeframe', 'witness', 'scene', 'keyDetail']) {
-        assert.doesNotMatch(src, new RegExp('\\$\\{perspective\\.' + field + '\\}'),
-            'perspective.' + field + ' is interpolated raw');
-        assert.match(src, new RegExp('\\$\\{this\\._escapeHtml\\(perspective\\.' + field + '\\)\\}'),
-            'perspective.' + field + ' must go through _escapeHtml');
-    }
+test('case 4: the role card escapes all four perspective fields', () => {
+    const p = page();
+    const html = p.ctx.MarsBriefingV3.roleCard({
+        currentLanguage: 'en', currentRole: 'narrator', currentLocationIndex: 0, currentScenario: { id: 'tl-01' },
+        _getEffectiveRoles: () => ['narrator'], _isGuestSolo: () => false,
+    }, { content: { narrativePerspectives: { narrator: {
+        timeframe: { en: 'T ' + PAYLOAD }, witness: { en: 'W ' + PAYLOAD }, scene: { en: 'S ' + PAYLOAD }, keyDetail: { en: 'K ' + PAYLOAD },
+    } } } });
+    assert.ok(!html.includes('<img'), 'a field reached the card as markup');
+    for (const f of ['T', 'W', 'S', 'K']) assert.ok(html.includes(f + ' ' + escape(PAYLOAD)), f + ' is shown as text');
+    // app.js draws the card through the module and nowhere else.
+    assert.match(APP, /renderAsymmetricConditionContent\(location, roleName\) \{\s*return window\.MarsBriefingV3 \? window\.MarsBriefingV3\.roleCard\(this, location\) : '';\s*\}/);
+});
+
+test('case 4b: in the open demo a told teammate says one line, escaped, and never their clock', () => {
+    // The open demo's told tile carries one line of what the teammate said:
+    // their piece when it is short, else the opening sentences of their key
+    // detail (js/briefing-v3.js saidLine). Escaped there; the clock is never
+    // printed, and a long key detail is cut at a sentence end before it is
+    // escaped, so no entity is cut in half.
+    const short = renderTimeline({ timeframe: '12:15 ' + PAYLOAD, keyDetail: 'Door: open.' }, { demo: true, clue: 'NARRATOR ONLY: Door: ' + PAYLOAD });
+    assert.ok(!short.includes('<img'), 'markup reached the said line');
+    assert.ok(short.includes('<q class="bv3-said-line">Door: ' + escape(PAYLOAD) + '</q>'), 'the short piece, as text');
+    assert.ok(!short.includes('12:15'), 'the clock is not printed');
+    const longClue = 'NARRATOR ONLY: ' + Array(40).fill('word').join(' ') + '.';
+    const keyDetail = 'Door: ' + PAYLOAD + ' & more. ' + Array(40).fill('tail').join(' ') + '.';
+    const long = renderTimeline({ timeframe: 'T', keyDetail }, { demo: true, clue: longClue });
+    assert.ok(long.includes('<q class="bv3-said-line">Door: ' + escape(PAYLOAD) + ' &amp; more.</q>'), 'a long piece says its key detail\'s first sentence, escaped once');
+    assert.ok(!long.includes('tail tail'), 'and stops at the sentence end');
+    assert.ok(!/&am(?!p;)|&l(?!t;)/.test(long), 'no entity cut in half');
 });
 
 test('case 5: a real catalogue timeframe is not shown either; the role is', () => {
     const html = renderTimeline({ timeframe: 'F&B DEPARTMENT — The Staffing Budget', keyDetail: 'ok' });
     assert.ok(!html.includes('F&amp;B DEPARTMENT') && !html.includes('F&B DEPARTMENT'));
-    assert.match(html, />Narrator<\/div>/, 'the row names the role that shared');
+    const tile = narratorTile(html);
+    assert.ok(tile, 'the tile names the role that shared');
+    assert.match(tile, /<span>Told<\/span>/);
 });
 
-test('case 6: the count and the waiting rows are unchanged; the row is the role and a tick', () => {
+test('case 6: the count and the waiting tiles are right; the told tile is the role and a tick', () => {
     const html = renderTimeline({ timeframe: '12:15 PM', keyDetail: 'The door was open.' });
-    assert.ok(html.includes('1/4 perspectives shared'));
+    assert.ok(html.includes('1 of 4 told'));
     assert.ok(!html.includes('12:15 PM'));
     assert.ok(!html.includes('The door was open.'));
-    assert.match(html, /Narrator<\/div>\s*<\/div>\s*<span[^>]*>✓<\/span>/);
-    assert.ok(html.includes('Waiting for Navigator...'));
-    assert.ok(html.includes('Waiting for Critic...'));
+    assert.match(narratorTile(html), /<span class="bv3-tile-state"><span class="micon micon-check" aria-hidden="true"><\/span><span>Told<\/span><\/span>/);
+    assert.doesNotMatch(narratorTile(html), /<button|bv3-strip-piece/, 'and opens nothing in class');
+    for (const name of ['Navigator', 'Recorder', 'Critic']) {
+        const tile = (html.match(new RegExp('<li class="bv3-tile[^"]*"[^>]*>(?:(?!</li>)[\\s\\S])*?<span>' + name + '</span>(?:(?!</li>)[\\s\\S])*?</li>')) || [''])[0];
+        assert.match(tile, /<span>Not yet<\/span>/, name + ' waits');
+    }
 });

@@ -224,6 +224,9 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
             if (fresh) freshCameraEntry = true;
             activateOverlayForLocation(scenario.locations[index], index);
         };
+        // The AR view's camera button (owner's request of 7 December 2026).
+        __sv.toggleCamera = function () { toggleStationCamera(); };
+        __sv.camStation = function () { return camStation; };
     `, ctx);
 
     async function flush() { for (let i = 0; i < 8; i++) await Promise.resolve(); }
@@ -247,6 +250,10 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
         notice: () => container.querySelector('.cam-notice'),
         stage: () => container.querySelector('.cam-stage'),
         fallbackEvents: () => win.LA.events.filter((e) => e.n === 'ar_camera_fallback'),
+        // The camera button: a press, the station it asks about, its events.
+        toggle: async () => { sv.toggleCamera(); await flush(); },
+        station: () => sv.camStation(),
+        choiceEvents: () => win.LA.events.filter((e) => e.n === 'ar_camera_choice'),
     };
 }
 
@@ -457,6 +464,65 @@ test('switched off, on the live host the camera runs only in a camera-demo tab; 
     await cam.enter('hvac-refrigeration-01', 0);
     inCamera(cam);
     assert.equal(cam.cam.opened, 1);
+});
+
+// ── the student's camera button (owner's request of 7 December 2026) ──────
+test('the camera button: off goes back to the screen view and the next station opens there too; on brings the camera back', async () => {
+    const p = page();
+    await p.enter('hvac-refrigeration-01', 0);
+    inCamera(p);
+    assert.equal(p.win.CameraAR.usable(p.station().info), true, 'the button shows at the station');
+    const opened = p.cam.opened;
+    await p.toggle();
+    onScreen(p);
+    assert.equal(p.win.CameraAR.state(), null, 'the camera run is over');
+    assert.equal(p.win.sessionStorage.getItem('marsvet-camera-choice'), 'off');
+    assert.deepEqual(p.choiceEvents().map((e) => e.d), [{ scenario: 'hvac-refrigeration-01', location: 0, role: 'navigator', on: false }]);
+    // The next station keeps the screen view: the choice holds for the tab.
+    await p.enter('hvac-refrigeration-01', 1);
+    onScreen(p);
+    assert.equal(p.cam.opened, opened, 'the camera was not asked for again');
+    // On again: the station opens in the camera, in a fresh run.
+    await p.toggle();
+    inCamera(p);
+    assert.equal(p.cam.opened, opened + 1);
+    assert.deepEqual(p.choiceEvents().map((e) => [e.d.location, e.d.on]), [[0, false], [1, true]]);
+    assert.equal(p.fallbackEvents().length, 0, 'a choice is not a fallback');
+});
+
+test('the camera button in the ordinary demo, as shipped: the station opens on the screen, and the button opens it in the camera', async () => {
+    // The live host ignores the test flag: the switch as it ships.
+    const p = page({ host: 'ar-vet.web.app' });
+    p.win.sessionStorage.setItem('marsvet-demo-mode', '1');
+    await p.enter('hvac-refrigeration-01', 0);
+    onScreen(p);
+    assert.equal(p.cam.opened, 0, 'the demo opens on the screen');
+    assert.equal(p.win.CameraAR.usable(p.station().info), true, 'with the button');
+    await p.toggle();
+    inCamera(p);
+    assert.equal(p.cam.opened, 1);
+    assert.deepEqual(p.choiceEvents().map((e) => e.d.on), [true]);
+});
+
+test('the camera button after a fallback: "Camera" opens the camera again, as "Try camera again" does', async () => {
+    const p = page();
+    p.cam.open = Object.assign(new Error('refused'), { name: 'NotAllowedError' });
+    await p.enter('hvac-refrigeration-01', 0);
+    await p.advance(1);
+    onScreen(p);
+    assert.ok(p.notice(), 'the notice shows');
+    p.cam.open = null;
+    await p.toggle();
+    assert.equal(p.notice(), null, 'the notice goes');
+    inCamera(p);
+    assert.deepEqual(p.choiceEvents().map((e) => e.d.on), [true]);
+});
+
+test('switched off, the camera button never shows: no station can use the camera', async () => {
+    const p = page({ host: 'ar-vet.web.app', switchOn: false });
+    await p.enter('hvac-refrigeration-01', 0);
+    onScreen(p);
+    assert.equal(p.win.CameraAR.usable(p.station().info), false);
 });
 
 // ── 4. identical hotspot sets per role in camera and screen views ───────────

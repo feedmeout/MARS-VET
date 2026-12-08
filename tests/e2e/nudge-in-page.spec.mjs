@@ -1,0 +1,85 @@
+/**
+ * A coaching nudge or a teacher's hint stands in the page under the
+ * screen's header, never over it (one layer at a time, the owner's phone
+ * test of 8 Dec 2026: "not overlapping layers of sub-windows").
+ *
+ * The notice (CollabUI.showNudge, js/collaboration-ui.js) was fixed over the
+ * top of the screen: on the station page it covered the back button, the
+ * lesson clock and the language switch. It now stands right under the
+ * active screen's header and pushes the page down. A teacher's hint that
+ * arrives while the student is further down the page is scrolled into view;
+ * a coaching nudge then is not shown, and so not counted as delivered, as
+ * the AR view's own nudge is not while a panel covers its place (PR #12).
+ */
+import { test, expect } from '../fixtures.mjs';
+
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+test.beforeEach(async ({ context }) => {
+    await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//,
+        (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
+});
+
+async function station(page) {
+    await page.goto('/demo.html');
+    await page.locator('a.student').click();
+    await page.waitForURL(/\/index\.html/);
+    await expect(page.locator('#role-select')).toBeVisible({ timeout: 20_000 });
+    await page.selectOption('#role-select', 'narrator');
+    await page.click('#start-btn');
+    await page.locator('#scenario-list .scenario-card[data-scenario-id="tourism-x1"]').click();
+    await expect(page.locator('#ar-screen')).toHaveClass(/active/);
+    await page.waitForFunction(() => !!(window.CollabUI && typeof window.CollabUI.showNudge === 'function'));
+}
+
+test('the nudge stands under the station header and covers nothing', async ({ page }) => {
+    await station(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => window.CollabUI.showNudge('Remember, each person witnessed a different moment. Share what you saw!', 'suggestion'));
+    const nudge = page.locator('#living-story-nudge-notification');
+    await expect(nudge).toBeVisible();
+    await expect(nudge).not.toHaveCSS('position', 'fixed');
+    const place = await page.evaluate(() => {
+        const n = document.getElementById('living-story-nudge-notification');
+        const h = document.querySelector('#ar-screen > [role="banner"]');
+        const hr = h.getBoundingClientRect();
+        const nr = n.getBoundingClientRect();
+        // What a finger on the header's back button and on its middle meets.
+        const hit = [[hr.left + 30, hr.top + hr.height / 2], [hr.left + hr.width / 2, hr.top + 20]]
+            .map(([x, y]) => document.elementFromPoint(x, y))
+            .map((el) => !!el && h.contains(el));
+        return { follows: n.previousElementSibling === h, below: nr.top >= hr.bottom - 1, hit };
+    });
+    expect(place.follows, 'right after the header').toBe(true);
+    expect(place.below, 'under the header').toBe(true);
+    expect(place.hit, 'the header is not covered').toEqual([true, true]);
+});
+
+test('a teacher\'s hint further down the page is brought into view', async ({ page }) => {
+    await station(page);
+    await page.evaluate(() => window.scrollTo(0, 1200));
+    await page.evaluate(() => window.app._showTeacherHint('Look again at the folio for Room 305: what does the total include?', 'suggestion'));
+    const nudge = page.locator('#living-story-nudge-notification');
+    await expect(nudge).toBeInViewport();
+    await expect(nudge).toContainText('Room 305');
+});
+
+test('a coaching nudge waits while the student is further down the page', async ({ page }) => {
+    await station(page);
+    await page.evaluate(() => window.scrollTo(0, 1200));
+    const delivered = await page.evaluate(() => {
+        const detail = { nudge: { text: 'Remember, each person witnessed a different moment.', type: 'suggestion' } };
+        document.dispatchEvent(new CustomEvent('living-story-nudge', { detail }));
+        return detail.delivered === true;
+    });
+    expect(delivered, 'not counted as delivered').toBe(false);
+    await expect(page.locator('#living-story-nudge-notification')).toHaveCount(0);
+    // Back at the top of the page it is shown, and counted.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const shown = await page.evaluate(() => {
+        const detail = { nudge: { text: 'Remember, each person witnessed a different moment.', type: 'suggestion' } };
+        document.dispatchEvent(new CustomEvent('living-story-nudge', { detail }));
+        return detail.delivered === true;
+    });
+    expect(shown).toBe(true);
+    await expect(page.locator('#living-story-nudge-notification')).toBeVisible();
+});

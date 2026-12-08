@@ -238,8 +238,10 @@ test('the duplicate path really existed — demonstrated', () => {
     assert.match(branch, /window\.LA\.trackLocationConsensus\(this\.currentLocationIndex, true\);/);
 });
 
-test('the writing-task timer still auto-submits its own location', () => {
-    // The sibling path (the writing-task timer) must keep working — it fires while the
-    // writing screen IS active and before any submit has been marked.
-    assert.match(APP, /this\.submitWritingTask\(true\)/);
+test('the lesson clock is the one auto-submit left', () => {
+    // The sibling path, the report's own timer, is no longer started (owner's
+    // test of 7 Dec 2026, second round: the report is untimed). The lesson
+    // clock's call is the only auto-submit, and it is the one guarded above.
+    assert.doesNotMatch(code(APP), /this\.submitWritingTask\(true\)/);
+    assert.match(code(TIMER), /Promise\.resolve\(app\.submitWritingTask\(true\)\)/);
 });

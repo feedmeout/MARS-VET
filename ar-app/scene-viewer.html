@@ -61,13 +61,16 @@
     <script src="scenarios-shared.js"></script>
     <script src="scenarios-hvac.js"></script>
     <script src="scenarios-tourism.js"></script>
-    <!-- Firestore (compat) — two uses here: (1) read-only overlay of
+    <!-- Firestore (compat) — three uses here: (1) read-only overlay of
          teacher-published customScenarios over the static bundles so
          registry-subject scenarios open in the scene viewer too; (2) the
          decision-system's shared team-answer doc (teamDecisions) — the
-         Recorder broadcasts the official Decision Point answer and
-         teammates' devices follow it live. The viewer stays fully
-         functional without it (offline / unconfigured). -->
+         holder of the Recorder's seat broadcasts the official Decision Point
+         answer and teammates' devices follow it live; (3) the scenario's
+         check-in record (teamSeats, js/recorder-seat.js) that passes the
+         Recorder's seat on when the Recorder's phone goes quiet. The viewer
+         stays fully functional without it (offline / unconfigured); the
+         Recorder then keeps the seat. -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
     <!-- App Check (V) — loaded SYNCHRONOUSLY and BEFORE firebase-config.js so the
          very first Firestore call on the page already carries a token. The
@@ -151,8 +154,9 @@
     <script src="js/camera-mode.js"></script>
     <!-- window.LA did not exist on the scene viewer, so every research event
          fired from the AR screen was silently dropped: decision_vote
-         (decision-system.js logVoteEvent), decision_recorder_gate_unlocked,
-         and rashomon_sharing. All three are guarded on `window.LA` with no
+         (decision-system.js logVoteEvent), decision_recorder_gate_unlocked
+         (no longer logged since 7 Dec 2026; recorder_seat_handover took its
+         place), and rashomon_sharing. All three are guarded on `window.LA` with no
          fallback, and decisions and perspective-sharing happen ONLY here — so
          the voting-pattern and information-sharing telemetry the collaboration
          analysis depends on was captured nowhere at all.
@@ -203,8 +207,9 @@
          Must load BEFORE anything that asks how big the team is. -->
     <script src="js/team-size.js"></script>
     <!-- The combined-role fix was inert on the SCENE VIEWER — the only page
-         decisions happen on. Both guards it added (_holdsRecorderSeat,
-         _recorderClaimedFromLocalTeam) resolve the Recorder seat through
+         decisions happen on. Both guards it added (_holdsRecorderSeat, and
+         _recorderClaimedFromLocalTeam until the Recorder's seat replaced it
+         on 7 Dec 2026) resolve the Recorder seat through
          TeamComposition.getCombinedRoles, and both open with
          `if (!TC) return false`. The module was never loaded here, so that
          branch is what ran and the bare role comparison it replaced was
@@ -222,6 +227,7 @@
          index.html loads it after its consumers and still works. -->
     <script src="js/team-composition.js"></script>
     <script src="js/decision-text.js"></script>
+    <script src="js/recorder-seat.js"></script>
     <script src="js/decision-system.js"></script>
     <!-- Decisions HAPPEN on the scene viewer, and until now the only
          'decision-made' listener that fed the completion screen's summary
@@ -514,12 +520,20 @@
             50%      { box-shadow: 0 0 0 12px rgba(18, 26, 36,0); }
         }
 
-        /* ── Header bar (top row of body flex) ── */
+        /* ── Header bar (top row of body flex) ──
+           One row: ← Back, the station and the student's findings over the
+           station's name, the language switch. The findings had a strip of
+           their own under it ("Tap the numbered rings to log observations",
+           "0 / 3 observed", Next): its instruction is the findings panel's
+           idle line, the count sits here, and Next is on the station page,
+           so the student reads the next station's role card before its
+           scene (owner's decision of 7 Dec 2026). The panel below has the
+           room the strip took. */
         .ar-header {
             position: relative;
             flex: 0 0 auto;
-            padding: 10px 16px;
-            padding-top: max(10px, env(safe-area-inset-top));
+            padding: 6px 16px;
+            padding-top: max(6px, env(safe-area-inset-top));
             background: rgba(0,0,0,0.85);
             display: flex;
             justify-content: space-between;
@@ -529,34 +543,38 @@
             z-index: 100;
         }
 
+        /* The middle: "Station 1/2 · Findings 0/3" over the station's name,
+           which wraps to two lines at most. The «ΕΛ | EN» switch is two 44 px
+           options, and the middle gives way to it: at 390 px a long Greek
+           name made the page 9 px wider than the screen. */
+        .ar-head-mid { position: relative; flex: 1 1 auto; min-width: 0; }
+        .ar-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin: 0 0 1px; font-size: 0.75rem; line-height: 1.35; color: #C9D3DE; }
+        .ar-meta-sep { color: #6B7787; }
+        .ar-header .obs-count { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+        .ar-header .obs-count .micon { display: none; font-size: 0.875rem; }
+        /* Every finding logged: the count turns green, with a tick. */
+        .ar-header .obs-count.complete { color: #5FCB99; font-weight: 700; }
+        .ar-header .obs-count.complete .micon { display: inline-flex; }
         .ar-header h1 {
-            font-size: 1.1rem;
-            font-weight: 600;
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.2;
             margin: 0;
+            min-width: 0;
+            overflow-wrap: anywhere;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
-
-        .ar-header .location-badge {
-            background: var(--primary);
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-size: 0.75rem;
-            margin-right: 10px;
-        }
-
-        /* The «ΕΛ | EN» switch is two 44 px options. On a phone the title
-           block gives way to it: it may shrink, and a long word wraps
-           rather than pushing the switch past the screen's edge (at 390 px
-           "Το Γραφείο Βαθμονόμησης" made the page 9 px wider than the
-           screen). */
-        .ar-header > div { min-width: 0; }
-        .ar-header h1 { min-width: 0; overflow-wrap: anywhere; }
         @media (max-width: 420px) {
             .ar-header { padding-left: 12px; padding-right: 12px; gap: 8px; }
             .ar-header .back-btn { padding: 8px 10px; }
-            .ar-header .location-badge { margin-right: 8px; }
         }
 
         .back-btn {
+            flex: none;
+            white-space: nowrap;
             background: rgba(255,255,255,0.2);
             border: none;
             color: white;
@@ -571,163 +589,123 @@
             background: rgba(255,255,255,0.3);
         }
 
-        /* ── Observation tracker (slim single-row strip below header) ──
-           One row: [status text … ellipsis] [count] [nav button]. Progress is a
-           thin underline pinned to the bottom edge, so it costs no vertical
-           space — every saved pixel goes to the scene below. */
-        #observation-tracker {
-            position: relative;
-            flex: 0 0 auto;
-            background: rgba(0,0,0,0.7);
-            color: white;
-            padding: 7px 16px 9px;
-            font-size: 0.78rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            z-index: 95;
-        }
-
-        /* Next/Previous lives here (not in the tool bar) so the primary "advance"
-           action is separate from the panel toggles and the bottom bar stays a
-           single row — that gives the scene more height and docks the AR callout
-           lower (via --arov-dock-bottom) so it stops covering the animation. */
-        #observation-tracker .obs-next-btn {
-            flex: 0 0 auto;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: #E8A33D;
-            color: #1A1D20;
-            border: none;
-            border-radius: 8px;
-            padding: 5px 13px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.3);
-            transition: background 0.2s ease, transform 0.1s ease;
-        }
-        #observation-tracker .obs-next-btn .micon { font-size: 1rem; }
-        #observation-tracker .obs-next-btn:hover { background: #F3CD92; }
-        #observation-tracker .obs-next-btn:active { transform: translateY(1px); }
-        /* When every observation is logged the strip turns green; flip the button
-           to a white CTA so it reads as the obvious next step. */
-        #observation-tracker.complete .obs-next-btn { background: #FFFFFF; color: #1F7A4D; }
-        /* Arrow side follows direction: → for Next, ← for Previous (.is-prev,
-           set by updateNavButton on the last location). */
-        #observation-tracker .obs-next-btn .obs-arrow-l { display: none; }
-        #observation-tracker .obs-next-btn.is-prev .obs-arrow-l { display: inline-flex; }
-        #observation-tracker .obs-next-btn.is-prev .obs-arrow-r { display: none; }
-        /* Going back is never the strongest button: on the last station it
-           was the yellow «← Προηγούμενο» (user test of 3 Dec 2026). */
-        #observation-tracker .obs-next-btn.is-prev { background: transparent; color: #F7F9FB; box-shadow: inset 0 0 0 1px rgba(247,249,251,0.45); }
-        #observation-tracker .obs-next-btn.is-prev:hover { background: rgba(247,249,251,0.12); }
-
-        #observation-tracker .obs-instruction {
-            font-weight: 600;
-            flex: 1 1 auto;
-            min-width: 0;
-            /* Wrap to (at most) two lines instead of a one-line ellipsis: on a
-               ~390px phone the instruction truncated mid-word ("…rings to lo…"),
-               and the Greek string is longer still. The clamp keeps the strip
-               compact while the whole sentence stays readable. */
-            white-space: normal;
-            overflow: hidden;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            margin: 0;
-            font-size: 0.78rem;
-            line-height: 1.25;
-        }
-
-        #observation-tracker .obs-progress-bar {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 3px;
-            background: rgba(255,255,255,0.16);
-            overflow: hidden;
-            margin: 0;
-        }
-
-        #observation-tracker .obs-progress-fill {
-            height: 100%;
-            background: #11657D;
-            transition: width 0.3s ease;
-        }
-
-        #observation-tracker .obs-count {
-            flex: 0 0 auto;
-            font-size: 0.78rem;
-            color: #D0D7DE;
-            white-space: nowrap;
-        }
-
-        #observation-tracker.complete {
-            background: rgba(72, 187, 120, 0.9);
-        }
-
-        #observation-tracker.complete .obs-count {
-            color: white;
-        }
-        #observation-tracker.complete .obs-progress-fill {
-            background: #ffffff;
-        }
-
-        /* ── Bottom controls (footer row of body flex) ── */
+        /* ── Bottom controls (footer row of body flex) ──
+           Three buttons (owner's decision of 7 Dec 2026): More, which opens
+           the station's information and its characters (its vocabulary
+           went on 8 Dec 2026: the station page's Words list and the
+           writing page's word bank carry the same words); the camera,
+           where the station can use it (it was in the findings panel's
+           header); Decide, the one filled button. Scenario went:
+           ← Back leads to the station page, and on from there. Each button
+           is 44 px tall, its word under its icon, so the Greek words fit
+           three to a row from 360 px. */
         .bottom-controls {
             position: relative;
             flex: 0 0 auto;
-            padding: 8px 12px;
-            padding-bottom: max(8px, env(safe-area-inset-bottom));
+            padding: 6px 12px;
+            padding-bottom: max(6px, env(safe-area-inset-bottom));
             background: rgba(0,0,0,0.85);
             display: flex;
             justify-content: center;
             gap: 8px;
             z-index: 100;
-            flex-wrap: wrap;
         }
 
         .control-btn {
+            flex: 1 1 0;
+            min-width: 0;
+            max-width: 150px;
+            min-height: 44px;
             background: rgba(255,255,255,0.18);
             border: none;
             color: white;
-            padding: 6px 10px;
+            padding: 4px 8px;
             border-radius: 8px;
+            font-family: inherit;
             font-size: 0.78rem;
+            font-weight: 600;
+            line-height: 1.2;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             gap: 2px;
-            min-width: 56px;
         }
+        .control-btn[hidden] { display: none; }
 
         .control-btn .icon {
-            font-size: 1.3rem;
+            font-size: 1.2rem;
+            line-height: 1;
         }
+        .control-btn > span:last-child { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         .control-btn:active {
             background: rgba(255,255,255,0.3);
             transform: scale(0.95);
         }
+        .control-btn:focus-visible { outline: 2px solid #5FCB99; outline-offset: 2px; }
 
         .control-btn.primary {
-            background: var(--primary);
+            background: #0D5DC1;
+        }
+        /* More while its menu is open; the camera while the station is in it. */
+        .control-btn[aria-expanded="true"] { background: rgba(255,255,255,0.32); }
+        .control-btn.is-on { background: rgba(13,93,193,0.45); box-shadow: inset 0 0 0 1px #5C8FD6; }
+        /* Decide while a decision is opened and left (updateDecideButtonState):
+           a dot on its icon. It was a pulsing "Decision Pending" button of
+           its own over the bar, a second way to the same decision. */
+        .control-btn .icon { position: relative; }
+        .control-btn.is-pending .icon::after {
+            content: ''; position: absolute; top: -2px; right: -7px;
+            width: 9px; height: 9px; border-radius: 50%;
+            background: #F2B544; box-shadow: 0 0 0 2px #0D5DC1;
         }
 
-        /* A phone: the five buttons stay on one row in Greek too. At 390 px
-           they wrapped to two rows, which took 60 px from the findings panel
-           and put the third word of a finding under its edge (user test of
-           3 Dec 2026, R10). Fits down to 360 px. */
-        @media (max-width: 420px) {
-            .bottom-controls { gap: 2px; padding-left: 6px; padding-right: 6px; }
-            .control-btn { padding: 6px 3px; min-width: 48px; }
+        /* More's menu: two rows over the bar, from the More button's left
+           edge (setMoreMenu places it). Each row opens its panel as its own
+           button did, and the menu closes; a tap outside it or Escape
+           closes it too. While it is open, what is under the scene hides in
+           place (.has-menu), so the menu sits over an empty space and not
+           over a clue's card (owner's test of 8 Dec 2026: no layer over
+           another); it all comes back, unmoved, when the menu closes. */
+        #inspection-findings.has-menu > * { visibility: hidden; }
+        .more-menu {
+            position: absolute;
+            left: 12px;
+            bottom: calc(100% + 6px);
+            min-width: 220px;
+            max-width: calc(100vw - 24px);
+            padding: 6px;
+            border-radius: 12px;
+            background: #16203a;
+            border: 1px solid #3a4a6a;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
+        .more-menu[hidden] { display: none; }
+        .more-menu button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 44px;
+            padding: 8px 12px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #F7F9FB;
+            font-family: inherit;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            line-height: 1.2;
+            text-align: left;
+            cursor: pointer;
+        }
+        .more-menu button:hover { background: rgba(255,255,255,0.1); }
+        .more-menu button:focus-visible { outline: 2px solid #5FCB99; outline-offset: -2px; }
+        .more-menu .micon { flex: none; font-size: 1.125rem; color: #EDB664; }
 
         /* ── Zoom indicator ── */
         .zoom-indicator {
@@ -750,7 +728,7 @@
             opacity: 1;
         }
 
-        /* ── Info / Vocab / Agents panels ── */
+        /* ── Info / Agents panels ── */
         .ar-info-panel {
             position: fixed;
             top: 130px;
@@ -782,6 +760,12 @@
         .info-panel-header {
             display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
         }
+        /* The close of a light panel (Station info, Characters):
+           dark on light. It was the dialogue's white × on the panels' white,
+           so it could not be seen (7 Dec 2026), and More's rows are now the
+           way into these panels. */
+        .info-panel-header .dialogue-close { background: #E4EAF0; color: #121A24; }
+        .info-panel-header .dialogue-close:hover { background: #D0D7DE; }
         .info-panel-icon { font-size: 1.5rem; }
         .info-panel-title { font-weight: 600; font-size: 1.1rem; color: var(--text); }
         .info-panel-content { font-size: 1.05rem; line-height: 1.6; color: var(--text); }
@@ -875,33 +859,33 @@
         .dialogue-option:active { transform: scale(0.98); }
         .dialogue-option.selected { border-color: var(--secondary); background: #EFF7F1; }
 
-        /* ── Decision Point ── */
+        /* ── Decide: a page of its own ──
+           It takes everything under the header, the scene, the findings
+           panel and the bar (owner's test of 7 Dec 2026, second round:
+           "make the Decide window cover the whole screen of the scene"). It
+           was a card in the middle of the scene, with the scene, the
+           findings panel and the bar around it. The header stays, and its
+           ← Back brings the scene back (goBackSmart). The page starts where
+           the header ends (--sv-head-bottom, measured by placeDecidePage:
+           the station's name takes one line or two), keeps its content in
+           one column of at most 640 px and scrolls by itself. While it is
+           open, what it covers takes no taps and no focus (MarsArDialogs,
+           page: true). */
         .decision-container {
-            position: fixed; top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            background: white; border-radius: 8px;
-            box-shadow: 0 12px 48px rgba(0,0,0,0.4);
-            max-width: 400px; width: 90%; max-height: 85vh;
-            overflow-y: auto; -webkit-overflow-scrolling: touch;
+            position: fixed; top: var(--sv-head-bottom, 0px); bottom: 0; left: 0; right: 0;
+            max-width: 1400px; margin-inline: auto;
+            background: #FFFFFF; color: var(--text);
+            overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+            padding-bottom: env(safe-area-inset-bottom);
             display: none; z-index: 400;
         }
-        .decision-container.active { display: block; animation: zoomIn 0.3s ease-out; }
-        @keyframes zoomIn {
-            from { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
-            to   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-        }
-        .decision-header {
-            background: var(--accent);
-            color: white; padding: 16px 20px; text-align: center;
-        }
-        .decision-header h2 {
-            font-size: 1.1rem; display: flex; align-items: center;
-            justify-content: center; gap: 8px; margin: 0;
-        }
-        .decision-timer {
-            background: rgba(255,255,255,0.2); padding: 4px 12px;
-            border-radius: 8px; font-size: 0.9rem; margin-top: 8px; display: inline-block;
-        }
+        .decision-container.active { display: block; animation: decideIn 0.2s ease-out; }
+        /* It takes focus itself as it opens (MarsArDialogs): no ring round the whole page. */
+        .decision-container:focus { outline: none; }
+        @keyframes decideIn { from { opacity: 0; } to { opacity: 1; } }
+        .decision-header { background: var(--accent); color: white; padding: 12px 20px; }
+        .decision-header h2 { font-size: 1.1rem; margin: 0 auto; max-width: 600px; }
+        .decision-body, .decision-feedback { max-width: 640px; margin-inline: auto; box-sizing: border-box; }
         .decision-body { padding: 20px; }
         .decision-question {
             font-size: 1.05rem; font-weight: 500; color: var(--text);
@@ -961,15 +945,13 @@
                than in portrait). Compact them hard so the scene fills the
                viewport — landscape is the better orientation for the 3:2 scenes. */
             .ar-header { padding: 2px 12px; }
-            .ar-header h1 { font-size: 0.9rem; }
+            .ar-header h1 { font-size: 0.9rem; -webkit-line-clamp: 1; }
             .back-btn { padding: 4px 10px; }
-            #observation-tracker { padding: 1px 12px 3px; }
-            #observation-tracker .obs-instruction { display: none; }
             .bottom-controls { padding: 2px 10px; padding-bottom: max(2px, env(safe-area-inset-bottom)); gap: 6px; }
-            .control-btn { padding: 3px 9px; min-width: 0; }
+            .control-btn { flex-direction: row; gap: 6px; padding: 3px 9px; }
             .control-btn .icon { font-size: 1.05rem; }
 
-            .ar-info-panel, #vocab-panel, #agents-panel {
+            .ar-info-panel, #agents-panel {
                 top: max(8px, env(safe-area-inset-top));
                 max-height: 86vh;
             }
@@ -1014,6 +996,31 @@
             border-top: 1px solid #0a0d14;
             padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
         }
+        /* One layer at a time (owner's test of 7 Dec 2026). Station Info, a
+           character's line and Characters sit inside the findings
+           panel and open in its place: the findings and the report button
+           step aside while one is open (.has-layer, MarsArDialogs), so a
+           panel never covers the scene or a clue's card. */
+        #inspection-findings > .ar-info-panel,
+        #inspection-findings > .dialogue-container {
+            position: static;
+            top: auto; left: auto; right: auto; bottom: auto;
+            transform: none;
+            width: auto; max-width: none;
+            margin: 0;
+            max-height: none;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            box-shadow: none;
+            backdrop-filter: none;
+            z-index: auto;
+            animation: none;
+        }
+        #inspection-findings > .dialogue-container:not(.active) { display: none; }
+        #inspection-findings.has-layer > .fd-main,
+        #inspection-findings.has-layer > .fd-report { display: none; }
+        #inspection-findings > .dialogue-container .dialogue-text { font-size: 1.05rem; line-height: 1.5; }
         @media (orientation: portrait) {
             .scene-container { flex: 0 0 auto; }
             .scene-image-wrapper { width: 100%; height: auto; max-height: none; }
@@ -1024,14 +1031,27 @@
             .scene-image-wrapper { height: 100%; width: auto; max-width: 100%; max-height: 100%; }
             #inspection-findings { flex: 1 1 0; }
         }
+        /* A phone held sideways: the scene and the findings panel side by
+           side, the scene as large as its column allows. Stacked, the panel
+           took 45 % of a 390 px screen and the scene was a strip 24 px tall
+           under the header and the findings strip (7 Dec 2026). The camera
+           view had this layout already (body.cam-active); the screen view
+           has it too now. The panel is the only place a clue is judged and
+           the report reached, so it is never hidden; .fd-main scrolls. */
         @media (orientation: landscape) and (max-height: 520px) {
-            .scene-container { flex: 1 1 auto; }
-            .scene-image-wrapper { height: 100%; width: auto; }
-            /* The band is the ONLY place a clue can be judged and the report
-               reached — display:none here dead-ended phone-landscape
-               sessions (rings pulsed, taps landed, nothing appeared). Keep
-               it, height-capped; .fd-main inside it already scrolls. */
-            #inspection-findings { flex: 0 0 45%; max-height: 45%; }
+            body {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(280px, 42%);
+                grid-template-rows: auto auto minmax(0, 1fr) auto;
+            }
+            body > * { grid-column: 1 / -1; }
+            body > #marsvet-demo-ribbon { grid-row: 1; }
+            body > .ar-header { grid-row: 2; }
+            body > .scene-container { grid-column: 1; grid-row: 3; container-type: size; align-items: center; }
+            body > #inspection-findings { grid-column: 2; grid-row: 3; max-height: none; border-top: 0; border-left: 1px solid #0a0d14; }
+            body > .bottom-controls { grid-row: 4; }
+            .scene-image-wrapper { width: 100%; height: auto; max-width: 100%; max-height: 100%; }
+            .scene-image-wrapper { width: min(100cqw, 150cqh); max-height: none; }
         }
         /* A desktop, or a tablet held sideways: the scene and the findings
            panel side by side, about 60/40, the scene as large as its column
@@ -1043,32 +1063,35 @@
             body {
                 display: grid;
                 grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
-                grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+                grid-template-rows: auto auto minmax(0, 1fr) auto;
             }
             body > * { grid-column: 1 / -1; }
             body > #marsvet-demo-ribbon { grid-row: 1; }
             body > .ar-header { grid-row: 2; }
-            body > #observation-tracker { grid-row: 3; }
-            body > .scene-container { grid-column: 1; grid-row: 4; container-type: size; align-items: center; }
-            body > #inspection-findings { grid-column: 2; grid-row: 4; border-top: 0; border-left: 1px solid #0a0d14; }
-            body > .bottom-controls { grid-row: 5; }
+            body > .scene-container { grid-column: 1; grid-row: 3; container-type: size; align-items: center; }
+            body > #inspection-findings { grid-column: 2; grid-row: 3; border-top: 0; border-left: 1px solid #0a0d14; }
+            body > .bottom-controls { grid-row: 4; }
             .scene-image-wrapper { width: 100%; height: auto; max-width: 100%; max-height: 100%; }
             .scene-image-wrapper { width: min(100cqw, 150cqh); max-height: none; }
         }
 
-        /* band header — eyebrow + progress dots (one dot per role-visible clue) */
-        .fd-band-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex: none; }
-        .fd-band-h .t { font-family: 'JetBrains Mono', monospace; font-size: max(0.75rem, 0.71875rem); letter-spacing: .14em; text-transform: uppercase; color: #8b93a8; font-weight: 500; display: flex; align-items: center; gap: 8px; }
-        .fd-band-h .t .micon { font-size: 0.9375rem; color: var(--fd-beacon-400); }
-        .fd-dots { display: flex; gap: 7px; align-items: center; }
-        .fd-dots i { width: 8px; height: 8px; border-radius: 50%; background: #2c3550; transition: background .2s; }
-        .fd-dots i[data-done="1"] { background: var(--fd-ok); }
+        /* The panel has no header row: "Inspection findings" names it for a
+           screen reader only (the section is labelled by it), the count is
+           in the page's header, and the camera button is in the bar
+           (owner's decision of 7 Dec 2026). */
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-        /* Scroll region between the header and the CTA. The active task (idle
-           prompt or focused card) and the report sheet sit at their natural
-           heights; safe-center balances a sparse band as a composition and
-           scrolls from the top when they run tall — so there is never a void. */
-        .fd-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 12px; }
+        /* Scroll region between the guide's slot and the report button. The
+           active task (the idle line or a clue's card) and the report sheet
+           sit at their natural heights in .fd-stack, centred by its auto
+           margins: a sparse panel balances its content, and content taller
+           than the panel starts at the top and scrolls. It was
+           `justify-content: safe center`, which Safari does not honour: on
+           an iPhone a card taller than the panel was centred with its top,
+           the question, out of reach above the scroll (owner's test of
+           7 Dec 2026). Auto margins never go below zero in any browser. */
+        .fd-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+        .fd-stack { flex: none; margin: auto 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
         .fd-body { flex: 0 0 auto; min-height: 0; display: flex; flex-direction: column; }
 
         /* idle — no clue focused: a target icon + the tap prompt, centred */
@@ -1173,15 +1196,15 @@
            throughout. */
         /* clue breadcrumb — back to the scene + which clue is showing */
         /* The "← Clues / CLUE n OF m" breadcrumb row was chrome that pushed the
-           fill-the-gap task below the fold on phones. It's hidden: the progress
-           dots in the band header show position, and tapping another ring on the
+           fill-the-gap task below the fold on phones. It's hidden: the
+           header's count shows the progress, and tapping another ring on the
            scene switches clues — so the row earned its removal. */
         .fd-clue-head, .fd-clue-head.show { display: none; }
         .fd-back { background: transparent; border: none; color: #8b93a8; font-family: 'Commissioner', sans-serif; font-size: 0.8125rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 4px 2px; }
         .fd-back:hover { color: #dbe0ee; }
         .fd-back .micon { font-size: 1rem; }
-        /* "CLUE n OF m" duplicated the progress dots in the band header, so
-           it's hidden — the dots carry the same information without a row. */
+        /* "CLUE n OF m" duplicated the progress the header's count shows, so
+           it's hidden. */
         .fd-step { display: none; }
 
         /* the in-card forward button — becomes "Next clue" once a finding is logged */
@@ -1201,75 +1224,107 @@
             .fd-report button, .fd-go { transition: none; }
         }
 
+        /* Running text is fully justified (owner's request of 8 Dec 2026, his
+           rule for anything students read): Station Info, a character's line,
+           the clue's question, its sentence and gloss, the nudge under a call,
+           and Decide's question and feedback. Names, labels, chips and buttons
+           keep their own alignment. */
+        #ar-info-content,
+        .dialogue-text,
+        .fd-q,
+        .fd-sentence,
+        .fd-gloss,
+        .fd-nudge,
+        .decision-question,
+        .feedback-text { text-align: justify; }
+        /* The panel's idle line under its target keeps its centred look:
+           justified, its last line centred (the second sweep of 8 Dec 2026). */
+        .fd-empty > span { text-align: justify; text-align-last: center; }
+        /* Greek is broken at syllables where the browser can, as Greek print
+           is; English words stay whole for the students learning them. */
+        :is(#ar-info-content, .dialogue-text, .fd-q, .fd-sentence, .fd-gloss, .fd-nudge,
+            .decision-question, .feedback-text, .fd-empty > span):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
+
         /* ── The guide character's slot ──────────────────────────────────────
            Its lines dock at the top of the findings panel instead of over
            the picture (dialogue-system.js .gd-dock): first in the camera view
            (js/camera-mode.js), and in the screen view too since a tip covered
-           rings 1-2 there (user test of 3 Dec 2026, R17). A fixed 44px slot;
-           a line opens downward over the panel, so nothing below it moves.
-           Empty, it takes no room. */
-        .cam-guide-dock { display: block; position: relative; flex: none; height: 44px; margin: 0 0 8px; z-index: 6; }
+           rings 1-2 there (user test of 3 Dec 2026, R17). A one-line chip
+           44 px tall. Since 8 Dec 2026 a line opens in the page's flow and
+           pushes the findings down, where it opened over them (owner's test:
+           the open line sat over the Characters panel). Empty, it takes no
+           room. */
+        .cam-guide-dock { display: block; position: relative; flex: none; min-height: 44px; margin: 0 0 8px; }
         .cam-guide-dock:empty { display: none; }
-        /* A teammate's share (R17): a chip over the findings panel's header
-           row for a few seconds. It takes no taps, never covers the picture,
-           and every dialog sits above it. */
+        /* While Station Info, Characters or a character's line is open it has
+           the whole space under the scene: the guide's chip and a camera
+           notice step aside with the findings and come back when it closes
+           (owner's test of 8 Dec 2026: the guide's face over the open line of
+           the same character, and its open line over Characters). */
+        #inspection-findings.has-layer > .cam-guide-dock,
+        #inspection-findings.has-layer > .cam-notice,
+        #inspection-findings.has-layer > .cs-nudge { display: none; }
+        /* A panel too short for what it shows: in Safari on an iPhone the
+           open card's question sat under the guide's slot, scrolled up out
+           of sight while the two calls showed (owner's test of 7 Dec 2026).
+           fitPanel() sets .fd-tight when the panel's content would not fit:
+           the card tightens, and its calls stay 46 px tall. */
+        #inspection-findings.fd-tight { padding-top: 4px; }
+        #inspection-findings.fd-tight .cam-guide-dock { margin-bottom: 4px; }
+        #inspection-findings.fd-tight .fd-card { padding-top: 4px; padding-bottom: 6px; }
+        #inspection-findings.fd-tight .fd-reading { margin-top: 0; }
+        #inspection-findings.fd-tight .fd-reading b { font-size: 0.9375rem; }
+        #inspection-findings.fd-tight .fd-opts { margin-top: 6px; }
+        #inspection-findings.fd-tight .fd-opt { min-height: 46px; }
+        /* On a phone the reading line is two rows, each label beside its own
+           value: wrapped as one line, "EXPECTED" ended the first row and its
+           value began the second (owner's test of 7 Dec 2026). */
+        @media (max-width: 480px) {
+            .fd-reading { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 2px; align-items: baseline; }
+            .fd-reading .fd-sep { display: none; }
+        }
+        /* A teammate's share (R17): a chip over the station's name in the
+           header for a few seconds. It takes no taps, never covers the
+           picture or the open card, and every dialog sits above it. Only a
+           share that arrives while the student is in the AR view shows one:
+           the shares made before, which the station page already showed,
+           announced themselves on every entry (owner's test of 7 Dec 2026,
+           "The Critic shared their piece (3 of 4)"). */
         #inspection-findings { position: relative; }
-        .sv-share-chip { position: absolute; top: 6px; left: 12px; right: 12px; z-index: 7; display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 32px; padding: 6px 12px; border-radius: 8px; background: #16281e; border: 1px solid #2f6b47; color: #dff3e6; font: 600 13px/1.35 'Commissioner', system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); pointer-events: none; opacity: 0; transition: opacity .2s ease; }
+        .sv-share-chip { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); z-index: 7; display: flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 32px; padding: 4px 8px; border-radius: 8px; background: #16281e; border: 1px solid #2f6b47; color: #dff3e6; font: 600 0.75rem/1.25 'Commissioner', system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); pointer-events: none; opacity: 0; transition: opacity .2s ease; }
+        .sv-share-chip span:last-child { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
         .sv-share-chip.show { opacity: 1; }
+        /* While it shows, the station line and name under it step aside. */
+        .ar-head-mid.is-sharing > :not(.sv-share-chip) { visibility: hidden; }
         .sv-share-chip .micon { color: #5FCB99; flex: none; }
         @media (prefers-reduced-motion: reduce) { .sv-share-chip { transition: none; } }
-        /* A phone held sideways: the camera view and the findings panel side
-           by side, so the camera keeps the full height (stacked, it was a
-           strip about 100px tall). camera-mode.js sets body.cam-active while
-           the camera view is up; nothing changes otherwise. */
-        @media (orientation: landscape) and (max-height: 520px) {
-            body.cam-active {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) minmax(280px, 42%);
-                grid-template-rows: auto auto minmax(0, 1fr) auto;
-            }
-            body.cam-active > * { grid-column: 1 / -1; }
-            body.cam-active > .ar-header { grid-row: 1; }
-            body.cam-active > #observation-tracker { grid-row: 2; }
-            body.cam-active > .scene-container { grid-column: 1; grid-row: 3; }
-            body.cam-active > #inspection-findings { grid-column: 2; grid-row: 3; max-height: none; border-top: 0; border-left: 1px solid #0a0d14; }
-            body.cam-active > .bottom-controls { grid-row: 4; }
-        }
 
         /* Touch targets: 44 px on a phone or tablet (user test, 2 Dec 2026:
            zoom 31 px, "Next" 26, Back 35, a panel's close 30). The zoom
-           buttons show on a touch screen only where it can also hover. */
+           buttons show on a touch screen only where it can also hover. The
+           bar's buttons and More's rows are 44 px tall everywhere. */
         @media (pointer: coarse) {
             .zoom-ctrl button { width: 44px; height: 44px; }
-            #observation-tracker .obs-next-btn { min-height: 44px; }
             .back-btn { min-height: 44px; }
             .dialogue-close { width: 44px; height: 44px; }
         }
     </style>
 </head>
 <body>
-    <!-- Header -->
+    <!-- Header: ← Back, the station and the student's findings over the
+         station's name, the language switch. A teammate's share shows over
+         the name for a few seconds (showShareChip). -->
     <div class="ar-header" role="banner">
         <button class="back-btn" id="back-btn" onclick="goBackSmart()" aria-label="Go back">&#8592; Back</button>
-        <div style="display: flex; align-items: center;">
-            <span class="location-badge" id="location-badge">Station 1/2</span>
+        <div class="ar-head-mid" id="ar-head-mid">
+            <p class="ar-meta">
+                <span class="location-badge" id="location-badge">Station 1/2</span>
+                <span class="ar-meta-sep" aria-hidden="true">·</span>
+                <span class="obs-count" id="obs-count"><span class="micon micon-check" aria-hidden="true"></span><span id="obs-count-text">Findings</span></span>
+            </p>
             <h1 id="location-title">Loading...</h1>
         </div>
         <div class="mv-lang-switch mv-lang-switch--dark" id="lang-toggle" role="group" aria-label="Language"><button type="button" class="mv-lang-opt" data-lang="el" lang="el" aria-label="Ελληνικά" aria-pressed="false" onclick="toggleLanguage('el')">ΕΛ</button><button type="button" class="mv-lang-opt" data-lang="en" lang="en" aria-label="English" aria-pressed="true" onclick="toggleLanguage('en')">EN</button></div>
-    </div>
-
-    <!-- Observation Progress Tracker (slim strip below header) -->
-    <div id="observation-tracker">
-        <div class="obs-instruction" id="obs-instruction">Tap the numbered rings to log observations</div>
-        <div class="obs-progress-bar">
-            <div class="obs-progress-fill" id="obs-progress-fill" style="width: 0%"></div>
-        </div>
-        <div class="obs-count" id="obs-count">0 / ? observed</div>
-        <button class="obs-next-btn" id="obs-next-btn" onclick="navLocation()" aria-label="Next location">
-            <span class="micon micon-arrow-left obs-arrow-l" aria-hidden="true"></span>
-            <span id="lbl-next">Next</span>
-            <span class="micon micon-arrow-right obs-arrow-r" aria-hidden="true"></span>
-        </button>
     </div>
 
     <!-- Scene container -->
@@ -1297,60 +1352,104 @@
                  time (t('findH')). A static aria-label here announced English
                  over Greek chrome. -->
             <section id="inspection-findings" aria-labelledby="fd-eyebrow">
-        <div class="fd-band-h">
-            <span class="t"><span class="micon micon-clipboard-list" aria-hidden="true"></span><span id="fd-eyebrow">Inspection findings</span></span>
-            <span class="fd-dots" id="fd-dots"></span>
-        </div>
-        <!-- The guide character's slot in the camera view (see .cam-guide-dock). -->
+        <!-- The panel's name, for a screen reader (see .sr-only). -->
+        <h2 class="sr-only" id="fd-eyebrow">Inspection findings</h2>
+        <!-- The guide character's slot (see .cam-guide-dock). -->
         <div class="cam-guide-dock" id="cam-guide-dock"></div>
-        <!-- Scroll region between header and CTA. Vertically centres its content
-             (safe-center) so a sparse band reads as a balanced composition, and
-             scrolls from the top when the card + report run tall. -->
+        <!-- Scroll region between the guide's slot and the report button. Its
+             content is centred by .fd-stack's auto margins, and scrolls from
+             the top when the card and the report run tall. -->
         <div class="fd-main">
-            <div class="fd-body">
-                <div class="fd-empty" id="fd-empty">
-                    <div class="fd-empty-ic" aria-hidden="true"><span class="micon micon-target"></span></div>
-                    <span id="fd-empty-text">Tap a clue on the scene, then make the call.</span>
-                </div>
-                <div class="fd-card" id="fd-card" aria-live="polite">
-                    <!-- breadcrumb: back to the scene's clues + which clue is showing -->
-                    <div class="fd-clue-head" id="fd-clue-head">
-                        <button class="fd-back" id="fd-back" type="button" aria-label="Back to clues">
-                            <span class="micon micon-arrow-left" aria-hidden="true"></span><span id="fd-back-lbl">Clues</span>
+            <div class="fd-stack">
+                <div class="fd-body">
+                    <div class="fd-empty" id="fd-empty">
+                        <div class="fd-empty-ic" aria-hidden="true"><span class="micon micon-target"></span></div>
+                        <span id="fd-empty-text">Tap a clue on the scene, then make the call.</span>
+                    </div>
+                    <div class="fd-card" id="fd-card" aria-live="polite">
+                        <!-- breadcrumb: back to the scene's clues + which clue is showing -->
+                        <div class="fd-clue-head" id="fd-clue-head">
+                            <button class="fd-back" id="fd-back" type="button" aria-label="Back to clues">
+                                <span class="micon micon-arrow-left" aria-hidden="true"></span><span id="fd-back-lbl">Clues</span>
+                            </button>
+                            <span class="fd-step" id="fd-step"></span>
+                        </div>
+                        <span class="fd-vocab" id="fd-vocab"></span>
+                        <!-- reading line — OBSERVED <reading> · EXPECTED <target> (observation only) -->
+                        <div class="fd-reading" id="fd-reading">
+                            <span class="fd-rlabel" id="fd-rlabel"></span>
+                            <b id="fd-now"></b>
+                            <span class="fd-sep">·</span>
+                            <span class="fd-rlabel" id="fd-elabel"></span>
+                            <span id="fd-exp"></span>
+                        </div>
+                        <!-- STAGE 2 — the task: the two-option judgement first … -->
+                        <div class="fd-q" id="fd-q"></div>
+                        <div class="fd-opts" id="fd-opts" role="group" aria-labelledby="fd-q"></div>
+                        <!-- the call: its feedback, or once right, the call itself as a compact line -->
+                        <div class="fd-logged" id="fd-logged"></div>
+                        <div class="fd-nudge" id="fd-nudge"></div>
+                        <!-- … then, below the correct call, the Finding Builder cloze (clues with `note` data) -->
+                        <div class="fd-build" id="fd-build" role="group"></div>
+                        <!-- in-card forward button: only shown as "Next clue →" once a finding is logged -->
+                        <button class="fd-go" id="fd-go" type="button">
+                            <span id="fd-go-lbl">Next clue</span><span class="micon micon-arrow-right" aria-hidden="true"></span>
                         </button>
-                        <span class="fd-step" id="fd-step"></span>
                     </div>
-                    <span class="fd-vocab" id="fd-vocab"></span>
-                    <!-- reading line — OBSERVED <reading> · EXPECTED <target> (observation only) -->
-                    <div class="fd-reading" id="fd-reading">
-                        <span class="fd-rlabel" id="fd-rlabel"></span>
-                        <b id="fd-now"></b>
-                        <span class="fd-sep">·</span>
-                        <span class="fd-rlabel" id="fd-elabel"></span>
-                        <span id="fd-exp"></span>
-                    </div>
-                    <!-- STAGE 2 — the task: the two-option judgement first … -->
-                    <div class="fd-q" id="fd-q"></div>
-                    <div class="fd-opts" id="fd-opts" role="group" aria-labelledby="fd-q"></div>
-                    <!-- the call: its feedback, or once right, the call itself as a compact line -->
-                    <div class="fd-logged" id="fd-logged"></div>
-                    <div class="fd-nudge" id="fd-nudge"></div>
-                    <!-- … then, below the correct call, the Finding Builder cloze (clues with `note` data) -->
-                    <div class="fd-build" id="fd-build" role="group"></div>
-                    <!-- in-card forward button: only shown as "Next clue →" once a finding is logged -->
-                    <button class="fd-go" id="fd-go" type="button">
-                        <span id="fd-go-lbl">Next clue</span><span class="micon micon-arrow-right" aria-hidden="true"></span>
-                    </button>
                 </div>
+                <!-- Always-present "Location report" sheet — rows fill in as findings are logged -->
+                <div class="fd-report-notes" id="fd-report-notes"></div>
             </div>
-            <!-- Always-present "Location report" sheet — rows fill in as findings are logged -->
-            <div class="fd-report-notes" id="fd-report-notes"></div>
         </div>
         <div class="fd-report" id="fd-report">
             <button type="button" id="fd-report-btn" onclick="goToReport()">
                 <span class="micon micon-pencil-line" aria-hidden="true"></span><span id="fd-report-label">Begin inspection report</span>
             </button>
             <div class="fd-prefill" id="fd-prefill"></div>
+        </div>
+        <!-- One layer at a time (owner's test of 7 Dec 2026: a character's
+             box sat over the clue card over the scene). Station Info, a
+             character's line and Characters open HERE, in the
+             findings panel's place: while one is open the findings and the
+             report button step aside (.has-layer, set by MarsArDialogs),
+             and closing it brings them back. Nothing floats over the scene
+             or the questions; Decide stays a sheet of its own. -->
+        <!-- Info Panel -->
+        <div id="ar-info-panel" class="ar-info-panel">
+            <div class="info-panel-header">
+                <span class="info-panel-icon"><span class="micon micon-clipboard-list" aria-hidden="true"></span></span>
+                <span class="info-panel-title" id="info-panel-title">Location Info</span>
+                <button class="dialogue-close" onclick="toggleInfoPanel()" aria-label="Close" style="margin-left: auto;">×</button>
+            </div>
+            <div class="info-panel-content" id="ar-info-content"></div>
+        </div>
+
+        <!-- NPC Dialogue Container -->
+        <div id="dialogue-container" class="dialogue-container">
+            <div class="dialogue-header">
+                <div class="npc-avatar" id="npc-avatar"><span class="micon micon-user-round" aria-hidden="true"></span></div>
+                <div class="npc-info">
+                    <div class="npc-name" id="npc-name">NPC</div>
+                    <div class="npc-role" id="npc-role">Character</div>
+                </div>
+                <button class="dialogue-close" onclick="closeDialogue()" aria-label="Close">×</button>
+            </div>
+            <div class="dialogue-body">
+                <div class="dialogue-text" id="dialogue-text"></div>
+            </div>
+            <div class="dialogue-options" id="dialogue-options"></div>
+        </div>
+
+        <!-- Characters Panel -->
+        <div id="agents-panel" class="ar-info-panel" style="display: none;">
+            <div class="info-panel-header">
+                <span class="info-panel-icon"><span class="micon micon-users" aria-hidden="true"></span></span>
+                <span class="info-panel-title" id="agents-panel-title">Characters</span>
+                <button class="dialogue-close" onclick="toggleAgentsPanel()" aria-label="Close" style="margin-left: auto;">×</button>
+            </div>
+            <div class="info-panel-content" id="agents-panel-content">
+                <div id="agents-list"></div>
+            </div>
         </div>
     </section>
 
@@ -1359,40 +1458,15 @@
     <!-- Zoom indicator -->
     <div class="zoom-indicator" id="zoom-indicator">1.0x</div>
 
-    <!-- Info Panel -->
-    <div id="ar-info-panel" class="ar-info-panel">
-        <div class="info-panel-header">
-            <span class="info-panel-icon"><span class="micon micon-clipboard-list" aria-hidden="true"></span></span>
-            <span class="info-panel-title" id="info-panel-title">Location Info</span>
-            <button class="dialogue-close" onclick="toggleInfoPanel()" aria-label="Close" style="margin-left: auto;">×</button>
-        </div>
-        <div class="info-panel-content" id="ar-info-content"></div>
-    </div>
-
-    <!-- NPC Dialogue Container -->
-    <div id="dialogue-container" class="dialogue-container">
-        <div class="dialogue-header">
-            <div class="npc-avatar" id="npc-avatar"><span class="micon micon-user-round" aria-hidden="true"></span></div>
-            <div class="npc-info">
-                <div class="npc-name" id="npc-name">NPC</div>
-                <div class="npc-role" id="npc-role">Character</div>
-            </div>
-            <button class="dialogue-close" onclick="closeDialogue()" aria-label="Close">×</button>
-        </div>
-        <div class="dialogue-body">
-            <div class="dialogue-text" id="dialogue-text"></div>
-        </div>
-        <div class="dialogue-options" id="dialogue-options"></div>
-    </div>
-
-    <!-- Decision Point Container -->
+    <!-- Decide: a page under the header (see .decision-container). The
+         header's ← Back closes it, and so does Escape; it had a "−" of its
+         own, and a pulsing "Decision Pending" button stood in for it once
+         it was down. The Decide button does that now (updateDecideButtonState).
+         No countdown shows (decision-system.js, updateTimerDisplay). -->
     <div id="decision-container" class="decision-container">
-        <div class="decision-header" style="display: flex; align-items: center; gap: 10px;">
-            <h2 style="flex: 1;" id="decision-title">Decision Point</h2>
-            <!-- No number here: the window is per class (10 to 60 s), and
-                 updateTimerDisplay writes the real countdown before show(). -->
-            <div class="decision-timer" id="decision-timer">⏱️ Discuss</div>
-            <button class="dialogue-close" onclick="minimizeDecision()" aria-label="Minimize" title="Minimize">−</button>
+        <div class="decision-header">
+            <h2 id="decision-title">Decision Point</h2>
+            <div class="decision-timer" id="decision-timer" hidden></div>
         </div>
         <div class="decision-body">
             <p class="decision-question" id="decision-question">What should you check first?</p>
@@ -1405,59 +1479,33 @@
         </div>
     </div>
 
-    <!-- Vocabulary Panel -->
-    <div id="vocab-panel" class="ar-info-panel" style="display: none;">
-        <div class="info-panel-header">
-            <span class="info-panel-icon"><span class="micon micon-book-open-text" aria-hidden="true"></span></span>
-            <span class="info-panel-title" id="vocab-panel-title">Key Vocabulary</span>
-            <button class="dialogue-close" onclick="toggleVocabPanel()" aria-label="Close" style="margin-left: auto;">×</button>
-        </div>
-        <div class="info-panel-content" id="vocab-panel-content">
-            <div id="vocab-terms-list"></div>
-        </div>
-    </div>
-
-    <!-- Characters Panel -->
-    <div id="agents-panel" class="ar-info-panel" style="display: none;">
-        <div class="info-panel-header">
-            <span class="info-panel-icon"><span class="micon micon-users" aria-hidden="true"></span></span>
-            <span class="info-panel-title" id="agents-panel-title">Characters</span>
-            <button class="dialogue-close" onclick="toggleAgentsPanel()" aria-label="Close" style="margin-left: auto;">×</button>
-        </div>
-        <div class="info-panel-content" id="agents-panel-content">
-            <div id="agents-list"></div>
-        </div>
-    </div>
-
-    <!-- Bottom Controls -->
+    <!-- Bottom Controls: More, the camera, Decide (see .bottom-controls).
+         "Talk" was removed: the Characters panel opens a conversation, and
+         picks who to talk to. Scenario went on 7 Dec 2026: ← Back leads to
+         the station page, and the scenario list is reached from there. -->
     <div class="bottom-controls">
-        <!-- "Talk" was removed: it opened dialogue with the location's default
-             character, which the Characters panel already does (and does better
-             when a location has several characters — you pick who to talk to).
-             showDialogue() is retained for any programmatic callers. -->
-        <!-- Explicit exit to the scenario list: browser Back also gets there,
-             but an in-app control is discoverable (students don't reach for
-             the browser chrome mid-scene). Sits left of Characters. -->
-        <button class="control-btn" onclick="backToScenarios()">
-            <span class="icon" aria-hidden="true"><span class="micon micon-clipboard-list" aria-hidden="true"></span></span>
-            <span id="lbl-scenario">Scenario</span>
+        <button type="button" class="control-btn" id="more-btn" onclick="toggleMoreMenu()" aria-expanded="false" aria-controls="more-menu">
+            <span class="icon" aria-hidden="true"><span class="micon micon-menu" aria-hidden="true"></span></span>
+            <span id="lbl-more">More</span>
         </button>
-        <button class="control-btn" onclick="toggleAgentsPanel()">
-            <span class="icon" aria-hidden="true"><span class="micon micon-users" aria-hidden="true"></span></span>
-            <span id="lbl-characters">Characters</span>
+        <!-- The camera button: hidden until the station can use the camera,
+             its words set from the camera mode's copy (updateCameraButton). -->
+        <button type="button" class="control-btn" id="fd-cam" hidden aria-labelledby="fd-cam-lbl">
+            <span class="icon" aria-hidden="true"><span class="micon micon-camera" aria-hidden="true"></span></span>
+            <span class="fd-cam-lbl" id="fd-cam-lbl"></span>
         </button>
-        <button class="control-btn" onclick="toggleInfoPanel()">
-            <span class="icon" aria-hidden="true"><span class="micon micon-info" aria-hidden="true"></span></span>
-            <span id="lbl-info">Info</span>
-        </button>
-        <button class="control-btn" onclick="toggleVocabPanel()">
-            <span class="icon" aria-hidden="true"><span class="micon micon-book-open-text" aria-hidden="true"></span></span>
-            <span id="lbl-vocab">Vocab</span>
-        </button>
-        <button class="control-btn primary" onclick="triggerDecisionPoint()">
+        <button type="button" class="control-btn primary" id="decide-btn" onclick="triggerDecisionPoint()" aria-describedby="decide-state">
             <span class="icon" aria-hidden="true"><span class="micon micon-circle-help" aria-hidden="true"></span></span>
             <span id="lbl-decide">Decide</span>
         </button>
+        <!-- What the Decide button's dot says, for a screen reader: a decision
+             was opened and left, its answer or its feedback still to come. -->
+        <span class="sr-only" id="decide-state"></span>
+        <!-- More's menu (see .more-menu): each row opens its panel. -->
+        <div class="more-menu" id="more-menu" role="group" aria-labelledby="lbl-more" hidden>
+            <button type="button" onclick="openFromMore('info')"><span class="micon micon-info" aria-hidden="true"></span><span id="lbl-info">Station Info</span></button>
+            <button type="button" onclick="openFromMore('characters')"><span class="micon micon-users" aria-hidden="true"></span><span id="lbl-characters">Characters</span></button>
+        </div>
     </div>
 
     <script>
@@ -1584,8 +1632,10 @@
 
         // ── Bring the vocabulary dictionary up on the AR surface ──
         //
-        // The scene viewer loads vocab.js and vocab-popup.js and has a whole Key
-        // Vocabulary panel, but nothing ever called MarsVocab.init(). Only
+        // The scene viewer loads vocab.js and vocab-popup.js, but nothing ever
+        // called MarsVocab.init() (it had a Key Vocabulary panel of its own
+        // then; that went on 8 Dec 2026, a third copy of the station page's
+        // Words list and the writing page's word bank). Only
         // app.js does (_loadVocabSpec), and app.js is not loaded here — the
         // scene viewer is a separate page.
         //
@@ -1651,35 +1701,29 @@
                 // of them announcing English over already-localised Greek text,
                 // which also breaks voice control (WCAG 2.5.3 Label in Name).
                 a11yClose: 'Close',
-                a11yMinimize: 'Minimize',
                 a11yZoomIn: 'Zoom in',
                 a11yZoomOut: 'Zoom out',
                 a11yZoomReset: 'Reset zoom',
                 back: 'Back',
                 talk: 'Talk',
-                scenario: 'Scenario',
+                // The bar's More and the two rows of its menu.
+                more: 'More',
                 characters: 'Characters',
-                info: 'Info',
-                vocab: 'Vocab',
+                info: 'Station Info',
                 decide: 'Decide',
                 done: 'Done',
-                next: 'Next',
-                previous: 'Previous',
                 locationInfo: 'Station Info',
-                keyVocabulary: 'Key Vocabulary',
                 charactersPanel: 'Characters',
                 decisionPoint: 'Decision Point',
                 continue: 'Continue',
-                decisionPending: 'Decision Pending',
+                // Said by the Decide button's dot (updateDecideButtonState).
+                decisionPending: 'Decision pending',
                 loading: 'Loading…',
                 location: 'Station',
                 scenarioNotFound: 'Scenario not found',
                 photoNotAdded: 'Photo not added',
-                obsInstruction: 'Tap the numbered rings to log observations',
-                obsComplete: 'All observations complete!',
-                obsKeepBefore: 'Keep tapping rings — ',
-                obsKeepAfter: ' left',
-                observed: 'observed',
+                // The header's count: "Findings 1/3".
+                findCount: 'Findings',
                 noCharacters: 'No characters available for the current scenario.',
                 tapToTalk: 'Tap to talk →',
                 unknown: 'Unknown',
@@ -1703,6 +1747,7 @@
                 findBuilder: 'Finding Builder',
                 findNext: 'Next clue',
                 findAllDone: 'All findings logged.',
+                findShare: 'Share what you found with your team to find the cause.',
                 // A teammate's share, the chip over the findings panel (R17).
                 shareChip: '{role} shared their piece',
                 shareCount: '({n} of {total})',
@@ -1713,22 +1758,17 @@
             },
             el: {
                 a11yClose: 'Κλείσιμο',
-                a11yMinimize: 'Ελαχιστοποίηση',
                 a11yZoomIn: 'Μεγέθυνση',
                 a11yZoomOut: 'Σμίκρυνση',
                 a11yZoomReset: 'Επαναφορά ζουμ',
                 back: 'Πίσω',
                 talk: 'Συνομιλία',
-                scenario: 'Σενάριο',
+                more: 'Περισσότερα',
                 characters: 'Χαρακτήρες',
-                info: 'Πληροφορίες',
-                vocab: 'Λεξιλόγιο',
+                info: 'Πληροφορίες σταθμού',
                 decide: 'Απόφαση',
                 done: 'Ολοκληρώθηκε',
-                next: 'Επόμενο',
-                previous: 'Προηγούμενο',
                 locationInfo: 'Πληροφορίες σταθμού',
-                keyVocabulary: 'Βασικό λεξιλόγιο',
                 charactersPanel: 'Χαρακτήρες',
                 decisionPoint: 'Σημείο απόφασης',
                 continue: 'Συνέχεια',
@@ -1737,15 +1777,7 @@
                 location: 'Σταθμός',
                 scenarioNotFound: 'Το σενάριο δεν βρέθηκε',
                 photoNotAdded: 'Η φωτογραφία δεν έχει προστεθεί ακόμη',
-                // Kept short on purpose: on a ~390px phone the Greek counter
-                // («0/3 καταγεγραμμένα») leaves the label ~116px, clamped at
-                // two lines — the counter itself carries the "log/record"
-                // context, so the label only needs the action.
-                obsInstruction: 'Πάτα τους κύκλους',
-                obsComplete: 'Όλα καταγράφηκαν!',
-                obsKeepBefore: 'Συνέχισε — ',
-                obsKeepAfter: ' ακόμα',
-                observed: 'καταγεγραμμένα',
+                findCount: 'Ευρήματα',
                 noCharacters: 'Δεν υπάρχουν διαθέσιμοι χαρακτήρες για αυτό το σενάριο.',
                 tapToTalk: 'Πάτα για να μιλήσεις →',
                 unknown: 'Άγνωστο',
@@ -1768,6 +1800,7 @@
                 findBuilder: 'Συμπλήρωσε το εύρημα',
                 findNext: 'Επόμενο στοιχείο',
                 findAllDone: 'Όλα τα ευρήματα καταγράφηκαν.',
+                findShare: 'Μοιράσου με την ομάδα όσα βρήκες, για να βρεθεί η αιτία.',
                 shareChip: '{role} μοιράστηκε το κομμάτι του',
                 shareCount: '({n} από {total})',
                 shareRole_navigator: 'Ο Πλοηγός',
@@ -1795,14 +1828,12 @@
             // Recorder gate (decision-system.js): only the Recorder logs the
             // official team answer; teammates suggest an option and watch the
             // Recorder's answer land live. Keys mirror login-i18n.js.
-            'decision.gateNote': { en: "Discuss with your team. The Recorder submits the team's answer. Tap an option to suggest it.", el: 'Συζήτησε με την ομάδα σου. Την απάντηση της ομάδας τη στέλνει ο Καταγραφέας. Πάτα μια επιλογή για να την προτείνεις.' },
-            'decision.gateUnlock': { en: 'No Recorder in your team? Submit the answer yourself.', el: 'Δεν υπάρχει Καταγραφέας στην ομάδα σου; Στείλε εσύ την απάντηση.' },
-            'decision.waitingForRecorder': { en: 'Waiting for your Recorder to submit the team answer…', el: 'Περιμένουμε τον Καταγραφέα να στείλει την απάντηση της ομάδας…' },
-            'decision.suggestionSent': { en: 'Your suggestion for the Recorder: {opt}', el: 'Η πρότασή σου για τον Καταγραφέα: {opt}' },
+            'decision.gateNote': { en: 'Suggest an answer. The {role} sends it.', el: 'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.' },
+            'decision.you': { en: 'You', el: 'Εσύ' },
+            'decision.discussHold': { en: 'Discuss first. You can send when all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.' },
             'decision.answeredByRecorder': { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
             'decision.answeredByTeam': { en: 'Answered by your team.', el: 'Απάντησε η ομάδα σου.' },
-            'decision.teamSuggestions': { en: 'Team suggestions:', el: 'Προτάσεις ομάδας:' },
-            'decision.submitUnlocked': { en: 'You can submit the team answer from your device.', el: 'Μπορείς να στείλεις την απάντηση της ομάδας από αυτή τη συσκευή.' },
+            'decision.seatTaken': { en: "The Recorder is away. You send the team's answer.", el: 'Ο Καταγραφέας λείπει. Στέλνεις εσύ την απάντηση της ομάδας.' },
             // vocab-popup.js asks for the vocab.close key on its close button's
             // aria-label; login-i18n.js carries it but is not loaded on the
             // page, so the shim must — a Greek screen-reader session was
@@ -1871,19 +1902,11 @@
                 if (el) el.title = el.getAttribute('aria-label') || '';
             });
             aria('fd-back', t('findClues'));
-            // The five overlay dismiss buttons. Discriminated on the stable
-            // onclick attribute, NOT on the current title/label — applyChromeLang()
-            // re-runs on every toggle and rewrites those, so a label-based
-            // discriminator mislabels on the second pass.
+            // The panels' × buttons. All of them close now: Decide's "−" went
+            // with its card (the Decide page closes with ← Back).
             Array.prototype.forEach.call(
                 document.querySelectorAll('.dialogue-close'),
-                function (b) {
-                    var on = b.getAttribute('onclick') || '';
-                    var label = /minimi/i.test(on) ? t('a11yMinimize') : t('a11yClose');
-                    b.setAttribute('aria-label', label);
-                    // Only the Minimize glyph carries a visible tooltip.
-                    if (b.hasAttribute('title')) b.title = label;
-                });
+                function (b) { b.setAttribute('aria-label', t('a11yClose')); });
             var set = function (id, value) {
                 var el = document.getElementById(id);
                 if (el) el.textContent = value;
@@ -1896,13 +1919,10 @@
                 titleEl.textContent = t('loading');
             }
             set('lbl-talk', t('talk'));
-            set('lbl-scenario', t('scenario'));
+            set('lbl-more', t('more'));
             set('lbl-characters', t('characters'));
             set('lbl-info', t('info'));
-            set('lbl-vocab', t('vocab'));
-            updateNavButton();   // sets lbl-next to Next/Previous for the active location + language
             set('info-panel-title', t('locationInfo'));
-            set('vocab-panel-title', t('keyVocabulary'));
             set('agents-panel-title', t('charactersPanel'));
             set('decision-title', t('decisionPoint'));
             set('decision-continue-btn', t('continue'));
@@ -1946,15 +1966,13 @@
                 // A real dead-end state, not half-loaded chrome: the
                 // always-visible findings band kept its hardcoded English
                 // copy and invited tapping clues that do not exist, and the
-                // "Station 1/2" placeholder badge stayed up. Hide both; the
+                // "Station 1/2" placeholder stayed up. Hide both; the
                 // header's back button remains the way out.
                 try {
                     const findings = document.getElementById('inspection-findings');
                     if (findings) findings.style.display = 'none';
-                    const tracker = document.getElementById('observation-tracker');
-                    if (tracker) tracker.style.display = 'none';
-                    const badge = document.getElementById('location-badge');
-                    if (badge) badge.textContent = '';
+                    const meta = document.querySelector('.ar-meta');
+                    if (meta) meta.style.display = 'none';
                 } catch (e) { /* chrome cleanup is best-effort */ }
                 return;
             }
@@ -2010,6 +2028,30 @@
                 }
             } catch (e) { /* the picked role alone */ }
             return [role];
+        }
+
+        // The Recorder's seat at this station (js/recorder-seat.js, owner's
+        // decision of 7 Dec 2026): the device checks in from here and follows
+        // the scenario's record, so the Decide card's gate knows who sends
+        // when the Recorder is not there. The team is the marsvet-team blob's,
+        // as the Decide gate's; no team, the open demo or no Firestore:
+        // nothing to follow, and the Recorder keeps the seat.
+        function enterSeat() {
+            var S = window.MARSVET_RecorderSeat;
+            if (!S || typeof S.enter !== 'function' || !currentScenario) return;
+            var team = null;
+            try {
+                var blob = JSON.parse(localStorage.getItem('marsvet-team') || 'null');
+                if (blob && blob.teamId) team = blob.teamId;
+            } catch (e) { /* no team on the device */ }
+            if (!team || window.MARSVET_DEMO_SIMULATED_TEAM === true) { S.leave(); return; }
+            S.enter({
+                team: team,
+                scenarioId: currentScenario.id,
+                locationIndex: currentLocation,
+                roles: seatRolesFor(currentRole),
+                listen: true
+            });
         }
 
         // ── Load a location ──
@@ -2210,13 +2252,12 @@
                     : loc.name;
             }
             if (badgeEl) badgeEl.textContent = t('location') + ' ' + (currentLocation + 1) + '/' + locations.length;
-            updateNavButton();
 
-            // Sync observation tracker UI with any restored state
-            // (persisted taps rehydrated inside ARHotspots.loadLocation).
-            // Previously the tracker sync hard-reset to "0 / total", which hid
-            // the student's already-logged observations when they
-            // navigated back to a scene they had partially completed.
+            // Sync the findings count with any restored state (persisted
+            // taps rehydrated inside ARHotspots.loadLocation). It once
+            // hard-reset to "0 / total", which hid the student's
+            // already-logged observations when they came back to a scene
+            // they had partially completed.
             syncObservationUIFromState();
 
             // Reset zoom
@@ -2272,6 +2313,12 @@
                     // revealed expectedDiagnosis — the bug we're killing); the
                     // scene's ambient augmentation stays as-is.
                     suppressCallout: true,
+                    // And its caption over the scene ("Inspect the scene.",
+                    // then the share-with-your-team line) as the rings come
+                    // in: the findings panel's idle line already says what
+                    // to do, and the guide character speaks in its own slot
+                    // (owner's decision of 7 Dec 2026).
+                    quietGuide: true,
                     // Option B: a ring tap FOCUSES the clue in the findings band
                     // — it does NOT mark/green it. The student's logged verdict
                     // is what marks it observed (the band clicks the hidden
@@ -2281,7 +2328,10 @@
                     // On a ring tap, hand the findings panel the marker's point +
                     // that hotspot's reading / observed / expected / judgment
                     // (from the scene config — never the diagnosis).
-                    onInspect: function (info) { Findings.focus(info); },
+                    // A ring tap with a panel open in the findings panel's
+                    // place (Station Info, Characters, a character's line)
+                    // closes it first, so the clue's card shows.
+                    onInspect: function (info) { if (window.closeLayers) window.closeLayers(); Findings.focus(info); },
                     onReport: goToReport
                 });
                 // Camera AR mode (js/camera-mode.js, behind the switch in
@@ -2304,6 +2354,7 @@
             if (cameraFrame && window.CameraAR) {
                 try { window.CameraAR.start(); } catch (e) { console.warn('[SceneViewer] camera start failed:', e); }
             }
+            updateCameraButton();
         }
 
         // Which camera frame, if any, the station's overlay goes into. Asked on
@@ -2323,7 +2374,7 @@
                 activateOverlayForLocation(locRef, locIndex);
                 try { Findings.setScene(); } catch (e) { /* the band re-reads on the next tap */ }
             };
-            return window.CameraAR.forStation({
+            var info = {
                 scenarioId: ctx.scenarioId, locationId: ctx.locationId, locationIndex: locIndex,
                 role: ctx.role, condition: currentCondition,
                 scene: window.AROverlay._sceneFor ? window.AROverlay._sceneFor(ctx) : null,
@@ -2331,8 +2382,54 @@
                 entryKey: key + '#' + cameraEntrySeq,
                 onFallback: reactivate,
                 onRetry: reactivate
-            });
+            };
+            // The camera button asks about the same station (updateCameraButton).
+            camStation = { info: info, reactivate: reactivate };
+            return window.CameraAR.forStation(info);
         }
+
+        // ── The camera button (owner's request of 7 December 2026) ──
+        // Where the camera could run at the station (CameraAR.usable: the
+        // switch, the ordinary demo included, or the camera demo; a station
+        // with a printed card; a student role; not a paper arm) and the
+        // overlay has rings to show, the bar carries a button (it was in the
+        // findings panel's header until the bar had room for it, the same
+        // day). "Camera" opens the station in the camera, "Picture" goes
+        // back to the screen view. The choice holds for the tab and logs
+        // ar_camera_choice (CameraAR.choose); the station then starts a
+        // fresh camera run, logged as a visit of its own.
+        var camStation = null;   // { info, reactivate }: the station cameraFrameFor last asked about
+        function cameraOn() {
+            var st = (window.CameraAR && typeof window.CameraAR.state === 'function') ? window.CameraAR.state() : null;
+            return !!(st && !st.fallback);
+        }
+        function updateCameraButton() {
+            var btn = document.getElementById('fd-cam');
+            if (!btn) return;
+            var CAM = window.CameraAR, CFG = window.CameraARConfig;
+            var overlayUp = !!(window.AROverlay && window.AROverlay._state && window.AROverlay._state.active);
+            var show = !!(camStation && overlayUp && CAM && typeof CAM.usable === 'function' && CAM.usable(camStation.info)
+                && CFG && typeof CFG.copy === 'function');
+            btn.hidden = !show;
+            if (show) {
+                var on = cameraOn();
+                btn.classList.toggle('is-on', on);
+                var lbl = document.getElementById('fd-cam-lbl');
+                if (lbl) lbl.textContent = CFG.copy(currentLang, on ? 'toScreen' : 'toCamera');
+                var ic = btn.querySelector('.micon');
+                if (ic) ic.className = 'micon ' + (on ? 'micon-image' : 'micon-camera');
+            }
+        }
+        function toggleStationCamera() {
+            if (!camStation || !window.CameraAR || typeof window.CameraAR.choose !== 'function') return;
+            window.CameraAR.choose(!cameraOn(), camStation.info);
+            freshCameraEntry = true;
+            camStation.reactivate();
+        }
+        (function () {
+            var btn = document.getElementById('fd-cam');
+            if (btn && typeof btn.addEventListener === 'function') btn.addEventListener('click', toggleStationCamera);
+        })();
         // Set on a genuine new entry to a station (loadLocation's freshEntry),
         // so returning to a station is a new entry with the camera again.
         var freshCameraEntry = false;
@@ -2367,39 +2464,22 @@
             wrapperEl.appendChild(ph);
         };
 
-        // ── Observation tracker ──
-        // Single source of truth for the tracker UI. Callable from
-        // loadLocation (to reflect restored taps) and from the
-        // ARHotspots subscribe callback (on every new tap).
+        // ── The findings count ──
+        // "Findings 1/3" over the station's name: the clues the student has
+        // logged out of every clue they see, green with a tick once all are
+        // in, so the count, the markers and the report gate agree. It had a
+        // strip of its own under the header until 7 Dec 2026. Called from
+        // loadLocation (restored taps) and from the ARHotspots subscription
+        // (every new one).
         function renderObservationState(state) {
-            var instrEl = document.getElementById('obs-instruction');
-            var fillEl = document.getElementById('obs-progress-fill');
             var countEl = document.getElementById('obs-count');
-            var tracker = document.getElementById('observation-tracker');
-            if (!instrEl || !fillEl || !countEl || !tracker) return;
-
-            // Count ALL role-visible observations: completion now requires every
-            // visible clue, so the bar, the count, the "N left" hint and the
-            // "complete" banner all agree with the markers — no "2/2 complete"
-            // while a visible clue still sits unanswered.
+            var textEl = document.getElementById('obs-count-text');
+            if (!countEl || !textEl) return;
             var total = (state && state.total) || 0;
             var marked = (state && state.markedTotal) || 0;
-            var pct = total > 0 ? Math.round((marked / total) * 100) : 0;
-
-            fillEl.style.width = pct + '%';
-            countEl.textContent = marked + ' / ' + total + ' ' + t('observed');
-
-            if (state && state.complete && total > 0) {
-                tracker.classList.add('complete');
-                instrEl.textContent = t('obsComplete');
-            } else {
-                tracker.classList.remove('complete');
-                if (marked > 0) {
-                    instrEl.textContent = t('obsKeepBefore') + (total - marked) + t('obsKeepAfter');
-                } else {
-                    instrEl.textContent = t('obsInstruction');
-                }
-            }
+            textEl.textContent = t('findCount') + ' ' + marked + '/' + total;
+            if (state && state.complete && total > 0) countEl.classList.add('complete');
+            else countEl.classList.remove('complete');
         }
 
         function syncObservationUIFromState() {
@@ -2430,7 +2510,7 @@
         }
         // Expose for the findings band's inline onclick (the script body is
         // wrapped, so a bare `function goToReport` is NOT global — same reason
-        // navLocation / goBackSmart / toggleLanguage are assigned to window).
+        // goBackSmart / toggleLanguage are assigned to window).
         // The bare reference above still works for ctx.onReport.
         window.goToReport = goToReport;
 
@@ -2469,7 +2549,7 @@
             function boot() {
                 if (booted) return;
                 els = {
-                    band: $('inspection-findings'), dots: $('fd-dots'), eyebrow: $('fd-eyebrow'),
+                    band: $('inspection-findings'), eyebrow: $('fd-eyebrow'),
                     empty: $('fd-empty'), emptyText: $('fd-empty-text'),
                     card: $('fd-card'), vocab: $('fd-vocab'), reading: $('fd-reading'),
                     rlabel: $('fd-rlabel'), now: $('fd-now'), elabel: $('fd-elabel'), exp: $('fd-exp'),
@@ -2485,7 +2565,18 @@
                 booted = true;
                 if (els.back) els.back.addEventListener('click', toPicker);
                 if (els.go) els.go.addEventListener('click', onGo);
-                // Re-render the dots + report gate (and a focused card) on every
+                // The panel fits itself again when its room changes: a resize
+                // or turn, a guide line arriving in its slot, late fonts.
+                try {
+                    window.addEventListener('resize', refit);
+                    window.addEventListener('orientationchange', function () { setTimeout(refit, 250); });
+                    var dock = $('cam-guide-dock');
+                    // A line arriving, and (since 8 Dec 2026, when an open
+                    // line pushes the findings down) a line opening or folding.
+                    if (dock && typeof MutationObserver === 'function') new MutationObserver(refit).observe(dock, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+                    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+                } catch (e) { /* the panel scrolls as before */ }
+                // Re-render the report gate (and a focused card) on every
                 // ARHotspots change — a logged verdict marks the clue, which
                 // notifies here.
                 if (window.ARHotspots && typeof window.ARHotspots.subscribe === 'function' && !subscribed) {
@@ -3007,21 +3098,6 @@
             }
 
             // One dot per required clue; green once observed (verdict logged).
-            function renderDots(snap) {
-                if (!els.dots) return;
-                // Required clues only — the dots mirror the report gate (completion
-                // is required-only), so no orphan grey dot lingers for an OPTIONAL
-                // clue once the report unlocks. Optional clues stay tappable in the
-                // scene as bonus observations; they just aren't a tracked step here.
-                var items = orderedItems(snap);
-                if (els.dots.childElementCount !== items.length) {
-                    els.dots.innerHTML = '';
-                    for (var i = 0; i < items.length; i++) els.dots.appendChild(document.createElement('i'));
-                }
-                var dots = els.dots.children;
-                for (var j = 0; j < items.length && j < dots.length; j++) dots[j].setAttribute('data-done', items[j].marked ? '1' : '0');
-            }
-
             function clear(node) { while (node && node.firstChild) node.removeChild(node.firstChild); }
 
             // ── Staged-flow helpers ───────────────────────────────────────
@@ -3053,8 +3129,8 @@
             }
 
             // The next REQUIRED clue (after `fromId`, wrapping) with no logged verdict
-            // yet — the required set is what the dots, progress strip and report gate
-            // all track, so "Next clue" walks the same set. Returns a focus() payload,
+            // yet — the required set is what the header's count and the report gate
+            // both track, so "Next clue" walks the same set. Returns a focus() payload,
             // or null once every required clue is judged.
             function nextRequiredUnjudged(fromId) {
                 var snap = window.ARHotspots && window.ARHotspots.getObservationState();
@@ -3202,7 +3278,6 @@
                 // Ring order — the breadcrumb's "CLUE n OF m" must agree with
                 // the numbered ring the student just tapped.
                 var items = orderedItems(snap);
-                renderDots(snap);
                 var ready = !!(snap && snap.complete && snap.total > 0);
 
                 // ── IDLE / picker — nothing focused (the scene's markers are the picker)
@@ -3214,7 +3289,12 @@
                         // every clue judged → calm confirmation + the report draft + CTA
                         els.empty.classList.add('done');
                         setEmptyIcon('micon-check');
-                        els.emptyText.textContent = t('findAllDone');
+                        // A role without the cause adds the line the overlay
+                        // put over the scene until 8 Dec 2026 (its
+                        // collaboration nudge): one place, in the panel.
+                        var ov = window.AROverlay && window.AROverlay._state;
+                        var share = !!(ov && ov.active && ov.faults && ov.faults.length && !ov.hasRoot);
+                        els.emptyText.textContent = t('findAllDone') + (share ? ' ' + t('findShare') : '');
                         renderReportPreview(snap);
                         els.report.classList.add('ready');
                         els.prefill.textContent = t('findPrefill');
@@ -3226,6 +3306,7 @@
                         els.report.classList.remove('ready');
                         els.prefill.textContent = '';
                     }
+                    fitPanel();
                     return;
                 }
 
@@ -3246,7 +3327,7 @@
                 els.report.classList.toggle('ready', ready && judged);
                 els.prefill.textContent = (ready && judged) ? t('findPrefill') : '';
 
-                // breadcrumb — position within the REQUIRED set (what the dots +
+                // breadcrumb — position within the REQUIRED set (what the count +
                 // report gate track). An optional bonus clue (tapped from the scene,
                 // not in that set) shows a bare "CLUE" label — no misleading "X of N".
                 var pos = -1; for (var i = 0; i < items.length; i++) { if (items[i].id === active) { pos = i; break; } }
@@ -3273,13 +3354,18 @@
                 } else {
                     els.go.classList.remove('show');
                 }
+                fitPanel();
                 keepActionInView();
             }
 
-            // The step to act on stays in sight: the panel scrolls, only as
-            // far as it must, to the word hint, the words, "Next clue" or the
-            // calls. On a phone the third word sat under the panel's bottom
-            // edge (user test of 3 Dec 2026, R10).
+            // The step to act on stays in sight, and so does what it asks:
+            // the panel scrolls, only as far as it must, to the word hint, the
+            // words, "Next clue" or the calls, never so far that the question
+            // over the calls (or the sentence over the words) leaves the top.
+            // On a phone the third word sat under the panel's bottom edge
+            // (user test of 3 Dec 2026, R10); in Safari on an iPhone the calls
+            // came into view and the question went up under the guide's slot
+            // (owner's test of 7 Dec 2026).
             function keepActionInView() {
                 try {
                     var main = (els.card && typeof els.card.closest === 'function') ? els.card.closest('.fd-main') : null;
@@ -3288,30 +3374,74 @@
                         || (els.go.classList.contains('show') ? els.go : null)
                         || (els.opts.classList.contains('show') ? els.opts : null);
                     if (!target || typeof target.getBoundingClientRect !== 'function') return;
-                    var box = main.getBoundingClientRect();
-                    var r = target.getBoundingClientRect();
-                    if (r.bottom > box.bottom) main.scrollTop += Math.max(0, Math.min(r.bottom - box.bottom + 8, r.top - box.top));
+                    // What the step asks: the question over the calls, the
+                    // sentence over the words or their hint; and the line that
+                    // leads into it, the reading over the question, the
+                    // definition over the sentence.
+                    var shown = function (el) { return !!(el && el.offsetParent); };
+                    var prompt = null, lead = null;
+                    if (target === els.opts) { prompt = els.q; lead = els.reading; }
+                    else if (target !== els.go) { prompt = els.build.querySelector('.fd-sentence'); lead = els.build.querySelector('.fd-gloss'); }
+                    if (!shown(prompt)) prompt = null;
+                    if (!prompt || !shown(lead)) lead = null;
+                    var at = function (el) { return el.getBoundingClientRect(); };
+                    var box = at(main);
+                    // The first line to keep in sight: the lead when the whole
+                    // step fits the panel, else the prompt.
+                    var first = prompt || target;
+                    if (lead && at(target).bottom - at(lead).top <= box.height - 4) first = lead;
+                    // Scrolled past it by an earlier step: back down to it.
+                    var top = at(first).top;
+                    if (top < box.top + 2) main.scrollTop -= Math.ceil(box.top + 2 - top);
+                    var over = at(target).bottom - (box.bottom - 4);
+                    if (over > 0) {
+                        var room = Math.floor(at(first).top - box.top - 2);
+                        // A lead left out goes out whole, so no line is cut in
+                        // half under the top edge.
+                        main.scrollTop += Math.max(0, (lead && first !== lead) ? room : Math.min(Math.ceil(over), room));
+                    }
                 } catch (e) { /* never in the card's way */ }
             }
 
-            // Whether a clue's card is open (the guide's docked line then
-            // arrives folded, so it never lands over the card).
-            function busy() { return active != null; }
+            // A panel too short for what it shows gets .fd-tight (see the
+            // CSS), measured in the full layout every time, so the class
+            // never flips back and forth. On every render, a resize or turn,
+            // and a guide line arriving in its slot (owner's test of
+            // 7 Dec 2026).
+            function fitPanel() {
+                try {
+                    var band = els.band, main = band && typeof band.querySelector === 'function' ? band.querySelector('.fd-main') : null;
+                    if (!main) return;
+                    band.classList.remove('fd-tight');
+                    if (main.scrollHeight > main.clientHeight + 1) band.classList.add('fd-tight');
+                } catch (e) { /* the panel scrolls as before */ }
+            }
+            function refit() {
+                if (!booted) return;
+                fitPanel();
+                if (active != null) keepActionInView();
+            }
 
-            return { boot: boot, setScene: setScene, focus: focus, toPicker: toPicker, busy: busy };
+            return { boot: boot, setScene: setScene, focus: focus, toPicker: toPicker };
         })();
         window.Findings = Findings;
 
-        // ── Next location ──
-        // Go to a specific location (clamped to range). Shared by the nav button.
+        // ── A station change inside the page ──
+        // Go to a specific location (clamped to range). No control in the AR
+        // view calls it since 7 Dec 2026: Next and Previous are on the station
+        // page, so the student reads each station's role card before its
+        // scene (Next here skipped it, and with it the jigsaw's own piece).
+        // window.nextLocation below stays the page's one way to change
+        // station in place, which the browser tests use.
         function goToLocation(index) {
             if (!locations.length) return;
             var from = currentLocation;
             currentLocation = Math.max(0, Math.min(locations.length - 1, index));
             if (window.decisionSystem) window.decisionSystem.locationIndex = currentLocation;
+            if (currentLocation !== from) enterSeat();
             // loadLocation rebuilds hotspots, header, overlay and Findings
-            // but never touched the panels, and the "Next" button sits above
-            // their top edge so it is never covered. A student with Info or
+            // but never touched the panels, and the "Next" button sat above
+            // their top edge so it was never covered. A student with Info or
             // Vocab open could tap Next and be left reading location 1's
             // content over location 2's scene, with nothing marking it stale.
             //
@@ -3353,32 +3483,10 @@
             loadLocation(currentLocation);
         }
 
-        // One location-nav button: "Next →" everywhere except the LAST location,
-        // where there is no next scene — there it becomes "← Previous" (scenarios
-        // ship 2 locations). Was `(+1) % length`, which wrapped the last scene back
-        // to the first under a misleading "Next" label.
-        window.navLocation = function() {
-            var isLast = currentLocation >= locations.length - 1;
-            goToLocation(isLast ? currentLocation - 1 : currentLocation + 1);
-        };
-        // Back-compat alias (advances if possible, never wraps).
+        // Advances if possible, never wraps.
         window.nextLocation = function() {
             goToLocation(Math.min(currentLocation + 1, locations.length - 1));
         };
-
-        // Reflect direction on the nav button: label + arrow side flip on the last
-        // location; the button hides entirely for single-location scenes.
-        function updateNavButton() {
-            var btn = document.getElementById('obs-next-btn');
-            var lbl = document.getElementById('lbl-next');
-            if (!btn || !lbl) return;
-            if (locations.length <= 1) { btn.style.display = 'none'; return; }
-            btn.style.display = '';
-            var isLast = currentLocation >= locations.length - 1;
-            lbl.textContent = isLast ? t('previous') : t('next');
-            btn.setAttribute('aria-label', isLast ? t('previous') : t('next'));
-            btn.classList.toggle('is-prev', isLast);
-        }
 
         /**
          * Every way OUT of the AR view, and why it replaces rather
@@ -3428,22 +3536,18 @@
             leaveViewer('index.html');
         };
 
-        // Explicit exit to the scenario list (the bottom-bar "Scenario"
-        // button). view=scenarios tells index.html to show the list instead
-        // of auto-resuming the saved in-progress scene.
-        window.backToScenarios = function() {
-            var p = new URLSearchParams();
-            p.set('view', 'scenarios');
-            if (currentLang) p.set('lang', currentLang);
-            leaveViewer('index.html?' + p.toString());
-        };
-
         // Smart back: go back to the in-app AR screen with enough
         // context for index.html to restore it (scenario + location).
         // Relying on history.back() alone was unreliable because the
         // browser sometimes rebuilds index.html from scratch and
         // lands the student on the team-setup screen, not ar-screen.
         window.goBackSmart = function() {
+            // On the Decide page, ← Back is one step: back to the scene.
+            var decide = document.getElementById('decision-container');
+            if (decide && decide.classList.contains('active') && window.minimizeDecision) {
+                window.minimizeDecision();
+                return;
+            }
             var p = new URLSearchParams();
             p.set('resume', 'ar');
             if (scenarioId) p.set('scenario', scenarioId);
@@ -3458,9 +3562,10 @@
         // others. Previously each opener closed only an ad-hoc subset — Info,
         // Vocab and Characters closed each other, but nothing closed Talk
         // (dialogue) or Decide (Decision Point) — so those two could stack on
-        // top of an already-open panel. closeAllPanels() closes all five;
+        // top of an already-open panel. closeAllPanels() closes all four;
         // pass the id of the panel you are about to open so it is left alone.
         function closeAllPanels(exceptId) {
+            setMoreMenu(false);
             if (exceptId !== 'dialogue-container') {
                 if (window.dialogueSystem) { try { window.dialogueSystem.hide(); } catch (e) {} }
                 var dlg = document.getElementById('dialogue-container');
@@ -3474,10 +3579,6 @@
                 var inf = document.getElementById('ar-info-panel');
                 if (inf) inf.classList.remove('active');
             }
-            if (exceptId !== 'vocab-panel') {
-                var voc = document.getElementById('vocab-panel');
-                if (voc) { voc.style.display = 'none'; voc.classList.remove('active'); }
-            }
             if (exceptId !== 'decision-container') {
                 if (window.decisionSystem) { try { window.decisionSystem.hide(); } catch (e) {} }
                 var dec = document.getElementById('decision-container');
@@ -3485,6 +3586,86 @@
             }
         }
         window.closeAllPanels = closeAllPanels;
+
+        /** Close what opens in the findings panel's place, and nothing else (not Decide). */
+        function closeLayers() {
+            setMoreMenu(false);
+            if (window.dialogueSystem) { try { window.dialogueSystem.hide(); } catch (e) {} }
+            var dlg = document.getElementById('dialogue-container');
+            if (dlg) dlg.classList.remove('active');
+            var ag = document.getElementById('agents-panel');
+            if (ag) { ag.style.display = 'none'; ag.classList.remove('active'); }
+            var inf = document.getElementById('ar-info-panel');
+            if (inf) inf.classList.remove('active');
+        }
+        window.closeLayers = closeLayers;
+
+        // ── More: the station's information and its characters ──
+        // One button in the bar opens both (owner's decision of
+        // 7 Dec 2026; they were buttons of their own). Its third row,
+        // Vocabulary, went on 8 Dec 2026: the station page's Words list and
+        // the writing page's word bank already carry the station's words.
+        // A row opens its panel as its button did, and the menu closes; a tap anywhere else,
+        // Escape, or another panel opening closes it too. Focus goes to the
+        // first row, and back to More when the menu closes with it inside,
+        // so a panel opened from a row hands focus back to More on closing.
+        function moreMenuOpen() {
+            var m = document.getElementById('more-menu');
+            return !!(m && !m.hidden);
+        }
+        function setMoreMenu(open) {
+            var m = document.getElementById('more-menu');
+            var b = document.getElementById('more-btn');
+            if (!m || !b) return;
+            var band = document.getElementById('inspection-findings');
+            if (open) {
+                m.style.left = Math.max(0, b.offsetLeft) + 'px';
+                m.hidden = false;
+                if (band) band.classList.add('has-menu');
+                b.setAttribute('aria-expanded', 'true');
+                var first = m.querySelector('button');
+                if (first && typeof first.focus === 'function') first.focus();
+            } else if (!m.hidden) {
+                var inside = !!(document.activeElement && m.contains(document.activeElement));
+                m.hidden = true;
+                if (band) band.classList.remove('has-menu');
+                b.setAttribute('aria-expanded', 'false');
+                if (inside && typeof b.focus === 'function') b.focus();
+            }
+        }
+        window.toggleMoreMenu = function () { setMoreMenu(!moreMenuOpen()); };
+        window.openFromMore = function (which) {
+            setMoreMenu(false);
+            if (which === 'info') window.toggleInfoPanel();
+            else if (which === 'characters') window.toggleAgentsPanel();
+        };
+        (function wireMoreMenu() {
+            // Capture: an overlay ring stops its click from bubbling, and a
+            // tap on the scene still closes the menu.
+            document.addEventListener('click', function (e) {
+                if (!moreMenuOpen()) return;
+                var m = document.getElementById('more-menu');
+                var b = document.getElementById('more-btn');
+                if ((m && m.contains(e.target)) || (b && b.contains(e.target))) return;
+                setMoreMenu(false);
+            }, true);
+            document.addEventListener('keydown', function (e) {
+                if ((e.key === 'Escape' || e.key === 'Esc') && moreMenuOpen()) {
+                    e.preventDefault();
+                    var b = document.getElementById('more-btn');
+                    setMoreMenu(false);
+                    if (b && typeof b.focus === 'function') b.focus();
+                }
+            });
+            // Tab out of the menu closes it too.
+            var menu = document.getElementById('more-menu');
+            if (menu && typeof menu.addEventListener === 'function') menu.addEventListener('focusout', function (e) {
+                var to = e.relatedTarget;
+                var b = document.getElementById('more-btn');
+                if (!to || menu.contains(to) || (b && b.contains(to))) return;
+                setMoreMenu(false);
+            });
+        })();
 
         window.toggleInfoPanel = function() {
             var panel = document.getElementById('ar-info-panel');
@@ -3577,20 +3758,14 @@
                 }
             }
 
-            // Localised location title (the data carries {en, el}; the flattened
-            // loc.name is English-only).
-            var locTitle = (scenarioLoc && scenarioLoc.name)
-                ? ((typeof scenarioLoc.name === 'object') ? (scenarioLoc.name[currentLang] || scenarioLoc.name.en || loc.name) : scenarioLoc.name)
-                : loc.name;
-            var vocabHint = (currentLang === 'el')
-                ? 'Πάτα <strong>Λεξιλόγιο</strong> για τους όρους'
-                : 'Tap <strong>Vocab</strong> for technical terms';
-
+            // No line pointing to Vocabulary: the station page's Words list
+            // and the writing page's word bank carry the station's words
+            // (owner's tests of 7 and 8 Dec 2026). No station name either:
+            // the header over the scene says it (second round of the test of
+            // 7 Dec 2026: one place for each thing).
             contentEl.innerHTML =
-                '<div style="margin-bottom: 12px;"><strong style="color: #121A24;">' + esc(locTitle) + '</strong></div>' +
                 (intro ? '<div style="font-size: 0.9em; color: #3E4A57; margin-bottom: 12px; line-height: 1.5;">' + esc(intro).replace(/\n/g, '<br>') + '</div>' : '') +
-                arHtml +
-                '<p style="margin-top: 12px; font-size: 0.85em; color: #3E4A57;">' + vocabHint + '</p>';
+                arHtml;
         }
 
         // ── The guide character (js/guide-lines.js, js/dialogue-system.js) ──
@@ -3635,11 +3810,14 @@
                 // The guide keeps off the picture, in the camera view and in
                 // the screen view (a tip covered rings 1-2: user test of
                 // 3 Dec 2026, R17): its lines go to the slot at the top of
-                // the findings panel, in full while the panel is idle, as a
-                // one-line chip while a clue's card is open (a tap opens it).
+                // the findings panel. Each arrives as a one-line chip with
+                // the speaker's face and opens only on a tap, which
+                // dialogue-system.js logs as guide_line_opened. A line that
+                // arrived open covered the panel's idle line and the card
+                // under it (owner's test of 7 Dec 2026).
                 host: function () {
                     var dock = document.getElementById('cam-guide-dock');
-                    if (dock) return { el: dock, dock: true, open: !Findings.busy() };
+                    if (dock) return { el: dock, dock: true, open: false };
                     return document.getElementById('scene-container');
                 },
                 // A share: a chip, not the dialogue panel (R17).
@@ -3654,20 +3832,27 @@
 
         // A share, as dialogue-system.js's 'perspective-shared' listener
         // hands it over (onShare above; only where that listener speaks, the
-        // asymmetric arm). A teammate's share: a chip over the findings
-        // panel's header for a few seconds, naming the role and how many of
-        // the team's pieces are in. The student's own share shows nothing:
-        // they know, and it came back from the team's record on entry, as a
-        // pop-up thanking them for it (user test of 3 Dec 2026, R17).
+        // asymmetric arm). A teammate's share that arrives while the student
+        // is in the AR view: a chip over the station's name in the header
+        // for a few seconds, naming the role and how many of the team's
+        // pieces are in. Nothing for the student's own share: they know, and
+        // it came back from the team's record on entry as a pop-up thanking
+        // them (user test of 3 Dec 2026, R17). Nothing either for the shares
+        // already in the team's record when the view opens (armTeamShareSync
+        // marks them as replayed): the station page showed them, and on
+        // entry the chip announced them as news (owner's test of 7 Dec 2026,
+        // "The Critic shared their piece (3 of 4)").
         // Returns true: the share is handled, no panel opens.
         var shareChipTimer = null;
+        var shareReplaying = false;
         var SHARE_CHIP_MS = 5000;
         function showShareChip(detail, held) {
             var role = detail && detail.role;
             if (!role) return false;
             if ((held || []).indexOf(role) !== -1) return true;
-            var panel = document.getElementById('inspection-findings');
-            if (!panel) return false;
+            if (shareReplaying) return true;
+            var host = document.getElementById('ar-head-mid');
+            if (!host) return false;
             var chip = document.getElementById('sv-share-chip');
             if (!chip) {
                 chip = document.createElement('div');
@@ -3675,7 +3860,7 @@
                 chip.className = 'sv-share-chip';
                 chip.setAttribute('role', 'status');
                 chip.setAttribute('aria-live', 'polite');
-                panel.appendChild(chip);
+                host.appendChild(chip);
             }
             var done = 0, total = 0;
             try {
@@ -3697,10 +3882,12 @@
             span.textContent = text;
             chip.appendChild(span);
             chip.classList.add('show');
+            host.classList.add('is-sharing');
             if (shareChipTimer) clearTimeout(shareChipTimer);
             shareChipTimer = setTimeout(function () {
                 shareChipTimer = null;
                 chip.classList.remove('show');
+                host.classList.remove('is-sharing');
             }, SHARE_CHIP_MS);
             return true;
         }
@@ -3743,13 +3930,26 @@
             // (nameEl), the form its Greek story uses.
             var name = (currentLang === 'el' && char.nameEl) ? char.nameEl : (char.name || 'Character');
             var role = localized(char.role);
-            var pieces = [t('greetingPrefix') + name + (role ? ' — ' + role : '') + '.'];
-            var desc = localized(char.description);
-            var keyInfo = localized(char.keyInfo);
-            var personality = localized(char.personality);
-            if (desc) pieces.push(desc);
-            if (keyInfo) pieces.push(keyInfo);
-            if (personality && pieces.length < 3) pieces.push('(' + personality + ')');
+            // One line in the character's own words (owner's test of 7 Dec
+            // 2026: a greeting, a bio and the facts ran to 60 words and
+            // more). The header already names them. A character without a
+            // line (a teacher-made scenario) says what they know.
+            var said = localized(char.line) || localized(char.keyInfo) || localized(char.description);
+            var pieces = [said];
+            try {
+                var LAx = window.LA;
+                if (LAx && typeof LAx.logEvent === 'function') {
+                    var here = locations[currentLocation];
+                    LAx.logEvent('character_line_opened', {
+                        scenario_id: (currentScenario && currentScenario.id) || null,
+                        location_id: (here && here.id) || null,
+                        location_index: currentLocation,
+                        character_id: char.id || null,
+                        character_type: char.type || null,
+                        authored_line: !!char.line
+                    });
+                }
+            } catch (e) { /* telemetry never blocks the line */ }
             try {
                 var avatarGlyph = (typeof ds.resolveAvatarGlyph === 'function')
                     ? ds.resolveAvatarGlyph(char.avatar) : '\u{1F9D1}';
@@ -3834,14 +4034,19 @@
                 .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
-        // Vocab — it just wasn't named.
         function populateAgentsPanel() {
             var panel = document.getElementById('agents-panel');
             if (!panel) return;
             var list = document.getElementById('agents-list');
             if (list) {
                 list.innerHTML = '';
-                var characters = currentScenario ? (currentScenario.characters || []) : [];
+                // Only the characters this station uses (a character's
+                // `stations`, when the scenario gives one; every station
+                // otherwise), owner's test of 7 Dec 2026.
+                var here = locations[currentLocation];
+                var characters = (currentScenario ? (currentScenario.characters || []) : []).filter(function (c) {
+                    return !(c && Array.isArray(c.stations) && c.stations.length && here && here.id && c.stations.indexOf(here.id) === -1);
+                });
 
                 if (characters.length === 0) {
                     list.innerHTML = '<p style="color: #3E4A57; padding: 10px; text-align: center;">' + t('noCharacters') + '</p>';
@@ -3852,7 +4057,6 @@
                         var color = typeColors[char.type] || '#121A24';
                         var name = (currentLang === 'el' && char.nameEl) ? char.nameEl : (char.name || t('unknown'));
                         var role = typeof char.role === 'string' ? char.role : (char.role && (char.role[currentLang] || char.role.en) || '');
-                        var desc = typeof char.description === 'string' ? char.description : (char.description && (char.description[currentLang] || char.description.en) || '');
                         // Resolve through the dialogue system's avatar map so the
                         // card never shows a raw internal ID like "manager_male".
                         var dlg = window.dialogueSystem;
@@ -3869,22 +4073,21 @@
                         var card = document.createElement('div');
                         card.style.cssText = 'background: #EDF1F5; border-radius: 6px; padding: 12px; margin-bottom: 8px; border-left: 4px solid ' + color + '; cursor: pointer; transition: transform 0.15s;';
                         card.innerHTML =
-                            '<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">' +
+                            '<div style="display: flex; align-items: center; gap: 10px;">' +
                                 '<span style="font-size: 1.6em; flex-shrink: 0;">' + escC(avatar) + '</span>' +
                                 '<div style="flex: 1; min-width: 0; overflow-wrap: anywhere;">' +
                                     '<div style="font-weight: 600; font-size: 0.95em; color: #121A24;">' + escC(name) + '</div>' +
                                     '<div style="font-size: 0.8em; color: #3E4A57;">' + escC(role) + '</div>' +
                                 '</div>' +
                                 '<span style="font-size: max(0.75rem, 0.65em); background: ' + color + '; color: white; padding: 2px 8px; border-radius: 6px; font-weight: 600; text-transform: uppercase;">' + escC(typeLabel) + '</span>' +
-                            '</div>' +
-                            '<p style="font-size: 0.82em; color: #3E4A57; margin: 0; line-height: 1.4;">' + escC(desc.substring(0, 120)) + (desc.length > 120 ? '...' : '') + '</p>' +
-                            '<div style="margin-top: 8px; text-align: right;">' +
-                                '<span style="font-size: 0.75em; color: ' + color + '; font-weight: 600;">' + t('tapToTalk') + '</span>' +
+                                // Name, job and type only: what a character
+                                // says is one line, a tap away (no bio to
+                                // read first; owner's test of 7 Dec 2026).
+                                '<span class="micon micon-message-circle" aria-hidden="true" style="flex-shrink: 0; font-size: 1.2em; color: ' + color + ';"></span>' +
                             '</div>';
                         // The keyboard-affordance idiom, applied to the cards it skipped.
-                        // "a plain div with onclick is invisible to the
-                        // keyboard" (the vocabulary chips below say so in as
-                        // many words): the cards carry a "Tap to talk" caption and
+                        // A plain div with onclick is invisible to the
+                        // keyboard: the cards carry a "Tap to talk" caption and
                         // nothing else, so a keyboard or screen-reader student
                         // could not talk to any character in the scene.
                         var openCharacter = function() {
@@ -3897,14 +4100,19 @@
                             // character + location (e.g. Maria); otherwise greet
                             // from the scenario character's own data so clicking
                             // Nikos/Elena/etc. shows THEIR text, not Maria's.
-                            var matchedKey = matchHardcodedNPC(char.id);
-                            var hasLocDlg = matchedKey && ds.npcs[matchedKey].dialogues
-                                && ds.npcs[matchedKey].dialogues[loc && loc.id]
-                                && ds.npcs[matchedKey].dialogues[loc.id].greeting;
-                            if (hasLocDlg) {
-                                ds.setNPC(matchedKey);
-                                ds.showGreeting(loc.id);
-                                return;
+                            // A character with a line of their own says it
+                            // (owner's test of 7 Dec 2026); the authored
+                            // dialogue trees stay for characters without one.
+                            if (!char.line) {
+                                var matchedKey = matchHardcodedNPC(char.id);
+                                var hasLocDlg = matchedKey && ds.npcs[matchedKey].dialogues
+                                    && ds.npcs[matchedKey].dialogues[loc && loc.id]
+                                    && ds.npcs[matchedKey].dialogues[loc.id].greeting;
+                                if (hasLocDlg) {
+                                    ds.setNPC(matchedKey);
+                                    ds.showGreeting(loc.id);
+                                    return;
+                                }
                             }
                             presentScenarioCharacterGreeting(char);
                         };
@@ -3923,147 +4131,59 @@
             }
         }
 
-        // ── Vocabulary panel ──
-        window.toggleVocabPanel = function() {
-            var panel = document.getElementById('vocab-panel');
-
-            var isOpen = !!panel.style.display && panel.style.display !== 'none';
-
-            // Only one action-bar panel open at a time.
-            closeAllPanels();
-
-            if (!isOpen) {
-                panel.style.display = 'block';
-                panel.classList.add('active');
-                populateVocabPanel();
-            }
-        };
-
-        function populateVocabPanel() {
-            var termsList = document.getElementById('vocab-terms-list');
-            if (!termsList) return;
-
-            // Show the location's vocabulary dictionary — term + definition,
-            // localised — rather than the bare hotspot link labels (which carried
-            // no definitions and never localised). The dictionary lives at
-            // content.vocabulary[] for most scenarios and at location.vocabulary[]
-            // for the Template 5-6 HVAC scenarios (which store the Greek in a
-            // separate greekTranslation key).
-            var loc = locations[currentLocation];
-            var scenarioLoc = currentScenario && currentScenario.locations[currentLocation];
-            var vocab = (scenarioLoc && scenarioLoc.content && scenarioLoc.content.vocabulary)
-                || (scenarioLoc && scenarioLoc.vocabulary)
-                || (loc && loc.content && loc.content.vocabulary) || [];
-
-            function defOf(entry) {
-                var d = entry.definition;
-                if (d && typeof d === 'object') return d[currentLang] || d.en || '';
-                if (currentLang === 'el' && entry.greekTranslation) return entry.greekTranslation;
-                return d || '';
-            }
-
-            termsList.innerHTML = '';
-            if (!vocab.length) {
-                var empty = document.createElement('div');
-                empty.style.cssText = 'color: #3E4A57; padding: 10px; text-align: center;';
-                empty.textContent = (currentLang === 'el')
-                    ? 'Δεν υπάρχει λεξιλόγιο για αυτή τη θέση.'
-                    : 'No vocabulary for the current location.';
-                termsList.appendChild(empty);
-                return;
-            }
-
-            vocab.forEach(function(entry) {
-                var term = entry.term || '';
-                var def = defOf(entry);
-                var chip = document.createElement('div');
-                chip.style.cssText = 'background: white; border-left: 3px solid #11657D; padding: 10px 12px; margin-bottom: 10px; border-radius: 0 8px 8px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1);' + (def ? ' cursor: pointer;' : '');
-                var t = document.createElement('div');
-                t.style.cssText = 'font-weight: 600; color: #121A24;';
-                t.textContent = term;
-                chip.appendChild(t);
-                if (def) {
-                    var d = document.createElement('div');
-                    d.style.cssText = 'font-size: 0.85em; color: #3E4A57; margin-top: 4px; line-height: 1.45;';
-                    d.textContent = def;
-                    chip.appendChild(d);
-                    if (window.VocabPopup) {
-                        // A plain div with onclick is invisible to the
-                        // keyboard, so the Speak / mark-known popup was
-                        // mouse-only. Same idiom as the inline .vocab-word:
-                        // tabbable, announced as a button, Enter/Space opens.
-                        var open = function() { window.VocabPopup.show(term, def); };
-                        chip.setAttribute('role', 'button');
-                        chip.setAttribute('tabindex', '0');
-                        chip.onclick = open;
-                        chip.onkeydown = function(ev) {
-                            if (ev.key !== 'Enter' && ev.key !== ' ') return;
-                            ev.preventDefault();
-                            open();
-                        };
-                    }
-                }
-                termsList.appendChild(chip);
-            });
+        // ── Decision Point ──
+        /**
+         * A decision opened and left: ← Back, Escape, or another panel took
+         * the page while the team's answer, or its feedback, was still to
+         * come. The Decide button is the one way back to it (it had a
+         * pulsing "Decision Pending" button of its own, a second way to
+         * the same thing).
+         */
+        function decisionLeftOpen() {
+            var ds = window.decisionSystem;
+            var page = document.getElementById('decision-container');
+            return !!(ds && ds.currentDecision && !(page && page.classList.contains('active')));
         }
 
-        // ── Decision Point ──
         window.triggerDecisionPoint = function() {
-            if (window.decisionSystem) {
-                if (window.decisionSystem.areAllDecisionsComplete && window.decisionSystem.areAllDecisionsComplete()) {
-                    updateDecideButtonState();
-                    return;
-                }
-                var next = window.decisionSystem.getNextUnansweredDecision
-                    ? window.decisionSystem.getNextUnansweredDecision() : null;
-                if (next) {
-                    // Only one action-bar panel open at a time.
-                    closeAllPanels('decision-container');
-                    window.decisionSystem.triggerDecision(next.id);
-                }
+            var ds = window.decisionSystem;
+            if (!ds) return;
+            // Only one page at a time: whatever else is open closes. The
+            // exception is the decision itself, whose .active the engine is
+            // about to set.
+            if (decisionLeftOpen()) {
+                // Back to the one that was left, through the engine: reopen()
+                // re-arms the discuss window that hide() stopped (a bare
+                // classList.add left every option disabled), and it shows a
+                // team answer that came in meanwhile, with its Continue.
+                // Asking for the next unanswered decision skipped that answer,
+                // or found none and greyed the button out.
+                closeAllPanels('decision-container');
+                if (typeof ds.reopen === 'function') ds.reopen();
+                else document.getElementById('decision-container').classList.add('active');
+                updateDecideButtonState();
+                return;
+            }
+            if (ds.areAllDecisionsComplete && ds.areAllDecisionsComplete()) {
+                updateDecideButtonState();
+                return;
+            }
+            var next = ds.getNextUnansweredDecision ? ds.getNextUnansweredDecision() : null;
+            if (next) {
+                closeAllPanels('decision-container');
+                ds.triggerDecision(next.id);
             }
         };
 
         window.continueAfterDecision = function() {
             if (window.decisionSystem) window.decisionSystem.continue();
-            var reminder = document.getElementById('decision-reminder');
-            if (reminder) reminder.remove();
+            updateDecideButtonState();
         };
 
+        /** Back to the scene: the decision stays open, and the Decide button marks it. */
         window.minimizeDecision = function() {
             document.getElementById('decision-container').classList.remove('active');
-            if (!document.getElementById('decision-reminder')) {
-                var reminder = document.createElement('button');
-                reminder.id = 'decision-reminder';
-                reminder.textContent = t('decisionPending');
-                reminder.style.cssText = 'position: fixed; bottom: 80px; right: 20px; padding: 10px 15px; background: #D9A04E; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; z-index: 200; box-shadow: 0 4px 15px rgba(237,137,54,0.4); animation: hotspot-pulse 2s infinite;';
-                reminder.onclick = function() {
-                    // The handler was a bare classList.add, so reopening a
-                    // minimized decision stacked it on top of whatever panel
-                    // the student had opened in the meantime (Characters,
-                    // Vocab, Info). Every other way of opening a decision
-                    // already closes the rest first — see triggerDecision's
-                    // caller a few lines above, which passes the same argument.
-                    // The exception is the decision itself: closeAllPanels
-                    // would otherwise strip the .active it is about to set.
-                    closeAllPanels('decision-container');
-                    // Through the engine, not the DOM. A bare
-                    // classList.add reopened the panel with its discuss clock
-                    // dead: closeAllPanels() on the way INTO Vocab/Info/
-                    // Characters had already called hide() → stopTimer(), and
-                    // the re-arm that fixes that lives in decisionSystem. With
-                    // no clock there is no onTimerEnd, so _liftDiscussHold is
-                    // never reached and every option stays disabled — the team
-                    // could not answer the decision from the reminder button at all.
-                    if (window.decisionSystem && typeof window.decisionSystem.reopen === 'function') {
-                        window.decisionSystem.reopen();
-                    } else {
-                        document.getElementById('decision-container').classList.add('active');
-                    }
-                    reminder.remove();
-                };
-                document.body.appendChild(reminder);
-            }
+            updateDecideButtonState();
         };
 
         function updateDecideButtonState() {
@@ -4073,7 +4193,10 @@
             var labelEl = document.getElementById('lbl-decide');
             if (!labelEl) return;
             var btn = labelEl.closest('.control-btn');
-            var allDone = window.decisionSystem && typeof window.decisionSystem.areAllDecisionsComplete === 'function' && window.decisionSystem.areAllDecisionsComplete();
+            var left = decisionLeftOpen();
+            // A decision left with its feedback still to read is not done,
+            // even if its answer was the last one.
+            var allDone = !left && window.decisionSystem && typeof window.decisionSystem.areAllDecisionsComplete === 'function' && window.decisionSystem.areAllDecisionsComplete();
             if (allDone) {
                 if (btn) { btn.style.opacity = '0.4'; btn.style.pointerEvents = 'none'; }
                 labelEl.textContent = t('done');
@@ -4081,8 +4204,46 @@
                 if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = ''; }
                 labelEl.textContent = t('decide');
             }
+            if (btn) btn.classList.toggle('is-pending', left);
+            var state = document.getElementById('decide-state');
+            if (state) state.textContent = left ? t('decisionPending') : '';
         }
         window.addEventListener('decision-complete', updateDecideButtonState);
+
+        /**
+         * The Decide page starts where the header ends (.decision-container's
+         * top). The header is one line or two (the station's name), lower on
+         * a phone with a notch and under the open demo's DEMO bar, so its
+         * edge is measured: when the page opens, and when the header or the
+         * window changes size. Each time the page opens or closes, the
+         * Decide button's mark follows too (closeAllPanels closes the page
+         * without passing through minimizeDecision).
+         */
+        function placeDecidePage() {
+            var head = document.querySelector('.ar-header');
+            if (!head) return;
+            // Unrounded: a header 84.3 px tall would otherwise leave a hairline
+            // of the scene between it and the page.
+            var edge = Math.max(0, head.getBoundingClientRect().bottom || 0);
+            document.documentElement.style.setProperty('--sv-head-bottom', edge + 'px');
+        }
+        window.placeDecidePage = placeDecidePage;
+        (function () {
+            placeDecidePage();
+            window.addEventListener('resize', placeDecidePage);
+            window.addEventListener('orientationchange', placeDecidePage);
+            try {
+                var head = document.querySelector('.ar-header');
+                if (head && typeof ResizeObserver === 'function') new ResizeObserver(placeDecidePage).observe(head);
+                var page = document.getElementById('decision-container');
+                if (page && typeof MutationObserver === 'function') {
+                    new MutationObserver(function () {
+                        if (page.classList.contains('active')) placeDecidePage();
+                        updateDecideButtonState();
+                    }).observe(page, { attributes: true, attributeFilter: ['class'] });
+                }
+            } catch (e) { /* the first measure stays */ }
+        })();
 
         // ── Language toggle ──
         // The scenario data has English ('en') and Greek ('el') strings
@@ -4105,7 +4266,6 @@
                 return n && n.classList.contains('active') && n.style.display !== 'none';
             };
             if (open('ar-info-panel')) populateInfoPanel();
-            if (open('vocab-panel')) populateVocabPanel();
             if (open('agents-panel')) populateAgentsPanel();
         }
 
@@ -4138,6 +4298,7 @@
             applyChromeLang();
             if (window.AROverlay) window.AROverlay.setLang(currentLang);
             if (window.CameraAR) window.CameraAR.setLang(currentLang);
+            updateCameraButton();
             // Re-localise the decision/dialogue subsystems on a mid-scene toggle.
             // decisionSystem.setLanguage also repaints an OPEN decision (question,
             // options, recorder-gate note) in place; dialogue follows on its next
@@ -4262,18 +4423,35 @@
                     !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
                 // Same id as app.js _teamShareDocRef: `__` between the parts.
                 var shareDocId = shareTeamId + '__' + currentScenario.id + '__loc' + currentLocation;
+                // What the record holds when the view opens was shared
+                // before the student came in: it is applied as a replay,
+                // with no chip (showShareChip). That is the first snapshot,
+                // and, where the device's cache answered first, everything
+                // up to the server's first answer; hence the metadata
+                // changes, or a cached record the server confirms unchanged
+                // would leave the next real share counted as a replay. A
+                // share in a later snapshot arrived while the student was
+                // here, and shows the chip.
+                var settled = false;
                 teamShareUnsub = firebase.firestore().collection('teamShares').doc(shareDocId)
-                    .onSnapshot(function (snap) {
+                    .onSnapshot({ includeMetadataChanges: true }, function (snap) {
+                        var replay = !settled;
+                        if (!(snap && snap.metadata && snap.metadata.fromCache)) settled = true;
                         if (!snap || !snap.exists) return;
                         var shares = (snap.data() || {}).shares || {};
-                        Object.keys(shares).forEach(function (role) {
-                            var info = shares[role] || {};
-                            try {
-                                window.RashomonNarrative.applyRemoteShare(
-                                    role, info.method || 'described_it',
-                                    info.at ? Date.parse(info.at) : Date.now());
-                            } catch (e) { /* idempotent — next snapshot retries */ }
-                        });
+                        shareReplaying = replay;
+                        try {
+                            Object.keys(shares).forEach(function (role) {
+                                var info = shares[role] || {};
+                                try {
+                                    window.RashomonNarrative.applyRemoteShare(
+                                        role, info.method || 'described_it',
+                                        info.at ? Date.parse(info.at) : Date.now());
+                                } catch (e) { /* idempotent — next snapshot retries */ }
+                            });
+                        } finally {
+                            shareReplaying = false;
+                        }
                     }, function (e) { console.warn('[SceneViewer] teamShares listener:', e); });
             } catch (e) { /* sharing sync is best-effort on the scene viewer */ }
         }
@@ -4339,6 +4517,7 @@
                 }
                 if (typeof window.decisionSystem.setTeamContext === 'function') {
                     window.decisionSystem.setTeamContext({ teamId: gateTeamId, scenarioId: currentScenario.id });
+                    enterSeat();
                     // Ask the shared resolver rather than handing it
                     // the scene viewer's own reading. gateTeamSize came from the same
                     // `marsvet-team` blob js/team-size.js reads, only earlier
@@ -4429,7 +4608,16 @@
                 if (window.CollabScene && typeof window.CollabScene.attach === 'function') {
                     collabScene = window.CollabScene.attach({
                         wrapperEl: wrapperEl,
-                        noticeHost: document.getElementById('scene-container') || wrapperEl,
+                        // Its nudge goes under the guide's slot in the
+                        // findings panel, in the page's flow, never over the
+                        // scene, and waits while a panel or a menu has the
+                        // space (owner's test of 8 Dec 2026).
+                        noticeHost: document.getElementById('inspection-findings') || document.getElementById('scene-container') || wrapperEl,
+                        noticeAfter: document.getElementById('cam-guide-dock'),
+                        quiet: function () {
+                            var band = document.getElementById('inspection-findings');
+                            return !!(band && (band.classList.contains('has-layer') || band.classList.contains('has-menu')));
+                        },
                         lang: currentLang,
                         context: function () {
                             return { scenarioId: currentScenario && currentScenario.id, locationIndex: currentLocation };
@@ -4784,9 +4972,10 @@
     })();
 
     /* ====================================================================
-       Dialog semantics for the five AR overlays.
+       Dialog semantics for the four AR overlays (five until the Vocabulary
+       panel went on 8 Dec 2026).
 
-       Decide, Talk, Info, Vocabulary and Characters all open as centred
+       Decide, Talk, Info and Characters all open as centred
        fixed overlays over the camera view, and none of them behaved like a
        dialog: a grep of scene-viewer.html for `role="dialog"`, `aria-modal`,
        `.focus()`, `keydown` and `Escape` returned ZERO matches.
@@ -4800,9 +4989,9 @@
        scene.
 
        Why an observer rather than editing the five open paths: they do not
-       share one. Info/Vocab/Characters toggle from scene-viewer.html, Talk goes
+       share one. Info/Characters toggle from scene-viewer.html, Talk goes
        through dialogueSystem.hide(), and the decision modal is opened by
-       decision-system.js adding `.active`. All five DO agree on how "open"
+       decision-system.js adding `.active`. All four DO agree on how "open"
        looks, so watching that is the one hook that covers the decision
        modal without reaching into another module.
 
@@ -4817,15 +5006,24 @@
         // the visible control does — including the "one panel at a time"
         // bookkeeping in closeAllPanels().
         var REGISTRY = [
-            { id: 'decision-container', labelledBy: 'decision-title',
+            // page: Decide is a page under the header (owner's test of 7 Dec
+            // 2026, second round), not a card over the scene. It is a
+            // labelled region like the in-page panels, Tab is not held in
+            // it, and the header's ← Back stays in reach; what it covers (the
+            // scene, the findings panel, the bar) is made inert while it is
+            // open, so focus and taps cannot land on what cannot be seen.
+            // The findings panel does not step aside for it (syncLayer).
+            { id: 'decision-container', labelledBy: 'decision-title', inPage: true, page: true,
               close: function () { if (window.minimizeDecision) window.minimizeDecision(); } },
-            { id: 'dialogue-container', labelledBy: 'npc-name',
+            // inPage: opens in the findings panel's place (7 Dec 2026), so it
+            // is a labelled region of the page, not a modal dialog: Escape
+            // still closes it and focus still goes in and comes back, but Tab
+            // is not held inside, and the rest of the page is not hidden.
+            { id: 'dialogue-container', labelledBy: 'npc-name', inPage: true,
               close: function () { if (window.closeDialogue) window.closeDialogue(); } },
-            { id: 'ar-info-panel', labelledBy: 'info-panel-title',
+            { id: 'ar-info-panel', labelledBy: 'info-panel-title', inPage: true,
               close: function () { if (window.toggleInfoPanel) window.toggleInfoPanel(); } },
-            { id: 'vocab-panel', labelledBy: 'vocab-panel-title',
-              close: function () { if (window.toggleVocabPanel) window.toggleVocabPanel(); } },
-            { id: 'agents-panel', labelledBy: 'agents-panel-title',
+            { id: 'agents-panel', labelledBy: 'agents-panel-title', inPage: true,
               close: function () { if (window.toggleAgentsPanel) window.toggleAgentsPanel(); } }
         ];
 
@@ -4843,8 +5041,8 @@
         function el(id) { return document.getElementById(id); }
 
         /**
-         * All five agree on the signal: `.active` plus not display:none. Vocab and
-         * Characters also toggle inline display, which is why both halves
+         * All four agree on the signal: `.active` plus not display:none.
+         * Characters also toggles inline display, which is why both halves
          * are needed.
          */
         function isOpen(node) {
@@ -4859,8 +5057,19 @@
             );
         }
 
-        /** Move focus into a dialog that has just opened. */
-        function focusInto(node) {
+        /**
+         * Move focus into a dialog that has just opened. A page (Decide) takes
+         * focus itself, so its name is read and Tab goes on to the guide's
+         * tip, the question and the options in order; its first control is
+         * the guide's tip, which the guide can replace a moment later, and
+         * focus on a replaced node falls back to the body.
+         */
+        function focusInto(node, entry) {
+            if (entry && entry.page) {
+                node.setAttribute('tabindex', '-1');
+                node.focus();
+                return;
+            }
             var list = focusablesIn(node);
             if (list.length) { list[0].focus(); return; }
             // Nothing focusable yet (options render asynchronously). Focus the
@@ -4871,10 +5080,64 @@
         }
 
         function markUp(entry, node) {
-            if (node.getAttribute('role') !== 'dialog') node.setAttribute('role', 'dialog');
-            node.setAttribute('aria-modal', 'true');
+            var role = entry.inPage ? 'region' : 'dialog';
+            if (node.getAttribute('role') !== role) node.setAttribute('role', role);
+            if (entry.inPage) node.removeAttribute('aria-modal');
+            else node.setAttribute('aria-modal', 'true');
             if (entry.labelledBy && el(entry.labelledBy)) {
                 node.setAttribute('aria-labelledby', entry.labelledBy);
+            }
+        }
+
+        /** The findings panel steps aside while an in-page panel is open. */
+        function syncLayer() {
+            var host = el('inspection-findings');
+            if (!host) return;
+            var any = REGISTRY.some(function (entry) {
+                return entry.inPage && !entry.page && isOpen(el(entry.id));
+            });
+            host.classList.toggle('has-layer', any);
+        }
+
+        // What a page made inert when it opened, so that closing it gives
+        // back exactly that and leaves alone anything inert for its own reasons.
+        var covered = [];
+
+        /** Fixed above the page (a notice, a banner): it is not covered. */
+        function floatsAbove(child, page) {
+            try {
+                var cs = window.getComputedStyle(child);
+                if (cs.position !== 'fixed') return false;
+                var z = parseInt(cs.zIndex, 10);
+                var mine = parseInt(window.getComputedStyle(page).zIndex, 10) || 0;
+                return isFinite(z) && z > mine;
+            } catch (e) { return false; }
+        }
+
+        /**
+         * A page (Decide) covers everything under the header: the body's
+         * other children take no focus and no taps while it is open. The
+         * header, the open demo's DEMO bar and the page itself stay, and so
+         * do a live region (the offline line, which must still be read out)
+         * and anything fixed above the page.
+         */
+        function syncCover() {
+            var page = null;
+            REGISTRY.forEach(function (entry) {
+                if (entry.page && isOpen(el(entry.id))) page = el(entry.id);
+            });
+            if (page && !covered.length) {
+                Array.prototype.forEach.call(document.body.children, function (child) {
+                    if (child === page || child.contains(page)) return;
+                    if (child.matches && child.matches('.ar-header, #marsvet-demo-ribbon, script, style, ' +
+                        '[role="status"], [role="alert"], [aria-live]')) return;
+                    if (child.hasAttribute('inert') || floatsAbove(child, page)) return;
+                    child.setAttribute('inert', '');
+                    covered.push(child);
+                });
+            } else if (!page && covered.length) {
+                covered.forEach(function (child) { child.removeAttribute('inert'); });
+                covered = [];
             }
         }
 
@@ -4901,10 +5164,13 @@
                     }
                     stack.push(entry.id);
                     markUp(entry, node);
-                    focusInto(node);
+                    focusInto(node, entry);
                 } else if (!open && at !== -1) {
                     stack.splice(at, 1);
-                    node.removeAttribute('aria-modal');
+                    if (!entry.inPage) node.removeAttribute('aria-modal');
+                    // What a page covered takes focus again first: the
+                    // Decide button it returns to is in the covered bar.
+                    syncCover();
                     if (!stack.length && restoreTo && restoreTo.focus) {
                         // Only if focus is still stranded in the thing that
                         // just closed — never yank it from wherever the
@@ -4918,6 +5184,8 @@
                     }
                 }
             });
+            syncLayer();
+            syncCover();
         }
 
         function topNode() {
@@ -4972,7 +5240,11 @@
 
             if (key !== 'Tab') return;
             // Keep Tab inside the dialog. Without the trap, Tab walks straight
-            // out into the bottom control bar the modal is covering.
+            // out into the bottom control bar the modal is covering. An
+            // in-page panel covers nothing, so Tab moves on as on any page.
+            var topId = stack[stack.length - 1];
+            var topEntry = REGISTRY.filter(function (r) { return r.id === topId; })[0];
+            if (topEntry && topEntry.inPage) return;
             var node = topNode();
             if (!node) return;
             var list = focusablesIn(node);

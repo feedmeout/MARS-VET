@@ -10,6 +10,9 @@
  *   1. Order. The card (scene-viewer.html renderJudgment / renderBuild) lists
  *      the calls and the words in authored order; nothing shuffles them. The
  *      module keeps that order, and so the slip prints the card's order.
+ *      (Since 3 Dec 2026 the card shows them in js/option-order.js's fixed
+ *      order for the clue, and the module follows it: the case was rewritten
+ *      when main came into the slips, 8 Dec 2026.)
  *   2. The extra `note:` matches in two tourism configs (tourism-03 loc2,
  *      tourism-05 loc2) are hotspot ids ending in "_note", not second clozes:
  *      every clue has one Finding Builder.
@@ -25,8 +28,9 @@
  *   - the card's option order: when js/option-order.js is on the page
  *     (window.MarsOptionOrder, from the camera session's scene work), the
  *     module orders the calls and the words through it with the card's keys;
- *     without it, the authored order (tested with a stub: the module itself
- *     is not in this branch);
+ *     without it, the authored order (tested with a stub; the real module,
+ *     in the branch since main came in, is checked against the card in
+ *     verify 1);
  *   - the report's language (owner decision of 3 Dec 2026, 10:30): in Greek
  *     the words, the sentence around the gap, the right word, the finished
  *     sentence and the term stay English; the question, the calls, the
@@ -124,30 +128,49 @@ test('verify 2: one Finding Builder per clue; the extra "note:" matches are hots
     }
 });
 
-test('verify 1: the card shows the calls and the words in authored order, and so does the module', () => {
-    // The scene viewer's Findings block renders both lists straight off the config.
+test('verify 1: the card shows the calls and the words in its fixed order for the clue, and so does the module', () => {
+    // Rewritten 8 Dec 2026, when main came into the slips: the card no longer
+    // lists the options as authored. Since the user test of 3 Dec 2026 it
+    // shows them in js/option-order.js's fixed order for the clue (the right
+    // option stood first at nearly every clue), and the module, which the kit
+    // loads with option-order.js, prints that same order on the check page.
     const at = VIEWER.indexOf('var Findings = (function () {');
     const end = VIEWER.indexOf('return { boot: boot, setScene: setScene', at);
     assert.ok(at > 0 && end > at, 'the Findings block is found');
     const findings = VIEWER.slice(at, end);
-    assert.match(findings, /j\.opts\.forEach\(function \(o, i\)/, 'the calls, in config order');
-    assert.match(findings, /\(note\.options \|\| \[\]\)\.forEach\(function \(o, i\)/, 'the words, in config order');
-    assert.doesNotMatch(findings, /Math\.random|shuffle/i, 'nothing shuffles them');
+    assert.match(findings, /optionOrder\(j\.opts\.length, 'call'\)\.forEach\(function \(i\)/, 'the calls, in the card\'s order');
+    assert.match(findings, /optionOrder\(\(note\.options \|\| \[\]\)\.length, 'cloze'\)\.forEach\(function \(i\)/, 'the words, in the card\'s order');
+    assert.match(findings, /return O\.permutation\(count, O\.key\(\(sc && sc\.scenarioId\) \|\| sid, locId, active, part\)\);/,
+        'keyed by the config\'s scenario, its location, the clue and the part');
+    assert.doesNotMatch(findings, /Math\.random/, 'nothing else reorders them');
     assert.doesNotMatch(findings, /(opts|options)\s*\.\s*(sort|reverse)\(/, 'nothing sorts them (the one sort orders the clues, by ring)');
     const overlay = read('ar-app/js/ar-overlay.js');
     assert.match(overlay, /judge: v\.judge \|\| null/, 'the overlay passes the judgement on as authored');
     assert.match(overlay, /note: v\.note \|\| null/, 'and the note');
 
-    for (const st of STATIONS) {
-        for (const h of st.hotspots) {
-            const v = SCENES[st.scenario.id][st.loc.id].visuals[h.id];
-            for (const lang of ['en', 'el']) {
-                const fc = CJ.forClue(st.scenario.id, st.loc.id, h.id, lang, SCENES);
-                assert.deepEqual(fc.options.map((o) => o.label), v.judge.opts.map((o) => pick(o.label, lang)), `${h.id} ${lang}: calls`);
-                // The words in the report's language, English, in every language (see below).
-                assert.deepEqual(fc.cloze.words.map((w) => w.word), v.note.options.map((o) => pick(o.word, 'en')), `${h.id} ${lang}: words`);
+    // At every clue of the catalogue, the module with option-order.js gives
+    // the order the card shows.
+    const OO = createRequire(import.meta.url)(resolve(REPO, 'ar-app/js/option-order.js'));
+    globalThis.MarsOptionOrder = OO;
+    try {
+        let clues = 0;
+        for (const st of STATIONS) {
+            const entry = SCENES[st.scenario.id][st.loc.id];
+            for (const h of st.hotspots) {
+                const v = entry.visuals[h.id];
+                const card = (list, part) => OO.permutation(list.length, OO.key(entry.scenarioId, entry.locationId, h.id, part)).map((i) => list[i]);
+                for (const lang of ['en', 'el']) {
+                    const fc = CJ.forClue(st.scenario.id, st.loc.id, h.id, lang, SCENES);
+                    assert.deepEqual(fc.options.map((o) => o.label), card(v.judge.opts, 'call').map((o) => pick(o.label, lang)), `${h.id} ${lang}: calls`);
+                    // The words in the report's language, English, in every language (see below).
+                    assert.deepEqual(fc.cloze.words.map((w) => w.word), card(v.note.options, 'cloze').map((o) => pick(o.word, 'en')), `${h.id} ${lang}: words`);
+                }
+                clues++;
             }
         }
+        assert.ok(clues >= 100, 'the walk checked ' + clues + ' clues');
+    } finally {
+        delete globalThis.MarsOptionOrder;
     }
 });
 

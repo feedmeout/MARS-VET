@@ -108,9 +108,14 @@ test('case 5: only role-visible dots are reachable, and keys reuse the click bin
         'dispatch a click so ARHotspots and wireBareHotspots stay the only tap authority');
 });
 
-test('case 6: the precedent these follow is still in the page', () => {
-    assert.match(SRC, /a plain div with onclick is invisible to the\s*\/\/\s*keyboard/,
-        'the rule this fix applies must still be stated where the precedent stated it');
-    assert.match(SRC, /chip\.setAttribute\('role', 'button'\)/,
-        'and the vocabulary chips must still demonstrate it');
+// The precedent, the AR view's vocabulary chips, went with its Vocabulary
+// panel on 8 Dec 2026 (owner's request: the station page's Words list and the
+// writing page's word bank carry the same words). The rule is now stated at
+// the character cards, which follow it.
+test('case 6: the rule these follow is still stated in the page, and the cards follow it', () => {
+    assert.match(SRC, /[Aa] plain div with onclick is invisible to the\s*\/\/\s*keyboard/,
+        'the rule this fix applies must still be stated in the page');
+    assert.match(SRC, /card\.setAttribute\('role', 'button'\)/,
+        'and the character cards must still demonstrate it');
+    assert.doesNotMatch(SRC, /chip\.setAttribute\('role', 'button'\)/, 'the vocabulary chips went with their panel');
 });

@@ -192,8 +192,12 @@ test('PARITY, symmetric: every role\'s card prints the team brief\'s strings, it
                         // The reader's own role is the marked one, as on the brief.
                         assert.deepEqual(marked(brief, /<article class="bv3-brief-piece is-mine"[^>]*>[\s\S]*?data-role="(\w+)"/g), [role]);
                         assert.deepEqual(marked(slip, /<div class="cm-sl-piece is-mine" data-role="(\w+)">/g), [role], `${where}: its own piece marked`);
+                        // Its own job marked, where it has one: since 8 Dec 2026 a station
+                        // may give a role none (tourism-01 to 06, seam GENERIC-JOBS-GONE).
                         if (paper === 'a4') {
-                            assert.equal((slip.match(/<li class="cm-sl-jobrole is-mine">/g) || []).length, 1, `${where}: its own job marked`);
+                            const hasJob = models.some((m) => m.role === role && m.job);
+                            assert.equal((slip.match(/<li class="cm-sl-jobrole is-mine">/g) || []).length, hasJob ? 1 : 0,
+                                `${where}: its own job marked` + (hasJob ? '' : ' (none: the station gives it no job)'));
                         }
                         // No role marker survives on a card every role holds.
                         assert.doesNotMatch(unescape(slip), /(NAVIGATOR|NARRATOR|RECORDER|CRITIC) ONLY:|ΜΟΝΟ (ΠΛΟΗΓΟΣ|ΑΦΗΓΗΤΗΣ|ΚΑΤΑΓΡΑΦΕΑΣ|ΚΡΙΤΙΚΟΣ):/,

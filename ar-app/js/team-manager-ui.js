@@ -285,6 +285,14 @@ const TeamManagerUI = {
             : sizeN === 3 ? this._t('hub.team.size.3', 'Team of 3')
             : this._t('hub.team.size.4', 'Team of 4');
 
+        // A roster entry whose student has joined is the member listed
+        // above it; on a phone the card lists that student once (hub.html,
+        // .tm8-chip--joined), on a wide screen both rows stay.
+        const joinedEmails = new Set(team.members
+            .map((m) => String(m.email || '').trim().toLowerCase()).filter(Boolean));
+        const rosterJoined = (em) => joinedEmails.has(String(em || '').trim().toLowerCase());
+        const rosterAllJoined = rosterCount > 0 && team.roster.every(rosterJoined);
+
         const headerClass = (isFull && !seatsShort) ? 'tm8-header--ready'
             : (isPartial || seatsShort) ? 'tm8-header--partial' : 'tm8-header--waiting';
         const statusText = (isFull && !seatsShort) ? this._t('team.stat.ready', 'Ready')
@@ -331,10 +339,10 @@ const TeamManagerUI = {
                     ` : ''}
 
                     ${(team.roster || []).length ? `
-                    <div style="margin-top: 10px; border-top: 1px solid #E8EDF2; padding-top: 8px;">
+                    <div class="tm8-roster${rosterAllJoined ? ' tm8-roster--joined' : ''}" style="margin-top: 10px; border-top: 1px solid #E8EDF2; padding-top: 8px;">
                         <div style="font-size: 0.75rem; font-weight: 600; color: #5B6470; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">${this._t('team.roster.heading', 'Roster')}</div>
                         <div style="display: flex; flex-direction: column; gap: 4px;">
-                            ${team.roster.map(em => `<span class="tm8-chip" style="background:#EEF3F8;border:1px solid #D6E0EA;border-radius:10px;padding:2px 4px 2px 8px;font-size:0.75rem;color:#1E2936;max-width:100%;"><span style="min-width:0;overflow-wrap:anywhere;">${TeamManagerUI._esc(em)}</span><button type="button" class="tm8-x" data-code="${TeamManagerUI._esc(team.code)}" data-email="${TeamManagerUI._esc(em)}" onclick="TeamManagerUI.removeRoster(this.dataset.code, this.dataset.email)" aria-label="${this._t('team.roster.removeNamed', 'Remove {email} from roster').replace('{email}', () => TeamManagerUI._esc(em))}" title="${this._t('team.roster.remove', 'Remove')}"><span aria-hidden="true">×</span></button></span>`).join('')}
+                            ${team.roster.map(em => `<span class="tm8-chip${rosterJoined(em) ? ' tm8-chip--joined' : ''}" style="background:#EEF3F8;border:1px solid #D6E0EA;border-radius:10px;padding:2px 4px 2px 8px;font-size:0.75rem;color:#1E2936;max-width:100%;"><span style="min-width:0;overflow-wrap:anywhere;">${TeamManagerUI._esc(em)}</span><button type="button" class="tm8-x" data-code="${TeamManagerUI._esc(team.code)}" data-email="${TeamManagerUI._esc(em)}" onclick="TeamManagerUI.removeRoster(this.dataset.code, this.dataset.email)" aria-label="${this._t('team.roster.removeNamed', 'Remove {email} from roster').replace('{email}', () => TeamManagerUI._esc(em))}" title="${this._t('team.roster.remove', 'Remove')}"><span aria-hidden="true">×</span></button></span>`).join('')}
                         </div>
                     </div>` : ''}
                 </div>

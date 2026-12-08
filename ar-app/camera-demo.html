@@ -109,6 +109,15 @@
             .card .side canvas { width: 180px; }
         }
         #print-area { display: none; }
+        /* Running text is justified, as the owner asked on 8 Dec 2026 ("Text
+           should be fully justified where possible"): the lead, the steps,
+           the notes and the folds' introductions. The full-screen card's
+           centred lines keep their centred look, their last line centred.
+           Greek breaks at syllables where the browser can, English never. */
+        .lead, .sub, .steps li > span, .note, .feat-roles, .device, .fold-intro, .one-how, .reset-note { text-align: justify; }
+        .card .side .how-card { text-align: justify; text-align-last: center; }
+        :is(.lead, .sub, .steps li > span, .note, .feat-roles, .device, .fold-intro, .one-how, .reset-note,
+            .card .side .how-card):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
     </style>
 </head>
 <body>

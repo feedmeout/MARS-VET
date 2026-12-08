@@ -962,9 +962,10 @@ class LearningAnalytics {
             role
         }, (page && typeof page === 'object') ? {
             // Which station page and texts were shown, when the caller says
-            // (the seams BRIEF-V3 and PRESCENE-TEXT-V2 in
-            // analytics/export-seams.js): `brief` and `text` only.
+            // (the seams BRIEF-V3, READING-LOAD and PRESCENE-TEXT-V2 in
+            // analytics/export-seams.js): `brief`, `reading` and `text` only.
             ...(page.brief ? { brief: String(page.brief) } : {}),
+            ...(page.reading ? { reading: String(page.reading) } : {}),
             ...(page.text != null ? { text: page.text } : {})
         } : {}, {
             timestamp: new Date().toISOString(),

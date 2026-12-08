@@ -38,6 +38,11 @@
  *
  * Fails against the unmodified tree: 6 of 7.
  *
+ * Since the owner's test of 7 Dec 2026 (second round) the app starts no report
+ * clock, so no practice deadline is parked for a live station to inherit, and
+ * showWritingTask drops any parked one on entry (case 4). The module's own
+ * key is pinned as it stands.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -139,12 +144,14 @@ test('the stored record carries the scenario, so a reload can tell them apart', 
     assert.equal(rec.locationIndex, 2);
 });
 
-test('showWritingTask hands the timer the scenario it is timing', () => {
-    // The key is only as good as the caller that supplies it.
-    const at = APP.indexOf('window.WritingTaskTimer.start({');
-    assert.notEqual(at, -1);
-    const call = APP.slice(at, at + 700);
-    assert.match(call, /scenarioId: \(this\.currentScenario && this\.currentScenario\.id\) \|\| null,/);
+test('showWritingTask parks no deadline to inherit, and drops one left by an older page', () => {
+    // The key was only as good as the caller that supplied it; there is no
+    // caller now (owner's test of 7 Dec 2026, second round: the report is
+    // untimed), and the entry clears what a tab parked before the change.
+    assert.equal(APP.indexOf('window.WritingTaskTimer.start({'), -1);
+    const at = APP.indexOf('\n    showWritingTask() {');
+    const show = APP.slice(at, APP.indexOf('\n    }\n', at));
+    assert.match(show, /window\.WritingTaskTimer\.stop\(\);/);
 });
 
 // ── what must NOT change: the fix still hold for the same station ────────

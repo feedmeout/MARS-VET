@@ -180,6 +180,40 @@ test('"Try camera again" returns to the camera', async ({ page, baseURL }) => {
     } finally { await browser.close(); }
 });
 
+// The student's camera button (owner's request of 7 December 2026). In the
+// ordinary demo, as shipped, a station opens on the screen with "Camera" in
+// the findings panel's header: it opens the station in the camera, on the
+// card, and reads "Picture", which goes back to the screen view.
+test('the camera button: "Camera" opens the station in the camera, "Picture" goes back to the screen view', async ({ page, baseURL }) => {
+    test.setTimeout(90000);
+    const { file } = await cardFor(page, baseURL, 'tourism-x1_tourism_x1_loc1');
+    const { browser, page: p, base } = await cameraPage(baseURL, file, {
+        switchOn: 'shipped',
+        init: () => { try { sessionStorage.setItem('marsvet-demo-mode', '1'); } catch (e) { /* no storage */ } },
+    });
+    try {
+        await p.goto(base + station('tourism-x1', 0, 'narrator'));
+        await p.waitForFunction(() => window.AROverlay && window.AROverlay._state.active, null, { timeout: 15000 });
+        const btn = p.locator('#fd-cam');
+        await expect(btn).toBeVisible();
+        await expect(btn).toHaveText('Camera');
+        await expect(p.locator('.cam-stage')).toHaveCount(0);
+        await btn.click();
+        await expect(p.locator('.cam-stage')).toHaveCount(1);
+        await waitLock(p);
+        const st = await camState(p);
+        expect(st.fallback).toBeNull();
+        expect(st.locked).toBe(true);
+        await expect(btn).toHaveText('Picture');
+        await btn.click();
+        await expect(p.locator('.cam-stage')).toHaveCount(0);
+        await expect(btn).toHaveText('Camera');
+        expect(await p.evaluate(() => ({ cam: window.CameraAR.state(), choice: sessionStorage.getItem('marsvet-camera-choice'),
+            inWrapper: window.AROverlay._state.root.parentNode === document.getElementById('scene-image-wrapper') })))
+            .toEqual({ cam: null, choice: 'off', inWrapper: true });
+    } finally { await browser.close(); }
+});
+
 test('switched off, the AR view never asks for the camera', async ({ page, baseURL }) => {
     test.setTimeout(60000);
     const { file } = await cardFor(page, baseURL, 'hvac-refrigeration-01_walk_in_cooler');
@@ -255,14 +289,13 @@ test('on a phone: the beacon, the zoom onto a tapped clue, the held view, the gu
         await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; });
         const p = await context.newPage();
         await p.goto((baseURL || '') + station('hvac-refrigeration-06', 1, 'navigator'));
-        // The station's role prompt: in the panel's slot, open, nothing over
-        // the camera. The line keeps its own clock, not the camera's: it
-        // comes 1.2 s after the station opens and folds to its chip 7-15 s
-        // later (dialogue-system.js). So the test looks for it as it comes.
-        // On a busy CI runner (2 Dec 2026) the lock and the scan-in took
-        // longer than that, and the line had folded before the card settled.
+        // The station's role prompt: in the panel's slot, nothing over the
+        // camera. It comes 1.2 s after the station opens (dialogue-system.js),
+        // as a one-line chip: since 7 Dec 2026 every line arrives folded and
+        // opens only on a tap (owner's decision).
         const openLine = p.locator('#cam-guide-dock .gd-bubble.gd-open');
-        await expect(openLine).toHaveCount(1, { timeout: 15000 });
+        await expect(p.locator('#cam-guide-dock .gd-bubble')).toHaveCount(1, { timeout: 15000 });
+        await expect(openLine, 'folded on arrival').toHaveCount(0);
         await expect(p.locator('#scene-container .gd-bubble')).toHaveCount(0);
         await waitLock(p);
         expect((await camState(p)).locked).toBe(true);
@@ -285,14 +318,11 @@ test('on a phone: the beacon, the zoom onto a tapped clue, the held view, the gu
         for (const r of live) { expect(r.o).toBeGreaterThan(0.9); expect(r.h).toBeGreaterThanOrEqual(10); }
 
         // A tap on the first ring: the view zooms onto the clue, and its
-        // reading opens with the expected value, larger. The guide's line is
-        // open before the tap, so the test sees it fold under the clue's
-        // card: if its time ran out while the card was locking, a tap on its
-        // chip opens it again.
-        if (await openLine.count() === 0) {
-            await p.locator('#cam-guide-dock .gd-bubble').click();
-            await expect(openLine).toHaveCount(1);
-        }
+        // reading opens with the expected value, larger. The student opens
+        // the guide's line first (a tap on its chip), so the test sees it
+        // fold under the clue's card.
+        await p.locator('#cam-guide-dock .gd-bubble').click();
+        await expect(openLine).toHaveCount(1);
         await p.locator('.arov-hotspot').first().click({ force: true });
         // The zoom eases one frame at a time (camera-mode.js updateZoom: at
         // most 0.1 s of easing a frame), and a busy CI runner draws this page

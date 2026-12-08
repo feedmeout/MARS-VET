@@ -136,11 +136,22 @@ test('the modifier out-specifies the base rule', () => {
         'the modifier must be qualified with .header to win');
 });
 
-test('exactly one header carries the marker', () => {
-    // The audit found one screen that mounts the toggle inline. If a second
-    // ever does, it needs the marker too — and the test failing is how we learn.
+test('the two .header banners that mount the toggle carry the marker', () => {
+    // The audit found one screen that mounts the toggle inline (writing). The
+    // scenario list mounts it too since the owner's phone test of 8 Dec 2026
+    // (one layer at a time: fixed at the corner, it stood over the list's
+    // first Play once the list moved). A third needs the marker as well, and
+    // the test failing is how we learn.
     const marked = (INDEX.match(/class="header header--has-lang"/g) || []).length;
-    const slots = (INDEX.match(/lang-toggle-slot/g) || []).length;
-    assert.equal(marked, 1, 'expected exactly one marked header');
-    assert.ok(slots >= marked, 'a marked header must actually contain a slot');
+    assert.equal(marked, 2, 'expected the writing and the scenario-list headers');
+    for (const id of ['writing-screen', 'scenario-screen']) {
+        const at = INDEX.indexOf(`<div id="${id}" class="screen">`);
+        assert.notEqual(at, -1, id);
+        const open = `<div id="${id}" class="screen">`;
+        const screen = INDEX.slice(at, INDEX.indexOf('class="screen">', at + open.length));
+        const head = screen.slice(screen.indexOf('header header--has-lang'));
+        assert.match(screen, /header header--has-lang/, id + ' is marked');
+        assert.ok(head.indexOf('lang-toggle-slot') !== -1 && head.indexOf('lang-toggle-slot') < head.indexOf('role="banner"') + 3000,
+            id + ': a marked header must actually contain a slot');
+    }
 });

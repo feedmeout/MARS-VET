@@ -863,7 +863,8 @@ class DialogueSystem {
     //                voice and one cooldown.
     // The intervention below 20 (showCollaborationFeedback) speaks the same
     // character's worried lines in the dialogue panel, as it always has.
-    // Every line shown is logged as the LA event `guide_line`.
+    // Every line shown is logged as the LA event `guide_line`, and every
+    // opening of a docked line (it arrives folded) as `guide_line_opened`.
 
     /**
      * Tell the guide where the student is. scene-viewer.html calls it on
@@ -1123,19 +1124,24 @@ class DialogueSystem {
         if (!host) return false;
         const who = this._guideSpeaker();
         this._guideClose();
-        const n = this._guideBuild(o, who, host.inline, host.dock);
+        // A line in the decision card arrives folded too, as on the AR view
+        // (owner's test of 7 Dec 2026: the tip sat open over the question);
+        // a tap opens it, and the opening is logged (guide_line_opened).
+        const fold = !!(host.dock || host.inline);
+        const n = this._guideBuild(o, who, host.inline, fold);
         if (!n) return false;
         if (host.inline && host.el.firstChild && typeof host.el.insertBefore === 'function') {
             host.el.insertBefore(n, host.el.firstChild);
         } else {
             host.el.appendChild(n);
         }
-        if (host.dock) {
+        if (fold) {
             this._guideOpen(n, !!host.open);
             // A line that arrives folded flashes its chip once, so it is seen.
             if (!host.open && n.classList) n.classList.add('gd-new');
         }
         this._guideBubble = n;
+        n.__shownAt = t;
         const chars = (n.__plain || '').length;
         const ms = Math.max(DialogueSystem.GUIDE_SHOW_MIN_MS, Math.min(DialogueSystem.GUIDE_SHOW_MAX_MS, 4000 + 55 * chars));
         // A docked line folds to its chip when its time is up (or another
@@ -1179,11 +1185,11 @@ class DialogueSystem {
         if (dock) x.setAttribute('aria-expanded', 'false');
         x.addEventListener('click', (e) => {
             if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
-            if (n.__dock) this._guideOpen(n, !n.__open);
+            if (n.__dock) this._guideTap(n);
             else this._guideClose();
         });
         // A docked chip opens and folds from anywhere on it.
-        if (dock) n.addEventListener('click', () => this._guideOpen(n, !n.__open));
+        if (dock) n.addEventListener('click', () => this._guideTap(n));
         head.appendChild(name);
         head.appendChild(tag);
         body.appendChild(head);
@@ -1224,6 +1230,19 @@ class DialogueSystem {
         if (n.classList) { if (n.__open) n.classList.add('gd-open'); else n.classList.remove('gd-open'); }
         if (n.__parts && n.__parts.x) n.__parts.x.setAttribute('aria-expanded', n.__open ? 'true' : 'false');
         this._guidePaint(n);
+    }
+
+    /**
+     * The student's tap on a docked line: it opens, or folds again. Each
+     * opening is logged (guide_line_opened): a line arrives folded on the
+     * AR view and is read in full only when opened (owner's decision of
+     * 7 Dec 2026).
+     */
+    _guideTap(n) {
+        if (!n || !n.__dock) return;
+        const open = !n.__open;
+        this._guideOpen(n, open);
+        if (open) this._guideLogOpened(n);
     }
 
     /** Fold an open docked line (scene-viewer.html, when a clue's card opens under it). */
@@ -1301,6 +1320,34 @@ class DialogueSystem {
                 delivery: delivery,
                 health: (typeof o.health === 'number') ? o.health : null,
                 generic: !!o.generic
+            });
+        } catch (e) { /* telemetry never blocks the guide */ }
+    }
+
+    /**
+     * One LA event each time the student opens a docked line: the line's
+     * own fields as guide_line logged them, which opening of the line it is
+     * (1 for the first), and the seconds since the line arrived.
+     */
+    _guideLogOpened(n) {
+        n.__opens = (n.__opens || 0) + 1;
+        const LA = window.LA;
+        if (!LA || typeof LA.logEvent !== 'function') return;
+        const o = n.__line || {};
+        const who = n.__who || {};
+        const c = this._guide || {};
+        try {
+            LA.logEvent('guide_line_opened', {
+                kind: o.kind || null,
+                level: o.level || null,
+                trigger: o.trigger || null,
+                scenario_id: c.scenarioId || null,
+                location_id: c.locationId || null,
+                location_index: (typeof c.locationIndex === 'number') ? c.locationIndex : null,
+                speaker: who.id || null,
+                role: o.role || null,
+                opening: n.__opens,
+                seconds_after_shown: (typeof n.__shownAt === 'number') ? Math.max(0, Math.round((Date.now() - n.__shownAt) / 1000)) : null
             });
         } catch (e) { /* telemetry never blocks the guide */ }
     }
@@ -1574,7 +1621,10 @@ DialogueSystem.GUIDE_CSS = [
     '.gd-head{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline;margin-bottom:2px}',
     '.gd-name{font-weight:700;color:#F3C77E}',
     '.gd-tag{font-size:12px;color:#C9D3DE}',
-    '.gd-text{white-space:pre-line;overflow-wrap:anywhere}',
+    // Justified, as all running text students read (owner, 8 Dec 2026); a
+    // folded chip is one line and keeps its ellipsis.
+    '.gd-text{white-space:pre-line;overflow-wrap:anywhere;text-align:justify}',
+    '.gd-text:lang(el){-webkit-hyphens:auto;hyphens:auto}',
     '.gd-x{position:absolute;top:5px;right:5px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(247,249,251,.14);color:#F7F9FB;font:700 15px/1 "Commissioner",sans-serif;cursor:pointer;pointer-events:auto}',
     // A 44 px target on a touch screen (it was 24 px: user test, 2 Dec
     // 2026); the round mark keeps its size in the middle of it.
@@ -1586,10 +1636,12 @@ DialogueSystem.GUIDE_CSS = [
     '.gd-mood.gd-concerned{border-left-color:#D9A04E}',
     '.gd-mood.gd-worried{border-left-color:#E8857C}',
     // Docked (the camera view keeps the guide off the camera image): a
-    // one-line chip in a slot of its own at the top of the findings panel,
-    // opening downward over the panel on a tap, so nothing below it moves.
-    // The whole chip is the tap target; the button gives 44 px and a chevron.
-    '.gd-bubble.gd-dock{top:0;left:0;right:0;max-width:none;z-index:6;align-items:center;min-height:44px;padding:5px 46px 5px 8px;box-shadow:0 10px 26px rgba(0,0,0,.5);pointer-events:auto;cursor:pointer}',
+    // one-line chip in a slot of its own at the top of the findings panel.
+    // A tap opens it in the page's flow, pushing the findings down: it
+    // opened over them until 8 Dec 2026 (owner's test, the open line over
+    // the Characters panel). The whole chip is the tap target; the button
+    // gives 44 px and a chevron.
+    '.gd-bubble.gd-dock{position:relative;top:auto;left:auto;right:auto;max-width:none;z-index:auto;align-items:center;min-height:44px;padding:5px 46px 5px 8px;box-shadow:none;pointer-events:auto;cursor:pointer}',
     '.gd-dock .gd-avatar{width:28px;height:28px;font-size:16px}',
     '.gd-dock .gd-body{flex:1 1 auto}',
     '.gd-dock:not(.gd-open) .gd-body{display:flex;align-items:baseline;gap:6px}',
@@ -1601,6 +1653,7 @@ DialogueSystem.GUIDE_CSS = [
     '.gd-dock .gd-x::before{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-7px 0 0 -5px;border-right:2px solid #F7F9FB;border-bottom:2px solid #F7F9FB;transform:rotate(45deg)}',
     '.gd-dock.gd-open .gd-x::before{margin-top:-2px;transform:rotate(-135deg)}',
     '.gd-dock.gd-new{animation:gd-new 1.1s ease-out 2}',
+    '.gd-bubble.gd-inline.gd-dock{position:relative;top:auto;left:auto;right:auto;margin:0 0 10px;box-shadow:none;z-index:auto}',
     '@keyframes gd-new{0%{box-shadow:0 0 0 0 rgba(143,179,217,.85)}100%{box-shadow:0 0 0 10px rgba(143,179,217,0)}}',
     '@media (prefers-reduced-motion: reduce){.gd-dock.gd-new{animation:none}}'
 ].join('\n');

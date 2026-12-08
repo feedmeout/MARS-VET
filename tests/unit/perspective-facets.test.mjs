@@ -15,11 +15,39 @@
  * labels them in EN and EL; the cards now show a tone line and overlay chips
  * for the roles the student holds, and only those.
  *
+ * Rewritten 3 Dec 2026 for the v3 station page, decision D2 of the
+ * pre-scene plan (the owner was told and did not object, 3 Dec 2026): the
+ * "Tone" line and the "AR overlay" chips are no longer drawn. The owner named
+ * them among what he disliked on the card; the overlay chips named things
+ * the scenes do not draw; the tone is to be written into the "You are ..."
+ * line in plain words by the content rewrite. js/perspective-facets.js and
+ * app.js's fallback card are gone. The DATA keys stay: every perspective
+ * still carries emotionalTone and arVisuals, the engine still hands all six
+ * facets out, and the exports keep them. What is pinned now:
+ *   - the six facets are still in the catalogue for every role (cases 1, 2);
+ *   - the station page draws the four text facets of the roles the student
+ *     holds and nobody else's, and draws neither the tone nor the overlays,
+ *     on any surface, in either language (cases 3 to 6) — the manuscript's
+ *     "exposing each perspective only to its role" still holds for the four;
+ *   - the change is on the research record: the BRIEF-V3 seam in
+ *     analytics/export-seams.js says the tone line and the overlay chips are
+ *     no longer drawn, and nothing loads the deleted module (case 7). The
+ *     six-facet sentence is the manuscript authors' to reword or accept;
+ *     the P3 claims check does not pin it (it covers C1 to C4 only),
+ *     so no claims entry is asserted here.
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): a catalogue perspective
+ * without an emotionalTone fails case 1; getCurrentPerspective dropping
+ * arVisuals fails case 2; the card drawing the tone key fails cases 3 and
+ * 5; the card drawing another role's key detail fails case 4; the model
+ * carrying the overlays into the scene line fails cases 3 and 5; the seam
+ * sentence removed fails case 7.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -27,18 +55,6 @@ import vm from 'node:vm';
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
-
-const PF_SRC = read('ar-app/js/perspective-facets.js');
-const BV2 = read('ar-app/js/briefing-v2.js');
-const APP = read('ar-app/app.js');
-
-function loadPF() {
-    const ctx = { window: {} };
-    ctx.globalThis = ctx;
-    vm.runInNewContext(PF_SRC, ctx);
-    return ctx.window.PerspectiveFacets;
-}
-const PF = loadPF();
 
 /** Every narrativePerspectives entry in the shipped catalogue. */
 function cataloguePerspectives() {
@@ -61,183 +77,137 @@ function cataloguePerspectives() {
     return out;
 }
 
-// ── the labels ──────────────────────────────────────────────────────────────
+// ── the data keys stay ──────────────────────────────────────────────────────
 
-test('every perspective in the catalogue carries a tone and an overlay, and every one has an EN and EL label', () => {
+test('every perspective in the catalogue still carries all six facets as data', () => {
     const all = cataloguePerspectives();
     assert.ok(all.length >= 100, 'the walk found ' + all.length + ' perspectives');
-    const missing = [];
     for (const { scenario, loc, role, p } of all) {
-        assert.ok(p.emotionalTone, `${scenario} ${loc} ${role}: no emotionalTone`);
+        const where = `${scenario} ${loc} ${role}`;
+        for (const k of ['timeframe', 'witness', 'scene', 'keyDetail']) assert.ok(p[k], `${where}: no ${k}`);
+        assert.match(String(p.emotionalTone || ''), /^[a-z]+(_[a-z]+)*$/, `${where}: no emotionalTone key`);
         assert.ok(p.arVisuals && Array.isArray(p.arVisuals.overlays) && p.arVisuals.overlays.length,
-            `${scenario} ${loc} ${role}: no arVisuals.overlays`);
-        for (const w of String(p.emotionalTone).split('_')) {
-            const t = PF.TONE_WORDS[w];
-            if (!t || !t.en || !t.el) missing.push('tone word ' + w);
-        }
-        for (const k of p.arVisuals.overlays) {
-            const t = PF.OVERLAYS[k];
-            if (!t || !t.en || !t.el) missing.push('overlay ' + k);
-        }
+            `${where}: no arVisuals.overlays`);
     }
-    assert.deepEqual([...new Set(missing)], [], 'every key is labelled, none falls back to raw words');
 });
 
-test('labels read as English and Greek, authored text passes through, unknown keys fall back', () => {
-    assert.equal(PF.toneLabel('analytical_concerned', 'en'), 'Analytical, concerned');
-    assert.equal(PF.toneLabel('analytical_concerned', 'el'), 'Αναλυτικός, ανήσυχος');
-    assert.equal(PF.overlayLabel('timeline_bar', 'en'), 'Timeline bar');
-    assert.equal(PF.overlayLabel('timeline_bar', 'el'), 'Γραμμή χρόνου');
-    assert.equal(PF.toneLabel({ en: 'Hopeful', el: 'Αισιόδοξος' }, 'el'), 'Αισιόδοξος');
-    assert.equal(PF.overlayLabel({ en: 'Floor plan', el: 'Κάτοψη' }, 'en'), 'Floor plan');
-    assert.equal(PF.overlayLabel('brand_new_layer', 'el'), 'Brand new layer');
-    assert.equal(PF.toneLabel('', 'en'), '');
-    const f = PF.facets({ emotionalTone: 'warm', arVisuals: { overlays: ['timeline_bar', 'timeline_bar', 'heat_map'] } }, 'en');
-    assert.equal(f.tone, 'Warm');
-    assert.deepEqual([...f.overlays], ['Timeline bar', 'Heat map'], 'deduplicated, in authored order');
-});
-
-test('the fragment escapes authored values and is empty without the two facets', () => {
-    const html = PF.html({ emotionalTone: { en: '<b>x</b>' }, arVisuals: { overlays: [{ en: 'A & <i>B</i>' }] } }, 'en');
-    assert.ok(!/<b>|<i>/.test(html), 'no authored tag survives');
-    assert.match(html, /&lt;b&gt;x&lt;\/b&gt;/);
-    assert.match(html, /A &amp; &lt;i&gt;B&lt;\/i&gt;/);
-    assert.equal(PF.html({ timeframe: { en: 'x' } }, 'en'), '');
-    assert.equal(PF.html(null, 'en'), '');
-    const el = PF.html({ emotionalTone: 'formal', arVisuals: { overlays: ['clock_display'] } }, 'el');
-    assert.match(el, /<span class="pf-k">Τόνος<\/span> Επίσημος/);
-    assert.match(el, /<span class="pf-k">Επικάλυψη AR<\/span><ul class="pf-chips"><li class="pf-chip">Ένδειξη ρολογιού<\/li><\/ul>/);
-});
-
-// ── the role card (briefing-v2.js), run for real ────────────────────────────
-
-const PERSP = {
-    navigator: { timeframe: { en: '09:00 — Nav' }, witness: { en: 'Nav witness' }, scene: { en: 'Nav scene' },
-        keyDetail: { en: 'Nav fact' }, emotionalTone: 'calm_professional',
-        arVisuals: { overlays: ['timeline_bar', 'clock_display'] } },
-    narrator: { timeframe: { en: '09:05 — Nar' }, witness: { en: 'Nar witness' }, scene: { en: 'Nar scene' },
-        keyDetail: { en: 'Nar fact' }, emotionalTone: 'curious',
-        arVisuals: { overlays: ['complaint_log'] } },
-    recorder: { timeframe: { en: '09:10 — Rec' }, witness: { en: 'Rec witness' }, scene: { en: 'Rec scene' },
-        keyDetail: { en: 'Rec fact' }, emotionalTone: 'focused',
-        arVisuals: { overlays: ['heat_map'] } },
-    critic: { timeframe: { en: '09:15 — Cri' }, witness: { en: 'Cri witness' }, scene: { en: 'Cri scene' },
-        keyDetail: { en: 'Cri fact' }, emotionalTone: 'formal',
-        arVisuals: { overlays: ['regulation_reference'] } },
-};
-
-function renderBV2({ roles, lang = 'en', withFacets = true }) {
+test('the engine still hands out all six, tone and overlay included', () => {
     const ctx = {
         console: { log() {}, warn() {}, error() {} },
-        setTimeout, clearTimeout,
-        Array, Object, String, Boolean, Number, Math, JSON, Date, RegExp, Error,
-        document: { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, documentElement: {} },
+        document: { addEventListener() {}, dispatchEvent() {} },
+        localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+        CustomEvent: function (t, o) { this.type = t; this.detail = o && o.detail; },
+        setTimeout: () => 0, clearTimeout() {},
     };
     ctx.window = ctx;
-    ctx.globalThis = ctx;
-    ctx.MutationObserver = function () { return { observe() {} }; };
-    function AppStub() {}
-    AppStub.prototype.showRoleActions = function () {};
-    AppStub.prototype.renderAsymmetricConditionContent = function () { return ''; };
-    const app = new AppStub();
-    app.currentRole = roles[0];
-    app.currentLanguage = lang;
-    app.currentScenario = { id: 'week-1' };
-    app._getEffectiveRoles = () => roles;
-    app.getText = (v) => (v && typeof v === 'object' ? (v[lang] || v.en) : (v || ''));
-    ctx.app = app;
-    ctx.ConditionSystem = { isAsymmetric: () => true };
-    ctx.RashomonNarrative = { isActive: () => true, getRawPerspective: (r) => PERSP[r] || null };
     vm.createContext(ctx);
-    if (withFacets) vm.runInContext(PF_SRC, ctx);
-    vm.runInContext(BV2, ctx);
-    return app.renderAsymmetricConditionContent.call(app, { name: { en: 'Loc' } }, 'Navigator');
-}
-const readTab = (html) => html.slice(html.indexOf('bv2-panel-read'), html.indexOf('<section') === -1 ? undefined : html.indexOf('<section'));
-
-test('the role card shows the role\'s tone line and overlay chips on the Read tab', () => {
-    const html = renderBV2({ roles: ['navigator'] });
-    const tab = readTab(html);
-    assert.match(tab, /<p class="pf-tone"><span class="pf-k">Tone<\/span> Calm, professional<\/p>/);
-    assert.match(tab, /<li class="pf-chip">Timeline bar<\/li><li class="pf-chip">Clock display<\/li>/);
-    assert.ok(tab.includes('Nav witness') && tab.includes('Nav scene'), 'the four text facets are still there');
+    vm.runInContext(read('ar-app/js/rashomon-narrative.js'), ctx);
+    const p = { timeframe: { en: '09:00' }, witness: { en: 'W' }, scene: { en: 'S' }, keyDetail: { en: 'K' },
+        emotionalTone: 'calm_professional', arVisuals: { overlays: ['timeline_bar'] } };
+    ctx.RashomonNarrative.init({ id: 'f-01', locations: [{ content: { narrativePerspectives: { navigator: p } } }] }, 'navigator', 0, {});
+    const got = ctx.RashomonNarrative.getCurrentPerspective('en');
+    assert.equal(got.emotionalTone, 'calm_professional');
+    assert.deepEqual([...got.arVisuals.overlays], ['timeline_bar']);
+    assert.equal(got.keyDetail, 'K');
 });
 
-test('only the roles the student holds: nobody else\'s tone or overlay leaks onto the card', () => {
-    const html = renderBV2({ roles: ['navigator'] });
-    for (const leak of ['Curious', 'Complaint log', 'Focused', 'Heat map', 'Formal', 'Regulation reference']) {
-        assert.ok(!html.includes(leak), leak + ' belongs to another role');
-    }
-    const merged = renderBV2({ roles: ['recorder', 'critic'] });
-    assert.ok(merged.includes('Heat map') && merged.includes('Regulation reference'), 'a merged-role card shows both');
-    assert.ok(!merged.includes('Timeline bar'), 'and still no third role');
-});
+// ── the station page draws four of them, for the held roles only ────────────
 
-test('a Greek student reads Greek labels', () => {
-    const html = renderBV2({ roles: ['narrator'], lang: 'el' });
-    assert.match(html, /<span class="pf-k">Τόνος<\/span> Περίεργος/);
-    assert.match(html, /<li class="pf-chip">Αρχείο παραπόνων<\/li>/);
-});
+const PERSP = {
+    navigator: { timeframe: { en: '09:00 — Nav', el: '09:00 — Πλο' }, witness: { en: 'Nav witness', el: 'Μάρτυρας Πλο' },
+        scene: { en: 'Nav scene', el: 'Σκηνή Πλο' }, keyDetail: { en: 'Nav fact', el: 'Γεγονός Πλο' },
+        emotionalTone: 'calm_professional', arVisuals: { overlays: ['timeline_bar', 'clock_display'] } },
+    narrator: { timeframe: { en: '09:05 — Nar', el: '09:05 — Αφη' }, witness: { en: 'Nar witness', el: 'Μάρτυρας Αφη' },
+        scene: { en: 'Nar scene', el: 'Σκηνή Αφη' }, keyDetail: { en: 'Nar fact', el: 'Γεγονός Αφη' },
+        emotionalTone: 'curious', arVisuals: { overlays: ['complaint_log'] } },
+    recorder: { timeframe: { en: '09:10 — Rec', el: '09:10 — Κατ' }, witness: { en: 'Rec witness', el: 'Μάρτυρας Κατ' },
+        scene: { en: 'Rec scene', el: 'Σκηνή Κατ' }, keyDetail: { en: 'Rec fact', el: 'Γεγονός Κατ' },
+        emotionalTone: 'focused', arVisuals: { overlays: ['heat_map'] } },
+    critic: { timeframe: { en: '09:15 — Cri', el: '09:15 — Κρι' }, witness: { en: 'Cri witness', el: 'Μάρτυρας Κρι' },
+        scene: { en: 'Cri scene', el: 'Σκηνή Κρι' }, keyDetail: { en: 'Cri fact', el: 'Γεγονός Κρι' },
+        emotionalTone: 'formal', arVisuals: { overlays: ['regulation_reference'] } },
+};
+const LOCATION = { content: { narrativePerspectives: PERSP } };
+const SHORT = { navigator: 'Nav', narrator: 'Nar', recorder: 'Rec', critic: 'Cri' };
+// The tone and overlay keys, raw and as the deleted module labelled them
+// (its labels, its two headings and its classes).
+const KEY_WORDS = /calm|professional|curious|focused|formal|timeline|clock|complaint|heat|regulation|Tone|Τόνος|overlay|Επικάλυψη/i;
+/** What a surface shows: its text, and whether it carries the facets module's classes. */
+const shown = (html) => html.replace(/<[^>]+>/g, ' ') + (/class="(?:[^"]*\s)?pf-/.test(html) ? ' pf-classes' : '');
 
-test('without the facets module the card renders exactly the four text facets, as before', () => {
-    const html = renderBV2({ roles: ['navigator'], withFacets: false });
-    assert.ok(!html.includes('pf-facets'));
-    assert.ok(html.includes('Nav witness'));
-});
-
-// ── the fallback card in app.js, run for real ───────────────────────────────
-
-function method(src, sig) {
-    const at = src.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found');
-    let d = 0, i = src.indexOf('{', at), s = null, l = false, b = false;
-    for (; i < src.length; i++) {
-        const c = src[i], n = src[i + 1];
-        if (l) { if (c === '\n') l = false; continue; }
-        if (b) { if (c === '*' && n === '/') { b = false; i++; } continue; }
-        if (s) { if (c === '\\') { i++; continue; } if (c === s) s = null; continue; }
-        if (c === '/' && n === '/') { l = true; i++; continue; }
-        if (c === '/' && n === '*') { b = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { s = c; continue; }
-        if (c === '{') d++;
-        else if (c === '}') { d--; if (d === 0) break; }
-    }
-    assert.equal(d, 0, sig + ' braces did not balance');
-    return src.slice(at, i + 1).trim();
-}
-
-test('the fallback asymmetric card shows the same two facets for the held role only', () => {
-    const ctx = { Array, Object, String, Math, JSON };
+function v3() {
+    const ctx = { console: { log() {}, warn() {}, error() {} }, document: { addEventListener() {}, getElementById: () => null } };
     ctx.window = ctx;
     ctx.globalThis = ctx;
     vm.createContext(ctx);
-    vm.runInContext(PF_SRC, ctx);
-    ctx.ConditionSystem = { isAsymmetric: () => true };
-    ctx.RashomonNarrative = { isActive: () => true, getRawPerspective: (r) => PERSP[r] || null };
-    ctx.i18nT = (k, d) => d;
-    vm.runInContext('var app = {\n'
-        + method(APP, 'renderAsymmetricConditionContent(location, roleName) {') + ',\n'
-        // _escapeHtml's regex literal holds a quote the lifter would read as
-        // a string, so it is restated here (the same replacer).
-        + '  _escapeHtml(s) { return String(s == null ? "" : s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); },\n'
-        + '  getText(o) { return typeof o === "string" ? o : (o[this.currentLanguage] || o.en || ""); },\n'
-        + '  _getEffectiveRoles() { return [this.currentRole]; }\n'
-        + '};', ctx);
-    Object.assign(ctx.app, { currentRole: 'critic', currentLanguage: 'en' });
-    const html = ctx.app.renderAsymmetricConditionContent({ content: {} }, 'Critic');
-    assert.match(html, /<span class="pf-k">Tone<\/span> Formal/);
-    assert.match(html, /<li class="pf-chip">Regulation reference<\/li>/);
-    assert.ok(!html.includes('Timeline bar') && !html.includes('Curious'), 'no other role');
+    for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) vm.runInContext(read('ar-app/' + f), ctx);
+    return ctx;
+}
+function card(roles, lang = 'en') {
+    return v3().MarsBriefingV3.roleCard({
+        currentRole: roles[0], currentLanguage: lang, currentLocationIndex: 0, currentScenario: { id: 'week-1' },
+        _getEffectiveRoles: () => roles, _isGuestSolo: () => false,
+    }, LOCATION);
+}
+
+test('the role card shows the held role\'s four text facets, and no tone line or overlay chips', () => {
+    const html = card(['navigator']);
+    for (const s of ['09:00 — Nav', 'Nav witness', 'Nav scene', 'Nav fact']) assert.ok(html.includes(s), s + ' is on the card');
+    assert.doesNotMatch(shown(html), KEY_WORDS, 'D2: neither the tone nor the overlays are drawn');
+    assert.doesNotMatch(shown(html), /pf-classes/);
 });
 
-// ── wiring ──────────────────────────────────────────────────────────────────
+test('only the roles the student holds: nobody else\'s facets leak onto the card', () => {
+    const html = card(['navigator']);
+    for (const r of ['narrator', 'recorder', 'critic']) {
+        for (const f of [' witness', ' scene', ' fact']) assert.ok(!html.includes(SHORT[r] + f), SHORT[r] + f + ' belongs to another role');
+    }
+    const merged = card(['recorder', 'critic']);
+    assert.ok(merged.includes('Rec fact') && merged.includes('Cri fact'), 'a merged-role card shows both');
+    assert.ok(!merged.includes('Nav fact') && !merged.includes('Nar fact'), 'and still no third role');
+});
 
-test('the student shell loads the module before the cards use it, and caches it offline', () => {
-    const INDEX = read('ar-app/index.html');
-    const at = INDEX.indexOf('<script src="js/perspective-facets.js"></script>');
-    assert.notEqual(at, -1, 'index.html loads it');
-    assert.ok(at < INDEX.indexOf('<script src="app.js"></script>'), 'before app.js');
-    assert.ok(at < INDEX.indexOf('<script src="js/briefing-v2.js"></script>'), 'before briefing-v2.js');
-    assert.match(read('ar-app/sw.js'), /'\/js\/perspective-facets\.js',/);
-    assert.match(read('ar-app/app-styles.css'), /\.pf-chip \{/);
+test('no surface of the station page draws the tone or the overlays, in either language', () => {
+    const ctx = v3();
+    const V = ctx.MarsBriefingV3;
+    const M = ctx.MARSVET_BriefModel;
+    for (const lang of ['en', 'el']) {
+        const app = { currentRole: 'navigator', currentLanguage: lang, currentLocationIndex: 0, currentScenario: { id: 'week-1' },
+            _getEffectiveRoles: () => ['navigator'], _isGuestSolo: () => false, _hasResearchArm: () => true };
+        const surfaces = {
+            card: V.roleCard(app, LOCATION),
+            merged: card(['recorder', 'critic'], lang),
+            brief: V.teamBrief(app, LOCATION),
+            demoPiece: V.html.strip({ lang, demo: true, button: null,
+                tiles: [{ role: 'narrator', state: 'told', mine: false, piece: M.forRole(LOCATION, 'narrator', lang) }] }),
+        };
+        for (const [name, html] of Object.entries(surfaces)) {
+            assert.doesNotMatch(shown(html), KEY_WORDS, `${name} (${lang}) draws a tone or an overlay`);
+            assert.doesNotMatch(shown(html), /pf-classes/, `${name} (${lang}) carries the facets markup`);
+        }
+        // The model does not carry them either: the page has nothing to draw them from.
+        const m = M.forRole(LOCATION, 'navigator', lang);
+        assert.ok(!('emotionalTone' in m) && !('arVisuals' in m) && !('tone' in m) && !('overlays' in m));
+    }
+});
+
+test('a Greek student reads the Greek facets', () => {
+    const html = card(['narrator'], 'el');
+    for (const s of ['09:05 — Αφη', 'Μάρτυρας Αφη', 'Σκηνή Αφη', 'Γεγονός Αφη']) assert.ok(html.includes(s), s);
+    assert.ok(!html.includes('Nar witness'), 'not the English');
+});
+
+// ── the record ──────────────────────────────────────────────────────────────
+
+test('the change is on the research record, and nothing loads the deleted module', () => {
+    const seams = read('ar-app/analytics/export-seams.js');
+    const at = seams.indexOf("id: 'BRIEF-V3'");
+    assert.notEqual(at, -1, 'the station page seam');
+    const seam = seams.slice(at, seams.indexOf('fixCommittedUtc', at)).replace(/' \+\s*'/g, '');
+    assert.match(seam, /The tone line and the AR overlay chips are no longer drawn\./,
+        'the analysts are told the two facets left the page');
+    assert.ok(!existsSync(resolve(repo, 'ar-app/js/perspective-facets.js')), 'the module is gone');
+    for (const f of ['ar-app/index.html', 'ar-app/sw.js', 'ar-app/scene-viewer.html', 'ar-app/hub.html']) {
+        assert.doesNotMatch(read(f), /perspective-facets\.js/, f + ' still loads it');
+    }
 });

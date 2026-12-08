@@ -19,7 +19,10 @@
  *   4. If the doc is gone or never existed, clear the localStorage
  *      record and hide the banner.
  *
- * The banner is sticky at the top of <body>, ~40px tall, mobile-safe.
+ * The banner is the first thing in <body>, ~40px tall, mobile-safe. It
+ * stays in the page and scrolls away with it: it stuck to the top of the
+ * screen with every page sliding under it (the owner's phone test of
+ * 8 Dec 2026, one layer at a time).
  * i18n strings are pulled from `LoginI18n.map` if loaded; otherwise
  * fall back to English defaults.
  */
@@ -75,11 +78,7 @@
         style.id = STYLE_ID;
         style.textContent = `
             #${BANNER_ID} {
-                position: sticky;
-                top: 0;
-                left: 0;
-                right: 0;
-                z-index: 9999;
+                position: relative;
                 background: #0C4759;
                 color: white;
                 padding: 8px 14px;

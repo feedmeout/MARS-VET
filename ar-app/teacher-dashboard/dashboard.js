@@ -2509,8 +2509,16 @@ const Dashboard = {
      * still lives in this.alerts for the alerts panel.
      */
     updateAlertBar() {
+        // On a phone the "Needs attention" panel comes right under the bar
+        // and carries the same stuck team, with its "Send hint": the bar
+        // leaves that alert to the panel (the owner's review, 8 Dec 2026:
+        // the one message twice, one above the other). Other alerts stay.
+        let phone = false;
+        try { phone = !!(window.matchMedia && window.matchMedia('(max-width: 600px)').matches); } catch (e) { phone = false; }
+        const leaveToPanel = phone && !!document.getElementById('attn-panel');
         const activeAlerts = this.alerts.filter(
             a => !a.resolved && (!a.groupId || this.groups[a.groupId])
+                && !(leaveToPanel && a.type === 'stuck_group')
         );
         const alertBar = document.getElementById('alert-bar');
         const alertBarInner = document.getElementById('alert-bar-inner');

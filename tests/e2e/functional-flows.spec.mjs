@@ -104,9 +104,9 @@ test('observation flow: judging every clue completes the tracker and reveals the
     await expect
         .poll(() => page.evaluate(() => window.ARHotspots.getObservationState().markedTotal))
         .toBeGreaterThanOrEqual(n);
-    // tracker flips to its complete state and the count reads N / N
-    await expect(page.locator('#observation-tracker')).toHaveClass(/complete/);
-    await expect(page.locator('#obs-count')).toContainText(`${n} / ${n}`);
+    // the header's count turns to its complete state and reads N/N
+    await expect(page.locator('#obs-count')).toHaveClass(/complete/);
+    await expect(page.locator('#obs-count')).toContainText(`${n}/${n}`);
 
     // the report CTA (now in the findings band) is the report entry point
     await expect(page.locator('#fd-report')).toHaveClass(/ready/);
@@ -300,9 +300,9 @@ test('decision gate: a non-Recorder cannot submit — a tap is a suggestion, not
         () => window.decisionSystem.triggerDecision(window.decisionSystem.getNextUnansweredDecision().id));
     await expect(page.locator('#decision-container')).toHaveClass(/active/);
 
-    // gate note explains who submits, with the no-Recorder fallback link
+    // the gate note says who sends, and offers no link to take it over
     await expect(page.locator('#decision-gate-note')).toBeVisible();
-    await expect(page.locator('.decision-gate-unlock')).toHaveText(/No Recorder/i);
+    await expect(page.locator('.decision-gate-unlock')).toHaveCount(0);
 
     // options render read-only for submission, described by the gate note
     const first = page.locator('#decision-options .decision-option').first();
@@ -314,7 +314,7 @@ test('decision gate: a non-Recorder cannot submit — a tap is a suggestion, not
     await first.click();
     await expect(first).toHaveClass(/suggested/);
     await page.waitForTimeout(250);
-    expect(await page.locator('.decision-confirm-overlay').count()).toBe(0);
+    expect(await page.locator('#decision-confirm').count()).toBe(0);
     await expect(page.locator('#decision-feedback')).not.toHaveClass(/active/);
     expect(await page.evaluate(() => !!window.decisionSystem.answerSelected)).toBe(false);
     expect(await page.evaluate(
@@ -323,7 +323,11 @@ test('decision gate: a non-Recorder cannot submit — a tap is a suggestion, not
     expect(await page.evaluate(() => window.decisionSystem.hasRoleVoted('navigator'))).toBe(true);
 });
 
-test('decision gate: the "No Recorder" fallback unlocks submission for another member', async ({ page }) => {
+test('decision gate: when the Recorder\'s seat passes to the Critic, the Critic sends, held to the discuss window', async ({ page }) => {
+    // Owner's decision of 7 Dec 2026: no "No Recorder in your team?" link.
+    // The seat module (js/recorder-seat.js) decides who sends from the
+    // station's check-ins; here it is told the seat has passed, as the
+    // station's record would tell it, and the Decide card follows.
     await seedTeam(page, 'critic');
     await page.goto(viewer('critic'));
     await waitActive(page);
@@ -333,25 +337,47 @@ test('decision gate: the "No Recorder" fallback unlocks submission for another m
     await page.evaluate(
         () => window.decisionSystem.triggerDecision(window.decisionSystem.getNextUnansweredDecision().id));
     await expect(page.locator('#decision-gate-note')).toBeVisible();
-
-    // unlock: no longer a readonly suggester — but the fallback submitter is
-    // held to the SAME discuss window the Recorder would be (Minor 6).
-    await page.locator('.decision-gate-unlock').click();
+    await expect(page.locator('#decision-gate-note')).toContainText('Suggest an answer. The Recorder sends it.');
+    await expect(page.locator('.decision-gate-unlock')).toHaveCount(0);
     const first = page.locator('#decision-options .decision-option').first();
+    await expect(first).toHaveClass(/decision-option-readonly/);
+
+    await page.evaluate(() => {
+        window.MARSVET_RecorderSeat.state = () => ({ holder: 'critic', reason: 'seated' });
+        document.dispatchEvent(new CustomEvent('recorder-seat-changed', { detail: { holder: 'critic', reason: 'seated' } }));
+    });
+    // The Critic sends now, held to the SAME discuss window the Recorder would be (Minor 6).
     await expect(first).not.toHaveClass(/decision-option-readonly/);
     await expect(first).toHaveClass(/decision-option-hold/);
     await expect(first).toBeDisabled();
-
-    // discuss window over → options unlock…
     await page.evaluate(() => window.decisionSystem.onTimerEnd());
     await expect(first).toBeEnabled();
+    await expect(page.locator('#decision-gate-note')).toContainText("The Recorder is away. You send the team's answer.");
 
-    // …and the full submit flow (confirm → feedback) now works for the critic
+    // …and the full submit flow (confirm → feedback) works for the critic
     await first.click();
     await page.locator('.decision-confirm-ok').click();
     await expect(page.locator('#decision-feedback')).toHaveClass(/active/);
     expect(await page.evaluate(
         () => window.decisionSystem.getHistory().slice(-1)[0].submittedByRole)).toBe('critic');
+});
+
+test('decision gate: once the seat has passed to the Critic, everyone else waits for the Critic', async ({ page }) => {
+    await seedTeam(page, 'navigator');
+    await page.goto(viewer('navigator'));
+    await waitActive(page);
+    await page.waitForFunction(
+        () => !!(window.decisionSystem && window.decisionSystem.decisionPoints
+            && window.decisionSystem.decisionPoints.dp1_diagnosis_priority), null, { timeout: 10000 });
+    await page.evaluate(() => {
+        window.MARSVET_RecorderSeat.state = () => ({ holder: 'critic', reason: 'seated' });
+        window.decisionSystem.triggerDecision(window.decisionSystem.getNextUnansweredDecision().id);
+    });
+    await expect(page.locator('#decision-gate-note')).toContainText('Suggest an answer. The Critic sends it.');
+    // Said once: the status line under it stays empty until there is news
+    // ("Waiting for the Critic…" said the same thing a second time).
+    await expect(page.locator('#decision-gate-status')).toHaveText('');
+    await expect(page.locator('#decision-options .decision-option').first()).toHaveClass(/decision-option-readonly/);
 });
 
 // Minor 6: the Recorder no longer gets an instant official submit while the
@@ -372,7 +398,7 @@ test('decision gate: the Recorder is held to the discuss window before the offic
     const first = page.locator('#decision-options .decision-option').first();
     await expect(first).toHaveClass(/decision-option-hold/);
     await expect(first).toBeDisabled();
-    await expect(page.locator('#decision-gate-note')).toContainText(/Discuss with your team/i);
+    await expect(page.locator('#decision-gate-note')).toContainText(/Discuss first/i);
 
     // every teammate's suggestion arriving lifts the hold without waiting out
     // the clock (the other lift — timer end — is pinned by the fallback test)
@@ -395,8 +421,9 @@ test('decision gate: the Recorder is held to the discuss window before the offic
 
 // The class's deliberation time (hub Settings) reaches the page through the
 // localStorage value app.js caches from the class record. The window is read
-// off the engine, and the chip only to the second or two the 1 Hz countdown
-// may already have taken.
+// off the engine, and so is the countdown, to the second or two the 1 Hz clock
+// may already have taken: the page shows no clock (owner's test of 7 Dec 2026,
+// second round), so #decision-timer stays hidden and empty.
 test('decision gate: a class deliberation time replaces the 30 s default window', async ({ page }) => {
     await seedTeam(page, 'recorder');
     await page.addInitScript(() => {
@@ -410,7 +437,11 @@ test('decision gate: a class deliberation time replaces the 30 s default window'
     await page.evaluate(
         () => window.decisionSystem.triggerDecision(window.decisionSystem.getNextUnansweredDecision().id));
     expect(await page.evaluate(() => window.decisionSystem.discussionWindowSeconds)).toBe(20);
-    await expect(page.locator('#decision-timer')).toHaveText(/\b(20|19|18)s\b/);
+    const left = await page.evaluate(() => window.decisionSystem.discussionTime);
+    expect(left).toBeGreaterThanOrEqual(18);
+    expect(left).toBeLessThanOrEqual(20);
+    await expect(page.locator('#decision-timer')).toBeHidden();
+    await expect(page.locator('#decision-timer')).toHaveText('');
 });
 
 // A device that carries a research arm runs the study's 30 s even when a
@@ -431,7 +462,10 @@ test('decision gate: a research arm keeps the 30 s window over a cached class va
     await page.evaluate(
         () => window.decisionSystem.triggerDecision(window.decisionSystem.getNextUnansweredDecision().id));
     expect(await page.evaluate(() => window.decisionSystem.discussionWindowSeconds)).toBe(30);
-    await expect(page.locator('#decision-timer')).toHaveText(/\b(30|29|28)s\b/);
+    const left = await page.evaluate(() => window.decisionSystem.discussionTime);
+    expect(left).toBeGreaterThanOrEqual(28);
+    expect(left).toBeLessThanOrEqual(30);
+    await expect(page.locator('#decision-timer')).toBeHidden();
 });
 
 // A class set to Shared information, for a student with NO research arm:
@@ -586,12 +620,14 @@ test('a decision on a tourism scene pulls in no HVAC content', async ({ page }) 
 });
 
 // ── side panels ─────────────────────────────────────────────────────────────
-test('panels: vocab / info / agents each toggle open (visible + active) and closed', async ({ page }) => {
+// Info and Characters. The Vocabulary panel went on 8 Dec 2026 (owner's
+// request): the station page's Words list and the writing page's word bank
+// carry the same words.
+test('panels: info / agents each toggle open (visible + active) and closed', async ({ page }) => {
     await page.goto(viewer('navigator'));
     await waitActive(page);
 
     for (const [fn, panel] of [
-        ['toggleVocabPanel', '#vocab-panel'],
         ['toggleInfoPanel', '#ar-info-panel'],
         ['toggleAgentsPanel', '#agents-panel'],
     ]) {
@@ -603,22 +639,14 @@ test('panels: vocab / info / agents each toggle open (visible + active) and clos
     }
 });
 
-test('panels: vocab panel lists terms WITH definitions (not bare labels)', async ({ page }) => {
+test('panels: the AR view lists no words; More opens Station Info and Characters only', async ({ page }) => {
     await page.goto(viewer('navigator'));
     await waitActive(page);
-    await page.evaluate(() => window.toggleVocabPanel());
-    await expect(page.locator('#vocab-panel')).toHaveClass(/active/);
-    // chips are rendered from the vocabulary[] dictionary, each term + definition
-    await expect
-        .poll(() => page.locator('#vocab-terms-list > *').count())
-        .toBeGreaterThan(0);
-    // every chip carries a definition line (term div + definition div), not just a label
-    const withDefs = await page.evaluate(() => {
-        const chips = [...document.querySelectorAll('#vocab-terms-list > *')];
-        return { total: chips.length, withDef: chips.filter((c) => c.children.length > 1).length };
-    });
-    expect(withDefs.withDef).toBe(withDefs.total);
-    expect(withDefs.total).toBeGreaterThan(0);
+    expect(await page.locator('#vocab-panel, #vocab-terms-list, #lbl-vocab').count()).toBe(0);
+    expect(await page.evaluate(() => typeof window.toggleVocabPanel)).toBe('undefined');
+    expect(await page.locator('#more-menu button').count()).toBe(2);
+    // The dictionary popup still loads on the page.
+    await expect.poll(() => page.evaluate(() => !!(window.__vocabSpec && window.__vocabSpec.dict))).toBe(true);
 });
 
 // Regression guard (issue role-info-duplication): the role-exclusive briefing
@@ -721,15 +749,21 @@ test('info panel renders real (non-placeholder) arContent cards, none empty', as
 // the active language on load (it used to stay "EN" even on ?lang=el).
 test('chrome localisation: scene-viewer chrome follows the EN/EL toggle', async ({ page }) => {
     // NOTE: the bottom-bar "Talk" button (lbl-talk) was removed from
-    // scene-viewer.html (dialogue now opens from the Characters panel), so the
-    // bar has five labels.
+    // scene-viewer.html (dialogue now opens from the Characters panel). Since
+    // 7 Dec 2026 the bar is More, the camera (its words are the camera
+    // mode's) and Decide; More's rows are Station Info and Characters (its
+    // Vocabulary row went on 8 Dec 2026); the findings count sits over the
+    // station's name, and Next is on the station page.
     const labels = () => page.evaluate(() => ({
         // The «ΕΛ | EN» switch: the option marked as in use.
         langBtn: document.querySelector('#lang-toggle [aria-pressed="true"]').textContent.trim(),
-        bar: ['lbl-characters', 'lbl-info', 'lbl-vocab', 'lbl-decide', 'lbl-next']
+        bar: ['lbl-more', 'lbl-decide']
+            .map((id) => document.getElementById(id).textContent.trim()),
+        more: ['lbl-info', 'lbl-characters']
             .map((id) => document.getElementById(id).textContent.trim()),
         infoTitle: document.getElementById('info-panel-title').textContent.trim(),
         badge: document.getElementById('location-badge').textContent.trim(),
+        count: document.getElementById('obs-count').textContent.trim(),
     }));
 
     // Loaded directly in Greek — chrome and the toggle button are Greek.
@@ -737,11 +771,13 @@ test('chrome localisation: scene-viewer chrome follows the EN/EL toggle', async 
     await waitActive(page);
     let s = await labels();
     expect(s.langBtn).toBe('ΕΛ');                       // toggle reflects ?lang=el (no desync)
-    expect(s.bar).toEqual(['Χαρακτήρες', 'Πληροφορίες', 'Λεξιλόγιο', 'Απόφαση', 'Επόμενο']);
+    expect(s.bar).toEqual(['Περισσότερα', 'Απόφαση']);
+    expect(s.more).toEqual(['Πληροφορίες σταθμού', 'Χαρακτήρες']);
     expect(s.infoTitle).toBe('Πληροφορίες σταθμού');
     expect(s.badge).toMatch(/^Σταθμός /);
+    expect(s.count).toMatch(/^Ευρήματα \d+\/\d+$/);
     // No English chrome leaking through while in Greek.
-    for (const en of ['Characters', 'Info', 'Vocab', 'Decide', 'Next', 'Station Info']) {
+    for (const en of ['More', 'Characters', 'Station Info', 'Vocabulary', 'Decide', 'Findings']) {
         expect(JSON.stringify(s)).not.toContain(en);
     }
 
@@ -749,9 +785,11 @@ test('chrome localisation: scene-viewer chrome follows the EN/EL toggle', async 
     await page.evaluate(() => window.toggleLanguage());
     s = await labels();
     expect(s.langBtn).toBe('EN');
-    expect(s.bar).toEqual(['Characters', 'Info', 'Vocab', 'Decide', 'Next']);
+    expect(s.bar).toEqual(['More', 'Decide']);
+    expect(s.more).toEqual(['Station Info', 'Characters']);
     expect(s.infoTitle).toBe('Station Info');
     expect(s.badge).toMatch(/^Station /);
+    expect(s.count).toMatch(/^Findings \d+\/\d+$/);
 });
 
 // Pure-data guard (no page): user-facing { en, el } strings must be authored, not

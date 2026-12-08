@@ -112,11 +112,11 @@
         /* ── Tabbed sections ──────────────────────────────────────────────
            The page used to be one long top-to-bottom scroll of six stacked
            sections. Group them into four tabs so students land on a focused
-           view and switch with one tap instead of hunting by scrolling. */
+           view and switch with one tap instead of hunting by scrolling.
+           The row stays in the page and scrolls away with it: it stuck to
+           the top of the screen with the sections sliding under it (the
+           owner's phone test of 8 Dec 2026, one layer at a time). */
         .tabs {
-            position: sticky;
-            top: 0;
-            z-index: 50;
             display: flex;
             gap: 4px;
             background: var(--card);
@@ -526,6 +526,18 @@
             font-size: 1.2rem; cursor: pointer; padding: 2px 6px;
         }
         .update-banner-close:hover { color: white; }
+
+        /* Running text is justified, as the owner asked on 8 Dec 2026 ("Text
+           should be fully justified where possible"): the page's notes, the
+           research tab's line and the teacher's feedback. An empty tab's line,
+           centred under its icon, keeps its centred look: justified, its last
+           line centred. Greek breaks at syllables where the browser can,
+           English never. */
+        [data-i18n="progress.paper.kpiNote"], [data-i18n="progress.demo.sampleNote"],
+        [data-i18n="progress.research.body"], .feedback-text { text-align: justify; }
+        .empty-state p { text-align: justify; text-align-last: center; }
+        :is([data-i18n="progress.paper.kpiNote"], [data-i18n="progress.demo.sampleNote"],
+            [data-i18n="progress.research.body"], .feedback-text, .empty-state p):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
     </style>
 </head>
 <body>

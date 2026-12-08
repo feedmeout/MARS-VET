@@ -298,29 +298,21 @@ test('single-language: the report CTA shows only the active language (research Â
     expect(await report.textContent()).not.toContain(EN);
 });
 
-test('mobile: numbered rings stay clear of the collaboration nudge', async ({ page }) => {
-    // On a narrow phone frame the pinned "share with your team" nudge spans most of the
-    // width; rings whose object sits near the top used to render underneath it. The
-    // fit-time, viewport-aware deconflictRings() drops any such ring clear of the nudge.
-    // hvac-06 loc1 / recorder has no root (so the nudge shows) and one top-region ring.
+test('mobile: no collaboration note over the scene; the panel\'s all-done line says it', async ({ page }) => {
+    // Until 8 Dec 2026 the pinned "share with your team" note sat over the top
+    // of the scene, and rings near the top were dropped clear of it. The scene
+    // viewer has its own findings panel, so the note is not built there: the
+    // panel's all-done line carries its sentence (owner's test of 8 Dec 2026,
+    // no layer over another; seam ONE-LAYER). The camera demo, which has no
+    // such panel, keeps it on the picture.
+    // hvac-06 loc1 / recorder has no root (so the note is due).
     await page.setViewportSize({ width: 412, height: 915 }); // Pixel-7-ish portrait
     await page.goto('/scene-viewer.html?scenario=hvac-refrigeration-06&location=1&role=recorder');
     await waitActive(page);
     await observeAll(page);
     await page.evaluate(() => window.AROverlay._seek(window.AROverlay._state.duration - 1));
-    await expect(page.locator('.arov-collab')).toBeVisible();
-    const maxOverlap = await page.evaluate(() => {
-        const nb = document.querySelector('.arov-collab').getBoundingClientRect();
-        let max = 0;
-        document.querySelectorAll('.arov-hotspot').forEach((el) => {
-            const r = el.getBoundingClientRect();
-            const ox = Math.max(0, Math.min(r.right, nb.right) - Math.max(r.left, nb.left));
-            const oy = Math.max(0, Math.min(r.bottom, nb.bottom) - Math.max(r.top, nb.top));
-            max = Math.max(max, ox * oy);
-        });
-        return max;
-    });
-    expect(maxOverlap).toBeLessThan(60); // only antialiasing-scale slack, not a ring under the banner
+    await expect(page.locator('.arov-collab')).toHaveCount(0);
+    await expect(page.locator('#fd-empty-text')).toContainText('Share what you found with your team to find the cause.');
 });
 
 test('reduced-motion renders a settled frame with no animation loop', async ({ browser }) => {
@@ -1326,7 +1318,7 @@ test('AR_SYMMETRIC: every role renders the COMPLETE ring set and it equals the r
             // by construction (both derive from ARHotspots.visibleSubset).
             await expect(page.locator('.arov-hotspot')).toHaveCount(ids.length);
             expect(state.total).toBe(ids.length);
-            await expect(page.locator('#obs-count')).toContainText(`0 / ${state.total}`);
+            await expect(page.locator('#obs-count')).toContainText(`0/${state.total}`);
             // The set is the location's COMPLETE authored set (both scenes ship 5),
             // including clues the role would NOT see under ASYM.
             expect(ids.length).toBe(5);
@@ -1352,7 +1344,7 @@ test('AR_SYMMETRIC: completion is reachable â€” judging every rendered ring reac
     await expect
         .poll(() => markedTotal(page))
         .toBe(n);
-    await expect(page.locator('#observation-tracker')).toHaveClass(/complete/);
-    await expect(page.locator('#obs-count')).toContainText(`${n} / ${n}`);
+    await expect(page.locator('#obs-count')).toHaveClass(/complete/);
+    await expect(page.locator('#obs-count')).toContainText(`${n}/${n}`);
     await expect(page.locator('#fd-report')).toHaveClass(/ready/);
 });

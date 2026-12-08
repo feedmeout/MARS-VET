@@ -260,11 +260,10 @@ test.describe('scene builder', () => {
             await expect(navDots).toHaveCount(2);
 
             await navDots.nth(0).click();
-            await expect(nav.locator('#obs-count')).toContainText('1 / 2');
+            await expect(nav.locator('#obs-count')).toContainText('1/2');
             await navDots.nth(1).click();
-            await expect(nav.locator('#obs-count')).toContainText('2 / 2');
-            await expect(nav.locator('#observation-tracker')).toHaveClass(/complete/);
-            await expect(nav.locator('#obs-instruction')).toContainText(/complete/i);
+            await expect(nav.locator('#obs-count')).toContainText('2/2');
+            await expect(nav.locator('#obs-count')).toHaveClass(/complete/);
             expect(navErrors).toEqual([]);
             await nav.close(); // keep peak page count down (sandbox memory)
 
@@ -285,8 +284,8 @@ test.describe('scene builder', () => {
             await expect(rec.locator('#scene-image')).toHaveAttribute('src', /^data:image\/jpeg/, { timeout: 10_000 });
             await expect(rec.locator('.scene-hotspot[data-hotspot-id]:visible')).toHaveCount(1);
             await rec.locator('.scene-hotspot[data-hotspot-id]:visible').click();
-            await expect(rec.locator('#obs-count')).toContainText('1 / 1');
-            await expect(rec.locator('#observation-tracker')).toHaveClass(/complete/);
+            await expect(rec.locator('#obs-count')).toContainText('1/1');
+            await expect(rec.locator('#obs-count')).toHaveClass(/complete/);
             await rec.close();
 
             // ── Student: index.html intro falls back to the custom scene ────

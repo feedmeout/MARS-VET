@@ -486,15 +486,18 @@ read, see, tell. Top to bottom: the training guide (Week 0), the station line
 scene doorway (`#scene-doorway`: the station's `sceneImage`, frosted, as one
 button into `openARCameraView`), the team block (`#rashomon-timeline-panel`:
 "Mark shared with my team" and the four pieces), the words
-(`#vocab-panel`: chips that open their meaning), then Key Information and
-"What to Observe" where a station still has them. On a desktop (900 px and
-up) the card is the left column and the doorway, team block and words the
-right. On a phone AR View and Writing Task stay at the foot of the screen
-(`.bv3-bar`) and Previous and Next stay at the end of the page. Before the
-student has opened the station's scene (an `ar_view_opened` in the session's
-events, or the scene's stored findings or taps), AR View is the bar's primary
-button; after it the doorway reads "Open AR View again" and Writing Task is
-primary. Decision 27 put the card first in the demo and in a class without an
+(`#vocab-panel`: chips that open their meaning), the way on
+(`.ar-navigation` in `.bv3-side`: Writing Task across the column, Previous
+and Next under it, and the hint on why Next waits), then Key Information and
+"What to Observe" where a station still has them. Since the owner's request
+of 7 Dec 2026 there is no bar at the foot of the screen, no station dots and
+no AR View button besides the doorway, and the card is the left column from
+768 px wide (900 px before), with everything after it on the right; on a
+phone the way on closes the page. Before the student has opened the
+station's scene (an `ar_view_opened` in the session's events, or the scene's
+stored findings or taps), the doorway is the filled action and Writing Task
+an outline; after it the doorway reads "Open AR View again" and Writing Task
+is filled. Decision 27 put the card first in the demo and in a class without an
 arm and kept a study class on its old page; the station page overturns that
 pin: the card is first in every class. The training guide is in full at the
 first station and one folded line (`details.training-guide--folded`) after it
@@ -529,8 +532,8 @@ sees the full information in every arm, so the symmetric arm is never exposed
 to the asymmetry manipulation, and the training guide reads the same,
 shared-brief wording for every arm. The same rule gives the scene viewer the
 full hotspot and ring set (`visibilityCondition = 'PRACTICE_SHARED'`), keeps
-`LivingStory` from starting, and drops the writing prompt's
-missing-perspective nudge; the arm still tags the telemetry (hotspot events
+`LivingStory` from starting, and shows no told marks on the writing page;
+the arm still tags the telemetry (hotspot events
 log `visibility: 'shared'`). The training scenario is excluded from all
 scoring: the standings, the hub's Grading lists (`mcLoadPendingSubmissions`)
 and the LA dashboard's scoring panels and gradebook export
@@ -549,13 +552,26 @@ and the LA dashboard's scoring panels and gradebook export
   heading, "Small team: you hold two roles", both pieces and "Your jobs". A
   guest gets "Private to you" and "What only you know". The card files
   `cases_exclusive_info_viewed` per held role (never on a language repaint).
-  `emotionalTone` and `arVisuals` are authoring keys and are not drawn.
+  `emotionalTone` and `arVisuals` are authoring keys and are not drawn. Since
+  7 Dec 2026 (seam `READING-LOAD`) a scene line that the role's own clue
+  already holds word for word is not drawn, so the card prints it once, in
+  the clue (`MARSVET_BriefModel.sameText`; 56 of the 120 English cards, and
+  their Greek pairs, repeated the scene there). A scene that says anything
+  the clue does not is drawn as before, so no station content is lost; the
+  shared brief follows the same model.
 - **AR_SYMMETRIC** (and a Shared class, and Week 0 in every arm) →
   `renderSymmetricConditionContent`, a thin call to
   `MarsBriefingV3.teamBrief`: "Team brief", every role's piece in the
   station's time order (clock, who and scene line, clue with every marker
   stripped by `stripAll`, key detail), the student's own marked "Your role",
   then "Everyone's job". No share button and no team block.
+- A station that gives no role a job has no job section on the card or in the
+  brief. Since 8 Dec 2026 (owner's request, seam `GENERIC-JOBS-GONE`) that is
+  the twelve stations of tourism-01 to tourism-06, whose four roles had the
+  same three general lines, and no job ends with a step that only says to
+  tell the team, which the card's "Tell your team" and the brief's lead
+  already say (17 jobs lost that step: week0-ministry-01, hvac-refrigeration-01
+  station 1 and hvac-refrigeration-x1). The printed kit follows the same data.
 
 **Sharing**: the **"Mark shared with my team"** button is in the team block
 after the scene doorway (read, see, tell), an outline in the role's colour,
@@ -639,8 +655,9 @@ immediately. Findings logged in AR appear read-only above the report form
 `window.decisionSystem`) only completes `init()` on a page with
 `#decision-container`, i.e. `scene-viewer.html`. `index.html` loads the file
 anyway: `DecisionSystem.RECORDER_QUIET_MS` (decision-system.js, 90 s) is
-the authoritative constant for both surfaces, and `app.js` reads it back off
-the class (app.js) so the writing gate and the decision gate cannot drift.
+the authoritative constant for both surfaces, and the Recorder's seat
+(`js/recorder-seat.js`, loaded before it on both pages) reads it back off the
+class, so the writing gate and the decision gate cannot drift.
 
 - **Content** — a built-in HVAC Week-1 set over two stations (dp1–dp6; `type`
   is `diagnostic`, `communication`, `diagnostic`, `procedural`,
@@ -649,8 +666,14 @@ the class (app.js) so the writing gate and the decision gate cannot drift.
   `npcResponse`), replaced
   wholesale by the active scenario's authored `decisionPoints` via
   `normalizeScenarioDecisionPoints` (decision-system.js).
-- **Trigger** — the viewer's Decide button calls `triggerDecision(next.id)`
-  for the next unanswered decision (scene-viewer.html). In team mode
+- **Trigger** — the viewer's Decide button (`triggerDecisionPoint`,
+  scene-viewer.html) reopens a decision that was opened and left (← Back,
+  Escape, or another panel) through `reopen()`, which also shows a team answer
+  that came in meanwhile with its Continue; otherwise it calls
+  `triggerDecision(next.id)` for the next unanswered decision. A decision left
+  open marks the button with a dot, said to a screen reader as "Decision
+  pending" (`updateDecideButtonState`); until 7 Dec 2026 a pulsing "Decision
+  Pending" button of its own floated over the bar. In team mode
   (`teamId` and team size > 1) a **discussion window** holds even the
   submitter's options disabled; the hold lifts when the timer ends or every
   teammate's suggestion is in. The window is 30 seconds
@@ -667,32 +690,80 @@ the class (app.js) so the writing gate and the decision gate cannot drift.
   `decision_made` records the window in force, so 30 for those decisions. The
   AR page has no live listener, so a teacher's change applies from the next
   scene load.
-  Minimising and reopening the panel resumes the clock rather than restarting
-  it, capped at the window the decision opened with.
-- **Recorder gate** — only the Recorder, or a device unlocked by the fallback
-  after the claimed Recorder has been silent for `RECORDER_QUIET_MS`, submits
-  the **official team answer**; other roles' taps are advisory suggestions.
+  Leaving and reopening the page resumes the clock rather than restarting
+  it, capped at the window the decision opened with. The window runs unseen
+  (owner's test of 7 Dec 2026, second round): `#decision-timer` stays hidden
+  and empty, and its end says nothing on the page ("Discuss: 10s" and "Time to
+  decide!" read as a time limit on the decision, which there is not).
+- **Recorder gate** — only the holder of the Recorder's seat submits the
+  **official team answer**; other roles' taps are advisory suggestions. The
+  seat is the Recorder's while their phone checks in, from any station of the
+  scenario; when it has been silent for `RECORDER_QUIET_MS`, or the Recorder
+  never came, it passes by itself, for the rest of that station, to a teammate
+  there (the last to stand in, else the Critic, the Narrator, the Navigator;
+  `teamSeats`, `js/recorder-seat.js`; the rule and the record are in
+  04-collab-realtime.md). Nothing on the card asks the team to take it.
+  Until 7 Dec 2026 a link ("No Recorder in your team? Submit the answer
+  yourself.") let any teammate unlock the options.
   Both go to the Firestore **`teamDecisions`** doc
   `{teamId}__{scenarioId}__{decisionId}` (`_teamDecisionDocId`,
   decision-system.js): suggestions merge into a `suggestions` map of
   role → optionId (`_publishSuggestion`); the official pick writes
-  `optionId` and `submittedByRole` (`_publishOfficialAnswer`).
-- **Live sync** — every teammate subscribes the doc (`_subscribeTeamDecision`). Suggestions stream into per-member vote telemetry and the on-screen
-  summary; an arriving official answer is mirrored by `_applyRemoteAnswer`, which locks the options, shows the same NPC feedback, records
+  `optionId` and `submittedByRole` (`_publishOfficialAnswer`), which the rules
+  keep as first written.
+- **The page** (owner's test of 7 Dec 2026, second round, seam
+  `DECIDE-PAGE`): Decide takes everything under the header, the scene, the
+  findings panel and the bar, and scrolls by itself, its content in one column
+  of at most 640 px (`.decision-container`, top at `--sv-head-bottom`, which
+  `placeDecidePage` measures). The header stays: its ← Back
+  (`goBackSmart`) closes the page first, and Escape does too. MarsArDialogs
+  marks it a labelled region (`page: true`), gives it focus itself, holds no
+  Tab in it, and makes what it covers inert while it is open. It was a card in
+  the middle of the scene with a "−" of its own.
+- **What the card says** (owner's test of 7 Dec 2026, seam `READING-LOAD`):
+  one line above the options, "Suggest an answer. The Recorder sends it."
+  (`_renderGateNote`), naming the seat's holder once it has passed ("… The
+  Critic sends it."; «Τη στέλνει ο Κριτικός.»). The status line under it
+  starts empty and speaks when there is news (the team's answer); its
+  "Waiting for the Recorder…" said the lead line again and went on 7 Dec 2026
+  (second round). The Recorder, during the discussion window, reads "Discuss
+  first. You can send when all have suggested."; the heir
+  reads "The Recorder is away. You send the team's answer." («Ο Καταγραφέας
+  λείπει. Στέλνεις εσύ την απάντηση της ομάδας.»). Who suggested what shows on the options themselves, a small
+  badge per role and "You" for this device's pick (`_renderSuggestionBadges`,
+  inside the option so a screen reader reads it with the option). Before, a
+  three-line box, "Your suggestion for the Recorder: B" and a separate "Team
+  suggestions:" line said it. The guide's tip on the card arrives folded to
+  one line (`js/dialogue-system.js`).
+- **Live sync** — every teammate subscribes the doc (`_subscribeTeamDecision`). Suggestions stream into per-member vote telemetry and the
+  option badges; an arriving official answer is mirrored by `_applyRemoteAnswer`, which locks the options, shows the same NPC feedback, records
   history with `remote:true`, cancels an open confirm dialog on a would-be
   second submitter, and dispatches `decision-made`.
-- **Selection** — `selectOption` runs a styled confirm, guards the
+- **Selection** — `selectOption` runs the confirm step, guards the
   remote-answer race, records the submitter's vote, computes
   consensus/voting-pattern research fields, shows feedback with points, and
-  publishes the official answer.
+  publishes the official answer. The confirm is a step in the page
+  (`_styledConfirm`): the other options step aside, the chosen one stays, and
+  "Do you want to select this answer?" with Choose again / Confirm comes under
+  it. Until 7 Dec 2026 it was a card over a dimmed screen that showed the
+  chosen answer a second time.
 
 ## Writing task, drafts, submission
 
 `showWritingTask()` (app.js) opens `#writing-screen` for
 `location.writingTask`: progress strip, task-type badge, the authored
-bilingual instruction (with a Rashomon "still to gather" nudge in the
-asymmetric arm while incomplete), the AR-findings box, the hotspot checklist,
-and **scaffolding**:
+bilingual instruction, the AR-findings box, the hotspot checklist, and the
+scaffolding below. Since the owner's test of 7 Dec 2026 (seam `READING-LOAD`)
+the instruction shows its first sentence when the form below lists the rest
+(`_renderTaskInstruction`; the whole instruction where there is no
+template), and nothing is added to it: the Rashomon "still to gather" nudge
+(`RashomonNarrative.getWritingPrompt`) is gone, and in the asymmetric arm
+four role marks under the task show who has told the class (`#writing-told`,
+`_renderToldTicks`, a tick on each role that has told; never on the training
+scenario, nor in the symmetric arm or the demo). A watcher's banner is one
+line, with the button to write unchanged.
+
+**Scaffolding**:
 
 - Level is week-based — `ResearchConfig.getScaffoldingLevel`
   (`js/research-config.js`): week 0 HIGH, weeks 1–3 HIGH, weeks 4–6 LOW,
@@ -710,7 +781,11 @@ and **scaffolding**:
   example. A word-bank or starter chip inserts through `insertStarter` into the
   blank last written in (HIGH) or the textarea (LOW), never into a watcher's
   read-only form. Toggles are logged (`writing_support_toggled`), the delivery
-  once per task (`scaffolding_intensity_delivered`).
+  once per task (`scaffolding_intensity_delivered`). Each support's chips are
+  one sideways row (`.ws-chips`, faded at its right edge where more chips
+  follow) since 7 Dec 2026; before, each chip took a row of its own and the
+  supports ran to a long scroll. Which supports a level shows and opens is
+  unchanged.
 - **Layout** (every class, since the user test of 2 Dec 2026): the form comes
   first and flows in the page; `renderStructuredTemplate` puts each line in a
   `.tpl-line` block, each blank in a `label.tpl-field` with the words before
@@ -719,43 +794,47 @@ and **scaffolding**:
   every class") gives every blank 44 px and, on a phone, a row of its own.
   The wrappers add no text: `_serializeStructuredTemplate` returns the same
   report as before, which the hub's answer key relies on. The Submit bar
-  (`#writing-actions`) stays at the foot of the screen with the report's own
-  clock ("Report time", `WritingTaskTimer` mounted in `#writing-status`) and
-  "4 of 10 blanks filled" (`_updateFillCount`); where they do not fit beside
-  the button (Greek on a phone) the button takes a row of its own below them,
-  and on a wider screen "Need help?" and the phase notices sit just above the
-  bar at its measured height (`_trackWritingBar`, `--mv-writing-bar`) until
-  the report is sent. Up to 900 px wide "Need help?" is not floating at all:
-  `_relocateChromeIntoScreen` puts it at the end of each screen's content
-  (here the end of `.writing-content`, ahead of the room kept for the bar),
-  where it covers nothing, 44 px tall; the open demo's DEMO bar is at the top
-  of the page. The writing supports follow
+  (`#writing-actions`) stands in the page right after the form, with
+  "4 of 10 blanks filled" (`_updateFillCount`); where the count does not fit
+  beside the button (Greek on a phone) the button takes a row of its own
+  below it. Until the owner's phone test of 8 December 2026 (seam
+  `ONE-LAYER`, third sweep) the bar was fixed at the foot of the screen with
+  the form scrolling under it. Up to 900 px wide "Need help?" is not floating
+  at all: `_relocateChromeIntoScreen` puts it at the end of each screen's
+  content (here the end of `.writing-content`, after "Help me write"), where
+  it covers nothing, 44 px tall; the open demo's DEMO bar is at the top of
+  the page. The writing supports follow
   it in "Help me write" (`<details id="scaffolding-section">`), open on
   arrival in a class with a research arm (`_hasResearchArm`), so every support
   the week shows on arrival is shown there as before, and folded in a class
   without one and in the demo (`_setWritingHelpOnArrival`); a teacher's live
   "Add scaffolding" opens it. In the Greek app «Γράψε στα αγγλικά» stands over
   an English form (`_applyWriteInEnglishNote`). The lesson clock in the header
-  is labelled "Lesson" and is the quiet one on this screen.
+  is labelled "Lesson", small and quiet, and is the screen's only clock.
 - **Autosave**: 1 s debounce on both surfaces → `saveDraft(true)` →
   `this.responses[scenarioId][key]` and `localStorage marsvet-responses`.
 - **Recorder-only writing** (`_applyWritingRoleGate`, app.js): the
-  designated writer is whoever effectively holds Recorder
+  designated writer is whoever holds the Recorder's seat
   (`_isDesignatedWriter`, app.js — merged roles count; solo and `noteam`
-  channels are always writable). Everyone else sees the same form read-only,
+  channels are always writable; the seat passes as at a decision, above). Everyone else sees the same form read-only,
   mirroring the Recorder's keystrokes live through the Firestore
   **`teamDrafts`** doc `{channel}__{scenarioId}__loc{N}`, where the channel is
   the teamId, else `code_<TEAMCODE>`, else `noteam` (`marsvetTeamChannelKey`,
-  app.js; `_publishDraft` / `_subscribeTeamDraft`). Watchers get a status
-  banner and a takeover link, hidden while the Recorder's broadcast is fresher
-  than `RECORDER_QUIET_MS` (`_recorderRecentlyActive`, app.js). A
+  app.js; `_publishDraft` / `_subscribeTeamDraft`). Watchers get one line
+  ("The Recorder is writing. Tell them what you found." / «Ο Καταγραφέας
+  γράφει. Πες του τι βρήκες.», naming the heir once the seat has passed); the
+  heir's form opens with "The Recorder is away. You write the team's report."
+  and the Recorder's last broadcast carried over (`_seedFallbackFromRecorder`).
+  Until 7 Dec 2026 watchers also had a takeover link, hidden while the
+  Recorder's broadcast was fresher than `RECORDER_QUIET_MS`. A
   watcher's Submit is relabelled Continue and just advances.
-- A per-task `WritingTaskTimer` auto-submits on expiry, guarded so it fires
-  only while the writing screen is up and never during an in-flight submit.
-  Its length is the Integrated Output phase (`App._writingTimeLimitMs`): the
-  `output` entry of the station's or the scenario's `phases` (5 min in every
-  shipped scenario), an explicit numeric `writingTask.timeLimit` (minutes) if
-  one is authored, else `WritingTaskTimer.defaultTimeLimit` (5 min).
+- The report is untimed (owner's test of 7 Dec 2026, second round, seam
+  `REPORT-UNTIMED`): the team writes for as long as it needs, and the lesson
+  clock ends the lesson, sending a report in progress
+  (`SessionTimer.autoSubmitWriting`). `showWritingTask` starts no
+  `WritingTaskTimer` and drops a deadline a tab parked before the change.
+  Until then a per-task timer ran the Integrated Output phase (5 min, 30 s a
+  blank on a long form) and auto-submitted on expiry.
 
 **Submission** — `submitWritingTask` (app.js) guards re-entry and
 delegates to `_submitWritingTaskInner` (app.js), which runs, in order:
@@ -775,7 +854,10 @@ Then the transactional pending submit: `SessionLock.writePendingSubmission`
 (`js/session-lock.js`) creates
 `pendingSubmissions/{teamId__scenarioId__locN}` with `status:'pending'` and
 `pendingUntilMs = now + PENDING_WINDOW_MS` (30 s, `js/session-lock.js`).
-Every teammate's listener renders the undo strip and locks the form; on
+Every teammate's listener renders the undo strip and locks the form. The
+strip stands in the page (`js/ms-states.js` `placeInPage`): on the writing
+page right after the Submit bar, on any other page under the header (seam
+`ONE-LAYER`, third sweep; it was fixed over the screen's foot). On
 finalize the transaction winner fires `LA.trackWritingSubmission` (→
 `writingSubmissions` / `events`) and consensus tracking; an Undo restores
 drafts everywhere. If the write is not acknowledged within
@@ -866,7 +948,9 @@ is always 6, the live-session lobby and every session-window lock are bypassed,
 and `_mayBrowseScenarios` always allows the picker. Everything the demo stores
 sits in the tab's own localStorage namespace (`js/demo-storage.js`, prefix
 `demo-open:`, installed by `js/boot-watchdog.js` before the page's head
-scripts), which the exit link empties. Where a browser cannot set up the
+scripts), which the exit link empties, as does the first entry of a new visit
+(a tab without the demo flag, `demo.html`); the sample is seeded once per
+visit, so what a visitor removes stays removed on a reload. Where a browser cannot set up the
 namespace, the demo writes the shared keys as before, and its residue is swept on
 exit or on the next real visit (`marsvet-demo-touched` →
 `MARSVET_clearDemoResidue`). "Enter as a teacher" also puts a class at work
@@ -899,20 +983,33 @@ demo) adds six things:
   `submittedByRole: 'recorder'` and `demoSimulated: true`. The decision
   system mirrors it as any Recorder's answer and says "Your Recorder
   (simulated in the demo) confirmed your suggestion: B."
-- **One story for the visitor** (decisions 17 and 20 of the demo review, and
-  the user test of 2 Dec 2026; all behind the flag below): in the team block a
-  told teammate's piece opens under the four tiles to its clue and key detail
-  (in class the tile is the role and a tick, the piece being spoken), with a
-  line saying so; the writing task is
-  the visitor's from the start in every role (`_demoVisitorWrites`), so the
-  demo note's button is no longer a takeover: "Go to the form" moves to the
-  form's first blank (`_demoGoToForm`); "What your team shared" above the form
-  lists the pieces in time order with what each teammate's role found in the
-  scene (`_renderDemoTeamShared`); the simulated teammates' shares
-  count in the visitor's teamwork score (`_trackDemoTeammateShares`); and
-  Scenario Complete lists the whole team and takes "Times you shared something"
-  and "Contributions" (pieces shared, reports sent, decisions taken part in)
-  from the run's own records (`_demoRunCounts`).
+- **One story for the visitor** (decisions 17 and 20 of the demo review, the
+  user test of 2 Dec 2026 and the owner's test of 7 Dec 2026; all behind the
+  flag below): in the team block a told teammate's tile opens under the four
+  tiles to one line of what they said (`MarsBriefingV3.saidLine`: their piece
+  when it runs to 30 words or fewer, else the opening sentences of their key
+  detail that fit 30 words, always the whole first sentence; in class the
+  tile is the role and a tick, the piece being spoken), with "Demo: tap a
+  teammate to see what they said."; the writing task is the visitor's from
+  the start in every role (`_demoVisitorWrites`); above the form, under
+  "Demo: you write for the team.", each teammate who has told says that line,
+  in time order, one at a time on the first arrival (`_renderDemoTeamShared`,
+  `_demoTellStaggerMs` apart, 2.5 s, the next teammate shown as speaking),
+  in English, the language of the report. Before 7 Dec 2026 a note with a
+  "Go to the form" button and "What your team shared", each teammate's whole
+  piece and findings, stood there. The simulated teammates' shares count in
+  the visitor's teamwork score (`_trackDemoTeammateShares`); and Scenario
+  Complete lists the whole team and takes "Times you shared something" and
+  "Contributions" (pieces shared, reports sent, decisions taken part in) from
+  the run's own records (`_demoRunCounts`).
+- **The demo's decisions** (owner's test of 7 Dec 2026): on each decision the
+  simulated teammates who do not hold the Recorder's seat suggest, 3 s apart,
+  through the same `teamDecisions` record a real tap writes, so the options
+  show their badges; their picks are a fixed rotation over the options from a
+  start the decision's id sets, never the same option for two teammates and
+  never chosen for being right. The simulated Recorder waits for those
+  suggestions (twelve seconds at most) before it confirms the visitor's. The
+  demo never passes the Recorder's seat: its Recorder always answers.
 - **Every class** (the report-form work of the same day): the station's
   phase notices stop once its report is sent, from this device or a
   teammate's (`_reportSentHere`, `_noteTeamReportSent` from the
@@ -929,9 +1026,8 @@ demo) adds six things:
   visitor's own team name. Real classes run none of it.
 - **What the simulated team changes in the app** (`window.
   MARSVET_DEMO_SIMULATED_TEAM`): Team Setup says "Members: 1/4 · 3 more are
-  simulated in this demo"; the writing task tells a visitor who is not the
-  Recorder that nobody else types, with a "Write it yourself" button (the same
-  takeover as `_unlockWriting`); and the review before sending counts the
+  simulated in this demo"; the writing task is the visitor's whatever their
+  role (`_demoVisitorWrites`, above); and the review before sending counts the
   simulated seats.
 - **After a report** ("Continue →", `proceedAfterWriting`) the next station
   starts with its own sharing state in every class: `_advanceNarrativeToStation`

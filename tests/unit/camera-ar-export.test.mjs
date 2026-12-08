@@ -174,8 +174,10 @@ test('the camera mode logs the event with the fields ar_overlay_activated carrie
     const OV = read('ar-app/js/ar-overlay.js');
     assert.match(MODE, /global\.LA\.logEvent\('ar_camera_fallback', \{\s*scenario: info\.scenarioId, location: info\.locationIndex, role: info\.role, reason: reason\s*\}\);/);
     assert.match(OV, /logEvent\('ar_overlay_activated', \{ scenario: ctx\.scenarioId, location: ctx\.locationIndex, role: ctx\.role,/);
-    // ...and no other event but where the view's time went (ar_camera_time, below).
-    assert.deepEqual([...MODE.matchAll(/logEvent\('([a-z_]+)'/g)].map((m) => m[1]).sort(), ['ar_camera_fallback', 'ar_camera_time']);
+    // ...and no other event but where the view's time went (ar_camera_time, below)
+    // and the student's camera button (ar_camera_choice, owner's request of 7 December 2026).
+    assert.deepEqual([...MODE.matchAll(/logEvent\('([a-z_]+)'/g)].map((m) => m[1]).sort(), ['ar_camera_choice', 'ar_camera_fallback', 'ar_camera_time']);
+    assert.match(MODE, /global\.LA\.logEvent\('ar_camera_choice', \{\s*scenario: info\.scenarioId, location: info\.locationIndex, role: info\.role, on: !!on\s*\}\);/);
     assert.match(MODE, /global\.LA\.logEvent\('ar_camera_time', \{\s*scenario: c\.info\.scenarioId, location: c\.info\.locationIndex, role: c\.info\.role, visit: c\.visit,/);
     assert.match(MODE, /room_s: \+\(t\.room \/ 1000\)\.toFixed\(1\), picture_s: \+\(t\.picture \/ 1000\)\.toFixed\(1\), final: !!final/);
     assert.ok(!/logEvent\(/.test(read('ar-app/js/station-cards.js')) && !/logEvent\(/.test(read('ar-app/js/camera-ar-config.js')));

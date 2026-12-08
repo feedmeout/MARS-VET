@@ -10,6 +10,10 @@
  * writing the hospitality report the scenario defines. The Rashomon collab
  * framing must only be APPENDED (and only the dynamic sharing nudge, in the
  * asymmetric condition while perspectives are still unshared).
+ *
+ * 7 Dec 2026 (reading load): nothing is appended any more. In the asymmetric
+ * condition who has told shows as four role ticks under the task
+ * (#writing-told); the symmetric condition shows none.
  */
 import { test, expect } from '../fixtures.mjs';
 
@@ -71,8 +75,12 @@ test('tourism report prompt is the authored task, not generic boilerplate (asymm
     const txt = await promptFor(page, 'tourism-01', 'en');
     expect(txt).toMatch(/guest arrival record/i);   // the scenario's authored deliverable
     expect(txt).not.toMatch(GENERIC);
-    // asymmetric + nothing shared yet → the dynamic sharing nudge is appended
-    expect(txt).toMatch(/shared|share/i);
+    // Asymmetric, nothing shared yet: the news is four role ticks under the
+    // task, none ticked, never a sentence added to the task.
+    expect(txt).not.toMatch(/shared so far|still to gather|missing viewpoint/i);
+    await expect(page.locator('#writing-told .wt-tick')).toHaveCount(4);
+    await expect(page.locator('#writing-told .wt-tick.is-told')).toHaveCount(0);
+    await expect(page.locator('#writing-told')).toHaveAttribute('aria-label', /Not yet: .*Navigator/);
 });
 
 test('tourism report prompt is the authored task in the symmetric condition (no nudge)', async ({ page }) => {
@@ -80,6 +88,7 @@ test('tourism report prompt is the authored task in the symmetric condition (no 
     const txt = await promptFor(page, 'tourism-01', 'en');
     expect(txt).toMatch(/guest arrival record/i);
     expect(txt).not.toMatch(GENERIC);
+    await expect(page.locator('#writing-told')).toHaveCount(0);
 });
 
 test('hvac report prompt is the authored inspection task, not generic boilerplate', async ({ page }) => {

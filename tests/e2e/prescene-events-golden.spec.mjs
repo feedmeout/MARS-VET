@@ -18,7 +18,7 @@
  * window.LA, window.CASES and window.RashomonNarrative, so the boot of the
  * return from the AR view is recorded too. The page is driven through the
  * controls the plan keeps (share-info-btn-<n>, .vocab-item[data-vocab-idx],
- * #ar-camera-btn) and the app's own functions (startScenario,
+ * the scene doorway) and the app's own functions (startScenario,
  * navigateLocation, setLanguage).
  *
  * The cases: one role in a team of four (arrival, a word tapped, the share,
@@ -34,7 +34,9 @@
  *   - the station's own events are compared with their data; the session's
  *     other events (session_start, cefr level, timer…) by type only;
  *   - station_content_delivered may carry the two fields PR-C adds
- *     (brief: 'v3', text: 2) and nothing else new.
+ *     (brief: 'v3', text: 2), and reading: 'cut4' from the reading-load
+ *     cuts (seams READING-LOAD, 'cut1', SAID-ONCE, 'cut2', GENERIC-JOBS-GONE,
+ *     'cut3', and ONE-LAYER, 'cut4'), and nothing else new.
  * Besides the golden comparison, each case checks the rules of section 5.6
  * directly (one station_content_delivered per arrival, none on a repaint, one
  * cases_exclusive_info_viewed per held role and arrival, asymmetric only).
@@ -87,8 +89,10 @@ const STATION_EVENTS = new Set([
     'navigation', 'station_content_delivered', 'cases_exclusive_info_viewed', 'cases_info_sharing',
     'rashomon_sharing', 'ar_view_opened', 'vocabulary_interaction', 'language_changed',
 ]);
-/** What PR-C may add to station_content_delivered (plan 5.6). */
-const ALLOWED_NEW_FIELDS = { station_content_delivered: { brief: 'v3', text: 2 } };
+/** What PR-C may add to station_content_delivered (plan 5.6), and the
+ *  reading-load cuts of 7 and 8 Dec 2026 (seams READING-LOAD, SAID-ONCE,
+ *  GENERIC-JOBS-GONE and ONE-LAYER). */
+const ALLOWED_NEW_FIELDS = { station_content_delivered: { brief: 'v3', reading: 'cut4', text: 2 } };
 
 test.beforeEach(async ({}, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium', 'one run is enough: the events do not depend on the device profile');
@@ -483,7 +487,9 @@ test('one role in a team of four: arrival, a word, the share, the AR view and th
     expect(steps[2][1].state.teamShares).toEqual(['navigator:described_it']);
 
     await stay(page);
-    await tap(page, '#ar-camera-btn');
+    // The scene doorway: the page's one AR View button since 7 Dec 2026. It
+    // calls openARCameraView() as the old bar's AR View did.
+    await tap(page, '#scene-doorway .bv3-door');
     await page.waitForURL(/\/scene-viewer\.html/);
     steps.push(['open the AR view', await takeStep(page)]);
     expect(events(steps[3][1], 'ar_view_opened')).toHaveLength(1);

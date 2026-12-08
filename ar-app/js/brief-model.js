@@ -129,6 +129,18 @@
     }
 
     /**
+     * Does text b already say all of text a (equal, or a inside b), once
+     * markers and spacing are set aside? Only that way round: a scene line
+     * that says more than its clue is printed.
+     */
+    function sameText(a, b) {
+        var x = stripMarker(String(a || ''), 'all').replace(/\s+/g, ' ').trim().toLowerCase();
+        var y = stripMarker(String(b || ''), 'all').replace(/\s+/g, ' ').trim().toLowerCase();
+        if (!x || !y) return false;
+        return x === y || y.indexOf(x) !== -1;
+    }
+
+    /**
      * What one role reads at the station.
      * @param {object} location   a scenario location
      * @param {string} role       navigator | narrator | recorder | critic
@@ -149,11 +161,25 @@
         var lines = [];
         blocks.forEach(function (b) { lines = lines.concat(b.lines); });
         var job = text(jobs(location)[role], lang).trim();
+        var scene = text(p.scene, lang).trim();
+        // Printed once: in 56 of the catalogue's 120 role cards (English) the
+        // scene line was the clue itself, or a part of it, so the card read it
+        // twice (owner's test of 7 Dec 2026). The clue stays: it is what the
+        // student tells, and what the printed slip carries. No card has a
+        // scene line that holds more than its clue, so nothing is lost.
+        if (sameText(scene, clueText)) scene = '';
+        // The witness line too (owner's test of 7 Dec 2026, second round): in
+        // 50 of the catalogue's 256 role cards, English and Greek, it was the
+        // opening of the clue word for word (every tourism station), so the
+        // card printed it in grey and again under "Tell your team". Printed
+        // once, in the clue; also when a scene line kept above already holds it.
+        var who = text(p.witness, lang).trim();
+        if (who && (sameText(who, clueText) || (scene && sameText(who, scene)))) who = '';
         return {
             role: role,
             when: text(p.timeframe, lang).trim(),
-            who: text(p.witness, lang).trim(),
-            scene: text(p.scene, lang).trim(),
+            who: who,
+            scene: scene,
             clueText: clueText,
             clueHeading: blocks.length ? blocks[0].head : '',
             clueLines: lines,
@@ -185,6 +211,7 @@
         clueBlocks: clueBlocks,
         jobSteps: jobSteps,
         isEmpty: isEmpty,
+        sameText: sameText,
         text: text
     };
 }(typeof window !== 'undefined' ? window : globalThis));

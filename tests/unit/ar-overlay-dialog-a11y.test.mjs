@@ -24,6 +24,20 @@
  * out of the page and run against a fake DOM, and the assertions are about
  * where focus ends up and what Escape does.
  *
+ * Since the owner's test of 7 Dec 2026 (second round: "make the Decide window
+ * cover the whole screen of the scene") Decide is a page under the header,
+ * not a sheet over the scene. It is a labelled region like the panels in
+ * the findings panel's place, Tab is not held in it (the header's ← Back,
+ * its way out, stays in reach), and what it covers, the scene, the findings
+ * panel and the bar, is inert while it is open, so neither Tab nor a tap can
+ * land on what cannot be seen. Its confirm is a step inside it, still pushed
+ * on the stack: Escape means "Choose again" and Tab stays in its two buttons.
+ *
+ * Since 8 Dec 2026 (owner's request) there are four: the Vocabulary panel
+ * went, a third copy of the station page's Words list and the writing page's
+ * word bank, so the registry, the fake page and the cases below name Decide,
+ * Talk, Info and Characters.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -80,6 +94,7 @@ function makeNode(id, doc) {
             add: (c) => classes.add(c),
             remove: (c) => classes.delete(c),
             contains: (c) => classes.has(c),
+            toggle: (c, on) => { if (on === undefined ? !classes.has(c) : on) classes.add(c); else classes.delete(c); },
         },
         getAttribute: (k) => (attrs.has(k) ? attrs.get(k) : null),
         setAttribute: (k, v) => attrs.set(k, String(v)),
@@ -94,10 +109,9 @@ function makeNode(id, doc) {
 }
 
 const PANELS = ['decision-container', 'dialogue-container', 'ar-info-panel',
-                'vocab-panel', 'agents-panel'];
+                'agents-panel'];
 const TITLES = { 'decision-container': 'decision-title', 'dialogue-container': 'npc-name',
-                 'ar-info-panel': 'info-panel-title', 'vocab-panel': 'vocab-panel-title',
-                 'agents-panel': 'agents-panel-title' };
+                 'ar-info-panel': 'info-panel-title', 'agents-panel': 'agents-panel-title' };
 
 function makeWorld({ buttonsPer = 2 } = {}) {
     const byId = new Map();
@@ -114,8 +128,8 @@ function makeWorld({ buttonsPer = 2 } = {}) {
 
     for (const id of PANELS) {
         const node = makeNode(id, doc);
-        // Vocab and Characters start hidden inline, as in the page.
-        if (id === 'vocab-panel' || id === 'agents-panel') node.style.display = 'none';
+        // Characters starts hidden inline, as in the page.
+        if (id === 'agents-panel') node.style.display = 'none';
         for (let i = 0; i < buttonsPer; i++) {
             const b = makeNode(id + '-btn' + i, doc);
             node.children.push(b);
@@ -133,7 +147,6 @@ function makeWorld({ buttonsPer = 2 } = {}) {
         minimizeDecision: () => { closed.push('decision-container'); shut(byId.get('decision-container')); },
         closeDialogue: () => { closed.push('dialogue-container'); shut(byId.get('dialogue-container')); },
         toggleInfoPanel: () => { closed.push('ar-info-panel'); shut(byId.get('ar-info-panel')); },
-        toggleVocabPanel: () => { closed.push('vocab-panel'); shut(byId.get('vocab-panel')); },
         toggleAgentsPanel: () => { closed.push('agents-panel'); shut(byId.get('agents-panel')); },
     };
 
@@ -171,9 +184,18 @@ test('opening a dialog moves focus into it', () => {
     // focus stayed on the Decide button in the bar behind the modal.
     const w = makeWorld();
     w.doc.activeElement = w.trigger;
+    w.open('agents-panel');
+    assert.equal(w.doc.activeElement.id, 'agents-panel-btn0',
+        'a panel: focus on its first control');
+    w.close('agents-panel');
+    // The Decide page takes focus itself, so its name is read first and Tab
+    // goes on in order. Its first control is the guide's tip, which the
+    // guide replaces a moment later: focus left there fell to the body
+    // (seen in Chromium, 7 Dec 2026).
     w.open('decision-container');
-    assert.equal(w.doc.activeElement.id, 'decision-container-btn0',
-        'focus should be on the first answer option');
+    const page = w.byId.get('decision-container');
+    assert.equal(w.doc.activeElement, page, 'the page itself');
+    assert.equal(page.getAttribute('tabindex'), '-1');
 });
 
 test('closing it puts focus back where the student was', () => {
@@ -190,7 +212,7 @@ test('focus is NOT yanked back if the student has moved on', () => {
     const w = makeWorld();
     w.doc.activeElement = w.trigger;
     w.open('ar-info-panel');
-    const elsewhere = w.byId.get('vocab-panel-title');
+    const elsewhere = w.byId.get('agents-panel-title');
     w.doc.activeElement = elsewhere;
     w.close('ar-info-panel');
     assert.equal(w.doc.activeElement, elsewhere);
@@ -222,14 +244,14 @@ test('Escape closes the dialog', () => {
 });
 
 test('Escape uses the page\'s OWN close path, not a bare class removal', () => {
-    // toggleVocabPanel/closeAllPanels carry the "one panel at a time"
+    // toggleAgentsPanel/closeAllPanels carry the "one panel at a time"
     // bookkeeping. Ripping `.active` off directly would leave that state
     // disagreeing with the screen.
     const w = makeWorld();
-    w.open('vocab-panel');
+    w.open('agents-panel');
     w.key('Escape');
-    assert.deepEqual(w.closed, ['vocab-panel'],
-        'it should have gone through window.toggleVocabPanel');
+    assert.deepEqual(w.closed, ['agents-panel'],
+        'it should have gone through window.toggleAgentsPanel');
 });
 
 test('Escape with nothing open is left alone', () => {
@@ -250,25 +272,19 @@ test('Escape closes the one on top, not the first ever opened', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The Tab trap.
+// Tab. Decide is a page now: Tab moves on as on any page, and what the page
+// covers is inert (see "Cover" below), so it cannot land there.
 // ---------------------------------------------------------------------------
 
-test('Tab off the last control wraps to the first, not out to the bar', () => {
-    // Without the trap, Tab walks straight out into the bottom control bar that
-    // the modal is covering — which is how the student ended up hunting.
+test('Tab off the Decide page is left to the browser, not wrapped', () => {
+    // A trap here would keep focus off the header's ← Back, the page's way
+    // out (the sheet's "−" went with the sheet).
     const w = makeWorld();
     w.open('decision-container');
     w.doc.activeElement = w.byId.get('decision-container').children[1];
-    assert.equal(w.key('Tab'), true);
-    assert.equal(w.doc.activeElement.id, 'decision-container-btn0');
-});
-
-test('Shift+Tab off the first wraps to the last', () => {
-    const w = makeWorld();
-    w.open('decision-container');
+    assert.equal(w.key('Tab'), false);
     w.doc.activeElement = w.byId.get('decision-container').children[0];
-    assert.equal(w.key('Tab', { shiftKey: true }), true);
-    assert.equal(w.doc.activeElement.id, 'decision-container-btn1');
+    assert.equal(w.key('Tab', { shiftKey: true }), false);
 });
 
 test('Tab in the middle of a dialog is left alone', () => {
@@ -279,38 +295,108 @@ test('Tab in the middle of a dialog is left alone', () => {
     assert.equal(w.key('Tab'), false, 'the browser should handle this one');
 });
 
-test('Tab from outside is pulled back in', () => {
+test('Tab from the header is not pulled into the page', () => {
     const w = makeWorld();
     w.open('decision-container');
     w.doc.activeElement = w.trigger;
-    assert.equal(w.key('Tab'), true);
-    assert.equal(w.doc.activeElement.id, 'decision-container-btn0');
+    assert.equal(w.key('Tab'), false);
+    assert.equal(w.doc.activeElement, w.trigger);
+});
+
+// ---------------------------------------------------------------------------
+// Cover. While Decide is open, the body's other children are inert, except
+// the header and the open demo's DEMO bar; closing it gives back exactly what
+// it took.
+// ---------------------------------------------------------------------------
+
+/** A body of header, DEMO bar, scene, findings panel and bar, with the page. */
+function withBody(w) {
+    const node = (id, cls) => {
+        const n = makeNode(id, w.doc);
+        n.matches = (sel) => sel.split(',').some((x) => x.trim() === '.' + cls || x.trim() === '#' + id);
+        return n;
+    };
+    const parts = { header: node('ar-header-node', 'ar-header'), ribbon: node('marsvet-demo-ribbon', 'mv-demo-bar'),
+        scene: node('scene-container', 'scene-container'), findings: node('inspection-findings', 'fd'),
+        bar: node('bottom-controls', 'bottom-controls'), already: node('consent-overlay', 'consent') };
+    parts.already.setAttribute('inert', '');
+    const page = w.byId.get('decision-container');
+    page.matches = () => false;
+    w.doc.body.children = [parts.header, parts.ribbon, parts.scene, parts.findings, parts.bar, parts.already, page];
+    // The Decide button sits in the bar, and an inert bar takes no focus.
+    parts.bar.children.push(w.trigger);
+    w.trigger.focus = () => { if (!parts.bar.hasAttribute('inert')) w.doc.activeElement = w.trigger; };
+    return parts;
+}
+
+test('Decide covers the scene, the findings panel and the bar, and leaves the header', () => {
+    const w = makeWorld();
+    const p = withBody(w);
+    w.open('decision-container');
+    for (const k of ['scene', 'findings', 'bar']) assert.ok(p[k].hasAttribute('inert'), k + ' is covered');
+    for (const k of ['header', 'ribbon']) assert.ok(!p[k].hasAttribute('inert'), k + ' stays in reach');
+    assert.ok(!w.byId.get('decision-container').hasAttribute('inert'), 'the page itself takes focus');
+    w.close('decision-container');
+    for (const k of ['scene', 'findings', 'bar']) assert.ok(!p[k].hasAttribute('inert'), k + ' is back');
+    assert.ok(p.already.hasAttribute('inert'), 'what was inert before stays inert');
+});
+
+test('closing it gives focus back to the Decide button, in the bar it uncovered', () => {
+    // The order matters: focus cannot land in an inert bar, so the cover
+    // lifts before focus is put back.
+    const w = makeWorld();
+    withBody(w);
+    w.doc.activeElement = w.trigger;
+    w.open('decision-container');
+    assert.notEqual(w.doc.activeElement, w.trigger, 'focus went into the page');
+    w.close('decision-container');
+    assert.equal(w.doc.activeElement, w.trigger);
+});
+
+test('a panel in the findings panel\'s place covers nothing, and the findings panel steps aside for it, not for Decide', () => {
+    const w = makeWorld();
+    const p = withBody(w);
+    w.byId.set('inspection-findings', p.findings);
+    w.open('agents-panel');
+    assert.ok(!p.bar.hasAttribute('inert') && !p.scene.hasAttribute('inert'));
+    assert.ok(p.findings.classList.contains('has-layer'));
+    w.close('agents-panel');
+    w.open('decision-container');
+    assert.ok(!p.findings.classList.contains('has-layer'), 'Decide covers the panel; it does not move it');
 });
 
 // ---------------------------------------------------------------------------
 // Semantics.
 // ---------------------------------------------------------------------------
 
-test('all five overlays are marked up as dialogs', () => {
-    // The finding named all five, and the page had zero role="dialog".
+// Since 7 Dec 2026 all but Decide open in the findings panel's place, in
+// the page (owner's test: a character's box sat over the clue card over the
+// scene), and Decide is a page under the header (second round). All four
+// (five until 8 Dec 2026) are labelled regions, not modal dialogs.
+test('all four are labelled regions: three in the findings panel\'s place, Decide a page of its own', () => {
+    // The finding named all of them, and the page had zero role="dialog" or name.
     const w = makeWorld();
     w.api._start();
     for (const id of PANELS) {
         const node = w.byId.get(id);
-        assert.equal(node.getAttribute('role'), 'dialog', id);
+        assert.equal(node.getAttribute('role'), 'region', id);
         assert.equal(node.getAttribute('aria-labelledby'), TITLES[id], id + ' needs a name');
     }
+    const decide = w.api._registry.filter((r) => r.id === 'decision-container')[0];
+    assert.ok(decide.inPage && decide.page, 'Decide is a page in the page');
 });
 
-test('aria-modal appears while open and goes away when closed', () => {
-    // A permanent aria-modal on a hidden node tells a screen reader the rest
-    // of the page is inert when it is not.
+test('aria-modal never appears: what Decide covers is made inert instead', () => {
+    // aria-modal on Decide would hide the header, and its ← Back, from a
+    // screen reader; the cover takes the hidden parts away instead.
     const w = makeWorld();
-    const node = w.byId.get('agents-panel');
-    w.open('agents-panel');
-    assert.equal(node.getAttribute('aria-modal'), 'true');
-    w.close('agents-panel');
-    assert.equal(node.getAttribute('aria-modal'), null);
+    for (const id of ['decision-container', 'agents-panel']) {
+        const node = w.byId.get(id);
+        w.open(id);
+        assert.equal(node.getAttribute('aria-modal'), null, id);
+        w.close(id);
+        assert.equal(node.getAttribute('aria-modal'), null, id);
+    }
 });
 
 test('every registered id and title exists in the page', () => {
@@ -322,7 +408,7 @@ test('every registered id and title exists in the page', () => {
     }
 });
 
-test('the registry covers exactly the five overlays the audit named', () => {
+test('the registry covers exactly the overlays the audit named, less Vocabulary', () => {
     // Joined, not deepEqual: the registry array is built inside the VM
     // realm, so it fails a prototype-identity check its contents pass.
     const ids = Array.from(makeWorld().api._registry, (r) => r.id).sort();
@@ -334,7 +420,7 @@ test('the registry covers exactly the five overlays the audit named', () => {
 // ---------------------------------------------------------------------------
 
 test('sync() is idempotent', () => {
-    // It runs on every attribute mutation of five nodes. Re-entering the
+    // It runs on every attribute mutation of four nodes. Re-entering the
     // open path each time would re-steal focus while a student types.
     const w = makeWorld();
     w.doc.activeElement = w.trigger;
@@ -348,26 +434,28 @@ test('sync() is idempotent', () => {
 });
 
 test('a hidden panel that still carries .active is not treated as open', () => {
-    // Vocab and Characters toggle BOTH display and the class, and
-    // closeAllPanels() sets display first. Reading only the class would call
-    // a hidden panel open and move focus into it.
+    // Characters toggles BOTH display and the class, and closeAllPanels()
+    // sets display first. Reading only the class would call a hidden panel
+    // open and move focus into it.
     const w = makeWorld();
-    const node = w.byId.get('vocab-panel');
+    const node = w.byId.get('agents-panel');
     node.classList.add('active');
     node.style.display = 'none';
     w.api.sync();
     assert.equal(w.api._stack().join(','), '');
 });
 
-test('the close buttons the overlays already had are untouched', () => {
-    // Each overlay had a working × / − with an aria-label. The row adds a
-    // second way out; it does not replace the first.
-    for (const onclick of ['toggleInfoPanel()', 'closeDialogue()', 'minimizeDecision()',
-                           'toggleVocabPanel()', 'toggleAgentsPanel()']) {
+test('every overlay keeps a visible way out', () => {
+    // The three panels keep their ×. Decide's "−" went with the sheet: the
+    // header's ← Back closes the page first (goBackSmart), as Escape does.
+    for (const onclick of ['toggleInfoPanel()', 'closeDialogue()',
+                           'toggleAgentsPanel()']) {
         assert.ok(SRC.includes('onclick="' + onclick + '"'), 'lost the close control for ' + onclick);
     }
     assert.ok(SRC.includes('aria-label="Close"'));
-    assert.ok(SRC.includes('aria-label="Minimize"'));
+    assert.ok(!SRC.includes('aria-label="Minimize"'), 'no second way out on the Decide page');
+    const back = SRC.slice(SRC.indexOf('window.goBackSmart = function() {'));
+    assert.match(back.slice(0, 600), /decide\.classList\.contains\('active'\) && window\.minimizeDecision\) \{\s*window\.minimizeDecision\(\);\s*return;/);
 });
 
 test('the keydown listener is registered in capture, on the document', () => {
@@ -378,7 +466,7 @@ test('the keydown listener is registered in capture, on the document', () => {
 });
 
 // ---------------------------------------------------------------------------
-// A dialog built AFTER start(), on top of one of the five.
+// A dialog built AFTER start(), on top of one of the four.
 //
 // decision-system.js builds its "Confirm your answer" card when an option is
 // picked and appends it to <body>, so it is a SIBLING of #decision-container,
@@ -487,7 +575,7 @@ test('decision-system registers and unregisters its confirm', () => {
     // The consumer side. Guarded on MarsArDialogs existing, because
     // index.html loads decision-system.js with no AR page around it.
     const DS = readFileSync(resolve(repo, 'ar-app', 'js', 'decision-system.js'), 'utf8');
-    const at = DS.indexOf('_styledConfirm(answerText)');
+    const at = DS.indexOf('_styledConfirm(answerText, chosen) {');
     assert.notEqual(at, -1);
     // Anchor on the METHOD DEFINITION, not on `_injectConfirmStyles()` — that
     // string also appears as a CALL in the first line of _styledConfirm itself,
@@ -495,10 +583,14 @@ test('decision-system registers and unregisters its confirm', () => {
     const end = DS.indexOf('\n    _injectConfirmStyles() {', at);
     assert.notEqual(end, -1);
     const body = DS.slice(at, end);
-    assert.match(body, /overlay\.id = 'decision-confirm';/,
-        'the stack is keyed on an id, so the overlay needs one');
+    assert.match(body, /step\.id = 'decision-confirm';/,
+        'the stack is keyed on an id, so the step needs one');
     assert.match(body, /dialogs && dialogs\.pushTransient/);
     assert.match(body, /dialogs && dialogs\.popTransient/);
-    assert.ok(body.indexOf('popTransient') < body.indexOf('overlay.remove()'),
+    assert.ok(body.indexOf('popTransient') < body.indexOf('step.remove()'),
         'unregister before removing, so the stack never points at a dead node');
+    // A step in the Decide page, under the chosen option: not a card over a
+    // dimmed screen (owner's test of 7 Dec 2026, second round).
+    assert.match(body, /list\.parentNode\.insertBefore\(step, list\.nextSibling\)/);
+    assert.doesNotMatch(body, /document\.body\.appendChild\(step\)|backdrop|e\.target === step/);
 });

@@ -180,6 +180,11 @@
         .alert-error { background: #F9E7E5; color: #96201A; border: 1px solid #EDA8A2; }
         .alert-success { background: #DEF0E5; color: #1B5E3C; border: 1px solid #A5D2B5; }
         .alert-info { background: #E2ECF8; color: #0A4596; border: 1px solid #A9C8E8; }
+        /* Running text is justified, as the owner asked on 8 Dec 2026 ("Text
+           should be fully justified where possible"); Greek breaks at
+           syllables where the browser can, English never. */
+        .alert, .info-box { text-align: justify; }
+        :is(.alert, .info-box):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
 
         .divider {
             display: flex;
@@ -267,6 +272,14 @@
             color: var(--primary-text);
             text-decoration: none;
             font-weight: 500;
+        }
+
+        /* On a phone the language switch sat on the logo (390 px, the owner's
+           review of 8 Dec 2026): the dark header keeps a row for it above the
+           logo, and the page's margin is a phone's. */
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .login-header { padding: 66px 20px 24px; }
         }
     </style>
 </head>

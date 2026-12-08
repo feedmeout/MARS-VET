@@ -3,10 +3,11 @@
  * one's content.
  *
  * loadLocation() rebuilds hotspots, the header, the overlay and Findings, but
- * never touched the panels. The "Next" button sits in the top observation
- * strip, above the panels' top edge, so it is never covered — a student with
+ * never touched the panels. The "Next" button sat in the top observation
+ * strip, above the panels' top edge, so it was never covered — a student with
  * Info or Vocab open could tap it and be left reading location 1's content
- * over location 2's scene, with nothing marking it stale.
+ * over location 2's scene, with nothing marking it stale. (The strip and its
+ * Next went on 7 Dec 2026; the station change in place stays guarded.)
  *
  * WHERE THE FIX DIVERGES FROM THE AUDIT: its first suggestion was
  * "call closeAllPanels() at the top of loadLocation()". That would have
@@ -141,18 +142,21 @@ test('the toggle reaches loadLocation without passing through goToLocation', () 
 // ---------------------------------------------------------------------------
 
 test('every navigation path goes through goToLocation', () => {
-    // The fix only covers what routes through it.
-    const nav = code(body('window.navLocation = function()'));
+    // The fix only covers what routes through it. Since 7 Dec 2026 the AR
+    // view has no Next or Previous of its own (they are on the station
+    // page); window.nextLocation is the page's one station change in place.
+    const nav = code(body('window.nextLocation = function()'));
     assert.match(nav, /goToLocation\(/);
     const callers = (code(SRC).match(/goToLocation\(/g) || []).length;
-    // The definition plus navLocation plus nextLocation.
-    assert.ok(callers >= 3, 'unexpected number of goToLocation references: ' + callers);
+    // The definition plus nextLocation.
+    assert.ok(callers >= 2, 'unexpected number of goToLocation references: ' + callers);
+    assert.ok(!/navLocation/.test(code(SRC)), 'no Next/Previous button left to call navLocation');
 });
 
-test('Next still does not wrap past the last location', () => {
+test('nextLocation still does not wrap past the last location', () => {
     // Established by an earlier row; the fix must not disturb it.
-    const nav = code(body('window.navLocation = function()'));
-    assert.match(nav, /isLast \? currentLocation - 1 : currentLocation \+ 1/);
+    const nav = code(body('window.nextLocation = function()'));
+    assert.match(nav, /goToLocation\(Math\.min\(currentLocation \+ 1, locations\.length - 1\)\)/);
 });
 
 test('the decision system still learns the new index', () => {

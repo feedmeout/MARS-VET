@@ -22,6 +22,20 @@
  *          error lands only on bilingual students who use the toggle, which is
  *          the population the app exists to serve.
  *
+ * The last case rewritten 3 Dec 2026 for the v3 station page: the card has
+ * no tabs, so setLanguage no longer reads a tab before the repaint and
+ * restores it after (MarsBriefingV2.currentTab / restoreTab are gone). What
+ * the student opened on the page (a word's meaning, a teammate's piece in
+ * the demo) is held by js/briefing-v3.js per station and drawn open again by
+ * the repaint itself. The case pins that the lifecycle guard still leaves
+ * that intact: one synchronous renderCurrentLocation under _retranslating,
+ * no tab capture left behind, the open word reset only by a new station and
+ * the open piece read before the team block is redrawn
+ * (tests/unit/briefing-tab-preserved.test.mjs runs both).
+ *
+ * Checked by mutation (3 Dec 2026, scratch copy): the word memory reset on
+ * every render, or a second render on the toggle, fails that case.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
@@ -137,12 +151,17 @@ test('the repaint itself is NOT gated — the copy must still change', () => {
 });
 
 test('the EN/EL tab restore still works — the R-earlier fix survives', () => {
-    // Regression pin: guarding the lifecycle must not disturb the briefing tab
-    // restore that sits around the same call.
-    const body = methodBody('setLanguage');
-    assert.match(body, /currentTab\(\)/);
-    assert.match(body, /restoreTab\(keepTab\)/);
-    const render = body.indexOf('this.renderCurrentLocation()');
-    const restore = body.indexOf('restoreTab(keepTab)');
-    assert.ok(render < restore, 'restore after the render, as before');
+    // Regression pin: guarding the lifecycle must not disturb what keeps the
+    // student's place on the page across the same call. With no tabs, that
+    // is the station page's own memory of what is open, redrawn by the render.
+    const body = code(methodBody('setLanguage'));
+    assert.match(body, /this\._retranslating = true;\s*try \{\s*this\.renderCurrentLocation\(\);\s*\} finally \{\s*this\._retranslating = false;\s*\}/,
+        'one synchronous repaint, marked as a translation pass');
+    assert.equal((body.match(/this\.renderCurrentLocation\(\)/g) || []).length, 1, 'and only one');
+    assert.ok(!/currentTab\(\)|restoreTab\(|MarsBriefingV2/.test(body), 'no tab capture is left behind');
+    const v3 = code(readFileSync(resolve(root, 'ar-app/js/briefing-v3.js'), 'utf8'));
+    assert.match(v3, /if \(wordMemo\.key !== key\) wordMemo = \{ key: key, open: -1 \};/,
+        'the open word is forgotten on a new station only, never by a repaint');
+    assert.match(v3, /var open = host\.querySelector\('\.bv3-tile-btn\[aria-expanded="true"\]'\);/,
+        'the open piece is read off the page before the team block is redrawn');
 });
