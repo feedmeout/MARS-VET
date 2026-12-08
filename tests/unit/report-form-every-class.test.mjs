@@ -253,20 +253,19 @@ test('the stylesheet: 44 px blanks, a row each on a phone, 44 px checkbox lines,
     assert.match(phone, /label\.tpl-field \{\s*display: block;/);
     assert.match(phone, /\.tpl-field input\.template-field \{\s*display: block;\s*width: 100%;/);
     assert.ok(!/\.structured-template \{[^}]*max-height/.test(CSS.slice(CSS.indexOf('The report form, every class'))), 'no height cap');
-    // The Submit bar takes a second row rather than covering its clock (in
-    // Greek on a phone "Στείλε την αναφορά" ran over "Χρόνος αναφοράς"), and
-    // what floats at the foot follows its height, then goes back to the foot
-    // once the report is sent (it had covered the Undo strip).
+    // The Submit bar takes a second row instead of covering the count (in
+    // Greek on a phone "Στείλε την αναφορά" ran over it).
     assert.match(block('#writing-screen .writing-actions'), /flex-wrap: wrap;/);
     assert.match(block('.writing-status'), /flex: 999 1 0px;/);
-    // What floats there since 2 Dec 2026: "Need help?" on a wider screen and
-    // the phase notices. The DEMO bar is at the top of the page and, on a
-    // phone, "Need help?" sits in the page (tests/unit/demo-ribbon-taps.test.mjs,
-    // help-button-in-page.test.mjs).
-    assert.match(CSS, /body\.mv-writing-up #student-help-btn \{\s*bottom: calc\(var\(--mv-writing-bar, 80px\) \+ 8px\) !important;/);
-    assert.match(CSS, /body\.mv-writing-up:has\(#submit-btn\[data-pending="true"\]\) #student-help-btn \{\s*bottom: calc\(12px \+ env\(safe-area-inset-bottom, 0px\)\) !important;/);
+    // In the page at the end of the form since the owner's phone test of
+    // 8 Dec 2026 (one layer at a time): it stood fixed at the foot of the
+    // screen with the form scrolling under it. Nothing is lifted over it any
+    // more, and no room is kept for it.
+    assert.doesNotMatch(block('#writing-screen .writing-actions'), /position: (fixed|sticky|absolute)|z-index|bottom:/);
+    assert.match(block('#writing-screen .writing-actions'), /margin: 16px 0 0;\s*padding: 10px 0;/);
+    assert.doesNotMatch(CSS, /mv-writing-up|--mv-writing-bar/);
     assert.doesNotMatch(CSS, /--marsvet-ribbon-bottom/);
-    assert.match(APP, /if \(typeof this\._trackWritingBar === 'function'\) this\._trackWritingBar\(\);/);
+    assert.doesNotMatch(APP, /_trackWritingBar|mv-writing-up/);
 });
 
 test('the page: the form first, then the Submit bar with its count, then "Help me write"', () => {

@@ -794,16 +794,16 @@ line, with the button to write unchanged.
   every class") gives every blank 44 px and, on a phone, a row of its own.
   The wrappers add no text: `_serializeStructuredTemplate` returns the same
   report as before, which the hub's answer key relies on. The Submit bar
-  (`#writing-actions`) stays at the foot of the screen with
-  "4 of 10 blanks filled" (`_updateFillCount`); where it does not fit beside
-  the button (Greek on a phone) the button takes a row of its own below them,
-  and on a wider screen "Need help?" and the phase notices sit just above the
-  bar at its measured height (`_trackWritingBar`, `--mv-writing-bar`) until
-  the report is sent. Up to 900 px wide "Need help?" is not floating at all:
-  `_relocateChromeIntoScreen` puts it at the end of each screen's content
-  (here the end of `.writing-content`, ahead of the room kept for the bar),
-  where it covers nothing, 44 px tall; the open demo's DEMO bar is at the top
-  of the page. The writing supports follow
+  (`#writing-actions`) stands in the page right after the form, with
+  "4 of 10 blanks filled" (`_updateFillCount`); where the count does not fit
+  beside the button (Greek on a phone) the button takes a row of its own
+  below it. Until the owner's phone test of 8 December 2026 (seam
+  `ONE-LAYER`, third sweep) the bar was fixed at the foot of the screen with
+  the form scrolling under it. Up to 900 px wide "Need help?" is not floating
+  at all: `_relocateChromeIntoScreen` puts it at the end of each screen's
+  content (here the end of `.writing-content`, after "Help me write"), where
+  it covers nothing, 44 px tall; the open demo's DEMO bar is at the top of
+  the page. The writing supports follow
   it in "Help me write" (`<details id="scaffolding-section">`), open on
   arrival in a class with a research arm (`_hasResearchArm`), so every support
   the week shows on arrival is shown there as before, and folded in a class
@@ -854,7 +854,10 @@ Then the transactional pending submit: `SessionLock.writePendingSubmission`
 (`js/session-lock.js`) creates
 `pendingSubmissions/{teamId__scenarioId__locN}` with `status:'pending'` and
 `pendingUntilMs = now + PENDING_WINDOW_MS` (30 s, `js/session-lock.js`).
-Every teammate's listener renders the undo strip and locks the form; on
+Every teammate's listener renders the undo strip and locks the form. The
+strip stands in the page (`js/ms-states.js` `placeInPage`): on the writing
+page right after the Submit bar, on any other page under the header (seam
+`ONE-LAYER`, third sweep; it was fixed over the screen's foot). On
 finalize the transaction winner fires `LA.trackWritingSubmission` (→
 `writingSubmissions` / `events`) and consensus tracking; an Undo restores
 drafts everywhere. If the write is not acknowledged within

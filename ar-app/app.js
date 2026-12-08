@@ -981,6 +981,9 @@ class MARSVETApp {
         // The passive phase timer's warnings reach the student as a
         // dismissable status line, never a block (see _armPhaseNotices).
         this._armPhaseNotices();
+        // The language switch and the rest of a screen's own chrome go with
+        // whichever screen is up, however it came up (_watchActiveScreen).
+        this._watchActiveScreen();
 
         // Subject picker is registry-driven: built-ins render immediately
         // (offline-safe), teacher-created subjects from the Firestore
@@ -4481,10 +4484,6 @@ class MARSVETApp {
         });
         const screen = document.getElementById(screenId);
         screen.classList.add('active');
-        // The writing screen's Submit bar sits at the foot of the screen;
-        // "Need help?" (on a wider screen) and the phase notices move above
-        // it while it is up (app-styles.css, body.mv-writing-up). Display only.
-        try { document.body.classList.toggle('mv-writing-up', screenId === 'writing-screen'); } catch (e) { /* non-fatal */ }
         // The writing screen has just been left (or was never on):
         // the screen switch is the earliest moment a deferred role-coordination
         // re-arm can run without flipping the recorder gate under someone who
@@ -4602,6 +4601,33 @@ class MARSVETApp {
         } catch (e) { /* non-fatal */ }
     }
 
+    /**
+     * Keep a screen's own chrome (the language switch, the session clock,
+     * "Need help?") in whichever screen is up, however it came up.
+     * showScreen moves them, but the consent gate and the consent decision
+     * swap the consent form and Team Setup by their class alone, and the
+     * switch then stood fixed in the screen's corner over the page (the
+     * owner's phone test of 8 Dec 2026, one layer at a time). Display only.
+     * @private
+     */
+    _watchActiveScreen() {
+        if (this._activeScreenWatched) return;
+        this._activeScreenWatched = true;
+        const relocate = () => {
+            const screen = document.querySelector('.screen.active');
+            if (screen) { try { this._relocateChromeIntoScreen(screen); } catch (e) { /* display only */ } }
+        };
+        if (typeof MutationObserver === 'function') {
+            try {
+                const watch = new MutationObserver((records) => {
+                    if (records.some((r) => r.target && r.target.classList && r.target.classList.contains('active'))) relocate();
+                });
+                document.querySelectorAll('.screen').forEach((s) => watch.observe(s, { attributes: true, attributeFilter: ['class'] }));
+            } catch (e) { /* showScreen still moves them */ }
+        }
+        relocate();
+    }
+
     // Move the global session timer + language toggle into the active
     // screen's banner slots if it has them. Screens that opt in declare
     // <div class="session-timer-slot"></div> / <div class="lang-toggle-slot"></div>
@@ -4636,11 +4662,11 @@ class MARSVETApp {
             else if (!slot && lang.parentElement !== document.body) document.body.appendChild(lang);
         }
         // "Need help?" goes with the screen, to the end of its content (on
-        // the writing screen, inside .writing-content, ahead of the room kept
-        // for the Submit bar). On a phone it sits there in the page and covers
-        // nothing (app-styles.css, "Need help?" on a phone); it floated in the
-        // bottom-left corner over option C, the word bank and the text-size
-        // buttons (user test, 2 Dec 2026). Wider screens keep it floating in
+        // the writing screen, inside .writing-content, after the form, the
+        // Submit bar and "Help me write"). On a phone it sits there in the
+        // page and covers nothing (app-styles.css, "Need help?" on a phone);
+        // it floated in the bottom-left corner over option C, the word bank
+        // and the text-size buttons (user test, 2 Dec 2026). Wider screens keep it floating in
         // that corner: no ancestor here makes a containing block for it.
         // Display only.
         const help = document.getElementById('student-help-btn');
@@ -7757,6 +7783,7 @@ class MARSVETApp {
      * @private
      */
     _showPhaseNotice(text, autoHideMs) {
+        const keep = (change) => (typeof window.mvKeepView === 'function' ? window.mvKeepView(change) : change());
         let box = document.getElementById('phase-notice');
         if (!box) {
             box = document.createElement('div');
@@ -7778,15 +7805,41 @@ class MARSVETApp {
             box.appendChild(icon);
             box.appendChild(msg);
             box.appendChild(close);
-            document.body.appendChild(box);
         }
         this._labelPhaseNoticeClose(box);
-        box.hidden = false;
+        // Placed, and shown, before its words are written: a live region
+        // announces a change to what is already in the document.
+        keep(() => {
+            this._placePhaseNotice(box);
+            box.hidden = false;
+        });
         const msg = box.querySelector('.phase-notice-text');
         if (msg) msg.textContent = text;
         if (this._phaseNoticeTimer) { clearTimeout(this._phaseNoticeTimer); this._phaseNoticeTimer = null; }
         if (autoHideMs > 0) {
             this._phaseNoticeTimer = setTimeout(() => this._hidePhaseNotice(), autoHideMs);
+        }
+    }
+
+    /**
+     * Where the phase notice stands: in the page, right under the active
+     * screen's header (its role="banner" row, or the top row of a screen
+     * without one), where the coaching notes stand, or at the top of the
+     * screen. It floated at the screen's foot over the page until the
+     * owner's phone test of 8 Dec 2026 (one layer at a time). Display only.
+     * @private
+     */
+    _placePhaseNotice(box) {
+        const screen = (typeof document.querySelector === 'function')
+            ? document.querySelector('.screen.active') : null;
+        const head = (screen && typeof screen.querySelector === 'function')
+            ? screen.querySelector(':scope > [role="banner"], :scope > .screen-topbar') : null;
+        if (head && typeof head.insertAdjacentElement === 'function') {
+            if (head.nextElementSibling !== box) head.insertAdjacentElement('afterend', box);
+        } else if (screen && typeof screen.insertBefore === 'function') {
+            if (screen.firstElementChild !== box) screen.insertBefore(box, screen.firstChild);
+        } else if (box.parentNode !== document.body) {
+            document.body.appendChild(box);
         }
     }
 
@@ -7841,6 +7894,8 @@ class MARSVETApp {
         this._phaseNoticeLast = null;
         const box = document.getElementById('phase-notice');
         if (!box) return;
+        // In the page: what the student is reading further down stays put.
+        if (typeof window.mvKeepView === 'function' && !box.hidden) window.mvKeepView(() => { box.hidden = true; });
         box.hidden = true;
         const msg = box.querySelector('.phase-notice-text');
         if (msg) msg.textContent = '';
@@ -11966,7 +12021,6 @@ class MARSVETApp {
         // mirrored typing).
         if (typeof this._bindFillCount === 'function') this._bindFillCount();
         if (typeof this._updateFillCount === 'function') this._updateFillCount();
-        if (typeof this._trackWritingBar === 'function') this._trackWritingBar();
     }
 
     /**
@@ -12082,31 +12136,6 @@ class MARSVETApp {
         const update = () => { try { this._updateFillCount(); } catch (e) { /* display only */ } };
         area.addEventListener('input', update);
         area.addEventListener('change', update);
-    }
-
-    /**
-     * The Submit bar's height, on body as --mv-writing-bar. The bar is one
-     * row or two (in Greek on a phone the button takes a row of its own
-     * under the clock), and what floats at the screen's foot ("Need help?",
-     * the demo ribbon, the phase notices) sits just above it, while the form
-     * keeps room for it at its end (app-styles.css). Display only.
-     * @private
-     */
-    _trackWritingBar() {
-        if (this._writingBarTracked) return;
-        const bar = document.getElementById('writing-actions');
-        if (!bar || typeof bar.getBoundingClientRect !== 'function') return;
-        this._writingBarTracked = true;
-        const paint = () => {
-            try {
-                const h = Math.ceil(bar.getBoundingClientRect().height);
-                if (h > 0) document.body.style.setProperty('--mv-writing-bar', h + 'px');
-            } catch (e) { /* display only */ }
-        };
-        paint();
-        if (typeof ResizeObserver === 'function') {
-            try { new ResizeObserver(paint).observe(bar); } catch (e) { /* the CSS default stands */ }
-        }
     }
 
     /**
@@ -14372,21 +14401,39 @@ class MARSVETApp {
                     feedbackSection.appendChild(continueBtn);
                     // The feedback and its Continue appear below the Submit
                     // button, off-screen, and nothing brought them into view.
-                    // They must also clear the "Response sent · undo" strip,
-                    // fixed at the bottom of the screen for 30 s (on a phone
-                    // about 160 px with its offset, and Continue sat under
-                    // it). Room below the feedback lets the page scroll the
-                    // button above the strip; the feedback shows from its top when it and
-                    // the button fit above the strip, else the button comes
-                    // up to just above it with the feedback above.
+                    // The page now shows what follows the bar from the bar
+                    // down: its "Submitted", the "Response sent · undo"
+                    // strip (in the page right after the bar since the
+                    // owner's phone test of 8 Dec 2026, js/ms-states.js; it
+                    // was fixed over the screen's foot, and Continue needed
+                    // room to clear it), then the feedback, read from its top
+                    // down to its Continue. The strip comes a moment after
+                    // this (the team's pending report arrives through a
+                    // listener), so the page waits for it, briefly, before it
+                    // moves: a strip put in during the move pushed Continue
+                    // off the screen.
                     try {
-                        const strip = document.getElementById('ms-review-undo-strip');
-                        const room = Math.max(200, strip ? Math.round(window.innerHeight - strip.getBoundingClientRect().top) + 16 : 0);
-                        feedbackSection.style.marginBottom = room + 'px';
-                        continueBtn.style.scrollMarginBottom = room + 'px';
-                        const span = continueBtn.getBoundingClientRect().bottom - feedbackSection.getBoundingClientRect().top;
-                        if (span + room <= window.innerHeight) feedbackSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        else continueBtn.scrollIntoView({ behavior: 'smooth', block: 'end' });
+                        feedbackSection.style.marginBottom = '';
+                        continueBtn.style.scrollMarginBottom = '';
+                        const bar = document.getElementById('writing-actions');
+                        const top = (bar && bar.getClientRects().length) ? bar : feedbackSection;
+                        const stripIn = () => {
+                            const next = top === bar ? bar.nextElementSibling : null;
+                            return !!(next && next.classList && next.classList.contains('ms-review-undo'));
+                        };
+                        const still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+                        let moved = false;
+                        const move = () => {
+                            if (moved) return;
+                            moved = true;
+                            try { top.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); } catch (e) { /* display only */ }
+                        };
+                        if (top !== bar || stripIn() || typeof MutationObserver !== 'function') move();
+                        else {
+                            const wait = new MutationObserver(() => { if (stripIn()) { wait.disconnect(); move(); } });
+                            wait.observe(bar.parentNode, { childList: true });
+                            setTimeout(() => { wait.disconnect(); move(); }, 400);
+                        }
                     } catch (e) { /* display only */ }
 
                     return; // Wait for user to click continue

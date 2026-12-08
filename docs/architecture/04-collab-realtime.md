@@ -345,8 +345,9 @@ is already held. Teardown is `_teardownLiveSession`.
   re-points the listener mid-page and resets the lock flags — init reads the
   linkage at DOMContentLoaded, which for a fresh lesson still names the previous
   *ended* document. It also owns the pending-submission window (below).
-- **`ar-app/js/session-resume.js`** — the sticky "In class: X · Leave / Continue
-  independently" banner, with its own `onSnapshot` on
+- **`ar-app/js/session-resume.js`** — the "In class: X · Leave / Continue
+  independently" banner at the top of the page (in its flow since
+  8 December 2026; it stuck to the top of the screen), with its own `onSnapshot` on
   `classSessions/{sessionId}`; `adoptSession()` re-points
   after admission; the Leave button is withheld while the live clock is open;
   `_watchedSessionId` is released on action so a same-id re-admission can re-arm.
@@ -416,8 +417,10 @@ expiry and lock-out.
 The warnings reach the student through `App._armPhaseNotices()` (armed in
 `init`): `phase-warning` shows "About 30 seconds left in {phase}. Next: {next}.
 Move on when your team is ready." and `phase-enter` (from the second phase on)
-shows "Now: {phase}, about {n} min." in one dismissable `#phase-notice` line
-whose text is a `role="status"` live region (`phaseTimer.*` keys in
+shows "Now: {phase}, about {n} min." in one dismissable `#phase-notice` line,
+in the page under the screen's header where the coaching notes stand
+(`_placePhaseNotice`; it floated at the screen's foot until 8 December 2026,
+seam `ONE-LAYER`), whose text is a `role="status"` live region (`phaseTimer.*` keys in
 `js/login-i18n.js`, phase names from the scenario's bilingual `phases[].name`).
 It never blocks, focuses, pauses or redirects. Silent for the last phase's
 warning (the writing deadline is `WritingTaskTimer`'s, which warns on its own),

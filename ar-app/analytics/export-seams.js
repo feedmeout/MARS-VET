@@ -612,8 +612,11 @@
     }, {
         id: 'ONE-LAYER',
         metric: 'what the AR view shows under its scene and over it: the guide\'s line (guide_line, guide_line_opened), ' +
-            'the collaboration nudge (living_story_nudge) and the overlay\'s collaboration note; and from the second ' +
-            'sweep of the same day where the station page and the writing page show the nudge and a teacher\'s hint',
+            'the collaboration nudge (living_story_nudge) and the overlay\'s collaboration note; from the second ' +
+            'sweep of the same day where the station page and the writing page show the nudge and a teacher\'s hint; ' +
+            'and from the third where the writing page\'s Submit bar, the undo strip (writing_submission_undone_by_team, ' +
+            'writing_submission_undone), the ' +
+            'phase notices and the language switch stand',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
         summary: 'From 8 December 2026 (owner\'s request) the space between the AR view\'s scene and its bar shows one ' +
             'thing at a time. While Station Info, Characters or a character\'s line is open, the guide\'s folded line, ' +
@@ -628,7 +631,15 @@
             'station page and the writing page the nudge and a teacher\'s hint stood fixed over the screen\'s header ' +
             '(back button, lesson clock, language switch) and now stand under it, in the page. A nudge that comes ' +
             'while the student is further down the page is not shown and not delivered; a teacher\'s hint then is ' +
-            'scrolled into view.',
+            'scrolled into view. A third sweep the same day (the owner\'s go-ahead after the same test) put in the ' +
+            'page what still stood over the student app\'s pages. The writing page\'s Submit bar, fixed at the ' +
+            'foot of the screen with the form scrolling under it, now comes right after the form, so a student ' +
+            'scrolls to it. The "Response sent, undo" strip, fixed over the screen\'s foot for 30 seconds on every ' +
+            'teammate\'s device, stands right after the Submit bar on the writing page and under the header on ' +
+            'any other page, so a teammate further down that page does not see it. The phase notice ("About 30 ' +
+            'seconds left in ..."), which floated at the foot, stands under the header the same way. The language ' +
+            'switch, and on Team Setup the profile button, fixed in the screen\'s corners, stand in each screen\'s ' +
+            'header or top row; the class banner and the progress page\'s tabs no longer stick to the top.',
         fixCommittedUtc: '2026-12-08',
         boundaryIsApproximate: true,
         boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so ' +
@@ -638,7 +649,10 @@
             'is logged (guide_line) when it arrives and seen when the panel closes, so its time on screen can start ' +
             'later than its row says; guide_line_opened is unaffected. living_story_nudge rows can fall, since a nudge ' +
             'is not delivered while a panel or the menu is open, nor, from the second sweep (dated by its deploy ' +
-            'alone), on the station or writing page while the student is further down the page.',
+            'alone), on the station or writing page while the student is further down the page. From the third ' +
+            'sweep (dated by its deploy alone) writing_submission_undone_by_team can fall, the strip being out of sight on ' +
+            'a teammate\'s page further down, and the phase notices are seen only near the top of the page; the ' +
+            'phasetimer rows are logged as before.',
         columns: {
             raw: null,
             corrected: null,

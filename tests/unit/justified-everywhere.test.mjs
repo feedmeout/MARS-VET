@@ -106,6 +106,10 @@ test('1. every page justifies its running text', () => {
     // Set in the markup itself, where an inline style would beat the sheet.
     assert.match(read('ar-app/index.html'), /<p id="next-blocked-hint"[^>]*text-align: justify; text-align-last: center;/);
     assert.match(read('ar-app/js/collaboration-ui.js'), /line-height: 1\.5; text-align: justify;">\$\{esc\(nudgeText\)\}/);
+    // The result's headline is a heading, not running text: set left (third
+    // sweep of 8 Dec 2026; justified beside the score it opened wide gaps).
+    assert.match(read('ar-app/js/collaboration-ui.js'), /\.integration-details > div\.integration-headline \{ text-align: left;/);
+    assert.match(read('ar-app/js/collaboration-ui.js'), /<div class="integration-headline" style="font-weight: 600; font-size: 1\.1em;">/);
     assert.doesNotMatch(read('ar-app/hub.html'), /id="mc-session-scenario-full"[^>]*text-align: left/,
         'an inline left alignment would beat the sheet');
 });

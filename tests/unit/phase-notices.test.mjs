@@ -116,6 +116,13 @@ function makeDom() {
                 remove: (c) => { n.className = n.className.split(/\s+/).filter((x) => x && x !== c).join(' '); },
             },
             querySelector(sel) {
+                // ':scope > [role="banner"], :scope > .screen-topbar': a child
+                // that is the screen's header row (the one compound selector
+                // the app asks of a screen here).
+                if (sel.startsWith(':scope >')) {
+                    return n.children.find((c) => c.getAttribute('role') === 'banner'
+                        || c.className.split(/\s+/).includes('screen-topbar')) || null;
+                }
                 const cls = sel.replace(/^\./, '');
                 const walk = (x) => {
                     for (const c of x.children) {
@@ -126,11 +133,44 @@ function makeDom() {
                 };
                 return walk(n);
             },
+            get nextElementSibling() {
+                const p = this.parentNode; if (!p) return null;
+                return p.children[p.children.indexOf(this) + 1] || null;
+            },
+            get firstElementChild() { return this.children[0] || null; },
+            get firstChild() { return this.children[0] || null; },
+            insertBefore(c, ref) {
+                if (c.parentNode) c.parentNode.children = c.parentNode.children.filter((x) => x !== c);
+                c.parentNode = this;
+                const at = ref ? this.children.indexOf(ref) : -1;
+                if (at === -1) this.children.push(c); else this.children.splice(at, 0, c);
+                return c;
+            },
+            insertAdjacentElement(where, c) {
+                assert.equal(where, 'afterend');
+                const p = this.parentNode;
+                if (c.parentNode) c.parentNode.children = c.parentNode.children.filter((x) => x !== c);
+                c.parentNode = p;
+                p.children.splice(p.children.indexOf(this) + 1, 0, c);
+                return c;
+            },
         };
         return n;
     }
     doc.body = node('body');
-    const writing = node('section'); writing.id = 'writing-screen'; doc.body.appendChild(writing);
+    // The station page as the student has it: the active screen, its header
+    // row first, then the page.
+    const station = node('section'); station.id = 'ar-screen'; station.className = 'screen active';
+    const banner = node('div'); banner.className = 'ar-header'; banner.setAttribute('role', 'banner');
+    const page = node('div'); page.className = 'bv3-page';
+    station.appendChild(banner); station.appendChild(page);
+    doc.body.appendChild(station);
+    doc.querySelector = (sel) => {
+        assert.equal(sel, '.screen.active');
+        const walk = (x) => { for (const c of x.children) { if (c.classList.contains('screen') && c.classList.contains('active')) return c; const r = walk(c); if (r) return r; } return null; };
+        return walk(doc.body);
+    };
+    const writing = node('section'); writing.id = 'writing-screen'; writing.className = 'screen'; doc.body.appendChild(writing);
     doc.createElement = node;
     doc.getElementById = (id) => {
         const walk = (x) => { for (const c of x.children) { if (c.id === id) return c; const r = walk(c); if (r) return r; } return null; };
@@ -138,11 +178,11 @@ function makeDom() {
     };
     doc.addEventListener = (t, fn) => { (doc.listeners[t] = doc.listeners[t] || []).push(fn); };
     doc.dispatchEvent = (e) => { (doc.listeners[e.type] || []).forEach((fn) => fn(e)); };
-    return { doc, writing };
+    return { doc, writing, station, banner };
 }
 
 function world({ revision = false } = {}) {
-    const { doc, writing } = makeDom();
+    const { doc, writing, station, banner } = makeDom();
     let clock = Date.UTC(2026, 9, 30, 9, 0, 0);
     const intervals = [];
     const timeouts = [];
@@ -170,8 +210,8 @@ function world({ revision = false } = {}) {
     vm.createContext(ctx);
     vm.runInContext(PHASE, ctx);
     const methods = ['getText', '_revisionReadOnly', '_writingScreenIsUp', '_armPhaseNotices',
-        '_onPhaseNoticeEvent', '_phaseNoticeText', '_showPhaseNotice', '_labelPhaseNoticeClose',
-        '_hidePhaseNotice'].map(methodSource).join('\n');
+        '_onPhaseNoticeEvent', '_phaseNoticeText', '_showPhaseNotice', '_placePhaseNotice',
+        '_labelPhaseNoticeClose', '_hidePhaseNotice'].map(methodSource).join('\n');
     vm.runInContext('var App = class { ' + methods + ' }; var app = new App();', ctx);
     const app = ctx.app;
     app.currentScenario = SCENARIO;
@@ -184,7 +224,7 @@ function world({ revision = false } = {}) {
     PT.pause = () => { blocked.push('PhaseTimer.pause'); realPause(); };
     app._armPhaseNotices();
     return {
-        app, doc, writing, PT, blocked, timeouts,
+        app, doc, writing, station, banner, PT, blocked, timeouts,
         at: (sec) => { clock = Date.UTC(2026, 9, 30, 9, 0, 0) + sec * 1000; PT._tick(); },
         notice: () => doc.getElementById('phase-notice'),
         text: () => { const b = doc.getElementById('phase-notice'); return b && !b.hidden ? b.querySelector('.phase-notice-text').textContent : ''; },
@@ -314,12 +354,39 @@ test('the keys sit in the student table with both languages and the same placeho
     }
 });
 
-test('App.init arms the listeners, and the notice CSS is a floating line, not a modal', () => {
+test('App.init arms the listeners, and the notice CSS is a line in the page, not a modal or a float', () => {
     const init = code(methodSource('init'));
     assert.match(init, /this\._armPhaseNotices\(\);/);
     const rule = CSS.match(/\.phase-notice \{[^}]*\}/);
     assert.ok(rule, '.phase-notice is styled in app-styles.css');
-    assert.match(rule[0], /position: fixed;/);
+    // One layer at a time (the owner's phone test of 8 Dec 2026): it floated
+    // at the screen's foot over the page; it now stands in the page.
+    assert.doesNotMatch(rule[0], /position: (fixed|sticky|absolute)/);
+    assert.doesNotMatch(rule[0], /z-index|transform/);
     assert.doesNotMatch(rule[0], /inset: 0|width: 100vw|height: 100vh/, 'no full-screen backdrop');
     assert.match(CSS, /\.phase-notice\[hidden\] \{ display: none; \}/);
+    assert.match(CSS, /\.phase-notice-text \{ flex: 1 1 auto; min-width: 0; text-align: justify; \}/, 'running text, justified');
+});
+
+test('the notice stands in the page right under the station header, and goes with the screen', () => {
+    const w = world();
+    w.PT.startLocation(SCENARIO.id, 0, SCENARIO.phases);
+    w.at(210);
+    const box = w.notice();
+    assert.ok(box && !box.hidden);
+    assert.equal(box.parentNode, w.station, 'in the active screen, not loose in <body>');
+    assert.equal(w.banner.nextElementSibling, box, 'right after its header row');
+    // The student opens the writing page: a later notice stands there, once.
+    w.station.classList.remove('active');
+    const head = w.doc.createElement('div'); head.setAttribute('role', 'banner');
+    w.writing.appendChild(head);
+    w.writing.classList.add('active');
+    w.app._showPhaseNotice('Now: Collaborative Sharing, about 3 min.', 0);
+    assert.equal(box.parentNode, w.writing);
+    assert.equal(head.nextElementSibling, box);
+    assert.equal(w.station.children.includes(box), false, 'moved, not copied');
+    const all = [];
+    const walk = (x) => { for (const c of x.children) { if (c.id === 'phase-notice') all.push(c); walk(c); } };
+    walk(w.doc.body);
+    assert.equal(all.length, 1, 'one notice');
 });
