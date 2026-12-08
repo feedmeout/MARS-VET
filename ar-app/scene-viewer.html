@@ -662,10 +662,14 @@
             background: #F2B544; box-shadow: 0 0 0 2px #0D5DC1;
         }
 
-        /* More's menu: three rows over the bar, from the More button's left
+        /* More's menu: two rows over the bar, from the More button's left
            edge (setMoreMenu places it). Each row opens its panel as its own
            button did, and the menu closes; a tap outside it or Escape
-           closes it too. */
+           closes it too. While it is open, what is under the scene hides in
+           place (.has-menu), so the menu sits over an empty space and not
+           over a clue's card (owner's test of 8 Dec 2026: no layer over
+           another); it all comes back, unmoved, when the menu closes. */
+        #inspection-findings.has-menu > * { visibility: hidden; }
         .more-menu {
             position: absolute;
             left: 12px;
@@ -1220,15 +1224,43 @@
             .fd-report button, .fd-go { transition: none; }
         }
 
+        /* Running text is fully justified (owner's request of 8 Dec 2026, his
+           rule for anything students read): Station Info, a character's line,
+           the clue's question, its sentence and gloss, the nudge under a call,
+           and Decide's question and feedback. Names, labels, chips and buttons
+           keep their own alignment. */
+        #ar-info-content,
+        .dialogue-text,
+        .fd-q,
+        .fd-sentence,
+        .fd-gloss,
+        .fd-nudge,
+        .decision-question,
+        .feedback-text { text-align: justify; }
+        /* Greek is broken at syllables where the browser can, as Greek print
+           is; English words stay whole for the students learning them. */
+        :is(#ar-info-content, .dialogue-text, .fd-q, .fd-sentence, .fd-gloss, .fd-nudge,
+            .decision-question, .feedback-text):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
+
         /* ── The guide character's slot ──────────────────────────────────────
            Its lines dock at the top of the findings panel instead of over
            the picture (dialogue-system.js .gd-dock): first in the camera view
            (js/camera-mode.js), and in the screen view too since a tip covered
-           rings 1-2 there (user test of 3 Dec 2026, R17). A fixed 44px slot;
-           a line opens downward over the panel, so nothing below it moves.
-           Empty, it takes no room. */
-        .cam-guide-dock { display: block; position: relative; flex: none; height: 44px; margin: 0 0 8px; z-index: 6; }
+           rings 1-2 there (user test of 3 Dec 2026, R17). A one-line chip
+           44 px tall. Since 8 Dec 2026 a line opens in the page's flow and
+           pushes the findings down, where it opened over them (owner's test:
+           the open line sat over the Characters panel). Empty, it takes no
+           room. */
+        .cam-guide-dock { display: block; position: relative; flex: none; min-height: 44px; margin: 0 0 8px; }
         .cam-guide-dock:empty { display: none; }
+        /* While Station Info, Characters or a character's line is open it has
+           the whole space under the scene: the guide's chip and a camera
+           notice step aside with the findings and come back when it closes
+           (owner's test of 8 Dec 2026: the guide's face over the open line of
+           the same character, and its open line over Characters). */
+        #inspection-findings.has-layer > .cam-guide-dock,
+        #inspection-findings.has-layer > .cam-notice,
+        #inspection-findings.has-layer > .cs-nudge { display: none; }
         /* A panel too short for what it shows: in Safari on an iPhone the
            open card's question sat under the guide's slot, scrolled up out
            of sight while the two calls showed (owner's test of 7 Dec 2026).
@@ -1712,6 +1744,7 @@
                 findBuilder: 'Finding Builder',
                 findNext: 'Next clue',
                 findAllDone: 'All findings logged.',
+                findShare: 'Share what you found with your team to find the cause.',
                 // A teammate's share, the chip over the findings panel (R17).
                 shareChip: '{role} shared their piece',
                 shareCount: '({n} of {total})',
@@ -1764,6 +1797,7 @@
                 findBuilder: 'Συμπλήρωσε το εύρημα',
                 findNext: 'Επόμενο στοιχείο',
                 findAllDone: 'Όλα τα ευρήματα καταγράφηκαν.',
+                findShare: 'Μοιράσου με την ομάδα όσα βρήκες, για να βρεθεί η αιτία.',
                 shareChip: '{role} μοιράστηκε το κομμάτι του',
                 shareCount: '({n} από {total})',
                 shareRole_navigator: 'Ο Πλοηγός',
@@ -2534,7 +2568,9 @@
                     window.addEventListener('resize', refit);
                     window.addEventListener('orientationchange', function () { setTimeout(refit, 250); });
                     var dock = $('cam-guide-dock');
-                    if (dock && typeof MutationObserver === 'function') new MutationObserver(refit).observe(dock, { childList: true });
+                    // A line arriving, and (since 8 Dec 2026, when an open
+                    // line pushes the findings down) a line opening or folding.
+                    if (dock && typeof MutationObserver === 'function') new MutationObserver(refit).observe(dock, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
                     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
                 } catch (e) { /* the panel scrolls as before */ }
                 // Re-render the report gate (and a focused card) on every
@@ -3250,7 +3286,12 @@
                         // every clue judged → calm confirmation + the report draft + CTA
                         els.empty.classList.add('done');
                         setEmptyIcon('micon-check');
-                        els.emptyText.textContent = t('findAllDone');
+                        // A role without the cause adds the line the overlay
+                        // put over the scene until 8 Dec 2026 (its
+                        // collaboration nudge): one place, in the panel.
+                        var ov = window.AROverlay && window.AROverlay._state;
+                        var share = !!(ov && ov.active && ov.faults && ov.faults.length && !ov.hasRoot);
+                        els.emptyText.textContent = t('findAllDone') + (share ? ' ' + t('findShare') : '');
                         renderReportPreview(snap);
                         els.report.classList.add('ready');
                         els.prefill.textContent = t('findPrefill');
@@ -3573,15 +3614,18 @@
             var m = document.getElementById('more-menu');
             var b = document.getElementById('more-btn');
             if (!m || !b) return;
+            var band = document.getElementById('inspection-findings');
             if (open) {
                 m.style.left = Math.max(0, b.offsetLeft) + 'px';
                 m.hidden = false;
+                if (band) band.classList.add('has-menu');
                 b.setAttribute('aria-expanded', 'true');
                 var first = m.querySelector('button');
                 if (first && typeof first.focus === 'function') first.focus();
             } else if (!m.hidden) {
                 var inside = !!(document.activeElement && m.contains(document.activeElement));
                 m.hidden = true;
+                if (band) band.classList.remove('has-menu');
                 b.setAttribute('aria-expanded', 'false');
                 if (inside && typeof b.focus === 'function') b.focus();
             }
@@ -4561,7 +4605,16 @@
                 if (window.CollabScene && typeof window.CollabScene.attach === 'function') {
                     collabScene = window.CollabScene.attach({
                         wrapperEl: wrapperEl,
-                        noticeHost: document.getElementById('scene-container') || wrapperEl,
+                        // Its nudge goes under the guide's slot in the
+                        // findings panel, in the page's flow, never over the
+                        // scene, and waits while a panel or a menu has the
+                        // space (owner's test of 8 Dec 2026).
+                        noticeHost: document.getElementById('inspection-findings') || document.getElementById('scene-container') || wrapperEl,
+                        noticeAfter: document.getElementById('cam-guide-dock'),
+                        quiet: function () {
+                            var band = document.getElementById('inspection-findings');
+                            return !!(band && (band.classList.contains('has-layer') || band.classList.contains('has-menu')));
+                        },
                         lang: currentLang,
                         context: function () {
                             return { scenarioId: currentScenario && currentScenario.id, locationIndex: currentLocation };

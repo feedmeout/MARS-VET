@@ -20,12 +20,14 @@
    nothing under 0.75rem; motion only where a student's action asks for
    it, and none under prefers-reduced-motion.
 
-   Justified text removed for good, and kept out here: MEASURED in Chromium
-   at 390 px on the old card's ~43-character measure, justification left
-   gaps of 5.8x (EN) and 3.8x (EL) the natural space between words, and
-   Chromium has no Greek hyphenation, so hyphens:auto cannot rescue it
-   (see briefing-v2.css in git history; app-styles.css and ar-overlay.js
-   follow the same policy). Ragged right throughout.
+   Running text is justified since 8 Dec 2026, at the owner's request (his
+   rule for anything students read; the rules are at the end of this file).
+   From 3 Dec it was ragged right: MEASURED in Chromium at 390 px on the old
+   card's ~43-character measure, justification left gaps of 5.8x (EN) and
+   3.8x (EL) the natural space between words, and Chromium has no Greek
+   hyphenation. That measurement stays as the record of the cost: some
+   lines on a phone open wide gaps. Both arms' briefs use these classes,
+   so the change is the same in both.
    ============================================================ */
 
 /* ---------- the page frame ---------- */
@@ -777,3 +779,28 @@
     .bv3-brief-piece + .bv3-brief-piece { margin-top: 0; }
     .bv3-card { padding: 14px 20px 20px; }
 }
+
+/* ---------- running text, fully justified ---------- */
+/* The owner's rule for anything students read, asked for on the station
+   page on 8 Dec 2026: the station's line, the clue, the key detail, a job,
+   the brief's lead, a word's meaning and the said line. Headings, names,
+   chips, buttons and one-line notes keep their own alignment. */
+.bv3-line-text,
+.bv3-clue-lead,
+.bv3-clue-line,
+.bv3-clue li,
+.bv3-steps li,
+.bv3-job-text,
+.bv3-key p,
+.bv3-brief-lead,
+.bv3-def-text,
+.bv3-said,
+.bv3-merged,
+.bv3-strip-note,
+.bv3-words-none { text-align: justify; }
+/* Greek is broken at syllables where the browser can, as Greek print is,
+   so a justified line on a phone has no wide gaps. English is not: its
+   words stay whole for the students learning them. */
+:is(.bv3-line-text, .bv3-clue-lead, .bv3-clue-line, .bv3-clue li, .bv3-steps li,
+    .bv3-job-text, .bv3-key p, .bv3-brief-lead, .bv3-def-text, .bv3-said,
+    .bv3-merged, .bv3-strip-note, .bv3-words-none):lang(el) { -webkit-hyphens: auto; hyphens: auto; }

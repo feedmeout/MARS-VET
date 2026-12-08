@@ -33,9 +33,9 @@
  *      seat passes by itself, js/recorder-seat.js).
  *   7. Every station_content_delivered row of the new pages carries
  *      reading 'cut1' ('cut2' since the second round the same day, seam
- *      SAID-ONCE, and 'cut3' since the third, of 8 Dec 2026, seam
- *      GENERIC-JOBS-GONE; each keeps all of this cut), and the AR view logs
- *      character_line_opened.
+ *      SAID-ONCE, 'cut3' since the third, of 8 Dec 2026, seam
+ *      GENERIC-JOBS-GONE, and 'cut4' since the fourth, seam ONE-LAYER; each
+ *      keeps all of this cut), and the AR view logs character_line_opened.
  *
  * Fails against the unmodified tree: cases 2 to 7 (7 of 8). Case 1 passed
  * there too: the look-behind came with the first draft of the said line and
@@ -290,8 +290,8 @@ test('6. the Decide cue is one line, the suggestions are badges, and nothing off
 
 // ── 7. the research record ──────────────────────────────────────────────────
 
-test('7. station rows carry the reading marker (cut3 since the third round), and a character line opened is logged', () => {
-    assert.equal((APP.match(/\{ brief: 'v3', reading: 'cut3' \}/g) || []).length, 2, 'both delivery sites');
+test('7. station rows carry the reading marker (cut4 since the fourth round), and a character line opened is logged', () => {
+    assert.equal((APP.match(/\{ brief: 'v3', reading: 'cut4' \}/g) || []).length, 2, 'both delivery sites');
     assert.match(LA, /\.\.\.\(page\.reading \? \{ reading: String\(page\.reading\) \} : \{\}\)/, 'the tracker passes it on');
     // The tracker keeps it: run trackStationContentDelivery.
     const logged = [];
