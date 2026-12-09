@@ -1,35 +1,30 @@
 /**
- * A wrong answer could be graded correct because accept-matching was a
- * bare substring test.
+ * Accept-matching is a word-boundary test, not a bare substring test.
  *
  * Both graders (cases-framework.js for the student, answer-key.js for the
- * teacher's mirror) accepted an alternative if it appeared ANYWHERE in the
- * student's text:  a.length >= 2 && value.indexOf(a) !== -1
+ * teacher's mirror) accept an alternative only where it appears as a whole
+ * word or at a word start in the student's text.
  *
  * The authored catalogue has thousands of accept alternatives, hundreds of
  * which are two to four characters long after normalisation (the measured
  * figures, and the purely-numeric exclusion they use, are stated in the
  * header of ar-app/js/answer-match.js and re-derived from the catalogue by a
  * unit test; PURELY numeric entries keep their own digit-boundary rule, mixed
- * ones such as "5th" take the text rule). Short
- * entries are used two incompatible ways: as deliberate STEMS for inflection
- * ("ζεστ" → ζεστός, "comm" → commissioning) and as WHOLE WORDS or acronyms
- * ("no", "id", "av", "hot", "spa", "vip"). A substring test cannot tell them
- * apart, so it graded wrong answers correct — measured against the real
- * grader, "I know" scored correct for a blank whose answer is "no", "a shot"
- * for "hot", "he said" for "id".
+ * ones such as "5th" take the text rule). Short entries are used two
+ * incompatible ways: as deliberate STEMS for inflection ("ζεστ" → ζεστός,
+ * "comm" → commissioning) and as WHOLE WORDS or acronyms ("no", "id", "av",
+ * "hot", "spa", "vip"). A plain substring test cannot tell them apart: "I know"
+ * would score correct for a blank whose answer is "no", "a shot" for "hot",
+ * "he said" for "id".
  *
  * Blank correctness feeds the writing score, which feeds the Greek grade,
- * which is study data — so the bug silently inflated a reported measure, and
- * unevenly, depending on how short each scenario's authored alternatives are.
+ * which is study data, so a false match would silently inflate a reported
+ * measure, and unevenly, depending on how short each scenario's authored
+ * alternatives are.
  *
- * The rule now: Latin alternatives of three characters or fewer must match a
- * whole word; everything else matches at a word start, so stems survive in
- * both scripts. Numeric alternatives keep their digit-boundary rule.
- *
- * Measured over the authored corpus when the rule landed: 0 of 2505 alternatives
- * stopped self-matching, 0 of 2194 stem+suffix probes broke, and 2454 buried
- * mid-word probes started being rejected.
+ * The rule: Latin alternatives of three characters or fewer must match a whole
+ * word; everything else matches at a word start, so stems survive in both
+ * scripts. Numeric alternatives keep their digit-boundary rule.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -144,7 +139,7 @@ test('a one-character text alternative matches only exactly', () => {
 // ── Corpus-wide guarantees ───────────────────────────────────────────────
 
 test('every authored alternative still grades itself correct', () => {
-    // The regression that would matter most: tightening the rule must not
+    // The guard that matters most: tightening the rule must not
     // make an authored right answer wrong.
     let checked = 0;
     const broken = [];
@@ -156,12 +151,9 @@ test('every authored alternative still grades itself correct', () => {
             if (AM.gradeAgainstSpec(spec, alt) !== 'correct') broken.push(alt);
         }
     }
-    // 2505 when the rule landed; 2769 after the re-test of 3 Dec 2026 added the
-    // scenes' own wordings to the keys (answer-keys-accept-scene-facts.test.mjs);
-    // 2787 once tourism-04's deadline keys took the critic's 3 October date.
-    // 2788 when the hvac-04 bend key also took «κάμψη», the radius's Greek word.
-    // 2795 after the Greek review of tourism-05 and tourism-06 added its new
-    // Greek wordings to the keys.
+    // The corpus count of accept alternatives; update it when a key gains or
+    // loses one (the scenes' own wordings are pinned in
+    // answer-keys-accept-scene-facts.test.mjs).
     assert.equal(checked, 2795, 'the corpus walk found a different number of alternatives');
     assert.deepEqual(broken, [], 'these authored answers stopped being accepted');
 });

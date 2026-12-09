@@ -1,12 +1,11 @@
 /**
- * Teacher attention-queue ("Needs attention") lifecycle + logic.
+ * Teacher attention-queue ("Needs attention") lifecycle and logic.
  *
- * Reproduces the reported production bug: a class session started one
- * afternoon, auto-locked at time-up and never ended, still produced
- * "hasn't joined … 825 minutes" / "locked for 785 min" / "stuck … 825
- * minutes" cards the next morning. The queue now scopes signals to the
- * CURRENT session (staleness gate), suppresses progress signals for locked
- * sessions, persists manual dismissals, and de-duplicates not-joined vs
+ * A class session started one afternoon, auto-locked at time-up and never
+ * ended must not still produce "hasn't joined … 825 minutes" / "locked for 785
+ * min" / "stuck … 825 minutes" cards the next morning. The queue scopes signals
+ * to the CURRENT session (staleness gate), suppresses progress signals for
+ * locked sessions, persists manual dismissals, and de-duplicates not-joined vs
  * team-stuck for teams that never started.
  *
  * Run via:  cd tests && npm run test:unit
@@ -118,11 +117,11 @@ test('the reported bug: a 825-min-old locked session produces NO alerts', () => 
 });
 
 test('cross-session: fresh signals from ANOTHER class cannot keep a stale locked session alive', () => {
-    // The m2 regression: the events feed is teacher-wide and the drafts /
+    // The events feed is teacher-wide and the drafts /
     // submissions listeners are collection-wide, so with a GLOBAL freshness
     // gate any student signal <2h old from any team kept an unrelated
     // 13-hour-old locked session's "Unlock now — locked for 785 min" card
-    // alive. Freshness evidence must be scoped to the session's own class.
+    // alive, so freshness evidence must be scoped to the session's own class.
     const now = Date.now();
     const stale = sessionFixture(now, {
         startTime: new Date(now - 825 * MIN).toISOString(),
@@ -442,9 +441,9 @@ test('reassign-role on the standalone dashboard page hands over to the hub', () 
 test('panel language follows the HOST surface, not the login toggle (M2)', () => {
     // A teacher who tapped Ελληνικά on teacher-login leaves
     // marsvet_language='el' in localStorage, but the hub chrome is pinned
-    // to English (HubI18n.getLanguage() → 'en'). The queue used to read
-    // the raw storage key and render a Greek "Χρειάζονται προσοχή" panel
-    // inside the English hub — one surface, two languages.
+    // to English (HubI18n.getLanguage() → 'en'). Reading the raw storage key would
+    // render a Greek "Χρειάζονται προσοχή" panel inside the English hub: one
+    // surface, two languages.
     const render = (win) => {
         let html = '';
         win.AttentionQueue._state.spec = { signals: {}, ordering: [] };
@@ -478,7 +477,7 @@ test('panel language follows the HOST surface, not the login toggle (M2)', () =>
     assert.ok(render(greekHub.win).includes('Χρειάζονται προσοχή'),
         'a Greek host surface gets the Greek panel');
 
-    // Since 2 Dec 2026 every teacher page runs the teacher language layer
+    // Every teacher page runs the teacher language layer
     // (js/i18n-core.js, MarsI18n): the hub and the live dashboard alike, so
     // the panel follows it on both, ahead of any page-local source.
     const layered = loadQueue({ storage: {} });

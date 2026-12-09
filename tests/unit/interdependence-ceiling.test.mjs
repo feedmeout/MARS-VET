@@ -1,44 +1,29 @@
 /**
- * Two metrics that could not reach their own top mark.
+ * Two metrics can reach their own top mark.
  *
- * ── Interdependence capped at 75% ─────────────────────────────────────
- *
- * calculateInterdependenceScore sums four 25-point components, but the
- * turn-balance one is SKIPPED when fewer than two roles have taken a turn:
- *
- *     if (turnValues.length > 1) { score += ...; }
- *
- * The score was still reported out of 100, so with the component skipped the
- * maximum reachable value is 75. A team doing everything right could never
- * read above 75%, and interdependence was not comparable between teams that
- * had multi-role turn data and teams that did not.
- *
- * THE FIX IS NOT TO AWARD 0 for a single acting role, and that matters.
- * `turnTaking` is per-device in-memory state — collaboration-ui.js records
- * only the LOCAL student's contributions, and a teammate typing on their own device
- * never reaches the local instance. So one acting role is the NORMAL case, not
- * evidence that one student did all the work; scoring it 0 would punish every
- * team for an architectural limitation. Scoring out of what was measurable
- * keeps the number meaning "percentage of achievable interdependence", which
- * is what every consumer already reads it as.
- *
- * The sharing component had the same shape of bug beside it: a hardcoded `/ 4`
- * capped a 3-person team at 18.75 of its 25 points however completely they
- * shared. Same defect the fix corrected in turn balance, in the component next door.
- *
- * ── The leaderboard Gini ──────────────────────────────────────────────
- *
- * _giniTurnBalance normalised by WHO SPOKE. Its caller builds roleCounts from
- * observed events, so three teammates taking twelve turns each while a fourth
- * said nothing gave Gini over [12,12,12] = 0 — balance 1.0, a PERFECT score
- * for a team with a silent member, while the student's own view read 0.67.
- *
- * INTENT CHANGE, RECORDED AS ONE. An earlier fix's test says leaderboard-system.js "is a DIFFERENT
- * metric and is left alone… so the next reader does not 'unify' four formulas
- * into three". That was a correct SCOPING call: the formula really is a Gini,
- * and that fix's constant would have been wrong here. But the DEFECT is the one
- * the fix corrected — normalising by who spoke instead of by the team — and the Gini finding is the
- * row that says so. The formula stays a Gini; the input is padded.
+ *  1. Interdependence is not capped at 75%. calculateInterdependenceScore sums four
+ *     25-point components, but the turn-balance one is SKIPPED when fewer than two
+ *     roles have taken a turn:
+ *         if (turnValues.length > 1) { score += ...; }
+ *     The score is scored out of what was measurable, not out of 100, so a team doing
+ *     everything right can read 100%, and interdependence is comparable between teams
+ *     with and without multi-role turn data. It does NOT award 0 for a single acting
+ *     role: `turnTaking` is per-device in-memory state (collaboration-ui.js records only
+ *     the LOCAL student's contributions, and a teammate typing on their own device never
+ *     reaches the local instance), so one acting role is the NORMAL case, not evidence
+ *     that one student did all the work, and scoring it 0 would punish every team for an
+ *     architectural limitation. Scoring out of what was measurable keeps the number
+ *     meaning "percentage of achievable interdependence", which is what every consumer
+ *     reads it as. The sharing component has no hardcoded `/ 4` either: that would cap a
+ *     3-person team at 18.75 of its 25 points however completely they shared.
+ *  2. The leaderboard Gini. _giniTurnBalance normalises by the TEAM, not by who spoke.
+ *     Its caller builds roleCounts from observed events, so three teammates taking
+ *     twelve turns each while a fourth said nothing would give Gini over [12,12,12] = 0:
+ *     balance 1.0, a PERFECT score for a team with a silent member, while the student's
+ *     own view reads 0.67. leaderboard-system.js is a DIFFERENT metric from the turn-
+ *     balance component (the formula really is a Gini, and the other constant would be
+ *     wrong here), but the DEFECT is the same: normalising by who spoke instead of by the
+ *     team. The formula stays a Gini; the input is padded.
  *
  * BEHAVIOURAL: both real functions are lifted and run.
  *
@@ -111,7 +96,7 @@ function turns(C, spread) {
 // ---------------------------------------------------------------------------
 
 test('a perfect team can now actually reach 100', () => {
-    // The finding. With the turn component skipped the score was reported out
+    // With the turn component skipped the score was reported out
     // of 100 while only 75 points existed.
     const C = cases();
     C.infoSharing.infoSharingEvents = ['navigator', 'narrator', 'recorder', 'critic']
@@ -124,7 +109,7 @@ test('a perfect team can now actually reach 100', () => {
 });
 
 test('the OLD arithmetic really did cap that team at 75', () => {
-    // Establishes the bug from the numbers rather than from memory.
+    // Establishes the bug from the numbers instead of from memory.
     const sharing = Math.min(25, (4 / 4) * 25);
     const integration = 1 * 25;
     const negotiation = Math.min(25, 5 * 5);
@@ -214,7 +199,7 @@ test('a mis-read team size cannot push sharing above its own maximum', () => {
 // ---------------------------------------------------------------------------
 
 test('a silent teammate is no longer a perfect score', () => {
-    // The finding. Three of four contributing used to read 1.0.
+    // Three of four contributing must not read 1.0.
     const g = gini({ capacity: 4 });
     const balance = g([12, 12, 12]);
     assert.ok(balance < 1, `three of four must not read perfect, got ${balance}`);
@@ -232,17 +217,17 @@ test('a balanced TRIO in a 3-person team also reads 1', () => {
 });
 
 test('the leaderboard and the student view now tell the same STORY', () => {
-    // The disagreement the fix names — and the honest limit of fixing it.
+    // The two views disagree, and that has an honest limit.
     //
-    // They cannot be made numerically equal, and must not be: an earlier fix's note says
-    // the four formulas must NOT be unified, and the leaderboard's really is a Gini
+    // They cannot be made numerically equal, and must not be: the four
+    // formulas must NOT be unified, and the leaderboard's really is a Gini
     // while the student view is a mean-deviation. Two different measures of
     // the same idea will differ by a few points and that is fine.
     //
     // What was NOT fine is that they disagreed about the QUESTION: the
     // leaderboard called a team with a silent member perfect (100) while the
     // student view called it 67. Now both penalise the silent role, and the
-    // gap is a formula difference rather than a contradiction.
+    // gap is a formula difference instead of a contradiction.
     const C = cases({ teamSize: 4 });
     turns(C, { navigator: 12, narrator: 12, recorder: 12 });
     const fromApp = C.calculateTurnTakingBalance().balance;          // 0-100
@@ -287,8 +272,8 @@ test('a mis-read capacity cannot drive it out of range', () => {
 });
 
 test('it is still a Gini, not the mean-deviation formula', () => {
-    // An earlier fix's warning stands: the four formulas must not be "unified". The row
-    // changes the INPUT, not the maths.
+    // The four formulas must not be "unified". The padding changes the INPUT,
+    // not the maths.
     const src = code(LB);
     assert.match(src, /cumulativeDiff \+= \(2 \* \(i \+ 1\) - n - 1\) \* sorted\[i\];/);
     assert.match(src, /const gini = cumulativeDiff \/ \(n \* sum\);/);

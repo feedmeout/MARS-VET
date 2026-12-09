@@ -1,6 +1,6 @@
 /**
- * The achievement engine and four LeaderboardUI entry points are not
- * wired, and their comments said otherwise.
+ * The achievement engine and four LeaderboardUI entry points are not wired,
+ * and their comments say so.
  *
  * LeaderboardSystem.checkAchievements / saveAchievements have no caller in
  * the app; the only writer of stored.achievements is loadMockData (demo), so
@@ -8,27 +8,18 @@
  * conditions never run. LeaderboardUI.compareTeams (no page renders the
  * lb-compare-team1/2 selects), viewTeam and markAddressed (log-only stubs)
  * and showSessionSummary (the "Session Complete!" modal, which also lacks
- * role="dialog", a focus trap and Escape handling) have no caller either —
- * hub.html only carries the modal's CSS. Their doc comments read as live
- * ("Check achievements for a team", "Save new achievements", "SESSION
- * SUMMARY MODAL").
+ * role="dialog", a focus trap and Escape handling) have no caller either;
+ * hub.html only carries the modal's CSS. Each is marked NOT WIRED with the
+ * consequence stated.
  *
- * Observed by grepping ar-app (html onclick attributes included) for each
- * name: no hit outside the two leaderboard files.
- *
- * Fixed by correcting the comments: each is now marked NOT WIRED with the
- * consequence stated. Deliberately NOT deleted — the project rule is
- * no destruction; ACHIEVEMENTS is referenced by renderStudentDashboard's
- * badge card (though the only shipped caller, student-progress.html, passes
- * showAchievements:false and draws its own static badge grid on the Growth
- * tab, so the card never renders in real mode — the fix corrected the comment
- * that claimed otherwise), getTeamAchievements is live, _renderComparison and
- * closeModal are reachable through the unwired methods, and hub.html's
- * .lb-modal-* / .lb-summary-* CSS is markup the fix does not touch.
- * Wiring showSessionSummary is a product decision that first needs the
- * dialog semantics above.
- *
- * Fails against the unmodified tree: 2 of 3.
+ * Deliberately not deleted: ACHIEVEMENTS is referenced by
+ * renderStudentDashboard's badge card (the only shipped caller,
+ * student-progress.html, passes showAchievements:false and draws its own
+ * static badge grid on the Growth tab, so the card never renders in real
+ * mode), getTeamAchievements is live, _renderComparison and closeModal are
+ * reachable through the unwired methods, and hub.html's .lb-modal-* /
+ * .lb-summary-* CSS is markup. Wiring showSessionSummary is a product
+ * decision that first needs the dialog semantics above.
  *
  * Run via:  cd tests && npm run test:unit
  */

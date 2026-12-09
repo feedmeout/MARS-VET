@@ -1,25 +1,20 @@
 /**
- * The questionnaire and paper-survey pages sign in (anonymously, unless the
- * device already holds an account) before they write.
+ * The questionnaire and paper-survey pages sign in (anonymously, unless the device
+ * already holds an account) before they write.
  *
- * Neither page loaded the auth SDK, so all their writes were unauthenticated:
- * the kiosk's pseudonym mapping (pseudonymised_ids/student_P_<hex8>, whose
- * create needs a signed-in caller) was refused every time, silently, and
- * `questionnaires` / `paper_micro_surveys` had to stay open to anyone.
- * js/kiosk-auth.js gives both pages MARSVET_ensureKioskAuth(). Pinned:
- *   1. it keeps a restored account, signs in anonymously only when there is
- *      none, and shares one sign-in between concurrent callers;
- *   2. it never rejects and never hangs: no SDK, a failed sign-in or a
- *      silent network all resolve null within the timeout, so the pages'
- *      own queues keep the answer exactly as before;
- *   3. both pages load the auth SDK and the helper (after the Firebase app,
- *      before their own script), and the service worker caches the helper;
- *   4. every write path awaits it first: the questionnaire's saveDoc, the
- *      micro survey's cloud sync, and the pseudonym mapping's sync when there
- *      is no FirebaseService.
- *
- * Fails against the unmodified tree: 4 of 4 (there was no helper, and no
- * page loaded the auth SDK).
+ * If neither page loaded the auth SDK, all their writes would be unauthenticated: the
+ * kiosk's pseudonym mapping (pseudonymised_ids/student_P_<hex8>, whose create needs a
+ * signed-in caller) would be refused every time, silently, and `questionnaires` /
+ * `paper_micro_surveys` would have to stay open to anyone. js/kiosk-auth.js gives both
+ * pages MARSVET_ensureKioskAuth(). Pinned:
+ *   1. it keeps a restored account, signs in anonymously only when there is none, and
+ *      shares one sign-in between concurrent callers;
+ *   2. it never rejects and never hangs: no SDK, a failed sign-in or a silent network all
+ *      resolve null within the timeout, so the pages' own queues keep the answer;
+ *   3. both pages load the auth SDK and the helper (after the Firebase app, before their
+ *      own script), and the service worker caches the helper;
+ *   4. every write path awaits it first: the questionnaire's saveDoc, the micro survey's
+ *      cloud sync, and the pseudonym mapping's sync when there is no FirebaseService.
  *
  * Run via:  cd tests && npm run test:unit
  */

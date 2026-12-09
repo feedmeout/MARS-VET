@@ -1,35 +1,24 @@
 /**
- * The behavioural telemetry is an append-only event stream, and hints_used
- * counts a student's requests.
+ * The behavioural telemetry is an append-only event stream, and hints_used counts
+ * a student's requests.
  *
- * The manuscript: "The behavioural telemetry is held as an immutable event
- * stream ... The event-sourced arrangement was chosen for research
- * integrity, since an append-only stream can be audited and replayed", and
- * hints used is one of the six core outcomes computed from it.
- *
- * Before: clients could not update an event, but an admin could delete one
- * (firestore.rules /events allowed delete for isAdmin teachers), and the LA
- * dashboard's Clear Data button batch-deleted the whole sessions and events
- * collections with it. And app.js switchScaffoldLevel logged a scaffold_hint
- * every time the hints list painted with the hints shown (on arrival, on a
- * language flip, on a teacher's "Add scaffolding"), so hints_used counted
- * screens as well as requests.
- *
- * After:
- *   - /events allows create and read only: no client deletes or changes an
- *     event, admins included (the emulator suite pins it:
+ * The research design holds the telemetry as an immutable event stream chosen for
+ * integrity, since an append-only stream can be audited and replayed; hints used
+ * is one of the six core outcomes computed from it.
+ *   - /events allows create and read only: no client deletes or changes an event,
+ *     admins included (the emulator suite pins it:
  *     tests/firestore-rules/rules.test.mjs "events: append-only");
- *   - no client code path deletes an event; Clear Data clears the
- *     dashboard's copy on the device (the sample data and the copies of
- *     sessions the database holds) and keeps a session the device has not
- *     sent, whose events exist nowhere else;
- *   - the erasure processor (Admin SDK, which rules do not govern) still
- *     erases a withdrawn learner's events: the right to erasure;
- *   - every hint_usage is a student's act: opening the hints, a word-bank
- *     term, a sentence starter, a checklist tick. Nothing logs a render.
- *
- * Fails against the unmodified tree: 5 of 7 (the erasure pin and the
- * one-producer pin held before, and have to keep holding).
+ *   - no client code path deletes an event; Clear Data clears the dashboard's copy
+ *     on the device (the sample data and the copies of sessions the database
+ *     holds) and keeps a session the device has not sent, whose events exist
+ *     nowhere else;
+ *   - the erasure processor (Admin SDK, which rules do not govern) still erases a
+ *     withdrawn learner's events: the right to erasure;
+ *   - every hint_usage is a student's act: opening the hints, a word-bank term, a
+ *     sentence starter, a checklist tick. Nothing logs a render (switchScaffoldLevel
+ *     paints the hints list on arrival, on a language flip and on a teacher's
+ *     "Add scaffolding", and must not log them), so hints_used counts requests,
+ *     not screens.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -198,7 +187,7 @@ test('hints_used counts requests: every hint_usage call is a student\'s act', ()
 });
 
 test('a checklist tick is the student checking their text, not a hint: its own event', () => {
-    // Owner decision, 30 October 2026: ticks stop counting toward hints_used.
+    // Ticks do not count toward hints_used.
     assert.match(APP, /onchange="window\.app\.trackChecklistItem\(\$\{idx\}, this\.checked\)"/);
     const tick = fnSource(APP, '    trackChecklistItem(index, checked) {');
     assert.doesNotMatch(tick, /trackHintUsage/);

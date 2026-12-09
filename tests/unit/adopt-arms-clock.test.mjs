@@ -1,38 +1,22 @@
 /**
- * The hub's cross-tab adopt path was the third one to leave the clock
- * stopped, and it could lock the wrong session.
+ * The hub's three session-adopt paths all arm the auto-lock clock, and none
+ * leaves a stale timer behind.
  *
- * loadActiveSession's Firestore recovery branch adopted a
- * session with a bare mcUpdateSessionUI() — Duration and "Auto-lock in N
- * min" frozen at adopt time, no auto-lock ever; the fix moved the arming into
- * one shared helper, _armAdoptedSessionClock, used by both of its branches.
- * The hub has a third adopt path: adoptLocalSessionRecord, run on the
- * cross-tab 'storage' event when a dashboard tab (or a second hub tab) in
- * the same browser writes 'marsvet-active-session'. It rebound the doc
- * listener and repainted, and nothing else — the same defect, on the path
- * whose whole purpose is following a session started elsewhere. Its own
- * comment says it "mirrors dashboard.js _adoptLocalSessionRecord", and the
- * dashboard's version re-arms its auto-lock on every adoption.
+ * loadActiveSession's Firestore recovery branch and its sibling both go
+ * through one shared helper, _armAdoptedSessionClock, so Duration and
+ * "Auto-lock in N min" keep running. The third path, adoptLocalSessionRecord
+ * (run on the cross-tab 'storage' event when a dashboard tab or a second hub
+ * tab writes 'marsvet-active-session'), mirrors the dashboard's
+ * _adoptLocalSessionRecord, which re-arms its auto-lock on every adoption.
  *
- * Worse, when the adopting tab already held an ACTIVE session with its auto-lock
- * armed and the other tab started a NEW one: the storage event arrives
- * before the old session's ENDED echo, the rebind drops the old doc
- * listener (the only thing that would have cleared the timer), and the
- * stale timer later fires lockClassSession({silent:true}) against
- * currentSession — the NEW session — at the OLD session's deadline.
- *
- * OBSERVED by lifting adoptLocalSessionRecord against fakes: prior
- * session_1 with sessionAutoLockTimer 'OLD_TIMER_1', storage holding an
- * active session_2 — after the call currentSession is session_2,
- * sessionAutoLockTimer is still 'OLD_TIMER_1', clearTimeout was never
- * called, and neither _armAdoptedSessionClock nor the tick was started.
- *
- * FIXED: a changed identity clears the previous timer before the rebind,
- * and every non-null adoption goes through _armAdoptedSessionClock — the
- * same helper as the other two paths, because the duplicate is what
- * drifted last time. The null path (session ended elsewhere) is unchanged.
- *
- * Fails against the unmodified tree: 4 of 5.
+ * When the adopting tab already holds an ACTIVE session with its auto-lock
+ * armed and the other tab starts a NEW one, the storage event can arrive before
+ * the old session's ENDED echo. The rebind then drops the old doc listener
+ * (the only thing that would clear the timer), so a changed identity clears the
+ * previous timer before the rebind. A stale timer would otherwise fire
+ * lockClassSession({silent:true}) against the NEW session at the OLD session's
+ * deadline. Every non-null adoption goes through _armAdoptedSessionClock; the
+ * null path (session ended elsewhere) is unchanged.
  *
  * Run via:  cd tests && npm run test:unit
  */

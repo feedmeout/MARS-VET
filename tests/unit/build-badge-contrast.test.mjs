@@ -1,26 +1,16 @@
 /**
- * The teacher hub's build badge ("Build v1.0 · 2 Dec 2026", bottom right) is
- * readable wherever it sits.
+ * The teacher hub's build badge ("Build v1.0 · <date>", bottom right) is readable
+ * wherever it sits.
  *
- * What was wrong: the badge's text was #8A95A1 on its own 6 % dark tint. Over
- * the page background (#EDF1F5) that is 2.38:1, under the 4.5:1 WCAG AA
- * floor for its 10.6 px text. The hub's --text-muted had already been
- * darkened from the same #8A95A1 for that reason; the badge kept the old
- * value in its inline style and in paintBadge.
- *
- * How it was seen: the CI accessibility gate on PR #1060 (2 Dec 2026), "a11y:
- * /hub.html has no critical or serious violations": color-contrast on
- * #build-badge, 2.38. A class with no lesson running now has no "Needs
- * attention" rail, the page is shorter, and the badge sits on the page
- * background; before, it sat on the edge of a white card, where axe could not
- * tell the background and passed it. A local run never showed the badge: it
- * appears only once version.json exists, which CI writes (bump-version).
- *
- * The fix: the badge's text is var(--text-muted) (#57626E) in the markup and
- * when paintBadge paints a current build: 4.9:1 on the page background, more
- * on a card. The stale state (white on #B3261E) is unchanged.
- *
- * Fails against the unmodified tree: 2 of 2.
+ * The badge's text is var(--text-muted) (#57626E) in the markup and when
+ * paintBadge paints a current build: 4.9:1 on the page background (#EDF1F5), more
+ * on a card, above the 4.5:1 WCAG AA floor for its 10.6 px text. The old
+ * #8A95A1 on the badge's own 6 % dark tint is 2.38:1 on that background. A class
+ * with no lesson running has no "Needs attention" rail, so the page is shorter and
+ * the badge sits on the page background instead of the edge of a white card,
+ * where axe cannot tell the background. The badge appears only once version.json
+ * exists, which CI writes (bump-version), so a local run never shows it. The
+ * stale state (white on #B3261E) is unchanged.
  *
  * Run via:  cd tests && npm run test:unit
  */

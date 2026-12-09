@@ -1,36 +1,20 @@
 /**
- * The "Send Message to <team>" dialog with its four Greek preset
- * messages could not be opened by any teacher.
+ * The "Send Message to <team>" dialog with its four Greek preset messages can be
+ * opened by a teacher.
  *
- * index.html ships #group-message-modal (quick-message buttons, a custom
- * textarea, a Send button), dashboard.js keeps selectQuickMessage,
- * sendModalGroupMessage and updates #modal-group-name on every
- * selectGroup, and two pins (dialog semantics, send-path honesty)
- * exercise it — but the only `openModal(` callers in dashboard.js were
- * 'broadcast-modal', 'alert-modal' and 'diagnostic-modal', and the only
- * references to the modal's id were its own two closeModal buttons. A
- * whole maintained control, unreachable from the page.
+ * index.html ships #group-message-modal (quick-message buttons, a custom textarea,
+ * a Send button), dashboard.js keeps selectQuickMessage and sendModalGroupMessage
+ * and updates #modal-group-name on every selectGroup, and two pins (dialog
+ * semantics, send-path honesty) exercise it. A "Quick Message" action in the Team
+ * Details intervention controls is wired to Dashboard.openGroupMessageModal, which
+ * gates on the shared _requireTeam (a toast, "Choose a team first: select one in
+ * the Teams list.", and a chosen team that has left is dropped) and then calls
+ * openModal; without an opener the modal would be unreachable from the page. With
+ * a team the opener opens the modal, without one it says so and opens nothing. The
+ * Quick Actions caption is a caption, not a <label> without a control. The inline
+ * "Send Message to Team" textarea stays the plain-text path.
  *
- * Fixed by giving it an opener: a "Quick Message" action in the Team
- * Details intervention controls, wired to a new Dashboard.openGroupMessageModal
- * that gates on the same "Please select a team first" the other per-team
- * actions use, then calls the openModal. Nothing inside the modal, and
- * nothing the two pins assert, changed.
- *
- * Deliberately NOT done: removing the modal (the project rule is to
- * fix, not delete) or duplicating the inline "Send Message to Team"
- * textarea, which stays the plain-text path.
- *
- * Updated 2 Dec 2026 (live dashboard feedback, user test): the gate is the
- * shared _requireTeam, which says "Choose a team first: select one in the
- * Teams list." in a toast instead of a "Please select a team first" dialog,
- * and drops a chosen team that has left. The behaviour pinned here is the
- * same: with a team the opener opens the modal, without one it says so and
- * opens nothing. The Quick Actions caption is a caption now, not a <label>
- * without a control.
- *
- * Fails against the unmodified tree: 3 of 4.
- * (Case 4 pins the modal internals the opener reaches and passes either way.)
+ * Case 4 pins the modal internals the opener reaches.
  *
  * Run via:  cd tests && npm run test:unit
  */

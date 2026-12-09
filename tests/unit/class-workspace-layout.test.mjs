@@ -1,31 +1,15 @@
 /**
  * The class workspace in the teacher hub: the tab a class opens on, the
- * "Needs attention" rail, the team cards, the counts and the Teams toolbar
- * (user test of 2 Dec 2026, B2, and p6-29, p6-32, p6-34, p6-40).
+ * "Needs attention" rail, the team cards, the counts and the Teams toolbar.
  *
- * What was wrong: a class opened on Settings, a form of research and scoring
- * terms, first in the tab strip. The "Needs attention" rail stood beside every
- * class, with no lesson to watch ("Needs attention 0"), and squeezed the class
- * into about 530 px: the team cards sat in one sideways strip that cut Team C
- * and hid Team D. The Teams tab counted every student the teacher can see
- * ("31 students · 11 in the class · 4 not in a team yet": 11 + 4 is not 31),
- * a red "Delete All" stood beside "Export", and the × that takes a student off
- * a team was about 10 px.
- *
- * How it was seen: the user test (p1-partner, p5-teacher-phone,
- * p6-expert-desktop: screenshots of the Settings landing and the cut cards).
- *
- * The fix: the tabs read Teams · Session · Grading · Settings; a class opens on
- * Teams, or on Session while its lesson runs (mcDefaultTabFor), and a click on
- * the class already open keeps the tab. The rail shows only while a lesson
- * runs (mcAttnRailWanted), open beside the class whose lesson runs and folded
- * to a "Needs attention" button with the count beside any other, until the
- * teacher chooses (mcSyncAttnRail). Team cards wrap in a grid. The count line
- * counts the class's own students: "15 students · 11 in teams · 4 waiting".
- * "Delete all teams" sits in a "More" menu, and each × is a 44 px target on a
- * row of its own.
- *
- * Fails against the unmodified tree: 6 of 6.
+ * The tabs read Teams · Session · Grading · Settings; a class opens on Teams, or
+ * on Session while its lesson runs (mcDefaultTabFor), and a click on the class
+ * already open keeps the tab. The rail shows only while a lesson runs
+ * (mcAttnRailWanted), open beside the class whose lesson runs and folded to a
+ * "Needs attention" button with the count beside any other, until the teacher
+ * chooses (mcSyncAttnRail). Team cards wrap in a grid. The count line counts the
+ * class's own students: "15 students · 11 in teams · 4 waiting". "Delete all
+ * teams" sits in a "More" menu, and each × is a 44 px target on a row of its own.
  *
  * Run via:  cd tests && npm run test:unit
  */

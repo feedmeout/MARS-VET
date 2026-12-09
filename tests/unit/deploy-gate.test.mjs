@@ -1,17 +1,15 @@
 /**
- * Every push to main auto-deployed and cloned to LIVE with
- * no automated test gate.
+ * A push to main reaches LIVE only through the automated test gate.
  *
- * firebase-deploy.yml triggered directly on `push: branches: [main]`, and
- * tests.yml triggered on the SAME push with no dependency between them. The
- * two raced: a merge that broke a Firestore rule or an e2e smoke test was
- * cloned to ar-vet.web.app while its tests were still running, or already red.
- * The only pre-deploy check was `build-scenarios --check`.
+ * firebase-deploy.yml does not trigger directly on `push: branches: [main]`, which
+ * would race tests.yml (triggered on the SAME push with no dependency between them):
+ * a merge that broke a Firestore rule or an e2e smoke test would be cloned to
+ * ar-vet.web.app while its tests were still running, or already red.
  *
- * `needs:` cannot span workflows, so the dependency is expressed as
- * `workflow_run`. The tests pin that wiring, including the two ways it can
- * be silently wrong: a missing conclusion check (deploys on red) and an
- * unpinned checkout (deploys the wrong commit).
+ * `needs:` cannot span workflows, so the dependency is expressed as `workflow_run`.
+ * The tests pin that wiring, including the two ways it can be silently wrong: a
+ * missing conclusion check (deploys on red) and an unpinned checkout (deploys the
+ * wrong commit).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -72,9 +70,7 @@ test('the deploy job refuses to run unless the Tests run PASSED', () => {
 });
 
 test('a manual dispatch deploys only a commit with a passing full Tests run', () => {
-    // Owner decision, 30 October 2026: starting a deploy by hand no longer
-    // skips the tests. Fails against the unmodified tree: the dispatch went
-    // straight to the deploy steps.
+    // Starting a deploy by hand does not skip the tests.
     const steps = deploy.jobs.deploy.steps;
     const gate = steps.findIndex((s) => /Require a passing Tests run/.test(String(s.name || '')));
     assert.ok(gate > 0, 'the dispatch gate step exists');
@@ -98,8 +94,8 @@ test('a manual dispatch deploys only a commit with a passing full Tests run', ()
 
 test('checkout is pinned to the commit Tests validated, not the branch head', () => {
     // On workflow_run, actions/checkout defaults to the DEFAULT BRANCH HEAD.
-    // Left unpinned, a later merge rides to live on an earlier commit's green
-    // run — the gate would pass while shipping untested code.
+    // Left unpinned, a later merge could ride to live on an earlier commit's
+    // green run: the gate would pass while shipping untested code.
     const step = deploy.jobs.deploy.steps.find((s) => String(s.uses || '').startsWith('actions/checkout'));
     assert.ok(step, 'the deploy job must check out the repo');
     assert.ok(step.with && step.with.ref, 'checkout must pin an explicit ref');

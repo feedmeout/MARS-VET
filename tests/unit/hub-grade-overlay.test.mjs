@@ -1,42 +1,25 @@
 /**
- * Two rows against one collection,
- * and the second one is why the first could only ever be half a fix.
+ * Two rows against one collection, and why the first alone is not enough.
  *
- * ── The graded report that came back as ungraded ───────────────────────────────────────────────────────────────────
- * A report the teacher had already graded in the hub came back in the
- * analytics "Grades & Submissions" tab with a "Grade" button, as if untouched:
- *
- *     if (dec && dec.rubric) s.grade = dec.rubric;
- *
- * The overlay applied a grading decision ONLY when it carried a `rubric`, and
- * the hub's team-grading tool does not write one — gradeTeamReport stores
- * { graded, grade, feedback, team, gradedAt, gradedBy }. So it silently
- * no-opped, and the comment above it claiming "both grading surfaces join up"
- * was false in the hub -> analytics direction.
- *
- * THE TRAP, which still governs the code today. The audit's suggested fix was
- * `s.grade = dec.rubric || dec.grade`. Applied verbatim that is worse than the
- * bug: the Grade column rendered `Number(s.grade.total) || 0}/16`, and a hub
- * grade is a STRING ("85", "85/100", "B"). `Number("85".total)` is NaN,
- * `NaN || 0` is 0 — so every hub-graded report would have shown a confident
- * **0/16**.
- *
- * ── One writer ────────────────────────────────────────────────────────────
- * the fix corrected the direction it could and left the cause: TWO surfaces writing
- * the same field of the same document with incompatible values. The hub grades
- * the whole team report at once and fans one free-text grade across every
- * contributor; the rubric modal wrote a letter ('A+') to ONE contributor's
- * doc. So a rubric grade left the hub showing the team as **pending** (the hub
- * needs every contributor graded), and on an already-graded team it silently
- * replaced one contributor's copy — which the gradebook export then reported
- * as a conflict.
- *
- * There is one grading path now: the hub's. The rubric modal writes nothing,
- * and the dashboard's submission view is read-only.
- *
- * The first row's warning banner is kept — as the grade, not as a warning. Its reasoning
- * (the two shapes must never share a field) is what removed the second writer;
- * only its conclusion, that both surfaces stay and one warns, is superseded.
+ *  1. A graded report shows as graded in the analytics "Grades & Submissions" tab.
+ *     The overlay applies a grading decision that carries the hub's shape:
+ *     gradeTeamReport stores { graded, grade, feedback, team, gradedAt, gradedBy }
+ *     and no `rubric`, so `if (dec && dec.rubric) s.grade = dec.rubric;` alone would
+ *     leave a report the teacher had graded in the hub with a "Grade" button, as if
+ *     untouched. The trap: `s.grade = dec.rubric || dec.grade` applied verbatim is
+ *     worse, because the Grade column renders `Number(s.grade.total) || 0}/16` and a
+ *     hub grade is a STRING ("85", "85/100", "B"); `Number("85".total)` is NaN,
+ *     `NaN || 0` is 0, and every hub-graded report would show a confident **0/16**.
+ *  2. One writer. Two surfaces writing the same field of the same document with
+ *     incompatible values is the cause. The hub grades the whole team report at once
+ *     and fans one free-text grade across every contributor; a rubric modal that
+ *     wrote a letter ('A+') to ONE contributor's doc would leave the hub showing the
+ *     team as **pending** (the hub needs every contributor graded), and on an
+ *     already-graded team would silently replace one contributor's copy, which the
+ *     gradebook export then reports as a conflict. There is one grading path: the
+ *     hub's. The rubric modal writes nothing, and the dashboard's submission view is
+ *     read-only. The first row's warning banner is kept as the grade; its reasoning
+ *     (the two shapes must never share a field) is what keeps the second writer out.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -53,7 +36,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const TD = read('ar-app/analytics/teacher-dashboard.html');
 const HUB = read('ar-app/hub.html');
 
-// Code only — the fix quotes the broken line and the naive fix to explain them.
+// Code only — a comment quotes the broken line and the naive fix to explain them.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /** The real overlay loop, lifted from the page. */
@@ -86,7 +69,7 @@ const HUB_DECISION = {
     team: 'Team Alpha', gradedBy: 'teacher@school.gr',
 };
 
-/** What the analytics rubric modal used to write. Nothing produces the shape now. */
+/** The shape the analytics rubric modal once wrote. Nothing produces it now. */
 const LEGACY_RUBRIC_DECISION = {
     graded: true, grade: 'A', feedback: '',
     rubric: { total: 14, completeness: 4, language: 4, accuracy: 3, collaboration: 3, letterGrade: 'A' },
@@ -98,7 +81,6 @@ const LEGACY_RUBRIC_DECISION = {
 // ---------------------------------------------------------------------------
 
 test('a hub team-grade surfaces in the analytics tab', () => {
-    // The finding.
     const s = applyDecision(sub(), HUB_DECISION);
     assert.equal(s.teacherGrade, '85');
     assert.equal(s.gradedBy, 'teacher@school.gr');
@@ -124,7 +106,7 @@ test('the hub really does write no rubric — the premise', () => {
 
 test('the naive fix would have rendered a hub grade as 0/16 — the trap', () => {
     // Why the two shapes were never merged into one field, and ultimately why
-    // one of them was removed rather than reconciled.
+    // one of them was removed instead of reconciled.
     const mergedHub = undefined || HUB_DECISION.grade;
     assert.equal(Number(mergedHub.total) || 0, 0,
         'a string has no .total — every hub-graded report would read 0/16');
@@ -159,7 +141,7 @@ test('the analytics page writes no grading decision at all', () => {
 });
 
 test('a legacy rubric decision is still shown, as text', () => {
-    // Nothing writes one now, but a decision an earlier build left behind is
+    // Nothing writes one now, but a decision an earlier build may have left is
     // still a grade a teacher entered. It carries its letter in `grade`, so it
     // surfaces through the one remaining branch instead of vanishing.
     const s = applyDecision(sub(), LEGACY_RUBRIC_DECISION);

@@ -1,53 +1,36 @@
 /**
  * Extension scenarios: the library's content outside the six-week sequence.
  *
- * The manuscript (Paper 3) says "the content gaps the participants named
- * informed an extension of the scenario inventory", and keeps "Twelve
- * scenarios were authored, six per specialisation" and the count of 124
- * observation tasks. The owner's decision (30 October 2026): one new scenario
- * per specialisation, two stations each, in the library but outside the
- * six-week sequence. An extension scenario is a catalogue entry with
- * `extension: true` and no `week`; the inventory pins elsewhere in the suite
- * leave such entries out explicitly, so the checks below hold every
- * extension scenario to the rules those pins hold the twelve to:
- *
- *   1. it sits outside the sequence: no week, no prerequisite, an id no
- *      export parses as a week, and the twelve plus training unchanged;
+ * The study's paper says "the content gaps the participants named informed an
+ * extension of the scenario inventory", and keeps "Twelve scenarios were authored,
+ * six per specialisation" and the count of 124 observation tasks. There is one
+ * extension scenario per specialisation, two stations each, in the library but
+ * outside the six-week sequence. An extension scenario is a catalogue entry with
+ * `extension: true` and no `week`; the inventory pins elsewhere in the suite leave
+ * such entries out explicitly, so the checks below hold every extension scenario
+ * to the rules those pins hold the twelve to:
+ *   1. it sits outside the sequence: no week, no prerequisite, an id no export
+ *      parses as a week, and the twelve plus training unchanged;
  *   2. it has the full shape of a built-in scenario, bilingual throughout;
  *   3. each station carries the four roles' briefings, all six perspective
- *      facets, gradeable role-exclusive detail and a tiered vocabulary that
- *      the pronunciation dictionary covers;
- *   4. each writing task has HIGH and LOW scaffolding, an aligned answer key
- *      whose every alternative grades itself correct, and a worked example;
- *   5. every observation task pairs a two-option judgement with a Finding
- *      Builder cloze, every wrong choice carries authored feedback, and the
- *      withheld word appears nowhere on the scene or in the feedback;
+ *      facets, gradeable role-exclusive detail and a tiered vocabulary that the
+ *      pronunciation dictionary covers. The two authoring keys (each tone word and
+ *      each overlay key) are written in the keys' format and are ones the twelve
+ *      scenarios of the sequence use too, so an extension cannot introduce a key
+ *      nothing else knows (the station page draws no "Tone" line or AR overlay
+ *      chips, but the data keys stay in the catalogue and in the exports);
+ *   4. each writing task has HIGH and LOW scaffolding, an aligned answer key whose
+ *      every alternative grades itself correct, and a worked example;
+ *   5. every observation task pairs a two-option judgement with a Finding Builder
+ *      cloze, every wrong choice carries authored feedback, and the withheld word
+ *      appears nowhere on the scene or in the feedback;
  *   6. the scenes are registered wherever the built-in scenes are;
- *   7. a teacher reaches it from the hub (Session tab, print kit at the
- *      fuller support or, for a class in weeks 4-6, the lighter), no week
- *      resolver ever picks it, and the student app drops into it when the
- *      session names it;
+ *   7. a teacher reaches it from the hub (Session tab, print kit at the fuller
+ *      support or, for a class in weeks 4-6, the lighter), no week resolver ever
+ *      picks it, and the student app drops into it when the session names it;
  *   8. it runs its writing at the class week's scaffolding level, counts in
- *      grading and the leaderboard like curricular content, and is skipped
- *      by the course-completion check.
- *
- * Fails against the unmodified tree (0b80844): every case, since no
- * extension scenario exists there.
- *
- * Rewritten 3 Dec 2026 for the v3 station page: js/perspective-facets.js,
- * whose label tables case 3 used to look each tone word and overlay key up
- * in, is gone (decision D2 of the pre-scene plan: the station page no longer
- * draws the "Tone" line or the AR overlay chips; the data keys stay in the
- * catalogue and in the exports). Case 3 still holds every extension station
- * to all six facets per role, and now holds the two authoring keys to the
- * catalogue's own vocabulary instead of the tables: each tone word and each
- * overlay key is written in the keys' format and is one the twelve
- * scenarios of the sequence use too, so an extension cannot introduce a key
- * nothing else knows. Nothing else in the file changed.
- *
- * Checked by mutation (3 Dec 2026, scratch copy): an extension perspective
- * whose emotionalTone is a word the sequence never uses, or whose overlay
- * list is empty, fails case 3.
+ *      grading and the leaderboard like curricular content, and is skipped by the
+ *      course-completion check.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -265,7 +248,7 @@ test('every station carries the four roles\' briefings and all six perspective f
                 }
                 const p = c.narrativePerspectives[r];
                 for (const k of ['timeframe', 'witness', 'scene', 'keyDetail']) assert.ok(translated(p[k]), `${where} ${r}: ${k}`);
-                // The last two facets are data keys (not drawn since D2): a
+                // The last two facets are data keys: a
                 // known tone and at least one known overlay, as the sequence writes them.
                 assert.match(String(p.emotionalTone), /^[a-z]+(_[a-z]+)*$/, `${where} ${r}: tone key`);
                 for (const w of p.emotionalTone.split('_')) assert.ok(SEQ_KEYS.tone.has(w), `${where} ${r}: tone ${w}`);
@@ -617,7 +600,7 @@ test('a teacher can start a session on an extension scenario from the Session ta
 test('the print kit lists an extension scenario under the library and labels its sheets', () => {
     someExtensions();
     const ctx = loadWorld(['ar-app/js/subjects-registry.js']);
-    // The list holds optgroups since 2 Dec 2026 (decision 24): `options`
+    // The list holds optgroups: `options`
     // reads them flat, each with the label of its group.
     const select = {
         innerHTML: '', children: [], appendChild(o) { this.children.push(o); },
@@ -636,7 +619,7 @@ test('the print kit lists an extension scenario under the library and labels its
         fn(HUB, 'function populateCardsScenarioDropdown() {'), 'window.populate = populateCardsScenarioDropdown;'].join('\n'), ctx);
     ctx.window.populate();
     // "Week 4 · Title" under the subject's group, the Library as "Subject ·
-    // Title" under "Library", as on the Session tab (decision 24).
+    // Title" under "Library", as on the Session tab.
     const texts = select.options.map((o) => `${o.group} / ${o.textContent}`);
     assert.ok(texts.includes('Library / Tourism & Hospitality · Four Out of Ten: Answering an Online Review'), texts.join('\n'));
     assert.ok(texts.includes('Tourism & Hospitality / Week 2 · The Conference Disaster: Reconstructing a Service Failure'), 'weeks unchanged');

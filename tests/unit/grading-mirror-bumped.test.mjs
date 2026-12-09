@@ -1,31 +1,27 @@
 /**
- * The grading mirror refused on the calendar, not on the report.
+ * The grading mirror decides on the report, not on the calendar.
  *
- * Scaffolding is week-based: HIGH in weeks 0-3, LOW in 4-6. At LOW the team
- * writes free prose into a plain textarea and there are no blanks, so an earlier fix
- * gated the answer-key mirror off for those weeks and put an honest note in
- * its place — otherwise every factual row came back "?" above a message
- * blaming a template mismatch.
+ * Scaffolding is week-based: HIGH in weeks 0-3, LOW in 4-6. At LOW the team writes
+ * free prose into a plain textarea and there are no blanks, so the answer-key
+ * mirror is gated off for those weeks and an honest note stands in its place
+ * (otherwise every factual row would come back "?" above a message blaming a
+ * template mismatch).
  *
  * The week is not the whole story. A teacher can override it mid-lesson: a
- * "scaffolding bump" (the interventions collection, kind 'scaffolding-bump')
- * puts a struggling team back on the HIGH template in weeks 4-6, and app.js
+ * "scaffolding bump" (the interventions collection, kind 'scaffolding-bump') puts a
+ * struggling team back on the HIGH template in weeks 4-6, and app.js
  * loadScaffolding() honours it over the week default. Those teams DO fill in
- * blanks. The hub, deriving the level from scenario.week alone, told the very
- * teacher who made that intervention:
- *
+ * blanks, and a hub that derived the level from scenario.week alone would tell the
+ * very teacher who made that intervention:
  *     "This is a minimal-scaffolding week: the team wrote free prose, with no
  *      template and no blanks to fill."
+ * beside a report full of them, with no key to check it against.
  *
- * — beside a report full of them, with no key to check it against.
- *
- * buildMirror already answers the real question. `aligned` is true only when
- * the report could be reconstructed against the template, which is exactly
- * "did the team use it". So the hub now builds the mirror either way and
- * lets the evidence decide; a LOW week that did not align is the designed
- * case and still gets an earlier fix's note.
- *
- * Measured against the shipped catalogue below: free prose aligns nowhere, a
+ * buildMirror already answers the real question: `aligned` is true only when the
+ * report could be reconstructed against the template, which is exactly "did the
+ * team use it". So the hub builds the mirror either way and lets the evidence
+ * decide; a LOW week that did not align is the designed case and still gets the
+ * note. Measured against the shipped catalogue below: free prose aligns nowhere, a
  * filled template aligns in all 24 keyed locations.
  *
  * Run via:  cd tests && npm run test:unit
@@ -129,8 +125,8 @@ test('the bumped case — a LOW week whose team used the template', () => {
 });
 
 test('the hub decides on alignment, and only then on the week', () => {
-    // Bounded by the code, not by a byte count: the note above the mirror block has
-    // grown twice already, and a fixed window would silently stop covering
+    // Bounded by the code, not by a byte count: the note above the mirror block
+    // grows, and a fixed window would silently stop covering
     // the lines it is meant to be asserting on.
     const at = HUB.indexOf('let mirror = null;');
     assert.notEqual(at, -1);
@@ -150,7 +146,7 @@ test('the earlier note survives for the case it was written for', () => {
         'the minimal-scaffolding explanation is still there');
     assert.match(HUB, /hub\.mc\.grading\.mirrorNoKey/,
         'and so is the no-authored-key one');
-    // weekLevel is still computed — it now chooses the WORDING rather than
+    // weekLevel is still computed — it now chooses the WORDING instead of
     // whether to look at the report at all.
     assert.match(HUB, /weekLevel = String\(ResearchConfig\.getScaffoldingLevel\(scenario\.week\)\)\.toUpperCase\(\);/);
 });

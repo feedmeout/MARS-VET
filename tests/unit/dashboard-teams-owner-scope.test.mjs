@@ -1,42 +1,22 @@
 /**
- * The dashboard's teams listener attached a COLLEAGUE's team doc, and
- * every hint, nudge, broadcast and scaffolding change then went to that
- * colleague's students.
+ * The dashboard's teams listener attaches only the teacher's own teams, so no hint,
+ * nudge, broadcast or scaffolding change goes to a colleague's students.
  *
- * The fix narrowed _armTeamsListener to `where('classId','==',classId)` and
- * stopped there. Class pseudo-ids are allocated device-locally (every
- * teacher's first class is C01, every sandbox C00 — the premise), and
- * firestore.rules lets a teacher read any team, so the snapshot carried other
- * teachers' teams with the same classId. The handler matched purely on the
- * display name (`this.groups[data.name]`) — names come from a shared random
- * list — and `_realTeamId` prefers `teamData.id` over the id stamped on the
- * teacher's own session docs.
- *
- * Observed in node:vm: groups {'Team Alpha': sessions [{teamId:'T001-mine'}]}
- * with teacherScope uid 'teacher-A'; feeding the handler
+ * _armTeamsListener narrows to `where('classId','==',classId)` and the handler
+ * drops the rest. Class pseudo-ids are allocated device-locally (every teacher's
+ * first class is C01, every sandbox C00), and firestore.rules lets a teacher read
+ * any team, so the snapshot carries other teachers' teams with the same classId.
+ * Matching purely on the display name (`this.groups[data.name]`, where names come
+ * from a shared random list) would let `_realTeamId` prefer `teamData.id` over the
+ * id stamped on the teacher's own session docs: feeding the handler
  * {id:'T007-colleague', name:'Team Alpha', classId:'C01', createdBy:'teacher-B'}
- * made _realTeamId('Team Alpha') return 'T007-colleague' — the id every send
- * path writes as `teamId`.
+ * must not make _realTeamId('Team Alpha') return 'T007-colleague', the id every
+ * send path writes as `teamId`.
  *
- * Fixed by dropping, in the handler, docs whose createdBy is set, is not the
- * legacy 'teacher' stamp, and is not the signed-in teacher's uid — the predicate
- * team-manager.js refreshClassTeamsFromCloud and leaderboard-system.js already
- * apply to the same classId query. The classId clause is kept.
- *
- * Deliberately NOT changed: legacy/unowned docs still attach; with no uid
- * (scope unresolved) nothing is filtered, as in the siblings.
- *
- * Since then the owner scope is in the QUERY too: firestore.rules let a
- * teacher list only teams whose createdBy is their uid or the legacy
- * 'teacher' stamp (a team holds its students' names and e-mails), so the
- * listener is one onSnapshot per owner value on the classId query, sharing
- * the handler and one teardown. With no uid (neither the scope nor the
- * signed-in user) there is nothing a teacher may list and no listener is
- * attached. Cases 4 and 5 pin that; the handler filter stays (cases 1-3).
- *
- * Fails against the unmodified tree: 1 of 5.
- * (Cases 2-5 pin what the fix had to leave alone — own, legacy and unowned
- *  docs, the no-uid path, and the query — and pass either way.)
+ * The handler drops docs whose createdBy is set, is not the legacy 'teacher'
+ * stamp, and is not the signed-in teacher's uid, the predicate team-manager.js
+ * refreshClassTeamsFromCloud and leaderboard-system.js apply to the same classId
+ * query. The classId clause stays.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -103,7 +83,6 @@ const ownerQuery = (owner, classId = 'C01') =>
 // ---------------------------------------------------------------------------
 
 test('case 1: a colleague\'s same-named team does not attach', () => {
-    // The finding.
     const { D, feed } = armed();
     feed([{ id: 'T007-colleague', name: 'Team Alpha', classId: 'C01', createdBy: 'teacher-B' }]);
     assert.equal(D.groups['Team Alpha'].teamData, undefined, 'a foreign doc must not become teamData');

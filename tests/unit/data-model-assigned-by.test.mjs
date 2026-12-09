@@ -1,22 +1,13 @@
 /**
- * DATA_MODEL.md still documented condition_assigned.assignedBy as the
- * teacher's email.
+ * docs/DATA_MODEL.md documents condition_assigned.assignedBy as the teacher uid.
  *
- * The fix changed the hub's `condition_assigned` events write from
- * `currentTeacher.email` to `currentTeacher.uid` (pinned by
- * condition-assigned-no-email) but touched no docs. The `events`
- * section of docs/DATA_MODEL.md went on reading `assignedBy: <teacher
- * email>` — the research-export payload misdescribed on the exact field
- * whose PII content was the reason for the change. A researcher reading the
- * doc would expect an email and find a uid; an auditor checking exports for
- * PII would be told the field is an email when it is not.
- *
- * FIXED: the doc says the field is the teacher uid (the same value as
- * teacherUid) and notes that events written before the fix still carry the
- * email, so scrubbing historical rows is a separate decision.
- *
- * Fails against the unmodified tree: 1 of 2.
- * (Case 1. Case 2 is the premise, on the source.)
+ * The hub's `condition_assigned` events write `currentTeacher.uid` (pinned by
+ * condition-assigned-no-email), so the `events` section of docs/DATA_MODEL.md says
+ * the field is the teacher uid (the same value as teacherUid), not `<teacher
+ * email>`. A researcher reading the doc should not expect an email, and an auditor
+ * checking exports for PII should not be told the field is an email when it is not.
+ * The doc notes that events written before the change still carry the email, so
+ * scrubbing historical rows is a separate decision.
  *
  * Run via:  cd tests && npm run test:unit
  */

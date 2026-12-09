@@ -1,68 +1,54 @@
 /**
- * Three surfaces about sharing, and what each one recorded.
+ * Three surfaces about sharing, and what each one records.
  *
- * All three turned out to be about the RESEARCH DATA rather than about pixels,
- * which is why they are one row.
+ * All three are about the RESEARCH DATA, not about pixels, which is why they are
+ * one file.
  *
- * ── The contribution panel was built and thrown away, every time ──────
+ * ── The contribution panel has no mount point ──
  *
  *     const roleContributions = document.querySelector('.role-contributions');
  *     if (roleContributions) { roleContributions.appendChild(contributionBtns); }
  *
- * No element ever carries `.role-contributions`. app-styles.css DOES still
- * define rules for the class — orphaned along with whatever feature once used
- * it, and precisely what made the class look like a live mount point. But nothing in
- * any page, script or template applies it, so the query returned null on every
- * writing task ever rendered, the guard swallowed it, and the panel was
- * discarded.
+ * No element carries `.role-contributions`. app-styles.css still defines rules for
+ * the class, which makes it look like a live mount point, but nothing in any page,
+ * script or template applies it: a styled selector is not a mounted one, and
+ * querySelector only cares about the latter. So the panel is discarded on every
+ * writing task. The comment above it, which says the CASES turn-taking analytics
+ * "keep flowing through the contribution buttons", is therefore not true: no
+ * student can press one, and for the three non-Recorder roles, whose contribution
+ * is otherwise invisible to the study, those buttons would BE the measurement.
  *
- * (A first version of the premise test asserted the class appeared NOWHERE and
- * failed on that CSS. The lesson is the row's own: a styled selector is not a
- * mounted one, and querySelector only cares about the latter.)
- *
- * That also makes the comment three lines above it false. It says the CASES
- * turn-taking analytics "keep flowing through the contribution buttons", and no
- * student has ever been able to press one. For the three non-Recorder roles,
- * whose contribution is otherwise invisible to the study, those buttons ARE the
- * measurement.
- *
- * ── The guest share button was not a no-op, which is worse ────────────
+ * ── The guest share button ──
  *
  * markInfoShared() fires CASES.trackInfoSharing and
- * RashomonNarrative.markPerspectiveShared. A guest is an untracked SOLO user
- * with no teammates — so pressing "Mark shared with my team" wrote an act
- * of sharing BETWEEN TEAMMATES into the dataset for a student who has none.
- * The button is removed for solo students; the briefing content stays, because
- * the content is theirs. Only the team framing goes.
+ * RashomonNarrative.markPerspectiveShared. A guest is an untracked SOLO user with
+ * no teammates, so pressing "Mark shared with my team" would write an act of
+ * sharing BETWEEN TEAMMATES into the dataset for a student who has none. The
+ * button is absent for solo students; the briefing content stays, because the
+ * content is theirs. Only the team framing goes.
  *
- * ── The dead code is not the finding ─────────────────────────────────
+ * ── The dead code ──
  *
- * Six unreachable members removed. But they were the only things that could
- * ever set `selectedMethod`, so they were the only way an info-sharing event
- * could carry a method other than the default — and both surviving call sites
- * pass the literal 'described_it'.
+ * Six unreachable members were removed. They were the only things that could set
+ * `selectedMethod`, so both surviving call sites pass the literal 'described_it',
+ * and `method` is 'described_it' for EVERY info-sharing event the study records: a
+ * constant in the dataset, not a variable.
  *
- * So `method` is 'described_it' for EVERY info-sharing event the study has
- * recorded. A constant in the dataset, not a variable.
+ * The share button sits in the team block after the scene doorway (read, see, then
+ * tell), drawn by js/briefing-v3.js shareButton/renderStrip, and the card's team
+ * framing is its lock line and the heading over the clue. The solo cases (7 to 13)
+ * pin the rules by running the module: solo is the app's answer and fails safe; a
+ * guest gets no button at all, not even the done one a recorded share would give a
+ * team; a team student gets the button with its id and handler; the two
+ * team-framing strings have solo variants, EN and EL, that the solo card uses; and
+ * the solo card keeps the clue and the key detail. app.js renderTimelineAssembly
+ * clears the whole block for a guest.
  *
- * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js is gone. The
- * share button now sits in the team block after the scene doorway (read,
- * see, then tell), drawn by js/briefing-v3.js shareButton/renderStrip, and
- * the card's team framing is its lock line and the heading over the clue.
- * The solo cases (7 to 13) pin the same rules there, by running the module:
- * solo is the app's answer and fails safe; a guest gets no button at all,
- * not even the done one a recorded share would give a team; a team student
- * gets the button with its id and handler; the two team-framing strings have
- * solo variants, EN and EL, that the solo card uses; and the solo card keeps
- * the clue and the key detail. app.js renderTimelineAssembly still clears
- * the whole block for a guest. The other cases are unchanged.
- *
- * Checked by mutation (3 Dec 2026, scratch copy): isSolo without its
- * try/catch fails case 7; shareButton without its solo check fails cases 8
- * and 9; its solo check moved after the done state fails case 9; a solo
- * lock line naming the team fails case 11; the card drawing the team heading
- * for a guest fails case 12; the solo card dropping the clue fails cases
- * 12 and 13.
+ * Mutations that must fail: isSolo without its try/catch fails case 7; shareButton
+ * without its solo check fails cases 8 and 9; its solo check moved after the done
+ * state fails case 9; a solo lock line naming the team fails case 11; the card
+ * drawing the team heading for a guest fails case 12; the solo card dropping the
+ * clue fails cases 12 and 13.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -137,8 +123,7 @@ test('no trace of the contribution panel remains in the shipped code', () => {
 });
 
 test('the orphaned CSS went with it', () => {
-    // An earlier fix's own lesson: styled-but-unused CSS is what made a dead mount point
-    // look live. Leaving it behind would set the next reader the same trap.
+    // Styled-but-unused CSS is what makes a dead mount point look live. Leaving it behind would set the next reader the same trap.
     const css = readFileSync(resolve(repo, 'ar-app/app-styles.css'), 'utf8');
     assert.doesNotMatch(css, /\.role-contributions/, 'the dead rules must go too');
 });
@@ -220,7 +205,7 @@ test('solo is decided by the app, and fails safe', () => {
 });
 
 test('a solo student gets NO share button', () => {
-    // The finding. The button is not cosmetic — see the analytics test below.
+    // The button is not cosmetic — see the analytics test below.
     const p = stationPage();
     p.V.renderStrip(seat(true), SOLO_LOC, null);
     assert.equal(p.drawn(), '', 'a guest: the block is cleared, no button');
@@ -337,7 +322,7 @@ test('what survives still works', () => {
 });
 
 test('method is a CONSTANT — every live call site passes described_it', () => {
-    // The finding itself. If a future change introduces a real selector, the test
+    // If a future change introduces a real selector, the test
     // fails and the note below has to be rewritten — which is the point.
     const live = [];
     for (const p of allSources()) {
@@ -356,8 +341,7 @@ test('method is a CONSTANT — every live call site passes described_it', () => 
 });
 
 test('the constant is written down where the code used to be', () => {
-    // A deletion that removes the evidence is how a finding gets lost. The
-    // note is the deliverable; the diff is just cleanup.
+    // The note is the deliverable, so a deletion must not remove it.
     // Anchored on the method note itself, not the CSS note further up — a
     // byte window from there never reached the method note.
     const at = COLLAB.indexOf('The share-method selector and its toast');

@@ -1,29 +1,20 @@
 /**
- * The teacher dashboard's five modals were not dialogs.
+ * The teacher dashboard's five modals are dialogs.
  *
  * broadcast-modal, group-message-modal, alert-modal (index.html) plus the
- * diagnostic and session-code modals built at runtime are all plain
- * `<div class="modal">` containers, and openModal/closeModal did exactly one
- * thing each: add and remove a CSS class. A grep of dashboard.js and
- * teacher-dashboard/index.html for `focus(`, `keydown`, `Escape`,
- * `role="dialog"` and `aria-modal` returned nothing at all.
+ * diagnostic and session-code modals built at runtime are plain
+ * `<div class="modal">` containers. openModal/closeModal move focus into the
+ * dialog and back, trap Tab, close on Escape, and set `role="dialog"` and
+ * `aria-modal`; otherwise a teacher who pressed "Message team" would see the overlay
+ * appear while focus stays on the button behind it, Tab walks the (still
+ * interactive) dashboard underneath, Escape does nothing and closing drops focus to
+ * the top of the page.
  *
- * So a teacher pressed "Message team", the overlay appeared, and focus stayed
- * on the button behind it. Tab then walked the dashboard underneath — which is
- * still fully interactive — while the dialog sat on screen, and Escape did
- * nothing. Closing dropped focus to body, i.e. back to the top of the page.
- *
- * The student app fixed and pinned the same defect class (in
- * modal-focus-management and ar-overlay-dialog-a11y). It never reached the
- * teacher side, and no test pinned the dashboard modals.
- *
- * The wiring is centralised in openModal/closeModal rather than added to the
- * five markup blocks, because two of the five are BUILT at runtime and would
- * otherwise need their own copy — and because every existing caller then keeps
+ * The student app pins the same defect class (in modal-focus-management and
+ * ar-overlay-dialog-a11y). The wiring is centralised in openModal/closeModal, not
+ * added to the five markup blocks, because two of the five are BUILT at runtime and
+ * would otherwise need their own copy, and because every existing caller then keeps
  * working untouched.
- *
- * Fails against the unmodified tree: 5 of 6
- * (case 6 pins the student-app precedent and passes either way)
  *
  * Run via:  cd tests && npm run test:unit
  */

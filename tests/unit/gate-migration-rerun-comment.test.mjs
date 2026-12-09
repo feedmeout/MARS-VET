@@ -1,32 +1,23 @@
 /**
- * gateWriteWithTimeout's comment said a timed-out migration "re-runs
- * on the next sign-in"; the condition-pin migration does not.
+ * gateWriteWithTimeout's comment says which first-sign-in migration re-runs after
+ * a timeout.
  *
- * The fix bounded the hub gate's two first-sign-in migration writes and
- * justified resolving on timeout with: "the write stays queued in the SDK
- * and the migration re-runs on the next sign-in". True of the classes write
- * — the per-teacher doc is still absent, so the else branch re-sets it.
- * False of the teacherConditions write: after the timeout the hydrated pins
- * are merged into localStorage['marsvet-condition-assignments'] on the same
- * sign-in, so next time `localEmpty` is false, the `if (!hydrated &&
- * localEmpty)` guard skips the legacy read, and no second write is
- * attempted. The only thing that can land the doc is the queued write
- * flushing. Not a regression — pre-fix the page hung — but a comment
- * describing behaviour the code does not have, on the safety-relevant
- * decision the next reader will consult.
+ * The hub gate bounds its two first-sign-in migration writes and resolves on
+ * timeout: "the write stays queued in the SDK". The classes migration re-runs on
+ * the next sign-in, because the per-teacher doc is still absent and the else
+ * branch re-sets it. The teacherConditions (condition-pin) migration does NOT:
+ * after the timeout the hydrated pins are merged into
+ * localStorage['marsvet-condition-assignments'] on the same sign-in, so next time
+ * `localEmpty` is false, the `if (!hydrated && localEmpty)` guard skips the legacy
+ * read, and no second write is attempted. The only thing that can land the doc is
+ * the queued write flushing. The comment on that safety-relevant decision must say
+ * so, as the r43 test header does.
  *
- * OBSERVED by running the real onAuthStateChanged callback twice against
- * one shared localStorage store with a never-settling teacherConditions
- * write: sign-in 1 wrote teacherConditions/T1 and merged the pins locally;
- * sign-in 2 wrote nothing. The same probe on the classes path wrote
- * teacherClasses/T1 both times.
- *
- * FIXED: the helper's comment (and the r43 test header) now say which
- * migration re-runs and which does not, and why. No behaviour change: the
- * local merge on timeout is what keeps the pins usable on the teacher's device.
- *
- * Fails against the unmodified tree: 1 of 3.
- * (Case 3. Cases 1 and 2 are the premise, demonstrated on the real code.)
+ * Cases 1 and 2 are the premise, demonstrated on the real code: running the real
+ * onAuthStateChanged callback twice against one shared localStorage store with a
+ * never-settling teacherConditions write, sign-in 1 writes teacherConditions/T1
+ * and merges the pins locally, and sign-in 2 writes nothing; the classes path
+ * writes teacherClasses/T1 both times. Case 3 pins the comment.
  *
  * Run via:  cd tests && npm run test:unit
  */

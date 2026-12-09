@@ -1,32 +1,25 @@
 /**
- * A PARTIALLY loaded Firebase SDK still blanked the teacher hub.
+ * A PARTIALLY loaded Firebase SDK does not blank the teacher hub.
  *
- * The hub's auth gate hides the document on its first line and only reveals it
- * again inside one of its branches. An earlier fix added an SDK probe for
- * exactly the hidden-document case: when the CDN never answered, reading `.apps` off a
- * missing global threw, nothing revealed the document, and the teacher got a
- * blank page with no message. The comment above the probe says so.
+ * The hub's auth gate hides the document on its first line and only reveals it again
+ * inside one of its branches. An SDK probe covers the hidden-document case: when the
+ * CDN never answers, reading `.apps` off a missing global throws, nothing reveals the
+ * document, and the teacher gets a blank page with no message.
  *
- * But the probe tested the NAMESPACE, not the surfaces the block goes on to
- * call. hub.html loads the SDK as four separate gstatic scripts — app-compat,
- * app-check-compat, auth-compat, firestore-compat. When app-compat lands and
- * one of the others does not (a school firewall rule, a blocked request, or
- * app-compat answered from the HTTP cache while the rest 503), `firebase` and
- * `firebase.apps` both exist, the probe passed, and `firebase.auth()` threw —
- * outside any try, after the document was hidden.
+ * The probe must test the surfaces the block goes on to call, not only the NAMESPACE.
+ * hub.html loads the SDK as four separate gstatic scripts (app-compat,
+ * app-check-compat, auth-compat, firestore-compat). When app-compat lands and one of
+ * the others does not (a school firewall rule, a blocked request, or app-compat
+ * answered from the HTTP cache while the rest 503), `firebase` and `firebase.apps`
+ * both exist, a namespace-only probe passes, and `firebase.auth()` throws outside any
+ * try, after the document was hidden: the same blank page, the same silence. The probe
+ * requires the two callables the block actually uses, so a partial load takes the
+ * branch that reveals the document and explains itself.
  *
- * Same blank page, same silence, reached through a partial load instead of a
- * missing one. The probe now requires the two callables the block actually
- * uses, so a partial load takes the branch that reveals the document and
- * explains itself.
- *
- * The cases are BEHAVIOURAL tests: the real expression is lifted out of hub.html
- * and evaluated against stub globals, rather than a regex asserting on the
- * text of a probe that could still be wrong.
- *
- * Fails against the unmodified tree: 3 of 6
- * (cases 1 and 2 hold the boundaries and pass either way; case 6 pins the
- *  recovery branch the probe hands off to, which was already correct)
+ * The cases are BEHAVIOURAL: the real expression is lifted out of hub.html and
+ * evaluated against stub globals, and not a regex asserting on the text of a probe
+ * that could still be wrong. Cases 1 and 2 hold the boundaries; case 6 pins the
+ * recovery branch the probe hands off to.
  *
  * Run via:  cd tests && npm run test:unit
  */

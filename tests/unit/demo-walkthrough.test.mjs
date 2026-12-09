@@ -1,20 +1,19 @@
 /**
- * The walkthrough of the teachers' evaluation session (ar-app/js/demo-
- * walkthrough.js) promises two things to whoever shows it.
+ * The walkthrough (ar-app/js/demo-walkthrough.js) of the teachers' evaluation
+ * session promises two things to whoever shows it.
  *
- * It is the session the teachers had. Its documents are the ones the
- * evaluation's scripts wrote (scripts/px-fixtures.mjs builds them,
- * scripts/px-sim.mjs moves the teams on and cues the stall), so each shape is
- * compared here with the builder it copies: the class, the teams, the
- * session, the event envelope, Team A's finished report (its vocabulary
- * figures included) and the simulator's timing.
+ * It is the session the teachers had. Its documents are the ones the evaluation's
+ * scripts wrote (scripts/px-fixtures.mjs builds them, scripts/px-sim.mjs moves the
+ * teams on and cues the stall), so each shape is compared here with the builder it
+ * copies: the class, the teams, the session, the event envelope, Team A's finished
+ * report (its vocabulary figures included) and the simulator's timing.
  *
  * Its class behaves as the teachers saw it. The verdicts come from the real
  * evalTeamStuck and evalIdleWriter, lifted out of
- * ar-app/teacher-dashboard/attention-queue.js with the snapshot mappers that
- * feed them: no card for an hour of the class at work, both of Team C's cards
- * at once after "Make a team need attention" and for as long as it stays,
- * none again after "Let Team C carry on".
+ * ar-app/teacher-dashboard/attention-queue.js with the snapshot mappers that feed
+ * them: no card for an hour of the class at work, both of Team C's cards at once
+ * after "Make a team need attention" and for as long as it stays, none again after
+ * "Let Team C carry on".
  *
  * Run via:  cd tests && npm run test:unit
  */

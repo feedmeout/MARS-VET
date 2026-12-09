@@ -1,40 +1,24 @@
 /**
- * What an ORDINARY teacher got when they exported the study: nothing.
+ * An ORDINARY teacher's export of the study carries their own rows, with the team.
  *
- * Measured against the emulator. One student's session and four events,
- * stamped with teacherA's uid, exported twice from the real dashboard:
- *
- *     ADMIN             sessions=1  events=4  stations_export rows=1  team_id=""
- *     teacherA (owner)  sessions=0  events=0  stations_export rows=0  team_id=null
- *
- * with the rule denial visible only in the console:
- *   "Error fetching events from Firebase: FirebaseError:
- *    Property teacherUid is undefined on object. for 'list' @ L532"
- *
- * THREE DEFECTS MET IN THAT ONE MEASUREMENT.
- *
- * 1. SCOPE. firestore.rules allows reading `sessions` / `events` only where
- *    `request.auth.uid == resource.data.teacherUid`, or for an admin. Rules
- *    are not filters: an unconstrained LIST is denied outright. Both readers
- *    issued a bare collection query and swallowed the rejection in a catch
- *    with a console.warn, so a non-admin teacher downloaded a structurally
- *    valid CSV with no rows and no error. FirebaseService._scopedCollection
- *    already scopes correctly — eleven call sites, every one of them
- *    inside firebase-service.js.
- *
- * 2. team_id. Four of the five producers pseudonymised the team NAME.
- *    anonymizeId fails closed unless the result is a real pseudonym, and a
- *    display name is not in the id map, so the column was null on every row —
- *    in a study whose unit of analysis is the team. session.teamId was
- *    sitting unused on the same object, and exportAnalysisMain already used
- *    it.
- *
- * 3. TRUNCATION. The events read was limit(10000) with NO orderBy, so past
- *    ten thousand documents Firestore returned an arbitrary unordered subset
- *    and the export said nothing. One class of twenty over six weeks is on
- *    the order of seven thousand events.
- *
- * After: both teachers read sessions=1 events=4 rows=1, team_id="T001".
+ * Exporting one student's session and four events stamped with teacherA's uid
+ * must give admin and teacherA the same rows:
+ *     sessions=1  events=4  stations_export rows=1  team_id="T001"
+ *  1. SCOPE. firestore.rules allows reading `sessions` / `events` only where
+ *     `request.auth.uid == resource.data.teacherUid`, or for an admin. Rules are
+ *     not filters: an unconstrained LIST is denied outright ("Property teacherUid
+ *     is undefined on object. for 'list'"). A bare collection query swallowed in a
+ *     catch with a console.warn would give a non-admin teacher a structurally
+ *     valid CSV with no rows and no error, so both readers scope their queries
+ *     the way FirebaseService._scopedCollection does.
+ *  2. team_id. The column carries session.teamId (as exportAnalysisMain does), not
+ *     a pseudonymised team NAME: anonymizeId fails closed unless the result is a
+ *     real pseudonym, and a display name is not in the id map, so the column
+ *     would be null on every row, in a study whose unit of analysis is the team.
+ *  3. TRUNCATION. A read capped at limit(10000) with NO orderBy would return an
+ *     arbitrary unordered subset past ten thousand documents, silently. One class
+ *     of twenty over six weeks is on the order of seven thousand events, so the
+ *     one remaining safety stop says that it truncated.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -52,7 +36,7 @@ const RAE = read('ar-app/analytics/research-analytics-export.js');
 const FS = read('ar-app/analytics/firebase-service.js');
 const RULES = read('firestore.rules');
 
-/** Comments quote the old code; assertions must not read prose. */
+/** Comments may quote code; assertions must not read prose. */
 const code = (src) => src
     .replace(/^[ \t]*\/\/.*$/gm, '')
     .replace(/\/\*[\s\S]*?\*\//g, '');
@@ -159,8 +143,7 @@ test('it pages with a total order, so the cursor is well defined', () => {
 });
 
 test('the remaining safety stop SAYS it truncated', () => {
-    // The old cap was silent, which is what made it dangerous. A stop that
-    // announces itself is a different kind of thing.
+    // A silent cap is dangerous; a stop that announces itself is not.
     const at = CODE.indexOf('async _readResearchCollection(name, applyRange) {');
     const body = CODE.slice(at, CODE.indexOf('\n    }', at));
     assert.match(body, /HARD_STOP/);

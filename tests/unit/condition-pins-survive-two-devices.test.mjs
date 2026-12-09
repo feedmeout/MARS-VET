@@ -1,59 +1,49 @@
 /**
- * A teacher's class→arm pins went stale on the second device, and a
- * stale device deleted the ones it had never learned.
+ * A teacher's class→arm pins survive a second device, and a stale device never
+ * deletes pins it has not learned.
  *
- * The pin decides which cell of the 2x2 a class is in — the study's whole
- * design. The fix gave it a per-teacher cloud doc and hydrated it on sign-in, but
- * the hydration sat behind `if (!Object.keys(pins).length)`, and that read was
- * the ONLY read of teacherConditions/{uid} in the tree: no snapshot listener,
- * no other get. So once a browser held any pin at all it never learned another.
+ * The pin decides which cell of the 2x2 a class is in: the study's whole design.
+ * It lives in a per-teacher cloud doc (teacherConditions/{uid}) hydrated on
+ * sign-in. Same teacher account in two separate browser profiles:
  *
- * Two consequences, both measured in real browsers against the emulator, same
- * teacher account in two separate profiles:
+ *   1. A class pinned on device B must not read as UNPINNED on device A. There
+ *      _getClassPin would return null, the Teams picker would render unlocked, and
+ *      createTeams would mint teams with the picker's value ("No Condition" by
+ *      default): those students carry team.condition null, ConditionSystem never
+ *      resolves an arm, and their sessions export as not_assigned while the app
+ *      still renders them the asymmetric default.
  *
- *   1. A class pinned on device B read as UNPINNED on device A. There
- *      _getClassPin returns null, the Teams picker renders unlocked (the
- *      __mcConditionsHydrated latch is set either way), and createTeams mints
- *      teams with the picker's value — "No Condition" by default. Those
- *      students carry team.condition null, ConditionSystem never resolves an
- *      arm, and their sessions export as not_assigned while the app still
- *      renders them the asymmetric default.
- *
- *   2. saveConditionAssignments `set()` the whole document from the local map,
- *      so the stale device's next unrelated save DELETED the pins it did not
- *      know about — permanently, since the cloud doc is the only thing another
+ *   2. A stale device's next unrelated save must not DELETE the pins it did not
+ *      know about, permanently, since the cloud doc is the only thing another
  *      device can hydrate from.
  *
- * MEASURED, device A pinning A1 then device B signing in and pinning B2:
+ * Expected maps, device A pinning A1 then device B signing in and pinning B2:
  *
- *                                      before        after
- *   B's map right after sign-in        {}            {A1}
- *   cloud after B's save               {B2}          {A1, B2}
- *   cloud after stale A saves again    {A1}          {A1, B2}
- *   cloud after A deliberately clears  —             {B2}
+ *   B's map right after sign-in        {A1}
+ *   cloud after B's save               {A1, B2}
+ *   cloud after stale A saves again    {A1, B2}
+ *   cloud after A deliberately clears  {B2}
  *
- * That last row is why the merge is not simply Object.assign: an absent key is
- * indistinguishable from a key the device never learned, so a deliberate
- * clear would be resurrected by the remote copy. The three call sites that
- * remove a pin — clear, rename, delete-class — name the class they removed.
+ * The last row is why a merge is not simply Object.assign: an absent key is
+ * indistinguishable from a key the device never learned, so a deliberate clear
+ * would be resurrected by the remote copy. The three call sites that remove a pin
+ * (clear, rename, delete-class) name the class they removed.
  *
- * Since the live pin sync (hub-arm-cleared-elsewhere) the per-teacher doc is
- * no longer read-merge-written at all: every call site names the classes it
- * changed, and only those are written, as a field merge, so a device cannot
- * delete or overwrite a pin it did not change. The sign-in hydration takes a
- * class's cloud pin and keeps a local pin the cloud has no record of. The
- * legacy global doc keeps its read-merge-write. The cases below check that.
+ * With the live pin sync (hub-arm-cleared-elsewhere) the per-teacher doc is not
+ * read-merge-written at all: every call site names the classes it changed, and
+ * only those are written, as a field merge, so a device cannot delete or
+ * overwrite a pin it did not change. The sign-in hydration takes a class's cloud
+ * pin and keeps a local pin the cloud has no record of. The legacy global doc
+ * keeps its read-merge-write.
  *
- * The first-run migration from the legacy global doc filtered by class NAME
- * only, and names collide across teachers by design ("Α1", "Β2"): teacher B
- * with no teacherConditions doc, signing in on a fresh browser, took teacher
- * A's pin for B's own "Β2", wrote it to teacherConditions/B, and the next
- * Teams paint restamped B's teams into A's arm. It now takes a legacy pin
- * only when its assignedBy is the signing-in teacher's email. Mutation: drop the
- * assignedBy check and the "another teacher's pin" and "no owner" tests
- * below fail (2 of them fail against the unmodified tree). Nor does it take
- * one for a class the per-teacher doc records as cleared, which an earlier
- * version of the live pin sync (5bcde02) wrote back beside the clear record.
+ * The first-run migration from the legacy global doc must not filter by class
+ * NAME only, because names collide across teachers by design ("Α1", "Β2"):
+ * teacher B with no teacherConditions doc, signing in on a fresh browser, would
+ * take teacher A's pin for B's own "Β2", write it to teacherConditions/B, and the
+ * next Teams paint would restamp B's teams into A's arm. It takes a legacy pin
+ * only when its assignedBy is the signing-in teacher's email, and not for a class
+ * the per-teacher doc records as cleared. Dropping the assignedBy check fails the
+ * "another teacher's pin" and "no owner" tests.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -70,9 +60,9 @@ const HUB = readFileSync(resolve(repo, 'ar-app/hub.html'), 'utf8');
 
 /**
  * The whole condition-pin hydration block, from its own storage-key const to
- * the catch that closes it. NOT a fixed byte window: the block grew when the
- * merge went in, and a window sized to the old one silently stops covering
- * the code it is meant to be asserting about.
+ * the catch that closes it. NOT a fixed byte window: a fixed window silently
+ * stops covering the code it is meant to be asserting about when the block
+ * grows.
  */
 function hydrationBlock() {
     const at = HUB.indexOf("const PIN_KEY = 'marsvet-condition-assignments';");

@@ -1,36 +1,22 @@
 /**
  * A reviewer reaches everything in the open demo, without an account.
  *
- * The manuscript: "Each expert completed an independent walkthrough—covering
- * both specialisations, the teacher hub, and the analytics dashboard". The
- * open demo (demo.html) gives the student side of both specialisations and
- * the hub; what it lacked:
+ * The manuscript: "Each expert completed an independent walkthrough—covering both
+ * specialisations, the teacher hub, and the analytics dashboard". The open demo
+ * (demo.html) gives the student side of both specialisations and the hub, and also:
  *
- *   - the live dashboard. The open demo's sample class has one empty team and
- *     no session, so the hub offered no "Open live dashboard", and the button
- *     that the walkthrough's class does offer opened its tab with
- *     window.open(..., 'noopener'): a tab opened that way starts without the
- *     opener's session storage, so it ran as the real platform and sent the
- *     visitor to the sign-in page;
- *   - the analytics dashboard's sample data on any way in but the hub's
- *     iframe: the dashboard seeded it only for ?demo on its own address.
- *
- * After:
- *   - "Enter as a teacher" puts the walkthrough's class at work (its own
- *     simulator, js/demo-walkthrough.js, not a new one: seedOpen) beside the
- *     open demo's sample class, in the open demo's namespace, before the hub
- *     loads; demo-mode.js then runs the class on the hub and the live
- *     dashboard, with no guide;
+ *   - the live dashboard. The open demo's sample class has one empty team and no
+ *     session, so "Enter as a teacher" puts the walkthrough's class at work (its
+ *     own simulator, js/demo-walkthrough.js seedOpen) beside the sample class, in
+ *     the open demo's namespace, before the hub loads; demo-mode.js then runs the
+ *     class on the hub and the live dashboard, with no guide. "Open live
+ *     dashboard" must not use window.open(..., 'noopener'): a tab opened that way
+ *     starts without the opener's session storage, so it would run as the real
+ *     platform and send the visitor to the sign-in page;
+ *   - the analytics dashboard's sample data on any way in, not only the hub's
+ *     iframe (the dashboard seeds it only for ?demo on its own address);
  *   - in a demonstration tab, a page of the platform a script opens is a
- *     demonstration tab too (window.open keeps session storage);
- *   - the analytics dashboard seeds its sample data in any demonstration tab.
- *
- * Nothing reaches the real project: the class is written only where the demo
- * has a namespace of its own, and every page runs on the demo's stand-in
- * (tests/unit/demo-storage-isolation.test.mjs and demo-wiring.test.mjs pin
- * the chain).
- *
- * Fails against the unmodified tree: 7 of 7.
+ *     demonstration tab as well.
  *
  * Run via:  cd tests && npm run test:unit
  */

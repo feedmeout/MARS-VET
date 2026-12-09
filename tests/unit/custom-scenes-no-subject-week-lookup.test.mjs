@@ -1,28 +1,15 @@
 /**
- * Custom-scenes.js advertised a subject+week lookup it never performs.
+ * custom-scenes.js advertises no subject+week lookup it does not perform.
  *
- * The module header listed, as the second step of the student-side lookup
- * contract, resolution "by subjectWeekKey '<subjectId>::w<week>' for scenes
- * authored against a subject+week rather than a concrete scenario", and the
- * file exported CustomScenes.getForSubjectWeek to do it. Nothing in the repo
- * called it — not app.js, hub.html, scene-viewer.html, the dashboards, the
- * tests or the scripts. hub.html's sbBuildSceneDoc only WRITES the field, and
- * docs/DATA_MODEL.md called it a "lookup key".
- *
- * That was worse than a stale comment. The function was a bare
- * `.where('subjectWeekKey', '==', …).limit(1)` with no ownerUid filter, in a
- * file whose every other read is owner-keyed for the reason the scene-ownership fix spells out —
- * scenarioId/locationId are shipped constants shared by every teacher. Had a
- * reader followed the header and wired it in, it would have served whichever
- * teacher's scene Firestore returned first.
- *
- * FIXED by removing the function and its export, correcting the header to say
- * what is true (the Scene Builder stamps the key; resolution is by doc id
- * only), and correcting DATA_MODEL.md. The `subjectWeekKey` FIELD is still
- * written — docs in Firestore keep their shape, and the hub's own pins on
- * sbBuildSceneDoc are untouched.
- *
- * Fails against the unmodified tree: cases 1, 2, 3, 4, 5 and 7 (6 of 7).
+ * The module header describes the student-side lookup contract as resolution by
+ * doc id only. The Scene Builder (hub.html's sbBuildSceneDoc) stamps a
+ * `subjectWeekKey` field ('<subjectId>::w<week>'), and the field is still written
+ * (docs in Firestore keep their shape), but CustomScenes has no
+ * getForSubjectWeek: nothing in the repo called it, and a bare
+ * `.where('subjectWeekKey', '==', …).limit(1)` with no ownerUid filter would serve
+ * whichever teacher's scene Firestore returned first, in a file whose every other
+ * read is owner-keyed because scenarioId/locationId are shipped constants shared by
+ * every teacher. docs/DATA_MODEL.md calls the field a stamp, not a lookup key.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,41 +1,34 @@
 /**
- * The back button sent a student in a LIVE session to the lobby.
+ * The back button keeps a student in a LIVE session out of the lobby.
  *
- * REPORTED FROM LIVE TESTING, on two real phones against the real backend:
- * pressing the browser's back button out of the AR view landed on
+ * Pressing the browser's back button out of the AR view must not land on
  *
  *     Waiting for your teacher…
  *     The scenario list opens when your teacher starts the session.
  *
- * while the teacher's session was running the whole time.
+ * while the teacher's session is running. That second line is the waiting room's
+ * 'blocked' state, and _exitToScenarios is the only caller that renders it, so
+ * that screen is the browse gate refusing, not the boot gate waiting.
  *
- * That second line identifies the path exactly. It is the waiting room's
- * 'blocked' state, and _exitToScenarios is the only caller that renders it — so
- * the screen is the browse gate refusing, not the boot gate waiting. Which
- * makes it a regression in the gate added for W, not old behaviour.
+ * _liveSession is in-memory, so it is null for a moment after ANY page load, and
+ * the browser's back button out of the AR view IS a page load. The gate must not
+ * read `return !!this._liveSession` as "no live session" when the truth is "not
+ * known yet".
  *
- * WHY IT REFUSED. _liveSession is in-memory, so it is null for a moment after
- * ANY page load, and the browser's back button out of the AR view IS a page
- * load. The gate read `return !!this._liveSession` and called that "no live
- * session", when the truth was "not known yet".
+ * The ENTRY gate handles this: when it cannot verify liveness right now it asks
+ * _wasClassCachedActive() and, if the cached clock has not run out, sends the
+ * student to the scenario list (deliberate tolerance for a mid-lesson blip). The
+ * browse gate gives the same answer, as its own comment says: "Every exception
+ * the entry path makes must be repeated here or the return path fails exactly
+ * the users the entry path let in." That covers the demo exception and the cache
+ * exception.
  *
- * The ENTRY gate never had the problem. When it cannot verify liveness right
- * now it asks _wasClassCachedActive() and, if the cached clock has not run out,
- * sends the student to the scenario list — deliberate tolerance for a mid-lesson
- * blip. So the two gates answered the same question opposite ways, on the same
- * device, in the same second.
- *
- * The gate's own comment says why that is the bug: "Every exception the entry
- * path makes must be repeated here or the return path strands exactly the users
- * the entry path let in." The demo exception was carried across when that was
- * written; the cache exception was not.
- *
- * SAFETY, since the browse gate is a research control and must not become a way to
- * play graded scenarios unsupervised: the cache is CLOCK-BOUNDED. It stores the
- * session's end time and answers true only while that is still in the future, so
- * it cannot admit anyone to an expired or ended session. It covers the gap
- * before the snapshot lands and nothing else. Both halves are asserted below —
- * a cache with an expired clock, a cache for another class, and a corrupt cache
+ * SAFETY: the browse gate is a research control and must not become a way to
+ * play graded scenarios unsupervised, so the cache is CLOCK-BOUNDED. It stores
+ * the session's end time and answers true only while that is still in the future,
+ * so it cannot admit anyone to an expired or ended session. It covers the gap
+ * before the snapshot lands and nothing else. Both halves are asserted below: a
+ * cache with an expired clock, a cache for another class, and a corrupt cache
  * all still refuse.
  *
  * BEHAVIOURAL: the real _mayBrowseScenarios, _exitToScenarios and
@@ -115,7 +108,7 @@ const future = () => Date.now() + 20 * 60 * 1000;
 const past = () => Date.now() - 60 * 1000;
 
 // ---------------------------------------------------------------------------
-// The finding.
+// A cached-live class reaches the list.
 // ---------------------------------------------------------------------------
 
 test('after a reload, a cached-LIVE class reaches the scenario list', () => {

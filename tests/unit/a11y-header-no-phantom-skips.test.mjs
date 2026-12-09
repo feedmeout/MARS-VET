@@ -5,7 +5,7 @@
  * tests/a11y/a11y.spec.mjs builds one AxeBuilder per audited page and calls
  * .withTags([...]).analyze(). A rule exclusion would have to appear in that
  * chain as .disableRules(), .exclude() or .options(); none does, so
- * color-contrast — a wcag2aa rule — is in force on every audited page, and a
+ * color-contrast (a wcag2aa rule) is in force on every audited page, and a
  * claim of a skipped rule anywhere would describe a configuration the spec
  * does not have. Case 1 reads the chain and checks it narrows nothing and
  * carries the four WCAG tags. Case 2 checks every entry in PAGES_TO_AUDIT is a
@@ -13,10 +13,6 @@
  * 404, and that the principal entry points (the student app, both sign-in
  * pages, the hub, the AR scene view, the research questionnaire and the demo
  * page) stay on the list.
- *
- * Fails against the unmodified tree: 2 of 2 — case 1 with a .disableRules()
- * call added to the chain, case 2 with a path in PAGES_TO_AUDIT that has no
- * file behind it.
  *
  * Run via:  cd tests && npm run test:unit
  */

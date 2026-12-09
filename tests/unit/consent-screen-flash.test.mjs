@@ -1,25 +1,22 @@
 /**
- * The research consent screen flashed on every page load for a student
- * who had already consented, which on the AR round-trip (index →
- * scene-viewer → index) means several times a lesson.
+ * The research consent screen does not flash on every page load for a student
+ * who has already consented (on the AR round-trip, index → scene-viewer → index,
+ * that would be several times a lesson).
  *
  * #consent-screen ships as `class="screen active"`. The code that swaps to the
- * landing screen is app.js's checkConsentOnLoad(), which runs on
- * DOMContentLoaded. But revealGated() runs from onAuthStateChanged — and on a
- * round-trip the auth state is already warm, so it resolves almost
- * immediately, while app.js (a very large file) is still parsing.
+ * landing screen is app.js's checkConsentOnLoad(), which runs on DOMContentLoaded.
+ * But revealGated() runs from onAuthStateChanged, and on a round-trip the auth
+ * state is already warm, so it resolves almost immediately while app.js (a very
+ * large file) is still parsing. The gate would un-hide a consent screen that is
+ * STILL THE ACTIVE ONE, and it would stay on screen until app.js booted and swapped
+ * it away. A student re-reading a research consent form every time they come back
+ * from the AR view makes a settled decision look unsettled, on the one screen where
+ * that matters most.
  *
- * So the gate un-hid a consent screen that was STILL THE ACTIVE ONE, and it
- * stayed on screen until app.js finally booted and swapped it away.
- *
- * A student re-reading a research consent form every time they come back from
- * the AR view is not a cosmetic problem: it makes a settled decision look
- * unsettled, on the one screen where that matters most.
- *
- * The stored decision is in localStorage, so the gate can do the swap itself,
- * synchronously, before revealing anything. app.js's check still runs and is
- * still authoritative — the gate's swap only stops the wrong screen being the
- * one that gets revealed.
+ * The stored decision is in localStorage, so the gate does the swap itself,
+ * synchronously, before revealing anything. app.js's check still runs and is still
+ * authoritative; the gate's swap only stops the wrong screen being the one that
+ * gets revealed.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -36,7 +33,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const INDEX = read('ar-app/index.html');
 const APP = read('ar-app/app.js');
 
-// Code only — the fix explains the old ordering in its comment.
+// Code only — a comment explains the old ordering in its comment.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /** A minimal element with a working classList. */
@@ -61,13 +58,13 @@ function el(id, classes = []) {
 function reveal({ storedConsent = null, guestFlag = null } = {}) {
     // The fix hoisted `hasDecidedConsent` above the outer try (the fail-open catch
     // calls it), so the swap no longer carries its own storage read. Lifted as
-    // TWO slices rather than one range: the helper now sits before the gate's
+    // TWO slices instead of one range: the helper now sits before the gate's
     // `try {`, and a single slice spanning both picks up that opening brace
-    // with no matching catch — a syntax error, and a harness fault rather than
+    // with no matching catch — a syntax error, and a harness fault instead of
     // any change to what the consent-screen guard guarantees.
-    // THREE slices now. The storage read moved into <head> as
+    // THREE slices. The storage read lives in <head> as
     // window.MARSVET_hasDecidedConsent, so the consent screen can be resolved
-    // before it is painted at all (the reported AR round-trip flash);
+    // before it is painted at all;
     // the gate's helper delegates to it. Lifting only the gate copy would
     // execute a delegation with nothing behind it and report that a returning
     // student sees the form — a harness fault, not a regression. Lifting both
@@ -111,7 +108,7 @@ function reveal({ storedConsent = null, guestFlag = null } = {}) {
 }
 
 test('a returning student never sees the consent screen', () => {
-    // The finding.
+    // A returning student.
     const r = reveal({ storedConsent: '{"dataCollection":true}' });
     assert.equal(r.activeScreen, 'landing', 'the landing screen is what gets revealed');
 });
@@ -143,7 +140,7 @@ test('a DECLINED decision also skips the screen', () => {
 
 test('the screen is still revealed either way', () => {
     // Visibility only, never display:none — the original comment's rule. A
-    // path that skipped the reveal would strand the layout.
+    // path that skipped the reveal would leave the layout hidden.
     assert.equal(reveal({ storedConsent: '{"dataCollection":true}' }).consentVisible, true);
     assert.equal(reveal({ storedConsent: null }).consentVisible, true);
 });

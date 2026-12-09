@@ -1,26 +1,20 @@
 /**
- * The JSON Analysis export bypassed the empty-study guard.
+ * The JSON Analysis export honours the empty-study guard.
  *
- * exportAnalysisDataset's own comment says an empty result "is reported
- * rather than downloaded as an empty file, which would be indistinguishable
- * from 'the study has no participants'". The guard tested only the CSV
- * sentinel (`indexOf('No analysis_main') === 0`). formatExport returns
- * `JSON.stringify([], null, 2)` — the two characters `[]` — for an empty
- * JSON export (research-analytics-export.js), and '[]'.indexOf('No
- * analysis_main') is -1, so the JSON button on an empty or not-yet-signed-in
- * study fell through to downloadFile and saved analysis_main_*.json and
- * analysis_longitudinal_*.json containing `[]`, plus the seams file — three
- * files that look like a successful export of a study with no participants.
+ * exportAnalysisDataset's own comment says an empty result "is reported and not
+ * downloaded as an empty file, which would be indistinguishable from 'the study has no
+ * participants'". A guard that tested only the CSV sentinel (`indexOf('No
+ * analysis_main') === 0`) would miss the JSON case: formatExport returns
+ * `JSON.stringify([], null, 2)`, the two characters `[]`, for an empty JSON export
+ * (research-analytics-export.js), and '[]'.indexOf('No analysis_main') is -1, so the
+ * JSON button on an empty or not-yet-signed-in study would fall through to downloadFile
+ * and save analysis_main_*.json and analysis_longitudinal_*.json containing `[]`, plus
+ * the seams file: three files that look like a successful export of a study with no
+ * participants. So the guard also tests `main.trim() === '[]'`. The function is lifted
+ * from the dashboard and run against fakes for both formats.
  *
- * The fix extends the guard to `main.trim() === '[]'`. The function is
- * lifted from the dashboard and run against fakes for both formats.
- *
- * Deliberately NOT changed: the CSV sentinel, the download order and delays,
- * and the seams companion (export-seams-reachable.test.mjs pins that it
- * comes after the guard).
- *
- * Fails against the unmodified tree: 1 of 4 (the empty-JSON case; the
- * premise, the CSV path and the populated path pass either way).
+ * Not covered here: the CSV sentinel, the download order and delays, and the seams
+ * companion (export-seams-reachable.test.mjs pins that it comes after the guard).
  *
  * Run via:  cd tests && npm run test:unit
  */

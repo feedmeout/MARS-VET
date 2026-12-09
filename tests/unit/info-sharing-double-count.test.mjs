@@ -1,27 +1,23 @@
 /**
- * One "Mark shared with my team" click counted 2.
+ * One "Mark shared with my team" click counts once.
  *
- * NOTE ON THE CAUSE: the audit blamed the teammate listener (app.js:4272).
- * That is wrong — the self-echo is already handled correctly
- * (RashomonNarrative.applyRemoteShare records nothing in CASES, and
- * markInfoShared marks the role shared BEFORE publishing, so the echo
- * early-returns). The real double-count is entirely inside markInfoShared:
- *
+ * The self-echo from the teammate listener (app.js) is already handled
+ * (RashomonNarrative.applyRemoteShare records nothing in CASES, and markInfoShared
+ * marks the role shared BEFORE publishing, so the echo early-returns). The risk is
+ * inside markInfoShared:
  *   call 1  app.js       -> trackInfoSharing(role, 'described_it', 'exclusive_<role>', idx)
  *   call 2  app.js -> RashomonNarrative.markPerspectiveShared(role)
  *                        -> trackInfoSharing(role, method, 'narrative_perspective', idx)
+ * Both push to infoSharingEvents and both emit cases_info_sharing, which would
+ * inflate summary.totalSharingEvents and the completion tile.
  *
- * Both push to infoSharingEvents and both emit cases_info_sharing, inflating
- * summary.totalSharingEvents and the completion tile.
+ * Call 2 is CONDITIONAL: it only fires under `ConditionSystem.isAsymmetric() &&
+ * RashomonNarrative.isActive()`, i.e. only the AR_ASYMMETRIC arm. Without the dedupe
+ * the control arm would count 1x and the asymmetric arm 2x: the two study conditions
+ * on DIFFERENT SCALES, so the metric could not be corrected afterwards by halving.
  *
- * ⚠ The worst part is that call 2 is CONDITIONAL — it only fires under
- * `ConditionSystem.isAsymmetric() && RashomonNarrative.isActive()`, i.e. only
- * the AR_ASYMMETRIC arm. The control arm counted 1x. The two study conditions
- * were on DIFFERENT SCALES, not uniformly doubled, so the metric could not be
- * corrected after the fact by halving.
- *
- * The dedupe key is (role, locationIndex), NOT infoId: the two calls pass
- * different infoIds by design, so an infoId-keyed guard would catch nothing.
+ * The dedupe key is (role, locationIndex), NOT infoId: the two calls pass different
+ * infoIds by design, so an infoId-keyed guard would catch nothing.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -73,7 +69,7 @@ test('one click logs ONE sharing event, not two', () => {
 });
 
 test('the two study arms now count on the SAME scale', () => {
-    // The control arm only ever made call 1. Before the fix AR_ASYMMETRIC
+    // The control arm only ever made call 1. Without the guard AR_ASYMMETRIC
     // recorded 2 for the identical student action — so the arms could not be
     // compared, and halving would have been wrong for one of them.
     const control = loadCases();
@@ -128,7 +124,7 @@ test('the role is still credited as having contributed', () => {
 
 test('interdependence is unchanged — it was always role-unique', () => {
     // getCollaborationSummary counts new Set(events.map(e => e.role)).size, so
-    // it never saw the doubling. The fix must not move it either.
+    // it never saw the doubling. It must not move it either.
     const { C } = loadCases();
     C.trackInfoSharing('navigator', 'described_it', 'exclusive_navigator', 0);
     C.trackInfoSharing('navigator', 'described_it', 'narrative_perspective', 0);

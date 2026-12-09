@@ -1,35 +1,23 @@
 /**
- * Both i18n module headers described a state the files left long ago.
+ * Both i18n module headers describe the files as they are.
  *
- * hub-i18n.js opened with "This is an incremental wiring: the keys below
- * cover the global chrome (header, nav, logout) and the Overview tab.
- * Remaining tabs (My Classes, Content Library, Analytics, Help, Admin) …
- * are follow-up slices". Loaded in node:vm the table holds ~1,186 keys and
- * hub.html carries 577 data-i18n* attributes across every tab (hub.ce 222,
- * hub.an 85, hub.help 39, hub.mc 31, hub.admin 17, …), plus grading,
- * paper-condition and admin-PIN keys resolved from script through hubT /
- * window.i18nT. The header also never mentioned that getLanguage()
- * hard-returns 'en' — the one fact a contributor most needs, explained only
- * next to the function itself.
+ * hub-i18n.js: loaded in node:vm the table holds ~1,186 keys and hub.html carries
+ * 577 data-i18n* attributes across every tab (hub.ce 222, hub.an 85, hub.help 39,
+ * hub.mc 31, hub.admin 17, …), plus grading, paper-condition and admin-PIN keys
+ * resolved from script through hubT / window.i18nT. Its header says that it covers
+ * every tab, and where the hub's language comes from up front (the teacher layer,
+ * js/i18n-core.js).
  *
- * login-i18n.js said it "Drives EN/EL string switching for
- * `student-login.html` and `teacher-login.html`". It is also the sole table
- * for index.html (the student app: app.js's window.i18nT and a dozen js/
- * modules resolve against window.LoginI18n.map) and student-progress.html
- * (leaderboard-ui.js) — and the bulk of its 731 keys (leaderboard.*,
- * progress.*, writing.*, consent.*, app.*, tour.*, …) belong to those two
- * pages, so an edit there changes the whole student tier, not two login
- * screens.
+ * login-i18n.js: it drives EN/EL string switching for `student-login.html` and
+ * `teacher-login.html`, and is also the sole table for index.html (the student app:
+ * app.js's window.i18nT and a dozen js/ modules resolve against
+ * window.LoginI18n.map) and student-progress.html (leaderboard-ui.js). The bulk of
+ * its 731 keys (leaderboard.*, progress.*, writing.*, consent.*, app.*, tour.*, …)
+ * belong to those two pages, so an edit there changes the whole student tier, not two
+ * login screens.
  *
- * FIXED: both headers now state the live scope, and the hub header carries
- * up front where the hub's language comes from. Code is unchanged — the tests
- * below pin the header claims against the tree they describe (script
- * includes, attribute coverage, the language source), so a header that
- * drifts again fails here. (Until 2 Dec 2026 that source was a hard-returned
- * 'en', the English-only decision; since the owner turned Greek on for
- * teachers it is the teacher layer, js/i18n-core.js.)
- *
- * Fails against the unmodified tree: 3 of 4.
+ * The tests pin the header claims against the tree they describe (script includes,
+ * attribute coverage, the language source), so a header that drifts fails here.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -72,8 +60,7 @@ test('hub-i18n.js header states the whole-Hub scope and where the language comes
     for (const tab of ['My Classes', 'Content Library', 'Analytics', 'Help', 'Admin']) {
         assert.ok(h.includes(tab), 'header lists ' + tab + ' as covered');
     }
-    // Since 2 Dec 2026 the teacher side is bilingual (the owner's decision),
-    // and the header says so up front: the language comes from the teacher
+    // The teacher side is bilingual, and the header says so up front: the language comes from the teacher
     // layer, js/i18n-core.js, and the Greek speaks in the polite plural.
     assert.ok(!/ENGLISH-ONLY/.test(h), 'the English-only decision was reversed');
     assert.match(h, /js\/i18n-core\.js/, 'names the layer');

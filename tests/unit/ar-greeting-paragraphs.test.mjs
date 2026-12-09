@@ -1,21 +1,17 @@
 /**
- * Character greetings rendered as one run-on paragraph.
+ * Character greetings render as separate paragraphs.
  *
- * The breaks WERE authored. presentScenarioCharacterGreeting assembles the
- * greeting, description, key-info and personality and joins them with
- * `\n\n` — that part was never broken, which is worth checking before
- * "adding" paragraph support that already exists.
- *
- * What dropped them was the render. displayDialogue types with
+ * The breaks are authored: presentScenarioCharacterGreeting assembles the
+ * greeting, description, key-info and personality and joins them with `\n\n`.
+ * displayDialogue types with
  *
  *     this.textElement.innerHTML = text.substring(0, charIndex + 1);
  *
- * and in HTML a newline is just whitespace, so every break collapsed to a
- * single space. .dialogue-text carried no white-space rule, so the three
- * pieces ran together as one block.
+ * and in HTML a newline is just whitespace, so .dialogue-text needs a
+ * white-space rule to show them.
  *
- * FIXED IN CSS, NOT BY CONVERTING TO <br>. The typewriter slices the string
- * one character at a time and assigns the partial result to innerHTML — a
+ * The rule is in CSS, not a conversion to <br>. The typewriter slices the string
+ * one character at a time and assigns the partial result to innerHTML, so a
  * `<br>` in the text would be cut down the middle and render as "<b" on the
  * way past. Leaving the newlines as newlines keeps every partial slice valid.
  *
@@ -75,7 +71,7 @@ function dialogueTextRule() {
 }
 
 // ---------------------------------------------------------------------------
-// The fix.
+// The behaviour under test.
 // ---------------------------------------------------------------------------
 
 test('the dialogue text preserves authored line breaks', () => {
@@ -109,8 +105,8 @@ test('the greeting is still assembled with blank lines between pieces', () => {
 });
 
 test('a character says one line: their own, else what they know, else who they are', () => {
-    // Owner's test of 7 Dec 2026: a greeting, a bio, the facts and a
-    // personality ran to 60 words and more. A character now says one line
+    // A greeting, a bio, the facts and a personality would run to 60 words and
+    // more, so a character says one line
     // (char.line, written for every catalogue character); a teacher-made
     // character without one says its keyInfo, and failing that its
     // description. The panel's header names the character, so no greeting.
@@ -132,7 +128,7 @@ test('the pieces are still localised per-language', () => {
 // ---------------------------------------------------------------------------
 
 test('the typewriter renders text as TEXT, so no markup may be injected', () => {
-    // The fix hardened the earlier constraint: the loop now assigns textContent,
+    // The loop assigns textContent,
     // not innerHTML, so teacher-authored strings from customScenarios
     // (description/keyInfo fed through presentScenarioCharacterGreeting)
     // can never parse as markup on a student device — and a <br> sliced

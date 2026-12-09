@@ -1,24 +1,19 @@
 /**
- * index.html's student login gate admitted any persisted non-anonymous
- * session, including a teacher's.
+ * index.html's student login gate does not admit a teacher's session.
  *
  *     if (user && !user.isAnonymous) { ...deletedStudents tombstone read... allow(); }
+ * must check that the account is a STUDENT. On a shared device where a teacher signed
+ * into the hub and did not log out (Firebase uses LOCAL persistence, same origin), a
+ * student opening index.html from a fresh tab, a PWA cold start, a bookmark or a QR
+ * code would otherwise enter the app running as the TEACHER's uid: the Me panel would
+ * show the teacher's name and email as the student, email-scoped roster reads would
+ * run as the teacher, and every auth-dependent write would be attributed to the
+ * teacher account, silently.
  *
- * There was no check that the account is a STUDENT. On a shared device where a
- * teacher signed into the hub and did not log out — Firebase uses LOCAL
- * persistence, same origin — a student opening index.html from a fresh tab, a
- * PWA cold start, a bookmark or a QR code entered the app running as the
- * TEACHER's uid.
- *
- * The Me panel then showed the teacher's name and email as the student,
- * email-scoped roster reads ran as the teacher, and every auth-dependent write
- * was attributed to the teacher account. Silently, with nothing for the
- * student to notice.
- *
- * student-login.html has guarded exactly the teacher-session case all along — it reads
- * teachers/{uid}, and on an ACTIVATED doc shows a teacher notice instead of
- * proceeding. The index gate simply omitted it, which is why the bounce goes
- * to that page rather than inventing a second notice here.
+ * student-login.html guards the teacher-session case: it reads teachers/{uid}, and on
+ * an ACTIVATED doc shows a teacher notice instead of proceeding. The index gate does
+ * the same check, which is why the bounce goes to that page and no second notice is
+ * invented here.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -36,7 +31,7 @@ const INDEX = read('ar-app/index.html');
 const LOGIN = read('ar-app/student-login.html');
 const RULES = read('firestore.rules');
 
-// Code only — the fix quotes the old gate in its own comment.
+// Code only — a comment quotes the old gate in its own comment.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /**
@@ -68,7 +63,6 @@ const doc = (data) => ({ exists: true, data: () => data });
 const missing = { exists: false, data: () => ({}) };
 
 test('an activated teacher is bounced, not admitted as a student', () => {
-    // The finding.
     assert.equal(decide({ tomb: missing, teacher: doc({ activated: true }) }), 'teacher');
 });
 
@@ -80,7 +74,7 @@ test('the OLD gate really did admit them — demonstrated', () => {
 });
 
 test('an ordinary student is still let straight in', () => {
-    // The fix must not cost a legitimate student their entry.
+    // It must not cost a legitimate student their entry.
     assert.equal(decide({ tomb: missing, teacher: missing }), 'allow');
     assert.equal(decide({ tomb: null, teacher: null }), 'allow', 'or on a denied read');
 });
@@ -118,7 +112,7 @@ test('the teacher bounce does NOT sign the teacher out', () => {
 
 test('it bounces to the page that already knows how to handle this', () => {
     // student-login shows a notice with explicit choices and keeps the student
-    // login visible — a hard redirect to the hub was its own earlier bug.
+    // login visible — a hard redirect to the hub would not do that.
     assert.match(code(INDEX), /window\.location\.replace\('student-login\.html'\)/);
     assert.match(LOGIN, /showTeacherNotice\(user\.email \|\| ''\)/);
     const at = LOGIN.indexOf("db.collection('teachers').doc(user.uid).get()");

@@ -1,14 +1,13 @@
 /**
  * A class can set its own deliberation time before group decisions.
  *
- * The discuss window was a fixed 30 seconds (DISCUSSION_WINDOW_SECONDS in
- * decision-system.js). The hub's class Settings tab, and the New class modal,
- * now store a per-class value as teacherClasses/{uid}.classes[i]
- * .deliberationSeconds (an integer from 10 to 60; absent means 30). It reaches
- * a student device the same way the curriculum week does: app.js matches the
- * class record and caches the value in localStorage, and decision-system.js,
- * which runs on scene-viewer.html without app.js, reads it back when a
- * decision opens.
+ * The discuss window defaults to 30 seconds (DISCUSSION_WINDOW_SECONDS in
+ * decision-system.js). The hub's class Settings tab, and the New class modal, store
+ * a per-class value as teacherClasses/{uid}.classes[i].deliberationSeconds (an
+ * integer from 10 to 60; absent means 30). It reaches a student device the same way
+ * the curriculum week does: app.js matches the class record and caches the value in
+ * localStorage, and decision-system.js, which runs on scene-viewer.html without
+ * app.js, reads it back when a decision opens.
  *
  * What has to hold, end to end:
  *   - the hub row and the modal field save the value through saveClasses and
@@ -22,19 +21,6 @@
  *
  * The row is read-only while the class has a pinned research condition: the
  * 30-second window is part of the running study's timed manipulation.
- *
- * Fails against the unmodified tree: every case (13 of 13) — none of the
- * setting, its propagation or its resolver existed.
- *
- * Added later: a research class always runs the study's 30 seconds. A class
- * set to 20 s and pinned afterwards kept 20 s in its record, the locked row
- * asked the teacher to restore 30, and every student device went on running
- * 20 s. Now the student side is the authority: the resolver returns 30 on any
- * device that carries an AR_* or PAPER_* arm (case 14), app.js caches no other
- * value for a team that carries one (case 15), and the hub's locked row shows
- * what the students get, 30 seconds and read-only, while keeping the stored
- * value (cases 1, 13, 16 and 17). Cases 1 and 13 to 17 fail against the tree
- * before that change; case 13 was rewritten for it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -260,8 +246,8 @@ test('case 11: the timeout analytic measures against the same window', () => {
     const ev = events.find((e) => e.type === 'decision-timeout');
     assert.ok(ev, 'decision-timeout must still be dispatched');
     assert.equal(ev.detail.discussionTime, 15, '20 s window, 5 s left: 15 s spent discussing');
-    // The window runs unseen (owner's test of 7 Dec 2026, second round: a
-    // clock on the card read as ten seconds to decide). Its element stays,
+    // The window runs unseen (a clock on the card would read as ten seconds
+    // to decide). Its element stays,
     // hidden and empty, and its end says nothing on the card.
     const show = body(DS, 'updateTimerDisplay() {');
     assert.match(show, /this\.timerElement\.hidden = true;\s*this\.timerElement\.textContent = '';/);

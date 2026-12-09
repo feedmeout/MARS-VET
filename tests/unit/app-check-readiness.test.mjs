@@ -1,25 +1,25 @@
 /**
  * App Check enforcement is a console toggle, not a project.
  *
- * The findings are cross-team writes to pendingSubmissions / teamDrafts /
- * teamDecisions. They cannot be closed in firestore.rules: students sign in
- * ANONYMOUSLY, so no rule can bind a write to a team, and both the teacher
- * dashboard and the student app run per-team queries so `list` cannot be
- * restricted either. App Check is the documented real fix — it attests that a
- * request came from the app rather than from a script holding the public web
- * config, which is exactly the gap rules cannot cover.
+ * The cross-team writes to pendingSubmissions / teamDrafts / teamDecisions
+ * cannot be closed in firestore.rules: students sign in ANONYMOUSLY, so no
+ * rule can bind a write to a team, and both the teacher dashboard and the
+ * student app run per-team queries so `list` cannot be restricted either. App
+ * Check is the documented fix: it attests that a request came from the app
+ * and not from a script holding the public web config, which is exactly the
+ * gap rules cannot cover.
  *
- * The client bootstrap already existed (MARSVET_initAppCheck in
- * firebase-config.js, inert with no site key). What was missing was runbook
- * step 3: the App Check SDK loaded SYNCHRONOUSLY and BEFORE firebase-config.js
- * on every page that loads Firebase. The bootstrap lazy-loads it otherwise,
- * which is fine for metrics but leaves the first few requests on each page
- * unverified — and once enforcement is on, unverified means REJECTED. Those
- * are page-load requests, so it would fail exactly where it hurts most.
+ * The client bootstrap (MARSVET_initAppCheck in firebase-config.js) is inert
+ * with no site key. Runbook step 3 requires the App Check SDK to load
+ * SYNCHRONOUSLY and BEFORE firebase-config.js on every page that loads
+ * Firebase. The bootstrap lazy-loads it otherwise, which is fine for metrics
+ * but leaves the first few requests on each page unverified, and once
+ * enforcement is on, unverified means REJECTED. Those are page-load requests,
+ * so it would fail exactly where it hurts most.
  *
- * The test exists because the failure mode is silent: a page added later
- * without the tag works perfectly until the day enforcement is enabled, and
- * then breaks for every student on that surface.
+ * The failure mode is silent: a page added later without the tag works
+ * perfectly until the day enforcement is enabled, and then breaks for every
+ * student on that surface.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -130,19 +130,17 @@ function bootstrapBody() {
 test('activation is gated on a site key', () => {
     // With no key the bootstrap must return before doing anything. That was
     // what made it safe to ship ahead of the key, and it is still what makes
-    // a mis-deploy harmless rather than noisy.
+    // a mis-deploy harmless instead of noisy.
     const body = bootstrapBody();
     assert.match(body, /if \(!siteKey\) return;/, 'activation must be gated on a site key');
     assert.match(body, /activate\(siteKey/);
 });
 
 test('a host that cannot serve the key skips activation', () => {
-    // The regression the guard exists for: a reCAPTCHA v3 key is
-    // DOMAIN-BOUND, so on 127.0.0.1 it is rejected and logged as an error on
-    // every page. That turned the e2e smoke gate red on three pages, which
-    // stopped Tests concluding success, which made the deploy workflow SKIP —
-    // so the commit that added the key could not ship, and nor could anything
-    // behind it.
+    // What the guard is for: a reCAPTCHA v3 key is DOMAIN-BOUND, so
+    // on 127.0.0.1 it is rejected and logged as an error on every page. That
+    // would turn the e2e smoke gate red, stop Tests concluding success and
+    // make the deploy workflow SKIP, so nothing behind it could ship.
     const body = bootstrapBody();
     assert.match(body, /CANNOT_SERVE_RECAPTCHA/);
     for (const host of ['localhost', '127.0.0.1']) {
@@ -179,13 +177,10 @@ test('production hosts are NOT in the skip list', () => {
 });
 
 test('the ACTIVE site key is the registered one, kept beside it for a one-line rollback', () => {
-    // Four states, each change deliberate: unset while the app was
-    // unregistered, set once the app was registered, unset again when the
-    // exchange turned out to answer 403 with reCAPTCHA reporting zero
-    // requests (an activated key that cannot mint a token protects nothing —
-    // enforcement is off — while making every Firestore request wait on a
-    // retrying failure first), and set again on 2026-11-19 once a real browser
-    // on the live origin got a token after the secret was pasted again.
+    // Each change of state is deliberate: an activated key that cannot mint a
+    // token protects nothing (enforcement is off) while making every
+    // Firestore request wait on a retrying failure first, so the key is live
+    // only while a real browser on the live origin gets a token.
     const cfg = readFileSync(resolve(AR, 'firebase-config.js'), 'utf8');
     const active = cfg.match(/APP_CHECK_SITE_KEY\s*=\s*window\.APP_CHECK_SITE_KEY\s*\|\|\s*'([^']*)'/);
     assert.ok(active, 'the site key line moved');

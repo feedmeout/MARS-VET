@@ -1,21 +1,15 @@
 /**
  * The demo start page says what MARS-VET is, in English or Greek.
  *
- * In the user test of 2 Dec 2026 (six testers on the live build), a partner on
- * a call could not say from demo.html what MARS-VET is, for whom, or what a
- * lesson looks like: 40 words and three buttons, no heading, no language
- * switch, "Camera AR demo" unexplained. The Greek testers found no Greek.
- *
- * FIX: a heading and three sentences on what it is; a picture of a station;
- * three numbered paths, each with its time and what you will see; a language
- * switch (EN | ΕΛ) that follows the browser until the visitor picks one and
- * carries the choice into the student demo; the role-divided note (decision
- * 28) and "What students agree to", the app's own consent text (decision 21).
- * demo-storage.js keeps the language through the open demo's first wipe:
- * without that, a fresh browser's first visit opened the student demo in
- * English whatever the page said.
- *
- * Fails against the unmodified tree: 6 of 6.
+ * A partner on a call must be able to say from demo.html what MARS-VET is, for
+ * whom, and what a lesson looks like, so the page has a heading and three sentences
+ * on what it is; a picture of a station; three numbered paths, each with its time
+ * and what you will see; a language switch (EN | ΕΛ) that follows the browser until
+ * the visitor picks one and carries the choice into the student demo; the
+ * role-divided note and "What students agree to", the app's own consent text.
+ * demo-storage.js keeps the language through the open demo's first wipe: otherwise a
+ * fresh browser's first visit would open the student demo in English whatever the
+ * page said.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -65,9 +59,8 @@ test('three numbered paths, each with its time and what you will see', () => {
 });
 
 test('every English text has its Greek, and the Greek no longer calls the teacher side English', () => {
-    // The teacher side is in Greek too since 2 Dec 2026 (the owner's
-    // decision): the hub, the live dashboard and the analytics dashboard
-    // follow the same «ΕΛ | EN» choice, so the warning went.
+    // The teacher side is in Greek too: the hub, the live dashboard and the
+    // analytics dashboard follow the same «ΕΛ | EN» choice, so no warning.
     const T = table();
     const missing = Object.keys(T.en).filter((k) => !T.el[k]);
     assert.deepEqual(missing, []);
@@ -88,7 +81,7 @@ test('the choice reaches the student demo, never a real key', () => {
         'outside it the real key is left alone');
 });
 
-test('the role-divided note (decision 28) and the consent text (decision 21)', () => {
+test('the role-divided note and the consent text', () => {
     const T = table();
     assert.match(T.en.fine2, /role-divided version used in the study: each student sees only their own part/);
     assert.match(DEMO, /<button type="button" class="linklike" id="consent-open" data-t="consentLink">What students agree to<\/button>/);

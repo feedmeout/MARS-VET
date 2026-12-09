@@ -1,29 +1,22 @@
 /**
- * HUB-2: a teacher's second signed-in browser kept its stale class list and
- * research-arm pins, and wrote them over newer changes.
+ * HUB-2: a teacher's second signed-in browser adopts the cloud's class list and
+ * research-arm pins, and does not write stale ones over newer changes.
  *
- * Reproduced in two Chromium profiles of one PX slot against the emulators:
- * browser B moved Alpha to week 4 and created Beta; browser A reloaded and
- * still showed "Alpha — Week 1" and no Beta, then changed only Deliberation,
- * and teacherClasses/{uid} became "Demo w4 | Alpha w1 d20" — Beta gone, the
- * week regressed, and a student device of Alpha went back to week 1. Pins:
- * A pinned Alpha AR + Asymmetric, B moved it to AR + Symmetric, A reloaded,
- * opened the Teams tab, and T001 went back to AR_ASYMMETRIC in Firestore
- * while teacherConditions still said AR_SYMMETRIC.
- *
- * 1. The class list is adopted from teacherClasses/{uid} whenever the cloud
- *    holds one, not only when the browser has none.
- * 2. A pin the browser already holds is replaced by the cloud entry when
- *    that entry is newer (assignedAt); a local newer pin still wins, and a
- *    class the cloud has no pin for keeps the local one.
- *
- *    Since the live pin sync (hub-arm-cleared-elsewhere) the cloud entry
- *    replaces the local pin whatever the two assignedAt say: every pin
- *    change is written through for its class at once, and a later stamp from
- *    another browser's clock is no proof the pin is newer. The fourth case
- *    below says so now.
- *
- * Fails against the unmodified tree: 2 of 5.
+ * With two Chromium profiles of one PX slot against the emulators: browser B moves
+ * Alpha to week 4 and creates Beta; browser A, reloaded, must show "Alpha — Week 4"
+ * and Beta (otherwise changing only Deliberation would make teacherClasses/{uid}
+ * "Demo w4 | Alpha w1 d20": Beta gone, the week regressed, and a student device of
+ * Alpha back on week 1). Likewise pins: A pinned Alpha AR + Asymmetric, B moved it
+ * to AR + Symmetric, and A, reloaded and on the Teams tab, must not send T001 back
+ * to AR_ASYMMETRIC in Firestore while teacherConditions still says AR_SYMMETRIC.
+ *  1. The class list is adopted from teacherClasses/{uid} whenever the cloud holds
+ *     one, not only when the browser has none.
+ *  2. A pin the browser already holds is replaced by the cloud entry. With the
+ *     live pin sync (hub-arm-cleared-elsewhere) the cloud entry replaces the local
+ *     pin whatever the two assignedAt say: every pin change is written through for
+ *     its class at once, and a later stamp from another browser's clock is no proof
+ *     the pin is newer. A class the cloud has no pin for keeps the local one (the
+ *     fourth case says so).
  *
  * Run via:  cd tests && npm run test:unit
  */

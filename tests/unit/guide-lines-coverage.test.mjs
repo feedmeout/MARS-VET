@@ -1,31 +1,21 @@
 /**
  * The guide character's lines: one set for every scenario and station.
  *
- * The manuscript: "Additional guidance is delivered by a Non-Player Character
- * through trigger-keyed hints, role-specific perspective prompts, and a
+ * The study's description: "Additional guidance is delivered by a Non-Player
+ * Character through trigger-keyed hints, role-specific perspective prompts, and a
  * four-level mood-adaptive dialogue driven by the collaboration-health score."
- *
- * Before js/guide-lines.js, hints existed for HVAC Week 1's Maria at two
- * locations only (with triggers nothing fired), the per-role prompts had been
- * removed, and mood lines existed for Maria and Nikos alone, so every other
- * scenario spoke as a default Maria. The checks below walk the real scenario
- * catalogue (the split files the pages load) and require, for each of the
- * thirteen built-in scenarios (the training one included) and each station:
- *
- *   - two or three hints, each keyed to a hotspot of the station or a
- *     decision point of the scenario, by the trigger id the scene viewer
- *     fires ('hotspot:<id>', 'decision:<id>');
+ * The checks below walk the real scenario catalogue (the split files the pages
+ * load) and require, for each of the thirteen built-in scenarios (the training one
+ * included) and each station:
+ *   - two or three hints, each keyed to a hotspot of the station or a decision
+ *     point of the scenario, by the trigger id the scene viewer fires
+ *     ('hotspot:<id>', 'decision:<id>');
  *   - a prompt for each of the four roles and a team invitation;
- *   - the scenario's own character as the speaker (an id in its
- *     characters list), and four mood levels with two lines or more each;
- *
- * every line {en, el}, both non-empty, the Greek a real translation (Greek
- * letters, not the English), the English 25 words or fewer and free of
- * "this"/"these". The generic set for teacher-made scenarios has every kind
- * and names no character.
- *
- * Fails against the unmodified tree: every case (js/guide-lines.js did not
- * exist).
+ *   - the scenario's own character as the speaker (an id in its characters list),
+ *     and four mood levels with two lines or more each;
+ * every line {en, el}, both non-empty, the Greek a real translation (Greek letters,
+ * not the English), the English 25 words or fewer and free of "this"/"these". The
+ * generic set for teacher-made scenarios has every kind and names no character.
  *
  * Run via:  cd tests && npm run test:unit
  */

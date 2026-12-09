@@ -1,21 +1,14 @@
 /**
- * OfflineManager.checkOnline() contradicted the probe-verified state.
+ * OfflineManager.checkOnline() agrees with the probe-verified state.
  *
- * It returned `this.isOnline && navigator.onLine`. On the machines
- * _confirmOffline() was written for — navigator.onLine falsely false, probe
- * verified the network works — the module itself had decided the device is
- * online (isOnline = true, banner cleared, queue drained) while checkOnline()
- * kept answering false. Nothing in the app calls it today, so no student saw
- * the contradiction; but it is exposed on window.OfflineManager as the public
- * answer to the question, and the first caller to adopt it would have
- * reintroduced the bug the probe fixed.
- *
- * FIXED: checkOnline() returns the verified `isOnline`, and its comment says
- * so and records that it has no caller. getCacheStatus(), the other
- * uncalled public method, is kept and labelled as the console diagnostic it
- * is — it is the only sender of the worker's GET_CACHE_STATUS message.
- *
- * Fails against the unmodified tree: 1 of 2.
+ * On the machines _confirmOffline() exists for (navigator.onLine falsely false,
+ * probe verified the network works) the module decides the device is online
+ * (isOnline = true, banner cleared, queue drained). checkOnline() is exposed on
+ * window.OfflineManager as the public answer to the question, so it returns the
+ * verified `isOnline`, not `this.isOnline && navigator.onLine`. Its comment says
+ * so and records that it has no caller. getCacheStatus(), the other uncalled
+ * public method, is kept and labelled as the console diagnostic it is: it is the
+ * only sender of the worker's GET_CACHE_STATUS message.
  *
  * Run via:  cd tests && npm run test:unit
  */

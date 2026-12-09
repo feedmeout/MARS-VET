@@ -1,33 +1,27 @@
 /**
- * Toggling EN/EL with a panel open left it half-translated.
+ * Toggling EN/EL with a panel open re-localises the panel as well as its
+ * heading.
  *
  * toggleLanguage flips currentLang, re-localises the chrome and the decision /
- * dialogue subsystems, then calls loadLocation() to redraw the scene. What it
- * never did was refill a panel that was ALREADY OPEN: Info, Vocab and
- * Characters are only ever populated by their own toggle handlers, on open.
+ * dialogue subsystems, then calls loadLocation() to redraw the scene. Info and
+ * Characters are otherwise populated only by their own toggle handlers, on
+ * open, so a panel that is ALREADY OPEN must be refilled or its heading
+ * retranslates and its body does not.
  *
- * So the heading retranslated and the body did not. A student who hit EN/EL
- * with Vocab open was left reading Greek definitions under an English
- * heading, and the only way out was to close and reopen the panel — which
- * nothing tells them.
+ * The Characters panel is built from `char.role[currentLang]`, the localised
+ * description and `t('tapToTalk')`; toggleAgentsPanel's population step is
+ * split into populateAgentsPanel() so the toggle can repaint it. That
+ * extraction is pinned below, because a refactor that quietly changed what
+ * toggling does is the risk it carries.
  *
- * BEYOND THE FINDING: it names Info and Vocab. The Characters panel has the
- * same defect for the same reason — every card is built from
- * `char.role[currentLang]`, the localised description and `t('tapToTalk')` —
- * it simply wasn't named. Fixing two of three panels in one pass and leaving
- * the third would have been arbitrary, so toggleAgentsPanel's population step
- * was split into populateAgentsPanel() and included. That extraction is
- * pinned below, because a refactor that quietly changed what toggling does is
- * the risk it carries.
+ * The AR view has no Vocabulary panel (the station page's Words list and the
+ * writing page's word bank cover it), so the cases below cover Info and
+ * Characters, and hold that nothing still tries to repaint the one that is
+ * gone.
  *
- * Assertions are STRUCTURAL: the fix lives in scene-viewer.html's inline script,
+ * Assertions are STRUCTURAL: the code lives in scene-viewer.html's inline script,
  * which is far too large to instantiate, and the panels' populate functions
  * read module-scope scenario state. They pin the wiring, not the rendering.
- *
- * Since 8 Dec 2026 (owner's request) the AR view has no Vocabulary panel (a
- * third copy of the station page's Words list and the writing page's word
- * bank), so the cases below cover the two panels left, Info and Characters,
- * and hold that nothing still tries to repaint the one that went.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -42,7 +36,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const SRC = readFileSync(resolve(repo, 'ar-app', 'scene-viewer.html'), 'utf8');
 
-/** Comments stripped — the fix quotes the behaviour it replaced. */
+/** Comments stripped — a comment quotes the behaviour it replaced. */
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /** A function body, anchored on its DEFINITION and brace-matched. */
@@ -73,11 +67,11 @@ function body(anchor) {
 }
 
 // ---------------------------------------------------------------------------
-// The fix.
+// The behaviour under test.
 // ---------------------------------------------------------------------------
 
 test('the language toggle repaints an open panel', () => {
-    // The finding: it called loadLocation() and stopped.
+    // It must do more than call loadLocation().
     const t = code(body('window.toggleLanguage = function()'));
     assert.match(t, /refreshOpenPanels\(\)/);
     // After loadLocation, not before — loadLocation redraws the scene and
@@ -170,8 +164,7 @@ test('populateAgentsPanel does not open or close anything', () => {
 });
 
 test('the character cards show name, job and type, for the station\'s characters only', () => {
-    // Owner's test of 7 Dec 2026: no bio on the cards (what a character says
-    // is one line, a tap away), and only the characters the station uses (a
+    // No bio on the cards (what a character says is one line, a tap away), and only the characters the station uses (a
     // character's `stations`, where the scenario gives one).
     const p = code(body('function populateAgentsPanel()'));
     assert.match(p, /char\.role\[currentLang\]/);

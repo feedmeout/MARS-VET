@@ -1,15 +1,15 @@
 /**
  * The answer-match header's short-alternative count uses the exclusion the
- * code has — purely numeric entries — and not a stricter one.
+ * code has (purely numeric entries) and not a stricter one.
  *
  * ar-app/js/answer-match.js cites how many of the non-numeric accept
  * alternatives are two to four characters long after normalisation, and says
  * "non-numeric" means not PURELY numeric: the digit-boundary rule in
  * alternativeMatches() applies only to entries matching /^\d+([.,:/]\d+)*$/,
  * and a mixed entry such as "5th", "9am" or "1 km" takes the text rule.
- * Excluding anything that merely STARTS with a digit (/^\d/) drops those
- * mixed entries too and yields a figure that cannot be reproduced from the
- * rule the header points at — in the one place the next person re-measures
+ * Excluding anything that merely STARTS with a digit (/^\d/) would drop those
+ * mixed entries too and give a figure that cannot be reproduced from the
+ * rule the header points at, in the one place the next person re-measures
  * before touching that rule.
  *
  * Case 1 walks the shipped catalogue in node:vm and checks the cited count is
@@ -19,10 +19,6 @@
  * numeric branch runs before the two-character floor. Case 4 shows the two
  * definitions really differ on the catalogue and that mixed entries take the
  * text rule.
- *
- * Fails against the unmodified tree: 1 of 4 — case 1 with the header's count
- * taken from the /^\d/ exclusion; cases 2 and 3 fail only if the code's
- * predicate changes; case 4 measures the catalogue and passes either way.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,20 +1,16 @@
 /**
- * HUB-3: a class created on a different browser took the research id of
- * one of the teacher's existing classes.
+ * A class created on a second browser does not take the research id of one of
+ * the teacher's existing classes.
  *
- * Reproduced in two Chromium profiles of one PX slot against the emulators:
- * browser A created Alpha (C01); browser B hydrated the list from
- * teacherClasses and created Beta, which was stamped C01 too ("Research ID:
- * C01"), and Beta's Teams tab listed Alpha's teams and rosters.
+ * Browser A creates Alpha (C01); browser B hydrates the list from teacherClasses
+ * and creates Beta, which must not be stamped C01 too ("Research ID: C01"), or
+ * Beta's Teams tab would list Alpha's teams and rosters.
  *
- * saveClasses stamps a class with no specId from the device's name → C##
- * map, falling back to PseudonymisedIds.getClassroomPseudoId, whose counter
- * starts at 1 on every browser and never looked at the ids the hydrated list
- * already carries. It now moves the counter past them first; ids above the
- * device range (the PX Demo class's C90) are ignored, so the pilot's first
- * class is still C01.
- *
- * Fails against the unmodified tree: 1 of 3.
+ * saveClasses stamps a class with no specId from the device's name → C## map,
+ * falling back to PseudonymisedIds.getClassroomPseudoId, whose counter starts at 1
+ * on every browser. It moves the counter past the ids the hydrated list already
+ * carries first; ids above the device range (the PX Demo class's C90) are
+ * ignored, so the pilot's first class is still C01.
  *
  * Run via:  cd tests && npm run test:unit
  */

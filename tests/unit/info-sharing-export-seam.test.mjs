@@ -1,50 +1,41 @@
 /**
- * The discontinuity is condition-correlated, so the export
- * has to say so.
+ * The info-sharing discontinuity is condition-correlated, so the export says so.
  *
  * Before the O-07 seam, one "Mark shared" press logged the SAME share twice: app.js
  * called CASES.trackInfoSharing directly and again through
  * RashomonNarrative.markPerspectiveShared. The second call fires only under
- * `isAsymmetric() && RashomonNarrative.isActive()` — the AR_ASYMMETRIC arm.
- * The control arm always counted 1x.
+ * `isAsymmetric() && RashomonNarrative.isActive()`, the AR_ASYMMETRIC arm, and the
+ * control arm always counted 1x. The two study conditions were on DIFFERENT SCALES
+ * for the same student action, so the error biases exactly the between-condition
+ * comparison the study exists to make, and halving would be wrong for one arm.
  *
- * That is what makes it more than a miscount. The two study conditions were on
- * DIFFERENT SCALES for the same student action, so the error biases exactly
- * the between-condition comparison the study exists to make, and halving would
- * be wrong for one arm.
+ * The shape of the correction, and the three things it refuses to do:
+ *   1. `info_sharing_events` is NEVER altered. A published column that silently
+ *      changes value between two exports is worse than the miscount: nobody reading
+ *      the CSV could tell why.
+ *   2. The corrected count is NOT behind a config flag. It ships as its own column on
+ *      every row, because a correction nobody finds is a correction nobody applies.
+ *   3. Affected rows are DETECTED, not inferred from a cutoff date. MARS-VET is an
+ *      installable PWA with a service worker, so a fix reaches a device when that
+ *      device loads the new bundle: the real boundary is per-device and unknown. The
+ *      duplicate signature (same role, same location, timestamps a breath apart) is
+ *      exact where a date can only guess. COMMIT_UTC is carried for the codebook and
+ *      used for nothing else, and the suite asserts that.
  *
- * THE SHAPE OF THE FIX, and the three things it refuses to do:
+ * Which files ship: `analytics/data-export.js` (hub.html and the teacher dashboard
+ * load it) and `research-analytics-export.js` (the teacher dashboard loads it for the
+ * analysis-ready pair). Only `research-data-export.js` is loaded by no page; its copy
+ * exists so the three cannot drift.
  *
- *   1. `info_sharing_events` is NEVER altered. A published column that
- *      silently changes value between two exports is worse than the bug —
- *      nobody reading the CSV could tell why.
- *   2. The corrected count is NOT behind a config flag. It ships as its own
- *      column on every row, because a correction nobody finds is a correction
- *      nobody applies.
- *   3. Affected rows are DETECTED, not inferred from a cutoff date. MARS-VET
- *      is an installable PWA with a service worker, so the fix reaches a
- *      device when that device loads the new bundle — the real boundary is
- *      per-device and unknown. The duplicate signature (same role, same
- *      location, timestamps a breath apart) is exact where a date can only
- *      guess. COMMIT_UTC is carried for the codebook and used for nothing
- *      else, and the suite asserts that.
- *
- * WHICH FILES ACTUALLY SHIP: `analytics/data-export.js` (hub.html and the
- * teacher dashboard load it) and, since the fix, `research-analytics-export.js`
- * — the teacher dashboard loads that too, for the analysis-ready pair. Only
- * `research-data-export.js` is still loaded by no page; its copy exists so
- * the three cannot drift. Said plainly rather than counted as three fixes.
- *
- * The corrected count is now aggregated all the way up. It used to stop
- * at station grain, so analysis_main and analysis_longitudinal, the two files
- * the 2x2 is run on, carried only the RAW count. That is the grain where it
- * matters most: the pre-fix double-count occurred ONLY in AR_ASYMMETRIC, so
- * the error is condition-correlated and lands on the between-arm comparison.
+ * The corrected count is aggregated all the way up, to analysis_main and
+ * analysis_longitudinal, the two files the 2x2 is run on. That grain matters most:
+ * the double-count occurred ONLY in AR_ASYMMETRIC, so the error is
+ * condition-correlated and lands on the between-arm comparison.
  * tests/unit/longitudinal-paper-proxy-join.test.mjs pins those columns.
  *
- * BEHAVIOURAL: all three helpers are lifted and RUN against event fixtures.
- * An inline copy of the arithmetic would assert the test's own algebra rather than the
- * shipped code, and would agree with itself no matter what the files say.
+ * BEHAVIOURAL: all three helpers are lifted and RUN against event fixtures. An inline
+ * copy of the arithmetic would assert the test's own algebra and agree with itself no
+ * matter what the files say.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -258,7 +249,7 @@ test('three events a breath apart collapse to ONE, not two', () => {
 
 // ---------------------------------------------------------------------------
 // The three copies must agree. The check is the only thing stopping the drift that
-// let an earlier fix's identical-looking formulas disagree for months.
+// let identical-looking formulas disagree for months.
 // ---------------------------------------------------------------------------
 
 test('all three implementations agree on every fixture', () => {
@@ -354,7 +345,7 @@ test('both shipping tables in data-export carry the new columns', () => {
         'session CSV header + core-LA record field + core-LA CSV header');
     assert.equal((de.match(/MARSVET_dedupeInfoSharing\(infoSharingRaw\)/g) || []).length, 2,
         'both call sites must compute it');
-    // The session row reaches it through the aggregate rather than a named
+    // The session row reaches it through the aggregate instead of a named
     // field, which is why the counts above differ by one.
     assert.match(de, /agg\?\.infoSharingDeduped/);
 });
@@ -375,13 +366,10 @@ test('the seam is documented where a researcher will actually see it', () => {
     // A discontinuity recorded only in a repo markdown file is one nobody
     // analysing the CSV will ever encounter.
     //
-    // A LATER FIX REWROTE THE TEST, AND THE REASON IS THE ROW'S OWN
-    // PRINCIPLE APPLIED ONE LEVEL OUT. It used to assert the block was present
-    // in `research-data-export.js`, and that was true — but no page loads that
-    // module, so the discontinuity was recorded exactly where the recorded decision
-    // says a discontinuity must never be recorded: somewhere nobody reads. The
-    // seam now lives in `analytics/export-seams.js` and the test drives the object
-    // an export actually publishes.
+    // The test drives the object an export actually publishes. A block in
+    // `research-data-export.js` would not do: no page loads that module, so the
+    // discontinuity would be recorded exactly where it must never be: somewhere
+    // nobody reads. The seam lives in `analytics/export-seams.js`.
     const ctx = {};
     ctx.window = ctx;
     vm.createContext(ctx);
@@ -401,10 +389,10 @@ test('the seam is documented where a researcher will actually see it', () => {
     // the third copy went with research-data-export.js, which is the same
     // "recorded somewhere nobody reads" failure the test already calls out one
     // level up.
-    // The two entries below used to live ONLY in research-data-export.js.
-    // The COLUMNS ship (analysis_main and analysis_longitudinal both emit
-    // them), so deleting that file would have left them undescribed — the very
-    // failure the test guards. Their description moved to the SPSS variable
+    // The two entries below are described by the SPSS labels, not only in
+    // research-data-export.js. The COLUMNS ship (analysis_main and
+    // analysis_longitudinal both emit them), so deleting that file must not
+    // leave them undescribed, the very failure the test guards. Their description is in the SPSS variable
     // labels in research-analytics-export.js, which a researcher runs and
     // pastes straight into their analysis.
     assert.match(RAE, /info_sharing_double_counted: 'Flag: row affected by the dedupe seam double count'/);
@@ -414,7 +402,7 @@ test('the seam is documented where a researcher will actually see it', () => {
 
 test('the dedupe is NOT restricted to the contaminated arm', () => {
     // Tempting, and wrong: a correction that only ever fires for one condition
-    // is a claim about the condition rather than a measurement. A symmetric
+    // is a claim about the condition instead of a measurement. A symmetric
     // row with no duplicates simply reports the same number twice.
     for (const [rel, src] of [['data-export.js', DE],
                               ['research-analytics-export.js', RAE]]) {
@@ -439,7 +427,7 @@ test('the deduped column has no fallback to a stamped field', () => {
     // sessionsToCSV uses pick(stamped, computed) for its other columns. No
     // writer produces a deduped count, so a pick() here would put the RAW
     // number in the corrected column — the one mistake that would make the column
-    // actively misleading rather than merely absent.
+    // actively misleading instead of merely absent.
     const de = code(DE);
     assert.ok(!/pick\([^)]*infoSharingDeduped/.test(de));
     assert.match(de, /agg\?\.infoSharingDeduped \?\? '',/);

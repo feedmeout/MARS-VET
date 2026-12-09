@@ -1,22 +1,18 @@
 /**
- * deleteSubject awaited an unbounded Firestore delete after its confirm
- * dialog; offline it silently did nothing.
+ * deleteSubject bounds its Firestore delete after the confirm dialog, so offline
+ * it tells the teacher what happened.
  *
  *     if (db) await db.collection('subjects').doc(id).delete();
  *     SubjectsRegistry.removeCached(id);
  *
- * A Firestore write promise settles on SERVER ACK; offline it never settles,
- * so the cache removal, the re-render and "Subject deleted." never ran and no
- * error showed either. Its sibling saveSubject was bounded for exactly the
- * offline case (hubWithTimeout / HUB_SAVE_TIMEOUT_MS); delete was left out.
- *
- * Now the delete is raced against the same budget and a timeout tells the
- * teacher to keep the tab open. It deliberately does NOT remove the subject
- * from the local cache on timeout — the delete has not landed, and painting
- * it gone would be the same lie as the missing status, only louder. The
- * genuine rejection path ("Could not delete: …") is unchanged.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 4).
+ * A Firestore write promise settles on SERVER ACK; offline it never settles, so
+ * unbounded the cache removal, the re-render and "Subject deleted." would never run
+ * and no error would show. Like its sibling saveSubject (hubWithTimeout /
+ * HUB_SAVE_TIMEOUT_MS), the delete is raced against the same budget and a timeout
+ * tells the teacher to keep the tab open. It deliberately does NOT remove the
+ * subject from the local cache on timeout: the delete has not landed, and painting
+ * it gone would be a lie. The genuine rejection path ("Could not delete: …") is
+ * unchanged.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -101,7 +97,7 @@ function realm({ del, source = DELETE_FN }) {
 }
 
 // Rebuilt from the CURRENT source, lazily, so only the case that needs it
-// fails on a tree without the fix.
+// fails without the guard.
 const oldDeleteFn = () => {
     const bounded = "if (db) await hubWithTimeout(db.collection('subjects').doc(id).delete(), HUB_SAVE_TIMEOUT_MS);";
     assert.ok(DELETE_FN.includes(bounded), 'the bounded delete must still be there to un-do');

@@ -1,20 +1,13 @@
 /**
- * The id module's header and JSDoc still quoted the original 80-student
- * cohort caps (S001–S080, T001–T020, C01–C04) that the constants stopped
- * matching when they were raised for real deployment (MAX_STUDENTS 500,
- * MAX_TEAMS 150, MAX_CLASSROOMS 30; the regexes allow S999 / T999 / C99).
+ * The id module's header and JSDoc quote the current caps.
  *
- * The block explaining the raise sits right beside the constants, but the
- * file header, the regex comment and the @returns lines of assignStudentId,
- * assignTeamId and assignClassroomId carried the old numbers — a comment
- * describing capacities the code does not have. They now state the current
- * caps and name the MAX_* constant each comes from.
- *
- * The assertions derive the expected ranges FROM the MAX_* constants in the
- * source, so the next raise cannot leave the header stale without failing
- * here. Nothing executable changed.
- *
- * Fails against the unmodified tree: 3 of 3.
+ * The constants are MAX_STUDENTS 500, MAX_TEAMS 150, MAX_CLASSROOMS 30; the regexes
+ * allow S999 / T999 / C99. The file header, the regex comment and the @returns lines
+ * of assignStudentId, assignTeamId and assignClassroomId state those caps (not the
+ * earlier 80-student cohort S001–S080, T001–T020, C01–C04) and name the MAX_*
+ * constant each comes from. The assertions derive the expected ranges FROM the MAX_*
+ * constants in the source, so the next change to a cap cannot leave the header stale
+ * without failing here.
  *
  * Run via:  cd tests && npm run test:unit
  */

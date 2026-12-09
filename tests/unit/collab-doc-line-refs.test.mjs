@@ -1,25 +1,12 @@
 /**
- * The collab-realtime doc's "Status panels" bullet cited source lines
- * that its own commit had shifted.
+ * The collab-realtime doc's "Status panels" bullet cites no source line numbers.
  *
- * docs/architecture/04-collab-realtime.md pointed at
- * `createTimelineAssemblyPanel` (line 597), `updateStoryCompleteness`
- * (line 711) and `createHealthIndicator` (line 779) in
- * ar-app/js/collaboration-ui.js. Those were exact until the fix inserted a
- * doc comment above createCollabStatusPanel and an escape helper inside
- * createTimelineAssemblyPanel, moving the three members to 604/722/790 — the
- * very bullet the commit rewrote now sent a reader 7-11 lines early.
- *
- * Fixed by dropping the literal line numbers from that bullet, the way the
- * same commit already did for createCollabStatusPanel: every insertion above
- * them re-stales a number, while the member names stay greppable.
- *
- * Deliberately NOT changed: the other line citations in the doc (recordTurn,
- * _bindRashomonEventListeners, the #role-actions insertion), which were
- * already stale before the fix and are outside the bullet — renumbering every
- * citation is not part of the fix.
- *
- * Fails against the unmodified tree: 1 of 2 (case 1).
+ * docs/architecture/04-collab-realtime.md names `createTimelineAssemblyPanel`,
+ * `updateStoryCompleteness` and `createHealthIndicator` in
+ * ar-app/js/collaboration-ui.js by member name only: every insertion above them
+ * would re-stale a literal line number, while the member names stay greppable.
+ * (Other line citations in the doc, such as recordTurn, _bindRashomonEventListeners
+ * and the #role-actions insertion, are outside this bullet and not pinned here.)
  *
  * Run via:  cd tests && npm run test:unit
  */

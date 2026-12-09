@@ -1,41 +1,35 @@
 /**
- * The attention rail threw the teacher's focus away every 20 seconds.
+ * The attention rail keeps the teacher's focus across refreshes.
  *
- * `render()` reassigned `state.mountEl.innerHTML` unconditionally, and
- * `refresh()` runs on a 20-second poll plus every Firestore snapshot — one of
+ * `refresh()` runs on a 20-second poll plus every Firestore snapshot, one of
  * which is `teamDrafts`, which the module's own comment describes as
- * "rewritten on every debounced Recorder keystroke".
- *
- * So during a live lesson a keyboard teacher would tab into the rail, reach a
- * card's "Send hint", and — before pressing Enter — have the whole rail
- * rebuilt under them by a student typing somewhere. The focused button ceased
- * to exist and focus fell to `body`: back to the top of a 16,000-line page.
- * There was no `document.activeElement` handling anywhere in the file. The
- * hub mounts the rail inside an `aria-live` panel, so a screen reader also
- * re-read the whole rail on each of those rebuilds.
+ * "rewritten on every debounced Recorder keystroke". If `render()` reassigned
+ * `state.mountEl.innerHTML` unconditionally, a keyboard teacher who tabbed to a
+ * card's "Send hint" would have the whole rail rebuilt under them by a student
+ * typing somewhere: the focused button would cease to exist and focus would
+ * fall to `body`, back to the top of a 16,000-line page. The hub mounts the rail
+ * inside an `aria-live` panel, so a screen reader would also re-read the whole
+ * rail on each rebuild.
  *
  * Two halves, and the first does most of the work: when the generated markup
- * is identical, nothing is reassigned at all — which preserves focus AND stops
- * the pointless re-announcements. When a rebuild is genuinely warranted, the
+ * is identical, nothing is reassigned at all, which preserves focus AND stops
+ * pointless re-announcements. When a rebuild is genuinely warranted, the
  * focused control's identity is captured from the `data-attn-*` attributes the
  * rail already stamps, and restored afterwards.
  *
- * `attention-filters-aria` and `attention-queue-arm` pin the filter
- * semantics and the arming, not focus preservation, so nothing pinned the defect.
+ * `attention-filters-aria` and `attention-queue-arm` pin the filter semantics
+ * and the arming, not focus preservation.
  *
- * NOT done here: the finding also proposes narrowing the hub's `aria-live`
- * from the whole panel to a small status line, and adding one to the
- * teacher-dashboard mount which has none. Both change what a screen reader
- * says during a lesson and touch markup the module does not own, so they are
- * left as open decisions. Skipping identical rebuilds already removes the bulk of
- * the noise.
+ * Open decisions, not done here: narrowing the hub's `aria-live` from the whole
+ * panel to a small status line, and adding one to the teacher-dashboard mount
+ * which has none. Both change what a screen reader says during a lesson and
+ * touch markup the module does not own. Skipping identical rebuilds already
+ * removes the bulk of the noise.
  *
  * The helper is tested by execution; the swap guard is asserted on the
  * ORDER of operations inside render(), whose dependency surface is the whole
  * module (spec, signals, Firestore state, i18n) and cannot be run in isolation.
- *
- * Fails against the unmodified tree: 5 of 6
- * (case 6 pins the data attributes the restore keys off, and passes either way)
+ * Case 6 pins the data attributes the restore keys off.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,17 +1,13 @@
 /**
- * `pendingSubmissions` was missing from the right-to-erasure cascade.
+ * `pendingSubmissions` is in the right-to-erasure cascade.
  *
- * The Recorder's submitted report text, plus the `recorderStudentId` that
- * identifies its author, lived on as `status:'final'` docs that no erasure
- * request could ever reach. Adding the collection to the cascade of
- * scripts/process-deletion-requests.mjs is a one-line fix; the reason it
- * needs tests is everything around that line: `keyField` names the field that
- * actually CARRIES the pseudonym, and it is NOT uniformly named. Getting it
- * wrong produces a query that matches nothing — the cascade reports success
- * and deletes none of it.
- *
- * So the suite asserts that the key we cascade by is the field the app really
- * writes.
+ * The Recorder's submitted report text, and the `recorderStudentId` that
+ * identifies its author, live in `status:'final'` docs that an erasure request
+ * must reach. The cascade of scripts/process-deletion-requests.mjs names a
+ * `keyField` per collection, the field that actually CARRIES the pseudonym, and it
+ * is NOT uniformly named. A wrong keyField produces a query that matches nothing:
+ * the cascade reports success and deletes none of it. So the suite asserts that
+ * the key the cascade uses is the field the app really writes.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -30,7 +26,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 // Pull the CASCADE literal out of a source file and evaluate it. Source
-// extraction (rather than import) is deliberate: the processor script
+// extraction (instead of import) is deliberate: the processor script
 // initialises the Admin SDK at load.
 function extractCascade(rel) {
     const src = read(rel);
@@ -61,7 +57,7 @@ test('pendingSubmissions is in the cascade, keyed by recorderStudentId', () => {
 
 test('the pseudonym mapping is still deleted last', () => {
     // pseudonymised_ids maps the pseudonym to everything else. Deleting it
-    // before the collections it identifies would strand them.
+    // before the collections it identifies would leave them without their key.
     assert.equal(scriptCascade[scriptCascade.length - 1].collection, 'pseudonymised_ids',
         `${SCRIPT} must keep pseudonymised_ids last in the cascade`);
 });
@@ -137,7 +133,7 @@ test('students is erased', () => {
 });
 
 test('the premise — students docs really do carry name and email', () => {
-    // If they did not, the leftover docs would be housekeeping rather than a PII leak.
+    // If they did not, the leftover docs would be housekeeping instead of a PII leak.
     // Keyed by the auth uid, which is what makes it reachable at all.
     const login = read('ar-app/student-login.html');
     // Any .set() on a students doc counts — the payload is no longer always an
@@ -154,8 +150,8 @@ test('the premise — students docs really do carry name and email', () => {
 
 test('marking a collection that purge cannot reach is impossible', () => {
     // A collection named in UID_KEYED but missing from TAGGED_COLLECTIONS gets
-    // MARKed and then never purged or cancelled — the earlier failure exactly, an
-    // erasure that reports success and leaves the data present. Deriving the
+    // MARKed and then never purged or cancelled: an erasure that reports
+    // success and leaves the data present. Deriving the
     // list from both sources is what makes that unrepresentable.
     assert.match(read(SCRIPT),
         /TAGGED_COLLECTIONS\s*=\s*\[\s*\.\.\.CASCADE\.map\(\(c\) => c\.collection\),\s*\.\.\.UID_KEYED\s*\]/,
@@ -176,20 +172,17 @@ test('every uid-keyed collection goes through one marker', () => {
 
 test('the hub stops showing a withdrawn learner\'s name', () => {
     // Adding a collection to the cascade WITHOUT filtering its readers puts
-    // the data in front of a teacher for the whole 7-day grace window. That
-    // defect has already been fixed twice (the attention rail, and
-    // firebase-service); doing both halves here avoids a third instance.
+    // the data in front of a teacher for the whole 7-day grace window, so both halves are checked here.
     //
-    // The fix MOVED the chokepoint. The two panels used to query `students`
-    // themselves, and the test anchored the guard per read site. They now go
+    // The two panels do not query `students` themselves; they go
     // through window.MCStudentQuery, which issues the only two collection-wide
     // queries there are — so the invariant to hold is stronger and simpler:
     // every student document the hub sees comes out of ONE function, and that
     // function filters.
     //
-    // Comments are stripped first. The rewrite left a comment quoting the old
-    // `collection('students').get()`, and a raw indexOf scan counted it as a
-    // third read site — a fact about prose, reported as a fact about code.
+    // Comments are stripped first. A comment may quote
+    // `collection('students').get()`, and a raw indexOf scan would count it as
+    // a read site, a fact about prose reported as a fact about code.
     const hub = code(read('ar-app/hub.html'));
 
     const sites = [];
@@ -252,7 +245,7 @@ test('a learner reading their OWN doc is deliberately not filtered', () => {
 // roleRotationHistory and paperProgress their own redactors, and the reason
 // teamShares was missed is that nothing compared the two lists.
 //
-// The residue is role-granular rather than clue-granular (`method` is a
+// The residue is role-granular instead of clue-granular (`method` is a
 // hardcoded literal), so what survived a completed erasure was "role R was
 // shared at location L by S###", one doc per station — retained personal data
 // on a broadly-readable collection, against the study's own guarantee.

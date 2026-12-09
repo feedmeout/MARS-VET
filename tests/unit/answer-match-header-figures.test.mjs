@@ -6,7 +6,7 @@
  * for the word-boundary rule: the total number of authored accept
  * alternatives, and how many of the non-numeric ones are two to four
  * characters long after normalisation. "Non-numeric" there means not PURELY
- * numeric — alternativeMatches() hands the digit-boundary rule only to
+ * numeric: alternativeMatches() hands the digit-boundary rule only to
  * entries matching /^\d+([.,:/]\d+)*$/, so a mixed entry such as "5th",
  * "9am" or "1 km" takes the text rule and is counted. Excluding everything
  * that merely STARTS with a digit gives a smaller number that no rule in the
@@ -18,11 +18,6 @@
  * predicate the measurement uses is the one alternativeMatches() applies,
  * and that mixed entries really take the text rule. Case 3 checks the
  * measurement is the one the rule argues from.
- *
- * Fails against the unmodified tree: 1 of 3 — case 1 with either cited
- * figure changed in the header; case 2 fails only if alternativeMatches()
- * changes its digit predicate; case 3 measures the catalogue and passes
- * either way.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,31 +1,18 @@
 /**
- * The drift audit accused production of a fault it had just said it could not
- * diagnose.
+ * The drift audit does not blame production for a fault it could not diagnose.
  *
  * When the live build stamp names a commit the local clone has never seen,
- * compareToLive answers 'unknown' and the [stamp] block prints, correctly:
+ * compareToLive answers 'unknown' and the [stamp] block prints:
  *
  *     live reports f1792e8, which this clone does not contain.
  *     Cannot tell whether the deploy or the checkout is behind.
  *
- * Four lines later the verdict printed:
- *
- *     [drift] DRIFT — something on main is not what is serving.
- *
- * The second sentence answers the question the first had just declined to
- * answer, and answers it by blaming production. Observed on a real run from a
- * clone three merges behind: the one "differing" asset was simply the older
- * copy in that checkout.
- *
- * 'unknown' had no verdict of its own and fell through to DRIFT. The file's
- * own comment states the rule it was breaking — "Name the system that is
- * actually behind. Saying 'something on main is not what is serving' when the
- * operator's CLONE is the stale one sends them to look at the deploy, which
- * is fine." The 'checkout-behind' case already honoured that; 'unknown' did
- * not.
- *
- * It stays a FAILURE — an audit that could not verify has not passed — but an
- * inconclusive one, naming the fetch that would settle it.
+ * The verdict that follows must not contradict that by printing "DRIFT —
+ * something on main is not what is serving". The audit's own rule is to name the
+ * system that is actually behind: a stale CLONE sends the operator to the deploy
+ * for nothing. 'unknown' has a verdict of its own, as 'checkout-behind' does. It
+ * is still a FAILURE, because an audit that could not verify has not passed, but
+ * an inconclusive one that names the fetch that would settle it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -55,7 +42,7 @@ test('an unknown live commit is inconclusive, not an accusation', () => {
 });
 
 test('a stale deploy is still called a stale deploy', () => {
-    // The fix must not blunt the alarm it exists to raise.
+    // It must not blunt the alarm it exists to raise.
     assert.equal(verdict({ drift: 2 }), 'DRIFT');
     assert.equal(verdict({ missing: 1 }), 'DRIFT');
     assert.equal(verdict({ unreachable: 1 }), 'DRIFT');
@@ -90,6 +77,6 @@ test('inconclusive still fails, and still says what to run', () => {
 });
 
 test('the stamp block still refuses to guess', () => {
-    // The honest sentence that the verdict used to contradict.
+    // The honest sentence the verdict must not contradict.
     assert.match(SRC, /Cannot tell whether the deploy or the checkout is behind\./);
 });

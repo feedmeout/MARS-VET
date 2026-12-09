@@ -1,20 +1,16 @@
 /**
- * Grading saved an empty grade, and a graded report could not be changed.
+ * Grading never saves an empty grade, and a graded report can be changed.
  *
- * In the user test of 2 Dec 2026 (a Greek HVAC teacher, laptop) the grade box
- * was left empty: "Next", then "Save grade" showed "Team report graded.", the
- * report moved to Graded with no grade (the badge read just "Graded") and
- * there was no way to change it. gradeTeamReport only checked for Cancel
- * (null), so '' and '   ' went into the batch as `grade` with `graded: true`.
- *
- * FIX: the grade dialog asks again, with a line saying why, until it gets a
- * grade or the teacher cancels; the grade is trimmed. A graded report shows a
- * "Change grade" button that opens the same dialogs with its own grade and
- * feedback (the rules already let a teacher update their own decisions). The
- * example now reads "for example 17/20 or 85/100" (Greek schools grade out of
- * 20), and the count says "1 graded report." for one.
- *
- * Fails against the unmodified tree: 4 of 6.
+ * gradeTeamReport checks for Cancel (null) and for an empty or blank grade: '' and
+ * '   ' must not go into the batch as `grade` with `graded: true` (a report would
+ * move to Graded with a badge that reads just "Graded" and no way to change it).
+ * The grade dialog asks again, with a line saying why, until it gets a grade on
+ * the scale or the teacher cancels (a grade such as "banana" is refused, and what
+ * was typed is kept); the grade is trimmed. A graded report shows a "Change grade"
+ * button that opens the same dialogs with its own grade and feedback (the rules let
+ * a teacher update their own decisions). The example reads "for example 17/20 or
+ * 85/100" (Greek schools grade out of 20), and the count says "1 graded report."
+ * for one.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -97,7 +93,7 @@ function realm(answers, group = {}) {
     return { calls, run: () => ctx.gradeTeamReport('g1') };
 }
 
-// ── the finding ──────────────────────────────────────────────────────────────
+// ── an empty grade ──────────────────────────────────────────────────────────────
 
 test('an empty grade is not saved: the dialog asks again, then saves the grade typed', async () => {
     const r = realm([{ value: '', note: 'Good teamwork.' }, { value: '17/20', note: 'Good teamwork.' }]);
@@ -134,7 +130,7 @@ test('"Change grade" opens with the saved grade and feedback, and saves the new 
     assert.equal(r.calls.sets[0].data.feedback, 'Better second draft.');
 });
 
-// ── R18 (user test, 3 Dec 2026): "banana" was saved as a grade ─────────────
+// ── a grade off the scale ("banana") ─────────────
 
 test('R18: a grade off the scale is refused, the dialog says what is allowed and keeps what was typed', async () => {
     const r = realm([{ value: 'banana', note: 'Nice work.' }, { value: '17/20', note: 'Nice work.' }]);

@@ -1,15 +1,13 @@
 /**
- * Teacher orchestration dashboard — session-model consolidation + KPI logic.
+ * Teacher orchestration dashboard: session-model consolidation and KPI logic.
  *
- * A teacher-surface sweep found the dashboard running a SECOND session
- * system: its Start Session wrote a 6-char code to `sessionControl`, a
- * collection no student flow ever joins (students join the hub's
- * `classSessions` MARS-XXXX docs via js/session-join.js), so one click
- * created phantom, conflicting session state. The dashboard now manages
- * the SAME classSessions doc + localStorage 'marsvet-active-session'
- * record the hub does. The tests pin that contract, the analytics-tile
- * id fix (writes must target ids that exist in index.html), and the
- * shared ACTIVE_WINDOW_MS "active" definition.
+ * The dashboard manages the SAME classSessions doc and localStorage
+ * 'marsvet-active-session' record the hub does (students join the hub's
+ * `classSessions` MARS-XXXX docs via js/session-join.js). It must not run a SECOND
+ * session system: a Start Session that wrote a 6-char code to `sessionControl`, a
+ * collection no student flow joins, would create phantom, conflicting session state.
+ * The tests pin that contract, the analytics-tile id fix (writes must target ids
+ * that exist in index.html), and the shared ACTIVE_WINDOW_MS "active" definition.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -114,7 +112,7 @@ function loadDashboard({ requestedIds } = {}) {
         MutationObserver: function () { return { observe() {} }; },
         setInterval: () => 0,
         // The fix armed a real auto-lock timer inside startNewSession. Recorded
-        // rather than executed, so a test can assert WHAT was scheduled
+        // instead of executed, so a test can assert WHAT was scheduled
         // without waiting 45 minutes for it.
         setTimeout: (fn, ms) => { ctx._timers.push({ fn, ms }); return ctx._timers.length; },
         clearTimeout: (id) => { if (id) ctx._timers[id - 1] = null; },

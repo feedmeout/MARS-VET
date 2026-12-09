@@ -1,50 +1,40 @@
 /**
- * The hub's first-sign-in migration writes stalled the whole auth gate.
+ * The hub's first-sign-in migration writes cannot stall the whole auth gate.
  *
- * Inside the activated-teacher branch of hub.html's auth gate two Firestore
- * writes were `await`ed with no deadline: the legacy settings/classes →
- * teacherClasses/{uid} migration, and the legacy conditionAssignments →
- * teacherConditions/{uid} migration. OPERATIONS.md is explicit — "An offline
- * Firestore write never settles. Any write that gates UI must be raced against
- * a timeout" — and a `.catch` cannot help, because a promise that never settles
- * never rejects either.
+ * Inside the activated-teacher branch of hub.html's auth gate two Firestore writes
+ * are bounded by a deadline: the legacy settings/classes -> teacherClasses/{uid}
+ * migration, and the legacy conditionAssignments -> teacherConditions/{uid}
+ * migration. The operations notes are explicit: "An offline Firestore write never
+ * settles. Any write that gates UI must be raced against a timeout", and a
+ * `.catch` cannot help, because a promise that never settles never rejects either.
  *
  * Everything after those awaits gates the page: the `finally` that sets
  * `window.__mcConditionsHydrated` (team-manager-ui.js keeps the Teams condition
- * picker disabled on "Loading condition…" until it is true, and a locked
- * picker is how createTeams mints condition:null teams — the wrong-arm defect
- * three earlier fixes exist to prevent), the admin verdict and `marsvet-admin`,
- * `MARSVET_TEACHER_SCOPE` (attention-queue.js waits on it before attaching its
- * listeners, so the rail never mounted), the post-auth session recovery and
+ * picker disabled on "Loading condition…" until it is true, and a locked picker is
+ * how createTeams mints condition:null teams), the admin verdict and
+ * `marsvet-admin`, `MARSVET_TEACHER_SCOPE` (attention-queue.js waits on it before
+ * attaching its listeners), the post-auth session recovery and
  * `displayTeacherInfo()` (which reveals the Admin tab).
  *
- * OBSERVED by slicing the `auth.onAuthStateChanged(async (user) => {…})`
- * callback out of hub.html and running it in node:vm with teachers/T1
- * activated, no teacherClasses/T1, one legacy class in settings/classes, and a
- * teacherClasses.set() that never settles: after 2 s the page was visible but
- * `__mcConditionsHydrated`, `MARSVET_TEACHER_SCOPE`, `currentTeacher.isAdmin`
- * and `marsvet-admin` were all unset, and nothing had been logged.
+ * The gate carries its own `gateWriteWithTimeout`, a mirror of the TEACHER
+ * CONTROLS script's hubWithTimeout/HUB_SAVE_TIMEOUT_MS (which the gate's earlier
+ * script cannot rely on being parsed yet), and both migration writes go through
+ * it. On timeout it RESOLVES with a console warning; the write stays queued in the
+ * SDK. The classes migration re-runs on the next sign-in, since the per-teacher
+ * doc still does not exist; the pin migration does NOT (its result is merged into
+ * localStorage on the same sign-in and the legacy read is gated on an empty local
+ * map), so the cloud copy of the pins depends on the queued write flushing.
+ * gate-migration-rerun-comment demonstrates both and pins the helper's comment.
  *
- * FIXED: the gate now carries its own `gateWriteWithTimeout` — a mirror of the
- * TEACHER CONTROLS script's hubWithTimeout/HUB_SAVE_TIMEOUT_MS, which the gate's
- * earlier script cannot rely on being parsed yet — and both migration writes
- * go through it. On timeout it RESOLVES with a console warning: the write
- * stays queued in the SDK. The classes migration re-runs on the next sign-in,
- * since the per-teacher doc still does not exist; the pin migration does NOT
- * (its result is merged into localStorage on the same sign-in and the
- * legacy read is gated on an empty local map), so the cloud copy of the pins
- * depends on the queued write flushing. gate-migration-rerun-comment
- * demonstrates both and pins the helper's comment to that.
+ * The test slices the `auth.onAuthStateChanged(async (user) => {…})` callback out
+ * of hub.html and runs it in node:vm with teachers/T1 activated, no
+ * teacherClasses/T1, one legacy class in settings/classes, and a
+ * teacherClasses.set() that never settles.
  *
- * DELIBERATELY NOT CHANGED: a REJECTED classes write still propagates to the
- * hydration catch exactly as before (case 4 pins it), so the fix touches
- * nothing but the never-settling case. The deadline is the same 10 s figure
- * as HUB_SAVE_TIMEOUT_MS (case 3) — a slow-but-working school connection must
- * not be treated as offline. The harness compresses the timer, not the code.
- *
- * Fails against the unmodified tree: 4 of 5.
- * (Cases 1, 2, 3 and 5. Case 4 is the preservation check and passes either
- *  way.)
+ * A REJECTED classes write still propagates to the hydration catch (case 4), so
+ * only the never-settling case is bounded. The deadline is the same 10 s figure as
+ * HUB_SAVE_TIMEOUT_MS (case 3): a slow-but-working school connection must not be
+ * treated as offline. The harness compresses the timer, not the code.
  *
  * Run via:  cd tests && npm run test:unit
  */

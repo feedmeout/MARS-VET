@@ -1,29 +1,23 @@
 /**
- * The Analysis Dataset shipped the e2e suite's probe fixtures as
- * participants.
+ * The Analysis Dataset leaves out the e2e suite's probe fixtures.
  *
  * export-drops-e2e-probes.test.mjs pins the hub's Admin export. Its sibling,
- * research-analytics-export.js — the only producer of analysis_main and
- * analysis_longitudinal — reads `sessions` and `events` through
+ * research-analytics-export.js (the only producer of analysis_main and
+ * analysis_longitudinal), reads `sessions` and `events` through
  * _readResearchCollection, which pages the collections itself and so never
  * passes through FirebaseService._visibleDocs, the one place the probe
- * predicate ran. getSessions and getEvents applied only the erasure filter
- * and the demo_ prefix. For an admin the read is unscoped, so a probe
- * session ('E2E Gate Team', 'e2e-team') came back, _participantKey minted a
- * roster row for its participantId, and the 2x2 file carried a fabricated
- * participant with station metrics.
+ * predicate runs. For an admin the read is unscoped, so without its own check
+ * a probe session ('E2E Gate Team', 'e2e-team') would mint a roster row for its
+ * participantId and the 2x2 file would carry a fabricated participant with
+ * station metrics.
  *
- * FIXED: getSessions skips a probe session and remembers its id; getEvents
- * drops an event that is a probe by its own name or belongs to a probe
- * session — known from getSessions, or from the probe's own session_start,
- * the one event that carries the team name — so the order the two reads
- * run in does not matter (several exports read events first).
- *
- * NOT changed: the erasure filter, the demo_ filter, the dedupe, scoping,
- * the local (current-browser) rows, and every column.
- *
- * Mutation: drop either _isE2eProbe check and its test fails. Fails against
- * the unmodified tree: 3 of 4.
+ * getSessions skips a probe session and remembers its id; getEvents drops an
+ * event that is a probe by its own name or belongs to a probe session (known
+ * from getSessions, or from the probe's own session_start, the one event that
+ * carries the team name), so the order the two reads run in does not matter
+ * (several exports read events first). The erasure filter, the demo_ filter,
+ * the dedupe, scoping, the local (current-browser) rows and every column are
+ * unchanged.
  *
  * Run via:  cd tests && npm run test:unit
  */

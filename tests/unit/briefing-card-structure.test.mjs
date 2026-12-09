@@ -1,75 +1,46 @@
 /**
- * The briefing card's structure, a repeated complaint from live use.
- * Four defects, all found by reading the renderer, all measurable.
+ * The briefing card's structure: headings, joined controls, and no repeated or
+ * contradictory lines.
  *
- * 1. IT HAD NO HEADINGS AT ALL. Not one h1-h6 in the component. The role name
- *    — the card's title — was a div. So were "What to do", "What to share
- *    with your team", "The report you hold" and "KEY DETAIL". A student using
- *    VoiceOver or TalkBack got one undifferentiated run of text with no way to
- *    move between sections, on a card whose entire job is "here is what to
- *    read, here is what to do". That is not a bad structure; it is the absence
- *    of one.
+ * 1. HEADINGS. The role name (the card's title) and the sections are real
+ *    headings, so a student using VoiceOver or TalkBack can move between
+ *    sections on a card whose entire job is "here is what to read, here is what
+ *    to do".
  *
- * 2. THE TABS AND PANELS WERE NOT JOINED. role="tab" and role="tabpanel" were
- *    both present and nothing connected them — the panels carried a bare
- *    aria-label instead of pointing at their tab. Assistive tech was told
- *    "here is a tab" and "here is a tab panel" without being told which
- *    belonged to which. The tablist was also two separate tab stops, which is
- *    not the pattern the markup was claiming to be.
+ * 2. NO ORPHAN TAB ROLES. Nothing is a tab: no tab, tablist or tabpanel role is
+ *    drawn anywhere, and the two controls that do open something (a word chip, a
+ *    demo teammate's piece) are buttons whose aria-controls names a region that
+ *    is in the same output.
  *
- * 3. THE TIMEFRAME PRINTED TWICE. headWhen is taken from the first
- *    perspective, so on a single-role card the header and the Read column
- *    showed the same string one under the other.
+ * 3. THE TIMEFRAME PRINTS ONCE. headWhen is taken from the first perspective, so
+ *    on a single-role card the header and the Read column must not show the same
+ *    string one under the other.
  *
- * 4. "Private to you — share it with your team" — two opposite things in one
- *    line, at the top of the card, in a second language, under time pressure.
- *    Both halves are true of DIFFERENT things, and the second already has a
- *    section headed "What to share with your team" and a button reading "Mark
- *    shared with my team". Saying it a third time, contradictorily, in the
- *    header is what made it read as nonsense.
+ * 4. THE LOCK LINE SAYS ONE THING. "Private to you — share it with your team"
+ *    would say two opposite things in one line, at the top of the card, in a
+ *    second language, under time pressure. The lock line says only that the card
+ *    is private; the telling is asked for by its own heading and by the share
+ *    button in the team block.
  *
- * MEASURED in a browser at 390px, the real renderer through the real
- * stylesheet (14/14):
+ * Layout: a heading brings a user-agent margin with it, and the structure must
+ * not shift the appearance, so briefing-v3.css carries explicit margin resets
+ * (case 4).
  *
- *                              before     after
- *   heading elements           0          H2, H3, H4 — no level skipped
- *   tab → panel links          none       both, ids matching both ways
- *   tab stops in the strip     2          1 (roving tabindex)
- *   timeframe renders          twice      once
- *   card title y-offset        17px       17px   ← the appearance did not move
+ * The outline is pinned on the rendered output of the real renderer
+ * (js/briefing-v3.js, briefing-v3.css), not on source strings: the role name is
+ * the h2, "Tell your team", "Key detail" and "Your job" are h3 (h4 under a
+ * role's own h3 on a seat of two roles), the shared brief, the team block and the
+ * words open with their own h2, no level is skipped and every heading closes.
+ * The timeframe prints once (in the card's header, or in each role's head on a
+ * seat of two), and a solo lock line does not name the team.
  *
- * That last row is the point of the exercise: a heading brings a user-agent
- * margin with it, and the whole change would have been a regression if the
- * layout had shifted. briefing-v2.css carries explicit margin resets for it.
- *
- * NOT DONE, deliberately: a visual redesign. The complaint may also be
- * aesthetic, but inventing a layout to be judged by eye would be expensive
- * guesswork. The change fixes what can be demonstrated to be wrong.
- *
- * Rewritten 3 Dec 2026 for the v3 station page (js/briefing-v3.js,
- * briefing-v3.css), the visual redesign the owner did ask for on 2 Dec 2026:
- * one card with no tabs. The outline the fix established stays and is pinned
- * on the rendered output of the real renderer (no longer on source
- * strings): the role name is the h2, "Tell your team", "Key detail" and
- * "Your job" are h3 (h4 under a role's own h3 on a seat of two roles), the
- * shared brief, the team block and the words open with their own h2, no
- * level is skipped and every heading closes. Defect 2 cannot recur because
- * nothing is a tab: no tab, tablist or tabpanel role is drawn anywhere, and
- * the two controls that do open something (a word chip, a demo teammate's
- * piece) are buttons whose aria-controls names a region that is in the same
- * output. Defects 3 and 4 are pinned on the rendered card: the timeframe once
- * (in the card's header, or in each role's head on a seat of two), and a lock
- * line that says only that the card is private, the telling being asked for
- * by its own heading and by the share button in the team block.
- *
- * Checked by mutation (3 Dec 2026, scratch copy): the role name as an h3
- * fails cases 1 to 3; a heading left open fails cases 1 and 2; an h5 for
- * the key detail fails cases 1 and 3; a heading margin reset removed fails
- * case 4; a
- * role="tab" on the word chips fails case 5; aria-controls naming a missing
- * region fails case 6; the clock printed in the single card's piece too
- * fails case 7; "share it with your team" back in the lock line fails case
- * 8; a solo lock line that names the team fails case 10.
+ * Mutations that must fail: the role name as an h3 fails cases 1 to 3; a heading
+ * left open fails cases 1 and 2; an h5 for the key detail fails cases 1 and 3; a
+ * heading margin reset removed fails case 4; a role="tab" on the word chips
+ * fails case 5; aria-controls naming a missing region fails case 6; the clock
+ * printed in the single card's piece too fails case 7; "share it with your team"
+ * in the lock line fails case 8; a solo lock line that names the team fails case
+ * 10.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -175,7 +146,7 @@ test('no level is skipped', () => {
 });
 
 test('the CSS resets the margin a heading brings with it', () => {
-    // Without the reset a heading is a layout regression: each sits on the
+    // Without the reset a heading shifts the layout: each sits on the
     // card's own spacing, not the user agent's.
     const rule = (sel) => {
         const at = CSS.indexOf('\n' + sel + ' {');

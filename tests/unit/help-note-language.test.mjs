@@ -1,25 +1,19 @@
 /**
- * A help request written in Greek reached the teacher with an empty note.
+ * A help request written in Greek reaches the teacher with its note.
  *
  * index.html builds the note as a bilingual object with only ONE side filled:
- *
  *     note: { en: lang === 'en' ? note : '', el: lang === 'el' ? note : '' }
+ * so a Greek student sends { en: '', el: 'Δεν καταλαβαίνω…' }. The attention queue
+ * resolves UI chrome with L(): `return obj[lang] || obj.en || '';`, and the queue
+ * pins itself to English (so the panel is never half-Greek). Resolving the note
+ * with L() would read obj.en, '', and render BLANK: a high-priority "student needs
+ * help" alert with the question stripped out, the one piece of information the
+ * student sent.
  *
- * so a Greek student sends { en: '', el: 'Δεν καταλαβαίνω…' }.
- *
- * The attention queue resolved it with L(), the UI-chrome resolver:
- *
- *     return obj[lang] || obj.en || '';
- *
- * and the queue deliberately pins itself to English (so the panel is never
- * half-Greek). So it read obj.en — '' — fell back to obj.en again, and rendered
- * BLANK. The teacher got a high-priority "student needs help" alert with the
- * question stripped out: the one piece of information the student sent.
- *
- * The fix is not to change L(). Chrome must stay single-language, which is what
- * that pinning is for. User-authored content is a different question — it is
- * shown in whatever language it was written in, because a reader's language
- * preference cannot translate what someone else typed.
+ * L() stays as it is: chrome must stay single-language, which is what that pinning
+ * is for. User-authored content is a different question: it is shown in whatever
+ * language it was written in, because a reader's language preference cannot
+ * translate what someone else typed.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -62,7 +56,7 @@ const GREEK_NOTE = { en: '', el: 'Δεν καταλαβαίνω την ερώτ�
 const ENGLISH_NOTE = { en: 'We cannot find the pressure gauge.', el: '' };
 
 test('a Greek note reaches an English-reading teacher', () => {
-    // The finding. GREEK_NOTE is the exact shape index.html sends and 'en' the exact
+    // GREEK_NOTE is the exact shape index.html sends and 'en' the exact
     // reader language the queue pins itself to.
     const contentText = makeResolver('en');
     assert.equal(contentText(GREEK_NOTE), 'Δεν καταλαβαίνω την ερώτηση για τον συμπυκνωτή.');
@@ -76,7 +70,7 @@ test('L() really did render it blank — the finding, demonstrated', () => {
 test('an English note still reaches a Greek-reading teacher', () => {
     // The mirror case, which was equally broken: obj.el is '' and obj.en held
     // the text, so L() happened to work here — but only by accident of the
-    // fallback order. Pinned so the fix is symmetric rather than lucky.
+    // fallback order. Pinned so the fix is symmetric instead of lucky.
     const contentText = makeResolver('el');
     assert.equal(contentText(ENGLISH_NOTE), 'We cannot find the pressure gauge.');
 });
@@ -101,7 +95,7 @@ test('a plain string note is handled', () => {
 });
 
 test('an unexpected shape is shown rather than swallowed', () => {
-    // Rendering blank because the shape was unfamiliar IS the finding, so an
+    // Rendering blank because the shape is unfamiliar would hide it, so an
     // unknown key is better surfaced than dropped.
     const contentText = makeResolver('en');
     assert.equal(contentText({ text: 'from some other writer' }), 'from some other writer');
@@ -115,7 +109,7 @@ test('genuinely empty input yields empty, so the placeholder can take over', () 
 });
 
 test('the "(no note)" placeholder is still CHROME, in the reader\'s language', () => {
-    // The one part that should follow the reader rather than the writer —
+    // The one part that should follow the reader instead of the writer —
     // nobody typed it.
     assert.match(AQ, /note: contentText\(req\.note\) \|\| L\(\{ en: '\(no note\)', el: '\(χωρίς σημείωση\)' \}\)/,
         'content resolver for the note, L() for the placeholder');
@@ -139,7 +133,7 @@ test('the note no longer goes through interpolate as an object', () => {
 
 test('the writer really does send a half-empty object', () => {
     // The premise. If index.html ever fills both sides, the fix becomes
-    // belt-and-braces rather than load-bearing — worth knowing.
+    // belt-and-braces instead of load-bearing — worth knowing.
     assert.match(INDEX, /en: lang === 'en' \? note : '',/);
     assert.match(INDEX, /el: lang === 'el' \? note : '',/);
 });

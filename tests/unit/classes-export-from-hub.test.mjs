@@ -1,26 +1,21 @@
 /**
  * The research export's classes table is built from the classes the hub saves.
  *
- * ResearchAnalyticsExport.getClasses read a `classes` collection. Nothing in
- * the app writes one: the hub keeps each teacher's class list as the
- * `classes` array of teacherClasses/{teacherUid} (hub.html saveClasses), and
- * the class → research-arm pins in teacherConditions/{teacherUid}.assignments
- * (saveConditionAssignments). So MARSVET_classes_*.csv, the class level of
- * the study's school → teacher → class → team hierarchy, came out as
- * "No classes data" for every export.
+ * ResearchAnalyticsExport.getClasses must not read a `classes` collection:
+ * nothing in the app writes one. The hub keeps each teacher's class list as the
+ * `classes` array of teacherClasses/{teacherUid} (hub.html saveClasses), and the
+ * class → research-arm pins in teacherConditions/{teacherUid}.assignments
+ * (saveConditionAssignments). MARSVET_classes_*.csv is the class level of the
+ * study's school → teacher → class → team hierarchy.
  *
- * Here the hub's two real writers save a class list and a pin for two
- * teachers into a stand-in Firestore that applies the read rules of
- * firestore.rules, and the real exporter builds the table from it. Case 1 is
- * the one asked for: it fails on an empty table.
+ * Here the hub's two real writers save a class list and a pin for two teachers
+ * into a stand-in Firestore that applies the read rules of firestore.rules, and
+ * the real exporter builds the table from it. Case 1 fails on an empty table.
  *
  * The rows are selected columns only: class_id (the C## the team and session
- * docs carry), teacher_id and school_id (TCH#, SCH#), and the pinned
- * condition with its two factors. No class name, e-mail or uid leaves, and no
- * per-class setting (tests/unit/class-info-mode-seam.test.mjs case 14).
- *
- * Fails against the unmodified tree: cases 1, 2, 4, 5, 6 and 7 (6 of 7). Case 3
- * holds on an empty table too, and guards the rows the fix adds.
+ * docs carry), teacher_id and school_id (TCH#, SCH#), and the pinned condition
+ * with its two factors. No class name, e-mail or uid leaves, and no per-class
+ * setting (tests/unit/class-info-mode-seam.test.mjs case 14).
  *
  * Run via:  cd tests && npm run test:unit
  */

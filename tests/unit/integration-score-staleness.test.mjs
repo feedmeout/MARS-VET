@@ -1,31 +1,25 @@
 /**
- * `infoIntegrationScore` was left holding the PREVIOUS
- * location's value on every early return.
+ * `infoIntegrationScore` never holds the PREVIOUS location's value.
  *
- * validateInfoIntegration has eight exits. Only two of them — the two that
- * complete a full validation — wrote `this.infoSharing.infoIntegrationScore`.
- * The other six computed a score, handed it back to the caller, and left the
- * stored field untouched:
- *
+ * validateInfoIntegration has eight exits and every one of them writes
+ * `this.infoSharing.infoIntegrationScore`, the two that complete a full validation and
+ * the six that compute a score and hand it back:
  *   1. empty plain-textarea submission                    -> 0
  *   2. structured template with nothing filled or ticked  -> 0
  *   3. the `___` unfilled-blanks heuristic                -> 0
  *   4. fewer than 10 words of user content                -> 0
  *   5. no role requirements registered      -> capped 0.5, unvalidated
  *   6. totalRequired === 0 after the 3-member skip -> capped, unvalidated
+ * Four of the six are score-0 guards and two are unvalidated returns. If they left the
+ * stored field untouched, STALE-HIGH is the damaging direction and not an edge case:
+ * score 0.9 on location 1, then location 2 auto-submits empty on timer expiry and
+ * returns 0, yet the stored score stays 0.9. exportResearchData() calls
+ * calculateInterdependenceScore() at export time, so that session would export with
+ * +22.5 interdependence points and a 90% summary tile earned by a location the team
+ * scored zero on.
  *
- * Four of the six are score-0 guards and two are unvalidated returns. They are
- * the same defect and are fixed together.
- *
- * STALE-HIGH is the damaging direction, and it is not an edge case. Score 0.9
- * on location 1, then location 2 auto-submits empty on timer expiry and
- * returns 0 — the stored score stays 0.9. exportResearchData() calls
- * calculateInterdependenceScore() at export time, so that session exports with
- * +22.5 interdependence points and a 90% summary tile earned by a location the
- * team scored zero on.
- *
- * The tests run the real framework in a VM, not a reimplementation, and drive it
- * through the actual sequence of submissions rather than poking the field.
+ * The tests run the real framework in a VM, not a reimplementation, and drive it through
+ * the actual sequence of submissions and not by poking the field.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -143,11 +137,9 @@ test('the two UNVALIDATED paths store their capped score too', () => {
     assert.equal(noReqs.infoSharing.infoIntegrationScore, r1.score);
     assert.ok(r1.score <= 0.5, 'and it is the capped value, not the carried-over one');
 
-    // An earlier fix's branch: a requirements map with keys but nothing to
-    // grade. It used to be reached by a 3-member team whose only requirement
-    // belonged to the Critic it did not have; every team holds the Critic now
-    // (four roles in every team), so the branch is reached by a role whose
-    // list is empty.
+    // The branch for a requirements map with keys but nothing to grade.
+    // Every team holds the Critic (four roles in every team), so the branch is
+    // reached by a role whose list is empty.
     const zeroReq = loadCases({ teamSize: 3 });
     zeroReq.requiredInfoElements = { 0: { critic: [] } };
     const r2 = zeroReq.validateInfoIntegration(0, GOOD, null);
@@ -188,11 +180,11 @@ test('a stale score no longer inflates the interdependence term', () => {
     assert.ok(honest < inflated,
         `the empty submission must lower the score (was ${inflated}, now ${honest})`);
     // The whole difference is that ONE term, computed from the score actually
-    // achieved rather than an assumed perfect one.
+    // achieved instead of an assumed perfect one.
     //
-    // Re-anchored by an earlier fix, which rescales interdependence over the components
-    // that could be measured — so the term is no longer a flat `score * 25`
-    // and asserting that literal would pin the old ceiling. Reconstructing
+    // Interdependence is rescaled over the components that could be measured,
+    // so the term is not a flat `score * 25` and asserting that literal would
+    // pin a ceiling. Reconstructing
     // both numbers from the stored integration score is the stronger check
     // anyway: every other input is unchanged between the two calls, so if any
     // other term had moved, the two numbers would not match.
@@ -249,8 +241,8 @@ test('there is exactly ONE writer of the stored score', () => {
     // branches is how the defect happened; a wrapper is only an improvement
     // while it stays the single writer.
     // Comment-stripped: a character-counted proximity window counts PROSE
-    // too, so a later fix that documents itself between the signature and the
-    // assignment fails a check about the CODE. Explanatory text near pinned
+    // too, so a comment between the signature and the assignment would fail a
+    // check about the CODE. Explanatory text near pinned
     // code has broken positional assertions before; stripping comments first
     // removes that failure mode.
     const CODE = SRC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');

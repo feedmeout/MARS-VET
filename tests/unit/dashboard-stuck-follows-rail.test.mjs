@@ -1,47 +1,20 @@
 /**
  * The live dashboard's "stuck" alert follows the attention rail's own rule.
  *
- * WHAT WAS WRONG. The live dashboard raised "<team> has been at the same
- * station for N minutes" once a team had sat five minutes at one station
- * (alertThresholds.stuckDuration), timed from when the page first saw the
- * team. Teams spend far longer than five minutes at a station by design (the
- * demo's teams move on every eight minutes, a station in class runs about
- * twenty), so five minutes after the page opened EVERY team had a red banner
- * and a "!" on its card. The attention rail beside it ("Needs attention", on
- * the dashboard and in the hub) names a team stuck only when it has had no new
- * location for 10 minutes AND no hotspot activity in the last 5
- * (attention-queue.js evalTeamStuck), so it named the one team that had
- * really stalled. The two surfaces disagreed, and in a real lesson the
- * dashboard would have flagged the whole class: alarm fatigue. The banner
- * also never cleared when the team moved on, and a dismissal silenced the
- * team's next stall for fifteen minutes.
+ * The attention rail ("Needs attention", on the dashboard and in the hub) names a
+ * team stuck only when it has had no new location for 10 minutes AND no hotspot
+ * activity in the last 5 (attention-queue.js evalTeamStuck). The live dashboard
+ * must not raise its own "<team> has been at the same station for N minutes" from a
+ * five-minute timer (alertThresholds.stuckDuration, timed from when the page first
+ * saw the team): teams spend far longer than five minutes at a station by design
+ * (the demo's teams move on every eight minutes, a station in class runs about
+ * twenty), so five minutes after the page opened EVERY team would carry a red banner
+ * and a "!" on its card while the rail named the one that had stalled. Two surfaces
+ * that disagree cause alarm fatigue; the banner must also clear when the team moves
+ * on, and a dismissal silences only that stall, not the team's next one.
  *
- * HOW IT WAS OBSERVED. Building the teacher demo story (PR #1054): the open
- * demo's Demo · Tourism & Hospitality lesson with the live dashboard open six
- * minutes showed banners for Teams A, B, C and D; the hub's rail named Team C
- * alone, the team the demo stalls.
- *
- * THE FIX (ar-app/teacher-dashboard/). The rail exposes its rule's reading,
- * AttentionQueue.stuckTeams(): the teams evalTeamStuck names now, over the
- * rail's own events of the last hour, or null while it has no reading (the
- * rail not mounted, or its events listener not yet delivered). The dashboard's
- * checkGroupAlerts raises the stuck alert for exactly those teams (matched by
- * team id), in the rail's words, and clears it when the rule stops naming the
- * team; a cleared episode ends a dismissal's cooldown, so the next stall is
- * raised at once, as the rail raises it. The five-minute threshold and the
- * station timer behind it are gone. The rail, for its part, no longer reads an
- * events cache that has not arrived: between mount and the first snapshot an
- * empty cache read as "no team has moved" and every full team came up stuck.
- * Alert ids carry a counter: two teams raised in one pass shared the id
- * `alert_<ms>`, and Dismiss on one banner dismissed the other team's.
- * Display and alerting only: nothing that is recorded changes.
- *
- * Behavioural: attention-queue.js and dashboard.js run together in one realm
- * with a movable clock, as the dashboard page loads them.
- *
- * Fails against the unmodified tree: 7 of 8.
- * (Case 6 pins the rail's rule itself, which the fix leaves alone, and passes
- *  either way.)
+ * The rail (ar-app/teacher-dashboard/) exposes its rule's reading
+ * (AttentionQueue.stuckTeams), and the dashboard's alert, card marker and KPI use it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -168,7 +141,6 @@ function tenMinutes(p) {
 // ---------------------------------------------------------------------------
 
 test('case 1: a team at work at one station for 12 minutes is not flagged; the stalled one is', () => {
-    // The finding.
     const p = loadPage();
     tenMinutes(p);
     assert.equal(p.D.groups['Team A'].currentLocation, 1, 'precondition: both teams sat at one station all along');

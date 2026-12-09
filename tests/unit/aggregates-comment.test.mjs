@@ -1,14 +1,10 @@
 /**
  * The /aggregates rules comment describes a writer that exists.
  *
- * The block said the collection is "written only by the teacher hub's
- * realtime-aggregator (loaded only in hub.html)". Nothing in ar-app/ writes
- * aggregates/realtime, so the comment now says the collection is dormant
- * and who would read it. The rule (read signed-in, write teacher) is
- * unchanged: the reader still exists, and the write gate is what stops a
- * student forging stats if a writer is ever added.
- *
- * Fails against the unmodified tree: case 1 (1 of 2).
+ * Nothing in ar-app/ writes aggregates/realtime, so the comment says the
+ * collection is dormant and who would read it. The rule (read signed-in,
+ * write teacher) stays: the reader still exists, and the write gate is what
+ * stops a student forging stats if a writer is ever added.
  *
  * Run via:  cd tests && npm run test:unit
  */

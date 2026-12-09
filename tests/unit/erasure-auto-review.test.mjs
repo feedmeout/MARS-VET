@@ -1,24 +1,20 @@
 /**
  * Erasure requests that prove ownership are approved without a person.
  *
- * Every request used to wait for an admin to approve it in the hub, because
- * the rules cannot prove a filer owns the pseudonym on the request (S### ids
- * are sequential, so a script could file one per id). That put every
- * withdrawal on a person remembering the hub. ownershipOf, in the processor,
- * approves what the request's own fields prove:
+ * The rules cannot prove a filer owns the pseudonym on a request (S### ids are
+ * sequential, so a script could file one per id), so ownershipOf, in the
+ * processor, approves only what the request's own fields prove:
  *   - no pseudonym: only the filer's own uid-keyed docs are touched;
  *   - the filer's account holds the claim on that S### (studentIdClaims).
- * Knowing a pseudonym proves nothing (teammates see each other's, provisional
- * ids included, and a paper-arm P_ id derives from class and name), so one
- * classmate filing for another still waits for an admin.
+ * Knowing a pseudonym proves nothing (teammates see each other's, provisional ids
+ * included, and a paper-arm P_ id derives from class and name), so one classmate
+ * filing for another waits for an admin.
  *
  * Research data written under the pseudonym (events / sessions with
- * participantId == pseudonym and userId == authUid) was a third proof. It
- * proves nothing either: any signed-in session, anonymous included, may write
- * an event naming any participantId with its own userId, so two writes per
- * S### approved erasing the whole cohort. That case now asserts the refusal.
- *
- * Fails against the unmodified tree: every case.
+ * participantId == pseudonym and userId == authUid) is not a proof either: any
+ * signed-in session, anonymous included, may write an event naming any
+ * participantId with its own userId, so two writes per S### would approve erasing
+ * the whole cohort. That case asserts the refusal.
  *
  * Run via:  cd tests && npm run test:unit
  */

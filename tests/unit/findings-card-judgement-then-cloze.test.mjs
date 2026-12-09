@@ -2,35 +2,26 @@
  * Each numbered ring resolves to ONE Inspection Findings card that pairs the
  * two-option professional judgement with the Finding Builder cloze.
  *
- * Manuscript: "Each numbered ring resolves to an Inspection Findings card
- * pairing a two-option professional judgement with a Finding Builder cloze,
- * in which the key term is withheld, its definition serves as the clue, and
- * the learner completes a professional finding sentence from a three-word
- * bank. Only the correct choice logs the observation whereas, a wrong choice
- * returns feedback authored for that distractor."
+ * The study's description: "Each numbered ring resolves to an Inspection Findings
+ * card pairing a two-option professional judgement with a Finding Builder cloze,
+ * in which the key term is withheld, its definition serves as the clue, and the
+ * learner completes a professional finding sentence from a three-word bank. Only
+ * the correct choice logs the observation whereas, a wrong choice returns
+ * feedback authored for that distractor."
  *
- * scene-viewer.html rendered EITHER task: `if (m.note) renderBuild(...) else
- * renderJudgment(...)`, and renderBuild hid the judgement question and its
- * options, so on all 124 shipped clues (every one authors both `judge` and
- * `note`) the judgement never appeared. On a judgement-only clue, any call,
- * right or wrong, logged the observation.
+ * So the card asks the judgement first (all 124 shipped clues author both `judge`
+ * and `note`); a wrong call shows the feedback authored for that option (`why`),
+ * else the "compare it" nudge, and logs nothing; the correct call opens the
+ * Finding Builder below it, labelled as such, on the same card; only the correct
+ * word then logs the observation (the hidden .scene-hotspot is marked, which is
+ * what emits hotspot_tap). Every answer on the card is recorded as a
+ * `finding_attempt` LA event with its step and outcome.
  *
- * Now the card asks the judgement first; a wrong call shows the feedback
- * authored for that option (`why`), else the "compare it" nudge, and logs
- * nothing; the correct call opens the Finding Builder below it, labelled as
- * such, on the same card; only the correct word then logs the observation
- * (the hidden .scene-hotspot is marked, which is what emits hotspot_tap).
- * Every answer on the card is recorded as a `finding_attempt` LA event with
- * its step and outcome.
- *
- * Executed for real: the Findings module, UI_STRINGS and t() are lifted out
- * of scene-viewer.html into node:vm with a small DOM, the real AR scene
- * config, and a stand-in ARHotspots whose mark path is the page's own hidden
- * hotspot click.
- *
- * Fails against the unmodified tree: 10 of 11. Case 11 pins the scene data
- * the card stands on (124 clues, each a two-option judgement and a three-word
- * bank) and held before as well.
+ * Executed for real: the Findings module, UI_STRINGS and t() are lifted out of
+ * scene-viewer.html into node:vm with a small DOM, the real AR scene config, and a
+ * stand-in ARHotspots whose mark path is the page's own hidden hotspot click.
+ * Case 11 pins the scene data the card stands on (124 clues, each a two-option
+ * judgement and a three-word bank).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -44,7 +35,7 @@ import vm from 'node:vm';
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const SV = readFileSync(resolve(repo, 'ar-app/scene-viewer.html'), 'utf8');
-// The options show in their fixed shuffled order (user test of 3 Dec 2026).
+// The options show in their fixed shuffled order.
 const OPTION_ORDER = readFileSync(resolve(repo, 'ar-app/js/option-order.js'), 'utf8');
 const SCENE_DIR = resolve(repo, 'ar-app/js/ar-scenes');
 
@@ -408,7 +399,7 @@ test('bilingual: the step label and the judgement follow the language', () => {
     assert.match(w.$('fd-build').querySelector('.fd-gloss').textContent, /^Διάλεξε τη λέξη που σημαίνει: /);
 });
 
-test('Greek mode: the English task stays English, the instructions and buttons are Greek (Thanos, 3 Dec 2026)', () => {
+test('Greek mode: the English task stays English, the instructions and buttons are Greek', () => {
     const w = world({ lang: 'el' });
     w.open();
     w.opt(w.callIdx(true)).click();

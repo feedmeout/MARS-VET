@@ -1,34 +1,24 @@
 /**
- * The attention rail could not be remounted, and the teacher dashboard
- * needed exactly that after a back/forward-cache restore.
+ * The attention rail can be remounted, as the teacher dashboard needs after a
+ * back/forward-cache restore.
  *
- * AttentionQueue.unmount() cleared the poll, the listeners and the element's
- * innerHTML, but left state.lastRenderHtml / state.lastRenderMount (the
- * render dedupe) and state.subscribedTeamKey behind. A later mount() on the
- * SAME element whose first render produced the same markup hit
+ * AttentionQueue.unmount() clears the poll, the listeners and the element's
+ * innerHTML, and also forgets state.lastRenderHtml / state.lastRenderMount (the
+ * render dedupe) and state.subscribedTeamKey. Otherwise a later mount() on the
+ * SAME element whose first render produced the same markup would hit
  *
  *     if (state.lastRenderHtml === html && state.lastRenderMount === state.mountEl) return;
  *
- * and painted nothing into the now-empty panel. Observed in node:vm with the
- * whole module loaded: first mount painted 1740 characters, unmount emptied
- * the element, and the remount left it at 0 characters with
- * state.lastRenderHtml still holding the old paint.
+ * and paint nothing into the now-empty panel.
  *
- * dashboard.js made that path real: it unmounted on `pagehide` with
- * { once: true } and had no `pageshow` counterpart, so a bfcache restore of
- * the dashboard tab (pageshow with `persisted`, no init()) came back with an
- * empty rail, no poll and no listeners for the rest of the lesson — and the
- * "Needs Attention" KPI silently fell back to the internal alert list.
+ * dashboard.js remounts on a persisted `pageshow` (and registers `pagehide`
+ * without `once`, so a second round trip tears down again): a bfcache restore of
+ * the dashboard tab (pageshow with `persisted`, no init()) must not leave an empty
+ * rail, no poll and no listeners for the rest of the lesson, with the "Needs
+ * Attention" KPI silently falling back to the internal alert list.
  *
- * Fixed in unmount() by forgetting the last paint and the team-scope key,
- * and in dashboard.js by remounting on a persisted pageshow (and dropping
- * `once`, so a second round trip tears down again).
- *
- * Deliberately NOT changed: the render dedupe itself (the fix pins it), and
- * hub.html, which mounts the rail once and never unmounts it.
- *
- * Fails against the unmodified tree: 4 of 5.
- * (Case 5 pins that hub.html is not on the remount path and passes either way.)
+ * The render dedupe itself stays (these tests pin it), and hub.html mounts the
+ * rail once and never unmounts it (case 5).
  *
  * Run via:  cd tests && npm run test:unit
  */

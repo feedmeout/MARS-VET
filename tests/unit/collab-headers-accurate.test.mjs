@@ -1,35 +1,24 @@
 /**
- * Two module headers described behaviour the app does not have.
+ * Two module headers describe only behaviour the app has.
  *
- * team-composition.js said it "Shows team composition on session start",
- * "Warns if team has fewer than 4 members" and "Logs team size as metadata".
- * Across ar-app the only member any CODE reads is getCombinedRoles (plus
- * init at load); CONTINGENCY appears outside the module only in comments
- * saying role-rotation.js and team-size.js "mirror" it — the test once
- * counted those comment mentions as reads, and the header it approved
- * listed CONTINGENCY as consumed by both files. The fix tightened the count to
- * non-comment lines and the header now says CONTINGENCY is read only inside
- * the module. registerMember is the sole writer of the
- * localStorage key init() loads, and nothing calls it, so teamMembers is
- * always {} and no banner, warning, `team_composition` or
- * `team_member_registered` event is ever produced. The analytics doc listed
- * both events as produced by the module, and DATA_MODEL credited the key to
- * app.js, which never touches it.
+ * team-composition.js: across ar-app the only member any CODE reads is
+ * getCombinedRoles (plus init at load); CONTINGENCY is read only inside the
+ * module (outside it, only comments say role-rotation.js and team-size.js
+ * "mirror" it, and the count here ignores comment lines). registerMember is the
+ * sole writer of the localStorage key init() loads, and nothing calls it, so
+ * teamMembers is always {} and no banner, warning, `team_composition` or
+ * `team_member_registered` event is ever produced. The analytics doc and
+ * DATA_MODEL say the same.
  *
- * session-join.js opened with a three-step flow in which "Student types the
- * MARS-XXXX code" and "SessionJoin.join(code)" is the entry point. The
- * code-entry box was removed from student-login.html; join() has no caller
- * in any page (the module's own linkFromLiveSession note says so), and the
- * only writer of the linkage record is linkFromLiveSession, called from
+ * session-join.js: the code-entry box is gone from student-login.html; join() has
+ * no caller in any page (the module's own linkFromLiveSession note says so), and
+ * the only writer of the linkage record is linkFromLiveSession, called from
  * app.js's admission path.
  *
- * FIX: both headers now describe what the app consumes and mark the rest as
- * kept-but-uncalled; the two doc rows say the same. Deliberately NOT done:
- * deleting the uncalled methods or join()/ensureAuth (the project keeps code;
- * join()'s expiry gate is pinned by session-autolock-expiry.test.mjs, whose
- * header now states the function's status).
- *
- * Fails against the unmodified tree: 4 of 6.
+ * Both headers describe what the app consumes and mark the rest as
+ * kept-but-uncalled; the two doc rows say the same. The uncalled methods and
+ * join()/ensureAuth are kept (join()'s expiry gate is pinned by
+ * session-autolock-expiry.test.mjs, whose header states the function's status).
  *
  * Run via:  cd tests && npm run test:unit
  */

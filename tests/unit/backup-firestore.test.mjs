@@ -2,8 +2,8 @@
  * scripts/backup-firestore.mjs and scripts/backup-lib.mjs: the monthly,
  * encrypted, budgeted backup of the Firestore database.
  *
- * There were no backups, and the Spark plan cannot run managed exports, so
- * a wipe or a loss was permanent. Pinned here, against an in-memory fake of
+ * The Spark plan cannot run managed exports, so a wipe or a loss would be
+ * permanent without these scripts. Pinned here, against an in-memory fake of
  * the Admin SDK surface the script uses:
  *   - files are AES-256-GCM sealed, hold no plaintext, refuse a wrong
  *     passphrase and refuse being moved inside the backup;
@@ -22,9 +22,6 @@
  *   - the folder may not be inside the repository, a restore writes only to
  *     the emulator as a demo- project, and retention never drops the newest
  *     backup.
- *
- * Fails against the unmodified tree: every case (14 of 14): neither script
- * existed.
  *
  * Run via:  cd tests && npm run test:unit
  */

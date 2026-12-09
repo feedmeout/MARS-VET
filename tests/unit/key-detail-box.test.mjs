@@ -1,41 +1,22 @@
 /**
- * KEY DETAIL is its own box now, not a block hidden inside a tab.
+ * KEY DETAIL sits inside the role card, always visible.
  *
- * Screenshots from live use (2026-08) put it plainly: "the key detail to be a
- * separate box, just like we have the — for example — vocabulary box." Until
- * now the briefing renderer put the key detail INSIDE the Read tab of the
- * role card, which means the one fact the briefing most needs a student to
- * hold was invisible until the second tab was opened — and the card lands on
- * "Your job" by design.
- *
- * The box renders as a SIBLING of .bv2-card, wearing the location screen's
- * own .content-panel / .panel-header classes, so it looks exactly like the
- * Vocabulary panel beside it and the two cannot drift apart visually. The
- * heading keeps an earlier fix's .bv2-ktab identity (a real heading), at h3 — a section
- * of the page now, not a subsection of the Read column.
- *
- * Fails against the unmodified tree: cases 1 through 6 (6 of 7).
- *
- * Rewritten 3 Dec 2026 for the v3 station page (js/briefing-v3.js): the
- * key detail is inside the card again, on purpose. The 2026-08 decision
- * made it a separate box because a tab hid it; the v3 card has no tabs, so
- * the clue, the key detail and the job are all in view at once, and the
- * owner's review of the card (3 Dec 2026) put the key detail in it, under
- * the clue, on the role's tint with the role-colour bar, in regular weight.
- * The property the box existed for is what is pinned now: the key detail is
- * always visible (no tab, no fold, nothing hidden), it is a real section with
- * its own heading, it sits after the clue and before the job, a seat of two
- * roles shows each role's key detail under that role's name, a perspective
- * holding only a key detail still shows it, and app.js wraps the card in a
- * plain box (no legacy frame around the card's own).
- *
- * Checked by mutation (3 Dec 2026, scratch copy): the key detail drawn
- * after the job fails cases 1, 3 and 5; its heading as a plain div fails
- * cases 2 and 4; the key block marked hidden fails cases 1 to 6; the key
- * detail in bold fails case 4; every piece showing the first role's key
- * detail fails case 5; a key detail dropped when the clue is empty fails
- * case 6; a legacy frame put back around the card in showRoleActions fails
- * case 7.
+ * The v3 station page (js/briefing-v3.js) has no tabs, so the clue, the key detail and
+ * the job are all in view at once: the key detail is in the card, under the clue, on the
+ * role's tint with the role-colour bar, in regular weight. (A key detail hidden inside a
+ * tab would be the one fact the briefing most needs a student to hold, invisible until the
+ * second tab was opened.) The pins:
+ *   - the key detail is always visible (no tab, no fold, nothing hidden);
+ *   - it is a real section with its own heading (.bv2-ktab identity, at h3);
+ *   - it sits after the clue and before the job;
+ *   - a seat of two roles shows each role's key detail under that role's name;
+ *   - a perspective holding only a key detail still shows it;
+ *   - app.js wraps the card in a plain box (no legacy frame around the card's own).
+ * Mutation checks: the key detail drawn after the job fails cases 1, 3 and 5; its heading
+ * as a plain div fails cases 2 and 4; the key block marked hidden fails cases 1 to 6; the
+ * key detail in bold fails case 4; every piece showing the first role's key detail fails
+ * case 5; a key detail dropped when the clue is empty fails case 6; a legacy frame put back
+ * around the card in showRoleActions fails case 7.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -151,8 +132,7 @@ test('case 6: a keyDetail-only perspective still gets its key detail, and no emp
 });
 
 test('case 7: app.js wraps the card in a plain box, with no legacy frame', () => {
-    // showRoleActions used to wrap innerContent in a legacy frame unless it
-    // detected the v2 card. The v3 card and brief draw their own frame and
+    // showRoleActions does not wrap innerContent in a legacy frame. The v3 card and brief draw their own frame and
     // heading; the wrapper is a plain box whatever is in it.
     const APP = read('ar-app/app.js');
     const at = APP.indexOf('\n    showRoleActions() {');

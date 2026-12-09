@@ -2,27 +2,22 @@
  * The camera AR demo: the way back from a station, and the page a first-time
  * visitor meets.
  *
- * What was wrong. In the user test of 2 December 2026 a partner on a video
- * call opened the Camera AR demo (camera-demo.html), opened Station 1 as the
- * Recorder and pressed "← Back": the student app opened on "Research Study
- * Consent - You are invited to participate in a research study"
- * (marsvet-usertest p1-partner, shots 059 and 060; FINDINGS A6). Every exit of
- * the scene viewer (goBackSmart, backToApp, goToReport; the bar's Scenario,
- * backToScenarios, until 7 Dec 2026) goes to index.html, and the camera demo
- * sets up no team, class or consent behind a station. The same testers, and the expert review (p6-37), found the page a
- * research control panel: five research settings first, then 30 stations
- * with four role buttons each, no steps, the last setting cut off on a phone.
- *
- * The fix. In a camera-demo tab (both flags camera-demo.html sets) the scene
- * viewer's exits lead back to the demo page the station was opened from
+ * Every exit of the scene viewer (goBackSmart, backToApp, goToReport) goes to
+ * index.html, and the camera demo sets up no team, class or consent behind a
+ * station, so pressing "← Back" from a station would open the student app on
+ * "Research Study Consent - You are invited to participate in a research study".
+ * In a camera-demo tab (both flags camera-demo.html sets) the scene viewer's
+ * exits therefore lead back to the demo page the station was opened from
  * (CameraARConfig.demoReturn reads the address js/camera-demo.js keeps, and
- * follows only an address of the demo page); the report button leaves the page
- * a note saying where the report is written in class. index.html sends a
- * camera-demo tab back to the demo page before its consent form can paint.
- * In every other tab, a student's included, the exits and index.html are as
- * they were. The page leads with three steps and one station; every station
- * folds under "All stations" and the research settings under "Advanced
- * options (for the research team)", both closed.
+ * follows only an address of the demo page); the report button leaves the page a
+ * note saying where the report is written in class. index.html sends a
+ * camera-demo tab back to the demo page before its consent form can paint. In
+ * every other tab, a student's included, the exits and index.html are unchanged.
+ *
+ * The demo page leads with three steps and one station: a first-time visitor
+ * should not meet a research control panel. Every station folds under "All
+ * stations" and the research settings under "Advanced options (for the research
+ * team)", both closed.
  *
  *   1. demoReturn: null outside a camera-demo tab; inside one, the kept address
  *      of the demo page, or the page itself, never anything else;
@@ -34,9 +29,6 @@
  *   4. the page's markup: steps first, the station list and the research
  *      settings each inside a fold that ships closed, the language outside;
  *   5. the two ends of each hand-over use the same key.
- *
- * Fails against the unmodified tree: 5 of 5 (cases 1, 3, 4 and 5 find nothing
- * to run or match; case 2's camera-demo tab lands on index.html).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -171,8 +163,8 @@ test('the scene viewer\'s exits: back to the demo page in a camera-demo tab, to 
     assert.deepEqual(viewer(CAMERA_DEMO).press('goBackSmart'), ['camera-demo.html'], 'nothing kept: the demo page itself');
 
     // On the Decide page, ← Back is one step: back to the scene, and the
-    // page goes nowhere (owner's test of 7 Dec 2026, second round: Decide
-    // covers the scene, and the header's ← Back is its way out).
+    // page goes nowhere (Decide covers the scene, and the header's ← Back is its
+    // way out).
     for (const flags of [{}, CAMERA_DEMO]) {
         const v = viewer(flags, 'camera-demo.html#cd-feat');
         v.decide.open = true;

@@ -1,37 +1,29 @@
 /**
- * The interdependence score counts sharing wherever the share button was on
- * screen, and only there.
+ * The interdependence score counts sharing wherever the share button is on screen, and
+ * only there.
  *
- * cases-framework.js calculateInterdependenceScore has four 25-point
- * components and skips one it cannot measure, rescaling over the rest. Its
- * information-sharing component was measurable only when
- * ConditionSystem.isAsymmetric(). The "Mark shared with my team" button is
- * not decided by the arm, though: it is on the role-divided briefing, and
- * app.js showRoleActions picks the briefing with _sharedInformation. The two
- * disagreed twice.
+ * cases-framework.js calculateInterdependenceScore has four 25-point components and
+ * skips one it cannot measure, rescaling over the rest. The information-sharing
+ * component is not decided by ConditionSystem.isAsymmetric(), because the "Mark shared
+ * with my team" button is not decided by the arm either: it is on the role-divided
+ * briefing, and app.js showRoleActions picks the briefing with _sharedInformation.
+ *   - A student with no research arm, in a class on role-divided information (the
+ *     default), gets the role-divided briefing with the button and logs
+ *     cases_info_sharing from it, so their sharing must earn credit although
+ *     isAsymmetric() is false for them.
+ *   - On the Week-0 training scenario every arm reads the shared brief, which has no
+ *     button, so the asymmetric arm must not keep the component and score it 0, capping
+ *     its training score where the symmetric arm's is not, in the scenario that is meant
+ *     to be identical across conditions.
+ * The score asks the briefing's own test (CASES._sharedBriefing, which the integration
+ * feedback also asks), so the score, the feedback and the button cannot disagree.
+ * AR_SYMMETRIC, classes on Shared information and every regular AR_ASYMMETRIC station
+ * are as before.
  *
- *   - A student with no research arm, in a class on role-divided information
- *     (the default), gets the role-divided briefing with the button and logs
- *     cases_info_sharing from it. isAsymmetric() is false for them, so the
- *     component was skipped and their sharing earned nothing.
- *   - On the Week-0 training scenario every arm reads the shared brief, which
- *     has no button. The asymmetric arm kept the component and scored it 0,
- *     so its training score was capped where the symmetric arm's was not, in
- *     the scenario that is meant to be identical across conditions.
- *
- * The score now asks the briefing's own test (CASES._sharedBriefing, which
- * the integration feedback already asked), so the score, the feedback and
- * the button cannot disagree. AR_SYMMETRIC, classes on Shared information
- * and every regular AR_ASYMMETRIC station are unchanged.
- *
- * Run for real: cases-framework.js, condition-system.js, ar-hotspots.js and
- * the catalogue in one node:vm realm, with app.js's own _sharedInformation and
- * _visibilityCondition lifted into it.
- *
- * The rows the rule moves are disclosed in the export register as
- * INTERDEP-SHARE-BUTTON (analytics/export-seams.js, case 7).
- *
- * Fails against the unmodified tree: cases 1, 4, 5, 6 and 7 (5 of 7). Cases 2
+ * Run for real: cases-framework.js, condition-system.js, ar-hotspots.js and the
+ * catalogue in one node:vm realm, with app.js's own _sharedInformation and
+ * _visibilityCondition lifted into it. The rows the rule moves are disclosed in the
+ * export register as INTERDEP-SHARE-BUTTON (analytics/export-seams.js, case 7). Cases 2
  * and 3 pin what must not move.
  *
  * Run via:  cd tests && npm run test:unit

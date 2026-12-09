@@ -1,38 +1,21 @@
 /**
- * Every classSessions doc carried the owning teacher's real email, on a
- * collection any signed-in client can list.
+ * classSessions docs do not carry the owning teacher's real email.
  *
- * firestore.rules grants classSessions `allow read: if request.auth != null`
- * and dereferences no `resource` field, so `read` covers an unfiltered `list`:
- * one collection('classSessions').get() from a student device returned every
- * class session in the deployment, each carrying teacherEmail.
+ * firestore.rules grants classSessions `allow read: if request.auth != null`, and
+ * a rule that dereferences no `resource` field lets `read` cover an unfiltered
+ * `list`, so any signed-in client can list the collection. The project treats a
+ * teacher's email as must-not-be-broadly-readable elsewhere (/teachers `get` is
+ * self-or-admin; settings/conditionAssignments is teacher-only), so the field is
+ * not written: teacherId, which the ownership rules already require on the doc,
+ * carries the attribution, and nothing reads teacherEmail.
  *
- * The project already treats a teacher's email as must-not-be-broadly-readable
- * twice over, and says so in the rules both times:
- *
- *   /teachers                     get narrowed to self-or-admin, because "a
- *                                 one-line collection query harvested all
- *                                 teacher emails (stored on the doc)"
- *   settings/conditionAssignments made teacher-only partly because "the pin doc
- *                                 also carries the assigning teacher's email,
- *                                 which must not be world-readable"
- *
- * classSessions was the third copy and the only one still exposed.
- *
- * The fix is the FIELD, not the rule. A repo-wide grep found two writers and
- * zero readers — nothing consumed it — while teacherId, which the ownership
- * rules already require on the doc, carries the attribution. The field went.
- *
- * The read was narrowed later, and the reason given here for keeping it open
- * was wrong: a LIST rule that names a resource field (`resource.data.classCode
- * is string`) can only be met by a query filtering on that field, so the rules
- * now admit session-join.js's where('classCode','==',code) and refuse the
- * unfiltered list (tests/firestore-rules/rules.test.mjs, "classSessions: a
- * student cannot list every class session"). A get by id stays open to any
- * signed-in caller.
- *
- * Existing docs still hold the field until someone removes it server-side;
- * that is noted at both call sites.
+ * A LIST rule that names a resource field (`resource.data.classCode is string`)
+ * can only be met by a query filtering on that field, so the rules admit
+ * session-join.js's where('classCode','==',code) and refuse the unfiltered list
+ * (tests/firestore-rules/rules.test.mjs, "classSessions: a student cannot list
+ * every class session"). A get by id stays open to any signed-in caller. Old docs
+ * may still hold the field until someone removes it server-side; that is noted at
+ * both call sites.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -71,7 +54,7 @@ test('nothing in the app writes teacherEmail any more', () => {
 });
 
 test('and nothing ever read it — the field was pure exposure', () => {
-    // The premise of removing rather than protecting it. If a consumer ever
+    // The premise of removing instead of protecting it. If a consumer ever
     // appears, the test fails and the removal has to be reconsidered.
     const readers = [];
     for (const file of appSources()) {

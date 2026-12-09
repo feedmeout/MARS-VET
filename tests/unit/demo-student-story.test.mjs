@@ -1,79 +1,46 @@
 /**
- * The open demo's student view tells one story (decisions 17 and 20 of
- * the demo review, and the user test of 2 Dec 2026).
+ * The open demo's student view tells one story.
  *
- * What was wrong, as the testers met it on the live build (p1 a partner on a
- * laptop, p3 and p4 students on phones in English and Greek, p6 a UX expert;
- * marsvet-usertest/FINDINGS.md items A4, A5 and B4):
+ * The three teammates in the open demo are simulated and say nothing unless the demo
+ * makes them. So that a visitor meets a consistent lesson, the demo (and only the
+ * demo: js/demo-mode.js sets MARSVET_DEMO_SIMULATED_TEAM for the open demo's student
+ * entry; nothing in a real class changes what it shows or records):
  *
- *   1. The Story Timeline said "Full Story Assembled!" over four role names
- *      with ticks, and the report then asked for "the 09:05 piece", the empty
- *      frame's engraving and the Narrator's motto: nothing the visitor had
- *      seen anywhere, because the three teammates are simulated and say
- *      nothing.
- *   2. Scenario Complete said "You worked on the scenario on your own, so
- *      there is no teamwork score" after "All 4 role seats filled" and "4/4
- *      perspectives shared", "Times you shared something 1" after two shares,
- *      "Contributions 0" after two reports, and listed the visitor alone.
- *   3. At a decision a visitor who is not the Recorder could only suggest an
- *      option ("Your suggestion for the Recorder: B"); the simulated Recorder
- *      never answered, so they waited 30 s and more.
- *   4. "Write it yourself" made the orange note go and nothing else: the form
- *      sat two and a half screens further down.
- *   5. The progress page showed sample numbers (71 %, "+4% from last
- *      session", 396 words) beside the header "Team Demo", and its leaderboard
- *      marked a sample team "(You)".
- *   6. "Great work, Team Demo!" right after 21 % and 36 %.
- *   7. "About 25 seconds left in Individual Discovery" after the report had
- *      been sent.
+ *   1. The team block (js/briefing-v3.js renderStrip, drawn by app.js
+ *      renderTimelineAssembly) shows each told teammate's tile, opening to that
+ *      teammate's piece, worded for the team (no "Your torn piece", no "Share this
+ *      with your team", no role marker), in the station's time order, under a demo
+ *      note; in class a tile is the role and a tick and nothing the sharer holds.
+ *      The visitor's own piece is on their card, so their tile is "You" and opens
+ *      nothing. Pieces are short, so an opened piece is shown in full, never cut.
+ *      Greek pieces are the Greek cards.
+ *   2. Scenario Complete counts the simulated team ("All 4 role seats filled", "4/4
+ *      perspectives shared"), takes its counts from the run's own records and closes
+ *      with the stations' report scores.
+ *   3. At a decision a visitor who is not the Recorder gets an answer: the simulated
+ *      Recorder confirms the visitor's suggestion after five seconds.
+ *   4. "Write it yourself" takes the visitor to the form's first blank, and the
+ *      form is the visitor's from the start.
+ *   5. The progress page says its numbers are an example, and no sample team is
+ *      "(You)".
+ *   6. "Great work, Team Demo!" is not shown right after 21 % and 36 %, and no
+ *      "About 25 seconds left" notice follows a sent report (a sent report ends the
+ *      station's phase notices). Both hold for every class
+ *      (report-form-every-class.test.mjs); the tests below pin the demo's run of the
+ *      rule.
  *
- * (6 and 7 were fixed here for the demo; the report-form work of the same day
- * (report-form-every-class.test.mjs) extended both to every class, so their
- * tests below now pin the demo's run of the every-class rule.)
+ * On the writing page a long piece still folds under its first words (app.js
+ * _demoPieceHTML); the text goes on from the next word and the "…" goes when the
+ * piece opens, so its first words are not read twice.
  *
- * The fix is demo only: js/demo-mode.js sets MARSVET_DEMO_SIMULATED_TEAM for
- * the open demo's student entry, and nothing in a real class changes what it
- * shows or records. The shared pieces are written on the timeline and listed
- * above the form with what each teammate's role found in the scene; the form
- * is the visitor's from the start and the note's button goes to its first
- * blank; the simulated Recorder confirms the visitor's suggestion after five
- * seconds; Scenario Complete counts the simulated team, takes its counts from
- * the run's own records and closes with the stations' report scores; the
- * progress page says its numbers are an example and no sample team is
- * "(You)"; a sent report ends the station's phase notices.
+ * Executed for real where it can be: the App methods, the real catalogue, role
+ * marker, visibility predicate and Rashomon engine, installOpenDemoStudent, the
+ * decision system's mirror and the real LeaderboardUI run in node:vm realms with
+ * small stubs.
  *
- * Executed for real where it can be: the App methods, the real catalogue,
- * role marker, visibility predicate and Rashomon engine, installOpenDemoStudent,
- * the decision system's mirror and the real LeaderboardUI run in node:vm realms
- * with small stubs.
- *
- * Fails against the unmodified tree: 16 of 16.
- *
- * Cases 1 and 2 rewritten 3 Dec 2026 for the v3 station page: the Story
- * Timeline became the team block (js/briefing-v3.js renderStrip, drawn by
- * app.js renderTimelineAssembly), and the realm now loads js/brief-model.js
- * and js/briefing-v3.js with the block's host. Decision 17 holds there: in
- * the demo each told teammate's tile opens to that teammate's piece, worded
- * for the team (no "Your torn piece", no "Share this with your team", no
- * role marker), in the station's time order, under a demo note; in class a
- * tile is the role and a tick and nothing the sharer holds. The visitor's
- * own piece is on their card, so their tile is "You" and opens nothing. A
- * long piece is no longer folded under its first words: the pieces are short
- * now, so an opened piece is shown in full, never cut. Greek pieces are the
- * Greek cards. The other cases are unchanged.
- *
- * Checked by mutation (3 Dec 2026, scratch copy): a piece drawn in class
- * too fails case 1; the demo piece without the team wording fails cases 1
- * and 2; the visitor's own tile opening their piece fails case 1; a piece
- * cut to its first 90 characters fails cases 1 and 2.
- *
- * The case "a long piece on the writing page ..." added 3 Dec 2026: on
- * the writing page a long piece still folds under its first words (app.js
- * _demoPieceHTML), and opened it read its first words twice, in the
- * summary and again at the head of the text under it. Now the text goes
- * on from the next word and the "…" goes when the piece opens. Checked by
- * mutation: the whole text back under the summary, the "…" outside its
- * span, or the rule that hides it removed, fails it.
+ * Mutations that must fail: a piece drawn in class too fails case 1; the demo piece
+ * without the team wording fails cases 1 and 2; the visitor's own tile opening their
+ * piece fails case 1; a piece cut to its first 90 characters fails cases 1 and 2.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -206,7 +173,7 @@ function appRealm({ demo = true, lang = 'en', role = 'navigator', scenarioId = '
         // A role-divided demo class, not a guest (the team block's two gates).
         _sharedInformation: () => false, _isGuestSolo: () => false,
         // App.escapeHTML, as written (its /'/g reads as a string to the
-        // extractor above, so it is restated rather than lifted).
+        // extractor above, so it is restated instead of lifted).
         escapeHTML: (s) => (s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
             .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')),
     }, extra);
@@ -234,7 +201,7 @@ function appRealm({ demo = true, lang = 'en', role = 'navigator', scenarioId = '
 const panelHTML = (r) => (r.doc.getElementById('rashomon-timeline-panel') || {}).innerHTML || '';
 
 // ---------------------------------------------------------------------------
-// 1. Decision 17: the simulated teammates' pieces can be read.
+// 1. The simulated teammates' pieces can be read.
 // ---------------------------------------------------------------------------
 
 /** A teammate's opened piece in the team block: the hidden panel its tile controls. */
@@ -246,8 +213,8 @@ const piecePanel = (html, role) => {
 };
 
 test('the team block opens each told teammate to one spoken line in the demo, and only the tick in class', () => {
-    // Owner's decision of 7 Dec 2026: a simulated teammate tells one line,
-    // never a block of text (Decision 17 stands: the visitor hears what the
+    // A simulated teammate tells one line,
+    // never a block of text (the visitor hears what the
     // report asks for).
     const demo = appRealm({ role: 'navigator' });
     demo.share('navigator', 'narrator', 'recorder', 'critic');
@@ -260,7 +227,7 @@ test('the team block opens each told teammate to one spoken line in the demo, an
     }
     const narrator = piecePanel(html, 'narrator');
     // The training mission's pinned piece is short: said whole, as speech,
-    // in its two speaking frames (the texts of 9 Dec 2026), without the
+    // in its two speaking frames (the texts are short), without the
     // lead-in that names the paper and without the closing.
     assert.match(narrator, /<p class="bv3-said"[^>]*><span class="bv3-said-who">[^]*?Narrator<\/span><\/span><q class="bv3-said-line">My record shows the Bureau-Tron beeping politely\. It does not show why\.<\/q><\/p>/);
     assert.doesNotMatch(narrator, /bv3-clue|bv3-key|The torn piece/, 'no card, no key detail box, no lead-in');
@@ -291,9 +258,8 @@ test('in Greek the line is the Greek card’s; a long piece is said as its key d
     assert.doesNotMatch(html, /Το κομμάτι της αναφοράς σας γράφει|Μοιραστείτε το με την ομάδα σας/);
     assert.match(html, /Δοκιμή: πάτησε έναν συμπαίκτη για να δεις τι είπε\./);
 
-    // A piece past 30 words is said as the role's key detail. Since the
-    // texts were cut (9 Dec 2026) no built-in piece runs so long, so the
-    // case lengthens Week 2's Narrator piece and key detail in the realm.
+    // A piece past 30 words is said as the role's key detail. No built-in piece
+    // runs so long, so the case lengthens Week 2's Narrator piece and key detail in the realm.
     const long = appRealm({ role: 'navigator', scenarioId: 'hvac-refrigeration-02' });
     const loc = long.app.currentScenario.locations[0];
     const info = loc.content.roleExclusiveInfo.narrator;
@@ -368,7 +334,7 @@ test('the writing page says, above the form, one line from each teammate who tol
     assert.equal(shared.doc.getElementById('writing-demo-shared'), null);
 });
 
-test('in Greek mode the lines stay in English, as the report is written (Thanos, 3 Dec 2026)', () => {
+test('in Greek mode the lines stay in English, as the report is written', () => {
     const s2 = writingRealm({ role: 'critic', loc: 1, lang: 'el' });
     s2.share('navigator', 'narrator');
     s2.app._renderDemoTeamShared();
@@ -547,9 +513,8 @@ test('about five seconds after the visitor’s suggestion, and once the simulate
     d.suggest(ID, { navigator: 'c' });   // the visitor changes their mind
     assert.equal(d.timers.filter((t) => t.ms === 5000).length, 1, 'still one');
     d.run(5000);
-    // The simulated Narrator and Critic have not suggested yet (owner's test
-    // of 7 Dec 2026: the visitor sees the team's badges before the answer
-    // goes in): the answer waits for them, checked each second.
+    // The simulated Narrator and Critic have not suggested yet (the visitor sees the
+    // team's badges before the answer goes in): the answer waits for them, checked each second.
     assert.equal(d.store.teamDecisions[ID].optionId, undefined, 'not before the team has suggested');
     assert.deepEqual(d.timers.map((t) => t.ms), [1000], 'looked at again a second later');
     d.suggest(ID, { navigator: 'c', narrator: 'a', critic: 'b' });
@@ -614,8 +579,8 @@ test('the simulated Recorder never answers for a visitor who is the Recorder, ov
 
     const took = openDemo({ role: 'critic' });
     took.suggest('T001__s__dp1', { critic: 'a' });
-    // An answer is in meanwhile (until 7 Dec 2026 the visitor could send it
-    // through "No Recorder in your team?"; the guard stays).
+    // An answer is in meanwhile (the guard stays even though the visitor cannot
+    // send it through "No Recorder in your team?").
     took.store.teamDecisions['T001__s__dp1'].optionId = 'b';
     took.store.teamDecisions['T001__s__dp1'].submittedByRole = 'critic';
     took.run(5000);

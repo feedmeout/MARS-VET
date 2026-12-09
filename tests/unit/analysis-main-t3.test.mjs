@@ -1,14 +1,11 @@
 /**
- * The delayed post-test (T3) never reached an analyst.
+ * The delayed post-test (T3) reaches an analyst.
  *
- * getDelayedSurveys() existed and exportDelayedSurveys() wrote a file, but that
- * file is produced only by exportAllTables(), which NO UI calls — the teacher
- * dashboard's Analysis buttons download analysis_main, analysis_longitudinal
- * and analysis_seams. analysis_main loaded T1 and T2 and stopped.
- *
- * So the retention measure — the whole reason the study has three waves
- * rather than two — was collected from students, stored in Firestore, and then
- * present in no file anyone would open.
+ * getDelayedSurveys() and exportDelayedSurveys() are reached only through
+ * exportAllTables(), which NO UI calls; the teacher dashboard's Analysis
+ * buttons download analysis_main, analysis_longitudinal and analysis_seams. So
+ * analysis_main must carry the T3 retention measure itself (the reason the
+ * study has three waves instead of two), in four columns.
  *
  * The four columns are APPENDED, never inserted: formatExport derives the CSV
  * header from Object.keys(records[0]), so putting them beside their T1/T2

@@ -1,39 +1,25 @@
 /**
- * The staff-room browser leaked one teacher's classes to the next, on
- * the one path the guard that exists for exactly that did not cover.
+ * The hub's fail-open path does not show one teacher's classes to the next.
  *
- * The fix built a sweep that drops the previous teacher's cached classes,
- * selected class and class→arm pins when `marsvet-classes-owner-uid` names a
- * different uid than the teacher signing in. Its own comment says why it
- * exists: "the guard exists for the teacher who never pressed logout."
+ * A sweep drops the previous teacher's cached classes, selected class and
+ * class->arm pins when `marsvet-classes-owner-uid` names a different uid than the
+ * teacher signing in ("the guard exists for the teacher who never pressed logout").
+ * It must also run on the degraded reveal, taken when the `teachers/{uid}` read
+ * fails and the hub deliberately fails open instead of ejecting a signed-in
+ * teacher over a network error. Otherwise a teacher signing in on a shared machine
+ * while Firestore is briefly unreachable would be shown teacher A's classes and
+ * rosters (their students' real names), opened on A's selected class, with A's
+ * pins ready to restamp B's same-named classes on the next Teams paint, and A's
+ * stale `marsvet-admin` verdict still advertising the admin-only Clear Data
+ * button. The guard needs no Firestore, only `user.uid` and localStorage, both
+ * known at the early return.
  *
- * But it sits AFTER the `if (readFailed)` early return — the degraded
- * reveal, taken when the `teachers/{uid}` read fails and the hub deliberately
- * fails open rather than ejecting a signed-in teacher over a network error.
- * On that path the sweep never ran. A teacher signing in on a shared machine
- * while Firestore was briefly unreachable was shown teacher A's classes and
- * rosters — their students' real names — opened on A's selected class, with
- * A's pins ready to restamp B's same-named classes on the next Teams paint,
- * and A's stale `marsvet-admin` verdict still advertising the admin-only
- * Clear Data button.
- *
- * The guard needs no Firestore — only `user.uid` and localStorage, both known
- * at the early return — so the degraded reveal is now exactly as clean as the
- * normal one.
- *
- * WHY A SECOND BLOCK RATHER THAN MOVING THE FIRST. Hoisting the existing
- * sweep above the early return was tried and abandoned: two harnesses
- * (hub-class-cache-ownership and shared-browser-class) slice hub.html
- * from the literal `const CLASSES_OWNER_KEY = 'marsvet-classes-owner-uid';`
- * forward and EXECUTE the result, so moving it — or even re-declaring that
- * const earlier — silently retargets them across the early return and breaks
- * roughly a dozen tests. Case 4 below pins that constraint so the next author
- * does not rediscover it the hard way.
- *
- * Fails against the unmodified tree: 4 of 5
- * (cases 1, 2, 3 and 5 — before the fix there is no sweep in the fail-open branch at
- *  all, so the try/catch ordering in case 5 has nothing to find either. Case 4
- *  is the constraint guard: it holds before and after, which is the point.)
+ * It is a SECOND block, not a hoist of the first: two harnesses
+ * (hub-class-cache-ownership and shared-browser-class) slice hub.html from the
+ * literal `const CLASSES_OWNER_KEY = 'marsvet-classes-owner-uid';` forward and
+ * EXECUTE the result, so moving it, or even re-declaring that const earlier,
+ * silently retargets them across the early return and breaks roughly a dozen
+ * tests. Case 4 pins that constraint.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -99,8 +85,8 @@ test('case 4: the constraint that shaped the fix — no earlier const, no return
 test('case 5: failing open still cannot be broken by storage', () => {
     // The whole sweep is inside one try/catch. A browser with storage disabled
     // (or a test harness with no localStorage binding) must still reveal the
-    // page: an earlier fix's contract is that a teacher is never locked out by a failure
-    // they cannot fix.
+    // page: the contract is that a teacher is never locked out by a failure they
+    // cannot fix.
     const b = failOpenBranch();
     const guard = b.indexOf("localStorage.getItem('marsvet-classes-owner-uid')");
     const cat = b.indexOf('catch (_)', guard);

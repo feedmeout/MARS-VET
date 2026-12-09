@@ -1,31 +1,26 @@
 /**
- * The hub says it enables no IndexedDB persistence; it loads a script
- * that asks for it.
+ * The hub's comments say that it asks for IndexedDB persistence.
  *
- * The fix added <script src="analytics/firebase-service.js"> to hub.html so the
- * teacher leaderboard could read real standings. That script's constructor
- * runs init() whenever Firebase is configured, and init() awaits
- * db.enablePersistence({ synchronizeTabs: true }) on the shared Firestore
- * instance — so every production hub load DOES request persistence. Whether
- * it takes is a race: the SDK rejects it (failed-precondition) once any read
- * has started Firestore, and the sign-in gate's teachers read runs in an
- * asynchronous auth callback that may land either side of the script tag.
+ * hub.html loads <script src="analytics/firebase-service.js"> so the teacher
+ * leaderboard can read real standings. That script's constructor runs init()
+ * whenever Firebase is configured, and init() awaits db.enablePersistence({
+ * synchronizeTabs: true }) on the shared Firestore instance, so every production
+ * hub load DOES request persistence. Whether it takes is a race: the SDK rejects it
+ * (failed-precondition) once any read has started Firestore, and the sign-in gate's
+ * teachers read runs in an asynchronous auth callback that may land either side of
+ * the script tag.
  *
- * Three hub comments and one test header built reasoning on the opposite
- * claim ("no page in the hub enables IndexedDB persistence"). The change
- * corrects the two in the grading/leaderboard region of the file — the
- * timeout rationale on the team-grade commit, and the script-tag note,
- * which now records the side effect — and pins the premise so the claim
- * cannot quietly return. The gate comment near the top of the file, the
- * subject-save timeout note, the hub.subj.err.saveTimeout copy and the
- * teacher-gate-consistency test header carried the same claim; the fix corrected
- * those (hub-persistence-comments-consistent.test.mjs pins them).
+ * So the comments in the grading/leaderboard region of the file (the timeout
+ * rationale on the team-grade commit, and the script-tag note, which records the
+ * side effect) must not reason from the opposite claim ("no page in the hub
+ * enables IndexedDB persistence"). The premise is pinned so the claim cannot
+ * quietly return. hub-persistence-comments-consistent.test.mjs pins the gate
+ * comment, the subject-save timeout note, the hub.subj.err.saveTimeout copy and
+ * the teacher-gate-consistency test header.
  *
- * DELIBERATELY NOT DONE: no behaviour change. Neither forcing persistence
- * off for the hub nor guaranteeing it on is decided here; the corrected
- * comments say that the bounded writes report instead of assuming either.
- *
- * Fails against the unmodified tree: 2 of 3.
+ * No behaviour is decided here: neither forcing persistence off for the hub nor
+ * guaranteeing it on. The comments say that the bounded writes report instead of
+ * assuming either.
  *
  * Run via:  cd tests && npm run test:unit
  */

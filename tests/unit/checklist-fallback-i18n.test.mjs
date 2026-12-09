@@ -1,25 +1,17 @@
 /**
- * The LOW-scaffolding checklist fallbacks were hard-coded English on a
- * student surface that is otherwise translated.
+ * The LOW-scaffolding checklist fallbacks are translated.
  *
- * extractChecklistFromTemplate returns two literal paragraphs: one when there
- * is no HIGH template at all, one when the template has no heading lines.
+ * extractChecklistFromTemplate returns two literal paragraphs: one when there is
+ * no HIGH template at all, one when the template has no heading lines.
  * hvac-refrigeration-05 and -06 (weeks 5-6, LOW by ResearchConfig) author
- * lowScaffolding only — verified by loading scenarios-data.js in node: no
- * scaffolding.high.template on any of their locations — so every Greek-UI
- * HVAC student in those weeks read "Follow the task instruction to complete
- * your response." under a Greek "What to Include:" heading. The neighbouring
- * strings on the same branch ('writing.noScaffolding', 'writing.noTemplate',
- * 'writing.hintsHeading') all resolve through window.i18nT; the two fallbacks did
- * not, and no key existed for them.
- *
- * Fixed by routing both through window.i18nT with new catalogue entries
+ * lowScaffolding only (no scaffolding.high.template on any of their locations),
+ * so every Greek-UI HVAC student in those weeks reaches the fallback under a
+ * Greek "What to Include:" heading. Both go through window.i18nT, like the
+ * neighbouring strings on the same branch ('writing.noScaffolding',
+ * 'writing.noTemplate', 'writing.hintsHeading'), with catalogue entries
  * ('writing.checklistFollowTask', 'writing.checklistIncludeAll') in
- * login-i18n.js, English fallbacks unchanged. The paragraphs are escaped like
- * the sibling 'writing.noTemplate' notice.
- *
- * Fails against the unmodified tree: 4 of 5 (case 3, the English fallback,
- * passed before as well).
+ * login-i18n.js and the English fallbacks unchanged. The paragraphs are escaped
+ * like the sibling 'writing.noTemplate' notice.
  *
  * Run via:  cd tests && npm run test:unit
  */

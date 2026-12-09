@@ -1,6 +1,5 @@
 /**
- * The camera view's 3D room (js/ar-depth.js; owner's request of
- * 27 November 2026, Week 0 first).
+ * The camera view's 3D room (js/ar-depth.js).
  *
  * Pins where it may run (CameraARConfig.depth: every depth block in a
  * camera-demo tab, only the blocks opened to students elsewhere, none with
@@ -83,8 +82,7 @@ test('where the 3D room runs: every block in a camera-demo tab, a student only t
     assert.equal(gate({ source: off, flags: CAMERA_DEMO }).depth(), 'none');
 });
 
-// Owner's go-ahead of 28 November 2026: every station, after the two Week 0
-// rooms of 27 November (the DEPTH-ALL seam).
+// Every station with a printed card has a room (the DEPTH-ALL seam).
 test('every station with a printed card has a 3D room, and every room is opened to students', () => {
     const carded = SCENES.filter((e) => typeof e.targetImg === 'string' && /_target\.svg$/.test(e.targetImg));
     assert.equal(carded.length, 30, 'the thirty stations');
@@ -509,7 +507,7 @@ test('a room left behind gives its canvas memory back at once (iOS caps a page\'
     assert.match(src, /if \(dead\) \{ release\(p\); return; \}/, 'and a room built after its station was left');
 });
 
-// Owner's request of 28 November 2026: the room made of the real card. While
+// The room is made of the real card. While
 // the camera sees the card, each layer is the camera's own picture of the
 // card cut to the art's shape; a held card gets the drawn art back.
 test('the live picture: each layer cut from the camera where the card is, a part only within its own box', () => {
@@ -538,8 +536,8 @@ test('the live picture: the camera view hands the room its frame while the card 
     assert.match(dp, /_render: function \(eye, opts2\) \{[\s\S]*?drawRoom\(cg, planned, eye \|\| \{ x: 0, y: 0 \}, 0, \{ shade: !\(opts2 && opts2\.shade === false\), still: true \}\);/);
 });
 
-// Every phone test costs a merge (the owner's phone cannot reach this
-// machine), so the first one must show plainly what the live picture does.
+// A phone test is costly (the phone cannot reach the development machine), so
+// the first one must show plainly what the live picture does.
 test('the live picture is ready for a phone test: full precision on phone GPUs, why it stops, ?room= to compare', () => {
     const dp = read('ar-app/js/ar-depth.js');
     // Phones compute mediump in half precision: off by a pixel or so.

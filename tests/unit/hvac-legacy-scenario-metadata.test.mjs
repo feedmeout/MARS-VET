@@ -1,28 +1,22 @@
 /**
- * Hvac-refrigeration-05 and -06 were the only two scenarios in the
- * catalogue with no scenario-level `estimatedDuration`, `groupSize` or
- * `targetLevel`. Every sibling from week 1 to week 6 declares 40 minutes
- * (2 stations x 4+11+5 min) and a 3-4 student group; week 0 declares 45.
- * The two legacy-shaped objects carry the very same 4/11/5 phase block but
- * none of the three keys, and scenario-normalize.js repairs only the
- * location-level legacy shape, never scenario-level metadata.
+ * Hvac-refrigeration-05 and -06 declare scenario-level `estimatedDuration`,
+ * `groupSize` and `targetLevel`, as every sibling does.
  *
- * Observed through the renderers' own fallback expressions:
+ * Every scenario from week 1 to week 6 declares 40 minutes (2 stations x 4+11+5 min)
+ * and a 3-4 student group; week 0 declares 45. scenario-normalize.js repairs only
+ * the location-level legacy shape, never scenario-level metadata, so the three keys
+ * are in the canonical file (next to their `week` / `prerequisite` keys) and the
+ * split bundles are regenerated. Without them, through the renderers' own fallback
+ * expressions:
  *   - the student scenario card (app.js) prints
- *     `${scenario.estimatedDuration || 45}` — so weeks 5 and 6 of the HVAC
- *     track advertised 45 min while weeks 1-4 advertised 40;
- *   - the hub's print kit uses `(scenario.estimatedDuration || 40)` — a
- *     DIFFERENT fallback, so the kit and the card disagreed for those two;
+ *     `${scenario.estimatedDuration || 45}`, so weeks 5 and 6 of the HVAC track
+ *     would advertise 45 min while weeks 1-4 advertise 40;
+ *   - the hub's print kit uses `(scenario.estimatedDuration || 40)`, a DIFFERENT
+ *     fallback, so the kit and the card would disagree for those two;
  *   - the kit's team-rules list prints the "3–4 ·" prefix only when
- *     `scenario.groupSize` is set, so the group-size rule vanished for them.
- *
- * Fixed by adding the three keys to both objects in the canonical file
- * (next to their `week` / `prerequisite` keys) and regenerating the split
- * bundles. The two divergent fallbacks in app.js and hub.html were
- * deliberately left alone: with the catalogue complete they are never
- * reached, and reconciling them is a separate decision.
- *
- * Fails against the unmodified tree: 3 of 4 (case 1 is the premise).
+ *     `scenario.groupSize` is set, so the group-size rule would vanish for them.
+ * The two divergent fallbacks in app.js and hub.html are left alone: with the
+ * catalogue complete they are never reached.
  *
  * Run via:  cd tests && npm run test:unit
  */

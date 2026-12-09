@@ -11,25 +11,21 @@
  *     each pairing a two-option professional judgement with a Finding
  *     Builder cloze.)
  *
- * At cdbe5ca four kinds of learner-facing text broke the first claim or had
- * nothing for the second:
+ * Four kinds of learner-facing text carry them, each as `{ en, el }`:
  *
- *   1. character role titles in the catalogue were plain English strings,
- *      shown in the scene viewer's Characters panel and greeting;
- *   2. the 63 in-scene overlay tags (`mark.text`) were plain English;
- *   3. the 116 Tourism cloze distractors had no `why`;
- *   4. no wrong judgement option, in any scene, had a `why`.
+ *   1. character role titles in the catalogue (the scene viewer's Characters
+ *      panel and greeting);
+ *   2. the 63 in-scene overlay tags (`mark.text`);
+ *   3. the 116 Tourism cloze distractors' `why`;
+ *   4. every wrong judgement option's `why`, in every scene.
  *
- * Every one is now `{ en, el }`. The checks below fail when any character
- * role, overlay tag, cloze distractor or wrong judgement option lacks a
- * non-empty `en` and `el`, or when the Greek is a copy of the English (an
- * overlay tag made only of codes, numbers and proper names is the one
- * legitimate exception). They also keep the feedback honest about its job:
- * it points to the right idea without printing the word the blank withholds.
- *
- * Fails against the unmodified tree (cdbe5ca): 7 of 12. Cases 1, 3, 5, 7
- * and 8 guard what already held: the task count, the viewer's role
- * readers, the reader inventory, tags that keep the cloze answer off the
+ * The checks below fail when any character role, overlay tag, cloze distractor
+ * or wrong judgement option lacks a non-empty `en` and `el`, or when the Greek
+ * is a copy of the English (an overlay tag made only of codes, numbers and proper
+ * names is the one legitimate exception). They also keep the feedback honest
+ * about its job: it points to the right idea without printing the word the
+ * blank withholds. Cases 1, 3, 5, 7 and 8 guard the task count, the viewer's
+ * role readers, the reader inventory, tags that keep the cloze answer off the
  * scene, and the overlay's handling of a bilingual tag.
  *
  * Run via:  cd tests && npm run test:unit

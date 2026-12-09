@@ -1,59 +1,46 @@
 /**
- * Two defects in the AR_ASYMMETRIC arm's own surfaces.
+ * Two properties of the AR_ASYMMETRIC arm's own surfaces.
  *
- * 1. THE BRIEFING APPLIED THE SYMMETRIC MARKER RULE.
+ * 1. THE BRIEFING APPLIES THE ASYMMETRIC MARKER RULE.
  *
- * The fix established the rule and extracted js/role-marker.js to hold it:
+ * js/role-marker.js holds the rule:
  *
- *     stripLeading()  ASYMMETRIC — the card header already names the role, so
+ *     stripLeading()  ASYMMETRIC: the card header already names the role, so
  *                     the opening heading is redundant; the INTERIOR ones
  *                     separate the blocks of a concatenated roleExclusiveInfo.
- *     stripAll()      SYMMETRIC — every card carries the union of all four
+ *     stripAll()      SYMMETRIC: every card carries the union of all four
  *                     roles' evidence, so a "NAVIGATOR ONLY:" on a card the
  *                     Narrator is holding contradicts the sheet.
  *
- * js/briefing-v2.js carried a fifth inline copy with `gimu` — stripAll — and
- * it is the renderer for renderAsymmetricConditionContent. So AR_ASYMMETRIC
- * students got the symmetric treatment: the interior headings that separate
- * two independent pieces of their private evidence were deleted, and because
- * formatExclusiveInfo drops blank lines the two blocks ran together as one
- * passage. The PAPER_ASYMMETRIC printed slip keeps them, so the same authored
- * text was presented differently to the two halves of one factor level.
+ * The marker rule lives in js/brief-model.js (forRole strips the leading marker
+ * by default and every marker only when asked, { marker: 'all' }), while
+ * js/briefing-v3.js picks the rule per surface: the role card takes the default,
+ * the shared team brief asks for 'all'. Cases 1, 3, 4 and 5 pin that by running
+ * the modules: the asymmetric card keeps the interior headings, and each block
+ * stays its own paragraph or list, so two pieces of private evidence do not run
+ * together (formatExclusiveInfo drops blank lines); the shared brief strips
+ * every heading; role-marker.js loads before the model; without it the clue is
+ * shown untouched and not thrown over. The PAPER_ASYMMETRIC printed slip keeps
+ * the interior headings, so the same authored text reads the same to both halves
+ * of one factor level. Case 2 sweeps the tree for inline copies of the marker
+ * rule: it names no files, because a check that names two files misses a third.
  *
- * The earlier guard missed it because it named two files. The guard below
- * sweeps the tree, which is the only version of that check worth having.
+ * 2. LIVING STORY REPORTS THE TREND FROM THE LAST TICK.
  *
- * 2. LIVING STORY REPORTED THE TREND FROM TWO TICKS AGO.
+ * calculateHealth measures `overall - this._previousHealth`. _previousHealth is
+ * advanced on the line below the store, so it holds the value from the previous
+ * tick, and a real change is reported once. A steady +4 per tick (inside the ±5
+ * 'stable' band) must read 'stable' and not accumulate to +8 across two ticks,
+ * and the first ticks must not be measured against the constructor's hardcoded
+ * 50. _recalculateOverall, the other implementation of the same computation,
+ * agrees. `trend` is one of only three fields in living_story_health, the
+ * AR_ASYMMETRIC arm's own adaptive-coaching log.
  *
- * calculateHealth measured `overall - this._previousHealth`, but
- * _previousHealth is only advanced on the line below the store, so it still
- * held the value from TWO ticks back. Every real change was reported on two
- * consecutive ticks, a steady +4 per tick (inside the ±5 'stable' band)
- * accumulated to +8 across two and came out 'improving', and the first two
- * ticks were measured against the constructor's hardcoded 50.
- *
- * _recalculateOverall — the other implementation of the same computation, a
- * dozen lines of logic away — always had it right. `trend` is one of only
- * three fields in living_story_health, the AR_ASYMMETRIC arm's own
- * adaptive-coaching log.
- *
- * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js is gone, and
- * the marker rule now lives in js/brief-model.js (forRole strips the leading
- * marker by default and every marker only when asked, { marker: 'all' }),
- * while js/briefing-v3.js picks the rule per surface: the role card takes
- * the default, the shared team brief asks for 'all'. Cases 1, 3, 4 and 5
- * pin the same property there, by running the modules: the asymmetric card
- * keeps the interior headings, and each block stays its own paragraph or
- * list, so two pieces of private evidence no longer run together; the
- * shared brief strips every heading; role-marker.js loads before the model;
- * without it the clue is shown untouched rather than thrown over. Case 2,
- * the tree sweep, is unchanged.
- *
- * Checked by mutation (3 Dec 2026, scratch copy): forRole stripping every
- * marker by default fails case 1; the team brief asking for the leading
- * rule, or the card asking for every marker, fails cases 1 and 5;
- * brief-model.js loaded before role-marker.js fails case 3; a model that
- * throws without the marker module fails case 4.
+ * Mutations that must fail: forRole stripping every marker by default fails
+ * case 1; the team brief asking for the leading rule, or the card asking for
+ * every marker, fails cases 1 and 5; brief-model.js loaded before
+ * role-marker.js fails case 3; a model that throws without the marker module
+ * fails case 4.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -127,9 +114,8 @@ test('the asymmetric briefing keeps the interior role headings', () => {
 });
 
 test('no inline copy of the marker pattern is left ANYWHERE in the app', () => {
-    // The check the earlier guard should have been. It named two files, so a fifth copy
-    // sat in briefing-v2.js untouched. Sweeping the tree is the only version
-    // of the guard that can actually hold.
+    // Sweeps the tree, because a guard that names files misses an inline
+    // copy in another one.
     const skip = new Set(['node_modules', 'icons', 'images', 'ar-scenes', 'vendor']);
     const offenders = [];
     const walk = (dir) => {
@@ -251,7 +237,7 @@ test('a real jump is reported once, not on two consecutive ticks', () => {
 });
 
 test('a genuine fall is still reported', () => {
-    // The fix must not silence the signal, only stop it doubling.
+    // It must not silence the signal, only stop it doubling.
     const series = trendSeries([100, 100, 0]);
     assert.equal(series[2].trend, 'declining');
 });

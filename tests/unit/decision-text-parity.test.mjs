@@ -1,6 +1,5 @@
 /**
- * The printed classroom kit silently dropped every decision point
- * in weeks 3-6, for both subjects.
+ * The printed classroom kit prints every decision point.
  *
  * decisionPoints are authored four ways across the catalogue:
  *
@@ -9,22 +8,17 @@
  *     { title, description }          weeks 3, 5, 6 (hvac)
  *     { title, situation }            weeks 4-6
  *
- * The AR runtime resolved all four (decision-system.js buildQuestionText).
- * hub.html's print-materials code kept its own copy that resolved two:
+ * The AR runtime resolves all four (decision-system.js buildQuestionText), and
+ * hub.html's print-materials code must too. A copy that resolved two,
  *
  *     const q = tl(dp.prompt || dp.question);
- *     if (!q) return '';              // <- prints nothing, says nothing
+ *     if (!q) return '';              // prints nothing, says nothing
  *
- * Counted over the shipped catalogue below: 35 decision points, 23 of them
- * with neither `prompt` nor `question` — every one in hvac 03/04/05/06 and
- * tourism 03/04/05/06.
- *
- * Medium (AR vs PAPER) is one of the study's two independent variables. For
- * two thirds of the course the AR arm was making three scored decisions per
- * scenario that the paper arm was never handed, so a medium effect measured
- * over weeks 3-6 would have been partly an artifact of the print code. That
- * is why the resolver is now one shared file rather than two copies: the same
- * reasoning, and the same remedy, as js/answer-match.js.
+ * would silently drop the 23 of 35 decision points with neither `prompt` nor
+ * `question` (every one in hvac 03/04/05/06 and tourism 03/04/05/06). Medium (AR vs
+ * PAPER) is one of the study's two independent variables, so for two thirds of the
+ * course the AR arm would make three scored decisions per scenario that the paper
+ * arm was never handed.
  *
  * Run via:  cd tests && npm run test:unit
  */

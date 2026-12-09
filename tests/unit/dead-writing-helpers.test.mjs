@@ -1,36 +1,24 @@
 /**
- * Three pieces of the student app presented as live that nothing can
- * reach, one of which would throw and one of which bypassed the guarded exit.
+ * Three pieces of the student app that nothing can reach are marked as legacy and
+ * cannot throw or bypass the guarded exit.
  *
  *   continueAfterFeedback()  index.html ships a static #continue-btn with the
  *                            function as its onclick inside #feedback-section, but
- *                            showWritingTask empties that section on every
- *                            entry and the submit path renders its own
- *                            Continue wired to proceedAfterWriting. Had the
- *                            static button ever survived, the function
- *                            advanced with a bare currentLocationIndex++ —
- *                            no unfinished-report sweep, no
- *                            WritingTaskTimer.stop(), no draft unsubscribe.
- *                            It now delegates to proceedAfterWriting and
- *                            null-guards the section; the markup is kept.
+ *                            showWritingTask empties that section on every entry
+ *                            and the submit path renders its own Continue wired to
+ *                            proceedAfterWriting. Were the static button to
+ *                            survive, a bare currentLocationIndex++ would skip the
+ *                            unfinished-report sweep, WritingTaskTimer.stop() and
+ *                            the draft unsubscribe, so it delegates to
+ *                            proceedAfterWriting and null-guards the section; the
+ *                            markup is kept.
  *
- *   toggleResponseMode()     No caller anywhere in ar-app, and it read
- *                            #freeform-response, an id index.html does not
- *                            have (the surface is #guided-freeform) — a
- *                            TypeError on null for anything that ever called
- *                            it. Now null-guarded and marked legacy.
- *                            getSentenceStarters / insertStarter carried the
- *                            same note until the writing supports made them
- *                            live (case 4).
- *
- *   populateARContent()      Zero callers; #ar-camera-screen is shown by no
- *                            showScreen() call and both openers navigate to
- *                            scene-viewer.html. The block is annotated as
- *                            legacy and docs/architecture/known-unknowns.md
- *                            records the traced answer instead of "not
- *                            exhaustively traced". Nothing is deleted.
- *
- * Fails against the unmodified tree: 6 of 6.
+ *   toggleResponseMode()     No caller anywhere in ar-app, and it reads
+ *                            #freeform-response, an id index.html does not have
+ *                            (the surface is #guided-freeform), so it is
+ *                            null-guarded and marked legacy. getSentenceStarters /
+ *                            insertStarter carry the same note unless the writing
+ *                            supports make them live (case 4).
  *
  * Run via:  cd tests && npm run test:unit
  */

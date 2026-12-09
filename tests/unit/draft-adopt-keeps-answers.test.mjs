@@ -1,32 +1,23 @@
 /**
- * "Yes, continue them" deleted the very answers it adopted.
+ * "Yes, continue them" keeps the answers it adopts.
  *
- * The kiosk hand-over bar added in an earlier fix offers an unclaimed draft to whoever is
- * at the tablet now: "There are unfinished answers on the device. Are they
- * yours?" Saying yes merged the draft back into the stash and re-rendered —
- * and renderForm() opens with stashAnswers(), which reads the LIVE controls
- * and deletes any stash entry whose control is empty:
+ * The kiosk hand-over bar offers an unclaimed draft to whoever is at the tablet
+ * now: "There are unfinished answers on the device. Are they yours?" Saying yes
+ * merges the draft back into the stash and re-renders. renderForm() opens with
+ * stashAnswers(), which reads the LIVE controls and deletes any stash entry whose
+ * control is empty:
  *
  *     if (picked) answerStash[code] = picked.value;
  *     else delete answerStash[code];
  *
- * The controls live at that moment are the empty ones the student has been
- * looking at since the page loaded, so the delete branch ran once per item and
- * removed exactly what adopt() had just put back. restoreAnswers() then had
- * nothing to restore, and the saveDraft() on the next line persisted the
- * emptied stash — so the answers were not merely unshown, they were gone, and
- * a second reload offered nothing.
- *
- * MEASURED in a real browser against the served page, five answered items:
- *
- *                                   before              after
- *   radios checked after "yes"      0                   5
- *   stored draft                    {"a":{}}            all five
- *
- * The same-student auto-adopt in init() never had the bug: it runs before the
- * first render, when #form-host is still the empty <div> in the markup. That
- * is also the fix — empty the host before re-rendering, the idiom
- * clearAnswers() already uses in the questionnaire for the mirror-image reason.
+ * At adopt time the live controls are the empty ones the student has been looking
+ * at since the page loaded, so unless the form host is emptied first that branch
+ * removes exactly what adopt() just put back, restoreAnswers() has nothing to
+ * restore, and the saveDraft() that follows persists the emptied stash. The
+ * adopt path therefore empties the host before re-rendering, the idiom
+ * clearAnswers() uses in the questionnaire for the mirror-image reason. The
+ * same-student auto-adopt in init() runs before the first render, when
+ * #form-host is still the empty <div> in the markup.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -220,7 +211,7 @@ test('nor the persisted draft, which is the only recoverable copy', () => {
 });
 
 test('"No, start fresh" still discards everything', () => {
-    // The other button must keep discarding — the fix must not have made the
+    // The other button must keep discarding — it must not have made the
     // stash survive a refusal.
     const { raw } = abandonedDraft(5);
     const draft = JSON.parse(raw);
@@ -246,9 +237,8 @@ test('the same-student auto-adopt is unaffected', () => {
 });
 
 test('a wave switch still keeps answers the other wave shares', () => {
-    // The stash outliving a re-render is the whole point of that finding, and the fix
-    // must not have turned renderForm() into something that stops reading the
-    // live controls. Answer on T2, switch to T3, come back.
+    // The stash outliving a re-render is the point here, and renderForm() must
+    // keep reading the live controls. Answer on T2, switch to T3, come back.
     const p = page({ wave: 'T2' });
     p.renderForm();
     const code = p.codesOnScreen()[0];
@@ -265,7 +255,7 @@ test('a wave switch still keeps answers the other wave shares', () => {
 test('the yes handler clears the host before re-rendering', () => {
     const at = Q.indexOf('yes.onclick = () => {');
     assert.notEqual(at, -1, 'the offer bar has no yes handler');
-    // Comments stripped first: the note that explains the fix names
+    // Comments stripped first: the explanatory note names
     // renderForm() several lines above the call, and a bare indexOf would
     // read the explanation as the code.
     const raw = Q.slice(at, Q.indexOf('no.onclick', at));

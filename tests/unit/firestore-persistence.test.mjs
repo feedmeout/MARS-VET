@@ -1,31 +1,25 @@
 /**
- * Firestore offline persistence was NEVER enabled on the student app.
+ * Firestore offline persistence is enabled on the student app.
  *
+ * `persistentLocalCache` and `persistentMultipleTabManager`
  *     this.db.settings({
  *         localCache: firebase.firestore.persistentLocalCache({
  *             tabManager: firebase.firestore.persistentMultipleTabManager()
  *         })
  *     });
+ * are MODULAR v9 factories. index.html loads firebase-firestore-compat.js 9.22.0,
+ * whose `firebase.firestore` namespace does not have them, so that expression
+ * throws `TypeError: ... is not a function` before settings() is reached, and a
+ * catch that only handles `err.code === 'failed-precondition'` and
+ * `'unimplemented'` misses a TypeError (it has no `.code`) and swallows it in
+ * silence. The student app uses the compat call the teacher dashboard uses.
  *
- * `persistentLocalCache` and `persistentMultipleTabManager` are MODULAR v9
- * factories. index.html loads firebase-firestore-compat.js 9.22.0, whose
- * `firebase.firestore` namespace does not have them — so the expression threw
- * `TypeError: ... is not a function` before settings() was ever reached.
- *
- * And the catch only handled `err.code === 'failed-precondition'` and
- * `'unimplemented'`. A TypeError has no `.code`, so both branches missed and
- * the error was swallowed in total silence. No cache was ever configured, and
- * nothing anywhere said so.
- *
- * The consequence is the offline data loss the app explicitly promises will
- * not happen. With no IndexedDB cache, a write made offline lives only in the
- * SDK's volatile in-memory mutation queue: a reload, a tab close, or a mobile
- * background-eviction — routine on a phone mid-class — discards it
- * permanently, while offline-manager tells the student "we're holding your
- * team's response on the device, and it will upload automatically the moment
- * the connection returns".
- *
- * The teacher dashboard has used the correct compat call all along.
+ * The stake is the offline data loss the app promises will not happen. With no
+ * IndexedDB cache, a write made offline lives only in the SDK's volatile
+ * in-memory mutation queue: a reload, a tab close, or a mobile background-eviction
+ * (routine on a phone mid-class) discards it permanently, while offline-manager
+ * tells the student "we're holding your team's response on the device, and it will
+ * upload automatically the moment the connection returns".
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -44,7 +38,7 @@ const DASH = read('ar-app/teacher-dashboard/dashboard.js');
 const INDEX = read('ar-app/index.html');
 const OM = read('ar-app/js/offline-manager.js');
 
-// Code only — the fix quotes the broken call in its own comment.
+// Code only — a comment quotes the broken call in its own comment.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /**
@@ -72,7 +66,6 @@ async function runPersistence({ enablePersistence, missing = false } = {}) {
 }
 
 test('persistence is now actually enabled, with tab sync', async () => {
-    // The finding.
     let opts = null;
     const { self } = await runPersistence({
         enablePersistence: async (o) => { opts = o; },

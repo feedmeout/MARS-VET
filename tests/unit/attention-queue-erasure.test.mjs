@@ -1,29 +1,23 @@
 /**
- * The teacher attention queue read three erasure-tagged
- * collections and filtered none of them.
+ * The teacher attention queue filters its erasure-tagged reads.
  *
  * The right-to-erasure processor runs MARK, then waits seven days, then
  * PURGE. For those seven days the docs are still in Firestore and still
- * answer queries; one fix built the shared predicate and another wired the
- * dashboard, the leaderboard and hub.html's grading/export reads so they
- * skip them. attention-queue.js was missed, and it is loaded by BOTH
- * teacher-facing pages:
+ * answer queries, so every reader must skip them with the shared predicate. The
+ * dashboard, the leaderboard and hub.html's grading/export reads do, and so does
+ * attention-queue.js, which is loaded by BOTH teacher-facing pages:
  *
  *   help-requests      -> the student's own free text, on the rail
  *   pendingSubmissions -> the Recorder's submitted text
  *   events             -> keeps driving the team-stuck signal
  *
- * So a learner who withdrew was still visible to their teacher — by
- * pseudonym, with whatever they typed when they were stuck — for a week
- * after the request was honoured everywhere else.
+ * A learner who withdrew must not stay visible to their teacher (by
+ * pseudonym, with whatever they typed when they were stuck) for a week after
+ * the request was honoured everywhere else.
  *
- * Half of the leak was self-inflicted: help-requests only became erasure-tagged
- * when the cascade gained it. The events half predates that.
- *
- * The fix is one guard at each of the module's four snapshot handlers, three
- * of which are erasure-tagged and one (client_errors) which is not — the rule
- * is "every read is filtered" precisely so it cannot rot when the cascade
- * grows again.
+ * There is one guard at each of the module's four snapshot handlers, three of
+ * which are erasure-tagged and one (client_errors) which is not. The rule is
+ * "every read is filtered", precisely so it cannot rot when the cascade grows.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -40,7 +34,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
 const CASCADE = read('scripts/process-deletion-requests.mjs');
 
-/** Code only — the doc comments name the collections the fix is about. */
+/** Code only — the doc comments name the collections matter here. */
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /**
@@ -149,7 +143,7 @@ const ERASING = { _erasurePending: true, purgeAfter: '2026-05-08T00:00:00.000Z' 
 // ─── The premise ──────────────────────────────────────────────────────────
 
 test('the three collections really are in the erasure cascade', () => {
-    // If they were not, the finding would not be a bug — verify before fixing.
+    // The guard is needed only while they are in the cascade.
     for (const name of ['help-requests', 'pendingSubmissions', 'events']) {
         assert.match(CASCADE, new RegExp(`collection: '${name}',`),
             `${name} must be in the cascade for this guard to be needed`);
@@ -237,7 +231,7 @@ test('the by-team chokepoint filters too', () => {
 
 test('an untagged doc is still shown — the filter is not a mute', () => {
     // The `!=` footgun in reverse: over-filtering would empty every teacher's
-    // rail and look like a quiet dashboard rather than a bug.
+    // rail and look like a quiet dashboard instead of a bug.
     const { caches } = runSubscribeAll({
         'help-requests': [
             doc('h1', { classCode: 'CLS1', teamId: 'team_a', studentId: 'a',

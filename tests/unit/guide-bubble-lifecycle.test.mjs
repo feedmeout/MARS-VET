@@ -1,44 +1,31 @@
 /**
- * The AR guide bubble: dismissal leaked across stations, and the
- * comments around it described a guide that stays on screen all mission.
+ * The AR guide bubble: dismissal does not leak across stations, and the comments
+ * describe the guide as it behaves.
  *
- * TWO THINGS, one element.
+ *  1. The guide's × sets S.guideRemoved. maybeActivate() resets S.t / pinned /
+ *     revealed / calloutDismissed / settled per activation and deactivate() resets
+ *     the DOM, and guideRemoved joins the per-activation reset, like calloutDismissed
+ *     beside it (each activation builds a fresh guide element, so the flag is the
+ *     only thing that could hold it hidden). Otherwise a student who hid the tutor
+ *     bubble on station 1 and pressed Next would never see station 2's scan-in guide
+ *     ("Inspect the scene." / the collaboration nudge) until a full page reload.
+ *  2. The guide is on screen from ~4.6 s to 6 s of the scan-in and at no other time
+ *     (measured with the real engine in a vm), not "for the whole mission", and it
+ *     does not "return on unpin". The loop settles at INTRO_END on a frame parked at
+ *     duration - REPORT + 0.6, which is past reportStart, so renderGuide's report
+ *     beat hides it; rings only become tappable once settled, so an unpin repaints
+ *     that same hidden frame. fit() runs at activation (t = 0, guide transparent)
+ *     and on resize, so visibleBox(S.dom.guide) is null on every fit() except a
+ *     resize inside that 1.4 s window. The avoidance passes (chips and rings clear of
+ *     the guide) stay: they are correct for that window (a resize/orientation change
+ *     mid scan-in is real) and are pinned by ar-guide-banner-avoidance.test.mjs. The
+ *     guide does not persist into the settled frame, which deliberately hands the
+ *     bottom margin to the report CTA and the collaboration nudge. The comments, the
+ *     playbook and the header say what the code does, and the timeline is pinned
+ *     below.
  *
- * 1. The guide's × set S.guideRemoved = true and nothing ever cleared it.
- *    maybeActivate() resets S.t / pinned / revealed / calloutDismissed /
- *    settled per activation and deactivate() resets the DOM — neither
- *    touched guideRemoved. A student who hid the tutor bubble on station 1
- *    and pressed Next never saw station 2's scan-in guide ("Inspect the
- *    scene." / the collaboration nudge) until a full page reload. Fixed:
- *    guideRemoved joins the per-activation reset, exactly like
- *    calloutDismissed beside it. (Each activation builds a fresh guide
- *    element, so the flag was the only thing holding it hidden.)
- *
- * 2. The avoidance passes (chips and rings clear of the guide) and the
- *    playbook said the guide "carries the teaching text for the whole
- *    mission" and "returns on unpin". Measured here, with the real engine
- *    in a vm: the guide is on screen from ~4.6 s to 6 s of the scan-in and
- *    at no other time. The loop settles at INTRO_END on a frame parked at
- *    duration − REPORT + 0.6, which is past reportStart, so renderGuide's
- *    report beat hides it; rings only become tappable once settled, so an
- *    unpin repaints that same hidden frame. fit() runs at activation (t = 0,
- *    guide transparent) and on resize — so visibleBox(S.dom.guide) is null
- *    on every fit() except a resize inside that 1.4 s window.
- *
- *    NOT changed: the passes themselves. They are correct for that window
- *    (a resize/orientation change mid scan-in is real), they are pinned by
- *    ar-guide-banner-avoidance.test.mjs, and deleting them would not be a
- *    fix. Nor was the guide made to persist into the settled frame: that
- *    frame deliberately hands the bottom margin to the report CTA and the
- *    collaboration nudge. The comments, the playbook and the header
- *    now say what the code does; the timeline is pinned below so the next
- *    reader does not have to measure it again.
- *
- * BEHAVIOURAL: the real ar-overlay.js runs in a vm over a stub DOM with a
- * fake requestAnimationFrame clock, on real scene modules and the real
- * catalogue.
- *
- * Fails against the unmodified tree: cases 1, 2 and 5 (3 of 6).
+ * BEHAVIOURAL: the real ar-overlay.js runs in a vm over a stub DOM with a fake
+ * requestAnimationFrame clock, on real scene modules and the real catalogue.
  *
  * Run via:  cd tests && npm run test:unit
  */

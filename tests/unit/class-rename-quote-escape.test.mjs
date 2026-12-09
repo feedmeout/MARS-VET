@@ -1,25 +1,21 @@
 /**
- * The class-rename input's value attribute was not quote-escaped, so a
- * class name containing a double quote was silently truncated on Save.
+ * The class-rename input's value attribute is quote-escaped, so a class name
+ * containing a double quote survives Save.
  *
  *     const safeSelected = String(selected)
- *         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+ *         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+ *         .replace(/"/g, '&quot;');
  *     ...
  *     `<input type="text" id="mc-settings-rename-input" value="${safeSelected}" …`
  *
- * A class named `Phys "A"` rendered `value="Phys "` — the browser closes the
- * attribute at the first quote — and pressing Save or Enter without editing
- * called mcSettingsRenameClass with the truncated name. Nothing validates
- * class names at creation, so the quote is accepted there. The other sinks
- * for the same name (textContent, the single-quoted onclick string in the
- * class list) were already correct; only the attribute site was wrong.
- *
- * The fix adds the `&quot;` step. The file's own mcV2Escape already takes
- * the same step, but it is defined later in the script than the renderer and the
- * three-step chain here is what the surrounding code uses, so the chain is
- * completed rather than swapped.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 3).
+ * A class named `Phys "A"` must render `value="Phys &quot;A&quot;"`: the browser
+ * closes an unescaped attribute at the first quote, and pressing Save or Enter
+ * without editing would call mcSettingsRenameClass with the truncated name.
+ * Nothing validates class names at creation, so the quote is accepted there. The
+ * other sinks for the same name (textContent, the single-quoted onclick string in
+ * the class list) are correct; only the attribute site needs the `&quot;` step.
+ * The file's own mcV2Escape takes the same step, but it is defined later in the
+ * script than the renderer and the chain here is what the surrounding code uses.
  *
  * Run via:  cd tests && npm run test:unit
  */

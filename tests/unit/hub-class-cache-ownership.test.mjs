@@ -1,23 +1,21 @@
 /**
- * On a shared staff-room computer, Teacher B opened "My Classes" and saw
- * Teacher A's classes and rosters — another teacher's student PII — while B's
- * own classes were never loaded at all.
+ * On a shared staff-room computer, Teacher B does not see Teacher A's classes and
+ * rosters (another teacher's student PII), and B's own classes are loaded.
  *
- * handleLogout removed only `marsvet-admin`, so A's cached classes survived
- * their logout. The hub's hydration then computed:
- *
+ * handleLogout removes A's cached classes with `marsvet-admin`. The hub's hydration
+ * computes:
  *     const localEmpty = localClasses.length === 0;
  *     ...
  *     if (localEmpty && Array.isArray(remote) && remote.length > 0) { hydrate }
+ * with the rule "Local non-empty state wins; we never overwrite it". That is right
+ * for one teacher on their own laptop and wrong for a shared machine: if A's cache
+ * survived, B's localEmpty would be false, teacherClasses/{B} would never be read,
+ * and if B edited and saved they would write a class list seeded from A's data into
+ * their own doc.
  *
- * with the stated rule "Local non-empty state wins; we never overwrite it".
- * Right for one teacher on their own laptop; wrong for a shared machine. B's
- * localEmpty was false, so teacherClasses/{B} was never read — and if B edited
- * and saved, they wrote a class list seeded from A's data into their own doc.
- *
- * Logout clearing the cache is the obvious half. The half that actually
- * protects is the owner marker, because logout is not the only way a teacher
- * leaves a browser: a closed tab, a session expiry, a re-imaged machine.
+ * Logout clearing the cache is the obvious half. The half that protects is the
+ * owner marker, because logout is not the only way a teacher leaves a browser: a
+ * closed tab, a session expiry, a re-imaged machine.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -32,7 +30,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const HUB = readFileSync(resolve(repo, 'ar-app/hub.html'), 'utf8');
 
-// Code only — the fix quotes the old rule in its comment.
+// Code only — a comment quotes the old rule in its comment.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /**
@@ -59,7 +57,7 @@ function guard(seed, uid) {
     return {
         classes: out.localClasses,
         // Parsed defensively: the guard leaves a corrupt cache in place (it
-        // treats it as empty rather than rewriting it), so re-parsing blindly
+        // treats it as empty instead of rewriting it), so re-parsing blindly
         // here would fail the harness, not the code.
         cached: (() => {
             if (!store.has('marsvet-classes')) return null;
@@ -72,7 +70,7 @@ function guard(seed, uid) {
 const cls = (name, ownerUid) => (ownerUid ? { name, ownerUid } : { name });
 
 test('another teacher\'s cached classes are dropped', () => {
-    // The finding. B signs in on the machine A used.
+    // B signs in on the machine A used.
     const r = guard({
         'marsvet-classes': JSON.stringify([cls('Class 5A', 'teacher-A')]),
         'marsvet-classes-owner-uid': 'teacher-A',
@@ -140,13 +138,13 @@ test('a corrupt cache is treated as empty, not fatal', () => {
 
 test('unavailable storage cannot break sign-in', () => {
     // The guard sits inside the hydration block's own try/catch, so a hard
-    // storage failure degrades to "no hydration" rather than taking the page
+    // storage failure degrades to "no hydration" instead of taking the page
     // down — the pre-existing contract, which the change must not weaken.
     const body = code(HUB);
     const at = body.indexOf("const CLASSES_OWNER_KEY = 'marsvet-classes-owner-uid';");
     assert.notEqual(at, -1);
-    // Search back for the enclosing `try {`. A fixed 200-char window found
-    // only whitespace: the fix's own explanatory comment sits between the try
+    // Search back for the enclosing `try {`. A fixed 200-char window would find
+    // only whitespace: an explanatory comment sits between the try
     // and the guard, and stripping comments leaves that gap behind.
     const openTry = body.lastIndexOf('try {', at);
     assert.notEqual(openTry, -1, 'the guard must run inside a try');

@@ -1,23 +1,19 @@
 /**
- * Revoking a teacher left `isAdmin: true`.
+ * Revoking a teacher clears `isAdmin` as well as `activated`.
  *
- * revokeTeacher() wrote { activated:false, activationRequested:false,
- * revokedAt } and never touched isAdmin. But every server-side privilege is
- * keyed off that flag, not off `activated`:
+ * Every server-side privilege is keyed off the isAdmin flag, not off
+ * `activated`:
  *
  *   isTeacher()        activated == true || isAdmin == true
  *   isExistingAdmin()  isAdmin == true
  *
- * So the revoked account kept the teacher PIN hash (secureSettings), admin
- * deletes on sessions/events, and teacher approval. Worse, firestore.rules
- * ends the teachers block with `allow update: if isExistingAdmin();` — so it
- * could write `activated: true` straight back to its own doc and un-revoke
- * itself. All revocation actually did was remove it from the roster, which
- * queries activated == true.
- *
- * The rules are correct as written: an admin legitimately may edit any teacher
- * doc. The bug is that revocation never stopped the account being an admin, so
- * the fix is at the write site.
+ * A revoked account that kept isAdmin: true would keep the teacher PIN hash
+ * (secureSettings), admin deletes on sessions/events and teacher approval.
+ * firestore.rules ends the teachers block with
+ * `allow update: if isExistingAdmin();`, so such an account could also write
+ * `activated: true` straight back to its own doc and un-revoke itself. The
+ * rules are correct as written (an admin legitimately may edit any teacher
+ * doc), so revokeTeacher() stops the account being an admin at the write site.
  *
  * Run via:  cd tests && npm run test:unit
  */

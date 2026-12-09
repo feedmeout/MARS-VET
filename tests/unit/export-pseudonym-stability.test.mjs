@@ -1,30 +1,23 @@
 /**
- * The analytics dashboard never loaded pseudonymised-ids.js, so every
- * exported id fell through to data-export.js's hash fallback:
+ * Exported ids are stable across page loads, and never raw student emails.
  *
+ * The analytics dashboard loads pseudonymised-ids.js; without it every exported id
+ * would fall through to data-export.js's hash fallback:
  *     generateSalt() {
  *         return Math.random().toString(36).substring(2) + Date.now().toString(36);
  *     }
+ * a fresh random salt on EVERY page load, so the same student would export under
+ * a different id every time and nothing could be joined across two exports, let
+ * alone across the six weeks the repeated-measures design is built on
+ * (`week_number` and the longitudinal analysis have nothing to link).
  *
- * A fresh random salt on EVERY page load. The same student exported under a
- * different id every time, so nothing could be joined across two exports — let
- * alone across the six weeks the repeated-measures design is built on. That is
- * what "unstable pseudonyms" costs: `week_number` and the longitudinal analysis
- * have nothing to link.
- *
- * BUT loading the module alone would have been a fix worse than the bug, and
- * that is the part worth reading carefully.
- *
- * PseudonymisedIds.translate() ends in `return internalId` for anything it has
- * no mapping for, and the mappings live in the STUDENT's
- * localStorage — a teacher's browser has none. Every caller here passes
- * `participantId || userEmail`, so the fallback path would have exported RAW
- * STUDENT EMAILS where it previously exported a hash. An analysis problem
- * traded for a privacy breach.
- *
- * So the fix is both halves: load the module, and treat a pass-through as "not
- * pseudonymised" unless it is already spec-format. participantId is S### and
- * passes through untouched, which is the case the row is actually about.
+ * Loading the module alone is not enough. PseudonymisedIds.translate() ends in
+ * `return internalId` for anything it has no mapping for, and the mappings live in
+ * the STUDENT's localStorage, so a teacher's browser has none. Every caller here
+ * passes `participantId || userEmail`, so the fallback path would export RAW
+ * STUDENT EMAILS. A pass-through is therefore treated as "not pseudonymised" unless
+ * it is already spec-format; participantId is S### and passes through untouched,
+ * which is the case the row is about.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -75,7 +68,7 @@ function realm({ withPseudo = true, mappings = null, store = new Map() } = {}) {
 }
 
 test('the same participant hashes identically across page loads', () => {
-    // The finding. A per-load salt meant every export produced new ids.
+    // A per-load salt meant every export produced new ids.
     const store = new Map();
     const a = realm({ withPseudo: false, store });
     const b = realm({ withPseudo: false, store });   // "reload"
@@ -98,7 +91,7 @@ test('a spec-format participantId passes through untouched', () => {
 });
 
 test('an UNMAPPED email is never exported raw', () => {
-    // The regression that loading the module alone would have caused.
+    // Loading the module alone must not export raw ids.
     // translate() returns its input unchanged when it has no mapping, and a
     // teacher's browser has none of the students' mappings.
     const { de } = realm();
@@ -163,10 +156,10 @@ test('the dashboard page now loads the module', () => {
 });
 
 test('it loads BEFORE the modules that consult it', () => {
-    // Anchored on the SCRIPT TAG, not the bare filename: the explanatory
-    // comment added above the tags names data-export.js, and matching that
-    // put the "dependency" earlier in the file than the module — a correct
-    // load order failing on prose.
+    // Anchored on the SCRIPT TAG, not the bare filename: a comment
+    // above the tags may name data-export.js, and matching that would put the
+    // "dependency" earlier in the file than the module: a correct load order
+    // failing on prose.
     const tag = (src) => PAGE.indexOf(`<script src="${src}"></script>`);
     const pseudo = tag('../js/pseudonymised-ids.js');
     assert.notEqual(pseudo, -1);
@@ -178,9 +171,7 @@ test('it loads BEFORE the modules that consult it', () => {
 });
 
 test('private mode still exports rather than throwing', () => {
-    // The guarantee the test was written for. It used to assert the value
-    // came back as a hash when storage was denied; the hash is gone, so what
-    // survives is the part that mattered — no throw, and nothing raw.
+    // The guarantee: when storage is denied there is no throw, and nothing raw.
     const de = (() => {
         const ctx = {
             console: { log() {}, warn() {}, error() {} },
@@ -209,12 +200,12 @@ test('the hash fallback and its salt are gone, not merely unused', () => {
     // against a class roster of thirty, is recoverable by anyone holding the
     // export and the roster — obfuscation, not pseudonymisation.
     //
-    // Asserted as ABSENT rather than unreachable: leaving a reversible
+    // Asserted as ABSENT instead of unreachable: leaving a reversible
     // identifier generator available invites the next author to reach for it
     // the next time a column comes back null.
     // CODE ONLY. The comments left where the removed helpers lived name them on purpose —
     // a reader who wonders where the fallback went should find the answer
-    // rather than the silence — and matching prose would fail on the
+    // instead of the silence — and matching prose would fail on the
     // explanation of the fix.
     const deCode = DE.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
     for (const name of ['hashValue', 'generateSalt', 'hashSalt']) {

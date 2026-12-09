@@ -1,28 +1,21 @@
 /**
- * Help-requests update/delete are teacher-only, as the block always
- * claimed.
+ * Help-requests update/delete are teacher-only.
  *
- * The /help-requests block in firestore.rules described its write side as
- * "auth-only delete/update for teachers", but the grant was
- * `allow update, delete: if request.auth != null` — and every student in
- * the study holds an anonymous session, so that predicate is true for the
- * whole cohort. Any student who learned a help-request doc id (a shared
- * tablet, a console log, the dashboard's snapshot) could delete another
- * team's request or flip `resolved` / rewrite `note` so the teacher never saw
- * it. The audit's emulator probe showed exactly that: an anonymous-provider
- * context with a different uid succeeded at both deleteDoc and updateDoc on
- * a seeded request, and no rules test asserted otherwise.
+ * The /help-requests block in firestore.rules describes its write side as
+ * "auth-only delete/update for teachers", and the grant is `allow update, delete:
+ * if isTeacher()`. A grant of `request.auth != null` would be true for the whole
+ * cohort, since every student in the study holds an anonymous session: any student
+ * who learned a help-request doc id (a shared tablet, a console log, the
+ * dashboard's snapshot) could delete another team's request or flip `resolved` /
+ * rewrite `note` so the teacher never saw it. The only client that updates or
+ * deletes a help request is the attention queue's mark-handled action
+ * (teacher-dashboard/attention-queue.js), which runs as a signed-in teacher, the
+ * same isTeacher() the read rule demands before the card can be seen at all. The
+ * emulator suites carry the negative case (an anonymous-provider context with a
+ * different uid fails at both deleteDoc and updateDoc on a seeded request).
  *
- * The only client that ever updates or deletes a help request is the
- * attention queue's mark-handled action (teacher-dashboard/attention-queue.js),
- * which runs as a signed-in teacher — the same isTeacher() the read rule
- * already demands before the card can be seen at all. So the grant is now
- * isTeacher(), and the emulator suites carry the negative case.
- *
- * NOT changed: create stays open to the anonymous student client — that is
- * the "Need help?" write itself, key-locked and size-capped earlier.
- *
- * Fails against the unmodified tree: cases 1, 2, 3 and 4 (4 of 5).
+ * Create stays open to the anonymous student client: that is the "Need help?"
+ * write itself, key-locked and size-capped.
  *
  * Run via:  cd tests && npm run test:unit
  */

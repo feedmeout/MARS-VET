@@ -1,9 +1,9 @@
 /**
  * scripts/project-guard.mjs: which Firebase project an admin script acts on.
  *
- * The destructive scripts fell back to `ar-vet`, the live project, when none
- * was named, a `--project` could disagree with the key in use, and a bare
- * `--confirm` (from shell history, say) deleted for real. Pinned here:
+ * The destructive scripts must not fall back to the live project `ar-vet`,
+ * a `--project` must not disagree with the key in use, and a bare `--confirm`
+ * (from shell history, say) must not delete for real. Pinned here:
  *   - the project is named every time (--project or FIREBASE_PROJECT_ID);
  *   - the key's project_id must be that project;
  *   - a live run repeats the project as --confirm=<id>;
@@ -43,11 +43,10 @@ test('the key must belong to the named project', () => {
 });
 
 test('with no key file a script signs in through gcloud; a key must still match', () => {
-    // 2026-11-19: CI went keyless and the service account's keys were to be
-    // retired, so the scripts run without one: gcloud's application-default
-    // credentials (best as the deploy account by impersonation) name no
-    // project, so --project is the target, and --confirm=<id> still guards a
-    // live run. Every one of these used to refuse without a key file.
+    // CI is keyless, so the scripts run without a key file: gcloud's
+    // application-default credentials (best as the deploy account by
+    // impersonation) name no project, so --project is the target, and
+    // --confirm=<id> still guards a live run.
     assert.deepEqual(G.adminCredential(null, 'ar-vet'), { kind: 'adc' });
     assert.deepEqual(G.adminCredential('', 'ar-vet'), { kind: 'adc' });
     const file = (json) => () => JSON.stringify(json);
