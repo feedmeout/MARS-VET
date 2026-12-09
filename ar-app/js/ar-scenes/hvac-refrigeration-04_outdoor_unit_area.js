@@ -159,7 +159,7 @@
                 observed: { en: 'kinked pipe run', el: 'τσακισμένη σωλήνωση' },
                 expected: { en: 'smooth bend radius', el: 'ομαλή ακτίνα καμπής' },
                 judge: {
-                    q: { en: 'Line 3 pipe bend?', el: 'Κάμπη σωλήνα γραμμής 3;' },
+                    q: { en: 'Line 3 pipe bend?', el: 'Καμπή σωλήνα γραμμής 3;' },
                     opts: [
                         { label: { en: 'Too tight', el: 'Πολύ κλειστή' }, ok: true },
                         { label: { en: 'Acceptable', el: 'Αποδεκτή' }, ok: false, why: { en: '“Acceptable” would mean a wide, smooth bend — but the line 3 pipe is kinked.', el: 'το «Αποδεκτή» θα σήμαινε ομαλή, ανοιχτή καμπύλη — όμως ο σωλήνας της γραμμής 3 έχει τσακίσει.' } }

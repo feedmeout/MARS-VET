@@ -1652,12 +1652,12 @@ const SCENARIOS_DATA = {
               "el": "Περιορισμοί προϋπολογισμού από την ιδιοκτήτρια. Πίεση να κρατήσει τον θάλαμο σε λειτουργία κατά το μεσημεριανό σερβίρισμα."
             },
             "keyInfo": {
-              "en": "Provides context about recent temperature issues, when problems started, and operational constraints (lunch service 12-3 PM cannot be interrupted).",
-              "el": "Παρέχει πληροφορίες για πρόσφατα προβλήματα θερμοκρασίας, πότε ξεκίνησαν και λειτουργικούς περιορισμούς (το μεσημεριανό σερβίρισμα, 12-3 μ.μ., δεν μπορεί να διακοπεί)."
+              "en": "Provides context about recent temperature issues, when problems started, and operational constraints (lunch service cannot be interrupted).",
+              "el": "Παρέχει πληροφορίες για πρόσφατα προβλήματα θερμοκρασίας, πότε ξεκίνησαν και λειτουργικούς περιορισμούς (το μεσημεριανό σερβίρισμα δεν μπορεί να διακοπεί)."
             },
             "line": {
-              "en": "The temperature has been rising lately. Lunch service, 12 to 3, cannot stop.",
-              "el": "Η θερμοκρασία ανεβαίνει τελευταία. Το μεσημεριανό σερβίρισμα, 12 με 3, δεν μπορεί να σταματήσει."
+              "en": "The temperature has been rising lately. Lunch service cannot stop.",
+              "el": "Η θερμοκρασία ανεβαίνει τελευταία. Το μεσημεριανό σερβίρισμα δεν μπορεί να σταματήσει."
             },
             "avatar": "manager_male"
           },
@@ -2389,8 +2389,8 @@ const SCENARIOS_DATA = {
                     "el": "Ιστορικό Συντήρησης"
                   },
                   "content": {
-                    "en": "Unit age: 3 years\nLast service: 8 months ago\nRecommended interval: 3-4 months",
-                    "el": "Ηλικία μονάδας: 3 έτη\nΤελευταία συντήρηση: 8 μήνες πριν\nΣυνιστώμενο διάστημα: 3-4 μήνες"
+                    "en": "Unit age: 3 years\nLast service: 8 months ago\nRecommended interval: 3 months",
+                    "el": "Ηλικία μονάδας: 3 έτη\nΤελευταία συντήρηση: 8 μήνες πριν\nΣυνιστώμενο διάστημα: 3 μήνες"
                   },
                   "position": {
                     "x": 0.5,
@@ -2509,8 +2509,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "info",
                   "roleVisibility": ["critic"],
                   "expectedDiagnosis": {
-                    "en": "Recommended service interval is 3-4 months; the unit is more than twice overdue.",
-                    "el": "Το συνιστώμενο διάστημα συντήρησης είναι 3-4 μήνες· η μονάδα έχει μείνει χωρίς συντήρηση για πάνω από το διπλάσιο αυτού του διαστήματος."
+                    "en": "Recommended service interval is 3 months; the unit is more than twice overdue.",
+                    "el": "Το συνιστώμενο διάστημα συντήρησης είναι 3 μήνες· η μονάδα έχει μείνει χωρίς συντήρηση για πάνω από το διπλάσιο αυτού του διαστήματος."
                   },
                   "reportFieldKey": "maintenance_history",
                   "required": false,
@@ -3308,7 +3308,7 @@ const SCENARIOS_DATA = {
                   "id": "freezer_temp_critical",
                   "label": {
                     "en": "Current freezer temperature +8°C",
-                    "el": "Τρέχουσα θερμοκρασία ψύκτη +8°C"
+                    "el": "Τρέχουσα θερμοκρασία θαλάμου +8°C"
                   },
                   "observationPrompt": {
                     "en": "Find the digital thermometer and mark it. Record the reading and how far it has drifted from setpoint.",
@@ -3321,7 +3321,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
                     "en": "Freezer is at +8°C; target is -18°C — a 26°C deviation confirming complete loss of refrigeration for several hours.",
-                    "el": "Ο ψύκτης είναι στους +8°C· ο στόχος είναι -18°C — απόκλιση 26°C που επιβεβαιώνει πλήρη απώλεια ψύξης για αρκετές ώρες."
+                    "el": "Ο θάλαμος είναι στους +8°C· ο στόχος είναι -18°C — απόκλιση 26°C που επιβεβαιώνει πλήρη απώλεια ψύξης για αρκετές ώρες."
                   },
                   "reportFieldKey": "current_temperature",
                   "required": true,
@@ -3377,7 +3377,7 @@ const SCENARIOS_DATA = {
                   "id": "floor_water_evidence",
                   "label": {
                     "en": "Standing water on the freezer floor",
-                    "el": "Νερό συσσωρευμένο στο πάτωμα του ψύκτη"
+                    "el": "Νερό συσσωρευμένο στο πάτωμα του θαλάμου"
                   },
                   "observationPrompt": {
                     "en": "Mark the puddle near the door. Estimate roughly how much water has accumulated.",
@@ -3657,11 +3657,11 @@ const SCENARIOS_DATA = {
                     null,
                     null,
                     null,
-                    {"num":{"value":8,"tol":1},"unit":"°C","hint":{"en":"Check the current-conditions panel — what temperature is the freezer at now?","el":"Ελέγξτε τον πίνακα τρεχουσών συνθηκών — σε ποια θερμοκρασία βρίσκεται τώρα ο ψύκτης;"}},
-                    {"accept":{"en":["wet","water","flooded","standing water","covered in water","meltwater","pooled"],"el":["νερ","βρεγμεν","πλημμυρισ","λιωμεν"]},"hint":{"en":"What did you observe on the freezer floor?","el":"Τι παρατηρήσατε στο πάτωμα του ψύκτη;"}},
+                    {"num":{"value":8,"tol":1},"unit":"°C","hint":{"en":"Check the current-conditions panel — what temperature is the freezer at now?","el":"Ελέγξτε τον πίνακα τρεχουσών συνθηκών — σε ποια θερμοκρασία βρίσκεται τώρα ο θάλαμος;"}},
+                    {"accept":{"en":["wet","water","flooded","standing water","covered in water","meltwater","pooled"],"el":["νερ","βρεγμεν","πλημμυρισ","λιωμεν"]},"hint":{"en":"What did you observe on the freezer floor?","el":"Τι παρατηρήσατε στο πάτωμα του θαλάμου;"}},
                     {"accept":{"en":["thawed","spoiled","ruined","defrosted","melted","damaged","bulging","15,000","15.000","15000","soften"],"el":["ξεπαγωμ","χαλασμ","λιωμ","κατεστραμμ","φουσκωμ","15.000","15,000","15000","μαλακ"]},"hint":{"en":"Describe the state of the stored food — the damage panel summarises it.","el":"Περιγράψτε την κατάσταση των αποθηκευμένων τροφίμων — ο πίνακας ζημιών τη συνοψίζει."}},
                     {"accept":{"en":["dry","no frost","frost-free","without frost","not frosted","no ice","bare"],"el":["στεγν","ξηρ","χωρις παγο","γυμν"]},"hint":{"en":"Look at the evaporator coils — is there any frost on them?","el":"Κοιτάξτε τα πηνία εξατμιστή — υπάρχει πάγος πάνω τους;"}},
-                    {"accept":{"en":["rattling","grinding","strange noise","noise","loud"],"el":["θορυβ","τριξιμ","κροταλισμ","δυνατ"]},"hint":{"en":"What did the guard hear near the freezer at about 11 PM? Ask the teammate who has the witness statement.","el":"Τι άκουσε ο φύλακας κοντά στον ψύκτη γύρω στις 11 μ.μ.; Ρωτήστε το μέλος της ομάδας με την κατάθεση του μάρτυρα."}},
+                    {"accept":{"en":["rattling","grinding","strange noise","noise","loud"],"el":["θορυβ","τριξιμ","κροταλισμ","δυνατ"]},"hint":{"en":"What did the guard hear near the freezer around midnight? Ask the teammate who has the witness statement.","el":"Τι άκουσε ο φύλακας κοντά στον θάλαμο γύρω στα μεσάνυχτα; Ρωτήστε το μέλος της ομάδας με την κατάθεση του μάρτυρα."}},
                     {"accept":{"en":["2:47","02:47","2.47"],"el":["2:47","02:47","2.47"]},"hint":{"en":"At what exact time did the high-temperature alarm go off?","el":"Ποια ακριβώς ώρα χτύπησε ο συναγερμός υψηλής θερμοκρασίας;"}},
                     {"accept":{"en":["alarm","called the manager","called","voicemail","phone"],"el":["συναγερμ","καλεσε","τηλεφων","ειδοποιησε"]},"hint":{"en":"What did the guard do when the alarm sounded?","el":"Τι έκανε ο φύλακας όταν χτύπησε ο συναγερμός;"}},
                     {"accept":{"en":["-17","17","normal","last normal"],"el":["-17","17","κανονικ","φυσιολογικ"]},"hint":{"en":"The timeline placard shows what was logged at 9:45 PM.","el":"Η πινακίδα χρονολογίου δείχνει τι καταγράφηκε στις 9:45 μ.μ."}},
@@ -3674,7 +3674,7 @@ const SCENARIOS_DATA = {
                     null,
                     {"accept":{"en":["stopped","failed","no refrigerant","not running","quit","shut down"],"el":["σταματησ","χαλασ","επαψε","δεν λειτουργουσε","δεν κυκλοφορουσε"]},"hint":{"en":"Dry coils prove something about the refrigerant flow — what had the compressor done?","el":"Τα στεγνά πηνία αποδεικνύουν κάτι για τη ροή του ψυκτικού — τι είχε κάνει ο συμπιεστής;"}},
                     {"accept":{"en":["thaw","refreeze","refroze","refrozen","melted","partial"],"el":["ξεπαγωσ","ξαναπαγωσ","λιωσ","ελιωσ","μερικ"]},"hint":{"en":"What does bulging packaging tell you about what happened to the ice cream before it was found?","el":"Τι δείχνει η φουσκωμένη συσκευασία για το τι έπαθε το παγωτό πριν βρεθεί;"}},
-                    {"accept":{"en":["compressor","machinery room","machine room"],"el":["συμπιεστ","μηχανοστασ"]},"hint":{"en":"Where does senior technician Dimitris suggest looking for the cause?","el":"Πού προτείνει ο ανώτερος τεχνικός Δημήτρης να αναζητήσετε την αιτία;"}}
+                    {"accept":{"en":["compressor","machinery room","machine room"],"el":["συμπιεστ","μηχανοστασ"]},"hint":{"en":"Where does senior engineer Dimitris suggest looking for the cause?","el":"Πού προτείνει ο ανώτερος μηχανικός Δημήτρης να αναζητήσετε την αιτία;"}}
                   ],
                   "hints": [
                     {"en": "Use past tense: 'we observed', 'the guard reported', 'evidence showed'", "el": "Χρησιμοποιήστε αόριστο: «παρατηρήσαμε», «ο φύλακας ανέφερε», «τα στοιχεία έδειξαν»"},
@@ -3752,11 +3752,11 @@ const SCENARIOS_DATA = {
                   "id": "contactor_damage",
                   "title": {
                     "en": "Contactor Condition",
-                    "el": "Κατάσταση Διακόπτη"
+                    "el": "Κατάσταση Ρελέ Ισχύος"
                   },
                   "content": {
                     "en": "Status: BURNT\nContacts: Melted/pitted\nCause: Overcurrent\nReplacement needed: Yes",
-                    "el": "Κατάσταση: ΚΑΜΕΝΟΣ\nΕπαφές: Λιωμένες/φαγωμένες\nΑιτία: Υπερένταση\nΑπαιτείται αντικατάσταση: Ναι"
+                    "el": "Κατάσταση: ΚΑΜΕΝΟ\nΕπαφές: Λιωμένες/φαγωμένες\nΑιτία: Υπερένταση\nΑπαιτείται αντικατάσταση: Ναι"
                   },
                   "position": {
                     "x": -0.3,
@@ -3812,11 +3812,11 @@ const SCENARIOS_DATA = {
                   "id": "burnt_contactor",
                   "label": {
                     "en": "Electrical contactor with melted contacts",
-                    "el": "Ηλεκτρικός διακόπτης με λιωμένες επαφές"
+                    "el": "Ρελέ ισχύος με λιωμένες επαφές"
                   },
                   "observationPrompt": {
                     "en": "Open the control panel. Mark the burnt contactor and note the damage pattern.",
-                    "el": "Ανοίξτε τον πίνακα ελέγχου. Σημειώστε τον καμένο διακόπτη και τη ζημιά."
+                    "el": "Ανοίξτε τον πίνακα ελέγχου. Σημειώστε το καμένο ρελέ ισχύος και τη ζημιά."
                   },
                   "position": { "x": -0.3, "y": 0.4, "z": 0.5 },
                   "sceneX": 74,
@@ -3825,7 +3825,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["navigator", "critic"],
                   "expectedDiagnosis": {
                     "en": "The melted contactor confirms prolonged overcurrent — the compressor was drawing excessive amperage long before the final trip.",
-                    "el": "Ο λιωμένος διακόπτης επιβεβαιώνει παρατεταμένη υπερένταση — ο συμπιεστής τραβούσε υπερβολικό ρεύμα πολύ πριν την τελική διακοπή."
+                    "el": "Το λιωμένο ρελέ ισχύος επιβεβαιώνει παρατεταμένη υπερένταση — ο συμπιεστής τραβούσε υπερβολικό ρεύμα πολύ πριν την τελική διακοπή."
                   },
                   "reportFieldKey": "contactor_damage",
                   "required": true,
@@ -4139,7 +4139,7 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["stopped","not running","off","silent","shut down","0 a","0a"],"el":["σταματημεν","εκτος λειτουργιας","σταματησ","σβηστ"]},"hint":{"en":"Check the compressor's running state in the machinery-room scene.","el":"Ελέγξτε την κατάσταση λειτουργίας του συμπιεστή στη σκηνή του μηχανοστασίου."}},
                     {"accept":{"en":["hot","warm","high","elevated"],"el":["ζεστ","καυτ","υψηλ","θερμ"]},"hint":{"en":"A stopped unit should be cool — what did the team notice about the compressor housing?","el":"Μια σταματημένη μονάδα θα έπρεπε να είναι κρύα — τι παρατήρησε η ομάδα για το σώμα του συμπιεστή;"}},
                     {"accept":{"en":["low","critically low","insufficient","below","deplet"],"el":["χαμηλ","λιγο","ανεπαρκ","εξαντλ","κατω απο"]},"hint":{"en":"Read the oil sight glass again.","el":"Διαβάστε ξανά τον δείκτη στάθμης λαδιού."}},
-                    {"accept":{"en":["burnt","burned","melted","pitted","damaged","burn","charred","scorch","blacken"],"el":["καμεν","λιωμεν","κατεστραμμ","απανθρακωμ","καψαλισμ","μαυρισμ"]},"hint":{"en":"Look at the electrical contactor — what state are its contacts in?","el":"Κοιτάξτε τον ηλεκτρικό διακόπτη (contactor) — σε τι κατάσταση είναι οι επαφές του;"}},
+                    {"accept":{"en":["burnt","burned","melted","pitted","damaged","burn","charred","scorch","blacken"],"el":["καμεν","λιωμεν","κατεστραμμ","απανθρακωμ","καψαλισμ","μαυρισμ"]},"hint":{"en":"Look at the electrical contactor — what state are its contacts in?","el":"Κοιτάξτε το ρελέ ισχύος (contactor) — σε τι κατάσταση είναι οι επαφές του;"}},
                     {"accept":{"en":["overload","overcurrent"],"el":["υπερφορτωσ","υπερφορτισ","υπερενταση"]},"hint":{"en":"The control panel names error E07 — what protection tripped?","el":"Ο πίνακας ελέγχου ονομάζει το σφάλμα E07 — ποια προστασία ενεργοποιήθηκε;"}},
                     {"accept":{"en":["00:23","0:23","12:23"],"el":["00:23","0:23","12:23"]},"hint":{"en":"What time does the control panel show for the E07 error?","el":"Ποια ώρα δείχνει ο πίνακας ελέγχου για το σφάλμα E07;"}},
                     {"accept":{"en":["before the alarm","hours before","before","stopped","failed","earlier"],"el":["πριν","νωριτερα","σταματησ","χαλασ"]},"hint":{"en":"Compare the E07 time with the 02:47 temperature alarm — what does the gap tell you?","el":"Συγκρίνετε την ώρα του E07 με τον συναγερμό θερμοκρασίας στις 02:47 — τι δείχνει η διαφορά;"}},
@@ -4153,7 +4153,7 @@ const SCENARIOS_DATA = {
                     null,
                     null,
                     {"accept":{"en":["stopped","tripped","shut down","failed"],"el":["σταματησ","επεσε","χαλασ","διεκοψε"]},"hint":{"en":"What did the compressor do at 00:23 when E07 was logged?","el":"Τι έκανε ο συμπιεστής στις 00:23 όταν καταγράφηκε το E07;"}},
-                    {"accept":{"en":["thermal mass","frozen inventory","frozen products","frozen goods","ice"],"el":["θερμικη μαζα","θερμικης μαζας","κατεψυγμεν"]},"hint":{"en":"What kept the freezer cold for two hours after the compressor stopped?","el":"Τι κράτησε τον ψύκτη κρύο για δύο ώρες αφού σταμάτησε ο συμπιεστής;"}},
+                    {"accept":{"en":["thermal mass","frozen inventory","frozen products","frozen goods","ice"],"el":["θερμικη μαζα","θερμικης μαζας","κατεψυγμεν"]},"hint":{"en":"What kept the freezer cold for two hours after the compressor stopped?","el":"Τι κράτησε τον θάλαμο κρύο για δύο ώρες αφού σταμάτησε ο συμπιεστής;"}},
                     null,
                     {"accept":{"en":["oil","lubrication","overheat","maintenance","neglect"],"el":["λαδι","λιπανσ","υπερθερμ","συντηρησ","αμελεια"]},"hint":{"en":"Combine the oil level, the heat, and the service history into one root cause.","el":"Συνδυάστε τη στάθμη λαδιού, τη θερμότητα και το ιστορικό σέρβις σε μία βασική αιτία."}},
                     null
@@ -5151,8 +5151,8 @@ const SCENARIOS_DATA = {
                     "el": "Προσδοκίες Πελάτη"
                   },
                   "content": {
-                    "en": "Expected: Cool apartment on hot days\nPaid: €1,800\nTold by salesperson: 'Perfect'\nExperience: Still hot inside\nCalls made: 5 total",
-                    "el": "Αναμενόμενο: Δροσερό διαμέρισμα τις ζεστές μέρες\nΠληρώθηκε: €1.800\nΤι είπε ο πωλητής: 'Τέλειο'\nΕμπειρία: Ακόμα ζέστη μέσα\nΚλήσεις: 5 συνολικά"
+                    "en": "Expected: Cool apartment on hot days\nPaid: €1,800\nTold by salesperson: 'Perfect'\nExperience: Still hot inside\nCalls in July: 5",
+                    "el": "Αναμενόμενο: Δροσερό διαμέρισμα τις ζεστές μέρες\nΠληρώθηκε: €1.800\nΤι είπε ο πωλητής: 'Τέλειο'\nΕμπειρία: Ακόμα ζέστη μέσα\nΚλήσεις τον Ιούλιο: 5"
                   },
                   "position": {
                     "x": 0.3,
@@ -5284,8 +5284,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator"],
                   "expectedDiagnosis": {
-                    "en": "Five calls over 6 weeks. Each time told 'system working correctly.' No technician ever investigated the salesperson's promise or apartment conditions holistically.",
-                    "el": "Πέντε κλήσεις σε 6 εβδομάδες. Κάθε φορά δόθηκε η απάντηση 'το σύστημα λειτουργεί σωστά.' Κανένας τεχνικός δεν διερεύνησε ποτέ συνολικά την υπόσχεση του πωλητή ή τις συνθήκες του διαμερίσματος."
+                    "en": "Five calls in July, none of them answered. No technician ever investigated the salesperson's promise or apartment conditions holistically.",
+                    "el": "Πέντε κλήσεις τον Ιούλιο, καμία δεν απαντήθηκε. Κανένας τεχνικός δεν διερεύνησε ποτέ συνολικά την υπόσχεση του πωλητή ή τις συνθήκες του διαμερίσματος."
                   },
                   "reportFieldKey": "service_response_pattern",
                   "required": true,

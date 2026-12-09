@@ -257,7 +257,7 @@
                     hints: [
                         H('hotspot:elevated_high_pressure',
                           "Read the high side and compare it with the 16–18 bar normal range. What does extra pressure cost the owner?",
-                          "Διαβάστε την πίεση της υψηλής πλευράς και συγκρίνετέ τη με το κανονικό εύρος 16–18 bar. Τι κοστίζει στον ιδιοκτήτη η επιπλέον πίεση;"),
+                          "Διαβάστε την πίεση της υψηλής πλευράς και συγκρίνετέ τη με το κανονικό εύρος 16–18 bar. Τι κοστίζει στην ιδιοκτήτρια η επιπλέον πίεση;"),
                         H('hotspot:dirty_condenser_coils',
                           "Look through the grille. Clean coils show bare metal fins. What happens to heat transfer under a layer of dirt?",
                           "Κοιτάξτε μέσα από τη σχάρα. Τα καθαρά πηνία δείχνουν γυμνά μεταλλικά πτερύγια. Τι παθαίνει η μεταφορά θερμότητας κάτω από ένα στρώμα βρωμιάς;"),
@@ -408,7 +408,7 @@
                     ],
                     roles: {
                         navigator: L("You hold Andreas's site notes and photos. Share what they show about the outdoor unit, with the dates.",
-                                     "Έχεις τις σημειώσεις και τις φωτογραφίες του Αντρέα. Πες τι δείχνουν για την εξωτερική μονάδα, με τις ημερομηνίες."),
+                                     "Έχεις τις σημειώσεις και τις φωτογραφίες του Ανδρέα. Πες τι δείχνουν για την εξωτερική μονάδα, με τις ημερομηνίες."),
                         narrator: L("You speak for Sofia. Tell the team about her calls to the company, in her words, without blaming anyone yet.",
                                     "Μιλάς για λογαριασμό της Σοφίας. Πες στην ομάδα για τα τηλεφωνήματά της στην εταιρεία, με τα λόγια της, χωρίς να κατηγορήσεις ακόμη κανέναν."),
                         recorder: L("Your readings show the set and actual temperatures, and the filter's state. Report the numbers exactly.",
@@ -433,7 +433,7 @@
                     ],
                     roles: {
                         navigator: L("Andreas's field notes record which unit size was recommended and which was chosen. Share both with the team.",
-                                     "Οι σημειώσεις του Αντρέα καταγράφουν ποιο μέγεθος μονάδας προτάθηκε και ποιο επιλέχθηκε. Πες και τα δύο στην ομάδα."),
+                                     "Οι σημειώσεις του Ανδρέα καταγράφουν ποιο μέγεθος μονάδας προτάθηκε και ποιο επιλέχθηκε. Πες και τα δύο στην ομάδα."),
                         narrator: L("Sofia overheard a remark that shaped her view. Tell the team what she heard, and how it made her feel.",
                                     "Η Σοφία άκουσε κατά τύχη ένα σχόλιο που διαμόρφωσε την άποψή της. Πες στην ομάδα τι άκουσε και πώς ένιωσε."),
                         recorder: L("Your assessment measured the refrigerant charge. Report the figure and the two possible causes.",
