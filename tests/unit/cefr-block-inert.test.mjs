@@ -133,7 +133,6 @@ test('case 4: a deployment that ships a CEFR module gets the block as before', a
     ]);
     assert.equal(D.cefrAutonomousModeEnabled, true, 'state is read from the module when it exists');
     assert.ok(D._rendered && D._loaded, 'the panel render and profile load still run');
-    assert.ok(calls.logs.some((l) => /CEFR management/.test(l)));
 });
 
 /** The real startDiagnosticQuiz; `fetch` is a recorder proving no probe is made. */

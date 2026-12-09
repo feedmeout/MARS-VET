@@ -521,7 +521,6 @@ class DecisionSystem {
      *   pass nothing (e.g. the legacy camera viewer) keep the built-in set.
      */
     init(scenarioDecisionPoints) {
-        console.log('[Decision] Initializing...');
 
         if (Array.isArray(scenarioDecisionPoints) && scenarioDecisionPoints.length) {
             const normalized = this.normalizeScenarioDecisionPoints(scenarioDecisionPoints);
@@ -547,7 +546,6 @@ class DecisionSystem {
             return false;
         }
 
-        console.log('[Decision] Initialized with', Object.keys(this.decisionPoints).length, 'decision points');
         return true;
     }
 
@@ -612,7 +610,6 @@ class DecisionSystem {
         // FIX: Check if the decision is already currently active (just minimized)
         // If so, just show it again without restarting timer
         if (this.currentDecision && this.currentDecision.id === decisionId && !this.answerSelected) {
-            console.log('[Decision] Resuming active decision:', decisionId);
             // R12 — MINIMIZE keeps its interval running, so it never lands
             // here with a dead clock. closeAllPanels() does: opening Vocab,
             // Info or Characters — or walking to the next location — calls
@@ -635,14 +632,12 @@ class DecisionSystem {
             entry => entry.decisionId === decisionId && entry.selectedOption
         );
         if (alreadyAnswered) {
-            console.log('[Decision] Already answered:', decisionId);
             // Try to trigger next unanswered decision
             const nextDecision = this.getNextUnansweredDecision();
             if (nextDecision) {
                 this.triggerDecision(nextDecision.id);
             } else {
                 // FIX: Don't show alert, handled by UI (button will be faded)
-                console.log('[Decision] All decisions completed');
             }
             return;
         }
@@ -794,14 +789,12 @@ class DecisionSystem {
     async selectOption(option, buttonElement) {
         // FIX: Prevent multiple selections with stronger guards
         if (this.answerSelected) {
-            console.log('[Decision] Answer already selected, ignoring');
             return;
         }
 
         // DISCUSS HOLD: defense in depth — held options carry no onclick,
         // but any stray path into here during the window is refused too.
         if (this._discussHoldActive()) {
-            console.log('[Decision] Discussion window still open — submit is held');
             return;
         }
 
@@ -825,7 +818,6 @@ class DecisionSystem {
         // (_applyRemoteAnswer also dismisses the open dialog, but re-checking
         // after the await keeps the submit safe regardless of resolution order.)
         if (this.answerSelected) {
-            console.log('[Decision] Team answer arrived while confirming — keeping it');
             return;
         }
 
@@ -1268,7 +1260,6 @@ class DecisionSystem {
         // DISCUSS HOLD: window over — the submitter's options unlock now.
         this._liftDiscussHold();
 
-        console.log('[Decision] Timer ended - logged timeout for analytics');
     }
 
     // Is the shared discussion window still holding the official submit?

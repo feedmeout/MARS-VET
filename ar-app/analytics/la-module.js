@@ -248,7 +248,6 @@ class LearningAnalytics {
             const minted = window.PseudonymisedIds.mintStudentId();
             if (minted) {
                 localStorage.setItem(this.PARTICIPANT_ID_KEY, minted);
-                console.log('Minted spec-format participant ID:', minted);
                 return minted;
             }
         }
@@ -310,7 +309,6 @@ class LearningAnalytics {
             const mappings = window.PseudonymisedIds._getStoredMappings();
             mappings.students[stored] = minted;
             window.PseudonymisedIds._saveMappings(mappings);
-            console.log('Migrated legacy participant ID', stored, '→', minted);
         }
 
         localStorage.setItem(this.PARTICIPANT_ID_KEY, minted);
@@ -460,7 +458,6 @@ class LearningAnalytics {
         if (window.ConsentManager
             ? window.ConsentManager.isGuestMode()
             : !!(window.MARSVET_isGuestMode && window.MARSVET_isGuestMode())) {
-            console.log('LA: Guest mode — session NOT started (no data collection)');
             this.isActive = false;
             return null;
         }
@@ -608,8 +605,6 @@ class LearningAnalytics {
             this.syncInterval = setInterval(() => this.syncToServer(), 30000);
         }
 
-        console.log('Learning Analytics session ' + (resumed ? 'resumed' : 'started') + ':',
-            this.sessionId);
 
         // A resume is NOT a start. Logging session_start again would put three
         // starts on one session and make the page transitions look like three
@@ -2276,7 +2271,6 @@ class LearningAnalytics {
         // captures it. The consent students gave covers the research record,
         // not a console transcript. Everything a reader needs to follow the
         // stream is still here; the content of the record is in the record.
-        console.log('LA Event:', eventType);
     }
 
     generateEventId() {
@@ -2464,7 +2458,6 @@ class LearningAnalytics {
         }
 
         this.isActive = false;
-        console.log('Learning Analytics session ended:', this.sessionId);
     }
 
     getSessionDuration() {
@@ -2503,15 +2496,11 @@ class LearningAnalytics {
         if (!this.syncEndpoint) return;
 
         try {
-            const response = await fetch(this.syncEndpoint, {
+            await fetch(this.syncEndpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(this.exportSessionData())
             });
-
-            if (response.ok) {
-                console.log('LA data synced to server');
-            }
         } catch (error) {
             console.error('LA sync error:', error);
         }

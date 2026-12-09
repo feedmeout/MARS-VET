@@ -443,7 +443,6 @@ class DataExportManager {
             groupIds = null
         } = options;
 
-        console.log(`Starting ${format.toUpperCase()} export...`);
 
         // Gather all data
         const data = {

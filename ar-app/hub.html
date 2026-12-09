@@ -458,8 +458,6 @@
                                             } catch (_) {}
                                         }
                                     }
-                                    console.log('[hub] ' + r.changed.length
-                                        + ' class-condition pin(s) updated from teacherConditions');
                                     if (typeof window.mcResearchModeForArmedClasses === 'function') {
                                         try { window.mcResearchModeForArmedClasses(); } catch (_) {}
                                     }
@@ -742,7 +740,6 @@
                                     if (typeof mcRenderDetailHeader === 'function') {
                                         try { mcRenderDetailHeader(); } catch (_) {}
                                     }
-                                    console.log('[hub] Hydrated', remote.length, 'classes from teacherClasses');
                                 }
                             } else {
                                 // One-time migration from the legacy global doc.
@@ -760,7 +757,6 @@
                                         if (typeof mcRenderSettingsSubtab === 'function') {
                                             try { mcRenderSettingsSubtab(); } catch (_) {}
                                         }
-                                        console.log('[hub] Migrated', migrated.length, 'classes from legacy settings/classes');
                                     }
                                 }
                                 if (migrated.length > 0) {
@@ -910,8 +906,6 @@
                                         if (typeof mcRenderSettingsSubtab === 'function') {
                                             try { mcRenderSettingsSubtab(); } catch (_) {}
                                         }
-                                        console.log('[hub] Hydrated ' + changed.length
-                                            + ' class-condition pin(s) for this teacher');
                                     }
                                 }
                             } catch (e) {
@@ -11769,7 +11763,6 @@ Remember to:
             try {
                 const res = TeamManager.setClassCondition(className, pin);
                 if (res.changed > 0) {
-                    console.log('[hub] Reconciled', res.changed, 'team(s) to class condition', pin);
                     // The cloud copy is the one students actually read — a
                     // local-only restamp silently leaves them on the old arm.
                     // Warn the teacher ONCE per class per page load; the next
@@ -17659,7 +17652,6 @@ Remember to:
                     || (_cls && _cls.name && typeof PseudonymisedIds !== 'undefined' && PseudonymisedIds
                         ? PseudonymisedIds.getClassroomPseudoId(_cls.name) : null);
             }
-            console.log('[startClassSession] class=' + className + ' → classId=' + classId + (_isDefaultCls ? ' (default-class pinned)' : ''));
             // A null classId publishes a session NO student can ever match —
             // their devices query classSessions by their team's classId (the
             // note below spells it out: "unscopable, admits nobody"). The
@@ -18850,7 +18842,6 @@ Remember to:
                         });
                         if (swept > 0) {
                             await batch.commit();
-                            console.log('[hub] revoke swept', swept, 'duplicate account(s) for', revokedEmail);
                         }
                     }
                 } catch (e) {

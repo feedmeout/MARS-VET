@@ -115,7 +115,6 @@ const TeamComposition = {
     init() {
         this.loadTeamState();
         this.isInitialized = true;
-        console.log('Team Composition module initialized');
     },
 
     /**

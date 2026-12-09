@@ -1473,7 +1473,7 @@
     // ─── Action handlers ──────────────────────────────────────────────────
     //
     // Each handler dispatches against the existing modules where they
-    // exist, and stubs out (toast + console.log) the rest. The visual
+    // exist, and stubs out (toast + console.warn) the rest. The visual
     // layer is the priority here; the receiving UIs are not built yet.
 
     /**
@@ -1507,7 +1507,7 @@
     // genuinely-unavailable cases (offline, cloud storage not configured).
     function stubbed(actionId) {
         var lang = currentLang();
-        console.log('[AttentionQueue] action unavailable:', actionId);
+        console.warn('[AttentionQueue] action unavailable:', actionId);
         toast(lang === 'el'
             ? 'Η ενέργεια δεν είναι διαθέσιμη αυτή τη στιγμή — απαιτείται σύνδεση'
             : 'The action is unavailable right now — a cloud connection is required');

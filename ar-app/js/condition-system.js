@@ -41,7 +41,6 @@ const ConditionSystem = {
         if (stored) {
             this.currentCondition = stored.condition;
             this.isInitialized = true;
-            console.log('Condition System initialized:', this.currentCondition);
             return;
         }
 
@@ -56,7 +55,6 @@ const ConditionSystem = {
         // no student code reads it.
 
         this.isInitialized = true;
-        console.log('Condition System ready. Current condition:', this.currentCondition || 'not set');
     },
 
     /**
@@ -105,7 +103,6 @@ const ConditionSystem = {
             this.syncConditionToFirebase(conditionData);
         }
 
-        console.log('Condition set:', condition);
 
         // Dispatch event for UI updates
         window.dispatchEvent(new CustomEvent('condition-changed', {
@@ -199,7 +196,6 @@ const ConditionSystem = {
     clearCondition() {
         this.currentCondition = null;
         localStorage.removeItem(this.STORAGE_KEY);
-        console.log('Condition cleared');
     },
 
     // ==========================================
@@ -479,7 +475,6 @@ const ConditionSystem = {
                 timestamp: window.firebase.firestore.FieldValue.serverTimestamp()
             });
 
-            console.log('Condition synced to Firebase');
         } catch (error) {
             console.error('Error syncing condition to Firebase:', error);
         }

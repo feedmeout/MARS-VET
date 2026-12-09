@@ -2200,7 +2200,6 @@
                         },
                         LA_SESSION_WINDOW
                     );
-                    console.log('[LA Dashboard] Subscribed to realtime sessions updates');
                     return true;
                 } catch (err) {
                     console.warn('[LA Dashboard] subscribeToAllSessions failed, falling back to poll:', err);
@@ -2659,7 +2658,6 @@
                         time: e.timestamp
                     });
                 }));
-                console.log('[LA Dashboard debug] writing_submission events:', subs);
             }
 
             renderAllPanels(merged);

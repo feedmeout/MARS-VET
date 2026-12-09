@@ -71,7 +71,6 @@ const RoleCompliance = {
         this.sessionId = `compliance_${Date.now()}`;
         this.isInitialized = true;
 
-        console.log('Role Compliance Tracking initialized');
     },
 
     /**

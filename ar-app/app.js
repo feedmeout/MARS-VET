@@ -277,7 +277,6 @@ const ConsentManager = {
                             pseudonym: id, authUid,
                         }));
                     }
-                    console.log('[ConsentManager] Erasure request(s):', ids, results);
                 } catch (err) {
                     console.warn('[ConsentManager] Could not initiate erasure request:', err);
                 }
@@ -359,7 +358,6 @@ const ConsentManager = {
         } catch (e) { /* best-effort: never block a withdrawal */ }
 
         // Log revocation for compliance (the log line is a compliance record, not analytics)
-        console.log('[ConsentManager] Consent revoked. clearData:', clearData);
     },
 
     /**
@@ -424,8 +422,7 @@ function acceptConsent() {
             if (window.LA && typeof window.LA.ensurePseudonymisedId === 'function') {
                 window.LA.ensurePseudonymisedId();
             }
-            // Fire-and-forget: do not block the UI transition on the write,
-            // but let console log record the outcome for auditing.
+            // Fire-and-forget: do not block the UI transition on the write.
             // Ensure an anonymous auth session exists FIRST — the
             // pseudonymised_ids rules require request.auth != null for the
             // create/update, and without the session the write was denied.
@@ -433,10 +430,7 @@ function acceptConsent() {
                 window.FirebaseService && window.FirebaseService.ensureAuth
                     ? window.FirebaseService.ensureAuth()
                     : null
-            ).then(() => window.PseudonymisedIds.persistAllMappingsToFirestore())
-             .then((ok) => {
-                console.log('[ConsentManager] Pseudonymised mapping persisted:', ok);
-            });
+            ).then(() => window.PseudonymisedIds.persistAllMappingsToFirestore());
         } catch (e) {
             console.warn('[ConsentManager] Pseudonymised ID mint/persist failed:', e);
         }
@@ -1079,7 +1073,6 @@ class MARSVETApp {
             window.CollabUI.init(this.currentRole);
         }
 
-        console.log('CASES Framework ready for research data collection');
     }
 
     /**
@@ -1100,7 +1093,6 @@ class MARSVETApp {
                 await window.CEFRDiagnosticQuiz.init();
             }
 
-            console.log('CEFR Content Adaptation System initialized');
         } catch (error) {
             console.error('Error initializing CEFR system:', error);
         }
@@ -1783,7 +1775,6 @@ class MARSVETApp {
         const owner = this._liveSessionOwner();
         this._liveDiag = { lookingFor: by.field + "='" + by.value + "'", seen: [], error: null };
         this._renderWaitingDiag();
-        console.log('[live-session] subscribing by ' + by.field + '=' + by.value + ' (team=' + (this.teamName || '?') + ', teamId=' + (this.teamId || '?') + ')');
         try {
             // Single-field query (no compound index needed); resolve state + the
             // shared clock client-side so we also notice locked/ended.
@@ -1914,9 +1905,6 @@ class MARSVETApp {
         const liveNow = (newestOnClock && newestOnClock.state === 'active' && !pastItsClock)
             ? newestOnClock : null;
         try {
-            console.log('[live-session] snapshot: ' + sessions.length + ' session(s) matched — '
-                + JSON.stringify(sessions.map(s => ({ classId: s.classId, className: s.className, state: s.state, minsLeft: Math.round(timeLeft(s) / 60000) })))
-                + ' → ' + (liveNow ? 'DROPPING IN' : 'waiting (none active with time left)'));
             if (this._liveDiag) {
                 this._liveDiag.seen = sessions.map(s => ({ classId: s.classId, className: s.className, state: s.state, min: Math.round(timeLeft(s) / 60000) }));
                 this._renderWaitingDiag();
@@ -3460,7 +3448,6 @@ class MARSVETApp {
             // Same rule, same reason: the console on a shared classroom
             // tablet is not part of what the student consented to. The team
             // code is enough to follow the flow; the email is a minor's PII.
-            console.log('[MARS-VET] roster auto-place: joined team', team.code);
         } catch (e) {
             console.warn('[roster] auto-place skipped (falling back to Team Setup):', e);
             this._scheduleRosterRecheck();
@@ -6940,7 +6927,6 @@ class MARSVETApp {
             const team = TeamManager.getTeamById(this.teamId);
             if (team && team.condition) {
                 matchedCondition = team.condition;
-                console.log(`Using team's assigned condition: ${matchedCondition}`);
             }
         }
 
@@ -7009,7 +6995,6 @@ class MARSVETApp {
                 setBy: 'class_assignment',
                 specialization: this.currentSpecialization
             });
-            console.log(`Loaded condition '${matchedCondition}' from class assignment`);
         }
         this.maybeShowPaperNotice();
     }
@@ -8935,7 +8920,6 @@ class MARSVETApp {
 
         // Start Living Story session (ONLY for AR_ASYMMETRIC condition)
         if (window.LivingStory && window.ConditionSystem?.isAsymmetric()) {
-            console.log('[MARS-VET] Living Story session started (AR_ASYMMETRIC only) for scenario:', scenario.id);
             window.LivingStory.startSession(scenario.id);
         }
 
@@ -10259,7 +10243,6 @@ class MARSVETApp {
     // Text-to-Speech DISABLED - Students must read aloud themselves
     speakCurrentContent() {
         // Digital voice removed - students should practice reading aloud
-        console.log('[App] Digital voice disabled - students must read aloud');
     }
 
     // Show the student's own AR Finding-Builder observations on the report
@@ -13766,7 +13749,6 @@ class MARSVETApp {
      */
     async submitWritingTask(isAutoSubmit = false) {
         if (this._submitting) {
-            console.log('[App] submitWritingTask: already in flight, ignoring re-entry');
             return;
         }
         this._submitting = true;
@@ -13835,7 +13817,6 @@ class MARSVETApp {
         const submitKey = this._writingSubmitKey();
         if (isAutoSubmit && submitKey && this._submittedLocations &&
             this._submittedLocations.has(submitKey)) {
-            console.log('[App] auto-submit skipped: ' + submitKey + ' already submitted');
             return;
         }
 
@@ -16405,11 +16386,9 @@ function closeARImage() {
 
 // Digital voice DISABLED - Students must read aloud themselves
 function speakGuideText() {
-    console.log('[App] Digital voice disabled - students must read aloud');
 }
 
 function speakTerm(term) {
-    console.log('[App] Digital voice disabled - students must read aloud');
 }
 
 // Initialize app.

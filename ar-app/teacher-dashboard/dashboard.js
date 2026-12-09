@@ -190,7 +190,6 @@ const Dashboard = {
      * Initialize the dashboard
      */
     async init() {
-        console.log('Initializing MARS-VET Orchestration Dashboard...');
 
         // Initialize Firebase
         if (window.IS_FIREBASE_CONFIGURED) {
@@ -277,7 +276,6 @@ const Dashboard = {
                 window.MARSVET_TEACHER_SCOPE = this.teacherScope;
 
                 this.updateConnectionStatus('online');
-                console.log('Firebase initialized successfully');
             } catch (error) {
                 console.error('Firebase initialization error:', error);
                 this.updateConnectionStatus('offline');
@@ -381,7 +379,6 @@ const Dashboard = {
         }
 
         this.isInitialized = true;
-        console.log('Dashboard initialized');
     },
 
     /**
@@ -3592,7 +3589,6 @@ const Dashboard = {
         // Show popup with session code for students
         this.showSessionCodePopup(session.classCode);
 
-        console.log(`Class session started with code: ${session.classCode}`);
     },
 
     /**
@@ -3673,7 +3669,6 @@ const Dashboard = {
                 severity: 'warning'
             });
 
-            console.log('Session locked');
         }
     },
 
@@ -3715,7 +3710,6 @@ const Dashboard = {
             timestamp: Date.now()
         });
 
-        console.log('Session unlocked');
     },
 
     /**
@@ -3764,7 +3758,6 @@ const Dashboard = {
         });
         this._showEndSummary(summary);
 
-        console.log('Session ended');
     },
 
     /**
@@ -5292,7 +5285,6 @@ const Dashboard = {
             return;
         }
 
-        console.log('[Dashboard] Initializing CEFR management...');
 
         // Initialize CEFR modules if available
         if (window.CEFRLearnerModel) {
@@ -5337,7 +5329,6 @@ const Dashboard = {
         // Load student profiles
         await this.loadStudentProfiles();
 
-        console.log('[Dashboard] CEFR management initialized');
     },
 
     /**

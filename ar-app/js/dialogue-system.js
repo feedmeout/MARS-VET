@@ -401,7 +401,6 @@ class DialogueSystem {
      * Initialize the dialogue system
      */
     init() {
-        console.log('[Dialogue] Initializing...');
 
         this.container = document.getElementById('dialogue-container');
         this.textElement = document.getElementById('dialogue-text');
@@ -445,7 +444,6 @@ class DialogueSystem {
             this._globalListenersWired = true;
         }
 
-        console.log('[Dialogue] Initialized');
         return true;
     }
 
@@ -483,7 +481,6 @@ class DialogueSystem {
         if (locationId && locationId !== this.currentLocation) {
             this.currentLocation = locationId;
             // Don't auto-show greeting - students click Talk button when ready
-            console.log('[Dialogue] Location set:', locationId, '- Talk button available');
         }
     }
 

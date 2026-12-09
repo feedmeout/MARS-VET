@@ -173,7 +173,6 @@ class FirebaseService {
             const parsed = raw ? JSON.parse(raw) : [];
             if (Array.isArray(parsed) && parsed.length > 0) {
                 this.offlineQueue.push(...parsed);
-                console.log(`Firebase: Restored ${parsed.length} queued items from a previous offline run`);
             }
         } catch (_) { /* corrupt queue — start fresh */ }
     }
@@ -233,7 +232,6 @@ class FirebaseService {
         if (window.MARSVET_doNotTrack && window.MARSVET_doNotTrack()) {
             if (!this._dntAnnounced) {
                 this._dntAnnounced = true;
-                console.log('[Firebase] Do Not Track is set — analytics suppressed for this session');
             }
             return true;
         }
@@ -332,7 +330,6 @@ class FirebaseService {
 
             // Listen for network status to sync offline data
             window.addEventListener('online', () => {
-                console.log('Firebase: Network restored - syncing offline data');
                 this.processOfflineQueue();
             });
 
@@ -340,7 +337,6 @@ class FirebaseService {
             this.syncLocalStorageToFirebase();
 
             this.isInitialized = true;
-            console.log('Firebase Service initialized');
 
         } catch (error) {
             console.error('Firebase initialization error:', error);
@@ -539,7 +535,6 @@ class FirebaseService {
      */
     async saveSession(sessionData) {
         if (this._isWriteBlocked()) {
-            console.log('Firebase: Guest mode — session NOT saved');
             return;
         }
 
@@ -561,7 +556,6 @@ class FirebaseService {
                 userId: this.currentUser?.uid || null,
                 savedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
-            console.log('Firebase: Session saved');
             return docRef;
         } catch (error) {
             console.error('Firebase: Session save error:', error);
@@ -643,7 +637,6 @@ class FirebaseService {
                     batch.set(eventsRef.doc(), this._eventDoc(event));
                 });
                 await batch.commit();
-                console.log(`Firebase: ${slice.length} events saved`);
             } catch (error) {
                 // A failed chunk is re-enqueued rather than dropped;
                 // committed chunks stay committed. The localStorage
@@ -700,7 +693,6 @@ class FirebaseService {
         // processOfflineQueue() when the network returns.
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
 
-        console.log(`Firebase: Processing ${this.offlineQueue.length} offline items`);
 
         const events = [];
         const sessions = [];
@@ -838,7 +830,6 @@ class FirebaseService {
             }
 
             this._pruneLocalSessions();
-            console.log('Firebase: localStorage sync complete');
         } catch (error) {
             console.error('Firebase: localStorage sync error:', error);
         }
