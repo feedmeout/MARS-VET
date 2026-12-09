@@ -876,9 +876,6 @@ class MARSVETApp {
         this.casesEnabled = true;
         this.collaborationEnabled = true;
 
-        // CEFR Content Adaptation
-        this.cefrEnabled = true;
-        this.studentCEFRLevel = null;
         this.studentEmail = null;
 
         this.init();
@@ -960,7 +957,6 @@ class MARSVETApp {
         // a team (the snapshot is cached and re-applied once they get one).
         this._initWeekWatch();
         this.initCASESFramework();
-        this.initCEFRSystem();
         // maybeResumeARScene() now runs AFTER _resolveConditionAuthoritative()
         // above, so a paper student is routed to their profile before any AR
         // scene can resume (no flash of AR content).
@@ -1076,40 +1072,15 @@ class MARSVETApp {
     }
 
     /**
-     * Initialize CEFR Content Adaptation System
-     */
-    async initCEFRSystem() {
-        if (!this.cefrEnabled) return;
-
-        try {
-            // Initialize CEFR modules
-            if (window.CEFRLearnerModel) {
-                await window.CEFRLearnerModel.init();
-            }
-            if (window.CEFRContentAdapter) {
-                await window.CEFRContentAdapter.init();
-            }
-            if (window.CEFRDiagnosticQuiz) {
-                await window.CEFRDiagnosticQuiz.init();
-            }
-
-        } catch (error) {
-            console.error('Error initializing CEFR system:', error);
-        }
-    }
-
-    /**
      * The CEFR level the student works at: the CLASS's level, which the
      * educator sets for the whole class in the hub (classes[i].cefrLevel,
      * cached by _applyClassSettings as marsvet-class-cefr-level). Absent or
      * unreadable is B1, the default.
      *
-     * Per-learner adaptation (a learner's own level overriding the class's,
-     * the CEFRContentAdapter / CEFRLearnerModel path below) is specified in
-     * the content model and awaits implementation: no such module ships, so
-     * every learner of a class gets the class's level. Synchronous, so the
-     * writing screen and the LA session can both ask it; the dormant async
-     * callers below still `await` it unchanged.
+     * Per-learner adaptation (a learner's own level overriding the class's)
+     * is specified in the content model and not implemented, so every learner
+     * of a class gets the class's level. Synchronous, so the writing screen
+     * and the LA session can both ask it.
      */
     getStudentCEFRLevel() {
         try {
@@ -1134,70 +1105,6 @@ class MARSVETApp {
             window.LA.trackCEFRLevelForSession(this.getStudentCEFRLevel(),
                 assigned ? 'teacher_assigned' : 'system_default');
         } catch (e) { /* analytics must never break the scenario start */ }
-    }
-
-    /**
-     * Set the student's email/identifier for CEFR tracking
-     */
-    setStudentEmail(email) {
-        this.studentEmail = email;
-        this.studentCEFRLevel = null; // Reset cached level
-    }
-
-    /**
-     * Adapt content for the current CEFR level
-     */
-    async adaptContentForCEFR(content, options = {}) {
-        if (!this.cefrEnabled || !window.CEFRContentAdapter) {
-            return content;
-        }
-
-        const level = await this.getStudentCEFRLevel();
-
-        // Only adapt if adapter says we should
-        const email = this.studentEmail || this.teamName;
-        if (!window.CEFRContentAdapter.shouldAdaptContent(email)) {
-            return content;
-        }
-
-        return window.CEFRContentAdapter.adaptContent(content, level, options);
-    }
-
-    /**
-     * Get CEFR-appropriate scaffolding configuration
-     */
-    async getCEFRScaffoldingConfig() {
-        if (!this.cefrEnabled || !window.CEFRContentAdapter) {
-            return null;
-        }
-
-        const level = await this.getStudentCEFRLevel();
-        return window.CEFRContentAdapter.getScaffoldingUI(level);
-    }
-
-    /**
-     * Track CEFR engagement metrics at end of session/location
-     */
-    trackCEFREngagement(metrics) {
-        if (!this.cefrEnabled || !window.CEFRLearnerModel) return;
-
-        const email = this.studentEmail || this.teamName;
-        if (!email) return;
-
-        window.CEFRLearnerModel.recordEngagement(email, {
-            sessionId: window.LA?.sessionId,
-            scenarioId: this.currentScenario?.id,
-            ...metrics
-        });
-
-        // Also log to LA
-        if (window.LA) {
-            window.LA.trackCEFREngagementMetrics(
-                window.LA.sessionId,
-                this.currentScenario?.id,
-                metrics
-            );
-        }
     }
 
     setupEventListeners() {
@@ -2032,10 +1939,10 @@ class MARSVETApp {
         // 3b) The student has finished the course → their own revision.
         //
         // Branch 3 above waits for a teacher to publish
-        // classSessions/revision_<classId>. That publish is gated off
-        // (hub.html REVISION_PUBLISH_ENABLED) because enabling it broke four
-        // things (listed beside that switch), so branch 3 has never once
-        // fired in any deployment.
+        // classSessions/revision_<classId>. The hub no longer publishes that
+        // marker (it deletes any it finds), because a class-wide marker opened
+        // free browsing for other teachers' classes that share the id, so
+        // branch 3 has never once fired in any deployment.
         //
         // The specification is not a class broadcast at all: "WHEN A STUDENT ID
         // (I.E., A STUDENT COMPLETES ALL COURSES - WEEKS) CAN ACCESS THE

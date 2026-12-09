@@ -134,14 +134,6 @@ const ConditionSystem = {
         return this.currentCondition === this.CONDITIONS.AR_SYMMETRIC;
     },
 
-    // Legacy aliases for backwards compatibility
-    isTreatment() {
-        return this.isAsymmetric();
-    },
-    isControl() {
-        return this.isSymmetric();
-    },
-
     /**
      * Check if a condition is valid
      */
@@ -190,46 +182,9 @@ const ConditionSystem = {
         }
     },
 
-    /**
-     * Clear condition (for new session/team)
-     */
-    clearCondition() {
-        this.currentCondition = null;
-        localStorage.removeItem(this.STORAGE_KEY);
-    },
-
     // ==========================================
     // CONTENT DELIVERY LOGIC
     // ==========================================
-
-    /**
-     * Get station content based on condition and role
-     * THE CORE RESEARCH MECHANISM
-     *
-     * @param {object} location - The location/station data from scenario
-     * @param {string} userRole - Current user's role
-     * @returns {object} Content appropriate for condition
-     */
-    getStationContent(location, userRole) {
-        const condition = this.getCondition();
-
-        // Default to AR_ASYMMETRIC if condition not set (preserve current behavior)
-        if (!condition) {
-            console.warn('Condition not set - defaulting to AR_ASYMMETRIC behavior');
-            return this.getAsymmetricContent(location, userRole);
-        }
-
-        if (condition === this.CONDITIONS.AR_ASYMMETRIC) {
-            return this.getAsymmetricContent(location, userRole);
-        }
-
-        if (condition === this.CONDITIONS.AR_SYMMETRIC) {
-            return this.getSymmetricContent(location, userRole);
-        }
-
-        // Fallback
-        return this.getAsymmetricContent(location, userRole);
-    },
 
     /**
      * AR_ASYMMETRIC CONDITION: Role-differentiated content (information asymmetry)
@@ -287,11 +242,6 @@ const ConditionSystem = {
         };
     },
 
-    // Legacy alias
-    getTreatmentContent(location, userRole) {
-        return this.getAsymmetricContent(location, userRole);
-    },
-
     /**
      * AR_SYMMETRIC CONDITION: Identical content (no asymmetry)
      * ALL roles see THE SAME content at the same station
@@ -328,11 +278,6 @@ const ConditionSystem = {
             requiresSharing: false,
             sharingPrompt: null
         };
-    },
-
-    // Legacy alias
-    getControlContent(location, userRole) {
-        return this.getSymmetricContent(location, userRole);
     },
 
     /**
@@ -393,41 +338,10 @@ const ConditionSystem = {
     },
 
     /**
-     * Check if role-exclusive content should be shown
-     * In AR_ASYMMETRIC: only own role's exclusive content
-     * In AR_SYMMETRIC: all content combined (no exclusive sections)
-     */
-    shouldShowExclusiveContent(role) {
-        // In AR_SYMMETRIC condition, there is no exclusive content
-        if (this.isSymmetric()) {
-            return false;
-        }
-
-        // In AR_ASYMMETRIC condition, show exclusive content for current role
-        return this.isAsymmetric();
-    },
-
-    /**
      * Check if timeline assembly panel should be shown.
      * Only shown in AR_ASYMMETRIC condition where sharing is required.
      */
     shouldShowTimelineAssembly() {
-        return this.isAsymmetric();
-    },
-
-    /**
-     * Check if ghost layers (shared perspective overlays) should be shown.
-     * Only shown in AR_ASYMMETRIC condition where perspectives are shared.
-     */
-    shouldShowGhostLayers() {
-        return this.isAsymmetric();
-    },
-
-    /**
-     * Get the "Share with team" button visibility
-     * Only shown in AR_ASYMMETRIC condition
-     */
-    shouldShowSharingButton() {
         return this.isAsymmetric();
     },
 
@@ -520,24 +434,6 @@ const ConditionSystem = {
         } catch (e) { /* unreadable catalogue — not practice */ }
         return false;
     },
-
-    /**
-     * Get condition data for research export
-     */
-    getResearchData() {
-        const stored = this.getStoredCondition();
-
-        return {
-            condition: this.currentCondition,
-            conditionData: stored,
-            isAsymmetric: this.isAsymmetric(),
-            isSymmetric: this.isSymmetric(),
-            // Legacy aliases
-            isTreatment: this.isAsymmetric(),
-            isControl: this.isSymmetric(),
-            isSet: this.currentCondition !== null
-        };
-    }
 };
 
 // Initialize on load

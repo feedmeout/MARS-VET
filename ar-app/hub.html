@@ -16552,103 +16552,22 @@ Remember to:
         }
         window.mcV2UnlockNextWeek = mcV2UnlockNextWeek;
 
-        // Revision mode (auto): once a class reaches its FINAL week, mirror a
-        // state:'revision' marker in classSessions so students who enter OUTSIDE a
-        // live session get free, untimed revisit of any week. A real live session
-        // always takes precedence on the student side. Cleared while the class is
-        // still mid-course. Idempotent — safe to call on every class render.
+        // Revision mode is per student now (the app opens it once a student has
+        // finished every week), so no class-wide marker is published. This only
+        // removes any classSessions/revision_<classId> doc an earlier build
+        // left behind: such a doc opens free, untimed browsing for every class
+        // that shares the id, and classroom ids are not unique across teachers.
+        // Idempotent, so it is safe to call on every class render.
         async function mcSyncRevisionForClass(cls) {
             if (!cls || !db) return;
-            // LOOKUP ONLY — never getClassroomPseudoId, which allocates. The
-            // function says on the line above that it is safe to call on every
-            // class render, and that is exactly where allocating does damage: a
-            // class with no spec id would mint a fresh C## here, and the
-            // revision marker would then be written under an id none of the
-            // class's teams carry. Students query by their own team's class id,
-            // so they would never see it — the marker would look written and
-            // revision mode would simply never arrive. Resolving to nothing and
-            // returning is the honest outcome; the id gets assigned on a write
-            // path that means it.
+            // LOOKUP ONLY — never getClassroomPseudoId, which allocates, on a
+            // path that runs on every class render.
             const classId = cls.specId || (cls.name && typeof PseudonymisedIds !== 'undefined' && PseudonymisedIds
                 && typeof PseudonymisedIds.lookupClassroomPseudoId === 'function'
                 ? PseudonymisedIds.lookupClassroomPseudoId(cls.name) : null);
             if (!classId) return;
-            let maxWeek = 0;
             try {
-                const specKey = mcV2TrackToSpecialization(cls.track || mcV2InferTrack(cls.name));
-                if (specKey && typeof SCENARIOS_DATA !== 'undefined' && SCENARIOS_DATA[specKey]) {
-                    (SCENARIOS_DATA[specKey].scenarios || []).forEach(s => { if (s && s.week > maxWeek) maxWeek = s.week; });
-                }
-            } catch (e) { /* no track resolved — leave maxWeek 0 (never auto-opens) */ }
-            const week = Number.isInteger(cls.week) ? cls.week : 1;
-            const onFinalWeek = maxWeek > 0 && week >= maxWeek;
-            const revId = 'revision_' + classId;
-            try {
-                // The publish is off, deliberately, and the
-                // marker is deleted either way.
-                //
-                // An earlier change made the revision write succeed for the first time
-                // by stamping teacherId: the create rule requires it, a direct
-                // read of an absent key raises in CEL, and a merge onto a
-                // missing doc is a create — so no revision doc had ever
-                // existed. That was true, and turning it on was still wrong.
-                // Reviewing the change surfaced four consequences of a feature
-                // that had never once run in production:
-                //
-                //  1. The doc id is revision_<classId>, and classroom spec ids
-                //     are NOT globally unique — every teacher's first class is
-                //     C01, which is the very collision _applyClassWeek guards
-                //     against a few files away. Two teachers overwrite each
-                //     other's marker.
-                //  2. Students subscribe with where('classId','==',classId),
-                //     unscoped by teacher, and classSessions read is open. So
-                //     teacher A reaching their final week put A's marker in
-                //     the snapshot of teacher B's mid-course class, and branch
-                //     3 of _onLiveSessionSnapshot opened free untimed browsing
-                //     for B's whole class. B has no way to undo it.
-                //  3. The function re-writes the marker on EVERY class-mode
-                //     paint. So on a final-week class, the moment a teacher
-                //     presses Lock or End, the next snapshot fires branch 3,
-                //     which calls clearExpirationModal() — taking the lock
-                //     screen straight back down under the teacher.
-                //  4. onFinalWeek is true as soon as the teacher unlocks week
-                //     6, not once week 6 has been TAUGHT. Students could open
-                //     and finish the final scenario alone, at home, outside
-                //     the co-present window the study's manipulation is built
-                //     on, logged as ordinary work.
-                //
-                // (1) and (2) could be fixed the same way _applyClassWeek does.
-                // (3) is a precedence decision between a teacher's lock and
-                // revision mode, and (4) turns on what "the course is
-                // finished" means — both are study-design decisions about how
-                // the study runs, not a bug fix. Publishing while they are open is
-                // worse than the state the study has actually been running in
-                // all along, which is the feature never firing.
-                //
-                // So: delete on BOTH branches. Not just skipped — a
-                // deployment that ran the build which enabled the feature may already
-                // hold live revision_* docs, and those are exactly the ones
-                // doing the damage above. The delete sweeps them.
-                //
-                // The teacherId stamp stays in the payload below because it is
-                // correct and required whenever the feature is switched back on; what
-                // is gated is the publish, in one place, with the reason
-                // written next to it.
-                const REVISION_PUBLISH_ENABLED = false;
-                if (onFinalWeek && REVISION_PUBLISH_ENABLED) {
-                    const _revOwner = (window.currentTeacher && window.currentTeacher.uid) || null;
-                    if (!_revOwner) {
-                        console.warn('[revision] no signed-in teacher — marker not published');
-                        return;
-                    }
-                    await db.collection('classSessions').doc(revId).set({
-                        sessionId: revId, classId: classId, className: cls.name,
-                        state: 'revision', startTime: new Date().toISOString(),
-                        teacherId: _revOwner
-                    }, { merge: true });
-                } else {
-                    await db.collection('classSessions').doc(revId).delete().catch(() => {});
-                }
+                await db.collection('classSessions').doc('revision_' + classId).delete().catch(() => {});
             } catch (e) { console.warn('[revision] sync failed:', e); }
         }
         window.mcSyncRevisionForClass = mcSyncRevisionForClass;

@@ -84,9 +84,6 @@ const SITES = [
             { collection: 'events', eq: ['teacherUid', 'sessionId'], order: ['savedAt', DESC] },
             { collection: 'events', eq: ['sessionId'], order: ['savedAt', DESC] },
         ] },
-    { file: 'ar-app/analytics/firebase-service.js', site: 'async getPendingTeachers() {',
-        calls: { orderBy: 1 },
-        shapes: [{ collection: 'teachers', eq: ['verified'], order: ['requestedAt', DESC] }] },
     { file: 'ar-app/analytics/firebase-service.js', site: 'async getSessionsBySpecialization(specialization) {',
         calls: { orderBy: 1 }, injected: ['teacherUid'],
         shapes: [
