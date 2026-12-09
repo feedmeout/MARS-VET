@@ -7606,6 +7606,9 @@ Remember to:
                     'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.'));
                 return;
             }
+            // 'noopener' in the features would make window.open return null,
+            // so the link back to this page is cut here instead.
+            printWindow.opener = null;
             // Same trick as printPhysicalCards so any micon
             // icons that get spliced into the QR sheet (header crests,
             // role chips) resolve in the print window's about:blank
@@ -7690,10 +7693,10 @@ Remember to:
                             const canvasDataUrl = canvas ? canvas.toDataURL() : '';
                             return `
                                 <div class="qr-print-card">
-                                    <div class="location-label">${header}</div>
-                                    <div class="location-name">${name}</div>
-                                    ${canvasDataUrl ? `<img src="${canvasDataUrl}" style="display:block;width:45mm;height:45mm;margin:0 auto 12px;image-rendering:pixelated;" alt="QR code for ${name}">` : ''}
-                                    <div class="qr-url">${url}</div>
+                                    <div class="location-label">${mcV2Escape(header)}</div>
+                                    <div class="location-name">${mcV2Escape(name)}</div>
+                                    ${canvasDataUrl ? `<img src="${canvasDataUrl}" style="display:block;width:45mm;height:45mm;margin:0 auto 12px;image-rendering:pixelated;" alt="QR code for ${mcV2Escape(name)}">` : ''}
+                                    <div class="qr-url">${mcV2Escape(url)}</div>
                                 </div>
                             `;
                         }).join('')}
@@ -9084,6 +9087,7 @@ Remember to:
                     'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.'));
                 return;
             }
+            printWindow.opener = null;
             printWindow.document.write(`
                 <!DOCTYPE html>
                 <html>
