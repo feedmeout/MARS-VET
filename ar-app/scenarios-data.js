@@ -9960,12 +9960,12 @@ const SCENARIOS_DATA = {
               "el": "Μια στενή προθεσμία από τον πελάτη και ένα συνεργείο που θέλει να τελειώσει σήμερα."
             },
             "keyInfo": {
-              "en": "Explains test pressures, hold times and vacuum limits, and why a failed test is repaired and repeated, never topped up.",
-              "el": "Εξηγεί πιέσεις δοκιμής, χρόνους διατήρησης και όρια κενού, και γιατί μια αποτυχημένη δοκιμή επισκευάζεται και επαναλαμβάνεται, ποτέ δεν συμπληρώνεται με άζωτο."
+              "en": "Explains test pressures, hold times and vacuum limits, and signs only tests he has seen.",
+              "el": "Εξηγεί πιέσεις δοκιμής, χρόνους διατήρησης και όρια κενού, και υπογράφει μόνο δοκιμές που έχει δει."
             },
             "line": {
-              "en": "A failed pressure test is repaired and repeated, never topped up.",
-              "el": "Μια αποτυχημένη δοκιμή πίεσης επισκευάζεται και επαναλαμβάνεται, ποτέ δεν συμπληρώνεται."
+              "en": "I check test pressures, hold times and vacuum limits. I sign only what I see.",
+              "el": "Ελέγχω πιέσεις δοκιμής, χρόνους διατήρησης και όρια κενού. Υπογράφω μόνο ό,τι βλέπω."
             },
             "avatar": "engineer-hvac-male"
           },
@@ -10218,8 +10218,8 @@ const SCENARIOS_DATA = {
                     "el": "Δοκιμή Πίεσης TR-114"
                   },
                   "content": {
-                    "en": "Gas: oxygen-free nitrogen\nSet at 08:00: 30 bar\nNow (09:00): 27.5 bar\nStatus: CHECK",
-                    "el": "Αέριο: άζωτο χωρίς οξυγόνο\nΡύθμιση στις 08:00: 30 bar\nΤώρα (09:00): 27,5 bar\nΚατάσταση: ΑΠΑΙΤΕΙΤΑΙ ΕΛΕΓΧΟΣ"
+                    "en": "Gas: oxygen-free nitrogen\nTest started: 08:00\nNow (09:00): 27.5 bar\nStatus: CHECK",
+                    "el": "Αέριο: άζωτο χωρίς οξυγόνο\nΈναρξη δοκιμής: 08:00\nΤώρα (09:00): 27,5 bar\nΚατάσταση: ΑΠΑΙΤΕΙΤΑΙ ΕΛΕΓΧΟΣ"
                   },
                   "position": {
                     "x": 0.2,
@@ -10236,8 +10236,8 @@ const SCENARIOS_DATA = {
                     "el": "Δίκτυο Σωληνώσεων (Σχέδιο M-03)"
                   },
                   "content": {
-                    "en": "Length: 18 m\nLiquid line: 9.5 mm\nSuction line: 22 mm\nPipe clips: every 1.5 m",
-                    "el": "Μήκος: 18 m\nΓραμμή υγρού: 9,5 mm\nΓραμμή αναρρόφησης: 22 mm\nΣτηρίγματα: ανά 1,5 m"
+                    "en": "Liquid line: 9.5 mm\nSuction line: 22 mm\nPipe clips: spacing shown on the drawing",
+                    "el": "Γραμμή υγρού: 9,5 mm\nΓραμμή αναρρόφησης: 22 mm\nΣτηρίγματα: η απόσταση φαίνεται στο σχέδιο"
                   },
                   "position": {
                     "x": 0.5,
@@ -10908,8 +10908,8 @@ const SCENARIOS_DATA = {
                     "el": "Δοκιμή Κενού"
                   },
                   "content": {
-                    "en": "Pump isolated: 12:50\nReading then: 280 microns\nReading at 13:00: 920 microns\nLimit: 500 microns",
-                    "el": "Απομόνωση αντλίας: 12:50\nΈνδειξη τότε: 280 microns\nΈνδειξη στις 13:00: 920 microns\nΌριο: 500 microns"
+                    "en": "Pump isolated: 12:50\nReading then: 280 microns\nReading at 13:00: 920 microns\nLimit: shown on sheet CP-7",
+                    "el": "Απομόνωση αντλίας: 12:50\nΈνδειξη τότε: 280 microns\nΈνδειξη στις 13:00: 920 microns\nΌριο: φαίνεται στο φύλλο CP-7"
                   },
                   "position": {
                     "x": 0.3,
@@ -10944,8 +10944,8 @@ const SCENARIOS_DATA = {
                     "el": "Προθεσμίες"
                   },
                   "content": {
-                    "en": "First delivery: Thursday 06:00\nQuality audit: Friday 10:00",
-                    "el": "Πρώτη παράδοση: Πέμπτη 06:00\nΈλεγχος ποιότητας: Παρασκευή 10:00"
+                    "en": "First delivery: shown on the depot schedule\nQuality audit: Friday 10:00",
+                    "el": "Πρώτη παράδοση: φαίνεται στο πρόγραμμα της αποθήκης\nΈλεγχος ποιότητας: Παρασκευή 10:00"
                   },
                   "position": {
                     "x": 0.5,
@@ -21561,8 +21561,8 @@ const SCENARIOS_DATA = {
               "el": "Έχει φύγει από το ξενοδοχείο και θα δει μόνο ό,τι γράψει δημόσια το ξενοδοχείο και ό,τι της στείλει ιδιωτικά."
             },
             "keyInfo": {
-              "en": "Her review names four problems, the wait for the room, the bathroom, the breakfast buffet on her second morning and a €46 dinner she never ate, and says nobody at reception was interested.",
-              "el": "Η κριτική της αναφέρει τέσσερα προβλήματα (την αναμονή για το δωμάτιο, το μπάνιο, τον μπουφέ πρωινού το δεύτερο πρωί και ένα δείπνο €46 που δεν έφαγε ποτέ) και λέει ότι κανείς στη ρεσεψιόν δεν ενδιαφέρθηκε."
+              "en": "Her review names four problems, the wait for the room, the bathroom, the breakfast buffet on her first morning and a €46 dinner she never ate, and says nobody at reception was interested.",
+              "el": "Η κριτική της αναφέρει τέσσερα προβλήματα (την αναμονή για το δωμάτιο, το μπάνιο, τον μπουφέ πρωινού το πρώτο πρωί και ένα δείπνο €46 που δεν έφαγε ποτέ) και λέει ότι κανείς στη ρεσεψιόν δεν ενδιαφέρθηκε."
             },
             "line": {
               "en": "I waited almost two hours for my room, and nobody at reception was interested.",
@@ -22224,7 +22224,7 @@ const SCENARIOS_DATA = {
               "scaffolding": {
                 "high": {
                   "example": "MANAGEMENT RESPONSE TO A GUEST REVIEW\n\nGREETING AND THANKS:\nDear Tom, thank you for writing about your weekend with us.\n\nWHAT WE CHECKED AND FOUND:\nOur records confirm that the pool towels ran out on Saturday afternoon and that the lift to the second floor was out of service for four hours.\n\nOUR APOLOGY:\nWe are truly sorry. You came for a relaxing weekend, and we let you down.\n\nWHAT WE HAVE CHANGED:\nPool towels are now checked every hour, and guests hear about any lift repair at check-in.\n\nINVITATION TO RETURN:\nWe would be glad to welcome you back.\n\nSigned: Guest Relations Manager",
-                  "template": "MANAGEMENT RESPONSE TO A GUEST REVIEW\n\nLocation: The Review Desk\nReview score (out of 10): _______________\nReply due by: _______________\n\nGREETING AND THANKS:\nDear _______________,\nThank you for taking the time to share your feedback about your stay with us.\n\nWHAT WE CHECKED AND FOUND:\nArrival: your room was not ready at our check-in time of _______________\nHousekeeping: before your room was handed over, our final check _______________\nBreakfast: on your second morning, the buffet _______________\nYour bill: the dinner charge of _______________\n\nOUR APOLOGY:\n_______________\n\nWHAT WE HAVE CHANGED:\n_______________\n\nINVITATION TO RETURN:\n_______________\n\nSigned (job title): _______________\n\nBEFORE POSTING, THE CRITIC CHECKS:\n[ ] No room number in the reply\n[ ] No staff names in the reply\n[ ] No compensation offered in public\n[ ] Every fact checked against a record",
+                  "template": "MANAGEMENT RESPONSE TO A GUEST REVIEW\n\nLocation: The Review Desk\nReview score (out of 10): _______________\nReply due by: _______________\n\nGREETING AND THANKS:\nDear _______________,\nThank you for taking the time to share your feedback about your stay with us.\n\nWHAT WE CHECKED AND FOUND:\nArrival: your room was not ready at our check-in time of _______________\nHousekeeping: before your room was handed over, our final check _______________\nBreakfast: on your first morning, the buffet _______________\nYour bill: the dinner charge of _______________\n\nOUR APOLOGY:\n_______________\n\nWHAT WE HAVE CHANGED:\n_______________\n\nINVITATION TO RETURN:\n_______________\n\nSigned (job title): _______________\n\nBEFORE POSTING, THE CRITIC CHECKS:\n[ ] No room number in the reply\n[ ] No staff names in the reply\n[ ] No compensation offered in public\n[ ] Every fact checked against a record",
                   "answers": [
                     {
                       "num": {
