@@ -8,7 +8,7 @@
  *
  * ──────────────────────────────────────────────────────────────────────────
  * SETUP (one-time)
- *   1. npm i firebase-admin
+ *   1. cd scripts && npm ci
  *   2. Get a service-account key:
  *        Firebase console → Project settings → Service accounts →
  *        "Generate new private key" → save the JSON somewhere private.
@@ -132,7 +132,7 @@ async function main() {
         ({ getFirestore } = await import('firebase-admin/firestore'));
         ({ getAuth } = await import('firebase-admin/auth'));
     } catch (e) {
-        console.error('firebase-admin is not installed (or too old). Run:  npm i firebase-admin');
+        console.error('firebase-admin is not installed (or too old). Run:  cd scripts && npm ci');
         process.exit(1);
     }
 

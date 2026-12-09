@@ -936,7 +936,9 @@ Additional non-rules controls, for completeness:
   `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy`
   that grants nothing (`camera=()` among the rest), and a CSP that ships
   **`Content-Security-Policy-Report-Only`** — deliberately not enforcing until
-  after the September pilots (`docs/OPERATIONS.md`, §Deliberate product decisions).
+  after the September pilots (`docs/OPERATIONS.md`, §Deliberate product decisions);
+  a narrow enforced `Content-Security-Policy` (`object-src`, `base-uri`,
+  `form-action`, `frame-ancestors`) goes out beside it, and every header on every path.
 - **Supply chain** — no bundler. `ar-app/vendor/` self-hosts `qrcode.min.js`,
   `chart.umd.min.js` and `lucide.min.js`; the only remaining CDN copies of the
   latter two are `document.write` fallbacks, pinned to an exact version with SRI

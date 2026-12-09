@@ -64,18 +64,19 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
 
-      # The script imports firebase-admin directly and there is no root
-      # package.json, so install it standalone. Version pinned to match
-      # functions/package.json, since the two implementations are meant to
-      # stay in sync.
+      # The script imports firebase-admin directly. scripts/package.json pins
+      # the version (kept to the major in functions/package.json, since the
+      # two implementations are meant to stay in sync) and the lock file
+      # fixes the whole tree.
       - name: Install firebase-admin
-        run: npm install --no-save firebase-admin@13.10.0
+        working-directory: scripts
+        run: npm ci
 
       # Keyless (Workload Identity Federation, main branch only) once the
       # GCP_WIF_* repository variables are set; the key secret until then.

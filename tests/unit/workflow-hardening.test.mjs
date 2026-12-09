@@ -160,3 +160,50 @@ test('Google credentials: keyless only, proved before use, owner-only, and no ke
         assert.ok(perms.some((p) => p['id-token'] === 'write'), `${f}: no id-token: write`);
     }
 });
+
+test('every action is pinned to a full commit SHA, with its tag as a comment', () => {
+    for (const f of FILES) {
+        for (const line of raw(f).split('\n')) {
+            if (!/^\s*(-\s+)?uses:/.test(line)) continue;
+            assert.match(line, /uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+/, `${f}: ${line.trim()}`);
+        }
+    }
+});
+
+test('hosting releases queue behind one another and are never cancelled', () => {
+    for (const f of ['firebase-deploy.yml', 'firebase-promote.yml']) {
+        const c = wf(f).concurrency;
+        assert.equal(c.group, 'firebase-hosting-release', `${f}: shared group`);
+        assert.equal(c['cancel-in-progress'], false, `${f}: a running release must not be cancelled`);
+    }
+});
+
+test('the promotion refuses unless staging holds the current main commit', () => {
+    const steps = wf('firebase-promote.yml').jobs.promote.steps;
+    const check = steps.findIndex((s) => s.name === 'Require staging to be the current main commit');
+    const clone = steps.findIndex((s) => /hosting:clone/.test(String(s.run || '')));
+    assert.ok(check > 0 && check < clone, 'the check must come before the clone');
+    assert.match(steps[check].run, /git fetch --no-tags --depth=1 origin main/);
+    assert.match(steps[check].run, /version\.json/);
+    assert.match(steps[check].run, /exit 1/);
+});
+
+test('the Node major is recorded once and the workflows use it', () => {
+    const major = readFileSync(resolve(repo, '.nvmrc'), 'utf8').trim();
+    assert.match(major, /^\d+$/);
+    for (const f of FILES) {
+        for (const m of raw(f).matchAll(/node-version: '(\d+)'/g)) assert.equal(m[1], major, f);
+    }
+});
+
+test('the operator scripts install firebase-admin from their own pinned lock file', () => {
+    const pkg = JSON.parse(readFileSync(resolve(repo, 'scripts/package.json'), 'utf8'));
+    assert.match(pkg.dependencies['firebase-admin'], /^\d+\.\d+\.\d+$/);
+    const lock = JSON.parse(readFileSync(resolve(repo, 'scripts/package-lock.json'), 'utf8'));
+    assert.equal(lock.packages['node_modules/firebase-admin'].version, pkg.dependencies['firebase-admin']);
+    const tests = JSON.parse(readFileSync(resolve(repo, 'tests/package.json'), 'utf8'));
+    assert.equal(tests.devDependencies['firebase-tools'], '15.35.0', 'the rules are tested with the deploying CLI');
+    for (const f of FILES) {
+        assert.doesNotMatch(raw(f), /npm install[^\n]*firebase-admin/, `${f}: use npm ci in scripts/`);
+    }
+});

@@ -700,7 +700,8 @@ rather than as drift.
 
 | Source | Cache-Control | Other |
 |---|---|---|
-| `**/*.html` | `no-cache, must-revalidate` | `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Content-Security-Policy-Report-Only: …` |
+| `**` | — | `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Content-Security-Policy-Report-Only: …`, `Content-Security-Policy: object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'` |
+| `**/*.html` | `no-cache, must-revalidate` | — |
 | `**/*.js` | `no-cache, must-revalidate` | — |
 | `**/*.css` | `no-cache, must-revalidate` | — |
 | `**/*.json` | `no-cache, must-revalidate` | — |
@@ -733,9 +734,10 @@ How the headers interact with the worker:
   `ar-app/` fall through to whatever Hosting's default is; that default is not
   stated anywhere in the repo. Offline, the subset listed in
   `OPTIONAL_CACHE_FILES` is covered.
-- **CSP is `Report-Only` and applies only to `**/*.html` and `/`.** `docs/OPERATIONS.md`
-  lists Report-Only as a deliberate decision — test-then-enforce after the September
-  pilots. It does not cover `sw.js`, JSON, or CSS responses.
+- **The script policy is `Report-Only`.** `docs/OPERATIONS.md` lists that as a
+  deliberate decision — test-then-enforce after the September pilots. The headers,
+  the enforced `object-src`/`base-uri`/`form-action`/`frame-ancestors` policy
+  included, apply to every path.
 - `worker-src 'self' blob:` in the CSP is what permits the service worker at all.
 
 ---

@@ -24,8 +24,8 @@
  * firestore.rules match covers pxSandbox, so no browser can write it on any
  * project; only the PX scripts can, and only after the checks above.
  *
- * Run the scripts from the repo root with firebase-admin installed there:
- *   npm install --no-save firebase-admin@^13.0.0
+ * Run the scripts from the repo root with firebase-admin installed:
+ *   cd scripts && npm ci
  */
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, chmodSync, realpathSync } from 'node:fs';
@@ -195,7 +195,7 @@ export async function connect(target, { requireMarker = true } = {}) {
     } catch (err) {
         console.error(`firebase-admin is not installed where Node can find it from scripts/.
 
-  npm install --no-save firebase-admin@^13.0.0     # from the repo root
+  cd scripts && npm ci     # from the repo root
 `);
         process.exit(2);
     }
