@@ -125,17 +125,19 @@ their own teacher's stream. See `docs/APPCHECK.md`.
 
 ## Composite indexes
 
-`firestore.indexes.json` carries 25 indexes and no field overrides. `sessions` and
+`firestore.indexes.json` carries 30 indexes and no field overrides. `sessions` and
 `events` are dominated by `teacherUid + …` combinations matching the owner-scoped
 dashboard queries; `tests/unit/firestore-index-coverage.test.mjs` lists every
 ordered, ranged or array-contains query in `ar-app/` with the index serving it,
 and fails on one that has none (the emulators do not enforce indexes, so nothing
-else would). Three are load-bearing elsewhere:
+else would). Five are load-bearing elsewhere:
 
 | Collection | Fields | Serves |
 |---|---|---|
 | `classSessions` | `teacherId` ASC, `state` ASC, `startTime` DESC | the hub's prior-active sweep |
 | `deletionRequests` | `status` ASC, `purgeAfter` ASC | the purge query `where('status','==','marked').where('purgeAfter','<=',now)` |
+| `students` | `teacherUids` ASC, `lastSeen` ASC | the hub's unclaimed-students query `where('teacherUids','==',[]).where('lastSeen','>=',since)` |
+| `client_errors` | `teacherUid` ASC, `timestamp` ASC | the attention rail's error feed `where('teacherUid','==',uid).where('timestamp','>=',sessionStart)` |
 | `teachers` | `verified` ASC, `requestedAt` DESC | none: the query that used it has been removed |
 
 The `teachers` index is dead in practice: nothing writes or reads `verified`/`requestedAt`
@@ -1448,13 +1450,18 @@ The GDPR right-to-erasure queue.
 - **Path**: `client_errors/{autoId}` — `.add()` from `ar-app/js/error-reporting.js`
   (both the primary and the fallback path), with an offline queue `marsvet_error_queue` and guest-mode gating.
 - **Writer payload** (`buildPayload`): `{errorType, message ≤1500, stack ≤4000, url ≤500,
-  userAgent ≤400, timestamp: ISO, sessionId (LA session id) | null, language,
-  appVersion}` — null fields dropped.
+  userAgent ≤400, timestamp: ISO, sessionId (LA session id) | null, teacherUid | null,
+  language, appVersion}` — null fields dropped. `url` is the page address without its
+  query string or fragment. `teacherUid` is the class teacher's uid from the device's
+  class link (`marsvet-active-class-session`), so a report from a pupil in a class names
+  that class's teacher; a report from anywhere else carries none.
 - **Reader**: the `attention-queue.js` NotAllowedError feed,
-  `where('timestamp','>=', sessionStart)` (`subscribeAll()`).
-- **Rules**: `read` teacher — the URL can carry `role`/`condition` query params; `create`
-  needs a signed-in caller (the reporter buffers a report until its page has a user, then
-  flushes on the sign-in) and is key-locked to the nine fields with per-field caps;
+  `where('teacherUid','==', uid).where('timestamp','>=', sessionStart)` (`subscribeAll()`),
+  on the `client_errors (teacherUid, timestamp)` composite index.
+- **Rules**: `read` by the admin, or by the teacher a report names (`teacherUid`); a report
+  that names no teacher is for the admin only. `create` needs a signed-in caller (the
+  reporter buffers a report until its page has a user, then flushes on the sign-in) and is
+  key-locked to the ten fields with per-field caps (`teacherUid` through `ownerUidOk`);
   `timestamp` a server timestamp or an ISO string of at most 64, never `.size()`d as a
   timestamp;
   `update, delete: if false` (immutable log).

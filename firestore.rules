@@ -2779,29 +2779,34 @@ service cloud.firestore {
     // triage. Per-field size caps prevent abuse via oversized payloads (CEL
     // has no whole-doc byte counter, so each field is capped individually).
     // Each doc is one error event; no updates allowed (immutable error log).
-    // Read is teacher-only. `request.auth != null` covers `list`, so any
-    // signed-in student could dump the whole crash log: message, stack,
-    // userAgent, the LA sessionId, and the crashing page's full href. Every AR
-    // round trip navigates to scene-viewer.html with `role` and `condition` in
-    // the query string (app.js builds them a few lines apart), so the AR-surface
-    // reports disclose per-session role and study arm, which the study keeps
-    // off student screens.
+    //
+    // Read is the admin's, and the teacher's a report names: teacherUid, the
+    // teacher whose class session the reporting device joined
+    // (js/error-reporting.js). A report holds the message, the stack, the
+    // userAgent and the LA sessionId, which no pupil and no other class's
+    // teacher needs. js/error-reporting.js sends the page without its query
+    // string and fragment, since scene-viewer.html carries the role and the
+    // study arm in its query; reports from older pages may still hold them.
+    // An unstamped report is admin-only.
     //
     // A client_errors doc carries no studentId, teamId, team code or class
     // code, so nothing here joins an arm back to a person, unlike /conditions,
     // whose docs carry the team's name beside the condition.
     //
-    // The only reader in the tree is the teacher dashboard
+    // The only reader in the tree is the attention rail
     // (teacher-dashboard/attention-queue.js, the NotAllowedError feed), which
-    // runs as an activated teacher. Students only create.
+    // asks for its own teacher's reports (`where('teacherUid', '==', uid)`;
+    // rules are not filters). Students only create.
     match /client_errors/{errorId} {
-      allow read: if isTeacher();
+      allow read: if isExistingAdmin() || isDesignatedAdmin() ||
+        (isTeacher() && resource.data.teacherUid == request.auth.uid);
       // Signed in (anonymous included): js/error-reporting.js keeps a report
       // in its local buffer until the page has a user, and flushes it then.
       allow create: if request.auth != null && request.resource.data.keys().hasOnly(
           ['message', 'stack', 'url', 'userAgent', 'timestamp',
-           'sessionId', 'language', 'errorType', 'appVersion']
+           'sessionId', 'teacherUid', 'language', 'errorType', 'appVersion']
         ) &&
+        ownerUidOk(request.resource.data) &&
         strUnder(request.resource.data, 'message', 2048) &&
         strUnder(request.resource.data, 'stack', 8192) &&
         // error-reporting.js writes an ISO string; a client may also send a

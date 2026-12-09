@@ -1258,9 +1258,10 @@ all" respects the active urgency filter.
 - `help-requests` `where classCode == session.classCode` — student "Need
   help?" taps with a free-text note, rendered in whatever language the student
   wrote.
-- `client_errors` from the session start, filtered to `NotAllowedError` (any
-  browser permission refusal; the app opens no camera, so the card names no
-  particular permission).
+- `client_errors` that name this teacher (`teacherUid`, stamped from the
+  pupil's class link), from the session start, filtered to `NotAllowedError`
+  (any browser permission refusal; the app opens no camera, so the card names
+  no particular permission).
 - `pendingSubmissions` and `teamDrafts`, both scoped by
   `subscribeByTeam` over `chunkTeamIds` of the current class's team ids. The
   `teamDrafts` cache (with each draft's `locationIndex` and submitted
@@ -1329,7 +1330,7 @@ Line numbers are `ar-app/hub.html` unless another file is named.
 | `gradingDecisions/{eventId}` | grading decision join, scoped `teacherUid` (`mcLoadPendingSubmissions`) | team-grade batch (`gradeTeamReport`) |
 | `pendingSubmissions`, `teamDrafts` | attention-queue team-scoped listeners | — student-written |
 | `help-requests` | attention-queue by classCode | resolve = delete |
-| `client_errors` | attention-queue session-window listener | — |
+| `client_errors` | attention-queue session-window listener, scoped `teacherUid` | — |
 | `hints`, `nudges`, `interventions` | — student-read channels (`app.js` `hints` / `nudges` / `interventions` listeners) | dashboard messaging (`dashboard.js`) and scaffolding; attention-queue hints (`writeHintDoc`), nudges, scaffolding |
 | `customScenarios/{uid}__{id}` | editor load, hub overlay, dashboard scenario labels | editor save / reset, story publish, scene-builder wiring |
 | `customScenes/{cs__uid__…}` | scene-builder load/delete checks | scene save, delete, legacy retire |

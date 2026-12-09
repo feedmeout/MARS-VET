@@ -1107,7 +1107,7 @@ documents; `subscribeByTeam`),
 one listener per chunk each owning its cache slice; plus
 last-hour teacher-scoped `events` (`waitForTeacherScope`, because the
 `events` rule denies an unscoped query), `help-requests` and
-`client_errors`.
+`client_errors`, both scoped to the teacher's uid as the rules require.
 
 ### Demo mode
 

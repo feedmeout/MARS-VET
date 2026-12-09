@@ -714,9 +714,9 @@
         return out;
     }
 
-    // client_errors docs carry only the anonymous LA session id — no class,
-    // team or teacher — and the collection cannot be queried by any of
-    // them. A report is attributed here instead: its session id must have
+    // client_errors docs carry the anonymous LA session id and the uid of the
+    // teacher whose class the device joined (the read is scoped by it), but
+    // no class or team. A report is attributed here: its session id must have
     // logged an event through the teacher-scoped events listener, and when
     // that event named a team the team must be one of the class's. A
     // report nobody in the teacher's classes could have filed is dropped
@@ -1897,12 +1897,14 @@
         } catch (e) { console.warn('[AttentionQueue] help-requests subscribe failed:', e); }
 
         // client_errors — pull NotAllowedError reports from the current session window.
-        // The collection carries no class/team/teacher field to scope by
-        // (firestore.rules fixes its key set), so the read is deployment-wide;
-        // evalPermissionDenied attributes each report through the
+        // Scoped to this teacher: a report carries the uid of the teacher whose
+        // class session the device joined (js/error-reporting.js), and the
+        // rules let a teacher read only those. It carries no class or team,
+        // so evalPermissionDenied still attributes each report through the
         // teacher-scoped events feed (caches.sessionTeams) before it can card.
         try {
             var unsubErrs = db.collection('client_errors')
+                .where('teacherUid', '==', authUid() || '__none__')
                 .where('timestamp', '>=', new Date(sessionStartMs).toISOString())
                 .onSnapshot(function (snap) {
                     caches.permissionErrors = [];

@@ -1,0 +1,144 @@
+/**
+ * Error reports: who files them, and who reads them.
+ *
+ * js/error-reporting.js files one client_errors doc per uncaught error. It
+ * holds the message, the stack, the userAgent and the LA session id, so it
+ * is read only by the admin and by the teacher it names: teacherUid, the
+ * teacher whose class session the reporting device joined (the
+ * marsvet-active-class-session link). The attention rail
+ * (teacher-dashboard/attention-queue.js) asks for its own teacher's reports;
+ * an unstamped report is the admin's alone. The page address is sent without
+ * its query string and fragment, where scene-viewer.html carries the role and
+ * the study arm.
+ *
+ * Pinned here, with the payload buildPayload() writes:
+ *   - a signed-in device files a report, with or without the stamp; a stamp
+ *     must be a uid-sized string, and no other key is taken;
+ *   - the named teacher reads it, through the rail's own query; another
+ *     teacher, a student and an unscoped list read nothing;
+ *   - the admin (promoted, or the designated admin's claim) reads them all,
+ *     unstamped ones included.
+ *
+ * tests/unit/error-report-page-address.test.mjs pins the browser side: no
+ * query string or fragment, and the class teacher's stamp.
+ *
+ * Run via:  cd tests && npm run test:rules
+ */
+
+import { test, before, after, beforeEach } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+    initializeTestEnvironment,
+    assertFails,
+    assertSucceeds,
+} from '@firebase/rules-unit-testing';
+import { doc, getDoc, getDocs, setDoc, addDoc, collection, query, where } from 'firebase/firestore';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const RULES_PATH = resolve(here, '..', '..', 'firestore.rules');
+
+const MINUTE = 60 * 1000;
+const START = new Date(Date.now() - 30 * MINUTE).toISOString();
+
+let testEnv;
+
+before(async () => {
+    testEnv = await initializeTestEnvironment({
+        projectId: 'demo-client-errors',
+        firestore: { rules: readFileSync(RULES_PATH, 'utf8'), host: '127.0.0.1', port: 8080 },
+    });
+});
+after(async () => { if (testEnv) await testEnv.cleanup(); });
+beforeEach(async () => {
+    await testEnv.clearFirestore();
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        const db = ctx.firestore();
+        await setDoc(doc(db, 'teachers/t1'), { activated: true });
+        await setDoc(doc(db, 'teachers/t2'), { activated: true });
+        await setDoc(doc(db, 'teachers/promoted'), { activated: true, isAdmin: true });
+        const at = new Date(Date.now() - 5 * MINUTE).toISOString();
+        await setDoc(doc(db, 'client_errors/mine'), report({ teacherUid: 't1', timestamp: at }));
+        await setDoc(doc(db, 'client_errors/theirs'), report({ teacherUid: 't2', timestamp: at }));
+        await setDoc(doc(db, 'client_errors/unstamped'), without(report({ timestamp: at }), 'teacherUid'));
+    });
+});
+
+/** What js/error-reporting.js buildPayload() sends, a null field dropped. */
+function report(over = {}) {
+    return {
+        errorType: 'unhandledrejection',
+        message: 'NotAllowedError: Permission denied',
+        stack: 'NotAllowedError: Permission denied\n    at startCamera (scene-viewer.html:1)',
+        url: 'https://ar-vet.web.app/scene-viewer.html',
+        userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/131.0',
+        timestamp: new Date().toISOString(),
+        sessionId: 'la_1767000000000_abc123',
+        teacherUid: 't1',
+        language: 'el',
+        appVersion: 'abc1234',
+        ...over,
+    };
+}
+const without = (o, k) => Object.fromEntries(Object.entries(o).filter(([key]) => key !== k));
+
+const student = () => testEnv.authenticatedContext('stu-1', { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const teacher = (uid) => testEnv.authenticatedContext(uid, { email: `${uid}@school.gr`, email_verified: true }).firestore();
+const designated = () => testEnv.authenticatedContext('owner', { email: 'owner@example.org', email_verified: true, admin: true }).firestore();
+
+// teacher-dashboard/attention-queue.js subscribeAll.
+const railQuery = (db, uid) => query(collection(db, 'client_errors'),
+    where('teacherUid', '==', uid), where('timestamp', '>=', START));
+
+test('a signed-in device files a report, stamped or not', async () => {
+    await assertSucceeds(addDoc(collection(student(), 'client_errors'), report()));
+    await assertSucceeds(addDoc(collection(student(), 'client_errors'), without(report(), 'teacherUid')));
+    await assertFails(addDoc(collection(testEnv.unauthenticatedContext().firestore(), 'client_errors'), report()));
+});
+
+test('the stamp is a uid-sized string, and no other key is taken', async () => {
+    for (const teacherUid of ['', 7, ['t1'], 'x'.repeat(129)]) {
+        await assertFails(addDoc(collection(student(), 'client_errors'), report({ teacherUid })), String(teacherUid));
+    }
+    await assertSucceeds(addDoc(collection(student(), 'client_errors'), report({ teacherUid: 'x'.repeat(128) })));
+    await assertFails(addDoc(collection(student(), 'client_errors'), report({ teamId: 'T001' })));
+});
+
+test('the named teacher reads their reports through the rail\'s query', async () => {
+    const db = teacher('t1');
+    const snap = await assertSucceeds(getDocs(railQuery(db, 't1')));
+    assert.deepEqual(snap.docs.map((d) => d.id), ['mine']);
+    await assertSucceeds(getDoc(doc(db, 'client_errors/mine')));
+});
+
+test('another teacher\'s reports, an unstamped one and an unscoped list are refused to a teacher', async () => {
+    const db = teacher('t1');
+    await assertFails(getDoc(doc(db, 'client_errors/theirs')));
+    await assertFails(getDoc(doc(db, 'client_errors/unstamped')));
+    await assertFails(getDocs(railQuery(db, 't2')));
+    await assertFails(getDocs(query(collection(db, 'client_errors'), where('timestamp', '>=', START))));
+    await assertFails(getDocs(collection(db, 'client_errors')));
+});
+
+test('a student reads no report, not even one naming their own uid', async () => {
+    await testEnv.withSecurityRulesDisabled((ctx) =>
+        setDoc(doc(ctx.firestore(), 'client_errors/self'), report({ teacherUid: 'stu-1' })));
+    const db = student();
+    await assertFails(getDoc(doc(db, 'client_errors/self')));
+    await assertFails(getDocs(railQuery(db, 'stu-1')));
+    await assertFails(getDocs(collection(db, 'client_errors')));
+});
+
+test('the admin reads them all, unstamped ones included', async () => {
+    for (const db of [teacher('promoted'), designated()]) {
+        const snap = await assertSucceeds(getDocs(collection(db, 'client_errors')));
+        assert.deepEqual(snap.docs.map((d) => d.id).sort(), ['mine', 'theirs', 'unstamped']);
+    }
+});
+
+test('reports stay immutable', async () => {
+    await assertFails(setDoc(doc(teacher('t1'), 'client_errors/mine'), report({ message: 'changed' })));
+    await assertFails(setDoc(doc(teacher('promoted'), 'client_errors/mine'), report({ message: 'changed' })));
+});

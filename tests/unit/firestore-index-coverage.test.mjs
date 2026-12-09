@@ -152,11 +152,14 @@ const SITES = [
         shapes: [{ collection: 'classSessions', eq: ['teacherId', 'state'], order: ['startTime', DESC] }] },
 
     // ── ar-app/teacher-dashboard/attention-queue.js ───────────────────────
-    // client_errors timestamp >= alone is single-field; the events feed is
-    // teacherUid == plus the same range.
+    // client_errors and the events feed: each teacherUid == plus a
+    // timestamp range.
     { file: 'ar-app/teacher-dashboard/attention-queue.js', site: 'function subscribeAll() {',
         calls: { range: 2 },
-        shapes: [{ collection: 'events', eq: ['teacherUid'], order: ['timestamp', ASC] }] },
+        shapes: [
+            { collection: 'client_errors', eq: ['teacherUid'], order: ['timestamp', ASC] },
+            { collection: 'events', eq: ['teacherUid'], order: ['timestamp', ASC] },
+        ] },
 
     // ── ar-app/hub.html ───────────────────────────────────────────────────
     { file: 'ar-app/hub.html', site: 'async function loadActiveSession() {',

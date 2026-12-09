@@ -258,7 +258,7 @@ deny.
 | `hints` | **`true`** | teacher | teacher | teacher | — |
 | `nudges` | **`true`** | teacher | teacher | teacher | — |
 | `help-requests` | `isTeacher()` | 9-key lock + caps incl. `note.en`/`note.el` under 1024 chars (**no auth**) | teacher | teacher | key-lock |
-| `client_errors` | `isTeacher()` | 9-key lock + caps, `timestamp` deliberately uncapped (**no auth**) | **`false`** | **`false`** | key-lock |
+| `client_errors` | admin, or the teacher the report names (`teacherUid`) | 10-key lock + caps, `teacherUid` through `ownerUidOk`, `timestamp` deliberately uncapped (**no auth**) | **`false`** | **`false`** | key-lock |
 
 Collections with no match block fall to default deny. Two are named in the file
 as deliberately removed: `sessionControl` and
