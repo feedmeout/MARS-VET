@@ -1047,9 +1047,19 @@ unchanged.
 `formatExport(tableName, records, format)` derives the CSV header from
 `Object.keys(records[0])` — **the key order in the record literal is the column
 order** — writes empty strings for missing values, uppercase `TRUE`/`FALSE` for
-booleans, and prefixes any string starting with `=+-@`/tab/CR with `'` as a
+booleans, numbers as numbers (blank for `NaN` and infinities), and everything
+else as text, prefixing any that starts with `=+-@`/tab/CR with `'` as a
 formula-injection guard. An empty table serialises to the literal string
 `No <table> data`.
+
+`data-export.js` follows the same rule: `escapeCSV` guards and quotes text and
+leaves real numbers alone, and every numeric column (scores, durations, location
+indices, counts) goes through `csvNumber`, a number or a blank, because those
+values come from the pupils' devices and a string stored there must not reach a
+spreadsheet as a formula or as a comma that moves the later columns. The
+leaderboard, team, gradebook and erasure-record CSVs guard their text too. The
+research archive's tables are the one exception: they are rebuilt byte for byte
+and checked against the original files' SHA-256, so they are written as stored.
 
 `anonymizeId(id)` is the same fail-closed contract as `data-export.js`:
 `translate()` then `isExportablePseudonym()`, else `null`. `teamIdOf(row)` asks

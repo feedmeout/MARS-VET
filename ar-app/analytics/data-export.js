@@ -862,7 +862,7 @@ class DataExportManager {
             this.escapeCSV(r.studentId || ''),
             this.escapeCSV(r.timestamp || ''),
             r.selfSharedInfo === undefined ? '' : (r.selfSharedInfo ? 'true' : 'false'),
-            r.speakingAmount === undefined || r.speakingAmount === null ? '' : r.speakingAmount,
+            this.csvNumber(r.speakingAmount),
             r.teamDiscussed === undefined ? '' : (r.teamDiscussed ? 'true' : 'false')
         ].join(','));
         return [cols.join(','), ...lines].join('\n');
@@ -1055,27 +1055,28 @@ class DataExportManager {
                 this.escapeCSV(this.pseudonymiseTeamId(
                     event.teamId || event.teamName || data.teamName || data.groupId) || ''),
                 this.escapeCSV(data.role || ''),
-                data.locationIndex ?? '',
-                data.wordCount ?? '',
-                data.characterCount ?? data.responseLength ?? '',
+                // The numeric columns as numbers or blanks (csvNumber).
+                this.csvNumber(data.locationIndex),
+                this.csvNumber(data.wordCount),
+                this.csvNumber(data.characterCount ?? data.responseLength),
                 this.escapeCSV(data.action || ''),
                 this.escapeCSV(data.method || data.sharingMethod || ''),
-                data.score ?? '',
-                data.duration ?? data.durationSeconds ?? '',
+                this.csvNumber(data.score),
+                this.csvNumber(data.duration ?? data.durationSeconds),
                 this.escapeCSV(data.hintType || ''),
                 this.escapeCSV(data.term || ''),
                 this.escapeCSV(data.contentType || ''),
                 this.escapeCSV(data.level || ''),
-                data.timeToFirstInputMs ?? '',
-                data.phase === 'reading' ? data.durationSeconds : '',
-                data.phase === 'writing' ? data.durationSeconds : '',
+                this.csvNumber(data.timeToFirstInputMs),
+                this.csvNumber(data.phase === 'reading' ? data.durationSeconds : null),
+                this.csvNumber(data.phase === 'writing' ? data.durationSeconds : null),
                 data.possiblePaste ? 'true' : '',
                 // Professional vocabulary metrics
-                data.professionalVocabCount ?? '',
-                data.professionalVocabRatio ?? '',
-                data.typeTokenRatio ?? '',
-                data.avgWordLength ?? '',
-                data.uniqueWords ?? '',
+                this.csvNumber(data.professionalVocabCount),
+                this.csvNumber(data.professionalVocabRatio),
+                this.csvNumber(data.typeTokenRatio),
+                this.csvNumber(data.avgWordLength),
+                this.csvNumber(data.uniqueWords),
                 this.escapeCSV((data.professionalTermsUsed || []).join(';')), // Semicolon-separated
                 this.escapeCSV((data.responseText || '').substring(0, 500)) // Truncate for CSV
             ].join(',');
@@ -1236,7 +1237,9 @@ class DataExportManager {
             const endTime = session.endTime?.toDate?.() || (session.endTime ? new Date(session.endTime) : null);
             const durationMs = endTime ? (endTime - startTime) : 0;
             const agg = events ? this._sessionAggregates(session, events) : null;
-            const pick = (stamped, computed) => stamped ?? computed ?? '';
+            // The counts, scores and durations as numbers or blanks
+            // (csvNumber), whatever the session document stored.
+            const pick = (stamped, computed) => this.csvNumber(stamped ?? computed ?? '');
 
             return [
                 this.escapeCSV(session.id || ''),
@@ -1248,7 +1251,7 @@ class DataExportManager {
                 this.escapeCSV(session.scenarioId || ''),
                 this.formatTimestamp(startTime),
                 endTime ? this.formatTimestamp(endTime) : '',
-                Math.round(durationMs / 60000),
+                this.csvNumber(Math.round(durationMs / 60000)),
                 pick(session.currentLocationIndex, agg?.finalLocation),
                 pick(session.progressPercentage, agg?.progress),
                 pick(session.totalWordsWritten, agg?.totalWords),
@@ -1262,7 +1265,7 @@ class DataExportManager {
                 // Reconstructing three quarters of a composite
                 // and guessing the rest would replace a blank column with a
                 // wrong number. Its writer arrives with the live-progress fields.
-                session.collaborationMetrics?.interdependenceScore ?? '',
+                this.csvNumber(session.collaborationMetrics?.interdependenceScore ?? ''),
                 // The field la-module actually writes (the class's CEFR level,
                 // stamped at session start). session.cefrLevel had no writer,
                 // so the column was blank on every row.
@@ -1278,7 +1281,7 @@ class DataExportManager {
                 // recorded before the field existed genuinely do not know
                 // their denominator, and a 0 would claim the score came from
                 // no components at all. Same rule as the deduped column above.
-                session.collaborationMetrics?.interdependenceComponents ?? '',
+                this.csvNumber(session.collaborationMetrics?.interdependenceComponents ?? ''),
                 MARSVET_scenarioKind(session.scenarioId)
             ].join(',');
         });
@@ -1359,7 +1362,13 @@ class DataExportManager {
             `unique_professional_terms_count,${summary.uniqueProfessionalTermsCount || 0}`
         ];
 
-        return rows.join('\n');
+        // Counts and averages summed from stored values: each value a number
+        // or a blank (csvNumber), so a stored string cannot ride along.
+        return rows.map((line, i) => {
+            if (i === 0) return line;
+            const at = line.indexOf(',');
+            return line.slice(0, at + 1) + this.csvNumber(line.slice(at + 1));
+        }).join('\n');
     }
 
     /**
@@ -1382,17 +1391,19 @@ class DataExportManager {
             'activity_rate'
         ];
 
+        // Counts and rates built from stored values: numbers or blanks.
+        const num = (v) => this.csvNumber(v || 0);
         const rows = Object.entries(aggregates.groups).map(([groupId, data]) => {
             return [
                 this.escapeCSV(groupId),
-                data.eventCount || 0,
-                data.memberCount || 0,
-                data.averageProgress || 0,
-                data.turnBalance || 0,
-                data.infoSharingEvents || 0,
-                data.negotiationEvents || 0,
-                data.totalWords || 0,
-                data.activityRate || 0
+                num(data.eventCount),
+                num(data.memberCount),
+                num(data.averageProgress),
+                num(data.turnBalance),
+                num(data.infoSharingEvents),
+                num(data.negotiationEvents),
+                num(data.totalWords),
+                num(data.activityRate)
             ].join(',');
         });
 
@@ -1982,6 +1993,9 @@ class DataExportManager {
      */
     escapeCSV(value) {
         if (value === null || value === undefined) return '';
+        // A real number is written as one. The guard below is for text, and
+        // it would turn -3 into the text '-3.
+        if (typeof value === 'number') return this.csvNumber(value);
 
         let str = value.toString();
 
@@ -1990,11 +2004,23 @@ class DataExportManager {
         // so attacker-supplied text (team names, free-text answers) stays inert.
         if (/^[=+\-@\t\r]/.test(str)) str = "'" + str;
 
-        if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+        if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
             return '"' + str.replace(/"/g, '""') + '"';
         }
 
         return str;
+    }
+
+    /**
+     * A numeric column's cell: the number, or blank when what was stored is
+     * not one. Scores, durations and indices come from the pupils' devices,
+     * so a value stored as text must not reach the file as text, where it
+     * could carry a formula, or a comma that moves every later column.
+     */
+    csvNumber(value) {
+        if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '';
+        if (typeof value === 'string' && /^\s*-?\d+(\.\d+)?(e[+-]?\d+)?\s*$/i.test(value)) return String(Number(value));
+        return '';
     }
 
     /**
@@ -2433,14 +2459,15 @@ class DataExportManager {
             'scenario_kind'
         ];
 
+        // Numbers or blanks in the numeric columns; text through the
+        // formula guard (escapeCSV).
+        const numeric = ['session_number', 'location_index', 'sharing_order', 'story_completeness'];
         const rows = records.map(record =>
             columns.map(col => {
                 const val = record[col];
+                if (numeric.includes(col)) return this.csvNumber(val);
                 if (val === null || val === undefined) return '';
-                if (typeof val === 'string' && (val.includes(',') || val.includes('"'))) {
-                    return `"${val.replace(/"/g, '""')}"`;
-                }
-                return val;
+                return this.escapeCSV(val);
             }).join(',')
         );
 
@@ -2716,15 +2743,16 @@ class DataExportManager {
             return columns.join(',');
         }
 
+        // The ids and labels are text, through the formula guard
+        // (escapeCSV); every other column is a yes/no, or a count, an index
+        // or a time written as a number or a blank (csvNumber).
+        const text = ['student_id', 'condition', 'consensus_source', 'team_id', 'scenario_kind'];
         const rows = records.map(record =>
             columns.map(col => {
                 const val = record[col];
                 if (val === null || val === undefined) return '';
                 if (typeof val === 'boolean') return val ? 'true' : 'false';
-                if (typeof val === 'string' && (val.includes(',') || val.includes('"'))) {
-                    return `"${val.replace(/"/g, '""')}"`;
-                }
-                return val;
+                return text.includes(col) ? this.escapeCSV(val) : this.csvNumber(val);
             }).join(',')
         );
 
@@ -2979,12 +3007,10 @@ class DataExportManager {
         const rows = records.map(record =>
             columns.map(col => {
                 const val = record[col];
+                if (col === 'session_number') return this.csvNumber(val);
                 if (val === null || val === undefined) return '';
                 if (typeof val === 'boolean') return val ? 'true' : 'false';
-                if (typeof val === 'string' && (val.includes(',') || val.includes('"'))) {
-                    return `"${val.replace(/"/g, '""')}"`;
-                }
-                return val;
+                return this.escapeCSV(val);
             }).join(',')
         );
 

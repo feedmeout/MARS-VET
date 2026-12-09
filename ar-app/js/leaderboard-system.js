@@ -2315,11 +2315,13 @@ const LeaderboardSystem = {
         ]);
 
         // CSV-safe cell: neutralise formula injection (=,+,-,@ / tab / CR) and
-        // RFC-4180 quote. team.teamName is attacker-supplied free text.
+        // RFC-4180 quote. team.teamName is attacker-supplied free text. A real
+        // number stays a number: the guard would make a negative delta text.
         const csvCell = (val) => {
+            if (typeof val === 'number') return Number.isFinite(val) ? String(val) : '';
             let s = String(val == null ? '' : val);
             if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-            if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+            if (s.includes(',') || s.includes('"') || s.includes('\n') || s.includes('\r')) {
                 return '"' + s.replace(/"/g, '""') + '"';
             }
             return s;
