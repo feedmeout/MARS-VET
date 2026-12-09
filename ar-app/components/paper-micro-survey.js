@@ -571,7 +571,7 @@ class PaperMicroSurvey {
                 }
 
                 /* The ENDS keep their anchors. Hiding all
-                   five would leave a question stem that ("How much did you speak during
+                   five would leave a question stem ("How much did you speak during
                    this activity?") carries no direction, so a narrow screen
                    would show five bare numbers with nothing to say which end meant
                    "a lot". A student could as easily read 1 as most. That is
