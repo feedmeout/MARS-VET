@@ -246,7 +246,7 @@
                         narrator: L("You know how the door is handled during deliveries. Tell the team; it matters more than it seems.",
                                     "Ξέρεις τι γίνεται με την πόρτα στις παραδόσεις. Πες το στην ομάδα· μετράει περισσότερο απ' όσο φαίνεται."),
                         recorder: L("Your service record mentions the door gasket eight months ago. Read the note to the team before you write.",
-                                    "Το αρχείο σέρβις που έχεις αναφέρει το λάστιχο της πόρτας πριν από οκτώ μήνες. Διάβασε τη σημείωση στην ομάδα πριν γράψεις."),
+                                    "Το αρχείο σέρβις σου αναφέρει το λάστιχο της πόρτας πριν από οκτώ μήνες. Διάβασε τη σημείωση στην ομάδα πριν γράψεις."),
                         critic: L("Your energy data shows a trend over two billing cycles. Share the figure: it shows when the fault began.",
                                   "Τα στοιχεία ενέργειας που έχεις δείχνουν μια τάση σε δύο λογαριασμούς. Πες τον αριθμό: δείχνει πότε άρχισε η βλάβη.")
                     },
@@ -257,7 +257,7 @@
                     hints: [
                         H('hotspot:elevated_high_pressure',
                           "Read the high side and compare it with the 16–18 bar normal range. What does extra pressure cost the owner?",
-                          "Διαβάστε την πίεση της υψηλής πλευράς και συγκρίνετέ τη με το κανονικό εύρος 16–18 bar. Τι κοστίζει στην ιδιοκτήτρια η επιπλέον πίεση;"),
+                          "Διαβάστε την πίεση υψηλής και συγκρίνετέ τη με το κανονικό εύρος 16–18 bar. Τι κοστίζει στην ιδιοκτήτρια η επιπλέον πίεση;"),
                         H('hotspot:dirty_condenser_coils',
                           "Look through the grille. Clean coils show bare metal fins. What happens to heat transfer under a layer of dirt?",
                           "Κοιτάξτε μέσα από τη σχάρα. Τα καθαρά πηνία δείχνουν γυμνά μεταλλικά πτερύγια. Τι παθαίνει η μεταφορά θερμότητας κάτω από ένα στρώμα βρωμιάς;"),
@@ -318,7 +318,7 @@
                           "Σημειώστε την ένδειξη και την επιθυμητή τιμή. Πόσο έχει αποκλίνει και πόσο χρόνο θα χρειαζόταν η απόκλιση;"),
                         H('hotspot:dry_evaporator_coils',
                           "No frost at all on a freezer coil. What does that tell you about the refrigerant flow?",
-                          "Καθόλου πάγος σε πηνίο καταψύκτη. Τι σας λέει για τη ροή του ψυκτικού;"),
+                          "Καθόλου πάγος σε πηνίο θαλάμου κατάψυξης. Τι σας λέει για τη ροή του ψυκτικού;"),
                         H('decision:dp_hypothesis_selection',
                           "Test each hypothesis against every role's evidence. Which one explains all of it, not just one clue?",
                           "Ελέγξτε κάθε υπόθεση με τα στοιχεία όλων των ρόλων. Ποια τα εξηγεί όλα, όχι μόνο ένα στοιχείο;")

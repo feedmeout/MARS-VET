@@ -169,7 +169,7 @@
                     q: { en: 'Bottom air intake?', el: 'Κάτω εισαγωγή αέρα;' },
                     opts: [
                         { label: { en: 'Blocked', el: 'Φραγμένη' }, ok: true },
-                        { label: { en: 'Clear', el: 'Ελεύθερη' }, ok: false, why: { en: '“Clear” would mean nothing in front of the intake — but debris holds the airflow back.', el: 'το «Ελεύθερη» θα σήμαινε άδειο χώρο μπροστά στην εισαγωγή — όμως ακαθαρσίες κρατούν πίσω τη ροή αέρα.' } }
+                        { label: { en: 'Clear', el: 'Ελεύθερη' }, ok: false, why: { en: '“Clear” would mean nothing in front of the intake — but debris holds the airflow back.', el: 'το «Ελεύθερη» θα σήμαινε άδειο χώρο μπροστά στην εισαγωγή — όμως ακαθαρσίες περιορίζουν τη ροή αέρα.' } }
                     ]
                 },
                 note: {
@@ -177,10 +177,10 @@
                     gloss: { en: 'got in the way of and held back', el: 'μπήκε εμπόδιο και περιόρισε' },
                     pre: { en: 'Debris at the bottom intake has ', el: 'Ακαθαρσίες στην κάτω εισαγωγή έχουν ' },
                     post: { en: ' the airflow into the unit.', el: ' τη ροή αέρα στη μονάδα.' },
-                    hint: { en: 'Something in the way is holding the airflow back — it has been ___.', el: 'Κάτι μπαίνει εμπόδιο και κρατά πίσω τη ροή — έχει ___.' },
+                    hint: { en: 'Something in the way is holding the airflow back — it has been ___.', el: 'Κάτι μπαίνει εμπόδιο και περιορίζει τη ροή — έχει ___.' },
                     options: [
                         { word: { en: 'obstructed', el: 'εμποδίσει' }, ok: true },
-                        { word: { en: 'boosted', el: 'ενισχύσει' }, ok: false, why: { en: 'to boost is to increase — but the debris is holding the airflow back.', el: 'το «ενισχύσει» σημαίνει αυξάνει ή δυναμώνει — όμως οι ακαθαρσίες κρατούν πίσω τη ροή, δεν την ανεβάζουν.' } },
+                        { word: { en: 'boosted', el: 'ενισχύσει' }, ok: false, why: { en: 'to boost is to increase — but the debris is holding the airflow back.', el: 'το «ενισχύσει» σημαίνει αυξάνει ή δυναμώνει — όμως οι ακαθαρσίες περιορίζουν τη ροή αέρα.' } },
                         { word: { en: 'filtered', el: 'φιλτράρει' }, ok: false, why: { en: 'to filter is to clean air as it passes — but the debris restricts the flow.', el: 'το «φιλτράρει» σημαίνει καθαρίζει τον αέρα καθώς περνά — όμως οι ακαθαρσίες περιορίζουν τη ροή.' } }
                     ]
                 }
@@ -235,7 +235,7 @@
                     term: { en: 'lapsed', el: 'λήξει' },
                     gloss: { en: 'fell due and went past without being done', el: 'έληξε η προθεσμία και πέρασε χωρίς να γίνει' },
                     pre: { en: 'The scheduled service has ', el: 'Το προγραμματισμένο σέρβις έχει ' },
-                    post: { en: ', and the last one was 8 months ago.', el: ', και το τελευταίο έγινε πριν από 8 μήνες.' },
+                    post: { en: ', and the last one was 8 months ago.', el: ' και το τελευταίο έγινε πριν από 8 μήνες.' },
                     hint: { en: 'The due date passed with no service done — it has ___.', el: 'Η προθεσμία πέρασε χωρίς να γίνει σέρβις — έχει ___.' },
                     options: [
                         { word: { en: 'lapsed', el: 'λήξει' }, ok: true },

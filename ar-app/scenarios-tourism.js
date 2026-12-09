@@ -764,7 +764,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "content": {
               "introduction": {
                 "en": "Your team is calibrated — now it must be licensed. Clerk Stavroula slides the application form across the counter. 'Complete forms are approved,' she says. 'Incomplete forms are... remembered.' Each role holds one piece of information the form requires.",
-                "el": "Η ομάδα σου βαθμονομήθηκε — τώρα πρέπει να πάρει άδεια. Η Υπάλληλος Σταυρούλα σπρώχνει την αίτηση στο γκισέ. «Οι πλήρεις αιτήσεις εγκρίνονται», λέει. «Οι ελλιπείς... μένουν αξέχαστες.» Κάθε ρόλος κρατά μία πληροφορία που χρειάζεται η αίτηση."
+                "el": "Η ομάδα σου βαθμονομήθηκε — τώρα πρέπει να πάρει άδεια. Η Υπάλληλος Σταυρούλα σπρώχνει την αίτηση στο γκισέ. «Οι πλήρεις αιτήσεις εγκρίνονται», λέει. «Οι ελλιπείς... δεν ξεχνιούνται.» Κάθε ρόλος κρατά μία πληροφορία που χρειάζεται η αίτηση."
               },
               "scenario": {
                 "en": "Licensing Counter: your team fills in the licence form.",
@@ -1005,7 +1005,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows Clerk Stavroula rejects empty fields, missing roles and a wrong motto.\nIt does not show the exact motto.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ότι η Σταυρούλα απορρίπτει κενά πεδία, ρόλους που λείπουν, λάθος σύνθημα.\nΔεν δείχνει το ακριβές σύνθημα."
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει: η Σταυρούλα απορρίπτει κενά πεδία, ρόλους που λείπουν και λάθος σύνθημα.\nΔεν δείχνει το ακριβές σύνθημα."
                 }
               },
               "narrativePerspectives": {
@@ -1109,11 +1109,11 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "witness": {
                     "en": "You, allowed one look at the stamp.",
-                    "el": "Εσύ, με άδεια για μία ματιά στη σφραγίδα."
+                    "el": "Εσύ, που σου επιτρέπεται μία ματιά στη σφραγίδα."
                   },
                   "scene": {
                     "en": "My record shows Clerk Stavroula rejects empty fields, missing roles and a wrong motto.",
-                    "el": "Το αρχείο μου δείχνει ότι η Σταυρούλα απορρίπτει κενά πεδία, ρόλους που λείπουν, λάθος σύνθημα."
+                    "el": "Το αρχείο μου δείχνει: η Σταυρούλα απορρίπτει κενά πεδία, ρόλους που λείπουν και λάθος σύνθημα."
                   },
                   "keyDetail": {
                     "en": "No empty field, every role in, motto exact.",
