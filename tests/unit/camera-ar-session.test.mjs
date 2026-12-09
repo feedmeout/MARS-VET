@@ -1214,7 +1214,7 @@ test('ar_camera_time: the seconds the 3D room was shown, and of those cut from t
     assert.ok(d.picture_s <= d.room_s && d.room_s <= d.live_s + d.held_s + d.search_s + 0.05, 'each a share of the one before');
 });
 
-// The 3D room cut from the camera's picture of the card (every point of the art lands where the camera saw it.
+// The 3D room cut from the camera's picture of the card. Every point of the art lands where the camera saw it.
 test('the art to the camera frame it was seen in: the homography the 3D room cuts its layers with', () => {
     const p = page();
     const { artToFrame, projectArt, applyH } = p.win.CameraAR._logic;
