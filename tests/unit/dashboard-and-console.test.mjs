@@ -1,41 +1,28 @@
 /**
  * Three smaller things, two of which a teacher or a student can see.
  *
- * 1. THE STUDENT'S WRITING WENT TO THE BROWSER CONSOLE. la-module's logEvent
- *    ended with `console.log('LA Event:', eventType, data)`, and `data` for a
- *    writing_submission is the full responseText, stored verbatim "for
- *    qualitative analysis". On a shared classroom tablet that means the next
- *    team to pick up the device can read the previous team's report out of
- *    the console, and any screen recording of a lesson captures it. The
- *    consent students gave covers the research record, not a console
- *    transcript of it.
+ * 1. THE STUDENT'S WRITING DOES NOT GO TO THE BROWSER CONSOLE. la-module's
+ *    logEvent must not end with `console.log('LA Event:', eventType, data)`:
+ *    `data` for a writing_submission is the full responseText, stored verbatim "for
+ *    qualitative analysis". On a shared classroom tablet the next team to pick up
+ *    the device could read the previous team's report out of the console, and any
+ *    screen recording of a lesson would capture it. The consent students gave
+ *    covers the research record, not a console transcript of it.
  *
- * 2. A GROUP WHOSE SESSION ENDED NEVER LEFT THE DASHBOARD. Groups are keyed
- *    `teamName || id` everywhere they are created and looked up — including
- *    the stale-session branch fifteen lines earlier, which gets it
- *    right. The removal branch passed the raw doc id, so removeGroup deleted
- *    this.groups[<docId>], which never exists. The card stayed on screen and
- *    its progress and collaboration score stayed in the "Avg Progress" and
- *    "Avg Collab" KPIs for the rest of the lesson.
+ * 2. A GROUP WHOSE SESSION ENDED LEAVES THE DASHBOARD. Groups are keyed
+ *    `teamName || id` everywhere they are created and looked up (including the
+ *    stale-session branch). The removal branch must use the same key, or
+ *    removeGroup would delete this.groups[<docId>], which never exists: the card
+ *    would stay on screen and its progress and collaboration score would stay in
+ *    the "Avg Progress" and "Avg Collab" KPIs for the rest of the lesson. Fixing
+ *    only the key would be a second bug: four students share one card, and the
+ *    first to finish would take the other three off the dashboard. A session is not
+ *    a group.
  *
- *    Fixing only the key would have been a second bug: four students share
- *    one card, and the first to finish would have taken the other three off
- *    the dashboard. A session is not a group.
- *
- * 3. A PER-RENDER CONSOLE LINE IN THE STUDENT APP. briefing-v2 announced
- *    "NEW render running" on every station render on every device. It dated
- *    from the rollout of that renderer, when whether it ran at all was the
- *    open question.
- *
- * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js, and the
- * note in it recording the removed line, are gone. Case 9 now pins the same
- * property on the page that replaced it: js/brief-model.js and
- * js/briefing-v3.js hold no console call at all, and drawing a station (the
- * card, the shared brief, the team block, the words, the doorway) writes
- * nothing to the console. Cases 1 to 8 are unchanged.
- *
- * Checked by mutation (3 Dec 2026, scratch copy): a console.log in
- * roleCard fails case 9.
+ * 3. NO PER-RENDER CONSOLE LINE IN THE STUDENT APP. Case 9 pins that js/brief-model.js
+ *    and js/briefing-v3.js hold no console call at all, and drawing a station (the
+ *    card, the shared brief, the team block, the words, the doorway) writes nothing
+ *    to the console. A console.log in roleCard fails case 9.
  *
  * Run via:  cd tests && npm run test:unit
  */

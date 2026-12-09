@@ -1,26 +1,19 @@
 /**
  * pseudonymised_ids_meta create requires a signed-in caller.
  *
- * The create rule bounded `studentCounter.next` but never asked who was
- * writing: `allow create: if docId != 'studentCounter' || (...)` had no
- * `request.auth != null` clause, while read, update and every sibling ingest
- * path in the file demanded one. The audit's emulator probe showed an
- * unauthenticated context creating `latest`, `studentCounter` ({next: 1})
- * and an arbitrary doc id; the rules suite only ever exercised authed create
- * and unauth UPDATE. A hostile first write of {next: 501}
- * would have sent every reservation straight to the heal path before any
- * student had signed in, and any junk up to 1 MiB landed in a collection
- * every student device reads.
+ * The create rule bounds `studentCounter.next` and asks who is writing: `allow create:
+ * if docId != 'studentCounter' || (...)` carries a `request.auth != null` clause, as
+ * read, update and every sibling ingest path in the file do. Without it an
+ * unauthenticated context could create `latest`, `studentCounter` ({next: 1}) and an
+ * arbitrary doc id; a hostile first write of {next: 501} would send every reservation
+ * straight to the heal path before any student had signed in, and any junk up to 1 MiB
+ * would land in a collection every student device reads.
  *
- * Both client writers sign in first — reserveStudentId returns null unless
- * ensureAuth yields a user, and persistAllMappingsToFirestore awaits
- * ensureAuth before its `latest` set — so the auth clause costs the app
- * nothing. The emulator suites carry the negative case.
- *
- * NOT changed: the bounds on `next`, the forward-only update and the
+ * Both client writers sign in first (reserveStudentId returns null unless ensureAuth
+ * yields a user, and persistAllMappingsToFirestore awaits ensureAuth before its
+ * `latest` set), so the auth clause costs the app nothing. The emulator suites carry
+ * the negative case. Unchanged: the bounds on `next`, the forward-only update and the
  * teacher-only delete.
- *
- * Fails against the unmodified tree: cases 1 and 4 (2 of 4).
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,36 +1,16 @@
 /**
- * The other half of the teacher-action bundle.
+ * A failed scaffolding write is reported honestly and the dashboard button reverts.
  *
- * ── The session-controls finding is a DUPLICATE of an earlier finding, and saying so is the deliverable ──
+ * setScaffolding flips the `.active` button optimistically, since instant feedback is right and a control that waits for a
+ * round trip feels broken. The other half of the contract is pinned here: if the write to `interventions` rejects, the
+ * button goes back to the level the team is still on, and the activity feed does not claim "Scaffolding set to ...". A
+ * teacher who believes extra support is in place stops watching a team that still needs it.
  *
- * "Session controls swallow a rejected write and render success" is the recorded
- * finding almost word for word ("Session Start/Lock/Unlock/End report success
- * on a rejected write"). The fix landed against hub.html — the only surface with
- * session controls — and the tests below pin that the fix is still in place.
- * No second implementation exists to fix. Recorded rather than re-fixed,
- * because a second "fix" for an already-fixed row is how a codebase grows two
- * of everything.
+ * The session controls (Start/Lock/Unlock/End) report a rejected write honestly too; those tests pin the hub.html
+ * behaviour, the only surface with session controls.
  *
- * ── The setScaffolding finding is real, and is the send-honesty defect at the other quick action ────────
- *
- * setScaffolding had BOTH halves of the same defect:
- *
- *   the write   `interventions.add({…}).catch(err => console.warn(…))` and
- *               then an unconditional "Scaffolding set to …" in the activity
- *               feed — logged before the write resolved.
- *   the button  the `.active` class flipped BEFORE the write and never
- *               reverted, so a rejected write left the dashboard showing HIGH
- *               while the team was still on LOW.
- *
- * The second is worse than a missed message. A teacher who believes extra
- * support is in place stops watching the team that still needs it.
- *
- * THE FLIP STAYS OPTIMISTIC. Instant feedback is right, and a control that
- * waits for a round-trip before moving feels broken. What was missing is the
- * other half of the contract: put it back if the write does not land.
- *
- * BEHAVIOURAL: the real setScaffolding runs against a stubbed DOM and
- * Firestore, so the assertions are about which button is lit afterwards.
+ * The real setScaffolding runs against a stubbed DOM and Firestore, so the assertions are about which button is lit
+ * afterwards.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -116,7 +96,7 @@ function dash({ writeFails = false, noDb = false, teamId = 'T1', start = 'high' 
 // ---------------------------------------------------------------------------
 
 test('a FAILED write puts the button back', async () => {
-    // The finding. A failed write left the dashboard showing 'low' while the team was
+    // A failed write must not leave the dashboard showing 'low' while the team was
     // still on 'high'.
     const { d, lit } = dash({ start: 'high', writeFails: true });
     await d.setScaffolding('low');
@@ -229,7 +209,7 @@ test('createdAt is still an ISO STRING', async () => {
 });
 
 // ---------------------------------------------------------------------------
-// Already fixed earlier. Verified, not re-fixed.
+// The session controls report a rejected write honestly; pinned here.
 // ---------------------------------------------------------------------------
 
 test('hub.html session controls still confirm the write', () => {

@@ -1,47 +1,28 @@
 /**
- * Leftovers of the removed Overview tab presented as live code.
+ * Leftovers of the removed Overview tab are not presented as live code.
  *
- * The hub's Overview tab was removed (the markup carries the note: the hub
- * lands on My Classes). Three pieces of code kept describing it as present:
+ * The hub's Overview tab was removed (the markup carries the note: the hub lands on
+ * My Classes). So, within the "no dead code presented as live, no comment
+ * describing behaviour the code does not have" convention:
  *
- *   - showTab still dispatched `if (tabId === 'overview') renderOverviewGlance()`
- *     — unreachable, because showTab returns at "Tab not found" when no
- *     element carries that id, and none does.
- *   - gotoTab's comment said it was "Used by Overview quick-access cards"; its
- *     real callers are the attention rail's Fix-it action
+ *   - showTab has no unreachable `if (tabId === 'overview') renderOverviewGlance()`
+ *     dispatch (showTab returns at "Tab not found" when no element carries that
+ *     id, and none does).
+ *   - gotoTab's comment names its real callers: the attention rail's Fix-it action
  *     (teacher-dashboard/attention-queue.js) and the e2e specs.
- *   - renderOverviewGlance renders into #overview-glance and
- *     updateSystemStatistics into #stat-scenarios; neither element exists in
- *     hub.html, so both return at their first guard on every call — yet the
- *     first was headed "the one thing the front screen can show" as if it
- *     still painted anything, and the second "Dynamically compute system
- *     statistics" with the removal admitted only inside the body.
+ *   - renderOverviewGlance renders into #overview-glance and updateSystemStatistics
+ *     into #stat-scenarios; neither element exists in hub.html (`grep -n
+ *     'id="overview"\|overview-glance\|stat-scenarios'` finds only JavaScript
+ *     references), so both return at their first guard on every call. Their
+ *     headers say that the tab was removed, that they return at their guard, and
+ *     why they are still here: the DOMContentLoaded init handler still calls both
+ *     (not mcInit; case 4 pins the true caller, and overview-leftovers-caller.test.mjs
+ *     proves it against the source), and renderOverviewGlance is exported on window.
  *
- * OBSERVED: `grep -n 'id="overview"\|overview-glance\|stat-scenarios'` over
- * hub.html finds only the JavaScript references, no markup.
- *
- * FIXED, within the "no dead code presented as live, no comment describing
- * behaviour the code does not have" convention: the unreachable dispatch line
- * is gone, gotoTab's comment names its real callers, and both inert functions
- * now say in their headers that the tab was removed, that they return at
- * their guard, and why they are still here (the DOMContentLoaded init
- * handler still calls both, and renderOverviewGlance is exported on window).
- *
- * The headers named the wrong caller. They said "mcInit still
- * calls it", and case 4 here pinned that sentence; mcInit calls neither. The
- * only two calls sit in the `document.addEventListener('DOMContentLoaded',
- * …)` handler a few hundred lines below the functions, and the deletion
- * instruction has to point there. Case 4 now pins the true caller;
- * overview-leftovers-caller.test.mjs proves it against the source.
- *
- * DELIBERATELY NOT DONE: neither function was deleted. Both are referenced
- * from the DOMContentLoaded init handler, so removing them means removing
- * those calls together — a change for whoever next edits that init block,
- * not a silent deletion from here. Their behaviour (return before touching
- * the DOM) is pinned below so the honest comment stays true.
- *
- * Fails against the unmodified tree: 3 of 5.
- * (Cases 2, 3 and 4. Case 1 is the premise, case 5 the preservation check.)
+ * Neither function is deleted: removing them means removing the init handler's
+ * calls together, a change for whoever next edits that block. Their behaviour
+ * (return before touching the DOM) is pinned below so the honest comment stays
+ * true.
  *
  * Run via:  cd tests && npm run test:unit
  */

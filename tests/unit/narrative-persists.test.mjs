@@ -1,22 +1,18 @@
 /**
- * The decision record now crosses the page boundary it dies on.
+ * The decision record crosses the page boundary it would otherwise die on.
  *
- * The fix built recordDecision() and subscribed it to 'decision-made' — but the
- * subscription lived on index.html, and the only page that ever DISPATCHES
- * the event is scene-viewer.html (decision-system's UI exists only there).
- * The module also held its state purely in memory, so even with the script
- * on the AR page, everything it recorded evaporated on the navigation back
- * to the shell — before the completion screen or any export could read it.
- * Net effect in production: getNarrativeSummary() still returned the exact
- * constant the earlier header says it fixed — totalDecisions 0, reputation 50,
- * narrativeOutcome 'satisfactory' — for every student, every session.
+ * recordDecision() is subscribed to 'decision-made', but the only page that
+ * DISPATCHES the event is scene-viewer.html (decision-system's UI exists only
+ * there), so the module has to be loaded and initialized on the AR page, and it
+ * has to persist: state held purely in memory would evaporate on the navigation
+ * back to the shell, before the completion screen or any export could read it,
+ * and getNarrativeSummary() would return the constant (totalDecisions 0,
+ * reputation 50, narrativeOutcome 'satisfactory') for every student.
  *
- * The fix mirrors role-compliance's saveState/loadState: recordDecision
- * persists (guest-guarded), initialize() rehydrates the SAME scenario's
- * fresh record and resets otherwise, and scene-viewer.html now loads the
- * script and initializes it (pinned below).
- *
- * Fails against the unmodified tree: cases 1, 2, 7 and 8 (4 of 10).
+ * This mirrors role-compliance's saveState/loadState: recordDecision persists
+ * (guest-guarded), initialize() rehydrates the SAME scenario's fresh record and
+ * resets otherwise, and scene-viewer.html loads the script and initializes it
+ * (pinned below).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -48,7 +44,7 @@ function makeStorage(seed = {}) {
 
 /**
  * The real module in a realm — one "page load". Passing the same storage to
- * two realms is the navigation the finding is about: scene-viewer records,
+ * two realms is the navigation it must survive: scene-viewer records,
  * index.html reads.
  */
 function realm({ storage, guest = false, now } = {}) {
@@ -153,7 +149,7 @@ test('case 6: a corrupt stored record is ignored, not fatal', () => {
 });
 
 test('case 7: scene-viewer loads the module and initializes it', () => {
-    // The other half of the finding: the listener has to exist on the page
+    // The listener has to exist on the page
     // that dispatches the event.
     assert.match(VIEWER, /<script src="js\/narrative-branching\.js"><\/script>/,
         'the script must ship on the page where decisions happen');

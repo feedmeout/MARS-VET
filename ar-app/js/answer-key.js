@@ -154,7 +154,7 @@
     // alternative by its start, so an author writes the stem "allerg" to
     // catch "allergy" and "allergies", and the Greek list holds stems such as
     // «παγο / παγωμ / παγετ». A Greek hub showed exactly those beside an
-    // English report (user test, 3 Dec 2026, R3). What the matcher accepts is
+    // English report. What the matcher accepts is
     // untouched; only what the teacher READS is cleaned up here:
     //   - Greek alternatives are left out: the report is checked in English;
     //   - a stem is spelt out as the word the location's own texts use
@@ -264,8 +264,7 @@
     }
 
     /**
-     * One answer the key accepts, for the student's result screen (re-test
-     * of 3 Dec 2026, R14: a wrong or empty blank shows a matching answer).
+     * One answer the key accepts, for the student's result screen.
      * English, as the report is written in every class: the number with its
      * unit, the range, or the key's first wording, and the whole word when
      * that first wording is a stem of the second ("comm", "communication").

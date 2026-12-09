@@ -539,7 +539,7 @@
                behind a scrollbar. They wrap instead. */
             .tab-navigation { flex-wrap: wrap; overflow-x: visible; }
             .tab-btn { flex: 1 1 auto; justify-content: center; padding: 9px 12px; white-space: normal; }
-            /* The owner's review of 8 Dec 2026: on a phone the five figures
+            /* On a phone the five figures
                took five full-width cards, 600 px, before anything else. Two
                to a row, smaller, and one padding for the page. */
             .dashboard-container { padding: 12px; }
@@ -686,7 +686,7 @@
 
         .h-bar-high { background: #11657D; }
         .h-bar-medium { background: #EBD9A8; }
-        /* #8A95A1 under the white "0%" read 3.04:1 (axe, 2 Dec 2026). */
+        /* #8A95A1 under the white "0%" read 3.04:1 (axe). */
         .h-bar-low { background: #57626E; }
 
         /* ==================== ACTIVITY FEED ==================== */
@@ -877,15 +877,13 @@
         body.mv-research-mode .mv-ordinary-only { display: none !important; }
 
         /* Touch targets: on a phone or tablet every button and menu at least
-           44 px tall, a button at least 44 px wide (user test, 2 Dec 2026:
-           the tabs and buttons 33-38 px). Desktop layouts are unchanged. */
+           44 px tall, a button at least 44 px wide. Desktop layouts are unchanged. */
         @media (pointer: coarse) {
             button, select, summary { min-height: 44px; }
             button { min-width: 44px; }
         }
 
-        /* Running text is justified, as the owner asked on 8 Dec 2026 ("Text
-           should be fully justified where possible"): the cards' notes, the
+        /* Running text is fully justified: the cards' notes,
            confirm's message and the research export's lines. Greek breaks at
            syllables where the browser can, English never. */
         .card-body p, #confirm-modal-message, #research-export-panel p, #research-export-panel strong + div { text-align: justify; }
@@ -1024,7 +1022,7 @@
                     </div>
                     <div class="card-body">
                         <!-- A scroll box a keyboard can reach and a screen reader names
-                             (axe scrollable-region-focusable, 2 Dec 2026). -->
+                             (axe scrollable-region-focusable). -->
                         <div class="activity-feed" id="activity-feed" tabindex="0" role="region" aria-labelledby="activity-feed-title">
                             <div class="empty-state">
                                 <div class="empty-state-icon"><span class="micon micon-radio" aria-hidden="true"></span></div>
@@ -1482,8 +1480,8 @@
         // case, with the terms of the glossary in
         // docs/architecture/10-i18n-content.md («συνεδρία» is a student's
         // session in the app, «μάθημα» the live class, «βοήθεια στο γράψιμο»
-        // the writing support). It was written by Claude and waits for a
-        // Greek speaker's review. English values are the page's English,
+        // the writing support). The Greek has not yet been reviewed by a native
+        // speaker. English values are the page's English,
         // byte for byte.
         const TD_LANG_KEY = 'marsvet_language';
         let TD_LANG = 'en';
@@ -2009,14 +2007,10 @@
         // The page's language: the teacher layer's answer (MarsI18n.lang(),
         // js/i18n-core.js), the same the hub and the live dashboard give.
         //
-        // Until 2 Dec 2026 this returned 'en': the teacher tier was English
-        // only, by decision, because a half-translated teacher page (and this
-        // page reading the student app's choice on its own while the hub
-        // stayed English) showed a blend of the two languages. The owner then
-        // decided the teacher side is bilingual too. The blend is kept away
-        // differently now: every teacher surface reads the one layer, so they
-        // cannot disagree, and the suite fails on English left on a Greek
-        // teacher page (tests/e2e/teacher-greek-coverage.spec.mjs).
+        // The teacher tier is bilingual: every teacher surface reads the one
+        // layer, so they cannot disagree (a half-translated blend of the two
+        // languages is what that rules out), and the suite fails on English left
+        // on a Greek teacher page (tests/e2e/teacher-greek-coverage.spec.mjs).
         // Without the layer (a test that runs this script on its own) the
         // page stays English.
         function tdReadLang() {
@@ -2215,10 +2209,10 @@
         //
         // The teachers-doc isAdmin flag decides: an existing admin grants
         // it, and the hub stamps it onto the designated admin's own doc on
-        // their first visit. This page used to recognise the designated
-        // admin by a copy of their e-mail address as well, which published
-        // the address; a designated admin who has never opened the hub now
-        // sees the button after their first hub visit instead.
+        // their first visit. The page does not recognise the designated
+        // admin by a copy of their e-mail address, which would publish
+        // the address; a designated admin who has never opened the hub sees
+        // the button after their first hub visit instead.
         async function gateClearDataButton(attempt = 0) {
             const btn = document.getElementById('clear-data-btn');
             if (!btn) return;
@@ -2315,9 +2309,9 @@
             //
             // la_* keys are LOCAL: nothing in Firestore changed because one
             // did, so they re-render from the remote data already held and
-            // never go back to Firestore. Each one used to call loadData() —
-            // a full reload of up to 500 session documents — and every event a
-            // student logged in another tab of the same browser writes two of
+            // never go back to Firestore: a loadData() here would be a
+            // full reload of up to 500 session documents, and every event a
+            // student logs in another tab of the same browser writes two of
             // them, as does each step of the localStorage replay.
             window.addEventListener('storage', (e) => {
                 if (!e.key) return;
@@ -2701,7 +2695,7 @@
             const scored = scoredSessions(allData);
             // Each panel is rendered independently: a throw in one (e.g.
             // updateCharts when the Chart.js CDN is blocked) must NOT abort
-            // the rest, which used to leave every panel below the failure
+            // the rest, which would leave every panel below the failure
             // point stuck on its empty initial state.
             const panels = {
                 stats: updateStats,
@@ -2824,10 +2818,9 @@
         function isFixtureTeam(session) {
             const name = String((session && session.teamName) || '');
             const id = String((session && (session.teamId || session.id)) || '');
-            // STRUCTURAL signals only. A first version also matched the name
-            // "Test Team" — but that is the REAL team in the bug's own
-            // reproduction ("Team Progress shows Test Team three times"), and
-            // team-manager mints it as an ordinary name. Excluding it would
+            // STRUCTURAL signals only. The name "Test Team" is not matched:
+            // it is a real team name that team-manager mints as an ordinary name.
+            // Excluding it would
             // hide a teacher's live class, which is the same mistake the mock purge
             // warns about: a name filter breaks the moment a real team is
             // called that. `e2e` and `smoke` stay because no human names a
@@ -3111,7 +3104,7 @@
             // the LA module stamps; the gradebook in the same file already
             // uses it the same way (`team.participants.add(...)`). Sessions
             // without one fall back to their own session id, which counts them
-            // once — the old behaviour for that case, and no worse.
+            // once.
             //
             // One entry per student, most recent session wins: roles rotate
             // weekly, so a student legitimately appears under different roles
@@ -3146,9 +3139,9 @@
         }
 
         // Only high-signal events get through to the Live Activity feed.
-        // Per teacher feedback (2026-04-17), the unfiltered stream was
-        // drowning real moments in session_start / research_condition /
-        // phase_enter / station_content_delivered noise — teachers couldn't
+        // Only high-signal events get through: the unfiltered stream would
+        // drown real moments in session_start / research_condition /
+        // phase_enter / station_content_delivered noise, and teachers could not
         // see at a glance that a team had just submitted or gotten stuck.
         const ACTIVITY_FEED_ALLOWED_EVENTS = new Set([
             'writing_submission',
@@ -3385,12 +3378,11 @@
             // the Collaboration tab — the composite mixed event types the
             // live app does not emit, so it was not a real measurement.)
 
-            // The Character Views / Discoveries / Stakes Viewed counters that
-            // used to follow are gone with their tiles: they read
-            // content_interaction by contentType, an event the live student
-            // app never logs (LA.trackContentInteraction is called only from
+            // There are no Character Views / Discoveries / Stakes Viewed counters:
+            // they would read content_interaction by contentType, an event the live
+            // student app never logs (LA.trackContentInteraction is called only from
             // app.js togglePanel, which nothing invokes), so on real classes
-            // they read 0 and only the demo generator filled them.
+            // they would read 0 and only the demo generator would fill them.
             // Note: stat-story-refs shows "—" (requires manual review of writing)
         }
 
@@ -3417,7 +3409,7 @@
                     if (e.eventType === 'vocabulary_interaction') {
                         // Branch on the action instead of counting
                         // everything as a view: pressing Speak three times
-                        // used to read as Terms Viewed 4 / Repeat Lookups 3
+                        // must not read as Terms Viewed 4 / Repeat Lookups 3
                         // for one term viewed once. Only audio_play is
                         // semantically not a lookup, so any future non-audio
                         // action still counts as a view.
@@ -3741,10 +3733,9 @@
         // EXPORT FUNCTIONS
         // ==========================================
         //
-        // The export helpers used to read only from localStorage, which
-        // meant exporting from a teacher's browser silently dropped every
-        // session a student wrote on their own device. Both export paths
-        // now go through gatherAllSessionData() so they fetch + merge
+        // The export helpers do not read only from localStorage: that would
+        // silently drop every session a student wrote on their own device.
+        // Both export paths go through gatherAllSessionData() so they fetch + merge
         // with Firestore the same way the LA Dashboard's loadData does.
 
         // Synchronous localStorage pass (what the dashboard paints
@@ -3811,11 +3802,9 @@
          * They were never read here, so the CSV was pure auto-computation and
          * every hand-entered grade was silently discarded.
          *
-         * There used to be a second writer, the dashboard's own
-         * rubric modal (`{ grade, rubric, teamName }`), and the two disagreed
-         * about what `grade` meant. It is gone, so `d.teamName` and the
-         * rubric-only guard below now only ever match decisions it left
-         * behind. Both are kept rather than dropped: a decision the reader
+         * The dashboard's own rubric modal (`{ grade, rubric, teamName }`) is
+         * gone, so `d.teamName` and the rubric-only guard below only ever match
+         * decisions it left behind. Both are kept: a decision the reader
          * stops recognising is a hand-entered grade silently discarded, which
          * is the defect fetchManualTeamGrades exists to close.
          *
@@ -3863,7 +3852,7 @@
                     // for a team landed in one bucket. Decisions written before
                     // then carry no report key: they fall back to the grade
                     // itself, which cannot merge two DIFFERENT grades and so
-                    // preserves exactly the old behaviour for old data.
+                    // preserves exactly the behaviour for old data.
                     const report = (d.scenarioId != null && d.locationIndex != null)
                         ? `${d.scenarioId}::${d.locationIndex}`
                         : `legacy::${d.grade}`;
@@ -3927,11 +3916,10 @@
             const inert = (s) => (/^[=+\-@\t\r]/.test(s) ? "'" + s : s);
             computeTeamGradeMetrics(allData).forEach(m => {
                 const hand = manual.get(m.teamName);
-                // `teacher (conflicting)` used to fire for a
-                // team graded at more than one location, which is normal
-                // teaching, not a disagreement. It now means what it says: two
-                // different grades for the SAME report. A team graded across
-                // several reports says so instead, and carries every grade.
+                // `teacher (conflicting)` means two
+                // different grades for the SAME report. A team graded at more than one
+                // location is normal teaching, not a disagreement: it
+                // says so instead, and carries every grade.
                 const source = !hand ? 'auto'
                     : hand.conflict ? 'teacher (conflicting)'
                     : hand.reportCount > 1 ? `teacher (${hand.reportCount} reports)`
@@ -4153,7 +4141,7 @@
                 // Arc (one phase per station) fill in from genuinely-derived
                 // values. It was 3 and 2 against a scenario of
                 // stationsPerScenario() stations (2), so the team table read
-                // "3/2 submitted" (user test, 2 Dec 2026).
+                // "3/2 submitted".
                 const perScenario = stationsPerScenario();
                 const stationCount = t.active ? Math.max(1, perScenario - 1) : perScenario;
                 const perStationDur = Math.round(t.dur / stationCount);
@@ -4257,11 +4245,10 @@
             } catch (e) { return false; }
         }
 
-        // The open demo's sample: the dashboard showed four invented teams in
-        // a scenario that does not exist (Team Alpha to Delta,
+        // The open demo's sample: not four invented teams in a scenario that
+        // does not exist (Team Alpha to Delta,
         // "tourism_w1_missing_valuables") beside a hub whose classes hold
-        // other teams (user test, 2 Dec 2026; decision 23 of the demo
-        // review). There it is the sample class's week-1 lesson, yesterday:
+        // other teams. It is the sample class's week-1 lesson, yesterday:
         // Team Demo and Team Odyssey of "Demo · HVAC & Refrigeration"
         // (js/demo-mode.js seedSample) through both stations of
         // hvac-refrigeration-01. The Tourism class's teams at work and Team
@@ -4461,7 +4448,7 @@
         // (firestore.rules /events has no delete rule), so an analysis can
         // audit and replay it; the right to erasure is the one path that
         // removes events, through the Admin SDK deletion processor. The
-        // button used to batch-delete the sessions and events collections.
+        // button does not batch-delete the sessions and events collections.
         //
         // What goes: the sample data (the Demo toggle's sessions) and the
         // device's copies of sessions the database already holds
@@ -4558,21 +4545,20 @@
                         content: data.responseText || data.content || data.text || '',
                         wordCount: data.wordCount || 0,
                         scaffoldingLevel: data.scaffoldingLevel || 'unknown'
-                        // `grade: data.grade` used to be read
-                        // back here. That field was written by the dashboard's own
-                        // rubric modal into the la_session_* copy of the event,
-                        // on the grading teacher's device only. With the rubric
-                        // gone there is no writer, and reading it would surface
-                        // a stale local assessment beside the team's real grade.
+                        // `grade: data.grade` is not read back here: that
+                        // field was written by the dashboard's own rubric modal into the
+                        // la_session_* copy of the event, on the grading teacher's device
+                        // only. With the rubric gone there is no writer, and reading it would
+                        // surface a stale local assessment beside the team's real grade.
                     });
                 });
             });
 
             // Overlay grades from the shared gradingDecisions collection so
             // an assessment saved on ANOTHER device (or via the hub's
-            // grading panel) shows up here too. Grades used to live only in
-            // the grading browser's localStorage, so "saved successfully" was a
-            // same-device-only promise.
+            // grading panel) shows up here too. Grades live in the shared
+            // collection, not only in the grading browser's localStorage, so "saved
+            // successfully" is not a same-device-only promise.
             try {
                 if (typeof firebase !== 'undefined' && firebase.firestore &&
                     firebase.apps && firebase.apps.length) {
@@ -4868,9 +4854,9 @@
         // Demo/sample sessions must NEVER reach an export. The Demo button
         // seeds fabricated sessions (ids prefixed demo_, tracked in
         // LA_DEMO_IDS_KEY) into the same localStorage the exporters read;
-        // the standings publisher already excludes them but the export entry
-        // points did not — fake students, a fabricated Team Alpha gradebook
-        // row, and non-canonical condition labels landed in research CSVs.
+        // the standings publisher already excludes them, and so do the export entry
+        // points: fake students, a fabricated Team Alpha gradebook
+        // row and non-canonical condition labels must not land in research CSVs.
         function stripDemoSessions(records) {
             if (!Array.isArray(records)) return records;
             let demoIds = [];

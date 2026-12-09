@@ -1,41 +1,23 @@
 /**
- * An unreachable Google Fonts request froze five pages solid.
+ * An unreachable Google Fonts request does not freeze a page.
  *
- * scene-viewer.html, hub.html, student-progress.html, student-login.html and
- * teacher-login.html each opened their <style> block with:
+ * A CSS @import such as
  *
- *     @import url('https://fonts.googleapis.com/css2?family=Commissioner…');
+ *     @import url('https://fonts.googleapis.com/css2?family=Commissioner...');
  *
- * A CSS @import is render-blocking AND script-blocking — while it is pending
- * the parser will not execute any script. So when fonts.googleapis.com was
- * slow or unreachable the page sat in readyState "loading" indefinitely, with
- * every one of its own functions never defined and every control dead.
+ * is render-blocking AND script-blocking: while it is pending the parser will not execute any script. So when fonts.googleapis.com is slow or unreachable the
+ * page would sit in readyState "loading" indefinitely, with every one of its own functions never defined and every control dead. No page, and no stylesheet one
+ * of them loads, carries one: scene-viewer.html, hub.html, student-progress.html, student-login.html, teacher-login.html and app-styles.css (which index.html
+ * loads) load the font without blocking.
  *
- * Measured by walking the student app to the AR view and waiting:
+ * Measured by walking the student app to the AR view and waiting, with the font request hanging: readyState "interactive"; goBackSmart, goToReport, navLocation,
+ * toggleLanguage and Findings all defined; Back returns to index.html?resume=ar; the scene renders its real content, with the font request still hanging at
+ * 11.5 s. (With the @import it was readyState "loading" at 12 s, those functions undefined, and the scene stuck on "Loading...".) The font may never arrive and
+ * the page is fully usable anyway. EU schools commonly block Google Fonts on GDPR grounds, and a classroom wifi is where a third-party request stalls and does
+ * not fail fast.
  *
- *   before: readyState "loading" at 12s; goBackSmart, goToReport, navLocation,
- *           toggleLanguage and Findings ALL undefined; the ← Back button threw
- *           "goBackSmart is not defined"; the scene stuck on "Loading…"
- *   after : readyState "interactive"; all five defined; Back returns to
- *           index.html?resume=ar; the scene renders its real content —
- *           WITH THE FONT REQUEST STILL HANGING at 11.5s
- *
- * That last detail is the point: the font may never arrive and the page is
- * fully usable anyway.
- *
- * A hanging font is not a hypothetical for the project. EU schools commonly block
- * Google Fonts on GDPR grounds, and a classroom wifi is exactly where a
- * third-party request stalls rather than failing fast.
- *
- * The count was wrong at first, and the correction is the lesson. Six HTML
- * files carried the @import, and fixing them left index.html — the student
- * entry point — still freezing, because app-styles.css imported one too. An
- * HTML-only sweep cannot see a stylesheet, and neither could the first version
- * of the suite. The e2e third-party-outage spec found it by hanging the font
- * request and watching which pages never reached readyState "interactive",
- * which is why that spec exists alongside the assertions here rather than
- * instead of them: the suite pins the remedies it knows about, and that one
- * catches the ones nobody thought of.
+ * An HTML-only sweep cannot see a stylesheet's @import. The e2e third-party-outage spec hangs the font request and watches which pages never reach readyState
+ * "interactive", which is why it exists alongside the assertions here: this suite pins the remedies it knows about, and that spec catches the ones nobody thought of.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,24 +1,21 @@
 /**
- * Three AR events were logged against an object that does not exist,
- * using a method that does not exist.
+ * The AR events are logged against the object that exists, with the method
+ * that exists.
  *
- *     if (window.laModule) {
- *         window.laModule.trackEvent('ar_view_opened', { ... });
+ *     if (window.LA) {
+ *         window.LA.logEvent('ar_view_opened', { ... });
  *     }
  *
- * Nothing anywhere assigns `window.laModule` — the global is `window.LA` — and
- * the LearningAnalytics class has no `trackEvent`; the method is `logEvent`.
+ * The global is `window.LA` (nothing assigns `window.laModule`), and the
+ * LearningAnalytics class has `logEvent`, not `trackEvent`. A wrong object
+ * makes the guard fail closed, which hides a wrong method (no TypeError, nothing
+ * in the console), so `ar_view_opened`, `ar_markers_launched` and `ar_capture`
+ * would be silently dropped.
  *
- * So the guard was always false, the body never ran, and `ar_view_opened`,
- * `ar_markers_launched` and `ar_capture` were silently dropped. Two errors
- * covering for each other: the wrong object made the guard fail closed, which
- * is precisely why the wrong method never surfaced as a TypeError. There was
- * nothing in the console to notice.
- *
- * A detail that matters for the fix: two of the three fire immediately before
- * `window.location.href = arViewerUrl`. logEvent() calls saveToLocalStorage()
- * SYNCHRONOUSLY, so the event survives the unload even though its Firestore
- * write may not finish — no flush-before-navigate needed.
+ * Two of the three fire immediately before `window.location.href = arViewerUrl`.
+ * logEvent() calls saveToLocalStorage() SYNCHRONOUSLY, so the event survives
+ * the unload even though its Firestore write may not finish; no
+ * flush-before-navigate is needed.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -37,7 +34,7 @@ const LA = read('ar-app/analytics/la-module.js');
 
 const AR_EVENTS = ['ar_view_opened', 'ar_markers_launched', 'ar_capture'];
 
-// Code only — the fix's comment quotes the broken call to explain it.
+// Code only — a comment quotes the broken call to explain it.
 const CODE = APP.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 test('window.laModule is assigned nowhere — the object never existed', () => {
@@ -125,8 +122,8 @@ test('two of the three really do fire just before a navigation', () => {
 });
 
 test('the guard failing closed is why nothing ever errored', () => {
-    // The finding's shape, demonstrated: an undefined object short-circuits
-    // the guard, so the wrong method name never got a chance to throw.
+    // Demonstrated: an undefined object short-circuits the guard, so a wrong
+    // method name never gets a chance to throw.
     const win = {};
     let ran = false;
     if (win.laModule) { win.laModule.trackEvent('x', {}); ran = true; }

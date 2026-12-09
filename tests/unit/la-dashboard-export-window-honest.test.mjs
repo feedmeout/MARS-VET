@@ -1,27 +1,20 @@
 /**
- * The LA dashboard's research tables were silently cut to a window.
+ * The LA dashboard's research tables say when they were cut to a window.
  *
- * analytics/teacher-dashboard.html builds learning_analytics,
- * rashomon_sharing and session_log (Research Export > the three tables, and
- * Export All) from _lastMergedData. That is fed by subscribeToAllSessions and
- * getAllSessionsWithEvents, both ordered by startTime desc and limited to the
- * newest 500 sessions, each with its newest 500 events
- * (EVENTS_PER_SESSION_LIMIT in firebase-service.js). Past 500 session docs —
- * plausible for an admin over the study — the earliest weeks were missing
- * from the files and nothing on screen or in the file said so.
+ * analytics/teacher-dashboard.html builds learning_analytics, rashomon_sharing
+ * and session_log (Research Export and Export All) from _lastMergedData, which
+ * holds the newest 500 sessions, each with its newest 500 events
+ * (EVENTS_PER_SESSION_LIMIT in firebase-service.js). Past 500 session docs the
+ * earliest weeks are absent, so the dashboard notes when the window it received
+ * is full, warns in the Research Export panel and after each table export, and
+ * stamps exportMetadata.truncated in the Export All JSON bundle (always present,
+ * true or false).
  *
- * FIXED (honesty, not paging — the fetch itself is unchanged): the dashboard
- * notes when the window it received is full, warns in the Research Export
- * panel and after each table export, and stamps exportMetadata.truncated in
- * the Export All JSON bundle (true or false, always present, so a file
- * without the key is one exported before the flag existed).
+ * The fetch, the exported sessions and events, every column and the window size
+ * are unchanged, and a window that is not full gets no warning (the flag reads
+ * false).
  *
- * NOT changed: which sessions and events are exported, every column, the
- * window size, and an export whose window is not full (no warning; the
- * flag reads false).
- *
- * Mutation: make noteRemoteWindow always set false and the two "full" tests
- * fail. Fails against the unmodified tree: 4 of 4 (the helpers do not exist).
+ * Mutation: make noteRemoteWindow always set false and the two "full" tests fail.
  *
  * Run via:  cd tests && npm run test:unit
  */

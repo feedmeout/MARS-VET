@@ -1,33 +1,25 @@
 /**
- * The front door shipped without its security headers.
+ * The front door carries its security headers.
  *
- * firebase.json attached X-Content-Type-Options, X-Frame-Options,
- * Referrer-Policy, Permissions-Policy, HSTS and the Report-Only CSP to the
- * source glob `**\/*.html` only. Firebase Hosting matches each headers[]
- * source against the ORIGINAL request path and applies every matching block
- * in file order (superstatic lib/middleware/headers.js: filter the blocks
- * whose glob minimatches the pathname, then res.setHeader in order, later
- * blocks overwriting). The request a student types — https://ar-vet.web.app/
- * — has pathname "/", and minimatch("/", "**\/*.html") is false, so the same
- * document served as /index.html with all six headers was served as "/" with
- * only the Cache-Control that its dedicated block carried. X-Frame-Options on
- * /index.html is trivially bypassed by framing "/", and the Report-Only CSP
- * that is meant to gather evidence for the post-pilot enforcement decision was
- * blind to the most common entry path.
+ * firebase.json attaches X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, HSTS and the
+ * Report-Only CSP to the source glob `**\/*.html`, and also to "/". Firebase Hosting matches each headers[] source
+ * against the ORIGINAL request path and applies every matching block in file order (superstatic
+ * lib/middleware/headers.js: filter the blocks whose glob minimatches the pathname, then res.setHeader in order, later
+ * blocks overwriting). The request a student types, https://ar-vet.web.app/, has pathname "/", and
+ * minimatch("/", "**\/*.html") is false, so without its own block the same document served as /index.html with all six
+ * headers would be served as "/" with only the Cache-Control that its dedicated block carries. X-Frame-Options on
+ * /index.html would be trivially bypassed by framing "/", and the Report-Only CSP, meant to gather evidence for the
+ * post-pilot enforcement decision, would be blind to the most common entry path.
  *
- * OBSERVED with the minimatch the hosting emulator itself uses:
- *   "/"           vs "**\/*.html" → false      "/" vs "/" → true
- *   "/index.html" vs "**\/*.html" → true
+ * With the minimatch the hosting emulator itself uses:
+ *   "/"           vs "**\/*.html" -> false      "/" vs "/" -> true
+ *   "/index.html" vs "**\/*.html" -> true
  *
- * FIXED: the existing "/" block now carries the same six headers, verbatim.
- * The tests resolve the headers the way Hosting does and compare the two
- * URLs of the same document.
+ * So the "/" block carries the same six headers, verbatim. The tests resolve the headers the way Hosting does and
+ * compare the two URLs of the same document.
  *
- * The security headers now come from one block on every path (directory
- * requests such as /teacher-dashboard/ and the nosniff on JS/CSS included),
- * with a narrow enforced Content-Security-Policy beside the Report-Only one.
- *
- * Fails against the unmodified tree: 2 of 4.
+ * The security headers come from one block on every path (directory requests such as /teacher-dashboard/ and the
+ * nosniff on JS/CSS included), with a narrow enforced Content-Security-Policy beside the Report-Only one.
  *
  * Run via:  cd tests && npm run test:unit
  */

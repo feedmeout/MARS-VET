@@ -1,27 +1,23 @@
 /**
- * Pressing "Start Live Session" could END A DIFFERENT TEACHER'S live
- * class, mid-writing-task, with no recovery from either UI.
+ * "Start Live Session" ends only the starting teacher's own sessions.
  *
  *     const priorSnap = await db.collection('classSessions')
  *         .where('classId', '==', classId).get();
  *     ...filter(state === ACTIVE).filter(id !== ours)
  *        .map(d => d.ref.update({ state: ENDED, endedReason: 'superseded' }))
  *
- * No teacher scope, and firestore.rules had `allow write: if isTeacher()` —
- * not owner-scoped — so the cross-teacher update succeeded.
- *
- * Two ways that fired, both reachable at real scale:
+ * The sweep carries a teacher scope: firestore.rules has `allow write: if
+ * isTeacher()`, not owner-scoped, so an unscoped sweep could end ANOTHER
+ * teacher's live class mid-writing-task with no recovery from either UI. Two
+ * ways it could fire:
  *
  *   COLLISION. Classroom pseudo-ids are allocated DEVICE-LOCALLY by
  *   nextClassroomNum, so Teacher A's first class and Teacher B's first class
- *   are both C01. B pressing Start ended A's ACTIVE session and locked A's
- *   whole class out of a timed task.
+ *   are both C01. B pressing Start must not end A's ACTIVE session.
  *
  *   NULL. classId resolves to null for a class absent from the device's
- *   localStorage, or past MAX_CLASSROOMS. `where('classId','==', null)`
- *   matches every OTHER null-classId session and ends all of them — while the
- *   new session, being unscopable, admits nobody, so its own class sits on
- *   "Waiting for your teacher".
+ *   localStorage, or past MAX_CLASSROOMS. `where('classId','==', null)` matches
+ *   every OTHER null-classId session, so a null classId must not sweep at all.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -39,7 +35,7 @@ const HUB = read('ar-app/hub.html');
 const RULES = read('firestore.rules');
 const PSEUDO = read('ar-app/js/pseudonymised-ids.js');
 
-// Code only — the fix quotes the old sweep in its comment.
+// Code only — a comment quotes the old sweep in its comment.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /**
@@ -121,7 +117,7 @@ test('the query is scoped by teacherId', async () => {
 });
 
 test('a null classId ends nothing', async () => {
-    // `where('classId','==', null)` used to match every other unresolvable
+    // `where('classId','==', null)` would match every other unresolvable
     // class and end all of them.
     const r = await sweep({
         uid: 'teacher-1', classId: null,

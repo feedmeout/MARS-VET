@@ -1,34 +1,14 @@
 /**
- * Renaming a class could split it from its own research data.
+ * Renaming a class keeps it with its own research data.
  *
  * mcSettingsRenameClass migrates three things so a rename is cosmetic: the
  * condition assignment, the pseudonymised classroom mapping, and any active
- * session. The mapping migration carries its own comment — "Without the
- * migration, a rename would orphan all team data for the class" — because
- * teams and events are tagged with the class's C## spec id, not its name.
- *
- * The migration ran in the wrong order.
- *
- * saveClasses stamps any class that has no specId by looking its NAME up in
- * that same mapping, and ALLOCATES a fresh id when the lookup misses:
- *
- *     if (out.specId) return out;
- *     specId = lookupClassroomPseudoId(c.name);        // read-only
- *     if (!specId) specId = getClassroomPseudoId(c.name);   // allocates
- *
- * Running saveClasses first meant the lookup asked for a name the mapping did
- * not know yet. So an unstamped class was stamped with a BRAND NEW id, and
- * the migration then pointed the new name back at the OLD id — leaving the
- * class record on one id while its teams and events sat on another. That is
- * the orphaning the migration exists to prevent, arrived at through the
- * migration itself, plus a burnt counter value.
- *
- * Only classes lacking a stamped specId were exposed: saveClasses stamps on
- * every save, so a class created through the modal is stamped immediately.
- * A class persisted before the stamping existed and never re-saved is not.
- *
- * The fix is ordering only — migrate the mapping, then rename and save, so
- * the lookup finds the old id and stamps that.
+ * session. Teams and events are tagged with the class's C## spec id, not its
+ * name, and saveClasses stamps any class with no specId by looking its NAME up in
+ * that same mapping (allocating a fresh id on a miss). So the mapping migrates
+ * FIRST, then the class is renamed and saved: the lookup finds the old id and
+ * stamps that. The other order would stamp a brand new id and then point the new
+ * name back at the old one, splitting the class record from its teams and events.
  *
  * Run via:  cd tests && npm run test:unit
  */

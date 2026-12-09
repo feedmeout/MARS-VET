@@ -1,38 +1,24 @@
 /**
- * The export seams reached no analyst.
+ * The export seams reach the analyst.
  *
- * An earlier decision settled the principle: *a discontinuity recorded only in a repo
- * markdown file is a discontinuity nobody analysing the CSV will ever see.* So
- * seams ship in the export metadata, beside the data they describe.
- *
- * **The implementation broke that principle one level out.** The blocks were
- * written into `analytics/research-data-export.js`, and no page loads that file:
- *
+ * The principle: *a discontinuity recorded only in a repo markdown file is a
+ * discontinuity nobody analysing the CSV will ever see.* So seams ship in the
+ * export metadata, beside the data they describe, from a file a page loads:
  *     hub.html, analytics/teacher-dashboard.html  ->  analytics/data-export.js
- *     (nobody)                                    ->  analytics/research-data-export.js
- *     (nobody)                                    ->  analytics/research-analytics-export.js
- *
- * The third row is stale (teacher-dashboard.html had loaded that module
- * long before the fix) and, more to the point, load order was never the whole test.
- * research-analytics-export.js loaded on the page and still had no
- * marsvetExportSeams() and no metadata in either output format, so analysis_main
- * and analysis_longitudinal — the flagship files — shipped with no gaps and no
- * discontinuities, which by the rule above reads as "there are none".
- *
- * So the discontinuity and the Do-Not-Track gap were recorded in a
- * file nobody reads — the exact failure that principle exists to prevent,
- * moved up a level. Found while placing the paper-id namespace seam.
- *
- * WHY A SHARED FILE rather than moving the blocks. Moving fixes the instance; a
- * shared home fixes the class. `js/erasure-filter.js` exists for the same reason
+ *     analytics/research-analytics-export.js is loaded by the dashboard too
+ * analytics/research-data-export.js is loaded by no page, so blocks written only
+ * there would reach nobody. research-analytics-export.js is on the page and
+ * carries marsvetExportSeams() and metadata in both output formats; otherwise
+ * analysis_main and analysis_longitudinal, the flagship files, would ship with no
+ * gaps and no discontinuities, which reads as "there are none". The discontinuity
+ * and the Do-Not-Track gap are recorded in a shared file (analytics/export-seams.js)
+ * for the same reason `js/erasure-filter.js` exists: a shared home fixes the class,
  * and its tests assert the predicate is written exactly once.
  *
- * THE PAGE SET IS DERIVED, NOT LISTED. A stale list is precisely what went wrong
- * here, so the test below reads the pages and asks which of them load an export
- * module — rather than trusting anyone's note about which pages those are. A
- * first pass at the page set got it wrong twice: `grep -l research-analytics-export`
- * matched a COMMENT in paper-survey.html, and `analytics/teacher-dashboard.html`
- * loads the export module too and was missed.
+ * THE PAGE SET IS DERIVED, NOT LISTED. The test reads the pages and asks which of
+ * them load an export module, and does not trust a note about which pages those
+ * are (a `grep -l research-analytics-export` also matches a COMMENT in
+ * paper-survey.html, and `analytics/teacher-dashboard.html` loads the module too).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -174,9 +160,9 @@ test('every seam is published, including the two that were stranded', () => {
     // Without it a paper row's empty turn_balance reads as a zero — "the team
     // never took turns" — which is a finding, not an absence.
     assert.equal(s.knownGaps.map((g) => g.id).join(','), 'R16-AR-ONLY-PROCESS,C1-DNT');
-    // The fix added the PAPER_SYMMETRIC print-kit seam: the kit was the asymmetric
-    // one for every paper class, so rows labelled mechanism=SYMMETRIC describe
-    // a manipulation that did not happen. Undetectable from the data — the app
+    // The PAPER_SYMMETRIC print-kit seam: the kit was the asymmetric one for
+    // every paper class, so rows labelled mechanism=SYMMETRIC describe a
+    // manipulation that did not happen. Undetectable from the data — the app
     // is not open in the paper arm — so disclosure is the whole remedy, which
     // is exactly what the discontinuities list is for.
     // CLASS-INFO-SHARED: a class with no research condition may be set to
@@ -200,7 +186,7 @@ test('every seam is published, including the two that were stranded', () => {
     // BRIEF-V3: the station page before the scene was redrawn;
     // station_content_delivered's brief says where.
     // CAMERA-AR-CHOICE: a student can turn the camera on or off in the AR
-    // view (owner's request of 7 December 2026); ar_camera_choice marks each
+    // view; ar_camera_choice marks each
     // press and ar_overlay_activated's view says which view each station ran in.
     // AR-VIEW-TIDY: the AR view lost its Next (the station page moves between
     // stations) and the guide's lines arrive folded (the same day);
@@ -211,32 +197,30 @@ test('every seam is published, including the two that were stranded', () => {
     // badges; station_content_delivered's reading says where.
     // RECORDER-SEAT: the Recorder's seat passes to a teammate by itself when
     // the Recorder is away (the same day); recorder_seat_handover marks each.
-    // SAID-ONCE, DECIDE-PAGE, REPORT-UNTIMED: the owner's second round the
-    // same day. What the pages said twice is said once, Decide is a page of
+    // SAID-ONCE, DECIDE-PAGE, REPORT-UNTIMED: the second round of
+    // changes the same day. What the pages said twice is said once, Decide is a page of
     // its own with no countdown, and the report has no clock;
     // station_content_delivered's reading "cut2" dates all three.
-    // GENERIC-JOBS-GONE, AR-VOCAB-GONE: the third round (8 December 2026).
-    // No role's job repeats its card (every arm, the printed kit too), and
-    // the AR view has no Vocabulary panel; reading "cut3" dates both in the
-    // AR arms.
-    // ONE-LAYER, JUSTIFIED-TEXT: the fourth round, the same day. One thing
-    // at a time under the AR scene and nothing over it, and running text
-    // fully justified; reading "cut4".
+    // GENERIC-JOBS-GONE, AR-VOCAB-GONE: no role's job repeats its card (every
+    // arm, the printed kit too), and the AR view has no Vocabulary panel;
+    // reading "cut3" dates both in the AR arms.
+    // ONE-LAYER, JUSTIFIED-TEXT: one thing at a time under the AR scene and
+    // nothing over it, and running text fully justified; reading "cut4".
     // PAPER-KIT-LOUPE: the printed slips ask the AR loupe's judgement instead
     // of printing each clue's expected finding; the teacher's print date is
     // the boundary, as for R14-PAPER-SYM-KIT.
     // PRESCENE-TEXT-V2: the station texts of the fifteen built-in scenarios
-    // cut to the owner's limits (9 December 2026); station rows carry text 2.
+    // cut to the set limits; station rows carry text 2.
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
         '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-HOLD,CLASS-INFO-SHARED,DECIDE-PAGE,DEPTH-ALL,DEPTH-WEEK0,GENERIC-JOBS-GONE,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,LIVELY-ALL,LIVELY-WEEK0,O-07,ONE-LAYER,PAPER-KIT-LOUPE,PRESCENE-TEXT-V2,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-SEAT,REPORT-UNTIMED,SAID-ONCE');
 });
 
 test('a REAL load publishes the live O-07 constants, not "unknown"', () => {
-    // THE TEST THAT WOULD HAVE CAUGHT THE "unknownms" BUG. The block quotes
+    // Guards against "unknownms" in the codebook. The block quotes
     // MARSVET_O07_SEAM, which is a top-level `const` in the export module — and
     // a top-level const in a classic script is NOT a property of `window`. With
     // the seam module loaded exactly as a page loads it, and nothing supplied by
-    // the fixture, the first version of the change published:
+    // the fixture, a missing assignment would publish:
     //
     //     detection: "same role + same location_index, timestamps within unknownms"
     //
@@ -254,7 +238,7 @@ test('a REAL load publishes the live O-07 constants, not "unknown"', () => {
 
 test('and it quotes the window the export ACTUALLY dedupes with', () => {
     // Not a second copy of the number. Change the constant and the codebook
-    // follows it; that is the whole reason the read is lazy rather than a
+    // follows it; that is the whole reason the read is lazy instead of a
     // literal in the seam module.
     const ctx = loadForReal();
     const o07 = ctx.MARSVET_exportSeams().knownDiscontinuities.find((d) => d.id === 'O-07');
@@ -266,8 +250,8 @@ test('the three copies of the O-07 constant still agree', () => {
     // Three export modules each own a copy, because the dedupe is runtime code
     // that must not stop working when a documentation file fails to load. Each
     // publishes onto the same global. Divergence would mean the codebook quotes
-    // one window while the CSV was collapsed with another — the finding, in
-    // the metadata rather than the metric.
+    // one window while the CSV was collapsed with another — a discrepancy in
+    // the metadata instead of the metric.
     const seen = new Set();
     for (const mod of ['ar-app/analytics/data-export.js',
                        'ar-app/analytics/research-analytics-export.js']) {
@@ -328,12 +312,12 @@ test('if the seam module never loads, the export SAYS so', () => {
 });
 
 test('no export module falls back to a silent {}', () => {
-    // The shape that started the finding: `...(window.X ? window.X() : {})` publishes
+    // The shape to refuse: `...(window.X ? window.X() : {})` publishes
     // an export with no knownDiscontinuities key at all, which is exactly the
     // confident claim of continuity the marker exists to refuse.
-    // The fix added the third module. It is the ONLY producer of analysis_main and
-    // analysis_longitudinal — the flagship files — and it had no accessor at
-    // all, so those two shipped with no gaps and no discontinuities. The page
+    // The third module is the ONLY producer of analysis_main and
+    // analysis_longitudinal, the flagship files, so it needs an accessor or
+    // those two would ship with no gaps and no discontinuities. The page
     // loaded export-seams.js, which is what the reachability test above checks;
     // loading it is not the same as attaching it.
     for (const rel of ['ar-app/analytics/data-export.js',
@@ -378,7 +362,7 @@ test('the dashboard downloads the seam companion beside the datasets', () => {
 
 test('the seams are written down in exactly one place', () => {
     // The whole point of a shared home: a block written into an export module
-    // can be stranded in one nobody loads, which is how the row happened.
+    // can sit in a module nobody loads.
     // Keyed on the seam IDS, not on the array literal's punctuation: the point
     // is that a given seam is written down once, and a reformat must not be
     // able to slip a second copy past the check.

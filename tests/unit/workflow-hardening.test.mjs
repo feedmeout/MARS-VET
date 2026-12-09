@@ -1,26 +1,18 @@
 /**
- * The workflows that get Google credentials (keyless since 2026-11-19: they
- * held the service-account key until then).
+ * The workflows that get Google credentials are keyless and hardened.
  *
  * Pinned here:
- *   - a workflow_run deploy acts only on a Tests run of a PUSH (or a manual
- *     run) in THIS repository on main. `branches: [main]` matches the head
- *     branch NAME only, so a fork's pull request from a branch called `main`
- *     passed it, went green (rules and e2e skip on pull requests), and was
- *     checked out and deployed to live — hosting and firestore.rules alike;
- *   - every such job also checks the commit is on origin/main before any
- *     credential is written;
+ *   - a workflow_run deploy acts only on a Tests run of a PUSH (or a manual run) in THIS repository on main. `branches: [main]` matches the head branch NAME only,
+ *     so a fork's pull request from a branch called `main` would pass it, go green (rules and e2e skip on pull requests), and be checked out and deployed to live,
+ *     hosting and firestore.rules alike;
+ *   - every such job also checks the commit is on origin/main before any credential is written;
  *   - dispatches run from main only;
  *   - every workflow declares least-privilege `permissions:`;
- *   - firebase-tools and firebase-admin are exact versions, and no
- *     third-party action receives the key;
- *   - no `${{ github.event.inputs.* }}` or `${{ github.ref_name }}` is spliced
- *     into a shell script (it reaches the script through env instead);
- *   - credentials come from Workload Identity Federation only: no workflow
- *     passes a key secret, and the sign-in script has no key fallback, so a
- *     key added back later cannot quietly become the way in again;
- *   - the credential file is written owner-only into RUNNER_TEMP, which the
- *     runner empties at the end of the job.
+ *   - firebase-tools and firebase-admin are exact versions, and no third-party action receives the key;
+ *   - no `${{ github.event.inputs.* }}` or `${{ github.ref_name }}` is spliced into a shell script (it reaches the script through env instead);
+ *   - credentials come from Workload Identity Federation only: no workflow passes a key secret, and the sign-in script has no key fallback, so a key added back later
+ *     cannot quietly become the way in again;
+ *   - the credential file is written owner-only into RUNNER_TEMP, which the runner empties at the end of the job.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -123,9 +115,8 @@ test('no input or ref name is spliced into a shell script', () => {
 });
 
 test('no workflow that gets Google credentials reads any secret', () => {
-    // The FIREBASE_SERVICE_ACCOUNT key secret and its key were deleted on
-    // 2026-11-19, once keyless sign-in was proved. A reference left behind
-    // would quietly use a key someone added back.
+    // The FIREBASE_SERVICE_ACCOUNT key secret and its key are deleted. A
+    // reference left behind would quietly use a key someone added back.
     for (const f of KEYED) {
         assert.doesNotMatch(raw(f), /secrets\./, `${f} reads a secret`);
     }

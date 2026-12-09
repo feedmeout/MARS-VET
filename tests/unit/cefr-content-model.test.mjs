@@ -5,11 +5,7 @@
  * scenario, mapping the four reference levels (A1 to B2) to vocabulary tiers,
  * scaffolding modes, and toggleable writing supports", and "a two-level fade
  * governs the writing scaffolds, from full templates, a visible word bank,
- * and worked examples under fuller support...".
- *
- * Before, no scenario declared `cefrVariants`, no vocabulary entry carried a
- * level, the template's fields (vocabularyLevel, showWordBank...) were read by
- * nothing, and no writing task had a worked example. What has to hold now:
+ * and worked examples under fuller support...". What has to hold:
  *   1. every built-in scenario (thirteen ids; the training scenario sits in
  *      both sectors) maps A1, A2, B1 and B2 to a complete variant, the two
  *      training copies agree, A1/A2 open the most and B2 the least;
@@ -23,8 +19,6 @@
  *      by level; an unknown level reads as B1; the word bank lists the terms
  *      at or below the tier, an untiered term at every tier, and never comes
  *      back empty while the location has terms.
- *
- * Fails against the unmodified tree: 8 of 8.
  *
  * Run via:  cd tests && npm run test:unit
  */

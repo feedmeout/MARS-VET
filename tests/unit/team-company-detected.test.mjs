@@ -1,45 +1,24 @@
 /**
- * A real multi-device team was told "You worked on this one on your
- * own", and its two relational teamwork tiles were hidden.
+ * A real multi-device team is not told "You worked on this one on your own".
  *
- * _completionTileMetrics sets tiles.soloRun = !_hadCompanyThisRun(teamTruth).
- * The function's first signal counted distinct owners over teamTruth.drafts
- * via `d.role || d.studentId || d.authorId`, requiring more than one. But the
- * only two writers of teamDrafts — _publishDraft and _finalizeTeamDraft —
- * stamp role:'recorder' unconditionally and never write studentId/authorId,
- * so on every real team the owner set is exactly {'recorder'}. The remaining
- * signals (CASES infoSharingEvents / turnTaking role sets) are device-local:
- * cases-framework.js has no Firestore sync, and trackInfoSharing only fires
- * from the device's own Mark-shared button. So on a four-student team where
- * each student holds one role on their own device, every device — watchers
- * and Recorder alike — saw one role in every set and was reported solo. The
- * existing pin's fixture (completion-tiles-unreadable.test.mjs) uses
- * role:'navigator' drafts, a shape the client never writes, which is why it
- * passed.
+ * _completionTileMetrics sets tiles.soloRun = !_hadCompanyThisRun(teamTruth). Counting distinct owners over teamTruth.drafts via
+ * `d.role || d.studentId || d.authorId` is not enough: the only two writers of teamDrafts, _publishDraft and _finalizeTeamDraft, stamp
+ * role:'recorder' unconditionally and never write studentId/authorId, so on every real team that owner set is exactly {'recorder'}. The
+ * CASES signals (infoSharingEvents / turnTaking role sets) are device-local, since cases-framework.js has no Firestore sync and
+ * trackInfoSharing only fires from the device's own Mark-shared button. On a four-student team with one role per device every device
+ * would see one role in every set and be reported solo. (completion-tiles-unreadable.test.mjs uses role:'navigator' drafts, a shape the
+ * client never writes.) The cases here call the lifted methods with two drafts shaped like _finalizeTeamDraft's payload plus single-role
+ * CASES data.
  *
- * Lifted the three methods in node and called them with two drafts shaped
- * exactly like _finalizeTeamDraft's payload plus single-role CASES data:
- * false on a navigator's device, false on the Recorder's own.
+ * Two cross-device signals therefore follow the existing ones:
+ *   - a submitted team draft on a device that is NOT the designated writer was written by someone else's device (watchers);
+ *   - _fetchTeamCompletionTruth returns participantRoles, every role in the team's teamDecisions `suggestions` (written per teammate
+ *     device by decision-system's advisory-vote merge) and `submittedByRole`, and more than one such role is company (this covers the
+ *     Recorder's own device).
  *
- * ── What was fixed ──────────────────────────────────────────────────────────
- *
- * Two cross-device signals, added after the existing ones:
- *   - a submitted team draft on a device that is NOT the designated writer
- *     was written by someone else's device (watchers);
- *   - _fetchTeamCompletionTruth now returns participantRoles — every role in
- *     the team's teamDecisions `suggestions` (written per teammate device by
- *     decision-system's advisory-vote merge) and `submittedByRole` — and more
- *     than one such role is company (covers the Recorder's own device).
- *
- * ── Deliberately NOT changed ────────────────────────────────────────────────
- *
- * Roster/capacity is still not evidence (student-dead-ends.test.mjs pins it):
- * a four-slot team with one student present is exactly the case detected.
- * A lone Recorder on a scenario whose decisions nobody else voted on is still
- * a solo run — that is the truth. The unreadable-truth fail-open stands.
- *
- * Fails against the unmodified tree: 6 of 8 (cases 5 and 6, the solo runs
- * that must stay solo, passed before as well).
+ * Roster/capacity is still not evidence (student-dead-ends.test.mjs pins it): a four-slot team with one student present is exactly the
+ * case detected. A lone Recorder on a scenario whose decisions nobody else voted on is a solo run, which is the truth (cases 5 and 6).
+ * The unreadable-truth fail-open stands.
  *
  * Run via:  cd tests && npm run test:unit
  */

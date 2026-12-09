@@ -1,27 +1,20 @@
 /**
- * The pendingSubmissions listener was never armed after a reload or a return
- * from AR View (the demo review, decision 2).
+ * The pendingSubmissions listener is armed after a reload or a return from AR View
+ * (the demo review, decision 2).
  *
- * app.js boots at readyState 'interactive' (bootWhenParsed), which comes
- * BEFORE DOMContentLoaded, where SessionLock.init() gets its database. So the
- * returning student's loadSavedData -> _initPendingSubmissionsListener reached
- * SessionLock.initPendingSubmissionsListener while SessionLock.db was still
- * null, and the guard `if (!this.db ...) return false` dropped the request for
- * good: no teammate undo strip, the Submit button stayed grey, and a report
- * stayed 'pending' instead of turning final after 30 s.
+ * app.js boots at readyState 'interactive' (bootWhenParsed), which comes BEFORE
+ * DOMContentLoaded, where SessionLock.init() gets its database. So a returning
+ * student's loadSavedData -> _initPendingSubmissionsListener reaches
+ * SessionLock.initPendingSubmissionsListener while SessionLock.db is still null, and a
+ * guard `if (!this.db ...) return false` that dropped the request for good would leave
+ * no teammate undo strip, a grey Submit button, and a report 'pending' instead of
+ * final after 30 s (with _pendingListenerUnsub null on a signed-in, rostered student
+ * who reloads index.html).
  *
- * Confirmed on main (4aad9f7) against the local Firestore and Auth emulators:
- * a signed-in, rostered student reloads index.html; SessionLock.db is set and
- * the team is restored, but _pendingListenerUnsub is null; a teammate's
- * pending doc written then raised no strip and was still 'pending' 37 s later.
- *
- * FIX: the request is kept and init() arms it once it has the database; the
- * query also waits for the restored user (list on pendingSubmissions is for
- * the team's roster, and Firestore cancels a refused listener for good).
- * Unchanged: no database at all (local mode) arms nothing; the module never
- * signs anyone in; a re-arm tears down its predecessor.
- *
- * Fails against the unmodified tree: 3 of 6.
+ * So the request is kept and init() arms it once it has the database; the query also
+ * waits for the restored user (list on pendingSubmissions is for the team's roster,
+ * and Firestore cancels a refused listener for good). No database at all (local mode)
+ * arms nothing; the module never signs anyone in; a re-arm tears down its predecessor.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -80,7 +73,7 @@ function realm({ configured = true, user = { uid: 'u1' } } = {}) {
 
 const ARM = { teamId: 'T101', studentId: 'S001', callbacks: {} };
 
-// ── the finding ──────────────────────────────────────────────────────────────
+// ── the late arm ──────────────────────────────────────────────────────────────
 
 test('a request made before init() (the reload path) is armed once init() has the database', async () => {
     const r = realm();

@@ -1,33 +1,28 @@
 /**
- * Every paperProgress QUERY had been denied since the fix, silently.
+ * Every paperProgress QUERY carries the owner clause, because the rule denies a
+ * list without one.
  *
- * The fix made the doc id owner-keyed ({uid}__{classId}) and wrote one rule for
- * both read verbs:
+ * The doc id is owner-keyed ({uid}__{classId}). A single rule for both read verbs,
  *
  *     allow read: if isTeacher()
  *       && (!docId.matches('.*__.*') || docId.split('__')[0] == request.auth.uid);
  *
- * On a QUERY there is no document id. `docId` is null, `docId.matches(...)`
- * RAISES rather than returning false, and a rule that raises denies. So every
- * list against /paperProgress failed for every teacher — including the ones
- * that already filtered by owner. Measured against the emulator, the error is
- * "evaluation error at L1176:22 for 'list' ... Null value error".
+ * would fail on a QUERY: there is no document id, `docId` is null,
+ * `docId.matches(...)` RAISES instead of returning false, and a rule that raises
+ * denies ("evaluation error ... for 'list' ... Null value error"), for every teacher
+ * including those that filter by owner. Nothing would look broken, because all three
+ * callers catch and fall back to an empty list:
+ *   - leaderboard-system._fetchPaperTeamEntries: PAPER teams would disappear from
+ *     the published standings (half the study's classes) with only a console warning;
+ *   - hub.html's two research exports: the paper_progress table would ship empty;
+ *   - the analysis dataset's attendance join: no paper attendance.
+ * Single-document reads would keep working, which is why rules tests that read by id
+ * cannot catch it.
  *
- * Nothing looked broken, because all three callers catch and fall back to an
- * empty list:
- *   - leaderboard-system._fetchPaperTeamEntries → PAPER teams disappeared
- *     from the published standings (half the study's classes) with only a
- *     console warning;
- *   - hub.html's two research exports → the paper_progress table shipped
- *     empty;
- *   - the analysis dataset's attendance join → no paper attendance.
- * Single-document reads kept working, which is why the rules tests, all of
- * which read by id, stayed green.
- *
- * The rule is now split into `get` (checks the id) and `list` (checks the
- * document's own teacherUid). Rules are not filters, so every caller has to
- * carry the owner clause in the query itself — that is what the test file pins.
- * The rule behaviour is pinned in tests/firestore-rules/paper-progress.test.mjs.
+ * The rule is split into `get` (checks the id) and `list` (checks the document's own
+ * teacherUid). Rules are not filters, so every caller has to carry the owner clause
+ * in the query itself, which is what this file pins. The rule behaviour is pinned in
+ * tests/firestore-rules/paper-progress.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -50,7 +45,7 @@ const RULES = read('firestore.rules');
  * Every `collection('paperProgress')` read in a file, with what follows it.
  *
  * Comments are stripped first. The prose above quotes the offending call, and
- * without the stripping the scanner reports that explanation as an unfixed caller.
+ * without the stripping the scanner reports that explanation as an offending caller.
  */
 function reads(src) {
     const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\n)\s*\/\/[^\n]*/g, '$1');

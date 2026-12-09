@@ -1,35 +1,29 @@
 /**
- * The consensus quorum had a floor on one branch and not the other.
+ * The consensus quorum has a floor on both branches.
  *
- * The fix rewrote the unanimity test as
+ * The unanimity test is
  *
  *     totalVoters >= Math.max(2, this.teamSize)
  *
- * and said why the max(2, …) is there: "_resolveTeamSize()'s last fallback can
- * hand back a 1-member roster, and a lone device must not report unanimity on
- * its own single vote." It then left the branch immediately below it alone,
- * recorded as "the majority rule is unchanged — it was already correctly
- * sized".
- *
- * It is correctly sized, for every team size from two up. At teamSize 1 it
- * reads `1 > 0.5`, so the same lone device the line above refuses certifies
- * consensus one line later — isMajority true, consensusReached true,
- * isUnanimous false. Run against the real checkConsensus, that is the ONLY row
- * of the table that comes out wrong; an earlier fix's own arithmetic table checks
- * unanimous(1,1,1) and stops one row short of majority(1,1).
+ * because "_resolveTeamSize()'s last fallback can hand back a 1-member roster, and
+ * a lone device must not report unanimity on its own single vote." The branch
+ * immediately below, the majority rule, is correctly sized for every team size
+ * from two up, but at teamSize 1 it reads `1 > 0.5`, so the same lone device the
+ * line above refuses would certify consensus one line later (isMajority true,
+ * consensusReached true, isUnanimous false). Run against the real checkConsensus,
+ * that is the only row of the table that could come out wrong, so the table checks
+ * majority(1,1) as well as unanimous(1,1,1).
  *
  * teamSize 1 is not hypothetical. TeamSize.forGating has no lower clamp, on
- * purpose — a one-student roster must not become a gate waiting for someone
- * who is not on it — so presence of 1 reaches _resolveTeamSize intact. Two
- * separate fixes have already closed routes to it (an earlier fix's roster mirror, and
- * the refresh-from-the-live-doc in app.js), and BOTH were found because "the
- * consensus majority clears on one vote" was the visible symptom. Nothing in
- * checkConsensus enforced the invariant they were restoring.
+ * purpose (a one-student roster must not become a gate waiting for someone who is
+ * not on it), so presence of 1 reaches _resolveTeamSize intact. Routes to it have
+ * been closed elsewhere (the roster mirror, and the refresh-from-the-live-doc in
+ * app.js), but nothing in checkConsensus enforced the invariant they restore.
  *
  * consensusReached is study data: it feeds the collaboration measures in the
- * export. A floor here costs nothing at any real size — a dyad still needs
- * both votes — and stops the whole class of team-size regression before it
- * reaches the record.
+ * export. A floor here costs nothing at any real size (a dyad still needs both
+ * votes) and stops the whole class of team-size regression before it reaches the
+ * record.
  *
  * BEHAVIOURAL: the real checkConsensus is lifted and run.
  *
@@ -82,7 +76,7 @@ function consensus(votes, teamSize) {
     return ctx.obj.checkConsensus();
 }
 
-// ── the finding ──────────────────────────────────────────────────────────────
+// ── the lone device ──────────────────────────────────────────────────────────────
 
 test('a lone device cannot certify a MAJORITY on its own vote either', () => {
     const r = consensus({ navigator: 'A' }, 1);
@@ -139,7 +133,7 @@ test('the quorum is on the count of voters, not the winning tally', () => {
 
 test('forGating really can answer 1, and says so', () => {
     // If it ever gains a lower clamp the floor here becomes belt-and-braces
-    // rather than load-bearing — worth noticing, not worth breaking on. What
+    // instead of load-bearing — worth noticing, not worth breaking on. What
     // must not happen again is the docstring claiming a floor the code does
     // not have: that is how the majority branch got read as safe.
     const fg = method(TS, 'function forGating(liveMembers, teamId) {');

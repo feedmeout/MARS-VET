@@ -1,27 +1,16 @@
 /**
- * Print Materials: the three print buttons show only once a scenario is
- * chosen, and the address box and the scenario list are labelled
- * (the demo review, decision 30).
+ * Print Materials: the three print buttons show only once a scenario is chosen,
+ * and the address box and the scenario list are labelled (the demo review, decision 30).
  *
- * What was wrong: "Printed station kits (no app)" opened on an unlabelled
- * scenario list and four buttons side by side, "Generate Printable Cards",
- * "Print whole kit", "Print once (reusable)" and "Print weekly pages"; three
- * of them could only answer "Please generate the cards first before printing."
- * The QR tab's address box had no label at all, only a "Base URL" placeholder
- * that disappears once the box holds the address, so a teacher saw a raw web
- * address with nothing saying what it was. axe flagged the scenario list as a
- * select with no name (critical).
- *
- * How it was seen: the user test of 2 Dec 2026 (p2 "which do I press?", "the
- * URL box means nothing to me"; p6-47 select-name on the print kit).
- *
- * The fix: the three print buttons sit in #cards-print-actions, hidden until
- * the scenario list has a value (pmSyncPrintButtons, run on its change and
- * after the list is rebuilt); "Generate Printable Cards" stays in sight. The
- * address box is labelled "Address the QR code opens" and the list
- * "Scenario", both with Greek in hub-i18n.js.
- *
- * Fails against the unmodified tree: 3 of 3.
+ * "Printed station kits (no app)" opens on a labelled scenario list and "Generate
+ * Printable Cards"; the three print buttons ("Print whole kit", "Print once (reusable)"
+ * and "Print weekly pages") sit in #cards-print-actions, hidden until the scenario list
+ * has a value (pmSyncPrintButtons, run on its change and after the list is rebuilt), so
+ * a teacher is not offered buttons that can only answer "Please generate the cards first
+ * before printing." The QR tab's address box is labelled "Address the QR code opens" (a
+ * "Base URL" placeholder disappears once the box holds the address) and the list
+ * "Scenario" (axe flags a select with no name as critical), both with Greek in
+ * hub-i18n.js.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,78 +1,35 @@
 /**
- * A shared key detail is never markup on the Story Timeline, and now never
- * on it at all.
+ * A shared key detail is never markup on the Story Timeline, and is not printed there at all.
  *
- * The hub's Scene Builder lets a teacher type a hotspot label and key detail
- * into plain textareas and saves them, joined, as
- * customScenarios/{id}.locations[].content.narrativePerspectives[role].keyDetail.
- * loadCustomScenarios overlays that document into SCENARIOS_DATA on every
- * student device in the class; RashomonNarrative hands the string on
- * verbatim; and renderTimelineAssembly interpolated `${entry.timeframe}` and
- * `${entry.keyDetail.substring(0, 80)}` straight into the timeline panel's
- * innerHTML. OBSERVED by lifting the method against fakes: a key detail of
- * 'Door: <img src=x onerror=alert(1)>' reached innerHTML byte for byte —
- * on every teammate's device, the moment that perspective was shared.
+ * The hub's Scene Builder lets a teacher type a hotspot label and key detail into plain textareas and saves them, joined, as
+ * customScenarios/{id}.locations[].content.narrativePerspectives[role].keyDetail. loadCustomScenarios overlays that document into
+ * SCENARIOS_DATA on every student device in the class, and RashomonNarrative hands the string on verbatim. A renderTimelineAssembly that
+ * interpolated `${entry.timeframe}` and `${entry.keyDetail.substring(0, 80)}` into the timeline panel's innerHTML would let a key detail of
+ * 'Door: <img src=x onerror=alert(1)>' reach innerHTML byte for byte on every teammate's device the moment that perspective was shared.
+ * Every other authored field on the student surface (scenario text, role instructions, exclusive info, vocabulary) goes through _escapeHtml.
  *
- * Every other authored field on the student surface — scenario text, role
- * instructions, exclusive info, vocabulary — already goes through
- * _escapeHtml, so the raw keyDetail was a gap in the file's own rule, not a policy. The
- * catalogue carries no markup in any keyDetail/timeframe (none contains < or
- * >), and the Scene Builder writes plain text, so escaping changes nothing a
- * student was meant to see. Some built-in timeframe/keyDetail strings carry
- * a bare & or a double quote (the "F&B DEPARTMENT — …" timeframes among
- * them, "F&B department" since the 9 Dec 2026 cut), and many more carry an
- * apostrophe — all now ship as entities the browser paints identically.
- * Case 5 holds one of them as it read then, "F&B DEPARTMENT — The Staffing
- * Budget", and shows it still displays as F&B.
+ * The team block (js/briefing-v3.js renderStrip, drawn by app.js renderTimelineAssembly) shows the sharer's role and a tick, so in class no
+ * part of a shared perspective reaches it, raw or escaped: the timeframe and key detail are the sharer's private piece in the asymmetric arm,
+ * and the panel is on every teammate's device (tests/unit/share-shows-role-only.test.mjs). That is the stronger guarantee the escaping
+ * existed for. app.js has no legacy asymmetric card of its own: renderAsymmetricConditionContent is a call into MarsBriefingV3.roleCard.
  *
- * The excerpt was TRUNCATED FIRST, THEN ESCAPED: the other order can cut an
- * entity in half and leave a dangling "&am" on screen.
+ * The harness runs the real pair (role-marker.js, brief-model.js, briefing-v3.js and the method), with the shared perspective both in the
+ * engine's assembled timeline and in the station's own data, where the v3 page reads a piece from, and every case first checks that the block
+ * was drawn (a harness that lifted renderTimelineAssembly alone would get an empty panel and pass on nothing).
  *
- * REWRITTEN when the timeline stopped printing perspective text at all.
- * The row now shows the sharer's role and a tick: the timeframe and key
- * detail are the sharer's private piece in the asymmetric arm, and the panel
- * is on every teammate's device (tests/unit/share-shows-role-only.test.mjs).
- * Cases 1, 2, 3, 5 and 6 pinned that the printed text was escaped; they now
- * pin that none of it, escaped or raw, reaches the panel, which is the
- * stronger guarantee the escaping existed for.
+ *   Cases 1, 2, 3 and 5: in class no part of a shared perspective reaches the block, raw or escaped, and the tile names the role.
+ *   Case 4: the real role card with markup in all four fields is escaped.
+ *   Case 4b: the one place the v3 page prints a teammate's key detail, the open demo's told tile, says one line (the short piece or the
+ *            opening sentences of the key detail), never the clock; it is escaped, and cut only at a sentence end and before escaping, so no
+ *            entity can be cut in half and leave a dangling "&am".
+ *   Case 6: the count and the waiting tiles.
  *
- * The legacy asymmetric card in app.js (renderAsymmetricConditionContent,
- * which briefing-v2 overrides on index.html but which remains the fallback
- * if that script never lands) interpolated the same four perspective fields
- * raw; case 4 pins its escaping statically — the method's dependencies are
- * too wide to lift usefully. Deliberately NOT touched here: the equivalent
- * '<p>' + k.text + '</p>' in js/briefing-v2.js, which is a separate file.
+ * Case 5 holds a built-in timeframe with a bare & ("F&B DEPARTMENT - The Staffing Budget") and shows it still displays as F&B.
  *
- * Fails against the tree before the escaping: cases 1 through 5 (5 of 6).
- * Against the tree before the role-only row: cases 1, 2, 3, 5 and 6.
+ * Checked by mutation: a class tile that carries the teammate's piece fails cases 1, 2, 3 and 5; the key detail concatenated without esc()
+ * fails cases 4 and 4b; the clock without esc() fails cases 4 and 4b; a waiting tile drawn as told fails case 6.
  *
- * Rewritten 3 Dec 2026 for the v3 station page: the Story Timeline became
- * the team block (js/briefing-v3.js renderStrip, drawn by app.js
- * renderTimelineAssembly), and app.js keeps no legacy card of its own (its
- * renderAsymmetricConditionContent is a call into MarsBriefingV3.roleCard).
- * The old harness lifted renderTimelineAssembly alone, so once the method
- * drew through the module it returned an empty panel and cases 1 to 3
- * passed on nothing. The harness now runs the real pair (role-marker.js,
- * brief-model.js, briefing-v3.js and the method), with the shared
- * perspective both in the engine's assembled timeline and in the station's
- * own data, where the v3 page reads a piece from, and every case first
- * checks that the block was drawn. Cases 1, 2, 3 and 5: in class no part of
- * a shared perspective reaches the block, raw or escaped, and the tile names
- * the role. Case 4 runs the real role card with markup in all four fields.
- * Case 4b is new: the one place the v3 page does print a teammate's clock
- * and key detail, the open demo's opened piece (decision 17), escapes them,
- * and shows a long key detail whole (nothing is cut, so no entity can be cut
- * in half). Case 6: the count and the waiting tiles.
- *
- * Rewritten 7 Dec 2026 (reading load): the open demo's told tile no longer
- * opens to the whole piece. It says one line, the short piece or the
- * opening sentences of the key detail, and never the clock. Case 4b now
- * pins that line: escaped, cut only at a sentence end and before escaping.
- *
- * Checked by mutation (3 Dec 2026, scratch copy): a class tile that carries
- * the teammate's piece fails cases 1, 2, 3 and 5; the key detail concatenated
- * without esc() fails cases 4 and 4b; the clock without esc() fails cases 4
- * and 4b; a waiting tile drawn as told fails case 6.
+ * Not covered here: the equivalent '<p>' + k.text + '</p>' in js/briefing-v2.js, a separate file.
  *
  * Run via:  cd tests && npm run test:unit
  */

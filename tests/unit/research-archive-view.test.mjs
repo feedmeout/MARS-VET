@@ -1,33 +1,28 @@
 /**
  * The Research programme section of the hub's Admin tab (ar-app/js/research-archive.js).
  *
- * The owner asked to see the studies of the research programme inside the
- * platform, the archive's among them, with their own account only, and to
- * choose what the section shows. Pinned here:
+ * The studies of the research programme, the archive's among them, show inside the platform, with the
+ * owner's own account only, and the owner chooses what the section shows. Pinned here:
  *
- *   - the CSV download is the imported file, byte for byte: the archive's
- *     rows, put back in the files' own format, give the original text and
- *     its SHA-256, and the rows hash to what the import recorded. Checked
- *     against scripts/research-archive-lib.mjs itself (its parser, its typing
- *     of PX's whole-number columns, its collectionHash), so the page cannot
- *     drift from the import;
- *   - the integrity line says "identical" only when the hash proves it, and
- *     says when rows are missing or changed;
- *   - the layout: saved studies in their order, a study imported since at
- *     the end, a study whose records have gone kept in place;
- *   - the programme: its four studies under fixed ids and names, the ones
- *     not yet run as planned cards, a card the owner made for one before the
- *     names filed under the study's id, and the rules' list of programme ids
- *     the same as the page's;
- *   - a saved stage has exactly the shape isValidResearchStage in
- *     firestore.rules allows, read out of the rules file;
- *   - the page writes the layout and never the archive, shows for the
- *     designated admin only, and every line of its copy is in the hub's table
- *     in both languages, the English being the call site's fallback.
+ *   - the CSV download is the imported file, byte for byte: the archive's rows, put back in the files'
+ *     own format, give the original text and its SHA-256, and the rows hash to what the import
+ *     recorded. Checked against scripts/research-archive-lib.mjs itself (its parser, its typing of PX's
+ *     whole-number columns, its collectionHash), so the page cannot drift from the import;
+ *   - the integrity line says "identical" only when the hash proves it, and says when rows are missing
+ *     or changed;
+ *   - the layout: saved studies in their order, a study imported since at the end, a study whose records
+ *     have gone kept in place;
+ *   - the programme: its four studies under fixed ids and names, the ones not yet run as planned cards,
+ *     a card the owner made for one before the names filed under the study's id, and the rules' list of
+ *     programme ids the same as the page's;
+ *   - a saved stage has exactly the shape isValidResearchStage in firestore.rules allows, read out of the
+ *     rules file;
+ *   - the page writes the layout and never the archive, shows for the designated admin only, and every
+ *     line of its copy is in the hub's table in both languages, the English being the call site's
+ *     fallback.
  *
- * Every row here is synthetic (codes TEST01 to TEST03); no study data are
- * read or committed. tests/e2e/research-archive.spec.mjs drives the section
- * itself.
+ * Every row here is synthetic (codes TEST01 to TEST03); no study data are read or committed.
+ * tests/e2e/research-archive.spec.mjs drives the section itself.
  *
  * Run via:  cd tests && npm run test:unit
  */

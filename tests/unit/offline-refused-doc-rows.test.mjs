@@ -1,26 +1,18 @@
 /**
- * The offline and student-flow architecture docs listed three goLocal
- * triggers; the code has four.
+ * The offline and student-flow architecture docs list four goLocal triggers.
  *
- * The fix added a fourth arm to the manual-submit race in app.js: a null
- * RESOLUTION of SessionLock.writePendingSubmission (it resolves null, never
- * rejects, when there is no Firestore handle, consent is withdrawn, a
- * required field is missing, or the set() itself fails) now calls
- * goLocal('refused'). 08-pwa-offline.md still said the fallback fires on
- * exactly offline / rejected / timeout, and 01-student-flow.md that the local
- * commit happens only if the write "is not acknowledged ... or rejects" — so
- * a reader would not expect a consent-withdrawn student to reach the local
- * undo strip, which is precisely where they now land.
+ * The manual-submit race in app.js has four arms: offline, rejected, timeout, and
+ * a null RESOLUTION of SessionLock.writePendingSubmission (it resolves null, never
+ * rejects, when there is no Firestore handle, consent is withdrawn, a required
+ * field is missing, or the set() itself fails), which calls goLocal('refused').
+ * docs/architecture/08-pwa-offline.md and 01-student-flow.md therefore name all
+ * four, so a reader expects a consent-withdrawn student to reach the local undo
+ * strip, which is where they land. The cases check app.js carries
+ * `goLocal('refused')` and session-lock.js its `return null` sites, against the
+ * docs.
  *
- * Observed by grepping docs/ for "refused'": nothing at the pre-fix tree,
- * while app.js carries `goLocal('refused')` and session-lock.js the four
- * `return null` sites.
- *
- * Fixed by adding the fourth trigger to both sentences. Deliberately NOT
- * changed: the surrounding line citations (app.js:834 and friends) — the
- * convention is to repoint a wrong number at a name, not to renumber a doc.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 3).
+ * The surrounding line citations (app.js:834 and friends) are left: the convention
+ * is to repoint a wrong number at a name, not to renumber a doc.
  *
  * Run via:  cd tests && npm run test:unit
  */

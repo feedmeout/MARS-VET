@@ -1,41 +1,20 @@
 /**
- * The teacher's "Add scaffolding" intervention destroyed the
- * team's in-progress writing, in two different ways, and on one scenario left
- * them with nowhere to write at all.
+ * The teacher's "Add scaffolding" intervention keeps the team's in-progress writing and
+ * always leaves a writable surface.
  *
- * _applyScaffoldingBump() re-renders the writing screen live:
+ * _applyScaffoldingBump() re-renders the writing screen live. Three things must hold:
  *
- *     try { this.switchScaffoldLevel('high'); } catch (_) {}
+ *   LOW -> HIGH. #team-response lives inside #guided-freeform, and collectWritingResponse() picks its source by which
+ *   surface is VISIBLE. Switching to the structured surface would make the team's response the blank template, which is
+ *   what gets graded, broadcast as the team draft and skipped as empty by _finalizeTeamDraft(). So the bump keeps the
+ *   surface the team is writing in.
  *
- * Part one — LOW → HIGH. switchScaffoldLevel('high') does
+ *   HIGH -> HIGH. A week 1-3 team is on HIGH by default, so the usual bump does not change level. It must not rebuild
+ *   the structured inputs either, or every blank the Recorder filled comes back empty.
  *
- *     structuredResponse.style.display = 'block';
- *     guidedFreeform.style.display = 'none';
- *
- * and #team-response, the textarea the Recorder has been writing in, lives
- * inside #guided-freeform. Their paragraphs were still in the DOM but
- * collectWritingResponse() picks its source by which surface is VISIBLE:
- *
- *     const isStructured = structured && structured.style.display !== 'none';
- *     if (isStructured) { ... return this._serializeStructuredTemplate(tpl); }
- *
- * So from the moment the teacher clicked, the team's response WAS the blank
- * template. That is what got graded, what got broadcast as the team draft, and
- * what _finalizeTeamDraft() then skipped as empty — leaving every teammate
- * looking at "Not completed" for work that had already been written.
- *
- * Part two — HIGH → HIGH. A week 1-3 team is on HIGH by default, so the
- * usual bump does not change level at all. It still re-rendered:
- *
- *     structuredResponse.innerHTML = this.renderStructuredTemplate(...)
- *
- * which rebuilt every input, so every blank the Recorder had filled came back
- * empty. HIGH → HIGH is the common case, not the exotic one.
- *
- * The `if (!scaffold)` early return fired BEFORE the block that reveals
- * a writing surface. hvac-refrigeration-05 and -06 ship lowScaffolding only,
- * so a bumped team on those scenarios got an error string and, because
- * #guided-freeform defaults to display:none, no writable input whatsoever.
+ *   Missing level. The `if (!scaffold)` early return must come AFTER the block that reveals a writing surface.
+ *   hvac-refrigeration-05 and -06 ship lowScaffolding only, and #guided-freeform defaults to display:none, so an early
+ *   return would leave a bumped team with no writable input.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -283,7 +262,7 @@ const PARAGRAPH = 'Ο συμπιεστής σταμάτησε στις 14:10 κ�
 // ---------------------------------------------------------------------------
 
 test('a bump no longer swaps the surface out from under a writing team', () => {
-    // The finding.
+    // The bump keeps the surface the team is writing in.
     const s = screen({ surface: 'freeform', textareaValue: PARAGRAPH });
     s.run('high', { preserveWork: true });
     const st = s.state();
@@ -293,7 +272,7 @@ test('a bump no longer swaps the surface out from under a writing team', () => {
 });
 
 test('the OLD render hid the textarea holding their work — demonstrated', () => {
-    // What shipped: no opts, so the level's default surface always won.
+    // With no opts the level's default surface wins.
     const s = screen({ surface: 'freeform', textareaValue: PARAGRAPH });
     s.run('high');
     const st = s.state();

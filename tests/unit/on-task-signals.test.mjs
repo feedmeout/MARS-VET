@@ -1,42 +1,29 @@
 /**
- * Two things that were wrong for a student doing everything right.
+ * Two signals for a student doing everything right.
  *
- * LivingStory told an on-task team they were failing.
+ * LivingStory counts real work as being on task. _lastActivityTimestamp is written
+ * by startSession, _onPerspectiveShared and the real-work events (reading the AR
+ * briefing, viewing the scene, making a decision, typing the report, moving between
+ * locations); otherwise an AR_ASYMMETRIC team doing exactly what the design asks
+ * (exploring their own perspective before anyone presses "Mark shared") would pass
+ * the 120000ms idle threshold with infoSharingProgress still 0. calculateHealth
+ * weights sharing 0.70, so overall is capped at 30 even for a PERFECT time-on-task
+ * score and every point of decay comes straight off that: 9 at the threshold,
+ * falling to 3 at the floor (reached around six minutes), both under the
+ * intervention threshold of 20, so the NPC would tell them they were failing to
+ * collaborate, precisely during the phase the health signal exists to reward, and
+ * again on every advanceLocation, which resets shares to 0. The arithmetic is pinned
+ * below instead of quoted.
  *
- * _lastActivityTimestamp was written in exactly TWO places: startSession, and
- * _onPerspectiveShared. Reading the AR briefing, viewing the scene, making a
- * decision, typing the report and moving between locations all counted as
- * IDLE.
- *
- * So an AR_ASYMMETRIC team doing precisely what the design asks — exploring
- * their own perspective before anyone presses "Mark shared" — passed the
- * 120000ms idle threshold with infoSharingProgress still 0. calculateHealth
- * weights sharing 0.70, so overall is capped at 30 even for a PERFECT
- * time-on-task score, and every point of decay comes straight off that: at
- * the threshold it is 9, and it falls to 3 at the floor. Both are under the
- * intervention threshold of 20, so the NPC told them they were failing to
- * collaborate. (The audit's "≈ 3" is the floor, reached around six minutes,
- * not at the two-minute threshold — the finding holds either way, and the
- * arithmetic is pinned below rather than quoted.)
- *
- * The health signal that drives AR richness and NPC mood was wrong precisely
- * during the phase it exists to reward — and it repeats on every
- * advanceLocation, which resets shares to 0.
- *
- * The vocab popover opened off-screen once the page was scrolled.
- *
- * openPopover computed its position from getBoundingClientRect (VIEWPORT
- * coordinates) and wrote it straight into style.left/top on an element that is
- * appended to document.body and styled `position: absolute` — so those are
- * DOCUMENT coordinates. With the page scrolled by S px the word sits at
- * document-y scrollY + r.top while the popover was placed at r.top: S px
- * above it, and off the top of the viewport entirely once S exceeds the word's
- * offset.
- *
- * Tap-to-translate looked dead exactly when students are reading, which is the
- * only time they scroll a long Read tab. The `window scroll -> hidePopover`
- * listener does not cover it: that dismisses on ACTIVE scrolling, and a tap
- * after scrolling does not re-scroll.
+ * The vocab popover opens next to the word after the page is scrolled. openPopover
+ * computes its position from getBoundingClientRect (VIEWPORT coordinates) and
+ * writes it into style.left/top on an element appended to document.body and styled
+ * `position: absolute`, so those are DOCUMENT coordinates and must include the
+ * scroll offset; otherwise with the page scrolled by S px the popover lands S px
+ * above the word, off the viewport once S exceeds the word's offset, and
+ * tap-to-translate looks dead exactly when students are reading. The
+ * `window scroll -> hidePopover` listener does not cover it: that dismisses on
+ * ACTIVE scrolling, and a tap after scrolling does not re-scroll.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -106,8 +93,8 @@ function realm() {
 }
 
 test('real work now counts as being on task', () => {
-    // The finding. Each event below is a student doing exactly what the lesson
-    // asks, and each used to leave the clock ticking toward "idle".
+    // Each event below is a student doing exactly what the lesson asks, and
+    // each must reset the clock that ticks toward "idle".
     for (const type of ['decision-made', 'decision-vote-recorded',
                         'dialogue-option-selected', 'rashomon-location-changed']) {
         const r = realm();
@@ -188,8 +175,8 @@ test('typing the report counts too', () => {
     // public.
     const body = code(APP);
     assert.match(body, /if \(window\.LivingStory && typeof window\.LivingStory\.noteActivity === 'function'\) \{\s*\n\s*window\.LivingStory\.noteActivity\(\);/);
-    // The call moved into _noteWritingInput, which BOTH writing surfaces
-    // now reach. It used to sit inline in the textarea handler only, so a
+    // The call is in _noteWritingInput, which BOTH writing surfaces reach. Inline
+    // in the textarea handler only, a
     // HIGH-scaffolding team (weeks 0-3, where the textarea is hidden and the
     // structured template is shown) decayed to "idle" while they were typing.
     assert.match(method(APP, '_noteWritingInput() {'), /window\.LivingStory\.noteActivity\(\);/);
@@ -243,8 +230,7 @@ function place({ scrollY = 0, scrollX = 0, rect, popHeight = 180, innerHeight = 
 const WORD = { top: 300, bottom: 320, left: 40, width: 60 };
 
 test('a popover opens next to the word after scrolling', () => {
-    // The finding. Document coordinates, so the scroll offset has to be in
-    // them.
+    // Document coordinates, so the scroll offset has to be in them.
     const p = place({ scrollY: 500, rect: WORD });
     assert.equal(p.top, 500 + 320 + 14, 'document-y of the word, plus the gap');
 });

@@ -1,18 +1,12 @@
 /**
  * The pronunciation dictionary covers EVERY authored vocabulary term.
  *
- * The Speak / slow-playback feature works off vocab-spec.json's dict, which
- * was hand-grown to 16 entries while the scenario catalogue authored 161
- * vocabulary terms — the listening feature reached ~10% of the vocabulary in
- * an ESL study. Full coverage was decided 2026-08-23:
- * every catalogue term now carries a dictionary entry with the Greek term,
- * an IPA transcription, and the catalogue's own bilingual definition.
+ * The Speak / slow-playback feature works off vocab-spec.json's dict. Every catalogue term (161 at the time of writing) carries a dictionary entry with
+ * the Greek term, an IPA transcription, and the catalogue's own bilingual definition, so the listening feature reaches the whole vocabulary in an ESL
+ * study.
  *
- * The pin makes coverage a property, not a moment: a newly authored
- * scenario term with no dict entry fails here, so vocabulary can never
- * silently fall back out of Speak coverage.
- *
- * Fails against the unmodified tree: cases 1 and 3 (2 of 4).
+ * The pin makes coverage a property: a newly authored scenario term with no dict entry fails here, so vocabulary can never silently fall back out of Speak
+ * coverage.
  *
  * Run via:  cd tests && npm run test:unit
  */

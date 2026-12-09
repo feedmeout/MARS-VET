@@ -1,43 +1,37 @@
 /**
- * Three access holes and two ways the rotation record was lost.
+ * Access and team-record guarantees.
  *
- * 1.  ONE TEACHER'S REMOVED STUDENTS WERE VISIBLE TO EVERY OTHER TEACHER.
- *     deletedStudents tombstones carry the same real names and email addresses
- *     that made /students teacher-scoped, and the rule was a bare
- *     `if isTeacher()` while the hub listed the collection unfiltered. Every
- *     teacher's Students -> Removed tab showed every other teacher's removed
- *     students, with Restore and Purge offered on them. (Rules half pinned in
- *     tests/firestore-rules; the query the hub issues is pinned here.)
+ * 1.  A TEACHER SEES ONLY THEIR OWN REMOVED STUDENTS. deletedStudents tombstones
+ *     carry real names and email addresses, so the rule is teacher-scoped (not a
+ *     bare `if isTeacher()`) and the hub's Students -> Removed query is filtered.
+ *     (Rules half pinned in tests/firestore-rules; the query the hub issues is
+ *     pinned here.)
  *
- * 2.  ONE TEACHER'S AR SCENE OVERWROTE ANOTHER'S.
- *     The Scene Builder's doc id was `cs__<scenarioId>__<locationId>` — both
- *     shipped constants shared by every teacher — and it saves with a full
- *     .set(). Two teachers authoring the same built-in location wrote ONE
- *     document: one publish silently replaced the other's image, hotspots and
- *     role gating; one unpublish deleted it. The scenario doc written in the
- *     same function has been owner-keyed all along.
+ * 2.  A TEACHER'S AR SCENE NEVER OVERWRITES ANOTHER'S. The Scene Builder's doc id
+ *     is owner-keyed (`cs__<uid>__...`), like the scenario doc written in the same
+ *     function; `cs__<scenarioId>__<locationId>` is shared by every teacher and
+ *     the builder saves with a full .set().
  *
- * 3.  A FAILED READ LOCKED OUT AN ACTIVATED TEACHER.
- *     teacher-login's catch was empty, so a rejected teachers-doc read
- *     collapsed into the same {} as "no teacher doc" and routed an activated
- *     teacher to the first-run PIN screen — the most restrictive outcome. Both
- *     escape hatches (PIN verify, admin bypass) fail on the same connection.
- *     The hub already fails OPEN on the identical read, and its comment cites
- *     teacher-login as an example of the correct behaviour.
+ * 3.  A FAILED READ DOES NOT LOCK OUT AN ACTIVATED TEACHER. teacher-login's catch
+ *     must not collapse a rejected teachers-doc read into the same {} as "no
+ *     teacher doc", which would route an activated teacher to the first-run PIN
+ *     screen, the most restrictive outcome, while both escape hatches (PIN
+ *     verify, admin bypass) fail on the same connection. The hub fails OPEN on the
+ *     identical read, and its comment cites teacher-login as the correct
+ *     behaviour.
  *
- * 4.  REMOVING A STUDENT ERASED THEIR ROLE FROM EVERY COMPLETED WEEK.
- *     The claim-release query has no week filter and the ids are
- *     `{teamId}_w{week}`, so an ordinary roster correction stripped the
- *     departing student out of w1, w2, w3 … as well as the live week. Those
- *     are retained research data — the role -> S### record the rotation
- *     analysis runs on.
+ * 4.  REMOVING A STUDENT KEEPS THEIR ROLE IN COMPLETED WEEKS. The claim-release
+ *     query has no week filter and the ids are `{teamId}_w{week}`, so a roster
+ *     correction must not strip the departing student out of w1, w2, w3 as well as
+ *     the live week: those are retained research data (the role -> S### record the
+ *     rotation analysis runs on).
  *
- * 5.  A RE-CREATED TEAM INHERITED A DEAD TEAM'S CLAIMS.
- *     T### ids are reclaimed (the counter censuses only `teams` and lowers
- *     itself), but roleRotationHistory was never deleted with the team. The
- *     new team bound to the ghost's claims, roleState returns 'taken' for any
- *     claim that is not yours, and teammate claims have no safety valve — so
- *     every option in the picker was disabled and Start never enabled.
+ * 5.  A RE-CREATED TEAM DOES NOT INHERIT A DEAD TEAM'S CLAIMS. T### ids are
+ *     reclaimed (the counter censuses only `teams` and lowers itself), so
+ *     roleRotationHistory is deleted with the team; otherwise the new team binds
+ *     to the ghost's claims, roleState returns 'taken' for any claim that is not
+ *     yours, and teammate claims have no safety valve, so every option in the
+ *     picker is disabled and Start never enables.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -145,15 +139,13 @@ test('the hub publishes and deletes under the owned id', () => {
 test('the rules refuse a write to another teacher\'s scene id', () => {
     const at = RULES.indexOf('match /customScenes/{sceneId}');
     assert.ok(at > 0);
-    // Slice to the real end of the match block rather than a byte count — the
-    // block grew when the follow-up documented the shape-inference bypass, and
-    // a fixed window silently truncated the delete clause out of view.
+    // Slice to the real end of the match block instead of a byte count, which
+    // could truncate the delete clause out of view as the block grows.
     const block = RULES.slice(at, RULES.indexOf('\n    }', at));
     assert.match(block, /sceneId\.matches\('\^cs__' \+ request\.auth\.uid \+ '__\.\*'\)/);
-    // RE-PINNED. Delete used to be a bare `if isTeacher() && (…)`. The
-    // follow-up wrapped that in parentheses to add an admin alternation, so a
-    // legacy doc whose createdBy is missing or malformed can never become
-    // permanently undeletable. The ownership requirement is unchanged.
+    // Delete is `if (isTeacher() && (...)) || <admin alternation>`, so a legacy
+    // doc whose createdBy is missing or malformed can never become permanently
+    // undeletable. The ownership requirement is unchanged.
     assert.match(block, /allow delete: if \(isTeacher\(\)/);
     assert.match(block, /\|\| isExistingAdmin\(\);/);
     // Read stays open — the student app loads the image pre-auth.
@@ -211,8 +203,8 @@ test('an activated teacher still goes straight through', () => {
     const body = code(LOGIN);
     const at = body.indexOf("if (data.activated === true) {");
     assert.ok(at > 0);
-    // Bounded by the statement, not by a byte count — the fix added a note above
-    // the redirect, and a fixed window would fail on prose. See
+    // Bounded by the statement, not by a byte count: a fixed window would fail
+    // on prose above the redirect. See
     // back-out-of-dead-ends.test.mjs for why it replaces.
     const after = body.slice(at);
     const nav = after.search(/window\.location\.(replace|href|assign)\(?/);
@@ -264,7 +256,7 @@ test('the cleanup runs BEFORE the team delete and cannot stop it', () => {
     // Best-effort: a failure here leaves stale claims, never an undeleted
     // team. Before, not after: the rules reach a team's claims through the
     // team's owner (teacherOwnsTeam), which a deleted T### team no longer
-    // has, so a cleanup after the delete was refused.
+    // has, so a cleanup after the delete would be refused.
     const body = code(TM);
     const at = body.indexOf('async deleteFromFirebase(teamId)');
     const fn = body.slice(at, body.indexOf('\n    },', at));

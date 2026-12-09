@@ -1,30 +1,16 @@
 /**
- * The key lists firestore.rules now hold for `sessions` and `conditions`
- * are their writers' keys, and the writers' new behaviour that the
- * tightened rules depend on is in place.
+ * The key lists in firestore.rules for `sessions` and `conditions` are their writers'
+ * keys, and the writer behaviour the rules depend on is in place.
  *
- * isValidSession() capped 18 named fields under `keys().size() <= 50`, and
- * conditions took any 16 keys, so a document could carry ~1 MiB under keys
- * no rule named. Both now enumerate their keys (hasOnly). An enumerated key
- * list is exactly what once made every EVENT fail to save when a field was
- * added (tests/unit/team-stuck-event-join.test.mjs, which is why events
- * stay unlisted). So the lists are pinned to the code: a field added to
- * la-module.js sessionData, its heartbeat, firebase-service.js saveSession
- * or condition-system.js fails here, in CI, before a rules deploy can
- * refuse it in a classroom. Also pinned:
+ * isValidSession() and the conditions rule enumerate their keys (hasOnly), so a document cannot carry ~1 MiB under keys no
+ * rule names. An enumerated key list is exactly what makes every write fail when a field is added without it (the reason
+ * events stay unlisted; see tests/unit/team-stuck-event-join.test.mjs). So the lists are pinned to the code: a field added to
+ * la-module.js sessionData, its heartbeat, firebase-service.js saveSession or condition-system.js fails here, in CI, before a
+ * rules deploy can refuse it in a classroom. Also pinned:
  *   - la-module.js keeps scaffoldingIntensityDelivered under the rule's cap;
- *   - index.html signs a signed-out student in before filing a help
- *     request (the rule now needs a signed-in caller);
- *   - the questionnaire and paper-survey pages sign in before they write, and
- *     their collections' rules require a signed-in caller.
- *
- * Fails against the unmodified tree: 4 of 5 (no session or condition key
- * list existed, nothing capped the scaffolding list, and the help request
- * did not sign in; case 5 held).
- *
- * Case 5 was rewritten for kiosk sign-in step two. Against the rules before
- * that change it fails: neither create, nor the questionnaire update, asked
- * for request.auth.
+ *   - index.html signs a signed-out student in before filing a help request (the rule needs a signed-in caller);
+ *   - the questionnaire and paper-survey pages sign in before they write, and their collections' rules require a signed-in
+ *     caller (case 5: neither create nor the questionnaire update may omit request.auth).
  *
  * Run via:  cd tests && npm run test:unit
  */

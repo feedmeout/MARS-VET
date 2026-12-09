@@ -1,36 +1,18 @@
 /**
- * The Scene Builder's Publish and Delete awaited Firestore writes with
- * no timeout, so offline they hung silently.
+ * The Scene Builder's Publish and Delete bound their Firestore writes with a timeout.
  *
- *     sbStatus('Saving scene…');
- *     await db.collection('customScenes').doc(sceneDoc.id).set(sceneDoc);
- *     ...
- *     await db.collection('customScenarios').doc(sbSaveDocId).set({...});
+ * A Firestore write promise settles on SERVER ACK, so offline it never settles. sbSaveScene and sbDeleteScene race each
+ * write against the 10 s budget (hubWithTimeout / HUB_SAVE_TIMEOUT_MS, as saveSubject and the team-grade commit do), so
+ * "Saving scene..." cannot stay up for the life of the tab, further Publish clicks cannot queue copies of a ~200 KB image
+ * document, and a confirmed "permanent" delete always shows a status. A timeout tells the teacher the one thing that
+ * decides the outcome: keep the tab open, and press Publish / Delete again once online, because the scenario wiring after
+ * a timed-out first write never ran.
  *
- * A Firestore write promise settles on SERVER ACK; offline it never settles.
- * The status line stayed on "Saving scene…" for as long as the tab lived, the
- * catch never ran, and every further click on Publish queued another full
- * copy of a ~200 KB image document. sbDeleteScene had the same shape after
- * its confirm dialog — a `.delete()` and a `.set()` with no bound — and there
- * it was worse: no status was set before the awaits at all, so the teacher
- * saw NOTHING happen after confirming a "permanent" delete.
+ * Unchanged: the wording of the success paths, the order of the writes (pinned by scene-ownership-followup), and the
+ * honest "could not save" branch for a write that actually REJECTS.
  *
- * The file already had the answer (hubWithTimeout / HUB_SAVE_TIMEOUT_MS,
- * used by saveSubject and the team-grade commit); sbSaveScene and sbDeleteScene were
- * simply never wrapped. Now both writes in each function are raced against
- * the 10 s budget and a timeout reports the one thing that decides the
- * outcome: keep the tab open — and, because the scenario wiring after a
- * timed-out first write never ran, press Publish / Delete again once online.
- *
- * Deliberately NOT changed: the wording of the success paths, the order of
- * the writes (pinned by scene-ownership-followup), and the honest
- * "could not save" branch for a write that actually REJECTS.
- *
- * Behavioural tests over the real functions, lifted from hub.html and run
- * against a store whose writes can be told to never settle, with a clock the
- * test controls.
- *
- * Fails against the unmodified tree: cases 2, 3, 5 and 6 (4 of 7).
+ * Behavioural tests over the real functions, lifted from hub.html and run against a store whose writes can be told to never
+ * settle, with a clock the test controls.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -191,9 +173,9 @@ function realm({ hang = false, saveSrc = SAVE_FN, deleteSrc = DELETE_FN } = {}) 
     };
 }
 
-// The shipped functions with the bounds undone — reconstructed from the
-// CURRENT source so the "old" code cannot drift into a hand-copied fossil.
-// Built lazily so only the cases that need them fail on a tree without the fix.
+// The shipped functions with the bounds undone, reconstructed from the
+// current source so the unbounded version cannot drift into a hand-copied copy.
+// Built lazily so only the cases that need them pay for it.
 const oldSaveFn = () => {
     const a = "await hubWithTimeout(db.collection('customScenes').doc(sceneDoc.id).set(sceneDoc), HUB_SAVE_TIMEOUT_MS);";
     const b = "await hubWithTimeout(db.collection('customScenarios').doc(sbSaveDocId).set({";
@@ -227,7 +209,7 @@ test('1. a publish that settles writes the scene AND wires the scenario', async 
     assert.equal(r.timers.size, 0, 'the budget timer is cleared on settle');
 });
 
-// ── 2. the finding: the OLD publish stalled on "Saving scene…" forever ─────
+// ── 2. an unbounded publish stalls on "Saving scene…" forever ─────
 test('2. OLD: an unsettled scene write left "Saving scene…" up with no way out', async () => {
     const r = realm({ hang: true, saveSrc: oldSaveFn() });
     r.save();

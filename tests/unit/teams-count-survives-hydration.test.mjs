@@ -1,21 +1,12 @@
 /**
- * PX glitch 3: a number typed into "Teams" went back to 1.
+ * A number typed into "Teams" survives the hydration redraw.
  *
- * Seen in the PX usability run (T1, "two teams of four"): the first visit to
- * a class's Teams tab paints the panel from the local team cache, then
- * mcRenderTeamsSubtab's once-per-class cloud hydration
- * (TeamManager.refreshClassTeamsFromCloud) resolves and draws the panel
- * again. On classroom Wi-Fi that is seconds later, and a participant who had
- * already typed "2" into "Teams" saw it reset to 1; "Create Teams" then made
- * one team. The e2e task run had to wait for __mcTeamsHydrating to clear
- * before it typed.
- *
- * The hydration redraw now carries the typed count, and its focus, into the
- * redrawn panel. The test runs the real mcRenderTeamsSubtab from hub.html
- * against a stub DOM whose TeamManagerUI.renderTeacherPanel replaces the
- * input exactly as the real one does (a fresh <input value="1">).
- *
- * Fails against the unmodified tree: 2 of 3.
+ * The first visit to a class's Teams tab paints the panel from the local team cache, then mcRenderTeamsSubtab's once-per-class cloud
+ * hydration (TeamManager.refreshClassTeamsFromCloud) resolves and draws the panel again, on classroom Wi-Fi seconds later. A participant who
+ * had already typed "2" into "Teams" would see it reset to 1, and "Create Teams" would make one team. So the hydration redraw carries the
+ * typed count, and its focus, into the redrawn panel. (The e2e task run waits for __mcTeamsHydrating to clear before it types.) The test runs
+ * the real mcRenderTeamsSubtab from hub.html against a stub DOM whose TeamManagerUI.renderTeacherPanel replaces the input exactly as the
+ * real one does (a fresh <input value="1">).
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,22 +1,17 @@
 /**
- * Removing a student account from the Students tab freed their team seat
- * without retiring the team's T###.
+ * Removing a student account from the Students tab retires the T### of every
+ * team whose seat it frees.
  *
  * MCAllStudents.remove (hub.html) strips the departing student from every
  * team's roster and members[] with its own writes, apart from
  * TeamManager.stripMemberFromTeamCloud, which retires the id whenever it
- * frees a seat (team-id-retired-on-delete.test.mjs, case 11). The account
- * path relied on the captainId it leaves behind: deleting the emptied team
- * later still saw a captain and retired the id then. A later change that
- * cleared the captaincy here too would have let the census mint the
- * departed device's T### onto a new group while its events, sessions and
- * drafts still carry it. So the account path now retires the id of every
- * team whose seat it freed, after the strip and best effort; a team that
- * only had the student on its roster (never joined) is left reclaimable, as
- * the strip leaves it.
- *
- * Fails against the unmodified tree: 2 of 2 (the old path never called
- * retireTeamId, so both cases saw no retire).
+ * frees a seat (team-id-retired-on-delete.test.mjs, case 11). The account path
+ * must not rely on the captainId it leaves behind: if the captaincy were
+ * cleared too, the census could mint the departed device's T### onto a new
+ * group while its events, sessions and drafts still carry it. So the account
+ * path retires the id of every team whose seat it freed, after the strip and
+ * best effort; a team that only had the student on its roster (never joined)
+ * is left reclaimable, as the strip leaves it.
  *
  * Run via:  cd tests && npm run test:unit
  */

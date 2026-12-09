@@ -30,8 +30,7 @@
             { x: 68, y: 273, w: 224, h: 184 }    // ALARM TIMELINE placard
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the display shows its reading,
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the display shows its reading,
         // a drop runs down the printed drip into the pool, and the 5-hour gap
         // is stamped on the timeline; the thawed cartons and tubs drip.
         lively: {
@@ -58,8 +57,7 @@
             }
         },
 
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the freezer's back wall deep in
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the freezer's back wall deep in
         // the card, the evaporator and the display standing proud of it, the
         // shelving in front with its drips, the puddle at its foot.
         depth: {

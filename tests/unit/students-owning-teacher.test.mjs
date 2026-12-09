@@ -1,26 +1,14 @@
 /**
- * The FIELD that scoping /students was blocked on.
+ * Each student document carries the teacher that owns it, so /students can be scoped.
  *
- * The row read "not fixable in rules" for a long time. That was wrong, and
- * `tests/firestore-rules/students-scoping-feasibility.test.mjs` proves it
- * against the emulator: a list rule keyed on an owning field works exactly as
- * needed — Firestore refuses a list whose results could include a denied
- * document, so the client is forced to filter.
+ * A list rule keyed on an owning field works as needed: Firestore refuses a list whose results could include a denied document, so the
+ * client is forced to filter (tests/firestore-rules/students-scoping-feasibility.test.mjs proves it against the emulator). What the
+ * rule needs is a field ON the student document saying which teacher owns them; the class link would otherwise live only in
+ * session-join.js's localStorage, which no security rule can read. This suite pins that field.
  *
- * What was actually missing was anything ON the student document saying which
- * teacher owns them. The class link lived only in session-join.js's
- * localStorage, and no security rule can read localStorage.
- *
- * The change lands that field. No data has been collected yet, which removes the
- * backfill that made it expensive.
- *
- * WHAT THE CHANGE DELIBERATELY DOES NOT DO — see the PR and the progress doc. It
- * does not flip `allow list` yet, because the hub's All Students panel feeds
- * team-building by email, and whether a student has joined a class BEFORE a
- * teacher builds their team is an ordering the repo does not yet assert
- * anywhere. Scoping the list on an unverified assumption would leave a teacher
- * unable to build teams — a worse failure than the exposure it closes, and one
- * that lands in a classroom rather than in CI.
+ * Teachers build teams BEFORE students join, and the hub's All Students panel feeds team-building by email, so the panel needs unclaimed
+ * students too. That is a second query (`array-contains <me>` OR `teacherUids == []`, which Firestore cannot express as one), and both
+ * queries exist (window.MCStudentQuery), so the list rule can be scoped.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -148,13 +136,11 @@ test('the student already owns this doc — no new permission is needed', () => 
 });
 
 test('the list rule IS scoped now — and here is what unblocked it', () => {
-    // The case used to assert the opposite, on purpose: `allow list: if isTeacher();`,
-    // with the reasoning that scoping it would leave a teacher unable to build
-    // teams. That reasoning was right about the RISK and wrong about the
-    // conclusion, and the missing piece was an ordering nobody had confirmed.
+    // Scoping the list needs the ordering confirmed below, or a teacher
+    // could be left unable to build teams.
     //
-    // Confirmed: teachers build teams BEFORE students join. So
-    // the panel needs unclaimed students, which is a second query rather than
+    // Teachers build teams BEFORE students join. So
+    // the panel needs unclaimed students, which is a second query, not
     // a reason not to scope — `array-contains <me>` OR `teacherUids == []`,
     // which Firestore cannot express as one query. Both now exist
     // (window.MCStudentQuery), so the rule can close.

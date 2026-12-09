@@ -1,31 +1,13 @@
 /**
- * A blocked CDN told the student their camera was the problem — and then the
- * whole feature turned out to be unreachable anyway.
+ * The QR scanner is gone, and with it the third-party fetch.
  *
- * WHAT THE TESTS USED TO PIN. html5-qrcode was fetched from unpkg.com. Schools
- * block third-party CDNs routinely, and when they did, `new Html5Qrcode(...)`
- * threw a ReferenceError into startQRScanner's catch — which rendered the
- * CAMERA PERMISSION card: "MARS-VET needs camera access… allow camera for
- * ar-vet.web.app". The camera was never the problem; a student could grant
- * that permission all day and the scanner would still not appear. The fix
- * distinguished the two failures, and deferred the tag so unpkg could not
- * block the parser.
+ * The scanner's only trigger was `document.getElementById('scan-qr-btn')` and no HTML file defines that id, so
+ * startQRScanner() could never run. Deep-link QRs were dropped on purpose, so the scanner markup, its methods, its i18n
+ * keys, its screen-registry entries and the deferred html5-qrcode fetch from unpkg.com are all absent: a school network
+ * that blocks third-party CDNs must not be hit by a request for a feature with no way in.
  *
- * WHAT WAS FOUND. Neither message could ever be seen. The scanner's only
- * trigger is `document.getElementById('scan-qr-btn')` and no HTML file defines
- * that id, so the bind guard was always false and startQRScanner() could never
- * run — in any revision. Deep-link QRs had been dropped deliberately (the hub
- * records the decision); the client side was left half-removed. What still
- * shipped for it: the #scanner-screen markup, four methods, six i18n keys,
- * three screen-registry entries, and a deferred third-party fetch of unpkg.com
- * on every student page load, on Greek school networks, for a feature with no
- * way in.
- *
- * So the tests below are inverted rather than deleted. The seven assertions
- * they made were about the right things — do not blame the camera for a
- * network failure, do not let a third party block the boot — and re-stating
- * them as "the scanner is gone" keeps that reasoning in the repo and stops the whole
- * apparatus being reintroduced by someone reading only the old comments.
+ * The assertions keep the reasoning of the earlier scanner checks: never blame the camera for a network failure, and never
+ * let a third-party script block the boot.
  *
  * Run via:  cd tests && npm run test:unit
  */

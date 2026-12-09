@@ -1,48 +1,28 @@
 /**
- * Teacher-authored scaffolding text reached the student writing screen
- * unescaped, through two sinks the fix for renderStructuredTemplate had
- * left untouched; and the hint-usage event logged "[object Object]".
+ * Teacher-authored scaffolding text reaches the student writing screen escaped, and
+ * the hint-usage event logs the text the student saw.
  *
- * ── What was broken ─────────────────────────────────────────────────────────
+ *   1. switchScaffoldLevel renders each hint into #scaffold-content via innerHTML, so it escapes
+ *      `<li ...>${this.getText(h)}</li>`. Built-in hints are {en, el} objects that carry no markup, but the story wizard
+ *      (hub.html #scaffold-high-hints / #scaffold-low-hints -> splitHints -> customScenarios) publishes plain strings typed
+ *      by the teacher, and loadCustomScenarios overlays those into SCENARIOS_DATA for every student in the class. getText
+ *      passes a string through unchanged, so unescaped the raw text would be markup.
  *
- *   1. switchScaffoldLevel rendered each hint as
- *        `<li …>${this.getText(h)}</li>`
- *      into #scaffold-content via innerHTML. Built-in hints are {en, el}
- *      objects that carry no markup, but the story wizard (hub.html
- *      #scaffold-high-hints / #scaffold-low-hints → splitHints → customScenarios)
- *      publishes plain strings typed by the teacher, and loadCustomScenarios
- *      overlays those into SCENARIOS_DATA for every student in the class.
- *      getText passes a string through unchanged, so the raw text was markup.
+ *   2. extractChecklistFromTemplate picks heading lines out of the HIGH template (teacher-authored text, escaped in
+ *      renderStructuredTemplate) and escapes them in the LOW checklist's <span>: a template line
+ *      `<img src=x onerror="alert(1)">:` must not come out verbatim, and "Recipient: <head of department>" must not open
+ *      a bogus tag.
  *
- *   2. extractChecklistFromTemplate picked heading lines out of the HIGH
- *      template — the same teacher-authored text that is escaped in
- *      renderStructuredTemplate — and interpolated them into the LOW
- *      checklist's <span> unescaped. Lifted and run in node with a template
- *      line `<img src=x onerror="alert(1)">:` the output contained that tag
- *      verbatim; "Recipient: <head of department>" (an earlier fix's own example) opened a
- *      bogus tag here too.
+ *   3. `scaffold.hints.join('; ')` is handed to LA.trackHintUsage as hintContent. For every catalogue scenario the hints are
+ *      objects, so they are mapped through getText first; otherwise the stored field reads "[object Object]; [object
+ *      Object]". The logged content is the text the student actually saw.
  *
- *   3. One line below the hints render, `scaffold.hints.join('; ')` was
- *      handed to LA.trackHintUsage as hintContent. For every catalogue
- *      scenario the hints are objects, so the stored field read
- *      "[object Object]; [object Object]".
+ * Both sinks escape at emission with the file's own escapeHTML.
  *
- * ── What was fixed ──────────────────────────────────────────────────────────
- *
- * Both sinks escape at emission with the file's own escapeHTML, and the
- * analytics call maps the hints through getText first, so the logged content
- * is the text the student actually saw.
- *
- * ── Deliberately NOT changed ────────────────────────────────────────────────
- *
- * No markup subset is rendered in hints or checklist rows: the catalogue's 48
- * hint arrays and 24 templates contain no HTML (one template has a literal
- * "F&B", which escapes to the same glyphs), and neither authoring surface
- * offers formatting. renderStructuredTemplate's ═ → <hr> substitution is its
- * own and is unaffected — the checklist strips box-drawing rows before escaping.
- *
- * Fails against the unmodified tree: 6 of 8 (cases 3 and 7 pin what must
- * stay, and passed before as well).
+ * No markup subset is rendered in hints or checklist rows: the catalogue's 48 hint arrays and 24 templates contain no HTML
+ * (one template has a literal "F&B", which escapes to the same glyphs), and neither authoring surface offers formatting.
+ * renderStructuredTemplate's ═ -> <hr> substitution is its own and is unaffected: the checklist strips box-drawing rows
+ * before escaping. Cases 3 and 7 pin what must stay.
  *
  * Run via:  cd tests && npm run test:unit
  */

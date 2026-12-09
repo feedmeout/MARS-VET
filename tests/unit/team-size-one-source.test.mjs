@@ -1,61 +1,32 @@
 /**
- * The team-size cluster.
+ * The team size has one source (js/team-size.js).
  *
- * The four team-size findings share one prerequisite: ONE SOURCE of the team size,
- * decided before any of them lands. The suite is that decision, and the
- * reason it is not the obvious one.
+ * The four team-size consumers pull in opposite directions and each is right about its own use, so the answer is not "one number":
  *
- * ── The decision is not "one number" ───────────────────────────────────────
- *
- * Chasing one number is what created the cluster. The four findings pull in
- * opposite directions and each is right about its own consumer:
- *
- *   capacity()  what the team was DESIGNED as — the captain's `maxSize`.
+ *   capacity()  what the team was DESIGNED as, the captain's `maxSize`.
  *   present()   how many are ACTUALLY on the roster right now.
  *
  *     CAPACITY FOR SCORING.  PRESENCE FOR GATING.
  *
- * Scoring takes capacity because an absent teammate must count AGAINST the
- * team — re-normalising to whoever showed up would flatter exactly the teams
- * that collaborated least. (The turn-balance fix says so in its own words; a recorded decision
- * re-established it across three files.)
+ * Scoring takes capacity because an absent teammate must count AGAINST the team: re-normalising to whoever showed up would flatter exactly
+ * the teams that collaborated least. Gating takes presence because a gate that waits for a person who does not exist is a deadlock, not a
+ * rule.
  *
- * Gating takes presence because a gate that waits for a person who does not
- * exist is a deadlock, not a rule.
+ *   1.   The role picker sizes itself from PRESENCE. A team declared maxSize 4 with three students must not be offered a standalone
+ *        Critic, or the three would take Navigator/Narrator/Critic with NOBODY holding Recorder, and the recorder gate would block the
+ *        team's submission for the whole week. The same line (`_getTeamSize() === 3`) must not offer a Critic to a TWO-person team either.
+ *   2.   Combined-role attribution uses capacity, not the LIVE member count: that path is analytics (scoring), so one absent teammate must
+ *        not re-attribute everyone else's contributions.
+ *   3.   The discuss hold is sized after the async team join can land, so a stale roster does not lift the hold early.
+ *   4.   `decisionSystem.teamSize` has no default of 3: a device with no blob would run CONSENSUS against 3, and a four-person team would
+ *        reach "majority" on two votes.
  *
- * ── What each finding was ──────────────────────────────────────────────────
+ * scene-viewer.html loads js/team-size.js (and team-composition.js for the combined-role seat check; role-rotation.js is index-only).
+ * Neither of those modules answers "how big is the team", so a resolver both pages load makes the answer independent of which page is
+ * asking. No new storage: the source is the `marsvet-team` blob, read in one place.
  *
- *   1.   The role picker sized itself from CAPACITY. A team declared maxSize 4
- *        with three students was offered a standalone Critic; the three took
- *        Navigator/Narrator/Critic and NOBODY held Recorder — so the recorder
- *        gate blocked the team's submission for the whole week. The same line
- *        (`_getTeamSize() === 3`) also offered a Critic to a TWO-person team,
- *        which looks adjacent-but-separate. It is one line.
- *
- *   2.   Combined-role attribution fell back to the LIVE member count. That
- *        path is analytics — scoring — so one absent teammate silently
- *        re-attributed everyone else's contributions.
- *
- *   3.   The discuss hold was sized once at init, before the async team join
- *        could land, so a stale roster lifted the hold early.
- *
- *   4.   `decisionSystem.teamSize` defaulted to 3 and was only ever set from
- *        scene-viewer.html's own read. A device with no blob ran CONSENSUS
- *        against 3: a four-person team reached "majority" on two votes.
- *
- * ── Why a new file rather than a constant ──────────────────────────────────
- *
- * scene-viewer.html loaded neither team-composition.js nor role-rotation.js
- * (it carries team-composition.js since the fix, for the combined-role seat check;
- * role-rotation.js is still index-only), which is why the decision system grew
- * its own roster reader and the scene viewer parses `marsvet-team` inline.
- * Neither of those modules answers "how big is the team", so a resolver both
- * pages could load was still the fix. Both pages load js/team-size.js, so the
- * answer stops depending on which page is asking. No new storage — the source
- * is the same blob, read in one place.
- *
- * BEHAVIOURAL where it can be: the resolver is loaded and RUN against stubbed
- * storage, so the assertions are about the number a consumer actually gets.
+ * Behavioural where it can be: the resolver is loaded and RUN against stubbed storage, so the assertions are about the number a consumer
+ * gets.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -197,7 +168,7 @@ test('cluster: with nothing readable at all, gating is a full team', () => {
 // ---------------------------------------------------------------------------
 
 test('three students declared as four are seated as a team of three', () => {
-    // The finding was that with a fourth seat on offer, three students took
+    // With a fourth seat on offer, three students would take
     // Navigator/Narrator/Critic and the Recorder went unheld — and the
     // recorder gate then blocked the team's submission for the week. Presence
     // still sizes the picker to three seats. (Updated when four roles came to
@@ -217,7 +188,7 @@ test('a real four-person team still gets one', () => {
 
 test('a TWO-person team does not either', () => {
     // The `=== 3` half. The check looks adjacent-but-separate; it is the
-    // same line, so it is fixed by the same change rather than left to rot.
+    // same line, so it is fixed by the same change.
     const ts = resolver({ blob: team({ maxSize: 2, teamMembers: ['a', 'b'] }) });
     assert.equal(ts.usesStandaloneCritic(), false);
 });
@@ -295,17 +266,13 @@ test('the size is re-resolved when the decision OPENS', () => {
 });
 
 test('consensus still uses teamSize — which is now a real one', () => {
-    // The case used to say "the maths is unchanged; the input was the bug",
-    // and pin `Math.min(2, this.teamSize)`. The maths was ALSO the bug, one
-    // branch above: min(2, size) is a literal 2 for every size the study uses,
-    // so with teamSize correctly 4 two agreeing votes still set
-    // consensusReached — while the majority line below correctly refused them.
-    // The teamSize fix corrected the denominator and left the floor that made the
-    // denominator irrelevant. Both are pinned now.
+    // Both the denominator and the floor are pinned. A floor of
+    // `Math.min(2, this.teamSize)` is a literal 2 for every size the study
+    // uses, so with teamSize 4 two agreeing votes would still set
+    // consensusReached while the majority line below correctly refused them.
     //
-    // The fix added a two-voter quorum ahead of the majority test, so the
-    // denominator is no longer the whole line. It is still the part the finding was
-    // about, and still what the case pins.
+    // A two-voter quorum sits ahead of the majority test, so the
+    // denominator is not the whole line. It is still what this case pins.
     const c = code(DS);
     assert.match(c, /maxVotes > this\.teamSize \/ 2/);
     assert.match(c, /totalVoters >= Math\.max\(2, this\.teamSize\)/);

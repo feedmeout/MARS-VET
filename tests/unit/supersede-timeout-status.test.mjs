@@ -1,40 +1,22 @@
 /**
- * The supersede path told the teacher "Ended the previous live
- * session" for an update that never landed.
+ * The supersede path does not say "Ended the previous live session" for an update that never landed.
  *
- * An earlier fix raced the cross-class supersede update in startClassSession against
- * HUB_SAVE_TIMEOUT_MS so an offline Start no longer hangs. On timeout the
- * rejection was swallowed by the enclosing "best effort" catch (and a real
- * rejection by the inner `.catch(() => {})`), and control fell
- * through to the unconditional
+ * startClassSession races the cross-class supersede update against HUB_SAVE_TIMEOUT_MS so an offline Start does not hang. On timeout
+ * the rejection is swallowed by the enclosing "best effort" catch, and control would fall through to the unconditional
  *
- *     mcShowSessionMessage(hubT('hub.mc.session.endedPriorMsg', …), 'info')
+ *     mcShowSessionMessage(hubT('hub.mc.session.endedPriorMsg', ...), 'info')
  *
- * The ENDED update was merely queued in the SDK — or rejected — so the prior
- * class's doc stayed ACTIVE and its students were NOT locked out, yet the
- * teacher was told they were, in the words the confirm used ("Its
- * students are locked out straight away"). Before that fix the line was
- * unreachable offline (the await never settled), so the timeout created a new reachable
- * state whose copy was never adapted; start-sweep-bounded test 2 pinned
- * the misleading message as "unchanged".
+ * The ENDED update is merely queued in the SDK, or rejected, so the prior class's doc stays ACTIVE and its students are NOT locked
+ * out, yet the teacher would be told they were, in the words the confirm uses ("Its students are locked out straight away"). Observed
+ * by lifting the supersede block with a never-settling update and a short budget (and again with an update that rejects
+ * permission-denied).
  *
- * OBSERVED by lifting the supersede block with a never-settling update and
- * a short budget: messages = ["Ended the previous live session for B2."],
- * kind 'info'. Same with an update that rejects permission-denied.
+ * So the block tracks whether the bounded update landed (a rejection is seen too, with no inner `.catch(() => {})`) and, when it did
+ * not, shows hub.mc.session.endedPriorUnconfirmed as an error, mirroring the startUnconfirmed treatment of the publish below it. The
+ * start-sweep-bounded pin asserts that honest copy.
  *
- * FIXED: the block tracks whether the bounded update landed (the inner
- * `.catch` is gone so a rejection is seen too) and, when it did not, shows
- * hub.mc.session.endedPriorUnconfirmed as an error — mirroring the
- * startUnconfirmed treatment of the publish below it. The r43 pin is
- * rewritten to the honest copy.
- *
- * DELIBERATELY NOT CHANGED: the flow still goes on to publish the new
- * session (the single-slot model), the settled path shows exactly what
- * it showed before (case 3), and with no cloud configured the local slot is
- * all there is, so that still reads as ended (case 4).
- *
- * Fails against the unmodified tree: 4 of 6.
- * (Cases 1, 2, 5 and 6. Cases 3 and 4 are the preservation checks.)
+ * Unchanged: the flow still goes on to publish the new session (the single-slot model), the settled path shows what it always showed
+ * (case 3), and with no cloud configured the local slot is all there is, so that still reads as ended (case 4).
  *
  * Run via:  cd tests && npm run test:unit
  */

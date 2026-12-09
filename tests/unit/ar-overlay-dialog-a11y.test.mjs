@@ -1,42 +1,28 @@
 /**
- * The AR overlays were not dialogs.
+ * The AR overlays behave as dialogs for keyboard and screen-reader users.
  *
- * Decide, Talk, Info, Vocabulary and Characters all open as centred fixed
- * overlays over the camera view. A grep of scene-viewer.html for
- * `role="dialog"`, `aria-modal`, `.focus()`, `keydown` and `Escape` returned
- * ZERO matches for any of them.
+ * Decide, Talk, Info and Characters all open as overlays over the camera view.
+ * Decision point is the core graded interaction of the AR scene, so for each:
+ * focus moves into the overlay on open and returns to its opener on close,
+ * something announces that it opened, and Escape closes it (or steps back).
  *
- * So a student navigating by keyboard pressed Enter on "Decide", the modal
- * appeared, and focus stayed on the button in the bottom bar behind it. They
- * then had to Tab forward through the remaining bottom controls to reach the
- * answer options; nothing announced that a modal had opened; and Escape did
- * nothing — the only way out was a "−" the modal does not explain. The
- * Decision point is the core graded interaction of the AR scene.
+ * The layer is keyed on the one thing the overlays agree on, `.active` plus not
+ * display:none, because they do NOT share an open path: Info/Characters toggle
+ * from the page, Talk goes through dialogueSystem.hide(), and the decision modal
+ * is opened by decision-system.js. Watching the state, not the callers, covers
+ * the decision modal without reaching into another module.
  *
- * The fix is a small layer keyed on the one thing all five overlays agree on
- * — `.active`, plus not display:none — because they do NOT share an open
- * path: Info/Vocab/Characters toggle from the page, Talk goes through
- * dialogueSystem.hide(), and the decision modal is opened by
- * decision-system.js. Watching the state rather than the callers is what
- * covers the decision modal without reaching into another module.
+ * Decide is a page under the header, not a sheet over the scene. It is a
+ * labelled region like the panels in the findings panel's place, Tab is not
+ * held in it (the header's ← Back, its way out, stays in reach), and what it
+ * covers, the scene, the findings panel and the bar, is inert while it is open,
+ * so neither Tab nor a tap can land on what cannot be seen. Its confirm is a
+ * step inside it, still pushed on the stack: Escape means "Choose again" and Tab
+ * stays in its two buttons.
  *
- * The tests are BEHAVIOURAL, not a source scan: the real IIFE is lifted
- * out of the page and run against a fake DOM, and the assertions are about
- * where focus ends up and what Escape does.
- *
- * Since the owner's test of 7 Dec 2026 (second round: "make the Decide window
- * cover the whole screen of the scene") Decide is a page under the header,
- * not a sheet over the scene. It is a labelled region like the panels in
- * the findings panel's place, Tab is not held in it (the header's ← Back,
- * its way out, stays in reach), and what it covers, the scene, the findings
- * panel and the bar, is inert while it is open, so neither Tab nor a tap can
- * land on what cannot be seen. Its confirm is a step inside it, still pushed
- * on the stack: Escape means "Choose again" and Tab stays in its two buttons.
- *
- * Since 8 Dec 2026 (owner's request) there are four: the Vocabulary panel
- * went, a third copy of the station page's Words list and the writing page's
- * word bank, so the registry, the fake page and the cases below name Decide,
- * Talk, Info and Characters.
+ * The tests are BEHAVIOURAL, not a source scan: the real IIFE is lifted out of
+ * the page and run against a fake DOM, and the assertions are about where
+ * focus ends up and what Escape does.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -180,8 +166,8 @@ function shut(node) { node.classList.remove('active'); node.style.display = 'non
 // ---------------------------------------------------------------------------
 
 test('opening a dialog moves focus into it', () => {
-    // The finding. show() did `classList.add('active')` and nothing else, so
-    // focus stayed on the Decide button in the bar behind the modal.
+    // show() must do more than `classList.add('active')`: otherwise focus stays
+    // on the Decide button in the bar behind the modal.
     const w = makeWorld();
     w.doc.activeElement = w.trigger;
     w.open('agents-panel');
@@ -191,7 +177,6 @@ test('opening a dialog moves focus into it', () => {
     // The Decide page takes focus itself, so its name is read first and Tab
     // goes on in order. Its first control is the guide's tip, which the
     // guide replaces a moment later: focus left there fell to the body
-    // (seen in Chromium, 7 Dec 2026).
     w.open('decision-container');
     const page = w.byId.get('decision-container');
     assert.equal(w.doc.activeElement, page, 'the page itself');
@@ -369,12 +354,11 @@ test('a panel in the findings panel\'s place covers nothing, and the findings pa
 // Semantics.
 // ---------------------------------------------------------------------------
 
-// Since 7 Dec 2026 all but Decide open in the findings panel's place, in
-// the page (owner's test: a character's box sat over the clue card over the
-// scene), and Decide is a page under the header (second round). All four
-// (five until 8 Dec 2026) are labelled regions, not modal dialogs.
+// All but Decide open in the findings panel's place, in the page, and
+// Decide is a page under the header. All four are labelled regions, not modal
+// dialogs.
 test('all four are labelled regions: three in the findings panel\'s place, Decide a page of its own', () => {
-    // The finding named all of them, and the page had zero role="dialog" or name.
+    // Each needs a role and a name.
     const w = makeWorld();
     w.api._start();
     for (const id of PANELS) {
@@ -500,8 +484,8 @@ test('a transient dialog takes the top of the stack', () => {
 });
 
 test('Escape closes the confirm, not the modal underneath', () => {
-    // The finding. Escape used to run minimizeDecision() — the student lost
-    // the whole decision modal and kept the orphaned confirm card.
+    // Escape must not run minimizeDecision(): the student would lose the
+    // whole decision modal and keep the orphaned confirm card.
     const w = makeWorld();
     w.open('decision-container');
     const card = makeConfirmCard(w);
@@ -590,7 +574,7 @@ test('decision-system registers and unregisters its confirm', () => {
     assert.ok(body.indexOf('popTransient') < body.indexOf('step.remove()'),
         'unregister before removing, so the stack never points at a dead node');
     // A step in the Decide page, under the chosen option: not a card over a
-    // dimmed screen (owner's test of 7 Dec 2026, second round).
+    // dimmed screen.
     assert.match(body, /list\.parentNode\.insertBefore\(step, list\.nextSibling\)/);
     assert.doesNotMatch(body, /document\.body\.appendChild\(step\)|backdrop|e\.target === step/);
 });

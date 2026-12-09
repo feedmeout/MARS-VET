@@ -125,7 +125,7 @@
     // its host's own source and, with none, to English. It does not read the
     // raw marsvet_language key itself: a page whose chrome did not follow
     // that key showed a Greek "Χρειάζονται προσοχή" panel inside English
-    // chrome (the hub before 2 Dec 2026, when its Greek was off).
+    // chrome (the hub, when its Greek was off).
     function currentLang() {
         if (window.MarsI18n && typeof window.MarsI18n.lang === 'function') {
             return window.MarsI18n.lang() === 'el' ? 'el' : 'en';
@@ -394,7 +394,7 @@
      * and a test pins that ordering, so the fallback is unreachable — but if
      * it ever becomes reachable, an empty rail plus a console error is the
      * failure to have. The alternative is showing the rows of someone who
-     * withdrew, which is the bug the guard exists to stop.
+     * withdrew, which is what the guard exists to stop.
      */
     var warnedNoFilter = false;
     function keepVisible(snap) {
@@ -515,14 +515,14 @@
             // so the student who could not get in never raised a card — the one
             // signal that would have surfaced the lockout to the teacher.
             var rosterLen = (team.roster && team.roster.length) || 0;
-            // The guard here used to be `!team.isConfigured || !team.maxSize`,
-            // and both of those are set by the FIRST STUDENT TO JOIN
+            // The guard here is not `!team.isConfigured || !team.maxSize`:
+            // both of those are set by the FIRST STUDENT TO JOIN
             // (team-manager.js sets captainId/maxSize/isConfigured together on
             // that join, and clears them again when the last member leaves). So
-            // a team NOBODY managed to join was unconfigured by definition and
-            // returned here — before the capacity fix could run. The one team
-            // in the room in the most trouble, the four students who could not
-            // get in at all, was the one team the panel never mentioned.
+            // a team NOBODY managed to join is unconfigured by definition and
+            // would return here before the capacity check runs. The one team
+            // in the room in the most trouble, the four students who cannot
+            // get in at all, would be the one team the panel never mentions.
             //
             // A team the teacher has rostered is knowable even with zero
             // members: the roster is the capacity. Only a team that is both
@@ -552,10 +552,10 @@
         // A team is stuck when NOTHING has come from it for a while: no
         // event of any kind (a clue opened, a piece shared, a station
         // entered), no change to its Recorder's draft, no help request, no
-        // report. The rule used to time the team at its station (no new
-        // location for 10 minutes and no scene tap for 5), so a team reading,
-        // sharing and writing at one station, as every station asks, was
-        // flagged as stuck in real lessons (re-test 3 Dec). Activity counts
+        // report. The rule does not time the team at its station (no new
+        // location for 10 minutes and no scene tap for 5): a team reading,
+        // sharing and writing at one station, as every station asks, would be
+        // flagged as stuck. Activity counts
         // from the session's start: an earlier lesson's draft is not work.
         var IDLE_MIN = 5;
         var NEVER_STARTED_MIN = 10;
@@ -1034,8 +1034,7 @@
      * The hub keeps one class open in My Classes while a lesson can be
      * running in another, and with Demo · HVAC & Refrigeration open the rail
      * showed "Team C stuck at the same location" for a team of Demo · Tourism
-     * & Hospitality, a team the open class does not have (2 Dec 2026, building
-     * the teacher demo story). The not-unlocked card is headed by the class
+     * & Hospitality, a team the open class does not have. The not-unlocked card is headed by the class
      * itself, so it only says when the class is not the open one.
      *
      * `where` is { className, otherClass } from render().
@@ -1047,7 +1046,7 @@
             parts.push(L({ en: 'Class: ', el: 'Τάξη: ' }) + where.className);
         }
         if (where.otherClass) {
-            // Greek AI-drafted; awaits a native speaker's review.
+            // Greek awaits a native speaker's review.
             parts.push(parts.length
                 ? L({ en: 'not the class you have open', el: 'όχι η τάξη που έχετε ανοιχτή' })
                 : L({ en: 'Not the class you have open', el: 'Όχι η τάξη που έχετε ανοιχτή' }));
@@ -1140,9 +1139,9 @@
             return p === state.filter;
         });
         var count = visible.length;
-        // The footer "Live" pip used to pulse unconditionally, so it kept
-        // flashing after the teacher ended the session (it reads as a
-        // session-live indicator). Tie it to the actual session state AND
+        // The footer "Live" pip must not pulse unconditionally, or it keeps
+        // flashing after the teacher ends the session (it reads as a
+        // session-live indicator). It is tied to the actual session state AND
         // to the staleness gate: a locked-and-abandoned session from
         // yesterday is not live in any sense a teacher cares about.
         var session = getCurrentSession();
@@ -1651,7 +1650,7 @@
                 // textEl from nudges docs too, and the teacher's chrome
                 // language does not choose the student's. Team-addressed
                 // Greek copy uses the plural, like the dashboard's canned
-                // messages. Greek AI-drafted; awaits a native speaker's review.
+                // messages. Greek awaits a native speaker's review.
                 nDb.collection('nudges').add({
                     teamId: meta.teamId,
                     text: 'Keep going — you are on the right track.',
@@ -1667,7 +1666,7 @@
                 // carried on. A hint to the team, in both languages (the
                 // student app shows textEl when its UI is Greek); it names no
                 // student, since the card knows a role, not who holds it.
-                // Greek AI-drafted; awaits a native speaker's review.
+                // Greek awaits a native speaker's review.
                 if (!meta.teamId) { stubbed(actionId); return; }
                 writeHintDoc(meta.teamId, {
                     text: 'Teacher note: make sure every role gets a turn — ask your quietest teammate what their role found.',
@@ -1710,7 +1709,7 @@
                     delta: 1,
                     createdAt: new Date().toISOString(),
                 }).then(function () {
-                    // Greek AI-drafted; awaits a native speaker's review.
+                    // Greek awaits a native speaker's review.
                     toast(lang === 'el'
                         ? 'Η βοήθεια στο γράψιμο αυξήθηκε για το τρέχον μάθημα'
                         : 'Writing support raised for the current lesson');
@@ -1772,10 +1771,8 @@
                 return;
 
             case 'open-submission':
-                // Submission review lives in My Classes → Grading. (The
-                // window.openSubmissionReview global the handler used to call was
-                // never defined anywhere, so "Review" always fell through
-                // to the stub toast.)
+                // Submission review lives in My Classes → Grading. (There is
+                // no window.openSubmissionReview global to call.)
                 var subSess = getCurrentSession();
                 if (openHubSection('grading', subSess && subSess.className)) {
                     toast(lang === 'el' ? 'Άνοιξε η βαθμολόγηση' : 'Grading opened');
@@ -1794,14 +1791,14 @@
                 // same update directly against classSessions + the shared
                 // local session record.
                 //
-                // The toast used to fire here, synchronously, BEFORE the
-                // write was even attempted, and unlockClassSession resolved
-                // undefined on every path so there was nothing to key off. A
-                // teacher on the Teams sub-tab tapped Unlock now, read
-                // "Unlocked", and the class stayed frozen: the hub's honest
+                // The toast must not fire synchronously, BEFORE the
+                // write is attempted. unlockClassSession resolves a boolean to
+                // key off; otherwise a
+                // teacher on the Teams sub-tab who tapped Unlock would read
+                // "Unlocked" while the class stayed frozen: the hub's honest
                 // failure line goes to #mc-session-message, inside the Session
                 // sub-tab, which is display:none from here and not in the DOM
-                // at all until that sub-tab has been rendered once. The hub now
+                // at all until that sub-tab has been rendered once. The hub
                 // returns a boolean and the handler waits for it.
                 if (typeof window.unlockClassSession === 'function') {
                     try {
@@ -1926,19 +1923,19 @@
             state.unsubFns.push(unsubErrs);
         } catch (e) { console.warn('[AttentionQueue] client_errors subscribe failed:', e); }
 
-        // The two listeners below used to subscribe to the ENTIRE collections
-        // with no where clause, and filter per class in the evaluator.
+        // The two listeners below must not subscribe to the ENTIRE collections
+        // with no where clause and filter per class in the evaluator.
         //
         // teamDrafts is rewritten every few seconds while a Recorder types, and
         // pendingSubmissions is never pruned on commit — one 'final' doc per
         // submission ever made, across every class and school, growing all
-        // semester. So every open teacher hub downloaded both collections in
-        // full and then received a live snapshot, re-materialised the arrays
-        // and re-rendered, for every keystroke of every Recorder in the whole
-        // deployment. A cross-tenant read storm that has nothing to do with
+        // semester. Unscoped, every open teacher hub would download both
+        // collections in full and then receive a live snapshot, re-materialise
+        // the arrays and re-render, for every keystroke of every Recorder in the
+        // whole deployment. That is a cross-tenant read storm that has nothing to do with
         // the class in front of that teacher.
         //
-        // Scoped by teamId now. That needs no schema change and no new index:
+        // Scoped by teamId. That needs no schema change and no new index:
         // both collections already carry teamId (session-lock's
         // writePendingSubmission and app.js's _publishDraft both write it),
         // and getTeams() resolves the class's teams synchronously from
@@ -1948,7 +1945,7 @@
         // class's traffic.
         //
         // No teams resolved means no listener at all, not an unscoped one:
-        // an empty cache is the honest answer, and the old behaviour would
+        // an empty cache is the honest answer, and an unscoped listener would
         // read the whole deployment to say the same thing.
         var teamChunks = chunkTeamIds(teamIdsFor(session));
 
@@ -2126,7 +2123,7 @@
                     // The panel's entire job is to surface the students who
                     // need the teacher. A blank one reads as "nobody needs
                     // you", which is the single most misleading thing it can
-                    // say — and it used to say exactly that, silently, with
+                    // say, so it must not do so silently, with
                     // the only trace a console.warn no teacher will ever see.
                     //
                     // The signal definitions live in attention-spec.json; if

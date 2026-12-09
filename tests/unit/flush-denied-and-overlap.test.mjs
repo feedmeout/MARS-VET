@@ -1,39 +1,27 @@
 /**
- * Two ways the paper micro-survey's retry flush wasted its budget.
+ * The paper micro-survey's retry flush does not waste its budget.
  *
- * ── A denied response blocked every response behind it ────────────────────
+ * A denied response does not block the ones behind it. flushUnsynced() stops only
+ * on a timeout ("one timeout means the network is down"), not at the first failure
+ * of any kind. The rule for paper_micro_surveys allows create only, so a response
+ * whose create landed without an observed ack is permission-denied on every retry
+ * (the case PMS_MAX_SYNC_TRIES exists for); if that sat at the head of the local
+ * queue and stopped the pass, responses that had never been sent would wait
+ * flushes behind it (with a Firestore fake that denies A and accepts B, B must
+ * reach Firestore on flush 1). _syncToCloud resolves 'synced', 'timeout' or
+ * 'failed', and the pass stops only on 'timeout', as the questionnaire's
+ * flushQueue does ("a rejecting (not hanging) write keeps trying the rest").
  *
- * flushUnsynced() broke out of its loop at the first failure of ANY kind.
- * The comment justified the break with "one timeout means the network is down",
- * which is right for a timeout — but the rule for paper_micro_surveys
- * allows create only, so a response whose create landed without an observed
- * ack is permission-denied on every retry (the exact case PMS_MAX_SYNC_TRIES
- * exists for). With such a response at the head of the local queue, each
- * flush attempted it, was denied, and stopped before reaching responses
- * that had genuinely never been sent. Observed in a node:vm realm with a
- * Firestore fake that denies A and accepts B: flushes 1-4 attempted only A;
- * B reached Firestore on flush 5, i.e. five stations later.
+ * Overlapping flushes do not double the writes or the try count. show() and the
+ * window "online" listener both fire-and-forget a flush, so flushUnsynced keeps
+ * the running pass on the instance and hands it to any caller arriving mid-pass.
+ * Otherwise two calls before the first settled would re-issue .set() for the same
+ * document id (writes ["A", "A"]) and each timeout would charge _tries separately
+ * (2 from one overlapping pair, against a cap of 5).
  *
- * An earlier fix's flushQueue on the questionnaire — which the same comment cites as
- * the lesson — already distinguished the two ("a rejecting (not hanging)
- * write keeps trying the rest"). _syncToCloud now resolves 'synced',
- * 'timeout' or 'failed', and the pass stops only on 'timeout'.
- *
- * ── Overlapping flushes doubled the writes and the try count ──────────────
- *
- * show() and the window "online" listener both fire-and-forget a flush, with
- * no in-flight guard. Two calls before the first settled re-issued .set()
- * for the same document id (observed: writes ["A", "A"]) and each timeout
- * charged _tries separately (observed: 2 from one overlapping pair, against
- * a cap of 5). flushUnsynced now keeps the running pass on the instance and
- * hands it to any caller arriving mid-pass.
- *
- * DELIBERATELY KEPT: the stop-at-first-timeout rule, and the try cap. The
- * pin for the former is re-fixtured with a hanging write in
- * paper-survey-save-status.test.mjs; its header says why.
- *
- * Fails against the unmodified tree: 3 of 5
- * (cases 2 and 4 pin behaviour that was already right)
+ * Kept: the stop-at-first-timeout rule, and the try cap. The pin for the former
+ * is fixtured with a hanging write in paper-survey-save-status.test.mjs; its
+ * header says why.
  *
  * Run via:  cd tests && npm run test:unit
  */

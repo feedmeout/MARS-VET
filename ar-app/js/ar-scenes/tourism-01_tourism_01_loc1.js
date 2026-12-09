@@ -48,8 +48,7 @@
             { x: 700, y: 400, w: 245, h: 240 }   // key-card dispenser device + status panel
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the clock ticks on, the desk
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the clock ticks on, the desk
         // lamp and the dispenser's light glow, the PMS's empty room cell
         // blinks, a marker runs over the log's Harrington entry (the
         // highlight the print leaves out), the dispenser's display reads its
@@ -94,8 +93,7 @@
         // NOT printed on the marker; `ok:true` makes the finding true + professional,
         // the others are plausible ESP confusions. Observation-level only; NEVER
         // the cause or the resolution.
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the lobby's back wall deep in
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the lobby's back wall deep in
         // the card with the window, the sign and the clock standing proud of
         // it, the reception counter in front of it with everything on it, the
         // floor coming forward.

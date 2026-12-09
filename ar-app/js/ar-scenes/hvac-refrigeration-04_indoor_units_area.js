@@ -34,8 +34,7 @@
             { x: 135, y: 648, w: 132, h: 36 }    // room 105 condensate drain tray
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the ceiling lights and the
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the ceiling lights and the
         // lift's floor display glow, the standing water in 105's tray
         // ripples, dashes run round 207's bare pipe stubs, and a marker runs
         // over the two floors the directory opens; a pin marks where the tools
@@ -72,8 +71,7 @@
         // (pre + [option] + post) targeting useful vocational English NOT printed on
         // the marker; `ok:true` makes the finding true + professional, the others
         // are plausible ESP confusions. Observation-level only; NEVER the cause/fix.
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the corridor's wall deep in the
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the corridor's wall deep in the
         // card with its doors and the lift, the indoor units and the sign
         // standing proud of it, the tray, the toolbox and the bender on the
         // floor in front.

@@ -1,26 +1,19 @@
 /**
- * A guest pressing "Begin inspection report" in the AR scene landed back
- * on the landing screen instead of the report form.
+ * A guest pressing "Begin inspection report" in the AR scene lands on the report
+ * form.
  *
  * The AR scene-viewer's CTA returns to index.html with `writing=1`, and
- * maybeResumeARScene opens the writing form on arrival. It was gated on:
- *
+ * maybeResumeARScene opens the writing form on arrival. It must not be gated on
  *     if (!this.teamVerified || !this.currentRole) return;
+ * because _isGuestSolo() is DEFINED as `!teamId && !teamVerified && isGuestMode()`:
+ * a guest could never satisfy that gate, which would silently exclude exactly the
+ * users the guest-solo path exists for and drop them on the landing screen with no
+ * message. The same method must also handle the AR view's "Scenario" exit for a
+ * guest, which would otherwise match neither its branch nor anything after it and
+ * do nothing.
  *
- * and _isGuestSolo() is DEFINED as `!teamId && !teamVerified && isGuestMode()`.
- * A guest can therefore never satisfy that gate — it silently excludes exactly
- * the users the guest-solo path exists for. They pressed the button, came back,
- * and were dropped on the landing screen with no message and nothing to
- * explain what had happened.
- *
- * The SAME method held a second instance: the AR view's "Scenario" exit
- * matched neither its branch nor anything after it, so for a guest that button
- * did literally nothing.
- *
- * The Start button already had the gate right — `teamReady || this._isGuestSolo()`
- * at the enable check — so the pattern existed in app.js and the AR return
- * path just never got it. Both gates now share one helper so they cannot drift
- * apart again.
+ * The Start button has the gate right: `teamReady || this._isGuestSolo()` at the
+ * enable check. Both gates share one helper so they cannot drift apart.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -81,7 +74,7 @@ function makeApp({ teamId = null, teamVerified = false, currentRole = null, gues
 }
 
 test('a guest-solo student with a role may run a scenario', () => {
-    // The finding. A guest-solo student is the user the guest path exists for.
+    // A guest-solo student is the user the guest path exists for.
     const app = makeApp({ guestMode: true, currentRole: 'navigator' });
     assert.equal(app._isGuestSolo(), true, 'setup: this must be a guest-solo user');
     assert.equal(app._mayRunScenario(), true);
@@ -128,7 +121,7 @@ test('a guest who somehow has a team id is not treated as guest-solo', () => {
 
 test('both AR return gates use the shared helper', () => {
     // The two instances in maybeResumeARScene. If either reverts to a bare
-    // teamVerified check, guests are stranded again.
+    // teamVerified check, guests are blocked again.
     const at = APP.indexOf('maybeResumeARScene() {');
     assert.notEqual(at, -1);
     const body = APP.slice(at, APP.indexOf('_persistActiveScenario() {', at));
@@ -150,7 +143,7 @@ test('the writing hand-off itself is still wired', () => {
 
 test('the Start button keeps its own guest allowance', () => {
     // The sibling the fix follows. If it changes, the helper should follow it
-    // rather than the two diverging again.
+    // instead of the two diverging again.
     assert.match(APP, /this\.currentSpecialization && this\.currentRole && \(teamReady \|\| this\._isGuestSolo\(\)\)/);
 });
 

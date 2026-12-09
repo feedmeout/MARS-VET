@@ -1,32 +1,20 @@
 /**
- * A date-ranged research read reached Firestore and matched nothing.
+ * A date-ranged research read matches the string-stamped documents.
  *
- * The fix corrected the orderBy so that getSessions({ dateRange }) and
- * getEvents(dateRange) no longer throw into their catch. The range itself was
- * still dead: both compared the field against `new Date(bound)`, a Firestore
- * Timestamp, while every writer stamps the field as an ISO-8601 STRING —
- * la-module's `startTime: new Date().toISOString()` and
- * `timestamp: new Date().toISOString()`, spread verbatim into the documents by
- * FirebaseService.saveSession and _eventDoc. A Firestore inequality only
- * matches values of the filter's own type, so `startTime >= <Date>` matched no
- * string-valued document and the Firestore leg of every ranged export
- * contributed nothing — now without even the console.warn the old throw
- * produced. Observed against the Firestore emulator (a string-stamped session
- * is returned for ISO-string bounds and not for Date bounds) and reproduced
- * below with a query fake that applies the same type rule.
+ * getSessions({ dateRange }) and getEvents(dateRange) compare the field against ISO-8601 STRING
+ * bounds (`new Date(x).toISOString()`), because every writer stamps the field as an ISO-8601 STRING
+ * (la-module's `startTime: new Date().toISOString()` and `timestamp: new Date().toISOString()`,
+ * spread verbatim into the documents by FirebaseService.saveSession and _eventDoc). A Firestore
+ * inequality only matches values of the filter's own type, so `startTime >= <Date>` (a Firestore
+ * Timestamp) would match no string-valued document, and the Firestore leg of every ranged export
+ * would contribute nothing, silently. Confirmed against the Firestore emulator (a string-stamped
+ * session is returned for ISO-string bounds and not for Date bounds) and reproduced below with a
+ * query fake that applies the same type rule.
  *
- * The bounds are now built as ISO strings (`new Date(x).toISOString()`), the
- * same form the writers store, so string is compared with string.
- *
- * NOT changed: an end bound is still the instant the option names — a
- * date-only `end: '2026-04-01'` is midnight at the start of that day, exactly
- * what the Date bound meant and what data-export.js's own range does. Making
- * the end inclusive of the whole day would be a new semantic, not a repair.
- * No live UI passes a range today; it remains the documented option of four
- * public methods.
- *
- * Fails against the unmodified tree: 3 of 5
- * (the unranged case and the writer premise hold either way).
+ * An end bound is the instant the option names: a date-only `end: '2026-04-01'` is midnight at the
+ * start of that day, as data-export.js's own range does. Making the end inclusive of the whole day
+ * would be a new semantic. No live UI passes a range today; it remains the documented option of four
+ * public methods. The unranged case and the writer premise hold either way.
  *
  * Run via:  cd tests && npm run test:unit
  */

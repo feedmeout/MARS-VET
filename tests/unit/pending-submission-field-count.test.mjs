@@ -2,21 +2,13 @@
  * The pendingSubmissions comments count the fields the client writes.
  *
  * isValidPendingSubmission's header, the /pendingSubmissions block and
- * docs/DATA_MODEL.md all said the Recorder writes an "exact 12-field"
- * literal. session-lock.js writePendingSubmission writes 14 keys (userText
- * was never counted, and the fix added submittedByRole) and the hasOnly
- * allowlist has 14. The rules-test fixture that claims to "mirror" the
- * literal had 12 — it omitted userText and submittedByRole, so it did not
- * mirror what the client sends. Observed by brace-matching the literal and
- * the allowlist and counting.
- *
- * Fixed by correcting the number in every comment and adding the two
- * missing keys to the fixture. The count below is derived from the client,
- * so a future field lands here instead of in a stale comment.
- *
- * NOT changed: the rule itself — the allowlist already matched the client.
- *
- * Fails against the unmodified tree: cases 2, 3 and 4 (3 of 4).
+ * docs/DATA_MODEL.md state the number of keys the Recorder writes (14, not "exact
+ * 12-field"): session-lock.js writePendingSubmission writes 14 keys (including
+ * userText and submittedByRole) and the hasOnly allowlist has 14. The rules-test
+ * fixture that claims to "mirror" the literal carries all of them. The count below is
+ * derived from the client (brace-matching the literal and the allowlist and counting),
+ * so a future field lands here instead of in a stale comment. The rule itself matches
+ * the client.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -128,7 +120,7 @@ test('case 4: the rules-test fixture really mirrors the client literal', () => {
     const client = clientKeys();
     assert.deepEqual([...fixture].sort(), [...client].sort(),
         'a fixture that omits keys the client sends is not a mirror');
-    // The two keys the fixture once omitted are the regression to watch for.
+    // userText and submittedByRole are the keys a fixture can drop by mistake.
     for (const key of ['userText', 'submittedByRole']) {
         assert.ok(fixture.includes(key), `the fixture dropped ${key} again`);
     }

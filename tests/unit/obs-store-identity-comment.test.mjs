@@ -1,24 +1,17 @@
 /**
- * The ar-hotspots persistence comment still said the identity check
- * was "shared by the storage backend + the guest reset".
+ * The ar-hotspots persistence comment names the real consumers of the identity
+ * check.
  *
- * The fix rewrote the paragraph above isGuestIdentity() to state the one-store
- * rule: obsStore() is localStorage for everyone and never consults identity
- * (obs-store-comments case 1 pins exactly that). The very next line of
- * the same block was left as it was and still named the storage backend as a
- * consumer of the identity check — the residual half of the defect the earlier sweep set
- * out to fix, in the block a maintainer reasoning about shared-device privacy
- * reads first.
+ * The paragraph above isGuestIdentity() states the one-store rule: obsStore() is
+ * localStorage for everyone and never consults identity (obs-store-comments case 1
+ * pins exactly that), so the comment must not call the identity check "shared by
+ * the storage backend + the guest reset".
  *
  * What the code does: isGuestIdentity() is read by the resetForGuest wipe in
  * loadLocation and exported as ARHotspots.isGuest, which Findings.setScene in
  * scene-viewer.html uses for its own per-entry wipe. obsStore() returns
- * global.localStorage unconditionally (case 1 below re-executes it).
- *
- * Fixed: the sentence now names those two consumers and says outright that
- * obsStore() does not read it. No code changed.
- *
- * Fails against the unmodified tree: cases 2 and 3 (2 of 3).
+ * global.localStorage unconditionally (case 1 below re-executes it). The sentence
+ * names those two consumers and says outright that obsStore() does not read it.
  *
  * Run via:  cd tests && npm run test:unit
  */

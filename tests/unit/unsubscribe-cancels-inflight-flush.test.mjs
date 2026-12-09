@@ -1,26 +1,14 @@
 /**
- * _attachSessionsSnapshot still called onChange after unsubscribe when
- * a flush was mid-fetch.
+ * _attachSessionsSnapshot does not call onChange after unsubscribe, even when a flush is
+ * mid-fetch.
  *
- * The teardown comment promised that unsubscribing "must also cancel a
- * debounced flush still in flight, or a torn-down dashboard fires onChange
- * after the caller has gone", and the pin ("no callback may fire after
- * unsubscribe") covered the timer-pending case. But flush() checked
- * `disposed` only BEFORE `await Promise.all(needsFetch...)`. Measured with
- * firebase-service.js in a VM, getEventsForSession returning a promise
- * resolved by hand: deliver one snapshot, let the debounce start the flush,
- * call the returned unsubscribe, then resolve the fetch — onChange fired
- * once, after unsubscribe. The only caller (analytics/teacher-dashboard.html)
- * tears down on beforeunload, so the practical window was small; the comment
- * and the pin nonetheless promised a guarantee the code did not provide.
+ * Unsubscribing "must also cancel a debounced flush still in flight, or a torn-down dashboard fires onChange after the caller has gone". flush() checks
+ * `disposed` immediately after `await Promise.all(needsFetch...)` as well as before it, before `out` is built and onChange is called. Measured with
+ * firebase-service.js in a VM, getEventsForSession returning a promise resolved by hand: deliver one snapshot, let the debounce start the flush, call the
+ * returned unsubscribe, then resolve the fetch; onChange must not fire. (The only caller, analytics/teacher-dashboard.html, tears down on beforeunload.)
  *
- * The fix re-checks `disposed` immediately after the await, before `out` is
- * built and onChange is called; the comment now says both cases are covered.
- *
- * Deliberately NOT changed: the fetch itself is not aborted (Firestore reads
- * have no cancel), and the pending-timer case is left to the pin.
- *
- * Fails against the unmodified tree: 2 of 3.
+ * Unchanged: the fetch itself is not aborted (Firestore reads have no cancel), and the pending-timer case is pinned by the existing "no callback may fire
+ * after unsubscribe" test.
  *
  * Run via:  cd tests && npm run test:unit
  */

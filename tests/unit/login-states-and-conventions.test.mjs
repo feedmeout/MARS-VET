@@ -1,43 +1,31 @@
 /**
- * The last four polish findings.
+ * Login-page and completion-panel polish, four conventions.
  *
- * ── The Google button never looked busy ──────────────────────────────
+ * ── The Google button looks busy ──────────────────────────────────
  *
- * signInWithPopup can take a second to put a window on screen. Neither login
- * page disabled its button, so a student or teacher who saw nothing happen
- * tapped again — and Firebase answers the second tap with
- * auth/cancelled-popup-request. The student page swallowed that code, so the
- * visible result was nothing at all, twice. The teacher page had no error map,
- * so it surfaced as "Google login failed." — the app blaming the user for the
- * second tap its own dead-looking button had invited.
+ * signInWithPopup can take a second to put a window on screen. Each login page
+ * disables its button meanwhile, because a second tap makes Firebase answer
+ * auth/cancelled-popup-request, which must not surface as nothing at all (student
+ * page) or as "Google login failed." (teacher page).
  *
- * ── The teacher page had NO error map ───────────────────────────────
+ * ── The teacher page has an error map ─────────────────────────────
  *
- * Every failure except a closed popup showed one generic line. A BLOCKED popup
- * is both the commonest Google-sign-in failure and the most fixable, and
- * "Google login failed." tells a teacher nothing they can act on.
- * student-login.html has carried the specific messages for a while; the new
- * map is the same answer, given to the teacher too.
+ * A BLOCKED popup is both the commonest Google-sign-in failure and the most
+ * fixable, so the teacher page gives the specific messages student-login.html
+ * gives, not one generic line for every failure except a closed popup.
  *
- * ── The language toggle meant opposite things on different pages ─────
+ * ── The language toggle means one thing on every page ───────────────
  *
- *   app.js                     lang === 'el' ? 'ΕΛ' : 'EN'   → the CURRENT language
- *   paper-survey.html          lang === 'el' ? 'EN' : 'ΕΛ'   → the language you'd switch TO
- *   research-questionnaire     lang === 'el' ? 'EN' : 'ΕΛ'   → same, inverted
+ * The convention is app.js's: the label shows the CURRENT language
+ * (lang === 'el' ? 'ΕΛ' : 'EN'). paper-survey.html and research-questionnaire
+ * follow it, and the ambiguity a bare two-letter code carries is removed by naming
+ * the ACTION in the accessible name.
  *
- * Two letters, two opposite meanings, one product. A student who learned "it
- * says EN so I am in English" on the main app met the questionnaire and read
- * it backwards. Aligned on app.js's convention — it is the documented one and
- * the surface students meet first — and the ambiguity a bare two-letter code
- * always carries is removed properly by naming the ACTION in the accessible
- * name.
+ * ── "Your route" lists the route ────────────────────────────────
  *
- * ── "Your route" was a heading over nothing ─────────────────────────
- *
- * app.js computes the first three LOCATION NAMES and passes them in. The
- * completion panel used that array only as a truthiness check to decide
- * whether to draw a static SVG squiggle — identical for every scenario — and
- * discarded the names.
+ * app.js computes the first three LOCATION NAMES and passes them in; the
+ * completion panel renders them, not just a static SVG squiggle gated on the
+ * array's truthiness.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -127,7 +115,7 @@ for (const [name, src] of [['student', STUDENT], ['teacher', TEACHER]]) {
 // ---------------------------------------------------------------------------
 
 test('a blocked popup gets its own message', () => {
-    // The finding: every failure but a closed popup showed one generic line.
+    // Not one generic line for every failure but a closed popup.
         const body = googleHandler(TEACHER);
     assert.match(body, /'auth\/popup-blocked':/);
     assert.match(body, /teacher\.alert\.popupBlocked/);
@@ -178,7 +166,7 @@ test('the student page keeps the messages it already had', () => {
 // One convention, and an unambiguous accessible name.
 // ---------------------------------------------------------------------------
 
-// Since 2 Dec 2026 every student page shows the SAME switch, «ΕΛ | EN»: both
+// Every student page shows the SAME switch, «ΕΛ | EN»: both
 // options, the one in use marked (aria-pressed), each named in its own
 // language (js/lang-switch.js). A single code, current or destination, read
 // either way; showing both options removes the question. Still one
@@ -224,8 +212,8 @@ test('the caller still computes real location names', () => {
 });
 
 test('and the panel now renders them', () => {
-    // The finding: opts.route was used only as `&& opts.route.length` to gate
-    // a static SVG, and the names were discarded.
+    // opts.route must be rendered, not only used as `&& opts.route.length` to gate
+    // a static SVG.
     const at = MS.indexOf('ms-completion-route-stops');
     assert.notEqual(at, -1, 'the stop list is missing');
     const body = MS.slice(at - 200, at + 400);
@@ -235,8 +223,7 @@ test('and the panel now renders them', () => {
 
 test('the decorative SVG stays aria-hidden', () => {
     // It is the visual thread, not the information. The names are what a
-    // screen reader should get. (Drawn by routeSvg since the user test of
-    // 2 Dec 2026, one stop per station; the sprite always drew three.)
+    // screen reader should get. (Drawn by routeSvg, one stop per station.)
     const at = MS.indexOf('function routeSvg(');
     assert.notEqual(at, -1, 'the route line moved');
     const body = MS.slice(at, MS.indexOf('function showCompletionScreen(', at));
@@ -245,7 +232,7 @@ test('the decorative SVG stays aria-hidden', () => {
 });
 
 test('an empty route still renders nothing', () => {
-    // The truthiness gate was the one correct part of the old code.
+    // The truthiness gate keeps an empty route from rendering.
     assert.match(MS, /\$\{opts\.route && opts\.route\.length \?/);
 });
 

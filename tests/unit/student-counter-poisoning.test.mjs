@@ -1,30 +1,21 @@
 /**
- * One anonymous write bricked pseudonym allocation for the whole cohort.
+ * A bad write to the student counter cannot block pseudonym allocation for the cohort.
  *
- * `pseudonymised_ids_meta/studentCounter` holds `{ next: <int> }`. The rule
- * required only a strictly-greater int — no upper bound. reserveStudentId then
- * did
+ * `pseudonymised_ids_meta/studentCounter` holds `{ next: <int> }`. reserveStudentId does
  *
  *     let next = Math.max(counterNext, seed, 1);
  *     for (let probes = 0; probes < 25 && next <= this.MAX_STUDENTS; probes++, next++) {
  *
- * so a single write of `{ next: 100000 }` by any signed-in client made the loop
- * BODY UNREACHABLE. Every later reservation fell straight through to
- * `throw new Error('student-id-space-exhausted')` and returned null.
+ * so a single write of `{ next: 100000 }` by any signed-in client would make the loop BODY UNREACHABLE: every later reservation
+ * would fall through to `throw new Error('student-id-space-exhausted')` and return null. No new student would then receive a
+ * canonical S###; they would keep device-local provisional ids, lose cross-device consistency, and the research dataset would collect
+ * identities that cannot be joined, with no error a teacher would see. Recovery would need a teacher to delete the counter doc, the
+ * only write students are not allowed.
  *
- * From that moment no new student ever received a canonical S###. They kept
- * device-local provisional ids, lost cross-device consistency, and the research
- * dataset started collecting identities that cannot be joined — with no error
- * anywhere a teacher would see it. Recovery required a teacher to delete the
- * counter doc, which is the only write students are not allowed.
+ * The counter is a low-water HINT. The reservation is the `pseudonymised_ids/student_S###` doc, which the transaction probes before
+ * claiming a number, so a counter outside the id space carries no information worth obeying and is ignored and healed.
  *
- * The counter is a low-water HINT. The reservation is the
- * `pseudonymised_ids/student_S###` doc, which the transaction probes before
- * claiming a number — so a counter outside the id space carries no information
- * worth obeying, and is now ignored and healed rather than trusted.
- *
- * The rules half (an upper bound on `next`, plus the heal) is pinned in
- * tests/firestore-rules/pseudonymised-ids.test.mjs.
+ * The rules half (an upper bound on `next`, plus the heal) is pinned in tests/firestore-rules/pseudonymised-ids.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -140,7 +131,7 @@ const counterOf = (docs) => (docs.get('pseudonymised_ids_meta/studentCounter') |
 // ---------------------------------------------------------------------------
 
 test('a poisoned counter no longer stops the next student getting an S###', async () => {
-    // The finding, exactly as filed.
+    // A counter far outside the id space.
     const { db, docs } = makeCloud();
     docs.set('pseudonymised_ids_meta/studentCounter', { next: 100000 });
 

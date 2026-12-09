@@ -104,8 +104,8 @@
         .done-card .big.pending { color: #7A5A10; }
         .done-card button { margin-top: 16px; padding: 12px 22px; border: 1px solid #11657D; color: #11657D;
                             background: #fff; border-radius: 10px; font-weight: 700; cursor: pointer; }
-        /* Running text is justified, as the owner asked on 8 Dec 2026 ("Text
-           should be fully justified where possible"): the questions, the
+        /* Running text is justified (one policy for prose, full
+           justification where possible): the questions, the
            stems, the scale keys, the notes and the warning. The wording is
            untouched. Greek breaks at syllables where the browser can,
            English never. */
@@ -242,7 +242,7 @@
     /**
      * Leaving the questionnaire must not leave it on the history stack.
      *
-     * The other side of the problem is fixed too: student-progress's Back refuses to
+     * The other side of the problem is covered too: student-progress's Back refuses to
      * return here, because a wave locks after submission, so a student who
      * lands back in one meets either a confusing "you have already submitted"
      * card or — on a kiosk where nothing locks — a live form inviting a second
@@ -442,8 +442,8 @@
         } catch (e) { return ''; }
     })();
 
-    // ── The answer's owning teacher. Records are isolated per teacher
-    //    (owner decision, 30 October 2026): firestore.rules lets only the
+    // ── The answer's owning teacher. Records are isolated per teacher:
+    // firestore.rules lets only the
     //    teacher named in `teacherUid`, or an admin, read a response, and an
     //    answer with no owner is admin-only.
     //
@@ -528,11 +528,11 @@
     //
     // renderForm() replaces #form-host wholesale, and three things call it:
     // the wave dropdown, the EN/EL toggle and the next-student reset. The
-    // first two used to throw away every answer given so far, with no
+    // first two must not throw away every answer given so far, with no
     // warning and no way back — one mis-tap on a control labelled "set by
-    // your teacher" cost a 30-item instrument. flushQueue() already knew
-    // the risk and guards itself with formUntouched(); the two the student can
-    // actually reach did not.
+    // your teacher" cost a 30-item instrument. flushQueue() guards
+    // itself with formUntouched(); the two the student can
+    // actually reach guard themselves by stashing the answers.
     //
     // Answers are STASHED rather than confirmed-before-discarded, because
     // nothing here needs discarding: the item code, the wording and the
@@ -655,10 +655,10 @@
             // since load. Left in place, stashAnswers() deletes item by item
             // exactly the answers adopt() has just merged in — and the
             // saveDraft() below then persists the emptied stash, taking the
-            // recoverable copy with it. MEASURED before the fix: a five-item
+            // recoverable copy with it. MEASURED without the guard: a five-item
             // draft came back as zero checked radios and a stored {"a":{}}.
             //
-            // The init-time auto-adopt (same student, no bar) never hit the bug:
+            // The init-time auto-adopt (same student, no bar) is unaffected:
             // it runs before the first render, when #form-host is still the
             // empty div in the markup.
             const host = document.getElementById('form-host');
@@ -731,7 +731,7 @@
      * The host is emptied FIRST. renderForm() re-stashes from the live
      * controls on its way in, so leaving the previous student's answers in
      * the DOM would put them straight back — and a second student inheriting
-     * a first student's Likert row is worse than the bug the row fixes.
+     * a first student's Likert row is worse than the missing row.
      */
     function clearAnswers() {
         // The device has changed hands or a response has been filed — whatever
@@ -806,13 +806,13 @@
             html += '</div>';
         }
 
-        // A Likert item is a RADIOGROUP, and it used to be rendered as
-        // three unrelated blocks: a <div> holding the question, a row of
-        // <label>s whose only text was a bare number, and a second <div>
-        // holding the words that give those numbers meaning. A screen-reader
-        // student heard "radio button, 1" … "radio button, 5" with no idea
-        // which question they belonged to or which end meant "strongly
-        // disagree" — on the instrument the study's psychometrics come from.
+        // A Likert item is a RADIOGROUP, not three unrelated blocks (a <div>
+        // holding the question, a row of <label>s with only a bare number, and
+        // a second <div> holding the words that give those numbers meaning).
+        // Split like that, a screen-reader student would hear "radio button, 1"
+        // … "radio button, 5" with no idea which question they belonged to or
+        // which end meant "strongly disagree" — on the instrument the study's
+        // psychometrics come from.
         //
         // fieldset/legend is what ties them together: the legend becomes the
         // group's accessible name, so every option is announced under its own
@@ -998,10 +998,10 @@
     }
 
     // Returns whether the answers actually reached the device queue.
-    // It used to swallow every failure into a console warning while the caller
-    // went on to show the "done" card, so a student whose storage was full or
-    // whose queue was corrupt was told their work was saved when nothing had
-    // been written anywhere.
+    // A failure must not be swallowed into a console warning while the caller
+    // goes on to show the "done" card: a student whose storage is full or
+    // whose queue is corrupt would be told their work was saved when nothing
+    // had been written anywhere.
     function queueDoc(doc) {
         let q = [];
         try {
@@ -1213,10 +1213,10 @@
             // The raw "class::name" must not reach the local mapping or
             // the doc id below; the identity is folded to an opaque key first.
             //
-            // The derivation used to live HERE, and paper-survey.html
-            // had a different one (the name alone). Two raw ids for one
-            // person meant two S###, so the student's micro-survey rows and
-            // their own T1/T2/T3 rows did not join. Both pages now call the
+            // The derivation lives in one place, not here and in paper-survey.html
+            // separately: two raw ids for one
+            // person would mean two S###, so the student's micro-survey rows and
+            // their own T1/T2/T3 rows would not join. Both pages call the
             // one canonical resolver, which also adopts whichever code either
             // page had already given them.
             pseudo = (window.PseudonymisedIds && window.PseudonymisedIds.resolveFreeTextStudentId)
@@ -1249,8 +1249,8 @@
 
         const btn = document.getElementById('submit-btn');
         btn.disabled = true;
-        // Which of the two outcomes happened. It used to be neither:
-        // the catch fell straight through to the success card.
+        // Which of the two outcomes happened: the catch must not fall
+        // straight through to the success card.
         let queued = false;
         try {
             await saveDoc(doc);
@@ -1289,8 +1289,8 @@
 
     /**
      * Hide the form and show the outcome. `queued` picks between the
-     * two, and it is the whole point of the row: the card used to say "Your
-     * answers were recorded" on both.
+     * two, and it is the whole point of the row: the card must not say "Your
+     * answers were recorded" for both.
      */
     function showDoneCard(queued) {
         // The answers are submitted or queued; they are no longer a

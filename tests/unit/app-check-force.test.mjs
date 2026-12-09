@@ -1,25 +1,21 @@
 /**
  * `--force` on scripts/app-check.mjs actually takes effect.
  *
- * The ENFORCED pre-flight refused whenever the live site key was empty:
- * `if (args.set === 'ENFORCED' && !live.ok) { …; process.exit(1); }`. The
- * `--force` branch that follows it — the one that prints "enforcing with NO
- * live site key. Expect total outage." — could never run, because the
- * refusal had already exited. Yet the header, the HELP text, the refusal's
- * own last line ("--force overrides this") and docs/APPCHECK.md all
- * described an override. Observed by slicing the guard block out of the
- * script, running it with args={set:'ENFORCED', force:true} and
- * live={ok:false}: process.exit(1), no warning.
+ * The ENFORCED pre-flight refuses whenever the live site key is empty:
+ * `if (args.set === 'ENFORCED' && !live.ok && !args.force) { …; process.exit(1); }`.
+ * The `--force` branch that follows it, which prints "enforcing with NO live
+ * site key. Expect total outage.", is reachable only because the refusal
+ * carries `&& !args.force`. The header, the HELP text, the refusal's own last
+ * line ("--force overrides this") and docs/APPCHECK.md all describe an
+ * override, so the tests slice the guard block out of the script and run it
+ * with args={set:'ENFORCED', force:true} and live={ok:false}: no exit, and the
+ * warning is printed.
  *
- * The existing pin ("--force is available but says what it is doing") only
- * asserted the warning STRING was present in the source, so it passed with
- * the branch dead. The tests below execute the block instead.
+ * A pin that only asserted the warning STRING was present in the source would
+ * pass with the branch dead, so the tests execute the block instead.
  *
- * Fixed by adding `&& !args.force` to the refusal. NOT changed: the refusal
- * itself, the rollout advice it prints, and that OFF / UNENFORCED are never
- * gated (app-check-enforcement-guard.test.mjs).
- *
- * Fails against the unmodified tree: case 1 (1 of 4).
+ * The refusal itself, the rollout advice it prints, and that OFF / UNENFORCED
+ * are never gated are covered in app-check-enforcement-guard.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */

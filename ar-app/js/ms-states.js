@@ -52,8 +52,7 @@
     }
 
     /**
-     * Put an undo strip in the page, never over it (the owner's phone test of
-     * 8 Dec 2026, one layer at a time). On the writing page it goes right
+     * Put an undo strip in the page, never over it. On the writing page it goes right
      * after the Submit bar, where the report was just sent, ahead of the
      * feedback and its Continue; on any other screen right under the
      * header, where the coaching notes stand. Until then it was fixed over
@@ -244,7 +243,7 @@
      *   .submitLabel — the send button's words to match it ("Send anyway")
      *
      * The eyebrow names no role: it read "Recorder · review before sending"
-     * to a Navigator who wrote the report (user test of 2 Dec 2026, p3, p4).
+     * to a Navigator who wrote the report.
      */
     function showSubmitReview(options = {}) {
         return new Promise((resolve) => {
@@ -447,7 +446,7 @@
 
         // The student moved on to the next station: the strip leaves the
         // screen, where it covered that page's buttons ("Mark shared with my
-        // team", re-test of 3 Dec 2026, R12), but the window does not end
+        // team"), but the window does not end
         // early. The countdown runs on unseen, so the commit still comes on
         // expiry (onExpire), and dispose() still stops it.
         strip.hide = function () {
@@ -483,11 +482,11 @@
 
         // Say who submitted, not what seat the reader is in.
         //
-        // `opts.role` used to be the LOCAL device's role, so each teammate
-        // decided the wording from their own seat: a team using the
-        // no-Recorder fallback saw "Recorder submitted" on every screen —
+        // `opts.role` is not the LOCAL device's role: if each teammate
+        // decided the wording from their own seat, a team using the
+        // no-Recorder fallback would see "Recorder submitted" on every screen —
         // including the screen of the student who had just pressed the
-        // button, about a Recorder absent by construction. It is now the
+        // button, about a Recorder absent by construction. It is the
         // submitter's role off the pending doc, and `mine` is a student-id
         // comparison rather than a role one, because a dyad can hold two
         // seats with one person.
@@ -522,13 +521,13 @@
         const strip = document.createElement('div');
         strip.className = 'ms-review-undo';
         strip.id = 'ms-review-undo-strip';
-        // No aria-live on the strip itself. It used to be
-        // role="status" aria-live="polite", and the countdown inside it is
-        // rewritten on every animation frame: ~1800 mutations over the 30-second
-        // window, each one queuing an announcement. The message that matters
+        // No aria-live on the strip itself: with
+        // role="status" aria-live="polite", the countdown inside it, rewritten on every
+        // animation frame (~1800 mutations over the 30-second
+        // window), would queue an announcement for each. The message that matters
         // ("Response sent · your team can still undo") and the Undo button it
-        // exists to offer were drowned by a machine-gun of numbers. The
-        // announcements now come from a dedicated sr-only region, on a human
+        // exists to offer would be drowned by a machine-gun of numbers. The
+        // announcements come from a dedicated sr-only region, on a human
         // cadence — the same shape showUndoWindow above already uses.
         // In the page (placeInPage), as showUndoWindow's.
 
@@ -635,7 +634,7 @@
      * The route's decorative line: one ticked stop per station, joined by
      * dashes, in the sprite's look (assets/illustrations.svg
      * #completion-route). The sprite always drew three stops, so a
-     * two-station scenario showed three (user test of 2 Dec 2026, p1, p4).
+     * two-station scenario showed three.
      * aria-hidden: the station names under it are what a screen reader reads.
      */
     function routeSvg(count) {

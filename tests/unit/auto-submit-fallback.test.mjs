@@ -1,36 +1,33 @@
 /**
- * The auto-submit try/catch wrapped an un-awaited async call, so the
- * fallback was dead code.
+ * The auto-submit fallback is reachable: it handles the rejection of the
+ * un-awaited async call.
  *
  *     try {
- *         this.submitWritingTask(true);      // async — returns a promise
+ *         this.submitWritingTask(true);      // async: returns a promise
  *     } catch (e) {
  *         this.saveDraft(true);              // never reached
  *         setTimeout(() => this.proceedAfterWriting(), 2500);
  *     }
  *
- * submitWritingTask is `async`, so EVERYTHING it can go wrong with — including
- * a synchronous throw in its own body — surfaces as a rejected promise, never
- * as a synchronous throw the enclosing try can see. When the submit failed on
- * a timer expiry the student's draft was not saved, they were not advanced,
- * and the only trace was an unhandled rejection in the console.
+ * submitWritingTask is `async`, so EVERYTHING it can go wrong with, including a
+ * synchronous throw in its own body, surfaces as a rejected promise, never as a
+ * synchronous throw the enclosing try can see. A fallback written that way is
+ * dead code, and a failed auto-submit would leave the student's draft unsaved,
+ * them not advanced, and only an unhandled rejection in the console. Two
+ * call sites have this shape and must handle the rejection:
  *
- * Two sibling call sites were the same shape and are fixed here too:
- *
- *   session-timer.js — milder: saveDraft(true) already ran above it, so no
- *     data was at risk, but the rejection was still unhandled.
- *   the Submit button — worse: submitWritingTask disables the button early,
- *     so a rejection left a dead Submit with no message. The student assumed
- *     it had worked. Same shape as an earlier fix's questionnaire hang.
+ *   session-timer.js: saveDraft(true) already ran above it, so no data is at
+ *     risk, but the rejection must not be unhandled.
+ *   the Submit button: submitWritingTask disables the button early, so an
+ *     unhandled rejection would leave a dead Submit with no message and the
+ *     student would assume it had worked.
  *
  * The tests are behavioural, over the real async semantics, not source
- * assertions: the point is precisely that the OLD arrangement cannot catch,
- * so the test has to run it.
+ * assertions: the point is precisely that a sync try/catch cannot catch it, so
+ * the test has to run it.
  *
- * The report's own clock is no longer started (owner's test of 7 Dec 2026,
- * second round: the report is untimed), so the timer-expiry handler this
- * file first fixed is gone with it. The lesson clock's auto-submit and the
- * Submit button are the call sites left, and are pinned below.
+ * The report has no clock of its own (it is untimed), so the lesson clock's
+ * auto-submit and the Submit button are the call sites pinned below.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -47,8 +44,8 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const APP = read('ar-app/app.js');
 
 test('a sync try/catch cannot catch an async rejection — the bug, demonstrated', async () => {
-    // Establishes WHY the old code was dead, rather than asserting it from
-    // memory. The arrangement below is exactly what shipped.
+    // Establishes WHY a sync try/catch is dead code here, instead of
+    // asserting it from memory.
     const failingSubmit = async () => { throw new Error('submit failed'); };
     let fallbackRan = false;
     let leaked;

@@ -1,22 +1,18 @@
 /**
- * The completion screen spoke to students in the researcher's words.
+ * The completion screen speaks to students in their own words, not the
+ * researcher's.
  *
- * The dark card at the top of "Your Team's Work" — the screen that tells a
- * 15-year-old how their lesson went — was labelled
+ * The dark card at the top of "Your Team's Work" (the screen that tells a
+ * 15-year-old how their lesson went) must not be labelled with the names of the
+ * STUDY's constructs ("Research Collaboration Score", "Team Interdependence",
+ * "Info Integration", "Info Sharing Events"), nor with their Greek translation
+ * («Βαθμολογία Ερευνητικής Συνεργασίας», «Αλληλεξάρτηση Ομάδας»), which is as
+ * register-heavy as the English. The labels describe something a student did.
  *
- *     Research Collaboration Score
- *     Team Interdependence   Info Integration   Info Sharing Events
- *
- * The labels are the names of the STUDY's constructs, not descriptions of anything
- * a student did. The Greek was a faithful translation of the same jargon
- * («Βαθμολογία Ερευνητικής Συνεργασίας», «Αλληλεξάρτηση Ομάδας»), so it read
- * no better — arguably worse, since those are register-heavy in Greek too.
- *
- * The progress page's team-card fallback was a hardcoded English
- * 'Your Team', so a guest or a paper student who reached the dashboard before
- * a team name was stored got one English phrase on an otherwise-Greek page.
- *
- * Both findings were closed earlier; verified below rather than re-fixed.
+ * The progress page's team-card fallback goes through the translation layer, not
+ * a hardcoded English 'Your Team', so a guest or a paper student who reached the
+ * dashboard before a team name was stored does not get one English phrase on an
+ * otherwise-Greek page.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -53,7 +49,7 @@ const CARD = ['comp.researchScore', 'comp.interdependence',
 // ---------------------------------------------------------------------------
 
 test('the completion card no longer says "Research"', () => {
-    // The finding. A student is not a research subject to themselves.
+    // A student is not a research subject to themselves.
     for (const key of CARD) {
         const { en, el } = entry(key);
         assert.ok(!/Research/i.test(en), `${key} EN: "${en}"`);
@@ -84,7 +80,7 @@ test('it says what the student actually did', () => {
 
 test('the Greek is plain Greek, not a translation of the jargon', () => {
     assert.equal(entry('comp.researchScore').el, 'Πόσο καλά δούλεψε η ομάδα σου');
-    // In the singular since 2 Dec 2026, as the rest of the student app.
+    // In the singular, as the rest of the student app.
     assert.equal(entry('comp.interdependence').el, 'Στήριξη ο ένας στον άλλο');
     assert.equal(entry('comp.integration').el, 'Συνδυασμός πληροφοριών');
     assert.equal(entry('comp.sharingEvents').el, 'Φορές που μοιράστηκες κάτι');
@@ -129,12 +125,10 @@ test('the team-card fallback is translated', () => {
 });
 
 test('the translated sentinel never reaches a data-layer comparison', () => {
-    // The first fix translated the display fallback; a later one finished the job. The
-    // translated string used to be COMPARED — both in the progress page's session
-    // filter and (worse) passed into getLocalSessionMetrics, whose
-    // solo-device tolerance tests its sentinel in English. On a Greek device
-    // the tolerance never engaged and every metric zeroed, while the same
-    // device showed real numbers in English. The data layer now sees
+    // A translated string must not be COMPARED, in the progress page's session
+    // filter or in getLocalSessionMetrics, whose solo-device tolerance tests
+    // its sentinel in English: on a Greek device the tolerance would never
+    // engage and every metric would zero. The data layer sees
     // realTeamName (null when no team is known) and the translated string is
     // display-only.
     assert.match(PROGRESS, /const realTeamName = /);
@@ -165,8 +159,7 @@ test('it is resolved once, before it is used', () => {
 // ---------------------------------------------------------------------------
 
 test('both were closed by earlier rows and still are', () => {
-    // Both keys came with earlier fixes.
-    // Pinned so the ticks rest on an assertion rather than on a reading of
+    // Pinned so the ticks rest on an assertion instead of on a reading of
     // another row's diff.
     for (const key of ['roster.teamFullWait', 'paper.standings.title']) {
         const { en, el } = entry(key);

@@ -1,22 +1,14 @@
 /**
- * The initCharts comment said the writing chart's labels are sized
- * from stationsPerScenario(); they are built by tdStationLabels(), which
- * reads ResearchConfig.STATIONS_PER_SESSION itself.
+ * The initCharts comment says how the writing chart's labels are sized.
  *
- * The fix rewrote the comment to stop describing the retired 3-slot arrays and
- * said "labels here and the data arrays in updateCharts are both sized from
- * stationsPerScenario()". Only updateCharts calls stationsPerScenario();
- * tdStationLabels() never does (stations-per-scenario.test.mjs pins its
- * direct read of `STATIONS_PER_SESSION) || 2`). The two agree because they
- * read the same key with the same default — case 1 executes both to show
- * it — but a maintainer changing stationsPerScenario() would expect the
- * labels to follow, and they would not. That is the drift the comment was
- * rewritten to prevent.
- *
- * Fixed: the comment names both helpers and the config key they share. The
- * code is unchanged — tdStationLabels' direct read is pinned as deliberate.
- *
- * Fails against the unmodified tree: 1 of 2.
+ * They are built by tdStationLabels(), which reads
+ * ResearchConfig.STATIONS_PER_SESSION itself. Only updateCharts calls
+ * stationsPerScenario() (stations-per-scenario.test.mjs pins tdStationLabels'
+ * direct read of `STATIONS_PER_SESSION) || 2`). The two agree because they read
+ * the same key with the same default (case 1 executes both to show it), but a
+ * maintainer changing stationsPerScenario() would expect the labels to follow,
+ * and they would not. So the comment names both helpers and the config key they
+ * share; tdStationLabels' direct read is pinned as deliberate.
  *
  * Run via:  cd tests && npm run test:unit
  */

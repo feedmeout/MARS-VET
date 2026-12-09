@@ -1,41 +1,30 @@
 /**
- * On the NORMAL outcome, non-recorder teammates were left stuck at the
- * writing screen.
- *
- * The UI/UX audit found the same defect independently and
- * described it from the student's side: "After the Recorder submits, the
- * watcher's 'Continue' button becomes a disabled '✓ Submitted' and is never
- * restored — the watcher is stranded on the writing screen." Its suggested
- * fix — restore the button in _onPendingSubmissionFinalized the way the role
- * gate would have set it — is what the cases below already test, including the
- * label being role-dependent rather than hardcoded.
- *
- * The cross-reference is here rather than in a second test file so the audit
- * tick rests on the assertions below instead of on someone's reading of a
- * diff. If that defect regresses, the cases below are what fail.
+ * On the NORMAL outcome, non-recorder teammates are not left stuck at the writing
+ * screen.
  *
  * When the Recorder submits, every teammate's device runs
- * _onPendingSubmissionAppeared, which disables the shared #submit-btn — their
- * "Continue" button — and overwrites its label with "✓ Submitted". Thirty
- * seconds later the pending doc commits and _onPendingSubmissionFinalized
- * fires on every device. Its own comment says "Other devices just update their
- * UI." The body only dismissed the strip.
+ * _onPendingSubmissionAppeared, which disables the shared #submit-btn (their
+ * "Continue" button) and overwrites its label with "✓ Submitted". Thirty seconds
+ * later the pending doc commits and _onPendingSubmissionFinalized fires on every
+ * device ("Other devices just update their UI"), so it must restore the button the
+ * way the role gate would have set it, with a role-dependent label:
  *
- *     _onPendingSubmissionAppeared:  submitBtn.disabled = true;    // line 2561
- *     _onPendingSubmissionRemoved:   submitBtn.disabled = false;   // line 2604
- *     _onPendingSubmissionFinalized: (nothing)
+ *     _onPendingSubmissionAppeared:  submitBtn.disabled = true;
+ *     _onPendingSubmissionRemoved:   submitBtn.disabled = false;
+ *     _onPendingSubmissionFinalized: restores it too
  *
- * So the UNDO path — the exception — restored the button, and the finalize
- * path — what happens when the team simply does not undo — did not. Two or
- * three watching teammates sat looking at a disabled button mislabelled
- * "✓ Submitted" while the Recorder had already advanced. Only their own
- * writing-task timer eventually unstuck them, minutes later; on a
- * single-location scenario they never reached the completion screen manually
- * at all. That is 3 of 4 seats, on the expected outcome.
+ * Otherwise the UNDO path (the exception) restores the button and the finalize path
+ * (what happens when the team simply does not undo) does not: two or three watching
+ * teammates would sit looking at a disabled button mislabelled "✓ Submitted" while the
+ * Recorder has advanced, unstuck only minutes later by their own writing-task timer,
+ * and on a single-location scenario never reaching the completion screen manually.
+ * That is 3 of 4 seats, on the expected outcome. The UI/UX audit describes the same
+ * defect from the student's side ("the watcher is left on the writing screen"),
+ * and these cases are what its tick rests on.
  *
- * A second defect found next door: the Undo path DID re-enable the button but
- * hardcoded "Submit Response" — the WRITER's label. A watcher's button came
- * back from an Undo inviting them to submit a form they cannot type in.
+ * The label is role-dependent, not hardcoded: the Undo path must not bring back
+ * "Submit Response", the WRITER's label, on a watcher's button, inviting them to
+ * submit a form they cannot type in.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -143,7 +132,7 @@ const finalDoc = (over = {}) => ({
 });
 
 test('a watcher\'s Continue button is usable again after finalize', () => {
-    // The finding. The case is the normal outcome — nobody tapped Undo.
+    // The normal outcome: nobody tapped Undo.
     const d = device({ canWrite: false });
     withDom(d.btn, () => d.ctx._onPendingSubmissionFinalized('doc_1', finalDoc()));
     assert.equal(d.btn.disabled, false, 'they must be able to tap it');

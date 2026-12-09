@@ -1,27 +1,18 @@
 /**
- * Coverage, not a bug fix. Nothing here was broken when the suite was written —
- * every assertion passed on first run against the code as it stood.
+ * TemplateBlockEditor.parse / serialize round-trip (coverage).
  *
- * template-block-editor.js ends its header with "Pure helpers
- * (TemplateBlockEditor.parse / serialize) are exported so they can be
- * unit-tested", and then no test ever referenced the file. Here is that test.
- *
- * Why it is worth having: the text the two helpers produce is the HIGH-
- * scaffolding template. The student app parses it (renderStructuredTemplate)
- * and the answer key grades against it, so a teacher who opens the block
- * editor and toggles back to Text is rewriting an instrument that marks
+ * template-block-editor.js ends its header with "Pure helpers (TemplateBlockEditor.parse / serialize) are exported so they can be
+ * unit-tested". The text the two helpers produce is the HIGH-scaffolding template. The student app parses it (renderStructuredTemplate) and
+ * the answer key grades against it, so a teacher who opens the block editor and toggles back to Text is rewriting an instrument that marks
  * student work. Two properties matter, and neither is obvious from reading:
  *
- *   IDEMPOTENCE — serialize(parse(x)) must be a fixed point. If it were not,
- *   a template would drift a little every time a teacher flipped the toggle,
- *   which is the kind of corruption nobody attributes to the editor.
+ *   IDEMPOTENCE: serialize(parse(x)) must be a fixed point. If it were not, a template would drift a little every time a teacher flipped
+ *   the toggle, which is the kind of corruption nobody attributes to the editor.
  *
- *   NO CONTENT LOSS — canonicalising structure is fine; losing a teacher's
- *   words is not. "Pressure: _____" becoming "Pressure: ___" is normalising
- *   a blank to its canonical width. A label going missing would be data loss.
+ *   NO CONTENT LOSS: canonicalising structure is fine; losing a teacher's words is not. "Pressure: _____" becoming "Pressure: ___" is
+ *   normalising a blank to its canonical width. A label going missing would be data loss.
  *
- * The three canonicalisations pinned below are deliberate behaviour, recorded
- * so a future reader can tell them apart from a regression.
+ * The three canonicalisations pinned below are deliberate behaviour, recorded so a future reader can tell them apart from a regression.
  *
  * Run via:  cd tests && npm run test:unit
  */

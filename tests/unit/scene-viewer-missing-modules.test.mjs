@@ -1,34 +1,19 @@
 /**
- * Two headline subsystems were inert on the AR screen because the
- * modules they depend on were never loaded there. Same root cause, one script
- * list, so they are fixed together.
+ * scene-viewer.html loads the modules that the AR screen's headline subsystems depend on,
+ * and arms them.
  *
- * The LIVING STORY engine. LivingStory.init() and startSession() both
- * begin with `if (!this.isEnabled()) return;`, and isEnabled() is
- * `window.ConditionSystem && window.ConditionSystem.isAsymmetric()`.
- * condition-system.js was never included on scene-viewer.html, so that global
- * did not exist and both calls returned immediately. The treatment-condition
- * mechanic the study is built around — NPCs reacting to the team's
- * collaboration — never ran on the exact surface where AR interaction and
- * perspective-sharing happen. The two 'living-story-intervention' handlers in
- * dialogue-system.js are gated on the same global and bailed for the same
- * reason.
+ * The LIVING STORY engine. LivingStory.init() and startSession() begin with `if (!this.isEnabled()) return;`, and
+ * isEnabled() is `window.ConditionSystem && window.ConditionSystem.isAsymmetric()`. So condition-system.js must be included
+ * on scene-viewer.html, or the treatment-condition mechanic (NPCs reacting to the team's collaboration) never runs on the
+ * surface where AR interaction and perspective-sharing happen. The two 'living-story-intervention' handlers in
+ * dialogue-system.js are gated on the same global.
  *
- * window.LA. decision-system.js logVoteEvent, the recorder-gate unlock,
- * and rashomon-narrative.js's sharing event are all
- * `if (window.LA && window.LA.logEvent) window.LA.logEvent(...)` with no
- * fallback. analytics/la-module.js was never included, so all three no-opped.
- * Decisions and perspective-sharing happen ONLY here, so that telemetry was
- * captured nowhere at all.
+ * window.LA. decision-system.js logVoteEvent, the recorder-gate unlock and rashomon-narrative.js's sharing event are all
+ * `if (window.LA && window.LA.logEvent) window.LA.logEvent(...)` with no fallback, and decisions and perspective-sharing
+ * happen only here, so analytics/la-module.js must be included too.
  *
- * Distinct from an earlier fix, which used the WRONG global name. Here the call sites are
- * correct; the module was simply absent.
- *
- * THE PART THE FINDING DOES NOT SAY. Adding the script tag is necessary but
- * not sufficient. A fresh LearningAnalytics has `isActive = false`, and
- * logEvent's first line is `if (!this.isActive) return;`. With the tag alone,
- * window.LA would exist and every event would STILL be dropped — silently, and
- * looking exactly like a fix. The session has to be armed too.
+ * The script tag alone is not enough. A fresh LearningAnalytics has `isActive = false`, and logEvent's first line is
+ * `if (!this.isActive) return;`, so every event would still be dropped, silently. The session has to be armed too.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -228,7 +213,7 @@ test('trackSessionStart refuses a nameless session rather than half-arming', () 
 
 test('the condition is resolved from ConditionSystem, now that it is loaded', () => {
     // The fix compose: the session doc's `condition` field is the study
-    // arm, and it would have been null had the two been fixed separately.
+    // arm, and it would be null if the two were handled separately.
     const body = code(SV);
     const at = body.indexOf('window.LA.trackSessionStart(');
     assert.match(body.slice(at, at + 400),

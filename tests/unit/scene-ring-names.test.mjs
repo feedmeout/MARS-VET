@@ -1,23 +1,11 @@
 /**
  * A ring on the AR scene is named by its number, not by its answer.
  *
- * What was wrong: each numbered ring of the AR overlay (js/ar-overlay.js,
- * .arov-hotspot) carried the aria-label "Inspect fault 3: Worn door gasket on
- * bottom edge" (in Greek "Εξέτασε το εύρημα 3: ..."). The scene shows only the
- * number; the student's task is to look and find out what the clue is. A
- * screen-reader student heard the answer before looking, for every ring, and
- * again on every language switch.
- *
- * How it was seen: the user test of 2 December 2026 (FINDINGS.md B10,
- * p6-47 "hotspot labels read the answer aloud"), in the driver's list of the
- * scene's controls ("Inspect fault 1: Inspector Pixel's clipboard").
- *
- * The fix: ringName(f), "Clue 3" / "Στοιχείο 3", the findings card's own
- * words, at build and on a language switch. The findings card still says what
- * the clue is once it is opened. Display only: what is logged on a tap is
- * unchanged.
- *
- * Fails against the unmodified tree: 2 of 3 (the third checks the premise).
+ * Each numbered ring of the AR overlay (js/ar-overlay.js, .arov-hotspot) has the aria-label ringName(f): "Clue 3" /
+ * "Στοιχείο 3", the findings card's own words, built at render and refreshed on a language switch. The scene shows only the
+ * number and the student's task is to find out what the clue is, so a screen reader must not announce the answer ("Inspect
+ * fault 3: Worn door gasket on bottom edge") before the student looks. The findings card says what the clue is once it is
+ * opened. Display only: what is logged on a tap is unchanged.
  *
  * Run via:  cd tests && npm run test:unit
  */

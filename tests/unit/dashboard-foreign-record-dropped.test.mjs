@@ -1,37 +1,21 @@
 /**
- * Another teacher's session record was refused by the dashboard
- * header but left in localStorage, where the attention rail on the same
- * page kept reading it.
+ * The dashboard drops another teacher's session record from localStorage, so the
+ * attention rail on the same page cannot keep reading it.
  *
- * The fix taught _loadLocalSessionRecord to return null for a record stamped
- * with a different teacher's uid, but — unlike hub.html loadActiveSession,
- * which removeItem()s it — deliberately left the key "for its owner's tab".
- * There is no such tab: the case is a shared staff-room machine after the
- * previous teacher signed out (hub handleLogout does not clear the key),
- * and auth persistence is LOCAL (teacher-login.html), so every tab of the
- * origin is the same signed-in user. Meanwhile attention-queue.js, loaded
- * on the same page, reads 'marsvet-active-session' directly in
- * getCurrentSession() with no owner check (the dashboard never sets
- * window.currentSession) and drives its help-request subscription, the Live
- * pip, "Copy class code" and the not-unlocked card from it. And with no
- * live session of teacher B's own, nothing ever persisted over the key.
+ * _loadLocalSessionRecord returns null for a record stamped with a different
+ * teacher's uid and, like hub.html loadActiveSession, removeItem()s it. There is no
+ * "owner's tab" to leave it for: the case is a shared staff-room machine after the
+ * previous teacher signed out (hub handleLogout does not clear the key), and auth
+ * persistence is LOCAL (teacher-login.html), so every tab of the origin is the same
+ * signed-in user. attention-queue.js, loaded on the same page, reads
+ * 'marsvet-active-session' directly in getCurrentSession() with no owner check (the
+ * dashboard never sets window.currentSession) and drives its help-request
+ * subscription, the Live pip, "Copy class code" and the not-unlocked card from it,
+ * and with no live session of teacher B's own nothing would persist over the key.
  *
- * Observed in node:vm: after _initClassSession with scope uid 'teacher-B'
- * over a record stamped 'teacher-A', classSession was null while
- * attention-queue's getCurrentSession() (lifted verbatim) still returned
- * A's record.
- *
- * Fixed by dropping the foreign key in _loadLocalSessionRecord, as the hub
- * does, so every reader on the page agrees. Both the startup read and the
- * cross-tab adopt path go through it. tests/unit/
- * dashboard-foreign-session-record.test.mjs is rewritten accordingly.
- *
- * Deliberately NOT changed: the teacher's own record, an 'unknown'-stamped
- * record, and a record read before the scope resolves are kept and adopted
- * exactly as before.
- *
- * Fails against the unmodified tree: 3 of 4.
- * (Case 3 pins the records the fix had to keep and passes either way.)
+ * Checked in node:vm: after _initClassSession with scope uid 'teacher-B' over a
+ * record stamped 'teacher-A', classSession is null and attention-queue's
+ * getCurrentSession() (lifted verbatim) no longer returns A's record.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -102,7 +86,6 @@ function railSession(win, localStorage) {
 // ---------------------------------------------------------------------------
 
 test('case 1: at startup a foreign record is dropped, so the rail agrees with the header', async () => {
-    // The finding.
     const { D, win, localStorage } = withStored({ uid: 'teacher-B', teacherId: 'teacher-A' });
     await D._initClassSession();
     assert.equal(D.classSession, null, 'the header shows no session');

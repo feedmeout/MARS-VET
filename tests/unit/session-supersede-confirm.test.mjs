@@ -1,5 +1,5 @@
 /**
- * Starting a session for one class silently ended another class's.
+ * Starting a session for one class asks before it ends another class's.
  *
  * startClassSession enforces a single global slot:
  *
@@ -9,18 +9,10 @@
  *         mcShowSessionMessage('Ended the previous live session for ' + priorName + '.')
  *     }
  *
- * There was no confirmation. Ending that doc locks the other class's students
- * out IMMEDIATELY — app.js's _lockOutLiveSession fires the moment the doc
- * flips to ended — and the teacher was told only by a transient status message
- * AFTER the fact.
- *
- * A teacher running two sections, or one who simply opened a second class to
- * prepare it and tapped Start, terminated a live lesson mid-task with no
- * warning and no way to resume it from the hub.
- *
- * The single-slot model itself is not the bug and is unchanged: leaving the
- * prior doc ACTIVE would strand a silent orphan that keeps admitting that
- * class's students with no way to stop it. The teacher just gets to decide.
+ * Ending that doc locks the other class's students out immediately (app.js's _lockOutLiveSession fires the moment the doc flips
+ * to ended), and the hub cannot resume it. So the teacher confirms first, naming the class that will be ended. The single-slot
+ * model stays: leaving the prior doc ACTIVE would leave a silent orphan that keeps admitting that class's students with no
+ * way to stop it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -99,7 +91,7 @@ async function supersede({ confirms, priorClass = 'Β2 Τουρισμός', newC
 // ---------------------------------------------------------------------------
 
 test('the teacher is asked before another class is ended', async () => {
-    // The finding.
+    // Confirmed.
     const r = await supersede({ confirms: true });
     assert.equal(r.confirmsAsked.length, 1, 'exactly one question');
     assert.equal(r.updates.length, 1, 'and then it ends');
@@ -133,8 +125,8 @@ test('the question NAMES both classes', async () => {
 
 test('the question says what happens to the students', async () => {
     // The consequence is not obvious from "end the session": app.js locks
-    // them out the moment the doc flips. Since the user test of 2 Dec 2026
-    // it says so calmly ("locked out straight away, in the middle of
+    // them out the moment the doc flips. The question
+    // says so calmly ("locked out straight away, in the middle of
     // whatever they are doing" alarmed every tester); it still says it.
     const r = await supersede({ confirms: true });
     assert.match(r.confirmsAsked[0].msg, /ends that lesson: its students can no longer send work/);
@@ -142,7 +134,7 @@ test('the question says what happens to the students', async () => {
 });
 
 test('the OLD path ended it with no question — demonstrated', () => {
-    // The block as it shipped: an update and a status message, nothing else.
+    // The unconfirmed block: an update and a status message, nothing else.
     const body = code(HUB);
     const at = body.indexOf("endedReason: 'superseded-by-other-class'");
     assert.notEqual(at, -1);

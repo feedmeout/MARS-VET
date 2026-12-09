@@ -2,19 +2,14 @@
  * Js-yaml is a declared dev dependency of the unit layer.
  *
  * deploy-gate, erasure-processor-workflow and rules-deploy-ordering all
- * `require('js-yaml')` to parse the workflow files, but tests/package.json
- * never declared it. It resolved only because firebase-tools depends on
- * js-yaml@3 and npm happened to hoist it to tests/node_modules — observed
- * with `npm ls js-yaml` (transitive only) and by parsing the lockfile's root
- * devDependencies. A firebase-tools bump, an `--omit` install or a
- * non-hoisting package manager would have crashed three suites at import.
- * The CI comment ("No deps needed") and docs/architecture/09-testing-ops.md
- * ("no deps beyond Node") both stated the opposite of the truth.
- *
- * Fixed by declaring `js-yaml: ^4.1.0` (yaml.load is the only API used and
- * exists in 4.x), refreshing the lockfile, and correcting both comments.
- *
- * Fails against the unmodified tree: cases 1, 2, 3 and 4 (4 of 4).
+ * `require('js-yaml')` to parse the workflow files, so tests/package.json declares
+ * `js-yaml: ^4.1.0` (yaml.load is the only API used and exists in 4.x). Without the
+ * declaration it would resolve only because firebase-tools depends on js-yaml@3 and npm
+ * hoists it to tests/node_modules (visible with `npm ls js-yaml`, transitive only, and by
+ * parsing the lockfile's root devDependencies); a firebase-tools bump, an `--omit`
+ * install or a non-hoisting package manager would crash three suites at import. The CI
+ * comment and docs/architecture/09-testing-ops.md say the unit layer has a declared
+ * dependency, not "no deps beyond Node".
  *
  * Run via:  cd tests && npm run test:unit
  */

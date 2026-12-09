@@ -1,25 +1,12 @@
 /**
- * The service worker's message handler dereferenced event.data without
- * checking it was there.
+ * The service worker's message handler guards event.data.
  *
- * `self.addEventListener('message', …)` is the worker's public surface: any
- * same-origin client can postMessage anything — null, a string, a number —
- * and the handler read `event.data.type` on the first line, so a malformed
- * message threw a TypeError inside the worker. The app's own two senders
- * (offline-manager.js: SKIP_WAITING and GET_CACHE_STATUS) always send an
- * object, so nothing shipped tripped it; the assumption was simply unrecorded
- * and unguarded. GET_CACHE_STATUS additionally assumed a reply port had been
- * sent.
- *
- * OBSERVED by lifting the handler and calling it with `{ data: null }`:
- * TypeError: Cannot read properties of null (reading 'type').
- *
- * FIXED: the handler returns before reading `type` unless event.data is an
- * object, and GET_CACHE_STATUS replies only when a port was sent. The two
- * real messages behave exactly as before — pinned below, alongside the
- * sw-update-prompt pin that still asserts the literal SKIP_WAITING branch.
- *
- * Fails against the unmodified tree: 2 of 5.
+ * `self.addEventListener('message', ...)` is the worker's public surface: any same-origin client can postMessage anything (null, a
+ * string, a number). The handler returns before reading `type` unless event.data is an object, and GET_CACHE_STATUS replies only when a
+ * port was sent. Without the guard, a malformed message throws a TypeError inside the worker (observed by lifting the handler and
+ * calling it with `{ data: null }`: "Cannot read properties of null (reading 'type')"). The app's own two senders (offline-manager.js:
+ * SKIP_WAITING and GET_CACHE_STATUS) always send an object, so the two real messages behave as they always did; that is pinned below,
+ * alongside the sw-update-prompt pin that asserts the literal SKIP_WAITING branch.
  *
  * Run via:  cd tests && npm run test:unit
  */

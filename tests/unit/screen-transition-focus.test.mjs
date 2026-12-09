@@ -1,28 +1,19 @@
 /**
- * showScreen()'s focus move was DEAD CODE the day it shipped.
+ * showScreen() moves focus to the new screen's heading, and its modal guard works.
  *
- * The fix added a block to showScreen() that moves focus to the new screen's
- * heading, so a screen transition is announced instead of dropping focus to
- * <body>. It included what looked like a sensible guard:
+ * The block moves focus to the new screen's heading, so a transition is announced instead of dropping focus to <body>. Its
+ * guard must not match an element that is merely present:
  *
  *     if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
  *
- * index.html carries `#me-panel` permanently, with role="dialog"
- * aria-modal="true" and display:none. So that selector matched on EVERY call,
- * the block returned immediately every time, and the fix did nothing at all —
- * through 2973 unit tests and a full green e2e sweep. Only driving the real
- * page caught it: focus was still on <body> after every transition.
- *
- * Two things are pinned here, and the second is the one that matters:
+ * index.html carries `#me-panel` permanently, with role="dialog" aria-modal="true" and display:none, so that selector
+ * would match on EVERY call and the focus move would never run. Two things are pinned, and the second matters most:
  *
  *   1. the guard tests VISIBILITY, not mere presence;
- *   2. it uses getClientRects(), not offsetParent — the modal overlays are
- *      position:fixed, and offsetParent is null for a fixed element even
- *      while it is on screen, which would have made the guard useless in the
- *      opposite direction (never standing aside for a real modal).
+ *   2. it uses getClientRects(), not offsetParent: the modal overlays are position:fixed, and offsetParent is null for a
+ *      fixed element even while it is on screen, so the guard would never stand aside for a real modal.
  *
- * Behavioural: the real function body is lifted and run against a fake DOM,
- * because a source scan is exactly what failed to notice the first time.
+ * Behavioural: the real function body is lifted and run against a fake DOM, since a source scan cannot see this failure.
  *
  * Run via:  cd tests && npm run test:unit
  */

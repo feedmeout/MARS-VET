@@ -1,20 +1,13 @@
 /**
- * checkTeacherActivated() in teacher-login.html had no callers.
+ * teacher-login.html carries no uncalled checkTeacherActivated().
  *
- * The function sat under a "Check if teacher is activated" comment, but the
- * auth-state observer and the PIN flow both read teachers/{uid} inline and
- * nothing on the page, in the app, or in the tests ever invoked it (grep over
- * ar-app/, tests/ and docs/: only the definition). Worse than idle: it
- * collapsed a FAILED read into `false` — "could not check" reported as "not
- * activated" — which is exactly the fail-closed shape the fix removed from the
- * live path. Wiring it back in would have reintroduced that bug wholesale.
+ * The auth-state observer and the PIN flow both read teachers/{uid} inline, and nothing on the page, in the app or in the tests would
+ * invoke a separate checkTeacherActivated() (a grep over ar-app/, tests/ and docs/ finds no definition). Worse than idle: such a function
+ * would collapse a FAILED read into `false`, "could not check" reported as "not activated", the fail-closed shape the live path avoids,
+ * and wiring it in would reintroduce that bug wholesale.
  *
- * It is removed. Nothing else on the page changed: the live activation check
- * in the auth observer and its 'activationCheckFailed' alert are untouched,
- * and the tests below pin that they are still there so the deletion cannot be
- * mistaken for a change of policy.
- *
- * Fails against the unmodified tree: 1 of 2.
+ * The live activation check in the auth observer and its 'activationCheckFailed' alert are pinned as present, so the absence of the
+ * function cannot be mistaken for a change of policy.
  *
  * Run via:  cd tests && npm run test:unit
  */

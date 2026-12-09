@@ -24,12 +24,12 @@ const PseudonymisedIds = {
     // classes are first touched, and that counter is wiped whenever the browser
     // storage is cleared. So the SAME "Default Class" could resolve to C01 on
     // one device (or before a storage clear) and C03 on another (or after) —
-    // which silently broke the live session: the teacher's session.classId and
+    // which would silently break the live session: the teacher's session.classId and
     // the student's seeded team.classId are both derived from
     // getClassroomPseudoId('Default Class'), and when those two derivations
-    // happened in different counter states they disagreed, so the student's
-    // `classSessions where classId == teamClassId` query found nothing and the
-    // student sat on "Waiting for your teacher…" while the session was live.
+    // happen in different counter states they disagree, so the student's
+    // `classSessions where classId == teamClassId` query finds nothing and the
+    // student sits on "Waiting for your teacher…" while the session is live.
     //
     // 'C00' is deterministic, identical on every device and across storage
     // clears, still matches CLASSROOM_ID_REGEX (so analytics/leaderboard treat
@@ -146,15 +146,15 @@ const PseudonymisedIds = {
      * The export boundary needs a different question. `translate()` returns a
      * device-PROVISIONAL id ("S001-k3f9x2q") unchanged, deliberately: it IS the
      * pseudonym until the reservation lands, and it is what the rows written in
-     * that window actually carry. But the export modules each re-implemented
-     * the spec-format test by hand, and every copy tested only `^S\\d{3}$` — so a
-     * provisional was judged "not a pseudonym" and the row FAILED CLOSED,
-     * blanking `participant_id` for every offline-minted row. `data-export.js`
-     * is the module `hub.html` and the teacher dashboard actually load, so the bug
-     * was live.
+     * that window actually carry. The export modules share this one
+     * definition of the spec-format test, which accepts both: testing only
+     * `^S\\d{3}$` would judge a provisional "not a pseudonym" and the row
+     * would FAIL CLOSED, blanking `participant_id` for every offline-minted
+     * row. `data-export.js` is the module `hub.html` and the teacher dashboard
+     * actually load.
      *
-     * One definition, used by all three export modules. A private copy is what
-     * let the three drift apart in the first place.
+     * One definition, used by all three export modules, so they cannot drift
+     * apart.
      *
      * @param {string} id
      * @returns {boolean} true when `id` is a final pseudonym OR a provisional
@@ -200,9 +200,9 @@ const PseudonymisedIds = {
      * into a stable, non-identifying local key.
      *
      * The kiosk pages are shared devices: a teacher types one student name
-     * after another, and the local mapping used to keep each name verbatim in
-     * localStorage. The Firestore leak is fixed at the write path — the
-     * persisted internalId is now always the pseudonym — so the fold covers the
+     * after another, and the local mapping must not keep each name verbatim
+     * in localStorage. The Firestore write path persists only the
+     * pseudonym as internalId, so the fold covers the
      * copy that stays on the device.
      *
      * SALTED, because the digest does not stay local.
@@ -739,8 +739,8 @@ const PseudonymisedIds = {
             } catch (e) {
                 lastError = e;
                 // Genuinely full is not a retryable condition, and saying so
-                // matters: the old code raised 'exhausted' for CONTENTION too,
-                // which reported a nearly-empty id space as full.
+                // matters: 'exhausted' is raised only for a really full space, not for
+                // CONTENTION (which would report a nearly-empty id space as full).
                 if (e && (e.message === 'student-id-space-exhausted' ||
                           e.message === 'student-id-claim-orphaned')) break;
                 if (attempt === this.RESERVE_ATTEMPTS - 1) break;
@@ -1060,7 +1060,7 @@ const PseudonymisedIds = {
         // their code. Candidates, in order:
         //   1. the raw text itself, from before it was folded to an opaque key;
         //   2. any LEGACY derivation of the same identity — the two
-        //      kiosk pages used to derive DIFFERENT raw ids for one student,
+        //      kiosk pages derived DIFFERENT raw ids for one student,
         //      so re-keying to a canonical form without the legacy lookup
         //      would hand them a brand-new S### mid-study and orphan every row
         //      they had already answered under the old one.
@@ -1093,13 +1093,12 @@ const PseudonymisedIds = {
      * The ONE canonical identity a kiosk page derives from a typed class +
      * name.
      *
-     * The two paper-arm pages used to derive different raw ids for the same
-     * person — paper-survey.html folded the name alone, research-
-     * questionnaire.html folded `class + '::' + name.toLowerCase()`. Different
-     * raw text means a different opaque key, which means a different S###. So
-     * one student's micro-survey rows and their T1/T2/T3 questionnaire rows
-     * carried two different codes and did not join to each other. The paper
-     * arm's within-subject analysis was reading two half-people.
+     * The two paper-arm pages (paper-survey.html and research-
+     * questionnaire.html) share this one derivation. Different raw text
+     * means a different opaque key, which means a different S###, so one
+     * student's micro-survey rows and their T1/T2/T3 questionnaire rows
+     * would carry two different codes and not join to each other (the paper
+     * arm's within-subject analysis would read two half-people).
      *
      * The class name is normalised HARD — case, and every run of anything
      * that is not a letter or a digit collapsed to one separator. A teacher
@@ -1692,7 +1691,7 @@ const PseudonymisedIds = {
      * The SCH# pseudonym of a school, the same for every teacher who names
      * it and on every device.
      *
-     * Owner decision (30 October 2026): a School field on the teacher
+     * Owner decision: a School field on the teacher
      * profile, and only the SCH# pseudonym leaves the platform. assignSchoolId
      * alone cannot give that: its counter is per device, so two teachers of
      * one school would get different numbers and two schools the same one.
@@ -1847,17 +1846,17 @@ const PseudonymisedIds = {
      * Translate any internal ID to its pseudonymised form.
      * Detects the ID type from its prefix and returns the correct pseudonymised ID.
      *
-     * Fail closed. translate() used to end in `return internalId`, handing back
-     * whatever it was given whenever it had no mapping. The mappings live in
+     * Fail closed. translate() does not end in `return internalId`: handing back
+     * whatever it was given when it has no mapping would be wrong. The mappings live in
      * the CALLING device's localStorage, which never holds every learner's, so
-     * a raw Firebase uid, a typed student name or an email address passed
+     * a raw Firebase uid, a typed student name or an email address would pass
      * straight through a function whose entire job is to stop exactly that —
      * and every one of the module's callers feeds an `*_id` export column or
      * an analytics event field, so none of them ever wants the raw value.
      *
-     * An unmappable value now returns null. Callers that need something to
+     * An unmappable value returns null. Callers that need something to
      * write fall through to their own hashed fallback, which is what they
-     * already did when the module was absent.
+     * do when the module is absent.
      *
      * A device-provisional id ("S001-k3f9x2q") still passes through: it IS the
      * pseudonym until the central reservation lands, and dropping it would

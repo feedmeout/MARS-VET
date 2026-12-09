@@ -1,22 +1,19 @@
 /**
- * Three Spark-plan savings: a refresh reads its data once, and the 2.5 MB
- * scenario source is not deployed.
+ * Three Spark-plan savings: a refresh reads its data once, and the 2.5 MB scenario
+ * source is not deployed.
  *
- * The plan allows 50,000 Firestore reads a day (spent, every class is locked
- * out until 10:00 Athens time) and 360 MB of Hosting transfer. Pinned:
- *   1. the leaderboard's teacher view reads the class once per refresh: it
- *      ran getAllTeams() and generateHealthAlerts() side by side, and the
- *      second read the class's 500 sessions with their events again;
- *   2. after a grade, the Grading tab re-reads gradingDecisions only and
- *      re-renders from the sessions and events of the load before (a grade
- *      changes nothing else), while a plain load still reads everything;
- *   3. ar-app/scenarios-data.js, which no page loads (the build splits it
- *      into three files) and the service worker never cached, is left out
- *      of the deploy, the worker still caches the three it does load, and
- *      the drift audit does not report the ignored file as missing; hub.html
- *      (1.1 MB) revalidates instead of being re-sent on every load.
- *
- * Fails against the unmodified tree: 3 of 3.
+ * The plan allows 50,000 Firestore reads a day (once spent, every class is locked out until 10:00
+ * Athens time) and 360 MB of Hosting transfer. Pinned:
+ *   1. the leaderboard's teacher view reads the class once per refresh: it must not run getAllTeams()
+ *      and generateHealthAlerts() side by side, since the second would read the class's 500 sessions
+ *      with their events again;
+ *   2. after a grade, the Grading tab re-reads gradingDecisions only and re-renders from the sessions
+ *      and events of the load before (a grade changes nothing else), while a plain load still reads
+ *      everything;
+ *   3. ar-app/scenarios-data.js, which no page loads (the build splits it into three files) and the
+ *      service worker never caches, is left out of the deploy, the worker still caches the three it
+ *      does load, and the drift audit does not report the ignored file as missing; hub.html (1.1 MB)
+ *      revalidates instead of being re-sent on every load.
  *
  * Run via:  cd tests && npm run test:unit
  */

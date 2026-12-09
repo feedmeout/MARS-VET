@@ -1,35 +1,20 @@
 /**
- * The research analytics exporter computed turn_balance over only the
- * roles that actually spoke, so absent roles were excluded from the Gini
- * instead of counting as zero:
+ * The research analytics exporter computes turn_balance over all four roles, silent ones
+ * counting as zero.
  *
- *     turnEvents.forEach(e => {
- *         const role = e.data?.role;
- *         if (role) { roleCounts[role] = (roleCounts[role] || 0) + 1; }
- *     });
+ *     turnEvents.forEach(e => { const role = e.data?.role; if (role) { roleCounts[role] = (roleCounts[role] || 0) + 1; } });
  *     const counts = Object.values(roleCounts);
  *     if (counts.length < 2) return null;
  *
- * navigator=5, recorder=5, nobody else is the two-element vector [5,5] — a
- * perfectly equal distribution, balance 1.0. Every other implementation seeds
- * all four roles at zero, gets [0,0,5,5], and reports 0.5.
+ * Over only the roles that spoke, navigator=5, recorder=5 and nobody else is the two-element vector [5,5], a perfectly equal distribution with
+ * balance 1.0, while every other implementation seeds all four roles at zero, gets [0,0,5,5], and reports 0.5. The headline collaboration-equity
+ * variable (stations_export.turn_balance, analysis_main.avg_turn_balance and analysis_longitudinal.turn_balance) would be inflated whenever fewer
+ * than four roles contributed, which is the common case and by design in the asymmetric arms: the condition the study exists to measure would be
+ * the condition the metric flattered. The `counts.length < 2` guard must not return NULL when one role did everything either: one student doing all
+ * of it is the most role-dominant observation there is, and must not be dropped from the dataset as missing.
  *
- * So the headline collaboration-equity variable — feeding
- * stations_export.turn_balance, analysis_main.avg_turn_balance and
- * analysis_longitudinal.turn_balance — was inflated whenever fewer than four
- * roles contributed. That is the common case, and it is BY DESIGN in the
- * asymmetric arms: the condition the study exists to measure was the condition
- * the metric flattered.
- *
- * A second effect, worse than the inflation and absent from the finding: the
- * `counts.length < 2` guard returned NULL when only one role contributed. One
- * student doing everything is the most role-dominant observation there is, and
- * it was dropped from the dataset as missing.
- *
- * NOT fixed here, deliberately: the shared four-role vector is wrong for a
- * 3-person team, which never had a critic. That is a separate change, and it
- * has to be fixed across all four implementations at once — correcting it in the
- * exporter alone would recreate the cross-file disagreement the row removes.
+ * Not done here, deliberately: the shared four-role vector is wrong for a 3-person team, which has no critic. That is a separate change, and it has
+ * to be made across all the implementations at once, since correcting it in the exporter alone would recreate a cross-file disagreement.
  *
  * Run via:  cd tests && npm run test:unit
  */

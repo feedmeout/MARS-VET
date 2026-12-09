@@ -1,33 +1,11 @@
 /**
  * Colours that pass WCAG 2.1 AA, and a name for every control.
  *
- * What was wrong: text in the old pale grey #8A95A1 (3.04:1 on white) all
- * over the teacher hub's generated rows (the Teams roster's e-mails and its
- * subtitle, the Students list), #6B7480 pills at 4.3:1, the scenario editor's
- * steps faded to 3.29:1, white "READY" on a lightened green at 3.29:1, the
- * analytics page's DEMO badge (dark on blue, 2.48:1) and its LOW bar, a locked
- * achievement at 2.1-2.6:1, the leaderboard's notes, and the role card's
- * Navigator and Narrator accents (4.46 and 2.85:1 on the panel heading). Two
- * selects of the scenario editor had no name (axe critical), nor did several
- * of its hidden steps', the live dashboard's per-student level menus or the
- * session timer menu; the analytics iframe had no title; three scroll boxes
- * could not take keyboard focus; three "×" buttons said only "times".
- *
- * How it was seen: the user test of 2 December 2026 (FINDINGS.md B10, p6-47:
- * "Contrast fails everywhere", "unnamed selects (critical)", "analytics
- * iframe without title"), and an axe run over 28 demo screens at 1280 x 800
- * and 390 x 844 before the change: 28 and 29 failing rules, two of them
- * critical (select-name), the rest colour-contrast, frame-title and
- * scrollable-region-focusable.
- *
- * The fix: #57626E (the hub's --text-muted, 6.22:1 on white) for the grey
- * text; the steps at 0.75 opacity; a darker wash under the badge; white on the
- * analytics badge; the locked achievement's icon faded, not its words; the two
- * accents a shade darker in the role card and the shared brief alike; labels
- * tied to their selects (for=) or named (aria-label, Greek in hub-i18n.js);
- * a title on the frame; tabindex, role and a name on the scroll boxes.
- *
- * Fails against the unmodified tree: 10 of 10.
+ * Text on the teacher hub's generated rows, the scenario editor, the analytics
+ * badges, the locked achievement and the role card accents must reach the AA
+ * contrast ratio (the hub's --text-muted, #57626E, is 6.22:1 on white). Every
+ * select, scroll box, frame and icon-only button must carry an accessible name
+ * (label for=, aria-label, title) or keyboard focus (tabindex, role).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -46,8 +24,8 @@ const HUB = read('hub.html');
 const ANALYTICS = read('analytics/teacher-dashboard.html');
 const APP_CSS = read('app-styles.css');
 const PROGRESS = read('student-progress.html');
-// The station page of 3 Dec 2026 (js/briefing-v3.js) replaced briefing-v2.js
-// and took the darker role palette for the card and the shared brief alike.
+// The station page (js/briefing-v3.js) takes the darker role palette for the
+// card and the shared brief alike.
 const BRIEFING = read('js/briefing-v3.js');
 const APP = read('app.js');
 const DASH = read('teacher-dashboard/dashboard.js');
@@ -159,8 +137,8 @@ test('the analytics frame in the hub has a title', () => {
 test('the three scroll boxes take keyboard focus and have a name', () => {
     assert.match(ANALYTICS, /<div class="activity-feed" id="activity-feed" tabindex="0" role="region" aria-labelledby="activity-feed-title">/);
     assert.match(ANALYTICS, /id="activity-feed-title">Live Activity</);
-    // Named by its own label since the panel lost its visible title (owner's
-    // test of 7 Dec 2026, second round: the toggle above names it already).
+    // Named by its own label: the panel has no visible title, and the toggle
+    // above names it already.
     assert.match(INDEX, /id="ws-example-text"[^>]*tabindex="0" role="region" aria-label="Worked example" data-i18n-aria-label="writing\.supports\.example"/);
     assert.match(LB, /<div class="lb8-table-wrap" tabindex="0" role="region" aria-label="\$\{this\._t\('leaderboard\.table\.aria', 'Team rankings'\)\}">/);
 });

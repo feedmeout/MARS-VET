@@ -1,11 +1,11 @@
 /**
- * The Recorder's seat (owner's test of 7 Dec 2026, seam RECORDER-SEAT).
+ * The Recorder's seat.
  *
  * Only the Recorder writes the team's report and sends the team's answer at
- * a decision. A team whose Recorder was absent, or whose Recorder's phone
- * died, used to find a link instead ("No Recorder in your team? Submit the
- * answer yourself."), one more line to read and one more choice to make in
- * the middle of the work. The owner's decision: the app sees for itself that
+ * a decision. A team whose Recorder is absent, or whose Recorder's phone
+ * has died, is not shown a link ("No Recorder in your team? Submit the
+ * answer yourself."): that is one more line to read and one more choice to make in
+ * the middle of the work. The app sees for itself that
  * the Recorder is not there and hands the seat on, and nothing on the screen
  * asks the team to do it.
  *

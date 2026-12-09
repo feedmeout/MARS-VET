@@ -1,44 +1,37 @@
 /**
- * The class standings, and what they were made of.
+ * The class standings: one ranking basis, and own progress shown beside it.
  *
- * All three live in ONE merge block on the student side, which is why they are
- * one row.
+ * Three rules live in ONE merge block on the student side, which is why they
+ * share a file.
  *
- * ── Ungraded teams ranked above graded ones ───────────────────────────
+ * ── Ungraded teams rank below graded ones ──────────────────────────────
  *
  * A paper team with no writing grades yet is scored on attendance:
- * `(boxes done / boxes) * 100`. A fully-present ungraded team therefore scores
- * 100 and outranks every graded team in the class.
+ * `(boxes done / boxes) * 100`, so a fully-present ungraded team scores 100 and
+ * would outrank every graded team. publishClassSnapshots sorts provisional
+ * entries last, and the student-side merge uses the same comparator
+ * (compareStandings) instead of re-sorting on compositeScore alone, so the order
+ * a student sees is the order that was published.
  *
- * publishClassSnapshots ALREADY KNEW THE TRAP and sorted provisional entries last.
- * The student-side merge then re-sorted the combined list on compositeScore
- * alone and threw the rule away — so the published doc was ordered correctly
- * and the student saw it reordered wrongly. Fixed on one side, reinstated on
- * the other, by two copies of a sort.
- *
- * ── The other two findings are the two horns of ONE line ──────────────────────
+ * ── One ranking basis, two questions ──────────────────────────────
  *
  *     if (!pub || (lt.sessionCount || 0) >= (pub.sessionCount || 0))
  *         byName.set(lt.teamName, lt);
  *
- *   Local wins      → the student's OWN team is scored from the LOCAL DEVICE's
- *                     localStorage while every neighbour comes from the
- *                     teacher's snapshot. Two evidence bases in one ranked
- *                     list, so the rank means nothing.
- *   Published wins  → the student's own card shows the teacher's last publish,
- *                     which can be a week old. Their own progress is frozen
- *                     while they watch.
+ * Letting local win scores the student's OWN team from the local device's
+ * localStorage while every neighbour comes from the teacher's snapshot: two
+ * evidence bases in one ranked list. Letting published win freezes the student's
+ * own card at the teacher's last publish, which can be a week old. They answer
+ * different questions:
  *
- * Neither is right, because they are answers to different questions:
- *
- *   RANKING       one basis for every team — the published snapshot. That is
- *                 the only way a comparison means anything.
+ *   RANKING       one basis for every team: the published snapshot. That is the
+ *                 only way a comparison means anything.
  *   OWN PROGRESS  the live local evidence, carried ALONGSIDE as liveScore /
- *                 liveSessionCount / localAhead, never substituted into a rank
- *                 it did not earn.
+ *                 liveSessionCount / localAhead, never substituted into a rank it
+ *                 did not earn.
  *
- * BEHAVIOURAL: the real comparator and the real merge are lifted and run, so
- * the assertions are about the order a student actually sees.
+ * BEHAVIOURAL: the real comparator and the real merge are lifted and run, so the
+ * assertions are about the order a student actually sees.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -96,7 +89,7 @@ function comparator() {
 // ---------------------------------------------------------------------------
 
 test('a fully-present UNGRADED team ranks below a graded one', () => {
-    // The finding, at its worst: attendance 100 against a real grade of 42.
+    // The worst case: attendance 100 against a real grade of 42.
     const cmp = comparator();
     const ungraded = { teamName: 'A', compositeScore: 100, provisional: true };
     const graded = { teamName: 'B', compositeScore: 42 };
@@ -132,8 +125,7 @@ test('a missing score is 0, not NaN', () => {
 });
 
 test('BOTH sort sites use the one comparator', () => {
-    // Two copies of the sort is exactly how the rule ended up fixed on the
-    // publish side and reinstated on the read side.
+    // Two copies of the sort would let the publish side and the read side drift apart.
     const c = code(LB);
     const uses = (c.match(/this\.compareStandings\(a, b\)/g) || []).length;
     assert.equal(uses, 2, 'the publish sort and the student-side merge sort');
@@ -152,9 +144,9 @@ test('the student-side sort is no longer score-only', () => {
 // ---------------------------------------------------------------------------
 
 test('every ranked team is scored from the SAME source', () => {
-    // The finding. Our own team used to come from localStorage while the
-    // neighbours came from the teacher's snapshot, so the rank compared two
-    // different measurements.
+    // Our own team must not come from localStorage while the neighbours come
+    // from the teacher's snapshot: the rank would compare two different
+    // measurements.
     const c = code(LB);
     assert.ok(!/if \(!pub \|\| \(lt\.sessionCount \|\| 0\) >= \(pub\.sessionCount \|\| 0\)\)/.test(c),
         'the whichever-side-has-more rule is both findings at once');
@@ -176,9 +168,8 @@ test('local evidence never replaces the ranked score', () => {
 });
 
 test('a team the teacher has never published still appears', () => {
-    // Otherwise a student before the first publish sees no card at all — a
-    // regression that "rank from published only" would cause if taken
-    // literally.
+    // Otherwise a student before the first publish sees no card at all, which
+    // "rank from published only" would cause if taken literally.
     const c = code(LB);
     const at = c.indexOf('localTeams.forEach(lt =>');
     const block = c.slice(at, c.indexOf('const combined =', at));

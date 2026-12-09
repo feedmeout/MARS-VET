@@ -1,17 +1,16 @@
 /**
  * js/option-order.js: a clue's answer options in a fixed, shuffled order.
  *
- * What was wrong (user test of 3 Dec 2026): the scene configs list the right
- * option first, at all 144 cloze steps and at 135 of 144 judgements, and the
- * findings card showed them in that order, so always tapping the first
- * button scored.
+ * The scene configs list the right option first (at all 144 cloze steps and at 135
+ * of 144 judgements), so the findings card must not show them in authored order:
+ * always tapping the first button would score.
  *
- * Now the card shows each clue's options in the order permutation(count, key)
- * gives, key = [scenarioId, locationId, clueId, part].join('|') with part
- * 'cloze' or 'call'; FNV-1a 32-bit over the key's UTF-16 code units seeds
- * mulberry32, which drives a Fisher-Yates shuffle. The answers are still
- * logged by authored index. The golden values below pin the recipe, so any
- * copy (the printed kit) can be checked against it.
+ * The card shows each clue's options in the order permutation(count, key) gives,
+ * key = [scenarioId, locationId, clueId, part].join('|') with part 'cloze' or
+ * 'call'; FNV-1a 32-bit over the key's UTF-16 code units seeds mulberry32, which
+ * drives a Fisher-Yates shuffle. The answers are logged by authored index. The
+ * golden values below pin the recipe, so any copy (the printed kit) can be checked
+ * against it.
  *
  * Run via:  cd tests && node --test unit/option-order.test.mjs
  */
@@ -91,8 +90,7 @@ test('the shipped clues: orders differ across clues, and the right option is no 
     assert.ok(cloze >= 144 && call >= 144, 'every cloze and judgement in the scene configs');
     assert.ok(orders.size >= 4, 'clues get different orders, found ' + orders.size);
     // Authored: right word first at 144 of 144, right call first at 135 of
-    // 144. Shuffled (3 Dec 2026): 50 of 144 and 78 of 144, about the 1 in 3
-    // and 1 in 2 of chance; a new scene moves the counts, not the shares.
+    // 144. Shuffled: about the 1 in 3 and 1 in 2 of chance; a new scene moves the counts, not the shares.
     assert.ok(clozeFirst / cloze > 0.2 && clozeFirst / cloze < 0.5, 'right word first at ' + clozeFirst + ' of ' + cloze);
     assert.ok(callFirst / call > 0.35 && callFirst / call < 0.65, 'right call first at ' + callFirst + ' of ' + call);
 });

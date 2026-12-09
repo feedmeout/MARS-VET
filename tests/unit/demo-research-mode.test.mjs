@@ -1,11 +1,11 @@
 /**
- * Item 2 of the demo fix: the research controls sit behind a research mode.
+ * The research controls sit behind a research mode.
  *
- * The ordinary teacher view no longer shows the research condition, the
- * research ID, condition labels or the research exports; one switch at the
- * bottom of a class's Settings tab (per browser, localStorage
- * 'mvet-research-mode') shows them again. They are only shown or hidden:
- * the markup and logic stay, and a hidden control never supplies a value.
+ * The ordinary teacher view does not show the research condition, the research ID,
+ * condition labels or the research exports; one switch at the bottom of a class's
+ * Settings tab (per browser, localStorage 'mvet-research-mode') shows them. They are
+ * only shown or hidden: the markup and logic stay, and a hidden control never
+ * supplies a value.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -136,7 +136,7 @@ test('the teachers’ evaluation walkthrough opens its hub in research mode', ()
 });
 
 // ---------------------------------------------------------------------------
-// The reviewer's item 2 findings (review point (b)).
+// Findings on the research-mode switch, the print title and the arm label.
 // ---------------------------------------------------------------------------
 
 const DASH = read('ar-app/teacher-dashboard/dashboard.js');
@@ -194,7 +194,7 @@ test('no research wording left where the reviewer found it in the ordinary view'
     assert.match(HUB, /\? hubT\('hub\.mc\.settings\.infoLocked', 'Set by the research condition\.'\)\s*: hubT\('hub\.mc\.settings\.infoLockedPlain', 'Fixed because the class is part of a research study\.'\)/);
     // The print window's title names the paper condition in research mode only.
     assert.match(HUB, /<title>MARS-VET Station Case Mats\$\{\(typeof mcResearchModeOn === 'function' && mcResearchModeOn\(\)\) \? ' \(Paper Conditions\)' : ''\}<\/title>/);
-    // The switch's help reads plainly. Rewritten on purpose for decision 8:
+    // The switch's help reads plainly. Worded on purpose:
     // it now says the mode turns on by itself for a class in a research arm.
     assert.match(HUB_I18N, /Students see no difference\. It is on by itself when one of your classes has a research condition; otherwise the setting is kept in your browser only\./);
 });

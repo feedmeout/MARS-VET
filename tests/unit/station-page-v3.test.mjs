@@ -1,35 +1,21 @@
 /**
- * The station page of 3 Dec 2026 (js/brief-model.js, js/briefing-v3.js),
- * executed against the real scenario catalogue.
+ * The station page (js/brief-model.js, js/briefing-v3.js), executed against the real scenario
+ * catalogue.
  *
- * What it replaced (owner's request of 2 Dec 2026): a role card with two tabs
- * ("Your job" / "Read"), a separate KEY DETAIL box, a "Tone" line and "AR
- * overlay" chips, a Story Timeline of long texts and a grid of eight words
- * with every definition in view. The new page is one card without tabs, the
- * scene doorway, a team block holding the share button and the four pieces,
- * and the words as chips.
+ * The page is one role card without tabs, the scene doorway, a team block holding the share button and the four pieces, and the
+ * words as chips.
  *
  * Pinned here, by running the modules (no DOM beyond small stubs):
- *   - every built-in station, role and language renders a card without an
- *     error, as one role, as a seat of two roles (TeamComposition's seats)
- *     and as a guest, and the shared team brief renders for every station;
- *     the plan's acceptance for the card (WP 2.2);
- *   - the card has no tablist, its headings go h2, h3 (h4 under a merged
- *     seat's role), the clue is a real list, and the share button is not in
- *     it (it is in the team block, after the scene);
- *   - the asymmetric card strips the opening role marker only, the shared
- *     brief every marker (js/role-marker.js);
+ *   - every built-in station, role and language renders a card without an error, as one role, as a seat of two roles
+ *     (TeamComposition's seats) and as a guest, and the shared team brief renders for every station;
+ *   - the card has no tablist, its headings go h2, h3 (h4 under a merged seat's role), the clue is a real list, and the share
+ *     button is not in it (it is in the team block, after the scene);
+ *   - the asymmetric card strips the opening role marker only, the shared brief every marker (js/role-marker.js);
  *   - every authored or teacher-typed text is escaped;
- *   - the team block keeps the button's id and handler, shows role and tick
- *     only in class, and opens a told piece only in the demo;
- *   - the word chips keep .vocab-item, data-vocab-idx and the onclick the
- *     app counts look-ups with;
+ *   - the team block keeps the button's id and handler, shows role and tick only in class, and opens a told piece only in the demo;
+ *   - the word chips keep .vocab-item, data-vocab-idx and the onclick the app counts look-ups with;
  *   - the doorway is one button into openARCameraView with an empty alt;
- *   - the card files cases_exclusive_info_viewed once per held role, and
- *     none on a language repaint.
- *
- * New with the page; it fails against the tree before it (the modules do
- * not exist there): 10 of 10.
+ *   - the card files cases_exclusive_info_viewed once per held role, and none on a language repaint.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -214,8 +200,7 @@ test('the team block: the button keeps its id and handler; role and tick only in
     const demo = V.html.strip({ lang: 'en', tiles: tiles(true), button: null, demo: true });
     assert.match(demo, /<button type="button" class="bv3-tile-btn" aria-expanded="false" aria-controls="bv3-piece-navigator"/);
     assert.match(demo, /<div class="bv3-strip-piece" id="bv3-piece-navigator" hidden>/);
-    // In the demo a told piece opens to one spoken line (owner's decision of
-    // 7 Dec 2026): the piece when it is short, else the role's key detail.
+    // In the demo a told piece opens to one spoken line: the piece when it is short, else the role's key detail.
     const said = V.saidLine(M.forRole(loc, 'navigator', 'en'));
     assert.ok(said && said.split(/\s+/).length <= 40, 'one line: ' + said);
     assert.match(demo, /<p class="bv3-said"[^>]*><span class="bv3-said-who">[^]*?Navigator<\/span><\/span><q class="bv3-said-line">/);

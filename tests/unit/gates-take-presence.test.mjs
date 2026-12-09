@@ -1,70 +1,47 @@
 /**
- * Four gates were still sized by CAPACITY, and three metrics rightly
- * are. The fix finishes the split team-size.js exists to enforce:
+ * Gates are sized by PRESENCE, and three metrics by CAPACITY.
  *
+ * team-size.js enforces the split:
  *     CAPACITY FOR SCORING.  PRESENCE FOR GATING.
- *
- * ── The team it goes wrong for ──────────────────────────────────────────────
- *
- * The bug in team-size.js's header: maxSize 4 with three students. MEASURED
- * against the real module (the suite re-measures it below rather than quoting
- * the number):
- *
+ * Its header's example is maxSize 4 with three students. The suite re-measures it
+ * against the real module:
  *   maxSize 4, three joined                capacity 4   forGating 3
  *   maxSize 4, three joined, roster says 4 capacity 4   forGating 4
  *   maxSize 4, nobody joined yet           capacity 4   forGating 4
  *   maxSize 3 declared                     capacity 3   forGating 3
  *   a dyad                                 capacity 2   forGating 2
- *
- * Row 2 is the one that matters for the objection the old code raised.
- * renderTimelineAssembly's comment defended capacity because "joined-member
- * counts under-read a 4-team whose members are still arriving" — true, and
- * exactly what forGating is built to handle: a teammate the TEACHER has
- * rostered still counts, and only a seat nobody was ever assigned to stops
+ * Row 2 matters for the objection that "joined-member counts under-read a 4-team
+ * whose members are still arriving": forGating handles it. A teammate the TEACHER
+ * has rostered still counts, and only a seat nobody was ever assigned to stops
  * being demanded.
  *
- * ── The four gates ──────────────────────────────────────────────────────────
+ * The four gates:
+ *   - renderTimelineAssembly decides whether the timeline demands a Critic row and
+ *     how many slots the completeness count has; it agrees with _rashomonOptions
+ *     (same page, same completeness number), so RashomonNarrative and the timeline
+ *     do not disagree about a Critic row nobody could fill. Its rows are the
+ *     station's time order from js/brief-model.js (order()), all four roles for
+ *     every station, in timelineOrder where the station gives one; the case pins
+ *     that by running order() over the catalogue and over partial or odd orders
+ *     next to the presence gate.
+ *   - The practice guide's `noCritic` names "a role nobody holds", a presence
+ *     question by its own wording.
+ *   - cases-framework's two `if (_teamSize === 3 && role === 'critic') return;`
+ *     skips stop the report being graded against info nobody was shown. On
+ *     capacity the skip would never fire for a maxSize-4 team of three: the
+ *     25%-weight integration component would cap at 3/4 and the feedback would
+ *     print "Missing Critic's key information — did they share this?" about a
+ *     teammate who does not exist. The test stays `=== 3`, not
+ *     usesStandaloneCritic(): a TWO-person team DOES hold the critic role, through
+ *     the Recorder+Critic pairing, so a dyad must keep being graded on
+ *     critic-exclusive info.
  *
- * renderTimelineAssembly decides whether the timeline demands a Critic row and
- * how many slots the completeness count has. The fix corrected that identical question
- * in _rashomonOptions — same page, same completeness number — and stopped
- * there, so the two disagreed: RashomonNarrative sized itself to 3 while the
- * timeline still rendered a Critic row nobody could fill.
- *
- * The practice guide's `noCritic` names "a role nobody holds", which is a
- * presence question by its own wording.
- *
- * cases-framework's two `if (_teamSize === 3 && role === 'critic') return;`
- * skips stop the report being graded against info nobody was shown. On
- * capacity the skip never fired for a maxSize-4 team of three: the 25%-weight
- * integration component capped at 3/4 and the feedback printed "Missing
- * Critic's key information — did they share this?" about a teammate that does
- * not exist.
- *
- * STILL `=== 3`, not usesStandaloneCritic(): a TWO-person team DOES hold the
- * critic role, through the Recorder+Critic pairing, so a dyad must keep being
- * graded on critic-exclusive info. Only the number was wrong, not the test.
- *
- * ── The three that must NOT move ────────────────────────────────────────────
- *
- * _interdependenceRoleSlots and the turn-balance denominator are SCORING: both
- * say in their own comments that absent teammates have to count against the
- * team ("a 4-person team where two never spoke is not perfectly balanced").
- * The analytics teamSize stamp labels those metrics and must match them.
- * Asserted here so a later change cannot "finish the job" and quietly delete
+ * The three that must NOT move: _interdependenceRoleSlots and the turn-balance
+ * denominator are SCORING, and say in their own comments that absent teammates
+ * count against the team ("a 4-person team where two never spoke is not perfectly
+ * balanced"). The analytics teamSize stamp labels those metrics and must match
+ * them. Asserted here so a later change cannot "finish the job" and quietly delete
  * the teammates the metrics exist to notice.
- *
- * Case "the timeline sizes its role set by presence" rewritten 3 Dec 2026
- * for the v3 station page: the Story Timeline became the team block, and
- * its rows are no longer a local `allRoles` list in renderTimelineAssembly
- * but the station's time order from js/brief-model.js (order()), which is
- * all four roles for every station, in timelineOrder where the station gives
- * one. The case pins that (by running order() over the catalogue and over
- * partial or odd orders) next to the unchanged presence gate.
- *
- * Checked by mutation (3 Dec 2026, scratch copy): order() keeping only the
- * roles a station's timelineOrder names, or dropping the Critic, fails that
- * case.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -121,7 +98,7 @@ function body(src, sig) {
     throw new Error('unbalanced: ' + sig);
 }
 
-// ── the premise, re-measured rather than quoted ─────────────────────────────
+// ── the premise, re-measured instead of quoted ─────────────────────────────
 
 test('capacity and presence really do diverge for the header\'s team', () => {
     const blob = { teamId: 'T1', maxSize: 4, teamMembers: ['a', 'b', 'c'] };
@@ -148,7 +125,7 @@ test('nobody joined yet falls back to capacity, not to zero', () => {
 test('a dyad still reads 2, so the critic-skip cannot fire for it', () => {
     // A two-person team holds the critic role through the Recorder+Critic
     // pairing. `=== 3` is what keeps a dyad graded on critic-exclusive info,
-    // and it is why the change kept the comparison and only fixed the number.
+    // and it is why the comparison stays and only the number is presence.
     const TS = teamSizeFor({ teamId: 'T1', maxSize: 2, teamMembers: ['a', 'b'] });
     assert.equal(TS.forGating(null, 'T1'), 2);
     assert.notEqual(TS.forGating(null, 'T1'), 3);
@@ -260,7 +237,7 @@ test('and say WHY, so nobody finishes the job by mistake', () => {
 test('no gate was left behind in app.js', () => {
     // Every remaining bare _getTeamSize() in app.js should be a definition,
     // a fallback, or scoring — never a lone gate. Counted so a new one shows
-    // up here rather than in a classroom.
+    // up here instead of in a classroom.
     const bare = (code(APP).match(/this\._getTeamSize\(\)/g) || []).length;
     assert.ok(bare <= 6, bare + ' bare capacity reads in app.js — re-check them');
 });

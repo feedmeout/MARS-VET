@@ -1,36 +1,24 @@
 /**
- * The dashboard's Start could still hang silently, upstream of the
- * fix that routed the publish through _sessionWrite.
+ * The dashboard's Start does not hang silently on the prior-session sweep.
  *
- * The fix routed the session publish through _sessionWrite (WRITE_TIMEOUT_MS),
- * so an offline Start says "NOT started" instead of nothing. But the
- * prior-session sweep that runs BEFORE it was ported from hub.html without
- * the hub's timeout: `await Promise.all(...ref.update({ state: 'ended',
- * endedReason: 'superseded' }))`, awaited bare. The dashboard enables
- * persistence and listens to its own classSessions doc, so offline the
- * teacherId get() resolves from cache while the update() never settles —
- * and startNewSession stopped there: no session, no feed item, no warning,
- * a dead Start button. The realistic trigger is an earlier fix's own recovery story:
- * a timed-out Start leaves its set() queued as a pending mutation the
- * cache query returns as ACTIVE, so the "press Start again" the teacher is
- * told to do parks on the sweep forever.
+ * The session publish goes through _sessionWrite (WRITE_TIMEOUT_MS), so an offline
+ * Start says "NOT started" instead of nothing. The prior-session sweep that runs
+ * BEFORE it is bounded as well, with the hub's timeout:
  *
- * Observed in node:vm with a prior ACTIVE doc for the same teacher and
- * class whose ref.update() never settles: startNewSession() had not
- * settled after 400 ms, classSession null, activityLog empty, no warn.
+ *     await Promise.all(...ref.update({ state: 'ended', endedReason: 'superseded' }))
  *
- * Fixed by wrapping the Promise.all in the file's own _withTimeout with
- * WRITE_TIMEOUT_MS — the hub's shape. On timeout the existing catch logs
- * "Could not end prior active sessions" and the flow carries on to the
- * guarded publish, which reports honestly.
+ * awaited bare would never settle offline: the dashboard enables persistence and
+ * listens to its own classSessions doc, so the teacherId get() resolves from cache
+ * while the update() never does, and startNewSession would stop there with no
+ * session, no feed item, no warning and a dead Start button. The realistic trigger
+ * is the recovery story itself: a timed-out Start leaves its set() queued as a
+ * pending mutation that the cache query returns as ACTIVE, so the "press Start
+ * again" the teacher is told to do would park on the sweep forever.
  *
- * Deliberately NOT changed: a resolving sweep still ends the prior doc; a
- * timed-out sweep does not block a publish that lands (the pending update
- * stays queued in the SDK, as in the hub).
- *
- * Fails against the unmodified tree: 3 of 4.
- * (Case 3 pins the sweep the fix had to keep and passes either way — a
- *  resolving update() never reaches the deadline.)
+ * The Promise.all is wrapped in the file's own _withTimeout with WRITE_TIMEOUT_MS
+ * (the hub's shape). On timeout the existing catch logs "Could not end prior active
+ * sessions" and the flow carries on. Checked in node:vm with a prior ACTIVE doc for
+ * the same teacher and class whose ref.update() never settles.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -130,7 +118,6 @@ const settlesWithin = (p, ms) => Promise.race([
 // ---------------------------------------------------------------------------
 
 test('case 1: a prior doc whose update never settles no longer parks Start — it says NOT started', async () => {
-    // The finding.
     const { D, warns } = start({ update: 'hang', publish: 'hang' });
     assert.ok(await settlesWithin(D.startNewSession(), 400),
         'Start must settle within the budget (WRITE_TIMEOUT_MS for the sweep, the same again for the publish)');

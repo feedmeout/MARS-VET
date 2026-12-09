@@ -1,10 +1,8 @@
 /**
  * The teacher side in Greek has no English left on it.
  *
- * The owner decided on 2 Dec 2026 that the teacher hub is in Greek too. Before
- * that the hub was pinned to English, because a half-translated hub had shown
- * a blend of the two languages. This spec is what keeps the blend from coming
- * back: it opens the open demo as a teacher with a Greek browser (a first
+ * The teacher hub is in Greek too. A half-translated hub would show
+ * a blend of the two languages, and this spec is what keeps the blend out: it opens the open demo as a teacher with a Greek browser (a first
  * visit follows the browser's language), walks the hub's main tabs, each
  * class's tabs, the Content Library's sections, the live dashboard and the
  * analytics dashboard, and fails on any visible English: text, options,

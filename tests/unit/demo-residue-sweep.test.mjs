@@ -1,27 +1,24 @@
 /**
- * MARSVET_clearDemoResidue wiped a hardcoded nine-key list, and demo
- * play writes far more than nine keys.
+ * MARSVET_clearDemoResidue sweeps the demo's keyspace, not a fixed key list.
  *
- *     ['__fakefs', 'marsvet-demo-touched', 'marsvet_teams', 'marsvet-team',
- *      'marsvet-team-name', 'marsvet-condition', 'marsvet-condition-assignments',
- *      'marsvet-active-scenario', 'la_demo_session_ids']
+ * Demo play writes far more than the nine keys a hardcoded list names
+ * (['__fakefs', 'marsvet-demo-touched', 'marsvet_teams', 'marsvet-team',
+ * 'marsvet-team-name', 'marsvet-condition', 'marsvet-condition-assignments',
+ * 'marsvet-active-scenario', 'la_demo_session_ids']): also marsvet-student-id,
+ * marsvet-participant-id, marsvet-completed-scenarios, marsvet-responses,
+ * marsvet-current-week, marsvet-session-timer, marsvet-live-cache,
+ * marsvet_research_consent, marsvet_guest_mode, the mvet:tapped:* observation marks,
+ * the marsvet:findings:* report drafts and marsvet-scaffold-override-*.
  *
- * It missed marsvet-student-id, marsvet-participant-id,
- * marsvet-completed-scenarios, marsvet-responses, marsvet-current-week,
- * marsvet-session-timer, marsvet-live-cache, marsvet_research_consent,
- * marsvet_guest_mode, the mvet:tapped:* observation marks, the
- * marsvet:findings:* report drafts and marsvet-scaffold-override-*.
- *
- * So a real student on the same browser inherited the demo as their own:
+ * A real student on the same browser would otherwise inherit the demo as their own:
  * events logged under the DEMO's pseudonym (identity collision in the research
- * data), demo-completed weeks shown as done, demo drafts pre-filled — and via
- * marsvet_research_consent / marsvet_guest_mode the demo's consent decision
- * applied, so the student was silently auto-consented, or stuck in guest mode
- * with analytics off and no consent screen left to fix it.
+ * data), demo-completed weeks shown as done, demo drafts pre-filled, and via
+ * marsvet_research_consent / marsvet_guest_mode the demo's consent decision applied,
+ * so the student would be silently auto-consented, or stuck in guest mode with
+ * analytics off and no consent screen left to fix it.
  *
- * The same file's MARSVET_clearStudentState already did the keyspace sweep
- * correctly, with a PRESERVE set that has been reasoned about. A fixed list
- * was the wrong shape from the start.
+ * MARSVET_clearStudentState does the keyspace sweep with a PRESERVE set that has
+ * been reasoned about; a fixed list was the wrong shape.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -80,7 +77,7 @@ const DEMO_RESIDUE = {
     'marsvet-condition-assignments': '{}',
     'marsvet-active-scenario': 'hvac-refrigeration-01',
     'la_demo_session_ids': '["demo_1"]',
-    // The twelve the fixed list missed.
+    // Twelve keys a fixed list would miss.
     'marsvet-student-id': 'demo-student',
     'marsvet-participant-id': 'S042',
     'marsvet-completed-scenarios': '["hvac-refrigeration-01"]',
@@ -105,7 +102,7 @@ const MISSED_BY_THE_OLD_LIST = [
 ];
 
 test('every key the demo wrote is now cleared', () => {
-    // The finding, in one assertion.
+    // In one assertion.
     const { ctx, store } = realm({ ...DEMO_RESIDUE });
     ctx.window.MARSVET_clearDemoResidue();
     for (const key of Object.keys(DEMO_RESIDUE)) {
@@ -180,8 +177,8 @@ test('the TEACHER\'s hub state on this shared origin survives', () => {
 
 test('un-flushed queues survive — they have no server copy', () => {
     // marsvet-erasure-queue holds PENDING GDPR requests; marsvet-offline-queue
-    // is the legacy key an earlier OfflineManager wrote (removed under an earlier fix —
-    // the live analytics queue is marsvet-fb-offline-queue), preserved so an
+    // is a legacy key an earlier OfflineManager wrote (the live analytics queue is
+    // marsvet-fb-offline-queue), preserved so an
     // older build's leftover is never swept.
     const { ctx, store } = realm({
         'marsvet-demo-touched': '1',
@@ -211,7 +208,7 @@ test('the demo sweep drops the owner MARKER, not the classes', () => {
     // show. Wiping that key would be the wrong cleanup: a real teacher's
     // classes can be in the same array on a shared browser, and the sweep's
     // PRESERVE set exists precisely to stop that. Dropping the stale demo
-    // CLAIM is what is needed; an earlier fix's per-class ownerUid filter removes the
+    // CLAIM is what is needed; the per-class ownerUid filter removes the
     // demo's entry and keeps the teacher's, in one pass.
     const { ctx, store } = realm({
         'marsvet-demo-touched': '1',
@@ -272,7 +269,7 @@ test('a clean sweep DOES clear the marker', () => {
 
 test('it defers to the one sweep instead of listing keys again', () => {
     // The structural point: a key added by a future module is swept by
-    // default now, rather than missed until someone notices.
+    // default now, instead of missed until someone notices.
     const body = CONFIG.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
     const at = body.indexOf('window.MARSVET_clearDemoResidue = function () {');
     assert.notEqual(at, -1);

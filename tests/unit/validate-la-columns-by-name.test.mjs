@@ -1,30 +1,18 @@
 /**
- * validateExportData's paper-row check looked at the wrong columns.
+ * validateExportData's paper-row check looks at the columns by name.
  *
- * Check 1 of the batch export's self-validation asserts that the AR-only
- * learning-analytics metrics are empty on every PAPER station row. It did so
- * with a hard-coded index list, `[15..20] // word_count through hints_used`,
- * against a header in which word_count is column 14 and — since the fix inserted
- * consensus_source between consensus_reached and hints_used — column 19 is
- * consensus_source, whose value on a paper row is the string 'none'.
- *
- * So the check was wrong in both directions. Observed in node:vm with one
- * PAPER_SYMMETRIC station built by the real buildStationRecord:
+ * Check 1 of the batch export's self-validation asserts that the AR-only learning-analytics metrics are empty on every PAPER station row. The column
+ * indices are looked up from the header row by column name and not hard-coded (`[15..20]`), because consensus_source sits between consensus_reached and
+ * hints_used and its value on a paper row is the string 'none': it is a label, not a metric, and is not among the metric columns. Observed in node:vm with
+ * one PAPER_SYMMETRIC station built by the real buildStationRecord:
  *
  *     cols[14..20] = ['', '', '', '', '', 'none', '']
- *     validateExportData → failed: ['LA metrics should be empty for Paper conditions']
  *
- * while a paper row carrying a populated word_count (column 14, never
- * inspected) would have passed. The indices are now looked up from the header
- * row by column name, and consensus_source — a label, not a metric — is not
- * among them.
+ * A fixed index list would fail that healthy row ('LA metrics should be empty for Paper conditions') while passing a paper row carrying a populated
+ * word_count.
  *
- * NOT changed: the line splitter is still a plain `split(',')`. Every column
- * the checks read sits BEFORE written_output_text, the only quoted field, so
- * a comma inside it cannot shift them; the parser was left alone.
- *
- * Fails against the unmodified tree: 3 of 4
- * (the premise pin on the header order holds either way).
+ * Unchanged: the line splitter is a plain `split(',')`. Every column the checks read sits BEFORE written_output_text, the only quoted field, so a comma
+ * inside it cannot shift them. The premise pin on the header order is case 1.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,39 +1,35 @@
 /**
- * Item 5 of the demo fix: the open demo's student view.
+ * The open demo's student view.
  *
- *   - In the OPEN demo only, on a device with no real research arm, the
- *     class's Information setting answers ConditionSystem.isAsymmetric() /
- *     isSymmetric(), so a role-divided demo class gives the full jigsaw (own
- *     card, Read tab, key detail, share button, Story Timeline) and a shared
- *     one the shared brief. Decided per call; a real arm always wins;
- *     getCondition() is untouched.
- *   - Week 0 follows that setting in the demo (app.js _visibilityCondition
- *     and scene-viewer.html), behind a flag only demo-mode.js sets. Real
- *     classes keep the rule that the training scenario is shared in every arm.
- *   - The visitor's three teammates share their pieces, through the same
- *     teamShares record a teammate's device writes.
- *   - The demo's pinned week (6) no longer loops the scenario list.
+ *   - In the OPEN demo only, on a device with no real research arm, the class's
+ *     Information setting answers ConditionSystem.isAsymmetric() / isSymmetric(), so
+ *     a role-divided demo class gives the full jigsaw (own card, key detail, share
+ *     button, team block) and a shared one the shared brief. Decided per call; a real
+ *     arm always wins; getCondition() is untouched.
+ *   - Week 0 follows that setting in the demo (app.js _visibilityCondition and
+ *     scene-viewer.html), behind a flag only demo-mode.js sets. Real classes keep
+ *     the rule that the training scenario is shared in every arm.
+ *   - The visitor's three teammates share their pieces, through the same teamShares
+ *     record a teammate's device writes.
+ *   - The demo's pinned week (6) does not loop the scenario list.
  *
- * Three cases rewritten 3 Dec 2026 for the v3 station page (js/briefing-v3.js),
- * each keeping the property it guarded:
- *   - "a role chosen earlier leaves nothing behind" (case 6): the share
- *     button and the team's pieces now live in one host outside the four
- *     role blocks (#rashomon-timeline-panel), so a block left from an
- *     earlier role cannot hold a second share-info-btn-N; the blocks are
- *     still emptied, and the pieces (run here) mark the role held now.
- *   - "the shared brief is headed Team brief" (case 11): the brief draws its
- *     own h2, "Team brief", and marks the student's role "Your role"; no
- *     heading on it names a role as if the brief were that role's.
- *   - "the vocabulary folds" (case 13): nothing folds any more, in the demo
- *     or in class. The words are chips whose meaning opens on a tap, and the
- *     look-up is counted when a meaning opens and never when it closes (no
- *     content-interaction toggle).
- * The rest of the file is unchanged.
+ * On the station page (js/briefing-v3.js):
+ *   - "a role chosen earlier leaves nothing behind" (case 6): the share button and
+ *     the team's pieces live in one host outside the four role blocks
+ *     (#rashomon-timeline-panel), so a block left from an earlier role cannot hold a
+ *     second share-info-btn-N; the blocks are still emptied, and the pieces (run
+ *     here) mark the role held now.
+ *   - "the shared brief is headed Team brief" (case 11): the brief draws its own h2,
+ *     "Team brief", and marks the student's role "Your role"; no heading on it names a
+ *     role as if the brief were that role's.
+ *   - "the vocabulary folds" (case 13): the words are chips whose meaning opens on a
+ *     tap, and the look-up is counted when a meaning opens and never when it closes
+ *     (no content-interaction toggle).
  *
- * Checked by mutation (3 Dec 2026, scratch copy): the team block drawn into
- * the role's block again fails case 6; the pieces marking currentRole only,
- * on a seat of two, fails case 6; the brief headed by the role name fails
- * case 11; a closing tap counted as a look-up fails case 13.
+ * Mutations that must fail: the team block drawn into the role's block fails case 6;
+ * the pieces marking currentRole only, on a seat of two, fails case 6; the brief
+ * headed by the role name fails case 11; a closing tap counted as a look-up fails
+ * case 13.
  *
  * Run via:  cd tests && npm run test:unit
  */

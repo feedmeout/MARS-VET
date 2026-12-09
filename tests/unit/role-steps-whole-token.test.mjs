@@ -1,42 +1,30 @@
 /**
  * A number that merely ENDS a sentence is prose, not numbered steps.
  *
- * formatRoleInstructions renders "1. … 2. … 3. …" briefs as 01/02/03 step
- * rows. It detected the markers with /\d+[.)]\s/ and split the text with a
- * bare lookahead, (?=\d+[.)]\s) — which matches at EVERY digit position of a
- * number that happens to sit before ". " or ") ". OBSERVED on the canonical
- * hvac-refrigeration-04, location 2, narrator brief (EN):
+ * formatRoleInstructions renders "1. ... 2. ... 3. ..." briefs as 01/02/03 step rows. A step marker is a WHOLE
+ * 1-2 digit token: at the text start or after whitespace. A marker detected with /\d+[.)]\s/ and split with a bare
+ * lookahead, (?=\d+[.)]\s), would match at EVERY digit position of a number that happens to sit before ". " or ")
+ * ". For the narrator brief of hvac-refrigeration-04, location 2 (EN):
  *
- *   "…the temporary fix for 105 and the missing fittings for 207. Help team
- *    understand the current state."
+ *   "...the temporary fix for 105 and the missing fittings for 207. Help team understand the current state."
  *
- * rendered as four blocks — "…fittings for", "2", "0", and a step numbered
- * "07 Help team understand the current state." The room number the team must
- * report on was destroyed exactly where the brief names it. Both study arms
- * hit the bug: briefing-v2.js delegates the asymmetric card's task list to
- * app.formatRoleInstructions, and renderSymmetricConditionContent calls it
- * directly. Any teacher-authored brief ending a sentence with a time, a
- * temperature or a room number was garbled the same way.
+ * that would render four blocks ("...fittings for", "2", "0", and a step numbered "07 Help team understand the
+ * current state."), destroying the room number the team must report on exactly where the brief names it. Both study
+ * arms are exposed: briefing-v2.js delegates the asymmetric card's task list to app.formatRoleInstructions, and
+ * renderSymmetricConditionContent calls it directly. Any teacher-authored brief ending a sentence with a time, a
+ * temperature or a room number would be garbled the same way.
  *
- * The fix anchors a step marker to a WHOLE 1-2 digit token: at the text start
- * or after whitespace. No lookbehind (the file's deliberate iOS Safari < 16.4
- * compatibility), so the split consumes the whitespace before the marker —
- * harmless, the per-step trim() already discarded it.
+ * There is no lookbehind (the file's deliberate iOS Safari < 16.4 compatibility), so the split consumes the
+ * whitespace before the marker, which is harmless since the per-step trim() discards it.
  *
- * What was deliberately NOT done: anchoring markers to a LINE start, as first
- * proposed. hvac-refrigeration-01, location 2, navigator brief is an INLINE
- * list — "…condenser inspection: 1) Visual inspection of coils, 2) Check for
- * obstructions, …" — and a line anchor would collapse it back into one
- * unnumbered paragraph. Cases 2 and 3 below hold the inline and the
- * newline-separated forms to their existing output (case 3 also carries a
- * synthetic "unit 207." sentence, which the old splitter tore as well).
+ * Markers are not anchored to a LINE start: hvac-refrigeration-01, location 2, navigator brief is an INLINE list
+ * ("...condenser inspection: 1) Visual inspection of coils, 2) Check for obstructions, ...") and a line anchor
+ * would collapse it into one unnumbered paragraph. Cases 2 and 3 hold the inline and the newline-separated forms to
+ * their output (case 3 also carries a synthetic "unit 207." sentence).
  *
- * Fails against the unmodified tree: cases 1, 3 and 4 (3 of 4).
- *
- * The three briefs are quoted as they stood before the station texts were
- * cut to the owner's limits (9 Dec 2026, seam PRESCENE-TEXT-V2): since then
- * a built-in job is one short sentence, but a teacher's own brief may still
- * be a list or end a sentence with a number, so the cases keep them.
+ * The three briefs are quoted in their earlier, longer form: a built-in job is now one short sentence (the station
+ * texts keep the limits of seam PRESCENE-TEXT-V2), but a teacher's own brief may still be a list or end a sentence
+ * with a number, so the cases keep them.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -85,7 +73,7 @@ const self = {
 };
 const render = (text) => format.call(self, text);
 
-/** The briefs as they stood before the cut of 9 Dec 2026 (English). */
+/** The briefs in their longer form (English). */
 const BRIEFS = {
     // hvac-refrigeration-04, location 2, narrator
     'hvac-04 #2 narrator': 'Explain the room-by-room status to the team. Share details about the temporary fix for 105 '
@@ -125,10 +113,8 @@ test('case 2: an INLINE list ("…inspection: 1) …, 2) …") still renders 01-
 test('case 3: a newline-separated list still renders one row per step', () => {
     const text = BRIEFS['week0 #1 navigator'];
     assert.match(text, /^1\. [^\n]+\n2\. /, 'premise: the brief is "1. …\\n2. …"');
-    // One row per line, the count read from the brief: it had a third
-    // step, "Talk your role's info through with the team", until it went as a
-    // repeat of the card's "Tell your team" (8 Dec 2026). A three-step list
-    // keeps the case's original shape.
+    // One row per line, the count read from the brief; a three-step list keeps
+    // the case's shape.
     const lines = text.split('\n').length;
     assert.deepEqual(stepNumbers(render(text)), Array.from({ length: lines }, (_, i) => '0' + (i + 1)));
     assert.deepEqual(stepNumbers(render('1. One\n2. Two\n3. Three')), ['01', '02', '03']);

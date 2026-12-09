@@ -1,63 +1,35 @@
 /**
  * The student report form and its results, in every class.
  *
- * What was wrong. In the user test of 2 Dec 2026 six testers played the demo
- * on the live build (marsvet-usertest/FINDINGS.md A4, A5, B12): p3 (a student,
- * 16, phone, English), p4 (a student, 15, phone, Greek), p1 (a partner on a
- * laptop) and p6 (a UX expert, laptop and phone). On the report form:
+ * The form changes nothing the study records and no information an arm gives (the demo review,
+ * decision 6):
  *
- *   - The form sat in a ~430 px scroll box of its own (max-height 400px,
- *     overflow auto), below the word bank, sentence starters, worked example
- *     and hints, 2,000 px down a phone; four of ten blanks showed with Submit
- *     right under them, so the form looked complete. Blanks were 25 px tall
- *     in a monospace font, checkboxes 13 px.
- *   - Empty blanks went out without a word; the review before sending was
- *     titled "Recorder · review before sending" for a Navigator, said "Used 0
- *     vocabulary words" after the scene's words were used ("perished",
- *     "signatures") and asked for 80 words on a ten-blank slip.
- *   - Two clocks: the lesson's 44:56 in the header and "Time remaining: 4:57"
- *     on the page, neither saying what it counted.
- *   - The result was headed "More Collaboration Needed" over a count of
- *     matching answers, in red, with no word on which answers.
- *   - A Greek student met an all-English form with nothing saying the report
- *     is written in English.
- *   - Scenario Complete said "Great work, {team}!" after 21 % and 36 %, and
- *     "8 vocabulary words" beside "Used 0" (the scenario's word lists); its
- *     route drew three stops for two stations.
- *   - A phase notice ("About 25 seconds left in Individual Discovery…") came
- *     after the station's report was sent.
+ *   - the form flows in the page, first (not in a ~430 px scroll box of its own below the word bank,
+ *     sentence starters, worked example and hints), each blank 44 px with a row of its own on a phone,
+ *     each checkbox line one tap target, and the serialized report is the same text character for
+ *     character;
+ *   - a Submit bar at the end of the form, with "4 of 10 blanks filled" (no report clock: the report is
+ *     not timed, a deadline a tab parked before is dropped as the writing screen opens, and the lesson
+ *     clock, which sends a report in progress when the lesson ends, is the only one); in the page, not
+ *     fixed over it, so nothing is lifted over it and no room is kept for it;
+ *   - the help material in one "Help me write" section after it (open on arrival in a class with a
+ *     research arm, so the week's supports show; folded in a class without one and in the demo);
+ *   - "6 blanks are still empty. Send anyway?" for empty blanks;
+ *   - a role-free review (not "Recorder · review before sending" for a Navigator), a vocabulary count
+ *     by word family that knows the scene's words, and a blank count instead of a word target on a
+ *     slip;
+ *   - the lesson clock labelled "Lesson" and quiet on the writing page;
+ *   - "Report check: 3 of 5 checked answers match" in a neutral colour, with each checked blank listed
+ *     as matching, not matching or left empty (never the expected answer);
+ *   - «Γράψε στα αγγλικά» over an English form in the Greek app;
+ *   - a closing line with the stations' report scores ("Great work!" only when every report scored 80 %
+ *     or more), and a route with a stop per station;
+ *   - no phase notice once the station's report is sent, from this device or a teammate's.
  *
- * The fix, in every class, changing nothing the study records and no
- * information an arm gives (the demo review, decision 6): the form flows in
- * the page, first, each blank 44 px with a row of its own on a phone, each
- * checkbox line one tap target, and the serialized report is the same text
- * character for character; a fixed Submit bar with "Report time 4:58" and
- * "4 of 10 blanks filled"; the help material in one "Help me write" section
- * after it (open on arrival in a class with a research arm, so the week's
- * supports show as before; folded in a class without one and in the demo);
- * "6 blanks are still empty. Send anyway?"; a role-free review, a vocabulary
- * count by word family that knows the scene's words, a blank count instead of
- * a word target on a slip; the lesson clock labelled "Lesson" and quiet on
- * the writing page; "Report check: 3 of 5 checked answers match" in a
- * neutral colour, with each checked blank listed as matching, not matching or
- * left empty (never the expected answer); «Γράψε στα αγγλικά» over an English
- * form in the Greek app; a closing line with the stations' report scores
- * ("Great work!" only when every report scored 80 % or more); a route with a
- * stop per station; no phase notice once the station's report is sent, from
- * this device or a teammate's.
- *
- * Since the owner's test of 7 Dec 2026 (second round: "let them take as much
- * time as they want") the report has no clock at all: the bar holds the count
- * and Submit, and the lesson clock, which sends a report in progress when the
- * lesson ends, is the only one.
- *
- * Executed for real where it can be: the renderer, the counts, the closing
- * line, the notices and the review's vocabulary count run in node:vm with
- * small stubs; the renderer over every authored template, against the port
- * of the serializer the hub's answer key relies on; the blank list against
- * the CASES grader itself.
- *
- * Fails against the unmodified tree: 19 of 19.
+ * Executed for real where it can be: the renderer, the counts, the closing line, the notices and the
+ * review's vocabulary count run in node:vm with small stubs; the renderer over every authored template,
+ * against the port of the serializer the hub's answer key relies on; the blank list against the CASES
+ * grader itself.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -257,10 +229,9 @@ test('the stylesheet: 44 px blanks, a row each on a phone, 44 px checkbox lines,
     // Greek on a phone "Στείλε την αναφορά" ran over it).
     assert.match(block('#writing-screen .writing-actions'), /flex-wrap: wrap;/);
     assert.match(block('.writing-status'), /flex: 999 1 0px;/);
-    // In the page at the end of the form since the owner's phone test of
-    // 8 Dec 2026 (one layer at a time): it stood fixed at the foot of the
-    // screen with the form scrolling under it. Nothing is lifted over it any
-    // more, and no room is kept for it.
+    // In the page at the end of the form, not fixed at the foot of the screen
+    // with the form scrolling under it. Nothing is lifted over it, and no room
+    // is kept for it.
     assert.doesNotMatch(block('#writing-screen .writing-actions'), /position: (fixed|sticky|absolute)|z-index|bottom:/);
     assert.match(block('#writing-screen .writing-actions'), /margin: 16px 0 0;\s*padding: 10px 0;/);
     assert.doesNotMatch(CSS, /mv-writing-up|--mv-writing-bar/);
@@ -279,8 +250,7 @@ test('the page: the form first, then the Submit bar with its count, then "Help m
         assert.ok(at('id="' + id + '"') > at('<details id="scaffolding-section"'), id + ' is in "Help me write"');
     }
     assert.match(scr, /<summary class="writing-help-summary">[^\n]*data-i18n="writing\.help\.title">Help me write<\/span>/);
-    // The bar holds the count and Submit, and no report clock: nothing
-    // starts one (owner's test of 7 Dec 2026, second round).
+    // The bar holds the count and Submit, and no report clock: nothing starts one.
     assert.doesNotMatch(APP, /WritingTaskTimer\.start\(/);
 });
 
@@ -413,8 +383,7 @@ test('one clock: the lesson\'s, labelled and quiet on the writing page; the repo
     assert.match(read('ar-app/js/session-timer.js'), /<span class="session-timer-label" data-i18n="sessionTimer\.label">\$\{label\}<\/span>/);
     const quiet = CSS.slice(CSS.indexOf('#writing-screen .session-timer-slot .session-timer-container {'));
     assert.match(quiet, /^#writing-screen \.session-timer-slot \.session-timer-container \{\s*padding: 2px 8px;\s*font-size: 0\.8rem;/);
-    // No "Report time" since the owner's test of 7 Dec 2026 (second round):
-    // the report is not timed, and a deadline a tab parked before is dropped
+    // No "Report time": the report is not timed, and a deadline a tab parked before is dropped
     // as the writing screen opens. The lesson clock still sends a report in
     // progress when the lesson ends.
     const show = methodSource(APP, 'showWritingTask');

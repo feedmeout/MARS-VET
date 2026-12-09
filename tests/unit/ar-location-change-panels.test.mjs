@@ -1,32 +1,24 @@
 /**
- * Navigating to the next location left the open panel showing the old
- * one's content.
+ * Navigating to the next location closes the open panels, so they never show
+ * the old location's content.
  *
- * loadLocation() rebuilds hotspots, the header, the overlay and Findings, but
- * never touched the panels. The "Next" button sat in the top observation
- * strip, above the panels' top edge, so it was never covered — a student with
- * Info or Vocab open could tap it and be left reading location 1's content
- * over location 2's scene, with nothing marking it stale. (The strip and its
- * Next went on 7 Dec 2026; the station change in place stays guarded.)
+ * loadLocation() rebuilds hotspots, the header, the overlay and Findings but
+ * does not touch the panels, so a student with Info or Characters open who
+ * changes station would otherwise read location 1's content over location 2's
+ * scene, with nothing marking it stale.
  *
- * WHERE THE FIX DIVERGES FROM THE AUDIT: its first suggestion was
- * "call closeAllPanels() at the top of loadLocation()". That would have
- * regressed the repaint-in-place fix, which landed hours earlier. loadLocation is ALSO how the
- * language toggle redraws the scene — toggleLanguage calls
- * loadLocation(currentLocation) on the SAME location — so closing there would
- * shut the panel on every EN/EL tap and undo the repaint-in-place that fix
- * exists to provide.
+ * Where the close lives: not at the top of loadLocation(). loadLocation is ALSO
+ * how the language toggle redraws the scene (toggleLanguage calls
+ * loadLocation(currentLocation) on the SAME location), so closing there would
+ * shut the panel on every EN/EL tap and undo the repaint-in-place. The seam is
+ * goToLocation: every real navigation goes through it, and the language toggle
+ * and the boot path call loadLocation directly. A change-check inside
+ * loadLocation would not work either: goToLocation assigns currentLocation
+ * before calling loadLocation, so by then "previous" and "new" are the same
+ * value.
  *
- * The audit offered "(or in goToLocation)" as an alternative and that is the
- * correct seam: every real navigation goes through it, and the language
- * toggle and the boot path call loadLocation directly, so they are untouched.
- *
- * A change-check inside loadLocation would NOT have worked either:
- * goToLocation assigns currentLocation before calling loadLocation, so by the
- * time loadLocation runs, "previous" and "new" are already the same value.
- *
- * Structural, for the same reason as its siblings: the fix lives in
- * scene-viewer.html's inline script, too large to instantiate.
+ * Structural: the code lives in scene-viewer.html's inline script, too large to
+ * instantiate.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -70,7 +62,7 @@ function body(anchor) {
 }
 
 // ---------------------------------------------------------------------------
-// The fix.
+// The behaviour under test.
 // ---------------------------------------------------------------------------
 
 test('changing location closes the open panels', () => {
@@ -94,7 +86,7 @@ test('only on an ACTUAL change of location', () => {
     // The guard grew a body: the station change now also advances the
     // Rashomon story layer and re-keys the teamShares listener, which are
     // per-station for the same reason the panels are. Pinned on the guard and
-    // on closeAllPanels being INSIDE it, not on the one-liner it used to be.
+    // on closeAllPanels being INSIDE it, not on a bare one-liner.
     const guard = g.indexOf('if (currentLocation !== from)');
     assert.ok(guard !== -1, 'the change guard is still there');
     const guardBody = g.slice(guard, g.indexOf('loadLocation(currentLocation)', guard));
@@ -108,8 +100,8 @@ test('only on an ACTUAL change of location', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The regression the fix could have caused — the reason it is not in
-// loadLocation, where the defect first showed.
+// The guard that keeps the close out of loadLocation, which the language
+// toggle also calls.
 // ---------------------------------------------------------------------------
 
 test('loadLocation itself does NOT close panels', () => {
@@ -122,8 +114,8 @@ test('loadLocation itself does NOT close panels', () => {
 });
 
 test('the language toggle still repaints instead of closing', () => {
-    // An earlier fix's guarantee, restated as a regression guard: the two fixes touch
-    // the same redraw path and must not cancel each other.
+    // The repaint-in-place guarantee: the close and the language repaint share
+    // a redraw path and must not cancel each other.
     const t = code(body('window.toggleLanguage = function()'));
     assert.match(t, /refreshOpenPanels\(\)/);
     assert.ok(!/closeAllPanels/.test(t));
@@ -142,7 +134,7 @@ test('the toggle reaches loadLocation without passing through goToLocation', () 
 // ---------------------------------------------------------------------------
 
 test('every navigation path goes through goToLocation', () => {
-    // The fix only covers what routes through it. Since 7 Dec 2026 the AR
+    // The close only covers what routes through goToLocation. The AR
     // view has no Next or Previous of its own (they are on the station
     // page); window.nextLocation is the page's one station change in place.
     const nav = code(body('window.nextLocation = function()'));
@@ -154,7 +146,7 @@ test('every navigation path goes through goToLocation', () => {
 });
 
 test('nextLocation still does not wrap past the last location', () => {
-    // Established by an earlier row; the fix must not disturb it.
+    // The clamp on the next index stays as it is.
     const nav = code(body('window.nextLocation = function()'));
     assert.match(nav, /goToLocation\(Math\.min\(currentLocation \+ 1, locations\.length - 1\)\)/);
 });
@@ -167,7 +159,7 @@ test('the decision system still learns the new index', () => {
 });
 
 test('the clamp survives', () => {
-    // A ?location=-1 deep link used to crash here.
+    // A ?location=-1 deep link is clamped, not a crash.
     const g = code(body('function goToLocation(index)'));
     assert.match(g, /Math\.max\(0, Math\.min\(locations\.length - 1, index\)\)/);
 });

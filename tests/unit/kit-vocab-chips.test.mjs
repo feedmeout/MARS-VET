@@ -1,35 +1,26 @@
 /**
- * The printed case-mat kit dropped target vocabulary that the
- * AR arm showed.
+ * The printed case-mat kit shows the target vocabulary the AR arm shows.
  *
- * `chipFor` in hub.html's generateCaseMats resolved a hotspot's
- * `vocabularyLink` against its OWN location's `content.vocabulary` and, on a
- * miss, returned '' — no chip at all. Two things were wrong with that.
- *
- *   1. The printed WORD BANK pools every location's terms onto the role-card
- *      backs, so a link naming a term defined in the scenario's OTHER station
- *      was omitted from the chip while its definition sat on the sheet in
- *      front of the team. Four links in the shipped catalogue are in the cross-station
- *      state (hvac-03 "set point", hvac-05 "cold chain", hvac-06 "PUE",
- *      tourism-03 "incident report").
- *
- *   2. Dozens of the catalogue's links name a term no word bank defines (more
- *      miss their OWN station's bank; the four above are the difference, and
- *      the counts are stated beside chipFor in hub.html, where a unit test
- *      measures them against the catalogue). The
- *      AR arm treats `vocabularyLink` as a DISPLAY STRING, not a key — it
- *      prints the raw text in the judgment panel and in the finding sentence
- *      (scene-viewer.html renderJudgment / findingText, ar-overlay.js) — so
- *      the AR student saw the term and the paper student saw nothing, on the
- *      same evidence item. That is a medium asymmetry on one of the study's
- *      two independent variables, not a formatting nicety.
- *
- * The fix pools one scenario-wide corpus (shared with the word bank so the
- * two cannot drift), and prints the term with or without a gloss.
- *
- * The unresolved-link count is pinned as a CEILING, not an equality: the
- * links that resolve nowhere are an authoring gap for the content owner to
- * close, but a NEW bad link should not slip in unnoticed.
+ * `chipFor` in hub.html's generateCaseMats resolves a hotspot's `vocabularyLink` against the
+ * scenario-wide corpus (shared with the word bank so the two cannot drift), and prints the
+ * term with or without a gloss. Resolving only against the hotspot's OWN location's
+ * `content.vocabulary`, and returning '' on a miss, would be wrong twice:
+ *   1. The printed WORD BANK pools every location's terms onto the role-card backs, so a
+ *      link naming a term defined in the scenario's OTHER station would be omitted from the
+ *      chip while its definition sat on the sheet in front of the team. Four links in the
+ *      shipped catalogue are in the cross-station state (hvac-03 "set point", hvac-05 "cold
+ *      chain", hvac-06 "PUE", tourism-03 "incident report").
+ *   2. Dozens of the catalogue's links name a term no word bank defines (more miss their
+ *      OWN station's bank; the four above are the difference, and the counts are stated
+ *      beside chipFor in hub.html, where a unit test measures them against the catalogue).
+ *      The AR arm treats `vocabularyLink` as a DISPLAY STRING, not a key: it prints the raw
+ *      text in the judgment panel and in the finding sentence (scene-viewer.html
+ *      renderJudgment / findingText, ar-overlay.js), so the AR student sees the term and
+ *      the paper student would see nothing on the same evidence item. That is a medium
+ *      asymmetry on one of the study's two independent variables, not a formatting nicety.
+ * The unresolved-link count is pinned as a CEILING, not an equality: links that resolve
+ * nowhere are an authoring gap for the content owner to close, but a NEW bad link should not
+ * slip in unnoticed.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -167,7 +158,7 @@ test('no vocab link at all still prints no chip', () => {
 });
 
 test('a teacher-authored link is escaped on the way to the printed sheet', () => {
-    // Custom scenes feed h.vocab straight through. Before the fix an
+    // Custom scenes feed h.vocab straight through. Without the guard an
     // unresolved value never reached the output at all; now it does, so the
     // escaping choke point has to hold.
     const chipFor = realChipFor([]);
@@ -218,10 +209,9 @@ test('a point\'s chip prints on the mat or on the slips, never both', () => {
     // The mat's shared branch and the slip's gated branch key off the SAME
     // `it.roles` flag, and SYMMETRIC nulls it for every item.
     //
-    // Rewritten on purpose with the loupe slips (owner decision of 3 December
-    // 2026, seam PAPER-KIT-LOUPE). A slip now carries every point its role
+    // With the loupe slips (seam PAPER-KIT-LOUPE) a slip carries every point its role
     // sees, by the AR arm's predicate (ARHotspots.isVisibleTo), so a point two
-    // roles see prints on both their slips, where it printed on roles[0]'s
+    // roles see prints on both their slips, not only on roles[0]'s
     // alone; and a point with a judgement (every built-in) carries its chip in
     // its clue block on the slips, shared or gated, not on the mat. The mat
     // keeps the chip only for a shared point without a judgement (a

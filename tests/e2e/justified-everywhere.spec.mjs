@@ -1,13 +1,9 @@
 /**
  * Running text is justified on every screen, the student's and the
- * teacher's, in both languages: the second sweep of 8 Dec 2026.
+ * teacher's, in both languages.
  *
- * The owner's phone test of that day, after the first pass (pull requests
- * #12 and #13): "I have asked for fully justified text", on a screenshot of
- * the Help tab's scaffolding note, still ragged right. The first pass had
- * listed the surfaces it knew; this one swept every screen of the open demo
- * at 390 px, in English, in Greek and in research mode, and justified what
- * was left (unit pin: tests/unit/justified-everywhere.test.mjs). The specs
+ * Every screen of the open demo is covered at 390 px, in English, in Greek
+ * and in research mode, the Help tab's scaffolding note included (unit pin: tests/unit/justified-everywhere.test.mjs). The specs
  * below walk the screens a student and a teacher meet most and find any
  * block of running text that is not justified: two lines or more, eight
  * words or more, with a sentence's punctuation. Headings, buttons, labels,
@@ -16,8 +12,8 @@
  * line centred.
  *
  * The Help tab's role table is checked too: each role's icon and name on
- * one line, as the Critic's always was (the same test: on a phone the
- * Navigator's, the Narrator's and the Recorder's icons stood over their
+ * one line, as the Critic's is (on a phone the
+ * Navigator's, the Narrator's and the Recorder's icons must not stand over their
  * names).
  */
 import { test, expect } from '../fixtures.mjs';

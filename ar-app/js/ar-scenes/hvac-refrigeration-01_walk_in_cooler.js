@@ -24,8 +24,7 @@
             { x: 892, y: 166, w: 188, h: 118 }   // DEFROST · STANDBY control panel
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the card's own displays show
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the card's own displays show
         // their readings, frost glints on the coil, water ripples at the door.
         lively: {
             students: true,
@@ -49,8 +48,7 @@
             }
         },
 
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the cooler's back wall deep in
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the cooler's back wall deep in
         // the card with its door, the units on the wall standing proud of it,
         // the shelving in front, frost in the air before it all.
         depth: {
@@ -74,7 +72,7 @@
                 anim: 'gauge', anchor: { x: 720, y: 196 }, status: 'danger', order: 1, ringOff: { x: 0, y: 70 },
                 // The default readout climbs from 4.0 °C, inside the 2–4 °C target, and the
                 // report's temperature blank is 6 ±0.5: a frame caught early read as a
-                // normal value the report then marked wrong (R11). From 5.6 every frame
+                // normal value the report then marked wrong. From 5.6 every frame
                 // the student can copy is accepted.
                 readout: { from: 5.6, to: 6, unit: '°C', decimals: 1 },
                 reading: { en: '6°C', el: '6°C' },

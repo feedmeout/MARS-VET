@@ -1,36 +1,22 @@
 /**
- * The demo's teacher view could not build a class, and could not put a
- * student on a team. Two independent defects in one seed block.
+ * The demo's teacher view can build a class and put a student on a team. Two
+ * independent properties of one seed block.
  *
- * (a) THE SEEDED TEAM ID JAMMED THE ALLOCATOR. The seed wrote its team as
- *     T900, chosen to sit "out of the way" of real ids. But
- *     TeamManager.syncTeamCounterFromCloud sets the mint counter from a CENSUS
- *     of every T### document in the collection — max + 1 — and
- *     PseudonymisedIds.MAX_TEAMS is 150. The census therefore set nextTeamNum
- *     to 901, and mintTeamId refuses anything above the ceiling on purpose (an
- *     id the research export cannot see is worse than no team). Every "Create
- *     Teams" in demo mode answered "Created 0 of 1 teams. The team ID range is
- *     full", so a visitor who made a class could go no further.
+ * (a) THE SEEDED TEAM ID DOES NOT JAM THE ALLOCATOR. The seed writes its team as
+ *     T001, inside the allocatable range. TeamManager.syncTeamCounterFromCloud sets
+ *     the mint counter from a CENSUS of every T### document in the collection
+ *     (max + 1) and PseudonymisedIds.MAX_TEAMS is 150, so a seed id above the
+ *     ceiling (such as T900) would set nextTeamNum to 901, and mintTeamId refuses
+ *     anything above the ceiling on purpose (an id the research export cannot see is
+ *     worse than no team). Every "Create Teams" in demo mode would answer "Created 0
+ *     of 1 teams. The team ID range is full". Raising MAX_TEAMS would only move the
+ *     trap, because ANY seed id above the ceiling jams the counter the same way;
+ *     T001 is the id the allocator would hand out first anyway.
  *
- *     Note what the fix is NOT: raising MAX_TEAMS only moves the trap, because
- *     ANY seed id above the ceiling jams the counter the same way. The seed has
- *     to live inside the allocatable range, so it uses T001 — the id the
- *     allocator would hand out first anyway.
- *
- * (b) THE SEEDED STUDENTS WERE INVISIBLE. hub.html's student lookup may only
- *     ask two scoped questions — `teacherUids array-contains <me>` and
- *     `teacherUids == []` — and the seeded students carried no teacherUids
- *     field at all, so they answered neither. The assignment panel showed "No
- *     students". (The `== []` bucket cannot rescue them: the stand-in compares
- *     with ===, and no array is === to the query's own literal.)
- *
- * BEHAVIOURAL ON PURPOSE. The seed is lifted and RUN against a fake
- * localStorage, then the assertions read the resulting store. Pinning it by
- * pattern-matching the source would have missed the way the first fix for (b)
- * broke: it referenced a constant belonging to the OTHER IIFE in demo-mode.js, so
- * every seed pass threw ReferenceError — and the seed sits inside a try/catch,
- * which swallowed it and left the sandbox database empty. Running it turns that
- * class of mistake into a failure instead of a silent no-op.
+ * (b) THE SEEDED STUDENTS ARE VISIBLE. hub.html's student lookup may only ask two
+ *     scoped questions, `teacherUids array-contains <me>` and `teacherUids == []`,
+ *     so the seeded students carry a teacherUids field. Without it they answer
+ *     neither and the assignment panel shows "No students".
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -47,7 +33,7 @@ const DEMO = readFileSync(resolve(repo, 'ar-app', 'js', 'demo-mode.js'), 'utf8')
 const IDS = readFileSync(resolve(repo, 'ar-app', 'js', 'pseudonymised-ids.js'), 'utf8');
 const TEAMS = readFileSync(resolve(repo, 'ar-app', 'js', 'team-manager.js'), 'utf8');
 
-/** The allocator's real ceiling, read from the module rather than assumed. */
+/** The allocator's real ceiling, read from the module instead of assumed. */
 const MAX_TEAMS = (() => {
     const m = /MAX_TEAMS:\s*(\d+)/.exec(IDS);
     assert.ok(m, 'MAX_TEAMS not found in pseudonymised-ids.js — renamed?');
@@ -145,7 +131,7 @@ function runSeed(prior) {
 test('the harness lifts the demo uid from the seed\'s OWN scope', () => {
     // Guards the guard. If enclosingConsts stopped finding the uid, every
     // assertion below would be checking a store built with `undefined` as the
-    // teacher — and the scope regression would go undetected again.
+    // teacher, and a scope regression would go undetected.
     assert.match(enclosingConsts(), /var DEMO_TEACHER_UID = 'fake-teacher-uid';/,
         'the demo uid is not declared in the IIFE that contains the seed');
 });
@@ -155,9 +141,9 @@ test('the harness lifts the demo uid from the seed\'s OWN scope', () => {
 // ---------------------------------------------------------------------------
 
 test('the seed actually writes the sandbox database', () => {
-    // The regression guard. With a stray reference in the block, the try/catch
-    // ate the throw and '__fakefs' was never written — the demo silently had
-    // no data rather than visibly crashing.
+    // With a stray reference in the block, the try/catch would eat the throw
+    // and '__fakefs' would never be written: the demo would silently have no
+    // data instead of visibly crashing.
     const { cells, store } = runSeed(undefined);
     assert.ok(cells.__fakefs, "'__fakefs' was never written — the seed threw");
     assert.ok(store.teams && Object.keys(store.teams).length > 0, 'no team seeded');
@@ -233,7 +219,7 @@ function blockAtIn(src, from) {
 }
 
 test('an old out-of-range demo team is cleared from a returning browser', () => {
-    // A browser that demoed before the fix still holds T900 in its shared
+    // A browser that demoed before the guard existed still holds T900 in its shared
     // localStorage. Left there, it re-jams the census at 901 even though the
     // new seed is in range — the fix would appear not to work, on exactly the
     // machines that hit the bug.
@@ -251,7 +237,7 @@ test('an old out-of-range demo team is cleared from a returning browser', () => 
 test('a real team that happens to be T900 is NOT deleted', () => {
     // The sweep is matched on the demo's own fabricated code as well as the id.
     // Deleting a team the seed did not create would be a far worse bug than
-    // the one being fixed — and localStorage is shared with real sessions.
+    // the seed's own cleanup — and localStorage is shared with real sessions.
     const { store } = runSeed({
         teams: { T900: { id: 'T900', name: "Someone's Team", code: 'MARS-4711', classId: 'C07' } }
     });
@@ -294,7 +280,7 @@ test('every seeded student carries the demo teacher in teacherUids', () => {
 });
 
 test('the array-contains query the hub runs now matches them', () => {
-    // Replays the stand-in's own filter semantics rather than trusting the
+    // Replays the stand-in's own filter semantics instead of trusting the
     // field's presence: array-contains is `Array.isArray(v) && v.indexOf(x)`.
     const { store } = runSeed(undefined);
     const matched = Object.keys(store.students).filter((id) => {
@@ -307,7 +293,7 @@ test('the array-contains query the hub runs now matches them', () => {
 
 test('a store written by an older demo build is healed', () => {
     // The patch is applied on every seed pass, not only when the student is
-    // first created — otherwise a browser that demoed before the fix keeps its
+    // first created — otherwise a browser that demoed before the guard existed keeps its
     // fieldless students forever and the panel stays empty there.
     const { store } = runSeed({
         students: {
@@ -342,10 +328,7 @@ test('a student already claimed by another teacher keeps that claim', () => {
 // ---------------------------------------------------------------------------
 // No research arm anywhere in the open demo (demo fix, item 2).
 //
-// These tests used to pin the opposite: the demonstration class carried the
-// AR_ASYMMETRIC arm, pinned, because an empty Research condition field next
-// to a class record that said otherwise looked broken. The owner's brief for
-// the partner demo reverses the premise: with an arm, Information,
+// The demonstration class carries no arm: with an arm, Information,
 // Deliberation time and Leaderboard scoring are locked, so a visitor cannot
 // try them, and the research controls belong behind the hub's research mode.
 // The demo therefore seeds no arm at all, so nothing can disagree.

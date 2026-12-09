@@ -1,7 +1,7 @@
 /**
- * The LA dashboard's N+1 read storm.
+ * The LA dashboard does not refetch events for every session on every snapshot.
  *
- * `_attachSessionsSnapshot` refetched events for EVERY session doc in the
+ * `_attachSessionsSnapshot` must not refetch events for EVERY session doc in the
  * window, serially, on EVERY snapshot:
  *
  *     onSnapshot(async (snap) => {
@@ -11,24 +11,12 @@
  *     })
  *
  * Each student's la-module heartbeats its session doc every 60s, and every
- * heartbeat re-fires the snapshot. With ~30 students that is 30 snapshots a
- * minute, each triggering up to 500 sequential unbounded queries — reads
- * scaling as N²·M per minute per open dashboard.
- *
- * The finding is the admin (unscoped) view of the same defect. It is currently latent
- * for non-admin teachers only because their teacherUid scope returns empty, so
- * fixing the fix would expose every teacher to it.
- *
- * The code's own comment defended the old behaviour — "the per-session
- * subcollection is small" — which is wrong twice over: `events` is a top-level
- * collection queried by sessionId, not a subcollection, and the query had no
- * limit.
- *
- * Later bounded further (the read bound at the top of firebase-service.js,
- * pinned by la-dashboard-read-bound.test.mjs): a pass reads at most 3,000
- * event documents. The fixtures below hold one event a session, so every case
- * stays inside it; the refetch cases are driven by docChanges() 'modified',
- * since their docs carry no version fields to move.
+ * heartbeat re-fires the snapshot. With ~30 students that is 30 snapshots a minute,
+ * each triggering up to 500 sequential unbounded queries: reads scaling as N²·M per
+ * minute per open dashboard. The admin (unscoped) view is where it bites; it is
+ * latent for non-admin teachers only because their teacherUid scope returns empty.
+ * `events` is a top-level collection queried by sessionId, not a subcollection, so
+ * "the per-session subcollection is small" does not hold.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -85,7 +73,7 @@ function loadService() {
     // Every page that loads firebase-service.js loads erasure-filter.js first
     // (pinned by firebase-service-erasure.test.mjs), because the module's reads
     // now go through MarsErasure and that guard fails closed. Load it the same
-    // way here rather than stubbing it — none of the fixtures below carry the
+    // way here instead of stubbing it — none of the fixtures below carry the
     // erasure tag, so it is a pass-through for the tests.
     vm.runInContext(read('ar-app/analytics/erasure-filter.js'), ctx);
     vm.runInContext(`${read('ar-app/analytics/firebase-service.js')}\nthis.__S = FirebaseService;`, ctx);
@@ -120,7 +108,7 @@ const settle = () => new Promise((r) => setTimeout(r, 40));
 
 test('the first snapshot fetches every session once', () => {
     // docChanges() reports every doc as 'added' initially, so the cold load is
-    // unchanged — the fix must not make the first paint incomplete.
+    // unchanged — it must not make the first paint incomplete.
     const h = loadService();
     let got = null;
     h.attach((data) => { got = data; });
@@ -133,7 +121,7 @@ test('the first snapshot fetches every session once', () => {
 });
 
 test('a later snapshot refetches ONLY the changed session', async () => {
-    // The finding: one student heartbeat used to trigger 50 event queries.
+    // One student heartbeat used to trigger 50 event queries.
     const h = loadService();
     let got = null;
     h.attach((data) => { got = data; });

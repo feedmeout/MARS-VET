@@ -1,36 +1,24 @@
 /**
- * The designated-admin check trusted an unverified email claim, and now
- * trusts no e-mail at all: it is the `admin` custom claim.
+ * The designated-admin check trusts no e-mail claim, verified or not: it is
+ * the `admin` custom claim.
  *
- * firestore.rules had:
+ * firestore.rules' isDesignatedAdmin() checks the `admin` custom claim, which
+ * only the Admin SDK sets (scripts/set-admin-claim.mjs), and no e-mail address.
+ * Email/Password sign-up is open, so a check on the token's address alone would
+ * let anyone who registered the admin's address create a teachers doc with
+ * isAdmin:true, and the admin rights would persist from that doc.
  *
- *   function isDesignatedAdmin() {
- *     return request.auth != null &&
- *       request.auth.token.email == '<admin address>';
- *   }
+ * The rules half is covered in firestore-rules/teachers.test.mjs and
+ * admin-claim.test.mjs. The tests below cover the three CLIENT sites that act
+ * on the answer, which the rules cannot protect:
  *
- * No email_verified, no provider check — and `grep email_verified` returned
- * ZERO matches repo-wide, because registration never calls
- * sendEmailVerification. Email/Password sign-up is enabled, so anyone could
- * register the admin address and receive a token carrying it. That token
- * created /teachers/{attackerUid} with isAdmin:true, after which
- * isExistingAdmin() was true permanently from the persisted doc.
- *
- * email_verified fixed that hole. The rules now check the `admin` custom
- * claim instead, which only the Admin SDK sets (scripts/set-admin-claim.mjs),
- * so no e-mail, verified or not, makes an admin. The rules half is covered in
- * firestore-rules/teachers.test.mjs and admin-claim.test.mjs. The tests below
- * cover the three CLIENT sites that act on the answer, which the rules
- * cannot protect:
- *
- *   hub.html                       admin UI + re-stamps isAdmin onto the doc
- *   teacher-login.html             SKIPS THE TEACHER PIN GATE
+ *   hub.html                       admin UI, and stamps isAdmin onto the doc
+ *   teacher-login.html             skips the teacher PIN gate
  *   analytics/teacher-dashboard    reveals Clear Data, persists marsvet-admin
  *
- * They used to carry copies of the admin's address. They now ask the rules
- * (MARSVET_isDesignatedAdmin in firebase-config.js), or, on the dashboard,
- * read the teachers-doc flag; admin-email-in-sync.test.mjs pins that no
- * served file carries the address.
+ * They ask the rules (MARSVET_isDesignatedAdmin in firebase-config.js), or, on
+ * the dashboard, read the teachers-doc flag; admin-email-in-sync.test.mjs pins
+ * that no served file carries the address.
  *
  * Run via:  cd tests && npm run test:unit
  */

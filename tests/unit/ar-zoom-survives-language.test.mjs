@@ -1,21 +1,21 @@
 /**
- * Toggling the language discarded the student's zoom.
+ * Toggling the language keeps the student's zoom.
  *
  * toggleLanguage ends with loadLocation(currentLocation), and loadLocation
- * calls resetZoom() unconditionally — scale = 1, translateX/Y = 0. That is
- * right for a real navigation (new image, refit) and wrong here: the scene
- * art is byte-identical across languages, so a student who had pinched in to
- * read a baked-in label was thrown back to 1.0x fit and had to find their
- * place again, for a change that touched no pixels of the image.
+ * calls resetZoom() unconditionally (scale = 1, translateX/Y = 0). That is right
+ * for a real navigation (new image, refit) and wrong for a language toggle: the
+ * scene art is byte-identical across languages, so a student who had pinched in
+ * to read a baked-in label must keep their place.
  *
- * SAVED AND RESTORED AROUND THE RELOAD, rather than teaching loadLocation to
- * skip the reset. goToLocation assigns currentLocation BEFORE delegating, so
- * by the time loadLocation runs it cannot tell a navigation from a redraw —
- * the same constraint that put an earlier fix's guard in goToLocation. Restoring at the
- * one call site that needs it keeps the reset unconditional for every other
- * caller, including the deep-link boot path where a refit IS wanted.
+ * The zoom is saved and restored around the reload, instead of teaching
+ * loadLocation to skip the reset. goToLocation assigns currentLocation BEFORE
+ * delegating, so by the time loadLocation runs it cannot tell a navigation from
+ * a redraw (the same constraint that puts the change guard in goToLocation).
+ * Restoring at the one call site that needs it keeps the reset unconditional
+ * for every other caller, including the deep-link boot path where a refit IS
+ * wanted.
  *
- * Structural: the fix lives in scene-viewer.html's inline script, too large to
+ * Structural: the code lives in scene-viewer.html's inline script, too large to
  * instantiate, and the zoom state is module-scope in the same IIFE.
  *
  * Run via:  cd tests && npm run test:unit
@@ -62,7 +62,7 @@ function body(anchor) {
 const toggle = () => code(body('window.toggleLanguage = function()'));
 
 // ---------------------------------------------------------------------------
-// The fix.
+// The behaviour under test.
 // ---------------------------------------------------------------------------
 
 test('the zoom is captured before the reload and put back after', () => {
@@ -133,8 +133,8 @@ test('the reset button still resets', () => {
 });
 
 test('the toggle keeps everything the earlier rows added', () => {
-    // An earlier fix's panel repaint and the persistence/telemetry all live in
-    // toggleLanguage; the zoom restore was inserted among them.
+    // The panel repaint and the persistence/telemetry all live in
+    // toggleLanguage; the zoom restore sits among them and must not displace them.
     const t = toggle();
     assert.match(t, /refreshOpenPanels\(\)/, 'open panels are refreshed in place');
     assert.match(t, /localStorage\.setItem\('marsvet_language', currentLang\)/);

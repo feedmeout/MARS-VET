@@ -1,46 +1,33 @@
 /**
- * scripts/prescene-lint.mjs, the checker for the pre-scene rewrite, on small
- * fixtures: a good candidate passes, and each rule fails a candidate that
- * breaks only that rule.
+ * scripts/prescene-lint.mjs, the checker for the pre-scene text rules, on small
+ * fixtures: a good candidate passes, and each rule fails a candidate that breaks only
+ * that rule.
  *
- * The fixture is one scenario of one station, listed in both subjects (as
- * the Week 0 training scenario is), with long "base" texts and a rewritten
- * candidate that keeps every rule: the station line, four roles' six fields
- * in EN and EL, a fact ledger (facts.json, written to a temporary folder),
- * and a writing-task answer that only a clue holds. Each case below takes the
- * good candidate, changes one thing and expects that rule's code.
+ * The fixture is one scenario of one station, listed in both subjects (as the Week 0
+ * training scenario is), with long "base" texts and a rewritten candidate that keeps
+ * every rule: the station line, four roles' six fields in EN and EL, a fact ledger
+ * (facts.json, written to a temporary folder), and a writing-task answer that only a clue
+ * holds. Each case below takes the good candidate, changes one thing and expects that
+ * rule's code.
  *
- * Also checked: the pieces the lint lifts out of the app's own files (the
- * grading terms of app.js, against app.js loaded whole as
- * scenario-grading-data.test.mjs loads it, for every location of the
- * catalogue; Week 0's pinned frame, app.js _teamWordedPiece, against the same
- * app; the grader's term match, js/cases-framework.js hasTerm; the kit's deAR
- * and task split from hub.html; the copy rules of tests/audit-copy.mjs; the
- * Greek plural pattern of greek-student-voice.test.mjs), the brace matcher
- * they rest on, the word, sentence and number helpers, the count.mjs
- * cross-check, and the command line's exit code for an unknown --scenario.
+ * The limits (seam PRESCENE-TEXT-V2): a student meets at most 90 words before the scene
+ * and a Symmetric brief holds at most 150, no sentence runs past 15 words (a key detail's
+ * first, which the open demo says as one line, past 20), a piece tells at most two numbers
+ * and speaks in the frames «My record shows…» and «It does not show…», and decision
+ * options are short. "missing" asks only for the station line and a role's timeframe, clue
+ * and key detail (a witness, scene or job may be empty).
  *
- * A new tool, so there is no unfixed tree to fail against. Each rule case was
- * checked against a lint with that rule's line deleted (budget-field,
- * marker, numbers, kit-job, terms-unique, facts-gone): the case fails.
- * The cases added on 3 Dec 2026 after the review (key-info, Week 0's frame,
- * the three terms-unique cases, the currency, exit 2) were run against the
- * lint as it stood before them: 7 of 55 fail, the other 48 pass.
+ * Also checked: the pieces the lint lifts out of the app's own files (the grading terms of
+ * app.js, against app.js loaded whole as scenario-grading-data.test.mjs loads it, for every
+ * location of the catalogue; Week 0's pinned frame, app.js _teamWordedPiece, against the
+ * same app; the grader's term match, js/cases-framework.js hasTerm; the kit's deAR and task
+ * split from hub.html; the copy rules of tests/audit-copy.mjs; the Greek plural pattern of
+ * greek-student-voice.test.mjs), the brace matcher they rest on, the word, sentence and
+ * number helpers, the count.mjs cross-check, and the command line's exit code for an
+ * unknown --scenario.
  *
- * Updated on 8 December 2026 for the limits the review of the reading cut
- * set on 7 Dec 2026 (seam PRESCENE-TEXT-V2): a student meets at most 90
- * words before the scene and a Symmetric brief holds at most 150, no
- * sentence runs past 15 words (a key detail's first, which the open demo
- * says as one line, past 20), a piece tells at most two numbers and speaks in
- * the frames «My record shows…» and «It does not show…», and decision options
- * are short. The good candidate was rewritten to those limits; the cases for
- * the cap, the sentence, the clue line, the field budgets and keyInformation
- * (now an error) moved with them; "missing" now asks only for the station
- * line and a role's timeframe, clue and key detail (a witness, scene or job
- * may be empty); and the cases for the frames, the numbers a piece tells, the
- * Symmetric brief, the decision options and the key detail's first sentence
- * are new. Against the lint as it stood on main (6ebf5ef), 15 of the 59 cases
- * fail and the other 44 pass.
+ * Mutation: each rule case fails against a lint with that rule's line deleted
+ * (budget-field, marker, numbers, kit-job, terms-unique, facts-gone).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -127,8 +114,8 @@ function baseScenario() {
 }
 
 /**
- * The rewritten station that keeps every rule (the limits of 7 Dec 2026,
- * seam PRESCENE-TEXT-V2): each clue speaks in the two frames, no piece tells
+ * The rewritten station that keeps every rule (the limits of seam
+ * PRESCENE-TEXT-V2): each clue speaks in the two frames, no piece tells
  * more than two numbers, and the Symmetric brief is 144 words in English and
  * in Greek. Three scenes are a line of their own piece, which the card
  * prints once (seam SAID-ONCE); the Narrator's and the Recorder's jobs are
@@ -300,7 +287,7 @@ test('shape: keyInformation may be deleted, not rewritten', () => {
 
 test('key-info: a rewritten station that keeps its keyInformation is an error', () => {
     // Its panel shows before the scene, beside the station's texts: the page
-    // the student meets would run past the cap (review of 7 Dec 2026).
+    // the student meets would run past the cap.
     assert.ok(!lintWith(null).issues.some((i) => i.code === 'key-info'), 'deleted, as the good candidate does');
     const kept = lintWith(() => ({ after: (sc) => { sc.locations[0].keyInformation = baseScenario().locations[0].keyInformation; } }));
     expectError(kept, 'key-info', /keeps keyInformation/);
@@ -876,8 +863,7 @@ test('the kit\'s deAR and task split come from hub.html and behave as the kit do
     assert.equal(ctx.kit.deAR('Χρησιμοποιήστε την προβολή AR.'), 'Χρησιμοποιήστε την τυπωμένη σκηνή.');
     assert.deepEqual(ctx.kit.taskItems('1. Check the valve. 2. Ask the owner.'), ['Check the valve.', 'Ask the owner.']);
     assert.deepEqual(ctx.kit.taskItems('Give each option two minutes.'), ['Give each option two minutes.']);
-    // Updated 3 Dec 2026 with the slips on js/brief-model.js (PR-D): the A4
-    // slip takes a job's steps from the model's jobSteps, as the AR card does
+    // The A4 slip takes a job's steps from the model's jobSteps, as the AR card does
     // (tests/unit/paper-slip-brief-parity.test.mjs), so the kit's own split is
     // left in the A3 mat's role boxes (quadHtml), and that is the one read.
     assert.deepEqual(ctx.kit.receivers.sort(), ['stepsRaw'], 'the A3 quadrant\'s split is read');

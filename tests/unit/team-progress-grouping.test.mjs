@@ -1,19 +1,12 @@
 /**
- * Team Progress listed one row per session.
+ * Team Progress lists one row per team, and its header counts the rows.
  *
- * The reported symptom: "Test Team" three times, a leftover `e2e-team` row,
- * and a header reading "1 Active Team / 1 teams online" above 3 rows.
+ * A team that plays three scenarios renders as one row (not one per `teamName::scenarioId` pair), a leftover fixture such as `e2e-team`
+ * is not listed, and the "N Active Team / N teams online" header comes from the same set as the table. The KPI counts distinct LIVE
+ * teams, so the table lists the same live teams, and neither side includes fixtures. A capped list says so.
  *
- * By the time the finding was worked, the row builder already grouped — but by
- * `teamName::scenarioId`, so a team that played three scenarios still rendered
- * as three rows. And the two numbers came from DIFFERENT sets: the KPI counted
- * distinct LIVE teams while the table listed every team+scenario pair
- * regardless of liveness, so the header could never be relied on to match the
- * rows. Neither side excluded fixtures.
- *
- * The functions are extracted from the dashboard's inline <script> and run
- * against fixtures — the file is a 3k-line HTML page, so it cannot be loaded
- * whole in a VM the way dashboard.js can.
+ * The functions are extracted from the dashboard's inline <script> and run against fixtures: the file is a 3k-line HTML page, so it
+ * cannot be loaded whole in a VM the way dashboard.js can.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -88,7 +81,7 @@ const sess = (over = {}) => ({
 });
 
 test('three sessions from one team collapse to ONE row', () => {
-    // The finding: "Test Team" appearing three times.
+    // "Test Team" appearing three times.
     const ctx = loadGrouping();
     const rows = ctx.groupByTeam([
         sess({ sessionId: 's1', startTime: ago(30) }),
@@ -159,7 +152,7 @@ test('a real team is never mistaken for a fixture', () => {
     // The deletion-risk equivalent for a filter: hiding real data.
     const ctx = loadGrouping();
     const rows = ctx.groupByTeam([
-        // "Test Team" is the REAL team in the finding's reproduction, and
+        // "Test Team" is a REAL team name here, and
         // team-manager mints it as an ordinary name — excluding it by name
         // would hide a live class.
         sess({ teamName: 'Test Team' }),
@@ -199,7 +192,7 @@ test('the newest session supplies the row metadata', () => {
 
 test('the row cap is surfaced, not silent', () => {
     // A capped list under a header counting every team is the same confusion
-    // the finding is about.
+    // as a header that disagrees with its rows.
     assert.match(SRC, /hiddenCount/, 'the builder must track what it dropped');
     assert.match(SRC, /td\.team\.moreNotShown/, 'and tell the teacher');
     for (const lang of ["'td.team.moreNotShown': 'more teams not shown'",

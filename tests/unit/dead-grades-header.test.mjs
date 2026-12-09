@@ -1,22 +1,16 @@
 /**
- * The student progress page reads real team grades into renderFeedback, and
- * the rule that lets it is scoped to the student's own team.
+ * The student progress page reads real team grades into renderFeedback, and the
+ * rule that lets it is scoped to the student's own team.
  *
- * student-progress.html queries gradingDecisions for the student's team and
- * hands the marks and feedback it finds to renderFeedback — the block that
- * had been empty forever while `grades` had no writer. firestore.rules makes
- * that read possible: gradingDecisions is readable by the teacher who graded
- * it (and an admin), or by a signed-in caller whose verified token email is on
- * the roster of the team the decision names, resolved through the same /teams
- * anchor the team rule trusts; writes stay teacher-only. Case 1 pins the page's wiring — the query
- * scoped to the team, the wait for the restored auth session, only committed
- * decisions shown, the hand-off to renderFeedback. Case 2 pins the rule's
- * shape, so a widening to any signed-in user or a narrowing back to
- * teacher-only fails here.
- *
- * Fails against the unmodified tree: 2 of 2 — case 1 with the
- * gradingDecisions query removed from the page, case 2 with the roster clause
- * removed from the rule.
+ * student-progress.html queries gradingDecisions for the student's team and hands
+ * the marks and feedback it finds to renderFeedback. firestore.rules makes that read
+ * possible: gradingDecisions is readable by the teacher who graded it (and an
+ * admin), or by a signed-in caller whose verified token email is on the roster of
+ * the team the decision names, resolved through the same /teams anchor the team rule
+ * trusts; writes stay teacher-only. Case 1 pins the page's wiring (the query scoped
+ * to the team, the wait for the restored auth session, only committed decisions
+ * shown, the hand-off to renderFeedback). Case 2 pins the rule's shape, so a
+ * widening to any signed-in user or a narrowing back to teacher-only fails here.
  *
  * Run via:  cd tests && npm run test:unit
  */

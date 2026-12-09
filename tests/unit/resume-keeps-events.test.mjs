@@ -1,36 +1,26 @@
 /**
- * Resuming a session wiped the previous page's events.
+ * Resuming a session keeps the previous page's events.
  *
- * The fix made the AR round trip continue ONE analytics session: startSession()
- * reuses the sessionId from the tab's resume record. But it still did
- * `this.events = []`, and the very next logEvent('session_resume') wrote
- * `{ session, events: this.events }` to `la_session_<id>` — the SAME key the
- * previous page had filled. Measured with la-module.js in a VM over a fake
- * localStorage/sessionStorage: page 1 logged session_start, a
- * writing_submission and a hint_usage (3 events in memory, 3 in the blob);
- * a second instance resuming the same scenario then held ONE event
- * (session_resume), the blob held one, getHintsUsedForLocation(0) read 0
- * and getWordCountForLocation(0) read 0 — work the student had just done.
+ * startSession() reuses the sessionId from the tab's resume record so the AR round trip continues ONE
+ * analytics session. It must therefore not do `this.events = []` on resume: the very next
+ * logEvent('session_resume') writes `{ session, events: this.events }` to `la_session_<id>`, the SAME key
+ * the previous page filled. With la-module.js in a VM over a fake localStorage/sessionStorage: page 1 logs
+ * session_start, a writing_submission and a hint_usage (3 events in memory, 3 in the blob), and a second
+ * instance resuming the same scenario has to hold all of them, not ONE event (session_resume), or
+ * getHintsUsedForLocation(0) and getWordCountForLocation(0) would read 0 for work the student had just
+ * done.
  *
- * Firestore was fine (each page's live writes carry the shared id), which is
- * why an earlier fix's "one session document, one row" held. The LOCAL half of the
- * session was not unified: every metric computed from this.events on the
- * live instance (the leaderboard's live standings, getSessionSummary,
- * session_end.totalEvents) restarted from zero after each navigation, every
- * reader of la_session_ blobs saw only the tail of the session, and the
- * replay high-water mark `la_synced_count_<id>` — left at the OLD blob's
- * length — now exceeded the new blob's length, so slice(already) silently
- * skipped every event the new page appended.
+ * Firestore is fine either way (each page's live writes carry the shared id: "one session document, one
+ * row"). The LOCAL half of the session must be unified too: every metric computed from this.events on the
+ * live instance (the leaderboard's live standings, getSessionSummary, session_end.totalEvents) must not
+ * restart from zero after each navigation, every reader of la_session_ blobs must see the whole session, and
+ * the replay high-water mark `la_synced_count_<id>` must not exceed the new blob's length, or slice(already)
+ * silently skips every event the new page appends.
  *
- * The fix: when resuming, seed this.events from the stored blob (through
- * safeParseStored, so a corrupt blob degrades to an empty array). The
- * restored objects keep their `_synced` flags, so the replay stays
- * idempotent: nothing is re-pushed that already landed.
- *
- * Deliberately NOT changed: a fresh (non-resumed) session still starts
- * empty, and the replay's `la_synced_sessions` handling is untouched.
- *
- * Fails against the unmodified tree: 4 of 6.
+ * So when resuming, this.events is seeded from the stored blob (through safeParseStored, so a corrupt blob
+ * degrades to an empty array). The restored objects keep their `_synced` flags, so the replay stays
+ * idempotent: nothing is re-pushed that already landed. A fresh (non-resumed) session starts empty, and the
+ * replay's `la_synced_sessions` handling is untouched.
  *
  * Run via:  cd tests && npm run test:unit
  */

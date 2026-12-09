@@ -1,42 +1,19 @@
 /**
- * On a shared staff-room machine the dashboard adopted another
- * teacher's live session from localStorage.
+ * On a shared staff-room machine the dashboard does not adopt another teacher's
+ * live session from localStorage.
  *
- * _initClassSession read 'marsvet-active-session' and took whatever it
- * found; the Firestore recovery only REPLACED it when the signed-in teacher's own
- * newest session was newer. hub.html handleLogout does not clear that key,
- * and hub loadActiveSession explicitly drops a record whose teacherId is not
- * the signed-in uid. So teacher B, opening the dashboard after A had signed
- * out, saw A's MARS code and Active badge, watched A's doc, and B's
- * Lock/Unlock/End writes were denied by rules (classSessions is
- * owner-scoped).
+ * _initClassSession reads 'marsvet-active-session', and hub.html handleLogout does
+ * not clear that key, while hub loadActiveSession drops a record whose teacherId is
+ * not the signed-in uid. Teacher B opening the dashboard after A signed out must
+ * not see A's MARS code and Active badge, watch A's doc, or have B's
+ * Lock/Unlock/End writes denied by rules (classSessions is owner-scoped).
  *
- * Observed in node:vm: a stored record with teacherId 'teacher-A' and a
- * scope uid of 'teacher-B' — _initClassSession left classSession.sessionId
- * equal to A's.
- *
- * Fixed in _loadLocalSessionRecord (both the startup read and the cross-tab
- * adopt go through it) with the hub's predicate: a record whose teacherId
- * is set, is not 'unknown', and is not the signed-in uid is refused.
- *
- * Rewritten in an earlier fix. The pin first said the key itself was left alone —
- * "it belongs to its owner's tab, and this teacher's next persist
- * overwrites it". Neither half held: auth persistence is LOCAL
- * (teacher-login.html), so every tab of the origin is the same signed-in
- * teacher and no owner tab can exist alongside B; and with no live session
- * of B's own nothing ever persisted over the key. Meanwhile
- * attention-queue.js on the same page reads the raw key with no owner
- * check, so the rail kept subscribing to A's class while the header showed
- * Start. The key is now dropped, exactly as hub.html loadActiveSession
- * drops it — see tests/unit/dashboard-foreign-record-dropped.test.mjs.
- *
- * Deliberately NOT changed: the teacher's own record, an 'unknown'-stamped
- * record, and any record read before the scope resolves are adopted exactly
- * as before.
- *
- * Fails against the unmodified tree: 3 of 4 (pre-fix); 2 of 4 against the
- * intermediate tree that refused the record but kept the key (cases 1 and 4).
- * (Case 3 pins the adoption paths the fix had to keep and passes either way.)
+ * _loadLocalSessionRecord (both the startup read and the cross-tab adopt go
+ * through it) applies the hub's predicate: a record whose teacherId is set, is not
+ * 'unknown', and is not the signed-in uid is refused (and the key dropped:
+ * dashboard-foreign-record-dropped.test.mjs). Checked in node:vm with a stored
+ * record with teacherId 'teacher-A' and a scope uid of 'teacher-B':
+ * classSession.sessionId is not A's.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -98,7 +75,6 @@ function withStored({ uid, teacherId }) {
 // ---------------------------------------------------------------------------
 
 test('case 1: another teacher\'s stored session is not adopted at startup', async () => {
-    // The finding.
     const { D, localStorage } = withStored({ uid: 'teacher-B', teacherId: 'teacher-A' });
     await D._initClassSession();
     assert.equal(D.classSession, null, 'B must not see, watch or control A\'s session');

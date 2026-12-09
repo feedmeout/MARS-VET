@@ -192,8 +192,8 @@
         .alert-error { background: #F9E7E5; color: #96201A; border: 1px solid #EDA8A2; }
         .alert-success { background: #DEF0E5; color: #1B5E3C; border: 1px solid #A5D2B5; }
         .alert-info { background: #E2ECF8; color: #0A4596; border: 1px solid #A9C8E8; }
-        /* Running text is justified, as the owner asked on 8 Dec 2026 ("Text
-           should be fully justified where possible"); Greek breaks at
+        /* Running text is justified (one policy for prose, full
+           justification where possible); Greek breaks at
            syllables where the browser can, English never. */
         .alert, #verify-email-text, [data-i18n="student.resetWelcome"] { text-align: justify; }
         :is(.alert, #verify-email-text, [data-i18n="student.resetWelcome"]):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
@@ -543,7 +543,7 @@
                 const bar = document.createElement('div');
                 bar.setAttribute('role', 'alert');
                 // pointer-events:none — the strip is informational (no
-                // controls inside), but as a fixed top overlay it swallowed
+                // controls inside), but as a fixed top overlay it would swallow
                 // every tap beneath it. On phone widths that covered the
                 // language toggle: exactly when sign-in is down, a Greek
                 // student could not switch languages to read why.
@@ -624,7 +624,7 @@
                     // signed in anonymously once they use the app (app.js /
                     // session-join.js), and LOCAL persistence carries that
                     // session back to the login page. It has no name and no email,
-                    // so the welcome screen it used to get read "Welcome
+                    // so a welcome screen would read "Welcome
                     // back!" over a blank name — hiding the sign-in form from
                     // the very visitor index.html's entry gate bounces here to
                     // sign in. Leave the login screen up: every entry method
@@ -632,9 +632,9 @@
                     // signs it out; email/Google sign-in replace it).
                     if (user.isAnonymous) return;
                     // Check whether the user is a student (not a teacher). Best-effort:
-                    // the await used to have no catch, so on a dead or blocked
-                    // connection the rejection killed the whole handler and a
-                    // signed-in student stayed on the login form — silently,
+                    // the await needs a catch, or on a dead or blocked
+                    // connection the rejection would kill the whole handler and a
+                    // signed-in student would stay on the login form — silently,
                     // with a valid session. A FAILED read is ambiguous and
                     // fails OPEN as "not a teacher", the same rule the hub and
                     // index gates follow on the exact same read (the three gates
@@ -660,8 +660,8 @@
                     // a tombstone in deletedStudents/{uid} means the session
                     // must be signed out, not welcomed — and the upsert below
                     // must not run (firestore.rules refuses it anyway while
-                    // the tombstone exists, which is what used to silently
-                    // resurrect the deleted record). Students may read only
+                    // the tombstone exists, which is what stops it silently
+                    // resurrecting the deleted record). Students may read only
                     // their OWN tombstone. A network failure skips the check:
                     // rules still block the upsert, so nothing resurrects.
                     if (!user.isAnonymous) {
@@ -887,7 +887,7 @@
         }
 
         // A teacher is signed in on the browser. Instead of hijacking the
-        // student login (the old code force-redirected to the hub), show a
+        // student login (no forced redirect to the hub), show a
         // dismissible notice: a student on a shared device can sign the teacher
         // out and log in, and the teacher can still reach their hub.
         function showTeacherNotice(email) {
@@ -1279,8 +1279,8 @@
             // And Firestore's IndexedDB cache, which the sweep above does
             // not reach and which holds the drafts the student just typed.
             //
-            // handleLogout() used to end at showScreen('login-screen'), staying on the
-            // page — and that is precisely why the cache could not be cleared
+            // handleLogout() ending at showScreen('login-screen') would stay on the
+            // page, and then the cache could not be cleared
             // here: clearPersistence() requires terminating Firestore, after
             // which the next login on a live page would have no database.
             // Reloading gets the same visible outcome (the login screen) with

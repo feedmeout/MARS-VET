@@ -1,9 +1,8 @@
 /**
  * The first screen of a station on a phone: the student's clue and key
  * detail are in view before any scrolling (pre-scene plan, section 5.3, the
- * first-screen rule; Fable's correction 1 measured it against the fixed
- * phone bar, which the owner's request of 7 Dec 2026 took away, so the
- * screen's own foot is the line now).
+ * first-screen rule; the screen's own foot is the line, as there is no fixed
+ * phone bar).
  *
  * A class view at 390 x 844 (a role-divided class in the asymmetric arm, a
  * team of four, default text size, the page scrolled to the top), for every
@@ -18,12 +17,10 @@
  * which the seam it adds (PRESCENE-TEXT-V2 in
  * ar-app/analytics/export-seams.js) marks. FIRST_SCREEN_ALWAYS=1 runs them
  * anyway, to measure a candidate text before it lands, e.g. a scratch copy
- * with a scenario's patch applied (the Thalassa pilot met the rule there on
- * 3 Dec 2026, all four roles; the texts of before failed it).
+ * with a scenario's patch applied (the Thalassa pilot met the rule there, all four roles).
  *
  * The stations are read from ar-app/scenarios-data.js (every scenario and
- * location, Week 0 once), as the plan asks once every station's texts have
- * landed (9 Dec 2026). Its acceptance stands: the rule for at least 90 % of
+ * location, Week 0 once). The acceptance: the rule for at least 90 % of
  * role-stations, the rest named in EXCEPT below with the reason.
  *
  * Served locally only through a server that blanks the Firebase key; the
@@ -153,13 +150,13 @@ for (const station of STATIONS) {
         test(`${station.name}, ${role}: the clue ends within the first screen and the key detail starts within it`, async ({ page, context }) => {
             test.skip(!TEXTS_LANDED && !ALWAYS,
                 `${station.name} still has the texts from before the rewrite: the first-screen rule applies from the `
-                + 'content branch (claude/prescene-texts, seam PRESCENE-TEXT-V2). FIRST_SCREEN_ALWAYS=1 measures a candidate.');
+                + 'content branch (the prescene-texts branch, seam PRESCENE-TEXT-V2). FIRST_SCREEN_ALWAYS=1 measures a candidate.');
             await openClass(context, page, role);
             await openStation(page, station, role);
             const m = await measure(page);
             expect(m.scrollY, 'the page is at its top').toBe(0);
             expect(m.screen, 'an 844 px screen').toBe(844);
-            expect(m.bar, 'no bar at the foot of the screen (7 Dec 2026)').toBe(0);
+            expect(m.bar, 'no bar at the foot of the screen').toBe(0);
             expect(m.clue, 'the card has its clue').not.toBeNull();
             expect(m.key, 'the card has its key detail').not.toBeNull();
             expect(m.clue.bottom, `the clue list ends within the screen (${Math.round(m.clue.bottom)} vs ${m.screen})`)

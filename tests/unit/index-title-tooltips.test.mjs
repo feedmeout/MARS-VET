@@ -1,22 +1,14 @@
 /**
- * Three landing/header buttons localised their aria-label but not their
- * tooltip.
+ * Three landing/header buttons localise their tooltip as well as their aria-label.
  *
- * #landing-me-btn, #me-btn and #progress-btn in index.html carry
- * data-i18n-aria-label (a11y.profile / scenarios.progress.aria — both keys
- * have Greek) and a hardcoded English `title`. LoginI18n owns index.html's
- * attribute walker (app.js hands setLanguage to it) and that walker already
- * handles [data-i18n-title]; the attribute was simply never put on the three
- * buttons, and no script repaints their `title`. So on the Greek page a
- * student with a mouse hovered "Your profile" / "Progress & leaderboard" over
- * a Greek screen. Touch devices never showed a tooltip, which is why it went
- * unnoticed.
- *
- * Fix: data-i18n-title with the same key the aria-label already uses, so the
- * walker sets both from one entry. The static `title` text stays as the
- * pre-walker default.
- *
- * Fails against the unmodified tree: 1 of 3.
+ * #landing-me-btn, #me-btn and #progress-btn in index.html carry data-i18n-aria-label
+ * (a11y.profile / scenarios.progress.aria, both keys have Greek) and
+ * data-i18n-title with the same key, so LoginI18n's attribute walker (index.html's
+ * walker; app.js hands setLanguage to it) sets both from one entry. The static `title`
+ * text stays as the pre-walker default. Without data-i18n-title, and since no script
+ * repaints their `title`, a student with a mouse on the Greek page would hover "Your
+ * profile" / "Progress & leaderboard" over a Greek screen (touch devices never show a
+ * tooltip, so it goes unnoticed).
  *
  * Run via:  cd tests && npm run test:unit
  */

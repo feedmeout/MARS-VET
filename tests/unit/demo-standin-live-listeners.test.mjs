@@ -1,17 +1,14 @@
 /**
  * onSnapshot in the demonstration stand-in (ar-app/js/demo-mode.js) is live.
  *
- * It used to deliver one snapshot and never another. A hub tab therefore
- * showed the store as it was when each listener attached: a write from a
- * student tab, or from the walkthrough's simulated teams, never reached it,
- * and the attention rail aged its one snapshot until every team read as
- * stalled. Firestore fires again whenever a listener's result changes, and
- * only then; so does the stand-in now, for writes in the same tab and for
- * another demo tab's write (the 'storage' event on the store key).
+ * A hub tab shows the store as it changes: a write from a student tab, or from the
+ * walkthrough's simulated teams, reaches it, and the attention rail does not age
+ * one snapshot until every team reads as stalled. Firestore fires again whenever a
+ * listener's result changes, and only then; so does the stand-in, for writes in the
+ * same tab and for another demo tab's write (the 'storage' event on the store key).
  *
- * The stand-in runs here in a VM over a Map-backed localStorage, on a window
- * that is an EventTarget, as tests/unit/demo-standin-write-semantics.test.mjs
- * runs it.
+ * The stand-in runs here in a VM over a Map-backed localStorage, on a window that is
+ * an EventTarget, as tests/unit/demo-standin-write-semantics.test.mjs runs it.
  *
  * Run via:  cd tests && npm run test:unit
  */

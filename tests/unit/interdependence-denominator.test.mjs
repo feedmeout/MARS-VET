@@ -1,37 +1,26 @@
 /**
- * The score that would not say what it was measuring.
+ * The score says what it is measuring.
  *
- * ── The finding ───────────────────────────────────────────────────────────
+ * `collaboration_score` is `interdependenceScore`: four 25-point components. One of
+ * them, turn balance, is only computed when at least two roles have taken a turn, and
+ * `collaborationMetrics.turnTaking` is per-device in-memory state: collaboration-ui.js
+ * records only the LOCAL student's contributions, so a teammate typing on their own
+ * device never reaches the local instance. One acting role is the NORMAL case, so the
+ * component is usually skipped.
  *
- * `collaboration_score` is `interdependenceScore`: four 25-point components.
- * One of them, turn balance, is only computed when at least two roles have
- * taken a turn — and `collaborationMetrics.turnTaking` is per-device
- * in-memory state. collaboration-ui.js records only the LOCAL student's
- * contributions, so a teammate typing on their own device never reaches the local
- * instance. One acting role is the NORMAL case, so the component is usually
- * skipped.
+ * The metric is scored out of the components that could be measured (so it is not capped
+ * at 75). That is correct, and invisible by itself: a three-component 80 and a
+ * four-component 80 are different measurements wearing the same number, so the
+ * denominator travels with the score: through `exportResearchData()`, through the
+ * session doc la-module stamps, and out to a `collaboration_score_components` CSV column.
  *
- * The fix stopped that capping the metric at 75, by scoring out of the
- * components that could be measured. That is correct, and it is invisible: a
- * three-component 80 and a four-component 80 are different measurements
- * wearing the same number, and nothing in the exported data said which one a
- * row was.
- *
- * ── What landed ───────────────────────────────────────────────────────────
- *
- * The denominator now travels with the score — through
- * `exportResearchData()`, through the session doc la-module stamps, and out
- * to a `collaboration_score_components` CSV column.
- *
- * ── What deliberately did NOT land, and why ───────────────────────────────
- *
- * Making turn balance actually work means merging turns team-wide, and the
- * obvious channel is the `teamDrafts` doc — which anonymous clients can read
- * today (the anonymous-student writes, confirmed against production by
- * tests/audit-production-rules.mjs). Publishing per-student turn counts there
- * while App Check enforcement is off would put more behavioural data about
- * minors somewhere a stranger can read it, to fix a measurement rather than a
- * harm. The tests pin the honest-reporting fix, not that one.
+ * Not done, deliberately: making turn balance actually work means merging turns
+ * team-wide, and the obvious channel is the `teamDrafts` doc, which anonymous clients can
+ * read today (the anonymous-student writes, confirmed against production by
+ * tests/audit-production-rules.mjs). Publishing per-student turn counts there while App
+ * Check enforcement is off would put more behavioural data about minors somewhere a
+ * stranger can read it, to fix a measurement and not a harm. The tests pin the
+ * honest-reporting behaviour, not that one.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -79,14 +68,13 @@ function frameworkWith(roles) {
 // ---------------------------------------------------------------------------
 
 test('the score really is rescaled over the measurable components', () => {
-    // An earlier fix's behaviour, restated as the premise the row builds on. If the premise
+    // The rescaling is the premise the denominator builds on. If the premise
     // ever stops being true, the denominator below is describing nothing.
     //
-    // The counts dropped by one. NEGOTIATION is now gated too: its only
-    // writer, trackNegotiationEvent, has no caller anywhere in the app, so the
-    // count is 0 for every real team and scoring it 0/25 was a fixed 25-point
-    // loss rather than a measurement. The fixtures here emit no negotiation
-    // events, so they now correctly exclude that component. The BEHAVIOUR
+    // NEGOTIATION is gated too: its only writer, trackNegotiationEvent, has no
+    // caller anywhere in the app, so the count is 0 for every real team and
+    // scoring it 0/25 would be a fixed 25-point loss, not a measurement. The
+    // fixtures here emit no negotiation events, so they exclude that component. The BEHAVIOUR
     // under test — the denominator counts only what could be measured — is
     // unchanged and is what the numbers still assert.
     const solo = frameworkWith(['recorder', 'recorder']);
@@ -112,16 +100,16 @@ test('a negotiation event, if one is ever emitted, restores the component', () =
 });
 
 test('a perfect team still reads 100 on three components', () => {
-    // The point of an earlier fix's rescaling: the ceiling must not depend on whether
+    // The point of the rescaling: the ceiling must not depend on whether
     // turn data happened to be collectable. The rescaling is what makes a
     // three-component score comparable at all — and what makes recording the
-    // denominator necessary rather than merely nice.
+    // denominator necessary and not merely nice.
     const f = frameworkWith(['recorder', 'recorder']);
     // The sharing component scores rolesWhoShared against
     // _interdependenceRoleSlots(), which defaults to the team size (4 with no
     // window.app). Three sharers out of four slots is 18.75/25, not a perfect
     // team — the first draft of the test asserted 100 against exactly that
-    // and read 92. Fill every slot rather than assume how many there are.
+    // and read 92. Fill every slot instead of assume how many there are.
     const slots = f._interdependenceRoleSlots();
     assert.ok(slots >= 2, 'the role-slot helper returned nothing usable');
     f.infoSharing.infoSharingEvents = Array.from({ length: slots }, (_, i) => ({ role: 'r' + i }));
@@ -216,7 +204,7 @@ test('the header row and the data row agree on width', () => {
     const rowEnd = EXPORT.indexOf("].join(',');", rowStart);
     const rowSrc = EXPORT.slice(rowStart, rowEnd);
     // Count top-level commas in the row array — nesting is one level at most
-    // here (function calls), so track depth rather than splitting blindly.
+    // here (function calls), so track depth instead of splitting blindly.
     let depth = 0, cells = 1, inStr = null, inLine = false;
     for (let i = 'return ['.length; i < rowSrc.length; i++) {
         const c = rowSrc[i], n = rowSrc[i + 1];

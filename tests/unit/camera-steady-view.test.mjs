@@ -1,16 +1,14 @@
 /**
  * The camera view's steady view: the pinned card, the maths.
  *
- * A phone held in the hand shook the camera AR view: the overlay slid against
- * the card (it was laid on the newest camera image with an older frame's
- * pose), and the whole picture moved with the hand, magnified by the zoom.
- * The first steady view moved the picture by a similarity inside an 8 %
- * margin and gave way at the edge, which an ordinary hand's sway already
- * passed: on the owner's phone (27 November 2026) it made no visible
- * difference. The steady view now pins the card (js/camera-mode.js, "steady
- * view: the pinned card"): each pose's own frame is warped by a homography
- * so the card lands on one fixed place on the stage, whatever the hand does,
- * and the overlay is laid on that place. These cases pin the parts that
+ * A phone held in the hand must not shake the camera AR view: the overlay would
+ * slide against the card if it were laid on the newest camera image with an older
+ * frame's pose, and the whole picture would move with the hand, magnified by the
+ * zoom. A similarity inside a small margin that gives way at the edge is passed by
+ * an ordinary hand's sway. The steady view pins the card (js/camera-mode.js,
+ * "steady view: the pinned card"): each pose's own frame is warped by a
+ * homography so the card lands on one fixed place on the stage, whatever the hand
+ * does, and the overlay is laid on that place. These cases pin the parts that
  * decide where the card is drawn:
  *   - the pinned place: the card's 3:2 art, as large as the stage allows with
  *     a margin, centred, in any stage shape;
@@ -116,8 +114,7 @@ test('the glide in and out, and the box a quad spans', () => {
     near(box.left, Math.min(...a.map((p) => p[0])), 1e-9, 'left');
     near(box.top + box.height, Math.max(...a.map((p) => p[1])), 1e-9, 'bottom');
     assert.ok(L.PIN_MS >= 200 && L.PIN_MS <= 600 && L.RELEASE_MS >= 150 && L.RELEASE_MS <= 400, 'short glides');
-    // Dimmed so its movement does not draw the eye, and since 28 November 2026
-    // (owner's request) light enough that the real table stays in view.
+    // Dimmed so its movement does not draw the eye, and light enough that the real table stays in view.
     assert.ok(L.PIN_SHADE >= 0.3 && L.PIN_SHADE <= 0.7, 'the camera image round the card is dimmed, the real world still in view');
 });
 

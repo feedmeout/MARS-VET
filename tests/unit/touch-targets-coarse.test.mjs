@@ -1,30 +1,15 @@
 /**
  * Touch targets are 44 px on a phone or tablet.
  *
- * What was wrong: on a phone the controls a finger has to hit were smaller
- * than the 44 px that WCAG 2.5.5 and both platforms' guidelines ask for: the
- * hub's tabs and sub-tabs 39 px, Logout 34, "Set your school" 21, the
- * attention filter 27, the roster's menus 28 and ticks 28; the live
- * dashboard's header buttons 40, its menus 35, "Send hint" 28, "Clear all"
- * 24, its way back 19; the student's back links 35, word chips 36-42, the
- * role card's tabs 40, "Show tutorial again" 29, Undo 36; on the scene the
- * zoom buttons 31, "Next" 26, the guide's close 16, the tip's 24, the
- * callout's 22. (A clue ring keeps its 40 px: docs/OPERATIONS.md lists that
- * as a decision, proposed and declined before.)
+ * The controls a finger has to hit meet the 44 px that WCAG 2.5.5 and both platforms' guidelines ask for: the hub's tabs and sub-tabs, Logout,
+ * "Set your school", the attention filter, the roster's menus and ticks; the live dashboard's header buttons, its menus, "Send hint", "Clear all"
+ * and its way back; the student's back links, word chips, the role card's tabs, "Show tutorial again" and Undo; on the scene the zoom buttons,
+ * "Next", the guide's close, the tip's and the callout's. (A clue ring keeps its 40 px: docs/OPERATIONS.md lists that as a decision.)
  *
- * How it was seen: the user test of 2 December 2026 (FINDINGS.md severity 2,
- * p6-48 "Targets under 44 px"), the user-test driver listing every control
- * under 44 px on a 390 x 844 touch phone: 441 on 28 demo screens before.
- *
- * The fix: each page's own stylesheet gains a (pointer: coarse) block, so
- * only a touch screen changes and desktop layouts stay as they are. The
- * teacher pages, full of small generated controls, give every button, menu,
- * field and fold a 44 px minimum height (a button 44 px width too); the
- * student pages and the scene name theirs one by one. The closes drawn on
- * the scene grow to 44 px boxes and keep their small round mark in the
+ * Each page's own stylesheet has a (pointer: coarse) block, so only a touch screen changes and desktop layouts stay as they are. The teacher
+ * pages, full of small generated controls, give every button, menu, field and fold a 44 px minimum height (a button 44 px width too); the
+ * student pages and the scene name theirs one by one. The closes drawn on the scene grow to 44 px boxes and keep their small round mark in the
  * middle.
- *
- * Fails against the unmodified tree: 7 of 7.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -99,7 +84,7 @@ test('the scene viewer: zoom, Back, a panel\'s close, and the bar and More\'s ro
     assert.match(c, /\.zoom-ctrl button \{ width: 44px; height: 44px; \}/);
     assert.match(c, /\.back-btn \{ min-height: 44px; \}/);
     assert.match(c, /\.dialogue-close \{ width: 44px; height: 44px; \}/);
-    // The strip's "Next" went with the strip (7 Dec 2026): Next is on the
+    // The strip has no "Next": it is on the
     // station page. The bar's three buttons and More's three rows are 44 px
     // tall at every pointer.
     assert.doesNotMatch(sv, /obs-next-btn/);
@@ -110,7 +95,7 @@ test('the scene viewer: zoom, Back, a panel\'s close, and the bar and More\'s ro
 
 test('the closes drawn on the scene are 44 px boxes; the rings keep their 40 px', () => {
     const ov = flat(coarse(read('js/ar-overlay.js')));
-    // docs/OPERATIONS.md: "The AR clue-ring tap target stays 40 px" (declined before).
+    // docs/OPERATIONS.md: "The AR clue-ring tap target stays 40 px" (a recorded decision).
     assert.doesNotMatch(ov, /\.arov-hotspot\{/);
     assert.match(ov, /\.arov-callout \.cox\{top:0;right:0;width:44px;height:44px;/);
     assert.match(ov, /\.arov-guide \.x\{top:-6px;right:-6px;width:44px;height:44px;/);

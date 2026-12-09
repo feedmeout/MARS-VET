@@ -1,45 +1,28 @@
 /**
- * Toggling the language threw the student off the tab they were reading.
+ * Toggling the language keeps the open word and the opened piece.
  *
- * setLanguage() re-runs renderCurrentLocation() when a scenario is active,
- * which goes through showRoleActions() and rebuilds the briefing card from
- * scratch. The rebuilt card hardcodes its state:
+ * The card has no tabs: clue, key detail and job are all in view. What a student
+ * can still open on the station page is a word's meaning (a word chip) and, in the
+ * open demo, a told teammate's piece (a tile of the team block). setLanguage()
+ * re-runs renderCurrentLocation() when a scenario is active, which goes through
+ * showRoleActions() and rebuilds the page from scratch, so without care the EN/EL
+ * toggle would close either of them. js/briefing-v3.js holds the open word per
+ * station (words(), reset on a new station) and reads the open piece off the
+ * page before it redraws the team block (renderStrip).
  *
- *     var initialTab = hasJob ? 'job' : 'read';
- *     '<div class="bv2-card" data-tab="' + initialTab + '" ...'
- *     '<button ... class="bv2-tab on" ... \'job\'>'
+ * The tests run the real module against a small DOM built from the HTML it draws:
+ * the open word and the open piece survive the repaint, in the new language; a new
+ * station opens nothing; opening one closes the other of its kind (one
+ * implementation, shared by the tap and the repaint); a repaint with nothing
+ * open opens nothing; and an open piece whose tile is gone is not forced. The
+ * restore is by NAME (a data attribute), not by matching an onclick string. The
+ * app.js wiring is pinned: the repaint is synchronous and marked as a translation
+ * pass.
  *
- * Nothing preserved the tab. A student part-way through the report on "Read"
- * who switched EN/EL landed back on "Your job", with nothing explaining why —
- * and the report is the asymmetric condition's whole payload.
- *
- * The restore is by NAME via a data-bv2-tab attribute, not by matching the
- * onclick string, which would work today and break the moment the handler is
- * rewritten. Selecting a tab now has exactly one implementation (applyTab),
- * shared by the click path and the restore path, so they cannot drift.
- *
- * Rewritten 3 Dec 2026 for the v3 station page: "the language toggle keeps
- * the open word and the opened piece". The card has no tabs any more: clue,
- * key detail and job are all in view. What a student can still open on the
- * page is a word's meaning (a word chip) and, in the open demo, a told
- * teammate's piece (a tile of the team block). The EN/EL toggle still
- * rebuilds the page from scratch, so the same defect would now close either
- * of them; js/briefing-v3.js holds the open word per station (words(),
- * reset on a new station) and reads the open piece off the page before it
- * redraws the team block (renderStrip). The tests run the real module
- * against a small DOM built from the HTML it draws: the open word and the
- * open piece survive the repaint, in the new language; a new station opens
- * nothing; opening one closes the other of its kind (one implementation,
- * shared by the tap and the repaint, as applyTab was); a repaint with
- * nothing open opens nothing; and an open piece whose tile is gone is not
- * forced. The app.js wiring is pinned as before: the repaint is synchronous
- * and marked as a translation pass.
- *
- * Checked by mutation (3 Dec 2026, scratch copy): the word memory reset on
- * every call fails cases 1 and 6; never reset fails cases 2 and 6; the open
- * piece read after the redraw fails cases 3, 4 and 6; a toggle that leaves
- * the other piece open fails case 4; the repaint run without _retranslating
- * fails case 7.
+ * Mutations that must fail: the word memory reset on every call fails cases 1
+ * and 6; never reset fails cases 2 and 6; the open piece read after the redraw
+ * fails cases 3, 4 and 6; a toggle that leaves the other piece open fails case 4;
+ * the repaint run without _retranslating fails case 7.
  *
  * Run via:  cd tests && npm run test:unit
  */

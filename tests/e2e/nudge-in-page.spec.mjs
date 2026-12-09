@@ -1,11 +1,11 @@
 /**
  * A coaching nudge or a teacher's hint stands in the page under the
- * screen's header, never over it (one layer at a time, the owner's phone
- * test of 8 Dec 2026: "not overlapping layers of sub-windows").
+ * screen's header, never over it (one layer at a time: no overlapping layers
+ * of sub-windows).
  *
- * The notice (CollabUI.showNudge, js/collaboration-ui.js) was fixed over the
- * top of the screen: on the station page it covered the back button, the
- * lesson clock and the language switch. It now stands right under the
+ * The notice (CollabUI.showNudge, js/collaboration-ui.js) must not be fixed over the
+ * top of the screen, where on the station page it would cover the back button, the
+ * lesson clock and the language switch. It stands right under the
  * active screen's header and pushes the page down. A teacher's hint that
  * arrives while the student is further down the page is scrolled into view;
  * a coaching nudge then is not shown, and so not counted as delivered, as

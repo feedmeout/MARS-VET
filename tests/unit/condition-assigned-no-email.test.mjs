@@ -1,33 +1,25 @@
 /**
- * The `condition_assigned` research event carried the assigning
- * teacher's REAL EMAIL, and the export anonymiser does not know the field.
+ * The `condition_assigned` research event carries the assigning teacher's uid,
+ * not their email.
  *
  *     db.collection('events').add({
  *         eventType: 'condition_assigned',
- *         assignedBy: currentTeacher.email,
+ *         assignedBy: currentTeacher.uid,
  *         teacherUid: currentTeacher.uid,
  *         ...
  *
- * `events` is what the research exports dump. data-export.js getEvents
- * spreads `doc.data()` and anonymizeRecord scrubs only the fields listed in
- * fieldsToAnonymize (userEmail / userName / email / name) — `assignedBy` is
- * not among them, so the raw teacher address landed verbatim in
- * exportEvents and exportAll JSON beside pseudonymised student data. The
- * project already treats a teacher's email as must-not-leak (the fix removed
- * teacherEmail from classSessions; the rules comments on /teachers say the
- * same), and every other research event identifies its teacher by uid
- * (`teacherUid`, the ownership stamp the read rules key on).
+ * `events` is what the research exports dump. data-export.js getEvents spreads
+ * `doc.data()` and anonymizeRecord scrubs only the fields listed in
+ * fieldsToAnonymize (userEmail / userName / email / name); `assignedBy` is not
+ * among them, so a raw teacher address would land verbatim in exportEvents and
+ * exportAll JSON beside pseudonymised student data. The project treats a teacher's
+ * email as must-not-leak (classSessions carries no teacherEmail; the rules
+ * comments on /teachers say the same), and every other research event identifies
+ * its teacher by uid (`teacherUid`, the ownership stamp the read rules key on).
  *
- * The fix stamps `assignedBy` with the uid — the same identifier the event's
- * own `teacherUid` carries — so nothing downstream reading the field breaks
- * and nothing personal leaves the hub.
- *
- * Deliberately NOT changed: the `assignedBy` on the teacher-only
- * conditionAssignments pin (settings doc; never exported), the export
- * scrubber's field lists (existing docs are a data-retention decision), and
- * the ownership stamp itself.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 4).
+ * Unchanged: the `assignedBy` on the teacher-only conditionAssignments pin
+ * (settings doc; never exported), the export scrubber's field lists (existing docs
+ * are a data-retention decision), and the ownership stamp itself.
  *
  * Run via:  cd tests && npm run test:unit
  */

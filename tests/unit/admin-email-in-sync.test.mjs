@@ -1,13 +1,10 @@
 /**
  * The designated admin's e-mail address is not published, nor kept.
  *
- * It used to be a literal in three served pages (hub.html, teacher-login.html
- * and analytics/teacher-dashboard.html), each a hand-synced copy of the address
- * isDesignatedAdmin() in firestore.rules compared the token against. Anyone who
- * opened a teacher page could read it. The pages then asked the rules instead
- * (MARSVET_isDesignatedAdmin in firebase-config.js), and the rules now check
- * the `admin` custom claim, which only the Admin SDK sets, so the repository
- * holds no copy at all.
+ * isDesignatedAdmin() in firestore.rules checks the `admin` custom claim,
+ * which only the Admin SDK sets, and names no address. The served pages ask
+ * the rules (MARSVET_isDesignatedAdmin in firebase-config.js), so the
+ * repository holds no copy of the address.
  *
  * Pinned here:
  *   - the rules name no address: isDesignatedAdmin() is the claim, and no

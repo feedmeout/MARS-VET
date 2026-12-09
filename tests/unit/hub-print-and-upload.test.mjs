@@ -1,34 +1,24 @@
 /**
- * Two hub surfaces that did the wrong thing quietly.
+ * Two hub surfaces that must not do the wrong thing quietly.
  *
- * 1. Printing. The @media print block says it hides "everything except
- * QR/cards output", but its force-show rules were unscoped:
- * `.tab-content { display: block !important; }` overrode the base
- * `display: none` for EVERY tab, and `.materials-section` did the same for all
- * three panes at once. The hide-list only removed chrome — nav, header,
- * buttons, labels, section headings. So a teacher who pressed the browser's
- * own Print while looking at a QR sheet got the whole hub: the Overview cards,
- * My Classes with its team cards and rosters, the Data grids, the Admin
- * tables. On a shared staff-room printer that is other people's student data
- * on paper.
- *
- * The page already marks the visible tab and pane with `.active`, so scoping
- * to `.active` is all the fix needed. The stale `#scenario-select` selector went with
- * it: no such id exists in the page any more.
- *
- * 2. The Scene Builder's image upload. The control is visible and enabled from
- * the moment the builder opens, but `sbState` is null until a scenario and
- * location are chosen, and `sbHandleImageUpload` opened with
- * `if (!file || !sbState) return;` — no message, nothing. Worse, the
- * `input.value = ''` reset that lets the same file be re-picked lives in the
- * `finally` of the try BELOW that guard, so it never ran on the early-return path: after
- * selecting a scenario, choosing the SAME file again fired no change event at
- * all. The teacher's second attempt did nothing either, still in silence.
- *
- * Fails against the unmodified tree: 6 of 6
- * (case 6 fails too, because the bilingual message it checks for does not
- *  exist before the fix; its second half — the .active convention both print
- *  fixes lean on — holds either way.)
+ *  1. Printing. The @media print block hides "everything except QR/cards output".
+ *     Its force-show rules are scoped to `.active`: an unscoped
+ *     `.tab-content { display: block !important; }` would override the base
+ *     `display: none` for EVERY tab, and `.materials-section` the same for all three
+ *     panes at once, so a teacher who pressed the browser's own Print while looking
+ *     at a QR sheet would get the whole hub (the Overview cards, My Classes with its
+ *     team cards and rosters, the Data grids, the Admin tables): on a shared
+ *     staff-room printer, other people's student data on paper. The page marks the
+ *     visible tab and pane with `.active`. No `#scenario-select` selector remains:
+ *     no such id exists in the page.
+ *  2. The Scene Builder's image upload. The control is visible and enabled from the
+ *     moment the builder opens, but `sbState` is null until a scenario and location
+ *     are chosen. `sbHandleImageUpload` must say so (a bilingual message) when it
+ *     returns early, and the `input.value = ''` reset that lets the same file be
+ *     re-picked must run on that path too; otherwise, after selecting a scenario,
+ *     choosing the SAME file again would fire no change event at all and the second
+ *     attempt would also do nothing, in silence.
+ * Case 6's second half pins the .active convention both print rules lean on.
  *
  * Run via:  cd tests && npm run test:unit
  */

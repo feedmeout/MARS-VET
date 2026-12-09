@@ -1,23 +1,15 @@
 /**
- * loadTeamsFromFirebase logged the snapshot size as "Loaded N teams"
- * after the owner filter had skipped some of them.
+ * loadTeamsFromFirebase logs how many teams it merged, out of the snapshot size.
  *
- * The fix added the filter inside the forEach (a colleague's C01 teams are
- * skipped, since class spec ids collide across devices) but left the trailing
- * console.log on `snapshot.docs.length`. With the filter in place that
- * number includes the docs the function deliberately did NOT merge, so the
- * line described work the function had not done: the r43 fixture (four
- * cloud docs, one a colleague's) logged "Loaded 4 teams" after merging 3.
+ * The owner filter inside the forEach skips a colleague's C01 teams (class spec
+ * ids collide across devices), so the trailing console.log counts inside the
+ * loop after the filter and logs "Loaded <merged> of <snapshot> teams" instead of
+ * claiming every snapshot doc was merged (the r43 fixture has four cloud docs,
+ * one a colleague's, and merges 3). Observed by running the module in node:vm
+ * with a capturing console.
  *
- * Observed by running the module in node:vm against that fixture with a
- * capturing console.
- *
- * Fixed by counting inside the loop after the filter and logging
- * "Loaded <merged> of <snapshot> teams". Deliberately NOT changed: the
- * method still has no caller (team-manager-retired-paths pins that), the
+ * Unchanged: the method has no caller (team-manager-retired-paths pins that), the
  * filter, and the merge-only semantics.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 2).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -78,7 +70,7 @@ const cloud = [
 ];
 
 test('case 1: only own and legacy teams arrive', async () => {
-    // The colleague's team is no longer fetched at all (the query names the
+    // The colleague's team is not fetched at all (the query names the
     // owner), and a doc with no owner field cannot be queried by it.
     const { TM, store, logs } = loadTeamManager({ cloudDocs: cloud });
     await TM.loadTeamsFromFirebase('C01');

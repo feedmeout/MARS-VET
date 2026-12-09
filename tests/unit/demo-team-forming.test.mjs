@@ -1,21 +1,20 @@
 /**
- * Item 1 of the demo fix: sample students arrive placed, and a teacher can
- * place ticked students in one go (hub "Logged-in students": Move to, Form
- * teams of N).
+ * Sample students arrive placed, and a teacher can place ticked students in one go
+ * (hub "Logged-in students": Move to, Form teams of N).
  *
- * The bulk actions run the REAL methods lifted from hub.html over fakes for
- * what they touch (TeamManager, Firestore, the dialogs), because what matters
- * is what they write and what they refuse to write:
- *   - they act on ticked students only, and never on a student already on a
- *     team in any of the teacher's classes;
- *   - they stop, writing nothing, when any pre-write read fails (the class's
- *     pin, every owned team, the class refresh, the team counter) or the pins
- *     have not hydrated;
+ * The bulk actions run the REAL methods lifted from hub.html over fakes for what they
+ * touch (TeamManager, Firestore, the dialogs), because what matters is what they
+ * write and what they refuse to write:
+ *   - they act on ticked students only, and never on a student already on a team in
+ *     any of the teacher's classes;
+ *   - they stop, writing nothing, when any pre-write read fails (the class's pin,
+ *     every owned team, the class refresh, the team counter) or the pins have not
+ *     hydrated;
  *   - new teams carry the class's pin as read from the cloud just before;
- *   - teams are made first, and nobody is rostered into a team that was not
- *     made or did not reach the cloud;
- *   - Form teams makes NEW teams only: an empty team's id may still carry
- *     another group's data (retired ids);
+ *   - teams are made first, and nobody is rostered into a team that was not made or
+ *     did not reach the cloud;
+ *   - Form teams makes NEW teams only: an empty team's id may still carry another
+ *     group's data (retired ids);
  *   - a team never goes above four;
  *   - the pre-write reads come from the server, never the offline cache;
  *   - one action at a time (a second press while one runs does nothing);
@@ -342,7 +341,7 @@ test('the other classes\' placements follow this device\'s changes, not only the
 });
 
 test('new sign-ins: counted in the summary, their group open when nobody else waits or a search is typed, with a hint', () => {
-    // The class's own count since 2 Dec 2026: "in teams" and "waiting".
+    // The class's own count: "in teams" and "waiting".
     assert.match(HUB, /hubT\('hub\.roster\.summaryNew', '\{n\} students · \{assigned\} in teams · \{toPlace\} waiting · \{fresh\} new sign-ins'\)/);
     assert.match(HUB, /const openNew = searching \|\| toPlace\.length === 0;/);
     assert.match(HUB, /data-group="unclaimed" \$\{openNew \? 'open' : ''\}/);
@@ -403,8 +402,8 @@ test('"Take off the team" is only for the teacher’s own teams', async () => {
     await w.roster.takeOffTeam('sc@x.org', 'T9');
     assert.equal(w.log.stripped.length, 0);
     assert.equal(w.log.confirms.length, 0, 'not even asked');
-    // The rule lives in _mayTakeOff (2 Dec 2026), shared by the row's button
-    // and "Take all off" (decision 14).
+    // The rule lives in _mayTakeOff, shared by the row's button
+    // and "Take all off".
     const row = liftMethod('_rowElsewhere');
     assert.match(row, /const mayTakeOff = this\._mayTakeOff\(team\);/);
     assert.match(row, /const takeOff = !mayTakeOff \? '' :/);
@@ -466,9 +465,8 @@ function seededStore() {
 }
 
 test('the demo seeds eleven sample students in teams of four with the visitor, and four who wait to be placed', () => {
-    // Decision 18 of the demo review (user test, 2 Dec 2026): with every
-    // sample student placed the panel read "0 not in a team yet", and "Form
-    // teams" could not be tried at once. The eleven still arrive in three
+    // With every sample student placed the panel would read "0 not in a team
+    // yet" and "Form teams" could not be tried at once. The eleven arrive in three
     // teams of four with the visitor; Students L to O are in none.
     const { store, cells } = seededStore();
     const teams = Object.values(store.teams).filter((t) => t.classId === 'C00');

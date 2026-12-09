@@ -1,31 +1,27 @@
 /**
  * A class can choose how its team leaderboard is weighted.
  *
- * The composite score used fixed weights (METRICS_WEIGHTS in
- * leaderboard-system.js: word count 0.35, turn balance 0.25, info sharing
- * 0.25, a flat +15 consensus bonus) with no setting and no documented
- * defaults anywhere an educator looks. The hub's class Settings tab, and the
- * New class modal, now store a preset per class as
- * teacherClasses/{uid}.classes[i].leaderboardWeights: 'writing' or
- * 'collaboration' (absent, or 'default', is Standard). Every preset's weights
- * add up to 0.85 and every bonus is 15, so each scores out of the same 100.
+ * The composite score uses weights (METRICS_WEIGHTS in leaderboard-system.js:
+ * word count 0.35, turn balance 0.25, info sharing 0.25, a flat +15 consensus
+ * bonus) as the default. The hub's class Settings tab, and the New class modal,
+ * store a preset per class as teacherClasses/{uid}.classes[i].leaderboardWeights:
+ * 'writing' or 'collaboration' (absent, or 'default', is Standard). Every
+ * preset's weights add up to 0.85 and every bonus is 15, so each scores out of
+ * the same 100.
  *
  * What has to hold, end to end:
- *   - a class that never touches the setting scores exactly as before, on
+ *   - a class that never touches the setting scores with the default weights, on
  *     every surface (cases 1 to 3);
- *   - a team with a research arm always scores with the defaults, whatever
- *     its class chose or a device cached: every scoring call reads the
- *     session's own arm, the student device's resolver reads the device's
- *     arm, app.js caches nothing for an armed team, the hub's row is
- *     read-only while the class has a research pin, and the dashboard's
- *     publish reads the pins too (cases 5, 6, 9, 12, 14, 16);
+ *   - a team with a research arm always scores with the defaults, whatever its
+ *     class chose or a device cached: every scoring call reads the session's own
+ *     arm, the student device's resolver reads the device's arm, app.js caches
+ *     nothing for an armed team, the hub's row is read-only while the class has a
+ *     research pin, and the dashboard's publish reads the pins too (cases 5, 6,
+ *     9, 12, 14, 16);
  *   - wherever a score is stored, published or exported, the weights it was
  *     computed with ride beside it, additively (cases 6, 7, 11, 12);
- *   - the setting writes the class entry and nothing of the research
- *     apparatus (case 13).
- *
- * Fails against the unmodified tree: every case (18 of 18) — there were no
- * presets, no setting, and nothing recorded which weights a score used.
+ *   - the setting writes the class entry and nothing of the research apparatus
+ *     (case 13).
  *
  * Run via:  cd tests && npm run test:unit
  */

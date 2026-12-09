@@ -5,15 +5,10 @@
  *   ar-app/js/vocab-spec.json
  *   ar-app/assets/scenes-spec.json
  *
- * The three files used to be copies of "canonical" files under
- * design-system/polish/, with a parity pin holding each pair together. A repo
- * cleanup (2026-08-23) removed the design-system tree: the shipped files ARE the
- * spec now — there is no second copy to drift from, so the parity half of
- * the guard retired with it.
- *
- * What stays load-bearing is that each file exists and parses. The runtime
- * fetches the files over HTTP and treats a failed load as "no spec": a missing
- * file or a trailing comma is a blank panel, not an error anyone sees.
+ * The shipped files are the spec: there is no second copy to keep in step. What
+ * is load-bearing is that each file exists and parses. The runtime fetches the
+ * files over HTTP and treats a failed load as "no spec", so a missing file or a
+ * trailing comma is a blank panel, not an error anyone sees.
  *
  * Run via:  cd tests && npm run test:unit
  */

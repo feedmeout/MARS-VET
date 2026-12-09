@@ -1,34 +1,25 @@
 /**
- * The finalize path dropped the team's writing_submission event and
- * permanently marked it as committed anyway.
+ * The finalize path records the team's writing_submission event, and marks it
+ * committed only when it was recorded.
  *
  * The analytics commit for a team submission runs from
- * _onPendingSubmissionFinalized, ~30s after the submit (the pending/undo
- * window). But the commit timer dies with the page, and the AR round trip to
- * scene-viewer.html is a full navigation students take within that window as
- * a matter of course. The doc is then committed by SessionLock's boot-time
- * rescue sweep — on the landing screen, where LA.isActive is false because
- * trackSessionStart only runs at scenario entry. In that state:
- *
+ * _onPendingSubmissionFinalized, ~30s after the submit (the pending/undo window).
+ * The commit timer dies with the page, and the AR round trip to scene-viewer.html
+ * is a full navigation students take within that window as a matter of course.
+ * The doc is then committed by SessionLock's boot-time rescue sweep, on the
+ * landing screen, where LA.isActive is false because trackSessionStart only runs
+ * at scenario entry. There
  *     _markWritingAnalyticsCommitted(key)   // marked committed, persisted
  *     window.LA.trackWritingSubmission(...) // logEvent: if (!isActive) return
+ * would drop the event silently and guarantee no later pass retries it, while the
+ * hub's grading panel still showed the report (teamDrafts commit at submit time)
+ * and every surface built on writing_submission events (Writing Submissions,
+ * Words Written, completion %, vocabulary, team progress) read zero.
  *
- * The event was silently dropped and the marker guaranteed no later pass
- * would ever retry — the submission's analytics were unrecoverable. The hub's
- * grading panel still showed the report (teamDrafts commit at submit time),
- * while every surface built on writing_submission events — the analytics
- * dashboard's Writing Submissions, Words Written, completion %, vocabulary,
- * team progress — read zero for work the team really submitted. That is the
- * screenshot set from 2026-08: "No submissions", 0 words, 0%, beside
- * a hub report awaiting a grade.
- *
- * The contract now: arm the lesson session first (an earlier fix's sessionStorage resume
- * makes it the SAME session when the tab survived), and set the dedup marker
- * only when the event was actually recordable — an unrecordable commit stays
- * unmarked so the next finalize pass (onFinal re-fires from every listener
- * init's snapshot) can retry.
- *
- * Fails against the unmodified tree: cases 1, 2, 3, 6 and 8 (5 of 8).
+ * The contract: arm the lesson session first (the sessionStorage resume makes it
+ * the SAME session when the tab survived), and set the dedup marker only when the
+ * event was actually recordable. An unrecordable commit stays unmarked so the next
+ * finalize pass (onFinal re-fires from every listener init's snapshot) can retry.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -81,8 +72,7 @@ const app = (() => {
 })();
 
 /**
- * An LA stub that mirrors la-module's REAL contract, which is the whole
- * finding: track methods record nothing unless a session is active, and
+ * An LA stub that mirrors la-module's REAL contract: track methods record nothing unless a session is active, and
  * they fail silently. trackSessionStart arms it (except in guest mode,
  * where startSession refuses and isActive stays false).
  */

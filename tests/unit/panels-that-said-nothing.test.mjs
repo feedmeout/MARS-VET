@@ -1,37 +1,33 @@
 /**
- * Three panels that rendered nothing and meant something.
+ * Three panels that fail visibly, not as blank.
  *
- * All three are one defect wearing three costumes: a surface that FAILED looked
- * exactly like a surface that had nothing to show. In a classroom tool that is
- * the worst available confusion, because the two states call for opposite
- * actions — "carry on" versus "something is broken, go and look".
+ * A surface that FAILED must not look like a surface that had nothing to show. In a
+ * classroom tool the two states call for opposite actions: "carry on" versus
+ * "something is broken, go and look".
  *
- * ── The attention-rail finding is the dangerous one ────────────────────────────────
+ * ── The attention rail ───────────────────────────────────────────────
  *
  * The teacher's attention rail loads its signal definitions from
- * attention-spec.json. When that fetch failed the code ran the two lines
- * below, and the comment is the finding:
+ * attention-spec.json. When that fetch fails it must not just run
  *
  *     console.warn('[AttentionQueue] spec failed to load — panel will stay empty');
  *     return;
  *
- * The panel's entire job is to surface students who need the teacher. A blank
- * one says "nobody needs you" — and it said that silently, with the only trace
- * a console warning no teacher will ever see, while the thing that decides who
- * needs help had never started.
+ * The panel's entire job is to surface students who need the teacher; a blank one
+ * says "nobody needs you", with the only trace a console warning no teacher will
+ * see, while the thing that decides who needs help never started.
  *
- * ── An error dressed as a calm empty state ───────────────────────────
+ * ── An error is not a calm empty state ───────────────────────────────
  *
- * _renderEmpty was used for BOTH "no standings published yet" (expected,
- * nothing to do) and "Failed to load standings" (broken, retry). Identical
- * markup, opposite meanings. It also dropped the icon and CTA every other
- * empty state in the app carries, so even the calm case looked like a
- * rendering glitch.
+ * _renderEmpty serves "no standings published yet" (expected, nothing to do) and
+ * the "Failed to load standings" error (broken, retry) with distinct markup, and
+ * carries the icon and CTA every other empty state in the app has, so even the calm
+ * case does not look like a rendering glitch.
  *
  * ── Chart.js draws a grey circle for all-zero data ───────────────────
  *
- * The Role Distribution donut with every count at zero is a ring with no
- * labels and no explanation. It reads as a broken chart, not as "no roles
+ * The Role Distribution donut with every count at zero would be a ring with no
+ * labels and no explanation, which reads as a broken chart, so it says "no roles
  * recorded yet".
  *
  * Run via:  cd tests && npm run test:unit
@@ -57,8 +53,8 @@ const TD = read('ar-app/analytics/teacher-dashboard.html');
 // The attention rail admits when it is not watching.
 // ---------------------------------------------------------------------------
 
-test('a failed spec load no longer leaves the panel blank', () => {
-    // The finding, in the source's own words.
+test('a failed spec load does not leave the panel blank', () => {
+    // The source's own words for the blank panel.
     assert.ok(!/panel will stay empty'\);\s*\n\s*return;/.test(AQ),
         'the rail must not silently render nothing');
     const at = AQ.indexOf('loadSpec().then(function (spec) {');
@@ -127,8 +123,8 @@ function lbRender(which, message, opts) {
     return obj[which](message, opts);
 }
 
-test('the empty state has a mark again', () => {
-    // The finding: it rendered a bare <p> in a box.
+test('the empty state has a mark', () => {
+    // Not a bare <p> in a box.
     const html = lbRender('_renderEmpty', 'Nothing yet');
     assert.match(html, /<svg/, 'every other empty state in the app carries one');
     assert.match(html, /Nothing yet/);

@@ -1,28 +1,24 @@
 /**
- * The teacher attention queue subscribed to the ENTIRE
- * pendingSubmissions and teamDrafts collections, with no where clause.
+ * The teacher attention queue subscribes to scoped slices of
+ * pendingSubmissions and teamDrafts, not the entire collections.
  *
- *     db.collection('pendingSubmissions').onSnapshot(...)
- *     db.collection('teamDrafts').onSnapshot(...)
- *
- * The doc comment even said "Filtered per class/session in the evaluator" —
- * client-side, after the unbounded read.
+ *     db.collection('pendingSubmissions').onSnapshot(...)   // unscoped: wrong
+ *     db.collection('teamDrafts').onSnapshot(...)           // unscoped: wrong
  *
  * teamDrafts is rewritten on every debounced Recorder keystroke (app.js
- * _publishDraft, 350ms). pendingSubmissions is never pruned on commit — the
- * finalize transaction updates status to 'final' and only Undo deletes — so it
+ * _publishDraft, 350ms). pendingSubmissions is never pruned on commit (the
+ * finalize transaction updates status to 'final' and only Undo deletes), so it
  * holds one doc per submission ever made, across every class and school,
  * growing all semester.
  *
- * So every open teacher hub downloaded both collections in full and then
- * received a live snapshot, re-materialised the arrays and re-rendered, for
- * every keystroke of every Recorder in the whole deployment. A cross-tenant
- * read storm with nothing to do with the class in front of that teacher.
- *
- * The same function's help-requests listener was already scoped
- * (.where('classCode','==',...)), and so was the student side
- * (session-lock.js .where('teamId','==', ctx.teamId)). The two unscoped
- * listeners were the outliers.
+ * An unscoped listener would make every open teacher hub download both
+ * collections in full and then receive a live snapshot, re-materialise the
+ * arrays and re-render for every keystroke of every Recorder in the whole
+ * deployment: a cross-tenant read storm with nothing to do with the class in
+ * front of that teacher. Filtering "in the evaluator" is client-side, after the
+ * unbounded read, so the listeners carry a where clause, like the help-requests
+ * listener (.where('classCode','==',...)) and the student side (session-lock.js
+ * .where('teamId','==', ctx.teamId)).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -40,7 +36,7 @@ const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
 const LOCK = read('ar-app/js/session-lock.js');
 const APP = read('ar-app/app.js');
 
-// Code only — the fix quotes the old unscoped calls in its comment.
+// Code only — a comment quotes the old unscoped calls in its comment.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /** Brace-match a function out of the source. */
@@ -129,7 +125,7 @@ function fakeDb(docsByCollection = {}) {
 const doc = (id, data) => ({ id, data: () => data });
 
 test('both listeners are scoped by teamId', () => {
-    // The finding.
+    // Scoped by team chunks.
     const body = code(AQ);
     assert.match(body, /subscribeByTeam\(db, 'pendingSubmissions', teamChunks,/);
     assert.match(body, /subscribeByTeam\(db, 'teamDrafts', teamChunks,/);
@@ -161,8 +157,8 @@ test('only this class\'s docs reach the cache', () => {
 });
 
 test('no teams means no listener at all, not an unscoped one', () => {
-    // An empty cache is the honest answer. The old code read the whole
-    // deployment to arrive at the same place.
+    // An empty cache is the honest answer, with no read of the whole
+    // deployment.
     const db = fakeDb();
     subscribeByTeam(db, 'teamDrafts', chunkTeamIds([]), (d) => d, () => {});
     assert.deepEqual(db.queries, [], 'nothing may be subscribed');

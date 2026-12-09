@@ -27,8 +27,7 @@ test.beforeEach(async ({}, testInfo) => {
 
 async function hub(baseURL, { switchOn }) {
     const browser = await chromium.launch();
-    // switchOn false: the hub with the camera switch off (it ships on from
-    // 27 November 2026), the shipped config served with that line set to false.
+    // switchOn false: the hub with the camera switch off (it ships on), the shipped config served with that line set to false.
     const context = await browser.newContext({ viewport: { width: 1380, height: 1000 } });
     await context.route('**/firebase-config.js', (route) => route.fulfill({ contentType: 'application/javascript', body: FAKE_FIREBASE }));
     await context.route('https://www.gstatic.com/firebasejs/**', (route) => route.fulfill({

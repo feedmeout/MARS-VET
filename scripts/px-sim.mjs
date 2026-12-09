@@ -495,7 +495,7 @@ export async function cue(ctx, s, { letter, signals, dryRun, settleMs = CUE_SETT
             : hotspotTapData(scenario, ts.loc, 0, 1, SIM_ROLES[0], HOTSPOT_CONDITION);
         eventWrite(ctx, plan, { s, letter, memberIndex: 0, classSessionId: control.sessionId, eventType: m.eventType, data, atMs: m.atMs });
     }
-    // The stuck rule reads the draft too (3 Dec 2026): a stuck team's
+    // The stuck rule reads the draft too: a stuck team's
     // Recorder has stopped as well.
     const draftTarget = (signals.includes('idle') || signals.includes('stuck')) ? backdateDraft(now, startMs) : null;
     if (draftTarget) {

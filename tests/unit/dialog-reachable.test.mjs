@@ -1,25 +1,19 @@
 /**
- * A tall dialog put its own buttons out of reach, and an alert had no
- * other way out.
+ * A tall dialog keeps its own buttons in reach, and an alert has a way out.
  *
- * `.mv-dialog-overlay` centred its child with `align-items:center` and had no
- * `overflow-y`; `.mv-dialog` had no `max-height`. A flex item centred that way
- * overflows its container equally at BOTH ends, and the container is
- * `position:fixed` with `overflow:visible`, which contributes nothing to
- * document scroll — so the overflow was simply unreachable by touch.
- * `.mv-dialog-actions` is the last child, so the bottom half of the overflow
- * ate the buttons.
+ * `.mv-dialog-overlay` scrolls (`overflow-y`) and `.mv-dialog` has a `max-height`.
+ * A flex item centred with `align-items:center` overflows its container equally
+ * at BOTH ends, and a `position:fixed` container adds nothing to document
+ * scroll, so without them the overflow is unreachable by touch and the last child
+ * (`.mv-dialog-actions`) loses its buttons.
  *
- * The dialog the overflow matters for is the consent WITHDRAWAL confirm: roughly 500
- * characters over four paragraphs, in both languages. On a phone in landscape,
- * or with Android font scaling turned up, "Delete my data" and "Keep my data"
- * were off-screen. The confirm at least had Escape and a backdrop click,
- * both resolving to the safe default — but `mvAlert` had NEITHER, and its
- * text is unbounded (showHotspotInfo passes scenario and teacher-authored
- * content straight through). A tall alert was a page reload.
- *
- * ms-states.js had already solved exactly the same overflow for its own modal
- * and wrote down why; ui-dialogs.js never got the same treatment.
+ * This matters most for the consent WITHDRAWAL confirm: roughly 500 characters
+ * over four paragraphs, in both languages. On a phone in landscape, or with
+ * Android font scaling turned up, "Delete my data" and "Keep my data" must stay
+ * reachable. Escape and a backdrop click resolve a confirm to its safe default;
+ * `mvAlert` has both too, because its text is unbounded (showHotspotInfo passes
+ * scenario and teacher-authored content straight through). ms-states.js solves
+ * the same overflow for its own modal in the same way.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -96,7 +90,7 @@ test('a confirm and a prompt still take their SAFE default', () => {
 test('this is the same shape ms-states.js already settled on', () => {
     // Two dialogs on one platform should not disagree about how they behave
     // when they do not fit. If that file's approach ever changes, ui-dialogs.js
-    // should be revisited with it rather than quietly diverging.
+    // should be revisited with it instead of quietly diverging.
     const MS = read('ar-app/js/ms-states.js');
     for (const prop of ['align-items:flex-start', 'overflow-y:auto']) {
         assert.ok(MS.includes(prop), `ms-states no longer uses ${prop}`);

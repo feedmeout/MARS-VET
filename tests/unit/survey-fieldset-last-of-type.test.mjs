@@ -1,26 +1,15 @@
 /**
- * The survey's fieldset comment said the visible layout was unchanged;
- * the switch woke a rule that had never matched.
+ * The survey's fieldset comment states the one visible difference the <fieldset> markup makes.
  *
- * r43 turned the three `.survey-question` <div>s of the paper micro-survey
- * into <fieldset>s and wrote above the CSS: "the visible layout is as
- * before". But the pre-existing rule `.survey-question:last-of-type
- * { border-bottom: none; }` never matched the old markup — the form's last
- * <div> was #survey-error, so the third question was not the last of its
- * type and kept its 1px #eee separator. As <fieldset>s, the third question
- * IS the last of its type (the error box is a <div>, the submit a
- * <button>), the rule matches, and the separator above the submit button is
- * gone. Observed by evaluating :last-of-type over the form's children in
- * both markups: div,div,div,div,button → no match; fieldset×3,div,button →
- * match.
+ * The three `.survey-question` elements of the paper micro-survey are <fieldset>s, and the CSS rule
+ * `.survey-question:last-of-type { border-bottom: none; }` matches the third one: the error box is a <div> and the submit a
+ * <button>, so the third question IS the last of its type and loses its 1px #eee separator above the submit button. (With <div>s the
+ * form's last <div> was #survey-error, so the rule never matched.) Observed by evaluating :last-of-type over the form's children in both
+ * markups: div,div,div,div,button -> no match; fieldset x3,div,button -> match.
  *
- * That is what the rule was always written to do, so the styling stays.
- * Fixed by making the comment state the one visible difference. NOT
- * changed: the markup, the rule, or the chrome reset that
- * paper-survey-dialog-a11y pins.
- *
- * Fails against the unmodified tree: case 2 (1 of 2). Case 1 pins the fact
- * the comment now describes and passes either way.
+ * That is what the rule was written to do, so the styling stays, and the comment above the CSS says so instead of claiming the layout is
+ * unchanged. Case 1 pins the fact the comment describes; case 2 pins the comment. The markup, the rule and the chrome reset that
+ * paper-survey-dialog-a11y pins are unchanged.
  *
  * Run via:  cd tests && npm run test:unit
  */

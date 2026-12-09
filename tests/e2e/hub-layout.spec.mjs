@@ -1,7 +1,7 @@
 /**
  * The class workspace of the teacher hub as a first-time teacher meets it in
- * the open demo (user test of 2 Dec 2026, B2, B7, B8), at the user test's
- * widths, a 1366 px laptop and a 390 px phone:
+ * the open demo, at
+ * a first-time teacher's widths, a 1366 px laptop and a 390 px phone:
  *
  *   - a class opens on Teams, or on Session while its lesson runs; Settings is
  *     the last tab;

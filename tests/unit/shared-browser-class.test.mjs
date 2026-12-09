@@ -1,25 +1,16 @@
 /**
- * The selected class on a shared staff-room browser, twice over.
+ * The selected class on a shared staff-room browser.
  *
- * 1. THE PREVIOUS TEACHER'S SELECTION SURVIVED THE OWNER SWEEP. The
- *    owner-mismatch guard exists because "logout is not the only way a
- *    teacher leaves a browser"; it dropped teacher A's cached classes and
- *    an earlier fix's class→arm pins, but not 'marsvet-selected-class'. Class names
- *    collide across teachers by design ("Α1", "Default Class"), so A's
- *    stale selection validated against B's list and the hub opened on the
- *    wrong class. The guard now clears the same trio handleLogout does.
+ * 1. The owner sweep drops the previous teacher's selection. The owner-mismatch guard exists because "logout is not the only way
+ *    a teacher leaves a browser". It drops teacher A's cached classes and the class->arm pins, and also
+ *    'marsvet-selected-class', the same trio handleLogout clears. Class names collide across teachers by design ("Α1",
+ *    "Default Class"), so a stale selection would validate against B's list and open the hub on the wrong class.
  *
- * 2. AN UNHYDRATED LIST READ AS "DELETED". restoreFromStorage validated
- *    the stored name against getClasses(), and the hub's getClasses never
- *    returns [] — unhydrated, it synthesizes a Default Class. In the
- *    cold-cache window between DOMContentLoaded (mcInit, the sole caller)
- *    and the auth callback's Firestore read, a real stored class matched
- *    nothing and the persisted selection was permanently DELETED. It now
- *    defers exactly like the getClasses-undefined branch until
- *    'marsvet-classes' actually exists; a stored '[]' (last class deleted)
- *    is a hydrated answer and still validates.
- *
- * Fails against the unmodified tree: cases 1, 2 and 3 (3 of 6).
+ * 2. An unhydrated list is not "deleted". restoreFromStorage validates the stored name against getClasses(), and the hub's
+ *    getClasses never returns []: unhydrated, it synthesizes a Default Class. In the cold-cache window between DOMContentLoaded
+ *    (mcInit, the sole caller) and the auth callback's Firestore read, a real stored class would match nothing and the
+ *    persisted selection would be deleted. So it defers, like the getClasses-undefined branch, until 'marsvet-classes' exists;
+ *    a stored '[]' (last class deleted) is a hydrated answer and still validates.
  *
  * Run via:  cd tests && npm run test:unit
  */

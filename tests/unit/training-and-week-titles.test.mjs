@@ -1,26 +1,12 @@
 /**
- * Week 0 is "Training" on every ordinary screen, and Print Materials names a
- * scenario "Week 4 · Title" as the Session tab does (the demo review,
- * decisions 15 and 24).
+ * Week 0 is "Training" on every ordinary screen, and Print Materials names a scenario
+ * "Week 4 · Title" as the Session tab does.
  *
- * What was wrong: the training scenario was "Week 0" in the class badge
- * ("W0"), the New class dialog and Settings ("Week 0 (training)"), the Session
- * list ("Week 0 · The Ministry of Augmentation"), Grading and the paper log,
- * "Onboarding - Week 0: …" in Print Materials and "TRAIN" in Subjects. Print
- * Materials named every other scenario its own way too: "Tourism &
- * Hospitality - Week 4: The Season Handover: …", one flat list, where the
- * Session tab says "Week 4 · The Season Handover: …" under the subject.
- *
- * How it was seen: the user test of 2 Dec 2026 (p6-16 "Week 0 unexplained",
- * p6-20 "Week 0 = TRAIN / Onboarding / Training; three scenario label
- * formats"; p1 "Week 0 · The Ministry of Augmentation ??").
- *
- * The fix: "Training" for Week 0 everywhere a teacher reads it (the scenario's
- * own title stays "The Ministry of Augmentation"), and one list shape for
- * Print Materials: Training, then each subject's weeks as "Week N · Title",
- * then the Library as "Subject · Title", each in its group.
- *
- * Fails against the unmodified tree: 3 of 3.
+ * "Training" is the name for Week 0 everywhere a teacher reads it: the class badge, the New class dialog and Settings, the Session list,
+ * Grading and the paper log, Print Materials and Subjects (the scenario's own title stays "The Ministry of Augmentation"). Print Materials has
+ * one list shape: Training, then each subject's weeks as "Week N · Title", then the Library as "Subject · Title", each in its group, as the
+ * Session tab does ("Week 4 · The Season Handover: ..." under the subject), not "Tourism & Hospitality - Week 4: The Season Handover: ..." in
+ * one flat list.
  *
  * Run via:  cd tests && npm run test:unit
  */

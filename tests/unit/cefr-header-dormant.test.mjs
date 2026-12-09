@@ -1,31 +1,22 @@
 /**
- * The canonical catalogue's CEFR header must say what runs.
+ * The canonical catalogue's CEFR header says what runs.
  *
- * It used to describe a live feature that did not run ("When CEFR Adaptive
- * Mode is enabled by teachers, content is adapted...") and was rewritten to
- * say the model was DORMANT: no CEFR module, no `cefrVariants`, and two
- * exports nothing read. The manuscript then made the model real at class
- * level: a CEFR-referenced content model authored for every scenario,
- * mapping A1 to B2 to vocabulary tiers, scaffolding modes and toggleable
- * writing supports, with the operative level set by the educator for a whole
- * class, and per-learner adaptation specified but awaiting implementation.
- *
- * So the header now describes the live, class-level model (the cases below
- * were the dormancy pins; they flip with it):
+ * The header describes the live, class-level model: a CEFR-referenced content
+ * model authored for every scenario, mapping A1 to B2 to vocabulary tiers,
+ * scaffolding modes and toggleable writing supports, with the operative level set
+ * by the educator for a whole class, and per-learner adaptation specified but
+ * awaiting implementation (no live "CEFR Adaptive Mode" is claimed):
  *   1. both files carry the class-level heading, name who sets the level and
  *      say per-learner adaptation awaits implementation;
  *   2. the export comment names the reader, and the reader exists (app.js
  *      asks getCEFRVariant and getCEFRWordBankTerms);
- *   3. the per-learner half is still not shipped: no file under ar-app/
+ *   3. the per-learner half is not shipped: no file under ar-app/
  *      defines CEFRContentAdapter / CEFRLearnerModel / CEFRDiagnosticQuiz,
  *      and no *cefr* file ships, exactly as the header says;
- *   4. every built-in scenario declares `cefrVariants` (the fact the old
- *      case 4 pinned the other way round).
+ *   4. every built-in scenario declares `cefrVariants`.
  *
  * The model's content (all four levels, the tiers, the worked examples) is
  * covered by cefr-content-model.test.mjs.
- *
- * Fails against the unmodified tree: 3 of 4 (case 3 is true either way).
  *
  * Run via:  cd tests && npm run test:unit
  */

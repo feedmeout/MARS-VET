@@ -1,45 +1,30 @@
 /**
- * Hardcoded English on two teacher surfaces, and one audit claim
- * that turned out to be wrong.
+ * No hardcoded English on two teacher surfaces, and no console-directed copy.
  *
- * MCStudentRoster rendered the entire "Logged-in students"
- * card in hardcoded English — loading, empty, summary, the no-teams notice,
- * the title, subtitle, Refresh button and its tooltip, the search
- * placeholder, "(no name)", "— Unassigned —", the joined pill, and both
- * _errorHtml branches. A Greek teacher met one English panel at the top of
- * the Teams tab: the panel they use to place every student.
+ * MCStudentRoster renders the entire "Logged-in students" card from the language
+ * table: loading, empty, summary, the no-teams notice, the title, subtitle, Refresh
+ * button and its tooltip, the search placeholder, "(no name)", "— Unassigned —",
+ * the joined pill, and both _errorHtml branches. A Greek teacher should not meet
+ * one English panel at the top of the Teams tab, the panel they use to place every
+ * student.
  *
- * The audit made TWO claims:
- *
- *   1. TRUE. Four admin teacher-management dialogs did
+ * Two further points:
+ *   1. Four admin teacher-management dialogs must not do
  *        mvAlert('Error: ' + error.message, { title: 'Error' })
- *      — a raw backend message under a hardcoded English title. The correct
- *      pattern already existed a few thousand lines up (hub.students.*Fail),
- *      so the gap was inconsistency, not a missing mechanism.
- *
+ *      (a raw backend message under a hardcoded English title); the pattern
+ *      hub.students.*Fail is used.
  *   2. The 'See console' live-session path: the catch of
- *      `await startClassSession(...)` inside mcV2StartLiveSession, which is
- *      exported as window.mcV2StartLiveSession. It runs whenever that call
- *      rejects. The header used to say the function was "wired to the
- *      'Start a live session' button" and call the audit's dead-code claim
- *      FALSE; that was true when the overview dashboard rendered the button,
- *      and stopped being true when that overview was removed. A later check found:
- *      no markup, handler or script in ar-app/ calls mcV2StartLiveSession or
- *      mcV2OpenLiveDashboard, and the #mc-v2-live-status element it writes to
- *      is not in the page. The launcher is unreachable today; its header says
- *      so, and tests/unit/live-session-launcher-unwired.test.mjs pins
- *      that the header and the code agree either way. (Later,
- *      mcV2OpenLiveDashboard alone was wired again, to the Session sub-tab's
- *      "Open live dashboard" button; that test pins the button too.)
- *
- *      The defect on that path that WAS fixed here is its copy: it told a
- *      teacher to open the browser console. Which exposed a third thing —
- *
- *   3. NEW: tests/audit-copy.mjs has a 'dev-console' rule whose whole purpose
- *      is to stop that, but its regex only matched "check the console". The
- *      rule was widened, and immediately caught the 'See console' string PLUS a
- *      pre-existing one in hub-i18n.js ("Open the browser console for the
- *      full stack trace") that had been shipping. Both are fixed.
+ *      `await startClassSession(...)` inside mcV2StartLiveSession, exported as
+ *      window.mcV2StartLiveSession, runs whenever that call rejects. Its copy must
+ *      not tell a teacher to open the browser console. No markup, handler or script
+ *      in ar-app/ calls mcV2StartLiveSession or mcV2OpenLiveDashboard, and the
+ *      #mc-v2-live-status element it writes to is not in the page, so the launcher
+ *      is unreachable today; its header says so, and
+ *      tests/unit/live-session-launcher-unwired.test.mjs pins that the header and
+ *      the code agree either way. (mcV2OpenLiveDashboard alone is wired, to the
+ *      Session sub-tab's "Open live dashboard" button; that test pins the button.)
+ * tests/audit-copy.mjs has a 'dev-console' rule whose purpose is to stop
+ * console-directed copy, and no copy tells a teacher to open the browser console.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -146,7 +131,7 @@ test('every key is actually used', () => {
 // ---------------------------------------------------------------------------
 
 test('the roster card has no hardcoded English left', () => {
-    // The finding, as a scan of the block itself.
+    // A scan of the block itself.
     const at = HUB.indexOf('window.MCStudentRoster = {');
     assert.notEqual(at, -1, 'MCStudentRoster is gone');
     let block = code(HUB.slice(at, HUB.indexOf('_errorHtml()', at) + 900));
@@ -179,9 +164,9 @@ test('the summary is one template with named slots', () => {
 });
 
 test('a joined member gets a badge AND a move-capable select', () => {
-    // The old read-only pill deferred removal "to the team card", which had
-    // no control either — the two panels pointed at each other and the only
-    // working path deleted the student's account. The row now renders a
+    // A read-only pill that deferred removal "to the team card" would leave the
+    // two panels pointing at each other with no working path short of deleting
+    // the student's account. The row renders a
     // joined badge beside the same select every other row gets, and the
     // member branch of assign() confirms, strips the old team in the cloud
     // (seat + roster + role claims via the shared TeamManager strip) and

@@ -1,30 +1,28 @@
 /**
- * Content editing, scoring honesty and the two
- * rules gaps that let a client write (or read) what it should not.
+ * Content editing, scoring honesty and two rules gaps.
  *
- * Each block states the defect it pins, because every one of the nine was a
- * surface that LOOKED right: the editor said "Saved!", the leaderboard awarded
- * a consensus badge, the progress page printed a confident number and a
- * confident date. Nothing threw; the values were simply not true.
+ * Each block pins a surface that must be TRUE, not just look right:
  *
- *   1.   the Content Editor's Vocabulary inputs had no handler at all, so a
- *        teacher's terms were discarded on Save;
- *   2.   the consensus bonus keyed off a marker that fires on every
- *        submission, so a 2-2 split collected the "Consensus Builders" badge;
- *   3.   startTimer() ignored its argument, so the resume handed the team
- *        a fresh 30-second window every time they opened a panel;
- *   4.   the three header KPIs are AR-only, and a PAPER-arm student read
+ *   1.   the Content Editor's Vocabulary inputs have a handler, so a teacher's
+ *        terms are kept on Save;
+ *   2.   the consensus bonus does not key off a marker that fires on every
+ *        submission, so a 2-2 split does not collect the "Consensus Builders"
+ *        badge;
+ *   3.   startTimer() honours its argument, so a resume does not hand the team a
+ *        fresh 30-second window every time they open a panel;
+ *   4.   the three header KPIs are AR-only, so a PAPER-arm student does not read
  *        0 / 0 / 0 for the whole six-week study;
- *   5.   a non-writer teammate's device counted the PRINTED TEMPLATE as
+ *   5.   a non-writer teammate's device does not count the PRINTED TEMPLATE as
  *        student writing;
- *   6.   student-progress.html never loaded the team-size resolver, so a
- *        perfectly even three-person team was scored against a fourth seat;
- *   7.   firestore.rules had no pattern for the `P_<hex8>` pseudonym every
- *        kiosk mints, so the sync was denied silently;
- *   8.   /conditions granted `read` (and therefore LIST) to any signed-in
- *        client — the trial's allocation schedule, team names included;
- *   9.   an unknown chapter date became Date.now(), so a device-switched
- *        student saw six weeks of work all dated today.
+ *   6.   student-progress.html loads the team-size resolver, so an even
+ *        three-person team is not scored against a fourth seat;
+ *   7.   firestore.rules has a pattern for the `P_<hex8>` pseudonym every kiosk
+ *        mints, so the sync is not denied silently;
+ *   8.   /conditions does not grant `read` (and therefore LIST) to any signed-in
+ *        client, since it holds the trial's allocation schedule, team names
+ *        included;
+ *   9.   an unknown chapter date is not Date.now(), so a device-switched student
+ *        does not see six weeks of work all dated today.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -227,8 +225,8 @@ test('a split decision does NOT earn the consensus bonus or badge', () => {
     const LB = loadLB().LeaderboardSystem;
     const metrics = LB._deriveSessionMetrics({}, [
         submitted,
-        // The always-true marker the old code keyed off. It must no longer
-        // decide anything on its own.
+        // A marker that fires on every submission. It must not decide
+        // anything on its own.
         { eventType: 'location_consensus', data: { locationIndex: 0, consensus_reached: true } },
         { eventType: 'decision_made', data: { locationIndex: 0, consensusReached: false } },
     ]);

@@ -1,28 +1,11 @@
 /**
- * The app told students the session was 40 minutes while running 45.
+ * Student-facing copy states no fixed session length.
  *
- * config has said 45 all along:
- *
- *     totalDuration: 45 * 60 * 1000,
- *     warningAt:     40 * 60 * 1000,
- *     criticalAt:    44 * 60 * 1000,
- *     autoSubmitAt:  45 * 60 * 1000,
- *
- * but the module header described a "40-minute session" with warnings at 35
- * and 39, and two student-facing strings said so out loud:
- *
- *     'Your 40-minute session has ended.' / 'Η 40λεπτη συνεδρία σας έληξε.'
- *     'Your previous 40-minute session has already ended.'
- *
- * A student watched the clock go past 40 and had no way to tell whether the
- * app was broken or they were — on the screen that decides whether their work
- * is submitted. The Greek carried the wrong number too, so it was wrong in
- * both languages.
- *
- * The numbers are removed rather than corrected to 45. Restating a duration
- * next to the config that owns it is exactly what let them drift, and a live
- * session overrides totalDuration with the teacher's chosen length anyway
- * (startShared), so ANY fixed number in that copy is wrong for those sessions.
+ * config says 45 minutes (totalDuration 45 * 60 * 1000, warningAt 40, criticalAt 44, autoSubmitAt 45), and a live session
+ * overrides totalDuration with the teacher's chosen length (startShared). So no fixed number belongs in the copy
+ * ('Your session has ended.' and its Greek equivalent, and the "previous session has already ended" line): a number restated
+ * next to the config that owns it drifts, and is wrong for every session whose teacher chose another length. The module
+ * header describes the 45-minute session with warnings at 40 and 44.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -40,14 +23,14 @@ const TIMER = read('ar-app/js/session-timer.js');
 const APP = read('ar-app/app.js');
 
 test('no student-facing string claims a 40-minute session', () => {
-    // The finding, in both languages.
+    // In both languages.
     assert.ok(!/40-minute session/.test(TIMER));
     assert.ok(!/40λεπτη συνεδρία/.test(TIMER));
 });
 
 test('the expiry copy still says the session ended', () => {
     // Removing a wrong number must not remove the message.
-    // The Greek speaks to the student in the singular since 2 Dec 2026.
+    // The Greek speaks to the student in the singular.
     assert.match(TIMER, /this\._t\('Your session has ended\.', 'Το μάθημά σου τελείωσε\.'\)/);
     assert.match(TIMER, /this\._t\('Your previous session has already ended\.', 'Το προηγούμενο μάθημά σου έχει ήδη τελειώσει\.'\)/);
 });
@@ -91,8 +74,7 @@ test('the HVAC story content is untouched', () => {
     // scenarios-*.js mentions "40 minutes" too — an air conditioner cooling a
     // room. Nothing to do with the session clock, and rewriting authored
     // scenario prose to satisfy a copy scan would be the real bug.
-    // (The 9 Dec 2026 cut shortened the station text that told it; the fact
-    // stays in hvac-03's installation record.)
+    // (The station text no longer tells it; the fact stays in hvac-03's installation record.)
     const hvac = read('ar-app/scenarios-hvac.js');
     assert.match(hvac, /32°C to 24°C in 40 minutes/);
     assert.match(hvac, /32°C σε 24°C σε 40 λεπτά/);

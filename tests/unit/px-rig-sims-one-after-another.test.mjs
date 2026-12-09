@@ -1,24 +1,15 @@
 /**
  * The PX rig starts each slot's simulated class one after the other.
  *
- * What was wrong: tests/px-rig.mjs started `px-sim run` for PX01 and PX02 at
- * the same moment. Each publishes a fresh Demo session as
- * classSessions/session_<ms> (px-fixtures demoSessionDoc, the hub's own id
- * shape), so two simulators that published in the same millisecond wrote the
- * same document: both slots shared one Demo lesson, PX01's T3 ended it, and
- * PX02's T3 then found no live Demo session.
+ * `px-sim run` for PX01 and PX02 must not start at the same moment. Each publishes a fresh Demo
+ * session as classSessions/session_<ms> (px-fixtures demoSessionDoc, the hub's own id shape), so
+ * two simulators that published in the same millisecond would write the same document: both
+ * slots would share one Demo lesson, PX01's T3 would end it, and PX02's T3 would find no live
+ * Demo session ("one live Demo session before T3").
  *
- * How it was seen: a PX rig run on 2 Dec 2026 failed PX02 with "one live
- * Demo session before T3"; its log showed "[PX01] fresh Demo session
- * session_1796241307916" and "[PX02] fresh Demo session
- * session_1796241307916". An earlier run that day had shared an id too, and
- * a later one missed by one millisecond (…393009, …393010).
- *
- * The fix: the rig waits for one simulator's first tick, after its session is
- * written, before it starts the next, so each slot's session has its own id.
- * The id keeps the hub's shape.
- *
- * Fails against the unmodified tree: 1 of 2.
+ * So tests/px-rig.mjs waits for one simulator's first tick, after its session is written,
+ * before it starts the next, and each slot's session has its own id. The id keeps the hub's
+ * shape.
  *
  * Run via:  cd tests && npm run test:unit
  */

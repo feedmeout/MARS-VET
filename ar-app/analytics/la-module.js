@@ -31,7 +31,7 @@ const LA_SESSION_RESUME_MAX_AGE_MS = 2 * 60 * 60 * 1000;
 // something new (station, progress, collaboration score, arm, end), or as a
 // keepalive once LA_SESSION_KEEPALIVE_MS have passed since the last write.
 //
-// It used to write every 60 s whatever happened: 60 writes an hour per
+// Writing every 60 s whatever happened would cost 60 writes an hour per
 // student on a plan with 20,000 a day for the whole platform, each one
 // re-firing every open dashboard's sessions listener (a read per dashboard,
 // plus an events read). The keepalive is what still marks a quietly-reading
@@ -164,10 +164,10 @@ class LearningAnalytics {
 
         // A MID-SESSION CONDITION CORRECTION MUST REACH THE RECORD.
         //
-        // trackConditionChange() below had ZERO callers. So when a teacher
-        // fixed a team's arm during a lesson — the case app.js's
-        // _initConditionWatch() exists for — the student's screen switched
-        // arms while `sessionData.condition` kept the OLD value for the rest
+        // trackConditionChange() below must be called when a teacher
+        // fixes a team's arm during a lesson — the case app.js's
+        // _initConditionWatch() exists for. Otherwise the student's screen
+        // switches arms while `sessionData.condition` keeps the OLD value for the rest
         // of the session. Everything downstream inherits that: the session doc
         // pushed by the heartbeat, the `la_session_*` blob, and therefore every
         // row the exports build from it. The whole session ends up filed in
@@ -271,7 +271,7 @@ class LearningAnalytics {
      *
      * NOTE on cross-device safety: mintStudentId() is synchronous and can no
      * longer allocate a "final" S### from the device-local counter (every
-     * fresh device used to mint S001, collapsing whole teams into one member
+     * fresh device would mint S001, collapsing whole teams into one member
      * on a shared device). It now returns either the centrally RESERVED S###
      * for the device (if one landed already) or a device-suffixed
      * PROVISIONAL id that cannot collide, and schedules the central
@@ -577,11 +577,11 @@ class LearningAnalytics {
         // Persist the session doc to Firestore IMMEDIATELY — and keep
         // touching it while the session runs. Every teacher-dashboard read
         // is anchored on the `sessions` collection (events are fetched per
-        // session doc), but the session doc used to be written only by endSession(),
-        // which fires solely from the unreliable beforeunload handler. Live
-        // students' events therefore sat orphaned in `events` and every
+        // session doc), and endSession() fires solely from the unreliable
+        // beforeunload handler. Without a heartbeat write, live
+        // students' events would sit orphaned in `events` and every
         // dashboard panel (active-now donut, team progress, collaboration,
-        // vocabulary, grades) showed zero during class. Each heartbeat write
+        // vocabulary, grades) would show zero during class. Each heartbeat write
         // also fires the dashboard's sessions onSnapshot, which is what
         // triggers its per-session event refetch and live re-render — so the
         // heartbeat writes only when there is something to say, or to keep the
@@ -741,9 +741,9 @@ class LearningAnalytics {
             }
         } catch (e) { /* offline — the next heartbeat retries */ }
         // The stamp and the live fields go into the local copy too (the
-        // saveToLocalStorage above), which used to be rewritten only by
-        // logEvent and so lagged the doc: the localStorage replay then sent
-        // the doc an OLDER state, and judged a quietly-read session's age by
+        // saveToLocalStorage above). logEvent alone rewrites it otherwise, so it
+        // would lag the doc: the localStorage replay would then send
+        // the doc an OLDER state, and judge a quietly-read session's age by
         // its last event although the resume record above had been kept warm.
         // With both written here, the copy's lastActivityAt and the resume
         // record's lastSeenAt move together, and syncLocalStorageToFirebase
@@ -756,7 +756,7 @@ class LearningAnalytics {
      * when what it would write has changed since the last write, or when the
      * keepalive is due — and not at all once nothing has been logged for the
      * resume window: a tab left open on an empty classroom is not a live
-     * session, and used to write once a minute all night.
+     * session, so it does not write once a minute all night.
      */
     _sessionHeartbeatTick() {
         if (!this.isActive || !this.sessionData) return;
@@ -1938,13 +1938,13 @@ class LearningAnalytics {
      * previous event when the two would otherwise share a millisecond.
      *
      * Events logged in one burst (session_start and research_condition, a
-     * writing submission and its consensus) used to carry the SAME
+     * writing submission and its consensus) would otherwise carry the SAME
      * timestamp. The dashboard reads a session's newer events from the
      * newest timestamp it holds, exclusively (firebase-service.js
      * _readSessionEvents), so a sibling sharing that millisecond that landed
      * a moment after the read would never be read on that page; and its own
      * merge keys events by timestamp + type, so two same-type events in one
-     * millisecond collapsed into one. Strictly increasing timestamps within a
+     * millisecond would collapse into one. Strictly increasing timestamps within a
      * session make both exact, and keep the burst in the order it was logged.
      *
      * Bounded: only a clock that is at most a second behind the previous
@@ -1966,13 +1966,13 @@ class LearningAnalytics {
     // ==========================================
 
     /**
-     * saveToLocalStorage() used to call localStorage.setItem unguarded.
+     * saveToLocalStorage() guards localStorage.setItem.
      *
      * logEvent() calls it on every event, and logEvent has 41 callers outside
      * la-module, many of them not wrapped in try/catch. So on a device with
-     * a full localStorage the QuotaExceededError did not merely lose one
-     * event: it propagated out of whatever was mid-render and took the screen
-     * down with it. A student with a full phone lost the app, not just the
+     * a full localStorage the QuotaExceededError must not merely lose one
+     * event: unguarded, it would propagate out of whatever is mid-render and take the screen
+     * down with it. A student with a full phone would lose the app, not just the
      * telemetry.
      *
      * Degrades in steps rather than giving up at the first throw, because
@@ -2154,10 +2154,10 @@ class LearningAnalytics {
         // Gather all contribution events for the location:
         // turn_taking, collaborative_action, info_sharing, writing events, voting
         // From the one canonical list (js/contribution-types.js). The
-        // literal that used to be here named six types, none of which is the
-        // stream a student's typing actually produces, so calculateTurnBalance returned a
-        // flat 0 for a student who had just written the team's report — and
-        // the export wrote that 0 as a measured value rather than a null.
+        // A hand-written literal here would name types that are not the
+        // stream a student's typing actually produces, so calculateTurnBalance would return a
+        // flat 0 for a student who had just written the team's report, and
+        // the export would write that 0 as a measured value, not a null.
         const CT = (typeof window !== 'undefined') && window.MARSVET_ContributionTypes;
         const TYPES = CT ? CT.list() : [
             'cases_collaborative_contribution', 'cases_info_sharing', 'decision_vote',

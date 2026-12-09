@@ -1,30 +1,18 @@
 /**
- * The two audits that answer "is it actually SHIPPED?".
+ * The two audits that answer "is it actually shipped?".
  *
- * ── Why they exist ────────────────────────────────────────────────────────
- *
- * A green `main` is not a shipped fix, and the repo has already paid for
- * confusing the two. Three security fixes to firestore.rules sat merged,
- * tested and green while Firestore went on enforcing the OLD rules, because
- * every `Deploy Firestore rules and indexes` run that would have shipped them
- * died at runner allocation during an Actions-minutes outage. That workflow is
+ * A green `main` is not a shipped fix. The rules deploy workflow is
  * push-triggered and path-filtered, so a failed run waits for the next edit to
- * `firestore.rules` — a coincidence, not a retry. One of those fixes was
- * `help-requests` being world-readable: the free-text note a student types
- * when they are stuck, in a study with minors, readable by any anonymous
- * client. Nothing was red anywhere a person would normally look.
+ * `firestore.rules` and is not retried; Firestore can keep enforcing old rules
+ * (for example a world-readable `help-requests`, which holds a student's free-text
+ * note) while nothing a person normally looks at is red. The drift audit and the
+ * production-rules audit exist to catch that.
  *
- * ── What the tests are for ────────────────────────────────────────────────
- *
- * NOT the network behaviour — that is the audits' own job, and both were
- * verified against production by mutation (`REF=origin/main~6` produced 19
- * drifted files; loosening one rule produced a MISMATCH).
- *
- * The tests pin the PARSING, because that is where an audit fails SILENTLY. The
- * drift audit's first run printed "0 text assets" and would have gone on to
- * report CLEAN: `git ls-tree … ar-app` takes a pathspec relative to the
- * current directory, and it was being run from `tests/`. An audit whose
- * silence is supposed to mean something must not be able to check nothing.
+ * These tests do not cover the network behaviour, which is the audits' own job.
+ * They pin the PARSING, because that is where an audit fails silently: an audit
+ * whose silence is meant to mean something must not be able to check nothing
+ * (for example `git ls-tree … ar-app` takes a pathspec relative to the current
+ * directory, so the audit must run it from the repository root).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -90,7 +78,7 @@ test('unstamp handles the service worker cache name', () => {
 });
 
 test('but a changed precache list is still drift', () => {
-    // sw.js is normalised rather than skipped precisely so the drift is caught: a
+    // sw.js is normalised instead of skipped precisely so the drift is caught: a
     // stale precache list ships old JS to every returning student.
     const live = "const CACHE_NAME = 'marsvet-df2ea6f';\nconst PRECACHE = [];";
     const local = "const CACHE_NAME = 'marsvet-dev';\nconst PRECACHE = ['/offline.html'];";

@@ -51,8 +51,7 @@
             { x: 380, y: 388, w: 228, h: 171 }   // CONCIERGE booking + lobby still
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): dashes run round the gap in
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): dashes run round the gap in
         // the recording bar, and a marker runs over the maintenance notice,
         // the note's handwriting, the call log's sticky note and the
         // excursion's two departure times (pink on the yellow papers). The
@@ -98,8 +97,7 @@
             }
         },
 
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the back office's wall deep in
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the back office's wall deep in
         // the card, the shelf, the clock and the DVR rack on it, the CCTV wall
         // standing out from it with the printouts and the evidence tray in
         // front of it, the desk top coming forward with the keyboard, the

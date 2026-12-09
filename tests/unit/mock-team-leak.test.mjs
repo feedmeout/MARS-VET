@@ -1,28 +1,23 @@
 /**
- * Mock "Team Alpha" leaked into a real session.
+ * Mock "Team Alpha" does not leak into a real session.
  *
- * ⚠ MOST OF THE FINDING WAS ALREADY FIXED before the test existed. Verified
- * while working it, so the record is accurate rather than optimistic:
+ *   part 1 (gate the mock generator behind demo mode): all three loadMockData()
+ *     call sites in leaderboard-ui.js are inside a demo branch: the student
+ *     render's `if (demoModeEnabled)`, enableDemoMode(), and refreshMockData().
+ *   part 2 (clear leaderboard keys on sign-out): MARSVET_clearStudentState's
+ *     `marsvet_` prefix sweep removes `marsvet_leaderboard` and its PRESERVE list
+ *     does not spare it.
+ *   part 3 (dashboard.js hardcoded roster): its loadDemoData() runs only on the
+ *     "Firebase not configured" path, where no real session can exist.
  *
- *   part 1 (gate the mock generator behind demo mode) — ALREADY DONE. All
- *     three loadMockData() call sites in leaderboard-ui.js are inside a demo
- *     branch: the student render's `if (demoModeEnabled)`, enableDemoMode(),
- *     and refreshMockData().
- *   part 2 (clear leaderboard keys on sign-out) — ALREADY DONE by an earlier fix's
- *     MARSVET_clearStudentState, whose `marsvet_` prefix sweep removes
- *     `marsvet_leaderboard` and whose PRESERVE list does not spare it.
- *   part 3 (dashboard.js hardcoded roster) — its loadDemoData() runs only on
- *     the "Firebase not configured" path, where no real session can exist.
- *
- * What SURVIVED is the stale-mock cleanup guard:
+ * What the tests below pin is the stale-mock cleanup guard. It must not be
  *
  *     if (mockLike.length > 0 && mockLike.length === teamIds.length)
  *
- * It only purged when EVERY stored team was a mock — which is exactly what the
- * reported case is not. A database wipe clears the server but NOT localStorage,
- * so the next real session has one real team beside the leftover mocks: the
- * counts differ, the guard fails, and "Team Alpha" renders next to the real
- * team and inflates "Your Standing (Teams 1-2 of 2)".
+ * which purges only when EVERY stored team is a mock. A database wipe clears the
+ * server but NOT localStorage, so the next real session has one real team beside
+ * the leftover mocks: the counts differ, and "Team Alpha" would render next to the
+ * real team and inflate "Your Standing (Teams 1-2 of 2)".
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -79,7 +74,7 @@ const storedTeams = (store) =>
     Object.keys(JSON.parse(store.get('marsvet_leaderboard')).teams || {});
 
 test('mocks are purged even when a REAL team sits alongside them', () => {
-    // The finding. The fixture is the post-database-wipe state: localStorage
+    // The fixture is the post-database-wipe state: localStorage
     // kept the mocks, and the real session added one genuine team.
     const mixed = mockTeams();
     mixed.teams[REAL_ID] = { teamName: 'Real Test Team', latestScore: 42, sessions: [] };
@@ -127,7 +122,7 @@ test('a real-teams-only device is left completely alone', () => {
 });
 
 test('demo mode keeps its mock teams', () => {
-    // The regression to guard against: the purge must never fire while the
+    // The purge must never fire while the
     // teacher is deliberately in demo mode.
     const m = mockTeams();
     const seed = seedWith(m.teams, m.achievements);

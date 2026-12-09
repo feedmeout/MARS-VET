@@ -1,42 +1,27 @@
 /**
- * The criticals. Four of the five corrupt the study's own design.
+ * Four critical defects in the study's own design, each pinned.
  *
- * 1. ROLE ROTATION SILENTLY STOPS FROM WEEK 5.
- *    A student's role is restored from localStorage and auto-re-claimed into
- *    the new week's doc by the retro-claim. Weeks 2-4 were safe only by
- *    accident: rolesToMarkOut rejected the repeat. Once the student has held
- *    every role the cycle COMPLETES and that function resets to [], so from
- *    week 5 the retro-claim re-pins every student to their week-4 role for the
- *    rest of the study. No conflict catches it — each teammate re-claims their
- *    own distinct role, so the transaction's role-taken check never fires. The
- *    student sees their old role pre-selected with Start already enabled; the
- *    Teams tab tells the teacher rotation is automatic and needs no
- *    intervention. Worse, it is UNEVEN: a student on a fresh device has no
- *    saved role and does rotate, so the corruption varies by participant.
+ * 1. Role rotation continues from week 5. A student's role is restored from localStorage and auto-re-claimed into the new week's doc by
+ *    the retro-claim. Once the student has held every role the cycle COMPLETES and rolesToMarkOut resets to [], so the retro-claim must
+ *    not re-pin every student to their week-4 role for the rest of the study. No conflict would catch it, because each teammate
+ *    re-claims their own distinct role and the transaction's role-taken check never fires, while the student would see their old role
+ *    pre-selected with Start enabled and the Teams tab would say rotation is automatic. It would also be UNEVEN: a student on a fresh
+ *    device has no saved role and does rotate.
  *
- * 2. THE FIRST ARRIVAL CAPS THE TEAM BELOW THE TEACHER'S ROSTER.
- *    maxSize is chosen by whichever student opens the app first, from a picker
- *    whose FIRST radio is the smallest size, and can never grow. A teenager
- *    tapping it locks a rostered classmate out for the whole study and turns a
- *    four-role team into a three-role one — a different experimental unit. The
- *    hub showed a green "Ready" over three avatars above a four-email roster,
- *    and the attention queue computed `missing` from maxSize so it never
- *    raised the absent student.
+ * 2. The first arrival does not cap the team below the teacher's roster. maxSize is chosen by whichever student opens the app first,
+ *    from a picker whose FIRST radio is the smallest size, and cannot grow. A teenager tapping it would lock a rostered classmate out
+ *    for the whole study and turn a four-role team into a three-role one, a different experimental unit. The hub would show a green
+ *    "Ready" over three avatars above a four-email roster, and the attention queue, computing `missing` from maxSize, would never raise
+ *    the absent student.
  *
- * 3. scaffolding_level WAS NULL ON EVERY ROW.
- *    week_number had a scenarioId fallback; the scaffolding_level line
- *    directly beneath it read the RAW weekNumber, which nothing writes. So
- *    analysis_longitudinal — the repeated-measures table, whose whole purpose
- *    is the week-over-week HIGH->LOW progression — shipped that column present
- *    and blank on every row.
+ * 3. scaffolding_level is populated on every row. week_number has a scenarioId fallback, so the scaffolding_level line directly
+ *    beneath it must not read the RAW weekNumber, which nothing writes. Otherwise analysis_longitudinal, the repeated-measures table
+ *    whose purpose is the week-over-week HIGH->LOW progression, would have that column present and blank on every row.
  *
- * 4. CONSENSUS ON TWO VOTES FROM A FOUR-PERSON TEAM.
- *    The unanimity floor was Math.min(2, teamSize) — a literal 2 for every size
- *    the study uses. It outlived the fix that corrected the denominator:
- *    with teamSize now 4, two agreeing votes still set consensusReached here,
- *    while the majority branch below correctly refused them. So a decision half
- *    the team never voted on exported as unanimous consensus, and the quorum
- *    was computed then discarded, so no analyst could tell.
+ * 4. Consensus needs more than two votes from a four-person team. A unanimity floor of Math.min(2, teamSize) is a literal 2 for every
+ *    size the study uses, so with teamSize 4 two agreeing votes would set consensusReached while the majority branch below refuses them.
+ *    A decision half the team never voted on would export as unanimous consensus, and the quorum would be computed and discarded, so no
+ *    analyst could tell.
  *
  * Run via:  cd tests && npm run test:unit
  */

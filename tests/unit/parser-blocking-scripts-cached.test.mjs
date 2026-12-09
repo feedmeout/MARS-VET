@@ -1,31 +1,27 @@
 /**
- * The demo froze on a spinner that a reload could not clear, and the cause was
- * not in the demo at all — it was a hole in the service worker's fetch handler
- * that three scripts happened to fall through.
+ * Every parser-blocking script on a precached student page is itself precached,
+ * and the uncached wait has a ceiling.
  *
- * THE MECHANISM, end to end:
+ * An uncached same-origin <script src> that stalls would freeze the demo on a
+ * spinner a reload cannot clear:
  *
- *   1. The fetch handler races the network against NETWORK_TIMEOUT_MS *only*
- *      when a cached copy exists — that is the whole point of the race, there
- *      has to be something to serve instead. The UNCACHED branch must wait for
- *      the network, because it has nothing else to give.
- *   2. Waiting is fine for an image. It is not fine for a <script src>: that
- *      tag blocks the HTML parser, so while the request hangs, every tag after
- *      it — app.js included — never executes.
- *   3. A stalled connection (half-open socket, captive portal — precisely what
- *      NETWORK_TIMEOUT_MS was introduced for) leaves fetch() pending rather
- *      than erroring. So the parser never resumed, the document never left
- *      readyState 'loading', and the page sat inert behind the browser's
- *      spinner: no app, no error, no recovery, and F5 reproduced it exactly.
- *   4. Three same-origin scripts on the precached student pages were not in
- *      CACHE_FILES, so they took that unguarded branch. The worst was
- *      /js/demo-mode.js — firebase-config.js document.write()s it whenever the
- *      per-tab demo flag is set, so it is parser-blocking on EVERY page of the
- *      demo, and no grep for <script src> over the HTML would ever find it.
+ *   1. The fetch handler races the network against NETWORK_TIMEOUT_MS *only* when a
+ *      cached copy exists (there has to be something to serve instead). The UNCACHED
+ *      branch must wait for the network, because it has nothing else to give.
+ *   2. Waiting is fine for an image. It is not fine for a <script src>: that tag
+ *      blocks the HTML parser, so while the request hangs every tag after it, app.js
+ *      included, never executes.
+ *   3. A stalled connection (half-open socket, captive portal, precisely what
+ *      NETWORK_TIMEOUT_MS exists for) leaves fetch() pending instead of erroring, so
+ *      the document never leaves readyState 'loading' and the page sits inert behind
+ *      the browser's spinner: no app, no error, no recovery, and F5 reproduces it.
+ *   4. The scripts on the precached student pages therefore all belong in
+ *      CACHE_FILES, including /js/demo-mode.js: firebase-config.js document.write()s
+ *      it whenever the per-tab demo flag is set, so it is parser-blocking on EVERY
+ *      page of the demo, and no grep for <script src> over the HTML would find it.
  *
- * Both halves are pinned here: the lists (so a script added to a precached page
- * cannot silently skip the cache again) and the ceiling (so the unguarded wait
- * cannot come back).
+ * Both halves are pinned: the lists (so a script added to a precached page cannot
+ * silently skip the cache) and the ceiling (so the unguarded wait cannot return).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -79,7 +75,7 @@ function blockingRefs(html) {
 }
 
 test('every parser-blocking script on a precached page is itself precached', () => {
-    // The finding, generalised. A page the worker serves offline is only as
+    // A page the worker serves offline is only as
     // usable as the scripts it loads: an uncached one is both missing offline
     // AND able to freeze the parser on a stalled network.
     const have = cached();

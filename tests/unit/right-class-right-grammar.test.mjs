@@ -1,46 +1,36 @@
 /**
- * A class id that is not unique, and a Greek sentence that did not
- * decline.
+ * A class id that is not unique does not drive another teacher's students, and a
+ * Greek sentence declines.
  *
- * ── One teacher's class driving another teacher's students ──────────────────
+ * ── One teacher's class does not drive another teacher's students ──────────
  *
- * _applyClassWeek resolved the student's class with
- * `classes.find(c => c.specId === teamClassId)` — first hit wins, no ambiguity
- * guard, while the legacy name branch a few lines below explicitly refuses to
- * guess, for the same stakes and in the same function.
+ * _applyClassWeek resolves the student's class with an ambiguity guard, not
+ * `classes.find(c => c.specId === teamClassId)` (first hit wins); the legacy name branch a few lines below
+ * also refuses to guess, for the same stakes and in the same function.
  *
- * Classroom spec ids are not globally unique. pseudonymised-ids.js mints them
- * from a DEVICE-LOCAL counter, so every teacher's first class is C01 and every
- * sandbox is C00 — hub.html and team-manager.js both say so in their own
- * comments, and the collision is exactly why team-manager filters teams by
- * createdBy. With no class-session link, _initWeekWatch and refreshClassWeek read
- * the WHOLE teacherClasses collection, so the array really does hold several
- * classes with specId 'C01'.
+ * Classroom spec ids are not globally unique. pseudonymised-ids.js mints them from a DEVICE-LOCAL counter, so
+ * every teacher's first class is C01 and every sandbox is C00 (hub.html and team-manager.js both say so in
+ * their own comments, and that is why team-manager filters teams by createdBy). With no class-session link,
+ * _initWeekWatch and refreshClassWeek read the WHOLE teacherClasses collection, so the array really can hold
+ * several classes with specId 'C01'. A student in teacher B's C01 must not match teacher A's C01 record:
+ * _applyClassTrack sets the subject picker to A's track, disables it AND hides it, so the student would be
+ * locked into the wrong specialisation with no way back, studying A's week.
  *
- * A student in teacher B's C01 therefore matched teacher A's C01 record, and
- * silently: _applyClassTrack sets the subject picker to A's track, disables it
- * AND hides it, so the student is locked into the wrong specialisation with no
- * way back, studying A's week.
+ * Teams carry createdBy and class records carry ownerUid, so the collision is resolvable. Where it is not,
+ * match nothing: an unlocked picker is recoverable and the caller already returns without a confirmed week,
+ * which is the choice the legacy branch makes.
  *
- * Teams carry createdBy and class records carry ownerUid, so the collision is
- * resolvable. Where it is not, match nothing — an unlocked picker is
- * recoverable and the caller already returns without a confirmed week, which
- * is the choice the legacy branch already made.
+ * ── "Οι βασικές πληροφορίες του/της Πλοηγού" ──────────────────────────
  *
- * ── "Οι βασικές πληροφορίες του/της Πλοηγός" ────────────────────────────────
+ * Every Greek line in _integrationMessage puts the role after «του/της», which governs the genitive, so it is
+ * handed the genitive, not _roleName's nominative. One such line is emitted per role whose key terms were
+ * matched, and the success lines are the ones collaboration-ui renders on the submitting device.
  *
- * Every Greek line in _integrationMessage puts the role after «του/της», which
- * governs the genitive, and was handed _roleName's nominative. One such line
- * is emitted per role whose key terms were matched, and the success lines are
- * exactly the ones collaboration-ui renders on the submitting device.
- *
- * MEASURED by running the real builder:
- *
- *              before                                after
- *   navigator  … του/της Πλοηγός ενσωματώθηκαν.      … του/της Πλοηγού …
- *   narrator   … του/της Αφηγητής …                  … του/της Αφηγητή …
- *   recorder   … του/της Καταγραφέας …               … του/της Καταγραφέα …
- *   critic     … του/της Κριτικός …                  … του/της Κριτικού …
+ *               expected
+ *   navigator  ... του/της Πλοηγού ενσωματώθηκαν.
+ *   narrator   ... του/της Αφηγητή ...
+ *   recorder   ... του/της Καταγραφέα ...
+ *   critic     ... του/της Κριτικού ...
  *   English    Navigator's key information was integrated.   (unchanged)
  *
  * Run via:  cd tests && npm run test:unit

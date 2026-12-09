@@ -1,31 +1,17 @@
 /**
- * Two scenes-spec.json labels were stored HTML-escaped.
+ * scenes-spec.json labels hold a bare "&", not an HTML entity.
  *
- * `Ανεμιστήρας &amp; γρίλια` and `Wine &amp; water glasses` /
- * `Ποτήρι κρασιού &amp; νερού` sat in assets/scenes-spec.json while the
- * English sibling on the same line ("Fan & grille") and the login-i18n.js
- * entries the file says it is the source of truth for ("EN/EL labels are the
- * canonical strings") carried a bare ampersand.
+ * assets/scenes-spec.json is the canonical copy of the EN/EL labels that login-i18n.js mirrors. Every consumer writes a
+ * label as a plain-text attribute and none goes through innerHTML, so an entity would never be decoded: a tooltip would read
+ * "Wine &amp; water glasses" and a screen reader would announce it.
  *
- * WHICH FORM IS RIGHT was decided by reading every consumer, not by taste:
+ *   ar-hotspots.js buildSceneFrame  -> setAttribute('aria-label' / 'title')
+ *   login-i18n.js applyLoginLanguage -> el.title = ... / setAttribute('aria-label')
+ *   custom-scenes.js toSpecScene     -> passes label objects through untouched
+ *   sw.js                             -> precache only
  *
- *   ar-hotspots.js buildSceneFrame  → setAttribute('aria-label' / 'title')
- *   login-i18n.js applyLoginLanguage → el.title = … / setAttribute('aria-label')
- *   custom-scenes.js toSpecScene     → passes label objects through untouched
- *   sw.js                             → precache only
- *
- * Every one of them writes the label as a plain-text attribute; none goes
- * through innerHTML, so an entity is never decoded — a tooltip would read
- * "Wine &amp; water glasses" and a screen reader would announce it. The
- * JSON is data, and data holds "&".
- *
- * Latent today: the spec-id render path has no live caller (app.js clears
- * the host for built-in subjects, hub.html passes inline scene objects), and
- * for spec scenes LoginI18n.apply() immediately overwrites the attribute from
- * the dictionary. The file is nonetheless the documented canonical copy, and
- * it contradicted the table meant to mirror it.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 3).
+ * The JSON is data, and data holds "&". The pinned labels are the Greek fan-and-grille label and the two wine-and-water
+ * glasses labels, matching their English siblings and the login-i18n.js entries.
  *
  * Run via:  cd tests && npm run test:unit
  */

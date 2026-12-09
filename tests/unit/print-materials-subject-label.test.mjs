@@ -1,25 +1,17 @@
 /**
- * PX glitch 5: Print Materials named the Tourism subject differently from
- * the rest of the hub.
+ * Print Materials names the Tourism subject the way the rest of the hub does.
  *
- * Seen in the PX usability run (T6, "printable station kit"): the Physical
- * Cards scenario list reads "Tourism & Hospitality Management - Week 4: …"
- * while the New class dialog the participant used in T1 says "Tourism &
- * Hospitality". scenarioSubjectLabel resolved a subject through the subjects
- * registry only when scenario.specialization was a registry id, which holds
- * for custom scenarios; the built-ins carry an older display string there
- * ("Tourism & Hospitality Management"), and that string was printed as is.
- *
- * scenarioSubjectLabel now names a built-in by the SCENARIOS_DATA bucket it
- * sits in (the bucket keys are the registry's built-in ids) when it sits in
- * exactly one, so Week 0, which is in every bucket, keeps "Onboarding" (the
- * list itself names it "Training" since 2 Dec 2026, decision 15). The
- * test loads the real scenario files and subjects-registry.js, runs the real
- * scenarioSubjectLabel and populateCardsScenarioDropdown from hub.html, and
- * checks the scenario data, which printed sheets and exports read, is not
- * changed.
- *
- * Fails against the unmodified tree: 2 of 4.
+ * The Physical Cards scenario list reads "Tourism & Hospitality - Week 4: ..." like the
+ * New class dialog ("Tourism & Hospitality"), not "Tourism & Hospitality Management".
+ * scenarioSubjectLabel resolves a subject through the subjects registry only when
+ * scenario.specialization is a registry id, which holds for custom scenarios; the
+ * built-ins carry an older display string there ("Tourism & Hospitality Management"), so
+ * scenarioSubjectLabel names a built-in by the SCENARIOS_DATA bucket it sits in (the
+ * bucket keys are the registry's built-in ids) when it sits in exactly one. Week 0, which
+ * is in every bucket, keeps "Onboarding" (the list itself names it "Training", decision
+ * 15). The test loads the real scenario files and subjects-registry.js, runs the real
+ * scenarioSubjectLabel and populateCardsScenarioDropdown from hub.html, and checks the
+ * scenario data, which printed sheets and exports read, is not changed.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -58,7 +50,7 @@ function fn(src, sig) {
 
 /** The hub's scenario data, subjects registry and Print Materials list. */
 function hub() {
-    // The list holds optgroups of options since 2 Dec 2026 (decision 24):
+    // The list holds optgroups of options (decision 24):
     // `options` reads them flat, each with the label of its group.
     const select = {
         innerHTML: '', children: [],
@@ -104,7 +96,7 @@ test('the Print Materials list names Tourism as the New class dialog does', () =
     ctx.populateCardsScenarioDropdown();
     const name = ctx.SubjectsRegistry.labelFor('tourism', 'en');
     assert.equal(name, 'Tourism & Hospitality', 'the registry name the New class dialog shows');
-    // Since 2 Dec 2026 (decision 24) the subject names the option's group and
+    // The subject names the option's group and
     // the option reads "Week 4 · Title", as on the Session tab.
     const week4 = select.options.find(o => o.textContent === 'Week 4 · The Season Handover: Summer to Winter Transition');
     assert.ok(week4, select.options.map(o => o.group + ' / ' + o.textContent).join('\n'));

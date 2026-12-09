@@ -45,8 +45,7 @@
             { x: 820, y: 587, w: 262, h: 65 }    // Night-manager action note
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the board's rooms light up as
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the board's rooms light up as
         // the clues count them (501 and 503 taken, 504 and 505 free), dashes run
         // round blocked 507, a marker runs over the trade-off note, and the
         // VIP's three requests light up on the sticky note.
@@ -87,8 +86,7 @@
         // the marker; `ok:true` makes the finding true + professional, the others are
         // plausible ESP confusions. Board-reading observations only — present /
         // blocked / free; NEVER the resolution (which room to give, the trade-off to take).
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the office wall deep in the
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the office wall deep in the
         // card, the status board standing off it, the room tiles, the notes
         // and the VIP flag raised on the board.
         depth: {

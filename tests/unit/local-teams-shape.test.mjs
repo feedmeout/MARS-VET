@@ -1,29 +1,18 @@
 /**
- * The teams export's localStorage fallback mis-read the store it reads.
+ * The teams export's localStorage fallback reads the shape the app writes.
  *
  * team-manager.js keeps `marsvet_teams` as `{ teams: [...] }` (getStoredData
  * defaults to `{ teams: [] }` and setStoredData writes the same object back).
- * getLocalTeams() took `Object.values(parsed)` for anything that was not an
- * array, which on that shape is `[[team, team, …]]` — ONE element that is the
- * whole list — and mapped it through _exportableTeam. Observed in node:vm
- * with the real shape and db = null:
+ * getLocalTeams() reads `parsed.teams` when it is there; taking
+ * `Object.values(parsed)` of that shape gives `[[team, team, ...]]` (ONE element
+ * that is the whole list), which _exportableTeam would map to one structurally
+ * valid row with every field blank, for any number of real teams, and the same
+ * blank row for `{ teams: [] }`, where the export should say "No teams data". A
+ * bare array and any other object keep their previous handling (the bare-array
+ * tests describe a supported input).
  *
- *     id,name,classId,condition,maxSize,memberCount,isConfigured,isFull,isActive,createdAt
- *     ,,,,,,,,,
- *
- * one structurally valid row with every field blank, for any number of real
- * teams — and the same blank row for `{ teams: [] }`, where the export should
- * say "No teams data". The fallback tests seeded a bare array, a shape
- * the app never writes, so they could not see it. The fallback now reads
- * `parsed.teams` when it is there; a bare array and any other object keep
- * their previous handling.
- *
- * NOT changed: the Firestore path and the field selection of _exportableTeam
- * (pinned by teams-export-pii); the bare-array tests, which still
- * describe a supported input.
- *
- * Fails against the unmodified tree: 2 of 4
- * (the bare-array case and the writer premise hold either way).
+ * The Firestore path and the field selection of _exportableTeam are pinned by
+ * teams-export-pii.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -173,8 +173,7 @@ const LeaderboardSystem = {
         // re-init (e.g. the hub re-scoping to another class) must refetch.
         this._classSnapshotPromise = null;
 
-        // One-time sanity cleanup: teachers who used the leaderboard before
-        // the demo-mode-exit bug was fixed may have stale mock teams left in
+        // One-time sanity cleanup: stale mock teams may be left in
         // localStorage. Those mocks have the signature teamId pattern
         // `team_<digit>` (1-8) from generateMockTeams(). If demo mode is
         // currently OFF but localStorage still contains such teams, they
@@ -185,15 +184,14 @@ const LeaderboardSystem = {
             const stored = this.getStoredData();
             const teamIds = Object.keys(stored.teams || {});
             const mockLike = teamIds.filter(id => /^team_[1-9]$/.test(id));
-            // The purge used to require mockLike.length === teamIds.length,
-            // i.e. it only purged when EVERY stored team was a mock. That is
-            // precisely the case the reported bug is not: a database wipe
-            // clears the server but not localStorage, so the next real session
-            // has one real team sitting alongside the leftover mocks — the
-            // counts differ, the guard fails, and "Team Alpha" renders next to
-            // the real team and is counted in "Your Standing (Teams 1-2 of 2)".
+            // The purge is per team, not all-or-nothing (every stored team a
+            // mock): a database wipe clears the server but not localStorage, so
+            // the next real session has one real team sitting alongside the
+            // leftover mocks, and "Team Alpha" must not render next to
+            // the real team or be counted in "Your Standing (Teams 1-2 of 2)".
             //
-            // Remove them per-team instead. The signature is safe to key on
+            //
+            // Remove them per team. The signature is safe to key on
             // for exactly the reason the all-or-nothing version relied on:
             // real teams mint longer ids (PseudonymisedIds.mintTeamId, or
             // Date.now() + a random suffix), so `team_<single digit>` cannot
@@ -269,7 +267,7 @@ const LeaderboardSystem = {
         // `total` is the preset's three weights summed in the same order as
         // `applicable`, so with all three present the ratio is exactly 1 for
         // every preset, and for the default `total` is exactly the 0.85 the
-        // formula used to hold (the symmetric ratio 0.85/0.60 is unchanged too).
+        // formula holds (the symmetric ratio 0.85/0.60 is unchanged too).
         const sharingMeasurable = rawMetrics.infoSharingMeasurable !== false;
         const sharingScore = sharingMeasurable
             ? this.normalize(infoSharingEvents, 0, 8) * w.infoSharing
@@ -566,10 +564,10 @@ const LeaderboardSystem = {
 
         this.setStoredData(stored);
 
-        // NOTE: saveTeamMetrics used to also write a doc to the `team_metrics`
-        // Firestore collection, but nothing in the app (leaderboard UI, hub,
-        // exports) has ever read that collection back — a write-only path
-        // that silently grew research-irrelevant data. The leaderboard's
+        // NOTE: saveTeamMetrics writes no doc to a `team_metrics`
+        // Firestore collection: nothing in the app (leaderboard UI, hub,
+        // exports) reads such a collection back, so it would be a write-only path
+        // that silently grows research-irrelevant data. The leaderboard's
         // real cross-device source is sessions+events via
         // FirebaseService.getAllSessionsWithEvents (see getAllTeams).
 
@@ -657,15 +655,13 @@ const LeaderboardSystem = {
             return localTeams;
         }
 
-        // The merge used to pick, per team, whichever side had seen
+        // The merge does not pick, per team, whichever side has seen
         // more completed sessions:
         //
         //     if (!pub || (lt.sessionCount || 0) >= (pub.sessionCount || 0))
         //         byName.set(lt.teamName, lt);
         //
-        // and that one line is both defects at once, because the two horns
-        // pull opposite ways and neither is right.
-        //
+        // because the two horns pull opposite ways and neither is right.
         //   Local wins  → the student's OWN team is scored from the LOCAL DEVICE's
         //                 localStorage while every neighbour comes from the
         //                 teacher's snapshot. Two different evidence bases in
@@ -674,8 +670,7 @@ const LeaderboardSystem = {
         //                 publish, which can be a week old. Their own progress
         //                 is frozen while they watch.
         //
-        // They are different questions and are now answered separately.
-        //
+        // The two are different questions and are answered separately.
         // RANKING uses the published snapshot for EVERY team including our
         // own. One basis, so the comparison means something — that is the only
         // way the rank can mean anything.
@@ -711,9 +706,8 @@ const LeaderboardSystem = {
             }));
         });
         const combined = Array.from(byName.values());
-        // The shared comparator. The merge used to sort on compositeScore
-        // alone, which reinstated the ungraded-team-on-top bug the publish
-        // side had already fixed.
+        // The shared comparator: sorting on compositeScore alone would
+        // reinstate the ungraded-team-on-top bug the publish side already avoids.
         combined.sort((a, b) => this.compareStandings(a, b));
         combined.forEach((t, i) => { t.rank = i + 1; });
         return combined;
@@ -1355,12 +1349,12 @@ const LeaderboardSystem = {
         // consensus_reached: read the DECISION stream, exactly as
         // la-module#getConsensusReached does.
         //
-        // The check used to key off `location_consensus`, but that event's
+        // The check does not key off `location_consensus`: that event's
         // producer (la-module#trackLocationConsensus) writes `!!submitted` and
-        // all four call sites in app.js pass a hard `true`. So the marker fires
-        // on every submission and the test was really "did the team submit
+        // all four call sites in app.js pass a hard `true`, so the marker fires
+        // on every submission and the test would really be "did the team submit
         // anything": a team that split 2-2 and had the tie broken for them —
-        // which the app itself scored consensusReached:false — still collected
+        // which the app itself scores consensusReached:false — would still collect
         // the 15-point consensusBonus and the "Consensus Builders" badge. Score
         // the votes instead: consensus holds only if EVERY decision at every
         // location was unanimous.
@@ -1524,14 +1518,12 @@ const LeaderboardSystem = {
      * leaderboard therefore disagreed with the student's own view, which pads
      * the silent role in and reads 0.67.
      *
-     * INTENT CHANGE, RECORDED AS ONE. The turn-balance test says the module "is a
-     * DIFFERENT metric and is left alone… so the next reader does not 'unify'
-     * four formulas into three". That was a correct SCOPING call at the time — the
-     * formula really is a Gini and not the mean-deviation the other three use,
-     * and that constant fix would have been wrong here. But the DEFECT is the
-     * same one fixed there: normalising by who spoke instead of by the team. The
-     * change is recorded here, so the formula stays a Gini and the input is
-     * padded.
+     * The turn-balance test says the module "is a DIFFERENT metric and is
+     * left alone… so the next reader does not 'unify' four formulas into
+     * three": the formula really is a Gini and not the mean-deviation the
+     * other three use. The DEFECT is the same one fixed there: normalising
+     * by who spoke instead of by the team. So the formula stays a Gini and
+     * the input is padded.
      *
      * Padded to CAPACITY, not presence: the leaderboard is scoring, and an absent
      * teammate must count against the team (see js/team-size.js). Never fewer
@@ -2035,8 +2027,8 @@ const LeaderboardSystem = {
      */
     async generateHealthAlerts(teams) {
         // The teacher view reads the standings and then passes them in: the
-        // two calls used to run side by side, each reading the class's 500
-        // sessions with their events, so every refresh paid for it twice.
+        // two calls must not run side by side, each reading the class's 500
+        // sessions with their events, or every refresh pays for it twice.
         const allTeams = Array.isArray(teams) ? teams : await this.getAllTeams();
         const alerts = [];
 
@@ -2111,7 +2103,7 @@ const LeaderboardSystem = {
 
     // The health badge sat beside the score and ignored it: a top team at
     // 75% holding steady read "Warning" (stagnant), and a team at 38% with
-    // nothing else wrong read "Healthy" (user test, 2 Dec 2026). A team
+    // nothing else wrong read "Healthy". A team
     // holding steady in the green band is not stagnant, and a score in the
     // red band is never "Healthy". A team without a score (a breakdown alone)
     // is judged as before.
@@ -2133,9 +2125,9 @@ const LeaderboardSystem = {
      * Get metrics that triggered alert (using core metrics)
      */
     // Entries are {key, fallback} pairs, resolved through the page's
-    // i18n table at RENDER time (LeaderboardUI._t). The English literals
-    // used to be returned directly, so a Greek teacher's fully localized
-    // table carried English alert reasons — the actionable half.
+    // i18n table at RENDER time (LeaderboardUI._t). Returning the English literals
+    // directly would give a Greek teacher's fully localized
+    // table English alert reasons — the actionable half.
     getAlertMetrics(team) {
         const metrics = [];
         const { critical, warning } = this.ALERT_THRESHOLDS;
@@ -2424,28 +2416,25 @@ const LeaderboardSystem = {
     _currentISOWeekKey(now) {
         // Returns YYYY-Www for the current ISO week (Mon-Sun).
         //
-        // The week NUMBER was computed correctly and then paired with
-        // the wrong year. The last line used the calendar year of today
-        // (`d.getUTCFullYear()`) instead of the ISO WEEK-YEAR, which is the
-        // year containing that week's Thursday. The two disagree either side
-        // of New Year, so the key changed in the middle of an ISO week:
+        // The week-year is the ISO WEEK-YEAR (the year containing that week's
+        // Thursday), not the calendar year of today (`d.getUTCFullYear()`): the
+        // two disagree either side of New Year, so the key would change in the
+        // middle of an ISO week:
         //
         //     Mon 2025-12-29  ->  2025-W01
         //     Thu 2026-01-01  ->  2026-W01     (same ISO week, new key)
         //
-        // That silently invalidated the snapshot mid-week, which is exactly
+        // That would silently invalidate the snapshot mid-week, which is exactly
         // what the snapshot cache exists to prevent — the rankings are meant to hold
         // still while a teacher is still grading.
         //
-        // The COLLISION is worse than the miss. `2025-W01` is also what
-        // 1-2 January 2025 produced, so a snapshot cached in early January
-        // could be served again the following late December: an eleven-month-
-        // old leaderboard presented as the current week's. Same shape at the other
-        // boundary, where 2027-01-01 produced `2027-W53` — a week number that
-        // does not exist in 2027.
+        // A collision is worse than the miss: `2025-W01` is also what
+        // 1-2 January 2025 would produce, so a snapshot cached in early January
+        // could be served again the following late December. The same holds at the
+        // other boundary, where 2027-01-01 would produce `2027-W53`, a week number
+        // that does not exist in 2027.
         //
-        // `now` is injectable so the boundary cases are testable; production
-        // calls it with no argument exactly as before.
+        // `now` is injectable so the boundary cases are testable.
         const d = now instanceof Date ? now : new Date();
         // Date-only, from the LOCAL calendar date: a student's "today" is the
         // one on their wall, not the UTC instant. (Taking the year from the
@@ -2576,10 +2565,10 @@ const LeaderboardSystem = {
      */
     generateMockTeams(count = 8) {
         // Inside the platform demo the sample is the demo classes' own teams
-        // (js/demo-mode.js seedSample), with fixed figures: the board named
-        // eight invented teams in no class ("Frost Force", "Chill Masters"),
-        // beside a hub whose classes hold Team A-D, Team Demo, Phoenix and
-        // Odyssey (user test, 2 Dec 2026; decision 23 of the demo review).
+        // (js/demo-mode.js seedSample), with fixed figures, not eight invented
+        // teams in no class ("Frost Force", "Chill Masters"): the hub's classes
+        // hold Team A-D, Team Demo, Phoenix and
+        // Odyssey.
         const sample = this._platformDemoSample();
         if (sample) return this._teamsFromSample(sample);
 

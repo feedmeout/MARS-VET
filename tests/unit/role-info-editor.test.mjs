@@ -1,43 +1,30 @@
 /**
- * The Collaboration tab overwrote the authored Greek, and could not delete.
+ * The Collaboration tab keeps the authored Greek, and can delete.
  *
- * The scenario editor's Collaboration panel shows ONE single-language box per
- * role, filled from the English half of the bilingual role brief. Saving ran
- * every box back through `saveCurrentRoleInfoToMemory()`, which rebuilt the
- * pair with the English text in BOTH halves — so a teacher who opened a
- * built-in scenario and pressed Save Changes, touching nothing, replaced the
- * authored Greek brief with English. The canonical catalogue carries 28 of
- * the bilingual briefs and their Greek is real teaching material
- * ("ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το σύνθημα του Υπουργείου…"), so the loss landed on the
- * Greek student in the narrator role, silently, on a language-learning app.
+ * The scenario editor's Collaboration panel shows ONE single-language box per role, filled from the English half
+ * of the bilingual role brief. Saving runs every box back through `saveCurrentRoleInfoToMemory()`, which must not
+ * rebuild the pair with the English text in BOTH halves: a teacher who opened a built-in scenario and pressed Save
+ * Changes, touching nothing, would replace the authored Greek brief with English. The canonical catalogue carries
+ * 28 of the bilingual briefs and their Greek is real teaching material ("ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το σύνθημα του
+ * Υπουργείου…"), so the loss would land on the Greek student in the narrator role, silently, on a
+ * language-learning app. The same field-scoped merge protects name/description (see saveScenarioToFirebase) and the
+ * decision questions in hub.html.
  *
- * The same defect was already fixed twice in hub.html — for name/description
- * (see the field-scoped merge in saveScenarioToFirebase) and for the
- * decision questions. The role-info path was the one that still had it.
+ * Second, a write guarded by truthiness would mean emptying a box saved nothing at all: the previous brief would
+ * persist to Firestore and reload into the form while the status line reported "Saved! Your own classes will see
+ * your changes". A teacher can delete a role's exclusive information.
  *
- * Second defect, same four lines: every write was guarded by truthiness, so
- * emptying a box saved nothing at all — the previous brief persisted to
- * Firestore and reloaded into the form, while the status line reported
- * "Saved! Your own classes will see your changes". A teacher could not delete
- * a role's exclusive information.
+ * Deleting on an empty box is only safe because a box that is NOT IN THE DOM is distinguished from a box that is
+ * empty, and because the loader's only fallback source, collaboration.roleInfoByLocation, is read at one line and
+ * written nowhere in the repo, so nothing resurrects a cleared brief.
  *
- * Deleting on an empty box is only safe because a box that is NOT IN THE DOM
- * is now distinguished from a box that is empty (the old code collapsed both
- * to ''), and because the loader's only fallback source,
- * collaboration.roleInfoByLocation, is read at one line and written nowhere in
- * the repo — nothing resurrects a cleared brief.
+ * Omitting `el` instead of writing an empty one is deliberate: the student resolver is
+ * `obj[lang] || obj.en || ''` (ar-app/app.js), so an absent and an empty Greek half read identically, and claiming
+ * a translation slot that was never authored would be a lie in the data.
  *
- * Omitting `el` rather than writing an empty one is deliberate: the student
- * resolver is `obj[lang] || obj.en || ''` (ar-app/app.js), so an absent and an
- * empty Greek half read identically, and claiming a translation slot that was
- * never authored would be a lie in the data.
- *
- * The tests are BEHAVIOURAL: the real function is lifted out of hub.html and
- * run against a fake DOM, because the recurring trap on the project is a
- * regex that matches the explanatory comment rather than the code.
- *
- * Fails against the unmodified tree: 4 of 6
- * (cases 4 and 5 are the guards that make the deletion safe; they pass either way)
+ * The tests are BEHAVIOURAL: the real function is lifted out of hub.html and run against a fake DOM, because a
+ * regex can match the explanatory comment instead of the code. Cases 4 and 5 are the guards that make the deletion
+ * safe.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -143,8 +130,8 @@ test('case 3: clearing a box deletes that role brief', () => {
 });
 
 test('case 4: a box that is not in the document deletes nothing', () => {
-    // Case 4 is what makes case 3 safe: the old code could not tell an empty box
-    // from an absent one, so deleting on '' would have been data loss.
+    // Case 4 is what makes case 3 safe: an empty box must be told from an absent
+    // one, or deleting on '' would be data loss.
     const info = runSave(
         { navigator: null, narrator: null, recorder: null, critic: null },
         { navigator: { en: 'keep', el: GREEK } }

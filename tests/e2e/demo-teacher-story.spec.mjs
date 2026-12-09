@@ -1,7 +1,6 @@
 /**
  * The teacher demo tells one lesson's story, driven in the page: demo.html,
- * "Enter as a teacher", then the hub on the demo's own stand-in (the user
- * test of 2 Dec 2026 found that a partner could not see a lesson there).
+ * "Enter as a teacher", then the hub on the demo's own stand-in (a partner must be able to see a lesson there).
  *
  *   - the first Start in the sample class, before its Teams tab was opened,
  *     asks about the running lesson, never "the class has no teams" (p6-01);

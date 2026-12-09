@@ -1,50 +1,30 @@
 /**
- * The NPC re-bound every global listener each time init() ran, and on
- * the AR page init() runs two or three times per load.
+ * The NPC binds every global listener once, however often init() runs.
  *
- * dialogue-system.js guards the tap-to-skip handler with _skipTapWired, but
- * the two registrations under it — window 'marker-detected' and the ones
- * inside _setupLivingStoryListeners ('living-story-intervention' on document,
- * 'perspective-shared' on document) — were wired unconditionally, and nothing
- * in the module ever calls removeEventListener.
+ * On the AR page init() runs two or three times per load: from the module's own
+ * DOMContentLoaded handler, from initSubsystems() at start-up, and again from
+ * initSubsystems() when overlayCustomScenarios() resolves a teacher-authored
+ * scenario (the A2/A3 paths). dialogue-system.js guards the tap-to-skip handler
+ * with _skipTapWired, and the registrations under it (window 'marker-detected';
+ * 'living-story-intervention' and 'perspective-shared' on document, inside
+ * _setupLivingStoryListeners) sit behind a flag too, because nothing in the module
+ * calls removeEventListener. Without that, every handler would run in duplicate
+ * or triplicate: a team whose collaboration health falls below 20 gets a forced
+ * intervention, and stacked handlers would each run showCollaborationFeedback,
+ * which picks a RANDOM hint and restarts the typewriter, so the card would wipe
+ * and retype with a different line; dialogueHistory would record two
+ * 'collaboration_feedback' entries (and two 'perspective_acknowledged') for one
+ * event.
  *
- * (the fix removed a third listener from _setupLivingStoryListeners — a window
- * 'decision-made' handler that read decision.feedbackByOptionId, a key no
- * dispatched payload ever carries because decision-system's normalizer folds
- * that map into option.npcResponse. It could only be reached by the suite's own
- * hand-built payload, so it is no longer inventoried here; see
- * tests/unit/dialogue-decision-feedback-dead.test.mjs.)
+ * The pattern is the one collaboration-ui.js uses with _rashomonListenersBound
+ * and living-story.js with _listenersInitialized. init() still re-reads its DOM
+ * refs and still returns true on every call; an early return at the top of init()
+ * would be the wrong shape.
  *
- * init() is not called once. scene-viewer.html is the only page that loads the
- * module, and on that page it runs:
- *
- *   1. from the module's own DOMContentLoaded handler (the container is static
- *      markup, so the first call always succeeds), and
- *   2. from initSubsystems(), which boot() calls at start-up, and
- *   3. a third time from initSubsystems() again when overlayCustomScenarios()
- *      resolves and the scenario is teacher-authored (the A2/A3 paths) —
- *      routine for any class using its own scenario.
- *
- * So every handler existed in duplicate, or in triplicate. The visible cost is
- * on the most disruptive thing the engine does: a team whose collaboration
- * health falls below 20 gets a forced intervention, and two stacked handlers
- * each ran showCollaborationFeedback — which picks a RANDOM hint from the
- * mood's hint list and starts a fresh typewriter — so the card began typing
- * one worried line and was immediately wiped and restarted with a different
- * one. dialogueHistory recorded two 'collaboration_feedback' entries, and a
- * shared perspective two 'perspective_acknowledged' entries, for one event.
- *
- * The fix is the guard the file already uses one branch higher: wire the
- * page-global listeners once, behind a flag, exactly as collaboration-ui.js
- * does with _rashomonListenersBound and living-story.js with
- * _listenersInitialized. init() still re-reads its DOM refs and still returns
- * true on every call — pinned below, because an early return at the top of
- * init() would have been the wrong fix.
- *
- * BEHAVIOURAL: the real module is loaded in a vm against a stub page that
- * records every addEventListener, and the events are dispatched for real.
- *
- * Fails against the unmodified tree: cases 2, 3, 4 and 5 (4 of 7).
+ * BEHAVIOURAL: the real module is loaded in a vm against a stub page that records
+ * every addEventListener, and the events are dispatched for real. A 'decision-made'
+ * listener is not inventoried here; see
+ * tests/unit/dialogue-decision-feedback-dead.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */

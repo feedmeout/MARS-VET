@@ -1,37 +1,29 @@
 /**
- * A teacher's Analysis Dataset carried every other teacher's students'
- * questionnaire rows.
+ * A teacher's Analysis Dataset carries only her own students' questionnaire
+ * rows.
  *
  * Research Export > Analysis Dataset (analytics/teacher-dashboard.html) is
- * offered to every activated teacher. Its sessions are read scoped to her
+ * offered to every activated teacher. Her sessions are read scoped to her
  * teacherUid, but _getQuestionnaireWave reads `questionnaires` whole
  * (firestore.rules allows any teacher to) and getPaperMicroSurveys reads
  * `paper_micro_surveys` whole. exportAnalysisMain buckets EVERY respondent's
- * studentId, so her analysis_main_<date>.csv held one row per participant in
- * the whole study — age, gender, L1, the S-FLCAS/WTC/CL items and arm — and
- * analysis_longitudinal's paper pass did the same with the micro-surveys.
+ * studentId, so without a filter her analysis_main_<date>.csv would hold one
+ * row per participant in the whole study, and analysis_longitudinal's paper
+ * pass would do the same with the micro-surveys.
  *
- * OBSERVED by running the real module in a vm with teacher A scoped to one
- * session (S001) and questionnaire rows for S001 and teacher B's S050: the
- * file came out with both rows.
+ * For a non-admin scope, _ownSurveyFilter keeps a survey row only when its
+ * participant has a session in her scope or a line in her paper progress log.
+ * Class fields are not used: names and device-minted C## ids repeat across
+ * teachers.
  *
- * FIXED: for a non-admin scope, _ownSurveyFilter keeps a survey row only when
- * its participant has a session in her scope or a line in her paper progress
- * log. Class fields are not used — names and device-minted C## ids repeat
- * across teachers.
+ * A kiosk micro-survey is keyed on the free-text P_ code (paper-survey.html ->
+ * resolveFreeTextStudentId), never on the S### the grid and sessions carry, so
+ * the waves' paperStudentId bridge (research-questionnaire.html) carries an
+ * owned S### over to its P_ code. Without it the filter would drop her own
+ * kiosk rows.
  *
- * A kiosk micro-survey is keyed on the free-text P_ code
- * (paper-survey.html -> resolveFreeTextStudentId), never on the S### the
- * grid and sessions carry, so a first version of the filter dropped every one
- * of her own kiosk rows. The waves' paperStudentId bridge
- * (research-questionnaire.html) now carries an owned S### over to its P_ code.
- *
- * NOT changed: an admin's export (unfiltered), the columns, the dedupe, the
- * sessions read, and an unscoped (demo) reader.
- *
- * Mutation: return null from _ownSurveyFilter and the teacher tests fail;
- * drop the paperStudentId bridge loop and the kiosk-row test fails.
- * Fails against the unmodified tree: 3 of 4.
+ * An admin's export, the columns, the dedupe, the sessions read and an unscoped
+ * (demo) reader are unfiltered.
  *
  * Run via:  cd tests && npm run test:unit
  */

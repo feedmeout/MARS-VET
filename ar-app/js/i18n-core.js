@@ -3,9 +3,9 @@
  *
  * One layer for every teacher surface: the hub (hub.html and its scripts),
  * the live dashboard (teacher-dashboard/), the analytics dashboard
- * (analytics/teacher-dashboard.html) and the teacher sign-in page. The owner
- * decided on 2 Dec 2026 that the teacher side is bilingual too (English and
- * Greek), and that the layer is to be reused by the later products for
+ * (analytics/teacher-dashboard.html) and the teacher sign-in page. The teacher
+ * side is bilingual (English and Greek), and the layer is to be reused by the
+ * later products for
  * primary and secondary schools (MARS-PET, MARS-SET). So nothing in this file
  * knows about MARS-VET's screens: it holds the language choice, the merged
  * string tables, the walker that swaps marked-up text, and the date and time

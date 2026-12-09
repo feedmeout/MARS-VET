@@ -1,42 +1,35 @@
 /**
- * A finalised pendingSubmissions doc could be deleted, and then rewritten.
+ * A finalised pendingSubmissions doc cannot be deleted and then rewritten.
  *
- * The week-lock (firestore.rules, the pendingSubmissions block) refuses to
- * overwrite a doc whose stored status is 'final'. Its delete grant was
- * `allow delete: if true`, so the lock could be walked around in two steps:
- * delete the final doc, then create a fresh 'pending' doc at the same
- * deterministic id (`{teamId}__{scenarioId}__loc{N}`), which the create rule
- * accepts because the doc no longer exists. The team's submitted report —
- * research data — is replaced. The rules suite pinned the open delete with a
- * test called "a final doc can still be DELETED — that is how undo works".
- *
- * It is not how undo works. Every client path that deletes from
- * pendingSubmissions was traced:
- *   - session-lock.js undoSubmission: a transaction that returns
- *     'already-final' for anything not 'pending' before tx.delete;
- *   - app.js _localSubmitFallback's offline Undo: a plain, queueable delete
- *     of the deterministic id, which reaches a final doc only when it races a
- *     commit the listener has not delivered, or retracts a resubmit the
- *     week-lock refused over an earlier final report — both deletes of a
- *     report the finalize path has already logged;
- *   - hub.html, the LA dashboard, the attention queue and the analytics
- *     modules: none deletes here (grading reads `events` and writes
- *     `gradingDecisions`; Clear Data clears the device's copy only);
+ * The week-lock (firestore.rules, the pendingSubmissions block) refuses to overwrite a
+ * doc whose stored status is 'final'. If delete were `allow delete: if true`, the lock
+ * could be walked around in two steps: delete the final doc, then create a fresh
+ * 'pending' doc at the same deterministic id (`{teamId}__{scenarioId}__loc{N}`), which
+ * the create rule accepts because the doc no longer exists, replacing the team's
+ * submitted report (research data). Undo does not need to delete a final doc. Every
+ * client path that deletes from pendingSubmissions:
+ *   - session-lock.js undoSubmission: a transaction that returns 'already-final' for
+ *     anything not 'pending' before tx.delete;
+ *   - app.js _localSubmitFallback's offline Undo: a plain, queueable delete of the
+ *     deterministic id, which reaches a final doc only when it races a commit the
+ *     listener has not delivered, or retracts a resubmit the week-lock refused over an
+ *     earlier final report (both deletes of a report the finalize path has already
+ *     logged);
+ *   - hub.html, the LA dashboard, the attention queue and the analytics modules: none
+ *     deletes here (grading reads `events` and writes `gradingDecisions`; Clear Data
+ *     clears the device's copy only);
  *   - the erasure cascade, wipe and PX scripts: admin SDK, not bound by rules.
  *
- * Fixed: delete is allowed while the stored status is not 'final', and on a
- * doc that does not exist (`resource == null`), so the offline Undo of a
- * write that never landed stays a no-op and a refusal means only "final".
- * The offline Undo now says so when the server refuses it, instead of the
- * generic "could not retract" warning that read as a retry-worthy failure.
+ * So delete is allowed while the stored status is not 'final', and on a doc that does
+ * not exist (`resource == null`), so the offline Undo of a write that never landed
+ * stays a no-op and a refusal means only "final". The offline Undo says so when the
+ * server refuses it, instead of the generic "could not retract" warning that reads as
+ * a retry-worthy failure.
  *
- * NOT changed: what the offline Undo does locally before the delete settles
- * (marker cleared, writing_submission_undone logged, teamDrafts retracted) —
- * offline it cannot wait for the server's answer, and the online Undo path is
- * untouched. Cases 5 and 6 pin those halves.
- *
- * Fails against the unmodified tree: 4 of 6 (cases 1-4; 5 and 6 pin what
- * already held).
+ * What the offline Undo does locally before the delete settles (marker cleared,
+ * writing_submission_undone logged, teamDrafts retracted) is unchanged, since offline
+ * it cannot wait for the server's answer, and so is the online Undo path. Cases 5 and 6
+ * pin those halves.
  *
  * Run via:  cd tests && npm run test:unit
  */

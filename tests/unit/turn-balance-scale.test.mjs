@@ -1,59 +1,30 @@
 /**
- * "Turn-balance `maxDeviation` is 0.75×total, should be 1.5×total."
+ * Turn-balance `maxDeviation` is scaled per implementation, by the team's own size.
  *
- * The row is right about two of the three files and WRONG about the third,
- * and applying it uniformly — which a grep-and-replace would do — turns a
- * research metric upside down.
- *
- * All three implementations were byte-identical (the one in
- * realtime-aggregator.js has since been deleted, so two remain):
+ * A grep-and-replace of `total * 0.75` with `total * 1.5` would turn a research metric upside down: the constant is right in one file and wrong
+ * in another, because what differs is what `values` CONTAINS. The shared form is
  *
  *     const expected = total / 4;
  *     const deviation = values.reduce((s, v) => s + Math.abs(v - expected), 0);
  *     const maxDeviation = total * 0.75;
  *
- * What differs is what `values` CONTAINS.
+ *   dashboard.js seeds all four roles at zero, so a silent role contributes |0 - T/4| to the sum and the worst case is
+ *   |T - T/4| + 3*|0 - T/4| = 1.5T. Dividing by 0.75T would halve the scale: everything worse than "two equal, two silent" would clamp to a flat 0,
+ *   and a pair carrying the team would look identical to one student doing all of it. Dividing by 1.5T is correct here.
  *
- *   dashboard.js (and the deleted realtime-aggregator.js) seeded all four roles
- *   at zero, so a silent role contributes |0 - T/4| to the sum. The worst case is
- *       |T - T/4| + 3*|0 - T/4| = 1.5T
- *   and dividing by 0.75T halved the scale: everything worse than "two equal,
- *   two silent" clamped to a flat 0, so a pair carrying the team looked
- *   identical to one student doing all of it. Dividing by 1.5T is correct here.
+ *   cases-framework.js builds turnCounts FROM THE TURN EVENTS, so only roles that took a turn appear. Its worst case really is 0.75T, and
+ *   raising the constant to 1.5 would report a team where one student did literally everything as 50% balanced. Its hazard is a hardcoded `/4`
+ *   against a variable-length array: a perfectly balanced 3-person team (a supported configuration, the critic is skipped throughout) would score
+ *   67%, and a pair 33%.
  *
- *   cases-framework.js builds turnCounts FROM THE TURN EVENTS, so only roles
- *   that actually took a turn appear. Its worst case really is 0.75T, and
- *   raising the constant to 1.5 would report a team where one student did
- *   literally everything as 50% balanced. Its bug is a different one: a
- *   hardcoded `/4` against a variable-length array, so a perfectly balanced
- *   3-person team — a supported configuration, the critic is skipped
- *   throughout — scored 67%, and a pair scored 33%.
+ * So the silent roles are padded back in and the sum is normalised by the team's own size, which makes the implementations agree at N=4. The size is
+ * plumbed through to each call site (the dashboard builds counts from `group.sessions`), and the constant is the expression it was a special case of
+ * (`total * 1.5` is `2T(N-1)/N` at N=4), so the student view and the teacher view agree for every 3-person team (100% for an evenly balanced trio on
+ * both). The scan assertion below completes that intent. realtime-aggregator.js is deleted, so two implementations remain.
  *
- * The fix pads the silent roles back in and normalises by the team's own size,
- * which fixes both halves and makes all three files agree at N=4.
- *
- * NOTE ON THE RESEARCH DATA: nothing persisted changes. All three sites
- * compute the balance from raw turn events at read/export time, so historical
- * sessions re-derive under the corrected formula — unlike the discontinuity,
- * there is no mixed-scale dataset to reconcile.
- *
- * ── A LATER DECISION: the size is plumbed through ──────────────────────────
- *
- * The fix corrected the framework's team-size normalisation and left the two
- * aggregators on the constant, because neither had a team size AT ITS CALL
- * SITE: the dashboard builds counts from `group.sessions`, the realtime
- * aggregator from an event stream, and neither carried one. The result was
- * that the student view and the teacher view DISAGREED for every 3-person
- * team — 100% against 67% for the same evenly-balanced trio.
- *
- * That later change plumbs the size through and replaces the constant with the
- * expression it was a special case of (`total * 1.5` is `2T(N-1)/N` at N=4).
- * That makes the suite's scan assertion an intent COMPLETION rather than a
- * reversal, and it is written that way below.
- *
- * The research note above still holds: still nothing persisted, still
- * re-derived at read time. What changes is that 3- and 2-person teams stop
- * being penalised for roles they never had, on every surface at once.
+ * Research data: nothing persisted changes. Every site computes the balance from raw turn events at read/export time, so historical sessions
+ * re-derive under the same formula, and there is no mixed-scale dataset to reconcile. 3- and 2-person teams are not penalised for roles they never had,
+ * on every surface at once.
  *
  * Run via:  cd tests && npm run test:unit
  */

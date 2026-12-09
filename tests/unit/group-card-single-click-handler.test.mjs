@@ -1,24 +1,15 @@
 /**
- * An incrementally re-rendered group card ran selectGroup TWICE per
- * click.
+ * A re-rendered group card runs selectGroup ONCE per click.
  *
  * createGroupCardHTML emits the card with an inline
- * `onclick="Dashboard.selectGroup(this.dataset.groupId)"` — the single
- * definition of activation that an earlier fix's key handler dispatches a click into.
- * renderGroupCard then queried the freshly inserted card and, under
- * "Re-attach click listener", ALSO added `addEventListener('click', …)`.
- * Cards painted by renderGroups() had one handler; cards repainted by
- * renderGroupCard() (every live heartbeat) had two, so a click — or
- * Enter/Space via _activateOnKey → el.click() — rebuilt the detail panel
- * and updated the chart twice.
- *
- * Observed in node:vm: renderGroupCard over a stubbed grid registered one
- * click listener on a card whose markup already carried the inline onclick.
- *
- * Fixed by removing the re-attachment. The inline handler is the one
- * definition; nothing else changed in the card or its markup.
- *
- * Fails against the unmodified tree: 2 of 3.
+ * `onclick="Dashboard.selectGroup(this.dataset.groupId)"`, the single definition of
+ * activation that the key handler dispatches a click into. renderGroupCard, which
+ * repaints a card on every live heartbeat, must not ALSO add
+ * `addEventListener('click', …)` to the freshly inserted card: a click (or
+ * Enter/Space via _activateOnKey -> el.click()) would then rebuild the detail panel
+ * and update the chart twice. In node:vm, renderGroupCard over a stubbed grid
+ * registers no click listener on a card whose markup already carries the inline
+ * onclick.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -62,7 +53,6 @@ function loadDashboard() {
 // ---------------------------------------------------------------------------
 
 test('case 1: an incremental re-render registers no second click handler', () => {
-    // The finding.
     const { D, card } = loadDashboard();
     D.renderGroupCard('Team A');
     assert.deepEqual(card.listeners, [], 'the inline onclick is the only handler');
@@ -78,7 +68,7 @@ test('case 2: the re-attachment is gone from the source', () => {
 
 test('case 3: the card still carries the inline handler the dialog fix keys into', () => {
     // What activation still means — unchanged, and the reason the second
-    // listener was redundant rather than load-bearing.
+    // listener was redundant instead of load-bearing.
     const { D } = loadDashboard();
     const html = D.createGroupCardHTML('Team A');
     assert.match(html, /onclick="Dashboard\.selectGroup\(this\.dataset\.groupId\)"/);

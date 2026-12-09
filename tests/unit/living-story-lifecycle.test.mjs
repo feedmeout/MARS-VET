@@ -1,27 +1,26 @@
 /**
- * A 30-second clock that never stopped, driving an interruption
- * that had no cooldown. Both halves of the row are real, and they compound.
+ * The Living Story engine's 30-second clock stops when the session ends, and
+ * its intervention has a cooldown.
  *
- * The interval was created in startSession and cleared in exactly one
- * place — the top of startSession itself. Nothing ended a session, and
- * `_active` was never set false outside the constructor. The student app is a
- * single-page shell that survives the completion screen, so a team that
- * FINISHED the scenario kept being nudged about their collaboration; and
- * because timeOnTask decays with idleness, their health slid downward after
- * completion until it crossed the intervention threshold.
+ * The interval is created in startSession; endSession clears it and sets
+ * `_active` false. The student app is a single-page shell that survives the
+ * completion screen, so without that a team that FINISHED the scenario would keep
+ * being nudged, and because timeOnTask decays with idleness their health would
+ * slide until it crossed the intervention threshold.
  *
- * The intervention branch had no cooldown, while the nudge branch THREE
- * LINES ABOVE has had one all along. dialogue-system.js force-shows concerned
- * NPC dialogue on that event "regardless of user action", so a team below 20
- * was interrupted every 30 seconds, indefinitely. Only the AR_ASYMMETRIC arm
- * receives interventions, so it was a condition-correlated interruption rate
- * too. `_interventionHistory` grew by two entries a minute alongside it.
+ * The intervention branch has a cooldown like the nudge branch above it.
+ * dialogue-system.js force-shows concerned NPC dialogue on that event
+ * "regardless of user action", so without one a team below 20 would be
+ * interrupted every 30 seconds, indefinitely. Only the AR_ASYMMETRIC arm receives
+ * interventions, so that would also be a condition-correlated interruption rate,
+ * and `_interventionHistory` would grow by two entries a minute.
  *
- * Where they meet: a finished student, idle on the completion summary, health
- * decaying past 20, force-shown an NPC dialogue every half minute forever.
+ * The two compound: a finished student, idle on the completion summary, health
+ * decaying past 20, would be force-shown an NPC dialogue every half minute
+ * forever.
  *
- * The cases run the real engine in a VM with a clock the test controls, so
- * "five minutes passed" is a decision rather than a wait.
+ * The cases run the real engine in a VM with a clock the test controls, so "five
+ * minutes passed" is a decision instead of a wait.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -129,7 +128,7 @@ function starve(h) {
 // ── The session that never ended ───────────────────────────────────────
 
 test('endSession stops the clock', () => {
-    // The finding: there was no way to stop the clock at all.
+    // endSession is the way to stop the clock.
     const h = loadEngine();
     h.LS.init();
     h.LS.startSession('hvac-refrigeration-01');
@@ -165,7 +164,7 @@ test('the OLD behaviour really did keep ticking — the finding', () => {
     h.LS.startSession('hvac-refrigeration-01');
     starve(h);
 
-    // No endSession call — exactly what shipped.
+    // No endSession call.
     h.tick(20);
     assert.equal(h.intervals.size, 1, 'the timer is still armed ten minutes on');
     assert.ok(h.interventions().length > 0,
@@ -211,9 +210,8 @@ test('the app ends the session when the scenario completes', () => {
     // The call site. Without it the method is dead code.
     const at = APP.indexOf('async showCompletion()');
     assert.notEqual(at, -1, 'showCompletion must still exist');
-    // Widened from 3000: showCompletion gained the PhaseTimer close
-    // (the final station of every scenario was emitting no phase summary), and
-    // a fixed byte window pushed the endSession call out of range.
+    // A wide window: showCompletion also closes the PhaseTimer, and a narrow
+    // fixed byte window would push the endSession call out of range.
     const body = APP.slice(at, at + 3800);
     assert.match(body, /window\.LivingStory\.endSession\(\)/,
         'showCompletion must stop the Living Story clock');
@@ -224,7 +222,7 @@ test('the app ends the session when the scenario completes', () => {
 // ── The interruption with no cooldown ──────────────────────────────────
 
 test('a struggling team is no longer interrupted every 30 seconds', () => {
-    // The finding. dialogue-system.js force-shows NPC dialogue on the
+    // dialogue-system.js force-shows NPC dialogue on the
     // intervention event "regardless of user action".
     const h = loadEngine();
     h.LS.init();
@@ -311,7 +309,7 @@ test('the intervention cooldown is longer than the nudge cooldown', () => {
         `intervention cooldown (${intervention[1]}m) must be >= nudge cooldown (${nudge[1]}m)`);
 });
 
-// ── Where the two findings meet ─────────────────────────────────────────────
+// ── Where the two meet ─────────────────────────────────────────────
 
 test('a finished, idle team is not talked at forever', () => {
     // The compound failure, which neither fix alone resolves: the clock that

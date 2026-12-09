@@ -72,9 +72,8 @@
 
     <!-- A camera AR demo tab never shows the student app. camera-demo.html
          makes its tab a demonstration tab with both flags below; the demo sets
-         up no team, class or consent, and in the user test of 2 December 2026
-         "← Back" from a station opened there showed the research consent
-         form. The scene viewer now leads such a tab back to the demo page
+         up no team, class or consent, so "← Back" from a station opened there
+         would show the research consent form. The scene viewer leads such a tab back to the demo page
          (CameraARConfig.demoReturn); any other way here leads there too,
          before the form can paint. A student's tab never carries both flags,
          so the student app is unchanged. -->
@@ -431,8 +430,7 @@
             <!-- header--has-lang: the banner mounts the language switch in its
                  own .lang-toggle-slot, beside the progress and profile
                  buttons. Fixed at the viewport's corner it stood over the
-                 list's first Play once the list moved (the owner's phone
-                 test of 8 Dec 2026, one layer at a time). -->
+                 list's first Play once the list moved. -->
             <div class="header header--has-lang" role="banner">
                 <!-- Labelled with its destination: a bare "← Back" here reads
                      like a logout (the landing screen looks like a login page
@@ -568,11 +566,10 @@
             // dropped the student's place entirely.
             //
             // Note the panel has THREE close paths (the X button, the backdrop click
-            // and the Escape handler below) and each used to set display
-            // directly. Restoring focus in only one of them would fix the X and
-            // leave Escape — the fastest way out, and the one a keyboard user
-            // reaches for — still losing focus. They all route through
-            // closeMePanel() now, which is the only reason one restore works.
+            // and the Escape handler below). Restoring focus in only one of them would
+            // fix the X and leave Escape — the fastest way out, and the one a keyboard
+            // user reaches for — losing focus. They all route through
+            // closeMePanel(), which is the only reason one restore works.
             var meReturnTo = null;
 
             function meFocusables() {
@@ -707,8 +704,7 @@
                          end of this column (on a phone, at the end of the
                          page). No bar at the foot of the screen, no station
                          dots and no second AR View button: the scene doorway
-                         above is the way into the AR view (owner's request of
-                         7 Dec 2026, briefing-v3.css "moving on"). -->
+                         above is the way into the AR view. -->
                     <nav class="ar-navigation" role="navigation" aria-label="Location navigation" data-i18n-aria-label="ar.nav.region">
                         <button id="writing-task-btn" class="nav-btn primary" aria-label="Open writing task" data-i18n-aria-label="a11y.writingTask"><span class="micon micon-square-pen" aria-hidden="true"></span> <span data-i18n="ar.nav.writingTask">Writing Task</span></button>
                         <button id="prev-location-btn" class="nav-btn" disabled aria-label="Previous location" data-i18n-aria-label="a11y.prevLocation" data-i18n="ar.nav.previous">← Previous</button>
@@ -749,7 +745,7 @@
 
             <!-- Station progress dots (Duolingo-style): one pill per
                  location, the current one stretched, finished ones filled.
-                 Not drawn on the station page since 7 Dec 2026 (the header
+                 Not drawn on the station page (the header
                  says "Station 1/2"; briefing-v3.css "moving on"); kept so
                  updateLocationDots always has its element. -->
             <div id="location-dots" class="location-dots" aria-hidden="true"></div>
@@ -859,14 +855,13 @@
                      language switch (app.js _renderTaskTypeBadge) but not shown:
                      the instruction under it names the document in the
                      student's language and the form's first line is its title,
-                     so the badge made three of one name (owner's test of
-                     7 Dec 2026, second round). -->
+                     so the badge made three of one name. -->
                 <div id="task-type" class="task-badge" hidden></div>
                 <div id="task-instruction" class="task-instruction"></div>
 
                 <!-- «Γράψε στα αγγλικά»: the report is written in English, and a
                      student who switched the app to Greek met an English form
-                     with nothing saying so (user test 2 Dec 2026, p4). Shown by
+                     with nothing saying so. Shown by
                      app.js _applyWriteInEnglishNote only while the app is in
                      Greek and the form is English; one language on screen. -->
                 <p id="writing-lang-note" class="writing-lang-note" lang="el" hidden></p>
@@ -878,7 +873,7 @@
                      answer fields for the student. -->
                 <div id="scene-observations" class="scene-observations" style="display:none; background:#EFF7F1; border-left:3px solid #1B5E3C; border-radius:8px; padding:12px 14px; margin-bottom:15px;"></div>
 
-                <!-- The form comes first (user test 2 Dec 2026, p3, p4, p6): the
+                <!-- The form comes first: the
                      word bank, sentence starters, worked example and hints sat
                      above it and pushed it two screens down. They are in
                      "Help me write" below the Submit bar. -->
@@ -903,11 +898,9 @@
                 </div>
 
                 <!-- The Submit bar: in the page at the end of the form
-                     (app-styles.css; it stood fixed at the foot of the screen
-                     until the owner's phone test of 8 Dec 2026), with "4 of 10
+                     (app-styles.css; not fixed at the foot of the screen), with "4 of 10
                      blanks filled" beside the button (app.js _updateFillCount).
-                     The report has no clock of its own (owner's test of
-                     7 Dec 2026, second round): the lesson clock ends it. -->
+                     The report has no clock of its own: the lesson clock ends it. -->
                 <div id="writing-actions" class="writing-actions">
                     <div id="writing-status" class="writing-status">
                         <span id="writing-fill-count" class="writing-fill-count"></span>
@@ -1172,15 +1165,13 @@
                 // listener (it filters on classCode and renders teamId /
                 // studentId / role / note / createdAt).
                 //
-                // The doc-shape note used to claim "Size-checked string fields are
-                // always strings — never null." Three of them are not:
-                // teamCode, classId and role are `x || null`. The rules cap
-                // them, and `.size()` on null is an evaluation error that
-                // denies the whole write — so a student not yet in a live
-                // class session, or without a claimed role, got "Send failed"
-                // and could not reach their teacher at all. The caps now go
+                // Some size-checked string fields are not always strings: teamCode,
+                // classId and role are `x || null`. The rules cap them, and `.size()` on
+                // null is an evaluation error that denies the whole write — so a student
+                // not yet in a live class session, or without a claimed role, would get
+                // "Send failed" and could not reach their teacher at all. The caps go
                 // through firestore.rules' strUnder(), which tolerates null
-                // without giving up the limit. Left as `|| null` rather than
+                // without giving up the limit. Left as `|| null` and not
                 // coerced to '': the reader and the erasure cascade both
                 // distinguish absent from empty, and the rule accepts what
                 // studentRequestHelp() actually writes.
@@ -1683,9 +1674,9 @@
          ConsentManager.revokeConsent(true) can call DataErasure. -->
     <script src="js/data-erasure.js"></script>
 
-    <!-- Class-session linkage. session-join.js used to be driven by the
-         code-entry box on student-login.html; that UI is gone, so app.js's
-         live-session snapshot handler now writes the linkage through
+    <!-- Class-session linkage. session-join.js is not driven by a
+         code-entry box here: app.js's
+         live-session snapshot handler writes the linkage through
          SessionJoin.linkFromLiveSession() when a student is admitted —
          which is what stamps teacherUid onto every session/event so the
          owning teacher can read their own class's data. Must load before

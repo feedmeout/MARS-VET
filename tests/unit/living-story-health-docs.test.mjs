@@ -1,22 +1,13 @@
 /**
- * Living-story.js described five health metrics at 25/25/20/20/10; the
- * code tracks two at 70/30.
+ * Living-story.js's file header and calculateHealth() docblock describe the
+ * health metrics the code tracks: two, at 70/30.
  *
- * The file header listed "Participation balance", "Negotiation activity" and
- * "Integration quality" as tracked metrics, and calculateHealth()'s docblock
- * said "Weights: participation 25%, info sharing 25%, negotiation 20%,
- * integration 20%, time on task 10%". The constructor note and the code say
- * the opposite: only infoSharingProgress and timeOnTask exist (the other three
- * were driven by events never dispatched and CASES methods that never existed,
- * so they were removed), combined as 0.70 / 0.30. Anyone reading an exported
- * living_story_health breakdown against the docblock would expect five
- * components and different weights.
- *
- * Both comments now state the two metrics and the 70/30 weights; the health
- * computation itself is untouched (living-story-lifecycle and
- * asymmetric-briefing-and-trend already pin it).
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 3).
+ * Only infoSharingProgress and timeOnTask exist, combined as 0.70 / 0.30. The
+ * header and the docblock must not list "Participation balance", "Negotiation
+ * activity" or "Integration quality", nor weights of 25/25/20/20/10, since
+ * anyone reading an exported living_story_health breakdown against them would
+ * expect five components. The health computation itself is pinned by
+ * living-story-lifecycle and asymmetric-briefing-and-trend.
  *
  * Run via:  cd tests && npm run test:unit
  */

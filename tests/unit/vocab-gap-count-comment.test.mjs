@@ -1,23 +1,13 @@
 /**
- * The comment beside chipFor states the vocabulary gap against the corpus
- * the code resolves against, and its figures are re-derived from the
- * catalogue.
+ * The comment beside chipFor states the vocabulary gap against the corpus the code resolves
+ * against, and its figures are re-derived from the catalogue.
  *
- * The print kit in hub.html resolves a hotspot's vocabularyLink against ONE
- * scenario-wide corpus pooled from every station's word bank. Counted
- * against a hotspot's OWN station only, more links miss — the difference is
- * exactly the cross-station links (hvac-03 "set point", hvac-05 "cold chain",
- * hvac-06 "PUE", tourism-03 "incident report"), which DO resolve. A comment
- * quoting the per-station number would send a content owner looking for
- * definitions that are already present. Case 1 measures the catalogue:
- * total links, pooled misses, own-station misses and the cross-station set.
- * Case 2 checks the miss count the comment states is the pooled one. Case 3
- * checks the total it states and that it credits the pooled corpus with the
- * cross-station links, in the number measured.
- *
- * Fails against the unmodified tree: 2 of 3 — case 2 with the comment
- * restated against the own-station count, case 3 with a stale total; case 1
- * measures the catalogue and passes either way.
+ * The print kit in hub.html resolves a hotspot's vocabularyLink against ONE scenario-wide corpus pooled from every station's word bank. Counted against a
+ * hotspot's OWN station only, more links miss; the difference is exactly the cross-station links (hvac-03 "set point", hvac-05 "cold chain", hvac-06 "PUE",
+ * tourism-03 "incident report"), which DO resolve. A comment quoting the per-station number would send a content owner looking for definitions that are
+ * already present. Case 1 measures the catalogue: total links, pooled misses, own-station misses and the cross-station set. Case 2 checks the miss count the
+ * comment states is the pooled one. Case 3 checks the total it states and that it credits the pooled corpus with the cross-station links, in the number
+ * measured.
  *
  * Run via:  cd tests && npm run test:unit
  */

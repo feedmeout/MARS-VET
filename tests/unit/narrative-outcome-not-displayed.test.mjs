@@ -1,25 +1,21 @@
 /**
- * Narrative-branching.js said reputation and customerTrust "drive the
- * outcome TEXT on the completion card"; the card stopped reading them.
+ * Narrative-branching.js says reputation and customerTrust do NOT drive the
+ * completion card's outcome text.
  *
- * getNarrativeSummary() still computes narrativeOutcome and an English-only
- * outcomeDescription from the two narrative counters, and recordDecision()'s
- * comment presented that as what the completion card shows. Its only
- * consumer, app.js _renderCompletionSummary(), derives the Story Outcome tier
- * from the team's integration score (tiles.integration) with translated
- * comp.outcome.* strings — the block's own comment says the narrative
- * reputation defaults were replaced because they "told a team that wrote
- * nothing 'the customer is satisfied'" — and reads only totalDecisions /
- * scoredDecisions / optimalDecisions from the summary. No file reads
- * .narrativeOutcome or .outcomeDescription.
+ * getNarrativeSummary() computes narrativeOutcome and an English-only
+ * outcomeDescription from the two narrative counters. Its only consumer, app.js
+ * _renderCompletionSummary(), derives the Story Outcome tier from the team's
+ * integration score (tiles.integration) with translated comp.outcome.* strings
+ * (the block's own comment says the narrative reputation defaults were replaced
+ * because they "told a team that wrote nothing 'the customer is satisfied'") and
+ * reads only totalDecisions / scoredDecisions / optimalDecisions from the summary.
+ * No file reads .narrativeOutcome or .outcomeDescription, and recordDecision()'s
+ * comment and the getNarrativeSummary docblock say so.
  *
- * The comment and the getNarrativeSummary docblock now say that. The
- * counters, the tier and the persisted record are deliberately left as they
- * are: three pins (narrative-branch-records, reflection-not-a-miss,
- * narrative-persists) assert on narrativeState and narrativeOutcome, and
- * the English paragraphs reach no screen, so there is no i18n defect to fix.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 3).
+ * The counters, the tier and the persisted record are left as they are: three pins
+ * (narrative-branch-records, reflection-not-a-miss, narrative-persists) assert on
+ * narrativeState and narrativeOutcome, and the English paragraphs reach no screen,
+ * so there is no i18n defect.
  *
  * Run via:  cd tests && npm run test:unit
  */

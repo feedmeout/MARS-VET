@@ -1,23 +1,17 @@
 /**
- * Dead config and methods presented as live on the Dashboard object.
+ * The Dashboard object carries no dead config or methods presented as live.
  *
  * INTERVENTION_WEEKS, TOTAL_STATIONS, STATION_DURATION_SECONDS and
- * SESSION_DURATION_SECONDS sat under a header describing a 2 × 20-minute
- * station plan; Dashboard.getScaffoldingLevel wrapped ResearchConfig; and
- * getSubmissionStats summed `group.submissions`, a field no code ever set
- * on a group. A repo-wide grep (ar-app, tests, docs, html onclick
- * attributes) found only their definitions — and one test that used
- * `getSubmissionStats() {` as a slice anchor, now re-pointed at the method
- * that follows. The file's own alertThresholds comment says unused config
- * was removed "rather than left as dead config implying features that do
- * not run"; the dead members were the survivors.
+ * SESSION_DURATION_SECONDS (a 2 × 20-minute station plan), Dashboard.getScaffoldingLevel
+ * (a wrapper of ResearchConfig) and getSubmissionStats (which summed
+ * `group.submissions`, a field no code sets on a group) have no use anywhere in
+ * ar-app, tests, docs or html onclick attributes. The file's own alertThresholds
+ * comment says unused config is removed "instead of left as dead config implying
+ * features that do not run".
  *
- * Removed. STATIONS_PER_SESSION stays — it is the progress denominator and
- * the "Station n/N" label, and stations-per-scenario.test.mjs pins its
- * ResearchConfig fallback — and its comment now says what it is for. The
+ * STATIONS_PER_SESSION stays: it is the progress denominator and the "Station n/N"
+ * label, and stations-per-scenario.test.mjs pins its ResearchConfig fallback. The
  * session clock is `durationMs` on the classSessions doc, not a constant.
- *
- * Fails against the unmodified tree: 2 of 3.
  *
  * Run via:  cd tests && npm run test:unit
  */

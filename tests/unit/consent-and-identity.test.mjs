@@ -1,48 +1,38 @@
 /**
- * Four ways the study collected data it should not have, or collected
- * it under the wrong child's name.
- *
- * Each of the four was checked against the shipped flow before being fixed. All
- * four held; a fifth did not, and the note at the bottom of the file records
- * what it turned into instead.
+ * Four places the study could collect data it should not, or collect it under the
+ * wrong child's name.
  *
  * 1. TWO CHILDREN, ONE RESEARCH ID. The shared-device handover sweep deletes
- *    marsvet-participant-id and marsvet-student-id — its comment says that is
- *    "what stops the next user inheriting the demo's identity" — while
- *    preserving marsvet_pseudonymised_ids, because that blob holds every
- *    class's mappings and losing it would be worse. But two of the blob's
- *    fields are not class-wide at all: reservedStudentId and
- *    provisionalStudentId are the CURRENT DEVICE's student, and mintStudentId()
- *    returns reservedStudentId as the first thing it does.
+ *    marsvet-participant-id and marsvet-student-id ("what stops the next user
+ *    inheriting the demo's identity") while preserving marsvet_pseudonymised_ids,
+ *    because that blob holds every class's mappings. Two of the blob's fields are
+ *    not class-wide: reservedStudentId and provisionalStudentId are the CURRENT
+ *    DEVICE's student, and mintStudentId() returns reservedStudentId first, so the
+ *    sweep must clear them too. Otherwise: A mints S007 -> sweep runs ->
+ *    marsvet-participant-id null, blob still reads reservedStudentId "S007" -> B's
+ *    next mint returns S007, and every event, session, submission and
+ *    questionnaire B produces is filed under A, on every shared tablet in the study.
  *
- *    Measured by running the two real modules against one fake device:
- *      A mints S007 -> sweep runs -> marsvet-participant-id null,
- *      blob still reads reservedStudentId "S007" -> B's next mint returns S007.
- *    Every event, session, submission and questionnaire B produced would be
- *    filed under A, on every shared tablet in the study.
+ * 2. THE QUESTIONNAIRE HAS A CONSENT GATE. research-questionnaire.html never loads
+ *    app.js, so window.ConsentManager does not exist there, and the page itself must
+ *    ask whether the student is still in the study before the Firestore write. A
+ *    student who withdrew (the "Keep my data" branch, which is also what pressing
+ *    Escape gives you) keeps their participant id, so the auto-identity banner
+ *    must not greet them by their research code and file their answers, and
+ *    flushQueue must not transmit answers queued BEFORE a withdrawal on the next
+ *    load AFTER it.
  *
- * 2. THE QUESTIONNAIRE HAD NO CONSENT GATE OF ANY KIND. research-questionnaire
- *    .html never loads app.js, so window.ConsentManager does not exist there,
- *    and nothing between opening the link and the Firestore write asked
- *    whether the student is still in the study. A student who withdrew — the
- *    "Keep my data" branch, which is also what pressing Escape gives you —
- *    keeps their participant id, so the auto-identity banner greeted them by
- *    their research code and filed their answers. And flushQueue transmitted
- *    answers queued BEFORE a withdrawal on the next load AFTER it.
- *
- * 3. writePendingSubmission ASKED NOBODY. It holds a raw firestore handle from
- *    init() and consults neither ConsentManager nor FirebaseService's guest
- *    gate; the caller guards only on teamId && studentId && currentScenario,
- *    none of which a withdrawal clears. A student who withdrew mid-lesson kept
+ * 3. writePendingSubmission CONSULTS CONSENT. It holds a raw firestore handle from
+ *    init(); the caller guards only on teamId && studentId && currentScenario, none
+ *    of which a withdrawal clears. A student who withdrew mid-lesson must stop
  *    writing their report text and their S### to Firestore.
  *
- * 4. THE QUESTIONNAIRE DRAFT CROSSED STUDENTS. Saved on every keystroke,
- *    restored unconditionally, cleared only after a COMPLETED submission. A
- *    part-filled attempt was inherited by whoever picked the tablet up next.
- *    The signed-in path is worse than the kiosk one: the logout sweep walks
- *    localStorage while the draft is in sessionStorage, so B signs in, the
- *    form silently pre-fills with A's answers, and B's own id goes on the row
- *    with no cue at all.
+ * 4. THE QUESTIONNAIRE DRAFT DOES NOT CROSS STUDENTS. Saved on every keystroke,
+ *    restored only for the student who wrote it, cleared after a COMPLETED
+ *    submission. The signed-in path matters most: the logout sweep walks
+ *    localStorage while the draft is in sessionStorage, so B signing in must not
+ *    see the form pre-filled with A's answers, with B's own id on the row and no
+ *    cue at all.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -338,7 +328,7 @@ test('the paper-arm erasure guard is deliberately narrow — leave it', () => {
     //
     // Pinned here so nobody "fixes" it later. The real gap — the paper arm
     // has no consent notice and no withdrawal route — is a product decision,
-    // not a line change, and is recorded as open rather than guessed at here.
+    // not a line change, and is recorded as open instead of guessed at here.
     const fn = block(code(PID), 'getDeviceStudentIds(');
     assert.match(fn, /if \(!this\.STUDENT_ID_REGEX\.test\(id\) && !this\.isProvisionalStudentId\(id\)\) return;/,
         'the guard stays exactly as it is');

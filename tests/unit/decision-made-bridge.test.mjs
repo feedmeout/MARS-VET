@@ -1,38 +1,19 @@
 /**
- * The decision consensus telemetry was computed in full, then thrown
- * away. No `decision_made` event was ever recorded, by anyone, ever.
+ * The decision consensus telemetry is recorded as a `decision_made` event.
  *
- * selectOption() computes getVotingPattern() + checkConsensus() — consensus
- * reached, unanimity, majority, per-role voting pattern, vote counts,
- * dissenter roles, time to consensus, optimality — and then only dispatches a
- * DOM CustomEvent, whose listener ignores the payload: dialogue-system.js just
- * shows NPC feedback. (story-flow.js listened too, copying four fields into an
- * in-memory log that was never persisted, until the fix deleted it as dead.)
- *
- * la-module's trackDecisionWithConsensus — the SOLE emitter of `decision_made`
- * — had zero callers anywhere in the repo.
- *
- * Meanwhile both consumers were already wired FOR it: the teacher dashboard's
+ * selectOption() computes getVotingPattern() + checkConsensus() (consensus reached,
+ * unanimity, majority, per-role voting pattern, vote counts, dissenter roles, time
+ * to consensus, optimality) and dispatches a DOM CustomEvent. Its listener in
+ * dialogue-system.js shows NPC feedback, and la-module's
+ * trackDecisionWithConsensus is the SOLE emitter of `decision_made`, so a bridge
+ * must call it. Both consumers are wired for the event: the teacher dashboard's
  * activity feed lists 'decision_made' with its own icon and title, and
  * research-data-export filters on it to build consensus_rate,
  * avg_time_to_consensus_sec, optimal_decision_rate, total_decisions and
- * unanimous_decisions. Those columns were null or 0 for 100% of AR
- * participants — the core RQ2 decision-quality outcome, never captured for a
- * single real session.
+ * unanimous_decisions. Without the event those columns are null or 0 for every AR
+ * participant: the core RQ2 decision-quality outcome.
  *
- * TWO LATENT DEFECTS CAME WITH IT, and they are the reason the fix is not a
- * one-line bridge. Both were harmless while the path was dead and become
- * research variables the moment it is wired:
- *
- *   1. checkConsensus resolved a tie with `if (count > maxVotes)` — first
- *      option seen wins, and object key order is insertion order, so a 2-2
- *      split was decided by whoever voted first. dissenterRoles is computed
- *      against that winner, so half the team was labelled dissenters on a coin
- *      toss.
- *   2. votingStartTime was set on the FIRST vote, and selectOption calls
- *      recordVote for the submitter immediately before reading
- *      checkConsensus() — so in the ordinary case timeToConsensusSeconds came
- *      out 0. The bridge alone would have filled that column with zeros.
+ * Two latent defects in the bridge's inputs are pinned in the cases below.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -49,7 +30,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const DEC = read('ar-app/js/decision-system.js');
 const LA_SRC = read('ar-app/analytics/la-module.js');
 
-// Code only — the fix quotes the old tally and the dead call to explain them.
+// Code only — a comment quotes the old tally and the dead call to explain them.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /** Brace-match a method out of the class, skipping strings and comments. */
@@ -89,7 +70,7 @@ const consensusOf = (() => {
 // ── The tie ─────────────────────────────────────────────────────────────────
 
 test('a tie no longer resolves on who voted first', () => {
-    // The finding. Same votes, opposite insertion order, one answer.
+    // Same votes, opposite insertion order, one answer.
     const a = consensusOf({ navigator: 'optA', narrator: 'optA',
                             recorder: 'optB', critic: 'optB' }, 4);
     const b = consensusOf({ recorder: 'optB', critic: 'optB',
@@ -170,7 +151,7 @@ test('a real elapsed time now reaches the column', () => {
 test('the OLD placement really produced ~0 — demonstrated', () => {
     // votingStartTime set on the submitter's own vote, then read immediately.
     //
-    // A dyad both of whom have voted, rather than the single vote the test used to
+    // A dyad both of whom have voted, instead of the single vote the test used to
     // use: the clock is only computed once consensus is reached, and the fix gave
     // the majority branch the same two-voter quorum unanimity already had, so
     // one vote now reaches nothing to time. Same demonstration — the elapsed

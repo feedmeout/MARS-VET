@@ -1,24 +1,20 @@
 /**
- * Auto-submit raced the pre-submit review modal.
+ * Auto-submit cannot race the pre-submit review modal.
  *
- * submitWritingTask suspends on `await showSubmitReview(...)` while the student
- * confirms. THREE callers can fire it:
+ * submitWritingTask suspends on `await showSubmitReview(...)` while the student confirms, and THREE callers can fire it:
  *
  *   the Submit button          app.js:890
  *   the writing timer          onExpire -> submitWritingTask(true)
  *   the class clock            js/session-timer.js:404
  *
- * There was no re-entrancy guard, and the writing timer was not stopped until
- * AFTER that await. So a deadline elapsing while the review sheet was open
- * fired the auto path, which ran all the way to proceedAfterWriting and did
- * `currentLocationIndex++` without clearing #team-response — and then the
- * parked manual call resumed and filed location N's DOM text under N+1.
+ * A re-entrancy guard keeps a second call out while the first is parked, and the writing timer is stopped BEFORE that await. Otherwise
+ * a deadline elapsing while the review sheet was open would fire the auto path, which would run to proceedAfterWriting and do
+ * `currentLocationIndex++` without clearing #team-response, and then the parked manual call would resume and file location N's DOM
+ * text under N+1.
  *
- * The guard is a thin wrapper around the real body, so it is testable in
- * isolation: the wrapper is extracted from app.js by brace-matching and driven
- * with a stubbed inner that never resolves, which is exactly the parked state.
- * The ordering and onExpire changes are asserted against source — they are
- * placement, not logic.
+ * The guard is a thin wrapper around the real body, so it is testable in isolation: the wrapper is extracted from app.js by
+ * brace-matching and driven with a stubbed inner that never resolves, which is the parked state. The ordering and onExpire changes are
+ * asserted against source, as they are placement and not logic.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -72,7 +68,7 @@ function makeSubmitter() {
     // took an earlier fix's re-entrancy assertions with it.
     //
     // A real element object rather than null, so the lock/release actually
-    // runs here — the finding is about the flag, but a wrapper that skipped the button
+    // runs here — the flag is what matters, but a wrapper that skipped the button
     // entirely would not be the wrapper that ships.
     const submitBtn = { disabled: false, dataset: {} };
     const ctx = {
@@ -103,7 +99,7 @@ function makeSubmitter() {
 const tick = () => new Promise((r) => setImmediate(r));
 
 test('an auto-submit during the review modal is ignored', () => {
-    // The finding. The manual call is parked on showSubmitReview; the writing
+    // The manual call is parked on showSubmitReview; the writing
     // timer expires and fires submitWritingTask(true).
     const s = makeSubmitter();
     s.submit(false);                       // parks — inner never resolves
@@ -138,7 +134,7 @@ test('a re-entrant call returns immediately rather than waiting', async () => {
 
 test('a normal submit still works, and a later one is allowed', async () => {
     // The regression the guard could easily cause: a one-shot latch that
-    // blocks every submission after the first, stranding the team.
+    // blocks every submission after the first, leaving the team unable to submit.
     const s = makeSubmitter();
     const first = s.submit(false);
     await tick();
@@ -179,9 +175,7 @@ test('the writing timer is stopped BEFORE the review modal is awaited', () => {
 });
 
 test('no report-timer expiry is left to fire mid-submit or off-screen', () => {
-    // The two guards this case pinned sat in the report timer's onExpire,
-    // which went with the report's clock (owner's test of 7 Dec 2026, second
-    // round: the report is untimed). The lesson clock's auto-submit checks
+    // The report is untimed, so it has no timer onExpire. The lesson clock's auto-submit checks
     // the screen itself (autosubmit-stale-dom.test.mjs), and the in-flight
     // guard is the wrapper's, for every caller.
     assert.doesNotMatch(APP, /onExpire:\s*(?:async\s*)?\(locationIndex\)\s*=>\s*\{/);

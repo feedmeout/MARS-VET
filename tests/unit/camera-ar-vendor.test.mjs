@@ -12,7 +12,7 @@
  * It is loaded only by js/camera-mode.js, with a dynamic import() when a
  * station starts the camera, so no page pays for it while the switch is off.
  * The three.js build of the same version serves only the 3D test page
- * (test-3d-cooler.html, 9 December 2026), through that page's import map.
+ * (test-3d-cooler.html), through that page's import map.
  *
  * Run via:  cd tests && npm run test:unit
  */

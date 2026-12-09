@@ -1,18 +1,11 @@
 /**
  * Decisions 8 and 9 of the demo review.
  *
- * 8. Research mode turns on by itself for a teacher with a class in a research
- *    arm: the study controls show from the first page load on any browser,
- *    without the switch. Everybody else keeps the switch. Display only.
- * 9. Analytics > Data Collection and the Print Materials "Paper micro-survey"
- *    line sit behind research mode too.
- *
- * Before: research mode was only ever the switch (Help, a class's Settings),
- * kept per browser, so a study teacher on a new browser saw the ordinary view
- * until they found it; Data Collection and the micro-survey showed to every
- * teacher.
- *
- * Fails against the unmodified tree: 6 of 7.
+ * 8. Research mode turns on by itself for a teacher with a class in a research arm: the study controls
+ *    show from the first page load on any browser, without the switch. Everybody else keeps the switch
+ *    (Help, a class's Settings), kept per browser. Display only.
+ * 9. Analytics > Data Collection and the Print Materials "Paper micro-survey" line sit behind research
+ *    mode too, so they do not show to every teacher.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,45 +1,27 @@
 /**
- * "Reset sandbox" reached past the sandbox: a real class's live
- * session, the shared-browser ownership marker, and the admin verdict.
+ * "Reset sandbox" does not reach past the sandbox: a real class's live session, the
+ * shared-browser ownership marker and the admin verdict survive.
  *
- * mcV2ResetDefaultClass removes every localStorage key with a marsvet-
- * prefix except a PRESERVE set, behind a confirm that promises "Class
- * settings are kept". Three keys that are not sandbox data went with it:
+ * mcV2ResetDefaultClass removes every localStorage key with a marsvet- prefix except a PRESERVE set, behind a confirm
+ * that promises "Class settings are kept". Three keys that are not sandbox data must not go with it:
  *
- *   'marsvet-active-session'    The hub tracks ONE live session, and the
- *                               slot may hold a real class's. The in-memory
- *                               drop was already gated on className ===
- *                               'Default Class'; the localStorage removal
- *                               was not, and the auto-lock timer and the
- *                               30 s tick were cleared regardless. A
- *                               dashboard tab in the same browser reacts to
- *                               the storage event by dropping the live
- *                               session and its auto-lock; the attention
- *                               rail reads the same key and sees no session.
- *   'marsvet-classes-owner-uid' The marker the sign-in guard uses to tell
- *                               that the cached classes belong to another
- *                               teacher on a staff-room browser. The reset
- *                               KEEPS 'marsvet-classes', 'marsvet-selected-
- *                               class' and the class→arm pins (all keyed by
- *                               class name) but swept the marker — so the
- *                               next teacher passed the guard and inherited
- *                               the previous teacher's selection and pins,
+ *   'marsvet-active-session'    The hub tracks ONE live session, and the slot may hold a real class's. The in-memory drop
+ *                               is gated on className === 'Default Class', and so are the localStorage removal and the
+ *                               auto-lock timer and 30 s tick. A dashboard tab in the same browser reacts to the storage
+ *                               event by dropping the live session and its auto-lock; the attention rail reads the same
+ *                               key and would see no session.
+ *   'marsvet-classes-owner-uid' The marker the sign-in guard uses to tell that the cached classes belong to another teacher
+ *                               on a staff-room browser. The reset KEEPS 'marsvet-classes', 'marsvet-selected-class' and
+ *                               the class->arm pins (all keyed by class name), so it keeps the marker too: otherwise the
+ *                               next teacher would pass the guard and inherit the previous teacher's selection and pins,
  *                               the scenario the guard exists for.
- *   'marsvet-admin'             The signed-in teacher's own admin verdict,
- *                               read by the LA dashboard; blanked until the
- *                               next auth resolution.
+ *   'marsvet-admin'             The signed-in teacher's own admin verdict, read by the LA dashboard; it must not be
+ *                               blanked until the next auth resolution.
  *
- * OBSERVED by lifting PRESERVE + SHOULD_REMOVE: all three answered true.
- * Lifting the in-memory block with a real class's session in memory and a
- * timer armed: the timer was cleared.
- *
- * FIXED: the owner marker and the admin verdict join PRESERVE; the session
- * record is swept only when the stored record's className is 'Default
- * Class' — the same test the in-memory drop applies — and the timers are
- * left alone when the in-memory session is a real class's. A sandbox
- * session is still torn down exactly as before.
- *
- * Fails against the unmodified tree: 4 of 7.
+ * So the owner marker and the admin verdict are in PRESERVE; the session record is swept only when the stored record's
+ * className is 'Default Class' (the same test the in-memory drop applies), and the timers are left alone when the
+ * in-memory session is a real class's. A sandbox session is torn down as it always was. The tests lift PRESERVE +
+ * SHOULD_REMOVE, and the in-memory block with a real class's session in memory and a timer armed.
  *
  * Run via:  cd tests && npm run test:unit
  */

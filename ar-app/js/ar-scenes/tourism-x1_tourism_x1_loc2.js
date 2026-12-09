@@ -43,8 +43,7 @@
             { x: 906, y: 444, w: 258, h: 214 }   // draft gift voucher
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the clock ticks on, a marker
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the clock ticks on, a marker
         // runs over the policy's two limits, the roster's two sick rows light
         // up, and dashes run round the empty places: the refund's signature
         // line, the voucher's approval line and the action plan's missing
@@ -74,8 +73,7 @@
             }
         },
 
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the meeting room's wall deep in
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the meeting room's wall deep in
         // the card, its window opening onto the harbour far behind, the clock,
         // the print and the whiteboard standing out from it, the meeting
         // table coming forward with the four cards lying on it and the cups

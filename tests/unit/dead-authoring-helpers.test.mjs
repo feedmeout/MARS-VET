@@ -1,38 +1,25 @@
 /**
- * Three authoring helpers in hub.html presented as live, none of them
- * reachable.
+ * Three authoring helpers in hub.html are marked as unreachable, not presented as
+ * live.
  *
- *   createNewScenario()          "Create a new scenario from scratch" — no
- *                                button, handler or script calls it and it is
- *                                not exported on window. As written it also
- *                                resets only the name/description fields and
- *                                two lists, so wiring it as-is would carry
- *                                the previously loaded scenario's characters,
- *                                scenes, collaboration and writing-task forms
- *                                into the "new" one on save.
- *   loadTemplate(templateId)     "Load a story template" — never called; its
- *                                genre/tone/hook/conflict/stakes fields have
- *                                no form elements. window.currentTemplate is
- *                                written ("for later use") and read nowhere.
- *   refreshAutoExpandTextareas() Never called, and its removeEventListener
- *                                passed a fresh arrow function that was
- *                                never registered, so the "remove old
- *                                listeners" comment described nothing — each
- *                                call would have stacked another listener.
+ *   createNewScenario()          "Create a new scenario from scratch": no button,
+ *                                handler or script calls it and it is not exported
+ *                                on window. It resets only the name/description
+ *                                fields and two lists, so wiring it as-is would
+ *                                carry the previously loaded scenario's characters,
+ *                                scenes, collaboration and writing-task forms into
+ *                                the "new" one on save.
+ *   loadTemplate(templateId)     "Load a story template": never called; its
+ *                                genre/tone/hook/conflict/stakes fields have no
+ *                                form elements. window.currentTemplate is written
+ *                                ("for later use") and read nowhere.
+ *   refreshAutoExpandTextareas() Never called, and its removeEventListener passes a
+ *                                fresh arrow function that was never registered, so
+ *                                each call would stack another listener.
  *
- * OBSERVED: grep over ar-app/, tests/ and docs/ finds only the definitions
- * (and, for the first two, doc mentions with stale line numbers).
- *
- * FIXED, per the convention "no dead code presented as live, no comment
- * describing behaviour the code does not have": the broken nine-line
- * re-initialiser is removed (nothing can miss it); the two larger helpers
- * are kept and their headers now say they are not wired and what a wiring
- * would need — removal or completion of the template affordances is an
- * open decision recorded in docs/architecture/known-unknowns.md, so it is
- * not settled here. The doc pages that cited them by stale line number now
- * cite them by name and state that nothing calls them.
- *
- * Fails against the unmodified tree: 5 of 7.
+ * A grep over ar-app/, tests/ and docs/ finds only the definitions (and, for the
+ * first two, doc mentions). The comments say so, per the convention "no dead code
+ * presented as live, no comment describing behaviour the code does not have".
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -101,8 +101,7 @@ test('each station row carries its camera fallbacks, appended at the end', async
         'ar_camera_room_sec', 'ar_camera_picture_sec'], 'stations_export too');
 });
 
-// Owner's request of 28 November 2026: how much of the camera view was live
-// AR. ar_camera_time reports each visit's running totals; the last counts.
+// How much of the camera view was live AR. ar_camera_time reports each visit's running totals; the last counts.
 const camTime = (s, location, visit, live_s, held_s, search_s, final, min) => ev(s.sessionId, 'ar_camera_time',
     { scenario: 'hvac-refrigeration-01', location, role: 'navigator', visit, live_s, held_s, search_s, final }, min);
 test('each station row carries its camera view time, live and held: per visit its last report, summed over visits', async () => {
@@ -175,7 +174,7 @@ test('the camera mode logs the event with the fields ar_overlay_activated carrie
     assert.match(MODE, /global\.LA\.logEvent\('ar_camera_fallback', \{\s*scenario: info\.scenarioId, location: info\.locationIndex, role: info\.role, reason: reason\s*\}\);/);
     assert.match(OV, /logEvent\('ar_overlay_activated', \{ scenario: ctx\.scenarioId, location: ctx\.locationIndex, role: ctx\.role,/);
     // ...and no other event but where the view's time went (ar_camera_time, below)
-    // and the student's camera button (ar_camera_choice, owner's request of 7 December 2026).
+    // and the student's camera button (ar_camera_choice).
     assert.deepEqual([...MODE.matchAll(/logEvent\('([a-z_]+)'/g)].map((m) => m[1]).sort(), ['ar_camera_choice', 'ar_camera_fallback', 'ar_camera_time']);
     assert.match(MODE, /global\.LA\.logEvent\('ar_camera_choice', \{\s*scenario: info\.scenarioId, location: info\.locationIndex, role: info\.role, on: !!on\s*\}\);/);
     assert.match(MODE, /global\.LA\.logEvent\('ar_camera_time', \{\s*scenario: c\.info\.scenarioId, location: c\.info\.locationIndex, role: c\.info\.role, visit: c\.visit,/);

@@ -1,28 +1,21 @@
 /**
- * The student progress page was empty in the public demo.
+ * The student progress page has data in the public demo.
  *
- * Growth showed all four competency bars at 0%/"Beginner" with all six
- * achievements locked; Journey showed only "Start a scenario to begin your
- * journey!".
+ * Growth shows the four competency bars and the achievements, and Journey shows
+ * chapters, instead of 0%/"Beginner", six locked achievements and "Start a scenario to
+ * begin your journey!". The page has no demo path of its own (a case-insensitive search of
+ * student-progress.html for "demo" finds none), so the data is authored.
  *
- * UNLIKE ITS SIBLING ROWS, THE DEFECT WAS NOT FLAG PLUMBING. One sibling was a key and
- * medium mismatch and the other a missing ?demo on an iframe — both had a seed that
- * simply never ran. A case-insensitive search of student-progress.html for
- * "demo" returned ZERO matches: the page had no demo path at all, so the
- * data had to be authored.
+ * Seeded at the DATA layer, not the render layer. Everything on both tabs is derived from
+ * four function-locals, so replacing them lets the real updateCompetencies /
+ * renderChapters / updateAchievements run exactly as they do for a real student. The demo
+ * therefore exercises the shipping code instead of a parallel set of painted values that
+ * could drift from it, and the seed cannot reach localStorage, Firestore or the research
+ * export (the project has already had to purge leaked mock teams).
  *
- * Seeded at the DATA layer, not the render layer. Everything on both tabs is
- * derived from four function-locals, so replacing them lets the real
- * updateCompetencies / renderChapters / updateAchievements run exactly as
- * they do for a real student. The demo therefore exercises the shipping code
- * instead of a parallel set of painted values that could drift from it — and
- * the seed cannot reach localStorage, Firestore or the research export,
- * which matters on a project that already had to purge leaked mock teams
- *.
- *
- * The VALUES are illustrative and are the one thing here an owner may want to
- * tune; the tests below pin their SHAPE and their safety, not the specific
- * numbers, so tuning them does not break the suite.
+ * The VALUES are illustrative and are the one thing here an owner may want to tune; the
+ * tests below pin their SHAPE and their safety, not the specific numbers, so tuning them
+ * does not break the suite.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -133,7 +126,7 @@ test('completedSet is a Set, as the real path builds', () => {
 });
 
 test('Journey gets both completed and in-progress chapters', () => {
-    // The finding exactly: the tab showed only its empty state. It needs entries,
+    // The tab must not show only its empty state. It needs entries,
     // and showing both states is what makes the tab legible.
     const s = seed();
     assert.ok(s.evidence.length > 0, 'completed chapters come from evidence');

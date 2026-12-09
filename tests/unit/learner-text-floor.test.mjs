@@ -1,36 +1,29 @@
 /**
- * A minimum text size, scaled to the viewport, guards small-screen
- * readability on every learner page.
+ * A minimum text size, scaled to the viewport, guards small-screen readability
+ * on every learner page.
  *
  * Manuscript: "a minimum text size scaled to the viewport guards small-screen
- * readability". What the tree had instead: the root was `100% * font-scale`
- * (it never read the viewport); `@media (max-width: 480px)` SHRANK the guide
- * text and the AR control labels; the role briefing (briefing-v2.css) and the
- * Inspection Findings card were fixed px from 9 to 12.5, outside the text-size
- * control; the scene viewer never applied the student's stored
- * marsvet-font-scale; and the on-scene overlay clamps bottomed out at 7 px.
+ * readability".
  *
  * Pinned here:
  *   1. the root of the student app and the scene viewer is
- *      clamp(1rem, 0.94rem + 0.3vw, 1.125rem) x the text-size control, and
- *      the clamp never resolves below 16 px at any width;
- *   2. no learner-facing font size resolves below 12 px (0.75rem at the
- *      default scale) in any stylesheet, <style> block, static style
- *      attribute, or CSS string in a script of a learner page; on-scene
- *      overlay labels (js/ar-overlay.js) hold an 11 px floor;
- *   3. the 480 px query no longer shrinks the guide text or the AR control
- *      labels;
+ *      clamp(1rem, 0.94rem + 0.3vw, 1.125rem) x the text-size control, and the
+ *      clamp never resolves below 16 px at any width;
+ *   2. no learner-facing font size resolves below 12 px (0.75rem at the default
+ *      scale) in any stylesheet, <style> block, static style attribute, or CSS
+ *      string in a script of a learner page; on-scene overlay labels
+ *      (js/ar-overlay.js) hold an 11 px floor;
+ *   3. the 480 px query does not shrink the guide text or the AR control labels;
  *   4. the scene viewer applies marsvet-font-scale the way index.html does
- *      (executed in node:vm against a stub localStorage).
+ *      (executed in node:vm against a stub localStorage), and the role briefing
+ *      (briefing-v2.css) and the Inspection Findings card follow the text-size
+ *      control.
  *
- * The resolver reads px as px, rem and em as 16 px per unit (em compounding
- * is not modelled: an em size is judged against a 16 px parent), clamp() by
- * its minimum and max() by its largest resolvable term, var() through the
- * custom properties declared in the same source. A value it cannot resolve
- * (calc() of a variable, inherit) is not judged.
- *
- * Fails against the unmodified tree: 5 of 6 (case 6 checks the resolver
- * itself). Case 2 listed some seventy declarations under the floor there.
+ * The resolver reads px as px, rem and em as 16 px per unit (em compounding is
+ * not modelled: an em size is judged against a 16 px parent), clamp() by its
+ * minimum and max() by its largest resolvable term, var() through the custom
+ * properties declared in the same source. A value it cannot resolve (calc() of
+ * a variable, inherit) is not judged. Case 6 checks the resolver itself.
  *
  * Run via:  cd tests && npm run test:unit
  */

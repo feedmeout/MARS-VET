@@ -299,7 +299,6 @@ test('a short loss of the card keeps the room; a lasting one keeps the card and 
     try {
         await roomOn(p);
         // While the camera sees the card, the room is cut from its picture
-        // (owner's request of 28 November 2026: a room made of the real card).
         await p.waitForFunction(() => { const c = window.CameraAR.state().depth.cam; return c && c.mix === 1 && c.builds > 0 && !c.off; }, null, { timeout: 20000 });
         // The phone test's readout (?camdebug=1) says so, with the cut's cost.
         await expect(p.locator('.cam-debug')).toContainText(/picture camera · cut [\d.]+ms · cuts \d+/, { timeout: 5000 });

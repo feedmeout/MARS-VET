@@ -1,37 +1,30 @@
 /**
- * The teacher hub's urgency filters claimed to be a tab strip.
+ * The teacher hub's urgency filters are a group of toggle buttons, not a tab
+ * strip.
  *
- * MEASURED, not reasoned about: axe-core reported one CRITICAL violation on
- * hub.html, aria-required-children on .attn-filters — "Element has children
- * which are not allowed: button[tabindex]". It was the only blocking
- * accessibility violation left on any audited page.
+ * axe-core reports aria-required-children on .attn-filters if the container is
+ * role="tablist" around four plain <button aria-pressed> elements:
  *
- * The container was role="tablist" around four plain <button aria-pressed>
- * elements. That is not a technicality:
- *
- *   • role="tablist" promises the tabs pattern — children with role="tab", a
+ *   • role="tablist" promises the tabs pattern: children with role="tab", a
  *     role="tabpanel" named by aria-controls, and arrow-key navigation with a
- *     single tab stop for the whole strip. None of it existed. Every button was
- *     separately tabbable and the arrow keys did nothing, so a screen-reader
- *     user was told to expect tabs and then found something else.
+ *     single tab stop for the whole strip. The strip has none of it; every button
+ *     is separately tabbable and the arrow keys do nothing.
  *
- *   • The buttons carried aria-pressed, which a tab must NOT have — tabs report
- *     selection with aria-selected. The old markup contradicted itself:
- *     pressed-state semantics inside a container claiming selection semantics.
+ *   • The buttons carry aria-pressed, which a tab must NOT have (tabs report
+ *     selection with aria-selected).
  *
- *   • And they are not tabs in behaviour either. Each one sets state.filter and
- *     the SAME list re-renders with fewer rows. Tabs swap panels; the
- *     buttons filter one panel.
+ *   • They are not tabs in behaviour either. Each one sets state.filter and the
+ *     SAME list re-renders with fewer rows. Tabs swap panels; the buttons
+ *     filter one panel.
  *
- * So the fix describes what is there: a named group of toggle buttons. The
- * buttons were already correct and are deliberately left alone.
+ * So the markup describes what is there: a named group of toggle buttons.
  *
  * WHAT THE TESTS ARE FOR. The axe run catches the violation, but only when
  * the panel happens to be rendered in the audited state, and only in a
  * browser. The assertions hold whether or not the panel is on screen, and
  * they pin the part axe cannot check: that the pressed/selected semantics
- * stay consistent, and that nobody "upgrades" the container back to a
- * tablist without also writing the keyboard handling that would make it true.
+ * stay consistent, and that nobody "upgrades" the container to a tablist
+ * without also writing the keyboard handling that would make it true.
  *
  * Run via:  cd tests && npm run test:unit
  */

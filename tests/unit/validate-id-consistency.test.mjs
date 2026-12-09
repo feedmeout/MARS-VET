@@ -1,36 +1,18 @@
 /**
- * validateIdConsistency flagged every healthy store as corrupt.
+ * validateIdConsistency reports no issues for a healthy store.
  *
- * The module's consistency check has no caller anywhere in ar-app, scripts,
- * tests or docs (grep: only its definition), and its checks predate three
- * later designs that it now contradicts:
+ * The module's consistency check has no caller anywhere in ar-app, scripts, tests or docs (grep: only its definition). It is a console diagnostic, kept
+ * because the convention is to make such code tell the truth, and it accepts the id shapes the app now produces:
  *
- *   - its student format test was /^S\d{3}$/, written before the fix minted
- *     paper-arm P_xxxxxxxx ids and before device-provisional S###-suffix ids,
- *     so a kiosk mapping k_… → P_… was reported as invalid_format;
- *   - the reservation upgrade (_adoptReservedStudentId, and now
- *     adoptStudentId) writes students[final] = final beside
- *     students[provisional] = final with reverseStudents[final] = provisional
- *     — one student under two forward keys — which the old check read as a
- *     reverse_mismatch AND a duplicate_pseudo_id.
+ *   - the student format test uses the module's own isExportablePseudonym (plus the legacy counter-minted P###, which the never-re-key rule keeps in
+ *     circulation), so a kiosk mapping k_... -> P_... (paper-arm P_xxxxxxxx ids) and device-provisional S###-suffix ids are not invalid_format;
+ *   - the reservation upgrade (_adoptReservedStudentId, and adoptStudentId) writes students[final] = final beside students[provisional] = final with
+ *     reverseStudents[final] = provisional, one student under two forward keys: the reverse check accepts an entry that names a sibling forward key of the
+ *     same pseudonym, and the duplicate count ignores forward aliases.
  *
- * Observed in node: after resolveFreeTextStudentId('B2', 'Maria') and a
- * provisional → S005 upgrade, issues = [invalid_format P_524e045a,
- * reverse_mismatch S005, duplicate_pseudo_id]. A healthy store, three
- * findings.
- *
- * Kept rather than deleted (it is ~110 lines and the convention is to make
- * such code tell the truth): the format test now uses the module's own
- * isExportablePseudonym (plus the legacy counter-minted P###, which the
- * never-re-key rule keeps in circulation), the reverse check accepts an entry
- * that names a sibling forward key of the same pseudonym, the duplicate count
- * ignores forward aliases, and the JSDoc says it is a console diagnostic with
- * no caller. Genuine corruption — a missing reverse entry, two mint keys on
- * one code, an unknown shape — is still reported, once each: the old check
- * filed a missing reverse entry twice (missing_reverse AND reverse_mismatch),
- * which is why case 3 fails on the old tree too.
- *
- * Fails against the unmodified tree: 4 of 4.
+ * Observed in node: after resolveFreeTextStudentId('B2', 'Maria') and a provisional -> S005 upgrade, a healthy store must give no issues (an unguarded
+ * check gave [invalid_format P_524e045a, reverse_mismatch S005, duplicate_pseudo_id]). Genuine corruption (a missing reverse entry, two mint keys on one
+ * code, an unknown shape) is still reported once each (a missing reverse entry is filed once, not as both missing_reverse and reverse_mismatch; case 3).
  *
  * Run via:  cd tests && npm run test:unit
  */

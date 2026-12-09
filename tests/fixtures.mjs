@@ -56,7 +56,7 @@ export async function cameraSwitchOff(context) {
  * so that context starts exactly like the fixture's.
  */
 export async function prepareContext(context, { pxEmulator = false, cameraSwitch = 'off' } = {}) {
-    // The camera AR mode ships switched on (27 November 2026, for the pilots):
+    // The camera AR mode ships switched on:
     // a student in an AR class sees each station through the camera, with the
     // screen view as its fallback. The specs written for the screen view keep
     // testing the screen view: their pages run as if the switch were off (the

@@ -1,26 +1,14 @@
 /**
- * The analysis_main SPSS syntax labelled a variable the table lacks.
+ * The analysis_main SPSS syntax labels only variables the table has.
  *
- * exportSpssSyntax emitted one VALUE LABELS block for both tables, ending in
- * `/scaffolding_level 'HIGH' … 'LOW' ….`. scaffolding_level is a per-week
- * factor: analysis_longitudinal emits it on every row, analysis_main — one
- * row per student — has no such column (its record literal runs student_id …
- * info_sharing_double_counted, duplicate_waves_*). SPSS rejects a VALUE
- * LABELS command that names an undefined variable and stops the command, so
- * pasting the analysis_main syntax lost the medium, mechanism and condition
- * labels along with the stray one — not the "ready to paste" the docblock
- * promises. Observed in node:vm by generating both tables' syntax and reading
- * the record literals.
+ * scaffolding_level is a per-week factor: analysis_longitudinal emits it on every row, while analysis_main (one row per student)
+ * has no such column (its record literal runs student_id ... info_sharing_double_counted, duplicate_waves_*). SPSS rejects a
+ * VALUE LABELS command that names an undefined variable and stops the command, so a shared block would lose the medium,
+ * mechanism and condition labels along with the stray one, and the syntax would not be "ready to paste" as its docblock says.
  *
- * The scaffolding_level clause is now emitted for analysis_longitudinal only,
- * and analysis_main's block terminates after condition.
- *
- * NOT changed: the labels themselves (spss-string-value-labels and the
- * pin in scaffolding-level-export both still hold); those two pins'
- * per-table counts were rewritten to say which table carries the column.
- *
- * Fails against the unmodified tree: 1 of 3
- * (the longitudinal block and the record-literal premise hold either way).
+ * So the scaffolding_level clause is emitted for analysis_longitudinal only, and analysis_main's block terminates after
+ * condition. The labels themselves are unchanged (spss-string-value-labels and the pin in scaffolding-level-export hold; their
+ * per-table counts say which table carries the column).
  *
  * Run via:  cd tests && npm run test:unit
  */

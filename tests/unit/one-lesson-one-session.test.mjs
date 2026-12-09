@@ -1,38 +1,25 @@
 /**
- * One LESSON is one session. It used to be one PAGE LOAD.
+ * One LESSON is one session, not one PAGE LOAD.
  *
- * LA minted a fresh random sessionId in startSession(), and startSession()
- * runs on every page load. The AR round trip (index.html -> scene-viewer.html
- * -> index.html) is a full page NAVIGATION that students take several times
- * per station.
+ * startSession() runs on every page load, and the AR round trip (index.html ->
+ * scene-viewer.html -> index.html) is a full page NAVIGATION that students take
+ * several times per station. A fresh random sessionId per startSession() would put
+ * one student's ONE station walk in several session documents, and
+ * exportStations() (which iterates sessions and slices the events by sessionId)
+ * would emit TWO rows of stations_export, the table carrying the study's six core
+ * LA metrics (station_duration_sec, word_count, turn_balance, info_sharing_events,
+ * hints_used, professional_vocab_ratio), each computed from part of the evidence; a
+ * naive analysis would read two observations where a student did one thing once. So
+ * the lesson's session id is carried across navigations: one session document, one
+ * row. endSession()'s own note says "every ar-screen -> scene-viewer -> report
+ * navigation is its own session" and the carry-over addresses it at the root.
  *
- * Measured against the emulator, one student walking ONE station of
- * hvac-refrigeration-01 exactly once:
- *
- *     3 session documents, 13 and 10 seconds apart
- *     50 events split 26 / 17 / 7 between them
- *
- * exportStations() iterates sessions and slices the events by sessionId, so
- * that one station came out as TWO rows of stations_export — the table
- * carrying the study's six core LA metrics — each computed from part of the
- * evidence. station_duration_sec, word_count, turn_balance,
- * info_sharing_events, hints_used and professional_vocab_ratio were all split,
- * and a naive analysis would read two observations where a student did one
- * thing once.
- *
- * The codebase already knew about the fragmentation — endSession()'s own note
- * says "every ar-screen → scene-viewer → report navigation is its own
- * session" — and had patched a symptom of it (the final write dropping live
- * progress fields). Nobody had followed it into the export.
- *
- * After the fix, re-measured on the same walk: 1 session document, 1 row.
- *
- * THE PHASE TIMER had the same root cause and its own state. PhaseTimer is
- * loaded only by index.html, keeps everything in memory, and the student's
- * Individual Discovery happens in scene-viewer.html. Measured: 6s on the AR
- * screen, 9s in the AR view, back — and the timer read "discovery, elapsed
- * 3s", having emitted no phase_complete and no location_phase_summary at all
- * for the first segment. After: "discovery, elapsed 27s", one continuous log.
+ * THE PHASE TIMER has the same root cause and its own state. PhaseTimer is loaded
+ * only by index.html and keeps everything in memory, while the student's Individual
+ * Discovery happens in scene-viewer.html, so its state is carried too: after 6s on
+ * the AR screen, 9s in the AR view and back, the timer reads "discovery, elapsed
+ * 27s" in one continuous log, with the phase_complete and location_phase_summary of
+ * the first segment emitted.
  *
  * Run via:  cd tests && npm run test:unit
  */

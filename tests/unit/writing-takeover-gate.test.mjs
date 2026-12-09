@@ -1,38 +1,18 @@
 /**
- * The app offered a button that loses a teammate's work.
+ * Exactly one writer per station: the writer is whoever holds the Recorder's seat.
  *
- * The writing banner rendered "No Recorder in your team? Write the response
- * yourself." UNCONDITIONALLY, on every writing task, to every non-Recorder.
- * A teammate who was impatient — or simply unaware their teammate held the
- * Recorder seat — tapped it, and now two devices were designated writers.
- * Both typed into the same shared teamDraft and clobbered each other's draft
- * and submission. HIGH, data-loss, and reachable by a normal student pressing
- * a control the app itself put in front of them.
+ * The app must not offer a control that loses a teammate's work. A banner that rendered "No Recorder in your team? Write the response yourself." unconditionally, to
+ * every non-Recorder, would let an impatient teammate (or one unaware their teammate held the Recorder seat) designate a second writer, and both would type into the same
+ * shared teamDraft and clobber each other's draft and submission (HIGH, data-loss, reachable by a normal student pressing a control the app itself put in front of them).
  *
- * THE SIGNAL WAS ALREADY ARRIVING. The Recorder broadcasts their draft as
- * they type (_publishDraft → _applyDraftToReadOnlyForm) and every payload
- * carries `updatedAt`. Recent broadcast means present and working; silence
- * past a grace window means the fallback is a genuine fallback again. No new
- * listener, no new collection, and no timer — the broadcasts are the clock.
+ * The signal that someone is writing was already arriving: the Recorder broadcasts their draft as they type (_publishDraft -> _applyDraftToReadOnlyForm) and every payload
+ * carries `updatedAt`. But a Recorder who reads the task before typing broadcasts nothing, so a broadcast-based link would come back over their work. The banner has no link.
+ * The writer is whoever holds the Recorder's seat (js/recorder-seat.js): the Recorder, or, once the station's record says the Recorder was away for the grace window,
+ * the first present of the Critic, the Narrator and the Navigator, for the rest of the station. The data-loss guarantee holds on the seat: exactly one writer per station, a
+ * Recorder whose phone comes back watches, and the heir starts from the Recorder's last broadcast. Presence, not enrolment: keying the hatch on "a Recorder is claimed" would
+ * leave a team whose Recorder is absent or whose phone died.
  *
- * DELIBERATELY NOT KEYED ON "a Recorder is claimed". That is exactly the
- * decision-surface mistake, where hiding the hatch whenever a
- * Recorder is claimed strands a team whose Recorder is absent or whose phone
- * died. Presence, not enrolment.
- *
- * BEHAVIOURAL: the real predicate and the real visibility sync are lifted out
- * and run, so the assertions are about whether the button is actually shown.
- *
- * REWRITTEN 7 Dec 2026 (owner's decision, seam RECORDER-SEAT): the link is
- * gone, and with it the broadcast predicate. A Recorder who reads the task
- * before typing broadcast nothing, and the link came back over their work;
- * the owner asked for no link at all. The writer is now whoever holds the
- * Recorder's seat (js/recorder-seat.js): the Recorder, or, once the
- * station's record says the Recorder was away for the grace window, the
- * first present of the Critic, the Narrator and the Navigator, for the rest
- * of the station. The data-loss guarantee this pin exists for holds on the
- * seat: exactly one writer per station, a Recorder whose phone comes back
- * watches, and the heir starts from the Recorder's last broadcast.
+ * Behavioural: the real seat logic and the real visibility sync are lifted out and run, so the assertions are about who is the writer and whether the button is shown.
  *
  * Run via:  cd tests && npm run test:unit
  */

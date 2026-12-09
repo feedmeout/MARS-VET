@@ -81,7 +81,7 @@ export function parseSignals(value) {
  * The timestamp rewrites a cue applies to one team's events. Location events
  * newer than (now - 11 min) move to that instant and every other event newer
  * than (now - 6 min) moves to that one (the rail's stuck rule reads any
- * activity since 3 Dec 2026, a share as much as a hotspot tap); older events
+ * activity, a share as much as a hotspot tap); older events
  * keep their time, so the history stays in order. A location_visit's data
  * copy of its timestamp moves with it.
  *

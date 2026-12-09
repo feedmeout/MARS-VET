@@ -1,35 +1,17 @@
 /**
- * The undo strip credited whoever was LOOKING at it.
+ * The undo strip credits the device that SUBMITTED, not whoever is LOOKING at it.
  *
- * renderUndoStrip decided its wording from `opts.role`, and app.js passed
- * `this.currentRole` — the role of the device rendering the strip, not of the
- * device that submitted. So each teammate read the sentence off their own
- * seat.
+ * renderUndoStrip decides its wording from the submitter's role carried on the pending document, not from `this.currentRole` (the role of the device
+ * rendering the strip). In the normal case both come out right (the Recorder submits, the Recorder's screen says "Response sent", everyone else's says
+ * "Recorder submitted"), but it breaks on the no-Recorder fallback, where the Recorder's seat passes to a teammate by itself (js/recorder-seat.js): every
+ * screen would say "Recorder submitted", including the screen of the student who just pressed the button, about a Recorder who is not in the room. And in
+ * a dyad, where one student holds the recorder seat through combined roles, the submitter would be told a different person had done it.
  *
- * In the normal case that happens to come out right, which is why it survived
- * so long: the Recorder submits, the Recorder's own screen says "Response
- * sent", everyone else's says "Recorder submitted". Both true by coincidence.
+ * `recorderStudentId` says WHO, never WHICH SEAT, so the pending document carries the submitter's role. The rule that lets the field through is part of
+ * the contract: pendingSubmissions is key-locked with hasOnly, so a payload field without the rule would deny every submission in the study.
  *
- * It breaks on the documented no-Recorder fallback — the escape that exists
- * precisely because the Recorder is absent (a link until 7 Dec 2026; since
- * then the Recorder's seat passes to a teammate by itself,
- * js/recorder-seat.js). Then EVERY screen said "Recorder
- * submitted", including the screen of the student who had just pressed the
- * button, about a Recorder who is not in the room. And in a dyad, where one
- * student holds the recorder seat through combined roles, the submitter was
- * told a different person had done it.
- *
- * The pending document carried no submitter role at all, so the strip could
- * not have known: `recorderStudentId` says WHO, never WHICH SEAT. The field is
- * new, and so is the rule that lets it through — pendingSubmissions is
- * key-locked with hasOnly, so adding it to the payload without the rule would
- * have denied every submission in the study.
- *
- * SCOPE OF THE TEST. It drives the real label decision, lifted out of
- * ms-states.js and executed. It does NOT exercise the full submit path: the
- * emulator probe could not get writePendingSubmission to fire in the harness
- * (identically before and after the change, so not a regression — but not a
- * verification either). The rule half is covered by a real emulator test in
+ * Scope. The test drives the real label decision, lifted out of ms-states.js and executed. It does NOT exercise the full submit path (the emulator probe
+ * could not get writePendingSubmission to fire in the harness). The rule half is covered by a real emulator test in
  * tests/firestore-rules/pending-submissions.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
@@ -98,7 +80,7 @@ test('a teammate is told the RECORDER sent it, when the recorder did', () => {
 });
 
 test('a teammate holding the Recorder\'s seat is named as the one who submitted', () => {
-    // The defect. Every screen used to say "Recorder submitted" here.
+    // Every screen must not say "Recorder submitted" here.
     const r = labelFor({ role: 'navigator', mine: false });
     assert.equal(r.labelKey, 'submit-review.sent-by');
     assert.match(r.text, /^Navigator submitted/);

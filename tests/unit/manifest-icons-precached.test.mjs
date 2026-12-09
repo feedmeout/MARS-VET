@@ -1,24 +1,15 @@
 /**
  * Two small truths about OPTIONAL_CACHE_FILES.
  *
- * 1. manifest.json declared four icons and the worker precached three of
- *    them: icons/icon-512.svg existed on disk, was declared to the browser,
- *    and was the one manifest icon an offline fetch would 404 on (or, on
- *    Hosting, get the index.html rewrite mask for). Every other manifest icon
- *    was precached, so the gap was an omission, not a policy. It is now listed.
+ * 1. Every icon manifest.json declares is precached by the worker, including
+ *    icons/icon-512.svg, so an offline fetch does not 404 (or, on Hosting, get the
+ *    index.html rewrite mask).
  *
- * 2. The rationale above the list said "The list below is 33 files". The
- *    list was 66 entries when that was written down as stale in two docs, and
- *    is 67 now; the prose two paragraphs on ("26 illustrations AND their 26
- *    sibling *_target.svg files") already contradicted the 33. The number is
- *    corrected, and pinned here against the real list so it cannot drift
- *    silently again — if the list changes, the comment has to.
+ * 2. The rationale above the list states its size, and the number is pinned
+ *    against the real list, so if the list changes the comment has to.
  *
- * NOT changed: the icons stay best-effort (not in the all-or-nothing shell),
- * for the reason the list gives — a missing icon costs a blank tab, not a
- * broken app.
- *
- * Fails against the unmodified tree: 2 of 3.
+ * The icons stay best-effort (not in the all-or-nothing shell): a missing icon
+ * costs a blank tab, not a broken app.
  *
  * Run via:  cd tests && npm run test:unit
  */

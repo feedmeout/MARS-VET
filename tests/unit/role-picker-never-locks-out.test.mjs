@@ -1,40 +1,31 @@
 /**
- * A student in a team of three could be left with every role greyed out
- * and Start permanently off.
+ * A student in a team of three is not left with every role greyed out and Start
+ * permanently off.
  *
- * _effectiveMarkedOutRoles ends with a last-resort valve: if the student's
- * rotation history combined with teammates' claims leaves nothing pickable,
- * drop the history marks so they can repeat a role rather than be locked out.
- * It computed "still open" over `allRoles`, which is read straight off the
- * DOM — and the Critic <option> is only ever DISABLED, never removed, so the
- * list always contained 'critic'. In a team that does not use a standalone
- * Critic, _applyRoleAvailability greys that same option out a few lines later.
- * The valve asked "is anything still open?", was told "yes, the Critic", kept
- * the marks, and the picker then disabled the Critic anyway.
+ * _effectiveMarkedOutRoles ends with a last-resort valve: if the student's rotation history combined with
+ * teammates' claims leaves nothing pickable, drop the history marks so they can repeat a role instead of be locked
+ * out. "Still open" must be computed over the roles the team uses, not over `allRoles` read straight off the DOM:
+ * the Critic <option> is only ever DISABLED, never removed, so the list always contains 'critic', and in a team that
+ * does not use a standalone Critic _applyRoleAvailability greys that same option out a few lines later. The valve
+ * would ask "is anything still open?", be told "yes, the Critic", keep the marks, and the picker would then disable
+ * the Critic anyway.
  *
- * WORSE THAN AN EDGE CASE: cycleGroups drops 'critic' for sub-4 teams so it is
- * never marked out, and _claimRole's noCriticClaim guard means no teammate can
- * ever claim it. So in a team of three or two, 'critic' was UNCONDITIONALLY in
- * stillOpen, `stillOpen.length` was never 0, and the last-resort reset was
- * dead code for exactly the teams that needed it.
+ * That is not an edge case: cycleGroups drops 'critic' for sub-4 teams so it is never marked out, and _claimRole's
+ * noCriticClaim guard means no teammate can ever claim it. So in a team of three or two, 'critic' would be
+ * UNCONDITIONALLY in stillOpen, `stillOpen.length` would never be 0, and the last-resort reset would be dead code for
+ * exactly the teams that need it.
  *
- * MEASURED on the real functions, over the real RoleRotation, TeamSize and the
- * real <select> markup from index.html:
+ * Measured on the real functions, over the real RoleRotation, TeamSize and the real <select> markup from index.html:
  *
- *   trio, week 2, A and B swap, C picks last   4 options, 0 enabled
- *   dyad, both played navigator/narrator       4 options, 0 enabled
- *   four-member team, same claim/history       4 options, 1 enabled  (fine)
+ *   trio, week 2, A and B swap, C picks last   1 enabled (the repeated role, the designed last resort)
+ *   dyad, both played navigator/narrator       2 enabled
+ *   four-member team, same claim/history       1 enabled  (unchanged), and week-1 behaviour unchanged
  *
- * A locked-out student cannot enter the lesson that week, their team is a role
- * short — often the Recorder, which the submit gate depends on — and nothing
- * signals it: the rejection toasts only fire on a rejected pick and there is
- * no pick to reject, the hint still says "pick a role you have not tried", and
- * the hub tells the teacher roles "rotate automatically ... there is nothing to
- * reassign by hand". The only teacher action that frees a claim is removing the
- * student from the team.
- *
- * After: 1 enabled for the trio (the repeated role — the designed last
- * resort), 2 for the dyad, four-member and week-1 behaviour unchanged.
+ * A locked-out student cannot enter the lesson that week, their team is a role short (often the Recorder, which the
+ * submit gate depends on), and nothing signals it: the rejection toasts only fire on a rejected pick and there is no
+ * pick to reject, the hint still says "pick a role you have not tried", and the hub tells the teacher roles "rotate
+ * automatically ... there is nothing to reassign by hand". The only teacher action that frees a claim is removing
+ * the student from the team.
  *
  * BEHAVIOURAL: the real methods are lifted and run.
  *
@@ -231,8 +222,8 @@ test('no reachable state leaves a seated student with nothing to pick', () => {
 // ── one source for the Critic question ───────────────────────────────────────
 
 test('the valve and the availability pass ask the same helper', () => {
-    // They used to hold separate copies of "does the team use a Critic" and
-    // answer it differently, which is the whole defect.
+    // Separate copies of "does the team use a Critic" could answer it
+    // differently, so there is one helper.
     assert.match(method(APP, '_effectiveMarkedOutRoles() {'),
         /this\._rolesThisTeamUses\(allRoles\)/);
     assert.match(method(APP, '_rolesThisTeamUses(allRoles) {'),

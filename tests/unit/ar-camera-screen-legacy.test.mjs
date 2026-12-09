@@ -1,25 +1,19 @@
 /**
- * #ar-camera-screen was labelled as the live "True AR" camera view. It
- * is unreachable.
+ * #ar-camera-screen is labelled as legacy markup, because it is unreachable.
  *
  * Traced end to end: the screen's only opener, openARCameraView(), navigates
  * to scene-viewer.html; nothing calls showScreen('ar-camera-screen');
  * populateARContent() has no callers; arCameraStream is only ever assigned
  * null; no getUserMedia call exists in app.js. The Markers / Info / Vocab /
  * Close buttons live inside the hidden screen, so their handlers are reachable
- * from nowhere. Two known-unknowns entries left "whether any remaining path can
- * still show that screen" untraced — none does.
+ * from nowhere.
  *
- * The markup is NOT deleted. It is 65 lines of hidden placeholder for a
- * possible future camera surface, its handlers and app.js entries are another
- * change's concern, and nothing pins it either way. What was wrong was the
- * label: a comment presenting dead markup as the live camera view. The
- * comment now says what the screen is and why nothing reaches it. The tests
- * below pin both the comment and the trace behind it, so the label cannot drift
- * back to "live" while the screen stays unreachable — and so that if someone
- * DOES wire the screen up, the trace assertions flag the comment as stale.
- *
- * Fails against the unmodified tree: 1 of 3.
+ * The markup is NOT deleted: it is 65 lines of hidden placeholder for a
+ * possible future camera surface. The comment says what the screen is and why
+ * nothing reaches it. The tests below pin both the comment and the trace
+ * behind it, so the label cannot drift to "live" while the screen stays
+ * unreachable, and so that if someone DOES wire the screen up, the trace
+ * assertions flag the comment as stale.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -68,7 +62,7 @@ test('the trace behind the label — nothing shows the screen', () => {
 
 test('the retained handlers still exist for the retained buttons', () => {
     // The button onclicks in the hidden markup must still resolve to globals,
-    // so the placeholder is inert rather than broken if it is ever shown.
+    // so the placeholder is inert instead of broken if it is ever shown.
     const app = code(read('ar-app/app.js'));
     const html = read('ar-app/index.html');
     const block = html.slice(html.indexOf('<div id="ar-camera-screen"'), html.indexOf('<div id="writing-screen"'));

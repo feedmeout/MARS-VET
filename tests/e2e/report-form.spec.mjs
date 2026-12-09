@@ -3,12 +3,13 @@
  * training mission; the form, the review and the result are the same in
  * every class).
  *
- * The user test of 2 Dec 2026 (marsvet-usertest/FINDINGS.md A4, A5, B12):
- * on a phone the form sat in a ~430 px scroll box below the help material,
- * with 25 px blanks, so it looked complete with six blanks unseen; empty
- * blanks were sent without a word; the review said "Recorder" to a Navigator;
- * the result said "More Collaboration Needed" over a count of matching
- * answers; a Greek student met an English form with nothing saying so. The
+ * Faults it guards against (findings A4, A5 and B12 of the user test):
+ * on a phone the form must not sit in a ~430 px scroll box below the help material,
+ * with 25 px blanks that look complete with six blanks unseen; empty
+ * blanks must not be sent without a word; the review must not say "Recorder"
+ * to a Navigator; the result must not say "More Collaboration Needed" over a
+ * count of matching answers; a Greek student must not meet an English form
+ * with nothing saying so. The
  * unit test tests/unit/report-form-every-class.test.mjs pins the parts; the
  * specs below read what a student's screen does.
  */
@@ -27,7 +28,7 @@ async function openWriting(page, role = 'navigator', lang = 'en') {
     await expect(page.locator('#role-select')).toBeVisible();
     await page.selectOption('#role-select', role);
     await page.click('#start-btn');
-    // The demo list leads with the hotel complaint (R7); the training mission is named.
+    // The demo list leads with the hotel complaint; the training mission is named.
     await page.locator('#scenario-list .scenario-card[data-scenario-id="week0-ministry-01"]').click();
     await expect(page.locator('#ar-screen')).toHaveClass(/active/);
     if (lang !== 'en') await page.locator(`#language-toggle-btn .mv-lang-opt[data-lang="${lang}"]`).click();
@@ -65,11 +66,11 @@ test.describe('on a phone', () => {
         expect(layout.helpOpen, 'the demo has no research arm: folded').toBe(false);
 
         // The bar: in the page right after the form, its count beside the
-        // button (the owner's phone test of 8 Dec 2026, one layer at a time;
+        // button (the, one layer at a time;
         // it stood fixed at the foot of the screen with the form under it).
         const bar = page.locator('#writing-actions');
         await expect(page.locator('#writing-fill-count')).toHaveText('0 of 10 blanks filled');
-        // No report clock in it (owner's test of 7 Dec 2026, second round).
+        // No report clock in it.
         await expect(bar).not.toContainText('Report time');
         await expect(page.locator('#writing-screen .writing-task-timer')).toHaveCount(0);
         const fields = page.locator('#structured-response input.template-field');
@@ -100,15 +101,14 @@ test.describe('on a phone', () => {
     // The Greek run of the same page: "Χρόνος αναφοράς 4:5" ran under the
     // wider "Στείλε την αναφορά", and after sending the demo ribbon, still
     // raised over a bar that was back in the page, covered the strip's Undo.
-    // Since 2 Dec 2026 (a11y and touch fixes) nothing floats there on a phone:
+    // Nothing floats there on a phone:
     // the DEMO bar is at the top of the page, in its flow, and "Need help?"
     // sits in the page at the end of the form's column
-    // (tests/unit/help-button-in-page.test.mjs). Since 8 Dec 2026 the bar and
+    // (tests/unit/help-button-in-page.test.mjs). The bar and
     // the "Response sent · undo" strip are in the page too.
     test('in Greek the count stays whole beside or above the button; the DEMO bar and "Need help?" stay off the bar and the Undo strip', async ({ page }) => {
         // Greek from the station on, as a Greek class plays it. The bar
-        // holds the count and the button: no report clock since the owner's
-        // test of 7 Dec 2026 (second round).
+        // holds the count and the button: no report clock.
         await openWriting(page, 'navigator', 'el');
         await expect(page.locator('#writing-status .writing-timer-label')).toHaveCount(0);
         await expect(page.locator('#writing-fill-count')).toContainText('10');
@@ -180,7 +180,7 @@ test('empty blanks are asked about, the review names no role, and the result say
     await openWriting(page, 'navigator');
     const fields = page.locator('#structured-response input.template-field');
     await fields.nth(2).fill('4');       // the checklist's signature boxes: matches
-    // The error code: does not match. ("4.4" did until 3 Dec 2026; the
+    // The error code: does not match. ("4.4" did; the
     // display reads "ERROR 4.4", and the key now takes the scene's words, R11.)
     await fields.nth(3).fill('READY');
     await page.click('#submit-btn');
@@ -205,7 +205,7 @@ test('empty blanks are asked about, the review names no role, and the result say
     await expect(result.locator('.blank-wrong')).toContainText('“READY”');
     await expect(result.locator('.blank-empty')).toContainText('left empty');
     // A matching answer beside the wrong and the empty blank, in English,
-    // none beside the right one; and one line on how the percentage is made (R14).
+    // none beside the right one; and one line on how the percentage is made.
     await expect(result.locator('.blank-wrong .blank-expected')).toHaveText('A matching answer: “teamwork-required”');
     await expect(result.locator('.blank-empty .blank-expected')).toHaveCount(1);
     await expect(result.locator('.blank-right .blank-expected')).toHaveCount(0);
@@ -217,8 +217,8 @@ test('«Γράψε στα αγγλικά» over the English form in Greek, the l
     const note = page.locator('#writing-lang-note');
     await expect(note).toBeHidden();
     await expect(page.locator('#writing-screen .session-timer-label')).toHaveText('Lesson');
-    // One clock in sight (R8), the lesson's: the report has no clock of its
-    // own since the owner's test of 7 Dec 2026 (second round).
+    // One clock in sight, the lesson's: the report has no clock of its
+    // own since .
     await expect(page.locator('#writing-screen .writing-task-timer')).toHaveCount(0);
     await expect(page.locator('#writing-screen #session-timer-container')).toBeVisible();
     await page.locator('#language-toggle-btn .mv-lang-opt[data-lang="el"]').click();
