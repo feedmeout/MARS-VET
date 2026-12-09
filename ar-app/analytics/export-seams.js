@@ -250,6 +250,46 @@
             'not dropped either: that is the analyst\'s call, and silently removing one ' +
             'cell of a 2x2 would be a larger intervention than disclosing it.'
     }, {
+        id: 'PAPER-KIT-LOUPE',
+        metric: 'what a paper student is given about each clue and reads before the scene (the printed ' +
+            'role slips, the check pages and the station mat)',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+        summary: 'Printed role slips no longer print each clue\'s expected finding. They print the ' +
+            'clue\'s observed and expected values, the two-option judgement and the fill-the-gap ' +
+            'sentence the AR scene asks, with the answers on a fold-back check strip. Before, paper ' +
+            'students read a finding AR students never saw (owner decision of 3 December 2026). ' +
+            'The judgement is on a check page of its own, one per role at each station (a whole A4 ' +
+            'page, two per A3 sheet), handed out with the role\'s slip, the strip at its foot. ' +
+            'The station mat lists each clue\'s number, label and prompt, without the finding. In the ' +
+            'asymmetric kit a role\'s check page carries every clue its role sees in the AR arm: the ' +
+            'clues all four roles see, and a clue two roles see on both roles\' pages (before, a ' +
+            'role-gated clue printed on the first listed role\'s slip only, and a shared clue on the ' +
+            'mat only). In a Greek kit the words, the sentence around the gap and the finished sentence ' +
+            'print in English, the language of the report, and the question, its options, the word\'s ' +
+            'meaning and the feedback in Greek (owner decision of 3 December 2026, 10:30). The slips\' ' +
+            'own text comes from the station page\'s model (js/brief-model.js, seam BRIEF-V3): an ' +
+            'asymmetric slip carries what the role\'s AR card carries (the time, who and where, the ' +
+            'clue as a list, the key detail and, on A4, the job; before, the clue as one paragraph and ' +
+            'no time, who or where); a symmetric card carries the AR team brief, every role\'s piece and ' +
+            'every role\'s job with the holder\'s marked, a page each (before, the four clues as one ' +
+            'paragraph, the key details joined and only the holder\'s tasks). A known older difference ' +
+            'stays: in the AR arm the Week 0 training scenario shows every clue to every role in both ' +
+            'arms (PRACTICE_SHARED, with the team brief), while the paper asymmetric kit gates Week 0\'s ' +
+            'clues by role and prints role slips.',
+        fixCommittedUtc: '2026-12-03',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The teacher\'s print date, not the merge: a kit printed before the change keeps ' +
+            'printing the findings in later weeks. Establish from the printing record that each paper ' +
+            'class reprinted its kit.',
+        detection: 'Not detectable in the data: the kit leaves no trace in any collection.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Paper attempts are not recorded; finding_attempt stays ' +
+            'AR-only, and no observer code changes.'
+    }, {
         id: 'CLASS-INFO-SHARED',
         metric: 'content_type (station_content_delivered) and the condition tag on hotspot_* events',
         affectedConditions: ['not_assigned'],

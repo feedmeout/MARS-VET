@@ -876,7 +876,11 @@ test('the kit\'s deAR and task split come from hub.html and behave as the kit do
     assert.equal(ctx.kit.deAR('Χρησιμοποιήστε την προβολή AR.'), 'Χρησιμοποιήστε την τυπωμένη σκηνή.');
     assert.deepEqual(ctx.kit.taskItems('1. Check the valve. 2. Ask the owner.'), ['Check the valve.', 'Ask the owner.']);
     assert.deepEqual(ctx.kit.taskItems('Give each option two minutes.'), ['Give each option two minutes.']);
-    assert.deepEqual(ctx.kit.receivers.sort(), ['stepsRaw', 'taskStepsRaw'], 'both the A3 quadrant and the A4 slip split are read');
+    // Updated 3 Dec 2026 with the slips on js/brief-model.js (PR-D): the A4
+    // slip takes a job's steps from the model's jobSteps, as the AR card does
+    // (tests/unit/paper-slip-brief-parity.test.mjs), so the kit's own split is
+    // left in the A3 mat's role boxes (quadHtml), and that is the one read.
+    assert.deepEqual(ctx.kit.receivers.sort(), ['stepsRaw'], 'the A3 quadrant\'s split is read');
 });
 
 test('the copy rules are tests/audit-copy.mjs\'s own, and the Greek plural pattern is the voice test\'s', () => {

@@ -156,9 +156,15 @@ for (const lang of ['en', 'el']) {
 }
 
 test('the shared brief matches the printed symmetric kit: every key detail the slips print', () => {
-    // The kit's symmetric slips join every role's key detail (CM_ROLE_ORDER).
-    assert.match(HUB, /const sharedKeyDetails = symmetric\s*\n\s*\? CM_ROLE_ORDER\.map\(r => tlx\(narrativePerspectives\[r\] && narrativePerspectives\[r\]\.keyDetail\)\.trim\(\)\)/,
-        'the premise: the kit prints every role\'s key detail under the symmetric arm');
+    // The kit's symmetric cards print every role's piece from the brief
+    // model, its key detail included. (Rewritten 8 Dec 2026, when main came
+    // into the slips: the kit's own sharedKeyDetails went with the slips on
+    // js/brief-model.js; paper-slip-brief-parity.test.mjs compares each card
+    // with this brief, string by string.)
+    const gen = HUB.slice(HUB.indexOf('async function generateCaseMats('));
+    assert.match(gen, /const models = teamOrder\.map\(r => BM\.forRole\(location, r, cardLang, \{ marker: 'all' \}\)\)/,
+        'the premise: the kit prints every role\'s piece under the symmetric arm');
+    assert.match(gen, /if \(m\.keyDetail\) h \+= `<div class="cm-kd">/, 'its key detail too');
     const { brief } = briefRealm();
     for (const { id, loc } of CATALOGUE) {
         const np = perspectivesOf(loc);

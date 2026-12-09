@@ -7848,6 +7848,9 @@ Remember to:
         // per team per station, filled in during the lesson by the teacher or
         // an observer — a teacher page, not handed out, so it sits at the end
         // of the stack and carries no SHEET n / N counter.
+        // A station's check pages (one per role, the loupe's judgement on
+        // paper) are `slips` sheets too (data-part="checks"): they go with
+        // the slips, every week.
         const CM_SUBSETS = {
             all:  null,                                   // everything, unfiltered
             once: ['guide', 'deck'],
@@ -7964,7 +7967,7 @@ Remember to:
             symYourSlip:  { en: 'THE TEAM’S EVIDENCE → on your card, and on everyone else’s', el: 'ΤΑ ΣΤΟΙΧΕΙΑ ΤΗΣ ΟΜΑΔΑΣ → στην κάρτα σας, και σε όλων των άλλων' },
             symSlipsTitle:{ en: 'EVIDENCE CARDS', el: 'ΚΑΡΤΕΣ ΣΤΟΙΧΕΙΩΝ' },
             symKitSlips:  { en: 'Evidence cards — cut; one per role, identical contents', el: 'Κάρτες στοιχείων — κόψτε· μία ανά ρόλο, ίδιο περιεχόμενο' },
-            symKitGuideWeek: { en: 'For each station, in order: ① the case mat (stays on the table for the whole team) ② the report sheet (filled in at step ④ REPORT, handed in at the bell). After the stations come the EVIDENCE CARDS — cut along the dashed lines: one card per role per station. Each card carries that role’s own tasks and the SAME evidence as every other card.', el: 'Για κάθε σταθμό, με αυτή τη σειρά: ① το πλάνο σταθμού (μένει στο τραπέζι για όλη την ομάδα) ② το φύλλο αναφοράς (συμπληρώνεται στο βήμα ④ ΑΝΑΦΟΡΑ, παραδίδεται στο κουδούνι). Μετά τους σταθμούς ακολουθούν οι ΚΑΡΤΕΣ ΣΤΟΙΧΕΙΩΝ — κόψτε στις διακεκομμένες: μία κάρτα ανά ρόλο ανά σταθμό. Κάθε κάρτα έχει τις εργασίες του ρόλου και ΤΑ ΙΔΙΑ στοιχεία με όλες τις άλλες.' },
+            symKitGuideWeek: { en: 'For each station, in order: ① the case mat (stays on the table for the whole team) ② the report sheet (filled in at step ④ REPORT, handed in at the bell). After the stations come the EVIDENCE CARDS — cut along the dashed lines: one card per role per station. Each card carries the SAME evidence as every other card, and every role’s tasks with its own marked.', el: 'Για κάθε σταθμό, με αυτή τη σειρά: ① το πλάνο σταθμού (μένει στο τραπέζι για όλη την ομάδα) ② το φύλλο αναφοράς (συμπληρώνεται στο βήμα ④ ΑΝΑΦΟΡΑ, παραδίδεται στο κουδούνι). Μετά τους σταθμούς ακολουθούν οι ΚΑΡΤΕΣ ΣΤΟΙΧΕΙΩΝ — κόψτε στις διακεκομμένες: μία κάρτα ανά ρόλο ανά σταθμό. Κάθε κάρτα έχει ΤΑ ΙΔΙΑ στοιχεία με όλες τις άλλες και τις εργασίες όλων των ρόλων, με σημειωμένες τις εργασίες του δικού της ρόλου.' },
             symKitGuideWeekA3: { en: 'For each station: the combined case mat (stays on the table — it holds the scene, the evidence and all four role task-boxes) and the report sheet (filled in at step ④ REPORT, handed in at the bell). After the stations come the EVIDENCE CARDS — cut along the dashed lines: one card per role per station, all carrying the same evidence.', el: 'Για κάθε σταθμό: το συνδυασμένο πλάνο σταθμού (μένει στο τραπέζι — περιέχει τη σκηνή, τα στοιχεία και τα τέσσερα πλαίσια εργασιών ρόλων) και το φύλλο αναφοράς (συμπληρώνεται στο βήμα ④ ΑΝΑΦΟΡΑ, παραδίδεται στο κουδούνι). Μετά τους σταθμούς ακολουθούν οι ΚΑΡΤΕΣ ΣΤΟΙΧΕΙΩΝ — κόψτε στις διακεκομμένες: μία κάρτα ανά ρόλο ανά σταθμό, όλες με τα ίδια στοιχεία.' },
             symKitGuideHand: { en: 'Each student: their role card + their word-bank quarter + their Station 1 evidence card tucked behind the card. When the team moves station, swap in the next station\'s cards. The mat and report sheet belong to the whole team.', el: 'Κάθε μαθητής/τρια: την κάρτα ρόλου του/της + το τέταρτο λεξιλογίου + την κάρτα στοιχείων του Σταθμού 1 πίσω από την κάρτα ρόλου. Όταν η ομάδα αλλάζει σταθμό, βάλτε τις κάρτες του επόμενου σταθμού. Το πλάνο και το φύλλο αναφοράς ανήκουν σε όλη την ομάδα.' },
             wordBank:    { en: 'WORD BANK — cut into four, each role keeps their quarter with the role card', el: 'ΤΡΑΠΕΖΑ ΛΕΞΕΩΝ — κόψτε στα τέσσερα, κάθε ρόλος κρατά το τέταρτό του με την κάρτα ρόλου' },
@@ -7984,7 +7987,34 @@ Remember to:
             missionNav:  { en: 'You steer the team. You open the sharing round, keep the time, and make sure every role gets heard before the report is written.', el: 'Κατευθύνετε την ομάδα. Ανοίγετε τον κύκλο μοιράσματος, κρατάτε τον χρόνο και φροντίζετε να ακουστεί κάθε ρόλος πριν γραφτεί η αναφορά.' },
             missionNarr: { en: 'You give voice to the evidence. You read your slip carefully and retell it so the whole team understands what it means.', el: 'Δίνετε φωνή στα στοιχεία. Διαβάζετε προσεκτικά το δελτίο σας και το αφηγείστε ώστε όλη η ομάδα να καταλάβει τι σημαίνει.' },
             missionRec:  { en: 'You hold the pen. You capture what each member shares and write the team’s report — the team dictates, you verify.', el: 'Κρατάτε το στυλό. Καταγράφετε ό,τι μοιράζεται κάθε μέλος και γράφετε την αναφορά — η ομάδα υπαγορεύει, εσείς επαληθεύετε.' },
-            missionCrit: { en: 'You stress-test the story. You hunt for gaps and contradictions and refuse to sign until every key detail is in the report.', el: 'Δοκιμάζετε την ιστορία. Ψάχνετε κενά και αντιφάσεις και δεν υπογράφετε μέχρι κάθε βασική λεπτομέρεια να μπει στην αναφορά.' }
+            missionCrit: { en: 'You stress-test the story. You hunt for gaps and contradictions and refuse to sign until every key detail is in the report.', el: 'Δοκιμάζετε την ιστορία. Ψάχνετε κενά και αντιφάσεις και δεν υπογράφετε μέχρι κάθε βασική λεπτομέρεια να μπει στην αναφορά.' },
+            // ── The slip's text, from js/brief-model.js as the AR card draws it ──
+            // The symmetric card carries the team brief: every role's piece
+            // and every role's tasks, the holder's own marked.
+            allJobs:     { en: 'EVERYONE’S TASKS', el: 'ΟΙ ΕΡΓΑΣΙΕΣ ΟΛΩΝ' },
+            yourRole:    { en: 'YOUR ROLE', el: 'Ο ΡΟΛΟΣ ΣΟΥ' },
+            // ── The check pages: the loupe's judgement (js/clue-judgement.js) ──
+            // Student-facing, so the Greek speaks in the singular, as the AR
+            // card it mirrors does. True in both arms, so no symmetric twins.
+            // In a Greek kit these frame English words: what a student copies
+            // into the report stays English (owner decision of 3 Dec 2026, 10:30).
+            checksTitle: { en: 'CHECK PAGES', el: 'ΣΕΛΙΔΕΣ ΕΛΕΓΧΟΥ' },
+            checksCut:   { en: 'one page per role, handed out whole', el: 'μία σελίδα για κάθε ρόλο, δίνεται ολόκληρη' },
+            checksCutA3: { en: 'cut down the middle — one page per role', el: 'κόψτε στη μέση — μία σελίδα για κάθε ρόλο' },
+            kitChecks:   { en: 'Check page — one per role; the answer strip folds back', el: 'Σελίδα ελέγχου — μία ανά ρόλο· η λωρίδα απαντήσεων διπλώνει προς τα πίσω' },
+            clueHead:    { en: 'YOUR CHECKS — tick one answer, then fill the gap', el: 'ΟΙ ΕΛΕΓΧΟΙ ΣΟΥ — βάλε ✓ σε μία απάντηση και μετά συμπλήρωσε το κενό' },
+            seeNow:      { en: 'You see', el: 'Βλέπεις' },
+            seeExp:      { en: 'Expected', el: 'Κανονικά' },
+            clozeMeans:  { en: 'Choose the word that means:', el: 'Διάλεξε τη λέξη που σημαίνει:' },
+            clozeCircle: { en: 'Circle one:', el: 'Κύκλωσε μία:' },
+            // Capitals as written: CSS uppercase would keep the Greek tonos in
+            // the print window, which sets no language.
+            foldHere:    { en: 'FOLD BACK HERE — DO NOT CUT', el: 'ΔΙΠΛΩΣΕ ΕΔΩ ΠΡΟΣ ΤΑ ΠΙΣΩ — ΜΗΝ ΤΟ ΚΟΨΕΙΣ' },
+            checkHead:   { en: 'Tick first. Then fold back and check.', el: 'Πρώτα απάντησε. Μετά δίπλωσε προς τα πίσω και έλεγξε.' },
+            kitGuideCheck: { en: 'After each station’s slips come its CHECK PAGES: one page per role, handed out with the role’s slip. The answers are on a strip printed upside down below the dotted line. The strip stays on: students answer first, then fold it back and check.', el: 'Μετά τα δελτία κάθε σταθμού ακολουθούν οι ΣΕΛΙΔΕΣ ΕΛΕΓΧΟΥ: μία σελίδα για κάθε ρόλο, που δίνεται μαζί με το δελτίο του ρόλου. Οι απαντήσεις είναι σε μια λωρίδα τυπωμένη ανάποδα, κάτω από τη διάστικτη γραμμή. Η λωρίδα δεν κόβεται: οι μαθητές απαντούν πρώτα και μετά τη διπλώνουν προς τα πίσω για να ελέγξουν τις απαντήσεις τους.' },
+            // A kit file that would not load (js/brief-model.js): no kit
+            // rather than slips with nothing on them.
+            kitLoadFailed: { en: 'The kit could not load all of its files. Check the connection and try again.', el: 'Το κιτ δεν φόρτωσε όλα τα αρχεία του. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.' }
         };
 
         const CM_ROLE_META = {
@@ -8055,9 +8085,6 @@ Remember to:
                            background: repeating-linear-gradient(transparent, transparent 6.8mm, #ddd6c4 6.8mm, #ddd6c4 calc(6.8mm + 1px)); }
             .cm-ev .cm-t b { font-size: 12.5px; }
             .cm-ev .cm-t p { font-size: 11px; line-height: 1.4; margin: 1.5px 0 0; }
-            /* The finding (expectedDiagnosis) — the AR callout's p2 line. */
-            .cm-finding { color: #4a5562; font-style: italic; }
-            .cm-ev .cm-t p.cm-finding { font-size: 10.5px; }
             .cm-gate { position: absolute; top: -3.2mm; right: 8px; font-size: 9.5px; font-weight: 800; letter-spacing: .05em;
                        background: #fdfcf8; border: 1.2px solid #18222e; border-radius: 8px; padding: 1px 7px; }
             .cm-log { flex: 0 0 auto; align-self: center; text-align: center; font-size: 9px; font-weight: 800; color: #555; }
@@ -8123,6 +8150,62 @@ Remember to:
             .cm-slip-tasks { margin: 0 0 3px; }
             .cm-slip-tasks > b { font-size: 9.5px; letter-spacing: .06em; color: #3E4A57; }
             .cm-slip-tasks ol { margin: 1px 0 2px 15px; padding: 0; font-size: 10.5px; line-height: 1.4; }
+            /* The slip's text (js/brief-model.js, as the AR card draws it). */
+            .cm-slip .cm-sl-when, .cm-slip .cm-sl-who { font-size: 10.5px; margin: 0 0 2px; }
+            .cm-sl-clock { font-weight: 700; color: #3E4A57; }
+            .cm-slip .cm-sl-lead { font-weight: 700; margin: 2px 0 0; }
+            .cm-slip .cm-sl-clue { margin: 1px 0 2px 15px; padding: 0; font-size: 10.5px; line-height: 1.4; }
+            .cm-sl-piece + .cm-sl-piece { border-top: 1px solid #e3dccb; padding-top: 1.5mm; margin-top: 1.5mm; }
+            .cm-slip .cm-sl-role { font-size: 10px; letter-spacing: .06em; margin: 0 0 1px; }
+            .cm-sl-jobs { list-style: none; margin: 1px 0 2px; padding: 0; font-size: 10.5px; line-height: 1.4; }
+            .cm-sl-jobs li { margin: 0 0 2px; }
+            .cm-sl-jobs li.is-mine { border-left: 3px solid #18222e; padding-left: 5px; }
+            .cm-sl-jobs b { font-size: 9.5px; letter-spacing: .05em; display: block; }
+            .cm-slip .cm-sl-job { font-size: 10.5px; }
+            /* A symmetric card is the team brief: every role's piece and
+               every role's tasks. Measured with the shortened pre-scene texts
+               it needs 160-210 mm of a full A4 width, more than a quarter or a
+               half page, so it takes a whole A4 page (two per A3 sheet). */
+            .cm-slips-grid.cm-slips-full { grid-template-rows: 1fr; }
+            .cm-a4 .cm-slips-grid.cm-slips-full { grid-template-columns: 1fr; }
+            /* The check page (js/clue-judgement.js): one per role at each
+               station, a whole A4 page (two per A3 sheet). It carries every
+               clue the role sees, which takes up to a page for the five clues
+               of a symmetric station, more in Greek, so the evidence slips
+               keep four to a sheet. The count is set by the roles, not by the
+               length of the text, so a station prints the same sheets whatever
+               its prose says. On A4 the page is handed out whole, so its edge
+               is a plain line, not a dashed cut line. */
+            .cm-checks-grid { display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr; gap: 4mm; flex: 1; margin-bottom: 6mm;
+                              break-before: avoid; page-break-before: avoid; }
+            .cm-a3 .cm-checks-grid { grid-template-columns: 1fr 1fr; }
+            .cm-checkpage { border: 1.4px dashed #18222e; border-radius: 5px; padding: 3.5mm 4mm; background: #fffdf4; display: flex; flex-direction: column;
+                            page-break-inside: avoid; break-inside: avoid; }
+            .cm-a4 .cm-checkpage { border-style: solid; }
+            .cm-checkpage .cm-ch { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 11px; letter-spacing: .08em; margin-bottom: 2px; }
+            .cm-clues-h { font-size: 9.5px; font-weight: 800; letter-spacing: .06em; color: #3E4A57; margin: 3px 0 1px; }
+            .cm-clues { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 5mm; margin-bottom: 2mm; }
+            .cm-clue { border-top: 1px solid #d8d2c0; padding-top: 1mm; break-inside: avoid; page-break-inside: avoid; }
+            .cm-clue p { font-size: 9.5px; line-height: 1.32; margin: 0 0 .8px; text-align: left; }
+            .cm-clue .cm-vchip { font-size: 9px; margin: 0; line-height: 1.25; }
+            .cm-clue .cm-clue-see { color: #3E4A57; }
+            .cm-clue .cm-clue-means { color: #3E4A57; }
+            .cm-tick { display: inline-block; width: 3.2mm; height: 3.2mm; border: 1.3px solid #18222e; border-radius: .7mm;
+                       vertical-align: -.6mm; margin: 0 1.1mm 0 2.2mm; background: #fff; }
+            .cm-gap { display: inline-block; min-width: 20mm; border-bottom: 1.2px solid #18222e; height: 1em; vertical-align: bottom; }
+            .cm-word { display: inline-block; border: 1px solid #b9b2a0; border-radius: 8px; padding: 0 5px; margin-left: 3px; background: #fff; line-height: 1.25; }
+            .cm-optw { white-space: nowrap; }
+            /* The fold line: dotted, and labelled, because the cut lines are
+               dashed and the strip must stay on. */
+            .cm-fold { margin-top: auto; border-top: 1.3px dotted #18222e; position: relative; min-height: 2mm; }
+            .cm-fold span { position: absolute; top: -1.9mm; left: 50%; transform: translateX(-50%); background: #fffdf4; white-space: nowrap;
+                            font-size: 7.6px; font-weight: 800; letter-spacing: .07em; color: #555; padding: 0 5px; }
+            /* The answers, upside down: read by turning the page, or from the
+               back once the strip is folded back. */
+            .cm-check { transform: rotate(180deg); }
+            .cm-check h5 { font-size: 9.5px; letter-spacing: .04em; margin: 0 0 1px; }
+            .cm-check-list { display: grid; grid-template-columns: 1fr 1fr; gap: .5mm 5mm; }
+            .cm-check-list p { font-size: 8.5px; line-height: 1.28; margin: 0 0 1px; text-align: left; }
             .cm-deck-note { font-size: 9.6px; color: #555; line-height: 1.45; margin: 0 0 4mm; }
             .cm-wb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
             .cm-wb { border: 1.4px dashed #18222e; border-radius: 5px; padding: 3mm 4mm; page-break-inside: avoid; break-inside: avoid; background: #fff; }
@@ -8163,6 +8246,55 @@ Remember to:
             document.head.appendChild(s);
         }
 
+        // The slips ask each clue's judgement as the AR scene's loupe does,
+        // from the scene configs (js/ar-scenes/<scenarioId>_<locationId>.js)
+        // read through js/clue-judgement.js. The hub loads neither at page
+        // load, so the kit loads them for the chosen scenario before it
+        // builds a sheet. A config registers itself into window.AR_SCENES and
+        // calls nothing else, so it needs none of the scene viewer's modules.
+        // Each script loads once per page. A load that fails or stalls
+        // settles after a timeout rather than holding the kit, and the slips
+        // then print the label and observation alone, as for a teacher-made
+        // scene.
+        const cmScriptLoads = {};
+        function cmLoadScript(src) {
+            if (!cmScriptLoads[src]) {
+                cmScriptLoads[src] = new Promise((resolve) => {
+                    const s = document.createElement('script');
+                    let settled = false;
+                    const done = (ok) => {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(timer);
+                        if (!ok) delete cmScriptLoads[src];   // a later Generate tries again
+                        resolve(ok);
+                    };
+                    const timer = setTimeout(() => done(false), 8000);
+                    s.src = src;
+                    s.onload = () => done(true);
+                    s.onerror = () => done(false);
+                    document.head.appendChild(s);
+                });
+            }
+            return cmScriptLoads[src];
+        }
+        async function cmLoadSceneConfigs(scenario) {
+            if (!(await cmLoadScript('js/clue-judgement.js')) || !window.MARSVET_ClueJudgement) return;
+            // Built-in scenarios only: a teacher's own scenario has no config file.
+            const builtIn = Object.values(window.SCENARIOS_DATA || {}).some((entry) =>
+                (Array.isArray(entry) ? entry : ((entry && entry.scenarios) || [])).some((s) => s && s.id === scenario.id));
+            if (!builtIn) return;
+            const have = (window.AR_SCENES && window.AR_SCENES[scenario.id]) || {};
+            // With the configs, the card's option order (js/option-order.js,
+            // window.MarsOptionOrder) when the app ships it: clue-judgement.js
+            // then prints the calls and the words in the order the card shows
+            // them, else in the authored order. A missing file is no error.
+            await Promise.all((scenario.locations || [])
+                .filter((loc) => loc && loc.id && !loc.customSceneId && !have[loc.id])
+                .map((loc) => cmLoadScript(MARSVET_ClueJudgement.configSrc(scenario.id, loc.id)))
+                .concat(window.MarsOptionOrder ? [] : [cmLoadScript('js/option-order.js')]));
+        }
+
         // `mechanism` is the class's arm within the PAPER medium: 'ASYMMETRIC'
         // (each role holds private evidence) or 'SYMMETRIC' (every role holds
         // the same evidence). It mirrors what the AR arm already does in
@@ -8195,12 +8327,20 @@ Remember to:
             output.classList.remove('cm-a3', 'cm-a4');
             output.classList.add(paper === 'a3' ? 'cm-a3' : 'cm-a4');
 
-            // Teacher-authored scenes, same best-effort fetch as the classic kit.
-            const sceneDocs = await Promise.all((scenario.locations || []).map(loc =>
-                (loc && loc.customSceneId && window.CustomScenes && db)
-                    ? CustomScenes.getForLocation(scenario.id, loc.id).catch(() => null)
-                    : Promise.resolve(null)
-            ));
+            // Teacher-authored scenes, same best-effort fetch as the classic
+            // kit, and, alongside, the built-in scene configs the check pages
+            // read each clue's judgement from (cmLoadSceneConfigs) and the
+            // model the slips take their text from (js/brief-model.js, the
+            // AR station page's; checked once the kit's language is known).
+            const [sceneDocs] = await Promise.all([
+                Promise.all((scenario.locations || []).map(loc =>
+                    (loc && loc.customSceneId && window.CustomScenes && db)
+                        ? CustomScenes.getForLocation(scenario.id, loc.id).catch(() => null)
+                        : Promise.resolve(null)
+                )),
+                cmLoadSceneConfigs(scenario),
+                window.MARSVET_BriefModel ? null : cmLoadScript('js/brief-model.js')
+            ]);
 
             // Kit language comes from the explicit "Print language" control in
             // the Print Materials pane (default EN), NOT from the hub UI
@@ -8224,6 +8364,9 @@ Remember to:
                 return mcV2Escape(v);
             };
             const L = (k) => (CM_LABELS[k] && (CM_LABELS[k][cardLang] || CM_LABELS[k].en)) || '';
+            // Every slip's text comes from the brief model: without it there
+            // is no kit to print, so say so (a later Generate loads it again).
+            if (!window.MARSVET_BriefModel) { mvAlert(L('kitLoadFailed')); return; }
             // Role labels print in all-caps, but String.toUpperCase
             // keeps the Greek tonos (ΠΛΟΗΓΌΣ), a misspelling in all-caps
             // Greek. CSS text-transform applies the locale rule instead.
@@ -8279,14 +8422,15 @@ Remember to:
                     ${stampText ? `<span class="cm-stamp">${stampText}</span>` : ''}
                 </div>`;
 
-            // One owner per gated point: roles[0] is the primary role in the
-            // authoring order. Joining every entry printed pair tags like
-            // "NAVIGATOR + CRITIC ONLY" — a leftover of the retired
-            // merged-roles design that read as one student holding two roles.
-            const roleTag = (roles) => {
-                const r = roles && roles[0];
-                return `${CM_ROLE_META[r] ? CM_ROLE_META[r].icon : ''} ${upper(tl(CM_ROLE_META[r] && CM_ROLE_META[r].label))}`;
-            };
+            // A gated point's tag names every role whose slip carries it, in
+            // the authoring order: each role that sees the point in the AR arm
+            // judges it on their own slip (see `sees` below). Each name keeps
+            // its own icon and the names are a list (" · "), not a pair joined
+            // by "+", which read as one student holding two roles. The tag
+            // used to name roles[0] alone, when only that role's slip carried
+            // the point.
+            const roleTag = (roles) => (roles || []).filter((r) => CM_ROLE_META[r])
+                .map((r) => `${CM_ROLE_META[r].icon} ${upper(tl(CM_ROLE_META[r].label))}`).join(' · ');
 
             const sheets = [];
             // Evidence slips become their OWN sheet(s) — not appended to the
@@ -8295,6 +8439,9 @@ Remember to:
             // pushed right after the deck so the "deck + slips to tuck in"
             // grouping is preserved.
             const slipSheets = [];
+            // Whether any slip asks the loupe's judgement (the guide then
+            // says how the fold-back strip works).
+            let kitHasLoupe = false;
             // The observer coding sheets, one per station, appended after
             // everything students handle (see CM_SUBSETS).
             const observerSheets = [];
@@ -8324,25 +8471,49 @@ Remember to:
                 const sceneDoc = sceneDocs[i] && sceneDocs[i].image ? sceneDocs[i] : null;
 
                 // Normalised evidence items. Custom scenes carry their own
-                // hotspots (n/x/y/label/observation/roles). Built-ins use
-                // content.hotspots and carry BOTH observationPrompt (the
-                // "what to look for" guide) and expectedDiagnosis (the finding)
-                // — which is exactly what the AR overlay shows the student in
-                // the callout (label = p1, expectedDiagnosis = p2, prompt =
-                // guide line). Printing the label alone under-informed the
-                // paper team versus AR and, for built-ins with no scene photo,
-                // left the data (e.g. "Reading is 6°C; target 2–4°C") off the
-                // sheet entirely — so the paper task was unanswerable. Carry
-                // both for medium parity.
+                // hotspots (n/x/y/label/observation/roles) and no judgement.
+                // Built-ins use content.hotspots: the label and the
+                // observationPrompt print, and so does the judgement the AR
+                // card asks about the clue, read from its scene config by
+                // js/clue-judgement.js: the observed and expected values, the
+                // question and its calls, the finding sentence with its gap,
+                // and the answers.
+                //
+                // The expectedDiagnosis does not print. It used to, on the
+                // mat and the slips, because without it a built-in clue's data
+                // (e.g. "Reading is 6°C; target 2–4°C") was not on the sheet
+                // when the art did not show it. But the AR card never shows
+                // the diagnosis (scene-viewer.html renderJudgment; ar-overlay.js
+                // suppresses its callout there), so paper students were reading
+                // a finding AR students never saw (owner decision of 3 December
+                // 2026; seam PAPER-KIT-LOUPE). The data now comes from the
+                // config's observed and expected values whatever the art shows,
+                // and the finished sentence on the slip's check strip is the
+                // finding an AR student carries to the report.
+                const judgementOf = (h) => {
+                    const fc = window.MARSVET_ClueJudgement
+                        ? MARSVET_ClueJudgement.forClue(scenario.id, location.id, h.id, cardLang)
+                        : null;
+                    if (!fc) return null;
+                    return {
+                        observed: tlx(fc.observed), expected: tlx(fc.expected), question: tlx(fc.question),
+                        options: fc.options.map(o => ({ label: tlx(o.label), ok: o.ok, why: tlx(o.why) })),
+                        cloze: fc.cloze ? {
+                            pre: tlx(fc.cloze.pre), post: tlx(fc.cloze.post), gloss: tlx(fc.cloze.gloss),
+                            words: fc.cloze.words.map(w => ({ word: tlx(w.word), ok: w.ok, why: tlx(w.why) })),
+                            answer: tlx(fc.cloze.answer)
+                        } : null
+                    };
+                };
                 const items = sceneDoc
                     ? (sceneDoc.hotspots || []).map(h => ({
-                        n: h.n, label: tlx(h.label), prompt: tlx(h.observation), diag: '',
+                        n: h.n, id: h.id || '', label: tlx(h.label), prompt: tlx(h.observation), judge: null,
                         roles: (Array.isArray(h.roles) && h.roles.length) ? h.roles : null,
                         vocab: h.vocab || null,
                         x: Number(h.x), y: Number(h.y)
                     }))
                     : (content.hotspots || []).map((h, idx) => ({
-                        n: idx + 1, label: tlx(h.label), prompt: tlx(h.observationPrompt), diag: tlx(h.expectedDiagnosis),
+                        n: idx + 1, id: h.id, label: tlx(h.label), prompt: tlx(h.observationPrompt), judge: judgementOf(h),
                         roles: (Array.isArray(h.roleVisibility) && h.roleVisibility.length
                             && h.roleVisibility.length < CM_ROLE_ORDER.length) ? h.roleVisibility : null,
                         vocab: h.vocabularyLink || null,
@@ -8351,10 +8522,11 @@ Remember to:
 
                 // SYMMETRIC collapses the gating at the single point that
                 // creates it. With `roles` null every item takes the `shared`
-                // branch below (full label, prompt and finding on the team mat)
-                // and `gatedLines` on the slips comes out empty, so no evidence
-                // is withheld from anyone. Doing it here rather than in each
-                // consumer is what keeps the two in step.
+                // branch below (label and prompt on the team mat), every slip
+                // asks every clue's judgement, and `gatedLines` on the slips
+                // comes out empty, so no evidence is withheld from anyone.
+                // Doing it here rather than in each consumer is what keeps the
+                // two in step.
                 if (symmetric) items.forEach((it) => { it.roles = null; });
 
                 // 43 of the catalogue's 132 vocabularyLink values name a term
@@ -8382,15 +8554,20 @@ Remember to:
                 const evidenceHtml = items.map(item => {
                     const shared = !item.roles;
                     if (shared) {
+                        // Number, label and prompt. A clue with a judgement
+                        // carries its target vocabulary on the slips, beside
+                        // the gap it may fill; one without (a teacher-made
+                        // scene) keeps its chip here.
                         return `<div class="cm-ev"><span class="cm-gate">${L('allRoles')}</span>
                             <span class="cm-n">${item.n}</span>
-                            <div class="cm-t"><b>${item.label}</b>${item.prompt ? `<p>${item.prompt}</p>` : ''}${item.diag ? `<p class="cm-finding">${item.diag}</p>` : ''}${chipFor(item)}<div class="cm-ev-notes"></div></div>
+                            <div class="cm-t"><b>${item.label}</b>${item.prompt ? `<p>${item.prompt}</p>` : ''}${item.judge ? '' : chipFor(item)}<div class="cm-ev-notes"></div></div>
                             <div class="cm-log"><div class="cm-log-box"></div>${L('logged')}</div>
                         </div>`;
                     }
                     // Role-gated: the mat shows THAT a numbered point exists and
-                    // who checks it — meaning stays on the owning role's slip
-                    // (same SHEET A / SHEET C separation the classic kit keeps).
+                    // who checks it — meaning stays on the slips of the roles
+                    // that see it (same SHEET A / SHEET C separation the
+                    // classic kit keeps).
                     return `<div class="cm-ev cm-ev-gated"><span class="cm-gate">${roleTag(item.roles)} ${L('only')}</span>
                         <span class="cm-n">${item.n}</span>
                         <div class="cm-t"><p style="margin-top:3px">${L('seeSlip')}.</p><div class="cm-ev-notes"></div></div>
@@ -8540,92 +8717,192 @@ Remember to:
 
                 // ── Evidence slips for the station ──
                 // Compact A4: the standalone role-tasks (quads) sheet is
-                // dropped and each role's task-steps print on that role's own
-                // slip, so a student holds ONE private card (tasks + their
-                // exclusive evidence). On A3 the tasks stay on the combined
-                // mat (quadHtml), so slips must NOT repeat them there.
+                // dropped and each role's job prints on that role's own slip,
+                // so a student holds ONE private card. On A3 the job stays on
+                // the combined mat (quadHtml), so slips must NOT repeat it.
                 const showTasksOnSlip = paper !== 'a3';
-                const roleExclusiveInfo = content.roleExclusiveInfo || {};
-                const narrativePerspectives = content.narrativePerspectives || {};
-                // In the SYMMETRIC arm every card carries the UNION of the
-                // roles' evidence, mirroring condition-system.js combineRoleInfo
-                // for the AR arm. The cards stay per-role because each one also
-                // carries that role's own task list (on A4 the dropped quads
-                // sheet lives here) — symmetry removes the information
-                // asymmetry, not the role structure.
-                // The symmetric union takes stripAll, not stripLeading.
-                //
-                // The heading strip was one head-only helper used for BOTH arms. 136 of the
-                // catalogue's 272 role headings are INTERIOR: several
-                // locations concatenate two role blocks, so a second
-                // "NAVIGATOR ONLY:" appears mid-text after a blank line. On a
-                // symmetric card — which carries every role's evidence,
-                // because that union IS the manipulation — those headings told
-                // the Narrator that what they were reading was not theirs.
-                // The AR symmetric panel has always stripped all of them
-                // (app.js, global + multiline); the printed kit did not, so
-                // the two symmetric cells of the 2x2 differed by a regex flag.
-                // See js/role-marker.js.
-                const stripLeading = (s) =>
-                    MARSVET_RoleMarker.stripLeading(String(s || '')).trim();
-                const stripAll = (s) =>
-                    MARSVET_RoleMarker.stripAll(String(s || '')).trim();
-                const sharedExclusive = symmetric
-                    ? CM_ROLE_ORDER.map(r => stripAll(tlx(roleExclusiveInfo[r]))).filter(Boolean)
-                    : [];
-                const sharedKeyDetails = symmetric
-                    ? CM_ROLE_ORDER.map(r => tlx(narrativePerspectives[r] && narrativePerspectives[r].keyDetail).trim())
-                        .filter(Boolean)
-                    : [];
+                // The slip's text comes from js/brief-model.js, the model the
+                // AR station page draws (js/briefing-v3.js), so the card and
+                // the slip carry the same authored items in the same order
+                // (plan addendum 3.1b). ASYMMETRIC: the role's card (forRole,
+                // the role marker stripped from the head only): the clock,
+                // who and scene, the clue (its lead-in, then its lines as a
+                // list), the key detail and the job. SYMMETRIC: the team
+                // brief, in the station's time order (forStation): every
+                // role's piece with every role marker stripped (marker
+                // 'all', the shared brief's rule: a heading that says
+                // NAVIGATOR ONLY on a card the Narrator holds would re-impose
+                // the scoping the arm removes; js/role-marker.js), then every
+                // role's job, this card's own piece and job marked. Symmetry
+                // removes the information asymmetry, not the roles, so the
+                // cards stay one per role. Every string goes through tlx at
+                // the sink. (The A3 mat's role boxes keep the job, quadHtml.)
+                const BM = window.MARSVET_BriefModel;
+                const pieceHtml = (m, labelled, mine) => {
+                    const meta = CM_ROLE_META[m.role];
+                    const clock = m.when ? `<span class="cm-sl-clock">⏱ ${tlx(m.when)}</span>` : '';
+                    let h = labelled
+                        ? `<p class="cm-sl-role" style="color:${meta.color}"><b>${meta.icon} ${upper(tl(meta.label))}${mine ? ` · ${L('yourRole')}` : ''}</b>${clock ? ' ' + clock : ''}</p>`
+                        : (clock ? `<p class="cm-sl-when">${clock}</p>` : '');
+                    const who = [m.who, m.scene].filter(Boolean).map(tlx).join(' ');
+                    if (who) h += `<p class="cm-sl-who">${who}</p>`;
+                    h += m.clueBlocks.map(b => (b.head ? `<p class="cm-sl-lead">${tlx(b.head)}</p>` : '')
+                        + (b.lines.length > 1
+                            ? `<ul class="cm-sl-clue">${b.lines.map(l => `<li>${tlx(l)}</li>`).join('')}</ul>`
+                            : (b.lines.length === 1 ? `<p class="cm-sl-clue-line">${tlx(b.lines[0])}</p>` : ''))).join('');
+                    if (m.keyDetail) h += `<div class="cm-kd">\u{1F511} ${L('keyDetail')}: <span class="cm-kd-text">${tlx(m.keyDetail)}</span></div>`;
+                    return labelled ? `<div class="cm-sl-piece${mine ? ' is-mine' : ''}" data-role="${m.role}">${h}</div>` : h;
+                };
+                const jobHtml = (m) => (m.jobSteps.length > 1
+                    ? `<ol>${m.jobSteps.map(s => `<li>${tlx(s)}</li>`).join('')}</ol>`
+                    : (m.job ? `<p class="cm-sl-job">${tlx(m.job)}</p>` : ''));
+                const teamOrder = BM.forStation(location, cardLang).order;
+                const slipTextHtml = (role) => {
+                    if (symmetric) {
+                        const models = teamOrder.map(r => BM.forRole(location, r, cardLang, { marker: 'all' }))
+                            .filter(m => !BM.isEmpty(m));
+                        const taskSteps = showTasksOnSlip ? models.filter(m => m.job).map(m =>
+                            `<li class="cm-sl-jobrole${m.role === role ? ' is-mine' : ''}"><b style="color:${CM_ROLE_META[m.role].color}">${CM_ROLE_META[m.role].icon} ${upper(tl(CM_ROLE_META[m.role].label))}${m.role === role ? ` · ${L('yourRole')}` : ''}</b>${jobHtml(m)}</li>`).join('') : '';
+                        return `${models.map(m => pieceHtml(m, true, m.role === role)).join('')}
+                            ${taskSteps ? `<div class="cm-slip-tasks"><b>${L('allJobs')}</b><ul class="cm-sl-jobs">${taskSteps}</ul></div>` : ''}`.trim();
+                    }
+                    const m = BM.forRole(location, role, cardLang);
+                    const taskSteps = showTasksOnSlip ? jobHtml(m) : '';
+                    return `${BM.isEmpty(m) ? '' : pieceHtml(m, false)}
+                        ${taskSteps ? `<div class="cm-slip-tasks"><b>${L('yourTasks')}</b>${taskSteps}</div>` : ''}`.trim();
+                };
+                // A clue whose chip names the gap's own answer: the AR card
+                // hides that word until it is found, so the check page keeps
+                // the chip for its strip.
+                const chipIsAnswer = (it) => {
+                    const c = it.judge && it.judge.cloze;
+                    if (!c || !c.answer || !it.vocab) return false;
+                    const v = kitVocabByTerm[String(it.vocab).toLowerCase()];
+                    const term = v ? tl(v.term) : tl(it.vocab);
+                    return term.trim().toLowerCase() === c.answer.trim().toLowerCase();
+                };
+                // One clue as the AR card asks it (scene-viewer.html
+                // renderJudgment, renderBuild): its label and prompt, the
+                // observed and expected values, the question with its calls
+                // as tick boxes, then the finding sentence with its gap, the
+                // word's meaning as the clue and the words to circle, in the
+                // order the card shows them (js/clue-judgement.js). Then the chip.
+                // The words and the sentence are English in every kit, the
+                // report's language (clue-judgement.js REPORT_LANG): marked
+                // so on a Greek kit, around Greek instructions.
+                const enLang = cardLang === 'en' ? '' : ' lang="en"';
+                const clueHtml = (it) => {
+                    const j = it.judge;
+                    const c = j.cloze;
+                    const chip = chipIsAnswer(it) ? '' : chipFor(it);
+                    // A value can end in its own stop ("8 μ.", "ROOM: ???").
+                    const stop = (v) => (/[.!?…]$/.test(v) ? '' : '.');
+                    const see = (j.observed || j.expected)
+                        ? `<p class="cm-clue-see">${L('seeNow')}: <b class="cm-clue-obs">${j.observed || '—'}</b>${stop(j.observed)} ${L('seeExp')}: <b class="cm-clue-exp">${j.expected || '—'}</b>${stop(j.expected)}</p>`
+                        : '';
+                    const question = j.question
+                        ? `<p class="cm-clue-qline">① <b class="cm-clue-q">${j.question}</b>${j.options.map(o =>
+                            `<span class="cm-optw"><span class="cm-tick"></span><span class="cm-clue-opt">${o.label}</span></span>`).join(' ')}</p>`
+                        : '';
+                    const cloze = c
+                        ? `<p class="cm-clue-means">${j.question ? '② ' : ''}${L('clozeMeans')} “<span class="cm-cloze-gloss">${c.gloss}</span>” ${L('clozeCircle')}${c.words.map(w => `<span class="cm-word"${enLang}>${w.word}</span>`).join('')}</p>
+                            <p class="cm-cloze"${enLang}><span class="cm-cloze-pre">${c.pre}</span><span class="cm-gap"></span><span class="cm-cloze-post">${c.post}</span></p>`
+                        : '';
+                    return `<div class="cm-clue" data-clue="${mcV2Escape(it.id)}">
+                        <p class="cm-clue-h"><b>#${it.n} ${it.label}</b>${it.prompt ? ' — ' + it.prompt : ''}${chip ? ' ' + chip : ''}</p>
+                        ${see}${question}${cloze}
+                    </div>`;
+                };
+                // The answers, as the card gives them: the right call and the
+                // `why` of each wrong one, then the finished sentence (the
+                // finding the AR student carries to the report) and the `why`
+                // of each wrong word. Named by their text, so any order holds.
+                const checkHtml = (it) => {
+                    const j = it.judge;
+                    const c = j.cloze;
+                    const calls = j.question
+                        ? `✓ <b class="cm-check-ok">${j.options.filter(o => o.ok).map(o => o.label).join(' / ')}</b>${j.options.filter(o => !o.ok).map(o =>
+                            ` · ✗ <span class="cm-check-opt">${o.label}</span>${o.why ? ` — <span class="cm-check-why">${o.why}</span>` : ''}`).join('')}`
+                        : '';
+                    const words = c
+                        ? ` ✓ <span class="cm-check-sentence"${enLang}>${c.pre}<b class="cm-check-ok">${c.answer}</b>${c.post}</span>${c.words.filter(w => !w.ok).map(w =>
+                            ` · ✗ <span class="cm-check-word"${enLang}>${w.word}</span>${w.why ? ` — <span class="cm-check-why">${w.why}</span>` : ''}`).join('')}`
+                        : '';
+                    return `<p class="cm-check-clue" data-clue="${mcV2Escape(it.id)}"><b>#${it.n}</b> ${calls}${words}${chipIsAnswer(it) ? ' ' + chipFor(it) : ''}</p>`;
+                };
+                // The AR arm's visibility predicate (js/ar-hotspots.js), asked
+                // with this paper arm's condition: in ASYMMETRIC a role holds
+                // the clues all roles see and every gated clue its role is
+                // among; in SYMMETRIC `roles` is null for every item, so every
+                // role holds every clue.
+                const armCondition = symmetric ? 'PAPER_SYMMETRIC' : 'PAPER_ASYMMETRIC';
+                const sees = (it, role) => window.ARHotspots.isVisibleTo({ roleVisibility: it.roles || [] }, role, armCondition);
                 const slips = CM_ROLE_ORDER.map(role => {
                     const meta = CM_ROLE_META[role];
-                    const exclusive = symmetric
-                        ? sharedExclusive.join('<br><br>')
-                        : stripLeading(tlx(roleExclusiveInfo[role]));
-                    const keyDetail = symmetric
-                        ? sharedKeyDetails.join(' · ')
-                        : tlx(narrativePerspectives[role] && narrativePerspectives[role].keyDetail).trim();
-                    // Role-gated points carry the same depth the AR role-holder
-                    // sees: label + prompt + the finding (expectedDiagnosis)
-                    // + the target vocabulary. Primary owner only (roles[0]) so
-                    // each gated point prints on exactly one slip and matches
-                    // the mat's role tag.
+                    const text = slipTextHtml(role);
+                    // A role-gated clue with no judgement (a teacher-made
+                    // scene) prints its label, prompt and target vocabulary
+                    // on the slip of each role that sees it.
                     //
                     // The chip belongs here for the same reason it belongs on
-                    // the mat: 103 of the catalogue's 132 vocabularyLink values
-                    // sit on role-gated points, and for 72 of them the term
-                    // appears nowhere in the label, prompt or finding. In
-                    // ASYMMETRIC the mat prints "see slip" for those points, so
-                    // without the chip the term reached NO paper student — while
-                    // the AR role-holder saw it in the judgment panel for the
-                    // same clue. It stays inside the gate: the slip goes only
-                    // to the owning role, exactly like that panel, so the
-                    // asymmetry manipulation is untouched. (In SYMMETRIC every
-                    // item is un-gated above, gatedLines is empty, and the
-                    // chips print on the shared mat instead — never both.)
+                    // the mat: in ASYMMETRIC the mat prints "see slip" for a
+                    // gated point, so without the chip its term would reach no
+                    // paper student. It stays inside the gate: the slip goes
+                    // only to the roles that see the point, so the asymmetry
+                    // manipulation is untouched. (In SYMMETRIC every item is
+                    // un-gated above, gatedLines is empty, and such chips print
+                    // on the shared mat instead — never both.)
                     const gatedLines = items
-                        .filter(it => it.roles && it.roles[0] === role)
+                        .filter(it => !it.judge && it.roles && sees(it, role))
                         .map(it => {
                             const chip = chipFor(it);
-                            return `<b>#${it.n} ${it.label}</b>${it.prompt ? ' — ' + it.prompt : ''}${it.diag ? ` <span class="cm-finding">${it.diag}</span>` : ''}${chip ? ' ' + chip : ''}`;
+                            return `<b>#${it.n} ${it.label}</b>${it.prompt ? ' — ' + it.prompt : ''}${chip ? ' ' + chip : ''}`;
                         });
-                    const taskStepsRaw = showTasksOnSlip ? tlx(roleInstructions[role]) : '';
-                    const taskSteps = taskStepsRaw
-                        ? taskStepsRaw.split(/\s*\d+\.\s*/).filter(Boolean).map(s => `<li>${s.trim()}</li>`).join('')
-                        : '';
-                    if (!taskSteps && !exclusive && !keyDetail && !gatedLines.length) return '';
-                    return `<div class="cm-slip">
+                    if (!text && !gatedLines.length) return '';
+                    return `<div class="cm-slip" data-role="${role}">
                         <div class="cm-sh" style="color:${meta.color}"><span>✂ ${meta.icon} ${upper(tl(meta.label))}</span><span>${L('station')} ${i + 1}</span></div>
-                        ${taskSteps ? `<div class="cm-slip-tasks"><b>${L('yourTasks')}</b><ol>${taskSteps}</ol></div>` : ''}
-                        ${exclusive ? `<p>${exclusive}</p>` : ''}
+                        ${text}
                         ${gatedLines.length ? `<p><b>${L(symmetric ? 'symSceneAll' : 'sceneOnlyYou')}:</b><br>${gatedLines.join('<br>')}</p>` : ''}
-                        ${keyDetail ? `<div class="cm-kd">\u{1F511} ${L('keyDetail')}: ${keyDetail}</div>` : ''}
                     </div>`;
-                }).filter(Boolean).join('');
-                if (slips) {
+                }).filter(Boolean);
+                // Four slips to a sheet. A symmetric card carries the whole
+                // team brief, so it takes a whole A4 page (two per A3 sheet,
+                // CM_CSS .cm-slips-full). The arm and the paper set the count,
+                // not the length of the text, so a station prints the same
+                // sheets whatever its prose says, in either language.
+                const perSlipSheet = symmetric ? (paper === 'a3' ? 2 : 1) : 4;
+                for (let k = 0; k < slips.length; k += perSlipSheet) {
                     slipSheets.push(`<div class="cm-sheet" data-cm="slips" data-station="${i + 1}" data-mech="${symmetric ? 'SYMMETRIC' : 'ASYMMETRIC'}">
                         <h4 class="cm-h2">${L('station')} ${i + 1} · ${L(symmetric ? 'symSlipsTitle' : 'slipsTitle')} <span style="font-weight:400;text-transform:none">(${L(symmetric ? 'symSlipsCut' : 'slipsCut')})</span></h4>
-                        <div class="cm-slips-grid">${slips}</div>
+                        <div class="cm-slips-grid${symmetric ? ' cm-slips-full' : ''}">${slips.slice(k, k + perSlipSheet).join('')}</div>
+                    </div>`);
+                }
+
+                // ── Check pages for the station: one per role with a clue
+                // to judge, a whole A4 page each (two per A3 sheet), so the
+                // evidence slips keep four to a sheet. Each student judges
+                // each clue they can see, alone, as on the AR card: every
+                // clue with a judgement that the role sees, shared ones
+                // included, in the mat's numbering; the answers on an
+                // upside-down strip below a fold line at the page's foot. ──
+                const checkPages = CM_ROLE_ORDER.map(role => {
+                    const clueItems = items.filter(it => it.judge && sees(it, role));
+                    if (!clueItems.length) return '';
+                    const meta = CM_ROLE_META[role];
+                    return `<div class="cm-checkpage" data-role="${role}">
+                        <div class="cm-ch" style="color:${meta.color}"><span>${meta.icon} ${upper(tl(meta.label))}</span><span>${L('station')} ${i + 1}</span></div>
+                        <div class="cm-clues-h">${L('clueHead')}</div>
+                        <div class="cm-clues">${clueItems.map(clueHtml).join('')}</div>
+                        <div class="cm-fold"><span>${L('foldHere')}</span></div>
+                        <div class="cm-check"><h5>${L('checkHead')}</h5><div class="cm-check-list">${clueItems.map(checkHtml).join('')}</div></div>
+                    </div>`;
+                }).filter(Boolean);
+                if (checkPages.length) kitHasLoupe = true;
+                const perCheckSheet = paper === 'a3' ? 2 : 1;
+                for (let k = 0; k < checkPages.length; k += perCheckSheet) {
+                    slipSheets.push(`<div class="cm-sheet" data-cm="slips" data-station="${i + 1}" data-part="checks">
+                        <h4 class="cm-h2">${L('station')} ${i + 1} · ${L('checksTitle')} <span style="font-weight:400;text-transform:none">(${L(paper === 'a3' ? 'checksCutA3' : 'checksCut')})</span></h4>
+                        <div class="cm-checks-grid">${checkPages.slice(k, k + perCheckSheet).join('')}</div>
                     </div>`);
                 }
 
@@ -8741,7 +9018,7 @@ Remember to:
                 <div class="cm-panel"><h4>2 · ${L('kitGuideWeekHdr')}</h4><ul><li>${paper === 'a3'
                     ? L(symmetric ? 'symKitGuideWeekA3' : 'kitGuideWeekA3')
                     : L(symmetric ? 'symKitGuideWeek' : 'kitGuideWeek')}</li></ul></div>
-                <div class="cm-panel"><h4>3 · ${L('kitGuideHandHdr')}</h4><ul><li>${L(symmetric ? 'symKitGuideHand' : 'kitGuideHand')}</li><li>${L('kitGuidePairs')}</li></ul></div>
+                <div class="cm-panel"><h4>3 · ${L('kitGuideHandHdr')}</h4><ul><li>${L(symmetric ? 'symKitGuideHand' : 'kitGuideHand')}</li><li>${L('kitGuidePairs')}</li>${kitHasLoupe ? `<li>${L('kitGuideCheck')}</li>` : ''}</ul></div>
                 ${observerSheets.length ? `<div class="cm-panel"><h4>4 · ${L('kitGuideObsHdr')}</h4><ul><li>${L('kitGuideObs')}</li></ul></div>` : ''}
             </div>`);
 
@@ -8752,6 +9029,7 @@ Remember to:
                 quads: L('kitQuads'), report: L('kitReport'), deck: L('kitDeck'),
                 wordbank: L('kitWordBank'),
                 slips: L(symmetric ? 'symKitSlips' : 'kitSlips'),
+                checks: L('kitChecks'),
                 observer: L('kitObserver')
             };
             // The assembly guide is a TEACHER instruction sheet, not part of
@@ -8764,11 +9042,13 @@ Remember to:
             let seq = 0;
             output.innerHTML = sheets.map((html) => {
                 const m = html.match(/data-cm="(\w+)"(?:\s+data-station="(\d+)")?/);
+                // A part of a run (the check pages among the slips) has a label of its own.
+                const part = (html.match(/^<div class="cm-sheet"[^>]*\sdata-part="(\w+)"/) || [])[1];
                 const kind = m ? m[1] : '';
                 const st = (m && m[2]) ? `${L('station')} ${m[2]} · ` : '';
                 const badge = (kind === 'guide' || kind === 'observer')
                     ? `<div class="cm-kitbadge">${kind === 'observer' ? st : ''}${KIT_SHEET_LABELS[kind] || ''}</div>`
-                    : `<div class="cm-kitbadge">${L('kitSheet')} ${++seq} / ${kitTotal} · ${st}${KIT_SHEET_LABELS[kind] || ''}</div>`;
+                    : `<div class="cm-kitbadge">${L('kitSheet')} ${++seq} / ${kitTotal} · ${st}${KIT_SHEET_LABELS[part || kind] || ''}</div>`;
                 return html.replace(/(<div class="cm-sheet"[^>]*>)/, `$1${badge}`);
             }).join('');
         }

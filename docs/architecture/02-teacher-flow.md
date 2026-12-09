@@ -842,6 +842,78 @@ Four sub-tabs: Subjects, Scenarios, Scene Builder, Print Materials.
     | `once` (once per class) | `guide`, `deck` |
     | `week` (weekly) | `mat`, `desk`, `report`, `wordbank`, `slips`, `observer` |
 
+    The kit asks each clue's judgement as the AR loupe asks it (owner decision
+    of 3 December 2026; seam `PAPER-KIT-LOUPE`), on a **check page** per role
+    at each station. Before it builds a sheet the generator loads
+    `js/clue-judgement.js`, the chosen built-in scenario's scene configs and,
+    when the app ships it, the card's option order (`js/option-order.js`,
+    `window.MarsOptionOrder`; `cmLoadSceneConfigs`; a load that fails or stalls
+    settles after a timeout, and the kit then prints label and observation
+    alone, as for a teacher-made scene), and `js/brief-model.js` (without it
+    the kit says so and prints nothing, `kitLoadFailed`). A check page carries
+    every clue its role sees by the AR arm's predicate (`ARHotspots.isVisibleTo`
+    with `PAPER_ASYMMETRIC` or `PAPER_SYMMETRIC`), so in the asymmetric kit the
+    clues all roles see and a clue two roles see reach each of those pages.
+    Per clue: number, label and prompt with the vocabulary chip; the observed
+    and expected values; the question with its calls as tick boxes; the finding
+    sentence with its gap, the word's meaning and the words to circle, in the
+    card's order (`clue-judgement.js` orders both lists through
+    `MarsOptionOrder.apply` with the card's keys `[scenarioId, locationId,
+    clueId, 'call' | 'cloze']`, else the authored order). At the page's foot,
+    below a dotted fold line labelled "FOLD BACK HERE — DO NOT CUT", an
+    upside-down strip headed "Tick first. Then fold back and check." gives the
+    right call and word, the finished sentence and the `why` of every wrong
+    one. In a Greek kit the words, the sentence around the gap, the finished
+    sentence and the term print in English, the report's language
+    (`clue-judgement.js` `REPORT_LANG`, marked `lang="en"`), while the
+    question, its calls, the meaning, every `why`, the values and the kit's
+    own words are Greek (owner decision of 3 December 2026, 10:30: what a
+    student copies into the report stays English; never both languages for
+    one text).
+
+    **Layout (b).** The check pages are `slips` sheets (`data-part="checks"`,
+    so they print in the slips' weekly run, with their own footer label): one
+    page per role with a clue to judge, a whole A4 page each (plain edge,
+    handed out whole) or two per A3 sheet (cut down the middle). The evidence
+    slips are back to four to a sheet, without the judgement. A slip's text
+    comes from `js/brief-model.js`, the model the AR station page draws
+    (plan addendum 3.1b; parity test `tests/unit/paper-slip-brief-parity.test.mjs`):
+    asymmetric, the role's card (`forRole`, the role marker stripped from the
+    head only): the clock, who and scene, the clue's lead-ins and its lines as
+    a list, the key detail and, on A4, the job (`jobSteps`); symmetric, the
+    team brief (`forStation` order, `forRole` with every marker stripped): every
+    role's piece, then every role's job, the holder's own piece and job marked
+    "YOUR ROLE". A symmetric card takes a whole A4 page (two per A3 sheet):
+    measured with the shortened texts it needs 160-210 mm of an A4 width, more
+    than a quarter or half page holds. The arm and the paper set every count,
+    never the length of the text, so a station prints the same sheets in either
+    language. No sheet prints a clue's `expectedDiagnosis`: the mat lists
+    number, label and prompt, and a gated point's tag names every role whose
+    check page carries it.
+
+    Deliberate deviations from the loupe spec and the AR card, kept on purpose:
+    - **A full check page per role** rather than the strip on the slip itself:
+      with every clue a role sees asked on paper, the judgement does not fit a
+      slip (a symmetric station's five clues fill most of an A4 page).
+    - **The "FOLD BACK HERE — DO NOT CUT" label** on the fold line: the cut
+      lines are dashed, and the strip must stay on.
+    - **The meaning line** ("Choose the word that means: …") prints beside the
+      words from the start: on the card it appears only at step two, after the
+      right call; on paper both steps are on the page at once.
+    - **The finished sentence on the strip**: the card shows it only once the
+      right word is chosen; on paper the strip is where the answer is checked.
+    - **Chips with judged clues**: each judged clue prints its vocabulary chip
+      on the check page (the card shows "fill in" until the word is found); a
+      chip that names the gap's own answer moves to the strip.
+    - **Two-role clues on both roles' pages**: each role that sees a clue in the
+      AR arm judges it on paper too (the old kit printed a gated clue on the
+      first listed role's slip only).
+
+    Known older difference, kept and declared in the seam: the AR app runs the
+    Week 0 training scenario with every clue for every role in both arms
+    (`PRACTICE_SHARED`, with the team brief), while the paper asymmetric kit
+    gates Week 0's clues by role and prints role slips.
+
     The word bank is weekly because each scenario's vocabulary differs. `week`
     still filters for `mat`, which the A4 path never emits. The `observer` sheets
     — one observer coding sheet per station, built from `js/observer-codes.js`

@@ -100,6 +100,10 @@ the default run). After a target SVG changes, recompile its camera target:
 
 ## Deliberate product decisions (do not "fix")
 
+- **The printed slips ask the AR loupe's judgement** (owner decision, 3 December
+  2026): no printed sheet carries a clue's expected finding (seam
+  `PAPER-KIT-LOUPE`). Paper classes reprint their kits before the March 2027
+  study; a kit printed earlier still prints the findings.
 - **Teacher surfaces are bilingual, on one layer** (the owner, 2 Dec 2026,
   reversing the earlier English-only rule): every teacher page resolves its
   language through `js/i18n-core.js` (stored choice, else the browser's
