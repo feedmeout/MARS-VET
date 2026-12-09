@@ -15,7 +15,8 @@ name: Promote staging to live
 #
 # The clone copies the staging channel's assets to the live channel
 # without rebuilding. The build that was validated on staging is
-# what reaches users.
+# what reaches users. It refuses to run unless staging holds the build of
+# the current tip of main.
 
 on:
   workflow_dispatch:
@@ -33,6 +34,13 @@ permissions:
   contents: read
   # OIDC for keyless Google sign-in (scripts/ci-google-auth.sh).
   id-token: write
+
+# One deploy or promotion at a time, shared with the deploy workflow. Runs
+# queue; a running one is never cancelled, as that could stop a release
+# half-way.
+concurrency:
+  group: firebase-hosting-release
+  cancel-in-progress: false
 
 jobs:
   promote:
@@ -56,10 +64,10 @@ jobs:
           echo "Confirmed. Release note: ${RELEASE_NOTE:-(none)}"
 
       - name: Checkout code (for service account context)
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
 
@@ -74,6 +82,26 @@ jobs:
           WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
           WIF_SERVICE_ACCOUNT: ${{ vars.GCP_WIF_SERVICE_ACCOUNT }}
         run: bash scripts/ci-google-auth.sh
+
+      # The clone copies whatever staging holds, which can be an older build
+      # than main. The build records its commit in version.json (see
+      # scripts/bump-version.mjs); refuse unless that is the tip of main.
+      - name: Require staging to be the current main commit
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          want="$(git rev-parse FETCH_HEAD)"
+          url="$(firebase hosting:channel:list --project ar-vet --json \
+            | node -e 'const c=JSON.parse(require("fs").readFileSync(0,"utf8")).result.channels.find(x=>/\/staging$/.test(x.name)); if(!c) process.exit(1); console.log(c.url)')" || {
+            echo "::error::Could not find the staging channel."
+            exit 1
+          }
+          stamp="$(curl -fsS "${url%/}/version.json?t=$(date +%s)" \
+            | node -e 'console.log(JSON.parse(require("fs").readFileSync(0,"utf8")).sha||"")')"
+          if [ -z "$stamp" ] || [ "${want#"$stamp"}" = "$want" ]; then
+            echo "::error::Staging holds build '${stamp:-unknown}', not the current main commit ${want}. Let the deploy of main finish, then promote."
+            exit 1
+          fi
+          echo "Staging is the current main commit (${want})."
 
       - name: Clone staging channel to live
         run: firebase hosting:clone ar-vet:staging ar-vet:live --project ar-vet

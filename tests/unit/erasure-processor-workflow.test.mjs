@@ -110,19 +110,21 @@ test('concurrent runs cannot interleave', () => {
 });
 
 test('firebase-admin is installed — the script imports it directly', () => {
-    // There is no root package.json, so without the install step the run dies on an
-    // unresolved import.
+    // Without the install step the run dies on an unresolved import. The
+    // install is `npm ci` in scripts/, where the version is pinned.
     const install = stepNamed('firebase-admin');
     assert.ok(install, 'firebase-admin must be installed');
-    assert.match(install.run, /npm install .*firebase-admin/);
+    assert.equal(install['working-directory'], 'scripts');
+    assert.match(install.run, /^npm ci\s*$/);
+    const scriptsPkg = JSON.parse(read('scripts/package.json'));
     // Pinned to the same major the Cloud Function uses — the two
     // implementations are documented as needing to stay in sync.
     const fnPkg = JSON.parse(read('functions/package.json'));
     const major = fnPkg.dependencies['firebase-admin'].replace(/[^\d]*(\d+).*/, '$1');
     // An EXACT version of that major: an unpinned install runs whatever was
     // published that morning, with the service-account key in reach.
-    assert.match(install.run, new RegExp(`firebase-admin@${major}\\.\\d+\\.\\d+(\\s|$)`),
-        `must install an exact firebase-admin@${major}.x.y to match functions/package.json`);
+    assert.match(scriptsPkg.dependencies['firebase-admin'], new RegExp(`^${major}\\.\\d+\\.\\d+$`),
+        `scripts/package.json must pin an exact firebase-admin ${major}.x.y to match functions/package.json`);
 });
 
 test('the processor script still supports what the workflow calls', () => {
