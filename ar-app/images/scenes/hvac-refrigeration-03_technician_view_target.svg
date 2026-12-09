@@ -148,7 +148,7 @@
       <text x="16" y="64">Cool test: 32°C→24°C / 40 min ✓</text>
       <text x="16" y="80">Refrigerant charge: OK ✓</text>
       <text x="16" y="96">Clearance: 60 cm ✓</text>
-      <text x="16" y="112">Customer signed: A. S.</text>
+      <text x="16" y="112">Customer signed: S. M.</text>
     </g>
     <rect x="16" y="124" width="160" height="36" fill="#fff" stroke="#888"/>
     <path d="M24 150 Q40 138 60 148 T100 150 Q130 140 160 148" stroke="#222" stroke-width="1.5" fill="none"/>

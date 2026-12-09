@@ -320,7 +320,7 @@
     <text x="90" y="15" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">SERVICE RECORD</text>
     <text x="8" y="34" font-family="sans-serif" font-size="10" fill="#222">Last: 8 months ago</text>
     <text x="8" y="48" font-family="sans-serif" font-size="10" fill="#c03020" font-weight="bold">OVERDUE</text>
-    <text x="8" y="62" font-family="sans-serif" font-size="9" fill="#555">Next due: 4 months ago</text>
+    <text x="8" y="62" font-family="sans-serif" font-size="9" fill="#555">Next due: 5 months ago</text>
     <g transform="translate(128,32) rotate(-12)">
       <rect width="46" height="24" fill="none" stroke="#c03020" stroke-width="2"/>
       <text x="23" y="16" font-family="sans-serif" font-size="9" fill="#c03020" text-anchor="middle" font-weight="bold">OVERDUE</text>

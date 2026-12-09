@@ -228,18 +228,18 @@
                     q: { en: 'Service record status?', el: 'Κατάσταση μητρώου σέρβις;' },
                     opts: [
                         { label: { en: 'Overdue', el: 'Εκπρόθεσμο' }, ok: true },
-                        { label: { en: 'Up to date', el: 'Ενημερωμένο' }, ok: false, why: { en: '“Up to date” would mean service on schedule — but it is 8 months overdue.', el: 'το «Ενημερωμένο» θα σήμαινε σέρβις στην ώρα του — όμως το μητρώο δείχνει καθυστέρηση 8 μηνών.' } }
+                        { label: { en: 'Up to date', el: 'Ενημερωμένο' }, ok: false, why: { en: '“Up to date” would mean regular service — but the last one was 8 months ago.', el: 'το «Ενημερωμένο» θα σήμαινε τακτικό σέρβις — όμως το τελευταίο έγινε πριν από 8 μήνες.' } }
                     ]
                 },
                 note: {
                     term: { en: 'lapsed', el: 'λήξει' },
                     gloss: { en: 'fell due and went past without being done', el: 'έληξε η προθεσμία και πέρασε χωρίς να γίνει' },
                     pre: { en: 'The scheduled service has ', el: 'Το προγραμματισμένο σέρβις έχει ' },
-                    post: { en: ', now 8 months overdue.', el: ', εδώ και 8 μήνες εκπρόθεσμο.' },
+                    post: { en: ', and the last one was 8 months ago.', el: ', και το τελευταίο έγινε πριν από 8 μήνες.' },
                     hint: { en: 'The due date passed with no service done — it has ___.', el: 'Η προθεσμία πέρασε χωρίς να γίνει σέρβις — έχει ___.' },
                     options: [
                         { word: { en: 'lapsed', el: 'λήξει' }, ok: true },
-                        { word: { en: 'completed', el: 'ολοκληρωθεί' }, ok: false, why: { en: 'completed means carried out and finished — but the service is 8 months overdue, never done.', el: 'το «ολοκληρωθεί» σημαίνει έγινε και τελείωσε — όμως αυτό το σέρβις είναι 8 μήνες εκπρόθεσμο, δεν έγινε ποτέ.' } },
+                        { word: { en: 'completed', el: 'ολοκληρωθεί' }, ok: false, why: { en: 'completed means carried out and finished — but no service has been done in 8 months.', el: 'το «ολοκληρωθεί» σημαίνει έγινε και τελείωσε — όμως δεν έχει γίνει σέρβις εδώ και 8 μήνες.' } },
                         { word: { en: 'renewed', el: 'ανανεωθεί' }, ok: false, why: { en: 'renewed means refreshed and up to date — but the due date passed with no service.', el: 'το «ανανεωθεί» σημαίνει ανανεώθηκε κι ήρθε στην ώρα του — όμως η προθεσμία πέρασε χωρίς να γίνει σέρβις.' } }
                     ]
                 }
