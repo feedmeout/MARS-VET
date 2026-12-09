@@ -1217,8 +1217,8 @@
                       "Ένα σχέδιο που κρύβει έναν περιορισμό δεν θα αντέξει τη μέρα. Φέρτε τα όλα στο τραπέζι.")
                 ],
                 worried: [
-                    L("Stop. We are three weeks out and planning in four separate rooms. Every role, share your constraints now.",
-                      "Σταματήστε. Απέχουμε τρεις εβδομάδες και σχεδιάζουμε σε τέσσερα χωριστά δωμάτια. Όλοι οι ρόλοι, μοιραστείτε τους περιορισμούς σας τώρα."),
+                    L("Stop. We are a week out and planning in four separate rooms. Every role, share your constraints now.",
+                      "Σταματήστε. Απέχουμε μία εβδομάδα και σχεδιάζουμε σε τέσσερα χωριστά δωμάτια. Όλοι οι ρόλοι, μοιραστείτε τους περιορισμούς σας τώρα."),
                     L("Nobody can coordinate what they cannot see. Go round the team, one constraint each.",
                       "Κανείς δεν μπορεί να συντονίσει κάτι που δεν βλέπει. Ακούστε όλους με τη σειρά, ένας περιορισμός ο καθένας.")
                 ]

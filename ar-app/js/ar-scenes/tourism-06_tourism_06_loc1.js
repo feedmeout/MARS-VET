@@ -5,7 +5,7 @@
  *
  * Scenario: *The Aegean Flavours Festival — Multi-Stakeholder Coordination* (templateType
  * `multi-team-convergence`). Loc 0 is a festival prep-desk scene: five briefing documents, one
- * per stakeholder thread, three weeks out from a 500-guest international food festival. The scene is
+ * per stakeholder thread, one week out from a 500-guest international food festival. The scene is
  * the same collaborative jigsaw as the other built convergence scenes (HVAC-06, tourism-02,
  * tourism-05): each role is briefed by a different department and nobody can plan alone. There
  * is NO single root cause — convergence IS the point — so no fault is `root` and EVERY role gets

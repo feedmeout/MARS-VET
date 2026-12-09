@@ -4,9 +4,9 @@
  * Self-registers into window.AR_SCENES. See docs/AR_SCENE_PLAYBOOK.md.
  *
  * Scenario: "The Aegean Flavours Festival — Multi-Stakeholder Coordination", second location. The
- * festival conflicts come to a head at the board table. Celebrity chef Armand Dupont demands 3-hour
+ * festival conflicts come to a head at the board table. Celebrity chef Laurent Dupont demands 3-hour
  * EXCLUSIVE use of the rooftop bar (18:00–21:00) for his own French-TV film crew — a demand that
- * cascades: it closes the rooftop bar (≈€4,200 lost, 40+ guests displaced), collides with the primary
+ * cascades: it closes the rooftop bar (≈€4,200 lost, 40+ guests displaced), collides with a partner
  * sponsor's contractual clause (OLIO HELLAS, €15,000, logo required in ALL filmed segments), forces a
  * pool-terrace double-booking (cooking demos vs. kids' workshop) whose only fix depends on freeing the
  * rooftop, and pushes the gala past the ballroom's 180-person fire-marshal limit (235 planned). Each
