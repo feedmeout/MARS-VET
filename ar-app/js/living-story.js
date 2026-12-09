@@ -84,7 +84,6 @@ class LivingStory {
     init() {
         // Safety check: Living Story is ONLY for AR_ASYMMETRIC condition
         if (!this.isEnabled()) {
-            console.log('[LivingStory] Not initializing — condition is not AR_ASYMMETRIC');
             return;
         }
 
@@ -95,7 +94,6 @@ class LivingStory {
         this._bindEventListeners();
         this._listenersInitialized = true;
 
-        console.log('[LivingStory] Initialized — waiting for session start');
     }
 
     /**
@@ -107,7 +105,6 @@ class LivingStory {
     startSession(scenarioId) {
         // Safety check: Living Story is ONLY for AR_ASYMMETRIC condition
         if (!this.isEnabled()) {
-            console.log('[LivingStory] Not starting — condition is not AR_ASYMMETRIC');
             return;
         }
 
@@ -120,7 +117,6 @@ class LivingStory {
         if (window.ConditionSystem && typeof window.ConditionSystem.isPracticeScenario === 'function'
                 && window.ConditionSystem.isPracticeScenario(scenarioId)) {
             this.endSession();
-            console.log('[LivingStory] Not starting — training scenario');
             return;
         }
 
@@ -147,7 +143,6 @@ class LivingStory {
             this._periodicUpdate();
         }, 30000);
 
-        console.log('[LivingStory] Session started for scenario:', scenarioId);
 
         document.dispatchEvent(new CustomEvent('living-story-started', {
             detail: {
@@ -525,7 +520,6 @@ class LivingStory {
         this._healthBreakdown.infoSharingProgress = this._calculateInfoSharingProgress();
         this._recalculateOverall();
 
-        console.log('[LivingStory] Perspective shared — health updated to', this._currentHealth);
     }
 
     // ==========================================
@@ -879,7 +873,6 @@ class LivingStory {
         if (!this._active) return;
         this._active = false;
         this._clearUpdateInterval();
-        console.log('[LivingStory] Session ended for scenario:', this._scenarioId);
     }
 
     /**

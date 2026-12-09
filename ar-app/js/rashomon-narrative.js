@@ -136,8 +136,6 @@ class RashomonNarrative {
 
         this._active = true;
 
-        console.log('[RashomonNarrative] Initialized for role:', this._currentRole,
-            'at location:', this._currentLocationIndex);
 
         // Fire initialization event
         document.dispatchEvent(new CustomEvent('rashomon-initialized', {
@@ -271,7 +269,6 @@ class RashomonNarrative {
         const existing = this._sharedPerspectives.get(role);
         if (existing && existing.shared) {
             // Already shared at the current location; update method if different
-            console.log('[RashomonNarrative] Perspective already shared for role:', role);
             return;
         }
 
@@ -450,8 +447,6 @@ class RashomonNarrative {
             }
         }
 
-        console.log('[RashomonNarrative] Perspective shared by', role,
-            '| Completeness:', updatedCompleteness.percentage + '%');
 
         // Fire completeness update event
         document.dispatchEvent(new CustomEvent('rashomon-completeness-changed', {
@@ -920,8 +915,6 @@ class RashomonNarrative {
         // Reset shared tracking for new location
         this._initSharedTracking();
 
-        console.log('[RashomonNarrative] Advanced from location', previousIndex,
-            'to', newLocationIndex);
 
         // Fire location changed event
         document.dispatchEvent(new CustomEvent('rashomon-location-changed', {
@@ -1111,9 +1104,6 @@ class RashomonNarrative {
         }
 
         if (this._perspectives) {
-            console.log('[RashomonNarrative] Loaded perspectives for location',
-                this._currentLocationIndex,
-                '| Roles:', Object.keys(this._perspectives).join(', '));
         } else {
             console.warn('[RashomonNarrative] No narrativePerspectives found for location',
                 this._currentLocationIndex);

@@ -107,7 +107,7 @@
         // not configured, queue locally and let the next online load retry.
         if (!window.firebase || !window.firebase.firestore) {
             enqueue(pseudonym, authUid);
-            console.log('[DataErasure] Firestore not available; queued locally');
+            console.warn('[DataErasure] Firestore not available; queued locally');
             return { ok: true, queued: true };
         }
 
@@ -155,10 +155,9 @@
             ]);
             if (!ref) {
                 enqueue(pseudonym, authUid);
-                console.log('[DataErasure] Deletion request did not confirm in time; queued locally');
+                console.warn('[DataErasure] Deletion request did not confirm in time; queued locally');
                 return { ok: true, queued: true, timedOut: true };
             }
-            console.log('[DataErasure] Filed deletion request:', ref.id);
             return { ok: true, requestId: ref.id };
         } catch (err) {
             console.error('[DataErasure] Failed to file deletion request:', err);
@@ -207,11 +206,6 @@
             }
         }
         writeQueue(remaining);
-        if (remaining.length === 0) {
-            console.log('[DataErasure] queue fully drained');
-        } else {
-            console.log(`[DataErasure] ${remaining.length} item(s) still queued`);
-        }
     }
 
     // Arm the drain the same way error-reporting.js arms its flush on the host

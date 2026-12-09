@@ -277,7 +277,6 @@ const ConsentManager = {
                             pseudonym: id, authUid,
                         }));
                     }
-                    console.log('[ConsentManager] Erasure request(s):', ids, results);
                 } catch (err) {
                     console.warn('[ConsentManager] Could not initiate erasure request:', err);
                 }
@@ -359,7 +358,6 @@ const ConsentManager = {
         } catch (e) { /* best-effort: never block a withdrawal */ }
 
         // Log revocation for compliance (the log line is a compliance record, not analytics)
-        console.log('[ConsentManager] Consent revoked. clearData:', clearData);
     },
 
     /**
@@ -424,8 +422,7 @@ function acceptConsent() {
             if (window.LA && typeof window.LA.ensurePseudonymisedId === 'function') {
                 window.LA.ensurePseudonymisedId();
             }
-            // Fire-and-forget: do not block the UI transition on the write,
-            // but let console log record the outcome for auditing.
+            // Fire-and-forget: do not block the UI transition on the write.
             // Ensure an anonymous auth session exists FIRST — the
             // pseudonymised_ids rules require request.auth != null for the
             // create/update, and without the session the write was denied.
@@ -433,10 +430,7 @@ function acceptConsent() {
                 window.FirebaseService && window.FirebaseService.ensureAuth
                     ? window.FirebaseService.ensureAuth()
                     : null
-            ).then(() => window.PseudonymisedIds.persistAllMappingsToFirestore())
-             .then((ok) => {
-                console.log('[ConsentManager] Pseudonymised mapping persisted:', ok);
-            });
+            ).then(() => window.PseudonymisedIds.persistAllMappingsToFirestore());
         } catch (e) {
             console.warn('[ConsentManager] Pseudonymised ID mint/persist failed:', e);
         }
@@ -897,9 +891,6 @@ class MARSVETApp {
         this.casesEnabled = true;
         this.collaborationEnabled = true;
 
-        // CEFR Content Adaptation
-        this.cefrEnabled = true;
-        this.studentCEFRLevel = null;
         this.studentEmail = null;
 
         this.init();
@@ -981,7 +972,6 @@ class MARSVETApp {
         // a team (the snapshot is cached and re-applied once they get one).
         this._initWeekWatch();
         this.initCASESFramework();
-        this.initCEFRSystem();
         // maybeResumeARScene() now runs AFTER _resolveConditionAuthoritative()
         // above, so a paper student is routed to their profile before any AR
         // scene can resume (no flash of AR content).
@@ -1094,31 +1084,6 @@ class MARSVETApp {
             window.CollabUI.init(this.currentRole);
         }
 
-        console.log('CASES Framework ready for research data collection');
-    }
-
-    /**
-     * Initialize CEFR Content Adaptation System
-     */
-    async initCEFRSystem() {
-        if (!this.cefrEnabled) return;
-
-        try {
-            // Initialize CEFR modules
-            if (window.CEFRLearnerModel) {
-                await window.CEFRLearnerModel.init();
-            }
-            if (window.CEFRContentAdapter) {
-                await window.CEFRContentAdapter.init();
-            }
-            if (window.CEFRDiagnosticQuiz) {
-                await window.CEFRDiagnosticQuiz.init();
-            }
-
-            console.log('CEFR Content Adaptation System initialized');
-        } catch (error) {
-            console.error('Error initializing CEFR system:', error);
-        }
     }
 
     /**
@@ -1127,12 +1092,10 @@ class MARSVETApp {
      * cached by _applyClassSettings as marsvet-class-cefr-level). Absent or
      * unreadable is B1, the default.
      *
-     * Per-learner adaptation (a learner's own level overriding the class's,
-     * the CEFRContentAdapter / CEFRLearnerModel path below) is specified in
-     * the content model and awaits implementation: no such module ships, so
-     * every learner of a class gets the class's level. Synchronous, so the
-     * writing screen and the LA session can both ask it; the dormant async
-     * callers below still `await` it unchanged.
+     * Per-learner adaptation (a learner's own level overriding the class's)
+     * is specified in the content model and not implemented, so every learner
+     * of a class gets the class's level. Synchronous, so the writing screen
+     * and the LA session can both ask it.
      */
     getStudentCEFRLevel() {
         try {
@@ -1157,70 +1120,6 @@ class MARSVETApp {
             window.LA.trackCEFRLevelForSession(this.getStudentCEFRLevel(),
                 assigned ? 'teacher_assigned' : 'system_default');
         } catch (e) { /* analytics must never break the scenario start */ }
-    }
-
-    /**
-     * Set the student's email/identifier for CEFR tracking
-     */
-    setStudentEmail(email) {
-        this.studentEmail = email;
-        this.studentCEFRLevel = null; // Reset cached level
-    }
-
-    /**
-     * Adapt content for the current CEFR level
-     */
-    async adaptContentForCEFR(content, options = {}) {
-        if (!this.cefrEnabled || !window.CEFRContentAdapter) {
-            return content;
-        }
-
-        const level = await this.getStudentCEFRLevel();
-
-        // Only adapt if adapter says we should
-        const email = this.studentEmail || this.teamName;
-        if (!window.CEFRContentAdapter.shouldAdaptContent(email)) {
-            return content;
-        }
-
-        return window.CEFRContentAdapter.adaptContent(content, level, options);
-    }
-
-    /**
-     * Get CEFR-appropriate scaffolding configuration
-     */
-    async getCEFRScaffoldingConfig() {
-        if (!this.cefrEnabled || !window.CEFRContentAdapter) {
-            return null;
-        }
-
-        const level = await this.getStudentCEFRLevel();
-        return window.CEFRContentAdapter.getScaffoldingUI(level);
-    }
-
-    /**
-     * Track CEFR engagement metrics at end of session/location
-     */
-    trackCEFREngagement(metrics) {
-        if (!this.cefrEnabled || !window.CEFRLearnerModel) return;
-
-        const email = this.studentEmail || this.teamName;
-        if (!email) return;
-
-        window.CEFRLearnerModel.recordEngagement(email, {
-            sessionId: window.LA?.sessionId,
-            scenarioId: this.currentScenario?.id,
-            ...metrics
-        });
-
-        // Also log to LA
-        if (window.LA) {
-            window.LA.trackCEFREngagementMetrics(
-                window.LA.sessionId,
-                this.currentScenario?.id,
-                metrics
-            );
-        }
     }
 
     setupEventListeners() {
@@ -1798,7 +1697,6 @@ class MARSVETApp {
         const owner = this._liveSessionOwner();
         this._liveDiag = { lookingFor: by.field + "='" + by.value + "'", seen: [], error: null };
         this._renderWaitingDiag();
-        console.log('[live-session] subscribing by ' + by.field + '=' + by.value + ' (team=' + (this.teamName || '?') + ', teamId=' + (this.teamId || '?') + ')');
         try {
             // Single-field query (no compound index needed); resolve state + the
             // shared clock client-side so we also notice locked/ended.
@@ -1929,9 +1827,6 @@ class MARSVETApp {
         const liveNow = (newestOnClock && newestOnClock.state === 'active' && !pastItsClock)
             ? newestOnClock : null;
         try {
-            console.log('[live-session] snapshot: ' + sessions.length + ' session(s) matched — '
-                + JSON.stringify(sessions.map(s => ({ classId: s.classId, className: s.className, state: s.state, minsLeft: Math.round(timeLeft(s) / 60000) })))
-                + ' → ' + (liveNow ? 'DROPPING IN' : 'waiting (none active with time left)'));
             if (this._liveDiag) {
                 this._liveDiag.seen = sessions.map(s => ({ classId: s.classId, className: s.className, state: s.state, min: Math.round(timeLeft(s) / 60000) }));
                 this._renderWaitingDiag();
@@ -2059,10 +1954,10 @@ class MARSVETApp {
         // 3b) The student has finished the course → their own revision.
         //
         // Branch 3 above waits for a teacher to publish
-        // classSessions/revision_<classId>. That publish is gated off
-        // (hub.html REVISION_PUBLISH_ENABLED) because enabling it broke four
-        // things (listed beside that switch), so branch 3 has never once
-        // fired in any deployment.
+        // classSessions/revision_<classId>. The hub no longer publishes that
+        // marker (it deletes any it finds), because a class-wide marker opened
+        // free browsing for other teachers' classes that share the id, so
+        // branch 3 has never once fired in any deployment.
         //
         // The specification is not a class broadcast at all: "WHEN A STUDENT ID
         // (I.E., A STUDENT COMPLETES ALL COURSES - WEEKS) CAN ACCESS THE
@@ -3475,7 +3370,6 @@ class MARSVETApp {
             // Same rule, same reason: the console on a shared classroom
             // tablet is not part of what the student consented to. The team
             // code is enough to follow the flow; the email is a minor's PII.
-            console.log('[MARS-VET] roster auto-place: joined team', team.code);
         } catch (e) {
             console.warn('[roster] auto-place skipped (falling back to Team Setup):', e);
             this._scheduleRosterRecheck();
@@ -6955,7 +6849,6 @@ class MARSVETApp {
             const team = TeamManager.getTeamById(this.teamId);
             if (team && team.condition) {
                 matchedCondition = team.condition;
-                console.log(`Using team's assigned condition: ${matchedCondition}`);
             }
         }
 
@@ -7024,7 +6917,6 @@ class MARSVETApp {
                 setBy: 'class_assignment',
                 specialization: this.currentSpecialization
             });
-            console.log(`Loaded condition '${matchedCondition}' from class assignment`);
         }
         this.maybeShowPaperNotice();
     }
@@ -8950,7 +8842,6 @@ class MARSVETApp {
 
         // Start Living Story session (ONLY for AR_ASYMMETRIC condition)
         if (window.LivingStory && window.ConditionSystem?.isAsymmetric()) {
-            console.log('[MARS-VET] Living Story session started (AR_ASYMMETRIC only) for scenario:', scenario.id);
             window.LivingStory.startSession(scenario.id);
         }
 
@@ -10274,7 +10165,6 @@ class MARSVETApp {
     // Text-to-Speech DISABLED - Students must read aloud themselves
     speakCurrentContent() {
         // Digital voice removed - students should practice reading aloud
-        console.log('[App] Digital voice disabled - students must read aloud');
     }
 
     // Show the student's own AR Finding-Builder observations on the report
@@ -13781,7 +13671,6 @@ class MARSVETApp {
      */
     async submitWritingTask(isAutoSubmit = false) {
         if (this._submitting) {
-            console.log('[App] submitWritingTask: already in flight, ignoring re-entry');
             return;
         }
         this._submitting = true;
@@ -13850,7 +13739,6 @@ class MARSVETApp {
         const submitKey = this._writingSubmitKey();
         if (isAutoSubmit && submitKey && this._submittedLocations &&
             this._submittedLocations.has(submitKey)) {
-            console.log('[App] auto-submit skipped: ' + submitKey + ' already submitted');
             return;
         }
 
@@ -16420,11 +16308,9 @@ function closeARImage() {
 
 // Digital voice DISABLED - Students must read aloud themselves
 function speakGuideText() {
-    console.log('[App] Digital voice disabled - students must read aloud');
 }
 
 function speakTerm(term) {
-    console.log('[App] Digital voice disabled - students must read aloud');
 }
 
 // Initialize app.

@@ -63,7 +63,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const AR = resolve(repo, 'ar-app');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
-const rel = (abs) => abs.slice(AR.length + 1);
+const rel = (abs) => abs.slice(AR.length + 1).replace(/\\/g, '/');
 
 const LOGIN_TABLE = resolve(AR, 'js/login-i18n.js');
 const HUB_TABLE = resolve(AR, 'js/hub-i18n.js');

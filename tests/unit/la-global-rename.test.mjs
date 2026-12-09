@@ -31,7 +31,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { resolve, dirname, join } from 'node:path';
+import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -50,7 +50,7 @@ function appFiles() {
             const full = join(dir, name);
             if (statSync(full).isDirectory()) { walk(full); continue; }
             if (!/\.(js|html)$/.test(name)) continue;
-            out.push([full.replace(repo + '/', ''), readFileSync(full, 'utf8')]);
+            out.push([relative(repo, full).replace(/\\/g, '/'), readFileSync(full, 'utf8')]);
         }
     };
     walk(resolve(repo, 'ar-app'));

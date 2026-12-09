@@ -9,7 +9,7 @@
  *    withheld to a private per-role slip headed "your eyes only". So every
  *    PAPER_SYMMETRIC class — one full cell of the 2x2 — received the
  *    asymmetric treatment while every export labelled them SYMMETRIC. The AR
- *    arm does branch (condition-system getSymmetricContent, ar-overlay
+ *    arm does branch (ar-overlay
  *    visibleToRole), which is what makes the defect specific to the paper medium.
  *    Nobody could notice: the teacher printed what the hub gave them, and the
  *    CSV says what the class was ASSIGNED, not what was handed out.

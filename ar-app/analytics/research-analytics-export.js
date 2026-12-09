@@ -2095,7 +2095,6 @@ class ResearchAnalyticsExport {
         const { dateRange } = options;
         const exportDate = new Date().toISOString().split('T')[0];
 
-        console.log('Starting research data export...');
 
         const exports = {
             [`stations_export_${exportDate}.csv`]: await this.exportStationsCSV(dateRange),
@@ -2105,7 +2104,9 @@ class ResearchAnalyticsExport {
 
         // Run validation checks
         const validationResults = await this.validateExportData(exports);
-        console.log('Export validation:', validationResults);
+        if (validationResults.failed.length > 0) {
+            console.warn('Export validation failed:', validationResults.failed);
+        }
 
         return exports;
     }

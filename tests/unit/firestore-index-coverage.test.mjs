@@ -84,9 +84,6 @@ const SITES = [
             { collection: 'events', eq: ['teacherUid', 'sessionId'], order: ['savedAt', DESC] },
             { collection: 'events', eq: ['sessionId'], order: ['savedAt', DESC] },
         ] },
-    { file: 'ar-app/analytics/firebase-service.js', site: 'async getPendingTeachers() {',
-        calls: { orderBy: 1 },
-        shapes: [{ collection: 'teachers', eq: ['verified'], order: ['requestedAt', DESC] }] },
     { file: 'ar-app/analytics/firebase-service.js', site: 'async getSessionsBySpecialization(specialization) {',
         calls: { orderBy: 1 }, injected: ['teacherUid'],
         shapes: [
@@ -257,7 +254,7 @@ test('case 4: SITES is every ordered, ranged or array-contains query in ar-app/'
             if (statSync(p).isDirectory()) walk(p);
             else if (/\.(js|mjs|html)$/.test(name)) {
                 const c = census(readFileSync(p, 'utf8'));
-                if (c.orderBy || c.range) actual[relative(repo, p)] = c;
+                if (c.orderBy || c.range) actual[relative(repo, p).replace(/\\/g, '/')] = c;
             }
         }
     })(resolve(repo, 'ar-app'));

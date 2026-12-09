@@ -254,9 +254,8 @@ is present in `firestore.indexes.json` — and arms the adopted clock via
 `_armAdoptedSessionClock`.
 
 The revision marker (`classSessions/revision_<classId>`, `state:'revision'`) is
-**deliberately not published**: `const REVISION_PUBLISH_ENABLED = false` in
-`mcSyncRevisionForClass` (`hub.html`), and the else-branch actively deletes
-any stray marker. The student revision branch below therefore never fires in
+**deliberately not published**: `mcSyncRevisionForClass` (`hub.html`) only
+deletes any stray marker. The student revision branch below therefore never fires in
 deployment.
 
 `ar-app/teacher-dashboard/dashboard.js` mirrors the document watch
@@ -298,7 +297,7 @@ re-evaluated on every snapshot:
 4. **Newest doc still `active` but past its clock** → the waiting
    room in its `'ended-stale'` copy. Checked before the revision branches.
 5. **`state:'revision'`** → untimed free browsing. Never reached in deployment
-   (see `REVISION_PUBLISH_ENABLED` above).
+   (the hub publishes no marker, see above).
 6. **`_courseComplete()`** → `_enterRevisionMode()`:
    untimed, read-only (submit refusals, draft broadcast suppressed), banner,
    model answers. Branch 6 is the operative revision entry.

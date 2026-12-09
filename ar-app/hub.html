@@ -458,8 +458,6 @@
                                             } catch (_) {}
                                         }
                                     }
-                                    console.log('[hub] ' + r.changed.length
-                                        + ' class-condition pin(s) updated from teacherConditions');
                                     if (typeof window.mcResearchModeForArmedClasses === 'function') {
                                         try { window.mcResearchModeForArmedClasses(); } catch (_) {}
                                     }
@@ -742,7 +740,6 @@
                                     if (typeof mcRenderDetailHeader === 'function') {
                                         try { mcRenderDetailHeader(); } catch (_) {}
                                     }
-                                    console.log('[hub] Hydrated', remote.length, 'classes from teacherClasses');
                                 }
                             } else {
                                 // One-time migration from the legacy global doc.
@@ -760,7 +757,6 @@
                                         if (typeof mcRenderSettingsSubtab === 'function') {
                                             try { mcRenderSettingsSubtab(); } catch (_) {}
                                         }
-                                        console.log('[hub] Migrated', migrated.length, 'classes from legacy settings/classes');
                                     }
                                 }
                                 if (migrated.length > 0) {
@@ -910,8 +906,6 @@
                                         if (typeof mcRenderSettingsSubtab === 'function') {
                                             try { mcRenderSettingsSubtab(); } catch (_) {}
                                         }
-                                        console.log('[hub] Hydrated ' + changed.length
-                                            + ' class-condition pin(s) for this teacher');
                                     }
                                 }
                             } catch (e) {
@@ -7612,6 +7606,9 @@ Remember to:
                     'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.'));
                 return;
             }
+            // 'noopener' in the features would make window.open return null,
+            // so the link back to this page is cut here instead.
+            printWindow.opener = null;
             // Same trick as printPhysicalCards so any micon
             // icons that get spliced into the QR sheet (header crests,
             // role chips) resolve in the print window's about:blank
@@ -7696,10 +7693,10 @@ Remember to:
                             const canvasDataUrl = canvas ? canvas.toDataURL() : '';
                             return `
                                 <div class="qr-print-card">
-                                    <div class="location-label">${header}</div>
-                                    <div class="location-name">${name}</div>
-                                    ${canvasDataUrl ? `<img src="${canvasDataUrl}" style="display:block;width:45mm;height:45mm;margin:0 auto 12px;image-rendering:pixelated;" alt="QR code for ${name}">` : ''}
-                                    <div class="qr-url">${url}</div>
+                                    <div class="location-label">${mcV2Escape(header)}</div>
+                                    <div class="location-name">${mcV2Escape(name)}</div>
+                                    ${canvasDataUrl ? `<img src="${canvasDataUrl}" style="display:block;width:45mm;height:45mm;margin:0 auto 12px;image-rendering:pixelated;" alt="QR code for ${mcV2Escape(name)}">` : ''}
+                                    <div class="qr-url">${mcV2Escape(url)}</div>
                                 </div>
                             `;
                         }).join('')}
@@ -8298,7 +8295,7 @@ Remember to:
         // `mechanism` is the class's arm within the PAPER medium: 'ASYMMETRIC'
         // (each role holds private evidence) or 'SYMMETRIC' (every role holds
         // the same evidence). It mirrors what the AR arm already does in
-        // condition-system.js getSymmetricContent / ar-overlay.js visibleToRole
+        // ar-overlay.js visibleToRole
         // — symmetry is about INFORMATION, not about roles, so the four roles
         // and their distinct tasks survive in both arms.
         async function generateCaseMats(paper, mechanism) {
@@ -9090,6 +9087,7 @@ Remember to:
                     'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.'));
                 return;
             }
+            printWindow.opener = null;
             printWindow.document.write(`
                 <!DOCTYPE html>
                 <html>
@@ -11769,7 +11767,6 @@ Remember to:
             try {
                 const res = TeamManager.setClassCondition(className, pin);
                 if (res.changed > 0) {
-                    console.log('[hub] Reconciled', res.changed, 'team(s) to class condition', pin);
                     // The cloud copy is the one students actually read — a
                     // local-only restamp silently leaves them on the old arm.
                     // Warn the teacher ONCE per class per page load; the next
@@ -16555,103 +16552,22 @@ Remember to:
         }
         window.mcV2UnlockNextWeek = mcV2UnlockNextWeek;
 
-        // Revision mode (auto): once a class reaches its FINAL week, mirror a
-        // state:'revision' marker in classSessions so students who enter OUTSIDE a
-        // live session get free, untimed revisit of any week. A real live session
-        // always takes precedence on the student side. Cleared while the class is
-        // still mid-course. Idempotent — safe to call on every class render.
+        // Revision mode is per student now (the app opens it once a student has
+        // finished every week), so no class-wide marker is published. This only
+        // removes any classSessions/revision_<classId> doc an earlier build
+        // left behind: such a doc opens free, untimed browsing for every class
+        // that shares the id, and classroom ids are not unique across teachers.
+        // Idempotent, so it is safe to call on every class render.
         async function mcSyncRevisionForClass(cls) {
             if (!cls || !db) return;
-            // LOOKUP ONLY — never getClassroomPseudoId, which allocates. The
-            // function says on the line above that it is safe to call on every
-            // class render, and that is exactly where allocating does damage: a
-            // class with no spec id would mint a fresh C## here, and the
-            // revision marker would then be written under an id none of the
-            // class's teams carry. Students query by their own team's class id,
-            // so they would never see it — the marker would look written and
-            // revision mode would simply never arrive. Resolving to nothing and
-            // returning is the honest outcome; the id gets assigned on a write
-            // path that means it.
+            // LOOKUP ONLY — never getClassroomPseudoId, which allocates, on a
+            // path that runs on every class render.
             const classId = cls.specId || (cls.name && typeof PseudonymisedIds !== 'undefined' && PseudonymisedIds
                 && typeof PseudonymisedIds.lookupClassroomPseudoId === 'function'
                 ? PseudonymisedIds.lookupClassroomPseudoId(cls.name) : null);
             if (!classId) return;
-            let maxWeek = 0;
             try {
-                const specKey = mcV2TrackToSpecialization(cls.track || mcV2InferTrack(cls.name));
-                if (specKey && typeof SCENARIOS_DATA !== 'undefined' && SCENARIOS_DATA[specKey]) {
-                    (SCENARIOS_DATA[specKey].scenarios || []).forEach(s => { if (s && s.week > maxWeek) maxWeek = s.week; });
-                }
-            } catch (e) { /* no track resolved — leave maxWeek 0 (never auto-opens) */ }
-            const week = Number.isInteger(cls.week) ? cls.week : 1;
-            const onFinalWeek = maxWeek > 0 && week >= maxWeek;
-            const revId = 'revision_' + classId;
-            try {
-                // The publish is off, deliberately, and the
-                // marker is deleted either way.
-                //
-                // An earlier change made the revision write succeed for the first time
-                // by stamping teacherId: the create rule requires it, a direct
-                // read of an absent key raises in CEL, and a merge onto a
-                // missing doc is a create — so no revision doc had ever
-                // existed. That was true, and turning it on was still wrong.
-                // Reviewing the change surfaced four consequences of a feature
-                // that had never once run in production:
-                //
-                //  1. The doc id is revision_<classId>, and classroom spec ids
-                //     are NOT globally unique — every teacher's first class is
-                //     C01, which is the very collision _applyClassWeek guards
-                //     against a few files away. Two teachers overwrite each
-                //     other's marker.
-                //  2. Students subscribe with where('classId','==',classId),
-                //     unscoped by teacher, and classSessions read is open. So
-                //     teacher A reaching their final week put A's marker in
-                //     the snapshot of teacher B's mid-course class, and branch
-                //     3 of _onLiveSessionSnapshot opened free untimed browsing
-                //     for B's whole class. B has no way to undo it.
-                //  3. The function re-writes the marker on EVERY class-mode
-                //     paint. So on a final-week class, the moment a teacher
-                //     presses Lock or End, the next snapshot fires branch 3,
-                //     which calls clearExpirationModal() — taking the lock
-                //     screen straight back down under the teacher.
-                //  4. onFinalWeek is true as soon as the teacher unlocks week
-                //     6, not once week 6 has been TAUGHT. Students could open
-                //     and finish the final scenario alone, at home, outside
-                //     the co-present window the study's manipulation is built
-                //     on, logged as ordinary work.
-                //
-                // (1) and (2) could be fixed the same way _applyClassWeek does.
-                // (3) is a precedence decision between a teacher's lock and
-                // revision mode, and (4) turns on what "the course is
-                // finished" means — both are study-design decisions about how
-                // the study runs, not a bug fix. Publishing while they are open is
-                // worse than the state the study has actually been running in
-                // all along, which is the feature never firing.
-                //
-                // So: delete on BOTH branches. Not just skipped — a
-                // deployment that ran the build which enabled the feature may already
-                // hold live revision_* docs, and those are exactly the ones
-                // doing the damage above. The delete sweeps them.
-                //
-                // The teacherId stamp stays in the payload below because it is
-                // correct and required whenever the feature is switched back on; what
-                // is gated is the publish, in one place, with the reason
-                // written next to it.
-                const REVISION_PUBLISH_ENABLED = false;
-                if (onFinalWeek && REVISION_PUBLISH_ENABLED) {
-                    const _revOwner = (window.currentTeacher && window.currentTeacher.uid) || null;
-                    if (!_revOwner) {
-                        console.warn('[revision] no signed-in teacher — marker not published');
-                        return;
-                    }
-                    await db.collection('classSessions').doc(revId).set({
-                        sessionId: revId, classId: classId, className: cls.name,
-                        state: 'revision', startTime: new Date().toISOString(),
-                        teacherId: _revOwner
-                    }, { merge: true });
-                } else {
-                    await db.collection('classSessions').doc(revId).delete().catch(() => {});
-                }
+                await db.collection('classSessions').doc('revision_' + classId).delete().catch(() => {});
             } catch (e) { console.warn('[revision] sync failed:', e); }
         }
         window.mcSyncRevisionForClass = mcSyncRevisionForClass;
@@ -17659,7 +17575,6 @@ Remember to:
                     || (_cls && _cls.name && typeof PseudonymisedIds !== 'undefined' && PseudonymisedIds
                         ? PseudonymisedIds.getClassroomPseudoId(_cls.name) : null);
             }
-            console.log('[startClassSession] class=' + className + ' → classId=' + classId + (_isDefaultCls ? ' (default-class pinned)' : ''));
             // A null classId publishes a session NO student can ever match —
             // their devices query classSessions by their team's classId (the
             // note below spells it out: "unscopable, admits nobody"). The
@@ -18850,7 +18765,6 @@ Remember to:
                         });
                         if (swept > 0) {
                             await batch.commit();
-                            console.log('[hub] revoke swept', swept, 'duplicate account(s) for', revokedEmail);
                         }
                     }
                 } catch (e) {

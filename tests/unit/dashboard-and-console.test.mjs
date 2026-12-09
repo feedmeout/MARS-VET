@@ -61,10 +61,9 @@ const code = (src) => src
 
 // ── 1. the console and the student's words ───────────────────────────────
 
-test('the event log prints the type, not the payload', () => {
+test('the event log prints nothing, neither the type nor the payload', () => {
     const b = code(LA);
-    assert.match(b, /console\.log\('LA Event:', eventType\);/);
-    assert.ok(!/console\.log\('LA Event:', eventType, data\)/.test(b),
+    assert.ok(!/console\.log\('LA Event:'/.test(b),
         "a writing_submission's data IS the student's report");
 });
 

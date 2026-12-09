@@ -306,10 +306,9 @@ Key behaviours, all in `ar-app/hub.html`:
   if the end is not server-confirmed (`endSessionForDeletedClass` →
   `mcSettingsDeleteClass`). Deleting first would strand an ACTIVE doc no UI
   can reach.
-- **Revision mode** (`mcSyncRevisionForClass`) is deliberately disabled:
-  `REVISION_PUBLISH_ENABLED = false` and the marker doc
-  `revision_<classId>` is *deleted* on both branches. The comment above it
-  lists the defects that keep it off; re-enabling it is a recorded open
+- **Revision mode** (`mcSyncRevisionForClass`) publishes nothing: the
+  marker doc `revision_<classId>` is only *deleted*. The comment above it
+  says why a class-wide marker was dropped; re-enabling it is a recorded open
   product decision.
 
 ### How students meet the session
@@ -1135,12 +1134,6 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   phone the bar leaves a stuck team to the "Needs attention" card right under
   it, which carries the same team with its hint (`updateAlertBar`); every other
   alert keeps its place in the bar.
-- **CEFR management block** (`renderCEFRPanel`) — present in code but
-  **inert on the shipped page**. `index.html` loads no CEFR module and has no
-  `#cefr-panel` element, so the function returns at its element guard;
-  `window.CEFRLearnerModel` is referenced only behind `if
-  (window.…)` guards — in `dashboard.js` and in `ar-app/app.js`
-  (`initCEFRSystem`) — and is defined nowhere under `ar-app/`.
 
 ### Interventions and messaging
 

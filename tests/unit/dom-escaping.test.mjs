@@ -70,16 +70,6 @@ test('team-manager-ui: team/member names escaped and delete handler uses dataset
     assert.match(src, /confirmDeleteTeam\(this\.dataset\.teamId, this\.dataset\.teamName\)/);
 });
 
-test('dashboard: student email / suggestion evidence are escaped, handlers use dataset', () => {
-    const src = readFileSync(resolve(repo, 'ar-app/teacher-dashboard/dashboard.js'), 'utf8');
-    assert.ok(!src.includes('${suggestion.evidence}'), 'suggestion evidence must be escaped');
-    assert.ok(!src.includes("setStudentLevel('${profile.email}', this.value)"),
-        'setStudentLevel onclick must not embed the raw email');
-    assert.ok(!src.includes("acceptSuggestion('${suggestion.studentEmail}', '${suggestion.id}')"),
-        'acceptSuggestion onclick must not embed the raw email');
-    assert.match(src, /setStudentLevel\(this\.dataset\.email, this\.value\)/);
-});
-
 // Stored XSS in the teacher dashboard via a student-chosen
 // team name. `groupId` is `sessionData.teamName` from the anonymous-writable
 // `sessions` collection, and it reached the group card (text, data attribute

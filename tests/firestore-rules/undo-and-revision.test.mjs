@@ -74,7 +74,6 @@ import { strict as assert } from 'node:assert';
 const here = dirname(fileURLToPath(import.meta.url));
 const RULES_PATH = resolve(here, '..', '..', 'firestore.rules');
 const APP = readFileSync(resolve(here, '..', '..', 'ar-app/app.js'), 'utf8');
-const HUB = readFileSync(resolve(here, '..', '..', 'ar-app/hub.html'), 'utf8');
 
 let testEnv;
 before(async () => {
@@ -205,12 +204,4 @@ test('and one stamped for somebody else is refused', async () => {
         state: 'revision', startTime: new Date().toISOString(),
         teacherId: 'some-other-teacher',
     }, { merge: true }));
-});
-
-test('the writer stamps the owner', async () => {
-    const at = HUB.indexOf('function mcSyncRevisionForClass');
-    assert.notEqual(at, -1, 'the revision writer is gone — re-point this test');
-    const fn = HUB.slice(at, HUB.indexOf('\n        }', HUB.indexOf("state: 'revision'", at)));
-    assert.match(fn, /teacherId:/,
-        'without an owner the create rule denies and the marker never exists');
 });
