@@ -5,22 +5,14 @@
  * students see only the two pseudonymised teams adjacent to their own,
  * whereas educators see the full standings."
  *
- * What the platform did instead:
- *
- *   - LeaderboardSystem.getAdjacentTeams(teamId, range = 2) gave an AR
- *     student a ±2 window — up to FOUR other teams;
- *   - the paper-arm view (LeaderboardUI.renderClassStandings, reached from
- *     student-progress.html) listed the WHOLE class, every other team
- *     pseudonymised but every rank and score shown — the teacher's view.
- *
- * Now both arms show the same window: the student's own team and the one
- * team on either side (range 1). A paper student whose team is not in the
- * published list has no position to centre on and sees no other team.
+ * Both arms show the same window: the student's own team and the one team on
+ * either side (LeaderboardSystem.getAdjacentTeams, range 1; the paper-arm view
+ * LeaderboardUI.renderClassStandings, reached from student-progress.html, uses
+ * the same window). A paper student whose team is not in the published list has
+ * no position to centre on and sees no other team.
  *
  * The engine and the UI run in node:vm; the published snapshot is stubbed at
  * getAllTeams, which is what both views read.
- *
- * Fails against the unmodified tree: 7 of 7.
  *
  * Run via:  cd tests && npm run test:unit
  */

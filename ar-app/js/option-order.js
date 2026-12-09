@@ -4,7 +4,7 @@
  * The scene configs (js/ar-scenes/*.js) list each clue's options with the
  * right one first: the right word first at all 144 cloze steps, the right
  * call first at 135 of 144 judgements, so a student could score by always
- * picking the first button (user test of 3 Dec 2026). Every place that shows
+ * picking the first button. Every place that shows
  * the options (the scene viewer's findings card, the printed kit) puts them
  * in the order this module gives for the clue: shuffled, and the same on
  * every visit, device and print, because it depends only on the key.

@@ -1,5 +1,5 @@
 /**
- * The hold (js/camera-mode.js; owner's request of 28 November 2026): once
+ * The hold (js/camera-mode.js): once
  * the camera has found the station card, the card stays on the screen when
  * the camera loses it, drawn from its own art, with its clues and its 3D
  * room, so the student can move the phone freely; pointing at the card again

@@ -1,21 +1,19 @@
 /**
- * The erasure queue was a black hole.
+ * The erasure queue is not a black hole.
  *
  * `marsvet-erasure-queue` holds withdrawal requests that have NOT reached the
- * server. It is the only copy. Three things conspired to lose it:
- *
- *   1. drainQueue() had ZERO callers, despite a comment claiming app.js called
- *      it on Firebase init. Anything queued stayed queued forever.
- *   2. revokeConsent's own sweep deletes every key matching ^marsvet — which
- *      includes the queue. The wipe a withdrawal triggers destroyed the record
- *      of that withdrawal.
- *   3. fileRequest was fire-and-forget, so it resolved (or fell back to the
- *      queue) AFTER the sweep had run; if the student closed the tab first it
- *      was never written at all.
- *
- * Plus an auth trap: `deletionRequests` create requires request.auth != null,
- * and FirebaseService.ensureAuth() returns null once guest mode is set —
- * which revokeConsent does BEFORE filing. So the module has to sign in itself.
+ * server. It is the only copy, so:
+ *   1. drainQueue() has a caller: app.js calls it on Firebase init, and anything
+ *      queued is sent.
+ *   2. revokeConsent's own sweep deletes every key matching ^marsvet, which
+ *      includes the queue; the queue is kept across it, so the wipe a withdrawal
+ *      triggers does not destroy the record of that withdrawal.
+ *   3. fileRequest is awaited, not fire-and-forget, so it resolves (or falls back
+ *      to the queue) before the sweep runs; a student who closes the tab first
+ *      does not lose the request.
+ * Auth: `deletionRequests` create requires request.auth != null, and
+ * FirebaseService.ensureAuth() returns null once guest mode is set, which
+ * revokeConsent does BEFORE filing. So the module signs in itself.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -36,7 +34,7 @@ const QUEUE_KEY = 'marsvet-erasure-queue';
 /**
  * The contents of revokeConsent's `preserve` set, as source text — the set
  * spans two lines and grows, so match the construction and read what is in it
- * rather than pinning the whole literal.
+ * instead of pinning the whole literal.
  */
 function preserveSet() {
     const src = read('ar-app/app.js');
@@ -121,7 +119,7 @@ test('with no Firestore at all the request is queued', async () => {
 });
 
 test('drainQueue files what was queued and empties it', async () => {
-    // The whole finding: before the fix nothing ever called drainQueue, so a
+    // The whole finding: before the guard existed nothing ever called drainQueue, so a
     // queued withdrawal was never sent.
     const e = loadErasure({ storage: {
         [QUEUE_KEY]: JSON.stringify([{ pseudonym: 'S001', authUid: 'uid-1', queuedAt: '2026-01-01T00:00:00Z' }]),
@@ -226,7 +224,7 @@ test('revokeConsent awaits the filing before wiping', () => {
 });
 
 test('both sweeps preserve the queue key', () => {
-    // firebase-config.js (device handover, from an earlier fix) and app.js (consent
+    // firebase-config.js (device handover) and app.js (consent
     // withdrawal) are deliberately SEPARATE sweeps with opposite policies on
     // the consent record. They must still agree about the queue key.
     assert.ok(read('ar-app/firebase-config.js').includes("'marsvet-erasure-queue': 1"),

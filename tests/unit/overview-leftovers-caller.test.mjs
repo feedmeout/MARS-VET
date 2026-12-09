@@ -1,34 +1,19 @@
 /**
- * The headers on the two inert Overview renderers named a caller
- * that does not call them.
+ * The headers on the two inert Overview renderers name their real caller.
  *
- * overview-leftovers rewrote the headers of renderOverviewGlance and
- * updateSystemStatistics to say why the dead functions are still in the
- * file: "Kept only because mcInit still calls it", with the instruction to
- * delete the calls from mcInit together with the functions. mcInit contains
- * neither name. The only two calls sit in the
- * `document.addEventListener('DOMContentLoaded', () => {…})` handler below
- * the functions ("Update statistics from loaded scenarios"). Whoever
- * followed the header would look in mcInit, find nothing, and either leave
- * two dangling calls in the DOMContentLoaded handler (ReferenceError at
- * page load, breaking the rest of that init block) or conclude the
- * functions are unreferenced. overview-leftovers case 4 pinned the
- * false sentence.
+ * renderOverviewGlance and updateSystemStatistics are kept only because the
+ * `document.addEventListener('DOMContentLoaded', () => {...})` handler below them
+ * still calls both ("Update statistics from loaded scenarios"); mcInit contains
+ * neither name. The headers therefore name the DOMContentLoaded init handler as the
+ * caller and point the deletion instruction at its two calls: whoever deletes the
+ * functions must delete those calls too, or the page throws a ReferenceError at
+ * load and breaks the rest of that init block.
  *
- * OBSERVED by brace-matching `function mcInit() {` (no match for either
- * name in its body) and enumerating every `updateSystemStatistics()` /
- * `renderOverviewGlance()` call in hub.html: two, both inside the
- * DOMContentLoaded handler.
- *
- * FIXED: both headers name the DOMContentLoaded init handler as the caller
- * and point the deletion instruction at its two calls; the r43 pin is
- * rewritten to the true caller.
- *
- * DELIBERATELY NOT DONE: the functions and their two calls are still not
- * deleted — that remains a change for whoever next edits that init block.
- *
- * Fails against the unmodified tree: 1 of 4.
- * (Case 3. Cases 1 and 2 are the premise, case 4 the preservation check.)
+ * The test brace-matches `function mcInit() {` (no match for either name in its
+ * body) and enumerates every `updateSystemStatistics()` / `renderOverviewGlance()`
+ * call in hub.html: two, both inside the DOMContentLoaded handler. The functions
+ * and their two calls are not deleted here; that is a change for whoever next edits
+ * that init block.
  *
  * Run via:  cd tests && npm run test:unit
  */

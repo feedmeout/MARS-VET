@@ -1,46 +1,32 @@
 /**
- * An offline Firestore write never settles, and both login pages awaited
- * one on the only path into the app.
+ * Both login pages put a deadline on the Firestore write on the only path
+ * into the app.
  *
- * A Firestore write promise settles on SERVER ACK. Offline it neither resolves
- * nor rejects — it simply never settles. `await`ing one is therefore not
- * "slow": it is permanent, no try/catch can see it, and every line after the
- * await never runs. The `finally` never runs either.
+ * A Firestore write promise settles on SERVER ACK. Offline it neither resolves nor
+ * rejects: it never settles. `await`ing one is therefore permanent, no try/catch
+ * can see it, and every line after the await never runs (the `finally` too). Four
+ * timeout constants exist for the same reason (hub.html's HUB_SAVE_TIMEOUT_MS, the
+ * questionnaire's SAVE_TIMEOUT_MS, index.html's HELP_REQUEST_TIMEOUT_MS,
+ * paper-micro-survey's PMS_SYNC_TIMEOUT_MS); the two front doors are guarded too.
+ * Chromium A/B against the real pages, differing only in whether the write
+ * settles:
  *
- * The codebase already knew about the hang. Six sites had already been
- * deadlined for exactly the same reason, and four separate timeout constants
- * exist because of it (hub.html's HUB_SAVE_TIMEOUT_MS, the questionnaire's
- * SAVE_TIMEOUT_MS, index.html's HELP_REQUEST_TIMEOUT_MS, paper-micro-survey's
- * PMS_SYNC_TIMEOUT_MS). The two front doors were still unguarded.
- *
- * MEASURED IN CHROMIUM, against the real pages, with nothing stubbed but the
- * SDK boundary — an A/B where the ONLY difference between runs is whether the
- * write settles, so the result shows causation rather than correlation:
- *
- *   student-login.html
- *     write settles  -> welcome-screen active, "Start Learning" visible
- *     write hangs    -> still on login-screen, no alert, no error,
- *                       no boot-watchdog panel. Signed in and stranded.
- *
- *   teacher-login.html
- *     write settles  -> activateTeacher() returns true; Create Account released
- *     write hangs    -> activateTeacher() NEVER RETURNED; Create Account
- *                       stayed disabled forever
- *
- * The teacher case is the codebase's own recurring shape — a refusal that says
- * nothing. The teacher types the CORRECT PIN and neither the success branch nor
- * the failure branch runs, because the function they both depend on never
- * returns.
+ *   student-login.html   settles -> welcome-screen active, "Start Learning" visible
+ *                        hangs   -> without a deadline, signed in and left on
+ *                                   login-screen with no alert
+ *   teacher-login.html   settles -> activateTeacher() returns true; Create Account
+ *                                   released
+ *                        hangs   -> without a deadline, activateTeacher() never
+ *                                   returns and Create Account stays disabled
  *
  * WHY THE DEADLINE DOES NOT LOSE DATA: Firestore queues the write locally and
- * flushes it when the network returns. The deadline only stops the UI waiting
- * for an acknowledgement that may never come.
+ * flushes it when the network returns. The deadline only stops the UI waiting for
+ * an acknowledgement that may never come.
  *
  * WHY ACTIVATION IS REPORTED SEPARATELY: activation is a trust bit checked by
  * server-side rules, so a queued-but-unacknowledged write is NOT an activated
- * account and must not be reported as one. Collapsing it into the existing
- * "Activation failed. Please try again." would have been the very bug the
- * project keeps finding — a refusal that misidentifies its own cause, for a
+ * account and must not be reported as one. Folding it into "Activation failed.
+ * Please try again." would be a refusal that misidentifies its own cause, for a
  * write that has not failed. It gets its own message.
  *
  * Run via:  cd tests && npm run test:unit

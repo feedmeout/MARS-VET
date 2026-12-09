@@ -1,43 +1,25 @@
 /**
- * The LA Dashboard's first research reads ran before the teacher's scope
- * was known, unscoped, and the rules denied them.
+ * The LA Dashboard's first research reads wait for the teacher's scope.
  *
- * Signed in on ar-vet-px as an activated non-admin teacher, the hub's console
- * showed "Missing or insufficient permissions" from
- * FirebaseService.subscribeToAllSessions and getAllSessionsWithEvents, then
- * "[LA Dashboard] realtime listener error, falling back to poll"; a few
- * seconds later, in the same page, resolveTeacherScope() returned
- * {uid, isAdmin: false} and a scoped sessions read succeeded.
+ * Without the wait, an activated non-admin teacher's console shows "Missing or insufficient permissions" from
+ * FirebaseService.subscribeToAllSessions and getAllSessionsWithEvents, then "[LA Dashboard] realtime listener error, falling back to
+ * poll", and a few seconds later resolveTeacherScope() returns {uid, isAdmin: false} and a scoped read succeeds. The order of events,
+ * reproduced with the real firebase-service.js:
+ *   1. the dashboard iframe loads firebase-service.js, whose constructor starts init(); init() sets this.db and then awaits
+ *      enablePersistence, which takes seconds on a cold IndexedDB;
+ *   2. at DOMContentLoaded the dashboard calls getAllSessionsWithEvents (its first loadData) and subscribeToAllSessions;
+ *   3. both resolve the read scope, and a resolveTeacherScope that returned null at once (this.auth is only assigned after the
+ *      persistence await) would add no teacherUid filter in _scopedCollection, so both queries would go out unscoped, which the rules deny
+ *      to a non-admin (rules are not filters). The realtime listener would die on that error and never be re-attached;
+ *   4. init() finishes, and any later read resolves the real scope.
+ * Nothing is cached wrongly (the early null returns before the cache); the window is between construction and init()'s auth assignment.
  *
- * The order of events, reproduced below with the real firebase-service.js:
- *   1. the dashboard iframe loads firebase-service.js, whose constructor
- *      starts init(); init() sets this.db and then awaits enablePersistence,
- *      which takes seconds on a cold IndexedDB;
- *   2. at DOMContentLoaded the dashboard calls getAllSessionsWithEvents (its
- *      first loadData) and subscribeToAllSessions;
- *   3. both resolve the read scope, and resolveTeacherScope returned null at
- *      once because this.auth is only assigned after the persistence await —
- *      so _scopedCollection added no teacherUid filter and both queries went
- *      out unscoped, which the rules deny to a non-admin (rules are not
- *      filters). The realtime listener died on that error and was never
- *      re-attached for the life of the page;
- *   4. init() finished, and any later read resolved the real scope.
- * Nothing was cached wrongly (the early null returned before the cache), so
- * the second instance in the iframe was not the cause either: it was the
- * window between construction and init()'s auth assignment.
+ * So resolveTeacherScope waits for init() (the constructor keeps its promise) before it decides: a teacher's read is never issued before
+ * the scope is known, and a null is only ever the answer for a page that has finished initialising. A null that was right at the time
+ * (signed out) is still dropped on the next auth change.
  *
- * FIXED in resolveTeacherScope: it waits for init() (the constructor keeps
- * its promise) before it decides, so a teacher's read is never issued before
- * the scope is known, and a null is only ever the answer for a page that has
- * finished initialising. A null that was right at the time (signed out) is
- * still dropped on the next auth change.
- *
- * NOT changed: what each scope means (an admin still reads unscoped, a
- * student or demo visitor still resolves none), and every reader still goes
- * through _scopedCollection.
- *
- * Fails against the unmodified tree: 2 of 4 (cases 1 and 2; cases 3 and 4
- * pin behaviour that already held and must not regress).
+ * Unchanged: what each scope means (an admin still reads unscoped, a student or demo visitor still resolves none), and every reader goes
+ * through _scopedCollection. Cases 3 and 4 pin that behaviour.
  *
  * Run via:  cd tests && npm run test:unit
  */

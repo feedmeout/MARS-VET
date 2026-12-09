@@ -1,15 +1,12 @@
 /**
- * The open demo starts afresh on every new visit, and what a visitor removes
- * stays removed while the visit lasts.
+ * The open demo starts afresh on every new visit, and what a visitor removes stays
+ * removed while the visit lasts.
  *
- * The owner's question of 8 Dec 2026: "What happens in the demo if a tester
- * unassigns or deletes a student? Next time someone goes back to the demo,
- * is everything reset?" The demo lives only in the visitor's own browser,
- * under its own storage prefix (js/demo-storage.js), so no other visitor and
- * nothing real is touched. But it was reset only by "Exit" or "Restart the
- * demo": a visitor who closed the tab came back to the students they had
- * removed, and every page load put back whatever was missing, so a removed
- * student came back on the next reload while also standing under Removed.
+ * The demo lives only in the visitor's own browser, under its own storage prefix
+ * (js/demo-storage.js), so no other visitor and nothing real is touched. It is
+ * reset by "Exit" or "Restart the demo", and also when a new visit begins. A removed
+ * student must not come back on the next reload (every page load must not put back
+ * whatever was missing) while also standing under Removed.
  *
  *  1. demo.html: a tab that enters the demo for the first time (no demo flag
  *     yet) empties the open demo's keys first, the visitor's language kept;
@@ -20,8 +17,7 @@
  *     the next load, and a fresh namespace gets the whole sample.
  *  3. A tab on the shared storage (no namespace) seeds as before.
  *
- * Fails against the unmodified tree: 1 and 2 (the browser walk is
- * tests/e2e/demo-fresh-visit.spec.mjs).
+ * The browser walk is tests/e2e/demo-fresh-visit.spec.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */

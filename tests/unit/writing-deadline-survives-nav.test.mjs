@@ -1,36 +1,21 @@
 /**
- * The writing deadline handed out a second full window after every AR
- * round trip.
+ * The writing deadline survives an AR round trip: it does not hand out a second full window.
  *
- * The fix made the deadline ABSOLUTE so that leaving the writing screen "costs
- * exactly the time it took": start() resumes the same location's deadline
- * instead of restarting it. But deadlineAt and deadlineLocation are plain
- * in-memory fields, so that only ever survived an in-page showScreen. Every
- * FULL PAGE LOAD reboots the module with deadlineAt null, start() takes the
- * reset branch, and the same location gets a fresh limit.
+ * The deadline is ABSOLUTE, so that leaving the writing screen "costs exactly the time it took": start() resumes the same location's deadline and does not restart
+ * it. Plain in-memory fields (deadlineAt, deadlineLocation) would only survive an in-page showScreen: every FULL PAGE LOAD reboots the module with deadlineAt null,
+ * start() takes the reset branch, and the same location gets a fresh limit. So the deadline is kept in sessionStorage.
  *
- * The route is ordinary, not adversarial: writing screen → Back to Station →
- * AR View (openARCameraView ends in window.location.href) → "Begin inspection
- * report" → index.html?resume=ar&writing=1 → showWritingTask → start(). A
- * sticky-URL F5, a crash or a tab restore does the same thing.
+ * The route is ordinary, not adversarial: writing screen -> Back to Station -> AR View (openARCameraView ends in window.location.href) -> "Begin inspection report" ->
+ * index.html?resume=ar&writing=1 -> showWritingTask -> start(). A sticky-URL F5, a crash or a tab restore does the same.
  *
- * The module's own note states the stake: "The deadline is the study's fixed
- * time-on-task, so an undo that let a student keep writing past it would
- * change the manipulation, not fix a bug." The route did exactly that,
- * repeatably. Not unlimited — no scenario sets writingTask.timeLimit, so it is
- * showWritingTask's 10-minute default each time — but a team that is running
- * out of time gets another ten minutes for the price of one AR round trip, and
- * nothing records that they did.
+ * The module's own note states the stake: "The deadline is the study's fixed time-on-task, so an undo that let a student keep writing past it would change the
+ * manipulation, not fix a bug." Not unlimited (no scenario sets writingTask.timeLimit, so it is showWritingTask's 10-minute default each time), but a team running out of
+ * time would get another ten minutes for the price of one AR round trip, with nothing recording that they did.
  *
- * Both sibling clocks were already hardened against the same navigation:
- * SessionTimer through the live cache and PhaseTimer through its
- * sessionStorage snapshot. The writing-task timer was left in memory.
+ * Both sibling clocks are hardened against the same navigation: SessionTimer through the live cache and PhaseTimer through its sessionStorage snapshot. sessionStorage
+ * matches PhaseTimer: a deadline belongs to the tab's lesson, and the next student on a shared classroom tablet must not inherit a countdown.
  *
- * sessionStorage, matching PhaseTimer: a deadline belongs to the tab's
- * lesson, and the next student on a shared classroom tablet must not inherit a
- * countdown.
- *
- * BEHAVIOURAL: the real module is loaded and driven across a simulated reload.
+ * Behavioural: the real module is loaded and driven across a simulated reload.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -178,7 +163,7 @@ test('session-scoped, so a shared tablet does not inherit a countdown', () => {
         'a deadline in localStorage would outlive the tab, and the student');
 });
 
-test('the sibling clocks really were hardened first — the asymmetry', () => {
+test('the sibling clocks are hardened too — the asymmetry', () => {
     // If either sibling stops persisting, writing-task-timer.js is no longer the odd
     // one out and the comment above should be reread rather than trusted.
     assert.match(read('ar-app/js/phase-timer.js'), /sessionStorage/);

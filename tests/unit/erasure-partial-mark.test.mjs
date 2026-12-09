@@ -1,27 +1,20 @@
 /**
- * An erasure that left data behind and reported success.
+ * An erasure that left data behind must not report success.
  *
- * markRequest caught per-collection failures and only RECORDED them:
- *
+ * markRequest catches per-collection failures:
  *     for (const { collection, keyField } of CASCADE) {
  *         try { counts[collection] = await markWhere(...); }
  *         catch (err) { counts[collection] = 'ERROR: ' + err.message; }
  *     }
  *     ...
  *     await reqDoc.ref.update({ status: 'marked', ..., purgeAfter });
- *
- * The advance to 'marked' was unconditional. Purge deletes only docs tagged
- * with _erasureRequestId, so an errored collection's docs were never tagged
- * and never removed — while the request went on to 'done' and erasureAudit
- * showed it purged. The student's data survived an erasure the audit trail
- * says completed.
- *
- * And it was never retried: markPending re-scans only status == 'pending', so
- * a request that reached 'marked' was past the point of being picked up again.
- *
- * An erasure that reports success while leaving data behind is worse than an
- * obvious failure — it defeats the audit trail the design rests on for
- * compliance.
+ * The advance to 'marked' must depend on those results. Purge deletes only docs
+ * tagged with _erasureRequestId, so an errored collection's docs are never tagged
+ * and never removed, while the request would go on to 'done' and erasureAudit
+ * would show it purged. markPending re-scans only status == 'pending', so a
+ * request that reached 'marked' is never picked up again. An erasure that reports
+ * success while leaving data behind is worse than an obvious failure: it defeats
+ * the audit trail the compliance design rests on.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -37,7 +30,7 @@ const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const SCRIPT = read('scripts/process-deletion-requests.mjs');
 
-// Code only — the fix quotes the old unconditional advance in its comments.
+// Code only — a comment quotes the old unconditional advance in its comments.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /**
@@ -106,7 +99,6 @@ async function mark({ failOn = null, failUsers = false, authUid = 'uid-1', dryRu
 // ---------------------------------------------------------------------------
 
 test('a partial mark failure no longer advances the request', async () => {
-    // The finding.
     const r = await mark({ failOn: 'events' });
     assert.equal(r.advanced, false, 'never "marked" with a collection unmarked');
     assert.equal(r.status, null, 'so it is not on the way to "done" either');

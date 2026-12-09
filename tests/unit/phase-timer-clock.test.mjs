@@ -1,31 +1,28 @@
 /**
- * Coverage, not a bug fix. Nothing here was broken — every assertion passed
- * on first run against the code as it stood.
+ * Coverage for phase-timer.js as a MEASUREMENT instrument.
  *
- * phase-timer.js had no test, and it is a MEASUREMENT instrument, not just
- * UI: it emits `phase_enter` and `location_phase_summary` to the learning
- * analytics, carrying plannedSec and actualSec per phase. Those are the
- * time-on-task numbers an analysis rests on, so an error here would not crash
- * anything — it would produce plausible, wrong durations, which is the worst
- * failure mode a research instrument has.
+ * phase-timer.js emits `phase_enter` and `location_phase_summary` to the learning
+ * analytics, carrying plannedSec and actualSec per phase. Those are the time-on-task
+ * numbers an analysis rests on, so an error here would not crash anything: it would
+ * produce plausible, wrong durations, the worst failure mode a research instrument has.
  *
  * Three properties matter and none is visible from reading:
  *
- *   PAUSE REALLY STOPS THE CLOCK. The in-progress pause has to be subtracted
- *   too, not only completed ones — otherwise a consent modal or a phone lock
- *   would silently inflate every subsequent phase and could trip a transition
- *   while the student is not even looking.
+ *   PAUSE REALLY STOPS THE CLOCK. The in-progress pause has to be subtracted too, not
+ *   only completed ones; otherwise a consent modal or a phone lock would silently
+ *   inflate every subsequent phase and could trip a transition while the student is
+ *   not even looking.
  *
  *   TIME NEVER RUNS BACKWARDS. Elapsed is computed from wall-clock, so an NTP
  *   correction or a student changing the device clock mid-session can move it
  *   backwards. A negative elapsed would put the timer in phase -1.
  *
- *   TRANSITIONS COME FROM WALL-CLOCK, NOT TICK COUNTING. The tick is every 5s
- *   but boundaries are exact, so a throttled background tab (phones throttle
- *   aggressively) must not drift the phase schedule.
+ *   TRANSITIONS COME FROM WALL-CLOCK, NOT TICK COUNTING. The tick is every 5s but
+ *   boundaries are exact, so a throttled background tab (phones throttle aggressively)
+ *   must not drift the phase schedule.
  *
- * The clock is injected by shadowing `Date` in the module's function scope,
- * so the cases run instantly instead of waiting out real minutes.
+ * The clock is injected by shadowing `Date` in the module's function scope, so the
+ * cases run instantly instead of waiting out real minutes.
  *
  * Run via:  cd tests && npm run test:unit
  */

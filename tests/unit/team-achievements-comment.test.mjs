@@ -1,28 +1,14 @@
 /**
- * getTeamAchievements' doc comment said "the callers render the locked
- * badge set"; the only shipped caller switches that card off.
+ * getTeamAchievements' doc comment describes its real callers.
  *
- * The fix rewrote the comment to admit the function returns [] outside demo
- * mode, and justified keeping the ACHIEVEMENTS engine on the grounds that
- * the student view renders the locked badges from it. It does not: the
- * callers are LeaderboardUI.renderStudentDashboard and getWeeklySnapshot
- * (which feeds the same renderer), the badge card there is gated by
- * `showAchievements`, and the one page that calls renderStudentDashboard —
- * student-progress.html — passes `showAchievements: false` because the
- * Growth tab draws its own static achievements-grid (data-achv ids that are
- * not LeaderboardSystem.ACHIEVEMENTS). So in real mode no caller renders the
- * badge set, locked or otherwise.
+ * The function returns [] outside demo mode, and no real-mode caller renders the badge set. The callers are
+ * LeaderboardUI.renderStudentDashboard and getWeeklySnapshot (which feeds the same renderer); the badge card there is gated by
+ * `showAchievements`, and the one page that calls renderStudentDashboard, student-progress.html, passes `showAchievements: false`
+ * because the Growth tab draws its own static achievements-grid (data-achv ids that are not LeaderboardSystem.ACHIEVEMENTS). So the
+ * comment must not say "the callers render the locked badge set". Observed by grepping ar-app for getTeamAchievements and
+ * renderStudentDashboard: two callers in the leaderboard files, one page, one options object, showAchievements:false.
  *
- * Observed by grepping ar-app for getTeamAchievements and
- * renderStudentDashboard: two callers in the leaderboard files, one page,
- * one options object, showAchievements:false.
- *
- * Fixed by correcting the comment (and the r43 test header that repeated
- * the claim). Deliberately NOT changed: the ACHIEVEMENTS table, the badge
- * card in leaderboard-ui.js and the Growth tab grid — the project rule is
- * no destruction, and wiring the card is a product decision.
- *
- * Fails against the unmodified tree: case 1 (1 of 2).
+ * The ACHIEVEMENTS table, the badge card in leaderboard-ui.js and the Growth tab grid are kept: wiring the card is a product decision.
  *
  * Run via:  cd tests && npm run test:unit
  */

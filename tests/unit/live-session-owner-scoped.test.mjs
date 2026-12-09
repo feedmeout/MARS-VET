@@ -1,18 +1,13 @@
 /**
- * HUB-4: a student device followed another teacher's live session when the
- * two classes shared a research id.
+ * A student device follows only the live session of the teacher who created its
+ * team, even when two classes share a research id.
  *
- * Reproduced against the emulators: PX01's class Alpha (C01) was live and a
- * device of its team T001 had dropped in; PX02 created Gamma on its own
- * browser (also C01) and started a session, and the Alpha device logged
- * "2 session(s) matched … → DROPPING IN" with its link now naming Gamma,
- * tourism-04 and teacherUid px02, while Alpha's session was still active.
- *
- * _onLiveSessionSnapshot subscribes by classId only and takes the newest
- * session on its clock. It now keeps only the sessions of the teacher who
- * created the device's team (team.createdBy), when both are known.
- *
- * Fails against the unmodified tree: 2 of 4.
+ * Two teachers' classes can both be C01 (class ids are device-local), so
+ * _onLiveSessionSnapshot, which subscribes by classId only and takes the newest
+ * session on its clock, keeps only the sessions of the teacher who created the
+ * device's team (team.createdBy), when both are known. Otherwise a device in
+ * class Alpha (C01) would drop in to another teacher's class Gamma (also C01)
+ * while Alpha's session was still active.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -45,8 +45,7 @@
             { x: 1016, y: 391, w: 152, h: 135 }  // restaurant docket clipped to the folio
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): a marker runs over the
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): a marker runs over the
         // review's four complaints, the PMS's two times, and the folio's
         // dinner row with the docket's signature; dashes run round the
         // inspection sheet's empty supervisor box and the buffet log's empty
@@ -80,8 +79,7 @@
             }
         },
 
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the guest-relations desk seen
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the guest-relations desk seen
         // from above, so no floor (the desk top reaches the card's lower
         // edge). The papers lie on it, the docket clipped on the folio, the
         // laptop, the phone, the name plate and the coffee cup standing up

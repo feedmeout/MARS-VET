@@ -1,23 +1,20 @@
 /**
- * The provisional→final id crosswalk reached no export, so pre-upgrade
- * rows were orphaned.
+ * The provisional -> final id crosswalk reaches an export, so earlier rows are not
+ * orphaned.
  *
- * A device that is offline, or racing the central reservation, mints a
- * PROVISIONAL id ("S001-k3f9x2q") and writes real rows under it. When the
- * reservation lands the student becomes "S005", and every row written before
- * that moment stays keyed on the provisional. The link between the two lives
- * only in the `pseudonymised_ids` collection — and nothing exported it. From
- * the CSVs alone, those rows belong to a participant who appears nowhere
- * else, and no analyst could know the two are one student.
+ * A device that is offline, or racing the central reservation, mints a PROVISIONAL id
+ * ("S001-k3f9x2q") and writes real rows under it. When the reservation lands the
+ * student becomes "S005", and every row written before that moment stays keyed on the
+ * provisional. The link between the two lives only in the `pseudonymised_ids`
+ * collection; unless it is exported, from the CSVs alone those rows belong to a
+ * participant who appears nowhere else.
  *
- * The export is deliberately NARROW, and that is the part worth pinning.
- * `internalId` is not always a pseudonym: pre-fix clients wrote typed NAMES
- * into it (scripts/repair-pseudonym-ids.mjs exists to clean that up, and it
- * is a one-off that may never have been run against the deployed project). Emitting
- * the column unfiltered would put a student's real name into a research
- * export — the exact leak the fix closed. So only rows whose internalId is a
- * provisional id are emitted, and when the module that can tell the
- * difference is absent, the converter emits NOTHING rather than guessing.
+ * The export is deliberately NARROW. `internalId` is not always a pseudonym: older
+ * clients wrote typed NAMES into it (scripts/repair-pseudonym-ids.mjs cleans that up,
+ * and may never have been run against the deployed project). Emitting the column
+ * unfiltered would put a student's real name into a research export. So only rows
+ * whose internalId is a provisional id are emitted, and when the module that can tell
+ * the difference is absent, the converter emits NOTHING and does not guess.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -64,7 +61,6 @@ const doc = (over = {}) => ({
 });
 
 test('a provisional row is emitted, so the two halves can be rejoined', () => {
-    // The finding.
     const D = realm();
     const csv = D.idCrosswalkToCSV([doc()]);
     const [header, row] = csv.split('\n');
@@ -73,7 +69,7 @@ test('a provisional row is emitted, so the two halves can be rejoined', () => {
 });
 
 test('a TYPED NAME in internalId is never emitted', () => {
-    // The reason the crosswalk export is filtered rather than dumped. A pre-fix doc
+    // The reason the crosswalk export is filtered instead of dumped. A pre-fix doc
     // holds a real name here.
     const D = realm();
     const csv = D.idCrosswalkToCSV([

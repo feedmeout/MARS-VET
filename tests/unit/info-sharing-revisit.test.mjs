@@ -1,31 +1,23 @@
 /**
- * "Info-sharing double-counts on location revisit."
+ * Info-sharing does not double-count on a location revisit.
  *
- * NO CODE CHANGE. The guard was expected to close the revisit finding (revisit
- * double-count) at the same time, and that turns out to be correct: an earlier fix's
- * guard keys on (role, locationIndex), which is exactly what a revisit
- * repeats. Verified here rather than taken on trust, and pinned,
- * because the existing O-07 file tests the double-call-per-CLICK case — not
- * the revisit, and not the properties a revisit actually depends on.
- *
- * Three of those properties are load-bearing and none were covered:
- *
- *   1. The dedupe memory is SCENARIO-scoped (reset only in
- *      initializeScenario), so it survives navigating away and back. Had it
- *      been reset per location — a plausible "tidying" — the revisit would
- *      count again and the fix would not close the revisit finding at all.
- *   2. The guard sits BEFORE both the array push and logResearchEvent, so the
- *      research row is suppressed too. A guard that only protected the
- *      in-memory array would still double the exported dataset.
- *   3. A new scenario legitimately DOES re-count. That is the boundary; a
- *      dedupe that never forgets would under-report across a lesson.
- *
- * And the reason the guard is load-bearing rather than belt-and-braces: the
- * UI does not protect against a revisit. app.js re-creates the share button in its default
- * ENABLED state on every station render, and the only thing that repaints it
- * as done — _refreshShareButton — returns early unless RashomonNarrative is
- * active, i.e. only in the AR_ASYMMETRIC arm. In the control arm a revisit is
- * freely re-pressable with no UI guard whatsoever.
+ * The (role, locationIndex) guard closes the revisit case as well, because that is
+ * exactly what a revisit repeats. The O-07 file tests the double-call-per-CLICK case,
+ * not the revisit and not the properties a revisit depends on. Three are load-bearing:
+ *   1. The dedupe memory is SCENARIO-scoped (reset only in initializeScenario), so it
+ *      survives navigating away and back. If it were reset per location (a plausible
+ *      "tidying") the revisit would count again.
+ *   2. The guard sits BEFORE both the array push and logResearchEvent, so the research
+ *      row is suppressed too. A guard that only protected the in-memory array would
+ *      still double the exported dataset.
+ *   3. A new scenario legitimately DOES re-count. That is the boundary; a dedupe that
+ *      never forgets would under-report across a lesson.
+ * The guard is load-bearing, not belt-and-braces, because the UI does not protect
+ * against a revisit: app.js re-creates the share button in its default ENABLED state
+ * on every station render, and the only thing that repaints it as done,
+ * _refreshShareButton, returns early unless RashomonNarrative is active, i.e. only in
+ * the AR_ASYMMETRIC arm. In the control arm a revisit is freely re-pressable with no UI
+ * guard whatsoever.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -93,8 +85,8 @@ test('the RESEARCH row is suppressed too, not just the in-memory array', () => {
 
 test('the dedupe survives an arbitrary walk across stations', () => {
     // Scenario-scoped memory, not location-scoped. If it were reset when the
-    // student moved on, every revisit would count again — the dedupe would fix the
-    // per-click double and leave the revisit finding wide open.
+    // student moved on, every revisit would count again: the dedupe would fix the
+    // per-click double and leave the revisit wide open.
     const { C } = loadCases();
     const walk = [0, 1, 2, 3, 2, 1, 0, 3, 0, 1];
     walk.forEach((loc) => press(C, 'navigator', loc));
@@ -108,7 +100,7 @@ test('the dedupe survives an arbitrary walk across stations', () => {
 test('each role is deduped independently on the same revisited station', () => {
     // A combined-role student holds several roles; app.js loops _getEffectiveRoles
     // and presses once per role. The revisit must suppress all of them, and
-    // suppress them per role rather than after the first.
+    // suppress them per role instead of after the first.
     const { C } = loadCases();
     ['navigator', 'critic'].forEach((r) => press(C, r, 4));
     ['navigator', 'critic'].forEach((r) => press(C, r, 4));   // revisit
@@ -161,7 +153,7 @@ test('the UI is NOT what prevents this — the guard is load-bearing', () => {
     // app.js re-creates the share button ENABLED on every station render, and
     // the only thing that repaints it as done bails out unless Rashomon is
     // active — i.e. the AR_ASYMMETRIC arm only. In the control arm a revisit
-    // is freely re-pressable, so removing the dedupe would reopen the revisit finding there
+    // is freely re-pressable, so removing the dedupe would reopen the revisit double-count there
     // with nothing else standing in the way.
     const at = APP.indexOf('_refreshShareButton() {');
     assert.notEqual(at, -1, '_refreshShareButton must still exist');
@@ -175,8 +167,8 @@ test('the UI is NOT what prevents this — the guard is load-bearing', () => {
 test('no live caller bypasses the deduped entry point', () => {
     // LA has its own trackInfoSharing that emits cases_info_sharing with NO
     // dedupe. It has no callers — every live path goes through CASES — but if
-    // one were ever wired up it would reopen the finding through the back
-    // door, so the absence is pinned rather than assumed.
+    // one were ever wired up it would reopen the double-count through the back
+    // door, so the absence is pinned instead of assumed.
     const la = read('ar-app/analytics/la-module.js');
     assert.match(la, /trackInfoSharing\(role, method, infoId, locationIndex\) \{/,
         'the un-deduped LA method still exists');
@@ -184,7 +176,7 @@ test('no live caller bypasses the deduped entry point', () => {
                      read('ar-app/js/rashomon-narrative.js')].join('\n');
     assert.ok(!/LA\.trackInfoSharing\(/.test(callers),
         'nothing may call the LA tracker directly — CASES.trackInfoSharing is the one entry point');
-    // The fourth (branch claude/demo-student-story) is the open demo's
+    // The fourth is the open demo's
     // simulated teammates (app.js _trackDemoTeammateShares), through the
     // same deduped entry point.
     const viaCases = callers.match(/CASES\.trackInfoSharing\(/g) || [];

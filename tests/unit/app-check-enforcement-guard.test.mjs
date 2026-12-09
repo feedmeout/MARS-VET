@@ -1,34 +1,33 @@
 /**
- * `scripts/app-check.mjs` — the guard on the most dangerous switch in the
+ * `scripts/app-check.mjs`: the guard on the most dangerous switch in the
  * project.
  *
- * ── What the switch does ──────────────────────────────────────────────────
+ * ── What the switch does ──
  *
  * App Check enforcement rejects every Firestore request that arrives without
  * a valid App Check token. It is the only remaining protection for
- * `pendingSubmissions`, `teamDrafts` and `teamDecisions` — three collections
+ * `pendingSubmissions`, `teamDrafts` and `teamDecisions`: three collections
  * of students' in-progress writing that rules cannot close, because students
  * are anonymous and per-team listeners mean `list` cannot be narrowed either
  * (the anonymous-student writes, confirmed against production by
  * tests/audit-production-rules.mjs on every rules deploy).
  *
- * ── Why it needs a guard ──────────────────────────────────────────────────
+ * ── Why it needs a guard ──
  *
  * The app mints tokens only when `APP_CHECK_SITE_KEY` is set;
  * `MARSVET_initAppCheck()` returns immediately on an empty one. Enforcing
  * while the LIVE bundle has no key rejects every request from every student
- * and teacher, at once, with no partial failure to notice first — during a
+ * and teacher, at once, with no partial failure to notice first, during a
  * study, with minors, mid-lesson.
  *
  * The pre-flight therefore reads the SERVED `firebase-config.js`, not the
- * repo's. Those are different questions, and the project has already paid
- * for confusing them: three security fixes sat green on `main` for six hours
- * while production served the previous build.
+ * repo's. Those are different questions: a fix can sit green on `main` while
+ * production still serves the previous build.
  *
- * ── What the tests do NOT do ──────────────────────────────────────────────
+ * ── What the tests do NOT do ──
  *
  * They never authenticate and never call the App Check API. Importing the
- * script must not do either — that is itself one of the assertions.
+ * script must not do either; that is itself one of the assertions.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -101,11 +100,8 @@ test('the default target is Firestore, and --force is off unless asked', () => {
 // ---------------------------------------------------------------------------
 
 test('repoSiteKey reads the real config, and reports the registered key', () => {
-    // Fourth state, and each move fired the assertion below on purpose: `=== ''`
-    // while the app was unregistered, a shape check once the app was
-    // registered, back to `=== ''` when the exchange turned out to answer 403
-    // with reCAPTCHA reporting zero requests, and a shape check again on
-    // 2026-11-19, once a real browser on the live origin got a token.
+    // The assertion below is `=== ''` while no key is registered and a shape
+    // check while one is live; change it with the key on purpose.
     //
     // Restoring the key does not open enforcement: `--set ENFORCED` pre-flights
     // on the DEPLOYED key (the next case), and the decision to enforce still

@@ -1,50 +1,32 @@
 /**
- * The hand-over bar that never went away, a hint that misstated what is
- * stored, and a sandbox reset that took every class's research arm with it.
+ * The hand-over bar goes away, a hint states what is stored, and a sandbox reset keeps
+ * every class's research arm.
  *
- * ── "Yes, continue them" outlived its own offer ─────────────────────────────
- *
- * offerDraft() put the bar up and NOTHING took it down: not the student
- * starting to answer, not showDoneCard(), not resetForNextStudent() — which
- * scrolls to the top and so parks the next student directly in front of it.
- * Its yes handler closes over the `draft` object read once at load, while the
- * first answer anyone gives calls saveDraft() and overwrites the stored draft.
- * So the bar went on offering a snapshot that existed nowhere else.
- *
- * The failure: student B ignores the bar, answers items of their own, then
- * taps "Yes, continue them" — and the question ("There are unfinished answers
- * on the device. Are they yours?") is by then literally true of B's own work.
- * adopt() merges A's values over B's on every shared item code and re-stamps
- * the draft as B's; B submits A's S-FLCAS and WTC answers under B's research
- * code with their own destroyed.
- *
- * MEASURED against the served page — A answers five items with 1, B ignores
- * the bar and answers the same five with 5, then taps yes:
- *
- *                          before                       after
- *   what is on screen      all five back to A's 1       B's five 5s
- *   the bar after "Next    still there, and the next    gone
- *   student"               student scrolls onto it
- *
- * ── The identity hint said the class is not stored ──────────────────────────
- *
- * #paper-bridge-hint read "Neither is stored with your answers". The NAME part
- * is true — it is folded into an opaque pseudonym. The CLASS part is false:
- * submitQuestionnaire sets doc.classId to the raw typed text on the same
- * document as age, gender, l1, years_english and every S-FLCAS/WTC score, and
- * firestore.rules whitelists it. That is a factual data-handling statement,
- * shown next to the consent copy, to minors, contradicted by the code on the
- * same page. The text now says what actually happens.
- *
- * ── "Reset sandbox" deleted every class's condition pin ─────────────────────
- *
- * mcV2ResetDefaultClass sweeps any key starting 'marsvet-' minus a PRESERVE
- * set. That set was reasoned about for the other two cross-class blobs —
- * marsvet_teams and marsvet_pseudonymised_ids, under a comment saying the two
- * are SHARED across every class and bulk-deleting them destroyed real classes'
- * data — but marsvet-condition-assignments is exactly the same shape, one blob
- * keyed by class name holding every class's cell of the 2x2, and it was swept.
- * The confirm the teacher answers says "Class settings are kept."
+ *  1. "Yes, continue them" does not outlive its own offer. offerDraft() puts the bar up,
+ *     and it comes down when the student starts to answer, in showDoneCard() and in
+ *     resetForNextStudent() (which scrolls to the top and so parks the next student
+ *     directly in front of it). Its yes handler closes over the `draft` object read once at
+ *     load, while the first answer anyone gives calls saveDraft() and overwrites the stored
+ *     draft; a bar left up would offer a snapshot that exists nowhere else. Student B would
+ *     ignore the bar, answer items of their own, then tap "Yes, continue them", and the
+ *     question ("There are unfinished answers on the device. Are they yours?") would by
+ *     then be literally true of B's own work: adopt() merges A's values over B's on every
+ *     shared item code and re-stamps the draft as B's, so B submits A's S-FLCAS and WTC
+ *     answers under B's research code with their own destroyed. With A answering five items
+ *     with 1, B ignoring the bar and answering the same five with 5, then tapping yes, the
+ *     screen shows B's five 5s, and the bar is gone after "Next student".
+ *  2. The identity hint states what is stored. #paper-bridge-hint must not read "Neither
+ *     is stored with your answers": the NAME is folded into an opaque pseudonym, but
+ *     submitQuestionnaire sets doc.classId to the raw typed text on the same document as
+ *     age, gender, l1, years_english and every S-FLCAS/WTC score, and firestore.rules
+ *     whitelists it. A data-handling statement shown next to the consent copy, to minors,
+ *     must be true.
+ *  3. "Reset sandbox" keeps every class's condition pin. mcV2ResetDefaultClass sweeps any
+ *     key starting 'marsvet-' minus a PRESERVE set, which covers the cross-class blobs
+ *     marsvet_teams and marsvet_pseudonymised_ids (SHARED across every class: bulk-deleting
+ *     them destroys real classes' data). marsvet-condition-assignments is the same shape,
+ *     one blob keyed by class name holding every class's cell of the 2x2, and is preserved
+ *     too. The confirm the teacher answers says "Class settings are kept."
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -90,7 +72,7 @@ test('answering anything takes the hand-over offer down', () => {
 
 test('and a hand-over or a submit takes it down too', () => {
     // clearAnswers is the one place that runs on both — its own docstring says
-    // so — which is why the call belongs there rather than in two callers.
+    // so — which is why the call belongs there instead of in two callers.
     const fn = body(Q, 'function clearAnswers() {');
     assert.match(fn, /hideDraftOffer\(\);/);
     assert.ok(fn.indexOf('hideDraftOffer()') < fn.indexOf("host.innerHTML = ''"),

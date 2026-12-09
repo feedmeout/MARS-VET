@@ -1,6 +1,5 @@
 /**
- * The 3D room at every station (js/ar-depth.js; owner's go-ahead of
- * 28 November 2026, the DEPTH-ALL seam). Each station's room is drawn from
+ * The 3D room at every station (js/ar-depth.js; the DEPTH-ALL seam). Each station's room is drawn from
  * its card's own art and its scene config's `depth` block; here every one is
  * checked in a plain page, without the camera (tests/e2e/camera-depth.spec.mjs
  * runs the two Week 0 rooms through the camera, the tilt and the loss):

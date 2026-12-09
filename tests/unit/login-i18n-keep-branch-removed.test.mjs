@@ -1,33 +1,15 @@
 /**
- * Login-i18n.js carried a `[data-i18n-keep]` / `key + '_prefix'`
- * branch that could never run and was described as live.
+ * Login-i18n.js has no `[data-i18n-keep]` / `key + '_prefix'` branch.
  *
- * applyLoginLanguage() special-cased any `[data-i18n]` element containing a
- * `[data-i18n-keep]` child: instead of swapping textContent it looked up
- * `key + '_prefix'` and wrote it into `el.firstChild`. No HTML page under
- * ar-app/ carries `data-i18n-keep`, the catalogue has no key ending in
- * `_prefix` (loaded in node:vm: 731 keys, 0 match), and nothing in tests/
- * references either — so the branch was unreachable, while its comment
- * presented it as "the" mechanism for links inside paragraphs. It was also
- * wrong if ever adopted: `el.firstChild.textContent = …` assumes the first
- * child is a text node and would have clobbered the kept link's own label
- * when the element started with the `<a>`.
- *
- * OBSERVED by running the pre-fix file in node:vm with a fake document
- * whose one `[data-i18n]` element contained a `[data-i18n-keep]` child:
- * the element's textContent was left untouched (the `_prefix` lookup
- * missed, so nothing was written) — a silent no-op the walker's fail-soft
- * contract does not cover.
- *
- * FIXED: the branch is gone; `data-i18n` is a plain textContent swap for
- * every element, which is what every page already relies on. The two docs
- * passages that recorded the branch as inert (10-i18n-content.md and
- * known-unknowns.md) now say it was removed. Deliberately NOT done: no
- * replacement "keep a child" mechanism was added — the pages already wrap
- * text in `<span data-i18n>` next to icons/links, and markup-bearing
- * strings go through `data-i18n-html`, so nothing needed one.
- *
- * Fails against the unmodified tree: 4 of 5.
+ * applyLoginLanguage() treats `data-i18n` as a plain textContent swap for every
+ * element. No HTML page under ar-app/ carries `data-i18n-keep`, the catalogue has
+ * no key ending in `_prefix`, and nothing in tests/ references either, so a branch
+ * for them would be unreachable and silent (a fake document with one `[data-i18n]`
+ * element containing a `[data-i18n-keep]` child leaves textContent untouched).
+ * The docs (10-i18n-content.md and known-unknowns.md) say it was removed. No
+ * replacement "keep a child" mechanism exists: pages wrap text in
+ * `<span data-i18n>` next to icons and links, and markup-bearing strings go
+ * through `data-i18n-html`.
  *
  * Run via:  cd tests && npm run test:unit
  */

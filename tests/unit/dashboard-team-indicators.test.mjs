@@ -7,28 +7,19 @@
  * of logged contributions and the writing status, and raises alerts when a
  * team stalls or its collaboration deteriorates".
  *
- * What the team card had: collaboration score, members, last active and four
- * role icons. What it lacked: elapsed time, the per-role share of the team's
- * logged contributions (the counts existed — _teamTurnCounts feeds the
- * selected team's doughnut — but not on the card), and any writing status.
- * And the collaboration alert compared a RUNNING MAXIMUM with 30%, so it could
- * never report a decline.
- *
- * Now:
+ * The team card shows collaboration score, members, last active and four role
+ * icons, plus elapsed time, the per-role share of the team's logged contributions
+ * (_teamTurnCounts feeds the selected team's doughnut and the card) and a writing
+ * status. The collaboration alert cannot compare a RUNNING MAXIMUM with 30%, which
+ * could never report a decline, so:
  *   - js/collab-trend.js holds ONE rule for "collaboration dropping": a role
  *     that took part earlier in the session has logged nothing for ten
  *     minutes while its teammates logged at least three contributions;
  *   - the dashboard's checkGroupAlerts raises `collaboration_dropping` from it,
  *     and the attention rail raises the `collab-dropping` card from it, on the
  *     hub and the dashboard alike;
- *   - the card shows Elapsed, a per-role share bar with each role's
- *     percentage, and the writing status of the team's current station from
- *     the teamDrafts cache the attention queue already keeps.
- *
- * Every piece runs here, in node:vm, from the shipped files.
- *
- * Fails against the unmodified tree: every case (18 of 18); js/collab-trend.js
- * did not exist.
+ *   - the card shows Elapsed, a per-role share bar with each role's share, and the
+ *     writing status.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -222,8 +213,8 @@ test('writing status: Not started, Drafting n words, Submitted — for the curre
 
     let { D } = dashboard({ drafts: feed([draft({ locationIndex: 0, submitted: true, wordCount: 80 })]) });
     group(D, now);
-    // It is a report sent (re-test 3 Dec, R19: Team A's card read
-    // "Drafting · 7 words" beside its 126-word report in the feed).
+    // It is a report sent: Team A's card must not read "Drafting · 7 words"
+    // beside its 126-word report in the feed.
     assert.deepEqual(writing(D.createGroupCardHTML('Team A')), ['not-started', 'Writing: Not started · 1 report sent'],
         'station 1\'s submitted draft does not describe station 2');
 

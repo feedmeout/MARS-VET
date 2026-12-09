@@ -1,23 +1,18 @@
 /**
- * The offline banner, the "Back online" toast and the update banner
- * were invisible to a screen reader.
+ * The offline banner, the "Back online" toast and the update banner are
+ * announced to a screen reader.
  *
- * createOfflineIndicator() built a plain <div> toggled with a .visible class;
- * showReconnectedMessage() and showUpdateAvailable() appended plain <div>s.
- * None carried role="status", role="alert" or aria-live, and no student page
- * has a live region they could have re-used (index.html: zero aria-live). The
- * designed .ms-state-offline card does set aria-live, but only on the writing
- * screen; on scene-viewer, student-progress and the questionnaire the banner
- * and toast were the only signal — and a visual one. boot-watchdog.js, by
+ * createOfflineIndicator(), showReconnectedMessage() and showUpdateAvailable()
+ * build plain <div>s, and no student page has a live region they could re-use
+ * (index.html: zero aria-live). The designed .ms-state-offline card sets aria-live
+ * only on the writing screen; on scene-viewer, student-progress and the
+ * questionnaire the banner and toast are the only signal. boot-watchdog.js, by
  * contrast, sets role="alert" and moves focus.
  *
- * FIXED: role="status" + aria-live="polite" on the offline indicator and the
+ * So: role="status" + aria-live="polite" on the offline indicator and the
  * reconnected toast; role="status" on the update notification (polite is the
- * implicit live value for status). Nothing else about the three elements
- * changed — copy, styling, dismissal and the O7 single-banner guard are as
- * they were.
- *
- * Fails against the unmodified tree: 3 of 4.
+ * implicit live value for status). Copy, styling, dismissal and the O7
+ * single-banner guard are not part of this.
  *
  * Run via:  cd tests && npm run test:unit
  */

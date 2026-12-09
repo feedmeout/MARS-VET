@@ -1,20 +1,14 @@
 /**
- * The hub's "Cannot reach the sign-in service" banner speaks the teacher's
- * language.
+ * The hub's "Cannot reach the sign-in service" banner speaks the teacher's language.
  *
- * HISTORY. showHubConnectionUnavailable in hub.html once picked its copy off
- * `window.LoginI18n.getLanguage() === 'el'`, but the hub never loads
- * login-i18n.js, so the Greek branch could never run. It was removed and the
- * banner made English-only, like every teacher surface then (this file was
- * hub-banner-english-only.test.mjs and pinned that).
- *
- * NOW. The owner turned Greek on for teachers on 2 Dec 2026. The hub loads
- * the teacher layer (js/i18n-core.js, window.MarsI18n), a local script that
- * is there even when the sign-in SDK is not, before the script that holds the
- * banner. The banner asks the layer for the language and carries both copies
- * itself, so it still needs nothing else the page may have failed to load.
- * Its English is unchanged, byte for byte, and both copies say not to start a
- * lesson until the connection comes back.
+ * showHubConnectionUnavailable in hub.html asks the teacher layer
+ * (js/i18n-core.js, window.MarsI18n) for the language, a local script that is there
+ * even when the sign-in SDK is not, loaded before the script that holds the banner.
+ * It carries both copies itself, so it needs nothing else the page may have failed
+ * to load. (The hub does not load login-i18n.js, so a banner that asked
+ * `window.LoginI18n.getLanguage()` would never reach its Greek branch.) The English
+ * is unchanged, byte for byte, and both copies say not to start a lesson until the
+ * connection comes back.
  *
  * Run via:  cd tests && npm run test:unit
  */

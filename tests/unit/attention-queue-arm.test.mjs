@@ -1,28 +1,26 @@
 /**
- * The teacher's triage panel, on the two teams it got wrong.
+ * The teacher's triage panel handles the two kinds of team that need care.
  *
- * 1. THE TEAM NOBODY JOINED WAS INVISIBLE. evalNotJoined opened with
- *    `if (!team.isConfigured || !team.maxSize) return;` — and both of those
- *    fields are set by the FIRST STUDENT TO JOIN (team-manager.js writes
- *    captainId, maxSize and isConfigured together on that join, and clears
- *    them again when the last member leaves). A team nobody managed to join is
- *    therefore unconfigured by definition, so it returned before an earlier fix's
- *    roster-capacity fix on the very next line could run. The one team in the
- *    room in the most trouble was the one team the panel never mentioned.
+ * 1. THE TEAM NOBODY JOINED IS VISIBLE. evalNotJoined must not open with
+ *    `if (!team.isConfigured || !team.maxSize) return;`: both of those fields
+ *    are set by the FIRST STUDENT TO JOIN (team-manager.js writes captainId,
+ *    maxSize and isConfigured together on that join, and clears them again when
+ *    the last member leaves). A team nobody managed to join is therefore
+ *    unconfigured by definition, and an early return would hide the one team in
+ *    the room in the most trouble. The roster-capacity check follows it.
  *
- * 2. EVERY PAPER TEAM WAS PERMANENTLY "STUCK". evalTeamStuck is derived
- *    entirely from AR telemetry — lastAdvance from location_visit /
- *    location_duration, lastHotspot from the three hotspot_* events. A PAPER
- *    team is not in the app and logs only paper_micro_survey, so both are
- *    permanently undefined: a full paper team took session start as its last
- *    advance, crossed the 10-minute threshold, and sat in the queue for the
- *    rest of the lesson with wording about a location it never had. Nothing
- *    the team could do would clear it.
+ * 2. A PAPER TEAM IS NEVER "STUCK". evalTeamStuck is derived entirely from AR
+ *    telemetry (lastAdvance from location_visit / location_duration,
+ *    lastHotspot from the three hotspot_* events). A PAPER team is not in the app
+ *    and logs only paper_micro_survey, so both are permanently undefined; it
+ *    must not take session start as its last advance, cross the 10-minute
+ *    threshold and sit in the queue for the rest of the lesson with wording
+ *    about a location it never had. Nothing the team could do would clear it.
  *
- *    The triage panel is how the teacher chooses who to walk over to, and with no
- *    observer in the room the teacher IS the intervention. A queue that
- *    permanently flags every paper team and only genuinely-stuck AR teams
- *    biases teacher attention by arm — an instrumentation artifact sitting on
+ *    The triage panel is how the teacher chooses who to walk over to, and with
+ *    no observer in the room the teacher IS the intervention. A queue that
+ *    permanently flags every paper team and only genuinely stuck AR teams
+ *    biases teacher attention by arm: an instrumentation artefact sitting on
  *    one of the study's two independent variables.
  *
  * Run via:  cd tests && npm run test:unit
@@ -153,7 +151,7 @@ test('a full PAPER team is not flagged stuck by AR-only telemetry', () => {
 
 test('the identical AR team IS still flagged — the control', () => {
     // If the AR control passed too, the fix would be silencing the signal
-    // rather than scoping it.
+    // instead of scoping it.
     const out = teamStuck([arTeam()], []);
     assert.equal(out.length, 1, 'a silent AR team after 30 min is genuinely stuck');
     assert.equal(out[0].signal, 'team-stuck');
@@ -240,7 +238,7 @@ test('Clear all clears only what the filter shows', () => {
 });
 
 test('with no filter active, Clear all still clears everything', () => {
-    // The fix must not make the unfiltered button a no-op.
+    // It must not make the unfiltered button a no-op.
     const fn = AQ.slice(AQ.indexOf('dismissAll: function () {'));
     const body = fn.slice(0, fn.indexOf('\n        },'));
     assert.match(body, /state\.signals\.forEach/, 'it still walks every signal');

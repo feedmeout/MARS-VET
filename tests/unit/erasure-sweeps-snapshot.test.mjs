@@ -1,26 +1,17 @@
 /**
- * The weekly leaderboard snapshot survived "delete my data".
+ * The weekly leaderboard snapshot is swept by "delete my data".
  *
- * getWeeklySnapshot caches the student's team name, scores, rank, adjacent
- * teams and achievements under `leaderboard_snapshot_<week>__<teamId>`.
- * ConsentManager.revokeConsent(true) in app.js swept only keys matching
- * /^marsvet|^mars-vet|^mvet[:_-]|^la[_-]/i — and 'le…' matches none of those
- * alternatives — so after a withdrawal the device still held a record tying
- * it to a team name, its scores and the class ranking for the week; on a
- * shared classroom tablet the next student could read it. The
- * device-handover sweep in firebase-config.js and hub.html's demo sweep
- * both name the snapshot prefix explicitly; the erasure sweep was the odd one out.
- *
- * Observed by evaluating the sweep regex against a real key:
- *   /^marsvet|^mars-vet|^mvet[:_-]|^la[_-]/i.test('leaderboard_snapshot_2026-W36__Team 1')
- *   → false
- *
- * Fixed by adding `^leaderboard_snapshot_` to that regex. Deliberately NOT
- * renamed to a marsvet_-prefixed key: firebase-config.js, hub.html and two
- * existing pins name the current prefix, and a rename would orphan the
- * snapshots already sitting on pilot devices.
- *
- * Fails against the unmodified tree: 1 of 3.
+ * getWeeklySnapshot caches the student's team name, scores, rank, adjacent teams
+ * and achievements under `leaderboard_snapshot_<week>__<teamId>`.
+ * ConsentManager.revokeConsent(true) in app.js sweeps keys matching
+ * /^marsvet|^mars-vet|^mvet[:_-]|^la[_-]|^leaderboard_snapshot_/i; 'le…' matches
+ * none of the first four, so the last alternative is what removes it. Without it
+ * the device would still hold a record tying it to a team name, scores and the
+ * class ranking, readable by the next student on a shared classroom tablet. The
+ * device-handover sweep in firebase-config.js and hub.html's demo sweep name the
+ * snapshot prefix explicitly too. The key is not renamed to a marsvet_-prefixed
+ * one: firebase-config.js, hub.html and two other pins name the current prefix,
+ * and a rename would orphan snapshots already on devices.
  *
  * Run via:  cd tests && npm run test:unit
  */

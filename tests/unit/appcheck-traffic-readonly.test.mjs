@@ -8,9 +8,9 @@
  * cleanup pass that fixes that, because there is no way to identify what to
  * clean.
  *
- * So the property is asserted rather than intended. The only Firestore verb the
+ * So the property is asserted, not just intended. The only Firestore verb the
  * script may use is `get()`, the probe document must be one no writer produces,
- * and the collection must hold curriculum content rather than anything about a
+ * and the collection must hold curriculum content and nothing about a
  * student.
  *
  * Run via:  cd tests && npm run test:unit
@@ -243,7 +243,7 @@ test('traffic: the happy path is exists:false, and it is counted', async () => {
 test('traffic: a probe doc that EXISTS stops the run', async () => {
     // The safety argument is "the probe reads nothing". If the sentinel id ever
     // collides with a real document that argument is void, so it must halt
-    // rather than quietly read a real row `n` times.
+    // instead of quietly read a real row `n` times.
     const collides = okFirebase({
         firestore: () => ({
             collection: () => ({ doc: () => ({ get: async () => ({ exists: true }) }) }),

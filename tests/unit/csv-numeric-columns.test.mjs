@@ -2,17 +2,16 @@
  * Numeric CSV columns hold numbers or blanks, and every CSV writer guards text.
  *
  * Scores, durations, location indices and the like are written by the pupils'
- * devices, and the exports wrote them as stored. A value stored as text could
- * carry a spreadsheet formula, or a comma that moves every later column. The
- * escaper with the formula guard had the opposite fault: it turned a real
- * negative number into the text '-3.
+ * devices, and a value stored as text could carry a spreadsheet formula, or a comma
+ * that moves every later column. An escaper with a formula guard must not turn a
+ * real negative number into the text '-3.
  *
  * So: data-export.js writes numeric columns through csvNumber (a number, or a
- * blank when what was stored is not one), escapeCSV leaves real numbers alone,
- * and the writers that had no guard (the three research tables) or guarded
- * strings only (research-analytics-export formatExport) now guard all text.
- * The research archive writer stays unguarded on purpose: its tables are
- * rebuilt byte for byte and checked against the original files' SHA-256.
+ * blank when what was stored is not one), escapeCSV leaves real numbers alone, and
+ * every writer guards all text, including the three research tables and
+ * research-analytics-export formatExport. The research archive writer stays
+ * unguarded on purpose: its tables are rebuilt byte for byte and checked against
+ * the original files' SHA-256.
  *
  * Run via:  cd tests && npm run test:unit
  */

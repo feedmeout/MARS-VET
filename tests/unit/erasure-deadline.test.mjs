@@ -1,34 +1,27 @@
 /**
- * "Delete my data" on a dropped connection did nothing, silently.
+ * "Delete my data" on a dropped connection still wipes the device and confirms.
  *
- * data-erasure's fileRequest awaited `deletionRequests.add(...)` with no
+ * data-erasure's fileRequest bounds its `deletionRequests.add(...)` with a
  * deadline. Persistence is on (firebase-service calls
- * enablePersistence({synchronizeTabs:true})), so a write made after the
- * classroom wifi drops parks in IndexedDB and its promise NEVER RESOLVES NOR
- * REJECTS. That is the codebase's own documented rule, applied at four other
- * write sites — app.js OFFLINE_SUBMIT_TIMEOUT_MS, research-questionnaire's
- * withTimeout, hub.html HUB_SAVE_TIMEOUT_MS, the paper survey's _withTimeout —
- * and at the auth step INSIDE THE SAME FUNCTION, whose comment says "a hang
- * here would stall the erasure the student just asked for". The write itself
- * had no such guard.
- *
+ * enablePersistence({synchronizeTabs:true})), so a write made after the classroom
+ * wifi drops parks in IndexedDB and its promise NEVER RESOLVES NOR REJECTS. That
+ * is the codebase's documented rule, applied at app.js OFFLINE_SUBMIT_TIMEOUT_MS,
+ * research-questionnaire's withTimeout, hub.html HUB_SAVE_TIMEOUT_MS, the paper
+ * survey's _withTimeout, and at the auth step inside the same function.
  * Everything the student is waiting for happens AFTER that await:
- *
- *   - the whole-keyspace sweep that removes marsvet_pseudonymised_ids — the
- *     on-device raw-identity → S### re-identification map — along with their
+ *   - the whole-keyspace sweep that removes marsvet_pseudonymised_ids (the
+ *     on-device raw-identity -> S### re-identification map) along with their
  *     written answers, the la_* analytics blobs and sessionStorage's
  *     studentName / studentId;
  *   - the "your consent has been withdrawn" confirmation;
- *   - the other identifiers: revokeConsent awaits each id in turn, so only
- *     the FIRST was ever attempted.
+ *   - the other identifiers: revokeConsent awaits each id in turn.
+ * Without the deadline a student on a dropped connection would get no
+ * confirmation and no local wipe, and on a shared classroom tablet their identity
+ * map would stay for the next child.
  *
- * So a student who tapped it on a dropped connection got no confirmation and
- * no local wipe, and on a shared classroom tablet their identity map was left
- * behind for the next child.
- *
- * The parked write is not abandoned — it still delivers on reconnect — and the
- * local queue adds a retry that survives the tab closing. A duplicate request
- * is harmless: the processor keys on the pseudonym.
+ * The parked write is not abandoned: it still delivers on reconnect, and the
+ * local queue adds a retry that survives the tab closing. A duplicate request is
+ * harmless: the processor keys on the pseudonym.
  *
  * BEHAVIOURAL: the real module is executed against a write that never settles.
  *
@@ -97,7 +90,7 @@ function loadErasure({ write = 'ok', storage = {} } = {}) {
     };
 }
 
-// ── the finding ──────────────────────────────────────────────────────────────
+// ── the deadline ──────────────────────────────────────────────────────────────
 
 test('a write that never settles no longer stalls the erasure', async () => {
     const e = loadErasure({ write: 'parked' });

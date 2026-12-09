@@ -1,34 +1,22 @@
 /**
- * A team with NOTHING to grade scored 100% Info Integration.
+ * A team with NOTHING to grade does not score 100% Info Integration.
  *
- * NOTE ON THE CAUSE: the audit's anchors in app.js are real lines but the
- * described mechanism is not there — app.js has no division at those points
- * and `total` can never be 0. The only defect there is cosmetic ("Decisions:
- * 0/0 optimal" text). The actual 0/0 -> 100% lives in cases-framework.js:
+ * The 0/0 -> 100% hazard lives in cases-framework.js (app.js has no division at those points and `total` can never be 0; its only defect is cosmetic, "Decisions:
+ * 0/0 optimal" text):
  *
  *     let score = totalRequired > 0 ? matchedCount / totalRequired : 1;
  *
- * The reachability chain, every hop verified:
+ * The reachability chain:
  *
- *   app.js registers a role key only when that role HAS terms, so a
- *   requirements map of `{ critic: [...] }` alone is legitimate
- *     -> the empty-requirements guard passes (one key present), skipping the
- *        safe 0.5-capped "unvalidated" branch
- *     -> `if (_teamSize === 3 && role === 'critic') return;` skips the ONLY
- *        entry (3-member teams play without a Critic)
+ *   app.js registers a role key only when that role HAS terms, so a requirements map of `{ critic: [...] }` alone is legitimate
+ *     -> the empty-requirements guard passes (one key present), skipping the safe 0.5-capped "unvalidated" branch
+ *     -> `if (_teamSize === 3 && role === 'critic') return;` skips the ONLY entry (3-member teams play without a Critic)
  *     -> totalRequired === 0 -> score = 1
- *     -> Math.min(score, structuredFilledRatio) does not save it, because
- *        structuredFilledRatio is 1 for any non-structured response
- *     -> 100% on the tile, tiered "exceptional", and a full +25 to
- *        interdependence.
+ *     -> Math.min(score, structuredFilledRatio) does not save it, because structuredFilledRatio is 1 for any non-structured response
+ *     -> 100% on the tile, tiered "exceptional", and a full +25 to interdependence.
  *
- * And unlike the sibling branch, the zero-requirements path returned no
- * `unvalidated` flag, so the celebratory feedback header rendered too.
- *
- * The fix routes totalRequired === 0 into the same treatment the sibling
- * branch already uses. NOT `: 0` — that would contradict the 0.5
- * "unverifiable" policy and punish a submission that genuinely had nothing to
- * grade.
+ * Unlike the sibling branch, the zero-requirements path must return the `unvalidated` flag, or the celebratory feedback header renders too. So totalRequired === 0 takes
+ * the same treatment the sibling branch uses. NOT `: 0`: that would contradict the 0.5 "unverifiable" policy and punish a submission that genuinely had nothing to grade.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -71,12 +59,9 @@ const LONG_RESPONSE = ('The condenser coil was heavily fouled and the technician
     'refrigerant charge and found it low, which matches the symptoms the customer described ' +
     'when they called about poor cooling on the upper floor of the building. ').repeat(3);
 
-// Updated when four roles came to every team. The finding was reached
-// through a 3-person team whose only requirement belonged to the Critic it
-// did not have: the Critic skip emptied the map. A team of three holds the
-// Critic now and the skip is gone, so the same zero-required branch is
-// reached by a requirements map whose role carries an empty list — the
-// branch and its treatment are unchanged.
+// Four roles come to every team, so a team of three holds the Critic and the
+// Critic skip is gone. The zero-required branch is reached by a requirements
+// map whose role carries an empty list.
 const NOTHING_TO_GRADE = () => ({ 0: { critic: [] } });
 
 test('a 3-person team now grades critic-only requirements like a team of four', () => {
@@ -88,7 +73,7 @@ test('a 3-person team now grades critic-only requirements like a team of four', 
 });
 
 test('a requirements map with nothing in it does NOT score 100%', () => {
-    // The finding, reproduced through the real chain.
+    // Reproduced through the real chain.
     const C = loadCases({ teamSize: 3 });
     C.requiredInfoElements = NOTHING_TO_GRADE();
 

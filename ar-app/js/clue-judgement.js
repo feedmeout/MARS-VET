@@ -15,9 +15,7 @@
  *      the student carries to the report.
  *
  * The printed kit (hub.html, generateCaseMats) asks the same two things on
- * each role's slip, with the answers on a fold-back strip (owner decision of
- * 3 December 2026, "Yes, match AR": the slips used to print the
- * expectedDiagnosis instead). This module reads the content for it out of the
+ * each role's slip, with the answers on a fold-back strip. This module reads the content for it out of the
  * scene configs (js/ar-scenes/*.js, which self-register into
  * window.AR_SCENES), so the slip and the card take every string from the same
  * place. The scene viewer keeps its own reading; this is the paper side's.
@@ -46,7 +44,7 @@
  *
  *   Language. A field is { en, el }; the card picks the language asked for,
  *   then English, then Greek (pick). So does forClue, with one rule on top
- *   (owner decision of 3 December 2026, 10:30): in Greek, what a student
+ * on top: in Greek, what a student
  *   copies into the report stays in English, the report's language
  *   (REPORT_LANG). So the cloze's words, the sentence around the gap, the
  *   right word, the finished sentence and the term are English in every

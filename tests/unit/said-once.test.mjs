@@ -1,38 +1,23 @@
 /**
- * Said once (owner's test of 7 Dec 2026, second round, seam SAID-ONCE).
+ * Said once (seam SAID-ONCE).
  *
- * "There is repetition across the content in some occasions - same info
- * appearing in 2 places (exact same text / function) that should not be the
- * case. It breaks the MLT / universal design of learning." A walk of the
- * student pages found the same words or the same control twice on one screen:
- * a role card's witness line printed in grey and again as the opening of the
- * clue under "Tell your team"; the writing page's genre badge over an
- * instruction and a form title that name the document; the hints panel's own
- * heading under the "Hints" toggle that opened it (the word bank, starters and
- * example panels had the same, pinned in writing-supports-fade.test.mjs case
- * 9); the station's name over Station Info under the header that shows it;
- * "Waiting for the Recorder…" under "The Recorder sends it." (pinned in
- * decision-gate-escape-hatch.test.mjs). The Decide page's pulsing "Decision
- * Pending" button and its confirm card, which showed the answer again, are
- * pinned in decision-reopen.test.mjs and tests/e2e/decide-page.spec.mjs.
+ * The same words or the same control must not appear twice on one screen ("there is repetition across the content in
+ * some occasions ... It breaks the MLT / universal design of learning"): a role card's witness line printed in grey
+ * and again as the opening of the clue under "Tell your team"; the writing page's genre badge over an instruction and a
+ * form title that name the document; the hints panel's own heading under the "Hints" toggle that opened it (the word
+ * bank, starters and example panels likewise, pinned in writing-supports-fade.test.mjs case 9); the station's name over
+ * Station Info under the header that shows it; "Waiting for the Recorder..." under "The Recorder sends it." (pinned in
+ * decision-gate-escape-hatch.test.mjs). The Decide page's single confirm card is pinned in decision-reopen.test.mjs and
+ * tests/e2e/decide-page.spec.mjs.
  *
  * What this suite pins, against the real files:
- *   1. Every role card of the catalogue, English and Greek, says its witness
- *      line once. The grey line above the clue goes where the clue or the
- *      scene line printed above already holds it (30 English and 21 Greek
- *      cards, every tourism station among them; since the 9 Dec 2026 cut,
- *      whose pieces open with the two frames, the four cards of Week 0's
- *      first station in each language, whose pieces open with the torn
- *      report); everywhere else it stays.
- *   2. The writing page's genre badge is not shown; the badge keeps its text
- *      for the language switch.
- *   3. The hints panel has no heading of its own; the list carries the name
- *      for a screen reader.
- *   4. The AR view's Station Info prints the station's intro and its cards,
- *      not the station's name.
- *
- * Fails against the unmodified tree: 4 of 4 (case 1 found 51 cards, 30
- * English and 21 Greek, saying the witness line twice).
+ *   1. Every role card of the catalogue, English and Greek, says its witness line once. The grey line above the clue goes
+ *      where the clue or the scene line printed above already holds it (cards whose pieces open with the two frames, and
+ *      the four cards of Week 0's first station in each language, whose pieces open with the torn report); everywhere
+ *      else it stays.
+ *   2. The writing page's genre badge is not shown; the badge keeps its text for the language switch.
+ *   3. The hints panel has no heading of its own; the list carries the name for a screen reader.
+ *   4. The AR view's Station Info prints the station's intro and its cards, not the station's name.
  *
  * Run via:  cd tests && npm run test:unit
  */

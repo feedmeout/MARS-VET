@@ -28,8 +28,7 @@
             { x: 1078, y: 548, w: 114, h: 200 }  // RECORDING phone
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the running unit's fan turns, a
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the running unit's fan turns, a
         // marker runs over the form's sign-off, the gap to the new pier is
         // measured, the checklist's empty fields light up, the phone records.
         lively: {
@@ -60,8 +59,7 @@
         // NOT printed on the marker; `ok:true` makes the finding true + professional,
         // the others are plausible ESP confusions. Observation/document-level only;
         // it reports what a record SAYS or what is measured — NEVER the cause or fix.
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the building's wall and the sky
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the building's wall and the sky
         // deep in the card, the condenser on its brackets and the new brick
         // pier standing out from the wall, the tablet and the phone on the
         // pavement in front.

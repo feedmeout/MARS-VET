@@ -114,8 +114,7 @@
            sections. Group them into four tabs so students land on a focused
            view and switch with one tap instead of hunting by scrolling.
            The row stays in the page and scrolls away with it: it stuck to
-           the top of the screen with the sections sliding under it (the
-           owner's phone test of 8 Dec 2026, one layer at a time). */
+           the top of the screen with the sections sliding under it. */
         .tabs {
             display: flex;
             gap: 4px;
@@ -394,7 +393,7 @@
 
         /* A locked achievement: its icon greyed out, its words still
            readable. Opacity 0.4 on the whole card put the name and the
-           description at 2.1-2.6:1 (axe, 2 Dec 2026). */
+           description at 2.1-2.6:1. */
         .achievement.locked {
             background: #F4F7F9;
         }
@@ -527,8 +526,8 @@
         }
         .update-banner-close:hover { color: white; }
 
-        /* Running text is justified, as the owner asked on 8 Dec 2026 ("Text
-           should be fully justified where possible"): the page's notes, the
+        /* Running text is justified (one policy for prose, full
+           justification where possible): the page's notes, the
            research tab's line and the teacher's feedback. An empty tab's line,
            centred under its icon, keeps its centred look: justified, its last
            line centred. Greek breaks at syllables where the browser can,
@@ -645,8 +644,7 @@
                style="margin: 12px 0 0; padding: 8px 10px; border-radius: 8px; background: #FFF4E5; border-left: 4px solid #B3540A; font-size: 0.85rem; line-height: 1.45; color: #5B3205;">Example page: the numbers show a sample student after two lessons, not your run.</p>
         </div>
 
-        <!-- Tabbed sections — the page used to be one long scroll of six
-             stacked sections; group them into four tap-to-switch tabs. -->
+        <!-- Tabbed sections — six sections grouped into four tap-to-switch tabs. -->
         <nav class="tabs" role="tablist" aria-label="Progress sections" data-i18n-aria-label="a11y.progressSections">
             <button type="button" class="tab on" role="tab" data-tab="growth" aria-selected="true">
                 <span class="tab-ic micon micon-target" aria-hidden="true"></span><span class="tab-label" data-i18n="progress.tab.growth">Growth</span>
@@ -977,8 +975,7 @@
          * SHAPES ONLY — the values are illustrative, not measured, and are
          * the one thing here an owner may want to tune. They are deliberately
          * mid-range: a demo showing top marks everywhere oversells what the
-         * rubric asks for, and one showing near-zero looks like the bug the demo seed
-         * replaces. Two completed scenarios and one still open shows the
+         * rubric asks for, and one showing near-zero looks like a broken seed. Two completed scenarios and one still open shows the
          * Journey's three states without implying a whole term's work.
          *
          * Returned as the same shapes loadStudentData builds from the real
@@ -1131,11 +1128,10 @@
                 const sTeam = session.session.teamName;
                 if (!(sTeam === teamName || !realTeamName)) return;
 
-                // A `grade` read from writing_submission events
-                // used to be here. Nothing in the tree has ever written that
-                // field; it was the analytics rubric modal's, and went with
-                // it. Kept as a comment rather than a dead read so the next
-                // author does not restore a source that has no writer.
+                // There is no `grade` read from writing_submission events:
+                // nothing writes that field (it belonged to the analytics
+                // rubric modal). Noted here so the next
+                // author does not add a source that has no writer.
 
                 const sid = session.session.scenarioId;
                 if (sid && !isCompletedScenario(sid) &&
@@ -1169,8 +1165,8 @@
                     const need = writingLocationCountFor(sid);
                     // Unknown catalogue (teacher-authored id, data not
                     // loaded): synthesize NOTHING, as documented above — a
-                    // null bar used to fall into the in-progress branch and
-                    // pinned a fully-finished custom scenario to "In
+                    // null bar would fall into the in-progress branch and
+                    // pin a fully-finished custom scenario to "In
                     // Progress" forever.
                     if (need === null) return;
                     const done = Number(t.locationsSubmitted) || 0;
@@ -1323,9 +1319,8 @@
             //
             // Render-only by construction: the four values are function-local, computed
             // from the stores and never written back, so nothing here can
-            // reach localStorage, Firestore or the research export. That
-            // matters on MARS-VET — mock teams once had to be purged after they had
-            // leaked into real data.
+            // reach localStorage, Firestore or the research export. Mock
+            // teams leaking into real data would have to be purged.
             if (isProgressDemoMode()) {
                 const seed = buildProgressDemoData();
                 evidence = seed.evidence;
@@ -1333,8 +1328,7 @@
                 completedSet = seed.completedSet;
                 inProgress = seed.inProgress;
                 // Said under the numbers, which sit beside the visitor's own
-                // team name (user test of 2 Dec 2026, p3, p4, p6: "396 words"
-                // after about 15 typed).
+                // team name.
                 const demoNote = document.getElementById('progress-demo-note');
                 if (demoNote) demoNote.hidden = false;
             }
@@ -1353,11 +1347,11 @@
             // keep their real session date), then marker-only completions,
             // then still-open runs.
             // An unknown date stays NULL all the way to the row, which
-            // prints the status with no date. It used to become Date.now(),
-            // and that is a claim, not a placeholder: a device-switched
+            // prints the status with no date. Date.now() would be a claim,
+            // not a placeholder: a device-switched
             // student (whose every record is synthesized from the team docs)
-            // read six weeks of chapters all "Completed • today", and a
-            // marker-only completion carried the same false stamp.
+            // would read six weeks of chapters all "Completed • today", and a
+            // marker-only completion would carry the same false stamp.
             const chapters = [];
             evidence.forEach(r => {
                 if (r.scenarioId && !chapters.some(c => c.scenario === r.scenarioId)) {
@@ -1837,10 +1831,9 @@
                     LeaderboardSystem.init({ className: className || undefined, teacherUid: teacherUid || undefined });
                     LeaderboardUI.renderClassStandings('student-leaderboard-container', { teamName: teamName });
                 } else if (teamName) {
-                    // `classId` used to be seeded here from a
-                    // 'marsvet-class' key nothing in the repo ever writes, so
-                    // the argument was unconditionally the literal
-                    // 'default-class'; LeaderboardSystem only ever logs the
+                    // `classId` is not passed: no key in the repo supplies
+                    // it (it would always be the literal
+                    // 'default-class'), and LeaderboardSystem only ever logs the
                     // field. Passing only what is used, like the class branch
                     // above. Deliberately NOT repointed at the live class
                     // linkage: className is a real scoping input and feeding it
@@ -1848,11 +1841,11 @@
                     LeaderboardSystem.init({ teamId: teamName });
                     LeaderboardUI.renderStudentDashboard('student-leaderboard-container', {
                         teamId: teamName,
-                        // One freshness rule for BOTH routes. Only the
-                        // ?focus=leaderboard deep link used to freeze, so the
-                        // waiting-room button and the Standings tab could show
+                        // One freshness rule for BOTH routes. Freezing only the
+                        // ?focus=leaderboard deep link would let the
+                        // waiting-room button and the Standings tab show
                         // different rankings on the same device the same day.
-                        // The snapshot now invalidates on a newer publish
+                        // The snapshot invalidates on a newer publish
                         // (getWeeklySnapshot), so freezing both routes keeps
                         // them consistent AND current.
                         weeklySnapshot: true,

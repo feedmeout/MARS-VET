@@ -1,29 +1,24 @@
 /**
- * The analysis-ready dataset could not be produced from the app.
+ * The analysis-ready dataset can be produced from the app.
  *
  * `analytics/research-analytics-export.js` builds analysis_main (one row per
  * student, with the 2x2 factor columns, the questionnaire waves and the
  * attendance join) and analysis_longitudinal (one row per student-week).
- * Those are the files the study's statistics are run on.
+ * Those are the files the study's statistics are run on, so a page must load
+ * the module. The three tables the dashboard's Research Export panel offers
+ * are per-session activity logs, none of them the analysis file.
  *
- * No page loaded it. firestore.rules says so in a comment, export-seams.js
- * says so in a table, and the only thing exercising the module was its own
- * unit tests. The three tables the dashboard's Research Export panel did
- * offer are per-session activity logs — none of them is the analysis file.
- * So every fix made to the module, including the paper-arm attendance join
- * beside it, was unreachable by the person who needs the output.
+ * Two things go with making it reachable, both pinned below:
  *
- * Making it reachable brought two things with it, both pinned below:
- *
- *   1. The module bound Firestore ONCE in its constructor, and it constructs
- *      itself at the bottom of the file. Whether `db` was ever set therefore
- *      depended on script order against firebase-config.js — lose that race
- *      and every fetch takes its "no database" branch and the export is
+ *   1. The module binds Firestore ONCE in its constructor, and it constructs
+ *      itself at the bottom of the file. Whether `db` is set would otherwise
+ *      depend on script order against firebase-config.js; losing that race
+ *      makes every fetch take its "no database" branch and the export
  *      silently empty.
  *
  *   2. The dashboard's Demo button seeds fabricated sessions into the same
  *      localStorage the module reads. The other export entry point strips
- *      them; the analysis export did not, so one press of Demo would have
+ *      them; the analysis export strips them too, so one press of Demo cannot
  *      put an invented team and invented students into the analysis file.
  *
  * Run via:  cd tests && npm run test:unit
@@ -71,7 +66,7 @@ const stored = (id, events = []) => JSON.stringify({
 });
 
 test('the teacher dashboard loads the analysis export module', () => {
-    // The finding itself. Anchored on the dashboard rather than on a list of
+    // Anchored on the dashboard instead of on a list of
     // pages, because a stale list is what let the missing script tag go unnoticed.
     assert.match(DASH, /<script src="research-analytics-export\.js"><\/script>/,
         'the analysis dataset must be producible from a real page');
@@ -98,7 +93,7 @@ test('the dashboard has a control that calls it', () => {
 });
 
 test('an empty result is reported, not downloaded as an empty file', () => {
-    // formatExport returns the string "No analysis_main data" rather than a
+    // formatExport returns the string "No analysis_main data" instead of a
     // header row. Saving that as a .csv looks like a successful export of a
     // study with no participants.
     const fnAt = DASH.indexOf('async function exportAnalysisDataset(');

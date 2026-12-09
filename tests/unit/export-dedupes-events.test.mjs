@@ -1,55 +1,29 @@
 /**
- * The shipping exporter counted duplicated event documents.
+ * The shipping exporter counts each event once.
  *
- * MEASURED, not reasoned. A real three-student lesson driven end to end
- * against the emulator — teacher creates the class and team, three students
- * sign up, join, claim navigator/narrator/recorder, start the scenario, walk
- * into the AR view, suggest and submit a decision — left:
+ * A real three-student lesson driven end to end against the emulator wrote
+ * 47 event documents for 42 distinct eventIds. The duplicated ids were all events
+ * logged in the instant before a page navigation (ar_view_opened, session_end),
+ * each pair carrying the event's own identical timestamp: one event written twice.
+ * logEvent stamps _synced on the event object once FirebaseService confirms the
+ * live write, and syncLocalStorageToFirebase skips anything so stamped, but the
+ * confirmation is a Promise and window.location.href unloads the page before it
+ * resolves, so the stamp never reaches localStorage and the next page's replay
+ * writes the event again under a new random id. Delivery is at-least-once by
+ * construction; eventId is the idempotency key.
  *
- *     47 event documents          42 distinct eventIds
+ * research-analytics-export.js and the teacher dashboard dedupe by eventId, and so
+ * does analytics/data-export.js, which hub.html and the teacher dashboard both
+ * load and which counts events for total_events and the per-construct measures.
+ * Duplicates concentrate on the events fired just before a navigation, so
+ * inflation would be systematic, not noise. Its injected-record path is pinned in
+ * tests/unit/export-dedupes-injected-events.test.mjs; this suite pins the
+ * function and getEvents.
  *
- * The five duplicated ids were all events logged in the instant before a page
- * navigation: ar_view_opened x3 and session_end x2. Each pair carries the
- * event's own identical timestamp, so it is one event written twice, not one
- * action logged twice.
- *
- * WHY IT SURVIVES THE EARLIER FIX. That fix removed the general case: logEvent stamps _synced
- * on the event object once FirebaseService confirms the live write, and
- * syncLocalStorageToFirebase skips anything so stamped. It cannot cover the unload
- * race. The confirmation is a Promise; window.location.href unloads the page
- * before it resolves; the stamp never reaches localStorage; the next page's
- * replay writes the event again, and event docs get random ids
- * (`collection('events').add(...)`), so it lands as a second document.
- * Delivery is at-least-once by construction. eventId is the idempotency key.
- *
- * WHO WAS COUNTING THEM. research-analytics-export.js has deduped by eventId
- * since the fix and the teacher dashboard does too. analytics/data-export.js did
- * not — and it ships: hub.html and the teacher dashboard both load it, and it
- * counts events for total_events and for the per-construct measures. Because
- * the duplicates concentrate on the events fired just before a navigation, the
- * inflation was systematic rather than noise.
- *
- * Re-measured after the same journey: 42 rows out of the same 47 documents.
- *
- * That re-measurement went through getEvents, which no page calls: the
- * hub and dashboard exports inject pre-fetched records that reach the tables
- * through _resolveSessionRecords, and that path stayed un-deduped. It now
- * dedupes too; tests/unit/export-dedupes-injected-events.test.mjs pins
- * the shipping path, and the suite here keeps pinning the function and getEvents.
- *
- * SEPARATELY, one character each in two files. data-export.js built its
- * wave-duplicate composite key, and pseudonymised-ids.js its salt separator,
- * with a LITERAL NUL byte in the source. grep and ripgrep classify such a file
- * as binary, so all 119KB of the exporter and the whole identity module were
- * skipped by every content search over the repo unless someone passed -a —
- * which is how a `grep -c eventId data-export.js` came back 0 while writing
- * the test. Written as the escape sequence instead, the runtime strings are
- * identical: every derived P_ id was checked before and after and is
- * unchanged. The scan below is repo-wide so a third one cannot appear quietly.
- *
- * (The test file caught the same mistake on itself — the escape in a comment
- * was interpreted while writing it, and the scan failed on the test rather
- * than on the code.)
+ * Also pinned, repo-wide: no source file carries a LITERAL NUL byte. grep and
+ * ripgrep classify such a file as binary and skip it, so the data-export.js
+ * wave-duplicate composite key and the pseudonymised-ids.js salt separator are
+ * written as an escape sequence, with identical runtime strings.
  *
  * BEHAVIOURAL: both exporters' real dedupe functions are lifted and run.
  *
@@ -122,7 +96,7 @@ const LESSON = [
     { eventId: 'evt_4_d', eventType: 'decision_vote', timestamp: 4 },
 ];
 
-// ── the finding ──────────────────────────────────────────────────────────────
+// ── the duplicate count ──────────────────────────────────────────────────────────────
 
 test('the shipping exporter no longer counts one event twice', () => {
     const out = shipping(LESSON);
@@ -201,7 +175,7 @@ test('sessions are keyed by their own id, so they cannot', () => {
 
 test('and the _synced stamp is still the first line of defence', () => {
     // The dedupe is the belt. Losing the stamp would put the duplication back
-    // on every event rather than only the ones racing a navigation.
+    // on every event instead of only the ones racing a navigation.
     assert.match(read('ar-app/analytics/la-module.js'), /event\._synced = true;/);
     assert.match(method(FS_SVC, 'async syncLocalStorageToFirebase() {'),
         /\.filter\(\(e\) => !\(e && e\._synced\)\)/);
@@ -210,10 +184,10 @@ test('and the _synced stamp is still the first line of defence', () => {
 // ── no source file may be binary to grep ─────────────────────────────────────
 
 test('no shipped source carries a raw NUL byte', () => {
-    // data-export.js built a composite key with a literal NUL in the source.
+    // A literal NUL in the source (as in a composite key) makes the file binary to search tools.
     // grep and ripgrep classify such a file as binary and skip it silently, so
     // 119KB of shipping export code was invisible to every content search over
-    // the repo — including the ones used to audit it.
+    // the repo, including the ones used to audit it.
     const offenders = [];
     (function walk(dir) {
         for (const name of readdirSync(dir)) {

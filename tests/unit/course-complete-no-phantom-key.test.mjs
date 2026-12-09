@@ -1,24 +1,16 @@
 /**
- * _courseComplete's fallback read a localStorage key nothing writes.
+ * _courseComplete reads no localStorage key nothing writes.
  *
- * When `currentSpecialization` was empty, _courseComplete looked the track up
- * in localStorage under 'marsvet-specialization'. No file in the repository
- * has ever written that key: the student's subject is persisted inside the
- * marsvet-team blob and restored from it by loadSavedData() at init, before
- * any caller can reach _courseComplete. The fallback therefore always answered
- * null and the method returned false — a recovery path presented as live
- * that could never recover anything. (It is only a dead branch, not a wrong
- * answer: every reachable caller has currentSpecialization set.)
+ * _courseComplete takes the track from `currentSpecialization`, the one place the
+ * subject lives: it is persisted inside the marsvet-team blob and restored from it
+ * by loadSavedData() at init, before any caller can reach _courseComplete. A
+ * fallback to localStorage 'marsvet-specialization' would be a recovery path
+ * presented as live that could never recover anything, because no file in the
+ * repository writes that key. Eligibility is computed, as the method's own header
+ * says, from the completed-scenario list and the catalogue's week numbers.
  *
- * FIXED by removing the fallback. Eligibility is computed, as the method's
- * own header says, from the completed-scenario list and the catalogue's week
- * numbers — with the track taken from `currentSpecialization`, the one place
- * the subject actually lives.
- *
- * NOT changed: student-progress.html reads the same phantom key for its
- * header; that page is outside the fix and is noted for a follow-up.
- *
- * Fails against the unmodified tree: 2 of 3.
+ * student-progress.html reads the same phantom key for its header; that page is
+ * outside this test and is noted for a follow-up.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -4,13 +4,9 @@
  * Manuscript (Table 1): "CEFR-referenced content model with class-level
  * configuration"; "The operative level is set by the educator for a whole
  * class; per-learner adaptation is specified in the content model and awaits
- * implementation". Before, no CEFR field existed anywhere on the class path:
- * app.js getStudentCEFRLevel returned a hard-coded 'B1',
- * LA.trackCEFRLevelForSession had no caller, the session doc's
- * cefrLevelPerSession was null on every session, and data-export.js read a
- * session.cefrLevel nothing wrote.
+ * implementation".
  *
- * The level now travels the path every class setting travels:
+ * The level travels the path every class setting travels:
  * teacherClasses/{uid}.classes[i].cefrLevel ('A1' | 'A2' | 'B1' | 'B2';
  * absent is B1), set on the hub's Settings tab or in the New class modal,
  * validated by mcSanitiseClassSettings and by firestore.rules, cached by the
@@ -21,8 +17,6 @@
  * leaderboard scoring, the row is NOT locked while a research condition is
  * pinned. The level is a class property applied the same way in every arm,
  * not a manipulated variable, and every session logs it.
- *
- * Fails against the unmodified tree: 11 of 11.
  *
  * Run via:  cd tests && npm run test:unit
  */

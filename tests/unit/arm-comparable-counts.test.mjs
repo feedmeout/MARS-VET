@@ -1,57 +1,39 @@
 /**
- * The two AR arms were counted with different instruments.
+ * The two AR arms are counted with the same instrument.
  *
  * station_content_delivered is the event la-module calls "RESEARCH CRITICAL …
- * records what content was shown based on condition". Measured on the
- * emulator, one student per arm, arriving at one station and then tapping the
- * language toggle three times:
+ * records what content was shown based on condition". One student per arm,
+ * arriving at one station and then tapping the language toggle three times,
+ * must log one delivery on arrival and no more after the taps, in both arms.
  *
- *                            arrival   after 3 EN/EL taps
- *   AR_SYMMETRIC  before        2              5
- *   AR_SYMMETRIC  after         1              1
- *   AR_ASYMMETRIC after         1              1
+ * 1. NOTHING REPAINTS BY ITSELF. js/briefing-v3.js is called by name from the
+ *    app's own render methods, once per render: no observer, no poll, no
+ *    patching, and no call back into showRoleActions or the delivery tracker
+ *    from the module. An observer that re-ran showRoleActions() would log the
+ *    event again on each first paint (showRoleActions logs it unconditionally on
+ *    entry), and only in the arm whose renderer differs. The arm is read at call
+ *    time, never cached; an unknown arm starts nothing; one renderer per arm,
+ *    and only the role card files cases_exclusive_info_viewed.
  *
- * Two independent causes.
- *
- * 1. THE REPAINT OBSERVER RAN IN AN ARM IT DOES NOT RENDER FOR.
- *    briefing-v2 overrides renderAsymmetricConditionContent and nothing else,
- *    so `.bv2-card` is a thing only the ASYMMETRIC arm produces.
- *    renderSymmetricConditionContent lives in app.js and never makes one —
- *    so the observer's `already the new card` guard could never be satisfied
- *    in the symmetric arm, and the first paint of every symmetric station
- *    triggered one extra showRoleActions(), which logs the event
- *    unconditionally on entry. __bv2Tried capped it at two rather than
- *    looping, which is why it read as stable rather than broken. The comment
- *    above that function asserted the opposite ("we never double-fire
- *    showRoleActions()'s research tracking"); it reasoned only about the
- *    asymmetric case the file was written for.
- *
- * 2. THE LANGUAGE TOGGLE WAS TREATED AS ARRIVING AT A STATION.
+ * 2. THE LANGUAGE TOGGLE IS NOT ARRIVING AT A STATION.
  *    renderCurrentLocation wraps its lifecycle block in
- *    `if (!this._retranslating)` because the fix established that an EN/EL tap is
- *    "A TRANSLATION PASS, NOT A LIFECYCLE EVENT" — but showRoleActions() is
- *    called from OUTSIDE that block. So every tap re-logged the delivery in
- *    both arms, and in the asymmetric arm also re-logged
- *    cases_exclusive_info_viewed per held role. The students are Greek; the
- *    toggle is not a rare action.
+ *    `if (!this._retranslating)`: an EN/EL tap is "A TRANSLATION PASS, NOT A
+ *    LIFECYCLE EVENT". showRoleActions() is called from OUTSIDE that block, so it
+ *    needs the same guard, or every tap re-logs the delivery in both arms and, in
+ *    the asymmetric arm, cases_exclusive_info_viewed per held role. The
+ *    students are Greek; the toggle is not a rare action.
  *
- * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js and its
- * MutationObserver are gone. js/briefing-v3.js is called by name from the
- * app's own render methods, once per render, and nothing repaints by itself,
- * so cause 1 can no longer occur. Cases 1 to 4 now pin that: no observer, no
- * poll, no patching and no call back into showRoleActions or the delivery
- * tracker from the module; the arm read at call time, never cached; an
- * unknown arm starts nothing; one renderer per arm, and only the role card
- * files cases_exclusive_info_viewed. Cases 5 to 8 pin cause 2 as before;
- * case 6 reads the exclusive-info guard in briefing-v3.js, where it now
- * lives, and runs the real card to count the events.
+ * Cases 1 to 4 pin the first property: no observer, no poll, no patching and no
+ * call back from the module; the arm read at call time; an unknown arm starts
+ * nothing; one renderer per arm. Cases 5 to 8 pin the second; case 6 reads the
+ * exclusive-info guard in briefing-v3.js and runs the real card to count the
+ * events.
  *
- * Checked by mutation (3 Dec 2026, scratch copy): a MutationObserver that
- * calls app.showRoleActions() in briefing-v3.js fails case 1; caching
- * isAsymmetric() in a module variable, or dropping the check before the
- * engine starts, fails cases 2 and 3; a trackExclusiveInfoViewed call in
- * teamBrief fails case 4; dropping `!app._retranslating` from the card's
- * guard fails case 6.
+ * Mutations that must fail: a MutationObserver that calls app.showRoleActions()
+ * in briefing-v3.js fails case 1; caching isAsymmetric() in a module variable,
+ * or dropping the check before the engine starts, fails cases 2 and 3; a
+ * trackExclusiveInfoViewed call in teamBrief fails case 4; dropping
+ * `!app._retranslating` from the card's guard fails case 6.
  *
  * Run via:  cd tests && npm run test:unit
  */

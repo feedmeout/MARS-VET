@@ -1,36 +1,30 @@
 /**
- * The AR screen was announced in the wrong language for six weeks.
+ * The AR screen is announced in the right language.
  *
- * 1.  <html lang> WAS NEVER RE-STAMPED ON scene-viewer.html.
+ * 1.  <html lang> IS RE-STAMPED ON scene-viewer.html.
  *     The page ships `<html lang="en">`, fully supports Greek (its own
- *     UI_STRINGS.el), and is entered from app.js with `?lang=el`. Nothing ever
- *     updated the declared language — not applyChromeLang at boot, not
- *     toggleLanguage. It loads neither login-i18n.js nor hub-i18n.js (it owns
- *     its own t()), and those are the only two files in the repo that touch
- *     documentElement.lang; login-i18n's own comment records the same bug
- *     being fixed on the pages that DO load it.
+ *     UI_STRINGS.el), and is entered from app.js with `?lang=el`. It loads
+ *     neither login-i18n.js nor hub-i18n.js (it owns its own t()), and those are
+ *     the only other files in the repo that touch documentElement.lang, so
+ *     applyChromeLang at boot and toggleLanguage must update the declared
+ *     language themselves. Otherwise a Greek AR session would declare English
+ *     while rendering Greek (location titles, the aria-live findings band, NPC
+ *     dialogue, decision options, vocabulary), a screen reader would apply
+ *     English phoneme rules to Greek text, and every error report from that page
+ *     would carry `language: 'en'`.
  *
- *     So a Greek AR session declared English while rendering Greek: location
- *     titles, the aria-live findings band, NPC dialogue, decision options,
- *     vocabulary. A screen reader applies English phoneme rules to Greek text
- *     — unintelligible output or silent skips — across the AR arm's primary
- *     screen for the whole intervention. It also stamped `language: 'en'` on
- *     every error report raised from that page, constant across the study.
+ * 2.  NO HARDCODED ENGLISH aria-labels ON THE SAME PAGE.
+ *     A label that announces English over already-localised Greek text breaks
+ *     WCAG 2.5.3 (Label in Name) and voice control: speaking the visible Greek
+ *     label would not activate the control. The back button, the findings-band
+ *     back button, the glyph-only zoom trio and the language toggle all carry a
+ *     localised accessible name.
  *
- * 2.  TEN HARDCODED ENGLISH aria-labels ON THE SAME PAGE.
- *     Several announce English over already-localised Greek text: the back
- *     button reads "← Πίσω" and said "Go back"; the findings-band back button
- *     shows the Greek clue label and said "Back to clues". Under WCAG 2.5.3
- *     (Label in Name) that also breaks voice control — speaking the visible
- *     Greek label will not activate the control. The glyph-only zoom trio had
- *     no Greek name at all, and the language toggle had no accessible name
- *     beyond the bare string "EN".
- *
- * 3.  THE SAME DEFECT ON index.html's TWO MOST-USED BUTTONS.
- *     One <nav>, two conventions: prev/next carried data-i18n-aria-label, AR
- *     View and Writing Task did not. aria-label wins over content, so a Greek
- *     student heard two English labels sandwiched between two Greek ones — on
- *     the buttons that drive every single lesson.
+ * 3.  index.html's TWO MOST-USED BUTTONS.
+ *     In one <nav>, prev/next and AR View / Writing Task all carry
+ *     data-i18n-aria-label. aria-label wins over content, so an unlocalised one
+ *     would be heard in English between Greek labels, on the buttons that drive
+ *     every lesson.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -100,8 +94,7 @@ test('both entry points reach it — boot and the toggle', () => {
 
 test('the AR page has Greek names for every control it labels', () => {
     const body = code(VIEWER);
-    // a11yMinimize went with Decide's "−" (owner's test of 7 Dec 2026,
-    // second round: Decide is a page, closed by the header's ← Back).
+    // There is no a11yMinimize: Decide is a page, closed by the header's ← Back.
     for (const key of ['a11yClose', 'a11yZoomIn', 'a11yZoomOut',
                        'a11yZoomReset']) {
         const en = body.indexOf('en: {');
@@ -134,8 +127,7 @@ test('the glyph-only zoom buttons localise their tooltip too', () => {
 test('every dismiss button is named Close, in the page\'s language', () => {
     // They were told apart by their onclick (Close or Minimize), never by
     // the current title or label, which applyChromeLang rewrites on every
-    // toggle. Since Decide's "−" went (owner's test of 7 Dec 2026, second
-    // round) all of them close, so all of them say so.
+    // toggle. All of them close, so all of them say so.
     const body = fnBody(code(VIEWER), 'applyChromeLang');
     assert.match(body, /querySelectorAll\('\.dialogue-close'\),\s*function \(b\) \{ b\.setAttribute\('aria-label', t\('a11yClose'\)\); \}/);
     assert.ok(!/b\.title === 'Minimize'|a11yMinimize/.test(body), 'no label-based discriminator, no Minimize');
@@ -143,9 +135,8 @@ test('every dismiss button is named Close, in the page\'s language', () => {
 });
 
 test('the language toggle says what it does', () => {
-    // Its accessible name used to be the bare string "EN", which does not say
-    // whether it reports the current language or the destination. Since
-    // 2 Dec 2026 it is the «ΕΛ | EN» switch of every student page: each
+    // A bare "EN" would not say whether it reports the current language or the
+    // destination, so it is the «ΕΛ | EN» switch of every student page: each
     // option names its language in that language, and the one in use is
     // marked (js/lang-switch.js paint).
     const body = fnBody(code(VIEWER), 'applyChromeLang');
@@ -170,8 +161,8 @@ test('every button in the AR nav uses one convention', () => {
     const nav = INDEX.slice(INDEX.indexOf('<nav class="ar-navigation"'),
                             INDEX.indexOf('</nav>', INDEX.indexOf('<nav class="ar-navigation"')));
     const buttons = nav.match(/<button[^>]*>/g) || [];
-    // Writing task, previous, next: since 7 Dec 2026 the scene doorway is
-    // the station page's one AR View button, so the nav has no second one.
+    // Writing task, previous, next: the scene doorway is the station page's
+    // one AR View button, so the nav has no second one.
     assert.equal(buttons.length, 3, 'writing task, prev, next');
     for (const b of buttons) {
         assert.match(b, /data-i18n-aria-label="/,
@@ -196,11 +187,9 @@ test('the three new keys are registered and bilingual', () => {
 });
 
 test('the spoken Greek label matches the visible Greek label', () => {
-    // The point of the finding: a voice-control user must be able to activate
-    // a control by saying what is on screen. ar.nav.writingTask renders
-    // "Εργασία γραφής" (the writing screen's own title since 2 Dec 2026; it
-    // read "Άσκηση γραφής" on the button), so the aria-label has to use the
-    // same words.
+    // A voice-control user must be able to activate a control by saying what
+    // is on screen. ar.nav.writingTask renders "Εργασία γραφής" (the writing
+    // screen's own title), so the aria-label has to use the same words.
     const visible = I18N.slice(I18N.indexOf("'ar.nav.writingTask'"), I18N.indexOf("'ar.nav.writingTask'") + 200);
     assert.match(visible, /Εργασία γραφής/);
     const spoken = I18N.slice(I18N.indexOf("'a11y.writingTask'"), I18N.indexOf("'a11y.writingTask'") + 200);

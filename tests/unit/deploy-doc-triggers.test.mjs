@@ -1,28 +1,16 @@
 /**
- * Docs/DEPLOY.md told the operator to comment out a `push:` trigger
- * that firebase-deploy.yml no longer has.
+ * docs/DEPLOY.md describes the workflow triggers the workflows have.
  *
- * The "Automatic deploys" section said both firebase-deploy.yml and
- * firebase-rules.yml "carry `push: branches: [main]` triggers" and, for an
- * Actions-minutes outage, to "comment those trigger blocks out"; the
- * one-click callout repeated "re-comment the `push:` trigger blocks in the
- * two workflow files". firebase-deploy.yml's `on:` block holds only
- * `workflow_dispatch` and `workflow_run: workflows: [Tests]` — its push
- * trigger was removed on 2026-07-25 and
- * tests/unit/deploy-gate.test.mjs pins its absence — and firebase-rules.yml
- * fires on a path-filtered push AND the same workflow_run. An operator
- * following the doc would look for a block that is not there, and disabling
- * the rules push alone would leave both workflows firing via workflow_run.
- * Observed by parsing both workflows' `on:` blocks with js-yaml.
- *
- * Fixed by describing the real triggers and naming the blocks to comment
- * out (`workflow_run` in both, `push` in firebase-rules.yml). The cases
- * below derive the trigger sets from the YAML, so the doc is checked
- * against the workflows rather than against a remembered state.
- *
- * NOT changed: the workflows themselves.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 2).
+ * firebase-deploy.yml's `on:` block holds only `workflow_dispatch` and
+ * `workflow_run: workflows: [Tests]` (tests/unit/deploy-gate.test.mjs pins the absence
+ * of a push trigger), and firebase-rules.yml fires on a path-filtered push AND the
+ * same workflow_run. The "Automatic deploys" section and the one-click callout name
+ * the blocks to comment out for an Actions-minutes outage: `workflow_run` in both,
+ * `push` in firebase-rules.yml. An operator following the doc must not look for a
+ * block that is not there, and disabling the rules push alone would leave both
+ * workflows firing via workflow_run. The cases below derive the trigger sets from
+ * the YAML (parsed with js-yaml), so the doc is checked against the workflows and not
+ * against a remembered state.
  *
  * Run via:  cd tests && npm run test:unit
  */

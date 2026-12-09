@@ -175,7 +175,7 @@
                         H('hotspot:licence_form',
                           "The form needs every section. Log each finding here first; the report button unlocks once all are logged.",
                           "Το έντυπο θέλει όλες τις ενότητες. Καταγράψτε πρώτα κάθε εύρημα εδώ· το κουμπί της αναφοράς ξεκλειδώνει όταν καταγραφούν όλα."),
-                        // No hint at the complaints bell since 8 Dec 2026: it
+                        // No hint at the complaints bell: it
                         // asked for a tap on a highlighted word, and the AR view
                         // marks none (its Vocabulary panel went the same day).
                         H('decision:dp2_shortcut_stamp',

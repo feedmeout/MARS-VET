@@ -1,46 +1,33 @@
 /**
- * Every page load of the finalize winner's device opened a ghost LA
- * session from the landing screen and never closed it.
+ * A key the marker already holds arms no LA session.
  *
- * The fix taught _onPendingSubmissionFinalized to arm the LA session before the
- * analytics commit (trackSessionStart when LA is idle), record the event only
- * if _markWritingAnalyticsCommitted(finalizeKey) returned true, and close a
- * session it had armed itself — but that endSession sat INSIDE the guarded
- * block. When the key was already marked (the ordinary state after the first
- * pass, or after the offline fallback committed), the guard was false, the
- * block was skipped, and the session just armed stayed open.
+ * _onPendingSubmissionFinalized arms the LA session before the analytics commit
+ * (trackSessionStart when LA is idle), records the event only if
+ * _markWritingAnalyticsCommitted(finalizeKey) returned true, and closes a session
+ * it armed itself. That key is already marked on every later boot: SessionLock's
+ * initPendingSubmissionsListener replays every status='final' doc for the team from
+ * its initial snapshot on every listener init (session-lock.js deletes a final doc
+ * only on Undo), and that listener is armed on every join, resume and reload (the
+ * scene-viewer round trip is a full navigation). So the handler takes the marker
+ * FIRST: a key the marker already holds has nothing left to record, and the handler
+ * returns before arming anything. Otherwise every page load of the winner's device
+ * would call LA.startSession from the landing screen, write a fresh sessions/{id}
+ * doc with the OLD scenarioId, start its 60 s heartbeat and 30 s sync, and have
+ * nothing to end it (a ghost session): teacher dashboards would show phantom active
+ * teams, and sessions-per-team and session-length variables would absorb sessions
+ * that never held a lesson.
  *
- * And the key IS already marked on every later boot: SessionLock's
- * initPendingSubmissionsListener replays every status='final' doc for the
- * team from its initial snapshot on every listener init (session-lock.js
- * deletes a final doc only on Undo), and that listener is armed on every
- * join, resume and reload. So on every page load of the winner's device —
- * the scene-viewer round trip is a full navigation — LA.startSession wrote a
- * fresh sessions/{id} doc with the OLD scenarioId and started its 60 s
- * heartbeat and 30 s sync, from the landing screen, with nothing to end it.
- * Teacher dashboards showed phantom active teams; sessions-per-team and
- * session-length variables absorbed sessions that never held a lesson. The
- * comment beside the endSession call names exactly the ghost session as the thing
- * the code avoids; an earlier fix's own pins exercised the marked key only with LA
- * already active, so the idle-plus-marked path was unpinned.
+ * A key taken for an event that then proves unrecordable (guest mode refuses a
+ * session; the arm threw) is handed back, deleted and re-persisted, the pattern the
+ * Undo paths use, so the retry contract holds: the marker is set if and only if the
+ * event was recorded.
  *
- * OBSERVED by lifting the handler with the harness, LA idle and the key
- * pre-committed (persisted in localStorage before the set is hydrated, the
- * boot shape): started 1, events 0, ended 0, LA.isActive true afterwards.
- *
- * FIXED by taking the marker FIRST. A key the marker already holds has
- * nothing left to record, so the handler returns before arming anything. A
- * key taken for an event that then proves unrecordable (guest mode refuses a
- * session; the arm threw) is handed back — deleted and re-persisted, the
- * pattern the Undo paths already use — so an earlier fix's retry contract survives: the
- * marker is set if and only if the event was recorded.
- *
- * NOT changed: an unmarked key still arms, records, marks and closes (the finalize-arms-la
- * cases 1 and 2); an active session is used as-is and left open (case 4);
- * a closed class window records and marks nothing (case 6); non-winners do
- * nothing (case 7).
- *
- * Fails against the unmodified tree: 3 of 6.
+ * Pinned unchanged: an unmarked key still arms, records, marks and closes (the
+ * finalize-arms-la cases 1 and 2); an active session is used as-is and left open
+ * (case 4); a closed class window records and marks nothing (case 6); non-winners
+ * do nothing (case 7). The ghost-session case: LA idle and the key pre-committed
+ * (persisted in localStorage before the set is hydrated, the boot shape) gives
+ * started 0, events 0, ended 0, LA.isActive false afterwards.
  *
  * Run via:  cd tests && npm run test:unit
  */

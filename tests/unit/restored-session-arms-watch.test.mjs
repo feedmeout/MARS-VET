@@ -1,45 +1,27 @@
 /**
- * A reloaded device never armed the team-doc membership watch.
+ * A reloaded device arms the team-doc membership watch.
  *
- * _initConditionWatch is the only post-join listener on the team doc: it is
- * what notices a deleted team, a student the teacher removed mid-lesson,
- * a teammate who joined after you (an earlier fix's roster-mirror refresh) and a
- * mid-session condition correction. init() arms it — but init() runs before
- * Firebase has rehydrated the persisted sign-in, `currentUser` is still null,
- * and the watch bails on its no-email guard.
+ * _initConditionWatch is the only post-join listener on the team doc: it is what notices a deleted team,
+ * a student the teacher removed mid-lesson, a teammate who joined after you (the roster-mirror refresh)
+ * and a mid-session condition correction. init() arms it, but init() runs before Firebase has rehydrated
+ * the persisted sign-in, `currentUser` is still null, and the watch bails on its no-email guard.
  *
- * The code's own recovery for that is the kept-alive onAuthStateChanged
- * callback in _attemptRosterAutoPlace, whose comment says so in as many
- * words: "Auth resolving is also the first moment a RESTORED session can arm
- * the team-doc membership watch … without the re-arm a reload kept a removed
- * student in the phantom team." But init() only called _attemptRosterAutoPlace
- * when `!this.teamId`, and _attemptRosterAutoPlace itself returned early
- * when `this.teamId` was set — and loadSavedData() had already restored the
- * team from localStorage. For precisely the restored session the comment
- * describes, the listener was never registered and the re-arm never ran.
+ * The recovery is the kept-alive onAuthStateChanged callback in _attemptRosterAutoPlace, whose comment
+ * says so: "Auth resolving is also the first moment a RESTORED session can arm the team-doc membership
+ * watch ... without the re-arm a reload kept a removed student in the phantom team." loadSavedData()
+ * restores the team from localStorage, so init() calls _attemptRosterAutoPlace unconditionally and the
+ * method does not refuse a team (its callback already branches on teamId, arming the team-doc watch
+ * (idempotent) instead of the roster listener). Otherwise, for precisely the restored session, no
+ * listener would be registered and the re-arm would never run: zero auth listeners, zero team-doc
+ * subscriptions, _condWatchUnsub null (replaying init()'s two calls with teamId restored and currentUser
+ * null, then rehydrating an email user). The AR round trip index.html -> scene-viewer.html -> index.html
+ * reboots app.js at every station, so the restore is the common boot path, not a corner.
  *
- * OBSERVED by lifting the two methods and replaying init()'s two calls with
- * teamId restored and currentUser null, then rehydrating an email user:
- * zero auth listeners, zero team-doc subscriptions, _condWatchUnsub null.
- * The fresh-session control (no team) registered its listener as designed.
- * The AR round trip index.html → scene-viewer.html → index.html reboots
- * app.js at every station, so the restore was the common boot path, not a corner.
- *
- * FIXED by arming the auth listener for a restored team too: init() calls
- * _attemptRosterAutoPlace unconditionally and the method no longer refuses a
- * team — its callback already branches on teamId, arming the team-doc watch
- * (idempotent) instead of the roster listener.
- *
- * NOT changed: the fresh-session path (no team → roster listener armed with
- * the email), the callback's sign-out/anonymous branch (an email-less user
- * tears the roster and captain-race watches down and arms nothing — the
- * team-doc watch is for email users only, per firestore.rules; both
- * teardowns are no-ops for a restored team, which has neither watch), and
- * the once-only registration of the auth listener. The last test below
- * exercises that branch for a restored team, which is why it fails on the
- * old tree too: there the listener was never registered at all.
- *
- * Fails against the unmodified tree: 4 of 5.
+ * Unchanged: the fresh-session path (no team -> roster listener armed with the email), the callback's
+ * sign-out/anonymous branch (an email-less user tears the roster and captain-race watches down and arms
+ * nothing; the team-doc watch is for email users only, per firestore.rules; both teardowns are no-ops for
+ * a restored team, which has neither watch), and the once-only registration of the auth listener. The last
+ * test below exercises that branch for a restored team.
  *
  * Run via:  cd tests && npm run test:unit
  */

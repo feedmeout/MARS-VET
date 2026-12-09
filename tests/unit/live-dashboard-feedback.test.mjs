@@ -1,49 +1,28 @@
 /**
- * The live dashboard after the 2 Dec 2026 user test: every teacher action
- * answers, the page names its class and has a way back, End leaves a
- * summary, and a phone gets a sheet for the chosen team.
+ * The live dashboard: every teacher action answers, the page names its class
+ * and has a way back, End leaves a summary, and a phone gets a sheet for the
+ * chosen team.
  *
- * WHAT WAS WRONG. Six testers ran the demo (a partner, a Greek teacher, two
- * students, a teacher on a phone, a UX expert; marsvet-usertest/FINDINGS.md,
- * A3, A9, B1). On the live dashboard:
+ * (The user-test evidence is kept by the maintainer.)
  *
- *   - Send Hint, Encourage, Get Attention and Send changed nothing on screen.
- *     Two testers pressed Send Hint again and sent the same hint twice; the
- *     only trace was the activity feed two screens down; "Hints Used" read 0
- *     after two hints. With no team chosen (or after End, when the chosen
- *     team had gone) Send Hint threw on the missing group and showed nothing.
- *   - The page opened in a new tab with no class name and no way back; on a
- *     phone the header was four unnamed icons; Lock and End asked the same
- *     question; End left an empty page.
- *   - On a 390 px phone the page was a 4,500 px column and tapping a team only
- *     changed its border.
- *   - The map said "Team slot 1-4" and "Hover", the cards "COLLAB SCORE —",
- *     the members "Not joined" and "Active" at once; the Broadcast dialog's
- *     Cancel was white on white; axe flagged unnamed selects.
+ * Under ar-app/teacher-dashboard/ and the hub's opener: a toast names the team
+ * after every send ("Hint sent to Team D") or says why nothing was sent; the
+ * button reads "Sent ✓" and rests for two seconds, so a hint is not sent twice by
+ * accident; the quick actions show the words they send before they are pressed;
+ * Hints Used counts the hints the teacher sent as well as the help the team
+ * opened. A per-team action with no team (or after End, when the chosen team has
+ * gone) says "Choose a team first" and does not throw on the missing group. The
+ * header names the class in a back link and keeps its words at every width; Lock
+ * and End say different things; End shows a summary with Open grading and Start a
+ * new session. The chosen team opens as a sheet below 1200 px, so a 390 px phone
+ * is not a 4,500 px column. The map names its teams; the cards name the roles and
+ * leave out a score nobody has measured; the Broadcast dialog's Cancel is
+ * legible and the selects are named. Nothing new is written to Firestore: every
+ * write here is one an action already made (case 18).
  *
- * HOW IT WAS OBSERVED. The testers' sessions (sessions/p1-partner,
- * p5-teacher-phone, p6-expert-desktop): screenshots and axe audits of the
- * demo served locally with the Firebase key blanked.
- *
- * THE FIX (ar-app/teacher-dashboard/, and the hub's opener). A toast names the
- * team after every send ("Hint sent to Team D") or says why nothing was sent;
- * the button reads "Sent ✓" and rests for two seconds; the quick actions show
- * the words they send before they are pressed; Hints Used counts the hints the
- * teacher sent as well as the help the team opened. A per-team action with no
- * team says "Choose a team first". The header names the class in a back link
- * and keeps its words at every width; Lock and End say different things; End
- * shows a summary with Open grading and Start a new session. The chosen team
- * opens as a sheet below 1200 px. The map names its teams; the cards name the
- * roles and leave out a score nobody has measured. Nothing new is written to
- * Firestore: every write here is one an action already made.
- *
- * Behavioural where it can be: the whole dashboard.js runs in a realm over a
- * stub DOM and a fake Firestore; the markup and the hub are read as text.
+ * Behavioural where it can be: the whole dashboard.js runs in a realm over a stub
+ * DOM and a fake Firestore; the markup and the hub are read as text.
  * tests/e2e/live-dashboard-feedback.spec.mjs drives the same page in a browser.
- *
- * Fails against the unmodified tree: 17 of 18.
- * (Case 18 pins that the session writes the actions make are unchanged and
- *  passes either way.)
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -231,7 +210,7 @@ test('case 3: with no team chosen, or a chosen team that has gone, it says "Choo
     await tick();
     assert.equal(toast(el), 'Choose a team first: select one in the Teams list.');
 
-    // After End the chosen team is gone: the user test's Send Hint threw here.
+    // After End the chosen team is gone: Send Hint must not throw here.
     D.selectedGroupId = 'Team A';
     D.groups = {};
     assert.equal(await D.requestAttention(), false);

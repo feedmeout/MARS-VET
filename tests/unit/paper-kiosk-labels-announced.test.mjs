@@ -1,26 +1,20 @@
 /**
- * The paper kiosk's four controls had no names, and its one feedback
- * surface was silent.
+ * The paper kiosk's four controls have names, and its one feedback surface is
+ * announced.
  *
- * paper-survey.html has four form controls — #class-name, #week-select,
- * #station-select and #student-name — and each sat after a bare <label>
- * with no `for` and wrapping nothing, so none had an accessible name. The
- * student-facing "Your name or student number" box, which mints the
- * research code, announced as an unlabelled edit field.
+ * paper-survey.html has four form controls (#class-name, #week-select,
+ * #station-select and #student-name), and each label must carry `for` (or wrap the
+ * control), or the control has no accessible name; the student-facing "Your name or
+ * student number" box, which mints the research code, would announce as an
+ * unlabelled edit field.
  *
- * The page's single status surface, `<div class="status" id="status">`,
- * carried no role and no aria-live. Everything written to it was silent:
- * "Enter your name or number first", "Enter the class first — it is part of
- * the research code", "✓ Saved — ready for the next student (N)" and
- * "Closed without answering — nothing was saved". The save-honesty wording
- * paper-survey-save-status.test.mjs pins was inaudible on paper-survey.html.
- *
- * The fix corrected exactly the gap on research-questionnaire.html (role="status"
- * aria-live="polite" aria-atomic="true") and the fix added `for` to that page's
- * labels. paper-survey.html was not touched and is not in the axe page list.
- *
- * Fails against the unmodified tree: 3 of 4
- * (case 4 pins the questionnaire precedent and passes either way)
+ * The page's single status surface, `<div class="status" id="status">`, carries
+ * role="status" aria-live="polite" aria-atomic="true", the same as
+ * research-questionnaire.html, so everything written to it is audible: "Enter your
+ * name or number first", "Enter the class first — it is part of the research code",
+ * "✓ Saved — ready for the next student (N)" and "Closed without answering —
+ * nothing was saved". The save-honesty wording paper-survey-save-status.test.mjs
+ * pins would otherwise be inaudible. Case 4 pins the questionnaire precedent.
  *
  * Run via:  cd tests && npm run test:unit
  */

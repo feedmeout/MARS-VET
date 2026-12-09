@@ -1,25 +1,12 @@
 /**
- * The recovery bar's healthy-boot path had a test named for it and no
- * test that exercised it.
+ * The recovery bar's healthy-boot path is exercised: once app.js has set
+ * window.__marsvetAlive, show() returns early and nothing is painted.
  *
- * recovery-bar-storage-guarded.test.mjs carried a case titled "a healthy
- * boot never shows the bar" whose comment said the sandbox `window` was "the
- * object app.js would stamp". It never stamped it: both runs left `window`
- * empty and asserted that the bar IS painted, then not painted twice. The
- * one property the title promised — show() returning early once app.js has
- * set window.__marsvetAlive — was pinned nowhere. Observed by dropping the
- * alive check from show() in index.html (keeping the token so the script
- * locator still matched): the file stayed 3/3 green.
- *
- * Fixed: that case is now titled for what it pins (painted once and only
- * once), and the alive flag is pinned here — set before the timer fires, or
- * stamped after registration but before the 15 s elapse, nothing is painted.
- *
- * The guard was never missing from index.html, so the test file passes against
- * the unmodified tree; its ability to fail was proved by mutation.
- * Fails against the unmodified tree: 0 of 3 (test defect, not a source
- * defect); fails against show() with the `window.__marsvetAlive` check
- * removed: 2 of 3.
+ * recovery-bar-storage-guarded.test.mjs pins that the bar is painted once and only once. This file pins
+ * the one property that case's healthy-boot name could not: the alive flag, set before the timer
+ * fires, or stamped after registration but before the 15 s elapse, paints nothing. The test file
+ * passes on a correct tree; its ability to fail is shown by mutation: with the
+ * `window.__marsvetAlive` check removed from show(), 2 of 3 cases fail.
  *
  * Run via:  cd tests && npm run test:unit
  */

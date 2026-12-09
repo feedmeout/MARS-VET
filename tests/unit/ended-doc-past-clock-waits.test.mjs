@@ -1,42 +1,26 @@
 /**
- * Every normally ended lesson showed "check your device's date and
- * time" for two hours, and hid Change role and the training mission.
+ * A normally ended lesson shows the ordinary waiting room, not "check your
+ * device's date and time".
  *
- * _onLiveSessionSnapshot's branch 2b is documented as the case: "a doc
- * still marked 'active' but past its clock is a lesson whose teacher tab
- * closed before the auto-lock could fire". Its condition, though, was only
- * `if (pastItsClock)`, and pastItsClock is a clock test with no state test.
- * The candidate filter admits any doc within the two-hour stale grace, so the
- * class's newest doc after an ordinary lesson — LOCKED by the hub's own
- * auto-lock at the deadline, or ENDED by the teacher — was newestOnClock,
- * was past its clock, was not live, and for any device not already in the
- * run landed in 2b rather than branch 4.
+ * _onLiveSessionSnapshot's branch 2b is for "a doc still marked 'active' but past
+ * its clock": a lesson whose teacher tab closed before the auto-lock could fire.
+ * It fires only for a doc still 'active'. The candidate filter admits any doc
+ * within the two-hour stale grace, so the class's newest doc after an ordinary
+ * lesson, LOCKED by the hub's auto-lock at the deadline or ENDED by the teacher,
+ * is past its clock and not live. For a device not already in the run that doc
+ * falls through to branch 4, where its spent clock makes stoppedMidRun false and
+ * the student gets the 'waiting' room with Change role and the Week 0 training
+ * mission. Branch 4's own comment names what its clock test avoids: "state alone
+ * would turn the ordinary between-periods wait into 'Session ended / Time's up'
+ * and hide Change role and the training mission in exactly the window they exist
+ * for".
  *
- * OBSERVED by lifting the real handler and feeding it one doc 90 minutes
- * after a 45-minute start with _inLiveScenario false: state 'ended' and
- * state 'locked' both rendered 'ended-stale' — "Session ended / Time's up …
- * If your class is still running, check your device's date and time", with
- * no spinner, no Change role and no Week 0 training mission. Branch 4's own
- * comment names the observed outcome as the thing its clock test exists to
- * avoid: "state alone would turn the ordinary between-periods wait into
- * 'Session ended / Time's up' and hide Change role and the training mission
- * in exactly the window they exist for". Branch 4 was simply never reached
- * for such a doc, because 2b returned first.
- *
- * FIXED by adding the state test the comment always described: 2b now fires
- * only for a doc still 'active'. A locked/ended doc past its clock falls
- * through to branch 4, where its spent clock makes stoppedMidRun false and
- * the student gets the ordinary 'waiting' room with its affordances.
- *
- * NOT changed, and pinned below so it stays that way: an 'active' doc past
- * its clock still renders 'ended-stale' (the teacher-tab-closed and
- * skewed-device cases are indistinguishable without a trusted clock, and the
- * extra line is the fix for the second); a locked/ended doc with time LEFT
- * still renders plain 'ended' (a run the teacher stopped from inside); the
- * 60 s tolerance and the two-hour candidate grace are untouched; a device
- * already in the run still takes the lock-out path.
- *
- * Fails against the unmodified tree: 3 of 6.
+ * Pinned unchanged: an 'active' doc past its clock still renders 'ended-stale'
+ * (the teacher-tab-closed and skewed-device cases are indistinguishable without a
+ * trusted clock); a locked/ended doc with time LEFT still renders plain 'ended' (a
+ * run the teacher stopped from inside); the 60 s tolerance and the two-hour
+ * candidate grace stand; a device already in the run still takes the lock-out
+ * path.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -161,7 +145,7 @@ test('still holds: a run stopped with time LEFT is the plain ended screen', () =
 });
 
 test('still holds: a device already in the run takes the lock-out path', () => {
-    // An earlier fix's deadline capture lives there; the waiting room would skip the
+    // The deadline capture lives there; the waiting room would skip the
     // end-of-session auto-submit.
     assert.deepEqual(run([doc('locked', { startedAgoMs: 90 * MIN })], { inRun: true }), ['lockout']);
     assert.deepEqual(run([doc('active', { startedAgoMs: 90 * MIN })], { inRun: true }), ['lockout']);

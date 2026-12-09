@@ -1,30 +1,24 @@
 /**
- * Plain words on the teacher hub's ordinary screens; research terms stay
- * behind Research mode (the demo review, decisions 15 and 24, and the user
- * test of 2 Dec 2026, B6).
+ * Plain words on the teacher hub's ordinary screens; research terms stay behind
+ * Research mode.
  *
- * What was wrong: a Greek vocational teacher met "CEFR level", "Deliberation
- * time before group decisions", "Subject / Track", "Specialization", "Story &
- * Content Editor", "LA Dashboard", "Scaffolding" and "Week 0" on screens a
- * teacher uses every week; the browser tab read "MARS-VET Hub - Complete
- * System Overview"; Grading said "Location: 1" for a station; the print kit's
- * Information options said "(asymmetric)" and "(symmetric)" in the ordinary
- * view; and the Greek print kit sent the teacher to hub labels that do not
- * exist on screen ("Οι τάξεις μου → Βαθμολόγηση": the hub is in English).
+ * A Greek vocational teacher should not meet "CEFR level", "Deliberation time
+ * before group decisions", "Subject / Track", "Specialization", "Story & Content
+ * Editor", "LA Dashboard", "Scaffolding" or "Week 0" on screens used every week;
+ * the browser tab must not read "MARS-VET Hub - Complete System Overview"; Grading
+ * must not say "Location: 1" for a station; the print kit's Information options
+ * must not say "(asymmetric)" and "(symmetric)" in the ordinary view; and the Greek
+ * print kit must not send the teacher to hub labels that do not exist on screen
+ * ("Οι τάξεις μου → Βαθμολόγηση").
  *
- * How it was seen: the user test (sessions/p2-greek-teacher, p6-expert-desktop
- * p6-10, p6-16, p6-20) and the decisions 15 and 24 of the demo fix.
- *
- * The fix: one plain name per thing, in hub-i18n.js and at every call site's
+ * There is one plain name per thing, in hub-i18n.js and at every call site's
  * fallback: "English level (CEFR)", "Discussion time before a team decision",
- * "Subject", "Scenario editor", "Learning analytics", "Open live lesson",
- * "Writing help", "Training", "Station", "MARS-VET · Teacher hub". The print
- * kit's Information options read "Role-divided" and "Shared" in the ordinary
- * view and keep "(asymmetric)" and "(symmetric)" in research mode. The Greek
- * kit names the hub's English labels. Research-only panels (Data Collection,
- * Research Conditions) keep their terms.
- *
- * Fails against the unmodified tree: 5 of 5.
+ * "Subject", "Scenario editor", "Learning analytics", "Open live lesson", "Writing
+ * help", "Training", "Station", "MARS-VET · Teacher hub". The print kit's
+ * Information options read "Role-divided" and "Shared" in the ordinary view and
+ * keep "(asymmetric)" and "(symmetric)" in research mode. The Greek kit names the
+ * hub's labels as they appear. Research-only panels (Data Collection, Research
+ * Conditions) keep their terms.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -148,10 +142,9 @@ test('Grading names the station, and counts one word as a word', () => {
 });
 
 test('the Greek print kit names the hub\'s labels as they appear on screen', () => {
-    // The hub is in Greek too since 2 Dec 2026, so the Greek kit sends the
-    // teacher to the Greek tabs, «Οι τάξεις μου → Βαθμολόγηση», as hub-i18n.js
-    // names them. (While the hub was English-only the Greek kit said
-    // "My Classes → Grading".)
+    // The hub is in Greek too, so the Greek kit sends the teacher to the
+    // Greek tabs, «Οι τάξεις μου → Βαθμολόγηση», as hub-i18n.js names them, not
+    // to "My Classes → Grading".
     assert.doesNotMatch(HUB, /στον κόμβο \(My Classes → Grading\)/);
     assert.equal((HUB.match(/στον χώρο εκπαιδευτικού \(Οι τάξεις μου → Βαθμολόγηση\)/g) || []).length, 2);
     const t = table();

@@ -1,33 +1,22 @@
 /**
- * The dashboard's Start still ran the sweep the hub was cured of:
- * `classSessions.where('classId','==',classId)` with no teacher scope, then
- * `update({state:'ended', endedReason:'superseded'})` on every ACTIVE doc.
+ * The dashboard's Start sweep is teacher-scoped, as the hub's is.
  *
- * Class pseudo-ids are device-local (C01 for everyone's first class), so the
- * query returned colleagues' live sessions and issued updates against them.
- * firestore.rules now denies the cross-teacher write, so the damage is
- * bounded — but the legacy escape still lets a null-teacherId session be
- * ended, the first denial rejects the whole Promise.all (so the teacher's
- * OWN orphan may be left active), and every Start in a multi-teacher
- * deployment logs "Could not end prior active sessions". And the id-only
- * match missed the same class started from another browser, where it
- * resolves to a different C##.
+ * The sweep must not be `classSessions.where('classId','==',classId)` with no
+ * teacher scope followed by `update({state:'ended', endedReason:'superseded'})` on
+ * every ACTIVE doc. Class pseudo-ids are device-local (C01 for everyone's first
+ * class), so that query returns colleagues' live sessions. firestore.rules denies
+ * the cross-teacher write, but the legacy escape still lets a null-teacherId session
+ * be ended, the first denial rejects the whole Promise.all (so the teacher's OWN
+ * orphan may be left active), and every Start in a multi-teacher deployment would
+ * log "Could not end prior active sessions". An id-only match also misses the same
+ * class started from another browser, where it resolves to a different C##.
  *
- * Observed in node:vm with teacherScope uid 'teacher-A': the recorded query
- * was [classSessions, classId == C01] and update() was issued against docs
- * owned by 'teacher-B' and by nobody.
- *
- * Fixed by mirroring hub.html startClassSession: query by teacherId alone
- * (the narrower side, no composite index), filter state / own id / class in
- * code — classId compared only when both sides are non-null, or className
- * equal — and skip the sweep entirely without a uid rather than end
- * sessions that cannot be attributed.
- *
- * Fails against the unmodified tree: 4 of 6.
- * (Case 2 — the same teacher's same-class orphan is still ended — is the
- *  behaviour the sweep exists for and passes either way; case 4 passed
- *  before only because the old code skipped the sweep entirely on a null
- *  classId, which is the gap case 3 closes.)
+ * Like hub.html startClassSession: query by teacherId alone (the narrower side, no
+ * composite index), filter state / own id / class in code (classId compared only
+ * when both sides are non-null, or className equal), and skip the sweep entirely
+ * without a uid instead of end sessions that cannot be attributed. Checked in
+ * node:vm with teacherScope uid 'teacher-A': update() is never issued against docs
+ * owned by 'teacher-B' or by nobody.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -119,7 +108,6 @@ const doc = (id, data) => ({ id, data: Object.assign({ state: 'active', classNam
 // ---------------------------------------------------------------------------
 
 test('case 1: a colleague\'s C01 session is neither queried for nor ended', async () => {
-    // The finding.
     const r = await start({ uid: 'teacher-A', classId: 'C01', docs: [
         doc('theirs', { classId: 'C01', teacherId: 'teacher-B' }),
         doc('legacy', { classId: 'C01', teacherId: null }),

@@ -5,24 +5,22 @@
  * machine-readable register of known dataset discontinuities, so an analyst
  * inherits the record of the stream's gaps together with the stream itself."
  *
- * The JSON exports carried `knownDiscontinuities` in their metadata. The CSV
- * downloads did not — a CSV has no metadata block, so the hub's seven-file
- * Admin export, DataExport.exportAllTables('csv'), interaction_logs.csv, the
- * analytics dashboard's per-table CSVs and student-grades CSV, the leaderboard
- * CSV and ResearchAnalyticsExport's multi-file downloads all shipped the
- * stream without the record of its gaps.
+ * The JSON exports carry `knownDiscontinuities` in their metadata. A CSV has no
+ * metadata block, so the hub's seven-file Admin export,
+ * DataExport.exportAllTables('csv'), interaction_logs.csv, the analytics
+ * dashboard's per-table CSVs and student-grades CSV, the leaderboard CSV and
+ * ResearchAnalyticsExport's multi-file downloads each ship the register beside the
+ * stream.
  *
- * Now ONE helper, analytics/data-export.js
- * marsvetDownloadDiscontinuityRegister (window.MARSVET_downloadDiscontinuityRegister),
- * saves `known_discontinuities_<date>.json` beside every CSV download. The
- * analysis pair (exportAnalysisDataset) already shipped its own register,
- * analysis_seams_<date>.json, built from the same seams, and keeps it.
+ * ONE helper, analytics/data-export.js marsvetDownloadDiscontinuityRegister
+ * (window.MARSVET_downloadDiscontinuityRegister), saves
+ * `known_discontinuities_<date>.json` beside every CSV download. The analysis pair
+ * (exportAnalysisDataset) ships its own register, analysis_seams_<date>.json, built
+ * from the same seams, and keeps it.
  *
- * The sweep below finds CSV download sites by reading the code, not from a
- * list, so a new CSV path that forgets the register fails here. Two CSV
- * downloads are deliberately outside it, with the reason beside each.
- *
- * Fails against the unmodified tree: 6 of 8.
+ * The sweep below finds CSV download sites by reading the code, not from a list,
+ * so a new CSV path that forgets the register fails here. Two CSV downloads are
+ * deliberately outside it, with the reason beside each.
  *
  * Run via:  cd tests && npm run test:unit
  */

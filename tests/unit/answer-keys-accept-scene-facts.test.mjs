@@ -1,20 +1,18 @@
 /**
  * The report check must never mark the scene's own words wrong.
  *
- * Re-test round 2 (3 Dec 2026, R11): a teacher-trainer typed the clue's own
- * sentence into the hvac-refrigeration-01 report ("perished, 15 cm split",
- * from "The door gasket has perished, leaving a 15 cm split") and the check
- * said "does not match the scene"; "16 bar" was marked wrong after the
- * scene's pressure readout showed "16 bar" at the start of its climb. The
- * pre-scene session's fact checks found the same in other scenarios. Those
- * keys now accept the scene's wording, and the two readouts no longer start
- * inside the normal band.
+ * A teacher-trainer who types the clue's own sentence into the
+ * hvac-refrigeration-01 report ("perished, 15 cm split", from "The door gasket
+ * has perished, leaving a 15 cm split") must not be told it "does not match the
+ * scene", and "16 bar" must be accepted where the scene's pressure readout shows
+ * "16 bar" at the start of its climb. The keys accept the scene's wording, and
+ * the two readouts do not start inside the normal band.
  *
  * What this file pins:
  *   1. Every clue of every scene (js/ar-scenes/*) is accepted by some blank
  *      of its station, in English and in Greek, unless it is listed below as
  *      a clue no blank asks about. A new clue must be classified here.
- *   2. The named cases from the re-test and the fact checks grade correct.
+ *   2. The named cases from the scene fact checks grade correct.
  *   3. The two tightened keys (week 0 error code and motto) reject near misses.
  *   4. Each gauge readout a keyed blank asks for shows only accepted values.
  *
@@ -152,8 +150,8 @@ test('a clue listed as not asked really is not asked (the list cannot hide a key
     }
 });
 
-// [scenario, station, blank, value]: the re-test's own answers and the
-// fact checks' wordings (pre-scene patches/<id>/factcheck.md, FIXED-POINT-ISSUES.md).
+// [scenario, station, blank, value]: answers a trainer typed from the scene,
+// and the wordings from the scenarios' fact checks.
 const MUST_ACCEPT = [
     ['hvac-refrigeration-01', 0, 5, 'perished, 15 cm split'],
     ['hvac-refrigeration-01', 0, 5, 'σκισμένο ~15 cm'],

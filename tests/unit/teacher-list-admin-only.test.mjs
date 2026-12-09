@@ -1,22 +1,11 @@
 /**
- * loadTeacherList carried a non-admin rendering branch it can never
- * reach.
+ * loadTeacherList carries no non-admin rendering branch.
  *
- * The function returns early for a non-admin (the /teachers list is
- * admin-only data and firestore.rules denies the query), painting "Only
- * admins can manage teacher accounts." Everything after that runs for
- * admins only — yet the row template still wrapped its action buttons in
- * `${currentUserIsAdmin ? … : ''}`, and a second `if (!currentUserIsAdmin)`
- * block appended the same notice again, under a comment describing a
- * non-admin render. currentUserIsAdmin is a const computed once before the
- * early return, so both were dead and read as if non-admins could get there.
- *
- * FIXED: the dead block and the template guard are gone; the buttons render
- * unconditionally, which is what they always did for the only callers that
- * reach them. The early return, the notice it paints, and the buttons
- * themselves are unchanged.
- *
- * Fails against the unmodified tree: 2 of 4.
+ * The function returns early for a non-admin (the /teachers list is admin-only data and firestore.rules denies the query), painting
+ * "Only admins can manage teacher accounts." Everything after that runs for admins only, so the row template renders its action
+ * buttons unconditionally and there is no second `if (!currentUserIsAdmin)` block appending the notice again. currentUserIsAdmin is a
+ * const computed once before the early return, so a guard after it would be dead and read as if non-admins could get there. The early
+ * return, the notice it paints and the buttons themselves are pinned.
  *
  * Run via:  cd tests && npm run test:unit
  */

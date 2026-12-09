@@ -1,59 +1,33 @@
 /**
- * Two things the teacher's live view read from a snapshot that had
- * stopped updating.
+ * Two things the teacher's live view reads from live state, not from a
+ * snapshot that stopped updating.
  *
- * ── The attention rail's "who has joined" ───────────────────────────────────
+ * ── The attention rail's "who has joined" ──────────────────────────────
  *
- * Students join a team by writing members[] straight to the cloud team doc
- * from their own phone. The hub has no 'teams' onSnapshot, and every
- * refreshClassTeamsFromCloud call site is user-initiated — the once-per-class
- * latch in mcRenderTeamsSubtab, the roster panel's Refresh button, the
- * condition path, and the delete flows. So the members[] the rail reads was
- * frozen at whatever it was the last time the teacher opened Teams for that
- * class, which is normally before the lesson began.
+ * Students join a team by writing members[] straight to the cloud team doc from
+ * their own phone. The hub has no 'teams' onSnapshot, and every
+ * refreshClassTeamsFromCloud call site is user-initiated (the once-per-class
+ * latch in mcRenderTeamsSubtab, the roster panel's Refresh button, the condition
+ * path, the delete flows), so the members[] the rail reads is refreshed from the
+ * cloud instead of frozen at whatever it was when the teacher last opened Teams
+ * for that class. Both stale directions mislead:
  *
- * The error is directional and both directions mislead:
+ *   cached members: []      every ROSTERED team raises a false HIGH "not joined"
+ *                           8 minutes in, while evalTeamStuck's own guard silences
+ *                           the MED "stuck" card for every team in the class
+ *   cached with LAST        "stuck" works, but "not joined" goes quiet even for a
+ *   lesson's members        student who really never arrived
  *
- *   cached members: []      every ROSTERED team raises a false HIGH "not
- *   (a team's first        joined" 8 minutes in and keeps it all lesson, while
- *    lesson, and the       evalTeamStuck's own guard silences the MED "stuck"
- *    roster-as-they-       card for every team in the class — a healthy team
- *    log-in workflow)      flagged and a stuck one hidden, in one pass
+ * ── The session clock on a second device ───────────────────────────────
  *
- *   cached with LAST       "stuck" works again, but "not joined" goes quiet
- *   lesson's members       even for a student who really never arrived
- *   (nothing clears
- *    them; no leaveTeam)
- *
- * MEASURED in a browser against the emulator, one team cached with members: []
- * under a session started 10 minutes ago, then three students written into the
- * cloud doc with the teacher touching nothing:
- *
- *                          before            after
- *   members the rail sees  0                 3
- *   signals raised         []                ['team-stuck']
- *
- * ── The session clock on a second device ────────────────────────────────────
- *
- * loadActiveSession has two adopt paths. The localStorage one armed the
- * auto-lock and the 30s tick; the Firestore recovery branch — the one whose
- * entire purpose is picking a live session up on ANOTHER device — did only
- * mcUpdateSessionUI(). So that teacher's Duration and "Auto-lock in N min"
- * froze at adopt time, and the tab never auto-locked: the doc stayed active
- * with endTime null and the panel kept raising progress cards for a lesson
- * that had ended.
- *
- * MEASURED, profile B recovering profile A's live session:
- *
- *                                 before   after
- *   30s tick armed                no       yes
- *   auto-lock armed               no       yes
- *   a session past its window     active   locked
- *
- * Nothing student-facing was wrong — students self-expire off liveStartTimeMs
- * and the join path refuses a session past its clock whatever the doc says —
- * but the teacher was reading a stopped clock. The arming is now one shared
- * helper, because the duplicate is what drifted.
+ * loadActiveSession has two adopt paths. The localStorage one arms the auto-lock
+ * and the 30s tick, and so must the Firestore recovery branch, whose purpose is
+ * picking a live session up on ANOTHER device: otherwise that teacher's Duration
+ * and "Auto-lock in N min" freeze at adopt time, the tab never auto-locks, the
+ * doc stays active with endTime null and the panel keeps raising progress cards
+ * for a lesson that has ended. Students self-expire off liveStartTimeMs and the
+ * join path refuses a session past its clock, so only the teacher's view is at
+ * stake. The arming is one shared helper, so the two paths cannot drift.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -166,12 +140,10 @@ test('the helper arms the tick, the auto-lock, and locks an expired one', () => 
     const fn = body(HUB, 'function _armAdoptedSessionClock() {');
     assert.match(fn, /startSessionUpdateInterval\(\);/, 'the 30s readout tick');
     assert.match(fn, /sessionAutoLockTimer = setTimeout\(/, 'the auto-lock');
-    // FOLLOW-UP — the regex used to be a lazy `lockClassSession[\s\S]*?\}\s*\}`,
-    // which the call inside the setTimeout satisfies on its own: deleting the
-    // whole expired-lock branch left it matching. That branch is the one
-    // unprompted Firestore write in the change pinned here, so it was the
-    // last thing that should have been covered by an assertion that cannot
-    // fail. Anchor on the ELSE arm itself, and count the calls.
+    // A lazy `lockClassSession[\s\S]*?\}\s*\}` would be satisfied by the call
+    // inside the setTimeout alone, and keep matching with the whole expired-lock
+    // branch deleted. That branch is an unprompted Firestore write, so anchor on
+    // the ELSE arm itself, and count the calls.
     const iElse = fn.indexOf('} else {');
     assert.notEqual(iElse, -1, 'the expired-lock branch is gone');
     const elseArm = fn.slice(iElse, fn.indexOf('\n            }', iElse));

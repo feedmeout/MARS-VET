@@ -1,57 +1,47 @@
 /**
- * The four criticals. Each one is a value that looked right to everyone
- * who could have caught it.
+ * Four criticals. Each is a value that looks right to everyone who could have
+ * caught it.
  *
- * 1. THE PAPER_SYMMETRIC KIT WAS THE ASYMMETRIC KIT.
- *    There is one print generator and it took no condition. It always emitted
- *    the asymmetric layout: role-gated points shown on the team mat only as
- *    "Details on the role slip", with label, prompt and expected finding
- *    withheld to a private per-role slip headed "your eyes only". So every
- *    PAPER_SYMMETRIC class — one full cell of the 2x2 — received the
- *    asymmetric treatment while every export labelled them SYMMETRIC. The AR
- *    arm does branch (ar-overlay
- *    visibleToRole), which is what makes the defect specific to the paper medium.
- *    Nobody could notice: the teacher printed what the hub gave them, and the
+ * 1. THE PAPER_SYMMETRIC KIT IS NOT THE ASYMMETRIC KIT.
+ *    There is one print generator, and it takes the condition. A symmetric kit puts
+ *    every clue on the team mat in full and does not withhold role-gated points to
+ *    a private per-role slip "your eyes only"; otherwise every PAPER_SYMMETRIC
+ *    class (one full cell of the 2x2) would receive the asymmetric treatment while
+ *    every export labelled them SYMMETRIC. The AR arm branches (ar-overlay
+ *    visibleToRole), which is what makes the defect specific to the paper medium:
+ *    nobody could notice, since the teacher prints what the hub gives them and the
  *    CSV says what the class was ASSIGNED, not what was handed out.
  *
- *    Updated on purpose with the loupe slips (owner decision of 3 December
- *    2026, seam PAPER-KIT-LOUPE): no sheet prints the expected finding any
- *    more, in either arm. A slip asks, for every clue its role sees, the
- *    judgement the AR card asks; in SYMMETRIC that is every clue on every
- *    slip. The mechanism pins below hold as they were, and one more pins
- *    that the symmetric kit asks every clue on every slip
- *    (tests/unit/paper-kit-loupe.test.mjs holds the rest).
+ *    No sheet prints the expected finding, in either arm (the loupe slips,
+ *    tests/unit/paper-kit-loupe.test.mjs): a slip asks, for every clue its role
+ *    sees, the judgement the AR card asks; in SYMMETRIC that is every clue on every
+ *    slip, and one pin below says so. A slip's text is the AR card's (asymmetric) or
+ *    the AR team brief's (symmetric), from js/brief-model.js; the two pins on the
+ *    union pin the model's union.
  *
- *    Updated on purpose again on 3 December 2026, with the slips on
- *    js/brief-model.js: the judgement moved to a check page per role, and a
- *    slip's text is the AR card's (asymmetric) or the AR team brief's
- *    (symmetric), from the same model. The two pins on the kit's own union
- *    (sharedExclusive, sharedKeyDetails) now pin the model's union.
+ * 2. A PAPER-KIOSK STUDENT DOES NOT EXPORT attendance_rate = 0.
+ *    research-analytics-export has a guard written for paper students, and it must
+ *    not be gated on `medium === 'PAPER'`, which is derived from a condition a
+ *    paper-kiosk student never carries (the questionnaire stamps doc.condition
+ *    inside its AUTO_ID branch only, and a shared kiosk has no S###). Otherwise
+ *    medium is UNKNOWN, the guard skips the population it names, and analysis_main
+ *    ships 0-of-6 under attendance_source:'sessions', a column asserting the
+ *    register measured it.
  *
- * 2. EVERY PAPER-KIOSK STUDENT EXPORTED attendance_rate = 0.
- *    research-analytics-export has a guard written precisely for paper
- *    students — and it was gated on `medium === 'PAPER'`, which is derived
- *    from a condition a paper-kiosk student never carries (the questionnaire
- *    stamps doc.condition inside its AUTO_ID branch only, and a shared kiosk
- *    has no S###). So medium was UNKNOWN, the guard skipped the exact
- *    population it names, and analysis_main shipped 0-of-6 under
- *    attendance_source:'sessions' — a column actively asserting the register
- *    measured it.
+ * 3. THE AUTO-GRADE SUGGESTION COMES FROM THE RIGHT WEEK.
+ *    The overlay keys on scenario as well as team+location. The team key is stable
+ *    for the whole study and every scenario has locations 0 and 1, so without the
+ *    scenario one team's 14 reports across weeks 0-6 would collapse onto two keys,
+ *    each holding only the latest week, and gradeTeamReport (which passes that
+ *    number as the PRE-FILLED default of the grade prompt) would show older cards
+ *    the newest week's auto-check.
  *
- * 3. THE AUTO-GRADE SUGGESTION CAME FROM THE WRONG WEEK.
- *    The overlay keyed on team+location with no scenario. The team key is
- *    stable for the whole study and every scenario has locations 0 and 1, so
- *    one team's 14 reports across weeks 0-6 collapsed onto two keys, each
- *    holding only the latest week. The grouping IS scenario-scoped, so older
- *    cards showed the newest week's auto-check — and gradeTeamReport passes
- *    that number as the PRE-FILLED default of the grade prompt.
- *
- * 4. AN EXPIRED-BUT-UNLOCKED SESSION RE-ADMITTED STUDENTS FOR TWO HOURS.
- *    Nothing locks a session server-side; the auto-lock is a setTimeout in an
- *    open teacher tab. The student gate admitted any 'active' doc up to two
- *    hours past its clock, and the timer's skew heuristic read a genuine
- *    expiry as a broken clock and handed out a fresh full-length countdown.
- *    Post-lesson work was logged with the finished lesson's classSessionId.
+ * 4. AN EXPIRED-BUT-UNLOCKED SESSION DOES NOT RE-ADMIT STUDENTS FOR TWO HOURS.
+ *    Nothing locks a session server-side; the auto-lock is a setTimeout in an open
+ *    teacher tab. The student gate must not admit an 'active' doc up to two hours
+ *    past its clock, and the timer's skew heuristic must not read a genuine expiry
+ *    as a broken clock and hand out a fresh full-length countdown, or post-lesson
+ *    work is logged with the finished lesson's classSessionId.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -117,7 +107,7 @@ test('SYMMETRIC ungates the evidence at the single point that gates it', () => {
     const body = code(HUB);
     assert.match(body, /if \(symmetric\) items\.forEach\(\(it\) => \{ it\.roles = null; \}\);/);
     // And the branch it feeds is still the one that prints the full detail
-    // on the mat (label and prompt; the finding no longer prints anywhere).
+    // on the mat (label and prompt; the expected finding prints nowhere).
     assert.match(body, /const shared = !item\.roles;/);
 });
 
@@ -134,9 +124,8 @@ test('the symmetric kit asks every clue on every slip', () => {
 });
 
 test('symmetric cards carry the UNION of the roles evidence', () => {
-    // Rewritten 3 Dec 2026 for the slips on js/brief-model.js (plan addendum
-    // 3.1b): the union is the AR team brief, read from the same model, not a
-    // union the kit built itself (sharedExclusive and sharedKeyDetails, gone).
+    // The union is the AR team brief, read from js/brief-model.js, not a union
+    // the kit builds itself.
     // Every role's piece (clock, who and scene, clue, key detail), in the
     // station's time order, on every symmetric card. Not the per-role slice,
     // which is what made the arms identical.
@@ -156,7 +145,7 @@ test('symmetric cards carry the UNION of the roles evidence', () => {
 });
 
 test('symmetry removes the information asymmetry, not the roles', () => {
-    // Rewritten 3 Dec 2026 for the slips on js/brief-model.js. The AR
+    // The AR
     // symmetric branch keeps roles too: the team brief lists every role's job
     // and marks the reader's. The cards stay one per role; on A4 each lists
     // every role's tasks with its own marked (on A3 the tasks are on the mat's

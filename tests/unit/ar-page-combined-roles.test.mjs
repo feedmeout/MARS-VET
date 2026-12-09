@@ -1,44 +1,35 @@
 /**
- * The combined-role fix never ran on the page it was written for.
+ * The combined-role logic runs on the page it is written for.
  *
- * The fix taught the decision gate to resolve the Recorder seat through
- * TeamComposition.getCombinedRoles, so a 2-member dyad's critic-seat holder —
- * who getCombinedRoles reports as ['recorder','critic'] — stops being blocked
- * behind "Waiting for your Recorder…" waiting for themselves. Both guards it
- * added open the same way:
+ * The decision gate resolves the Recorder seat through
+ * TeamComposition.getCombinedRoles, so a 2-member dyad's critic-seat holder,
+ * whom getCombinedRoles reports as ['recorder','critic'], is not blocked behind
+ * "Waiting for your Recorder…" waiting for themselves. Both guards open the
+ * same way:
  *
  *     const TC = (typeof window !== 'undefined') && window.TeamComposition;
  *     if (!TC || typeof TC.getCombinedRoles !== 'function') return false;
  *
- * Decisions happen on scene-viewer.html and nowhere else. That page did not
- * load js/team-composition.js, so window.TeamComposition was undefined, both
- * guards took the early return, and the bare `role === 'recorder'` comparison
- * the fix replaced was still what decided the seat. Measured on the running page
- * before the fix: hasTeamComposition false, _canSubmit() false for the dyad's
- * critic-seat holder, _recorderClaimedFromLocalTeam() false. After: true,
- * true, true, with the teammate and a full team's critic still gated.
+ * Decisions happen on scene-viewer.html and nowhere else, so that page must
+ * load js/team-composition.js. Without it window.TeamComposition is undefined,
+ * both guards take the early return, and a bare `role === 'recorder'`
+ * comparison would decide the seat: _canSubmit() false for the dyad's
+ * critic-seat holder, _recorderClaimedFromLocalTeam() false.
  *
- * The consequence was not a dead end — _applyGateUnlockState shows the "no
- * Recorder in your team? submit it yourself" hatch whenever the claim is not
- * confirmed, so every dyad reached its answer through the manual bypass, and
- * logged decision_recorder_gate_unlocked for every decision. A team that had a
- * Recorder was recorded as a team that had none, on every decision it made.
+ * With the Recorder's seat (js/recorder-seat.js) the second half is
+ * _heldRoles, the roles the gate compares with the seat's holder: a dyad's
+ * critic-seat holder holds the Recorder's role, so its device is the Recorder at
+ * the station and never a teammate the seat passes to. Both halves need the
+ * global, and flip together.
  *
- * REWRITTEN 7 Dec 2026 with the Recorder's seat (js/recorder-seat.js): the
- * hatch and its claim scan (_recorderClaimedFromLocalTeam) are gone, and the
- * second half of the fix is now _heldRoles, the roles the gate compares with
- * the seat's holder: a dyad's critic-seat holder holds the Recorder's role,
- * so its device is the Recorder at the station and never a teammate the seat
- * passes to. Both halves still need the global, and flip together.
- *
- * WHY THE EXISTING TEST COULD NOT SEE IT: decision-gate-combined-roles.test.mjs
- * lifts the real getCombinedRoles out of source — the logic under test is
- * genuine — but it supplies `window.TeamComposition` itself, in its own vm
- * context. A test that provides the global can never notice that the page does
- * not. So the first half here is behavioural on exactly that axis: the same
- * lifted functions, run with and WITHOUT the global, to show it is
- * load-bearing; the second half checks the wiring that supplies it, on every
- * page that consumes it rather than on scene-viewer alone.
+ * Why decision-gate-combined-roles.test.mjs cannot see a missing global: it
+ * lifts the real getCombinedRoles out of source, but it supplies
+ * `window.TeamComposition` itself, in its own vm context. A test that provides
+ * the global can never notice that the page does not. So the first half here is
+ * behavioural on exactly that axis: the same lifted functions, run with and
+ * WITHOUT the global, to show it is load-bearing; the second half checks the
+ * wiring that supplies it, on every page that consumes it and not on
+ * scene-viewer alone.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -83,7 +74,7 @@ function method(src, sig) {
     return out;
 }
 
-/** The REAL getCombinedRoles, lifted rather than reimplemented. */
+/** The REAL getCombinedRoles, lifted instead of reimplemented. */
 function realTeamComposition() {
     const at = TC_SRC.indexOf('getCombinedRoles(primaryRole, teamSize = null) {');
     assert.notEqual(at, -1, 'getCombinedRoles not found');
@@ -180,7 +171,7 @@ const at = (page, file) =>
     page.search(new RegExp('<script src="' + file.replace(/[./]/g, '\\$&') + '"'));
 
 test('every page that reads combined roles also loads the module', () => {
-    // Enumerated from disk rather than hardcoded, so a third decision surface
+    // Enumerated from disk instead of hardcoded, so a third decision surface
     // cannot repeat the omission by simply being new. decision-system.js
     // resolves the Recorder seat through it; condition-system.js resolves which
     // role-exclusive content a merged seat is entitled to see.
@@ -223,7 +214,7 @@ test('presence is the whole requirement — script order is not', () => {
 test('and every consumer still degrades if the module is missing', () => {
     // Presence is supplied by a script tag, and a script tag can 404. Each
     // read keeps the behaviour that shipped before combined roles existed,
-    // which is what made the defect quiet rather than fatal.
+    // which is what made the defect quiet instead of fatal.
     const guard = /if \(!TC \|\| typeof TC\.getCombinedRoles !== 'function'\) return false;/;
     assert.match(method(DS, '_holdsRecorderSeat() {'), guard);
     // _heldRoles falls back to the picked role alone.

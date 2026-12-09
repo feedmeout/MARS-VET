@@ -1,48 +1,32 @@
 /**
- * The student progress page was showing a permanent zero.
+ * The student progress page shows no permanent zero.
  *
- * An earlier fix collapsed two grading paths to one and removed the analytics rubric
- * modal. That modal was the only writer of `marsvet_grades` and of the `grade`
- * field on `writing_submission` events. The row recorded the consequence as
- * *"`student-progress.html`'s grades block now has no writer"* and judged it
- * harmless, because both keys are `localStorage` written on the **grading
- * teacher's** device and the progress page opens on the **student's**.
- *
- * THAT UNDERSTATED IT. `grades` is not just empty — it is empty *forever*, and
- * five things were derived from it:
+ * The analytics rubric modal was the only writer of `marsvet_grades` and of the `grade`
+ * field on `writing_submission` events, and both keys are `localStorage` written on the
+ * **grading teacher's** device while the progress page opens on the **student's**. So
+ * `grades` there is empty *forever*, and nothing may be derived from it:
  *
  *     technical     = grades.reduce(... g.accuracy ...) * 8        -> always 0
  *     collaboration = grades.reduce(... g.collaboration ...) * 8   -> always 0
  *     Team Player / On Target / Vocabulary Master                  -> never unlock
- *     renderFeedback(grades)                                       -> always empty
- *                                                   (at the time — see below)
  *
- * So every real student saw **Collaboration 0%, "Beginner"** on every visit,
- * whatever they did, and three achievement tiles they could not earn. Demo mode
- * seeds `grades`, so the demo showed all of it working — which is why it went
- * unnoticed.
+ * Every real student would see **Collaboration 0%, "Beginner"** on every visit, whatever
+ * they did, and three achievement tiles they could not earn (demo mode seeds `grades`, so
+ * the demo would show it all working).
  *
- * REMOVED, NOT REPOINTED. An earlier decision settled the shape: a value that is always the
- * same is worse than no value, because it looks like a measurement.
- * Communication and Professionalism stay — they are computed from evidence the
- * app really persists (words written, per-session CASES quality). The removed
- * pair had nothing else, and inventing a source would put a fabricated
- * assessment in front of a child: an earlier decision already established that
- * turn-taking is per-device and measures almost nothing, so there is no honest
- * collaboration signal to substitute.
+ * REMOVED, NOT REPOINTED: a value that is always the same is worse than no value, because
+ * it looks like a measurement. Communication and Professionalism stay, since they are
+ * computed from evidence the app really persists (words written, per-session CASES
+ * quality). The removed pair had nothing else, and inventing a source would put a
+ * fabricated assessment in front of a child: turn-taking is per-device and measures almost
+ * nothing, so there is no honest collaboration signal to substitute.
  *
- * The remaining option — publishing team grades where a student can read them —
- * was a research-consent question about a study with minors, not a wiring fix,
- * and was NOT taken by the follow-up.
- *
- * A LATER FIX TOOK IT. The consent question was decided (students see
- * their grades after completing a weekly class): firestore.rules now opens
- * `gradingDecisions` to the OWNING TEAM by roster membership, and
- * student-progress.html reads it and feeds real marks and feedback into
- * `renderFeedback`, which is therefore no longer always empty. The removals
- * above stand — the always-zero bars and unearnable tiles were never wired
- * back — and the two grade-read cases at the end pin the scope of the read rule
- * and the wiring that makes it worth having.
+ * Team grades ARE readable by students after a weekly class (a research-consent decision):
+ * firestore.rules opens `gradingDecisions` to the OWNING TEAM by roster membership, and
+ * student-progress.html reads it and feeds real marks and feedback into `renderFeedback`.
+ * The removals above stand (the always-zero bars and unearnable tiles are not wired back),
+ * and the two grade-read cases at the end pin the scope of the read rule and the wiring
+ * that makes it worth having.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -161,7 +145,7 @@ test('each surviving achievement is driven by something that can happen', () => 
 });
 
 // ---------------------------------------------------------------------------
-// The page no longer promises what it cannot deliver.
+// The page does not promise what it cannot deliver.
 // ---------------------------------------------------------------------------
 
 test('the feedback empty state does not promise in-app feedback', () => {
@@ -181,14 +165,9 @@ test('the feedback empty state does not promise in-app feedback', () => {
 });
 
 test('gradingDecisions is open to the OWNING TEAM, and to nobody else', () => {
-    // The case used to assert `allow read: if isTeacher();` and said: "if
-    // this ever opens, the removals above become a choice again rather than a
-    // constraint, and the row should be reopened as a consent question."
-    //
-    // It was reopened and decided: students see their grades
-    // after completing a weekly class. So the constraint is gone and the
-    // decision has flipped — but the reason the constraint existed has not,
-    // and that is what the case guards now. A grade carries a mark and a
+    // Students see their grades after completing a weekly class, so the read is
+    // not teacher-only; the reason a narrow scope matters has not changed, and
+    // that is what the case guards. A grade carries a mark and a
     // teacher's written comments about a named team's work; the only thing
     // that made teacher-only the safe default was that no narrower scope
     // existed. One does: the roster, the same anchor /teams trusts.

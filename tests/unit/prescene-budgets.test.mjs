@@ -1,29 +1,21 @@
 /**
- * The station texts of every built-in scenario keep the limits the owner set
- * for them (seam PRESCENE-TEXT-V2), each scenario says so with
- * `textVersion: 2`, and the AR finding card's explanations are short.
+ * The station texts of every built-in scenario keep the limits the owner set for
+ * them (seam PRESCENE-TEXT-V2), each scenario says so with `textVersion: 2`, and the AR
+ * finding card's explanations are short.
  *
- * The station texts: scripts/prescene-lint.mjs in catalogue mode, over every
- * station and decision option of ar-app/scenarios-data.js, finds no error. It
- * holds the limits: a student meets at most 90 words before the scene and a
- * Symmetric brief at most 150 (in English and in Greek), no sentence runs past
- * 15 words (a key detail's first past 20), a piece tells at most two numbers
- * and speaks in the two frames «My record shows…» and «It does not show…»
- * («Το αρχείο μου δείχνει…», «Δεν δείχνει…»), no station keeps the
- * keyInformation panel, and a decision option is at most 15 words (17 in
- * Greek); with them the rules the lint has kept since the rewrite began (the
- * role marker, the same numbers in both languages, the copy rules, the kit,
- * the grading terms).
+ * The station texts: scripts/prescene-lint.mjs in catalogue mode, over every station and
+ * decision option of ar-app/scenarios-data.js, finds no error. It holds the limits: a
+ * student meets at most 90 words before the scene and a Symmetric brief at most 150 (in
+ * English and in Greek), no sentence runs past 15 words (a key detail's first past 20), a
+ * piece tells at most two numbers and speaks in the two frames «My record shows…» and
+ * «It does not show…» («Το αρχείο μου δείχνει…», «Δεν δείχνει…»), no station keeps the
+ * keyInformation panel, and a decision option is at most 15 words (17 in Greek); with
+ * them the rules the lint has always kept (the role marker, the same numbers in both
+ * languages, the copy rules, the kit, the grading terms).
  *
- * The findings: in every scene config (ar-app/js/ar-scenes/), each wrong
- * answer's explanation (a judgement's `why`, a word's `why`) and each hint is
- * at most 15 words in English and 17 in Greek, and the sentence with its
- * missing word too.
- *
- * Against main as it stood on 8 Dec 2026 (6ebf5ef), with the lint of this
- * change: the catalogue has 5,691 errors (every station over its caps) and
- * the findings 699 texts over the limit (English and Greek counted apart), so
- * both cases fail.
+ * The findings: in every scene config (ar-app/js/ar-scenes/), each wrong answer's
+ * explanation (a judgement's `why`, a word's `why`) and each hint is at most 15 words in
+ * English and 17 in Greek, and the sentence with its missing word too.
  *
  * Run via:  cd tests && npm run test:unit
  */

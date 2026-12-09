@@ -1,26 +1,21 @@
 /**
- * The research consent form flashed on every return from the AR view.
+ * The research consent form does not flash on every return from the AR view.
  *
- * Reported repeatedly from live use: pressing Back in the scene viewer showed
- * the consent page for about a second before the app settled. Measured in a
- * real browser before the fix, sampling every animation frame from navigation
- * start: visible for ~229ms across 9 painted frames on the way back, and
- * ~300ms on a plain reload.
+ * Pressing Back in the scene viewer must not show the consent page for about a
+ * second before the app settles (measured in a real browser, sampling every
+ * animation frame from navigation start: ~229ms across 9 painted frames on the way
+ * back, ~300ms on a plain reload).
  *
- * WHY IT KEPT COMING BACK. #consent-screen ships as `class="screen active"` at
- * the top of <body> (index.html:61), and `.screen.active { display: block }`.
- * Everything that swaps it away lives more than a thousand lines further down
- * the document: app.js's checkConsentOnLoad() on DOMContentLoaded, and the
- * login gate's own advancePastConsentIfDecided(). Both race the first paint.
+ * #consent-screen ships as `class="screen active"` at the top of <body>
+ * (index.html), and `.screen.active { display: block }`. Everything that swaps it
+ * away lives more than a thousand lines further down the document: app.js's
+ * checkConsentOnLoad() on DOMContentLoaded, and the login gate's own
+ * advancePastConsentIfDecided(). Both race the first paint, and any code that runs
+ * after the element is parsed is still running after it can be painted, so hiding
+ * and revealing from inside that race narrows the window but cannot close it.
  *
- * Two earlier fixes attacked the flash from inside that race. The first hid the screen
- * at the gate and revealed it after the auth check; the second extended the same
- * treatment to the landing screen. Both narrowed the window; neither could
- * close it, because any code that runs after the element is parsed is still
- * running after it can be painted.
- *
- * The fix moves the decision into <head>, before #consent-screen exists — so
- * there is no window to lose. A student on the AR round trip meets the flash
+ * The decision is therefore made in <head>, before #consent-screen exists, so
+ * there is no window to lose. A student on the AR round trip would meet the flash
  * several times a lesson, and re-showing a settled consent decision makes a
  * decision they already made look unsettled.
  *
@@ -56,7 +51,7 @@ test('it keys off the same storage the rest of the page trusts', () => {
     assert.match(head, /localStorage\.getItem\('marsvet_research_consent'\)/);
     assert.match(head, /localStorage\.getItem\('marsvet_guest_mode'\)/);
     // And it is the ONLY reader: the gate's hasDecidedConsent() delegates
-    // rather than keeping a second copy, so the paint and the logic cannot
+    // instead of keeping a second copy, so the paint and the logic cannot
     // disagree about who has decided.
     const gate = INDEX.slice(INDEX.indexOf('var hasDecidedConsent'));
     const gateBody = gate.slice(0, gate.indexOf('};') + 2);
@@ -100,7 +95,7 @@ test('withdrawing consent clears the guard, so re-consent still works', () => {
 
 test('the premise — an active screen really is painted by CSS alone', () => {
     // If .screen.active ever stops implying display:block, the reasoning above
-    // needs revisiting rather than silently holding.
+    // needs revisiting instead of silently holding.
     assert.match(CSS, /\.screen \{\s*\n\s*display: none;/);
     assert.match(CSS, /\.screen\.active \{\s*\n\s*display: block;/);
     assert.match(INDEX, /<div id="consent-screen" class="screen active">/,

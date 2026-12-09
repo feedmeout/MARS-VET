@@ -336,8 +336,8 @@ class LivingStory {
             };
         // 2. Perspectives still missing → the genuinely actionable nudge.
         //    Driven by RashomonNarrative's real shared/missing roles, so it
-        //    naturally stops once everyone has shared (it used to be wired to
-        //    a dead counter, so it showed forever regardless of sharing).
+        //    naturally stops once everyone has shared (a counter that never moves
+        //    would show it forever regardless of sharing).
         } else if (completeness && completeness.missingRoles && completeness.missingRoles.length > 0) {
             nudge = {
                 text: lang === 'el'

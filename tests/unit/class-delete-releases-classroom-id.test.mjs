@@ -1,26 +1,21 @@
 /**
- * A class re-created under a deleted class's name inherited its C##, and
- * with it the deleted class's teams.
+ * Deleting a class releases its C##, so a class re-created under the same name
+ * does not inherit the deleted class's teams.
  *
- * mcSettingsDeleteClass removed the class record and its pin, but not the
- * device-local name → C## entry in marsvet_pseudonymised_ids. saveClasses
- * stamps a class with no specId from lookupClassroomPseudoId(name), so
- * "Tourism 2B" deleted and created again came back as the same C01, and the
- * Teams tab — which resolves teams by that classId — showed the deleted
- * class's teams and rosters, any research arm on them included. That is the
- * documented recovery route for a T1 near-miss (the PX task map: delete the class
- * and create it again), and in the study it attaches an old cohort to a new
- * class of the same name.
+ * mcSettingsDeleteClass removes the class record and its pin, and also the
+ * device-local name → C## entry in marsvet_pseudonymised_ids. saveClasses stamps
+ * a class with no specId from lookupClassroomPseudoId(name), so otherwise
+ * "Tourism 2B" deleted and created again would come back as the same C01, and the
+ * Teams tab (which resolves teams by that classId) would show the deleted class's
+ * teams and rosters, any research arm on them included. Delete and re-create is
+ * the documented recovery route for a near-miss, and in the study it would attach
+ * an old cohort to a new class of the same name.
  *
- * FIXED: the delete releases that one mapping entry, mirroring the rename
- * block. Minting is from the monotonic nextClassroomNum, so the re-created
- * class gets a fresh id; the old teams and research rows are left alone.
- *
- * NOT changed: teams, research data, the confirm copy, the live-session end,
- * the pin cleanup, the counter, and every other class's mapping.
- *
- * Mutation: delete the release block and the first test fails. Fails against
- * the unmodified tree: 1 of 2.
+ * The delete releases that one mapping entry, mirroring the rename block.
+ * Minting is from the monotonic nextClassroomNum, so the re-created class gets a
+ * fresh id; the old teams and research rows are left alone, as are the confirm
+ * copy, the live-session end, the pin cleanup, the counter and every other
+ * class's mapping.
  *
  * Run via:  cd tests && npm run test:unit
  */

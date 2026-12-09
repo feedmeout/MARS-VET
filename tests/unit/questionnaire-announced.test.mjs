@@ -1,35 +1,24 @@
 /**
- * The research questionnaire told nobody anything.
+ * The research questionnaire announces its feedback and its missing items.
  *
- * The page has exactly one feedback surface, `<div class="status" id="status">`,
- * and it carried no role and no aria-live. Everything written to it was
- * silent: the "N answers are missing — complete the highlighted items" prompt,
- * the success confirmation, and the save-failure warning whose wording
- * questionnaire-save-status.test.mjs pins precisely because a participant
- * must not leave believing a failed save was recorded. Silent, that pin
- * protected wording nobody could hear.
+ * The page has exactly one feedback surface, `<div class="status" id="status">`, and it carries
+ * role="status" aria-live="polite" aria-atomic="true". Everything written to it is audible: the
+ * "N answers are missing — complete the highlighted items" prompt, the success confirmation, and
+ * the save-failure warning whose wording questionnaire-save-status.test.mjs pins precisely because
+ * a participant must not leave believing a failed save was recorded.
  *
- * `markMissing()` then flagged the unanswered rows by adding a class whose
- * only effect is a pale background tint — no aria-invalid, no text, and focus
- * never moved (it called scrollIntoView and stopped). So a blind participant
- * was told that some items were "highlighted" and given no way to find them,
- * and a low-vision one had a tint to hunt for.
+ * `markMissing()` flags the unanswered rows with a class whose only visual effect is a pale
+ * background tint, so it also sets aria-invalid and moves focus to the first one; a blind
+ * participant told that some items were "highlighted" must be able to find them.
  *
- * The login pages got exactly the same fix (login-alert-announced.test.mjs:
- * "both login pages announce the error banner"), but the questionnaire is
- * covered neither by that test nor by the axe page list in
- * tests/a11y/a11y.spec.mjs, so it kept the defect.
+ * The login pages have the same treatment (login-alert-announced.test.mjs), but the questionnaire
+ * is covered neither by that test nor by the axe page list in tests/a11y/a11y.spec.mjs. It is a
+ * T1/T2 psychometric instrument: a participant who cannot complete it is a lost wave, not a lost
+ * click.
  *
- * The questionnaire is a T1/T2 psychometric instrument: a participant who
- * cannot complete it is a lost wave, not a lost click.
- *
- * DELIBERATELY NOT DONE HERE: the tint is still the only VISUAL marker, which
- * is a use-of-colour problem in its own right. Adding an icon or a text label
- * changes how a live instrument looks mid-study, and that is a study-design
- * decision.
- *
- * Fails against the unmodified tree: 4 of 5
- * (case 5 pins the precedent being matched and passes either way)
+ * The tint is still the only VISUAL marker, which is a use-of-colour question in its own right.
+ * Adding an icon or a text label changes how a live instrument looks mid-study, which is a
+ * study-design decision. Case 5 pins the precedent being matched.
  *
  * Run via:  cd tests && npm run test:unit
  */

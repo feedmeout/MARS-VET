@@ -1,43 +1,31 @@
 /**
- * The teacher grading card had no answer key.
+ * The teacher grading card shows an answer key.
  *
- * ── The finding ───────────────────────────────────────────────────────────
- *
- * mcRenderSubmissions() drew one card per team report: the report text, a
- * suggested percentage, and a Grade button. The percentage came from the CASES
+ * mcRenderSubmissions() draws one card per team report: the report text, a
+ * suggested percentage, and a Grade button. The percentage comes from the CASES
  * auto-check, which grades every blank against
- * `writingTask.scaffolding.high.answers` — 383 authored answers across 24
- * locations in two specialisations.
+ * `writingTask.scaffolding.high.answers` (383 authored answers across 24 locations
+ * in two specialisations). A teacher who sees only a wall of filled-in template
+ * prose and a number cannot audit it: to disagree they would have to remember the
+ * right answer to blank 7 of location 2 of hvac-refrigeration-03 (twelve to
+ * twenty-five blanks per report, six scenarios per specialisation), so the
+ * suggestion would be the grade in practice. The card therefore shows the key.
  *
- * None of them were ever shown. The teacher saw a wall of filled-in template
- * prose and a number, and to disagree with the number they would have had to
- * remember, from memory, what the right answer to blank 7 of location 2 of
- * hvac-refrigeration-03 was. Twelve to twenty-five blanks per report, six
- * scenarios per specialisation. Nobody can do that, so the suggestion was in
- * practice the grade — an auto-check the teacher had no way to audit was
- * silently deciding student marks.
+ * It emits no new event data. The answers are authored content the Hub already
+ * loads (SCENARIOS_DATA), and the report text is already on the submission, so the
+ * key is DERIVED at render time. That is why it works on earlier reports, needs no
+ * firestore.rules hasOnly() change, and adds no write to a path with known offline
+ * problems.
  *
- * ── What the fix is NOT ───────────────────────────────────────────────────
- *
- * It does not emit new event data. The answers are authored content the Hub
- * already loads (SCENARIOS_DATA), and the report text is already on the
- * submission, so the key is DERIVED at render time. That is why it works on
- * every report submitted before the code existed, needs no firestore.rules
- * hasOnly() change, and adds no write to a path with known offline problems.
- *
- * ── The load-bearing part ─────────────────────────────────────────────────
- *
- * Pairing the team's value with the right blank means recovering per-blank
- * values from a report that was serialized to flat text months ago. Getting
- * that wrong shows a teacher one blank's answer next to another blank's
- * expected value — worse than showing nothing. So reconstructBlanks() is
- * fail-closed: every static run of template prose must be found, in order,
- * and the recovered count must equal the blank count, or it returns null and
- * the card falls back to the key alone.
- *
- * The tests below exercise that against the REAL authored corpus, round-
- * tripping through a port of app.js's own serializer, with adversarial values
- * that impersonate template prose.
+ * The load-bearing part: pairing the team's value with the right blank means
+ * recovering per-blank values from a report serialized to flat text. A wrong
+ * recovery shows a teacher one blank's answer next to another blank's expected
+ * value, which is worse than nothing. So reconstructBlanks() is fail-closed: every
+ * static run of template prose must be found, in order, and the recovered count
+ * must equal the blank count, or it returns null and the card falls back to the
+ * key alone. The tests exercise that against the REAL authored corpus, round-
+ * tripping through a port of app.js's own serializer, with adversarial values that
+ * impersonate template prose.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -94,7 +82,7 @@ function loadCasesGrader() {
     const proto = Ctor.prototype;
     assert.equal(typeof proto.gradeAnswerBlank, 'function',
         'gradeAnswerBlank was renamed; the agreement test below is now vacuous');
-    // A prototype-backed instance rather than a hand-listed bag of methods:
+    // A prototype-backed instance instead of a hand-listed bag of methods:
     // gradeAnswerBlank touches no other instance state, so a full construction
     // (which wants a DOM) is not needed and would only add failure modes - but
     // enumerating its internals here meant the test broke the moment the
@@ -133,7 +121,7 @@ const KEYED = keyedLocations();
  * <hr> → '\n---\n', then collapses 3+ newlines and trims.
  *
  * Round-tripping through the port is what makes the reconstruction tests real
- * rather than a restatement of the implementation.
+ * instead of a restatement of the implementation.
  */
 function serializeLikeApp(template, values, checks) {
     let vi = 0, ci = 0;
@@ -273,8 +261,8 @@ test('every authored spec shape renders to something readable', () => {
     assert.equal(AK.expectedText(null, 'en'), '');
 });
 
-// R3 (user test, 3 Dec 2026): a Greek hub showed «παγο / παγωμ / παγετ» as
-// the expected answer beside an English report. The report is English, so
+// A Greek hub must not show «παγο / παγωμ / παγετ» as the expected answer
+// beside an English report. The report is English, so
 // the key is English in either language, in whole words, each spelling once.
 // The matcher is untouched: these are display rules only.
 test('R3: a Greek hub shows the English answer, never the Greek stems', () => {
@@ -490,22 +478,16 @@ test('it loads before the grading code that calls it', () => {
 });
 
 test('the answer key renderer is only where a student can legitimately use it', () => {
-    // THE CASE USED TO SAY the module must never reach a student surface,
-    // "if it ever loads this module the answers are one console away".
-    //
-    // MEASURED: that premise was already false. The answers ship to students
+    // The answers ship to students
     // regardless — `scenarios-hvac.js` and `scenarios-tourism.js` are loaded
     // by index.html and carry the authored `answers` arrays in full
     // (`"accept": {"en": ["4","four"], ...}`), because cases-framework.js
     // grades against them ON THE DEVICE and cannot do that without them.
-    // Withholding the RENDERER hid nothing: it only stopped the app from
-    // showing an answer deliberately, while leaving every answer readable to
-    // anyone who opened devtools.
-    //
-    // So the protection the case named was never in place, and the decision
-    // has since gone the opposite way — students see the correct responses
-    // once they have finished the course (an earlier fix's revision phase). What is worth
-    // holding is the narrower, true property: the renderer belongs on the two
+    // Withholding the RENDERER would hide nothing: it would only stop the app
+    // from showing an answer deliberately, while every answer stays readable to
+    // anyone who opened devtools. Students see the correct responses once they
+    // have finished the course (the revision phase). What is worth holding is
+    // the narrower, true property: the renderer belongs on the two
     // surfaces that have a legitimate use for it, and nowhere else.
     const ALLOWED = ['ar-app/hub.html', 'ar-app/index.html'];
     const FORBIDDEN = ['ar-app/scene-viewer.html', 'ar-app/student-login.html',
@@ -555,8 +537,8 @@ test('it collapses to one column on a phone', () => {
     assert.match(block, /grid-template-columns:\s*1fr;/,
         'the base (narrow) rule must be a single column');
     // The pane's own width decides, not the window's: beside the
-    // Needs-attention panel a window-wide rule left the report in a 230px
-    // strip (user test, 3 Dec 2026).
+    // Needs-attention panel a window-wide rule would leave the report in a 230px
+    // strip.
     assert.match(CSS_SOURCE, /#mc-sub-grading \{ container-type: inline-size; \}/);
     assert.match(CSS_SOURCE, /@container \(min-width: 820px\)[\s\S]{0,400}\.mc-grading-split \{[\s\S]{0,200}grid-template-columns:\s*minmax\(0, 1fr\) minmax\(0, 1fr\);/,
         'the two-column rule must be the wide-pane enhancement, not the default');

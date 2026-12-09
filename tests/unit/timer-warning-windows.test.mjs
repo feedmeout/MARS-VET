@@ -1,27 +1,19 @@
 /**
- * A log nobody bounded, and two warnings a throttled tab skipped.
+ * Timer warnings fire when a throttled tab skips their window, and the activity log is bounded.
  *
- * The warnings finding is the one that reaches a student. The warnings required
- * a tick to land inside a 1000ms WINDOW:
+ * The 1-minute and 30-second warnings fire on the first tick at or below the threshold, however late it arrives, and a `_shown` flag stops
+ * repeats:
  *
- *     if (remaining <= 60000 && remaining > 59000 && !shown)
- *     if (remaining <= 30000 && remaining > 29000 && !shown)
+ *     if (remaining <= 60000 && !shown)
+ *     if (remaining <= 30000 && !shown)
  *
- * tick() runs on a 1000ms setInterval, so the window is exactly one tick wide
- * and any drift misses it. Browsers throttle timers in a hidden tab to one
- * second at best and far less often in practice; a busy device delays them
- * too. So `remaining` steps from 61200 straight to 58900, the window is
- * skipped, and the `_shown` flag guarantees the warning NEVER fires — a
- * student who switched tabs for a moment got no wrap-up warning at all before
- * their work was auto-submitted.
+ * A lower bound such as `remaining > 59000` makes the window exactly one 1000ms tick wide, and any drift misses it. Browsers throttle timers in
+ * a hidden tab to one second at best and far less often in practice, so `remaining` can step from 61200 straight to 58900, and a student who
+ * switched tabs for a moment would get no wrap-up warning before their work was auto-submitted.
  *
- * The lower bound was doing the job the flag already does. Removing it fires
- * on the first tick at or below the threshold, however late it arrives.
- *
- * `activityLog.push()` with no cap. Both CONSUMERS were bounded and the
- * producer was not — the DOM feed trims to 50, the export slices the last 200,
- * and neither shrinks the array. It grew for as long as the dashboard stayed
- * open, on a page fed by live listeners for every team in the class.
+ * `activityLog.push()` has a cap. Both CONSUMERS are bounded (the DOM feed trims to 50, the export slices the last 200) but neither shrinks the
+ * array, so an uncapped producer would grow for as long as the dashboard stayed open, on a page fed by live listeners for every team in the
+ * class.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -90,8 +82,8 @@ function run(t, remainings) {
 }
 
 test('a tab throttled past the 1-minute window still gets the warning', () => {
-    // The finding. A hidden tab's timer is throttled, so no tick lands in
-    // (59000, 60000] — the old window.
+    // A hidden tab's timer is throttled, so no tick lands in
+    // (59000, 60000], a one-tick window.
     const t = makeTimer();
     run(t, [61200, 58900, 57800]);
     assert.equal(t.warnings.length, 1, 'the wrap-up warning must still fire');

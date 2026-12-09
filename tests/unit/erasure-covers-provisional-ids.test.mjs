@@ -1,37 +1,27 @@
 /**
- * A student asked for their data to be erased, was told it was done,
- * and part of it survived.
+ * An erasure covers every id the device wrote under, provisional ones included.
  *
- * A device that cannot reach the central reservation (flaky network, auth
- * still rehydrating) mints a PROVISIONAL id — "S001-k3f9x2q". logEvent is
- * happy with it: the guard is
- *
+ * A device that cannot reach the central reservation (flaky network, auth still
+ * rehydrating) mints a PROVISIONAL id, "S001-k3f9x2q". logEvent accepts it: the
+ * guard is
  *     if (!this.participantId || !isSpecFormat(this.participantId)) {
  *         const minted = this.ensurePseudonymisedId();
  *         if (!minted) { ...refuse... }
  *     }
- *
- * and mintStudentId returns the provisional, which is truthy — so session_start
- * and every early event go to Firestore carrying
- * participantId = 'S001-k3f9x2q'.
- *
+ * and mintStudentId returns the provisional, which is truthy, so session_start
+ * and every early event go to Firestore carrying participantId = 'S001-k3f9x2q'.
  * When the reservation lands, _adoptReservedStudentId rewrites the LIVE
- * participantId to the final S### and forward-maps provisional → final. It
- * cannot rewrite Firestore docs already written.
+ * participantId to the final S### and forward-maps provisional -> final, but it
+ * cannot rewrite Firestore docs already written. The admin cascade matches
+ * `where participantId == 'S005'`, so a request carrying only the FINAL id never
+ * matches the provisional-era docs: the field name is right and the value
+ * differs.
  *
- * ConsentManager.revokeConsent then filed ONE deletion request:
- *
- *     const pseudonym = (window.LA && window.LA.participantId) || ...
- *
- * i.e. the FINAL id. The admin cascade's `where participantId == 'S005'` never
- * matched the provisional-era docs, so they were never deleted — a keyField
- * VALUE mismatch, where the field name is right and the value drifted.
- *
- * The fix files one request per id the device actually wrote under. One
- * request each rather than an `aliases` array, because the deletionRequests
- * rule key-locks the document shape and the admin processor already cascades a
- * single pseudonym correctly — so it needs no rules change and no processor
- * change to take effect.
+ * ConsentManager.revokeConsent therefore files one request per id the device
+ * actually wrote under. One request each, not an `aliases` array, because the
+ * deletionRequests rule key-locks the document shape and the admin processor
+ * cascades a single pseudonym correctly, so no rules or processor change is
+ * needed.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -50,7 +40,7 @@ const PSEUDO = read('ar-app/js/pseudonymised-ids.js');
 const APP = read('ar-app/app.js');
 const RULES = read('firestore.rules');
 
-// Code only — the fix quotes the old single-id filing in its comments.
+// Code only — a comment quotes the old single-id filing in its comments.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 const KEY = 'marsvet_pseudonymised_ids';
@@ -86,7 +76,7 @@ const FINAL = 'S005';
 // ---------------------------------------------------------------------------
 
 test('the provisional the device wrote under is not forgotten', () => {
-    // The finding. After the upgrade, only S005 was filed.
+    // After the upgrade, only S005 was filed.
     const P = realm({
         reservedStudentId: FINAL,
         provisionalStudentId: PROVISIONAL,
@@ -141,7 +131,7 @@ test('ids are distinct — no duplicate requests', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The line the fix must not cross.
+// The line it must not cross.
 // ---------------------------------------------------------------------------
 
 test('another student\'s code on a shared kiosk is NEVER filed', () => {

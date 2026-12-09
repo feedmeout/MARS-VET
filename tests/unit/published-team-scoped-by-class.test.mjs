@@ -1,40 +1,27 @@
 /**
- * A student's published standings were matched by team NAME across
- * every teacher's classLeaderboards doc.
+ * A student's published standings are not matched by team NAME across every
+ * teacher's classLeaderboards doc.
  *
- * fetchPublishedClassTeams (STUDENT context: init({teamId})) took the first
- * doc whose teams array held a team named like ours, scanning docs from ALL
- * teachers. TeamManager names teams `Team N` by default, so two teachers who
- * each published a class holding a 'Team 1' is the ordinary case — and
- * whichever doc sorted first by id ({uid}__{class}) served BOTH classes'
- * students: rank, score, the ±1 "Your Standing" window and the weekly
- * snapshot cache all came from a stranger's class, and that class's
- * standings were disclosed to them. The class link
- * (marsvet-active-class-session, carrying teacherUid/className) was only
- * consulted in the lone-doc fallback below the match, whose own comment
- * already explained why an unscoped guess leaks another teacher's board.
+ * fetchPublishedClassTeams (STUDENT context: init({teamId})) must not take the first doc whose
+ * teams array holds a team named like ours, scanning docs from ALL teachers. TeamManager names
+ * teams `Team N` by default, so two teachers who each published a class holding a 'Team 1' is
+ * the ordinary case, and whichever doc sorted first by id ({uid}__{class}) would serve BOTH
+ * classes' students: rank, score, the ±1 "Your Standing" window and the weekly snapshot cache
+ * would all come from a stranger's class, and that class's standings would be disclosed to them.
  *
- * Observed by running the module in node:vm with two published docs
- * (uid-A__A1: Team 1 = 91 %/rank 1; uid-B__B2: Team 1 = 33 %/rank 2) and a
- * class link {teacherUid:'uid-B', className:'B2'}: the student got uid-A's
- * doc.
+ * So the class link (marsvet-active-class-session, carrying teacherUid/className) is read FIRST
+ * and the candidate docs are narrowed to the linked teacher's (publishedBy), or, when the link
+ * carries no uid (e.g. a legacy 'unknown' teacherId), to the linked class name; only then is the
+ * team name matched. The test runs the module in node:vm with two published docs (uid-A__A1:
+ * Team 1 = 91 %/rank 1; uid-B__B2: Team 1 = 33 %/rank 2) and a class link {teacherUid:'uid-B',
+ * className:'B2'}: the student gets uid-B's doc. A student with no class link at all keeps the
+ * unscoped scan (single-class pilot). The lone-doc fallback (whose comment explains why an
+ * unscoped guess leaks another teacher's board) is unchanged, and the name match does not fire
+ * BEFORE its guard (case 7).
  *
- * Fixed inside fetchPublishedClassTeams: the class link is read FIRST and
- * the candidate docs are narrowed to the linked teacher's (publishedBy), or
- * — when the link carries no uid, e.g. a legacy 'unknown' teacherId — to
- * the linked class name; only then is the team name matched. A student with
- * no class link at all keeps the unscoped scan (single-class pilot). The
- * lone-doc fallback is unchanged.
- *
- * Deliberately NOT changed: student-progress.html still calls
- * LeaderboardSystem.init({ teamId }) with no class fields — the fix pins that
- * (tests/unit/dead-surfaces-and-station-nav.test.mjs), so the scoping
- * lives in the reader, not the caller.
- *
- * Fails against the unmodified tree: 5 of 7 (cases 1-4 and 7; case 7 shows
- * the old name match fired BEFORE the lone-doc guard, so that guard never
- * protected a student whose team name a stranger's lone doc happened to
- * contain).
+ * student-progress.html calls LeaderboardSystem.init({ teamId }) with no class fields (pinned in
+ * tests/unit/dead-surfaces-and-station-nav.test.mjs), so the scoping lives in the reader, not the
+ * caller.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -134,7 +121,7 @@ test('case 2: a link to a teacher who has NOT published yields null, not a stran
 });
 
 test('case 3: a link with no teacher yields null — a class name alone matched across teachers', async () => {
-    // The collection is no longer listable as a whole, and a class name is
+    // The collection is not listable as a whole, and a class name is
     // not unique across teachers: there is nothing safe to scope on.
     const r = await fetchWith([A1, B2], { teacherUid: null, className: 'B2' }, { teamId: 'Team 1' });
     assert.equal(r, null);

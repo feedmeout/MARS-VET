@@ -1,23 +1,14 @@
 /**
- * _syncToCloud's contract comment charged a try the code does not.
+ * _syncToCloud's contract comment says which 'failed' outcomes count a try.
  *
- * The tri-state comment added in r43 said 'failed' covers "rejected … or
- * never started. Both failures count a try." Two of the three 'failed'
- * paths do increment _tries — the catch around a write that could not be
- * started, and the rejection handler — but the first branch, taken when
- * there is no Firebase app at all, returns 'failed' without touching the
- * stored response. Observed by booting the real component in a realm with
- * no `firebase` global and a stored {id:'A', _synced:false, _tries:0}:
- * _syncToCloud resolved 'failed' and _tries stayed 0.
+ * Two of the three 'failed' paths increment _tries: the catch around a write that could not be started, and the rejection handler. The
+ * first branch, taken when there is no Firebase app at all, returns 'failed' without touching the stored response, so the comment says
+ * only the first two count a try. Observed by booting the real component in a realm with no `firebase` global and a stored
+ * {id:'A', _synced:false, _tries:0}: _syncToCloud resolved 'failed' and _tries stayed 0.
  *
- * The behaviour is right and unchanged: with no app nothing was attempted,
- * _flushPass() returns 0 before its loop in that state, and charging a try
- * there would burn PMS_MAX_SYNC_TRIES on a page that never had a chance.
- * Fixed by making the comment say which 'failed' outcomes count a try and
- * which does not. NOT changed: any code in _syncToCloud or _flushPass.
- *
- * Fails against the unmodified tree: case 3 (1 of 3). Cases 1 and 2 pin
- * the bookkeeping the comment now describes and pass either way.
+ * That behaviour is right: with no app nothing was attempted, _flushPass() returns 0 before its loop in that state, and charging a try
+ * there would burn PMS_MAX_SYNC_TRIES on a page that never had a chance. Cases 1 and 2 pin the bookkeeping the comment describes and
+ * case 3 pins the comment. No code in _syncToCloud or _flushPass changes.
  *
  * Run via:  cd tests && npm run test:unit
  */

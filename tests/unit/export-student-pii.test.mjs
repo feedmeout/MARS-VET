@@ -1,23 +1,17 @@
 /**
- * The students export shipped raw names and emails.
+ * The students export carries no raw names or emails.
  *
- * exportStudents handed getStudents' rows straight to formatExport, and
- * getStudents returned `{ id, studentId: doc.id, ...doc.data() }` with no
- * field stripping. student-login.html writes those docs as
- * { name, email, uid, role, ... }, so MARSVET_students_<date>.csv carried
- * every learner's real name and email address.
+ * exportStudents hands getStudents' rows to formatExport, and student-login.html
+ * writes those docs as { name, email, uid, role, ... }, so the rows are stripped
+ * of those fields BEFORE formatExport: CSV takes its header from
+ * Object.keys(records[0]) and JSON stringifies each record whole, so stripping
+ * inside formatExport would not cover both.
  *
- * Both output formats were affected, for different reasons: CSV takes its
- * header from Object.keys(records[0]), and JSON stringifies each record
- * whole. So the fix has to happen before formatExport, not inside it.
- *
- * The second, quieter half is anonymizeId. It delegates to
- * PseudonymisedIds.translate(), which RETURNS ITS INPUT UNCHANGED for a value
- * it cannot map — and the mappings live in the exporting teacher's browser,
- * which will not hold every learner's. So the "anonymised" id column could
- * still carry a raw Firebase uid. (The shared translate() change is
- * tracked separately; the fix hardens the export module's own helper, whose 24 call
- * sites all feed an *_id column and never want a raw value.)
+ * The quieter half is anonymizeId. It delegates to PseudonymisedIds.translate(),
+ * which RETURNS ITS INPUT UNCHANGED for a value it cannot map, and the mappings
+ * live in the exporting teacher's browser, which will not hold every learner's.
+ * The export module's own helper therefore never lets a raw Firebase uid through;
+ * its 24 call sites all feed an *_id column and never want a raw value.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -35,10 +29,9 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
 // Docs exactly as student-login.html writes them.
 //
-// FIXTURE CORRECTED. The line above was
-// already here and was already false: the first doc carried classId, gender,
-// age and cefrLevel, and student-login.html writes NONE of them — it writes
-// { name, email, uid, role, createdAt, lastSeen } in all three of its writers.
+// student-login.html writes only { name, email, uid, role, createdAt, lastSeen }
+// in all three of its writers, so the fixtures carry no classId, gender, age or
+// cefrLevel.
 //
 // That single wrong fixture is why the students export table passed its own
 // tests for so long while being EMPTY in production: the test supplied
@@ -107,7 +100,7 @@ function loadExporter({ withPseudonyms = false } = {}) {
     };
     vm.createContext(ctx);
     // The export module reads every snapshot through the shared erasure filter
-    //, which the real pages load first — load it here too rather than
+    //, which the real pages load first — load it here too instead of
     // stubbing, so the test exercises the actual integration.
     vm.runInContext(read('ar-app/analytics/erasure-filter.js'), ctx);
     vm.runInContext(`${read('ar-app/analytics/research-analytics-export.js')}\nthis.__e = window.ResearchAnalyticsExport;`, ctx);
@@ -167,13 +160,13 @@ test('the fixture matches what student-login.html actually writes', () => {
     // search for 'age:' matches the `background-image:` in student-login.html's CSS,
     // which is how such a check reports a fact about a stylesheet.
     //
-    // The parser handles BOTH call shapes, and that is not tidiness. A later fix
-    // turned one of the three writers into `.set(payload, { merge: true })`
-    // with the object built above it — and the scan, which looked only for
-    // `.set({`, silently skipped that writer and ran on to the NEXT one's
-    // literal. It stayed green with a third of its coverage gone. A count is
+    // The parser handles BOTH call shapes, and that is not tidiness. A writer
+    // written as `.set(payload, { merge: true })` with the object built above
+    // it would be skipped by a scan that looked only for `.set({`, which would
+    // run on to the NEXT writer's literal and stay green with a third of its
+    // coverage gone. A count is
     // pinned below for the same reason: a writer that disappears must fail
-    // here rather than quietly shrink what is checked.
+    // here instead of quietly shrink what is checked.
     const login = read('ar-app/student-login.html');
     const payloads = [];
     let from = 0;
@@ -231,9 +224,8 @@ test('getStudents does not fetch identifying fields at all', async () => {
     }
     // studentId stays — it is the join key exportAnalysisMain matches on.
     assert.equal(rows[0].studentId, 'firebase-uid-abc123');
-    // classId comes back NULL, and that is the finding rather than a gap in
-    // the test: student-login.html never writes it, which is why the dropped
-    // students table had a null class_id column for every student.
+    // classId comes back NULL, because student-login.html never writes it
+    // (so the students table has a null class_id column for every student).
     assert.equal(rows[0].classId, null);
 });
 
@@ -249,7 +241,7 @@ test('an unmapped id is never emitted raw', async () => {
     assert.ok(ids.includes('S001'), 'a mapped id should resolve to its pseudonym');
     assert.ok(!ids.includes('firebase-uid-def456'),
         `the unmapped uid was emitted raw: ${JSON.stringify(ids)}`);
-    // Unmappable now fails closed rather than hashing.
+    // Unmappable now fails closed instead of hashing.
     assert.ok(ids.includes(null), 'an unmappable id must come back null');
 });
 
@@ -259,10 +251,9 @@ test('anonymizeId itself refuses to return an unmapped value', () => {
         'a mapped value must translate');
     const unmapped = exporter.anonymizeId('firebase-uid-def456');
     assert.notEqual(unmapped, 'firebase-uid-def456', 'must not pass the raw value through');
-    // MECHANISM CHANGED, guarantee strengthened. The case expected a hashed
-    // fallback whose PREFIX (STU_/TM_/CLS_) also disclosed which kind of
+    // No hashed fallback: its PREFIX (STU_/TM_/CLS_) also disclosed which kind of
     // identifier had been hashed — a hint the raw column never gave. Nothing
-    // is returned now.
+    // is returned.
     assert.equal(unmapped, null, 'an id the firewall cannot map is not handed back');
     // Team names went through the same helper — passthrough leaked those too.
     const team = exporter.anonymizeId('Team Dolphins');

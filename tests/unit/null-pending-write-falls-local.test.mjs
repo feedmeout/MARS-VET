@@ -1,42 +1,33 @@
 /**
- * A REFUSED pending write was treated as a settled success: the Submit
- * button stayed dead and the report was recorded nowhere.
+ * A REFUSED pending write takes the local fallback, not the settled-success path.
  *
- * SessionLock.writePendingSubmission's docblock promised "null if Firebase is
- * unavailable (the caller falls back to the local-only undo strip)". The
- * method does resolve null — never rejects — on four paths: no Firestore
- * handle, consent withdrawn, a missing required field, and any
- * throw from set() (caught). But the only caller, app.js's manual submit
- * path, did
+ * SessionLock.writePendingSubmission resolves null (never rejects) on four paths:
+ * no Firestore handle, consent withdrawn, a missing required field, and any throw
+ * from set() (caught). The manual submit path in app.js therefore reads the
+ * resolved value:
  *
- *     pendingWrite.then(() => { settled = true; }, (err) => goLocal('rejected'));
+ *     pendingWrite.then((docId) => { if (docId) settled = true; else goLocal('refused'); }, ...)
  *
- * so a null RESOLUTION marked the write settled. goLocal — the local
- * analytics commit (_localSubmitFallback) plus the button restore
- * (_restoreSubmitButtonAffordance) — runs only on rejection, on
- * navigator.onLine === false, or on the 6 s timeout, and the timeout is a
- * no-op once settled is true. Meanwhile the button had already been claimed
- * on the tap (disabled + dataset.pending), a claim that only the listener's
- * echo of the pending doc releases — and on a refused write no doc exists,
- * so no echo ever comes. The consent-withdrawn path is the reachable one:
- * withdrawal repaints the landing screen and clears none of teamId /
- * studentId / currentScenario, and the submit path has no
- * _collectionWithdrawn() gate of its own, so a withdrawn student who walks
- * back into a scenario reaches the refusal and is left with a dead Submit.
+ * A docId settles; null takes the same goLocal path as a rejection (why:
+ * 'refused'). Marking null as settled would leave the Submit button dead: the
+ * button is claimed on the tap (disabled + dataset.pending), a claim only the
+ * listener's echo of the pending doc releases, and on a refused write no doc
+ * exists. goLocal (the local analytics commit _localSubmitFallback plus the button
+ * restore _restoreSubmitButtonAffordance) otherwise runs only on rejection, on
+ * navigator.onLine === false, or on the 6 s timeout, which is a no-op once settled.
  *
- * FIX: the resolve branch reads the value — a docId settles, null takes the
- * same goLocal path as a rejection (why: 'refused'). goLocal already fences
- * the deterministic doc id against any optimistic echo of a failed write
- *, and LA's trackers no-op while analytics is inactive, so the
- * withdrawn student gets the local undo strip and can proceed without any
- * research event being produced. The docblock now says what each null path
- * is, and sits above the method it describes (it had drifted above
- * _consentWithdrawn). Deliberately NOT changed: writePendingSubmission still
- * resolves null rather than rejecting — rejecting on the consent path would
- * log a console error for a lawful refusal, and the caller now handles both
- * shapes identically.
+ * The consent-withdrawn path is the reachable one: withdrawal repaints the landing
+ * screen and clears none of teamId / studentId / currentScenario, and the submit
+ * path has no _collectionWithdrawn() gate of its own, so a withdrawn student who
+ * walks back into a scenario gets the local undo strip and can proceed, with no
+ * research event produced (goLocal fences the deterministic doc id against any
+ * optimistic echo of a failed write, and LA's trackers no-op while analytics is
+ * inactive).
  *
- * Fails against the unmodified tree: 4 of 7.
+ * The docblock says what each null path is and sits above the method it describes.
+ * writePendingSubmission still resolves null instead of rejecting: rejecting on
+ * the consent path would log a console error for a lawful refusal, and the caller
+ * handles both shapes identically.
  *
  * Run via:  cd tests && npm run test:unit
  */

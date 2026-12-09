@@ -1,39 +1,21 @@
 /**
- * Two research instruments that trapped or discarded the answer.
+ * Two research instruments neither trap nor discard the answer.
  *
- * ── The paper micro-survey had no way out ─────────────────────────────
+ * The paper micro-survey has a way out. PaperMicroSurvey.show() puts a `position:fixed; z-index:10000` overlay over the whole page,
+ * and hide() is reachable from a valid three-question submission, a close button and Escape. Declining to answer is a right in a
+ * study with minors, and the alternative, a reload, is worse than it sounds: paper-survey.html holds the class, week and station in
+ * plain form controls with no persistence, so a reload silently resets them to Week 1 / Station 1 and the NEXT student's response is
+ * filed against the wrong station. The backdrop is deliberately NOT a dismiss target: the content box is 90% wide on a phone, so the
+ * backdrop is a thin strip beside a form a 14-year-old is thumbing through, and dismissing there would trade a dead end for a stray
+ * touch losing three answered questions. The button and Escape are both deliberate.
  *
- * PaperMicroSurvey.show() puts a `position:fixed; z-index:10000` overlay over
- * the whole page. hide() existed, and was reachable from exactly one place: a
- * VALID three-question submission. There was no close button, no Escape
- * handler, and no backdrop dismissal.
+ * Changing the wave keeps the answers. renderForm() in research-questionnaire.html does `host.innerHTML = html`, and two of its three
+ * callers are one tap from the student: the wave dropdown and the EN/EL toggle. Either would wipe a part-finished 30-item instrument
+ * with no warning and no undo, so they stash and restore the answers. flushQueue() guards its own re-render with formUntouched() for
+ * the same reason.
  *
- * So the ways out of the kiosk were: answer it, or reload the page. In a study
- * with minors, declining to answer is a right rather than an edge case — and
- * the reload is worse than it sounds, because paper-survey.html holds the
- * class, week and station in plain form controls with no persistence. A reload
- * silently resets them to Week 1 / Station 1, so the NEXT student's response is
- * filed against the wrong station for as long as nobody notices.
- *
- * The backdrop is deliberately NOT a dismiss target. The content box is 90%
- * wide on a phone, so the backdrop is a thin strip beside a form a 14-year-old
- * is thumbing through; dismissing there trades a dead end for a stray touch
- * losing three answered questions. The button and Escape are both deliberate.
- *
- * ── Changing the wave threw every answer away ─────────────────────────
- *
- * renderForm() in research-questionnaire.html does `host.innerHTML = html`.
- * Three things call it, and two of them are one tap away from the student: the
- * wave dropdown and the EN/EL toggle. Either wiped a part-finished 30-item
- * instrument with no warning and no undo.
- *
- * The codebase already knew: flushQueue() guards its own re-render with
- * formUntouched() "so doing that under a student who is halfway through would
- * [not] throw their answers away to fix a label". The two paths the student can
- * reach had no such guard.
- *
- * BEHAVIOURAL throughout: the real dismissal state machine and the real
- * stash/restore run — the latter against the markup the real renderForm emits.
+ * Behavioural throughout: the real dismissal state machine and the real stash/restore run, the latter against the markup the real
+ * renderForm emits.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -129,7 +111,7 @@ function survey({ saveOk = true } = {}) {
     ].join(',\n');
 
     // handleSubmit stamps the owning teacher (records are isolated per
-    // teacher, 30 October 2026). The real resolver and the parser it uses,
+    // teacher). The real resolver and the parser it uses,
     // lifted over an empty localStorage: no owner, so no field.
     const owner = new Function('localStorage',
         lift('function safeParseStored(key, fallback) {') + '\n' +
@@ -169,7 +151,7 @@ const submitEvent = (h) => ({ preventDefault() {}, target: h.node('paper-micro-s
 // ---------------------------------------------------------------------------
 
 test('dismissing an unanswered survey closes it', () => {
-    // The finding. Before the fix, nothing but a valid submit reached hide().
+    // Nothing but a valid submit reaches hide() without the close button or Escape.
     const h = survey();
     h.s.show('paper_B2_W4_S1');
     assert.equal(h.s.isVisible, true);
@@ -457,7 +439,7 @@ function form({ wave = 'T1', locked = false, lang = 'en' } = {}) {
 // ---------------------------------------------------------------------------
 
 test('changing the wave keeps the answers the new wave still asks', () => {
-    // The finding. sflcas and wtc are asked at T1, T2 AND T3; a wave change used to
+    // sflcas and wtc are asked at T1, T2 AND T3; a wave change must not
     // return an empty form.
     const f = form({ wave: 'T1' });
     f.renderForm();

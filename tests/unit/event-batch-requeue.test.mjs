@@ -1,26 +1,20 @@
 /**
- * saveEventsBatch never re-enqueued on failure, so offline events were
- * dropped.
+ * saveEventsBatch re-enqueues on failure, so offline events are not dropped.
  *
- * The tell is in the same file: saveSession, twenty lines above, already does
- *
+ * saveSession already does
  *     catch (error) { ...; this._enqueueOffline({ type: 'session', data }); }
+ * and the batch path does the same. processOfflineQueue drains first "so a failing
+ * save can re-enqueue without being immediately wiped", so a failed save must be
+ * put back or it is gone.
  *
- * The batch path only logged. And processOfflineQueue carries a comment
- * saying it drains first "so a failing save can re-enqueue without being
- * immediately wiped" — describing behaviour that did not exist. Drain, fail,
- * gone.
+ * syncLocalStorageToFirebase keeps a per-session high-water mark
+ * (`la_synced_count_<id>`) and marks a finished session fully synced. Both
+ * advance only when the batch landed; otherwise a failed sync would mark its
+ * events as already sent and nothing would retry them.
  *
- * A SECOND, QUIETER LOSS PATH sat in syncLocalStorageToFirebase: the
- * per-session high-water mark (`la_synced_count_<id>`) advanced whether or not
- * the batch landed, and a finished session was marked fully synced the same
- * way. A failed sync therefore marked its events as already-sent and NOTHING
- * would ever retry them.
- *
- * Re-enqueueing the whole batch is safe because batch.commit() is atomic —
- * every document or none — so a retry cannot duplicate a subset. Event docs
- * get random ids, so a partial write would have made retrying unsafe; that
- * property is what makes the fix possible.
+ * Re-enqueueing the whole batch is safe because batch.commit() is atomic, every
+ * document or none, so a retry cannot duplicate a subset. (Event docs get random
+ * ids, so a partial write would make retrying unsafe.)
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -77,11 +71,10 @@ function loadService({ commitFails = false, seed = {} } = {}) {
 const evt = (i) => ({ eventType: 'writing_event', sessionId: 's1', n: i });
 
 test('a failed batch re-enqueues every event instead of dropping them', () => {
-    // The finding.
     const { svc } = loadService({ commitFails: true });
     return svc.saveEventsBatch([evt(1), evt(2), evt(3)]).then(() => {
         assert.equal(svc.offlineQueue.length, 3, 'all three must be kept');
-        // Joined rather than deepEqual: the arrays are built inside the VM,
+        // Joined instead of deepEqual: the arrays are built inside the VM,
         // so their prototype is another realm's and strict deepEqual rejects
         // structurally identical values (the same cross-realm trap as the batch-requeue case).
         assert.equal(svc.offlineQueue.map(i => i.type).join(','), 'event,event,event');

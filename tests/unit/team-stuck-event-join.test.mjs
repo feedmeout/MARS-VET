@@ -1,32 +1,21 @@
 /**
- * The attention queue's `team-stuck` signal was decoupled from reality
- * in both directions, because its events cache was ALWAYS EMPTY.
+ * The attention queue's `team-stuck` signal joins events to teams, so its events cache is
+ * not empty.
  *
  *     var teamId = (d.data && (d.data.teamId || d.data.team_id)) || null;
  *     if (!teamId) return;
  *
- * Nothing writes a team id inside an event's `data`. trackLocationVisit writes
- * { locationIndex, locationName, scenarioId, timestamp }; logHotspotTap writes
- * { locationKey, hotspotId, marked, order, role, condition }. logEvent stamped
- * teacherUid and classSessionId at the top level and no team id anywhere. So
- * every doc hit the early return and caches.recentEvents stayed empty for the
- * whole class.
+ * Nothing writes a team id inside an event's `data`: trackLocationVisit writes { locationIndex, locationName, scenarioId, timestamp };
+ * logHotspotTap writes { locationKey, hotspotId, marked, order, role, condition }; logEvent stamps teacherUid and classSessionId at the top
+ * level. A consumer that reads only `data.teamId` would hit the early return for every doc, leaving caches.recentEvents empty for the whole
+ * class, with errors in both directions: lastAdvance[team.id] undefined, so advanceAt falls back to session.startTime and every
+ * FULLY-JOINED team collects a false "stuck at the same location" card ten minutes into a healthy 45-minute lesson, with lastHotspot
+ * undefined too so the five-minute recent-activity suppression could never fire; and a team with an empty slot skipped by
+ * `if (!advance && !hotspot && missing > 0) return;` and never flagged even when genuinely stuck. That is the teacher's primary live
+ * triage: noise on the good teams and blindness to the real ones.
  *
- * Which ran both ways. lastAdvance[team.id] was undefined, so advanceAt fell
- * back to session.startTime and every FULLY-JOINED team collected a false
- * "stuck at the same location" card ten minutes into a healthy 45-minute
- * lesson — while lastHotspot was undefined too, so the five-minute
- * recent-activity suppression could never fire. Conversely a team with an
- * empty slot was skipped by `if (!advance && !hotspot && missing > 0) return;`
- * and could never be flagged even when it genuinely was stuck.
- *
- * That is the teacher's primary live triage: noise on the good teams, blind to
- * the real ones.
- *
- * The suite does what the finding asks for explicitly: it drives the evaluator
- * through the REAL subscription shape — events built by the real la-module —
- * rather than pre-seeding caches.recentEvents, so a schema mismatch between
- * producer and consumer fails here instead of in a classroom.
+ * The suite drives the evaluator through the REAL subscription shape, with events built by the real la-module, and does not pre-seed
+ * caches.recentEvents, so a schema mismatch between producer and consumer fails here and not in a classroom.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -170,7 +159,7 @@ const team = (over = {}) => ({
 });
 
 test('a real location_visit event now reaches the cache', () => {
-    // The finding, at its root: the producer and the consumer disagreed
+    // At its root: the producer and the consumer must agree
     // about where a team id lives, and the consumer dropped every doc.
     const caches = mapSnapshot(realEvents([['location_visit', { locationIndex: 1 }]]));
     assert.equal(caches.recentEvents.length, 1);
@@ -190,8 +179,8 @@ test('the OLD read really did drop every event — demonstrated', () => {
 
 test('a healthy, fully-joined team is no longer falsely flagged', () => {
     // The false positive. The team moved stations two minutes ago; ten
-    // minutes into the lesson it used to get a "stuck" card anyway, because
-    // advanceAt fell back to session.startTime.
+    // minutes into the lesson it must not get a "stuck" card, which advanceAt
+    // falling back to session.startTime would give it.
     const caches = mapSnapshot(realEvents([
         ['location_visit', { locationIndex: 1 }, iso(2 * MIN)],
     ]));
@@ -227,7 +216,7 @@ test('a genuinely stuck team IS still flagged', () => {
     assert.equal(out.length, 1);
     assert.equal(out[0].signal, 'team-stuck');
     // Its idle time: nothing from it since the tap twenty minutes ago (the
-    // rule reads any activity since 3 Dec 2026, not time at the station).
+    // rule reads any activity, not time at the station).
     assert.equal(out[0].tokens.minutes, '20');
 });
 

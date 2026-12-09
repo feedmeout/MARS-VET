@@ -1,21 +1,19 @@
 /**
- * Exports never excluded docs mid-erasure.
+ * Exports exclude docs mid-erasure.
  *
- * The right-to-erasure processor MARKs matching docs with
- * `_erasurePending: true` and PURGEs them after a 7-day grace window. Between
- * those two phases the docs are still in Firestore, and every export helper
- * issued a bare collection query — so an export taken during the window
- * shipped the rows of a participant who had already withdrawn consent.
+ * The right-to-erasure processor MARKs matching docs with `_erasurePending: true`
+ * and PURGEs them after a 7-day grace window. Between those two phases the docs
+ * are still in Firestore, so every export helper filters them out; an export
+ * taken during the window must not ship the rows of a participant who has
+ * withdrawn consent.
  *
- * The trap the suite guards is the obvious fix. A Firestore
- *
+ * The trap is the obvious filter. A Firestore
  *     where('_erasurePending', '!=', true)
- *
- * query matches only docs where the field EXISTS and differs. Normal docs
- * never carry the field, so that query returns nothing — an empty export that
- * looks like "no data" rather than an error. The filter must run post-fetch,
- * and the three-way fixture below (tagged / explicitly false / field absent)
- * is what distinguishes a correct filter from that one.
+ * query matches only docs where the field EXISTS and differs. Normal docs never
+ * carry the field, so that query returns nothing: an empty export that looks like
+ * "no data" instead of an error. The filter must run post-fetch, and the
+ * three-way fixture below (tagged / explicitly false / field absent) is what
+ * distinguishes a correct filter from that one.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -126,7 +124,7 @@ test('the predicate is written in exactly one place', () => {
 
 test('both pages that export load the shared filter first', () => {
     // A missing script tag would make window.MarsErasure undefined and throw
-    // inside the export rather than silently skipping the filter — but the
+    // inside the export instead of silently skipping the filter — but the
     // ordering is what makes that impossible in the first place.
     const pages = [
         ['ar-app/hub.html', 'analytics/erasure-filter.js', 'analytics/data-export.js'],

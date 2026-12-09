@@ -1,39 +1,20 @@
 /**
- * turn_balance measured an instrument, not a behaviour.
+ * turn_balance measures a behaviour, not an instrument.
  *
- * Measured on the emulator. One student in a real AR_ASYMMETRIC team opens
- * the team report and types three separate turns, spaced past the five
- * seconds that DEFINE a turn in collaboration-ui.js. The app records them:
+ * One student in a real AR_ASYMMETRIC team opens the team report and types three separate turns, spaced past the five seconds that DEFINE a turn
+ * in collaboration-ui.js. The app records them as `cases_collaborative_contribution` x 3 ({role: 'navigator', action: 'typing', wordCount: 10}), and
+ * the same journey gives turn_balance = 0.25. Two independent things have to hold, and fixing either alone changes nothing.
  *
- *   cases_collaborative_contribution × 3   {role: 'navigator', action: 'typing', wordCount: 10}
- *   LA.calculateTurnBalance(0) ........... 0
+ * 1. THE LIST NAMES THE RIGHT EVENTS. la-module and the research export each counted six types, of which `cases_turn_taking` and
+ *    `collaborative_action` have no caller anywhere in the tree (their only producers are two zero-caller methods in la-module itself), and
+ *    `writing_submission` and `writing_event` carry no `role` in their payload (attribution is `e.data?.role`). Only `cases_info_sharing` and
+ *    `decision_vote` could contribute, and `cases_info_sharing` comes from the share button, which exists only in the ASYMMETRIC briefing: the two
+ *    arms of a 2x2 would be measured on different instruments, and with no role-tagged events the function returns 0, which the export writes as a
+ *    measured value and not a null. The stream that exists in BOTH arms is `cases_collaborative_contribution`; leaderboard-system.js counts it
+ *    ("so real sessions don't flatline at 0"), and the two research-facing aggregators now do too, with one list.
  *
- * Two independent reasons, and fixing either alone changes nothing.
- *
- * 1. THE LIST NAMED THE WRONG EVENTS. la-module and the research export each
- *    counted six types. `cases_turn_taking` and `collaborative_action` have
- *    no caller anywhere in the tree — their only producers are two
- *    zero-caller methods in la-module itself. `writing_submission` and
- *    `writing_event` carry no `role` in their payload, and attribution is
- *    `e.data?.role`. So of the six, only `cases_info_sharing` and
- *    `decision_vote` could ever contribute — and `cases_info_sharing` comes
- *    from the share button, which exists only in the ASYMMETRIC briefing.
- *    The two arms of a 2×2 were being measured on different instruments, and
- *    with no role-tagged events the function returns 0, which the export
- *    writes as a measured value rather than a null.
- *
- *    The stream that exists in BOTH arms is
- *    `cases_collaborative_contribution`. leaderboard-system.js already
- *    counted it, and its comment says why: "so real sessions don't flatline
- *    at 0". The two research-facing aggregators never learned. Three copies
- *    of one list, all different.
- *
- * 2. THE PRODUCER STAMPED NO STATION. calculateTurnBalance is per-location
- *    and filters on `e.data?.locationIndex`. trackCollaborativeContribution
- *    was called with only `{ wordCount }`, so every one of those events was
- *    invisible to it however many types the list named.
- *
- * After, same journey: turn_balance = 0.25.
+ * 2. THE PRODUCER STAMPS A STATION. calculateTurnBalance is per-location and filters on `e.data?.locationIndex`, so trackCollaborativeContribution
+ *    is called with the location as well as `{ wordCount }`, or every event would be invisible to it.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,41 +1,36 @@
 /**
- * An earlier fix's symmetric-arm fix never reached the teacher's actual hub.
+ * A pooled team run is scored with the arm it was run under.
  *
- * The fix stopped the AR_SYMMETRIC arm being punished for a share button its
- * students are never shown: `_deriveSessionMetrics` reads the SESSION's own
- * stamped arm and marks info sharing unmeasurable, so the composite is
- * renormalised and the health thresholds skip the component.
+ * `_deriveSessionMetrics` reads the SESSION's own stamped arm and marks info
+ * sharing unmeasurable for AR_SYMMETRIC (whose students are never shown a share
+ * button), so the composite is renormalised and the health thresholds skip the
+ * component.
  *
- * But every real teacher surface reaches that function through
- * `_aggregateTeamsFromSessions`, which pools one team-run's device sessions
- * and then scores the pool through a SYNTHETIC session:
+ * Every real teacher surface reaches that function through
+ * `_aggregateTeamsFromSessions`, which pools one team-run's device sessions and
+ * scores the pool through a SYNTHETIC session:
  *
  *     const sessionLike = { scenarioId: pool.scenarioId, startTime: ... };
  *     const rawMetrics = this._deriveSessionMetrics(sessionLike, pool.events);
  *
- * `condition` was never copied onto the pool, so the gate saw `undefined`,
- * `undefined !== 'AR_SYMMETRIC'` was true, and the arm was scored as if
- * sharing had been measured and found absent. An earlier fix's pin test called
- * `_deriveSessionMetrics` directly and so never saw it: on the wrapper the
- * hub, `generateHealthAlerts` and the world-readable `publishClassSnapshots`
- * standings all walk, a perfect symmetric run came out compositeScore 72,
- * health 'critical', alert 'leaderboard.alert.infoSharing.critical' and
- * recommendation 'leaderboard.rec.sharing' — the exact three consequences the arm-aware pool
- * exists to remove — against 97 and 'healthy' for the asymmetric arm.
+ * So `condition` must be copied onto the pool, or the gate sees `undefined` and
+ * scores a symmetric run as if sharing had been measured and found absent
+ * (compositeScore 72, health 'critical', alert
+ * 'leaderboard.alert.infoSharing.critical', recommendation
+ * 'leaderboard.rec.sharing', against 97 and 'healthy' for the asymmetric arm).
+ * That wrapper is what the hub, `generateHealthAlerts` and the world-readable
+ * `publishClassSnapshots` standings all walk, so the tests go through it, not
+ * `_deriveSessionMetrics` directly.
  *
- * `normalizeMetrics` had the mirror of the same gap: it reads
- * `laData.infoSharingMeasurable`, a field `LA.getSessionSummary()` never
- * emits (it emits `condition`), so the LA-summary entry point behind
- * `getTeamMetrics` — the hub's team-comparison panel — defaulted every
- * symmetric team back to measurable too.
+ * `normalizeMetrics` has the mirror gap: it reads `laData.infoSharingMeasurable`,
+ * a field `LA.getSessionSummary()` never emits (it emits `condition`), so the
+ * LA-summary entry point behind `getTeamMetrics` (the hub's team-comparison
+ * panel) must derive it from `condition` too.
  *
- * The arm now travels with the pool. Only a RESOLVED arm counts (la-module
- * stamps 'not_assigned' when there is none) and only a unanimous one, so a
- * pool whose devices disagree stays measurable — an earlier fix's rule that an
- * unresolved arm behaves exactly as it did, and that a genuine asymmetric
- * failure still reaches the teacher.
- *
- * Fails against the unmodified tree: cases 1, 2, 3, 6 and 8 (5 of 9).
+ * Only a RESOLVED arm counts (la-module stamps 'not_assigned' when there is
+ * none) and only a unanimous one, so a pool whose devices disagree stays
+ * measurable: an unresolved arm behaves as it always did, and a genuine
+ * asymmetric failure still reaches the teacher.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -133,7 +128,7 @@ function viaHub(LB, runs, classNameOverride = null) {
 }
 
 test('case 1: the pooled run is scored with the arm it was run under', () => {
-    // The finding, in one assertion: the synthetic session must carry the arm.
+    // The synthetic session must carry the arm.
     const LB = loadLeaderboard();
     const r = viaHub(LB, [goodRun('AR_SYMMETRIC')]);
     assert.equal(r.measurable, false,
@@ -201,7 +196,7 @@ test('case 6: one team-run pooled from several devices keeps the arm', () => {
 
 test('case 7: devices that disagree on a RESOLVED arm stay measurable', () => {
     // Unanimity, not first-wins: if any device of the run really was
-    // asymmetric, sharing was possible for someone, so the pre-fix default
+    // asymmetric, sharing was possible for someone, so the default
     // (measurable) holds rather than silencing the alert for the whole run.
     const LB = loadLeaderboard();
     const r = viaHub(LB, [

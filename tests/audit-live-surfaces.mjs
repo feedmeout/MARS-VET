@@ -136,8 +136,7 @@ for (const sc of SCENES) {
     } catch (e) { add(sc, 'Talk', 'threw: ' + e.message); }
 
     // ── No word list in the AR view ──────────────────────────────────────
-    // The Vocabulary panel and its More row went on 8 Dec 2026 (owner's
-    // request): the station page's Words list and the writing page's word
+    // There is no Vocabulary panel or More row: the station page's Words list and the writing page's word
     // bank carry the same words, so a third copy here is a regression.
     try {
       const left = await page.evaluate(() =>

@@ -28,8 +28,7 @@
         // Lively clues (js/ar-lively.js): moving parts over the card art, in
         // the camera view, lined up with it (scene coords, read from the
         // _target.svg). students: true opens them to students as well as the
-        // camera demo (owner's go-ahead of 27 November 2026; Week 0 is the
-        // training scenario). Each shows its own clue's label, nothing more:
+        // camera demo. Each shows its own clue's label, nothing more:
         // the form's five empty sections light up in turn, a ticket Nº 4
         // slides out of the dispenser, a magnifier shows what is engraved on
         // the stamp's handle, and the never-rung bell glints. The ceiling

@@ -1,31 +1,23 @@
 /**
- * The boot rationale described a deferred unpkg scanner that a later fix
- * removed, and counted the gstatic tags wrong.
+ * The boot rationale describes the page as it is, and counts the gstatic tags
+ * right.
  *
- * Two comments justified booting on readyState rather than DOMContentLoaded
- * with "index.html defers a third-party scanner library from unpkg" in the
- * present tense: the paragraph in js/offline-manager.js and the stand-down
- * comment in js/boot-watchdog.js. A later fix removed the QR scanner and with
- * it the deferred unpkg tag (app.js records the removal at the old binding
- * site); index.html now contains no unpkg reference and no deferred script at
- * all. The readyState gate is still the right gate — the next deferred third
- * party would recreate the hazard — but a maintainer sent to look for the
- * tag would not find it, and might conclude the gate is unnecessary.
+ * Two comments justify booting on readyState instead of DOMContentLoaded: the
+ * paragraph in js/offline-manager.js and the stand-down comment in
+ * js/boot-watchdog.js. A deferred third-party scanner library from unpkg once
+ * made DOMContentLoaded wait; the QR scanner and its deferred tag have since been
+ * removed (app.js records the removal at the old binding site), and index.html
+ * contains no unpkg reference and no deferred script at all. The readyState gate
+ * is still the right gate, because the next deferred third party would recreate
+ * the hazard, so both comments say the deferred tag WAS there, that it was
+ * removed, and why the gate stays.
  *
- * Separately, boot-watchdog.js said "thirty-seven" synchronous gstatic tags;
- * counting `<script src="https://www.gstatic.com/firebasejs…">` across
- * ar-app/*.html and ar-app/*\/*.html gives 38, none deferred.
- *
- * FIXED: both comments now say the deferred tag WAS there, that a later fix
- * removed it, and why the gate stays; the count is stated as a number and is
- * pinned here against the HTML so it cannot go stale silently. The code — the
- * readyState gates in both files — is untouched, and the gate the stand-down
- * comment defends is pinned beside it.
- *
- * NOT changed: app.js carries the same stale sentence at its own boot
- * comment; that file is outside the fix.
- *
- * Fails against the unmodified tree: 3 of 4.
+ * The count of synchronous gstatic tags in boot-watchdog.js is stated as a
+ * number and pinned here against the HTML (`<script
+ * src="https://www.gstatic.com/firebasejs…">` across ar-app/*.html and
+ * ar-app/*\/*.html, currently 38, none deferred), so it cannot go stale
+ * silently. The readyState gates in both files are pinned beside the comment that
+ * defends them.
  *
  * Run via:  cd tests && npm run test:unit
  */

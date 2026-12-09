@@ -1,24 +1,20 @@
 /**
- * The gradebook CSV (exportGrades) had no formula-injection guard.
+ * The gradebook CSV (exportGrades) guards against formula injection.
  *
  * data-export.js escapeCSV and research-analytics-export.js formatExport both
- * prefix a value beginning with = + - @ (or a leading tab/CR) with an
- * apostrophe, because Excel and Sheets evaluate such a cell as a formula —
- * quoting it does not help. exportGrades quoted its team name, grade string
- * and grader and stopped there. session.teamName is stamped client-side by
- * la-module startSession from the student's device state, and the grade
- * string is teacher free text, so `=HYPERLINK(...)` in either would run on
- * open. Low likelihood in a classroom, but the project's own convention was
- * applied to every research export and skipped here.
+ * prefix a value beginning with = + - @ (or a leading tab/CR) with an apostrophe,
+ * because Excel and Sheets evaluate such a cell as a formula; quoting it does not
+ * help. exportGrades applies the same guard, through a local `inert()` helper, to
+ * its three free-text cells (team name, grade string, grader), after the
+ * quote-doubling the pin expects. session.teamName is stamped client-side by
+ * la-module startSession from the student's device state, and the grade string is
+ * teacher free text, so `=HYPERLINK(...)` in either would run on open. The
+ * likelihood in a classroom is low, but the project's convention applies to every
+ * research export.
  *
- * The fix applies the same guard, through a local `inert()` helper, to the
- * three free-text cells, after the quote-doubling the pin expects.
- *
- * Deliberately NOT lifted: exportGrades contains `/"/g` regex literals,
- * which the brace-matcher misreads (OPERATIONS.md), so the helper is
- * extracted on its own and the row assembly is pinned statically.
- *
- * Fails against the unmodified tree: 3 of 4.
+ * exportGrades contains `/"/g` regex literals, which the brace-matcher misreads
+ * (see the operations notes), so the helper is extracted on its own and the row
+ * assembly is pinned statically.
  *
  * Run via:  cd tests && npm run test:unit
  */

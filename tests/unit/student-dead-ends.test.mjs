@@ -1,29 +1,19 @@
 /**
- * Three dead ends found by playing the student app, not by reading it.
+ * Three student-app dead ends, found by playing the app and not by reading it.
  *
- * 1. THE WAITING-ROOM TRAP. A student working inside a scenario pressed
- *    "back to scenarios". The live-session gate correctly withheld the LIST
- *    and sent them to the waiting room — where the only controls are Try the
- *    training mission, View leaderboard and Change role, all of which lead
- *    AWAY from the work they had open. The reported escape was pressing the
- *    browser's Back button repeatedly until the scenario reappeared. The gate
- *    was right; stranding someone outside the scenario they were already in
- *    was not part of it.
+ * 1. The waiting-room trap. A student working inside a scenario presses "back to scenarios". The live-session gate rightly withholds
+ *    the LIST and sends them to the waiting room, whose only controls (Try the training mission, View leaderboard, Change role) all
+ *    lead AWAY from the work they had open. So the gate keeps a student who is already inside a scenario in it.
  *
- * 2. "SESSION COMPLETE" WITH NOTHING TO PRESS. The end-of-session modal
- *    covers the screen, cannot be dismissed, and contained no control of any
- *    kind — so "All your work has been automatically saved" was followed by
- *    no way to look at it. Waiting for the teacher is still the instruction;
- *    reading your own saved work while you wait is not re-entering the run.
+ * 2. "Session complete" with something to press. The end-of-session modal covers the screen and cannot be dismissed, so it carries a
+ *    control to look at the saved work. Waiting for the teacher is still the instruction; reading your own saved work while you wait is
+ *    not re-entering the run.
  *
- * 3. "RELYING ON EACH OTHER: 8%" FOR A STUDENT WHO WAS ALONE. The arithmetic
- *    was right and the number meaningless: one role shared something, the
- *    denominator is the team's CAPACITY (four slots, not four people), and
- *    integration and negotiation are structurally zero with nobody to
- *    integrate or negotiate with — 1/4 of 25 points over 75 applicable is
- *    8.3%. It reads as "your teamwork was poor" when the truth is "there was
- *    no team". Worse, the same figure drove the closing narrative outcome, so
- *    a solo student was also told their outcome was 'challenging'.
+ * 3. "Relying on each other: 8%" for a student who was alone. The arithmetic is right and the number meaningless: one role shared
+ *    something, the denominator is the team's CAPACITY (four slots, not four people), and integration and negotiation are structurally
+ *    zero with nobody to integrate or negotiate with (1/4 of 25 points over 75 applicable is 8.3%). It would read as "your teamwork was
+ *    poor" when the truth is "there was no team", and the same figure drove the closing narrative outcome, so a solo student would also
+ *    be told their outcome was 'challenging'.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -141,7 +131,7 @@ test('a solo run does not get a narrative outcome tier either', () => {
     // Number(null) is 0, which graded a lone student 'challenging' — the same
     // false verdict re-entering through the outcome line.
     assert.match(APP, /const intgScore = tiles\.soloRun \? null : \(Number\(tiles\.integration\) \|\| 0\);/);
-    // Since 3 Dec 2026 (R14) the reports' own result comes first, and a
+    // The reports' own result comes first, and a
     // solo run gets none of it either.
     assert.match(APP, /const reportTier = tiles\.soloRun \? null : this\._reportOutcomeTier\(teamTruth\);/);
     assert.match(APP, /const outcomeTier = reportTier \|\| \(intgScore === null \? null/);

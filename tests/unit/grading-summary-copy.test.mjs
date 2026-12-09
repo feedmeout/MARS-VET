@@ -1,26 +1,23 @@
 /**
- * The post-submit grading panel must read as a SUMMARY.
+ * The post-submit grading panel reads as a SUMMARY.
  *
- * The fix removed the "Next steps for your team" block from the panel (a recorded
- * decision: the guidance only makes sense if resubmission is possible, and it
- * isn't). The tier copy around it was left behind still pointing at a revision
- * the product cannot accept:
- *
+ * The panel has no "Next steps for your team" block: the guidance only makes sense
+ * if resubmission is possible, and it is not. So no tier's copy points at a
+ * revision the product cannot accept:
  *   sub-low       "…Compare notes with your teammates and revise the report."
  *   sub-mixed     "…several items need another look before the report is complete."
  *   sub-allmatch  "Weave in more of your teammates' information to strengthen
  *                  the report."
  *   header-mixed  "Partly Confirmed — Review Together"
+ * Every tier states what was found and stops.
  *
- * Every tier now states what was found and stops.
+ * The panel renders after EVERY location, not just the last one (its Continue
+ * button advances to the next location, app.js proceedAfterWriting), which is why
+ * the copy is neutral and not forward-looking: the same string has to be true on
+ * the final location too, where no next report exists.
  *
- * The panel renders after EVERY location, not just the last one — its Continue
- * button advances to the next location (app.js proceedAfterWriting). That is
- * why the copy is neutral rather than forward-looking: the same string has to
- * be true on the final location too, where no next report exists.
- *
- * ⚠ The auto-check computation is CORRECT and asserted here to stay: a garbage
- * report genuinely matches 0 answers. Only the imperative follow-up went.
+ * The auto-check computation is CORRECT and asserted here to stay: a garbage report
+ * genuinely matches 0 answers. Only the imperative follow-up is absent.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -125,8 +122,8 @@ test('no grading tier asks for work on a final submission (EL)', () => {
 });
 
 test('hub-i18n really mirrors login-i18n for grading.*', () => {
-    // hub-i18n.js claims in a comment to mirror the grading.* keys, but drifted — it
-    // was missing the allmatch tier entirely. A silent drift means a teacher
+    // hub-i18n.js claims in a comment to mirror the grading.* keys, so both carry
+    // every tier, the allmatch tier included. A silent drift means a teacher
     // previewing student feedback reads different copy than the student.
     assert.deepEqual(gradingKeys(hub).sort(), gradingKeys(login).sort(),
         'the two catalogues must carry the same grading.* keys');
@@ -139,7 +136,7 @@ test('hub-i18n really mirrors login-i18n for grading.*', () => {
 test('the inline fallbacks in collaboration-ui.js match the catalogue', () => {
     // The panel resolves each tier as t('key', fallbackEn, fallbackEl) so it
     // still renders when the map is not loaded. Three copies of every string
-    // is the real regression risk in the fix — a future edit that updates the
+    // is the real risk: an edit that updates the
     // catalogue but not the fallback ships the old imperative to any surface
     // where login-i18n.js is absent.
     const src = read('ar-app/js/collaboration-ui.js');
@@ -213,8 +210,8 @@ test('collateral guard: the panel still renders its surviving parts', () => {
     const html = loadCollabUI().createIntegrationFeedback(LOW_SCORE_RESULT).innerHTML;
     assert.ok(html.includes('score-circle'), 'the score circle must survive');
     assert.ok(html.includes('20%'), 'the score percentage must survive');
-    // The low tier's headline, labelled for what it measures since the user
-    // test of 2 Dec 2026 (it read "More Collaboration Needed").
+    // The low tier's headline, labelled for what it measures (not
+    // "More Collaboration Needed").
     assert.ok(html.includes('Report check: few answers match'), 'the headline must survive');
     assert.ok(html.includes('Response is too short to assess.'),
         'role-less guard-path explanations must survive');

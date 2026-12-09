@@ -1,32 +1,13 @@
 /**
- * The schools export substituted two invented schools for missing data.
+ * The schools export never substitutes invented schools for missing data.
  *
- * getSchools() returned getMockSchools() — `school_1 'VET School A'`,
- * `school_2 'VET School B'` — both when there was no Firestore handle and
- * inside the catch when the read failed. exportSchools then formatted those
- * rows exactly like real ones, so a batch export run offline, or by a teacher
- * whose read was denied, contained a structurally valid schools table of
- * institutions that do not exist. Observed in node:vm with no database:
+ * getSchools() returns [] when there is no Firestore handle and when the read fails, as getTeachers and getClasses do, and
+ * formatExport renders that as the honest "No schools data". A mock table of `school_1 'VET School A'` and
+ * `school_2 'VET School B'` would be a structurally valid export of institutions that do not exist; the module's stance is that
+ * fabricated rows never reach an export (it strips the Demo button's sessions for the same reason).
  *
- *     id,school_name
- *     school_1,VET School A
- *     school_2,VET School B
- *
- * The neighbouring getters (getTeachers, getClasses) already returned [] on
- * the same conditions, and the module's own stance is that fabricated rows
- * never reach an export (it strips the Demo button's sessions for exactly
- * the same reason). Both branches now return [], which formatExport renders as
- * the honest "No schools data", and the mock generator is gone.
- *
- * A successful read was spread wholesale from the `schools` collection,
- * which nothing writes. The school level is now built from the SCH# each
- * teacher's doc carries (owner decision: a School field on the teacher
- * profile; only the SCH# pseudonym leaves the platform), so the last case,
- * which pinned the spread, pins the stamp-built table instead.
- *
- * Fails against the unmodified tree: 3 of 4
- * (the last case pins that a real read still comes through, which was
- *  already true).
+ * The school level is built from the SCH# each teacher's doc carries (a School field on the teacher profile; only the SCH#
+ * pseudonym leaves the platform), and the last case pins that stamp-built table.
  *
  * Run via:  cd tests && npm run test:unit
  */

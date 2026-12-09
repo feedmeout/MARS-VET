@@ -1,28 +1,17 @@
 /**
- * All four session controls reported success whatever the write did.
+ * The four session controls report what the write actually did.
  *
- * Start / Lock / Unlock / End had the identical shape: swallow the Firestore
- * error into a console.error, then announce success unconditionally. Two
- * distinct failures hid behind that:
+ * Start / Lock / Unlock / End do not announce success until the Firestore write has landed. Two failures are covered:
  *
- *   rejected (rules, quota)  the catch fired, the teacher was told it worked,
- *                            and the classSessions doc still held the OLD state
- *   offline                  a Firestore write promise settles on server ack,
- *                            so `await` never returned at all and no message
- *                            appeared either way (the mechanism)
+ *   rejected (rules, quota)  the teacher is told so, and the classSessions doc is not assumed to have changed
+ *   offline                  a Firestore write promise settles on server ack, so an unbounded `await` never returns;
+ *                            the write is bounded and the teacher gets a message either way
  *
- * What the teacher was told, against what was true:
- *
- *   Lock    "Students can no longer submit"   they still could
- *   Unlock  "Students can submit again"       still frozen
- *   Start   "Students join automatically"     no doc existed, nobody could join
- *   End     "Session ended"                   doc still ACTIVE — and because
- *           End also cleared currentSession and localStorage, the hub lost its
- *           only handle to that session. An orphan kept admitting students with
- *           no way to stop it from the hub's controls.
- *
- * End is the one that could not be recovered from, so the ordering matters as
- * much as the message: confirm the write BEFORE letting go of the handle.
+ * An unconditional success message would say "Students can no longer submit" after a failed Lock, "Students join
+ * automatically" when no doc exists after a failed Start, and "Session ended" with the doc still ACTIVE after a failed End.
+ * End is the one that cannot be recovered from, since it also clears currentSession and localStorage and so drops the hub's
+ * only handle on the session; so the ordering matters as much as the message: confirm the write BEFORE letting go of the
+ * handle.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -95,7 +84,7 @@ test('the bounded helper reports rather than assumes', () => {
 });
 
 test('no control still swallows its write into a bare console.error', () => {
-    // The shape that shipped. Scanned over code only.
+    // The unconditional-success shape, scanned over code only.
     for (const [name, body] of Object.entries(CONTROLS)) {
         assert.ok(!/catch \(error\) \{\s*console\.error\('Error updating session in Firebase:', error\);\s*\}/
             .test(code(body)), `${name} still swallows the failure`);

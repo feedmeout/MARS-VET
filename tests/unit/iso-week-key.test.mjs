@@ -1,28 +1,24 @@
 /**
- * The leaderboard's weekly cache key used the calendar year, so it
- * changed in the middle of an ISO week at New Year.
+ * The leaderboard's weekly cache key uses the ISO week-year, so it does not change in
+ * the middle of an ISO week at New Year.
  *
  *     return d.getUTCFullYear() + '-W' + String(week).padStart(2, '0');
- *
- * The week NUMBER was computed correctly (the standard Thursday algorithm) and
- * then paired with the wrong year. The ISO week-year is the year containing
- * that week's Thursday, and the two disagree either side of 1 January:
- *
+ * pairs the week NUMBER (the standard Thursday algorithm) with the calendar year, which
+ * is wrong. The ISO week-year is the year containing that week's Thursday, and the two
+ * disagree either side of 1 January:
  *     Mon 2025-12-29  ->  2025-W01
  *     Thu 2026-01-01  ->  2026-W01     same ISO week, different key
+ * The key must not change mid-week, because the weekly cache exists to stop the rankings
+ * shuffling while a teacher is still grading.
  *
- * That silently invalidated the snapshot mid-week — exactly what the weekly cache
- * exists to prevent. Its own comment says the rankings must not shuffle while
- * a teacher is still grading.
+ * A collision is worse than a miss: `2025-W01` is also what 1-2 January 2025 produces,
+ * so a snapshot cached in early January could be served again the following late
+ * December, an eleven-month-old leaderboard presented as the current week's. And at the
+ * other boundary 2027-01-01 would produce `2027-W53`, a week number that does not exist
+ * in 2027.
  *
- * THE COLLISION IS WORSE THAN THE MISS. `2025-W01` is also what 1-2 January
- * 2025 produced, so a snapshot cached in early January could be served again
- * the following late December: an eleven-month-old leaderboard presented as
- * the current week's. And at the other boundary 2027-01-01 produced `2027-W53` — a
- * week number that does not exist in 2027.
- *
- * The function now takes an optional `now`, so the boundaries are tested
- * rather than argued about. Production still calls it with no argument.
+ * The function takes an optional `now`, so the boundaries are tested and not argued about.
+ * Production calls it with no argument.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -50,8 +46,8 @@ const weekKey = (() => {
     return (iso) => fn(new Date(iso + 'T12:00:00Z'));
 })();
 
-// The OLD line, reconstructed, so the regression is demonstrated rather than
-// remembered. Everything else is identical — only the year source differs.
+// The calendar-year variant, reconstructed, so the difference is demonstrated.
+// Everything else is identical: only the year source differs.
 function oldWeekKey(iso) {
     const d = new Date(iso + 'T12:00:00Z');
     const target = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -74,7 +70,7 @@ test('the OLD key really did flip mid-week — the finding', () => {
 });
 
 test('the OLD key collided with a real week eleven months earlier', () => {
-    // The part that could serve stale data rather than merely miss.
+    // The part that could serve stale data instead of merely miss.
     assert.equal(oldWeekKey('2025-01-02'), '2025-W01', 'the real week 1 of 2025');
     assert.equal(oldWeekKey('2025-12-30'), '2025-W01', 'and late December 2025 reused it');
 });
@@ -173,12 +169,12 @@ test('production still calls it with no clock', () => {
 });
 
 test('the misleading local name is gone', () => {
-    // `firstThursday` held the CURRENT week's Thursday, then got compared against the
-    // year's first Thursday computed into the same variable. Mis-reading it is
-    // how the wrong year survived review.
+    // `firstThursday` holds the CURRENT week's Thursday, then is compared against
+    // the year's first Thursday computed into the same variable, which is easy
+    // to misread.
     const at = SRC.indexOf('_currentISOWeekKey(now) {');
     const body = SRC.slice(at, SRC.indexOf('\n    },', at))
-        .replace(/\/\/[^\n]*/g, '');          // the fix's comment explains the old name
+        .replace(/\/\/[^\n]*/g, '');          // a comment explains the name
     assert.ok(!/const firstThursday/.test(body));
     assert.match(body, /const thisThursday = target\.getTime\(\);/);
     assert.match(body, /const weekYear = target\.getUTCFullYear\(\);/);

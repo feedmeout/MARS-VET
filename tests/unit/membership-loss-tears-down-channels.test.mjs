@@ -1,45 +1,31 @@
 /**
- * A removed student kept the old team's teacher channels, and carried
- * its scaffolding bump into the next team.
+ * A removed student drops the old team's teacher channels and its scaffolding
+ * bump.
  *
- * _onTeamMembershipLost tears down the condition watch, role
- * coordination, the captain race, the team draft mirror, the pending
- * listener and the live session — "team-scoped listeners must not outlive
- * the team". Three team-scoped listeners were missing from that list: the
- * teacher hints and nudges streams (_hintsUnsub, _nudgesUnsub) and the
- * interventions stream (_interventionsUnsub), all armed per teamId beside
- * the pending listener. Their only teardown callers were their own re-arms.
+ * _onTeamMembershipLost tears down the condition watch, role coordination, the
+ * captain race, the team draft mirror, the pending listener and the live session
+ * ("team-scoped listeners must not outlive the team"), and also the teacher hints
+ * and nudges streams (_hintsUnsub, _nudgesUnsub) and the interventions stream
+ * (_interventionsUnsub), all armed per teamId beside the pending listener.
  *
  * Unlike the team doc, those streams are NOT cancelled for us: firestore.rules
  * grant `allow read: if true` on hints, nudges and interventions, so removal
- * produces no permission-denied and the queries keep delivering for the old
- * teamId. Until re-placed — which may be never in that lesson — the removed
- * device showed every hint, chime and nudge the teacher sent the OLD team.
+ * produces no permission-denied and the queries would keep delivering for the old
+ * teamId.
  *
  * The scaffolding half is the research-relevant one. An old-team
- * 'scaffolding-bump' ran _applyScaffoldingBump, which sets the in-memory
- * `_scaffoldOverride = 'high'` unconditionally (the localStorage write is
- * skipped because the key is teamId-scoped and teamId is null by then). And a
- * bump applied legitimately BEFORE the removal was in memory already.
- * _getScaffoldOverride returns the in-memory value before it consults the
- * new team's key, so the student's next team opened its writing task at HIGH
- * — the study's manipulated variable — without any bump for that team.
- *
- * OBSERVED by lifting the loss handler with recording unsub stubs and
- * `_scaffoldOverride = 'high'`: after the call all three unsubs were still
- * functions, none had run, and _getScaffoldOverride() on the next team
- * answered 'high'.
- *
- * FIXED by tearing both channels down in the loss handler (their existing
- * teardown methods) and nulling the in-memory override there. The next
- * team's own teamId-keyed override is read fresh from storage, so a bump that
+ * 'scaffolding-bump' runs _applyScaffoldingBump, which sets the in-memory
+ * `_scaffoldOverride = 'high'` unconditionally (the localStorage write is skipped
+ * because the key is teamId-scoped and teamId is null by then), and a bump applied
+ * legitimately BEFORE the removal is in memory already. _getScaffoldOverride
+ * returns the in-memory value before it consults the new team's key, so the loss
+ * handler nulls it: otherwise the student's next team would open its writing task
+ * at HIGH, the study's manipulated variable, without any bump for that team. The
+ * next team's own teamId-keyed override is read fresh from storage, so a bump that
  * belongs to THAT team still applies.
  *
- * NOT changed: the seen-id sets survive (a doc shown once is not re-toasted
- * if the same team is rejoined), and the re-arm on join still tears down
- * before subscribing, as before.
- *
- * Fails against the unmodified tree: 3 of 5.
+ * The seen-id sets survive (a doc shown once is not re-toasted if the same team is
+ * rejoined), and the re-arm on join still tears down before subscribing.
  *
  * Run via:  cd tests && npm run test:unit
  */

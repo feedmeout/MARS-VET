@@ -646,9 +646,9 @@ class MARSVETFramework {
 
         // ---- Formative feedback (hints only — never the expected answer).
         // Deliberately BRIEF: one score line, at most three concrete
-        // re-check hints, one "+N more" line. The earlier version enumerated
-        // every checked blank's label and every miss — a wall of text nobody
-        // read, made worse in Greek by raw English template labels.
+        // re-check hints, one "+N more" line. Listing
+        // every checked blank's label and every miss would be a wall of text nobody
+        // reads, worse in Greek with raw English template labels.
         if (factualTotal > 0) {
             const openNote = openTotal > 0
                 ? (el
@@ -739,10 +739,10 @@ class MARSVETFramework {
     validateInfoIntegration(locationIndex, writtenResponse, responseStats) {
         // Store whatever we return, on EVERY path.
         //
-        // The score used to be written only on the two paths that completed a
-        // full validation. All six early returns computed a score, returned it
-        // to the caller, and left `this.infoSharing.infoIntegrationScore`
-        // holding the previous location's value.
+        // All six early returns compute a score and return it to the caller,
+        // so each must also store it; otherwise
+        // `this.infoSharing.infoIntegrationScore` would hold the previous
+        // location's value.
         //
         // Stale-HIGH is the damaging direction and it is not an edge case:
         // score 0.9 on location 1, then location 2 auto-submits empty on timer
@@ -751,21 +751,20 @@ class MARSVETFramework {
         // time, that session is exported with +22.5 interdependence points and
         // a 90% summary tile earned by a location the team scored zero on.
         //
-        // A wrapper rather than six identical assignments: one writer cannot
+        // A wrapper, not six identical assignments: one writer cannot
         // miss a branch, and it keeps holding when the next guard is added.
         // Same shape as the submit re-entrancy wrapper.
         // Emit the research event on EVERY path, not just the two
         // that complete a full validation.
         //
-        // The STORED score was fixed the same way and the EVENT was left behind.
-        // The six early returns emitted nothing, and leaderboard-system.js
-        // AVERAGES the events — so a location submitted empty contributed
-        // NOTHING to the mean instead of the 0 it earned, systematically
-        // over-stating any team that skipped or auto-submitted. hub.html keys
-        // the teacher's suggested grade off the same events, so those
-        // locations had no suggestion at all.
+        // The STORED score and the EVENT must both be written on every path.
+        // leaderboard-system.js AVERAGES the events — a location submitted
+        // empty must contribute the 0 it earned, not NOTHING, or any team
+        // that skipped or auto-submitted is over-stated. hub.html keys
+        // the teacher's suggested grade off the same events, so a missing
+        // event means no suggestion.
         //
-        // A counter rather than a flag on the result: the two inner emits
+        // A counter, not a flag on the result: the two inner emits
         // carry different payloads and construct their return objects
         // separately, so there is no single object to mark. Comparing the
         // count across the call needs nothing from either of them.
@@ -1343,13 +1342,13 @@ class MARSVETFramework {
         //
         // The question is whether the button was on screen, which is the
         // briefing's own test (_sharedBriefing), not the arm. The arm test
-        // here (measurable only when isAsymmetric()) was wrong twice. A
+        // (measurable only when isAsymmetric()) fails twice over. A
         // student with no arm in a class on role-divided information, the
         // default, has the button and logs cases_info_sharing from it, yet
-        // the component was skipped. And on the Week-0 training scenario
-        // every arm reads the shared brief, which has no button, yet the
-        // asymmetric arm kept the component and scored it 0, so its training
-        // score was capped where the symmetric arm's was not.
+        // the component would be skipped. And on the Week-0 training scenario
+        // every arm reads the shared brief, which has no button, so an
+        // asymmetric arm that kept the component would score it 0 and its training
+        // score would be capped where the symmetric arm's is not.
         const _sharingMeasurable = !this._sharedBriefing();
         if (_sharingMeasurable) {
             const rolesWhoShared = new Set(this.infoSharing.infoSharingEvents.map(e => e.role)).size;
@@ -1401,10 +1400,10 @@ class MARSVETFramework {
         // is the sole writer of negotiationEvents and has no caller anywhere
         // in the app: no UI records a disagreement, a clarification or a
         // consensus, so the count is 0 for every real team on every device.
-        // Scoring that as 0/25 was not "the team did not negotiate" — it was
-        // a fixed 25-point loss, diluted over whatever denominator the arm
-        // happened to have. With the arm rule already dropping the sharing component in
-        // AR_SYMMETRIC, a flawless team topped out at 67 asymmetric against 50
+        // Scoring that as 0/25 would not mean "the team did not negotiate" — it
+        // would be a fixed 25-point loss, diluted over whatever denominator the arm
+        // happens to have. With the arm rule already dropping the sharing component in
+        // AR_SYMMETRIC, a flawless team would top out at 67 asymmetric against 50
         // symmetric with no turn data: the condition-dependent ceiling that rule
         // exists to prevent, reinstated one component further down.
         //
@@ -1444,10 +1443,10 @@ class MARSVETFramework {
     /**
      * How many role slots the sharing component is measured against.
      *
-     * The hardcoded `/ 4` capped a 3-person team at 18.75 of the 25 available
+     * A hardcoded `/ 4` would cap a 3-person team at 18.75 of the 25 available
      * points no matter how completely they shared: every role they had could
-     * share and the component still read 75%. Same defect as was fixed in the
-     * turn-balance metric, in the component beside it.
+     * share and the component would still read 75%. The turn-balance metric
+     * beside it has the same constraint.
      *
      * SCORING, so CAPACITY (see js/team-size.js) — an absent teammate must
      * still count against the team. Never fewer slots than roles that actually
@@ -1587,13 +1586,13 @@ class MARSVETFramework {
         // 100%. A pair scored 33%. The metric penalised teams for their own
         // size.
         //
-        // The formula is byte-identical to the one in dashboard.js, but the fix
-        // is not: dashboard.js seeds all four roles at zero, so its sum
-        // already includes the absent roles and only its constant was wrong.
-        // Applying that fix (0.75 -> 1.5) here would have reported a team
+        // The formula is byte-identical to the one in dashboard.js, but the
+        // padding is not: dashboard.js seeds all four roles at zero, so its sum
+        // already includes the absent roles. Changing only the constant
+        // (0.75 -> 1.5) here would report a team
         // where one student did literally everything as 50% balanced.
         //
-        // Padding the silent roles back in fixes both halves at once. Absent
+        // Padding the silent roles back in handles both halves at once. Absent
         // teammates must count against balance — a 4-person team where two
         // never spoke is not "perfectly balanced" — so the zeros belong in the
         // sum, and then the worst case (one role holds everything) is

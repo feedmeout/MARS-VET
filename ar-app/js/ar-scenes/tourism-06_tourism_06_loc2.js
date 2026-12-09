@@ -55,8 +55,7 @@
             { x: 110, y: 659, w: 280, h: 141 }   // FONTAINE · FLEX POINTS memo
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): a marker runs over the
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): a marker runs over the
         // letter's exclusive-use banner, the chart's loss line, the sponsor
         // clause and the sign's sum, and the terrace's 90-minute overlap is
         // measured between the two bookings.
@@ -97,8 +96,7 @@
         // the marker; `ok:true` makes the finding true + professional, the others are
         // plausible ESP confusions. Each item is read on its own; NEVER the negotiated
         // resolution the team must reach.
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the negotiation room's wall
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the negotiation room's wall
         // deep in the card, its window opening onto the city far behind, the
         // certificate and the letter on the wall, the board table coming
         // forward with the sponsor clause lying on it and the chart, the

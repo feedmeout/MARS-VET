@@ -1,28 +1,17 @@
 /**
- * The consequences of owner-keying customScenes doc ids.
+ * Owner-keyed customScenes doc ids: the behaviours that depend on the id scheme.
  *
- * The id change itself was right, and the e2e spec that broke was a stale pin.
- * But an adversarial audit of the whole chain found real fallout that the
- * change had not accounted for, and the tests below pin each piece of it:
- *
- *   1.  A pre-fix scene hydrates the builder through the legacy fallback, so
- *       an ORDINARY edit-and-save left two documents standing. Delete then
- *       removed only the owned one, the legacy copy kept resolving through
- *       that same fallback, and the teacher — told "the image is deleted with
- *       it (permanently)" — watched their students go on seeing the photo.
- *   2.  Hotspot ids derive from the scene doc id, and the persisted tap bucket
- *       is keyed by scenario+location only. So the first re-publish orphaned
- *       every tap a student had made: the "All observations complete → Next"
- *       gate re-closed on students who had finished, `totalTapped` doubled,
- *       and `hotspot_tap.order` started mid-sequence.
- *   3.  The rules gate tested id SHAPE, not ownership — and an underscore in a
- *       scenario id or a uid defeated it. (Rules-layer proof lives in
- *       tests/firestore-rules/rules.test.mjs; the source pin is here.)
- *   4.  Three docs still described the pre-fix global id as the contract.
- *   5.  The legacy READ fallback — the whole migration promise — had no
- *       behavioural coverage at all: it is the sole resolution path for every
- *       scene published before the fix, and if it broke, the suite stayed
- *       green while every existing classroom scene went blank.
+ *   1. A legacy (global-id) scene hydrates the builder through the legacy fallback, and an ordinary edit-and-save must not
+ *      leave two documents standing. Delete removes both, so students stop seeing a photo the teacher was told is deleted
+ *      "permanently".
+ *   2. Hotspot ids derive from the scene doc id and the persisted tap bucket is keyed by scenario+location only, so a
+ *      re-publish must not orphan the taps students already made (the "All observations complete -> Next" gate, `totalTapped`,
+ *      and `hotspot_tap.order` all depend on that).
+ *   3. The rules gate tests ownership, not id SHAPE, and an underscore in a scenario id or a uid does not defeat it.
+ *      (The rules-layer proof is tests/firestore-rules/rules.test.mjs; the source pin is here.)
+ *   4. The docs describe the owner-keyed id as the contract.
+ *   5. The legacy READ fallback is the sole resolution path for every scene published under the global id, so it has its own
+ *      behavioural coverage: if it broke, existing classroom scenes would go blank with the suite green.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -53,7 +42,7 @@ function stripComments(src) {
 }
 
 // ---------------------------------------------------------------------------
-// The legacy read fallback actually resolves a pre-fix scene
+// The legacy read fallback resolves a scene published under the global id
 // ---------------------------------------------------------------------------
 
 /**

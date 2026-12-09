@@ -1,55 +1,27 @@
 /**
- * The writing timer outlived the writing task.
+ * The writing timer does not outlive the writing task, and a round trip costs only the time it took.
  *
- * It was stopped in exactly one place: inside submitWritingTask. Every other
- * way out of the writing screen left it running.
+ * suspend() and stop() are different things, because they answer different questions, and collapsing them would let a round trip grant a fresh limit:
  *
- * ── "Back to Location" ────────────────────────────────────────────────
+ *   suspend()  left the screen, task unfinished: drop the interval and UI, KEEP the deadline
+ *   stop()     task over: drop the deadline too
  *
- * The button is a bare `onclick="showScreen('ar-screen')"`. Nothing ended the
- * task, so the interval kept ticking against a hidden screen and firing its
- * two-minute and thirty-second warnings at nobody.
+ * The deadline is ABSOLUTE, so coming BACK (start() again) resumes it; it must not reset startTime to now and hand out a full fresh limit, which would let a student farm
+ * unlimited writing time by tapping Back and returning (the same shape as the shared clock resetting on every AR round-trip, and just as invisible in the data).
  *
- * The damage the row's title points at — a force-submit — was already blocked
- * by an off-screen guard in onExpire, but that guard read
+ * "Back to Location" is a bare `onclick="showScreen('ar-screen')"`: ending the task there is what stops the interval ticking against a hidden screen and firing its
+ * two-minute and thirty-second warnings at nobody. The off-screen guard in onExpire
  *
  *     if (writingScreen && !writingScreen.classList.contains('active')) return;
  *
- * which a MISSING #writing-screen makes false: the guard is skipped and the
- * submit proceeds for a student who is not there. Fail-open, on the one path
- * whose mistake is unrecoverable.
+ * is false when #writing-screen is MISSING, so the guard is skipped and a submit would proceed for a student who is not there: fail-open, on the one path whose mistake
+ * is unrecoverable. And a non-recorder (a watcher) never goes through submitWritingTask: they advance straight through proceedAfterWriting, so their timer must be stopped
+ * there, not run on into the next location.
  *
- * THE BIGGER DEFECT IS THE OTHER DIRECTION, and the row does not name it:
- * coming BACK called start() again, which reset startTime to now and handed
- * out a FULL fresh limit. A student could farm unlimited writing time by
- * tapping Back and returning. Same shape as the shared clock resetting on
- * every AR round-trip, and just as invisible in the data.
+ * Behavioural: the real timer module is loaded in a VM realm with a stubbed DOM and a controllable clock, so the assertions are about how much time a student has left.
  *
- * ── The non-recorder ──────────────────────────────────────────────────
- *
- * A watcher never goes through submitWritingTask at all — they advance
- * straight through proceedAfterWriting — so their timer ran on into the next
- * location.
- *
- * ── The fix ────────────────────────────────────────────────────────────────
- *
- * suspend() and stop() are now different things, because they answer different
- * questions. Collapsing them is what let a round trip grant a fresh limit.
- *
- *   suspend()  left the screen, task unfinished — drop the interval and UI,
- *              KEEP the deadline
- *   stop()     task over — drop the deadline too
- *
- * The deadline is ABSOLUTE, so a round trip costs exactly the time it took.
- *
- * BEHAVIOURAL: the real timer module is loaded in a VM realm with a stubbed
- * DOM and a controllable clock, so the assertions are about how much time a
- * student actually has left.
- *
- * Since the owner's test of 7 Dec 2026 (second round) the app starts no
- * report clock, so the module's suspend/stop pins below hold for a module the
- * app only stops. Its expiry handler went with the start call; the screen
- * predicate stays, failing closed, for the phase notices.
+ * The app starts no report clock, so the module's suspend/stop pins hold for a module the app only stops. It has no expiry handler; the screen predicate stays, failing
+ * closed, for the phase notices.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -121,7 +93,7 @@ const MIN = 60 * 1000;
 // ---------------------------------------------------------------------------
 
 test('leaving and returning RESUMES the deadline, it does not reset it', () => {
-    // The finding, in the direction the row does not name. Ten minutes granted,
+    // Resuming, not resetting. Ten minutes granted,
     // four spent, a trip to the location — six left, not ten.
     const { T, advance } = timer();
     T.start({ timeLimit: 10 * MIN, locationIndex: 0 });
@@ -134,7 +106,7 @@ test('leaving and returning RESUMES the deadline, it does not reset it', () => {
 });
 
 test('bouncing repeatedly cannot farm more time', () => {
-    // The exploit, stated as one. Ten trips used to mean ten fresh limits.
+    // The exploit, stated as one. Ten trips must not mean ten fresh limits.
     const { T, advance } = timer();
     T.start({ timeLimit: 10 * MIN, locationIndex: 0 });
     for (let i = 0; i < 10; i++) {
@@ -288,9 +260,8 @@ test('it is a SEPARATE predicate from _writingTaskInProgress, on purpose', () =>
 });
 
 test('no expiry handler is left to call it', () => {
-    // The report timer's onExpire guarded its auto-submit with the predicate;
-    // it went with the report's clock (owner's test of 7 Dec 2026, second
-    // round). A handler left behind could not be reached and would only rot.
+    // The report is untimed, so there is no onExpire guarding an auto-submit
+    // with the predicate. A handler left behind could not be reached and would only rot.
     const c = code(APP);
     assert.equal(c.search(/onExpire:\s*async\s*\(locationIndex\)\s*=>\s*\{/), -1);
     // The predicate's remaining caller: the writing phase's "now" notice.

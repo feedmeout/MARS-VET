@@ -320,9 +320,9 @@
 
         // wire actions
         // Speak controls exist only when speechSynthesis does — an
-        // unsupported browser used to render a dead Speak button whose
-        // handler still logged audio_play for pronunciations that never
-        // happened. The analytics now fire from the utterance's onstart
+        // unsupported browser must not render a dead Speak button whose
+        // handler still logs audio_play for pronunciations that never
+        // happen. The analytics fire from the utterance's onstart
         // (see speak()), so only real playback counts.
         const speakBtn = pop.querySelector('[data-action="speak"]');
         if (speakBtn) speakBtn.addEventListener('click', () => { speak(term); });
@@ -360,8 +360,7 @@
 
     // Public helper for callers that go through VocabPopup.show(term, def)
     // — in practice the Vocab panel's term chips in scene-viewer.html.
-    // (The comment used to name `ar-scene.js` and `story-flow.js`: the first has
-    // never existed, the second was dead and is deleted.) When the term is in
+    // When the term is in
     // the dictionary, anchor the popover to the centre of the viewport
     // with a tiny invisible reference rect so the existing positioning
     // logic works unchanged. Returns true iff the popover took the call.
@@ -369,8 +368,8 @@
         if (!slug || !state.dict[slug]) return false;
         // Escape hands focus back to state.lastTrigger. Only the two inline
         // `.vocab-word` handlers ever set it, so opening from here — a Vocab
-        // panel chip, via VocabPopup — used to leave whatever word the student
-        // tapped earlier on record, and Escape yanked focus across the page to
+        // panel chip, via VocabPopup — would leave whatever word the student
+        // tapped earlier on record, and Escape would yank focus across the page to
         // it. The opener of the CURRENT popover is whatever holds focus now.
         const opener = document.activeElement;
         state.lastTrigger = (opener && opener !== document.body) ? opener : null;

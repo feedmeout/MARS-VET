@@ -59,11 +59,11 @@
 // applied, so the student was silently auto-consented, or stuck in guest mode
 // with analytics off and no consent screen to fix it.
 //
-// A fixed list was the wrong shape from the start. MARSVET_clearStudentState
-// below already does the keyspace sweep correctly, with a PRESERVE set that
+// The wipe defers to MARSVET_clearStudentState below, which does the
+// keyspace sweep with a PRESERVE set that
 // has been reasoned about — teacher-hub state on the shared origin, the maps
 // shared across every class, and the two queues holding writes that have not
-// reached the server. The wipe now defers to it and adds only what is specific to
+// reached the server. The wipe adds only what is specific to
 // a demo, so a key added by any future module is swept by default instead of
 // being missed until someone notices.
 window.MARSVET_clearDemoResidue = function () {
@@ -109,7 +109,7 @@ window.MARSVET_clearDemoResidue = function () {
             // Only the OWNER MARKER is dropped here, NOT marsvet-classes
             // itself. A real teacher's classes can be sitting in that same
             // array on a shared staff-room browser, and wiping them to clean
-            // up after a demo would be a worse bug than the one being fixed —
+            // up after a demo would be wrong —
             // which is exactly what the sweep's PRESERVE set exists to
             // prevent.
             //
@@ -516,17 +516,15 @@ if (!isFirebaseConfigured) {
 // restoring it are both one-line changes.
 window.APP_CHECK_SITE_KEY_PARKED = '6Leze2ctAAAAAO4Mp6fay3CoZeH9KyWqTBXbThpx';
 
-// RESTORED on 2026-11-19, after a rollback on 2026-07-27.
+// The key is live, and a real browser on the live origin gets a token on the
+// first attempt.
 //
-// The rollback: once the key went live, the token exchange returned 403 and
-// the reCAPTCHA console reported 0 requests. The secret stored in Firebase
-// App Check did not match the key pair. An activated key that cannot mint a
-// token is pure cost: enforcement is off, so it protects nothing, and
-// activate() keeps retrying, so every Firestore request first waits on a
-// failing attempt. The hub was reported loading with "insane lag" that day.
-//
-// The restore: the secret was pasted again, and a real browser on the live
-// origin then got a token on the first attempt (TOKEN: yes, 940 ms).
+// An activated key that cannot mint a token is pure cost: enforcement is off,
+// so it protects nothing, and activate() keeps retrying, so every Firestore
+// request first waits on a failing attempt (the hub loads with visible lag).
+// That happens when the secret stored in Firebase App Check does not match the
+// key pair: the token exchange returns 403 and the reCAPTCHA console reports
+// 0 requests.
 //
 // The one condition that keeps it on: the probe against the DEPLOYED site,
 //
@@ -679,9 +677,9 @@ window.MARSVET_ensureStorageSDK = function () {
 
 // Is the signed-in account the designated (founding) admin?
 //
-// The pages used to carry the admin's e-mail address as a literal and compare
-// it to user.email. That published the address on every teacher page, and it
-// was a second copy of a decision the rules already make: isDesignatedAdmin()
+// The pages do not carry the admin's e-mail address as a literal to compare
+// to user.email: that would publish the address on every teacher page, and
+// be a second copy of a decision the rules already make: isDesignatedAdmin()
 // in firestore.rules checks the verified token e-mail. So ask the rules.
 // researchArchive is readable by isDesignatedAdmin() alone, and a server read
 // of a document nobody writes answers "is it you?" without fetching anything.

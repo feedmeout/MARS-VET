@@ -1,30 +1,18 @@
 /**
- * "Export payload leaks the blind condition."
+ * No student surface hands the participant a file naming their blind condition.
  *
- * The finding is moot if the fix removed the button. It is moot, and the suite is the
- * verification plus the guard that keeps it true.
+ * The student "Export Responses" button once dumped a raw JSON blob carrying `condition: 'AR_ASYMMETRIC'`, the participant's own
+ * blind experimental arm. The button is gone, and this suite verifies that and guards it.
  *
- * WHAT WAS TRUE. The student "Export Responses" button dumped a raw JSON blob
- * carrying `condition: 'AR_ASYMMETRIC'` — the participant's own blind
- * experimental arm, handed to the participant. The fix removed the button.
+ * The existing button guard pins the button and the method BY NAME (`exportResponses`, `completion.exportResponses`), so a future
+ * export called anything else would pass it and reintroduce the leak. The concern is the PAYLOAD, so the guard here is
+ * name-independent: no student surface ships a download at all, and the one export a student page does load carries no arm column.
  *
- * WHY THE EXISTING BUTTON GUARD IS NOT ENOUGH. It pins the button and the method
- * BY NAME (`exportResponses`, `completion.exportResponses`). A future export
- * called anything else would sail past it and reintroduce exactly the same leak.
- * The finding is about the PAYLOAD, so the guard here is name-independent: no student
- * surface ships a download at all, and the one export a student page does load
- * carries no arm column.
+ * `leaderboard-system.js` does contain a CSV download, and `student-progress.html` does load it. Two things make it harmless, and both
+ * are asserted: the Export CSV control renders only in the TEACHER dashboard markup, and the CSV's column list has no condition, arm
+ * or group field.
  *
- * WHAT THE CHECK FOUND, since "moot" should be demonstrated rather than
- * assumed: `leaderboard-system.js` DOES contain a CSV download, and
- * `student-progress.html` DOES load it. Two things make it harmless, and both
- * are asserted rather than trusted — the Export CSV control renders only in
- * the TEACHER dashboard markup, and the CSV's column list has no condition,
- * arm, or group field in it.
- *
- * NON-VACUITY. A "nothing matches" scan is worth nothing unless it can be
- * shown to match something. Every scan below is run against a deliberately
- * leaky fixture first, and must flag it.
+ * Non-vacuity: every scan below is run against a deliberately leaky fixture first, and must flag it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -168,7 +156,7 @@ test('the student dashboard renders no export control', () => {
 
 test('the app still KNOWS the condition — the row is about export, not memory', () => {
     // ConditionSystem must keep working: the arm decides which scenario
-    // variant renders. The finding is that the student must not be handed a FILE
+    // variant renders. The rule is that the student must not be handed a FILE
     // naming it, not that the client may never hold it.
     assert.ok(existsSync(resolve(repo, 'ar-app/js/condition-system.js')),
         'condition-system.js is load-bearing — this row must not have removed it');

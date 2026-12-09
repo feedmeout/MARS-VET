@@ -1,28 +1,25 @@
 /**
  * A class on Shared information is not scored for a share button it never had.
  *
- * A class with no research arm can be set to "Shared information" in the
- * hub (classes[i].infoMode). Its students then see the shared brief, which
- * has no "Mark shared with my team" button, so no cases_info_sharing event
- * can be recorded. The leaderboard dropped the sharing weight only when the
- * run's arm was AR_SYMMETRIC (_deriveSessionMetrics, normalizeMetrics).
- * Those sessions say not_assigned, so a perfect run scored the 25-point
- * sharing component as 0 and could not pass 75: measured below, 72 where the
- * same run in the symmetric arm scores 96. The health check also called the
- * team Critical for "almost no information sharing".
+ * A class with no research arm can be set to "Shared information" in the hub
+ * (classes[i].infoMode). Its students then see the shared brief, which has no
+ * "Mark shared with my team" button, so no cases_info_sharing event can be
+ * recorded. The sharing weight is therefore dropped wherever the button was
+ * absent, not only when the run's arm is AR_SYMMETRIC (_deriveSessionMetrics,
+ * normalizeMetrics); otherwise a perfect run, whose sessions say not_assigned,
+ * would score the 25-point sharing component as 0 (72 where the same run in the
+ * symmetric arm scores 96) and be called Critical for "almost no information
+ * sharing".
  *
- * The weight is now dropped wherever the button was absent. The run's own
- * station_content_delivered events say which briefing each station showed
- * (contentType 'shared' or 'role-specific', and visibility 'shared' or
+ * The run's own station_content_delivered events say which briefing each station
+ * showed (contentType 'shared' or 'role-specific', and visibility 'shared' or
  * 'role'). Every delivery shared means no button anywhere; one role-divided
- * delivery means a button was on someone's screen, and sharing stays
- * measured. A run with no delivery events keeps the arm test alone.
+ * delivery means a button was on someone's screen, and sharing stays measured. A
+ * run with no delivery events keeps the arm test alone.
  *
- * Run for real: leaderboard-system.js in node:vm, through the hub's pooled
- * path, the progress page's local path and the LA-summary path.
- *
- * Fails against the unmodified tree: cases 1, 2, 5, 6 and 7 (5 of 8). Cases 3,
- * 4 and 8 pin what must not move.
+ * Run for real: leaderboard-system.js in node:vm, through the hub's pooled path,
+ * the progress page's local path and the LA-summary path. Cases 3, 4 and 8 pin
+ * what must not move.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -132,7 +129,7 @@ test('case 2: and it is not Critical for sharing it could not do', () => {
 });
 
 test('case 3: a no-arm class on role-divided information keeps the weight and the alert', () => {
-    // The default. The button is there, so sharing nothing is a real finding.
+    // The default. The button is there, so sharing nothing is a real signal.
     const { LB } = loadLeaderboard();
     const r = viaHub(LB, [goodRun('not_assigned', { deliveries: 'role-specific' })]);
     assert.equal(r.measurable, true);

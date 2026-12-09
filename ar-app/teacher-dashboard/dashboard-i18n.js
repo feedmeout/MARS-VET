@@ -8,7 +8,7 @@
  * through dashT(key, 'English', { name: value }), whose English is the text
  * the page has always shown, byte for byte.
  *
- * The dashboard was English only until 2 Dec 2026, when the owner turned
+ * The dashboard was English only, when the owner turned
  * Greek on for every teacher surface. The Greek speaks to the teacher in the
  * polite plural (εσείς) with the glossary's terms
  * (docs/architecture/10-i18n-content.md): the live class is «μάθημα», the
@@ -18,7 +18,7 @@
  * bilingual pairs in dashboard.js (_quickWords) and the student app shows
  * the side of its own language, as before.
  *
- * The Greek was written by Claude and waits for a Greek speaker's review.
+ * The Greek has not yet been reviewed by a native speaker.
  */
 (function () {
     'use strict';

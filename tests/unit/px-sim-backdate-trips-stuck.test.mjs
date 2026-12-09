@@ -1,18 +1,15 @@
 /**
- * The PX simulator's promise to the moderator: before the cue, no card for
- * any simulated team; after `px-sim cue`, Team C raises "stuck at the same
- * location" (team-stuck) and "no writing activity" (idle-writer), and nobody
- * else does.
+ * The PX simulator's promise to the moderator: before the cue, no card for any
+ * simulated team; after `px-sim cue`, Team C raises "stuck at the same location" (team-stuck)
+ * and "no writing activity" (idle-writer), and nobody else does.
  *
- * Nothing here is a model of either side. The writes come from the real
- * scripts/px-sim.mjs teamTick (seed tick, then a `run` minute by minute),
- * captured by a fake write plan; the cue applies the real back-date helpers
- * from scripts/px-sim-schedule.mjs; and the verdicts come from the real
- * evalTeamStuck and evalIdleWriter, brace-lifted out of
- * ar-app/teacher-dashboard/attention-queue.js together with the real
- * snapshot mappers that turn events and teamDrafts docs into the caches they
- * read. If either side drifts (a threshold, a field type, a timestamp
- * format), the test fails here rather than in front of a participant.
+ * Nothing here is a model of either side. The writes come from the real scripts/px-sim.mjs
+ * teamTick (seed tick, then a `run` minute by minute), captured by a fake write plan; the cue
+ * applies the real back-date helpers from scripts/px-sim-schedule.mjs; and the verdicts come from
+ * the real evalTeamStuck and evalIdleWriter, brace-lifted out of
+ * ar-app/teacher-dashboard/attention-queue.js together with the real snapshot mappers that turn
+ * events and teamDrafts docs into the caches they read. If either side drifts (a threshold, a
+ * field type, a timestamp format), the test fails here instead of in front of a participant.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -168,7 +165,7 @@ function scenarioRun({ cueAt = Infinity, signals = sched.SIGNALS, until, checkEv
             doc.timestamp = r.timestamp;
             if (r.dataTimestamp) doc.data = { ...doc.data, timestamp: r.timestamp };
         }
-        // As px-sim cue does: the stuck rule reads the draft too (3 Dec 2026).
+        // As px-sim cue does: the stuck rule reads the draft too.
         if (signals.includes('idle') || signals.includes('stuck')) {
             const id = fx.draftId(TEAM_C, scenario.id, state.C.loc);
             st.drafts.get(id).updatedAt = sched.backdateDraft(cueAt, session.liveStartTimeMs).updatedAt;
@@ -237,8 +234,8 @@ test('a cue for a team with no events at all inserts what it needs', () => {
 });
 
 test('a stuck-only cue raises team-stuck at once; the Recorder stops with the team, so its card comes too', () => {
-    // Since 3 Dec 2026 the stuck rule reads any activity, the Recorder's
-    // draft included: a team still writing is not stuck.
+    // The stuck rule reads any activity, the Recorder's draft included: a team
+    // still writing is not stuck.
     const cueAt = T0 + 15 * MIN;
     scenarioRun({
         cueAt, signals: ['stuck'], until: cueAt + 3 * MIN,
@@ -286,7 +283,7 @@ test('back-dating moves every recent event of the team, and only backwards', () 
     ];
     const out = Object.fromEntries(sched.backdateEvents(rows, now).map((r) => [r.id, r]));
     assert.deepEqual(Object.keys(out).sort(), ['a', 'c', 'd', 'e']);
-    // A share is activity too (the stuck rule reads any, since 3 Dec 2026).
+    // A share is activity too (the stuck rule reads any).
     assert.equal(out.d.timestamp, new Date(now - 6 * MIN).toISOString());
     assert.equal(out.a.timestamp, new Date(now - 11 * MIN).toISOString());
     assert.equal(out.a.dataTimestamp, true, 'location_visit carries its time in data too');

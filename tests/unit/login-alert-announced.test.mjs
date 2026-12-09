@@ -1,19 +1,15 @@
 /**
- * A failed sign-in was never announced.
+ * A failed sign-in is announced to assistive technology.
  *
- * Both login pages carried
- *
- *     <div id="alert" class="alert"></div>
- *
- * with no role and no aria-live, and showAlert() writes straight into it:
+ * showAlert() writes straight into the page's alert element:
  *
  *     alert.textContent = message;
  *     alert.className = 'alert show alert-' + type;
  *
- * So "Invalid password" / "Network error" appeared as a red banner and a
- * screen-reader or voice user got nothing. They were left thinking the button
- * had done nothing, on the one screen where not recovering means not getting
- * in at all.
+ * so on both login pages the element needs a role and aria-live, or "Invalid
+ * password" / "Network error" appears as a red banner and a screen-reader or
+ * voice user gets nothing, on the one screen where not recovering means not
+ * getting in at all.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -31,8 +27,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const PAGES = ['ar-app/student-login.html', 'ar-app/teacher-login.html'];
 
 test('both login pages announce the error banner', () => {
-    // The finding. Both pages, because they were identical and one would have
-    // been half a fix.
+    // Both pages, because they are identical.
     for (const page of PAGES) {
         const src = read(page);
         const at = src.indexOf('<div id="alert"');
@@ -55,8 +50,7 @@ test('the whole message is read, not just the changed part', () => {
 });
 
 test('the OLD markup had no live-region semantics — demonstrated', () => {
-    // The banner as it shipped: a plain div. Nothing about it tells assistive
-    // tech that its contents will change or matter.
+    // A plain div tells assistive tech nothing about changing contents.
     const old = '<div id="alert" class="alert"></div>';
     assert.ok(!/role=/.test(old));
     assert.ok(!/aria-live/.test(old));

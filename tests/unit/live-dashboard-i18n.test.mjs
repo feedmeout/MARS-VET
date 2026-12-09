@@ -1,23 +1,22 @@
 /**
- * The live dashboard speaks the teacher's language (2 Dec 2026).
+ * The live dashboard speaks the teacher's language.
  *
- * teacher-dashboard/index.html and dashboard.js were English only, with no
- * i18n at all, while the owner decided that every teacher surface is
- * bilingual (English and Greek) on one layer, js/i18n-core.js (MarsI18n).
- * The page's words now live in teacher-dashboard/dashboard-i18n.js: the
- * markup marks its static text with data-i18n (and the -aria-label / -title /
- * -placeholder variants), and dashboard.js resolves the rest through dashT,
- * called in its methods through the alias T.
+ * Every teacher surface is bilingual (English and Greek) on one layer,
+ * js/i18n-core.js (MarsI18n). The live dashboard's words live in
+ * teacher-dashboard/dashboard-i18n.js: the markup marks its static text with
+ * data-i18n (and the -aria-label / -title / -placeholder variants), and
+ * dashboard.js resolves the rest through dashT, called in its methods through the
+ * alias T.
  *
  * What this file holds the page to:
- *   1. every key the page uses is in the table, in English and in Greek, and
- *      a key's {placeholders} are the same in both;
- *   2. the table's English is the markup's inline English, byte for byte, so
- *      the English page reads exactly as before;
- *   3. the layer and the table load before dashboard.js, and the header has
- *      the same «ΕΛ | EN» switch as the hub;
- *   4. run with the layer in Greek, dashboard.js writes Greek, and without
- *      the layer it writes the English it always wrote.
+ *   1. every key the page uses is in the table, in English and in Greek, and a
+ *      key's {placeholders} are the same in both;
+ *   2. the table's English is the markup's inline English, byte for byte, so the
+ *      English page reads the same with or without the layer;
+ *   3. the layer and the table load before dashboard.js, and the header has the
+ *      same «ΕΛ | EN» switch as the hub;
+ *   4. run with the layer in Greek, dashboard.js writes Greek, and without the
+ *      layer it writes the English.
  *
  * Run via:  cd tests && npm run test:unit
  */

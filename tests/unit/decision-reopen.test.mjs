@@ -1,44 +1,22 @@
 /**
- * The pulsing "Decision pending" button was the one door without the fix.
+ * Reopening a minimised decision re-arms the timer, on every path.
  *
- * triggerDecision's resume branch carries a re-arm, and the comment above it
- * says exactly why it exists:
+ * triggerDecision's resume branch carries a re-arm, and the comment above it says
+ * why:
  *
- *   "closeAllPanels() [...] calls hide(), which stopTimer()s. Without
- *    re-arming, onTimerEnd() never fires, _liftDiscussHold() is never
- *    reached, and the submitter's options stay disabled for the rest of the
- *    session with no way to answer the decision at all."
+ *   "closeAllPanels() [...] calls hide(), which stopTimer()s. Without re-arming,
+ *    onTimerEnd() never fires, _liftDiscussHold() is never reached, and the
+ *    submitter's options stay disabled for the rest of the session with no way to
+ *    answer the decision at all."
  *
- * scene-viewer.html's reminder button did not go through triggerDecision. Its
- * handler poked the DOM — closeAllPanels('decision-container') then
- * classList.add('active') — so the control whose entire purpose is "come back
- * to the decision you minimised" was the one path that skipped the re-arm.
+ * Every control that brings the decision back must go through triggerDecision, not
+ * poke the DOM (closeAllPanels('decision-container') then classList.add('active')):
+ * minimise a decision, open another panel (closeAllPanels → hide → stopTimer), close
+ * it, and the panel would reopen with a frozen countdown and every option disabled,
+ * with nothing telling the student to tap Decide in the bottom bar again.
  *
- * Minimise a decision, open Vocabulary (closeAllPanels → hide → stopTimer),
- * close it, tap the pulsing button: the panel reopens with a frozen countdown
- * and every option disabled. The only way out is to tap Decide in the bottom
- * bar again, which nothing tells the student to do.
- *
- * WHAT WAS AND WAS NOT MEASURED. The fix is verified by reading both paths,
- * not in the browser. A two-student emulator run could not establish the
- * precondition: decisionSystem.teamSize read 1 on scene-viewer even with a
- * teammate present and live, so the discuss hold never engaged and there was
- * no clock to kill. That reading is carried forward as a separate lead — if
- * it is real in the field, the discuss hold and the recorder gate never engage at
- * all — and it is deliberately NOT asserted here, because the tests are about
- * the two doors, and a test that pinned the observation would pin a symptom
- * nobody has explained yet.
- *
- * The change is an extraction: reopen() holds what the resume branch held,
- * and both callers use it. triggerDecision's behaviour is unchanged by
- * construction.
- *
- * The pulsing button is gone since the owner's test of 7 Dec 2026 (second
- * round): it was a second way to the same decision. The Decide button is the
- * way back now. For a decision opened and left (← Back, Escape, or another
- * panel), triggerDecisionPoint closes the other panels and calls reopen(),
- * which also shows a team answer that came in meanwhile with its Continue;
- * asking for the next unanswered decision would skip that answer.
+ * Verified by reading the paths, not in a browser: a two-student emulator run could
+ * not establish the precondition (decisionSystem.teamSize read 1 on scene-viewer).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -124,8 +102,8 @@ test('nothing else builds a way back: no pulsing button', () => {
 });
 
 test('every way into a decision closes the other panels first, and the close spares the decision', () => {
-    // From the pulsing button's own pin (retired with it, 7 Dec 2026): a bare
-    // classList.add stacked the decision over Characters, Vocab or Info.
+    // A bare
+    // classList.add would stack the decision over Characters, Vocab or Info.
     const b = code(SV);
     const fn = b.slice(b.indexOf('window.triggerDecisionPoint = function() {'));
     assert.match(fn, /closeAllPanels\('decision-container'\);\s*ds\.triggerDecision\(next\.id\)/,

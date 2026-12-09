@@ -1,26 +1,19 @@
 /**
- * Every keystroke fired a persisted CASES contribution.
+ * Typing fires one persisted CASES contribution per turn, not one per keystroke.
  *
- * trackTypingActivity is bound to the writing textarea's `input` event, so it
- * runs once per character typed. Inside it, recordTurn was already throttled
- * to one turn per 5 seconds — but the CASES call sat OUTSIDE that guard:
+ * trackTypingActivity is bound to the writing textarea's `input` event, so it runs once per character typed. recordTurn and the CASES call sit
+ * inside the one 5-second guard (the existing definition of a "turn" in collaboration-ui.js):
  *
  *     if (!this.lastTypingTime || (now - this.lastTypingTime > 5000)) {
- *         this.recordTurn(role, 'typing');          // throttled
+ *         this.recordTurn(role, 'typing');
+ *         window.CASES.trackCollaborativeContribution(role, 'typing', {...});
  *     }
- *     ...
- *     window.CASES.trackCollaborativeContribution(role, 'typing', {...});  // not
  *
- * So one sentence produced dozens of persisted `collaborative_contribution`
- * events, each incrementing contributionCount and adding a fresh count of the
- * WHOLE textarea to wordsContributed. Both the research log and the
- * collaboration metrics were dominated by typing noise.
+ * A CASES call outside the guard would produce dozens of persisted `collaborative_contribution` events per sentence, each incrementing
+ * contributionCount and adding a fresh count of the WHOLE textarea to wordsContributed, so both the research log and the collaboration metrics would
+ * be dominated by typing noise.
  *
- * Both now share the one 5s guard — the existing definition of a "turn" in
- * collaboration-ui.js, reused rather than inventing a second cadence.
- *
- * `Date.now` is stubbed through the VM context so the 5s window can be
- * crossed deterministically; no fake-timer library is involved.
+ * `Date.now` is stubbed through the VM context so the 5 s window can be crossed deterministically; no fake-timer library is involved.
  *
  * Run via:  cd tests && npm run test:unit
  */

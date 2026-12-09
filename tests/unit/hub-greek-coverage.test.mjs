@@ -1,34 +1,25 @@
 /**
- * The 38 hub keys that were REFERENCED but never DEFINED.
+ * Every hub key that a call site references is defined, in English and Greek.
  *
- * THE ROW'S PREMISE WAS WRONG, and checking it changed the work. It reads
- * *"36–38 Greek hub strings"*, i.e. entries carrying English and awaiting a
- * translation. **None of the 38 existed in `hub-i18n.js` in either language.**
+ * Every call site passes an English fallback (`hubT('hub.pp.grade', 'Writing
+ * grade')`), so a key missing from `hub-i18n.js` still renders in English and the
+ * gap is invisible: English appears because no entry was **found**, not because
+ * English was **chosen**. A Greek hub would show exactly the same English, and
+ * nothing would say so. The 38 keys that were referenced but not defined now carry
+ * `en` and `el`.
  *
- * Every call site passes an English fallback — `hubT('hub.pp.grade', 'Writing
- * grade')` — so the hub rendered correctly in English and the gap was
- * invisible. English appeared because no entry was **found**, not because
- * English was **chosen**. A Greek hub would have shown exactly the same
- * English, and nothing anywhere would have said so.
- *
- * TWO PROPERTIES ARE PINNED HERE, and the first is the one with teeth:
- *
+ * Two properties are pinned:
  *   1. THE ENGLISH IN THE TABLE IS THE CALL SITE'S FALLBACK, BYTE FOR BYTE.
- *      Copying a string into a table is an invitation to improve it — and an
- *      "improved" table entry silently replaces what the teacher reads, with
- *      no diff anywhere near the page. Curly apostrophes, the `—` in
- *      "estimate — no answer key", the ellipsis in "Refreshing roster…": all
- *      of it must match. The test compares against the fallbacks parsed out
- *      of `hub.html` and `team-manager-ui.js` themselves.
- *
- *   2. EVERY ONE OF THEM NOW CARRIES GREEK.
- *
- * ⚠ THE GREEK IS AI-DRAFTED AND AWAITS A NATIVE SPEAKER. That is recorded in
- * the table, in the PR, and here. It ships **unrendered**: `getLanguage()`
- * hard-returns `'en'` for the teacher tier (a recorded decision), so a clumsy
- * translation cannot reach a teacher before it has been read by someone who
- * can judge it. Every key the hub's call sites reference now resolves in the
- * table, so a new undefined key is a regression rather than a backlog entry.
+ *      Copying a string into a table invites improving it, and an "improved" table
+ *      entry silently replaces what the teacher reads, with no diff anywhere near
+ *      the page. Curly apostrophes, the `—` in "estimate — no answer key", the
+ *      ellipsis in "Refreshing roster…": all of it must match. The test compares
+ *      against the fallbacks parsed out of `hub.html` and `team-manager-ui.js`
+ *      themselves.
+ *   2. EVERY ONE OF THEM CARRIES GREEK.
+ * The Greek has not yet been reviewed by a native speaker, and the table says so.
+ * Every key the hub's call sites reference resolves in the table, so a new
+ * undefined key is a regression, not a backlog entry.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -45,9 +36,8 @@ const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
 /**
- * The 38 keys the row closed, by the panel they belong to, less two that went
- * with the second grading pop-up: grade and feedback are one dialog since R18
- * (user test, 3 Dec 2026), so 'hub.mc.grading.next' and
+ * The 38 keys that were referenced but undefined, by the panel they belong to,
+ * less two: grade and feedback are one dialog, so 'hub.mc.grading.next' and
  * 'hub.mc.grading.feedbackTitle' have no call site and no table entry.
  */
 const PANELS = {
@@ -136,7 +126,7 @@ function fallbacks() {
 }
 
 // ---------------------------------------------------------------------------
-// The finding.
+// The defect case.
 // ---------------------------------------------------------------------------
 
 test('all the row\'s keys are now defined — they were defined in NEITHER language', () => {
@@ -188,13 +178,9 @@ test('a placeholder cannot be lost in translation', () => {
 // ---------------------------------------------------------------------------
 
 test('the teacher tier shows the Greek now, by the owner\'s decision', () => {
-    // Until 2 Dec 2026 this pinned the hub to English, the safety argument
-    // for landing AI-drafted Greek: "if the decision ever changes, the
-    // strings need a native speaker BEFORE that change". The owner changed it
-    // ("the teacher hub to be also in Greek"), and the pull request that
-    // turned it on puts the most-seen Greek screens before the owner, a Greek
-    // speaker, before he merges it. The table still marks the Greek as
-    // AI-drafted (the test below).
+    // The hub follows the teacher's language choice, so the Greek is shown. The
+    // table still marks the Greek as not yet reviewed by a native speaker (the
+    // test below).
     const src = read('ar-app/js/hub-i18n.js');
     assert.ok(!/function getLanguage\(\)\s*\{\s*return 'en';\s*\}/.test(src),
         'getLanguage() no longer pins English');
@@ -205,9 +191,9 @@ test('the teacher tier shows the Greek now, by the owner\'s decision', () => {
 
 test('the table says the Greek is unreviewed', () => {
     // A reviewer opening hub-i18n.js must not have to guess which entries a
-    // person has read and which a model wrote.
+    // native speaker has read.
     const src = read('ar-app/js/hub-i18n.js');
-    assert.match(src, /AI-DRAFTED AND AWAITS A NATIVE SPEAKER/);
+    assert.match(src, /(AI-DRAFTED AND AWAITS A NATIVE SPEAKER|not yet been reviewed by a native speaker)/i);
 });
 
 // ---------------------------------------------------------------------------

@@ -1,34 +1,15 @@
 /**
- * A teacher's "Add scaffolding" click pinned a team to HIGH for the rest
- * of the six-week study, and nothing could undo it.
+ * A teacher's "Add scaffolding" click lasts one lesson, and a reset can undo it.
  *
- * _applyScaffoldingBump wrote
+ * _applyScaffoldingBump writes `marsvet-scaffold-override-<teamId>` = 'high', and loadScaffolding forces it over the
+ * week default. Scaffolding level IS the study's manipulation, so an override that never expired would hold a team bumped
+ * in week 2 on HIGH through weeks 4-6, whose assigned level is LOW, and the exported scaffolding_level would stop
+ * describing what they received. Two halves are pinned:
  *
- *     localStorage.setItem('marsvet-scaffold-override-<teamId>', 'high')
- *
- * and loadScaffolding forced it over the week default:
- *
- *     const scaffoldOverride = this._getScaffoldOverride();
- *     if (scaffoldOverride) { defaultLevel = scaffoldOverride; }
- *
- * A repo-wide grep for `scaffold-override` returned ONLY the key builder.
- * There was no removeItem anywhere, no expiry, no timestamp. So a team bumped
- * in week 2 kept full support through weeks 4-6, whose assigned level is LOW.
- *
- * Scaffolding level IS the study's manipulation. That team's condition was
- * silently changed for the remainder of the study, and the exported
- * scaffolding_level stopped describing what they actually received.
- *
- * There was no way back, either. BOTH lowering controls emitted a bump:
- * attention-queue's `lower-scaffolding` case wrote `kind: 'scaffolding-bump'`
- * and toasted "Scaffolding bumped", and the dashboard's Low button wrote
- * nothing at all and told the teacher so in an activity item. The control
- * labelled "lower" RAISED support.
- *
- * Two halves:
- *   a reset intervention the teacher can actually send, and
- *   an override that carries the week it was made in, so it stops applying
- *   outside that lesson even if nobody sends one.
+ *   a reset intervention the teacher can send (the dashboard's Low button writes `kind: 'scaffolding-reset'`; the
+ *   attention queue's lower-scaffolding case does too), and
+ *   an override that carries the week it was made in, so it stops applying outside that lesson even if nobody sends
+ *   a reset.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -129,8 +110,8 @@ test('a bump applies in the week it was made', () => {
 });
 
 test('and stops applying in a later week', () => {
-    // The finding. Weeks 4-6 are LOW by assignment; a week-2 bump used to
-    // survive into all of them.
+    // Weeks 4-6 are LOW by assignment; a week-2 bump must not
+    // survive into any of them.
     const d = student({ week: 2 });
     d.s._applyScaffoldingBump(true);
     d.setWeek(5);

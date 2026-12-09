@@ -1,39 +1,19 @@
 /**
- * Deleting a custom scene at a built-in location left that location
- * with ZERO observation points.
+ * Deleting a custom scene at a built-in location puts the built-in observation points
+ * back.
  *
- * sbSaveScene wires a scene into the teacher's scenario copy by REPLACING the
- * location's hotspots wholesale:
+ * sbSaveScene wires a scene into the teacher's scenario copy by REPLACING the location's hotspots wholesale
+ * (`loc.content.hotspots = CustomScenes.toScenarioHotspots(sceneDoc)`). Deleting the scene must not leave the location with
+ * zero observation points: ARHotspots.isObservationComplete() returns true for an empty visible set, so the observation gate
+ * would be vacuous for every class of that teacher.
  *
- *     loc.content.hotspots = CustomScenes.toScenarioHotspots(sceneDoc);
+ * The student app gates on the scenario's own `customSceneId` pointer and reads hotspots from `location.content.hotspots`
+ * of the customScenarios copy; nothing falls back to the shipped catalogue once a copy exists. So publish keeps the replaced
+ * built-ins beside the scene (`content.builtinHotspots`, written once, so a re-publish leaves the copy alone) and delete puts
+ * them back, dropping the copy.
  *
- * sbDeleteScene then removed only the scene-derived hotspots (ids prefixed
- * `<sceneId>__h`) and re-saved the copy. After a publish there were no other
- * hotspots left to keep, so the persisted location ended with
- * `content.hotspots: []` and no `customSceneId`. The confirm dialog promised
- * "Students keep the text content of the location", but the built-in
- * observation points were gone too: ARHotspots.isObservationComplete()
- * returns true for an empty visible set, so the observation gate became
- * vacuous for every class of that teacher until they found the separate
- * editor-tab "Reset scenario to original" — which also discards their text
- * edits.
- *
- * Verified against the resolution order in js/custom-scenes.js: the student
- * app gates on the scenario's own `customSceneId` pointer (app.js,
- * scene-viewer.html) and reads observation hotspots from
- * `location.content.hotspots` of the customScenarios copy. Nothing on the
- * student side falls back to the shipped catalogue once a copy exists, and
- * the hub's own SCENARIOS_DATA is overlaid in place at boot, so there is no
- * pristine built-in to look up at delete time. The fix therefore keeps the
- * replaced built-ins beside the scene at publish (`content.builtinHotspots`,
- * written once — a re-publish finds only scene-derived ids and leaves the
- * copy alone) and puts them back on delete, dropping the copy.
- *
- * Deliberately NOT restored: a scene published before the copy existed has
- * nothing to restore from and behaves exactly as before (case 4). Not
- * changed either: the per-role key-detail cleanup and the ownership stamp.
- *
- * Fails against the unmodified tree: cases 1, 2 and 3 (3 of 4).
+ * Not restored: a scene published before the copy existed has nothing to restore from and behaves as before (case 4).
+ * Unchanged: the per-role key-detail cleanup and the ownership stamp.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -155,7 +135,7 @@ test('1. publishing replaces the hotspots but keeps the built-ins for the delete
         'the replaced built-ins travel with the copy');
 });
 
-// ── 2. the finding: delete puts them back ──────────────────────────────────
+// ── 2. delete puts them back ──────────────────────────────────
 test('2. deleting the scene restores the built-in observation points', async () => {
     const r = realm();
     await r.save();
@@ -179,7 +159,7 @@ test('3. a second publish leaves the kept built-ins alone, and delete still rest
     assert.deepEqual(r.ids(), BUILTIN_IDS);
 });
 
-// ── 4. what is deliberately NOT fixed: a pre-fix copy has nothing to restore
+// ── 4. deliberately not restored: a copy made before publish stored built-ins has nothing to restore
 test('4. a copy published before the holding field existed deletes as before', async () => {
     const r = realm();
     await r.save();

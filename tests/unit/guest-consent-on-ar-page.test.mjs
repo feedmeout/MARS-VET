@@ -1,46 +1,29 @@
 /**
- * A student who DECLINED consent had their AR-view activity collected.
+ * A student who DECLINED consent has no AR-view activity collected.
  *
- * Four analytics guards decide whether MARS-VET collects anything from the
- * device, and all four asked the same absent object:
- *
+ * Four analytics guards decide whether MARS-VET collects anything from the device:
  *     analytics/la-module.js        startSession     -> isActive
  *     analytics/firebase-service.js _isWriteBlocked  -> every Firestore write
  *     js/rashomon-narrative.js      markPerspectiveShared, exportData
  *     js/living-story.js            exportData
+ * each shaped `if (window.ConsentManager && …isGuestMode())`. ConsentManager is
+ * defined in app.js, which only index.html loads, so on scene-viewer.html (the AR
+ * surface, where most of a lesson happens) that left-hand side would be false for
+ * every student: the guest branch unreachable, and the fail-open half of the `&&`
+ * the whole behaviour. With the same declined record in storage the two pages
+ * would differ (isActive true on the AR page, _isWriteBlocked false, a la_session_*
+ * key already holding the AR page's own entry telemetry, a minted participantId),
+ * while the gate that decides was open.
  *
- * each shaped `if (window.ConsentManager && …isGuestMode())`. ConsentManager
- * is defined in app.js, and app.js is loaded by index.html alone. On
- * scene-viewer.html — the AR surface, where most of a lesson happens — the
- * left-hand side was false for every student, so the guest branch was
- * unreachable and the fail-open half of the `&&` was the whole behaviour.
- *
- * MEASURED IN A BROWSER, same declined record in storage, both pages:
- *
- *                          index.html      scene-viewer.html
- *     isGuestMode()        true            (unanswerable)
- *     LA.isActive          false           TRUE
- *     _isWriteBlocked()    true            FALSE
- *     la_session_* keys    none            one, with 3 events already in it
- *     participantId        —               minted
- *
- * The three events were the AR page's own entry telemetry, recorded before
- * anything was asked of it. Writes did not reach Firestore in the probe only
- * because that environment had no project configured; the gate that decides
- * was open.
- *
- * THE FIX is js/guest-mode.js: the rule itself, reading the two storage keys,
- * depending on nothing. ConsentManager delegates to it, so there is one
- * implementation rather than a fifth copy, and every page can load it.
- *
- * Re-measured after: the AR page matches index.html exactly — isActive false,
- * writes blocked, no session key, no events, no participant id. A CONSENTED
- * student is unchanged on both pages: isActive true on the AR page, writes
- * allowed, events still recorded.
+ * js/guest-mode.js holds the rule itself: it reads the two storage keys and depends
+ * on nothing. ConsentManager delegates to it, so there is one implementation, not
+ * a fifth copy, and every page can load it. The AR page then matches index.html
+ * exactly (isActive false, writes blocked, no session key, no events, no
+ * participant id), and a CONSENTED student is unchanged on both pages (isActive
+ * true on the AR page, writes allowed, events recorded).
  *
  * BEHAVIOURAL where it counts: the real module is executed against stubbed
- * storage, and the real ConsentManager.isGuestMode is lifted and shown to
- * delegate.
+ * storage, and the real ConsentManager.isGuestMode is lifted and shown to delegate.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -164,7 +147,7 @@ const GUARDED = [
 
 test('no guard asks ConsentManager alone any more', () => {
     // The exact shape that was unreachable off index.html. If a new guard is
-    // written in the same shape it fails here rather than in a classroom.
+    // written in the same shape it fails here instead of in a classroom.
     for (const f of GUARDED) {
         const src = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
         assert.ok(!/window\.ConsentManager && window\.ConsentManager\.isGuestMode\(\)/.test(src),
@@ -196,7 +179,7 @@ const PAGES = [];
 })(resolve(repo, 'ar-app'));
 
 test('every page carrying a guarded module also carries the rule', () => {
-    // Enumerated from disk, and keyed on the module rather than the page, so a
+    // Enumerated from disk, and keyed on the module instead of the page, so a
     // new surface that loads the analytics stack cannot reopen the hole.
     const consumers = PAGES.filter(([, p]) =>
         /<script src="[^"]*(la-module|firebase-service|rashomon-narrative|living-story)\.js"/.test(p));

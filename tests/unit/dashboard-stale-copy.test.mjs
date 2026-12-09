@@ -1,26 +1,20 @@
 /**
- * Two stale descriptions in the analytics dashboard.
+ * The analytics dashboard's comments and copy describe what it does.
  *
- * 1. Comments explained the data-loading cache and the Clear Data wipe in
- *    terms of a "10 s polling" tick, and initCharts said updateCharts
- *    "builds 3-slot arrays (one per station)" while the labels "used to only
- *    list 2". The only poll is `setInterval(loadData, 60000)` — the tryAttach
- *    comment beside it already said so — and the fix sizes BOTH the labels and
- *    the data arrays from stationsPerScenario() (2), precisely to remove the
- *    phantom third bar. A maintainer following the old comments would size
- *    buffers for a 10 s tick or reintroduce the bar.
+ * 1. The data-loading cache and the Clear Data wipe are explained in terms of the
+ *    real tick: the only poll is `setInterval(loadData, 60000)` (the tryAttach
+ *    comment beside it says so), and initCharts says updateCharts sizes BOTH the
+ *    labels and the data arrays from stationsPerScenario() (2), so there is no
+ *    phantom third bar. A stale "10 s polling" or "3-slot arrays" comment would
+ *    make a maintainer size buffers for a 10 s tick or reintroduce the bar.
  *
- * 2. The Research Export button title and the panel intro (EN and EL) said
- *    "the 3 database tables (Learning Analytics, Collaboration, Writing)".
- *    The panel showResearchExportPanel renders four cards — Learning
- *    Analytics, Rashomon Sharing, Session Log and the Analysis Dataset
- *    — the file the statistics run on. "Export All" bundles the first three;
- *    the fourth has its own buttons. The copy now names what is offered.
+ * 2. The Research Export button title and the panel intro (EN and EL) name what is
+ *    offered. showResearchExportPanel renders four cards (Learning Analytics,
+ *    Rashomon Sharing, Session Log and the Analysis Dataset, the file the
+ *    statistics run on); "Export All" bundles the first three and the fourth has
+ *    its own buttons, so the copy must not say "the 3 database tables".
  *
- * Teacher surfaces are English-only by decision; the EL strings are kept in
- * step because the dictionary carries them.
- *
- * Fails against the unmodified tree: 4 of 5.
+ * The EL strings are kept in step because the dictionary carries them.
  *
  * Run via:  cd tests && npm run test:unit
  */

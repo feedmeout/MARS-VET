@@ -1,31 +1,21 @@
 /**
- * The fail-open hub left the Teams condition picker locked forever.
+ * The fail-open hub unlocks the Teams condition picker.
  *
- * `js/team-manager-ui.js` keeps the research-condition <select> disabled,
- * reading "Loading condition…", until `window.__mcConditionsHydrated` is true.
- * Its comment states the contract it relies on, in as many words:
+ * `js/team-manager-ui.js` keeps the research-condition <select> disabled, reading
+ * "Loading condition…", until `window.__mcConditionsHydrated` is true. Its comment
+ * states the contract: "The hub sets the flag in a `finally`, so a network failure
+ * unlocks instead of blocks."
  *
- *     "The hub sets the flag in a `finally`, so a network failure unlocks
- *      rather than blocks."
+ * When the teachers/{uid} read fails, the hub deliberately fails OPEN (it reveals
+ * the page and lets the teacher work instead of ejecting them over a network
+ * error) with an early `return` that skips that `finally`, so the latch is also set
+ * on that path, immediately before the return. Otherwise the picker would stay
+ * disabled for the rest of the session, and `createTeams` would read the disabled
+ * select's value, '', and mint teams with `condition: null`: ConditionSystem
+ * resolves no arm and those students' sessions export as `not_assigned`.
  *
- * That was true of one path and false of the other. When the teachers/{uid}
- * read fails, the hub deliberately fails OPEN — it reveals the page and lets
- * the teacher work rather than ejecting them over a network error — but it
- * does so with an early `return` that never reaches the `finally` where the
- * latch is set. So on the one path the contract was written for, the picker
- * stayed disabled for the rest of the session, and no reconnect cleared it.
- *
- * The cost is not merely cosmetic. `createTeams` reads the disabled select's
- * value, which is '', and mints teams with `condition: null` — the wrong-arm
- * defect two earlier fixes exist to prevent: ConditionSystem resolves no arm
- * and those students' sessions export as `not_assigned`.
- *
- * The latch is now set on that path too, immediately before the return.
- *
- * Fails against the unmodified tree: 3 of 4
- * (cases 1, 2 and 3 — before the fix only ONE path set the latch, so the
- *  two-path assertion in case 3 fails too. Case 4 is the premise: the picker
- *  still gates on the hydration flag, and the contract is still documented there.)
+ * Case 4 is the premise: the picker still gates on the hydration flag, and the
+ * contract is still documented there.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -223,7 +223,7 @@ test('structured template WITHOUT answers falls back to filled-ratio-capped scor
 
 test("legacy plain-text path still grades on role-integration keywords (e2e contract)", () => {
     initCondenser();
-    // The station's facts since the 9 Dec 2026 cut: each role's piece gives
+    // The station's facts: each role's piece gives
     // the grader its terms (the mulch's 14 days and 30 %, the 12:00 to 3:00
     // lunch, the 3-month interval, the owner's 10-15 % on the bill).
     const good = 'We found mulch laid 14 days ago blocking 30% of the condenser intake, so the compressor works harder. '

@@ -1,10 +1,11 @@
 /**
- * Item 3 of the demo fix, the Session tab's scenario dropdown: a scenario the
- * teacher picks is kept when the tab is drawn again (class switch, tab
- * switch), but only for the week it was picked in. Once the class moves to
- * another week the field pre-selects that week's scenario again, so a pick
- * made last week can never start this week's session by accident. A line
- * under the field names the whole choice ("Sector · Week N · Title").
+ * The Session tab's scenario dropdown keeps the teacher's pick for its week.
+ *
+ * A scenario the teacher picks is kept when the tab is drawn again (class switch,
+ * tab switch), but only for the week it was picked in. Once the class moves to
+ * another week the field pre-selects that week's scenario again, so a pick made
+ * last week can never start this week's session by accident. A line under the field
+ * names the whole choice ("Sector · Week N · Title").
  *
  * Runs the real mcV2FillScenarioSelect from hub.html over a small catalogue.
  *
@@ -116,7 +117,7 @@ test('the line under the field names the whole choice', () => {
     tab.pick('t2');
     assert.equal(w.full.textContent, 'Tourism & Hospitality · Week 2 · Tour Two');
     tab.pick('w0');
-    // Week 0 reads "Training" (decision 15); the fixture's scenario is itself
+    // Week 0 reads "Training"; the fixture's scenario is itself
     // titled "Training".
     assert.equal(w.full.textContent, 'Training · Training', 'training has no sector');
 });

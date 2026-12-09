@@ -1,28 +1,22 @@
 /**
  * The research archive survives every reset of the platform.
  *
- * researchArchive/{study} keeps the records of a finished study, written once
- * by scripts/import-research-archive.mjs from a folder that lives outside the
- * repository; researchStages/{stage} keeps how the
- * hub's Admin tab lays the research out, and goes wherever the records go.
- * Before they existed, every way of clearing Firestore would have taken them
- * along:
+ * researchArchive/{study} keeps the records of a finished study, written once by
+ * scripts/import-research-archive.mjs from a folder that lives outside the repository;
+ * researchStages/{stage} keeps how the hub's Admin tab lays the research out, and goes wherever the
+ * records go. Every way of clearing Firestore must leave them alone:
  *
- *   - wipe-firebase.mjs --firestore / --all deletes whatever
- *     listCollections() returns, so a new root collection is deleted by
- *     default, and --collections deletes any name it is given;
- *   - wipe-firestore.mjs --only=<name> deletes any name it is given, and a
- *     collection named in firestore.rules must be listed as wiped or kept.
+ *   - wipe-firebase.mjs --firestore / --all deletes whatever listCollections() returns, so the archive
+ *     must be excluded by name, and --collections must refuse it;
+ *   - wipe-firestore.mjs --only=<name> deletes any name it is given, and a collection named in
+ *     firestore.rules must be listed as wiped or kept.
  *
- * db.collection() ignores empty path segments and accepts subcollection
- * paths, so "researchArchive/", "/researchArchive" and
- * "researchArchive/PX/tasks" all reach it; the checks below match on the
- * path's first segment. wipe-firestore never deletes the archive (its
- * deleteCollection would leave every row behind, under the study documents'
- * subcollections). wipe-firebase keeps it unless --include-archive is
- * passed, and then deletes it recursively. The rules close it explicitly, and
- * the erasure cascade (which removes one student's records) never names it:
- * PX teachers are not platform users.
+ * db.collection() ignores empty path segments and accepts subcollection paths, so "researchArchive/",
+ * "/researchArchive" and "researchArchive/PX/tasks" all reach it; the checks below match on the path's
+ * first segment. wipe-firestore never deletes the archive (its deleteCollection would leave every row
+ * behind, under the study documents' subcollections). wipe-firebase keeps it unless --include-archive is
+ * passed, and then deletes it recursively. The rules close it explicitly, and the erasure cascade (which
+ * removes one student's records) never names it: PX teachers are not platform users.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -175,7 +169,7 @@ test('wipe-firebase builds every reference before it deletes anything', () => {
 });
 
 test('importing wipe-firebase runs nothing, and running it through a symlink still runs it', () => {
-    // It used to parse argv and exit at import time, so no test could load it.
+    // It must not parse argv and exit at import time, or no test could load it.
     assert.equal(typeof wipeFirebase.parseArgs, 'function');
     assert.equal(typeof wipeFirebase.firestoreTargets, 'function');
     // The entry-point check compares real paths: through a symlinked folder,

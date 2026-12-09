@@ -1,16 +1,14 @@
 /**
  * Do Not Track is honoured, and honoured NARROWLY.
  *
- * The judgement encoded here: DNT (and Global Privacy Control) is a request not
- * to be TRACKED, not a request to be locked out of the lesson. Read too widely
- * it would refuse to save what a child just wrote in the name of their privacy,
- * which is an absurd reading of the signal and costs them the lesson.
+ * DNT (and Global Privacy Control) is a request not to be TRACKED, not a request
+ * to be locked out of the lesson. Read too widely it would refuse to save what a
+ * child just wrote in the name of their privacy.
  *
- * So it suppresses PASSIVE TELEMETRY — the analytics event stream, the session
- * records built from it, and crash reports — and nothing else. The student's own
- * work goes to Firestore through session-lock.js and app.js, which never pass
- * through the gate the fix touches, so honouring DNT costs them nothing they were
- * doing.
+ * So it suppresses PASSIVE TELEMETRY: the analytics event stream, the session
+ * records built from it, and crash reports. The student's own work goes to
+ * Firestore through session-lock.js and app.js, which never pass through that
+ * gate, so honouring DNT costs them nothing they were doing.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -33,7 +31,7 @@ const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, ''
 
 /**
  * The seams an export actually publishes — the shared module, loaded the way
- * a page loads it. The C1 gap is asserted through loadSeams() rather than by grepping
+ * a page loads it. The C1 gap is asserted through loadSeams() instead of by grepping
  * a source file, because grepping a source file is what let it sit for weeks in
  * a module nobody loaded.
  */
@@ -72,7 +70,7 @@ test('C1: the signals that mean "do not track me"', () => {
 test('C1: "unspecified" is NOT a request, and must not be read as one', () => {
     // The failure that would matter most. Treating absence or "0" as opt-out
     // silently drops most of the cohort's data and looks like a quiet study
-    // rather than a bug.
+    // instead of a bug.
     for (const nav of [{}, { doNotTrack: '0' }, { doNotTrack: 'unspecified' },
                        { doNotTrack: null }, { globalPrivacyControl: false }]) {
         assert.equal(detector({ navigator: nav })(), false,
@@ -107,7 +105,7 @@ test('C1: DNT blocks the telemetry writes', () => {
 test('C1: the gate it uses covers exactly the passive telemetry', () => {
     // The premise. If _isWriteBlocked ever gated a functional write, honouring
     // DNT there would cost a student their work — so which methods it guards
-    // is part of the fix, not an incidental detail.
+    // is part of the guarantee, not an incidental detail.
     const body = code(FS_SRC);
     const guarded = [];
     let from = 0;
@@ -175,11 +173,8 @@ test('C1: the hole travels with the data', () => {
     // discontinuity recorded only in a repo markdown file is one nobody
     // analysing the CSV will ever see. Same reasoning.
     //
-    // THE TEST WAS REWRITTEN, AND THE REASON MATTERS. It used to read
-    // `research-data-export.js` and assert `/id: 'C1-DNT'/` was present in the
-    // text. It passed for weeks — while NO PAGE LOADED THAT FILE, so the gap
-    // reached no analyst at all. Presence in a source file is not reachability;
-    // the test now asserts what an export actually carries.
+    // Presence in a source file is not reachability: the test asserts what an
+    // export actually carries, from the file the pages load.
     const seams = read('ar-app/analytics/export-seams.js');
     assert.match(seams, /id: 'C1-DNT'/);
     assert.match(seams, /doesNotAffect: \['pendingSubmissions'/,

@@ -1,12 +1,10 @@
 /**
  * The designated admin's e-mail address is not published.
  *
- * It used to be a literal in three served pages (hub.html, teacher-login.html
- * and analytics/teacher-dashboard.html), each a hand-synced copy of the address
- * isDesignatedAdmin() in firestore.rules compares the token against. Anyone who
- * opened a teacher page could read it. The pages now ask the rules instead
- * (MARSVET_isDesignatedAdmin in firebase-config.js), so the rules file, which
- * is deployed to Firebase and never served, holds the only copy.
+ * isDesignatedAdmin() in firestore.rules compares the token against the
+ * address; the served pages ask the rules instead (MARSVET_isDesignatedAdmin
+ * in firebase-config.js), so the rules file, which is deployed to Firebase and
+ * never served, holds the only copy.
  *
  * Pinned here:
  *   - no file Hosting serves (firebase.json's public directory) contains the
@@ -15,8 +13,6 @@
  *     isDesignatedAdmin() may read, after refusing an unverified token itself;
  *   - the hub and the login page use the helper, and the dashboard needs no
  *     address at all (it reads the teachers-doc flag).
- *
- * Fails against the unmodified tree: every case (3 of 3).
  *
  * Run via:  cd tests && npm run test:unit
  */

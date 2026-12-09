@@ -1,57 +1,36 @@
 /**
  * The writing screen seen from the wrong seat.
  *
- * Three of the findings below are about the 2-3 students who are NOT the Recorder. The
- * design is deliberate — one writer, everyone else feeds them what they found
- * — but every surface here was authored from the writer's point of view and
- * then shown to all four devices.
+ * Three of the rules below are about the 2-3 students who are NOT the Recorder. The design is deliberate (one writer, everyone else feeds them what they found), but every
+ * surface here was authored from the writer's point of view and shown to all four devices.
  *
- * ── The submit button did not lock on the tap ─────────────────────────
+ * -- The submit button locks on the tap --
  *
- * submitWritingTask has a `_submitting` re-entry guard, which looks like it
- * covers the double tap and does not. The manual path's write is deliberately
- * FIRE-AND-FORGET:
+ * submitWritingTask has a `_submitting` re-entry guard, which does not by itself cover the double tap. The manual path's write is deliberately FIRE-AND-FORGET:
  *
- *     const pendingWrite = window.SessionLock.writePendingSubmission({…});
- *     // …no await…
+ *     const pendingWrite = window.SessionLock.writePendingSubmission({...});
+ *     // ...no await...
  *
- * so the inner function returns at once and the `finally` clears _submitting
- * immediately. What actually locks the UI is _onPendingSubmissionAppeared,
- * which runs off the Firestore listener — a round trip later. In between, the
- * button sat live: a second tap ran the whole submit again, filing a second
- * pending doc for the same location and popping a second review strip over
- * the first. On a school tablet a double-tap is how children press things.
+ * so the inner function returns at once and the `finally` clears _submitting immediately. What locks the UI is _onPendingSubmissionAppeared, which runs off the Firestore
+ * listener, a round trip later; in between a second tap would run the whole submit again, filing a second pending doc for the same location and popping a second review
+ * strip over the first. On a school tablet a double-tap is how children press things. So the button locks on the same tick and GIVES THE BUTTON BACK on the branch where
+ * the pending flow will never happen: a rejected write never echoes through onSnapshot, so nothing else would clear the claim, and locking without that would trade a
+ * double-submit for a dead Submit button.
  *
- * The fix locks on the same tick and, importantly, GIVES THE BUTTON BACK on
- * the branch where the pending flow will never happen — a rejected write
- * never echoes through onSnapshot, so nothing else would ever clear the
- * claim. Locking without that would have traded a double-submit for a dead
- * Submit button.
+ * -- No wall of "Not completed" for the teammate who did it right --
  *
- * ── A wall of "Not completed" for the teammate who did it right ───────
+ * The completion summary prints "Not completed" per location when neither the team docs nor the local copy carry content. A non-Recorder who finished ahead of their team
+ * never wrote anything locally (by design) and the team docs are not there yet because the Recorder has not submitted, so the one teammate who did exactly what their role
+ * asked would read a column of failures.
  *
- * The completion summary prints "Not completed" per location when neither the
- * team docs nor the local copy carry content. The student who gets the worst
- * version of that is a non-Recorder who finished ahead of their team: they
- * never wrote anything locally — by design — and the team docs are not there
- * yet because the Recorder has not submitted. The one teammate who did
- * exactly what their role asked reads a column of failures.
+ * -- The Undo label --
  *
- * ── The Undo-label finding is a DUPLICATE of an earlier finding, and saying so is the deliverable ──
+ * Undo restores the watcher's own label on a watcher's button, not "Submit Response" hardcoded: _restoreSubmitButtonAffordance is that fix, pinned here.
  *
- * "Undo restores the writer's label on a watcher's button" is the recorded finding
- * word for word — its commit message names it: "Undo re-enabled it but
- * hardcoded 'Submit Response', so a watcher's button came back with the
- * writer's label on it." _restoreSubmitButtonAffordance is that fix. Pinned
- * here rather than re-fixed, because a second fix for a fixed row is how a
- * codebase grows two of everything.
+ * -- The read-only box does not tell watchers to write in it --
  *
- * ── The read-only box told watchers to write in it ────────────────────
- *
- * #team-response is authored with the writer's instruction and shown to
- * everyone. Before the Recorder's first keystroke a watcher met an empty box
- * saying "Work together as a team to complete this writing task" — and could
- * not type a character into it.
+ * #team-response is authored with the writer's instruction and shown to everyone. Before the Recorder's first keystroke a watcher would meet an empty box saying "Work
+ * together as a team to complete this writing task" and could not type a character into it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -122,7 +101,7 @@ function submitter({ inner = async () => {}, startDisabled = false } = {}) {
 }
 
 test('the button is disabled BEFORE the inner submit runs', async () => {
-    // The finding. Not "after the write resolves" and not "when the listener
+    // Not "after the write resolves" and not "when the listener
     // echoes" — on the tap, or the gap is real.
     let seen = null;
     const { app } = submitter({ inner: async (btn) => { seen = btn.disabled; } });
@@ -238,7 +217,7 @@ function placeholder(canWrite) {
 }
 
 test('a watcher is not told to complete a task they cannot type into', () => {
-    // The finding.
+    // The read-only box.
     const p = placeholder(false);
     assert.ok(!/Work together as a team to complete/.test(p));
     assert.match(p, /Recorder writes here/);
@@ -310,7 +289,7 @@ test('the note does not contradict the row it explains', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Already fixed earlier. Verified, not re-fixed.
+// The Undo label is pinned, not re-implemented.
 // ---------------------------------------------------------------------------
 
 test('Undo restores the button through the ROLE-AWARE path', () => {

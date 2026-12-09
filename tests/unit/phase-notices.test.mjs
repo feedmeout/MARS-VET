@@ -6,26 +6,22 @@
  * principle of adjustable timing", and "the phase timer never blocks a
  * learner".
  *
- * js/phase-timer.js dispatched `phasetimer:phase-warning` 30 s before each
- * suggested boundary (and logged it to LA), but nothing listened: no student
- * ever saw a warning. app.js now arms listeners (App._armPhaseNotices) that
+ * js/phase-timer.js dispatches `phasetimer:phase-warning` 30 s before each suggested
+ * boundary (and logs it to LA), and app.js arms listeners (App._armPhaseNotices) that
  * show ONE dismissable status line, #phase-notice:
  *
  *   - warning, before the discovery and sharing boundaries:
  *       "About 30 seconds left in Individual Discovery. Next: Collaborative
  *        Sharing. Move on when your team is ready."
- *   - "now", as the sharing and output phases open (not on arrival, and not
- *     over the writing screen, whose own countdown owns that phase);
- *   - nothing for the output phase's warning: WritingTaskTimer owns that
- *     boundary and warns against the writing deadline itself;
- *   - nothing in read-only revision, and nothing from a station the
- *     student has left.
+ *   - "now", as the sharing and output phases open (not on arrival, and not over the
+ *     writing screen, whose own countdown owns that phase);
+ *   - nothing for the output phase's warning: WritingTaskTimer owns that boundary and
+ *     warns against the writing deadline itself;
+ *   - nothing in read-only revision, and nothing from a station the student has left.
  *
- * Executed for real: the extracted App methods and the REAL PhaseTimer run in
- * one node:vm realm with a fake clock, a small DOM and the real login-i18n
- * table, and the assertions read the rendered notice.
- *
- * Fails against the unmodified tree: 12 of 12.
+ * Executed for real: the extracted App methods and the REAL PhaseTimer run in one
+ * node:vm realm with a fake clock, a small DOM and the real login-i18n table, and the
+ * assertions read the rendered notice.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -359,8 +355,7 @@ test('App.init arms the listeners, and the notice CSS is a line in the page, not
     assert.match(init, /this\._armPhaseNotices\(\);/);
     const rule = CSS.match(/\.phase-notice \{[^}]*\}/);
     assert.ok(rule, '.phase-notice is styled in app-styles.css');
-    // One layer at a time (the owner's phone test of 8 Dec 2026): it floated
-    // at the screen's foot over the page; it now stands in the page.
+    // One layer at a time: the notice stands in the page, not floating over it.
     assert.doesNotMatch(rule[0], /position: (fixed|sticky|absolute)/);
     assert.doesNotMatch(rule[0], /z-index|transform/);
     assert.doesNotMatch(rule[0], /inset: 0|width: 100vw|height: 100vh/, 'no full-screen backdrop');

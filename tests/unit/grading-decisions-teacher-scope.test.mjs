@@ -1,35 +1,26 @@
 /**
  * The grading readers ask for the teacher's own decisions, the way
- * firestore.rules now requires.
+ * firestore.rules requires.
  *
- * `gradingDecisions` was readable and writable by every activated teacher.
- * The rule now gives a teacher only the decisions stamped with their own
- * `teacherUid` (an admin reads everything), and rules are not filters — so
- * every reader had to change with it, or a teacher's own grades vanish:
- *
- *   hub.html mcLoadPendingSubmissions   read by doc id, `documentId() in`
- *       chunks of the class's event ids. Judged document by document, and an
- *       ungraded report has no decision doc, so the chunk was refused whole
- *       and the Grading tab said "Submissions could not be loaded".
+ * The rule gives a teacher only the `gradingDecisions` stamped with their own
+ * `teacherUid` (an admin reads everything), and rules are not filters, so every
+ * reader asks for its own:
+ *   hub.html mcLoadPendingSubmissions   reads by doc id, `documentId() in` chunks
+ *       of the class's event ids. Rules judge document by document, and an
+ *       ungraded report has no decision doc, so the chunk would be refused whole
+ *       and the Grading tab would say "Submissions could not be loaded".
  *   teacher-dashboard.html fetchManualTeamGrades / loadSubmissions
- *       `collection('gradingDecisions').get()`, unfiltered. Refused outright
- *       for a non-admin: the gradebook CSV lost every hand-entered grade and
- *       the Grades & Submissions tab showed graded reports as ungraded.
- *
+ *       An unfiltered `collection('gradingDecisions').get()` is refused outright
+ *       for a non-admin: the gradebook CSV would lose every hand-entered grade and
+ *       the Grades & Submissions tab would show graded reports as ungraded.
  * The fake Firestore below serves gradingDecisions with the outcomes
- * tests/firestore-rules/grading-teacher-scope.test.mjs measures on the
- * emulator — that suite is the proof; the unit suite here runs the real page functions
- * against it. The other collections are served without a policy; they are
- * not what changed.
+ * tests/firestore-rules/grading-teacher-scope.test.mjs measures on the emulator;
+ * that suite is the proof, and the unit suite runs the real page functions against
+ * it. The other collections are served without a policy.
  *
- * The writer is asserted too: gradeTeamReport's batch must stamp the
- * signed-in teacher's uid on every decision, because the create rule refuses
- * one without it and a refused grade is a lost one. It always has, so that
- * case passes on the unmodified tree as well; it is here so it cannot stop.
- *
- * Fails against the unmodified tree: 4 of 6 — the hub's grading tab, the
- * hub's query shape, the gradebook export and the Grades & Submissions
- * overlay; the admin export and the writer pass on both.
+ * The writer is asserted too: gradeTeamReport's batch must stamp the signed-in
+ * teacher's uid on every decision, because the create rule refuses one without it
+ * and a refused grade is a lost one.
  *
  * Run via:  cd tests && npm run test:unit
  */

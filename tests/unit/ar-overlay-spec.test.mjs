@@ -1,22 +1,16 @@
 /**
- * ar-overlay-spec.js is now hand-edited, so it needs a contract.
+ * ar-overlay-spec.js is hand-edited, so it has a contract.
  *
- * Its header used to say "AUTO-MIRRORED from design/ar-slice/build-spec.json
- * — do not hand-edit; regenerate with scripts." That source has never existed
- * in the repository's history (checked across every commit), and no script
- * here regenerates the file. The instruction forbade editing the only copy
- * that exists while pointing at a regeneration path that does not.
- *
- * With the header corrected to say "Edit the spec file directly", the safety
- * net that a generator would have provided has to come from somewhere, because
- * js/ar-overlay.js fails SOFTLY:
+ * Its header says "Edit the spec file directly": there is no generator and no
+ * design/ar-slice/build-spec.json source. The safety net a generator would
+ * provide has to come from here, because js/ar-overlay.js fails SOFTLY:
  *
  *     var SPEC = global.AR_SLICE_SPEC;
  *     if (!SPEC) { console.warn('[AROverlay] no AR_SLICE_SPEC — engine inert'); return; }
  *
  * An inert AR engine on a phone in a workshop looks like "the AR just didn't
- * work today", not like a broken file — and the engine is the AR half of an AR-vs-
- * paper study, so the overlays not appearing is the independent variable
+ * work today", not like a broken file, and the engine is the AR half of an
+ * AR-vs-paper study, so the overlays not appearing is the independent variable
  * quietly going missing.
  *
  * The tests assert only what the engine actually reads, so authoring
@@ -62,7 +56,7 @@ test('the fields the engine reads are all present', () => {
 
 test('the coordinate space is usable, not zero', () => {
     // A zero or negative frame divides overlay positions into nonsense
-    // rather than throwing, so it would surface as misplaced callouts.
+    // instead of throwing, so it would surface as misplaced callouts.
     const { width, height } = SPEC.scene.coordinateSpace;
     assert.ok(width > 0 && height > 0, `coordinateSpace must be positive, got ${width}x${height}`);
 });

@@ -1,38 +1,22 @@
 /**
  * Records are isolated per teacher, the survey collections included.
  *
- * The manuscript: "records are isolated per teacher". The owner decided
- * (30 October 2026) that it holds for the questionnaires and the paper
- * micro-surveys too: a new answer carries its teacher's uid, a teacher reads
- * only her own, and an older answer with no uid is readable by admins only.
- * Before, `questionnaires` and `paper_micro_surveys` were readable by ANY
- * activated teacher, and the hub export and the analysis export read both
- * whole.
+ * A new `questionnaires` or `paper_micro_surveys` answer carries its teacher's uid, a teacher reads only her own, and an older answer
+ * with no uid is readable by admins only. (The rules themselves are pinned on the emulator, in
+ * tests/firestore-rules/survey-teacher-scope.test.mjs.) Pinned here:
  *
- * Pinned here (the rules themselves are pinned on the emulator, in
- * tests/firestore-rules/survey-teacher-scope.test.mjs):
- *
- *   1. THE STAMP. research-questionnaire.html and
- *      components/paper-micro-survey.js stamp `teacherUid` when the answer is
- *      built, so a queued retry carries the owner it was given under:
- *        - a signed-in student: the class-session link
- *          (`marsvet-active-class-session.teacherUid`), the value la-module.js
- *          and firebase-service.js stamp on that student's sessions and
- *          events, and nothing else;
- *        - a kiosk (the paper micro-survey, the questionnaire without a
- *          sign-in): the teacher signed into the hub on the device
+ *   1. THE STAMP. research-questionnaire.html and components/paper-micro-survey.js stamp `teacherUid` when the answer is built, so a
+ *      queued retry carries the owner it was given under:
+ *        - a signed-in student: the class-session link (`marsvet-active-class-session.teacherUid`), the value la-module.js and
+ *          firebase-service.js stamp on that student's sessions and events, and nothing else;
+ *        - a kiosk (the paper micro-survey, the questionnaire without a sign-in): the teacher signed into the hub on the device
  *          (`marsvet-classes-owner-uid`) first, then the class-session link;
- *        - no owner: the field is OMITTED (never null), so the answer is
- *          admin-only.
- *   2. THE SCOPED READS. Every teacher-side reader of the two collections
- *      filters on where('teacherUid', '==', uid) unless the reader is an
- *      admin: the hub's CSV and JSON exports (scopeResearchQuery) and the
- *      analysis export (_surveyCollection over
- *      FirebaseService._scopedCollection). Rules are not filters, so an
- *      unscoped read by a teacher would be refused whole.
- *   3. The analysis export's own-participant filter keeps a row stamped with
- *      the teacher's uid even when no session or grid line names the
- *      participant (a kiosk-only respondent is hers by the stamp).
+ *        - no owner: the field is OMITTED (never null), so the answer is admin-only.
+ *   2. THE SCOPED READS. Every teacher-side reader of the two collections filters on where('teacherUid', '==', uid) unless the reader is
+ *      an admin: the hub's CSV and JSON exports (scopeResearchQuery) and the analysis export (_surveyCollection over
+ *      FirebaseService._scopedCollection). Rules are not filters, so an unscoped read by a teacher would be refused whole.
+ *   3. The analysis export's own-participant filter keeps a row stamped with the teacher's uid even when no session or grid line names
+ *      the participant (a kiosk-only respondent is hers by the stamp).
  *
  * Run via:  cd tests && npm run test:unit
  */

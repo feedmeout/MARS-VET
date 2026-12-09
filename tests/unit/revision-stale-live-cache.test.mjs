@@ -1,21 +1,17 @@
 /**
- * A spent live window locked students out of the revision phase.
+ * A spent live window does not lock students out of the revision phase.
  *
- * `marsvet-live-cache` is deleted only by _lockOutLiveSession and
- * _onTeamMembershipLost, both of which need the student to be IN the live
- * scenario when the teacher ends it. A device whose tab closed first — the
- * bell went, the tablet slept, the browser was killed — keeps a cache with a
- * past endMs indefinitely.
+ * `marsvet-live-cache` is deleted only by _lockOutLiveSession and _onTeamMembershipLost, both of which need the
+ * student to be IN the live scenario when the teacher ends it. A device whose tab closed first (the bell went,
+ * the tablet slept, the browser was killed) keeps a cache with a past endMs indefinitely.
  *
- * Weeks later the course finishes and the teacher opens the untimed revision
- * phase. The shell's own gate has escapes, but ar-session-guard.js
- * REIMPLEMENTS liveWindowSpent() for the scene viewer with none of them — no
- * demo check, no active-session check — so it raised "Session complete" over
- * the AR page for the entire revision phase, on every such device.
+ * Weeks later the course finishes and the teacher opens the untimed revision phase. The shell's own gate has
+ * escapes, but ar-session-guard.js REIMPLEMENTS liveWindowSpent() for the scene viewer with none of them (no
+ * demo check, no active-session check), so it would raise "Session complete" over the AR page for the entire
+ * revision phase, on every such device.
  *
- * Fixed at the source rather than by widening the guard: reaching the revision
- * branch proves no live session is running (a live one wins and returns
- * first), so a spent cache has no authority left and is removed there.
+ * So the cache is removed at the source, not by widening the guard: reaching the revision branch proves no live
+ * session is running (a live one wins and returns first), so a spent cache has no authority left.
  *
  * Run via:  cd tests && npm run test:unit
  */

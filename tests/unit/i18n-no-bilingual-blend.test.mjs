@@ -1,31 +1,21 @@
 /**
  * A single string carrying BOTH languages defeats the i18n system it lives in.
  *
- * Owner report, from the teacher view: the Instructional Materials panel showed
- *
+ * A teacher view showing
  *     Print language / Γλώσσα εκτύπωσης
- *
- * on a surface that is supposed to be English only.
- *
- * `hub.pm.lang.label` was defined in both tables and rendered fine in both, so
- * every existing check passed:
- *
+ * in the Instructional Materials panel would pass every existing check when the
+ * blend is inside each value (`hub.pm.lang.label` defined in both tables and
+ * rendering fine in both):
  *     en: 'Print language / Γλώσσα εκτύπωσης'
  *     el: 'Γλώσσα εκτύπωσης / Print language'
- *
- * The blend was INSIDE each value. `i18n-key-coverage.test.mjs` asks whether a
- * key resolves; it cannot ask whether the resolved value is in the language it
- * was resolved for.
- *
- * The blend is follow-up **P** left behind in one string. The teacher tier is
- * English-only by decision — `HubI18n.getLanguage()` hard-returns `'en'` —
- * taken specifically to remove the half-translated blend a Greek teacher saw.
- * A value that carries its own translation puts that blend back for every
- * reader, in both languages at once, and no language toggle can undo it.
+ * `i18n-key-coverage.test.mjs` asks whether a key resolves; it cannot ask whether
+ * the resolved value is in the language it was resolved for. A value that carries
+ * its own translation puts the half-translated blend back for every reader, in both
+ * languages at once, and no language toggle can undo it.
  *
  * So the rule the suite holds is: **an English entry contains no Greek.** It is
- * cheap, it has exactly one legitimate exception, and it cannot rot the way a
- * list of known-bad strings would.
+ * cheap, it has exactly one legitimate exception, and it cannot rot the way a list
+ * of known-bad strings would.
  *
  * Run via:  cd tests && npm run test:unit
  */

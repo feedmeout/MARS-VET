@@ -42,8 +42,7 @@
             { x: 889, y: 620, w: 191, h: 128 }   // NEXT STEPS note
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the comparison's six breached
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the comparison's six breached
         // rows light up one by one, Elena's morning is measured from 07:00 to
         // 09:20, dashes run round the missing Athena room, and a marker runs
         // over the SSID handed out and the memo's staffing cut.
@@ -69,8 +68,7 @@
             }
         },
 
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): a cork board filling the card,
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): a cork board filling the card,
         // so no floor; the cork deep in its wooden frame, the papers pinned
         // on it, each pin standing out of its paper.
         depth: {

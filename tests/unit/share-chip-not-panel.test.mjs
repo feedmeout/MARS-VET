@@ -1,27 +1,14 @@
 /**
- * A share on the scene viewer is a chip, not the dialogue panel (R17).
+ * A share on the scene viewer is a chip, not the dialogue panel.
  *
- * What was wrong (user test of 3 Dec 2026, p6 phone and desktop, R17): every
- * share opened the dialogue panel over the scene, "Good, the Navigator has
- * shared their perspective.", four times in one visit and once for the
- * student's own share (it came back from the team's record on entry). One
- * swallowed a tap on ring 3, one sat behind the Decision dialog, and the
- * guide's tip covered rings 1-2.
+ * dialogue-system.js's 'perspective-shared' listener hands the share to the page's guide context (onShare) and opens no panel
+ * when the page takes it. scene-viewer.html shows a teammate's share as a chip (no taps, under every dialog) and nothing for
+ * the student's own role; the guide's lines dock at the top of the findings panel in the screen view too, never over the picture.
+ * A panel would swallow a tap on a ring, sit behind the Decision dialog, or cover rings 1-2.
  *
- * Now: dialogue-system.js's 'perspective-shared' listener hands the share to
- * the page's guide context (onShare) and opens no panel when the page takes
- * it. scene-viewer.html shows a teammate's share as a chip (no taps, under
- * every dialog) and nothing for the student's own role; the guide's lines
- * dock at the top of the findings panel in the screen view too, never over
- * the picture.
- *
- * The owner's test of 7 Dec 2026: on every entry to the AR view the chip
- * announced «The Critic shared their piece (3 of 4)», a share made minutes
- * before on the station page, which had shown it. Now the shares already in
- * the team's record when the view opens are applied as a replay, with no
- * chip; only a share that arrives while the student is in the view shows
- * one. And the chip sits over the station's name in the header: the
- * findings panel lost its header row the same day.
+ * Shares already in the team's record when the view opens are applied as a replay, with no chip: only a share that arrives while
+ * the student is in the view shows one, so the chip never announces a share made minutes before on the station page. The chip
+ * sits over the station's name in the header, because the findings panel has no header row.
  *
  * Run via:  cd tests && node --test unit/share-chip-not-panel.test.mjs
  */

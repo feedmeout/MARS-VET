@@ -1,38 +1,27 @@
 /**
- * The completion screen's fail-safe was unreachable.
+ * The completion screen's fail-safe is reachable.
  *
- * FOUND BY WALKING THE FLOW, not by reading it: driving a scenario in the
- * demonstration environment and then calling the real tile computation with a
- * team truth whose `drafts` accessor throws. It threw straight out.
+ * _hadCompanyThisRun wraps its own read and states the intent plainly:
+ * "unreadable → assume company, so nothing is hidden wrongly". Hiding a real
+ * team's collaboration scores is the bad outcome, so an unreadable team truth must
+ * never be mistaken for working alone. _completionTileMetrics therefore must not
+ * read teamTruth.drafts first and unguarded: anything that threw on that access
+ * would throw out of the metrics before the fail-safe could run, and
+ * showCompletion switches to the completion screen BEFORE computing the tiles, so
+ * a throw would leave the student on a completion screen whose content was never
+ * filled in (the summary gone, with both "Start New Scenario" and the leaderboard
+ * link). The end of a scenario is the wrong place to let an exception decide
+ * whether there is a way onward.
  *
- * _hadCompanyThisRun wraps its own read and states the intent plainly —
- * "unreadable → assume company, so nothing is hidden wrongly". The point is
- * that hiding a real team's collaboration scores is the bad outcome, so an
- * unreadable team truth must never be mistaken for working alone.
- *
- * But _completionTileMetrics read teamTruth.drafts FIRST and unguarded, so
- * anything that threw on that access threw out of the metrics before the
- * fail-safe could run. The defence was dead code for exactly the case it was
- * written for.
- *
- * WHY IT IS WORSE THAN A STRAY EXCEPTION. showCompletion switches to the
- * completion screen BEFORE computing the tiles, so a throw leaves the student
- * on a completion screen whose content was never filled in — the summary gone
- * and with it both buttons, "Start New Scenario" and the leaderboard link. The
- * reported case of finishing a session and finding nothing to press is that
- * exact shape. Whatever else is true, the end of a scenario is the wrong place
- * to let an exception decide whether there is a way onward.
- *
- * THE FIX HAS A TRAP IN IT, which is most of why the test file exists. The obvious
- * shape — return [] on failure — is tidier and silently INVERTS the fail-safe:
- * "no drafts" is evidence of working alone, so an unreadable truth would be
- * read as a solo run and the real team's scores would be hidden. Precisely what
- * the original comment forbids. So the reader distinguishes "none" ([]) from
- * "could not tell" (null), and the tests below pin both directions — a fix that
- * collapses them fails here.
+ * THE TRAP: returning [] on failure is tidier and silently INVERTS the fail-safe:
+ * "no drafts" is evidence of working alone, so an unreadable truth would be read
+ * as a solo run and the real team's scores would be hidden. So the reader
+ * distinguishes "none" ([]) from "could not tell" (null), and the tests pin both
+ * directions.
  *
  * BEHAVIOURAL: the real _completionTileMetrics, _hadCompanyThisRun and
- * _safeTeamDrafts are lifted and run.
+ * _safeTeamDrafts are lifted and run, with a team truth whose `drafts` accessor
+ * throws.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -92,11 +81,11 @@ const RD = { summary: {
 const hostile = () => ({ get drafts() { throw new Error('unreadable'); } });
 
 // ---------------------------------------------------------------------------
-// The finding.
+// The unreadable case.
 // ---------------------------------------------------------------------------
 
 test('an unreadable team truth does not throw out of the tile computation', () => {
-    // The computation threw before the fix, which blanked the completion screen.
+    // The computation threw before the guard existed, which blanked the completion screen.
     const tiles = app()._completionTileMetrics(RD, hostile());
     assert.ok(tiles && typeof tiles === 'object', 'no tiles were produced');
 });

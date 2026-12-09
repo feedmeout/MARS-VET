@@ -1,27 +1,24 @@
 /**
- * The LA dashboard arrived empty in the public demo.
+ * The LA dashboard arrives with its sample data in the public demo.
  *
  * analytics/teacher-dashboard.html seeds its built-in sample dataset on
  * DOMContentLoaded, but only when ?demo is on ITS OWN url:
- *
  *     if (new URLSearchParams(window.location.search).has('demo')
  *         && typeof enableLADemoMode === 'function' ... ) enableLADemoMode();
+ * The hub embeds it as data-src="analytics/teacher-dashboard.html" with no query
+ * string, so ensureDashboardFrameLoaded translates the hub's demo flag into the
+ * frame's URL. Otherwise a teacher who followed the advertised demo link and opened
+ * Analytics would meet every panel in its empty state, with the sample dataset one
+ * undiscoverable header toggle away.
  *
- * The hub embeds it as data-src="analytics/teacher-dashboard.html" with no
- * query string, and ensureDashboardFrameLoaded copied that straight across.
- * So a teacher who followed the advertised demo link and opened Analytics met
- * every panel in its empty state, with the sample dataset one undiscoverable
- * header toggle away.
+ * The flag goes into the URL, and the dashboard does not read the parent's: an
+ * iframe does not inherit the parent's query string, and while sessionStorage IS
+ * shared across same-origin frames, the dashboard's seeding condition reads ?demo.
+ * Passing it explicitly leaves the dashboard's own behaviour untouched when it is
+ * opened directly, which is also how the "Demo" header toggle keeps working.
  *
- * WHY TRANSLATE THE FLAG INTO THE URL rather than have the dashboard read the
- * flag: an iframe does not inherit the parent's query string, and while
- * sessionStorage IS shared across same-origin frames, the dashboard's seeding
- * condition reads ?demo. Passing it explicitly leaves the dashboard's own
- * behaviour untouched when it is opened directly, which is also how the
- * "Demo" header toggle keeps working.
- *
- * The loader is lifted out of hub.html and RUN against stubs, so the
- * assertions are about the URL that actually gets assigned.
+ * The loader is lifted out of hub.html and RUN against stubs, so the assertions
+ * are about the URL that actually gets assigned.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -97,11 +94,11 @@ function run({ demo = false, dataSrc = 'analytics/teacher-dashboard.html',
 }
 
 // ---------------------------------------------------------------------------
-// The fix.
+// The behaviour under test.
 // ---------------------------------------------------------------------------
 
 test('in a demo session the iframe is loaded with ?demo', () => {
-    // The finding. Without ?demo the dashboard never seeds.
+    // Without ?demo the dashboard never seeds.
     const frame = run({ demo: true });
     assert.equal(frame.src, 'analytics/teacher-dashboard.html?demo=1');
 });

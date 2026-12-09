@@ -1,30 +1,22 @@
 /**
- * The Grades tab and the exported gradebook computed DIFFERENT grades for
- * the same team, and the CSV was systematically the lower of the two.
+ * The Grades tab and the exported gradebook compute the SAME grade for the same
+ * team.
  *
- * updateGradesTable was explicitly rewritten to stop dividing by session
- * count. Its own comment says why: sessions are per-student AND re-minted on
- * every reload, so "sessionCount * 3" silently cut a team's completion to a
- * fraction whenever a member reloaded or four members played.
- *
- * exportGrades was left on exactly that discredited maths:
- *
+ * updateGradesTable does not divide by session count. Its own comment says why:
+ * sessions are per-student AND re-minted on every reload, so "sessionCount * 3"
+ * would cut a team's completion to a fraction whenever a member reloaded or four
+ * members played. exportGrades must use the same maths, not
  *     const compPct   = Math.min(100, Math.round((data.locations / (data.sessions * 3)) * 100));
  *     const writePct  = Math.min(100, Math.round(((data.words / data.sessions) / 150) * 100));
  *     const engagePct = Math.min(100, Math.round(((data.engagement / data.sessions) / 10) * 100));
+ * A team of four whose recorder submitted three reports has sessions=4 and
+ * submissionCount=3, so that maths expects TWELVE locations for three real ones; a
+ * solo student who reloads once mid-scenario would halve all three exported
+ * components while the on-screen grade does not move. The teacher hands in the
+ * CSV, so the student would be graded on a deflated number they were never shown.
  *
- * Same team, two sets of inputs to calculateGreekGrade, two different final
- * grades. A team of four whose recorder submitted three reports has
- * sessions=4 and submissionCount=3, so the export expected TWELVE locations
- * for three real ones. A solo student who reloads once mid-scenario halves all
- * three exported components while the on-screen grade does not move.
- *
- * The teacher hands in the CSV. The student is graded on a deflated number
- * they were never shown.
- *
- * And the export never read gradingDecisions, so every grade a teacher entered
- * by hand — in the hub's team panel or the dashboard's rubric modal — was absent
- * from the gradebook entirely.
+ * The export also reads gradingDecisions, so every grade a teacher entered by hand,
+ * in the hub's team panel or the dashboard's rubric modal, is in the gradebook.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -41,7 +33,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const TD = read('ar-app/analytics/teacher-dashboard.html');
 const HUB = read('ar-app/hub.html');
 
-// Code only — the fix quotes the discredited formulas to explain them.
+// Code only — a comment quotes the discredited formulas to explain them.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /** Brace-match a function out of the page, skipping strings and comments. */
@@ -66,7 +58,7 @@ function lift(src, signature) {
         else if (c === '}') { depth--; if (depth === 0) break; }
     }
     const body = src.slice(start, i + 1);
-    // Brace balance rather than a length floor: the fix added a short helper to
+    // Brace balance instead of a length floor: the fix added a short helper to
     // the composition, and an arbitrary minimum rejected a correctly
     // extracted five-line function. Balance is what "not truncated" means.
     assert.equal(depth, 0, `${signature} braces did not balance — extraction is unreliable`);
@@ -83,7 +75,7 @@ const { computeTeamGradeMetrics, calculateGreekGrade } = (() => {
         lift(TD, 'function wordCountForSubmission(e) {'),
         // The fix factored the per-scenario station count out of the metric
         // function. Lifted too, so the suite exercises the real collaborator
-        // rather than a stub that could drift from it.
+        // instead of a stub that could drift from it.
         lift(TD, 'function stationsPerScenario() {'),
         lift(TD, 'function computeTeamGradeMetrics(allData) {'),
     ].join('\n');
@@ -139,7 +131,7 @@ const FOUR_MEMBER_TEAM = [
 ];
 
 test('the exported grade now equals the on-screen grade', () => {
-    // The finding. One function serves both, so parity is true by construction
+    // One function serves both, so parity is true by construction
     // — which is exactly what the test is pinning.
     const [m] = computeTeamGradeMetrics(FOUR_MEMBER_TEAM);
     assert.equal(m.grade, calculateGreekGrade(m.completionPct, m.writingScore, m.engagementScore));
@@ -185,8 +177,8 @@ test('completion is deduped by location, not counted from visits', () => {
     const m = computeTeamGradeMetrics(data)[0];
     assert.equal(m.completionPct, 50, 'one distinct location of the scenario\'s two');
 
-    // And finishing the second takes it to 100 — the fix made that reachable;
-    // it used to read 67% because the denominator was a phantom 3.
+    // And finishing the second takes it to 100 — a phantom denominator of 3
+    // would read 67%.
     const done = computeTeamGradeMetrics([sess('S001', [
         submission(0, 150), submission(1, 150),
     ])])[0];
@@ -242,12 +234,12 @@ test('the export now reads the grades a teacher entered by hand', () => {
 
 test('the grade is keyed by team, and the reader still accepts the old key', () => {
     // The hub fans one grade across every submission in the team report,
-    // keyed `team`. A later fix removed the second writer — the dashboard's rubric
-    // modal, which used `teamName` — so nothing produces that key any more.
+    // keyed `team`. The dashboard's rubric modal, which used `teamName`, no longer writes,
+    // so nothing produces that key any more.
     //
     // The reader deliberately still accepts it. A decision a rubric already
     // wrote is a grade a teacher entered by hand, and dropping the key would
-    // discard it silently, which is the exact failure the fix exists to close.
+    // discard it silently, which is the exact failure to avoid.
     assert.match(HUB, /batch\.set\(db\.collection\('gradingDecisions'\)\.doc\(eid\), \{/);
     assert.match(HUB, /team: group\.teamName \|\| null,/);
     const overlay = lift(TD, 'async function fetchManualTeamGrades() {');
@@ -266,16 +258,14 @@ test('a rubric with no grade string is not reported as a grade', () => {
 
 test('two different hand-entered grades for one team are flagged, not silently picked', () => {
     // The rule stands: two decisions that disagree must never be resolved by
-    // picking one. A later fix changed what "disagree" MEANS, and the test
-    // moved with it.
+    // picking one. What "disagree" MEANS matters.
     //
-    // The bucket was keyed by team NAME alone, but the hub grades one report
-    // per scenario+location — so a team graded 85/100 at location 1 and 90/100
-    // at location 2 had two grades under one key and exported as
-    // `teacher (conflicting)`. That reported a teacher's two deliberate grades
-    // as a disagreement. A conflict is now two different grades for the SAME
-    // report, which after the second writer was removed can only come from a
-    // decision that writer left behind.
+    // The hub grades one report per scenario+location, so a bucket keyed by team
+    // NAME alone would see a team graded 85/100 at location 1 and 90/100 at
+    // location 2 as two grades under one key and export `teacher (conflicting)`,
+    // reporting a teacher's two deliberate grades as a disagreement. A conflict
+    // is two different grades for the SAME report, which, with one writer, can
+    // only come from a decision an older writer left behind.
     const overlay = lift(TD, 'async function fetchManualTeamGrades() {');
     assert.match(overlay, /t\.conflict = true;/, 'a same-report disagreement is still flagged');
     assert.match(overlay, /const report =/, 'and the bucket is keyed by REPORT, not by team alone');
@@ -366,7 +356,7 @@ test('a rubric-only decision with no grade is still not a grade', async () => {
 
 test('a team graded at several locations is not called a conflict', () => {
     // The defect itself. Both grades are reported, and the source says how
-    // many reports they came from rather than implying an error.
+    // many reports they came from instead of implying an error.
     const body = code(TD);
     assert.match(body, /hand\.reportCount > 1 \? `teacher \(\$\{hand\.reportCount\} reports\)`/);
     const overlay = lift(TD, 'async function fetchManualTeamGrades() {');
@@ -376,7 +366,7 @@ test('a team graded at several locations is not called a conflict', () => {
 test('decisions written before the fix still bucket safely', () => {
     // Old decisions carry no scenarioId/locationIndex. They fall back to the
     // GRADE as the report key, which cannot merge two different grades — so
-    // historical data keeps exactly its old behaviour rather than silently
+    // historical data keeps exactly its old behaviour instead of silently
     // collapsing into one bucket and losing a grade.
     const overlay = lift(TD, 'async function fetchManualTeamGrades() {');
     assert.match(overlay, /`legacy::\$\{d\.grade\}`/);
@@ -410,8 +400,8 @@ test('an offline or unauthenticated read still exports the auto grades', () => {
 });
 
 test('a team name containing a quote cannot break the CSV', () => {
-    // Team names are student-controlled. The old row was built by template
-    // interpolation with no escaping at all.
+    // Team names are student-controlled. A row built by template
+    // interpolation with no escaping would be injectable.
     const body = code(TD);
     const at = body.indexOf('async function exportGrades() {');
     const fn = body.slice(at, at + 1600);

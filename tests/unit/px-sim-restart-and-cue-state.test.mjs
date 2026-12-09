@@ -1,65 +1,46 @@
 /**
- * What `px-sim restart`, `px-sim cue` and a repeated `px-provision` leave
- * behind, run for real (scripts/px-sim.mjs, its seedAccount, restart, cue
- * and teamTick; scripts/px-provision.mjs, its provisionSlot, dryRunLine
- * and ensureAuthUser) against a small in-memory Firestore that implements just
- * the calls they make: doc get/set/update with dotted paths, equality and
- * document-id range queries, batches and transactions; and, for
- * provisioning, an in-memory Auth that revokes a user's refresh tokens
- * whenever its password is set, as Firebase Auth does.
+ * What `px-sim restart`, `px-sim cue` and a repeated `px-provision` leave behind,
+ * run for real (scripts/px-sim.mjs, its seedAccount, restart, cue and teamTick;
+ * scripts/px-provision.mjs, its provisionSlot, dryRunLine and ensureAuthUser) against a small
+ * in-memory Firestore that implements just the calls they make: doc get/set/update with dotted
+ * paths, equality and document-id range queries, batches and transactions; and, for provisioning,
+ * an in-memory Auth that revokes a user's refresh tokens whenever its password is set, as Firebase
+ * Auth does.
  *
- * Five things went wrong before:
+ * What has to hold:
  *
- *   - `restart` published a new Demo session without ending the one before
- *     it. Run while that one was still live (anything but the documented
- *     "T3 ended it first" order), it left the slot with two active Demo
- *     sessions; the hub adopted the newer on reload and the older stayed
- *     live until `stop` or `run` swept it. It now ends an earlier active or
- *     locked Demo session, as `run` does, and still never touches the
+ *   - `restart` ends an earlier active or locked Demo session before it publishes a new one, as
+ *     `run` does, so the slot never has two active Demo sessions (the hub adopts the newer on
+ *     reload and the older would stay live until `stop` or `run` swept it). It never touches the
  *     participant's own class sessions or another slot's.
- *   - `cue` moves a young session's start back by up to twelve minutes so
- *     the stall fits inside it. The hub arms its auto-lock from the start it
- *     read on adoption and does not re-arm on that change, but `run` and
- *     `cue` recomputed the lock from the moved start, so the simulated teams
- *     paused, and `cue` warned "auto-locked", up to twelve minutes before the
- *     hub actually locked. The lock time is now recorded on the control
- *     document when the session is published and read back from there.
- *   - `cue` waits two seconds for a tick already under way, then back-dates.
- *     A tick that committed later still (a slow link) left Team C with fresh
- *     events and a fresh draft, so neither card appeared. `cue` now makes a
- *     second, idempotent pass a moment later.
- *   - A running `run` noticed a `restart` only at its next tick, up to a
- *     minute later, and that tick was an ordinary one unless it had seen
- *     the session ended first. Until then the rail read the teams' activity
- *     from before T3 ended the Demo session, which after a pause of a few
- *     minutes flags Team A, B or D as stuck beside the cued Team C. `run`
- *     now wakes when the control document names a new session, and the
- *     first tick in it is a warm start for every team. It announces that
- *     tick as "new Demo session …: teams start afresh", the line the
- *     runbook has the moderator wait for, even when it saw T3 end the old
- *     session first (it used to print "active again" then).
- *   - Re-running `px-provision` over slots that already existed (the
- *     runbook's `--count 30` to add slots) set every slot's password again
- *     from the credentials file. Setting a password, even the same one,
- *     revokes the user's refresh tokens, so a participant signed in to the
- *     slot was sent back to teacher-login within the hour; and the run
- *     wrote an empty teacherConditions/{uid} over the slot's condition pins.
- *     A provisioned slot (a PX teachers doc, its Auth user and a password in
- *     the file) is now left as it is, and only gets a Demo class if it has
- *     none. A slot the file has no row for still gets a new password, the
- *     recovery for a lost file, but keeps its pins; one whose Auth user is
- *     gone is rebuilt with the password the file holds; px-reset still
- *     rotates.
- *
- * And `cue` took Team C's station from the control document it read before
- * the two-second settle. A move tick under way at that moment wrote `teams`
- * after that read, so the cue re-opened a live draft at the station Team C
- * had just left; uncue refreshes only the draft where the team is, so that
- * idle-writer card stayed up. `cue` now reads the station again after the
- * settle (case 8; mutation: use the first read and it fails).
- *
- * Fails against the unmodified tree: cases 1, 4, 5, 6, 7, 8, 9 and 10 through
- * 15 (13 of 15).
+ *   - `cue` moves a young session's start back by up to twelve minutes so the stall fits inside it.
+ *     The hub arms its auto-lock from the start it read on adoption and does not re-arm on that
+ *     change, so the lock time is recorded on the control document when the session is published
+ *     and read back from there by `run` and `cue`, not recomputed from the moved start (otherwise
+ *     the simulated teams pause, and `cue` warns "auto-locked", up to twelve minutes before the
+ *     hub actually locks).
+ *   - `cue` waits two seconds for a tick already under way, then back-dates, then makes a second,
+ *     idempotent pass a moment later: a tick that commits later still (a slow link) must not leave
+ *     Team C with fresh events and a fresh draft, or neither card appears.
+ *   - A running `run` wakes when the control document names a new session, and the first tick in it
+ *     is a warm start for every team. It announces that tick as "new Demo session ...: teams start
+ *     afresh", the line the runbook has the moderator wait for, even when it saw T3 end the old
+ *     session first. Otherwise the rail would read the teams' activity from before T3 ended the Demo
+ *     session, which after a pause of a few minutes flags Team A, B or D as stuck beside the cued
+ *     Team C.
+ *   - Re-running `px-provision` over slots that already existed (the runbook's `--count 30` to add
+ *     slots) leaves a provisioned slot (a PX teachers doc, its Auth user and a password in the file)
+ *     as it is, and only gives it a Demo class if it has none. Setting a password, even the same one,
+ *     revokes the user's refresh tokens (a participant signed in to the slot would be sent back to
+ *     teacher-login within the hour), and an empty teacherConditions/{uid} would overwrite the slot's
+ *     condition pins. A slot the file has no row for still gets a new password, the recovery for a
+ *     lost file, but keeps its pins; one whose Auth user is gone is rebuilt with the password the
+ *     file holds; px-reset still rotates.
+ *   - `cue` takes Team C's station from the control document read AFTER the two-second settle (case
+ *     8; mutation: use the first read and it fails). A move tick under way at the first read writes
+ *     `teams` after it, so the cue would re-open a live draft at the station Team C had just left,
+ *     and uncue (which refreshes only the draft where the team is) would leave that idle-writer card
+ *     up.
  *
  * Run via:  cd tests && npm run test:unit
  */

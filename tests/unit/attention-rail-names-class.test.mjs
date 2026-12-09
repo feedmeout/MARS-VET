@@ -2,30 +2,23 @@
  * Each "Needs attention" card names its class, and says when it is not the
  * class the teacher has open.
  *
- * WHAT WAS WRONG. The rail's cards are all about the live session's class,
- * and none said so. The hub keeps one class open in My Classes while a lesson
- * can be running in another: with Demo · HVAC & Refrigeration open, the rail
- * showed "Team C — stuck at the same location" for a team of Demo · Tourism &
- * Hospitality. Nothing on the card told the teacher which class Team C was
- * in, and the open class has no Team C.
+ * The rail's cards are all about the live session's class. The hub keeps one
+ * class open in My Classes while a lesson can be running in another: with Demo ·
+ * HVAC & Refrigeration open, a card for "Team C — stuck at the same location" of
+ * Demo · Tourism & Hospitality must say which class Team C is in, because the
+ * open class has no Team C.
  *
- * HOW IT WAS OBSERVED. Building the teacher demo story (PR #1054): the open
- * demo's Tourism lesson running, the HVAC class open in the hub, Team C's
- * card on the rail beside the HVAC class's teams.
- *
- * THE FIX (ar-app/teacher-dashboard/attention-queue.js, attention.css). Every
- * card carries a line "Class: <the session's class>"; when the hub has another
- * class open (AppState's selection) the line adds "not the class you have
- * open", in bold. The rail redraws when the teacher opens another class
- * (AppState.onClassChange). The not-unlocked card is headed by the class
- * itself, so it only says when the class is not the open one. The live
- * dashboard selects no class (it shows the session's), so its cards name the
- * class with no note. The class name is escaped like every other value.
+ * Every card (ar-app/teacher-dashboard/attention-queue.js, attention.css)
+ * carries a line "Class: <the session's class>"; when the hub has another class
+ * open (AppState's selection) the line adds "not the class you have open", in
+ * bold. The rail redraws when the teacher opens another class
+ * (AppState.onClassChange). The not-unlocked card is headed by the class itself,
+ * so it only says when the class is not the open one. The live dashboard
+ * selects no class (it shows the session's), so its cards name the class with no
+ * note. The class name is escaped like every other value.
  *
  * Behavioural: attention-queue.js runs in a realm over a stub page, mounted as
  * the hub mounts it, with the real attention-spec.json.
- *
- * Fails against the unmodified tree: 6 of 6.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -133,7 +126,7 @@ test('case 1: with the lesson\'s class open, the card names the class and says n
 });
 
 test('case 2: with another class open, the card says it is not that class', async () => {
-    // The finding: HVAC open, Team C of the Tourism lesson on the rail.
+    // HVAC open, Team C of the Tourism lesson on the rail.
     const r = await mountRail({ open: HVAC });
     const [card] = cards(r.html());
     assert.match(card, /<p class="attn-class attn-class--other">Class: Demo · Tourism &amp; Hospitality — not the class you have open<\/p>/);

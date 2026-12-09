@@ -1,29 +1,25 @@
 /**
  * The Erasure requests section of the hub's Admin tab (ar-app/js/erasure-requests.js).
  *
- * The manuscript: "the right to erasure runs through a supervised process with
- * a full audit trail". The owner is the admin who supervises, and the point is
- * a kept record (owner decision, 30 October 2026: "meant to be for offline
- * record"). Pinned here:
- *
- *   - the open requests, each with the date it becomes final: the grace
- *     deadline (`purgeAfter`) once marked, an estimate (the next daily run plus
- *     the grace window) while still waiting, and a flag when a request has
- *     waited past two days (a missed run);
+ * The right to erasure runs through a supervised process with a full audit trail.
+ * The admin supervises, and the point is a kept record. Pinned here:
+ *   - the open requests, each with the date it becomes final: the grace deadline
+ *     (`purgeAfter`) once marked, an estimate (the next daily run plus the grace
+ *     window) while still waiting, and a flag when a request has waited past two
+ *     days (a missed run);
  *   - the completed ones, from erasureAudit (purged: erased; cancelled);
- *   - a pending request waits for the admin's review: Approve or Reject is
- *     the section's ONE write, exactly the shape the rules accept from an
- *     admin (status, reviewedBy, reviewedAt), and nothing else is written;
- *   - Cancel uses the existing path, the processor's own `--cancel <id>`
- *     mode, and writes nothing;
+ *   - a pending request waits for the admin's review: Approve or Reject is the
+ *     section's ONE write, exactly the shape the rules accept from an admin
+ *     (status, reviewedBy, reviewedAt), and nothing else is written;
+ *   - Cancel uses the existing path, the processor's own `--cancel <id>` mode,
+ *     and writes nothing;
  *   - the download: CSV and JSON of the whole record, plus the discontinuity
  *     register (analytics/export-seams.js) as a sidecar when the page has it;
- *   - pseudonymous ids only: no account uid, name or e-mail address reaches
- *     the section or the record, whatever the documents hold;
+ *   - pseudonymous ids only: no account uid, name or e-mail address reaches the
+ *     section or the record, whatever the documents hold;
  *   - the schedule constants match the processor script and the workflow;
  *   - admins only, opened with the Admin pane however it is activated;
  *   - every line of its copy is in the hub's table in both languages.
- *
  * Every document here is synthetic. tests/e2e is not touched.
  *
  * Run via:  cd tests && npm run test:unit

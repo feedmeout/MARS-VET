@@ -1,45 +1,24 @@
 /**
- * What the writing deadline told the student.
+ * What the writing deadline tells the student.
  *
- * ── The two findings are ONE defect at one chokepoint ────────────────────────
- *
- * handleExpiration() makes two calls, in the order shown:
+ * handleExpiration() makes two calls, in this order:
  *
  *     this.showExpirationNotification();     // "Your work has been saved
  *                                            //  automatically." + fade at 2s
- *     this.onExpire(this.locationIndex);     // …where the submit ACTUALLY happens
+ *     this.onExpire(this.locationIndex);     // where the submit ACTUALLY happens
  *
- * So the claim was made before the work had been attempted, let alone
- * succeeded, and it was off the screen before the outcome existed. One finding is the
- * first half (it claims a save that may not have happened) and the other is the
- * second (a ~2s toast, no way to react) — the same overlay, the same ordering.
+ * The notification must not claim a save before the work has been attempted, let
+ * alone succeeded, and a ~2s toast gives the student no way to react: one defect at
+ * one chokepoint, the same overlay and the same ordering. onExpire also has two
+ * guards that make it do nothing at all (a submit already in flight, and the
+ * fail-closed check that refuses to submit for a student who is not on the writing
+ * screen), and in both cases the student must not be told their work was saved.
  *
- * Worse, onExpire has two guards that make it do nothing at all: a submit
- * already in flight, and the fail-closed check that refuses to submit for a
- * student who is not on the writing screen. In both cases the student had
- * already been told their work was saved by the deadline.
+ * No undo is offered: the deadline is the study's fixed time-on-task, and an undo
+ * that let a student keep working would defeat it.
  *
- * ── On an earlier fix's "no undo": deliberately not added ────────────────────────────
- *
- * The deadline is the study's fixed time-on-task. An undo that let a student
- * keep writing past it would change the manipulation, not fix a bug. What was
- * genuinely broken is a 2-second overlay that vanished before it could be read
- * and before the result was known. It now waits for the outcome, and a FAILURE
- * stays until dismissed — telling a teacher is the recoverable action that
- * actually exists here.
- *
- * ── No report deadline since 7 Dec 2026 ──────────────────────────────────────
- *
- * The owner's test of 7 Dec 2026 (second round) took the report's own clock
- * away: "let them take as much time as they want", and the lesson clock ends
- * the lesson. app.js no longer starts WritingTaskTimer, so no expiry reaches
- * an onExpire handler; the module's notice is pinned below as it stands.
- *
- * ── The 40-minute finding is already fixed earlier ──────────────────────────────────
- *
- * "Session Complete hardcodes 40 minutes for a 45-minute session" is that
- * finding: the earlier header says the copy "said FORTY minutes while `config`
- * has run FORTY-FIVE all along". Verified with guards, not re-fixed.
+ * The report has no clock of its own now, so the wiring is checked only for the
+ * lesson clock: the app starts no report clock.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -132,7 +111,7 @@ function overlay() {
 // ---------------------------------------------------------------------------
 
 test('the opening message claims nothing', () => {
-    // The finding. The toast said "Your work has been saved automatically." before
+    // The toast said "Your work has been saved automatically." before
     // the submit had even been attempted.
     const o = overlay();
     o.t.showExpirationNotification();
@@ -177,7 +156,7 @@ test('the draft-only case distinguishes saved from sent', () => {
 // ---------------------------------------------------------------------------
 
 test('nothing auto-dismisses before the outcome is known', () => {
-    // The finding: a ~2 second fade, started before onExpire had run.
+    // A ~2 second fade, started before onExpire had run.
     const o = overlay();
     o.t.showExpirationNotification();
     const short = o.timers.filter((t) => t && t.ms <= 5000);
@@ -213,7 +192,7 @@ test('a success closes itself, but not in two seconds', () => {
 test('an unsettled deadline is not a permanent modal', () => {
     // A handler that neither resolves nor throws should be impossible — but a
     // student trapped under a full-screen overlay is the worst outcome here,
-    // so there is a backstop, and it reports honestly rather than claiming
+    // so there is a backstop, and it reports honestly instead of claiming
     // success.
     const o = overlay();
     o.t.showExpirationNotification();
@@ -240,12 +219,12 @@ test('settling with nothing open does nothing', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The wiring — none since 7 Dec 2026: the app starts no report clock.
+// The wiring: the app starts no report clock.
 // ---------------------------------------------------------------------------
 
 test('the app starts no report clock, so no deadline reaches the student', () => {
     // The four onExpire paths and their settle helper went with the start
-    // call (owner's test of 7 Dec 2026, second round). A handler left
+    // call. A handler left
     // behind could not be reached; the lesson clock's own expiry is
     // session-timer.js's.
     assert.doesNotMatch(APP, /WritingTaskTimer\.start\(/);
@@ -273,12 +252,12 @@ test('every message ships in EN and EL', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Already fixed earlier. Verified, not re-fixed.
+// No student-facing copy states a session length.
 // ---------------------------------------------------------------------------
 
 test('no student-facing copy states a session length', () => {
-    // The earlier fix. The numbers live in config; restating them is what let them
-    // drift 40-vs-45 in the first place.
+    // The numbers live in config; restating them lets them
+    // drift apart (40 vs 45 minutes).
     const shown = SESSION.match(/this\._t\([^)]*\)/g) || [];
     for (const s of shown) {
         assert.ok(!/\b(40|45)\b/.test(s), 'student-facing copy names a duration: ' + s);

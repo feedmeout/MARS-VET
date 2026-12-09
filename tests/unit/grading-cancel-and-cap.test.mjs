@@ -1,34 +1,21 @@
 /**
- * Two ways the grading surface was quietly wrong.
+ * The grading surface honours Cancel and shows when its list is capped.
  *
- * ── Cancelling the feedback prompt still committed the grade ──────────
+ * Cancelling the grade dialog does not commit the grade. gradeTeamReport asks one
+ * dialog for grade and feedback and guards before the commit:
+ *     if (answer === null) return;             // Cancelled
+ * Otherwise `feedback: null || ''` would sail into the batch and the grade would
+ * be written across every contributor in the team report, since the commit fans
+ * out. Feedback is OPTIONAL, so an empty string is a legitimate answer and `null`
+ * can look like one, but Cancel is unambiguous: the OK button on that dialog is
+ * labelled "Save grade", so the other one means do not save.
  *
- * gradeTeamReport asks twice. The FIRST prompt checks for cancel:
- *
- *     const grade = await mvPrompt(…);
- *     if (grade === null) return;              // Cancelled
- *
- * The second did not, so `feedback: null || ''` sailed straight into the
- * batch. The teacher pressed Cancel and the grade was written anyway — across
- * every contributor in the team report, since the commit fans out.
- *
- * WHAT MADE IT EASY TO MISS: feedback is OPTIONAL, so an empty string is a
- * legitimate answer and `null` looked like one. Cancel is unambiguous all the
- * same — the OK button on that dialog is literally labelled "Save grade", so
- * the other one means do not save.
- *
- * ── The graded list was capped at ten, silently ───────────────────────
- *
+ * The graded list is capped at ten:
  *     gradedEl.innerHTML = graded.slice(0, 10).map(…)
- *
- * No count, no pagination, nothing on screen to say more existed. A class of
- * eight teams over six weeks has ~48 graded reports; the teacher saw ten and
- * had no way to know. Truncated data on a grading surface is the same class as
- * an earlier fix's silent save — the screen looked complete and was not.
- *
- * The cap STAYS by default: every entry carries the full report text, and
- * rendering all of it unasked is its own problem. What changed is that it is
- * now visible and reversible.
+ * A class of eight teams over six weeks has ~48 graded reports, so the cap must say
+ * that more exist (a count, and a way to show all). A silent cap on a grading
+ * surface looks complete and is not. The cap stays by default, because every entry
+ * carries the full report text and rendering all of it unasked is its own problem.
  *
  * BEHAVIOURAL where it can be: the real cancel guard and the real slice/count
  * logic are lifted and run.
@@ -69,8 +56,8 @@ function gradeFn() {
  */
 async function gradeRun(answers) {
     const src = gradeFn();
-    // Everything up to the try — the prompts and their guards, which is what
-    // the finding is about. Running the commit would need the whole Firestore batch.
+    // Everything up to the try — the prompts and their guards, which is the
+    // subject here. Running the commit would need the whole Firestore batch.
     const upToTry = src.slice(0, src.indexOf('\n            try {'));
     const calls = [];
     const fn = new Function('mvPrompt', 'hubT', 'window', 'group_', 'calls',
@@ -91,7 +78,7 @@ async function gradeRun(answers) {
 // ---------------------------------------------------------------------------
 
 test('Cancel on the grade-and-feedback dialog commits nothing', async () => {
-    // The finding. A cancelled feedback prompt fell through and wrote the grade;
+    // A cancelled feedback prompt fell through and wrote the grade;
     // grade and feedback are one dialog now, with one Cancel.
     assert.deepEqual(await gradeRun([null]), []);
 });
@@ -123,7 +110,7 @@ test('the guard checks null EXPLICITLY, not falsiness', async () => {
 
 test('one dialog asks for grade and feedback, and guards before the commit', async () => {
     const src = gradeFn();
-    // Two pop-ups in a row over the report were the R18 finding.
+    // Two pop-ups in a row over the report would hide it.
     assert.equal(src.split('mvPrompt(').length - 1, 1, 'one dialog, not two');
     assert.match(src, /note: \{ label: hubT\('hub\.mc\.grading\.enterFeedback'/);
     const iCancel = src.indexOf('if (answer === null) return;');
@@ -163,7 +150,7 @@ test('ten or fewer shows them all, with a plain count', () => {
 });
 
 test('more than ten says how many are hidden', () => {
-    // The finding: the list used to render ten with no count at all.
+    // A bare list of ten with no count would hide the rest.
     const r = paging(48, false);
     assert.equal(r.shown, 10);
     assert.match(r.countLine, /most recent/);
@@ -201,7 +188,7 @@ test('the toggle re-renders through the NORMAL loader', () => {
 });
 
 test('the raw slice(0, 10) no longer feeds the list', () => {
-    // Anchored on the ASSIGNMENT, not the bare fragment: the fix's own comment
+    // Anchored on the ASSIGNMENT, not the bare fragment: a comment
     // quotes `graded.slice(0, 10)` to say what it replaced, and a fragment
     // scan would flag that comment as the bug.
     assert.ok(!/gradedEl\.innerHTML = graded\.slice\(0, 10\)/.test(HUB),

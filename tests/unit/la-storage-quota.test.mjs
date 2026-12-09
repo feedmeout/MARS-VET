@@ -1,21 +1,18 @@
 /**
- * saveToLocalStorage had no quota guard.
+ * saveToLocalStorage survives a full localStorage.
  *
  * logEvent() calls it on every event, and logEvent has 41 callers outside the
- * analytics module, many not wrapped in try/catch. So on a device with a full
- * localStorage the QuotaExceededError did not merely lose one event — it
- * propagated out of whatever was mid-render and took the screen down with it.
- * A student with a full phone lost the app, not just the telemetry.
+ * analytics module, many not wrapped in try/catch. A QuotaExceededError that
+ * escaped would take the screen down mid-render, so a student with a full phone
+ * would lose the app, not just the telemetry.
  *
- * The fix degrades in steps instead of giving up at the first throw, because
- * "all telemetry stops forever" is the other half of the finding: trim the current
- * session's oldest events, then metadata-only, then wait for the next event.
- * It never prunes OTHER sessions — they may hold events that were never
- * uploaded, and destroying someone else's un-flushed data to make room is the
- * mistake the finding was about.
+ * The guard degrades in steps instead of giving up at the first throw, so that
+ * telemetry does not stop for good: trim the current session's oldest events,
+ * then metadata-only, then wait for the next event. It never prunes OTHER
+ * sessions, which may hold events that were never uploaded.
  *
- * The fake localStorage below enforces a real byte budget, so quota pressure
- * is produced the way a device produces it rather than by stubbing setItem to
+ * The fake localStorage below enforces a real byte budget, so quota pressure is
+ * produced the way a device produces it instead of by stubbing setItem to
  * throw on command.
  *
  * Run via:  cd tests && npm run test:unit
@@ -96,8 +93,7 @@ const saved = (store) => {
 };
 
 test('a full device does not throw out of saveToLocalStorage', () => {
-    // The finding. logEvent's callers are mid-render; an escaping throw took
-    // the screen down.
+    // logEvent's callers are mid-render; an escaping throw would take the screen down.
     const { LA } = loadLA({ limitBytes: 2000 });
     LA.events = Array.from({ length: 200 }, (_, i) => evt(i));
     assert.doesNotThrow(() => LA.saveToLocalStorage());
@@ -112,7 +108,7 @@ test('logEvent itself stays safe on a full device', () => {
 });
 
 test('telemetry keeps flowing — the NEWEST events survive', () => {
-    // "All telemetry stops" is the other half of the finding. A teacher
+    // Telemetry must not stop for good. A teacher
     // watching live cares about the most recent events, so those are kept.
     const { LA, store } = loadLA({ limitBytes: 4000 });
     LA.events = Array.from({ length: 200 }, (_, i) => evt(i));
@@ -164,7 +160,7 @@ test('OTHER sessions are never pruned to make room', () => {
 });
 
 test('a corrupt session index does not throw', () => {
-    // Same JSON.parse class as an earlier finding, in the line right below the write.
+    // The same JSON.parse hazard, in the line right below the write.
     const { LA, store } = loadLA({ seed: { la_sessions: '{not json' } });
     LA.events = [evt(1)];
     assert.doesNotThrow(() => LA.saveToLocalStorage());

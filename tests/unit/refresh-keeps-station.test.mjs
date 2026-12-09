@@ -1,38 +1,28 @@
 /**
- * The custom-scenario refresh (A3) moved a student off station 1.
+ * The custom-scenario refresh (A3) keeps a student on their station.
  *
- * boot() loads the built-in scenario, then overlays the teacher's
- * customScenarios copies in the background. When that overlay REPLACES the
- * scenario being played (A3), the viewer re-reads the data and re-renders
- * the current station. It picked that station with
+ * boot() loads the built-in scenario, then overlays the teacher's customScenarios copies in the
+ * background. When that overlay REPLACES the scenario being played (A3), the viewer re-reads the data
+ * and re-renders the current station with
  *
- *     loadLocation(currentLocation || startLocation);
+ *     loadLocation(currentLocation);
  *
- * currentLocation is a 0-based index, so on the first station it is 0 —
- * falsy — and the expression fell back to startLocation, the ?location=
- * deep-link value. app.js always enters the viewer with
- * ?location=<currentLocationIndex>, so a student who came back into station
- * 2, pressed Previous to station 1 while the Firestore .get() was still in
- * flight, and whose teacher has an edited copy of the scenario, was silently
- * moved back to station 2 when the overlay landed.
+ * currentLocation is a 0-based index, so on the first station it is 0, falsy: `currentLocation ||
+ * startLocation` would fall back to startLocation, the ?location= deep-link value. app.js always enters
+ * the viewer with ?location=<currentLocationIndex>, so a student who came back into station 2, pressed
+ * Previous to station 1 while the Firestore .get() was still in flight, and whose teacher has an edited
+ * copy of the scenario, would be silently moved back to station 2 when the overlay landed.
  *
- * In the same branch initSubsystems() ran BEFORE loadLocation, so the
- * decision system's locationIndex, RashomonNarrative and the teamShares
- * subscription (doc `<team>_<scenario>_loc<index>`) were keyed to the station
- * the student was then taken away from.
+ * In the same branch initSubsystems() runs AFTER loadLocation (the order boot() and the A2 branch use),
+ * so the decision system's locationIndex, RashomonNarrative and the teamShares subscription (doc
+ * `<team>_<scenario>_loc<index>`) are keyed to the station the student is on.
  *
- * Fixed: loadLocation(currentLocation) — the index is always valid once the
- * first loadLocation ran — and initSubsystems() after it, the order boot()
- * and the A2 branch already use.
+ * The A2 branch (scenario missing from the static bundles, found only after the overlay) still uses
+ * startLocation: nothing has been loaded yet there, so the deep link IS the student's station. Pinned
+ * below.
  *
- * NOT changed: the A2 branch (scenario missing from the static bundles, found
- * only after the overlay) still uses startLocation — nothing has been loaded
- * yet there, so the deep link IS the student's station. Pinned below.
- *
- * BEHAVIOURAL: the real boot() is lifted out of scene-viewer.html and run
- * against fakes that record every loadLocation / initSubsystems call.
- *
- * Fails against the unmodified tree: cases 1, 2 and 4 (3 of 5).
+ * BEHAVIOURAL: the real boot() is lifted out of scene-viewer.html and run against fakes that record
+ * every loadLocation / initSubsystems call.
  *
  * Run via:  cd tests && npm run test:unit
  */

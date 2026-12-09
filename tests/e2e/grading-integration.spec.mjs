@@ -48,7 +48,7 @@ async function grade(page, id, lang, response) {
 test('tourism location is graded on role integration (was: zero requirements → ungraded)', async ({ page }) => {
     await boot(page);
     // A report weaving in each role's concrete details earns a high score
-    // (the station's pieces since the 9 Dec 2026 cut).
+    // (the station's pieces).
     const good = 'VIP guest Mr. David Harrington has a 5-night booking with a full sea view and checks in after 23:00. '
         + 'The concierge closes at 22:00, so we gave him the night manager\'s extension 501. Of the three Superior '
         + 'Sea-View rooms, 312 has no king bed, so only Room 507 fits; a Do Not Disturb error kept its welcome basket out.';
@@ -150,8 +150,7 @@ test('structured gibberish (3 junk fields of 12+) scores < 0.2 with a non-celebr
     expect(r.score).toBeLessThan(0.2);
     // Header must be honest — never applause for junk.
     expect(r.panelText).not.toMatch(/Excellent Collaboration|Good Teamwork|Εξαιρετική|Καλή Ομαδική/i);
-    // Labelled for what it measures since the user test of 2 Dec 2026
-    // (it read "More Collaboration Needed"): a count of matching answers.
+    // Labelled for what it measures (not "More Collaboration Needed"): a count of matching answers.
     expect(r.panelText).toMatch(/Report check: 0 of \d+ checked answers match/i);
     // And never the length-only fallback message counting template prose.
     expect(r.panelText).not.toMatch(/Response recorded \(\d+ words\)/i);

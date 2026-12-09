@@ -1,48 +1,32 @@
 /**
- * analysis_main.teacher_id was empty on every row, and nothing said so.
+ * analysis_main.teacher_id and school_id are filled without per-device
+ * collisions.
  *
  * exportAnalysisMain emits the owning teacher of each student's latest
  * session. la-module stamps `teacherUid` with the owning teacher's Firebase
  * auth uid, and anonymizeId delegates to PseudonymisedIds.translate(), which
- * can only resolve a uid through `mappings.teachers`. The one writer of that
- * map is PseudonymisedIds.assignTeacherId — which had no caller anywhere in
- * ar-app. So translate() failed closed (translate-fails-closed.test.mjs pins
- * that) and the column was null for every participant, while the SPSS codebook
- * labelled it 'Pseudonymised teacher identifier' as though it were data.
- *
- * FIRST FIX: disclosure only. Minting TCH# ids at export time was rejected:
- * assignTeacherId writes to the exporting device's mapping store and its
- * numbering is per-device, so two teachers' exports would disagree about who
- * is TCH1. The source comment and the SPSS label said the column was empty.
- *
- * NOW (Paper 3: "A multi-level export hierarchy, from school down to student"):
- * the teacher level is filled, without the per-device collision:
+ * can only resolve a uid through `mappings.teachers` (it fails closed
+ * otherwise: translate-fails-closed.test.mjs). Minting TCH# ids at export time
+ * is rejected: assignTeacherId writes to the exporting device's mapping store
+ * and its numbering is per-device, so two teachers' exports would disagree
+ * about who is TCH1. Instead (Paper 3: "A multi-level export hierarchy, from
+ * school down to student"):
  *
  *   - at a confirmed teacher's start the hub calls
- *     PseudonymisedIds.ensureTeacherId(uid, stamp) — the TCH# stamped on the
+ *     PseudonymisedIds.ensureTeacherId(uid, stamp): the TCH# stamped on the
  *     teacher's own doc wins; else the local mapping; else the first free
  *     TCH# is RESERVED centrally (a transaction creating
- *     pseudonymised_ids/teacher_TCH#), so no two teachers share one — and
- *     records it locally through assignTeacherId(uid, id);
+ *     pseudonymised_ids/teacher_TCH#), so no two teachers share one, and it
+ *     is recorded locally through assignTeacherId(uid, id);
  *   - the hub stamps the number on teachers/{uid} as pseudonymousTeacherId;
  *   - the export reads the local map, then the stamps (an admin lists the
  *     teachers; a teacher reads her own doc), and the teachers table carries
  *     the same TCH# as its join key.
  *
- * The premise pins of the first fix ("nothing assigns a teacher pseudonym")
- * pinned the behaviour the manuscript replaces; they are replaced by the pins
- * below.
- *
- * The school level followed (owner decision: a School field on the teacher
- * profile). The teachers table appends school_id after teacher_id, and
- * analysis_main.school_id reads the SCH# stamp, so the three pins below that
- * held school_id empty (the teachers header, the `school_id: null` position
- * and the EMPTY codebook label) pinned the behaviour the decision replaces;
- * they now pin the filled column. observer-coding.test.mjs covers the school
- * reservation and the export of it.
- *
- * Fails against the unmodified tree: 10 of 10 (the first fix's version of
- * the file failed 2 of 4 against its own unmodified tree).
+ * The school level follows (a School field on the teacher profile). The
+ * teachers table appends school_id after teacher_id, and
+ * analysis_main.school_id reads the SCH# stamp. observer-coding.test.mjs covers
+ * the school reservation and the export of it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -165,7 +149,7 @@ test('offline, nothing is minted locally — an empty column, not a collision', 
     const d = device(null);
     assert.equal(await d.PseudonymisedIds.ensureTeacherId('uid-A'), null);
     assert.equal(d.PseudonymisedIds.translate('uid-A'), null);
-    // And when every number is taken, null rather than a wrapped or reused one.
+    // And when every number is taken, null instead of a wrapped or reused one.
     const full = fakeDb(Array.from({ length: 9 }, (_, i) => `pseudonymised_ids/teacher_TCH${i + 1}`));
     assert.equal(await device(full).PseudonymisedIds.ensureTeacherId('uid-Z'), null);
     assert.match(IDS, /MAX_TEACHERS: 9,/, 'the format\'s own bound, TCH1–TCH9');

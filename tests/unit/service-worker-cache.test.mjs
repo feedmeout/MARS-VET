@@ -1,39 +1,24 @@
 /**
- * Four service-worker defects, fixed together.
- * All four are now implemented; the second took two attempts to get right.
+ * Service-worker behaviour, run in a VM against fakes that enforce the real semantics.
  *
- *   1.  scene artwork was never cached                     REAL
- *   2.  query-sensitive cache lookup                       REAL — see below
- *   3.  4xx/5xx served in preference to a good cached copy REAL
- *   4.  install failure swallowed into a console.error     REAL
+ *   1. scene artwork is cached
+ *   2. cache lookups ignore the query string, with /version.json exempt
+ *   3. a 4xx/5xx is never served in preference to a good cached copy
+ *   4. an install failure is surfaced, not swallowed into a console.error
  *
- * The second is the interesting one. The first attempt rejected `ignoreSearch: true`
- * because the only query-string requests it could see were the deliberate
- * `version.json?_=<timestamp>` cache-busting polls (hub.html,
- * student-progress.html), which a query-insensitive lookup could answer with
- * a stale copy. That reasoning missed the requests that matter most: every
- * in-app NAVIGATION carries query parameters (scene-viewer.html?scenario=…,
- * student-progress.html?tab=…, index.html?view=…,
- * research-questionnaire.html?t=…) while the install list caches the bare
- * paths — so the exact-match lookup missed the precached page on every
- * offline navigation and served the offline fallback instead, defeating the
- * worker's whole purpose. The resolution keeps both truths:
+ * On 2: every in-app NAVIGATION carries query parameters (scene-viewer.html?scenario=..., student-progress.html?tab=...,
+ * index.html?view=..., research-questionnaire.html?t=...) while the install list caches the bare paths, so an exact-match
+ * lookup would miss the precached page on every offline navigation and serve the offline fallback. So:
  *
- *   1. /version.json bypasses the worker entirely — a cached answer to "did
- *      a new deploy happen?" is useless by definition, and both pollers
+ *   1. /version.json bypasses the worker entirely: a cached answer to "did a new deploy happen?" is useless, and both pollers
  *      already swallow a failed fetch when offline.
- *   2. Everything else is matched with ignoreSearch, so parameterised
- *      navigations find the precached page.
- *   3. cache.put keys strip the query string, so repeated parameterised
- *      fetches of one path overwrite a single entry instead of minting a new
- *      immortal cache entry per unique URL (which the version poll did on
- *      every firing, for the life of the CACHE_NAME).
+ *   2. Everything else is matched with ignoreSearch, so parameterised navigations find the precached page.
+ *   3. cache.put keys strip the query string, so repeated parameterised fetches of one path overwrite a single entry instead
+ *      of minting a new immortal entry per unique URL.
  *
- * The service worker cannot be imported (it is written against a ServiceWorker
- * global with no module exports), so the fetch and install handlers are lifted
- * from the source and run in a VM against fakes that enforce the real
- * semantics: cache.addAll rejects if ANY entry 404s, and fetch RESOLVES on a
- * 500 rather than throwing — which is the whole of the third finding.
+ * The service worker cannot be imported (it is written against a ServiceWorker global with no module exports), so the fetch
+ * and install handlers are lifted from the source and run against fakes: cache.addAll rejects if ANY entry 404s, and fetch
+ * RESOLVES on a 500 instead of throwing.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -77,8 +62,8 @@ function referencedScenes() {
 }
 
 test('every scene illustration the scenarios reference is cached', () => {
-    // The finding. `sceneImage` IS the AR station — offline, a student reached
-    // each location and saw a broken image.
+    // `sceneImage` IS the AR station: offline, a student would reach
+    // each location and see a broken image.
     const optional = listOf('OPTIONAL_CACHE_FILES');
     const refs = referencedScenes();
     assert.ok(refs.length >= 26, `expected the scene set, found ${refs.length}`);
@@ -198,7 +183,7 @@ function runInstall({ missingCore = [], missingOptional = [] } = {}) {
 }
 
 test('a missing app-shell file FAILS the install despite the rewrite mask', () => {
-    // The finding, upgraded: the catch-all rewrite serves a missing file as
+    // The catch-all rewrite serves a missing file as
     // a 200 HTML page, so a status check alone would install a cache holding
     // index.html's bytes under /app.js — and offline boot would die on a
     // syntax error. The content-type verification must catch it and reject.
@@ -272,8 +257,8 @@ async function serve({ status, cached, slow = false }) {
 const CACHED = { ok: true, status: 200, body: 'cached' };
 
 test('a 500 no longer beats a good cached copy', () => {
-    // The finding. One 502 from the CDN and the app broke on a device that had
-    // everything it needed on disk.
+    // One 502 from the CDN must not break the app on a device that has
+    // everything it needs on disk.
     return serve({ status: 500, cached: CACHED })
         .then((r) => assert.equal(r.body, 'cached'));
 });
@@ -309,10 +294,9 @@ test('fetch RESOLVES on a 500 — the premise, demonstrated', async () => {
 test('with nothing cached, the network response is still returned', () => {
     // A 404 must reach the page when there is no better answer; silently
     // swallowing it would break normal error handling.
-    // Read the whole uncached branch rather than a fixed-width window of it:
-    // the branch has since grown a ceiling for render-blocking subresources
-    // (see parser-blocking-scripts-cached.test.mjs), which pushed the line the test
-    // used to look at past a 220-character slice.
+    // Read the whole uncached branch, not a fixed-width window of it: the
+    // branch also holds a ceiling for render-blocking subresources (see
+    // parser-blocking-scripts-cached.test.mjs), which a 220-character slice would miss.
     const src = SW.slice(SW.indexOf('if (!cached)'), SW.indexOf('// Cached copy exists'));
     assert.match(src, /return await fromNetwork;/,
         'the uncached path must not start filtering by status');

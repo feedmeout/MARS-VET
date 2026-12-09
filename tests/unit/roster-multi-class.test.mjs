@@ -1,31 +1,25 @@
 /**
- * "Student rostered in two classes placed arbitrarily, no error."
+ * A student rostered in two classes is not placed arbitrarily, and no error goes
+ * unreported.
  *
- * The roster listener queried `teams where roster array-contains <email>` and
- * then took whatever came back first:
+ * The roster listener queries `teams where roster array-contains <email>` and must not take whatever comes back first:
  *
  *     const doc = snap.docs.find(d => (d.data() || {}).isActive !== false);
  *
- * TeamManager.addToRoster only refuses a duplicate WITHIN a class — its clash
- * guard is `t.classId === team.classId` — so a student rostered in two classes
- * matches two teams. Which one they landed in came down to Firestore document
- * order: silent, non-deterministic, and invisible to the student and to both
- * teachers. They could sit in the wrong class's team for a whole lesson.
+ * TeamManager.addToRoster only refuses a duplicate WITHIN a class (its clash guard is `t.classId === team.classId`), so a
+ * student rostered in two classes matches two teams. Which one they landed in would come down to Firestore document order:
+ * silent, non-deterministic, and invisible to the student and to both teachers, so they could sit in the wrong class's team
+ * for a whole lesson.
  *
- * THE TIE-BREAK IS THE LIVE CLASS, and it is the only signal here that means
- * anything: a student rostered in two classes is in exactly one of them right
- * now, and the live session says which. Document order says nothing.
+ * THE TIE-BREAK IS THE LIVE CLASS, the only signal here that means anything: a student rostered in two classes is in exactly
+ * one of them right now, and the live session says which. Document order says nothing.
  *
- * WHEN IT STILL CANNOT TELL, IT REFUSES. Placing a student somewhere plausible
- * is the bug, not the fix — so an unresolvable match shows a message naming
- * the person who can fix it, keeps listening (the teacher removing the other
- * roster entry resolves it automatically), and logs telemetry so the fault is
- * visible without a student having to report it.
+ * WHEN IT STILL CANNOT TELL, IT REFUSES. Placing a student somewhere plausible is the bug, not the fix, so an unresolvable
+ * match shows a message naming the person who can fix it, keeps listening (the teacher removing the other roster entry
+ * resolves it automatically), and logs telemetry so the fault is visible without a student having to report it.
  *
- * A SENTINEL, NOT NULL. "No class claims the student" and "several do" need
- * OPPOSITE handling — the first waits quietly, the second must speak up.
- * Collapsing them into one falsy value is how an arbitrary placement stayed
- * silent, so AMBIGUOUS is its own object.
+ * A SENTINEL, NOT NULL. "No class claims the student" and "several do" need OPPOSITE handling (the first waits quietly, the
+ * second must speak up), so AMBIGUOUS is its own object, not a shared falsy value.
  *
  * BEHAVIOURAL: the real _pickRosterTeam runs against snapshot-shaped docs.
  *
@@ -93,7 +87,7 @@ const teamDoc = (over = {}) => ({
 });
 
 // ---------------------------------------------------------------------------
-// The finding.
+// Two classes.
 // ---------------------------------------------------------------------------
 
 test('two classes claiming one student is REFUSED, not guessed', () => {

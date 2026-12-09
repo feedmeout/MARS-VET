@@ -15,23 +15,17 @@
  *     training guide that describes it), the scene-viewer hotspots, and the
  *     AR overlay rings;
  *   - the research labels stay what they were: the station event logs
- *     not_assigned rather than an arm the student never had, the hotspot
+ *     not_assigned instead of an arm the student never had, the hotspot
  *     events keep their condition tag and add what was actually shown as
  *     `visibility`, and no export module can see the setting at all. (The
- *     classes table reads the class list itself, teacherClasses, since it
- *     stopped reading a collection nothing writes; it takes no setting from
- *     it. Case 14 was narrowed to that.)
+ *     classes table reads the class list itself, teacherClasses; it takes no
+ *     setting from it. Case 14 guards that.)
  *
- * Fails against the unmodified tree: cases 1 to 13 (13 of 14) — the row, its
- * propagation, the seams and the visibility field did not exist. Case 14 is a
- * guard that held before the change and has to keep holding.
- *
- * Added later: case 15. The matcher returned before it reached the settings
- * whenever it found no class, so a device moved to a team no class matches
- * (or to no team) kept the Shared information and deliberation time an
- * earlier class had cached. It now drops both, which is role-divided and the
- * 30-second default; an empty class list still changes nothing. Case 15
- * fails against the tree before that change.
+ * Case 15: the matcher must reach the settings even when it finds no class, so a
+ * device moved to a team no class matches (or to no team) drops the Shared
+ * information and deliberation time an earlier class had cached, which is
+ * role-divided and the 30-second default; an empty class list still changes
+ * nothing.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -232,7 +226,7 @@ test('case 8: the arm always decides; only a student with no arm follows the cla
     assert.equal(shared(null, { key: 'shared' }), true);
     assert.equal(shared(null), false, 'role-divided by default, as before');
     // The team record carries an arm the device has not resolved yet: keep the
-    // old role-divided default rather than borrowing the class setting.
+    // old role-divided default instead of borrowing the class setting.
     assert.equal(shared(null, { key: 'shared', teamCondition: 'AR_ASYMMETRIC' }), false);
     assert.equal(shared(null, { key: 'shared', throws: true }), false, 'blocked storage is role-divided');
     for (const w of CONDITION_WRITERS) assert.doesNotMatch(code(method), w);

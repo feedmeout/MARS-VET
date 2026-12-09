@@ -1,36 +1,29 @@
 /**
- * Three navigations that went somewhere else.
+ * Three navigations that must go where the user expects.
  *
- * ── A CTA that passed a parameter nobody read ─────────────────────────
+ * ── A CTA whose parameter is read ─────────────────────────────────────
  *
  * The completed-scenario card offers "Review submissions" and links to
- * `student-progress.html?scenario=<id>`. That page reads `tab` and `focus`,
- * and has never read `scenario`. So the student pressed a button promising
- * their submissions and landed on the DEFAULT tab (Growth), which shows none
- * of them — the parameter carrying the whole intent was dropped on the floor.
+ * `student-progress.html?scenario=<id>`. The page reads `?scenario=` and selects
+ * the Journey tab, where the per-scenario chapters live, and scrolls to the chapter
+ * it names (the default tab, Growth, shows no submissions).
  *
- * `?scenario=` now selects the Journey tab, where the per-scenario chapters
- * live, and scrolls to the chapter it names.
+ * ── A GATE that does not push a history entry ─────────────────────────
  *
- * ── A GATE that pushed a history entry ────────────────────────────────
+ * hub.html's auth gate bounces with `location.replace()`, not `location.href`,
+ * which PUSHES: a teacher sent to the login page who pressed Back would land on
+ * hub.html and be bounced again, each press adding an entry to the stack they are
+ * trying to escape, and on a phone Back is the system gesture. The distinction is
+ * href-for-navigations, replace-for-gates; the dashboard link is a real navigation
+ * and is left alone.
  *
- * hub.html's auth gate bounced with `location.href`, which PUSHES. A teacher
- * sent to the login page pressed Back, landed on hub.html, was bounced again,
- * pressed Back… each press adding another entry to the stack it was trying to
- * escape. On a phone Back is the system gesture, so the trap is the default
- * way out of the page.
+ * ── A Back that does not walk into a survey ───────────────────────────
  *
- * `location.replace()` overwrites the entry instead. The distinction is
- * href-for-navigations, replace-for-gates — and the dashboard link is a real
- * navigation, so it is deliberately left alone.
- *
- * ── A Back that walked into a survey ──────────────────────────────────
- *
- * The progress page's Back was `if (history.length > 1) history.back()`.
- * research-questionnaire.html's done-card links to the progress page, so Back
- * dropped a student straight back into a questionnaire they had just submitted.
- * On a signed-in device they meet the wave lock; on a kiosk, where nothing
- * locks, they meet a live form inviting a second response under the same wave.
+ * The progress page's Back is not a bare `if (history.length > 1) history.back()`.
+ * research-questionnaire.html's done-card links to the progress page, so Back would
+ * drop a student straight back into a questionnaire they had just submitted (the
+ * wave lock on a signed-in device; a live form inviting a second response under the
+ * same wave on a kiosk, where nothing locks).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -66,7 +59,7 @@ function initialTab({ tab = null, scenario = null, focus = null, paperArm = fals
 }
 
 test('?scenario= opens the Journey tab', () => {
-    // The finding. ?scenario= used to fall through to 'growth', which shows no
+    // ?scenario= must not fall through to 'growth', which shows no
     // submissions at all.
     assert.equal(initialTab({ scenario: 'hvac-refrigeration-01' }), 'journey');
 });
@@ -118,8 +111,8 @@ test('a scenario with no chapter gives up quietly', () => {
 // A gate replaces, a navigation pushes.
 // ---------------------------------------------------------------------------
 
-test('neither auth gate pushes a history entry any more', () => {
-    // The finding. Both gates fire on page load, so href made Back a loop.
+test('neither auth gate pushes a history entry', () => {
+    // Both gates fire on page load, so href would make Back a loop.
     const gates = HUB.match(/window\.location\.(href|replace)\s*[=(]\s*'?teacher-login\.html'?\)?/g) || [];
     assert.ok(gates.length >= 3, 'expected the three teacher-login redirects');
     for (const g of gates) {
@@ -132,9 +125,9 @@ test('sign-out replaces too', () => {
     // failed — and the gate would only bounce them straight out again.
     const at = HUB.indexOf('await firebase.auth().signOut();');
     assert.notEqual(at, -1);
-    // NOT a fixed byte window. The slice was `HUB.slice(at, at + 400)`, and adding
-    // a comment above the navigation pushed it past 400 characters — a correct
-    // sign-out failing on prose. Assert instead that the FIRST navigation
+    // NOT a fixed byte window such as `HUB.slice(at, at + 400)`: a comment above
+    // the navigation would push it out of range and fail a correct sign-out on
+    // prose. Assert instead that the FIRST navigation
     // after signOut() is the replace, which is the actual guarantee and cannot
     // be broken by anything written near it.
     const after = HUB.slice(at);
@@ -171,7 +164,7 @@ function backHandler({ length = 3, referrer = '' } = {}) {
 }
 
 test('Back from a questionnaire follows the href instead', () => {
-    // The finding. history.back() here re-opened a submitted survey.
+    // history.back() here would re-open a submitted survey.
     const r = backHandler({ referrer: 'https://ar-vet.web.app/research-questionnaire.html?t=2' });
     assert.equal(r.result, true, 'true lets the <a href> navigate');
     assert.deepEqual(r.calls, [], 'history.back() must not run');

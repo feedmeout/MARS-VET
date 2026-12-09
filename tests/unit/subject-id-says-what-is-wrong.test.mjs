@@ -1,56 +1,32 @@
 /**
- * The subject form refused a Greek name and blamed the wrong thing, and
- * one Greek name got through as a meaningless id.
+ * The subject form names the real reason it refused a Greek name, and a Greek name never
+ * becomes a meaningless id.
  *
- * js/subjects-registry.js had ZERO test references and is loaded on three
- * pages. slugifyId reads the ENGLISH name field and is Latin-only by
- * construction: NFD strips accents so 'Café Service' resolves, but Greek has
- * nothing to decompose to.
- *
- * MEASURED, running the real module:
+ * js/subjects-registry.js is loaded on three pages. slugifyId reads the ENGLISH name field and is Latin-only by construction: NFD
+ * strips accents so 'Café Service' resolves, but Greek has nothing to decompose to. Measured, running the real module:
  *
  *   'Automotive Service'    -> 'subj-automotive-service'
  *   'Café Service'          -> 'subj-cafe-service'
  *   'Tourism & Hospitality' -> 'subj-tourism-hospitality'
- *   'Τουρισμός'             -> ''            <- refused
- *   'Ηλεκτρολογία'          -> ''            <- refused
- *   'Μηχανολογία 2'         -> 'subj-2'      <- ACCEPTED, and meaningless
+ *   'Τουρισμός'             -> ''            refused
+ *   'Ηλεκτρολογία'          -> ''            refused
+ *   'Μηχανολογία 2'         -> ''            refused (the digit alone is not an id)
  *
- * ── Defect 1: the refusal misidentified its own cause ───────────────────────
+ * Defect 1: the refusal must name its own cause. hub.html must not fold `!id` into the built-in-clash branch: a teacher who typed a
+ * Greek name into the English field would read "That name clashes with a built-in subject. Choose another." It clashes with nothing,
+ * and they would go looking through HVAC and Tourism for a conflict that does not exist. This is a general shape worth naming: a
+ * refusal that names a cause the user cannot act on (a PIN gate saying "check your connection" for a student account is another).
  *
- * hub.html folded `!id` into the built-in-clash branch, so a teacher who typed
- * a Greek name into the English field read "That name clashes with a built-in
- * subject. Choose another." It clashes with nothing. They would go looking
- * through HVAC and Tourism for a conflict that does not exist, try another
- * Greek name, and get the same message again.
+ * Defect 2: 'subj-2'. With every Greek character stripped and the digit kept, the id looks valid but means nothing, and collides with
+ * any other Greek name ending in the same digit, reported as "A subject with this name already exists" about two subjects that have
+ * nothing in common. slugifyId requires at least one Latin LETTER, so a digits-only name joins the refused set.
  *
- * Defect 1 is the THIRD instance of the shape in the project: a refusal that
- * names a cause the user cannot act on. An earlier fix's PIN gate said "check your
- * connection" when the account was a student account; an earlier fix's help request said
- * nothing at all. Worth naming as a class, because it keeps recurring.
+ * Deliberately no Greek transliteration. It would need a policy (σ/ς, θ->th, χ->ch, ...) that nobody has asked for, and the form has
+ * separate English and Greek name fields with validateDraft requiring both, so the English field holding English is the design. The
+ * message says so.
  *
- * ── Defect 2: 'subj-2' ──────────────────────────────────────────────────────
- *
- * Every Greek character stripped, the digit kept. A valid-LOOKING id that
- * means nothing, and that collides with any other Greek name ending in the
- * same digit — reported to the teacher as "A subject with this name already
- * exists", about two subjects whose names have nothing in common. slugifyId
- * now requires at least one Latin LETTER, so a digits-only name joins the refused set.
- *
- * ── What is deliberately NOT done ───────────────────────────────────────────
- *
- * No Greek transliteration. It would need a policy (σ/ς, θ→th, χ→ch, …) that
- * nobody has asked for, and the form has separate English and Greek name
- * fields with validateDraft already requiring both — so the English field
- * holding English is the design, not an accident. The fix is to say so.
- *
- * The message is ENGLISH-ONLY, and correctly. HubI18n.getLanguage() hard-
- * returns 'en' by decision, and the recorded decision is explicit:
- * "TEACHERS NEVER NEEDED AND NEVER WILL NEED GREEK VIEW." An earlier version
- * of the driver asserted the message rendered in Greek — applying a student-app rule
- * to a teacher surface, against a recorded instruction. The Greek string is
- * still added to the map, matching every sibling key in that file, so a future
- * re-enable needs no second pass.
+ * The message is ENGLISH-ONLY, and correctly: HubI18n.getLanguage() returns 'en' by decision, and teachers do not need a Greek view.
+ * The Greek string is still added to the map, matching every sibling key in that file, so a future re-enable needs no second pass.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -105,8 +81,8 @@ test('a Greek name yields no id rather than a wrong one', () => {
 });
 
 test('and a Greek name with a digit no longer becomes subj-<digit>', () => {
-    // The silent one. 'Μηχανολογία 2' and 'Τμήμα 2' both used to be 'subj-2',
-    // so the second was refused as a duplicate of the first.
+    // The silent one. 'Μηχανολογία 2' and 'Τμήμα 2' must not both become 'subj-2',
+    // or the second would be refused as a duplicate of the first.
     const R = registry();
     assert.equal(R.slugifyId('Μηχανολογία 2'), '');
     assert.equal(R.slugifyId('Τμήμα 2'), '');

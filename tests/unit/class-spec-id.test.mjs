@@ -1,14 +1,11 @@
 /**
- * AppState.getClassSpecId — canonical class → C## spec-id resolution.
+ * AppState.getClassSpecId: canonical class → C## spec-id resolution.
  *
- * Pins the fix for a blocking defect: the class → C## resolution used to go
- * through PseudonymisedIds.lookupClassroomPseudoId — a DEVICE-LOCAL
- * localStorage map that is never synced — with a raw-class-name fallback.
- * On a fresh browser the lookup missed, every teams query ran with the raw
- * class name (matching nothing), and re-creating teams minted fresh C##/T###
- * ids that silently overwrote the originals in Firestore.
- *
- * The canonical helper must:
+ * The class → C## resolution must not go through PseudonymisedIds.lookupClassroomPseudoId
+ * alone: that is a DEVICE-LOCAL localStorage map that is never synced, and a
+ * raw-class-name fallback would make every teams query on a fresh browser match
+ * nothing, with re-created teams minting fresh C##/T### ids that silently
+ * overwrite the originals in Firestore. The canonical helper must:
  *   - prefer the SYNCED cls.specId from the teacher's class record
  *     (stamped by saveClasses into teacherClasses/{uid});
  *   - use the local pseudonym map ONLY to migrate legacy devices, writing

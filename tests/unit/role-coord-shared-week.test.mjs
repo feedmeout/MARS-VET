@@ -1,7 +1,7 @@
 /**
- * Two teammates could both take Recorder.
+ * Two teammates cannot both take Recorder.
  *
- * The role-claim coordination doc was
+ * The role-claim coordination doc is
  *
  *     db.collection('roleRotationHistory').doc(this.teamId + '_w' + week)
  *
@@ -9,29 +9,20 @@
  *
  *     return parseInt(localStorage.getItem('marsvet-current-week') || '1');
  *
- * refreshClassWeek() is wrapped in try/catch and silently keeps the cached
- * week on ANY miss — a classId or teamName mismatch, an offline blip, a class
- * record without a specId. So two teammates on the same team could hold
- * different cached weeks: a fresh device defaults to '1' while a returning one
- * cached '2'. They then claimed into {teamId}_w1 and {teamId}_w2.
- *
- * The transactional uniqueness guard
+ * refreshClassWeek() is wrapped in try/catch and silently keeps the cached week on ANY miss (a classId or
+ * teamName mismatch, an offline blip, a class record without a specId). So two teammates on the same team can
+ * hold different cached weeks: a fresh device defaults to '1' while a returning one cached '2'. If they claimed
+ * into {teamId}_w1 and {teamId}_w2, the transactional uniqueness guard
  *
  *     if (roles[role] && roles[role] !== myId) throw new Error('role-taken');
  *
- * only protects claims WITHIN one document. Nothing reconciles two _wN docs.
- * Each teammate saw the other's role as free, and both could take Recorder —
- * so the one-role-per-teammate invariant the whole research design rests on
- * failed silently, and that team's role telemetry was corrupted.
+ * (which only protects claims WITHIN one document) would not reconcile them: each teammate would see the other's
+ * role as free, both could take Recorder, and the one-role-per-teammate invariant the whole research design rests
+ * on would fail silently, corrupting that team's role telemetry. refreshClassWeek() does not always converge.
  *
- * The code comment above the call acknowledged exactly the risk and leaned
- * entirely on refreshClassWeek() converging. It does not always converge; that
- * is the finding.
- *
- * The fix: a week may key the doc only when it came from the SHARED class
- * record. Otherwise every device falls back to one fixed doc per team —
- * teammates who cannot agree on the week can still agree on each other, which
- * is what the guard needs.
+ * So a week may key the doc only when it came from the SHARED class record. Otherwise every device falls back to
+ * one fixed doc per team: teammates who cannot agree on the week can still agree on each other, which is what the
+ * guard needs.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -71,11 +62,11 @@ const device = (over = {}) => Object.assign({
 }, over);
 
 // ---------------------------------------------------------------------------
-// The finding.
+// The shared doc.
 // ---------------------------------------------------------------------------
 
 test('teammates who disagree about the week still share ONE doc', () => {
-    // The finding. A fresh device defaults to week 1; a returning one cached 2.
+    // A fresh device defaults to week 1; a returning one cached 2.
     const fresh = docIdFor(device(), 1);
     const returning = docIdFor(device(), 2);
     assert.equal(fresh, returning, 'both must land in the same coordination doc');
@@ -226,10 +217,10 @@ test('only a matched class record may set the flag', () => {
     assert.equal(sets, 1, 'exactly one writer');
 });
 
-test('the week-changed re-init no longer keys off _roleCoordWeek', () => {
-    // _roleCoordWeek is deliberately null on an unconfirmed device now, so it
-    // can no longer double as "an init has landed" — that guard would have
-    // stopped re-keying exactly the devices that need it most.
+test('the week-changed re-init does not key off _roleCoordWeek', () => {
+    // _roleCoordWeek is deliberately null on an unconfirmed device, so it
+    // cannot double as "an init has landed": that guard would stop re-keying
+    // exactly the devices that need it most.
     const body = code(APP);
     assert.match(body, /if \(this\._roleCoordRef && this\._roleCoordWeek !== matched\.week &&\s*\n\s*this\.teamId && this\.studentId\) \{/);
     assert.ok(!/this\._roleCoordWeek !== null && this\._roleCoordWeek !== undefined/.test(body),

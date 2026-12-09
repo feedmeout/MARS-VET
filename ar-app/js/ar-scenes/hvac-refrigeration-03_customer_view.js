@@ -34,8 +34,7 @@
             { x: 883, y: 593, w: 238, h: 100 }   // EMAIL — SALESPERSON laptop
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): a marker runs over the diary's
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): a marker runs over the diary's
         // days, the email's promise and the two articles, the call log's five
         // unanswered calls light up one by one, and the sun outside burns.
         lively: {
@@ -79,8 +78,7 @@
         // NOT printed on the marker; `ok:true` makes the finding true + professional,
         // the others are plausible ESP confusions. Observation/document-level only —
         // it reports what a record SAYS or what is observed; NEVER the cause or fix.
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the living room's wall deep in
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the living room's wall deep in
         // the card, its window opening onto the hot street far behind, the
         // AC and the papers standing proud of the wall, the furniture on the
         // floor in front.

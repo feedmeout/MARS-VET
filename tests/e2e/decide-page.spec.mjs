@@ -1,6 +1,5 @@
 /**
- * Decide as a page of its own (owner's test of 7 Dec 2026, second round,
- * seam DECIDE-PAGE).
+ * Decide as a page of its own.
  *
  * On his phone Decide was a card in the middle of the scene, with the scene,
  * the findings panel and the bar around it, a "Discuss: 10s" countdown on it,
@@ -27,7 +26,7 @@
  *      at its edge; the dot is said in Greek.
  *
  * Fails against the unmodified tree: 4 of 4, run there with the Decide button
- * given the id it has now (7 Dec 2026): the card's top sat 163 px below the
+ * given the id it has now: the card's top sat 163 px below the
  * header on the 390 px phone and 34 px on the 360 px one (cases 1 and 4), the
  * confirm was not in the card (case 2), and ← Back left the scene for the
  * station page with the card open (case 3).
@@ -210,7 +209,7 @@ test('4. in Greek on a 360 x 640 phone the page starts at the taller header\'s e
     // The header's height also turns on whether the "Station 1/2 · Findings
     // 0/3" line above the name wraps, a matter of a few pixels and of the
     // fonts drawn by then. It wrapped in a local run (84 px) and fitted in
-    // the CI run of 9 Dec 2026 (68 px), so the name's own lines are counted.
+    // a CI run (68 px), so the name's own lines are counted.
     expect(at.nameLines).toBe(2);
     expect(Math.abs(at.page.top - at.headBottom)).toBeLessThanOrEqual(1);
     expect(at.page.bottom).toBe(at.vh);

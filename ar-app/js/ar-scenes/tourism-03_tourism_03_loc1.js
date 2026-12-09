@@ -51,8 +51,7 @@
             { x: 960, y: 700, w: 180, h: 60 }    // case placard
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the bedside lamp glows, dashes
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the bedside lamp glows, dashes
         // run round the bare place on the nightstand, and a marker runs over
         // what each document says: the inspection's time, DND and service
         // lines, the access log's 318-B row, the statement's husband line and
@@ -88,8 +87,7 @@
         // the marker; `ok:true` makes the finding true + professional, the others are
         // plausible ESP confusions. Evidence-reading only — what each record SHOWS;
         // NEVER the conclusion (who moved the valuables, or why).
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): room 318's wall deep in the
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): room 318's wall deep in the
         // card, its window opening onto the bay far behind, the door, the
         // clipboards and the key-card log on the wall, the wardrobe, the
         // nightstand and the writing desk standing out from it, the slippers

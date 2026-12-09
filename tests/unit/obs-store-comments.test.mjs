@@ -1,26 +1,15 @@
 /**
- * Two comments described a sessionStorage guest backend the code
- * deliberately does not have.
+ * The comments on obsStore() describe the one-store rule the code has.
  *
- * ar-hotspots.js, above obsStore(): "guest / not-yet-identified →
- * sessionStorage: progress lives only for the current browser session".
- * scene-viewer.html, above Findings.obsStore(): "ephemeral sessionStorage
- * for a guest — so a guest's report draft never carries over between
- * sessions".
- *
- * obsStore() itself, a dozen lines below the first comment, returns
- * localStorage for everyone and explains why: sessionStorage is per-tab, so
- * the teacher's "Reset sandbox" and the consent delete-my-data wipe could not
- * reach it. A guest's clean slate comes from the resetForGuest wipe in
- * loadLocation and the guest removeItem in Findings.setScene instead.
- * docs/architecture/05-ar-runtime.md already said so; the two code comments
- * were the outliers — and the ones a maintainer reasoning about shared-device
- * privacy would read first.
- *
- * Fixed: both comments now state the one-store rule and where the guest
- * wipe actually happens. No code changed.
- *
- * Fails against the unmodified tree: cases 2 and 3 (2 of 4).
+ * obsStore() returns localStorage for everyone and explains why: sessionStorage is
+ * per-tab, so the teacher's "Reset sandbox" and the consent delete-my-data wipe
+ * could not reach it. A guest's clean slate comes from the resetForGuest wipe in
+ * loadLocation and the guest removeItem in Findings.setScene. The comment above
+ * obsStore() in ar-hotspots.js and the one above Findings.obsStore() in
+ * scene-viewer.html therefore state the one-store rule and where the guest wipe
+ * happens, and do not describe a sessionStorage guest backend.
+ * docs/architecture/05-ar-runtime.md says the same. A maintainer reasoning about
+ * shared-device privacy reads these comments first.
  *
  * Run via:  cd tests && npm run test:unit
  */

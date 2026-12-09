@@ -1,35 +1,26 @@
 /**
- * The local-fallback Undo outlived the doc it retracts and deleted a
- * FINAL pendingSubmissions doc.
+ * The local-fallback Undo closes when the doc it retracts goes final.
  *
  * goLocal('timeout') hands a submission to _localSubmitFallback 6 s after a
  * pending write that, on a slow-but-working connection, HAS landed. The local
- * strip it opens runs 30 s — until t0+36 s — while the doc's pendingUntilMs is
- * t0+30 s, so every online teammate's commit timer flips it to status:'final'
- * at ≈t0+30 s and the finalize winner logs the writing_submission. The fix gave
- * that strip's onUndo a plain, queueable delete of the pending doc (the
- * transactional undoSubmission cannot run offline) — but the plain delete has
- * no status check, and _onPendingSubmissionFinalized never touched the local
- * strip. OBSERVED by lifting both methods against fakes: fallback → finalize
- * → Undo still issued `pendingSubmissions/{id}.delete()` and un-submitted the
- * teamDrafts doc — a retracted report whose writing_submission event stands,
- * and a deleted final doc the online Undo refuses as 'already-final'.
+ * strip it opens runs 30 s (until t0+36 s) while the doc's pendingUntilMs is
+ * t0+30 s, so every online teammate's commit timer flips it to status:'final' at
+ * about t0+30 s and the finalize winner logs the writing_submission. The strip's
+ * onUndo is a plain, queueable delete of the pending doc (the transactional
+ * undoSubmission cannot run offline) with no status check, so
+ * _onPendingSubmissionFinalized must close the strip: when the finalized doc is
+ * for the same scenario and location as the live local strip, it disposes the
+ * strip and drops _localFallbackUndo (the same match _onPendingSubmissionRemoved
+ * makes for a teammate's Undo). Otherwise Undo after finalize would delete a FINAL
+ * pendingSubmissions doc and un-submit the teamDrafts doc, leaving a retracted
+ * report whose writing_submission event stands. The finalize winner records the
+ * submission under the same key, so the local commit is not needed and the marker
+ * is left to the finalize path.
  *
- * Fixed in _onPendingSubmissionFinalized: when the finalized doc is for the
- * same scenario and location as the live local strip, dispose the strip and
- * drop _localFallbackUndo — the same match _onPendingSubmissionRemoved already
- * makes for a teammate's Undo. The finalize winner records the submission
- * under the same key, so the local commit is not needed and the marker is
- * left to the finalize path.
- *
- * Deliberately NOT changed: onUndo still uses the plain delete (the offline
- * case it exists for cannot run a transaction); a finalized doc for a
- * DIFFERENT location leaves the strip alone (case 3); and the strip is closed
- * without clearing _writingAnalyticsCommitted (case 5) — the finalize path
- * owns that marker.
- *
- * Fails against the unmodified tree: 3 of 5 (cases 1, 2 and 4 — case 4's
- * second half expects the strip to be forgotten after a finalize).
+ * Unchanged: onUndo still uses the plain delete (the offline case cannot run a
+ * transaction); a finalized doc for a DIFFERENT location leaves the strip alone
+ * (case 3); and the strip is closed without clearing _writingAnalyticsCommitted
+ * (case 5), which the finalize path owns.
  *
  * Run via:  cd tests && npm run test:unit
  */

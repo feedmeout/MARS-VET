@@ -1,39 +1,29 @@
 /**
- * Docs/OPERATIONS.md said every teacher surface filters the e2e probe
- * prefix; only the LA dashboard's service reads and the hub export do.
+ * docs/OPERATIONS.md states exactly which surfaces filter the e2e probe prefix.
  *
- * The test-rig section said the e2e probes' reserved "E2E " name prefixes
- * are "filtered out" by "every teacher surface". The only predicate in the
- * code is FirebaseService._isE2eProbe (analytics/firebase-service.js),
- * applied in _visibleDocs on every service read and, via
- * dropE2eProbesForExport, in the hub's Admin export. The hub's other direct
- * `.collection()` reads and teacher-dashboard/dashboard.js carry no E2E
- * guard. A non-admin teacher sees no probes only because those reads are
- * scoped `where('teacherUid','==',uid)` (dashboard.js setupRealtimeListeners,
- * hub.html scopeResearchQuery) and the probes that reach the real project
- * are seeded student-side with no class joined (functional-flows.spec.mjs
- * seeds `marsvet-team` only), so firebase-service.js stamps their
- * session/events with `teacherUid: null` and the scoped query never
- * matches. An admin's reads are unscoped (`if (scope && !scope.isAdmin)`;
- * scopeResearchQuery returns the bare query) and do return the probes —
- * which is why dropE2eProbesForExport exists. The 'fake-teacher-uid'
- * stamps come from in-page Firebase stand-ins only: tests/e2e/fixtures/
- * fake-firebase.js (served in place of firebase-config.js by route
- * interception) and the shipped demo mode's ar-app/js/demo-mode.js, which
- * shares its ancestry; both are localStorage-backed and nothing either
- * writes reaches the project. That is scoping, not filtering, and it does
- * not hold for a probe that lands in a publicly-read collection. Observed
- * by grepping ar-app/ for `isE2eProbe`, the literal "E2E " prefix and
- * `fake-teacher-uid`.
+ * The test-rig section describes the reserved "E2E " name prefixes of the e2e
+ * probes. The only predicate in the code is FirebaseService._isE2eProbe
+ * (analytics/firebase-service.js), applied in _visibleDocs on every service read
+ * and, via dropE2eProbesForExport, in the hub's Admin export. The hub's other
+ * direct `.collection()` reads and teacher-dashboard/dashboard.js carry no E2E
+ * guard. A non-admin teacher sees no probes only because those reads are scoped
+ * `where('teacherUid','==',uid)` (dashboard.js setupRealtimeListeners, hub.html
+ * scopeResearchQuery) and the probes that reach the real project are seeded
+ * student-side with no class joined (functional-flows.spec.mjs seeds
+ * `marsvet-team` only), so firebase-service.js stamps their session/events with
+ * `teacherUid: null` and the scoped query never matches. An admin's reads are
+ * unscoped (`if (scope && !scope.isAdmin)`; scopeResearchQuery returns the bare
+ * query) and do return the probes, which is why dropE2eProbesForExport exists. The
+ * 'fake-teacher-uid' stamps come from in-page Firebase stand-ins only:
+ * tests/e2e/fixtures/fake-firebase.js (served in place of firebase-config.js by
+ * route interception) and the shipped demo mode's ar-app/js/demo-mode.js, which
+ * shares its ancestry; both are localStorage-backed and nothing either writes
+ * reaches the project. That is scoping, not filtering, and it does not hold for a
+ * probe that lands in a publicly-read collection.
  *
- * Fixed by stating exactly which surfaces filter and why the others see
- * nothing. The cases below check the doc against the code: the filter it
- * names exists and is applied where it says, and the blanket claim is gone.
- *
- * NOT changed: the reads themselves — adding the predicate to every hub and
- * dashboard query is a behaviour change outside a documentation fix.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 2).
+ * So the doc must not claim "every teacher surface" filters. The cases check the
+ * doc against the code: the filter it names exists and is applied where it says, and
+ * the blanket claim is absent. The reads themselves are unchanged.
  *
  * Run via:  cd tests && npm run test:unit
  */

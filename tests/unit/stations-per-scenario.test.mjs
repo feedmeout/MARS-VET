@@ -1,26 +1,17 @@
 /**
- * The analytics dashboard hardcoded 3 writing locations per scenario.
- * Every shipped scenario has 2.
+ * The analytics dashboard counts the 2 writing locations every shipped scenario has,
+ * not a hardcoded 3.
  *
- *     const progress = Math.min(100, Math.round((uniqueCompletedLocations / 3) * 100));
- *     statusText = `${uniqueCompletedLocations}/3 ...`;
- *     const expectedLocations = Math.max(1, data.scenarios.size) * 3;
+ * A divisor of 3 (`Math.round((uniqueCompletedLocations / 3) * 100)`, `${uniqueCompletedLocations}/3`,
+ * `Math.max(1, data.scenarios.size) * 3`) would show a team that finished everything as 2/3 = 67% done. Because completionPct
+ * carries 40% of the weight in calculateGreekGrade, that would cap the final grade around 17/20 and make the top 18-20 "excellent"
+ * band unreachable, in the on-screen gradebook and the exported one (they share one function).
  *
- * So a team that finished everything displayed as 2/3 = 67% done, forever.
- * And because completionPct carries 40% of the weight in calculateGreekGrade,
- * capping it at 67% caps the final grade around 17/20 — the top 18-20
- * "excellent" band was MATHEMATICALLY UNREACHABLE for any team, in the
- * on-screen gradebook and (since the fix shares one function) the exported one.
+ * Two charts must not filter on `idx < 3` over `[[], [], []]`-sized arrays either: the Writing Analytics chart and the narrative
+ * arc's Climax bar would render a permanently empty third column, which reads as "no team ever got there" and not "there is no
+ * there".
  *
- * Two charts had the same constant as a filter: `idx < 3` on
- * `[[], [], []]`-sized arrays, so both the Writing Analytics chart and the
- * narrative arc's Climax bar rendered a permanently empty third column. An
- * empty bar beside two full ones reads as "no team ever got there", not
- * "there is no there".
- *
- * The orchestration dashboard already knew the truth — dashboard.js reads
- * `ResearchConfig.STATIONS_PER_SESSION || 2`. teacher-dashboard.html just carried a stray
- * wrong constant, and now reads the same shared value.
+ * dashboard.js reads `ResearchConfig.STATIONS_PER_SESSION || 2`, and teacher-dashboard.html reads the same shared value.
  *
  * Run via:  cd tests && npm run test:unit
  */

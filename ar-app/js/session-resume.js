@@ -21,8 +21,7 @@
  *
  * The banner is the first thing in <body>, ~40px tall, mobile-safe. It
  * stays in the page and scrolls away with it: it stuck to the top of the
- * screen with every page sliding under it (the owner's phone test of
- * 8 Dec 2026, one layer at a time).
+ * screen with every page sliding under it.
  * i18n strings are pulled from `LoginI18n.map` if loaded; otherwise
  * fall back to English defaults.
  */
@@ -203,8 +202,8 @@
         // watchSession bails before setting the id, so a probe that skips the
         // emulator cannot see the bug at all.)
         //
-        // The mirror of an earlier fix. There the banner announced the class
-        // had ended above a running clock; here it announces nothing.
+        // The mirror of the case where the banner announces the class
+        // has ended above a running clock; here it announces nothing.
         _watchedSessionId = null;
         hideBanner();
     }
@@ -215,10 +214,9 @@
             const db = window.firebase.firestore();
             const ref = db.collection('classSessions').doc(state.sessionId);
             // Claimed only once the subscription that justifies it
-            // exists. Set before onSnapshot, a throw below left the id
+            // exists. Set before onSnapshot, a throw below would leave the id
             // recorded with no listener behind it, and adoptSession's
-            // early-return then refused to retry that session forever — the
-            // same wedge handleAction had, reached by a different route.
+            // early-return would then refuse to retry that session forever.
             _unsubSnapshot = ref.onSnapshot((doc) => {
                 if (!doc.exists) {
                     // Session was deleted entirely. Clear and hide.

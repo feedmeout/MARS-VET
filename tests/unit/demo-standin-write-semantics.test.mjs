@@ -3,28 +3,22 @@
  * first thing a prospective user is shown, and it runs the real student and
  * teacher journeys against a localStorage-backed stand-in for Firestore.
  *
- * Three of the four FieldValue sentinels the app actually uses were resolved as
- * if the field being written had been empty, because materialize() never saw
- * the value it was modifying:
+ * The stand-in resolves the FieldValue sentinels the app actually uses against the
+ * value being modified (materialize() sees it):
  *
- *   arrayUnion   REPLACED the array with just the added elements. In the demo
- *                that means a student joining a team wipes every teammate
- *                already in it — the exact data loss the real app was audited
- *                for, reproduced inside the shopfront.
- *   increment    SET the counter to the delta, so anything meant to accumulate
- *                reset on every write.
- *   arrayRemove  was not handled at all: it fell through to the generic object
- *                branch and stored the raw sentinel object into the document,
- *                replacing the array with {__op:'arrayRemove', elements:[…]}.
- *   FieldValue.delete() dropped out of the patch, and Object.assign leaves an
- *                absent key untouched — so "delete the field" kept it.
+ *   arrayUnion   ADDS to the array. A student joining a team must not wipe every
+ *                teammate already in it (the data loss the real app was audited
+ *                for, which the demo would otherwise reproduce).
+ *   increment    ADDS the delta to the counter, so anything meant to accumulate
+ *                accumulates.
+ *   arrayRemove  removes the elements; it must not fall through to the generic
+ *                object branch and store {__op:'arrayRemove', elements:[…]} in
+ *                place of the array.
+ *   FieldValue.delete() removes the field (Object.assign leaves an absent key
+ *                untouched, so the patch has to carry the removal).
  *
- * And querySnapshot had no docChanges(), so every listener reading the delta
- * threw on its first callback and abandoned the rest of its handler.
- *
- * The stand-in is written against a browser global (localStorage) with no
- * exports, so it is evaluated here in a VM with a localStorage fake — the same
- * approach the service-worker tests take.
+ * querySnapshot has docChanges(), so a listener reading the delta does not throw on
+ * its first callback and abandon the rest of its handler.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -71,7 +65,7 @@ function boot() {
 }
 
 test('arrayUnion APPENDS — a teammate joining does not wipe the others', async () => {
-    // The finding, in the terms the demo shows it: three students are already
+    // In the terms the demo shows it: three students are already
     // on the team and a fourth joins.
     const { db, FieldValue } = boot();
     await db.collection('teams').doc('t1').set({ members: ['ana', 'bo', 'cy'] });

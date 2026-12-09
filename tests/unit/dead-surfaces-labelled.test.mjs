@@ -1,27 +1,21 @@
 /**
- * Two Living Story surfaces that could not run. Both resolved,
- * in opposite directions, and the tests below record the reversals.
+ * Two Living Story surfaces and how they were resolved.
  *
- * Both were found and pinned as dead: getARModifications computed five AR
- * visual keys nothing read (its comment claimed a consumer in ar-scene.js, a
- * file that has never existed here), and the collaboration-health indicator
- * could never render because its one call site only REPLACED an element with
- * an id nothing ever inserted. Neither was wired or deleted then, because
- * changing what the AR_ASYMMETRIC arm shows a student "partway through a
- * running study" was a product decision, not a bug fix.
+ * getARModifications computed five AR visual keys nothing read (its comment claimed
+ * a consumer in ar-scene.js, a file that does not exist here), and the
+ * collaboration-health indicator could not render because its one call site only
+ * REPLACED an element with an id nothing inserted. The convention is no dead code
+ * presented as live, so:
  *
- * A recorded project decision then unblocked the whole category: there is no
- * live study — the project is still building toward production — and the
- * convention is no dead code presented as live. So:
+ *   (a) getARModifications is DELETED, on the story-flow.js precedent: maths for a
+ *       renderer never written is design work in git history, not a shipping
+ *       surface. A tombstone comment marks where it was.
  *
- *   (a) getARModifications is DELETED, on the story-flow.js precedent: maths
- *       for a renderer never written is design work in git history, not a
- *       shipping surface. A tombstone comment marks where it was.
+ *   (b) createHealthIndicator is WIRED: the living-story-update handler INSERTS the
+ *       first indicator (after #role-actions, a stable element whose children
+ *       re-render but which itself persists) and replaces it in place thereafter.
  *
- *   (b) createHealthIndicator is WIRED: the living-story-update handler now
- *       INSERTS the first indicator (after #role-actions, a stable element
- *       whose children re-render but which itself persists) and replaces it
- *       in place thereafter.
+ * The tests below pin both outcomes.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -109,7 +103,7 @@ test('the mount point exists on the page the handler runs on', () => {
 
 test('the indicator stays AR_ASYMMETRIC-only', () => {
     // Wiring it must not have widened the arm it shows in — the treatment
-    // boundary is the one thing the finding was protecting.
+    // boundary is the one thing being protected.
     const at = CU.indexOf("addEventListener('living-story-update'");
     const handler = CU.slice(at, at + 600);
     assert.match(handler, /isAsymmetric\(\)\) return;/);

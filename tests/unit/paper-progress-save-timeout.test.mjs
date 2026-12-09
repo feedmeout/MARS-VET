@@ -1,24 +1,22 @@
 /**
- * The paper arm's progress log (mcPpSave) awaited `batch.commit()`
- * with no timeout and gave no in-flight status.
+ * The paper arm's progress log (mcPpSave) bounds `batch.commit()` and shows an
+ * in-flight status.
  *
  *     await batch.commit();
  *     status.textContent = 'Saved.';
  *
- * A Firestore write promise settles on SERVER ACK; offline it never settles.
- * Pressing Save produced nothing — not "Saved.", not "Save failed" — for as
+ * A Firestore write promise settles on SERVER ACK; offline it never settles. An
+ * unbounded commit would produce nothing (not "Saved.", not "Save failed") for as
  * long as the tab stayed open, and the logged grades are the paper arm's only
- * per-student outcome measure. The team-grade commit forty screens away is
- * pinned (grade-commit-timeout.test.mjs) to go through hubWithTimeout for
- * exactly the same reason; mcPpSave's commit was never wrapped.
+ * per-student outcome measure. The team-grade commit is pinned
+ * (grade-commit-timeout.test.mjs) to go through hubWithTimeout for the same reason,
+ * and so does mcPpSave's.
  *
- * Now the commit is raced against the shared 10 s budget, the status line
- * says "Saving…" while it is in flight, and a timeout says the one thing that
- * decides the outcome: keep the tab open. It deliberately does NOT say
- * "failed" — the commit may still land — and the genuine rejection path
- * ("Save failed — check your connection.") is unchanged.
- *
- * Fails against the unmodified tree: cases 1, 2 and 3 (3 of 5).
+ * The commit is raced against the shared 10 s budget, the status line says
+ * "Saving…" while it is in flight, and a timeout says the one thing that decides the
+ * outcome: keep the tab open. It deliberately does NOT say "failed" (the commit may
+ * still land), and the genuine rejection path ("Save failed — check your
+ * connection.") is unchanged.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -105,8 +103,8 @@ function realm({ commit, source = SAVE_FN }) {
     };
 }
 
-// The shipped function with the fix undone, rebuilt from the CURRENT source
-// (lazily, so only the case that needs it fails on a tree without the fix).
+// The shipped function with the bound removed, rebuilt from the CURRENT source
+// (lazily, so only the case that needs it is affected).
 const oldSaveFn = () => {
     const bounded = 'await hubWithTimeout(batch.commit(), HUB_SAVE_TIMEOUT_MS);';
     const saving = /\s*if \(status\) status\.textContent = hubT\('hub\.pp\.saving'[^\n]*\n/;

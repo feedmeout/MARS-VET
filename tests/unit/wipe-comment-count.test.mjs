@@ -1,22 +1,11 @@
 /**
- * The note in wipe-firestore.mjs no longer misstates the blast
- * radius.
+ * The note in wipe-firestore.mjs does not misstate the blast radius.
  *
- * selectCollections explains that an empty `--only=` used to fall through
- * "to the full 34-collection wipe". WIPE_COLLECTIONS has grown since (one
- * batch alone added nine) and holds 43 — observed by importing the module and
- * calling selectCollections with no --only and no preset. A stale number in
- * the one comment that exists to warn about "clear one collection" becoming
- * "clear the study".
+ * selectCollections explains that an empty `--only=` falls through to "the full WIPE_COLLECTIONS wipe". The comment carries no literal count, since a stale number
+ * in the one comment that exists to warn about "clear one collection" becoming "clear the study" misleads; the test tolerates a number only when it is the real one
+ * (WIPE_COLLECTIONS holds 43, observed by importing the module and calling selectCollections with no --only and no preset).
  *
- * Fixed by dropping the literal count ("the full WIPE_COLLECTIONS wipe") so
- * it cannot go stale again; the test tolerates a number only when it is
- * the real one.
- *
- * NOT changed: the refusal itself, or any selection semantics
- * (wipe-preset.test.mjs).
- *
- * Fails against the unmodified tree: case 1 (1 of 2).
+ * The refusal itself and the selection semantics are pinned in wipe-preset.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */

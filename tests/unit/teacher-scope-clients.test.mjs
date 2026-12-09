@@ -1,20 +1,12 @@
 /**
- * The client half of scoping teachers to their own teams: every reader and
- * writer the tightened rules touch still asks the question the rules can
- * answer.
+ * The client half of scoping teachers to their own teams: every reader and writer the
+ * rules touch asks the question the rules can answer.
  *
- * firestore.rules now reach a team's records through the team's owner
- * (teacherOwnsTeam), read help requests by a `teacherUid` stamp, and let a
- * team's hints and nudges be read only by the team. Pinned:
- *   1. the help request carries the class's teacher (never the hub's
- *      'unknown' fallback), and the attention queue asks for its own uid;
- *   2. the student's hints/nudges listener waits for a restored user (a
- *      refused listener is cancelled for good), and arms once it has one;
- *   3. the attention queue's `in` chunk fits the rules' 10-document limit,
- *      and the number in the rule's comment is the number in the code.
- *
- * Fails against the unmodified tree: 3 of 3 (no stamp, a listener armed
- * before sign-in, chunks of 30).
+ * firestore.rules reach a team's records through the team's owner (teacherOwnsTeam), read help requests by a `teacherUid` stamp, and let
+ * a team's hints and nudges be read only by the team. Pinned:
+ *   1. the help request carries the class's teacher (never the hub's 'unknown' fallback), and the attention queue asks for its own uid;
+ *   2. the student's hints/nudges listener waits for a restored user (a refused listener is cancelled for good), and arms once it has one;
+ *   3. the attention queue's `in` chunk fits the rules' 10-document limit, and the number in the rule's comment is the number in the code.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,31 +1,20 @@
 /**
- * A keyboard teacher could not select a team, so no intervention worked.
+ * A keyboard teacher can select a team, so every intervention works.
  *
- * Every path into `Dashboard.selectGroup` was a plain div with an inline
- * onclick and nothing else — no role, no tabindex, no key handler: the Teams
- * Overview group cards, the card re-attached after a partial re-render, and
- * the spatial-map position dots. The alert bar items were the same.
+ * Every path into `Dashboard.selectGroup` (the Teams Overview group cards, the card
+ * re-attached after a partial re-render, the spatial-map position dots and the alert
+ * bar items) carries a role, a tabindex and a key handler. setScaffolding,
+ * sendHint, sendEncouragement and getAttention each begin by checking that a team is
+ * selected and otherwise answer "Please select a team first", so an unreachable
+ * selection is a locked door in front of the whole intervention surface.
  *
- * That is not one inaccessible control, it is a locked door in front of the
- * whole intervention surface. setScaffolding, sendHint, sendEncouragement and
- * getAttention each begin by checking that a team is selected and otherwise
- * answer "Please select a team first" — advice a keyboard teacher had no way
- * to follow.
- *
- * The key handler dispatches a click so the existing onclick remains the
- * single definition of what activation means. That matters here beyond tidiness:
- * the team name is student-controlled and anonymous-writable, and the
- * surrounding code deliberately routes it through `data-*` rather than an
- * inline JS string (dom-escaping pins that escaping). Re-implementing
- * activation in the key handler would have meant a second place for that name
- * to be interpolated.
- *
- * The cards also gained aria-pressed, so which team is selected is conveyed
- * rather than being carried by a CSS class alone.
- *
- * Fails against the unmodified tree: 4 of 5
- * (case 5 pins the escaping discipline the fix had to preserve, and passes
- *  either way)
+ * The key handler dispatches a click so the existing onclick remains the single
+ * definition of what activation means. That matters beyond tidiness: the team name
+ * is student-controlled and anonymous-writable, and the surrounding code
+ * deliberately routes it through `data-*` instead of an inline JS string
+ * (dom-escaping pins that escaping), so a second activation path would be a second
+ * place for that name to be interpolated. The cards carry aria-pressed, so which
+ * team is selected is conveyed and not carried by a CSS class alone.
  *
  * Run via:  cd tests && npm run test:unit
  */

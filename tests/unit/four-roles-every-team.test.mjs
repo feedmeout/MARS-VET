@@ -1,32 +1,24 @@
 /**
- * Teams of two, three or four in every arm, with all four roles operating
- * in every team.
+ * Teams of two, three or four in every arm, with all four roles operating in
+ * every team.
  *
- * The manuscript: "Four roles operate in every team" and "Team size degrades
- * gracefully as the platform supports teams of two, three, or four so as to
- * accommodate classes that do not divide into fours by design". The owner's
- * decision: whatever the paper says; in a team of three one student holds
- * two roles (Navigator+Narrator, mirroring the pair mapping), rotating weekly.
- *
- * Before: TeamManager.getAllowedSizes returned [3, 4] for the asymmetric
- * arms; a team of three dropped the Critic (role-rotation.js cycleGroups,
- * TeamComposition.getCombinedRoles, the picker greyed the Critic out, the
- * story and the grading skipped it); the student copy said the Critic role
- * "is not used" in a team of three; and a paired seat's hotspots were
- * filtered by the one role the student picked.
- *
- * After, pinned here over the real modules for team sizes 2-4, every arm and
- * weeks 1-6:
- *   - every arm allows 2, 3 and 4;
- *   - one seat table (TeamComposition.seatsFor) covers all four roles once
- *     at every size, and the rotation, the combined roles, the picker's
- *     Critic rule and the live dashboard agree with it;
- *   - with full attendance every student holds every ROLE once before
- *     repeating any, and all four roles are held every week;
- *   - a paired seat sees the hotspots of both its roles in an asymmetric arm,
- *     the team as a whole sees every hotspot, and a symmetric arm still
- *     shows the full set;
- *   - the copy and the print kit describe the pairs.
+ * The study's description: "Four roles operate in every team" and "Team size
+ * degrades gracefully as the platform supports teams of two, three, or four so as
+ * to accommodate classes that do not divide into fours by design". In a team of
+ * three one student holds two roles (Navigator+Narrator, mirroring the pair
+ * mapping), rotating weekly. Pinned here over the real modules for team sizes 2-4,
+ * every arm and weeks 1-6:
+ *   - every arm allows 2, 3 and 4 (TeamManager.getAllowedSizes);
+ *   - one seat table (TeamComposition.seatsFor) covers all four roles once at
+ *     every size, and the rotation (role-rotation.js cycleGroups), the combined
+ *     roles, the picker's Critic rule and the live dashboard agree with it;
+ *   - with full attendance every student holds every ROLE once before repeating
+ *     any, and all four roles are held every week;
+ *   - a paired seat sees the hotspots of both its roles in an asymmetric arm, the
+ *     team as a whole sees every hotspot, and a symmetric arm still shows the
+ *     full set;
+ *   - the copy and the print kit describe the pairs, and the Critic role is not
+ *     described as unused in a team of three.
  *
  * Run via:  cd tests && npm run test:unit
  */

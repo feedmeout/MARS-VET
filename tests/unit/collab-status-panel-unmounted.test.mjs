@@ -1,31 +1,25 @@
 /**
- * createCollabStatusPanel was presented as a live surface; it is not.
+ * createCollabStatusPanel is documented as an unmounted surface.
  *
  * collaboration-ui.js createCollabStatusPanel builds a "Team sharing /
- * Perspectives" status row, and updateCollabStatusPanel replaces it in the
- * DOM when a perspective is shared. But updateCollabStatusPanel is the ONLY
- * caller of the builder, it runs only from the perspective-shared listener,
- * and that listener fires it only when document.getElementById(
- * 'collab-status-panel') already returns something. Nothing in ar-app —
- * no page, script or template — ever creates an element with that id, so
- * the panel has never rendered on a student device, yet
- * docs/architecture/04-collab-realtime.md listed it among the status panels
- * a student sees.
+ * Perspectives" status row, and updateCollabStatusPanel replaces it in the DOM
+ * when a perspective is shared. updateCollabStatusPanel is the ONLY caller of the
+ * builder, it runs only from the perspective-shared listener, and that listener
+ * fires it only when document.getElementById('collab-status-panel') already
+ * returns something. Nothing in ar-app (no page, script or template) creates an
+ * element with that id, so the panel never renders on a student device, and
+ * docs/architecture/04-collab-realtime.md must not list it among the status panels
+ * a student sees. A grep of ar-app for 'collab-status-panel',
+ * 'createCollabStatusPanel' and 'updateCollabStatusPanel' finds every hit inside
+ * collaboration-ui.js, with the only call to the builder being the element-guarded
+ * update.
  *
- * Observed by grepping ar-app for 'collab-status-panel',
- * 'createCollabStatusPanel' and 'updateCollabStatusPanel': every hit is
- * inside collaboration-ui.js, and the only call to the builder is the
- * element-guarded update.
- *
- * Fixed: the truth is written down — a note on the builder and in the
- * architecture doc. The code is kept intact (by design:
- * no deletions of feature surfaces); the guarded branch is
- * inert and costs nothing. Whoever mounts the panel has to rewrite the note,
- * and will find its hard-coded English labels ("Team sharing:",
- * "Perspectives:", "you") beside the localised timeframe chips.
- *
- * Fails against the unmodified tree: 2 of 4
- * (cases 1 and 2 establish the premise; they pass either way).
+ * The truth is written down in a note on the builder and in the architecture doc.
+ * The code is kept intact (no deletions of feature surfaces); the guarded branch is
+ * inert and costs nothing. Whoever mounts the panel has to rewrite the note, and
+ * will find its hard-coded English labels ("Team sharing:", "Perspectives:",
+ * "you") beside the localised timeframe chips. Cases 1 and 2 establish the
+ * premise.
  *
  * Run via:  cd tests && npm run test:unit
  */

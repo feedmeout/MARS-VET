@@ -1,30 +1,21 @@
 /**
- * Analytics sessions write when they have something to say, end when the
- * page goes away, and stop being re-sent once they are finished, without a
- * single unsent event being dropped.
+ * Analytics sessions write when they have something to say, end when the page goes away,
+ * and stop being re-sent once finished, without dropping an unsent event.
  *
- * la-module.js wrote every student's session doc once a minute whatever
- * happened (60 writes an hour per student, on a plan with 20,000 writes a
- * day, each re-firing every open dashboard's listener); sessions ended only
- * on beforeunload, which classroom iPads do not fire reliably, so most never
- * ended; and firebase-service.js re-sent every unended local session on
- * every load, for ever. Pinned, against the real functions lifted into fakes:
- *   1. the heartbeat looks once a minute but writes only when the doc would
- *      change, or as a keepalive inside the dashboards' 10-minute live window,
- *      and not at all after the resume window with nothing logged;
+ * The heartbeat in la-module.js runs once a minute but must not write every minute (60 writes an hour per student, each
+ * re-firing every open dashboard's listener, on a plan with 20,000 writes a day). Sessions must end on pagehide as well as
+ * beforeunload, which classroom iPads do not fire reliably, and firebase-service.js must not re-send every unended local
+ * session on every load for ever. Pinned, against the real functions lifted into fakes:
+ *   1. the heartbeat looks once a minute but writes only when the doc would change, or as a keepalive inside the dashboards'
+ *      10-minute live window, and not at all after the resume window with nothing logged;
  *   2. pagehide ends the session as well as beforeunload, once;
- *   3. a session quiet for the resume window is finished as far as the
- *      replay is concerned, but is retired only after its last upload landed
- *      (batchOk), and an unretired copy is never pruned;
- *   4. only retired copies older than 90 days are pruned, and their ids stay
- *      retired so they are never sent twice;
- *   5. a burst of events gets strictly increasing timestamps, which is what
- *      makes the dashboard's exclusive "newer events" cursor exact;
- *   6. the LA dashboard re-renders from what it holds on a tab return while
- *      its listener is live, and re-reads at most every 5 minutes otherwise.
- *
- * Fails against the unmodified tree: 6 of 6 (none of these functions or
- * listeners existed; the heartbeat was a fixed 60 s write).
+ *   3. a session quiet for the resume window is finished as far as the replay is concerned, but is retired only after its last
+ *      upload landed (batchOk), and an unretired copy is never pruned;
+ *   4. only retired copies older than 90 days are pruned, and their ids stay retired so they are never sent twice;
+ *   5. a burst of events gets strictly increasing timestamps, which is what makes the dashboard's exclusive "newer events"
+ *      cursor exact;
+ *   6. the LA dashboard re-renders from what it holds on a tab return while its listener is live, and re-reads at most every
+ *      5 minutes otherwise.
  *
  * Run via:  cd tests && npm run test:unit
  */

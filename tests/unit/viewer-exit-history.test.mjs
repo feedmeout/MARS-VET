@@ -1,30 +1,18 @@
 /**
- * The device Back button walked students back INTO the AR view.
+ * The device Back button does not walk students back INTO the AR view.
  *
- * Reported alongside the consent flash: "and in general the back
- * button etc to be working properly".
- *
- * Every way out of scene-viewer.html navigates FORWARD to index.html and uses
- * the URL to restore the right screen — goBackSmart's own note explains why
- * history.back() was not enough (the browser rebuilds index.html from scratch
- * and lands the student on team setup instead of the station). That part was
- * right. What was wrong is that `location.href =` also PUSHES a history entry,
- * so the viewer stayed on the stack behind the shell.
- *
- * Measured on a phone, with a rostered student in a live session, pressing the
- * device Back button one press at a time after the AR round trip:
+ * Every way out of scene-viewer.html navigates FORWARD to index.html and uses the URL to restore the right screen (goBackSmart's own note explains why
+ * history.back() is not enough: the browser rebuilds index.html from scratch and lands the student on team setup instead of the station). `location.href =`
+ * also PUSHES a history entry, so the viewer would stay on the stack behind the shell. Measured on a phone, with a rostered student in a live session,
+ * pressing the device Back button one press at a time after the AR round trip gave, with the push:
  *
  *     press 1  ar-screen      -> scenario-screen
  *     press 2  scenario-screen -> landing-screen
  *     press 3  (nothing)
- *     press 4  -> scene-viewer.html?scenario=…&location=0   <- back INSIDE
+ *     press 4  -> scene-viewer.html?scenario=...&location=0   <- back INSIDE
  *
- * location.replace() drops the viewer entry as the student leaves, so Back
- * from the shell reaches the page they were on BEFORE the AR view. Re-measured
- * after the fix: five presses, the viewer never returns.
- *
- * The paper-arm redirects at the top of the same file already replaced; the fix
- * only makes the intentional exits agree with them.
+ * location.replace() drops the viewer entry as the student leaves, so Back from the shell reaches the page they were on BEFORE the AR view (five presses,
+ * and the viewer never returns). The paper-arm redirects at the top of the same file already replace; the intentional exits agree with them.
  *
  * Run via:  cd tests && npm run test:unit
  */

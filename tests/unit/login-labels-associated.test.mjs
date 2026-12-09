@@ -1,25 +1,18 @@
 /**
- * Every field on both login pages was announced as bare "edit text".
- *
- * The markup was
+ * Every field on both login pages has an accessible name.
  *
  *     <label data-i18n="emailLabel">Email Address</label>
- *     <input type="email" id="login-email" … placeholder="your@email.com" required>
+ *     <input type="email" id="login-email" ... placeholder="your@email.com" required>
  *
- * The label carried no `for`, did not wrap the input, and the input had no
- * aria-label. So nothing connected the two:
- *
- *   - a screen reader announces the field with no name — or falls back to the
- *     PLACEHOLDER, which is the wrong text and disappears the moment the user
- *     types;
- *   - clicking the visible "Email Address" does not focus the field, which is
- *     the hit-target every motor-impaired user relies on.
- *
- * Thirteen fields across the Sign In, Create Account, Reset and Teacher PIN
- * forms — every credential field in the product.
+ * A label must carry `for`, wrap the input, or the input must have an aria-label.
+ * Otherwise a screen reader announces the field with no name (or falls back to
+ * the PLACEHOLDER, the wrong text, which disappears when the user types) and
+ * clicking the visible label does not focus the field. There are thirteen fields
+ * across the Sign In, Create Account, Reset and Teacher PIN forms, every
+ * credential field in the product.
  *
  * The scan below is over EVERY label on both pages rather than the thirteen
- * the audit listed, because a new form is how the defect comes back.
+ * listed, because a new form is how the defect comes back.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -53,7 +46,7 @@ function ids(src) {
 }
 
 test('every label on both login pages names a field', () => {
-    // The finding, scanned rather than enumerated.
+    // Scanned instead of enumerated.
     const orphans = [];
     for (const page of PAGES) {
         for (const l of labels(read(page))) {
@@ -123,7 +116,7 @@ test('ids stay unique, which is what makes for= work', () => {
 
 test('the placeholders are left as placeholders', () => {
     // They were doing the label's job by accident. Removing them would take
-    // away a real hint; the point is that they are no longer the ONLY name,
+    // away a real hint; the point is that they are not the ONLY name,
     // since a placeholder vanishes the moment the user types.
     const student = read('ar-app/student-login.html');
     assert.match(student, /placeholder="your@email\.com"/);

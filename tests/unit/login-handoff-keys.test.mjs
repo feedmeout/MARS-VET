@@ -1,38 +1,22 @@
 /**
- * Student-login.html "stored user info for the app" in keys the app
- * never read, and the data-model doc described a handoff that did not exist.
+ * student-login.html hands the app one session flag and writes no identity keys.
  *
- * goToApp() wrote sessionStorage.studentId / studentName under the comment
- * "Store user info for the app"; two exit paths dutifully removed them again.
- * Grep over every file in ar-app/ (app.js, hub, scene viewer, components,
- * analytics, js/) and tests/: no reader. The app identifies the student from
- * firebase.auth().currentUser and the marsvet-* localStorage state; guest mode
- * is ConsentManager.isGuestMode(). docs/DATA_MODEL.md went further and listed
- * `studentId, studentName, userEmail, isGuest` as the "login → app handoff",
- * saying `userEmail` is read by the paper micro-survey — that read existed
- * (components/paper-micro-survey.js) but nothing in ar-app writes the key,
- * so the survey's fallback always resolved to 'anonymous'; the same change
- * removed the dead read from the survey (see no-useremail-fallback.test.mjs),
- * so the key now has neither writer nor reader.
- * docs/architecture/01-student-flow.md carried the same two rows.
+ * goToApp() sets sessionStorage 'marsvet-entered'. The app identifies the student
+ * from firebase.auth().currentUser and the marsvet-* localStorage state; guest mode
+ * is ConsentManager.isGuestMode(). Grep over every file in ar-app/ and tests/
+ * finds no reader of sessionStorage.studentId / studentName, so login writes
+ * neither. `userEmail` has neither writer nor reader (the paper micro-survey no
+ * longer reads it; see no-useremail-fallback.test.mjs). docs/DATA_MODEL.md and
+ * docs/architecture/01-student-flow.md say what is actually handed over and that
+ * `userEmail` has no writer.
  *
- * Fix: the two dead writes and their four removals are gone with the comment
- * that misdescribed them; the docs now say what is actually handed over
- * (`marsvet-entered`) and that `userEmail` has no writer.
+ * The `isGuest` write in continueAsGuest() is equally unread but stays:
+ * tests/unit/shared-device-identity.test.mjs pins its position relative to the
+ * device sweep and two architecture docs describe it (they say nothing reads
+ * it). Making login write `userEmail` for the survey would put the student's
+ * email in sessionStorage, a privacy and data-model decision.
  *
- * Deliberately NOT changed: the `isGuest` write in continueAsGuest(). It is
- * equally unread, but tests/unit/shared-device-identity.test.mjs pins its
- * position relative to the device sweep and two architecture docs describe it;
- * it stays, and the docs now say nothing reads it. Also not changed: making
- * login write `userEmail` for the survey — that would put the student's email
- * in sessionStorage to change what the survey files its answers under, a
- * privacy and data-model decision, not a bug fix.
- *
- * Fails against the unmodified tree: 3 of 4 (tests 1, 3 and 4). Test 2 is a
- * guard against a future reader or writer appearing, not a regression test:
- * the pre-fix tree had no reader of studentId/studentName, no writer of
- * userEmail, and — because no-useremail-fallback landed first — no
- * survey read either, so it passes there.
+ * Test 2 guards against a future reader or writer appearing.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -97,9 +81,8 @@ test('DATA_MODEL.md no longer describes a studentId/studentName/userEmail handof
     assert.ok(!/`studentId`, `studentName`/.test(table), 'the handoff row is gone');
     assert.ok(!/login → app handoff/.test(table));
     assert.match(table, /`userEmail`[^\n]*nothing writes it/, 'the userEmail row must say it has no writer');
-    // The row must also say the survey's read is GONE — the old wording
-    // ("read as a fallback id by …; nothing writes it") satisfied the line
-    // above while describing a read the component no longer performs.
+    // The row must also say the survey's read is gone, not describe a read the
+    // component no longer performs.
     assert.match(table, /`userEmail` \| no reader and no writer/, 'the userEmail row must say it has no reader');
     assert.doesNotMatch(table, /`userEmail` \| read as a fallback/, 'the row must not present the removed read as live');
     assert.match(table, /`isGuest`[^\n]*nothing reads it/, 'the isGuest row must say it has no reader');

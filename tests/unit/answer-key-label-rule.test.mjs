@@ -1,34 +1,25 @@
 /**
- * Answer-key.js blankLabels() substituted '<hr>' for a '═' rule BEFORE
- * scanning the line for blanks; app.js stopped doing that in an earlier fix.
+ * answer-key.js blankLabels() derives the same label as app.js, with no '<hr>'
+ * substituted for a '═' rule before the blank scan.
  *
  * The module's whole reason to exist is that the label the teacher reads in
  * the grading pane is character-for-character the aria-label the student
- * heard. app.js renderStructuredTemplate() has parsed the RAW line since the escaping fix
- * (the pre-substitution let an authored angle bracket eat the rest of a line)
- * and only turns '═' into a rule when it EMITS prose; the aria-label keeps
- * the '═' characters. answer-key.js still did `rawLine.replace(/═+/g, '<hr>')`
- * first, so on any line where a rule precedes a blank the two derivations
- * disagreed:
+ * heard. app.js renderStructuredTemplate() parses the RAW line (so an authored
+ * angle bracket cannot eat the rest of a line) and only turns '═' into a rule
+ * when it EMITS prose; the aria-label keeps the '═' characters. answer-key.js
+ * does the same, so on a line where a rule precedes a blank the two
+ * derivations agree:
  *
  *     template              student heard (app.js)    teacher read (answer-key)
- *     '═══ Name: ___'       '═══ Name'                '<hr> Name'
- *     'Left ═ Right: ___'   'Left ═ Right'            'Left <hr> Right'
- *     'A═B' + '\n___'       'A B'                     'AB'
+ *     '═══ Name: ___'       '═══ Name'                '═══ Name'
+ *     'Left ═ Right: ___'   'Left ═ Right'            'Left ═ Right'
+ *     'A═B' + '\n___'       'A B'                     'A B'
  *
- * Measured by lifting both derivations and running them over every
- * high-scaffold template in the shipped catalogue: 0 differences — the
- * authored templates never put a rule on a blank's line. Only teacher-authored
- * templates were affected, which is exactly where the teacher is least able to
- * spot a mislabelled row.
- *
- * The fix mirrors app.js: parse the raw line, and in the prose-only branch
- * (the heading a lone blank inherits) replace '═' with a space after the tag
- * strip, as the renderer does. Nothing else in the module changes —
- * reconstructBlankSpans() still maps '═' to the serializer's '\n---\n', which
- * is the report's shape, not the label's.
- *
- * Fails against the unmodified tree: cases 1, 2 and 3 (3 of 5).
+ * In the prose-only branch (the heading a lone blank inherits) '═' becomes a
+ * space after the tag strip, as the renderer does. reconstructBlankSpans()
+ * still maps '═' to the serializer's '\n---\n', which is the report's shape,
+ * not the label's. A mismatch matters most for teacher-authored templates,
+ * where the teacher is least able to spot a mislabelled row.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,6 +1,5 @@
 /**
- * Lively clues at every station (js/ar-lively.js; owner's go-ahead of
- * 28 November 2026, the LIVELY-ALL seam). Each station's scene config has a
+ * Lively clues at every station (js/ar-lively.js; the LIVELY-ALL seam). Each station's scene config has a
  * `lively` block; here every one is run in a plain page, over its card's own
  * art, without the camera (tests/e2e/camera-ar.spec.mjs runs a Week 0 and a
  * regular station through the camera as a student sees them):

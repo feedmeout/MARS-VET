@@ -1,51 +1,36 @@
 /**
- * The student app's Greek: correct grammar, one voice (εσύ), no English left on
- * a Greek screen, and a language switch that shows both languages.
+ * The student app's Greek: correct grammar, one voice (εσύ), no English left on a
+ * Greek screen, and a language switch that shows both languages.
  *
- * What was wrong. In the user test of the demo on 2 Dec 2026 a 15-year-old
- * Greek student played the student demo on a phone in Greek, and a Greek
- * teacher checked the student side (marsvet-usertest, FINDINGS.md A10):
+ *   - The AR view's share popup takes the role in the case each sentence needs
+ *     («Ωραία, ο Καταγραφέας μοιράστηκε την οπτική του γωνία.»): one accusative
+ *     label cannot serve a sentence whose subject has to be nominative
+ *     (dialogue-system.js).
+ *   - The student tier's Greek speaks to the student as «εσύ» throughout, in the
+ *     singular and in plain words, not «εσείς» on some screens and at times both on
+ *     one («Πατήστε τους κύκλους» above «Πάτησε ένα στοιχείο») or an office
+ *     register («Έναρξη Μαθησιακής Εμπειρίας», «Σημείωσε ως κοινοποιημένο»). Keys
+ *     shared with the teacher sign-in page keep the polite plural there, and the
+ *     student page has its own.
+ *   - No English stays on Greek screens: "Text size / Μέγεθος κειμένου", "Your
+ *     teacher will review the report your team submitted.", the seal's "scenario
+ *     complete", the role mark "N", "HVAC" on every scenario card, "Inspector
+ *     Pixel" in the bubble beside «Επιθεωρητής Pixel» in the story, "DEMO · sample
+ *     environment exit" and "Team Demo".
+ *   - Every student page carries the same «ΕΛ | EN» switch (js/lang-switch.js) with
+ *     both options, the one in use marked, 44 px options named in their own
+ *     language, so a Greek student on an English screen sees it as the way to
+ *     Greek. The open demo opens in the browser's language on a first visit (real
+ *     classes keep English until the student switches:
+ *     docs/AR_SCENE_PLAYBOOK.md section 8).
  *
- *   - The AR view's share popup read «Ωραία, τον Καταγραφέα μοιράστηκε την
- *     οπτική του γωνία.»: one label, in the accusative, served a sentence
- *     whose subject has to be nominative (dialogue-system.js).
- *   - The app spoke to the student as «εσύ» on most screens and as «εσείς» on
- *     others, at times on one screen («Πατήστε τους κύκλους» above «Πάτησε ένα
- *     στοιχείο»), and in an office register («Έναρξη Μαθησιακής Εμπειρίας»,
- *     «Σημείωσε ως κοινοποιημένο», «Η πλήρης ιστορία συναρμολογήθηκε»).
- *   - English stayed on Greek screens: "Text size / Μέγεθος κειμένου", "Your
- *     teacher will review the report your team submitted.", the seal's
- *     "scenario complete", the role mark "N", "HVAC" on every scenario card,
- *     "Inspector Pixel" in the bubble beside «Επιθεωρητής Pixel» in the story,
- *     "DEMO · sample environment exit" and "Team Demo".
- *   - The language button was a 45 x 29 px box showing only the language in
- *     use ("EN", or "EL" in Latin letters on the AR page), so a Greek student
- *     on an English screen did not see it as the way to Greek.
- *
- * The fix: the popup takes the role in the case each sentence needs; the
- * student tier's Greek speaks in the singular and in plain words (keys shared
- * with the teacher sign-in page keep the polite plural there, the student page
- * gets its own); the leftovers read Greek; every student page carries the same
- * «ΕΛ | EN» switch (js/lang-switch.js) with both options, the one in use
- * marked, 44 px options named in their own language; the open demo opens in
- * the browser's language on a first visit (real classes keep English until the
- * student switches: docs/AR_SCENE_PLAYBOOK.md section 8).
- *
- * Fails against the unmodified tree: 18 of 18.
- *
- * Two cases rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js is
- * gone, and the station page's own words (the card, the team block that
- * replaced the Story Timeline, the words) are in js/briefing-v3.js's
- * bilingual table. Case 7 sweeps that file for the plural voice instead of
- * briefing-v2.js; case 8 reads the share button's Greek label there (still
- * «Το είπα στην ομάδα», quoted by train.s3) and pins the team block's Greek,
- * which moved there from app.js renderTimelineAssembly: «Τα κομμάτια της
- * ομάδας», «{n} από {t} ειπώθηκαν», «Ειπώθηκαν και τα τέσσερα. Γράψε την
- * αναφορά μαζί με την ομάδα σου.». The other cases are unchanged.
- *
- * Checked by mutation (3 Dec 2026, scratch copy): a plural imperative
- * («Γράψτε … σας») in briefing-v3.js fails case 7 (and case 8, whose line it
- * is); the share label changed without train.s3 fails case 8.
+ * The station page's own words (the card, the team block, the words) are in
+ * js/briefing-v3.js's bilingual table. Case 7 sweeps that file for the plural voice;
+ * case 8 reads the share button's Greek label there («Το είπα στην ομάδα», quoted by
+ * train.s3) and pins the team block's Greek: «Τα κομμάτια της ομάδας», «{n} από {t}
+ * ειπώθηκαν», «Ειπώθηκαν και τα τέσσερα. Γράψε αναφορά μαζί με την ομάδα σου.». A
+ * plural imperative («Γράψτε … σας») in briefing-v3.js fails cases 7 and 8; a share
+ * label changed without train.s3 fails case 8.
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
@@ -320,7 +305,7 @@ test('the demo ribbon and the demo team read Greek on a Greek screen, English el
     const ctx = {};
     vm.createContext(ctx);
     vm.runInContext(DEMO.slice(at, DEMO.indexOf('};', at) + 2).replace('var RIBBON_TEXT', 'this.RIBBON_TEXT'), ctx);
-    // "Exit" capitalised since 2 Dec 2026: a button of its own in the DEMO bar,
+    // "Exit" is capitalised: a button of its own in the DEMO bar,
     // as the Greek "Έξοδος" always was.
     assert.deepEqual({ ...ctx.RIBBON_TEXT.en }, { tag: 'DEMO', long: ' · sample environment', exit: 'Exit' });
     assert.deepEqual({ ...ctx.RIBBON_TEXT.el }, { tag: 'ΔΟΚΙΜΗ', long: ' · με δοκιμαστικά δεδομένα', exit: 'Έξοδος' });
@@ -403,7 +388,7 @@ test('every student page carries the same switch: ΕΛ then EN, named in their o
         assert.match(markup, /data-lang="en" lang="en" aria-label="English"/, file);
         assert.ok(markup.includes(call + "el')") && markup.includes(call + "en')"), `${file}: each option names its language`);
     }
-    // The old single-code toggle is gone from the student pages.
+    // There is no single-code toggle on the student pages.
     assert.ok(!INDEX.includes('id="lang-label"'));
     assert.ok(!read('ar-app/student-login.html').includes('data-lang-toggle'));
 });

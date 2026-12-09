@@ -1,47 +1,23 @@
 /**
- * The decision gate had no escape, then a link, and now the Recorder's seat.
+ * The decision gate offers the Recorder's seat, not a stuck "Waiting" screen.
  *
- * _renderGateNote built a "No Recorder in your team? Submit the answer
- * yourself." button and then did:
+ * _renderGateNote must not hide a "No Recorder in your team? Submit the answer
+ * yourself." button with `if (this._recorderClaimed === true) unlock.style.display
+ * = 'none'` and nothing ever putting it back: a team whose Recorder was absent or
+ * whose phone died mid-session would sit on "Waiting for your Recorder…" with no
+ * way out and lose the decision activity for the whole session. The rule is to offer
+ * the way out when the Recorder is genuinely not responding: presence, not
+ * enrolment.
  *
- *     if (this._recorderClaimed === true) unlock.style.display = 'none';
- *
- * with nothing ever putting it back. A team whose Recorder was absent
- * or whose phone died mid-session sat on "Waiting for your
- * Recorder…" with no way out and lost the decision activity for the whole
- * session.
- *
- * The missing escape is the DEADLOCK half of the mechanism the fix got wrong
- * in the other direction by always offering the hatch. One rule fixes both:
- * offer it when the Recorder is genuinely not responding — presence, not enrolment.
- *
- * WHY THE TWO SURFACES MEASURE PRESENCE DIFFERENTLY, and why that is not
- * sloppiness: scene-viewer.html loads decision-system.js and does NOT load
- * app.js. So on the page where decisions actually happen, window.app does not
- * exist and the broadcast gate's _recorderRecentlyActive() — which reads live teamDraft
- * broadcasts — is unreachable. decision-system.js subscribes only to
- * roleRotationHistory and teamDecisions and has no view of drafts at all.
- * The writing gate therefore uses broadcast recency; the decision gate uses
- * elapsed silence. Same rule, different observation, ONE shared constant.
- *
- * The constant lives in DecisionSystem because that is the file both pages
- * load. A test below asserts app.js carries no second literal, which is the
- * anti-drift mechanism — cheaper and more honest than clever plumbing.
- *
- * REWRITTEN 7 Dec 2026 (owner's decision, seam RECORDER-SEAT): the hatch is
- * gone. "No Recorder in your team? Submit the answer yourself." was one more
- * line to read and one more choice in the middle of a decision; the owner
- * asked for the app to see for itself that the Recorder is not there. The
- * Recorder's phone now checks in to the scenario's record
- * (js/recorder-seat.js), and when the Recorder has been away for the grace
- * window a teammate at the station takes the seat for the rest of that
- * station. What this pin kept from the hatch's story: ONE grace window,
- * owned by DecisionSystem and read by the seat module (app.js no longer has
- * a copy, or a predicate of its own: the draft broadcast it watched said
- * nothing about a Recorder who is reading); no dead end (a recorder-less
- * team still reaches its answer); and combined roles. What changed: an
- * unknown state hands nothing on (an offline device cannot see its
- * teammates), and nothing on the screen asks the team to do it.
+ * The two surfaces measure presence differently, on purpose: scene-viewer.html
+ * loads decision-system.js and does NOT load app.js. On the page where decisions
+ * actually happen, window.app does not exist and the broadcast gate's
+ * _recorderRecentlyActive() (which reads live teamDraft broadcasts) is unreachable.
+ * decision-system.js subscribes only to roleRotationHistory and teamDecisions and
+ * has no view of drafts at all. The writing gate therefore uses broadcast recency;
+ * the decision gate uses the seat (js/recorder-seat.js, seam RECORDER-SEAT): the
+ * hatch and its claim scan are replaced by the seat that passes to a present
+ * teammate.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -170,7 +146,7 @@ test('the gate copy is bilingual and names whoever holds the seat', () => {
     const gate = code(member(DS, '_renderGateNote(canSubmit) {'));
     assert.match(gate, /'Suggest an answer\. The \{role\} sends it\.'/);
     assert.match(gate, /'Πρότεινε μια απάντηση\. Τη στέλνει ο \{role\}\.'/);
-    // Said once (owner's test of 7 Dec 2026, second round): no "Waiting for
+    // Said once: no "Waiting for
     // the {role}…" under the lead line, which says who sends already. The
     // status line is there, empty, for the news that comes later.
     assert.ok(!/Waiting for the \{role\}/.test(gate) && !/Περιμένουμε τον/.test(gate));

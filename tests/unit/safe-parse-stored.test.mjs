@@ -1,29 +1,22 @@
 /**
- * Unguarded JSON.parse of localStorage blobs white-screened the
- * app: the throw escaped into whatever was rendering.
+ * Every JSON.parse of a localStorage blob is guarded, so a corrupt value cannot
+ * white-screen the app.
  *
- * ⚠ THE TWO SITES ORIGINALLY NAMED WERE ALREADY GUARDED. Every
- * JSON.parse(localStorage.getItem('marsvet-team')) in the tree is inside a
- * try, and so is an earlier fix's 'marsvet-active-session' in hub.html. Verified before
- * writing any code, and recorded here so they are not reported as newly fixed.
- *
- * The CLASS was very much alive at other keys — 17 unguarded sites, including
- * eight parsing `la_sessions` (the analytics dashboard, student progress and
- * the data export all walk it) and two on the offline queue.
+ * Every JSON.parse(localStorage.getItem('marsvet-team')) in the tree is inside a try, and so is
+ * 'marsvet-active-session' in hub.html. The other keys needed the guard too: 17 sites, including eight parsing
+ * `la_sessions` (the analytics dashboard, student progress and the data export all walk it) and two on the offline
+ * queue.
  *
  * Two failure modes, and the second is the one a plain try/catch misses:
  *
  *   invalid JSON        -> throws, caught
- *   VALID JSON, WRONG SHAPE -> does NOT throw. JSON.parse('42') succeeds and
- *                              the caller's .forEach/.includes throws one line
- *                              later, outside the guard.
+ *   VALID JSON, WRONG SHAPE -> does NOT throw. JSON.parse('42') succeeds and the caller's .forEach/.includes throws
+ *                              one line later, outside the guard.
  *
- * safeParseStored checks the parsed value against the fallback's shape, so
- * both land on the fallback.
+ * safeParseStored checks the parsed value against the fallback's shape, so both land on the fallback.
  *
- * The helper is defined per file rather than as one global: a global would
- * have to be loaded by every page before use, which is exactly the load-order
- * trap the finding was. The test extracts one copy and checks all copies agree.
+ * The helper is defined per file instead of as one global: a global would have to be loaded by every page before use,
+ * which is a load-order trap. The test extracts one copy and checks all copies agree.
  *
  * Run via:  cd tests && npm run test:unit
  */

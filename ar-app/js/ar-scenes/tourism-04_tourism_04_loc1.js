@@ -51,8 +51,7 @@
             { x: 1020, y: 640, w: 120, h: 60 }   // LINE 1 · RES DESK phone
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the pendant lamp and the PMS's
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the pendant lamp and the PMS's
         // ACTIVE light glow, and a marker runs over the PMS's live summer
         // session and the records' hand-over note (pink on the yellow); the two
         // bookings whose arrangements are pending wait on the calendar.
@@ -78,8 +77,7 @@
             }
         },
 
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the front office's wall deep in
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the front office's wall deep in
         // the card with the calendar and the notes on it, the lamp hanging in
         // front of it, the desk top coming forward with the monitor, the
         // folder, the bell, the phone and the plant standing on it.

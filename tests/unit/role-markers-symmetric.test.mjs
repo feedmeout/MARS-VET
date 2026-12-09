@@ -1,42 +1,24 @@
 /**
- * Paper SYMMETRIC slips still said "NAVIGATOR ONLY:".
+ * Paper SYMMETRIC slips do not say "NAVIGATOR ONLY:".
  *
- * The authored roleExclusiveInfo strings open with a role-scoping heading
- * ("NAVIGATOR ONLY:", "ΜΟΝΟ ΠΛΟΗΓΟΣ:"). Counted over the shipped catalogue:
- * 272 of them across 224 strings — 136 at the head, and 136 INTERIOR, because
- * several locations concatenate two role blocks and a second heading appears
- * mid-text after a blank line. (Since the 9 Dec 2026 cut every piece is one
- * block: 224 headings, all at the head. A teacher's own scenario may still
- * join blocks, so the rule below is kept and tested on such a string.)
+ * The authored roleExclusiveInfo strings open with a role-scoping heading ("NAVIGATOR ONLY:", "ΜΟΝΟ ΠΛΟΗΓΟΣ:").
+ * Every piece is one block (224 headings, all at the head); a teacher's own scenario may still join blocks, so the
+ * rule below also strips an interior heading and is tested on such a string.
  *
- * In the SYMMETRIC arm every card carries the UNION of all four roles'
- * evidence — that union IS the manipulation. The AR symmetric panel strips
- * every heading (app.js, global + multiline, with a comment naming the
- * concatenated-block case). The printed kit's stripOnly() was head-only, so a
- * paper symmetric team read "NAVIGATOR ONLY:" three times on a card the whole
- * team is meant to share, while an AR symmetric team read none.
+ * In the SYMMETRIC arm every card carries the UNION of all four roles' evidence; that union IS the manipulation.
+ * The AR symmetric panel strips every heading, so the printed kit must too: a head-only stripOnly() would have a
+ * paper symmetric team read "NAVIGATOR ONLY:" on a card the whole team is meant to share, while an AR symmetric
+ * team read none. That would be a difference between two cells of a 2x2 produced by a missing regex flag, on the
+ * axis the study is measuring.
  *
- * That is a difference between two cells of a 2x2 produced by a missing regex
- * flag, on the axis the study is measuring.
+ * There is one copy of the pattern, in js/role-marker.js, for the same reason as js/answer-match.js and
+ * js/decision-text.js. The station page takes both rules from js/brief-model.js, which delegates to role-marker.js
+ * (forRole: the leading rule by default, every marker on request). The delegation case pins that and runs it over
+ * the whole catalogue: through the station page, the card of every role at every station loses exactly its opening
+ * heading and the shared brief loses every heading, and no inline copy of the pattern is in app.js, the model or the
+ * renderer. (The corpus count of the first case is for the content rewrite to update when the texts change.)
  *
- * Four copies of the pattern existed — app.js twice, condition-system.js, and
- * hub.html — and they had already drifted. One module now, for the same
- * reason as js/answer-match.js and js/decision-text.js.
- *
- * The case "the app delegates both of its copies" rewritten 3 Dec 2026 for
- * the v3 station page: app.js no longer draws the asymmetric card or the
- * shared brief itself, so its two calls into the module went with them; the
- * station page now takes both rules from js/brief-model.js, which delegates
- * to role-marker.js (forRole: the leading rule by default, every marker on
- * request). The case pins the delegation there and runs it over the whole
- * catalogue: through the station page, the card of every role at every
- * station loses exactly its opening heading and the shared brief loses
- * every heading, and no inline copy of the pattern is in app.js, the model
- * or the renderer. (The corpus count of the first case is for the content
- * rewrite to update when the new texts land.)
- *
- * Checked by mutation (3 Dec 2026, scratch copy): the model stripping its
- * own way (a local regex instead of the module) fails that case.
+ * Mutation: the model stripping its own way (a local regex instead of the module) fails that case.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -101,8 +83,7 @@ const STRINGS = authoredStrings();
 const countMarkers = (s) => (String(s).match(DETECT) || []).length;
 
 test('every authored piece opens with a heading, and since the cut none carries an interior one', () => {
-    // Since the 9 Dec 2026 cut a piece is one block, so the catalogue no
-    // longer carries an interior heading (before it, 48 strings did). The
+    // A piece is one block, so the catalogue carries no interior heading. The
     // distinction stays for a teacher's own scenario, which may still join
     // blocks; the next case keeps the rule tested on such a string.
     assert.ok(STRINGS.length >= 200, `expected the full corpus, got ${STRINGS.length}`);
@@ -178,8 +159,7 @@ test('a missing string is answered, not thrown at', () => {
 // ── the wiring ───────────────────────────────────────────────────────────
 
 test('the printed kit uses the SYMMETRIC rule for the shared union', () => {
-    // Rewritten 3 Dec 2026 for the slips on js/brief-model.js (PR-D): the kit
-    // takes both rules from the brief model, as the station page does, and
+    // The kit takes both rules from the brief model, as the station page does, and
     // the model delegates to this module (forRole: the leading rule by
     // default, every marker with { marker: 'all' }). The printed strings are
     // compared with the AR card and team brief in
@@ -243,8 +223,7 @@ test('every page that needs it loads it, before its consumers', () => {
         assert.notEqual(mine, -1, `${page} must load role-marker.js`);
         assert.ok(mine < src.indexOf(consumer), `${page}: it must precede ${consumer}`);
     }
-    // The kit's own calls into the module went with the slips on the brief
-    // model (rewritten 3 Dec 2026): hub.html loads it at page load, before the
+    // The kit makes no calls into the module itself: hub.html loads it at page load, before the
     // kit loads js/brief-model.js, which reads it.
     const hubMine = HUB.indexOf('src="js/role-marker.js"');
     assert.ok(hubMine > 0 && hubMine < HUB.indexOf("cmLoadScript('js/brief-model.js')"),

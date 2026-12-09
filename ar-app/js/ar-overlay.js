@@ -3,7 +3,7 @@
 // the camera AR mode behind its switch (js/camera-ar-config.js), can lay the
 // same overlay onto a tracked station card through ctx.camera.
 //
-// Turns a printed scene (originally the Walk-in Cooler) into a genuinely *augmented* one: a
+// Turns a printed scene (first the Walk-in Cooler) into a genuinely *augmented* one: a
 // guided sequence of animated overlays anchored onto fixed points of the
 // illustration — a gauge climbing to a flashing 6 °C, ice growing on the
 // coils, a sluggish fan, a stalled defrost timer, warm-air infiltration, and
@@ -96,10 +96,10 @@
     var SVGNS = 'http://www.w3.org/2000/svg';
     function svg(tag, attrs) { var n = document.createElementNS(SVGNS, tag); if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]); return n; }
     function tr(o) { return S.lang === 'el' ? (o && (o.el || o.en) || '') : (o && (o.en || o.el) || ''); } // active language
-    // A ring's name is its number, as the scene shows it: "Clue 3". It was
-    // "Inspect fault 3: Worn door gasket on bottom edge", which read the
-    // answer aloud to a screen reader before the student had looked (user
-    // test, 2 Dec 2026); the findings card says what the clue is once it is
+    // A ring's name is its number, as the scene shows it: "Clue 3". The
+    // longer "Inspect fault 3: Worn door gasket on bottom edge" would read the
+    // answer aloud to a screen reader before the student had looked; the
+    // findings card says what the clue is once it is
     // opened. "Clue" and "Στοιχείο" are the findings card's own words.
     function ringName(f) { return (S.lang === 'el' ? 'Στοιχείο ' : 'Clue ') + f.n; }
     // A mark/readout tag's text is a bilingual {en,el} object (every built-in
@@ -142,10 +142,9 @@
             '.arov-wash{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 45%,rgba(13,93,193,0.30),rgba(13,93,193,0) 70%)}',
             '.arov-spot{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s ease}',
             // Type floor for the labels drawn ON the scene: 11px. The clamps
-            // used to bottom out at 7-10px, which is where they land on a
-            // phone (2vw of a 360px screen is 7.2px). Only the floors rose:
-            // a label whose cap was already 11px is now a fixed 11px, the
-            // others keep their vw term and cap, so tablets and laptops
+            // bottom out at 11px (2vw of a 360px screen is only 7.2px on a
+            // phone). Only the floors are raised:
+            // a label whose cap is 11px is a fixed 11px, the
             // render exactly as before. Ring geometry does not depend on type
             // (a ring is a fixed 40px box), and the chip/tag/nudge collision
             // passes measure the rendered boxes at fit() time. The interface
@@ -234,7 +233,7 @@
             '.arov-collab .c1{font:700 clamp(12px,3vw,13px)/1.3 "Commissioner",sans-serif;color:#9FC3EE}',
             '.arov-collab .c2{font:500 italic 12px/1.2 "Commissioner",sans-serif;color:rgba(247,249,251,.6);margin-top:2px}',
             // On a touch screen the two closes are 44 px targets (the
-            // guide's was 16 px, the callout's 22 px: user test, 2 Dec 2026);
+            // guide's close is 16 px and the callout's 22 px otherwise);
             // each keeps its small round look, drawn in the middle of the
             // larger box. The rings keep their 40 px box (docs/OPERATIONS.md,
             // a decision). Text on the cards is 12 px at least (the labels
@@ -405,8 +404,7 @@
 
         // Not in a host with its own inspection surface (suppressCallout, the
         // AR view): there the panel under the scene says it with its
-        // all-done line, and nothing sits over the scene (owner's test of
-        // 8 Dec 2026). The camera demo keeps it on the picture.
+        // all-done line, and nothing sits over the scene. The camera demo keeps it on the picture.
         if (!S.hasRoot && !S.suppressCallout) {
             var cb = el('div', 'arov-collab');
             cb.innerHTML = '<div class="c1"></div>';
@@ -1038,7 +1036,7 @@
     // Hide only the dots the overlay actually drew a ring over. A scene
     // config may cover SOME of a location's hotspots — custom-scenes.js
     // toEngineScene emits visuals for animated hotspots only — and the
-    // blanket rule above used to hide the rest too, leaving those clues with
+    // blanket rule above must not hide the rest too, which would leave those clues with
     // neither a ring nor a dot. A student could not observe them at all, so
     // the tracker and the report gate never reached complete, and the AR arm
     // silently had fewer observable clues than the paper arm for the same
@@ -1100,7 +1098,7 @@
     function midOf(f) { return (f.t0 + f.t1) / 2; }
     // Pin a fault for inspection. Paint it immediately (synchronous, so the tap
     // gives instant feedback and tests/measure read a settled frame), then KEEP
-    // the rAF loop running. Freezing the timeline on one frame used to leave
+    // the rAF loop running. Freezing the timeline on one frame would leave
     // oscillating augmentations — the electrical bolts, the mark scan line, the
     // thermal breathe — stuck on whatever phase midOf() happened to hit, which
     // for the bolts is the near-invisible trough: it read as "the animation
@@ -1194,9 +1192,8 @@
     function pause() { if (S.raf) { cancelAnimationFrame(S.raf); S.raf = null; } }
 
     // ── the camera view's live card ─────────────────────────────────────────
-    // Owner's phone test (27 Nov 2026): with the focused reveal, the camera
-    // view showed numbered rings and nothing else until a ring was tapped,
-    // so the card never looked augmented. In the camera frame, once the card
+    // The camera view shows the card's own augmentation, not only numbered rings
+    // until a ring is tapped (else the card would never look augmented).
     // is found and the scan-in has played, every clue's augmentation plays on
     // the card together, with its reading (buildDataTags), until a clue is
     // opened. The screen view keeps the focused reveal.
@@ -2013,8 +2010,8 @@
                 var okY = ny - RH >= 2 && ny + RH <= H - 2;
                 // Prefer a push whose LANDING spot is off the keep-clear art: minimum
                 // push along the axis of least penetration first, then the other axis,
-                // then the chip's far side on each (the chip pass is what used to lift
-                // ring 1 off the "22 bar" readout straight onto the gauge dial).
+                // then the chip's far side on each (the chip pass is what lifts
+                // ring 1 off the "22 bar" readout without putting it on the gauge dial).
                 var cands = (ox < oy)
                     ? [[nx, p.cy, okX], [p.cx, ny, okY],
                        [fx, p.cy, fx - RH >= 2 && fx + RH <= W - 2], [p.cx, fy, fy - RH >= 2 && fy + RH <= H - 2]]

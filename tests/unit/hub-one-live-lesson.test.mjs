@@ -1,39 +1,26 @@
 /**
- * Starting a lesson in a class whose Teams tab had not been opened, and the
- * one-live-lesson rule said only at the last moment.
+ * Starting a lesson in a class whose Teams tab has not been opened gives the right
+ * dialog, and the one-live-lesson rule is said before the last moment.
  *
- * WHAT WAS WRONG (user test of the demo, 2 Dec 2026; p6-01, p1, p2, p5):
- *
- *   1. The first "Start Session" in a class WITH teams said "The class has no
- *      teams … students will sit on the waiting screen"; after a visit to the
- *      Teams tab the same press gave the other dialog. startClassSession
- *      counted TeamManager.getAllTeams(classId), the device's copy of the
- *      class's teams, and only the Teams tab fills that copy
- *      (refreshClassTeamsFromCloud, once per class). On a fresh device, or
- *      before that tab was opened, a class with teams counted 0. A real-class
- *      bug, not only the demo's.
- *   2. The hub keeps one live lesson at a time (decision 29 of the demo
- *      review keeps it), and Start in another class ends the running one after
- *      asking. Nothing said so before that question, and the question read
- *      "will END the live session … Its students are locked out straight
- *      away, in the middle of whatever they are doing", which alarmed every
- *      tester.
- *
- * HOW IT WAS OBSERVED: the user-test driver on the demo at 1280 and 390 px
- * (sessions p1, p2, p5, p6), and here by running the real blocks.
- *
- * THE FIX (ar-app/hub.html, js/hub-i18n.js):
- *   1. The class's teams are read before the count, the way the Teams tab
- *      reads them, within HUB_TEAMS_CHECK_TIMEOUT_MS. A read that fails says
- *      nothing (we cannot count), except where no cloud is configured and the
- *      device's copy is all there is. What Start does is otherwise unchanged.
- *   2. The Session tab of every other class says it before any click ("One
- *      live lesson at a time. <class> is running a lesson now; starting one
- *      here ends it.") with a button that opens the running class; the
- *      question is calm and plain and still names both classes and what
- *      happens to the students. The rule itself is unchanged.
- *
- * Fails against the unmodified tree: 9 of 11.
+ *  1. The first "Start Session" in a class WITH teams must not say "The class has no
+ *     teams … students will sit on the waiting screen". startClassSession counts
+ *     TeamManager.getAllTeams(classId), the device's copy of the class's teams, and
+ *     only the Teams tab fills that copy (refreshClassTeamsFromCloud, once per
+ *     class); on a fresh device a class with teams counts 0. So the class's teams
+ *     are read before the count, the way the Teams tab reads them, within
+ *     HUB_TEAMS_CHECK_TIMEOUT_MS. A read that fails says nothing (we cannot count),
+ *     except where no cloud is configured and the device's copy is all there is.
+ *     What Start does is otherwise unchanged. (A real-class issue, not only the
+ *     demo's.)
+ *  2. The hub keeps one live lesson at a time, and Start in another class ends the
+ *     running one after asking. The Session tab of every other class says it before
+ *     any click ("One live lesson at a time. <class> is running a lesson now;
+ *     starting one here ends it.") with a button that opens the running class; the
+ *     question is calm and plain and still names both classes and what happens to
+ *     the students (otherwise "will END the live session … Its students are locked
+ *     out straight away, in the middle of whatever they are doing" alarms people).
+ *     The rule itself is unchanged.
+ * The changes are in ar-app/hub.html and js/hub-i18n.js.
  *
  * Run via:  cd tests && npm run test:unit
  */

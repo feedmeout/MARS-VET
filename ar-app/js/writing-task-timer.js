@@ -13,8 +13,7 @@
  *   - Phase 2: Collaborative Sharing = 11 min
  *   - Phase 3: Integrated Output = 5 min (WritingTaskTimer)
  *
- * Not started since 7 Dec 2026 (owner's test, second round: "let them take
- * as much time as they want"). The report is untimed and the lesson clock
+ * Not started. The report is untimed and the lesson clock
  * ends the lesson (session-timer.js). app.js only calls stop() as the writing
  * screen opens, which drops a deadline a tab parked before the change, and
  * suspend() on the way off it, which does nothing with no clock running.
@@ -79,23 +78,22 @@ const WritingTaskTimer = {
         // a new one.
         // And RESUME it across a page load too.
         //
-        // That fix lived in memory, so it only ever survived an in-page
-        // showScreen. Every full page load rebooted the module with
-        // deadlineAt null, took the reset branch, and handed out a second full
+        // In memory alone, the deadline survives only an in-page
+        // showScreen. A full page load reboots the module with
+        // deadlineAt null, which would take the reset branch and hand out a second full
         // window for the SAME location. The route is ordinary: writing screen
         // -> Back to Station -> AR View (a real navigation) -> "Begin
         // inspection report" -> back to the writing screen. A sticky-URL F5, a
         // crash or a tab restore does the same. The deadline is the study's
-        // fixed time-on-task, so the reset changes the manipulation rather than
-        // just a number — and both sibling clocks were already hardened
-        // against exactly the same navigation, SessionTimer through the live cache
-        // and PhaseTimer through its sessionStorage snapshot. The writing timer was
-        // left in memory.
+        // fixed time-on-task, so a reset changes the manipulation, not
+        // just a number. Both sibling clocks survive the same
+        // navigation, SessionTimer through the live cache
+        // and PhaseTimer through its sessionStorage snapshot, and so does this one.
         // And only the same SCENARIO's location. Location indices are
         // shared by every scenario, and nothing stops the timer on a scenario
         // switch (showScreen only suspends; startScenario, loadScenarioById
         // and the live drop-in never call stop()), so a deadline parked on
-        // the Week-0 practice mission's location 0 was resumed as the live
+        // the Week-0 practice mission's location 0 would be resumed as the live
         // station's, shortening the study's fixed time-on-task by whatever
         // the practice screen had already used — in the worst case to
         // seconds. PhaseTimer's snapshot refuses a scenario mismatch; the
@@ -221,23 +219,20 @@ const WritingTaskTimer = {
      * Check and show warnings
      */
     checkWarnings(remaining) {
-        // The warnings used to require a tick to land inside a 1000ms WINDOW:
-        //
-        //     if (remaining <= 60000 && remaining > 59000 && !shown)
-        //     if (remaining <= 30000 && remaining > 29000 && !shown)
-        //
-        // tick() runs on a 1000ms setInterval, so the window is exactly one
+        // The warnings must not require a tick to land inside a 1000ms WINDOW
+        // (a test such as `remaining <= 60000 && remaining > 59000`):
+        // tick() runs on a 1000ms setInterval, so such a window is exactly one
         // tick wide and any drift misses it entirely. Browsers throttle timers
         // in a background or hidden tab to one second at best and far less
         // often in practice, and a busy device delays them too — so `remaining`
         // steps from 61200 straight to 58900 and the window is skipped. The
-        // `_shown` flag then guarantees the warning NEVER fires: a student who
-        // switched tabs for a moment got no wrap-up warning at all before their
+        // `_shown` flag would then guarantee the warning NEVER fires: a student who
+        // switched tabs for a moment would get no wrap-up warning at all before their
         // work was auto-submitted.
         //
-        // Dropping the lower bound fires on the first tick at or below the
+        // With no lower bound the warning fires on the first tick at or below the
         // threshold, however late it arrives. Once-only is already guaranteed
-        // by the flag, which is what the lower bound was mistakenly doing.
+        // by the flag.
         //
         // A timer that resumes with under 30s left would otherwise fire both
         // warnings back-to-back, so the one-minute mark is marked spent when
@@ -260,12 +255,10 @@ const WritingTaskTimer = {
     /**
      * Show a warning notification.
      *
-     * `message` used to be accepted and then silently DROPPED. The
-     * warning was a beep plus a 200ms scale pulse on the timer chip and
-     * nothing else, so "Please wrap up your writing" and its sibling reached
+     * `message` is shown, not dropped. A beep plus a 200ms scale pulse on the
+     * timer chip alone would mean "Please wrap up your writing" and its sibling reached
      * nobody: not a student with sound off, not a student looking at their
-     * own textarea rather than the chip, and not a screen-reader user, for
-     * whom the whole warning did not exist. The English literals stay as they
+     * own textarea instead of the chip, and not a screen-reader user. The English literals stay as they
      * are — the analytics event and its test read `title` — and the copy the
      * student actually receives is localized below.
      *
@@ -362,23 +355,21 @@ const WritingTaskTimer = {
     /**
      * Show the deadline, and then tell the truth about it.
      *
-     * The overlay used to assert "Your work has been saved automatically."
-     * and fade out after 2 seconds. Both halves were wrong, and they are one
-     * defect: handleExpiration() calls the method BEFORE onExpire, and onExpire is
-     * where the submit actually happens. So the claim was made before the work
-     * had been attempted, let alone succeeded — and it was gone from the
-     * screen before the outcome existed.
+     * The overlay must not assert "Your work has been saved automatically."
+     * or fade out after a couple of seconds: handleExpiration() calls the method
+     * BEFORE onExpire, and onExpire is where the submit actually happens, so
+     * the claim would come before the work had been attempted, let alone
+     * succeeded, and be gone before the outcome exists.
      *
-     * Worse, onExpire has two guards that make it do nothing at all: a submit
+     * onExpire also has two guards that make it do nothing at all: a submit
      * already in flight, and a student who is not on the writing screen (a check
-     * which fails closed on purpose). In both cases the student had already
-     * been told their work was saved by the deadline, and it had not been.
+     * which fails closed on purpose). In both cases the student must not be
+     * told their work was saved.
      *
      * ON "no undo": deliberately NOT added. The deadline is the study's
      * fixed time-on-task, so an undo that let a student keep writing past it
-     * would change the manipulation, not fix a bug. What was actually broken
-     * is that a 2-second overlay vanished before anyone could read it and
-     * before the result was known. It now stays until the outcome is in, and a
+     * would change the manipulation. The overlay
+     * stays until the outcome is in, and a
      * FAILURE stays until it is dismissed — a student whose report did not
      * make it needs to be able to tell their teacher, which is the recoverable
      * action that actually exists here.

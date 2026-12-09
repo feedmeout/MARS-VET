@@ -1,25 +1,12 @@
 /**
- * The Reset-sandbox bullet in 02-teacher-flow.md still described the
- * unconditional teardown.
+ * The Reset-sandbox bullet in 02-teacher-flow.md describes the gated teardown.
  *
- * The fix changed mcV2ResetDefaultClass so that (a) the in-memory timers are
- * cleared only when the in-memory session is not a real class's, (b)
- * 'marsvet-active-session' is swept only when the stored record's className
- * is 'Default Class', and (c) 'marsvet-classes-owner-uid' and
- * 'marsvet-admin' joined PRESERVE (pinned by
- * sandbox-reset-keeps-real-session). It edited the same doc file — the
- * live-session launcher paragraph — but left the Reset-sandbox bullet
- * saying the reset "clears in-memory session and timers" and listing a
- * preserved set without the two new keys. A reader relying on the
- * architecture doc would not know a real class's session and its timers
- * survive a sandbox reset, nor that the ownership marker and admin verdict
- * are kept.
- *
- * FIXED: the bullet describes the gated teardown and the full preserved
- * list. The code is untouched.
- *
- * Fails against the unmodified tree: 2 of 3.
- * (Cases 1 and 2. Case 3 is the premise, on the source.)
+ * mcV2ResetDefaultClass (a) clears the in-memory timers only when the in-memory session is not a real class's, (b) sweeps
+ * 'marsvet-active-session' only when the stored record's className is 'Default Class', and (c) keeps
+ * 'marsvet-classes-owner-uid' and 'marsvet-admin' in PRESERVE (pinned by sandbox-reset-keeps-real-session). The
+ * Reset-sandbox bullet therefore says so and lists the full preserved set, so a reader relying on the architecture doc
+ * knows a real class's session and its timers survive a sandbox reset, and that the ownership marker and admin verdict
+ * are kept. The code is not touched; cases 1 and 2 read the doc, and case 3 is the premise, on the source.
  *
  * Run via:  cd tests && npm run test:unit
  */

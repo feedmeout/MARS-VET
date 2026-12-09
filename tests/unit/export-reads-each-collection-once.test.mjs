@@ -1,50 +1,42 @@
 /**
  * One export click reads each Firestore collection once.
  *
- * The project runs on the Spark plan: 50,000 document reads a day, and when
- * they run out every class is locked out until 10:00 Athens time. One
- * research export click could spend much of that, because every table
- * builder fetched its own inputs:
- *
- *   - research-analytics-export.js. One "Download all tables"
- *     (exportAllTables) paged through `sessions` 7 times, `events` 4 times,
- *     the questionnaire waves 10 times (T1 3, T2 4, T3 3), the teachers list
- *     4 times, paper_micro_surveys twice and paperProgress twice (three
- *     times for a teacher, plus her own teacher doc three times). The
+ * The project runs on the Spark plan: 50,000 document reads a day, and when they
+ * run out every class is locked out until 10:00 Athens time. Without a shared
+ * read, one research export click could spend much of that, because every table
+ * builder would fetch its own inputs:
+ *   - research-analytics-export.js: "Download all tables" (exportAllTables) would
+ *     page through `sessions`, `events`, the questionnaire waves, the teachers
+ *     list, paper_micro_surveys and paperProgress several times each, and the
  *     dashboard's analysis pair (exportAnalysisMain then
- *     exportAnalysisLongitudinal) read sessions 4 times and events twice.
- *   - hub.html Admin Export. Each button already read each collection once,
- *     but Export CSV and Export JSON read the same six collections whole, so
- *     taking both formats (or a double-click; the buttons have no busy
- *     state) read all of them twice.
+ *     exportAnalysisLongitudinal) would read sessions and events again.
+ *   - hub.html Admin Export: Export CSV and Export JSON read the same six
+ *     collections whole, so taking both formats (or a double-click; the buttons
+ *     have no busy state) would read all of them twice.
+ * Each read is remembered for a minute after it lands (and for the whole of an
+ * exportAllTables batch): ResearchAnalyticsExport#_memoRead and hub.html
+ * adminExportRead. The DOCUMENTS are shared, never rows, so every caller still
+ * runs MarsErasure.keep() and its own filters over them.
  *
- * FIXED by remembering each read for a minute after it lands (and for the
- * whole of an exportAllTables batch): ResearchAnalyticsExport#_memoRead and
- * hub.html adminExportRead. The DOCUMENTS are shared, never rows, so every
- * caller still runs MarsErasure.keep() and its own filters over them.
- *
- * What this file pins, against the real module and the real hub functions
- * run over a fake Firestore that counts every .get() and enforces the
- * owner-or-admin read rule:
- *   1-2. a batch reads each collection once, as an admin and as a teacher
- *        (whose refused teachers list and own teacher doc are asked once);
- *   3.   the batch is byte-identical to the same batch with every read
- *        uncached, and a doc mid-erasure stays out of every table;
+ * This file pins it against the real module and the real hub functions, run over a
+ * fake Firestore that counts every .get() and enforces the owner-or-admin read
+ * rule:
+ *   1-2. a batch reads each collection once, as an admin and as a teacher (whose
+ *        refused teachers list and own teacher doc are asked once);
+ *   3.   the batch is byte-identical to the same batch with every read uncached,
+ *        and a doc mid-erasure stays out of every table;
  *   4.   the dashboard's analysis pair reads each collection once;
- *   5.   another account, another scope (teacher, admin, the same uid made
- *        admin) or another date range never gets a cached read;
- *   6.   within the minute a second click reuses the read; after it, the
- *        next click reads fresh data;
+ *   5.   another account, another scope (teacher, admin, the same uid made admin)
+ *        or another date range never gets a cached read;
+ *   6.   within the minute a second click reuses the read; after it, the next
+ *        click reads fresh data;
  *   7.   a batch that outlasts the minute still reads each collection once;
  *   8.   a failed read is retried, a rules refusal is not;
- *   9.   static: callers share documents, never rows, and the key carries
- *        the signed-in account;
- *   10-11. the hub's Export CSV then Export JSON read each collection once,
- *        a teacher is never served the admin's read, and a minute later the
- *        hub reads fresh data.
- *
- * Fails against the unmodified tree: 9 of 11 (cases 3 and 5 hold there,
- * since nothing was shared, and stay as guards on the cache).
+ *   9.   static: callers share documents, never rows, and the key carries the
+ *        signed-in account;
+ *   10-11. the hub's Export CSV then Export JSON read each collection once, a
+ *        teacher is never served the admin's read, and a minute later the hub
+ *        reads fresh data.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -16,9 +16,8 @@ class DialogueSystem {
         this.shownGreetings = {};  // Track which greetings have been shown
 
         // Avatar ID -> emoji mapping for the Characters panel cards and the
-        // dialogue header portrait. Recovered from the removed ar-agents.js
-        // module (the only place window.arAgentSystem.avatarEmojis used to be
-        // defined) — without it, character portraits fell back to the raw
+        // dialogue header portrait. The only definition of the mapping
+        // (window.arAgentSystem.avatarEmojis is gone); without it, character portraits fall back to the raw
         // internal avatar ID string (e.g. "technician_female_senior").
         // Covers every avatar ID used in scenarios-data.js.
         this.avatarEmojis = {
@@ -517,7 +516,7 @@ class DialogueSystem {
         this.currentLocation = locationId;
         this.show();
 
-        // FIX: Check if greeting was already shown for the current location
+        // Check if greeting was already shown for the current location
         const greetingKey = `${this.currentNPC.id}_${locationId}`;
         if (this.shownGreetings[greetingKey]) {
             // Show shorter follow-up message instantly (no typing animation).
@@ -1122,7 +1121,6 @@ class DialogueSystem {
         const who = this._guideSpeaker();
         this._guideClose();
         // A line in the decision card arrives folded too, as on the AR view
-        // (owner's test of 7 Dec 2026: the tip sat open over the question);
         // a tap opens it, and the opening is logged (guide_line_opened).
         const fold = !!(host.dock || host.inline);
         const n = this._guideBuild(o, who, host.inline, fold);
@@ -1232,8 +1230,7 @@ class DialogueSystem {
     /**
      * The student's tap on a docked line: it opens, or folds again. Each
      * opening is logged (guide_line_opened): a line arrives folded on the
-     * AR view and is read in full only when opened (owner's decision of
-     * 7 Dec 2026).
+     * AR view and is read in full only when opened.
      */
     _guideTap(n) {
         if (!n || !n.__dock) return;
@@ -1527,7 +1524,6 @@ class DialogueSystem {
             // that takes no taps, and nothing for the student's own share).
             // The panel below blocked the scene four times in one visit,
             // swallowed a tap on a ring and hid behind the Decision dialog
-            // (user test of 3 Dec 2026, R17).
             const ctx = this._guide;
             if (ctx && typeof ctx.onShare === 'function') {
                 let taken = false;
@@ -1541,11 +1537,10 @@ class DialogueSystem {
             // Show as brief instant message (no typing animation for quick acknowledgments)
             this.show();
             this.showInstantMessage(ackText);
-            // Presented by the scenario's own guide (decision 16 of
-            // the demo review): the panel said the line came from "Maria
+            // Presented by the scenario's own guide: the panel said the line came from "Maria
             // Papadopoulos, Senior HVAC Technician", HVAC Week 1's NPC, in
             // every scenario, the training mission included, where nobody
-            // has met her (user test of 2 Dec 2026, p1, p3, p4). The guide is
+            // has met her. The guide is
             // the character js/guide-lines.js names for the station
             // (Inspector Pixel in training), as for the guide's other lines.
             // Every class: it changes who presents a share, not what is
@@ -1568,7 +1563,7 @@ class DialogueSystem {
  * «μοιράστηκε» is nominative («Ο Καταγραφέας μοιράστηκε…»), the object of
  * «από» accusative («από τον Καταγραφέα»). One accusative label served both,
  * so the popup read «Ωραία, τον Καταγραφέα μοιράστηκε την οπτική του γωνία.»
- * (user test of 2 Dec 2026). The English is unchanged.
+ * The English is unchanged.
  */
 DialogueSystem.PERSPECTIVE_ROLES = {
     navigator: { en: 'the Navigator', el: { nom: 'Ο Πλοηγός', acc: 'τον Πλοηγό' } },
@@ -1618,13 +1613,13 @@ DialogueSystem.GUIDE_CSS = [
     '.gd-head{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline;margin-bottom:2px}',
     '.gd-name{font-weight:700;color:#F3C77E}',
     '.gd-tag{font-size:12px;color:#C9D3DE}',
-    // Justified, as all running text students read (owner, 8 Dec 2026); a
+    // Justified, as all running text students read; a
     // folded chip is one line and keeps its ellipsis.
     '.gd-text{white-space:pre-line;overflow-wrap:anywhere;text-align:justify}',
     '.gd-text:lang(el){-webkit-hyphens:auto;hyphens:auto}',
     '.gd-x{position:absolute;top:5px;right:5px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(247,249,251,.14);color:#F7F9FB;font:700 15px/1 "Commissioner",sans-serif;cursor:pointer;pointer-events:auto}',
-    // A 44 px target on a touch screen (it was 24 px: user test, 2 Dec
-    // 2026); the round mark keeps its size in the middle of it.
+    // A 44 px target on a touch screen (it was 24 px); the round mark
+    // keeps its size in the middle of it.
     '@media (pointer:coarse){.gd-bubble{padding-right:46px}.gd-bubble:not(.gd-dock) .gd-x{top:0;right:0;width:44px;height:44px;border-radius:8px;background:radial-gradient(circle,rgba(247,249,251,.14) 0 12px,transparent 12.5px)}}',
     '.gd-x:focus-visible{outline:2px solid #5FCB99;outline-offset:2px}',
     '.gd-role_prompt{border-left-color:#B39DDB}',
@@ -1635,8 +1630,7 @@ DialogueSystem.GUIDE_CSS = [
     // Docked (the camera view keeps the guide off the camera image): a
     // one-line chip in a slot of its own at the top of the findings panel.
     // A tap opens it in the page's flow, pushing the findings down: it
-    // opened over them until 8 Dec 2026 (owner's test, the open line over
-    // the Characters panel). The whole chip is the tap target; the button
+    // opened over them. The whole chip is the tap target; the button
     // gives 44 px and a chevron.
     '.gd-bubble.gd-dock{position:relative;top:auto;left:auto;right:auto;max-width:none;z-index:auto;align-items:center;min-height:44px;padding:5px 46px 5px 8px;box-shadow:none;pointer-events:auto;cursor:pointer}',
     '.gd-dock .gd-avatar{width:28px;height:28px;font-size:16px}',

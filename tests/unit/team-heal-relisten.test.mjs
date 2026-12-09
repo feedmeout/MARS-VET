@@ -1,35 +1,25 @@
 /**
- * The team-id heal re-pointed the draft channel and nothing else.
+ * The team-id heal re-points every live subscription, not only the draft channel.
  *
- * `_healTeamIdFromRoster` exists because a device's cached team id can diverge
- * from the canonical `teams` doc (a teacher re-seed, a re-issued code). It
- * adopts the canonical id and then re-points the live draft:
+ * `_healTeamIdFromRoster` exists because a device's cached team id can diverge from the canonical `teams` doc (a teacher re-seed, a
+ * re-issued code). It adopts the canonical id and re-points the live draft:
  *
  *     this.teamId = team.id;
  *     if (this._draftUnsub) this._subscribeTeamDraft();
  *     if (this._isDesignatedWriter()) this._publishDraft();
  *
- * Every OTHER live subscription the device holds is keyed on the team id
- * captured when it was armed — so after a heal they all carried on watching a
- * team the student is no longer in:
+ * Every OTHER live subscription the device holds is keyed on the team id captured when it was armed, so after a heal each must be
+ * re-armed too, or it keeps watching a team the student is no longer in:
  *
- *   pendingSubmissions  the teammate undo strip never appeared, and
- *                       _onPendingSubmissionFinalized never fired, so a
- *                       submission sat "pending" on screen forever
- *   hints / nudges      the dashboard toasted "Hint sent" and the student's
- *                       device stayed silent — precisely the bug
- *                       _initTeacherHintsListener was written to fix,
- *                       reintroduced through a stale team id
- *   interventions       a scaffolding bump never reached the student it was
- *                       pushed to (the channel)
+ *   pendingSubmissions  the teammate undo strip would not appear, and _onPendingSubmissionFinalized would not fire, so a submission
+ *                       would sit "pending" on screen forever
+ *   hints / nudges      the dashboard would toast "Hint sent" while the student's device stayed silent
+ *   interventions       a scaffolding bump would never reach the student it was pushed to
  *
- * The row names only `pendingSubmissions`. The other two are bound inside the
- * same method, so they were broken by the same omission and are fixed by the
- * same call — not scope creep, the same line.
+ * All three are bound inside the same method and re-armed by the same call.
  *
- * app.js is ~8k lines and cannot be instantiated in a unit realm, so the heal
- * is exercised structurally plus a behavioural model of the re-arm ordering.
- * Stated plainly rather than dressed up as more than it is.
+ * app.js is ~8k lines and cannot be instantiated in a unit realm, so the heal is exercised structurally plus a behavioural model of the
+ * re-arm ordering.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -77,7 +67,7 @@ const HEAL = extractFunction(APP, 'async _healTeamIdFromRoster()');
 const ARM = extractFunction(APP, '_initPendingSubmissionsListener()');
 
 test('the heal re-arms the team listeners after adopting the new id', () => {
-    // The finding. Without the re-arm the device holds four subscriptions on a team
+    // Without the re-arm the device holds four subscriptions on a team
     // it has just been told it is not in.
     assert.match(HEAL, /this\.teamId = team\.id;/, 'the adoption must still happen');
     assert.match(HEAL, /this\._initPendingSubmissionsListener\(\)/,
@@ -191,21 +181,16 @@ test('the draft channel re-point is still there', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Role coordination — INTENT DELIBERATELY CHANGED by a recorded decision.
+// Role coordination is re-armed, with a deferral.
 //
-// The fix shipped with "role coordination is left alone, on purpose", asserting
-// `!/this\._initRoleCoordination\(\)/.test(HEAL)`. That assertion is now
-// wrong on purpose, not by accident, so it is rewritten rather than relaxed.
+// _initRoleCoordination CLAIMS a role, and claiming mid-writing-task can flip
+// the device's recorder gate and take the response away from whoever is
+// typing. "Never re-arm" would leave the listener permanently pointed at the
+// team the student left, so the rule is: re-arm when it is safe, DEFER when
+// it is not.
 //
-// An earlier fix's REASONING still stands and is preserved below: _initRoleCoordination
-// CLAIMS a role, and claiming mid-writing-task can flip the device's recorder
-// gate and take the response away from whoever is typing. What the fix got wrong
-// was the conclusion — "never re-arm" leaves the listener permanently pointed
-// at the team the student left. The recorded decision keeps the caution and drops the
-// permanence: re-arm when it is safe, DEFER when it is not.
-//
-// The behavioural half of that decision (the predicate, the deferral, the flush)
-// lives in role-coord-heal-rearm.test.mjs. What the fix owns is the heal site.
+// The behavioural half (the predicate, the deferral, the flush) lives in
+// role-coord-heal-rearm.test.mjs. This file owns the heal site.
 // ---------------------------------------------------------------------------
 
 test('role coordination is re-armed — but only when it is safe', () => {

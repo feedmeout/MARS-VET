@@ -1,38 +1,20 @@
 /**
- * A student with a wrong phone clock was force-submitted the instant
- * they joined a live session.
+ * A wrong device clock cannot force-submit a student or stretch the countdown.
  *
- * startShared stores the TEACHER's epoch:
- *
- *     this.startTime = liveStartTimeMs;   // the shared instant — NOT Date.now()
- *
- * and every tick measures it against the STUDENT's clock:
+ * startShared stores the TEACHER's epoch (`this.startTime = liveStartTimeMs`, not Date.now()) and every tick measures it
+ * against the STUDENT's clock:
  *
  *     const elapsed = Date.now() - this.startTime;
- *     if (elapsed >= this.config.autoSubmitAt && !this.warnings.expiredShown) {
- *         this.handleExpiration();
- *     }
+ *     if (elapsed >= this.config.autoSubmitAt && !this.warnings.expiredShown) { this.handleExpiration(); }
  *
- * startShared then calls tick() immediately, with the comment "expires now if
- * the shared window already elapsed". On a phone whose clock is ahead by
- * more than the session length — common on cheap and kiosk Android — that
- * immediate tick fires handleExpiration: the student is auto-submitted and
- * shown the "Session Complete" lock the moment they arrive, with no recourse.
+ * startShared calls tick() immediately ("expires now if the shared window already elapsed"). On a phone whose clock is ahead
+ * by more than the session length (common on cheap and kiosk Android) an unbounded tick would auto-submit the student and show
+ * the "Session Complete" lock the moment they arrive. A device BEHIND the epoch would give a NEGATIVE elapsed, so the countdown
+ * would show more than the full session length and every warning threshold would move with it.
  *
- * The mirror case is quieter and just as wrong: a device BEHIND the epoch
- * produced a NEGATIVE elapsed, so the countdown displayed more than the full
- * session length and every warning threshold moved with it.
- *
- * The header comment promised "all devices count down in lockstep… no
- * per-device drift". That was never enforced — there is no server-time
- * correction anywhere — so the comment is corrected here too rather than left
- * overclaiming.
- *
- * WHAT THE FIX DOES NOT DO. It does not make the countdown lockstep. That needs a
- * trusted clock the app does not have (a server-timestamp round-trip per
- * device, or a Cloud Function), which is a cost decision rather than a bug
- * fix. It bounds the damage a wrong clock can do, so nobody is locked out of a
- * lesson they just joined and nobody is handed more than the full duration.
+ * So elapsed is bounded: nobody is locked out of a lesson they just joined, and nobody is handed more than the full duration.
+ * The countdown is not lockstep across devices. That needs a trusted clock the app does not have (a server-timestamp
+ * round-trip per device, or a Cloud Function), which is a cost decision, and the module header does not claim it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -112,7 +94,7 @@ function device({ skewMs = 0 } = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// The finding.
+// The bound.
 // ---------------------------------------------------------------------------
 
 test('the a-whole-session-fast phone is stopped ABOVE the timer now', () => {
@@ -143,7 +125,7 @@ test('the OLD arithmetic expired them immediately — demonstrated', () => {
 });
 
 test('a session already over does not get a fresh full-length clock', () => {
-    // The finding, stated as arithmetic. 60 minutes past the start of a
+    // Stated as arithmetic: 60 minutes past the start of a
     // 45-minute lesson must read as over — not as 45:00 remaining, which is
     // what re-basing produced and what made post-lesson activity look like
     // in-session research data.

@@ -4,7 +4,7 @@
  * Open live dashboard), on the demo's own Firebase stand-in: nothing leaves
  * the page.
  *
- * What the 2 Dec 2026 user test found there, and what the page does now:
+ * What the page does, against the faults it replaced:
  *
  *   - the hub opened the dashboard in a new tab, with no class name and no
  *     way back → the same tab, "← Back to <class>", and the hub reopens on
@@ -55,7 +55,7 @@ test('desktop: the header names the class, a hint answers, Message all and End s
     await page.setViewportSize({ width: 1280, height: 800 });
     await openDashboard(page);
 
-    // One story on every screen (re-test 3 Dec, R19): the team the rail
+    // One story on every screen: the team the rail
     // names reads "needs help" and was last active minutes ago, Team A's
     // report is on its card, and every feed row names a team.
     const teamC = page.locator('.group-card[data-group-id="Team C"]');
@@ -104,7 +104,7 @@ test('desktop: the header names the class, a hint answers, Message all and End s
     await expect(page.locator('#group-message')).toHaveValue('');
     await expect(page.locator('#dash-toast')).toHaveText('Message sent to Team B');
 
-    // From a team to its report (re-test 3 Dec, R2): Team A's panel lists
+    // From a team to its report: Team A's panel lists
     // the report it sent; Read report opens it; Open grading goes to the
     // class's Grading tab.
     await page.locator('.group-card[data-group-id="Team A"]').click();
@@ -128,7 +128,7 @@ test('desktop: the header names the class, a hint answers, Message all and End s
 
     // Nothing critical or serious for axe on the dashboard, the DEMO bar
     // included (it was left out while the demo's ribbon failed contrast; it
-    // passes since 2 Dec 2026).
+    // passes).
     const axe = await new AxeBuilder({ page }).analyze();
     const bad = axe.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
     expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
@@ -163,8 +163,7 @@ test('desktop: the header names the class, a hint answers, Message all and End s
     await expect(page.locator('#start-session-btn')).toBeHidden();
     await expect(page.locator('#groups-grid')).toContainText('The session has ended');
 
-    // It stays ended on a reload (re-test 3 Dec, R1: a reload or Back showed
-    // the four teams live again, "Connected"): the summary, no team, nothing
+    // It stays ended on a reload: the summary, no team, nothing
     // live.
     const endedView = async () => {
         await expect(summary).toBeVisible({ timeout: 15000 });
@@ -193,7 +192,7 @@ test('phone: short team rows, and a tap opens the team in a sheet with the hint 
     await openDashboard(page);
 
     // Four figures in one short row, team rows, and a page far shorter than
-    // the user test's 4,533 px.
+    // the 4,533 px of the earlier layout.
     const tops = await page.locator('.kpi-card').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
     expect(new Set(tops).size, 'the four figures share one row').toBe(1);
     const rowHeight = await page.locator('.group-card').first().evaluate((e) => e.getBoundingClientRect().height);

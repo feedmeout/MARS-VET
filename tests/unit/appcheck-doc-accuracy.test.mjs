@@ -1,37 +1,27 @@
 /**
- * Docs/APPCHECK.md stated a restore gate that could not be passed and
- * a call-site inventory that missed half the call sites.
+ * docs/APPCHECK.md states a restore gate that can be passed and a call-site
+ * inventory that matches the tree.
  *
- * (1) The rollback block said the ONE condition that restores the parked
- * key is `node scripts/appcheck-traffic.mjs` printing `TOKEN: yes`, and only
- * THEN to move the parked key into `APP_CHECK_SITE_KEY`. The probe refuses
- * any origin but the two hosts the key is registered for, so it can only
- * ever examine the deployed production bundle — and its in-page check
- * returns `APP_CHECK_SITE_KEY is empty` before asking for a token whenever
- * the page carries no key. With the key parked and deployed as '', the probe
- * therefore always prints TOKEN: NO; the gate could only be cleared by first
- * doing the thing it gated. Observed by reading scripts/appcheck-traffic.mjs
- * (KEYED_HOSTS check, PAGE_TOKEN_STATUS short-circuit) against
- * firebase-config.js.
+ * (1) The rollback block treats the probe, `node scripts/appcheck-traffic.mjs`
+ * printing `TOKEN: yes`, as the VERIFICATION of a short round-trip (re-paste
+ * the secret, un-park with enforcement still off, deploy, run the probe,
+ * re-park in the same sitting on TOKEN: NO), not as a gate to clear before
+ * un-parking. The probe refuses any origin but the two hosts the key is
+ * registered for, so it can only ever examine the deployed production bundle,
+ * and its in-page check returns `APP_CHECK_SITE_KEY is empty` before asking for
+ * a token whenever the page carries no key. With the key parked and deployed as
+ * '', the probe therefore always prints TOKEN: NO, so a gate that required
+ * TOKEN: yes before un-parking could only be cleared by first doing the thing
+ * it gated (scripts/appcheck-traffic.mjs: KEYED_HOSTS check, PAGE_TOKEN_STATUS
+ * short-circuit, against firebase-config.js).
  *
- * (2) "Files involved" listed seven `MARSVET_initAppCheck()` call sites;
+ * (2) "Files involved" lists every `MARSVET_initAppCheck()` call site:
  * `grep -rln 'MARSVET_initAppCheck()' ar-app` (firebase-config.js excluded)
- * finds thirteen files. The note directly beneath records that the
- * same list once pointed at a non-existent file and made a checklist skip
- * the real one, so its accuracy is load-bearing.
+ * finds thirteen files, and the command is recorded beside the list. Its
+ * accuracy is load-bearing, because a checklist skips whatever the list omits.
  *
- * Fixed by (1) describing the probe as the VERIFICATION of a short
- * round-trip — re-paste the secret, un-park with enforcement still off,
- * deploy, run the probe, re-park in the same sitting on TOKEN: NO — and
- * (2) regenerating the inventory from the grep and recording the command.
  * Case 1 derives the file list from the tree; case 2 checks the doc states
- * the probe's actual short-circuit rather than an unsatisfiable gate.
- *
- * NOT changed: the parked key, `TOKEN: yes` as the condition that keeps the
- * key restored, the three tests that pin the inert state, or the
- * firebase-config.js comment (outside the fix's scope).
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 2).
+ * the probe's actual short-circuit instead of an unsatisfiable gate.
  *
  * Run via:  cd tests && npm run test:unit
  */

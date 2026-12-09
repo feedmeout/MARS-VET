@@ -1,24 +1,15 @@
 /**
- * Grading names the student for their own teacher in a class without a
- * research arm; a study class keeps the pseudonym (the demo review,
- * decision 15).
+ * Grading names the student for their own teacher in a class without a research
+ * arm; a study class keeps the pseudonym.
  *
- * What was wrong: a team report's card said "Submitted by: S903", the
- * submitter's research pseudonym. A teacher grading their own class could not
- * tell who that was (user test of 2 Dec 2026: p1, p5 "a code, not a name").
- *
- * How it was seen: the user test (sessions/p1-partner and p5-teacher-phone,
- * Grading tab) and the decision taken on it.
- *
- * The fix: mcGradingStudentName(pseudonym, teamId, className) finds the
- * submitter on their team (members carry the pseudonym and the e-mail) and
- * names them from the class's student list, else from the member's own name;
- * it keeps the pseudonym for a class pinned to a research arm, for a team
- * carrying an arm, and whenever no name is known. The Grading tab reads the
- * class's student list itself when no Teams tab has, then draws the cards
- * again.
- *
- * Fails against the unmodified tree: 3 of 3.
+ * A team report's card that says "Submitted by: S903", the submitter's research
+ * pseudonym, tells a teacher grading their own class nothing: "a code, not a name".
+ * mcGradingStudentName(pseudonym, teamId, className) finds the submitter on their
+ * team (members carry the pseudonym and the e-mail) and names them from the class's
+ * student list, else from the member's own name; it keeps the pseudonym for a class
+ * pinned to a research arm, for a team carrying an arm, and whenever no name is
+ * known. The Grading tab reads the class's student list itself when no Teams tab
+ * has, then draws the cards again.
  *
  * Run via:  cd tests && npm run test:unit
  */

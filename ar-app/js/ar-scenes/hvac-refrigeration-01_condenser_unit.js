@@ -29,8 +29,7 @@
         ],
 
         // Lively clues (js/ar-lively.js): the camera demo's prototype, opened
-        // to students with every station on the owner's go-ahead of 28
-        // November 2026 (seam LIVELY-ALL). Moving parts drawn over the card
+        // to students at every station (seam LIVELY-ALL). Moving parts drawn over the card
         // art, lined up with it (scene coords, read from the _target.svg): the
         // fan spins, the dial's needle swings to 22 bar, dust settles on the
         // coil fins, leaves and dirt cling to the intake grille, the
@@ -70,8 +69,7 @@
         // on the marker; `ok:true` makes the finding true + professional, the
         // others are plausible ESP confusions. Observation-level only; NEVER the
         // cause/diagnosis.
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the sky and the far buildings
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the sky and the far buildings
         // deep in the card, the pad coming forward, the condenser standing
         // on it with the compressor, the intake and the placard just in front.
         depth: {
@@ -93,12 +91,12 @@
 
         visuals: {
             // Elevated high-pressure gauge — readout on the cluster's lower panel so the
-            // analog dial face and needle stay visible (it used to cover the dial).
+            // analog dial face and needle stay visible (not over the dial).
             elevated_high_pressure: {
                 anim: 'gauge', anchor: { x: 860, y: 622 }, status: 'danger', order: 1,
                 // The readout climbs from 21, not from the normal band: a frame caught
                 // at the start read "16 bar" beside "NORMAL 16–18 bar", and the report's
-                // pressure blank (22 ±1) marked that wrong (re-test 3 Dec, R11). Every
+                // pressure blank (22 ±1) marked that wrong. Every
                 // frame now shows 21 or 22. The dial's needle still swings up from 16.
                 readout: { from: 21, to: 22, unit: ' bar', decimals: 0, chip: 'NORMAL<br>16–18 bar' },
                 // Ring above-right of the gauge cluster: the old below-the-readout spot
@@ -213,7 +211,7 @@
                 }
             },
             // Overdue service record — reticle hugs the placard; chip below it on the pad
-            // (it used to sit on the placard's own text).
+            // (not on the placard's own text).
             service_history_gap: {
                 anim: 'mark', anchor: { x: 1030, y: 710 }, status: 'info', order: 5,
                 // Ring at the placard's top-right corner: above it (y −72) a phone-scale

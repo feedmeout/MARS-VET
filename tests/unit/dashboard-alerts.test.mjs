@@ -1,28 +1,21 @@
 /**
  * Teacher LA-dashboard alert logic.
  *
- * The "stuck at the same location" alert used to measure time since the last
- * session-doc update (group.lastActivity, reset on every update) instead of how
- * long the group had actually sat at one location — so a group that had just
- * moved but whose telemetry went quiet was falsely reported as stuck. It now
- * keys off group.lastLocationChangeAt.
+ * The "stuck at the same location" alert follows the attention rail's own rule,
+ * read through AttentionQueue.stuckTeams (no new location for 10 minutes and no
+ * hotspot activity in the last 5). It does not use a time since the last
+ * session-doc update (group.lastActivity is reset on every update, so a group that
+ * had just moved but whose telemetry went quiet would be reported as stuck), nor a
+ * fixed five-minute station timer (teams spend far longer than that at a station,
+ * so every team would carry a banner while the rail named the one that had
+ * stalled). tests/unit/dashboard-stuck-follows-rail.test.mjs runs the rail and the
+ * dashboard together.
  *
- * LATER (Paper 3: the dashboard "raises alerts when a team stalls or its
- * collaboration deteriorates"): the low-collaboration alert compared the
- * collaboration score with 30%, and the score is a running MAXIMUM, so it
- * could not report a decline. It is replaced by the collaboration-dropping
- * alert (js/collab-trend.js); the two tests that pinned the old alert and its
- * threshold now pin the replacement. tests/unit/dashboard-team-indicators.test.mjs
- * covers the rule itself.
- *
- * LATER (2 Dec 2026): the stuck alert's five-minute station timer went. Teams
- * spend far longer than five minutes at a station, so five minutes after the
- * page opened every team had a banner while the attention rail named the one
- * that had stalled. The alert now follows the rail's own rule, read through
- * AttentionQueue.stuckTeams (no new location for 10 minutes and no hotspot
- * activity in the last 5). The two tests that pinned the timer and its
- * threshold now pin that; tests/unit/dashboard-stuck-follows-rail.test.mjs
- * runs the rail and the dashboard together.
+ * The low-collaboration alert is replaced by the collaboration-dropping alert
+ * (js/collab-trend.js; Paper 3: the dashboard "raises alerts when a team stalls or
+ * its collaboration deteriorates"), because the collaboration score is a running
+ * MAXIMUM and a fixed 30% threshold could not report a decline.
+ * tests/unit/dashboard-team-indicators.test.mjs covers the rule itself.
  *
  * Run via:  cd tests && npm run test:unit
  */

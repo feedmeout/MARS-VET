@@ -119,8 +119,8 @@
         '.cs-nudge-text:lang(el){-webkit-hyphens:auto;hyphens:auto}',
         '.cs-nudge-x{position:absolute;top:5px;right:5px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(247,249,251,.14);color:#F7F9FB;font:700 15px/1 "Commissioner",sans-serif;cursor:pointer;pointer-events:auto}',
         '.cs-nudge-x:focus-visible{outline:2px solid #5FCB99;outline-offset:2px}',
-        // A 44 px target on a touch screen (it was 24 px: user test, 2 Dec
-        // 2026); the round mark keeps its size in the middle of it.
+        // A 44 px target on a touch screen (it was 24 px); the round mark
+        // keeps its size in the middle of it.
         '@media (pointer:coarse){.cs-nudge{padding-right:46px}.cs-nudge-x{top:0;right:0;width:44px;height:44px;border-radius:8px;background:radial-gradient(circle,rgba(247,249,251,.14) 0 12px,transparent 12.5px)}}'
     ].join('\n');
 
@@ -152,7 +152,7 @@
      * @param {Element} [opts.noticeHost] - where the nudge sits (the scene container)
      * @param {Element} [opts.noticeAfter] - a child of noticeHost the nudge goes
      *   right after, in the host's flow (the AR view: the guide's slot at the
-     *   top of the findings panel, since 8 Dec 2026, so no note sits over the
+     *   top of the findings panel, so no note sits over the
      *   scene); it then takes the class cs-inline
      * @param {function(): boolean} [opts.quiet] - true while the nudge must not
      *   show (the AR view: a panel or a menu has the space); a nudge then is

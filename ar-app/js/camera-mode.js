@@ -24,8 +24,8 @@
  *   no_lock      the card is not found within 10 s of the camera going live
  *                (tracking running on the camera image); only before the
  *                first lock at a station
- * After the first lock the card stays on the screen (the hold; owner's
- * request of 28 November 2026, CameraARConfig.hold()). When the camera
+ * After the first lock the card stays on the screen (the hold,
+ * CameraARConfig.hold()). When the camera
  * loses it for longer than LOSS_GRACE_MS, the card stays in its pinned
  * place, drawn from its own picture (its target art), with its clues and,
  * at a station that has one, the 3D room still turning with the phone's
@@ -46,7 +46,7 @@
  * clue, so a student who lowers the phone to answer still sees it, until the
  * card is found again (with the hold off, also until the clue is closed).
  *
- * The student's choice (owner's request of 7 December 2026): wherever the
+ * The student's choice: wherever the
  * camera could run at a station (usable(): the switch, the ordinary demo
  * included, or the camera demo, at a station fit for it), the AR view has a
  * camera button. It turns the camera off, back to the screen view, or on
@@ -57,8 +57,7 @@
  * Each fallback logs one event,
  * ar_camera_fallback {scenario, location, role, reason}, the same scenario,
  * location and role fields ar_overlay_activated carries. Where the camera
- * view's time went at a station (owner's request of 28 November 2026: how
- * much of it was live AR) is logged as ar_camera_time {scenario, location,
+ * view's time went at a station is logged as ar_camera_time {scenario, location,
  * role, visit, live_s, held_s, search_s, room_s, picture_s, final}: the
  * seconds with the card live in the camera, held on the screen (the hold) and
  * searched for; of them, the seconds the 3D room was shown, and of those the
@@ -94,7 +93,7 @@
     // there from where the camera sees it over PIN_MS. Round it, the camera
     // image is shaded to PIN_SHADE (0 to 1): enough that its movement does
     // not draw the eye, little enough that the real table stays in view
-    // round the card (owner's request of 28 November 2026; 0.9 before).
+    // round the card.
     var PIN_FILL = 0.94, PIN_MS = 350, PIN_SHADE = 0.5;
     // No pose for this long while the view shows the tracker's frames: it
     // stalled, and the live video comes back. RELEASE_MS: when the card is
@@ -125,8 +124,7 @@
     function enabled() { var c = cfg(); return !!(c && c.enabled()); }
     // Where the camera can run in this tab at all, and whether a station
     // opens in it: the student's choice for the tab, else the switch
-    // (CameraARConfig.available and wanted; owner's request of 7 December
-    // 2026). A config without them answers with enabled(), as before.
+    // (CameraARConfig.available and wanted). A config without them answers with enabled(), as before.
     function available() { var c = cfg(); return !!(c && (typeof c.available === 'function' ? c.available() : c.enabled())); }
     function wanted() { var c = cfg(); return !!(c && (typeof c.wanted === 'function' ? c.wanted() : c.enabled())); }
     function holdOn() { var c = cfg(); return !!(c && typeof c.hold === 'function' && c.hold()); }
@@ -150,7 +148,7 @@
     /**
      * Whether the camera could run at a station: the camera mode available
      * in the tab and the station fit for it. The AR view's camera button
-     * shows wherever it is true (owner's request of 7 December 2026).
+     * shows wherever it is true.
      */
     function usable(info) { return !!info && available() && stationFits(info); }
 
@@ -430,10 +428,9 @@
     // card: each frame is warped (a homography, perspective included) so that
     // the card lands on one fixed place on the stage, whatever the hand does.
     // The overlay is laid on that place, so it does not move at all, and the
-    // camera image round the card is shaded. The first version moved the
-    // picture by a similarity inside an 8 % margin and gave way at the edge,
-    // which a hand's ordinary sway already passed: on the owner's phone it
-    // made no visible difference (27 November 2026).
+    // camera image round the card is shaded. A similarity inside an 8 % margin
+    // that gave way at the edge was not enough: a hand's ordinary sway already
+    // passed it and the picture showed no visible difference.
 
     /** object-fit: cover, drawn `k` times bigger about the stage's centre. */
     function stageFit(vw, vh, sw, sh, k) {
@@ -670,7 +667,7 @@
             '.cam-notice .cam-msg{flex:1 1 200px}',
             '.cam-notice .cam-retry{flex:0 0 auto;border:0;border-radius:6px;background:#0D5DC1;color:#fff;font:700 13px/1 "Commissioner",system-ui,sans-serif;padding:10px 12px;min-height:40px;cursor:pointer}',
             '.cam-notice .cam-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(247,249,251,.16);color:#F7F9FB;font:700 15px/1 sans-serif;cursor:pointer}',
-            // 44 px targets on a touch screen (user test, 2 Dec 2026): "Try
+            // 44 px targets on a touch screen: "Try
             // again" and the close, which keeps its round mark at its size.
             '@media (pointer:coarse){.cam-notice{padding-right:50px}.cam-notice .cam-retry{min-height:44px}.cam-notice .cam-x{top:0;right:0;width:44px;height:44px;border-radius:8px;background:radial-gradient(circle,rgba(247,249,251,.16) 0 13px,transparent 13.5px)}}'
         ].join('\n');
@@ -870,7 +867,7 @@
         retry.addEventListener('click', function (e) { e.stopPropagation(); hideNotice(); onRetry(); });
         x.addEventListener('click', function (e) { e.stopPropagation(); hideNotice(); });
         n.appendChild(msg); n.appendChild(retry); n.appendChild(x);
-        // One layer at a time (owner's test of 7 Dec 2026): on the AR view the
+        // One layer at a time: on the AR view the
         // notice sits at the top of the findings panel, in the page's flow,
         // never over the scene; elsewhere (the camera demo) over the scene as
         // before.
@@ -1195,7 +1192,7 @@
         } catch (e) { /* telemetry never blocks the view */ }
     }
 
-    // The AR view's camera button (owner's request of 7 December 2026): one
+    // The AR view's camera button: one
     // event per press, ar_camera_choice {scenario, location, role, on}, with
     // the same scenario, location and role fields as ar_camera_fallback.
     function logChoice(info, on) {
@@ -1263,7 +1260,7 @@
         }
         var mindUrl = mindUrlFor(info.scenarioId, info.locationId);
         // ?camdebug=1: a small readout on the stage of what this phone's
-        // camera view is doing, for the owner's phone tests. Never on a
+        // camera view is doing, for phone tests. Never on a
         // student's address.
         try { c.debug = /[?&]camdebug=1(?:&|$)/.test(String(global.location && global.location.search || '')); } catch (e) { c.debug = false; }
         if (c.debug) startDebug(c, parts.chrome);
@@ -1392,8 +1389,7 @@
     function startCurrent() { if (cur && cur.start) cur.start(); }
 
     /**
-     * The student pressed the AR view's camera button (owner's request of
-     * 7 December 2026): on opens the station in the camera, off goes back to
+     * The student pressed the AR view's camera button: on opens the station in the camera, off goes back to
      * the screen view. The choice holds for the tab (CameraARConfig.setChoice)
      * and logs ar_camera_choice. Off leaves the camera at once (its time is
      * logged and the stream stops). Either way the scene viewer then
@@ -1444,7 +1440,7 @@
         start: startCurrent,
         retry: retry,
         leave: leave,
-        // The AR view's camera button (owner's request of 7 December 2026).
+        // The AR view's camera button.
         usable: usable,
         choose: choose,
         setLang: setLang,

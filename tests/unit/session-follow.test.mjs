@@ -1,33 +1,21 @@
 /**
- * After the first AR round-trip the student device went deaf and its
- * clock went back to full.
+ * After an AR round-trip the student device keeps following the session and keeps its
+ * shared clock.
  *
- * Both defects come from the same fact: the AR round-trip is a real page
- * NAVIGATION (index.html -> scene-viewer.html -> index.html?resume=ar), so
- * app.js reboots down a path that never touches enterAfterTeamSetup.
+ * The AR round-trip is a real page NAVIGATION (index.html -> scene-viewer.html -> index.html?resume=ar), so app.js reboots down
+ * a path that never touches enterAfterTeamSetup. Two things must still hold on that path.
  *
- * 1.  A RELOAD AFTER THE CLASS CLOCK EXPIRED HANDED OUT A FRESH 45:00.
- *     _cachedSharedClock() deliberately returns null once the window is spent,
- *     and the per-device gate below it (_localSessionEnded) is deliberately
- *     never written for a shared clock — so the fallback ran
- *     SessionTimer.start() against the 45-minute default. The Recorder whose
- *     time ran out mid-report presses F5 on the resume=ar URL and gets the
- *     form back, their text in it, and a full clock. The overlay does not
- *     return, because _restoreSessionEndedLock tested only the per-device
- *     window. Verbatim the failure the per-device gate's own comment names:
- *     "a timed research condition a participant can reset with a refresh is
- *     not a condition" — reproduced for the only clock a classroom uses.
+ * 1.  A reload after the class clock expired does not hand out a fresh 45:00. _cachedSharedClock() returns null once the
+ *     window is spent, and the per-device gate (_localSessionEnded) is never written for a shared clock, so the fallback must
+ *     not run SessionTimer.start() against the 45-minute default. _restoreSessionEndedLock tests the shared window as well as
+ *     the per-device one, so the overlay returns. The per-device gate's own comment names the rule: "a timed research
+ *     condition a participant can reset with a refresh is not a condition".
  *
- * 2.  THE DEVICE STOPPED FOLLOWING classSessions ENTIRELY.
- *     There is exactly one subscription in the student shell and it is reached
- *     only from enterAfterTeamSetup. Since "View in AR -> Begin inspection
- *     report" is the core per-location loop, the device spends most of the
- *     lesson with no listener: a teacher's Lock or End never arrives, the
- *     countdown keeps running to the original deadline, and the report form
- *     stays editable and autosaving until the student hits "Session Ended" at
- *     submit. Across lessons it is worse — linkFromLiveSession never re-points
- *     the attribution record, so the NEXT lesson's events are stamped with the
- *     previous session's classSessionId and teacher uid.
+ * 2.  The device keeps following classSessions. There is one subscription in the student shell, reached from
+ *     enterAfterTeamSetup, and "View in AR -> Begin inspection report" is the core per-location loop, so the resume path
+ *     re-subscribes. A teacher's Lock or End then arrives, the countdown follows it, and the report form stops being editable
+ *     and autosaving. linkFromLiveSession re-points the attribution record, so the NEXT lesson's events carry that lesson's
+ *     classSessionId and teacher uid.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -147,9 +135,8 @@ test('the lock is repainted at boot for the live window too', () => {
     const body = code(APP);
     const at = body.indexOf('_restoreSessionEndedLock() {');
     assert.ok(at > 0);
-    // Sliced to the end of the method, not a fixed byte count: the fix added a
-    // third trigger and a line after the lock, and a fixed window would have
-    // reported the guard missing rather than moved.
+    // Sliced to the end of the method, not a fixed byte count: a fixed window
+    // would report the guard missing when it had only moved.
     assert.match(body.slice(at, body.indexOf('\n    }', at)),
         /if \(!this\._localSessionEnded\(\) && !this\._liveWindowSpent\(\)\s*&& !this\._liveSessionEnded\(\)\) return;/);
 });

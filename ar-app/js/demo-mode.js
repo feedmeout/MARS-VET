@@ -11,8 +11,8 @@
  * Its Firebase stand-in shares an ancestor with tests/e2e/fixtures/
  * fake-firebase.js — the two were the same file once and have since diverged;
  * neither is generated from the other, and changing one does not change the
- * other. (The header used to be that fixture's, describing Playwright route
- * interception that has nothing to do with how demo-mode.js is loaded.)
+ * other. (The header is not that fixture's: Playwright route
+ * interception has nothing to do with how demo-mode.js is loaded.)
  *
  * The demonstration bootstrap that uses all of the above — page gates, App Check,
  * the DEMO bar and its exit, the seeded sandbox — is the second IIFE, at
@@ -67,10 +67,10 @@
 
     // ---- Live listeners ----
     //
-    // onSnapshot used to deliver one snapshot and never another, so a page
-    // showed the store as it was when the listener attached: a hub tab never
-    // saw what a student tab or a walkthrough wrote afterwards, and the
-    // attention rail aged its one snapshot until every team looked stalled.
+    // onSnapshot delivers every change, not just one snapshot, so a page
+    // shows the store as it is now: a hub tab sees
+    // what a student tab or a walkthrough writes afterwards, and the
+    // attention rail does not age its one snapshot until every team looks stalled.
     // Firestore fires again whenever the result changes; so does the stand-in. After
     // any write in the current tab, and after another demo tab writes the store,
     // each listener's result is worked out again and delivered only if it
@@ -637,7 +637,7 @@
     }
 
     // A first visit reads the demo in the browser's language: a Greek phone
-    // opened the student demo in English (user test of 2 Dec 2026). Only when
+    // opened the student demo in English. Only when
     // no language is stored yet, only in the demo's own storage, and before
     // any page script reads the key (firebase-config.js writes this file
     // first). The «ΕΛ | EN» switch changes it as before. Real classes keep
@@ -722,14 +722,12 @@
     // Honest labelling: one slim DEMO bar at the top of every page in demo
     // mode.
     //
-    // Until 2 Dec 2026 this was a small orange pill, position:fixed in a
-    // bottom corner at the maximum z-index, which let taps through to what
-    // lay beneath it. The user test of that day found it covering controls
-    // all the same (option C of a decision, Submit, the Undo strip, tabs, the
-    // text-size buttons): a tap can pass through, but a reader cannot see
-    // through. Its "exit" link was about 20 x 15 px in 11 px type, and axe
-    // failed its colours on every page (the pill was 92% opaque, its link
-    // text #FFE3C8 read 3.6:1).
+    // The bar is a slim one at the top of the page, not a small pill fixed in
+    // a corner at the maximum z-index: a pill lets taps through to what lies
+    // beneath it but still covers controls a reader cannot see through (option C
+    // of a decision, Submit, the Undo strip, tabs, the text-size buttons).
+    // Its "exit" link is big enough to tap (44 px on a touch screen), and the
+    // colours pass axe (white 13 px text on #8A4006, 7.5:1).
     //
     // The bar takes its own room instead: it is the first thing in the page
     // (after a skip link), pushes the page down by its height and scrolls
@@ -907,10 +905,9 @@
 
     // ---- "Restart the demo" (the ribbon, on the open demo's teacher pages) --
     //
-    // Ending the class's lesson emptied the live dashboard for good: the
+    // Ending the class's lesson empties the live dashboard for good: the
     // simulated teams wait for a session that never comes back, and only
-    // "exit" and a new "Enter as a teacher" brought them back (user test,
-    // 2 Dec 2026). The ribbon now offers a restart on the hub, the live
+    // "exit" and a new "Enter as a teacher" bring them back. The ribbon offers a restart on the hub, the live
     // dashboard and the analytics page: the open demo's namespace is emptied
     // (the visitor's language kept) and seeded again as demo.html's teacher
     // entry seeds it (seedSample, then js/demo-walkthrough.js seedOpen), and
@@ -1172,10 +1169,10 @@
         // 5. The simulated Recorder answers the decision point. At a
         //    decision a visitor who is not the Recorder can only suggest an
         //    option ("Your suggestion for the Recorder: B"), and the team's
-        //    answer is the Recorder's. The simulated Recorder never answered,
-        //    so in the user test of 2 Dec 2026 (p3) the visitor waited 30 s
-        //    and more, and the only way on was a small "No Recorder in your
-        //    team?" link that forgot the choice. About five seconds after the
+        //    answer is the Recorder's. A simulated Recorder that never answered
+        //    would leave the visitor waiting 30 s
+        //    and more, with only a small "No Recorder in your
+        //    team?" link that forgets the choice. About five seconds after the
         //    visitor's suggestion (and not before the decision's discussion
         //    window is over, as for a real Recorder), the Recorder confirms
         //    it through the same teamDecisions record a Recorder's device
@@ -1258,8 +1255,7 @@
         };
         if (/\/index\.html$|\/scene-viewer\.html$|\/$/.test(window.location.pathname)) watchDecisions();
 
-        // 6. The simulated teammates suggest too (owner's test of 7 Dec 2026:
-        //    a decision showed no team at all). On each decision, every
+        // 6. The simulated teammates suggest too. On each decision, every
         //    simulated teammate who does not hold the Recorder's seat taps an
         //    option, SUGGEST_GAP_MS apart, through the same teamDecisions
         //    record a real teammate's tap writes, so the options show their
@@ -1268,7 +1264,7 @@
         //    decision's id sets: two teammates never pick the same option,
         //    so there is something to talk over, and no pick is chosen for
         //    being right, so a student who opens the demo cannot read an
-        //    answer off them (learning-design review of 7 Dec 2026). Never
+        //    answer off them. Never
         //    over an answer already in, never twice.
         var SUGGEST_GAP_MS = 3000;
         var suggestTimers = [];
@@ -1318,7 +1314,7 @@
         }
     }
 
-    // ---- The sample HVAC class at work (user test, 3 Dec 2026, R4) --------
+    // ---- The sample HVAC class at work --------
     //
     // A lesson started in the sample HVAC class showed no teams on the live
     // dashboard: only the Tourism class had teams at work
@@ -1486,9 +1482,8 @@
         // sample's teams, students and report are put in on the first load of
         // a visit and never again, so a team the visitor deleted or a student
         // they removed stays as they left it when a page loads again. Every
-        // load used to put back whatever was missing: a removed student came
-        // back on the next reload while also standing under Removed (the
-        // owner's question of 8 Dec 2026). A new visit starts afresh
+        // load must not put back whatever was missing: a removed student would come
+        // back on the next reload while also standing under Removed. A new visit starts afresh
         // (demo.html), as do "Restart the demo" and "Exit".
         var SAMPLE_SEEDED_KEY = 'marsvet-demo-sample-data';
         var ownNamespace = typeof window !== 'undefined' && !!(window.MARSVET_DEMO_STORAGE && window.MARSVET_DEMO_STORAGE.isolated);
@@ -1537,8 +1532,7 @@
         // And four more who are in no team yet (Students L to O), so "Form
         // teams" can be tried at once: with everyone placed the panel read
         // "0 not in a team yet", and the visitor had to take students off
-        // their teams first (user test, 2 Dec 2026; decision 18 of the demo
-        // review).
+        // their teams first.
         var nowIso = new Date().toISOString();
         var SAMPLE = 'abcdefghijk'.split('');
         var WAITING = 'lmno'.split('');
@@ -1593,7 +1587,7 @@
         });
 
         // A report to grade in the sample class. Its Grading tab read "No
-        // writing submissions" (user test, 2 Dec 2026): Team Phoenix handed in
+        // writing submissions": Team Phoenix handed in
         // station 1 of week 1 (the walk-in cooler) yesterday, the documents a
         // real final submission leaves behind (the student's learning-analytics
         // session, its writing_submission and location_consensus events, the
@@ -1787,10 +1781,9 @@
 
         // The leaderboard's sample (js/leaderboard-system.js generateMockTeams
         // reads it in a demonstration tab): the two sample classes' teams,
-        // with fixed figures for the lessons they have finished. The board
-        // named eight invented teams in no class ("Frost Force") beside a hub
-        // that holds these (user test, 2 Dec 2026; decision 23 of the demo
-        // review). The Tourism class is in week 4, so its teams finished
+        // with fixed figures for the lessons they have finished, so the board
+        // shows the teams of a hub that holds these, not invented teams in no class
+        // ("Frost Force"). The Tourism class is in week 4, so its teams finished
         // weeks 1 to 3; in the HVAC class Team Demo and Team Odyssey finished
         // week 1 yesterday, and Team Phoenix has a station still to finish
         // (its first report waits in Grading). Team C shares little and reads

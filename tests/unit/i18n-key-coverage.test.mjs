@@ -1,54 +1,32 @@
 /**
- * User-facing strings whose i18n key was never defined, so
- * the English fallback rendered on a Greek page:
- *
+ * User-facing strings need their i18n key defined, so that the English fallback does
+ * not render on a Greek page:
  *   1.   paper.notice.profile, paper.notice.rankings   (paper entry screen)
  *   2.   paper.standings.title, paper.standings.empty  (standings card)
  *   3.   roster.teamFullWait                           (waiting for a spot)
+ * (paper.notice.title, .body, .survey and .surveyHint were already defined; only
+ * .profile and .rankings were missing.)
  *
- * The first is listed as three keys. It is two — `paper.notice.title`, `.body`,
- * `.survey` and `.surveyHint` were already defined; only `.profile` and
- * `.rankings` were missing. Recorded rather than quietly fixed as "three".
+ * Adding five keys is not worth a test on its own. What IS worth it is the scan
+ * below, which catches the whole class: every i18nT('key', 'fallback') call in the
+ * app is checked against the table, in BOTH languages.
  *
- * Adding five keys is not worth a test on its own. What IS worth it is the
- * scan below, which catches the whole class: every i18nT('key', 'fallback')
- * call in the app is checked against the table, in BOTH languages. That is
- * what stops row six of the same kind existing.
+ * The scan is allow-listed: some keys are built dynamically or live in a page's own
+ * inline dictionary, and a test that cannot tell those apart would either be noisy or
+ * be silenced. Anything genuinely unresolvable is listed with its reason.
  *
- * The scan is deliberately allow-listed rather than exhaustive-by-default:
- * some keys are built dynamically or live in a page's own inline dictionary,
- * and a test that cannot tell those apart would either be noisy or be
- * silenced. Anything genuinely unresolvable is listed with its reason.
- *
- * ── Added later: the scan was reading the wrong table ──────────────────────
- *
- * It skipped hub.html as a "page with its own inline dictionary". hub.html has
- * none — `hubT` forwards straight to `window.i18nT`. So the exclusion hid the
- * whole page, which is what the suite records.
- *
- * Removing the exclusion alone would have been wrong in the opposite
- * direction. There are TWO shared tables and each page loads exactly one:
- * hub.html uses js/hub-i18n.js; index.html, student-login, teacher-login and
+ * Resolution is PER PAGE. There are TWO shared tables and each page loads exactly
+ * one: hub.html uses js/hub-i18n.js; index.html, student-login, teacher-login and
  * student-progress use js/login-i18n.js. Only analytics/teacher-dashboard.html
- * genuinely carries its own inline TD_I18N.
- *
- * Comparing everything against login-i18n.js produced errors BOTH WAYS:
- *
- *   FALSE POSITIVES — the baseline listed 39 team-manager-ui.js keys as
- *   untranslated. Thirty-seven are defined in hub-i18n.js, and that module is
- *   loaded only by hub.html, so they always resolved. The team-manager work
- *   was 37/39 done and nobody could see it.
- *
- *   A FALSE NEGATIVE, which is the one that mattered — leaderboard-ui.js is
- *   loaded by hub.html AND student-progress.html, and four of its keys existed
- *   only in login-i18n.js. The student page was correct; the Greek hub
- *   rendered English for the same module. No table-at-a-time scan can see
- *   that, whichever table it picks.
- *
- * So resolution is now PER PAGE: a key is fine if, for every page that can
- * reach the file using it, that page's own table defines it. Pages are
- * discovered from their <script src> tags rather than from a list, because a
- * list is exactly what went stale here.
+ * carries its own inline TD_I18N, and hub.html has no inline dictionary (`hubT`
+ * forwards straight to `window.i18nT`). Comparing everything against one table gives
+ * errors both ways: keys defined only in hub-i18n.js (loaded only by hub.html) look
+ * untranslated, and a module loaded by two pages (leaderboard-ui.js, loaded by
+ * hub.html AND student-progress.html) can have keys that exist only in
+ * login-i18n.js, so the Greek hub renders English for it. So a key is fine if, for
+ * every page that can reach the file using it, that page's own table defines it.
+ * Pages are discovered from their <script src> tags and not from a list, because a
+ * list goes stale.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -69,25 +47,20 @@ const LOGIN_TABLE = resolve(AR, 'js/login-i18n.js');
 const HUB_TABLE = resolve(AR, 'js/hub-i18n.js');
 
 // ---------------------------------------------------------------------------
-// The scan was reading the wrong table.
+// Each page is scanned against the table it loads.
 //
-// It listed hub.html under INLINE_DICT_PAGES ("pages with their own inline
-// dictionary") and skipped it. hub.html has no inline dictionary: `hubT`
-// forwards straight to `window.i18nT`. So the exclusion was simply wrong, and
-// it hid the entire page.
-//
-// But removing the exclusion alone would have been wrong too, in the opposite
-// direction. There are TWO shared tables, and each page loads exactly one:
+// hub.html is not an inline-dictionary page: `hubT` forwards straight to
+// `window.i18nT`, so it is scanned like any other page. There are TWO shared tables, and each page loads exactly one:
 //
 //     hub.html                       js/hub-i18n.js
 //     index.html, student-login,
 //     teacher-login, student-progress js/login-i18n.js
 //     analytics/teacher-dashboard    its own inline TD_I18N (genuinely inline)
 //
-// The old scan compared every key against login-i18n.js alone, so it reported
-// 39 team-manager-ui.js keys as missing when 37 of them are defined in
-// hub-i18n.js — and team-manager-ui.js is loaded ONLY by hub.html. The
-// KNOWN_GAPS baseline was measuring a table that page never consults.
+// Comparing every key against login-i18n.js alone would report 39
+// team-manager-ui.js keys as missing when 37 of them are defined in
+// hub-i18n.js, and team-manager-ui.js is loaded ONLY by hub.html: a table
+// that page never consults.
 //
 // The same blindness hid a REAL bug in the other direction: leaderboard-ui.js
 // is loaded by BOTH hub.html and student-progress.html, and four of its keys
@@ -228,39 +201,34 @@ const INLINE_DICT_PAGE = 'analytics/teacher-dashboard.html';
 
 // decision-system.js declares `_t(key, en, el)` and picks the language-correct
 // fallback ITSELF, so a missing table key there still renders Greek to a Greek
-// user. Not a gap — excluded with the reason rather than silently allow-listed.
+// user. Not a gap — excluded with the reason instead of silently allow-listed.
 const LANG_AWARE_FALLBACK_FILES = ['decision-system.js'];
 
-// KNOWN GAPS — baselined rather than hidden, the standard way to adopt a lint
-// into existing code. The list may only SHRINK: the tests below fail both when
+// KNOWN GAPS — baselined, not hidden. The list may only SHRINK: the tests below fail both when
 // a NEW key goes missing and when a listed key gets defined but is left here,
 // so it cannot rot into a graveyard.
 //
-// THE TEAM-MANAGER KEYS WERE 37/39 ALREADY DONE, and nobody could see it. The previous
-// baseline listed 39 team-manager-ui.js keys as untranslated. Thirty-seven of
+// THE TEAM-MANAGER KEYS ARE 37/39 DONE. Measured against login-i18n.js, 39
+// team-manager-ui.js keys look untranslated. Thirty-seven of
 // them are defined in hub-i18n.js, and team-manager-ui.js is loaded ONLY by
-// hub.html — so they resolve fine and always did. The old scan compared them
-// against login-i18n.js, a table that page never loads. Only two are real.
+// hub.html — so they resolve fine. Compared against login-i18n.js, a table that
+// page never loads, they look missing. Only two are real.
 //
-// What IS real is the hub's own JS-generated UI: the team-grading dialog, the
-// admin-PIN panel and the paper-condition tab, whose `hubT` keys were never
-// added to hub-i18n.js. Those need Greek written by someone who can judge it,
-// which is why they are baselined here and not guessed at.
+// The remaining gaps are the hub's own JS-generated UI where `hubT` keys are
+// missing from hub-i18n.js; they need Greek written by someone who can judge
+// it, which is why they are baselined here and not guessed at.
 const KNOWN_GAPS = new Set([
-    // EMPTY, as of 2026-07-27. The 38 keys baselined here were not
-    // "hub strings needing Greek" — none of them existed in `hub-i18n.js` in
-    // EITHER language. Every call site passes an English fallback
+    // EMPTY. 38 hub keys once baselined here existed in `hub-i18n.js` in
+    // neither language. Every call site passes an English fallback
     // (`hubT(key, 'English')`), so the hub rendered correctly and the gap was
     // invisible: English appeared because no entry was FOUND, not because
     // English was chosen. All 38 now carry `en` and `el`.
     //
-    // The English was copied VERBATIM from each call site rather than rewritten,
+    // The English was copied VERBATIM from each call site,
     // and a test below asserts that byte-for-byte — a table that "improves" the
     // wording silently changes what a teacher reads, with no diff on the page.
     //
-    // ⚠ The Greek is AI-DRAFTED and awaits a native speaker. It ships unrendered:
-    // `HubI18n.getLanguage()` hard-returns 'en' for the teacher tier (a recorded
-    // decision), so a wrong translation cannot reach anyone before it is reviewed.
+    // ⚠ The Greek has not yet been reviewed by a native speaker.
     //
     // Anything added here from now on is a REGRESSION, not a backlog entry.
 ]);
@@ -278,10 +246,8 @@ test('the five reported keys are defined in both languages', () => {
 });
 
 test('the paper-condition notice is fully Greek, buttons and footnote too', () => {
-    // Closed by an earlier fix rather than by its own change: that row added
-    // paper.notice.profile and .rankings, and .surveyHint2 came with them.
-    // Pinned here so the tick is backed by an assertion instead of a
-    // reading of another row's diff — the two buttons and the footnote were
+    // paper.notice.profile and .rankings, and .surveyHint2, are
+    // defined, and pinned here so that is backed by an assertion. The two buttons and the footnote were
     // permanently English on a full-screen modal a Greek-first student
     // cannot get past.
     const defined = definedIn(LOGIN_TABLE);
@@ -292,7 +258,7 @@ test('the paper-condition notice is fully Greek, buttons and footnote too', () =
         assert.ok(entry, `${key} must be defined`);
         assert.equal(entry.el, true, `${key} needs Greek — the modal is the whole point`);
     }
-    // And the modal actually reads them, rather than carrying its own copy.
+    // And the modal actually reads them, instead of carrying its own copy.
     const app = readFileSync(resolve(repo, 'ar-app/app.js'), 'utf8');
     for (const key of ['paper.notice.profile', 'paper.notice.rankings',
                        'paper.notice.surveyHint2']) {
@@ -309,8 +275,8 @@ test('three paper.notice keys were reported; four were already present', () => {
 });
 
 test('no key renders its English fallback on a Greek page', () => {
-    // The scan that makes the whole class of finding stop recurring — now resolved
-    // PER PAGE, against the table that page actually loads.
+    // The scan that stops this whole class recurring, resolved PER PAGE against
+    // the table that page actually loads.
     const missing = unresolved()
         .filter(u => !KNOWN_GAPS.has(u.key))
         .map(u => `${u.key}\n      ${u.pages.join('\n      ')}`);
@@ -417,10 +383,9 @@ test('the known-gap baseline can only shrink', () => {
 });
 
 test('the team-manager keys were 37/39 already done — pinned, not re-listed', () => {
-    // The correction the row makes. The old baseline called 39
-    // team-manager-ui.js keys untranslated; 37 are defined in hub-i18n.js, and
-    // that module is loaded ONLY by hub.html, so they always resolved. The old
-    // scan measured them against login-i18n.js, a table that page never loads.
+    // Of 39 team-manager-ui.js keys, 37 are defined in hub-i18n.js, and
+    // that module is loaded ONLY by hub.html, so they resolve. Measured against
+    // login-i18n.js, a table that page never loads, they would look missing.
     const hub = definedIn(HUB_TABLE);
     for (const key of ['team.label.teams', 'team.btn.create', 'team.stat.ready',
                        'team.confirm.deleteMsg', 'team.cond.badge.arAsym', 'team.none.export']) {
@@ -429,7 +394,7 @@ test('the team-manager keys were 37/39 already done — pinned, not re-listed', 
         assert.ok(!KNOWN_GAPS.has(key), `${key} was never a gap and must not be listed as one`);
     }
     // And team-manager-ui.js really is hub-only — the fact that makes the
-    // above true rather than lucky.
+    // above true instead of lucky.
     const reach = pageReach();
     const tmu = resolve(AR, 'js/team-manager-ui.js');
     const pages = [...reach.entries()].filter(([, f]) => f.has(tmu)).map(([p]) => rel(p));

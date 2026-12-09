@@ -1,24 +1,15 @@
 /**
- * Data-erasure.js no longer carries its own, wrong, copy of the
- * erasure cascade.
+ * Data-erasure.js points at the erasure cascade and carries no copy of it.
  *
- * The client module's header listed six things the processor "fans out
- * deletes across", including "events with sessionId or pseudonym matching"
- * and "sessions/<sessionId>". The processor
- * (scripts/process-deletion-requests.mjs) matches events and sessions by
- * participantId only — grep finds no
- * sessionId anywhere in it — and additionally erases students,
- * diagnosticResults, writingSubmissions, pendingSubmissions and
- * help-requests, and REDACTS teams, paperProgress, roleRotationHistory,
- * teamShares and pendingSubmissions.finalizedBy. The client's prose did not
- * agree with the code.
- *
- * Fixed by replacing the list with a pointer to the processor's CASCADE /
- * UID_KEYED lists and redactors, naming the redacted collections so a reader
- * knows they exist. NOT changed: the module's behaviour — it files a
+ * The processor (scripts/process-deletion-requests.mjs) matches events and
+ * sessions by participantId only, additionally erases students, diagnosticResults,
+ * writingSubmissions, pendingSubmissions and help-requests, and REDACTS teams,
+ * paperProgress, roleRotationHistory, teamShares and
+ * pendingSubmissions.finalizedBy. The client module's header therefore points to
+ * the processor's CASCADE / UID_KEYED lists and redactors, naming the redacted
+ * collections so a reader knows they exist, in place of a list of its own that
+ * could disagree with the code. The module's behaviour is to file a
  * deletionRequests doc and nothing else.
- *
- * Fails against the unmodified tree: cases 1, 2 and 3 (3 of 3).
  *
  * Run via:  cd tests && npm run test:unit
  */

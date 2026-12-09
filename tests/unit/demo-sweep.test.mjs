@@ -1,19 +1,19 @@
 /**
- * Item 7 of the demo fix: the sweep of every teacher and student screen
- * (the demo sweep, the student-path review). Each test pins one fix:
+ * The sweep of every teacher and student screen of the demo. Each test pins one
+ * behaviour:
  *
- *   - the hub's main menu on a phone: compact, wrapping, and not pinned
- *     over the page (its phone rule had lost to the later .tab-btn rule);
- *   - scenarios named "Week N · Title" in the session status line and the
- *     Grading cards, as the Session dropdown names them, not by their id;
+ *   - the hub's main menu on a phone: compact, wrapping, and not pinned over the
+ *     page;
+ *   - scenarios named "Week N · Title" in the session status line and the Grading
+ *     cards, as the Session dropdown names them, not by their id;
  *   - the Teams tab's count of joined students says "Joined";
- *   - the DEMO ribbon sits above the hub's build badge, not over it (since
- *     2 Dec 2026 a bar at the top of the page, nowhere near it);
- *   - the open demo's writing task tells a visitor in any role but the
- *     Recorder that the teammates are simulated and do not type, with the
- *     takeover at the top of the page;
- *   - the open demo's review before sending counts the simulated seats, and
- *     Team Setup says three teammates are simulated.
+ *   - the DEMO ribbon sits above the hub's build badge, not over it (a bar at the top
+ *     of the page, nowhere near it);
+ *   - the open demo's writing task tells a visitor in any role but the Recorder that
+ *     the teammates are simulated and do not type, with the takeover at the top of
+ *     the page;
+ *   - the open demo's review before sending counts the simulated seats, and Team
+ *     Setup says three teammates are simulated.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -104,7 +104,7 @@ function scenarioName() {
         {});
 }
 
-test('a scenario is named "Week N · Title" (training "Training", decision 15; library "Sector · Title"), the id only when unknown', () => {
+test('a scenario is named "Week N · Title" (training "Training"; library "Sector · Title"), the id only when unknown', () => {
     const name = scenarioName();
     assert.equal(name('tourism-04'), 'Week 4 · The Season Handover: Summer to Winter Transition');
     assert.equal(name('week0-ministry'), 'Training · The Ministry of Augmentation');
@@ -130,9 +130,7 @@ test('the session status line and the Grading cards name the scenario, not its i
 
 const DEMO = read('ar-app/js/demo-mode.js');
 
-// Rewritten on 2 Dec 2026 (a11y and touch fixes): the ribbon used to float in
-// the badge's corner, raised above it; the DEMO bar is now at the top of the
-// page, in its flow (tests/unit/demo-ribbon-taps.test.mjs), so the two never
+// The DEMO bar is at the top of the page, in its flow (tests/unit/demo-ribbon-taps.test.mjs), so the two never
 // meet and the bar needs no offset for the badge.
 test('the DEMO bar is nowhere near the build badge where a page has one', () => {
     const ribbon = DEMO.slice(DEMO.indexOf('function ribbon() {'), DEMO.indexOf('\n    }', DEMO.indexOf('function ribbon() {')));
@@ -158,12 +156,9 @@ test('only the open demo’s student entry says the team is simulated', () => {
     }
 });
 
-// Rewritten on 7 Dec 2026 (owner's iPhone test of the demo): the orange note
-// under the progress strip ("Demo: your three teammates are simulated and do
-// not type, so the report waits for you." and its "Go to the form" button)
-// went, with the box of the team's whole pieces. One short line now leads the
-// teammates' lines right above the form (_renderDemoTeamShared), and
-// _applyDemoWriterNote only takes away a note an older build left.
+// One short line leads the teammates' lines right above the form
+// (_renderDemoTeamShared), with no orange note or box of the team's whole
+// pieces; _applyDemoWriterNote only takes away a note an older build left.
 test('the writing task says, right above the form and in the demo only, that the visitor writes for the team', () => {
     const at = APP.indexOf('    _applyDemoWriterNote(show) {');
     assert.notEqual(at, -1);
@@ -183,8 +178,8 @@ test('the writing task says, right above the form and in the demo only, that the
 });
 
 test('after a report the next station starts with its own sharing state, in the demo and in every class', () => {
-    // Rewritten on purpose: the demo-only guard is gone (owner's decision 1,
-    // the demo review); tests/unit/continue-moves-station.test.mjs runs it.
+    // There is no demo-only guard: tests/unit/continue-moves-station.test.mjs
+    // runs it.
     const at = APP.indexOf('    _advanceNarrativeToStation() {');
     assert.notEqual(at, -1);
     const fn = APP.slice(at, APP.indexOf('\n    }\n', at) + 6);
@@ -213,7 +208,7 @@ test('the Teams tab counts joined students under "Joined", with a tooltip, not "
 });
 
 // ---------------------------------------------------------------------------
-// Review round 3 (item 7, teacher side, and the student notes).
+// The teacher side and the student notes.
 // ---------------------------------------------------------------------------
 
 const LB_UI = read('ar-app/js/leaderboard-ui.js');
@@ -232,8 +227,8 @@ test('the teacher’s leaderboard loads its sample teams at once, and has no "Ex
 
 test('at phone width the print kit, the live dashboard’s header and the LA dashboard’s header wrap', () => {
     assert.match(HUB, /#cards-section label \{ display: flex !important; flex-wrap: wrap; white-space: normal !important; max-width: 100%; \}/);
-    // From 1100 px down since 2 Dec 2026: the header buttons keep their
-    // words on a phone now, so the header wraps sooner; a phone is inside it.
+    // From 1100 px down: the header buttons keep their words on a phone, so
+    // the header wraps sooner; a phone is inside it.
     assert.match(LIVE_CSS, /@media \(max-width: 1100px\) \{\s*\.dashboard-header \{\s*position: static;\s*height: auto;\s*flex-wrap: wrap;/);
     assert.match(LA_HTML, /\.dashboard-header \{ flex-wrap: wrap; gap: 10px; padding: 14px 16px; \}/);
 });
@@ -272,10 +267,9 @@ test('at phone width the Story & Content Editor wraps its rows, and the LA dashb
 });
 
 test('the "Response sent · undo" strips stand in the page, a row wide, and the LA dashboard’s tabs wrap', () => {
-    // Fixed over the screen's foot they squeezed their message into a column
-    // on a phone and covered the page's own buttons; since the owner's phone
-    // test of 8 Dec 2026 (one layer at a time) both strips, the pending one
-    // and showUndoWindow's, stand in the page (js/ms-states.js placeInPage)
+    // Fixed over the screen's foot they would squeeze their message into a
+    // column on a phone and cover the page's own buttons, so both strips, the
+    // pending one and showUndoWindow's, stand in the page (js/ms-states.js placeInPage)
     // and take the row's width, the countdown and Undo wrapping under the
     // message where they do not fit beside it.
     const css = read('ar-app/app-styles.css');
@@ -373,16 +367,16 @@ test('the Teams tab explains Ready, Progress and a card’s count; Delete class 
 test('the student notes: the tour waits in the open demo, room at the bottom, the feedback in view with the strip, timers per set of roles', () => {
     assert.match(DEMO, /if \(!localStorage\.getItem\('mars-vet:tour-seen-v1'\)\) localStorage\.setItem\('mars-vet:tour-seen-v1', 'demo'\);/);
     // The room at the bottom was for the ribbon and "Need help?" floating
-    // there. Since 2 Dec 2026 the DEMO bar is at the top of the page and, on a
+    // there. The DEMO bar is at the top of the page and, on a
     // phone, "Need help?" sits in the page (app-styles.css): nothing floats at
     // the foot, so no screen needs the room.
     assert.doesNotMatch(DEMO, /padding-bottom:56px/);
     assert.match(CSS_APP, /@media \(max-width: 900px\) \{\s*#student-help-btn \{\s*position: static !important;/);
     // After Submit the page shows what follows the Submit bar from the bar
     // down: the bar, the "Response sent · undo" strip (in the page right
-    // after the bar since 8 Dec 2026), then the feedback from its top down to
+    // after the bar), then the feedback from its top down to
     // its Continue. It waits, briefly, for the strip still to come: one put
-    // in during the move pushed Continue off the screen. No room is kept for
+    // in during the move would push Continue off the screen. No room is kept for
     // a strip over the foot any more.
     const after = APP.slice(APP.indexOf('feedbackSection.appendChild(continueBtn);'), APP.indexOf('return; // Wait for user to click continue'));
     assert.doesNotMatch(after, /const room = /);

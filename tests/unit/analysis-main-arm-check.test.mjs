@@ -1,18 +1,15 @@
 /**
- * analysis_main checks each student's arm and class against the teacher's
- * own records.
+ * analysis_main checks each student's arm and class against the teacher's own
+ * records.
  *
  * The research export takes a student's `condition` from their sessions or,
  * failing those, their questionnaires, and the pupil's device stamps both.
  * The arm the teacher chose for the class is kept elsewhere: the hub pins it
  * on the class name in teacherConditions/{uid}.assignments, and the class
  * list in teacherClasses/{uid} ties that name to the C## the sessions and
- * teams carry. Nothing compared the two, so a class moved to another arm,
- * or a device holding an old or altered arm, went unnoticed in the file the
- * 2x2 is run on. Nor did anything say when a row's writer appears on no
- * class record at all (a teacher's own test run, a mistyped kiosk name).
- *
- * FIXED by two columns appended to analysis_main, after every existing one:
+ * teams carry. Two columns, appended to analysis_main after every existing
+ * one, compare the two so a class moved to another arm, or a device holding an
+ * old or altered arm, shows up in the file the 2x2 is run on:
  *   - arm_check: match / mismatch / unknown, `condition` against the arm
  *     pinned on the student's class (the class the student's rows name on
  *     the owning teacher's list, newest session first, else the class of the
@@ -21,7 +18,7 @@
  *     paper progress log list the student, FALSE when one does, empty when
  *     that cannot be told.
  * Flags only: no row is dropped and no other column changes. Duplicate
- * questionnaires were already marked (duplicate_waves_* here,
+ * questionnaires are marked separately (duplicate_waves_* here,
  * duplicate_wave_count in the wave tables).
  *
  * What this file pins, against the real module in a realm over a fake
@@ -38,12 +35,6 @@
  *      class record, and no row is dropped for a mismatch or a flag;
  *   5. what cannot be read is unknown: no database, teams unreadable;
  *   6. CSV and JSON spellings, and the SPSS labels.
- *
- * Mutations: resolve a C## without the owning teacher and case 2 fails
- * (S030 reads mismatch on teacher A's C01); drop the deleted-team rule and
- * case 3 fails (S004 reads TRUE); publish the member set from an incomplete
- * team read and case 5 fails.
- * Fails against the unmodified tree: 6 of 6.
  *
  * Run via:  cd tests && npm run test:unit
  */

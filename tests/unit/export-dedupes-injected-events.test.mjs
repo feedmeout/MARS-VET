@@ -1,36 +1,26 @@
 /**
- * The eventId dedupe never reached the export a teacher downloads.
+ * The eventId dedupe reaches the export a teacher downloads.
  *
- * Measured: 47 event documents for 42 distinct eventIds after one lesson
- * (the replay race across a page navigation) and added _dedupeByEventId to
- * data-export.js — inside getEvents(). But getEvents is reachable only
- * through exportAll / exportEvents / exportSessions / exportFor*, which no
- * page calls. Every export the app ships — hub.html exportDataCSV/JSON and
- * the LA dashboard's export buttons — passes pre-fetched { session, events }
- * records into exportAllTables, and those reach the metrics through
- * _resolveSessionRecords, which handed rec.events through untouched. The hub's
- * buildMergedSessionsForExport pushes every event document as-is.
+ * _dedupeByEventId in data-export.js runs inside getEvents(), but getEvents is
+ * reachable only through exportAll / exportEvents / exportSessions / exportFor*.
+ * Every export the app ships (hub.html exportDataCSV/JSON and the LA dashboard's
+ * export buttons) passes pre-fetched { session, events } records into
+ * exportAllTables, and those reach the metrics through _resolveSessionRecords. So
+ * _resolveSessionRecords applies _dedupeByEventId on both the injected and the
+ * localStorage branch, and every table built from those records
+ * (learning_analytics, session_log, rashomon_sharing) counts each event once. The
+ * hub's buildMergedSessionsForExport pushes every event document as-is. Without
+ * it, a session holding two cases_info_sharing docs sharing eventId 'e1' and two
+ * hint_usage docs sharing 'e2' gives info_sharing_events 2, hints_used 2 and
+ * info_sharing_double_counted TRUE, because the two copies carry the same role,
+ * location and timestamp, which is exactly the signature: a storage-layer replay
+ * duplicate would be filed as the condition-correlated defect the seam column
+ * exists to isolate.
  *
- * OBSERVED by running data-export.js in a vm with an injected session holding
- * two cases_info_sharing docs sharing eventId 'e1' and two hint_usage docs
- * sharing 'e2': info_sharing_events 2, hints_used 2 — and, worse,
- * info_sharing_double_counted TRUE, because the two copies carry the same
- * role, location and timestamp, which is exactly the signature. A
- * storage-layer replay duplicate was being filed as the condition-correlated
- * defect the seam column exists to isolate.
- *
- * FIXED by applying _dedupeByEventId in _resolveSessionRecords, on both the
- * injected and the localStorage branch, so every table built from those
- * records (learning_analytics, session_log, rashomon_sharing) counts each
- * event once. getEvents keeps its own call for the generic family.
- *
- * DELIBERATELY NOT CHANGED: the dedupe rule itself (first occurrence wins,
- * a record with no eventId passes through), the seam (two DISTINCT
- * events with the same role/location/timestamp are still flagged — that is
- * its job), and the callers in hub.html and the dashboard, which are now
- * covered by the shared path rather than by a third copy of the rule.
- *
- * Fails against the unmodified tree: cases 1, 2, 3, 6 and 8 (5 of 8).
+ * Unchanged by design: the dedupe rule (first occurrence wins, a record with no
+ * eventId passes through); the seam (two DISTINCT events with the same
+ * role/location/timestamp are still flagged, which is its job); and the callers in
+ * hub.html and the dashboard, which are covered by the shared path.
  *
  * Run via:  cd tests && npm run test:unit
  */

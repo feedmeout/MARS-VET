@@ -1,35 +1,22 @@
 /**
- * Two numbers the orchestration dashboard showed a teacher that were
- * not what their labels said.
+ * Two numbers the orchestration dashboard shows a teacher say what their labels
+ * say.
  *
- * 1. "TURN BALANCE" MEASURED ATTENDANCE.
+ * 1. "TURN BALANCE" MEASURES TURNS, NOT ATTENDANCE.
  *
- *    updateCollaborationChart read session.collaborationMetrics.turnTaking,
- *    which no writer has ever put on a session document: la-module stamps
- *    collaborationMetrics as { interdependenceScore, infoSharingEvents,
- *    interdependenceComponents } and nothing else, and turnTaking lives only
- *    in cases-framework's in-memory state. So the first branch was dead and
- *    every session fell through to `+= 1` — one per member present.
+ *    updateCollaborationChart must not read session.collaborationMetrics.turnTaking:
+ *    no writer puts it on a session document (la-module stamps collaborationMetrics
+ *    as { interdependenceScore, infoSharingEvents, interdependenceComponents } and
+ *    nothing else; turnTaking lives only in cases-framework's in-memory state). A
+ *    dead first branch would make every session fall through to `+= 1`, one per
+ *    member present, so a four-member team would ALWAYS read 100% and a
+ *    25/25/25/25 doughnut however lopsided the real collaboration was. Turn balance
+ *    is the figure a teacher uses to decide which team to walk over to.
  *
- *    A four-member team therefore ALWAYS read 100% and a 25/25/25/25
- *    doughnut, and a 2-of-4 team always 33%, however lopsided the real
- *    collaboration was. Turn balance is the figure a teacher uses to decide which
- *    team to walk over to.
- *
- *    It now counts the canonical contribution events the fix established — the
- *    same set the research export and the leaderboard count, so the live
- *    impression and the published number cannot disagree — and shows a dash
- *    when nobody has taken a measurable turn yet, the house rule
- *    already set for Info Integration on the same panel.
- *
- * 2. "WORDS SUBMITTED" AND "HINTS USED" COULD GO DOWN.
- *
- *    Both were summed over _teamEvents, a buffer capped at 500 that evicts
- *    oldest-first, whose initial fill is the last 100 events ACROSS THE WHOLE
- *    CLASS. So a team's station-1 submission dropped out of the total once
- *    the class produced 500 more events, and the teacher watched a figure
- *    labelled as a total shrink. They now accumulate, and the label says
- *    which window they cover.
+ *    It counts the canonical contribution events, the same set the research export
+ *    and the leaderboard count, so the live impression and the published number
+ *    cannot disagree, and shows a dash when nobody has taken a measurable turn yet,
+ *    the house rule for Info Integration on the same panel.
  *
  * Run via:  cd tests && npm run test:unit
  */

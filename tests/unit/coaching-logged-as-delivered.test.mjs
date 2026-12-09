@@ -1,6 +1,5 @@
 /**
- * The Living Story coaching log claimed both channels on both pages,
- * while each student page can render only one of them.
+ * The Living Story coaching log records only what a page delivered.
  *
  * The engine has two outputs. A NUDGE is a toast; an INTERVENTION force-shows
  * concerned NPC dialogue. Each is dispatched as a DOM event with exactly one
@@ -9,35 +8,25 @@
  *   living-story-nudge         → js/collaboration-ui.js
  *   living-story-intervention  → js/dialogue-system.js
  *
- * and each student surface loads exactly one of those two modules:
+ * and each student surface loads exactly one of those two modules (index.html
+ * the first, scene-viewer.html the second). So the log must not claim both
+ * channels on both pages: the dispatch carries `delivered: false`, the renderer
+ * sets it true once it has shown the thing, and the engine records only what
+ * came back acknowledged (dispatchEvent is synchronous, so the flag is settled
+ * by the time it returns). _interventionHistory, which is exported, counts only
+ * real deliveries.
  *
- *                       collaboration-ui.js   dialogue-system.js
- *   index.html                 yes                   no
- *   scene-viewer.html          no                    yes
+ * It is not a rare corner: LivingStory runs on every AR_ASYMMETRIC station visit,
+ * health is 0.70 * perspectives-shared + 0.30 * time-on-task, and the share
+ * button exists only on index.html, so a team reading its private briefing sits
+ * at 0% shared and going idle drops health under both thresholds within ninety
+ * seconds.
  *
- * Both LA.logEvent calls sat next to their dispatch with no check, so the
- * shell wrote living_story_intervention rows for NPC interruptions that had no
- * NPC to deliver them, and the AR page wrote living_story_nudge rows for
- * toasts it has no code to show. _interventionHistory — which is exported —
- * counted the phantoms too.
- *
- * That is not a rare corner. LivingStory runs on every AR_ASYMMETRIC station
- * visit, health is 0.70 * perspectives-shared + 0.30 * time-on-task, and the
- * share button exists only on index.html — so a team reading its private
- * briefing sits at 0% shared, and going idle drops health under both
- * thresholds within ninety seconds.
- *
- * The fix is an acknowledgement: the dispatch carries `delivered: false`, the
- * renderer sets it true once it has shown the thing, and the engine records
- * only what came back acknowledged. dispatchEvent is synchronous, so the flag
- * is settled by the time it returns.
- *
- * DELIBERATELY NOT CHANGED, and recorded as an open decision instead: each surface
- * still receives only one of the two channels. Loading both renderers on both
- * pages would alter the AR_ASYMMETRIC arm's treatment dosage mid-study, which
- * is a study-design decision, not a bug fix. The COOLDOWNS also still stamp at the
- * attempt, exactly as the fix left them — pacing must not depend on which page is
- * on screen.
+ * Open decision, not changed here: each surface still receives only one of the
+ * two channels. Loading both renderers on both pages would alter the
+ * AR_ASYMMETRIC arm's treatment dosage mid-study, which is a study-design
+ * decision. The COOLDOWNS still stamp at the attempt, so pacing does not depend on
+ * which page is on screen.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -66,7 +55,7 @@ const loads = (html, file) =>
 // ── the premise ──────────────────────────────────────────────────────────────
 
 test('each coaching event still has exactly one renderer in the tree', () => {
-    // The whole finding rests on the single renderer. If a second listener ever
+    // The whole design rests on the single renderer. If a second listener ever
     // appears, the page/renderer table below stops being the full story.
     for (const [evt, owner] of [['living-story-nudge', 'ar-app/js/collaboration-ui.js'],
                                 ['living-story-intervention', 'ar-app/js/dialogue-system.js']]) {
@@ -192,8 +181,8 @@ test('over a real station visit the phantom rows do not accumulate', () => {
 });
 
 test('pacing is unchanged — the cooldowns still stamp at the attempt', () => {
-    // The alternative fix, stamping the cooldown on delivery, would have made
-    // a non-rendering page dispatch every 30s and undone an earlier fix's pacing. Both
+    // Stamping the cooldown on delivery would make a non-rendering page
+    // dispatch every 30s and undo the pacing. Both
     // pages must attempt at the same rate; only the RECORD differs.
     const yes = engine(true), no = engine(false);
     yes.tick(40);

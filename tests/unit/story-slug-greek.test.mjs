@@ -1,32 +1,26 @@
 /**
- * A Greek story title slugged to empty, so every publish minted a new
- * scenario and lost the prefix the AR page keys on.
+ * A Greek story title yields a stable, prefixed scenario id.
  *
- * `storyToScenario` built the scenario id from the title:
+ * `storyToScenario` builds the scenario id from the title:
  *
  *     const titleSlug = String(story.meta.title || '')
  *         .toLowerCase()
  *         .normalize('NFD').replace(/[̀-ͯ]/g, '')
- *         .replace(/[^a-z0-9]+/g, '-')       // <- Greek is not [a-z0-9]
+ *         .replace(/[^a-z0-9]+/g, '-')       // Greek is not [a-z0-9]
  *         ...
  *     id: titleSlug ? `custom-${titleSlug}` : story.id,
  *
- * Greek titles are the NORM here — the Story Creator's own placeholder is
- * Greek — and every Greek letter was stripped, so the slug came out ''. Two
- * consequences, both silent:
+ * Greek titles are the NORM here (the Story Creator's own placeholder is Greek). If every Greek letter were stripped the slug would
+ * be '' with two silent consequences:
  *
- *   1. the id fell back to `story.id`, which is `'story_' + Date.now()` and is
- *      REMINTED on every collectStoryData call. So each publish of the same
- *      story created a brand-new scenario instead of overwriting it, and a
- *      teacher editing their own story accumulated duplicates.
+ *   1. the id would fall back to `story.id`, which is `'story_' + Date.now()` and is REMINTED on every collectStoryData call, so
+ *      each publish of the same story would create a brand-new scenario and a teacher editing their own story would accumulate
+ *      duplicates;
+ *   2. the fallback would drop the `custom-` prefix, which scene-viewer uses to suppress the built-in HVAC fallback quiz, so a
+ *      Greek-titled tourism scenario could serve refrigeration questions to a hospitality class.
  *
- *   2. the fallback dropped the `custom-` prefix, which scene-viewer uses to
- *      suppress the built-in HVAC fallback quiz — so a Greek-titled tourism
- *      scenario could serve refrigeration questions to a hospitality class.
- *
- * Greek is transliterated before the ASCII filter now, and any other
- * non-Latin script hashes to a stable per-title id rather than a timestamp,
- * so the prefix is unconditional.
+ * So Greek is transliterated before the ASCII filter, and any other non-Latin script hashes to a stable per-title id, so the prefix
+ * is unconditional.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -55,14 +49,14 @@ const idFor = (title) => lift()({ meta: { title } }).id;
 const slugFor = (title) => lift()({ meta: { title } }).titleSlug;
 
 test('a Greek title produces a real slug', () => {
-    // The finding, in one assertion.
+    // In one assertion.
     assert.equal(idFor('Η Έκτακτη Ανάγκη στον Ψυκτικό Θάλαμο'),
         'custom-i-ektakti-anagki-ston-psyktiko-thalamo');
     assert.equal(idFor('Βλάβη Ψυγείου'), 'custom-vlavi-psygeioy');
 });
 
 test('the OLD filter really did strip Greek to nothing — demonstrated', () => {
-    // The exact pre-fix expression, so the mechanism is on the record.
+    // The ASCII-only expression, so the mechanism is on the record.
     const old = 'Βλάβη Ψυγείου'.toLowerCase()
         .normalize('NFD').replace(/[̀-ͯ]/g, '')
         .replace(/[^a-z0-9]+/g, '-')

@@ -180,7 +180,7 @@ test('"Try camera again" returns to the camera', async ({ page, baseURL }) => {
     } finally { await browser.close(); }
 });
 
-// The student's camera button (owner's request of 7 December 2026). In the
+// The student's camera button. In the
 // ordinary demo, as shipped, a station opens on the screen with "Camera" in
 // the findings panel's header: it opens the station in the camera, on the
 // card, and reads "Picture", which goes back to the screen view.
@@ -237,7 +237,7 @@ test('switched off, the AR view never asks for the camera', async ({ page, baseU
     } finally { await browser.close(); }
 });
 
-// As it ships from 27 November 2026 (the switch on, for the pilots): a student
+// As it ships (the switch on, for the pilots): a student
 // in an AR class gets the camera with no test opt-in, and the station opens on
 // the card; the overlay records that it opened in the camera.
 test('as shipped (the switch on), a student\'s AR view opens the camera with no test opt-in', async ({ page, baseURL }) => {
@@ -270,10 +270,9 @@ test('as shipped (the switch on), a student\'s AR view opens the camera with no 
     } finally { await browser.close(); }
 });
 
-// The owner's phone test (27 Nov 2026): tracking held, but on a phone the
-// card fills a third of the screen, so a clue's augmentation was a few
-// millimetres across and hard to find, and the guide's bubble covered the
-// card. Now the first ring sends out a beacon, a tapped clue zooms the view
+// On a phone the card fills a third of the screen, so a clue's augmentation
+// would be a few millimetres across and hard to find, and the guide's bubble
+// would cover the card. The first ring sends out a beacon, a tapped clue zooms the view
 // onto itself, the view holds the clue on the card's picture while the card
 // is out of view, the guide speaks in the findings panel, and a phone held
 // sideways puts the camera beside the panel at full height.
@@ -291,8 +290,8 @@ test('on a phone: the beacon, the zoom onto a tapped clue, the held view, the gu
         await p.goto((baseURL || '') + station('hvac-refrigeration-06', 1, 'navigator'));
         // The station's role prompt: in the panel's slot, nothing over the
         // camera. It comes 1.2 s after the station opens (dialogue-system.js),
-        // as a one-line chip: since 7 Dec 2026 every line arrives folded and
-        // opens only on a tap (owner's decision).
+        // as a one-line chip: every line arrives folded and
+        // opens only on a tap.
         const openLine = p.locator('#cam-guide-dock .gd-bubble.gd-open');
         await expect(p.locator('#cam-guide-dock .gd-bubble')).toHaveCount(1, { timeout: 15000 });
         await expect(openLine, 'folded on arrival').toHaveCount(0);
@@ -391,7 +390,7 @@ const ringCentres = (p) => p.evaluate(() => [...document.querySelectorAll('.arov
 }));
 const farthest = (a, b) => Math.max(...a.map((q, i) => Math.hypot(q[0] - b[i][0], q[1] - b[i][1])));
 
-// The hold (owner's request of 28 November 2026): keeping the camera on the
+// The hold: keeping the camera on the
 // card the whole time was tiring. Once found, the card stays on the screen
 // when the camera looks away, drawn from its own picture, its rings on their
 // items, until the camera finds it again. ?hold=off keeps the view as before.
@@ -485,9 +484,9 @@ function shakeOf(pts) {
     }
     return Math.sqrt(sum / Math.max(1, pts.length));
 }
-// The owner's phone test (27 Nov 2026): the first steady view (a similarity
-// move inside an 8 % margin, giving way at the edge) made no visible
-// difference in a real hand. The card is now pinned: the camera image is
+// A steady view alone (a similarity
+// move inside an 8 % margin, giving way at the edge) makes no visible
+// difference in a real hand. The card is pinned: the camera image is
 // warped so the card lands in one place whatever the hand does.
 test('the steady view: a card in a trembling hand is pinned on a phone, the overlay on it', async ({ page, baseURL }) => {
     test.setTimeout(150000);
@@ -507,7 +506,7 @@ test('the steady view: a card in a trembling hand is pinned on a phone, the over
         expect((await camState(p)).steady).toBe('synced');
         // One record per pose on the screen, for `ms` and until there are
         // `min` of them (at most 20 s): a busy runner's tracker gave fewer
-        // than 10 poses in 4 s (2 Dec 2026).
+        // than 10 poses in 4 s.
         const sample = (ms, min = 12) => p.evaluate(({ ms, min, BC }) => new Promise((done) => {
             const sc = document.createElement('canvas'); sc.width = 640; sc.height = 480;
             const sg = sc.getContext('2d', { willReadFrequently: true });
@@ -539,7 +538,7 @@ test('the steady view: a card in a trembling hand is pinned on a phone, the over
         // The zoom eases a frame at a time (camera-mode.js updateZoom: at
         // most 0.1 s of easing a frame). On a runner drawing 1-2 frames a
         // second it was still easing 1.2 s later, and the easing counted as
-        // shake (2 Dec 2026): the zoomed view is measured once it is at rest.
+        // shake: the zoomed view is measured once it is at rest.
         await p.waitForFunction(() => window.CameraAR.state().zoom > 1.5, null, { timeout: 15000 });
         await p.waitForFunction(() => {
             const d = window.CameraAR._steady();
@@ -585,8 +584,8 @@ test('the steady view: a card in a trembling hand is pinned on a phone, the over
     } finally { await browser.close(); }
 });
 
-// The owner's phone test (27 Nov 2026): turning the phone from upright to
-// sideways threw the view into disorder. A phone camera's image swaps its
+// Turning the phone from upright to
+// sideways must not throw the view into disorder. A phone camera's image swaps its
 // sides when the phone turns; here the camera is a canvas stream whose sides
 // swap on __turn(), and the viewport turns with it. Each turn must restart the
 // tracker once and find the card again, without reloading the running video
@@ -657,7 +656,7 @@ test('turning the phone: one restart per turn, the card found again, the video n
     } finally { await browser.close(); }
 });
 
-// Owner's go-ahead (27 Nov 2026): the training scenario's two stations come
+// The training scenario's two stations come
 // alive for students too, in the camera view, with the card pinned.
 test('a student\'s Week 0 station, as shipped: the card pinned, its clues alive', async ({ page, baseURL }) => {
     test.setTimeout(90000);
@@ -690,7 +689,7 @@ test('a student\'s Week 0 station, as shipped: the card pinned, its clues alive'
     } finally { await browser.close(); }
 });
 
-// Owner's go-ahead (28 Nov 2026, seam LIVELY-ALL): every station comes alive
+// Seam LIVELY-ALL: every station comes alive
 // for students too. Here a regular one, scenario 05's walk-in cooler, whose
 // suction gauge's needle falls to its reading and whose display shows the
 // temperature: each of the role's lively clues gets its effect.

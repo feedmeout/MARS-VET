@@ -1,28 +1,18 @@
 /**
- * A student could play graded scenarios with the session NOT live.
+ * Leaving the training mission re-applies the session gate: a student cannot play
+ * graded scenarios with the session not live.
  *
- * FOUND IN LIVE TESTING, not by reading the code — which is the point worth
- * recording: a code audit reads paths, a person walks them.
+ * The classSessions snapshot handler ends in "otherwise -> wait for the teacher to go live" and routes to the waiting room,
+ * but it only runs when the SNAPSHOT fires. Navigating back from the training mission fires nothing, so
+ * #exit-to-scenarios-btn goes through _exitToScenarios, which asks the named predicate _mayBrowseScenarios before opening
+ * 'scenario-screen'. This is the same shape as any return path that skips a guard the entry path applies, which is why the
+ * predicate is a named method and not an inline condition at one call site.
  *
- * The repro, in substance: create a student account → teacher
- * assigns them to a group → teacher has NOT started a live session → student
- * is offered the Week 0 training mission from the waiting room → student plays
- * it → student taps "back to scenarios" → the first Tourism scenario is open
- * and interactive, session still not live.
+ * The repro: a student on a group whose teacher has NOT started a live session is offered the Week 0 training mission from
+ * the waiting room, plays it, taps "back to scenarios", and must land back in the waiting room.
  *
- * THE GATE WAS NEVER MISSING. The classSessions snapshot handler already ends
- * in "otherwise → wait for the teacher to go live" and routes to the waiting
- * room. But it only runs when the SNAPSHOT fires. Navigating back from the
- * training mission fires nothing, and #exit-to-scenarios-btn called a bare
- * showScreen('scenario-screen') — so nothing re-applied the decision.
- *
- * Same shape as an earlier finding: a return path skipping a guard the entry path
- * applies. A recurring shape, which is why the predicate is now a named
- * method rather than an inline condition at one call site.
- *
- * BEHAVIOURAL: the real _mayBrowseScenarios and _exitToScenarios are lifted
- * and run, so the assertions are about which screen a student actually lands
- * on.
+ * Behavioural: the real _mayBrowseScenarios and _exitToScenarios are lifted and run, so the assertions are about which screen
+ * a student lands on.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -95,7 +85,7 @@ function student({ guest = false, revision = false, inLive = false, live = null,
 // ---------------------------------------------------------------------------
 
 test('no live session — leaving the training mission returns to the WAITING ROOM', () => {
-    // The finding. The exit landed on 'scenario-screen' with every scenario open.
+    // The exit must not land on 'scenario-screen' with every scenario open.
     const { s, shown } = student({});           // team-verified, session not live
     s._exitToScenarios();
     assert.deepEqual(shown, ['waiting-room-screen']);

@@ -833,13 +833,13 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     font-weight: 500;
     line-height: 1.6;
     white-space: pre-line; /* render the \n\n between task + sharing nudge */
-    /* Justified again since 8 Dec 2026, at the owner's request (the rule
+    /* Justified (the rule
        is at the end of this file, one policy for the prose students read).
-       From 3 Dec it was ragged right: MEASURED in Chromium at a 390px
+       Ragged right would be the alternative; MEASURED in Chromium at a 390px
        viewport, .task-instruction is a 41-character measure and the widest
        inter-word gap ran 2.9x the natural space width in English, 8.9x in
        Greek, because Chromium ships no Greek hyphenation dictionary. That
-       is the cost the owner accepted: some lines on a phone open wide
+       is the accepted cost: some lines on a phone open wide
        gaps. */
     margin-bottom: 20px;
     padding: 15px;
@@ -901,10 +901,9 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
 .wd-tell-dots { font-weight: 700; letter-spacing: 2px; animation: wd-pulse 1.2s ease-in-out infinite; }
 @keyframes wd-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .wd-tell-dots { animation: none; } }
-/* The ≤360px escape hatches that used to sit here went with the
-   justification they patched. 360px was the wrong threshold in any case: the
+/* There is no ≤360px escape hatch for justified text: the
    measurements above were taken at 390px, where the rivers are already
-   several times the natural space width. */
+   several times the natural space width, so 360px is the wrong threshold. */
 
 /* The AR content panels (scenario intro, key information, observe,
    vocabulary) carried the same pair and measured 5.8x in English on a
@@ -1105,9 +1104,7 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     color: #2A3556;
 }
 /* Each support's chips wrap onto as many rows as they need, every chip in
-   view (owner's test of 7 Dec 2026, second round: a sideways row that
-   faded at its edge assumed students would think of scrolling it, and they
-   will not). A long sentence starter wraps inside its own chip. A tap on a
+   view. A long sentence starter wraps inside its own chip. A tap on a
    chip does not take the caret out of the field (app.js cancels its
    mousedown). Which supports open on arrival is unchanged: the research
    design decides that. */
@@ -1354,7 +1351,7 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
    where there is one, the «ΕΛ | EN» switch on the right. In the page, so
    both scroll away with it. Fixed in the screen's corners they stood over
    the logo once the page moved, and the switch over the scenario list's
-   first Play (the owner's phone test of 8 Dec 2026, one layer at a time).
+   first Play.
    10 px from the screen's top edge, as the fixed switch was, so the
    tour's "Skip tour" pill still drops just below it on the language step. */
 .screen-topbar {
@@ -2571,8 +2568,7 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
 }
 
 /* Passive phase notice (app.js _showPhaseNotice). A status line in the
-   page, under the screen's header where the coaching notes stand (the
-   owner's phone test of 8 Dec 2026, one layer at a time): it floated at the
+   page, under the screen's header where the coaching notes stand: it floated at the
    screen's foot over the page. Never a modal: it takes no focus and blocks
    nothing. */
 .phase-notice {
@@ -2990,7 +2986,7 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
 }
 .lb8-metric-note {
     font-size: max(0.75rem, 0.72rem);
-    /* #8A95A1 read 3:1 or less on the cards (axe, 2 Dec 2026). */
+    /* #8A95A1 read 3:1 or less on the cards. */
     color: #57626E;
     margin-top: 2px;
 }
@@ -5645,7 +5641,7 @@ h1,
    expires or user taps "Undo". It stands in the page (js/ms-states.js
    placeInPage): on the writing page right after the Submit bar, elsewhere
    under the screen's header. It was pinned over the foot of the screen
-   (the owner's phone test of 8 Dec 2026, one layer at a time). */
+. */
 .ms-review-undo {
     position: relative;
     display: flex;
@@ -5855,8 +5851,8 @@ h1,
     margin-bottom: 6px;
 }
 
-/* The actual stop names. The panel used to show a generic squiggle under
-   a "Your route" heading and nothing else; the stop names are the part that is about
+/* The actual stop names. The panel shows the stop names, not a generic squiggle,
+   under the "Your route" heading; they are the part that is about
    the student's own route. Numbered because the order is the route. */
 .ms-completion-route-stops {
     list-style: none;
@@ -7272,7 +7268,7 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
 /* end vocabulary-affordances layer */
 
 /* ============================================================
-   The report form, every class (user test of 2 Dec 2026: p1, p3, p4, p6)
+   The report form, every class
    ------------------------------------------------------------
    The form sat in a ~430 px box of its own (max-height + overflow), below
    the word bank, sentence starters, worked example and hints, with 25 px
@@ -7399,7 +7395,7 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
 .writing-lang-note[hidden] { display: none; }
 
 /* The Submit bar: in the page, at the end of the form, where the last blank
-   leads to it (the owner's phone test of 8 Dec 2026, one layer at a time).
+   leads to it.
    It stood fixed at the foot of the screen with the form scrolling under it,
    and on a phone, with the keyboard up, it took a slice of the little room
    left for the blank being typed. The count of filled blanks stands beside
@@ -7461,7 +7457,7 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
 /* "Need help?" on a phone: in the page, at the end of the screen's content
    (app.js _relocateChromeIntoScreen puts it there), 44 px tall. Floating in
    the bottom-left corner it covered option C of a decision, the word bank
-   and the text-size buttons (user test, 2 Dec 2026). Up to 900 px, where
+   and the text-size buttons. Up to 900 px, where
    the screens' content columns reach the corner it floated in. */
 @media (max-width: 900px) {
     #student-help-btn {
@@ -7474,8 +7470,7 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
 }
 
 /* On the writing screen the lesson clock is small and quiet, labelled
-   "Lesson". It is the page's only clock: the report has none of its own
-   since the owner's test of 7 Dec 2026 (second round). Near the end of the
+   "Lesson". It is the page's only clock: the report has none of its own. Near the end of the
    lesson it takes its warning colours back. */
 .session-timer-label {
     font-weight: 600;
@@ -7505,11 +7500,8 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
     color: #6E1F1F;
     border-color: #B3261E;
 }
-/* One clock on the writing page (re-test of 3 Dec 2026, R8: "Lesson 44:57"
-   above "Report time 4:58", p1 p3 p4). It was the report's own, in the
-   Submit bar, with the lesson clock out of sight until the lesson's last five
-   minutes. The report is untimed since the owner's test of 7 Dec 2026
-   (second round), so the one clock is the lesson's, shown as on every other
+/* One clock on the writing page. The report is untimed (no clock of its own
+   in the Submit bar), so the one clock is the lesson's, shown as on every other
    page: the team can see how much of the lesson is left. */
 
 /* On a phone the label sits over the time, so "Lesson 44:52" takes no
@@ -7562,7 +7554,7 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
     font-size: 0.85rem;
     color: #3E4A57;
 }
-/* Each support is named once (owner's test of 7 Dec 2026, second round).
+/* Each support is named once.
    Folded, the summary lists what is inside; open, the toggles name the
    supports, so the list goes, and so do the level's name ("Full Support",
    "Minimal Support": the supports on offer are the level) and each panel's
@@ -7577,8 +7569,7 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
 }
 
 /* ============================================================
-   The station page: the student's own card first (decision 27;
-   user test of 2 Dec 2026, p3, p4, p6)
+   The station page: the student's own card first
    ------------------------------------------------------------
    In the demo and in a class without a research arm, app.js
    _placeRoleCard moves #role-actions to the top of the station's
@@ -7586,7 +7577,7 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
    share button come before the scene, "Your Scenario", "Key
    Information" and the word list. The training guide is in full at the
    first station and a folded line after it; on a phone the shared
-   brief's "All perspectives" and "Team tasks" fold (decision 11). A
+   brief's "All perspectives" and "Team tasks" fold. A
    class with an arm keeps its page as it was.
    ============================================================ */
 #ar-content > .role-actions {
@@ -7643,10 +7634,7 @@ details.symc-fold > summary.symc-kick-tasks {
     margin-top: 0;
 }
 
-/* Touch targets: 44 px on a phone or tablet (user test, 2 Dec 2026: the
-   back links 35 px, the word chips 36-42, the role card's tabs 40, the icon
-   buttons 39 x 35, "Show tutorial again" 29, the review's buttons 40, Undo
-   36, "Hide Rankings" 26). Only where the main pointer is a finger, so the
+/* Touch targets: 44 px on a phone or tablet. Only where the main pointer is a finger, so the
    desktop layouts stay as they are. */
 @media (pointer: coarse) {
     .back-btn,
@@ -7672,7 +7660,7 @@ details.symc-fold > summary.symc-kick-tasks {
     }
 }
 
-/* R7 (user test of 3 Dec 2026, round 2): the open demo's scenario list
+/* the open demo's scenario list
    (app.js _demoCardHTML). It was eight HVAC cards of about 60 words each,
    5,007 px on a phone, "UNLOCKED" on every card and no Play button. Now:
    by subject, the hotel complaint first ("Start here"), each card a title,
@@ -7734,10 +7722,8 @@ details.symc-fold > summary.symc-kick-tasks {
 .scenario-card.demo-start h3 { font-size: 1.2rem; }
 
 /* ── Running text, fully justified ─────────────────────────────────────────
-   The owner's rule for anything students read, asked for in the app on
-   8 Dec 2026: the consent text, the role hint, the training guide's steps,
-   the writing task's instruction, its notes and its hints; since the second
-   sweep of that day also the station's key information, the team line, the
+   The rule for anything students read: the consent text, the role hint, the training guide's steps,
+   the writing task's instruction, its notes and its hints, the station's key information, the team line, the
    writing supports' note and model text, the teammates' lines on the writing
    page, the review's checklist and the sent line. Headings, form labels,
    chips, buttons and counters keep their own alignment. */

@@ -1,18 +1,19 @@
 /**
- * js/clue-judgement.js — a clue's judgement as the AR loupe asks it, for the
- * printed kit (owner decision of 3 December 2026, "Yes, match AR": the slips
- * stop printing each clue's expectedDiagnosis and ask the judgement instead).
+ * js/clue-judgement.js: a clue's judgement as the AR loupe asks it, for the
+ * printed kit (the slips ask the judgement instead of printing each clue's
+ * expectedDiagnosis).
  *
  * The module reads the scene configs (js/ar-scenes/*.js). These tests run it
- * over every shipped config and pin the three points the spec asked to check
- * (SPEC-paper-loupe.md, "verify"), against the scene viewer's own source:
+ * over every shipped config and pin three points against the scene viewer's own
+ * source:
  *
- *   1. Order. The card (scene-viewer.html renderJudgment / renderBuild) lists
- *      the calls and the words in authored order; nothing shuffles them. The
- *      module keeps that order, and so the slip prints the card's order.
- *      (Since 3 Dec 2026 the card shows them in js/option-order.js's fixed
- *      order for the clue, and the module follows it: the case was rewritten
- *      when main came into the slips, 8 Dec 2026.)
+ *   1. Order. The card (scene-viewer.html renderJudgment / renderBuild) shows the
+ *      calls and the words in js/option-order.js's fixed order for the clue, and
+ *      the module follows it, so the slip prints the card's order. When
+ *      js/option-order.js is on the page (window.MarsOptionOrder) the module
+ *      orders the calls and the words through it with the card's keys; without
+ *      it, the authored order (tested with a stub; the real module is checked
+ *      against the card in verify 1).
  *   2. The extra `note:` matches in two tourism configs (tourism-03 loc2,
  *      tourism-05 loc2) are hotspot ids ending in "_note", not second clozes:
  *      every clue has one Finding Builder.
@@ -20,23 +21,11 @@
  *      holding nothing but an empty `window`, and touches no global but
  *      window.AR_SCENES. The hub needs no holder for them.
  *
- * And one rule the spec did not name: the card's "observed" value is the
- * config's `reading` when one is authored, else its `observed`. The module
- * returns that value.
- *
- * Added on 3 Dec 2026 with the second half of the slips work:
- *   - the card's option order: when js/option-order.js is on the page
- *     (window.MarsOptionOrder, from the camera session's scene work), the
- *     module orders the calls and the words through it with the card's keys;
- *     without it, the authored order (tested with a stub; the real module,
- *     in the branch since main came in, is checked against the card in
- *     verify 1);
- *   - the report's language (owner decision of 3 Dec 2026, 10:30): in Greek
- *     the words, the sentence around the gap, the right word, the finished
- *     sentence and the term stay English; the question, the calls, the
- *     meaning, the whys and the observed and expected values are Greek.
- *
- * Fails against the unmodified tree: every case (the module does not exist).
+ * The card's "observed" value is the config's `reading` when one is authored, else
+ * its `observed`; the module returns that value. In Greek the words, the sentence
+ * around the gap, the right word, the finished sentence and the term stay English;
+ * the question, the calls, the meaning, the whys and the observed and expected
+ * values are Greek.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -129,8 +118,7 @@ test('verify 2: one Finding Builder per clue; the extra "note:" matches are hots
 });
 
 test('verify 1: the card shows the calls and the words in its fixed order for the clue, and so does the module', () => {
-    // Rewritten 8 Dec 2026, when main came into the slips: the card no longer
-    // lists the options as authored. Since the user test of 3 Dec 2026 it
+    // The card does not list the options as authored: it
     // shows them in js/option-order.js's fixed order for the clue (the right
     // option stood first at nearly every clue), and the module, which the kit
     // loads with option-order.js, prints that same order on the check page.
@@ -255,7 +243,7 @@ test('null where the card has nothing to ask: teacher-made scenes, unknown clues
 });
 
 test('the report\'s language: in Greek the copied text stays English, the help around it is Greek', () => {
-    // Owner decision of 3 Dec 2026, 10:30: in Greek mode what a student copies
+    // In Greek mode what a student copies
     // into the report stays English; instructions and help are Greek.
     assert.equal(CJ.REPORT_LANG, 'en');
     let n = 0;

@@ -1,28 +1,13 @@
 /**
- * 01-student-flow.md cited student-login.html line numbers two lines
- * off, including on the one sentence r43 rewrote.
+ * 01-student-flow.md cites student-login.html functions by name, and any line number it
+ * keeps is exact.
  *
- * r43 removed two lines from ar-app/student-login.html (the dead
- * sessionStorage.removeItem('studentId'/'studentName') pair in goToApp()'s
- * tombstone path), moving every function defined after them up by two. The
- * same change rewrote the goToApp() sentence in
- * docs/architecture/01-student-flow.md and kept `student-login.html:1162`
- * in it — goToApp() now starts at 1160 — and left the six other post-shift
- * cites (handleLogin, handleGoogleLogin, continueAsGuest, handleRegister,
- * handlePasswordReset, showTeacherNotice) equally stale. Observed by
- * grepping each cited symbol in the source and comparing with the doc.
+ * Line numbers drift whenever lines are added or removed above a cited function, so the doc cites handleLogin, handleGoogleLogin,
+ * continueAsGuest, handleRegister, handlePasswordReset, showTeacherNotice and goToApp() by name. The three cites above the shifting
+ * region (withWriteDeadline, onAuthStateChanged, the anonymous early return) stay numbered and are exact.
  *
- * Fixed the way the r44 doc-cite convention prefers: the seven drifted
- * numbers are dropped and the functions are cited by name, which the doc
- * already did. NOT changed: the three cites above the removed lines
- * (withWriteDeadline, onAuthStateChanged, the anonymous early return),
- * which are still exact and stay numbered.
- *
- * Each case below finds the doc's mention of one symbol beside its file
- * name; if a `:line` follows, that line of the source must define the
+ * Each case finds the doc's mention of one symbol beside its file name; if a `:line` follows, that line of the source must define the
  * symbol. A mention with no number passes by construction.
- *
- * Fails against the unmodified tree: 7 of 10 (the seven shifted cites).
  *
  * Run via:  cd tests && npm run test:unit
  */

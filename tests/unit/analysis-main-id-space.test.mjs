@@ -1,28 +1,20 @@
 /**
- * analysis_main, the flagship "one row per student" file, joined two
- * different ID spaces and therefore matched nothing.
+ * analysis_main, the flagship "one row per student" file, joins sessions,
+ * stations and surveys in one ID space.
  *
- *     const studentSessions = sessions.filter(s =>
- *         this.anonymizeId(s.participantId) === this.anonymizeId(student.studentId)
- *     );
+ * The student's id is compared with each session's participantId, which is the
+ * S### research pseudonym (la-module always writes spec-format). The Firebase
+ * auth uid that getStudents takes from doc.id is a different space and never
+ * compares equal, so a join on it would match nothing: condition would fall
+ * back to 'UNKNOWN' and the file would come out structurally valid and empty,
+ * with nothing to show the export was broken.
  *
- * `student.studentId` is the Firebase auth uid (getStudents sets it from
- * doc.id). `s.participantId` is the S### research pseudonym — la-module always
- * writes spec-format. Those never compare equal, so every session, station and
- * survey join failed, condition fell back to 'UNKNOWN', and the file came out
- * structurally valid and empty. That is what made it dangerous: nothing about
- * the export looked broken.
+ * The demographics come from the T1 questionnaire, not from the students doc,
+ * which only ever holds { name, email, uid, role, lastSeen } (student-login.html
+ * writes exactly that).
  *
- * The demographics were wrong in a second, independent way. They were read off
- * the students doc — `student.gender`, `student.age`, `student.cefrLevel` —
- * and those docs only ever hold { name, email, uid, role, lastSeen }
- * (student-login.html writes exactly that). Those columns could not have been
- * populated even if the join had worked. They come from the T1 questionnaire.
- *
- * NOT part of the fix, stated so the claim is not overreached: the audit also
- * reported the raw uid leaking into student_id. The fix already closed that —
- * anonymizeId refuses a non-spec-format pass-through and hashes instead. The
- * test below pins that it stays closed.
+ * No raw uid reaches student_id: anonymizeId refuses a non-spec-format
+ * pass-through and returns null, and the test below pins that this stays so.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -73,7 +65,7 @@ function exporter({ sessions = [], events = [], pretests = [], posttests = [],
     ex.getEvents = async () => events;
     ex.getPretestSurveys = async () => pretests;
     ex.getPosttestSurveys = async () => posttests;
-    // paperProgress is read straight off Firestore rather than through a
+    // paperProgress is read straight off Firestore instead of through a
     // get*() seam, so stub the db instead — that keeps the erasure filter,
     // the owner scoping and the doc-id handling inside the code under test.
     // The stub honours where(), because the read MUST be owner-filtered:
@@ -135,8 +127,8 @@ const T1 = (id, over) => survey(id, 'T1', {
 });
 
 test('a student with sessions and both surveys now produces ONE joined row', () => {
-    // The finding, end to end. Under the old code the student matched
-    // nothing at all, because no `students` doc shares their id space.
+    // End to end: the student joins on the S### id; no `students` doc shares
+    // that id space.
     return (async () => {
         const { ex } = exporter({
             sessions: [session('S001')],
@@ -210,9 +202,8 @@ test('a PAPER-arm student with no sessions still gets a row', () => {
         assert.equal(out[0].student_id, 'S050');
         assert.equal(out[0].condition, 'PAPER_SYM', 'the arm comes off the questionnaire');
         assert.equal(out[0].medium, 'PAPER');
-        // The assertion used to expect 0. A paper student with no progress log is
-        // not a student who attended nothing; they are a student nobody
-        // logged. See the M3 tests below for the register that does answer it.
+        // A paper student with no progress log is not a student who attended
+        // nothing; they are a student nobody logged. See the M3 tests below for the register that does answer it.
         assert.equal(out[0].sessions_attended, null);
         assert.equal(out[0].attendance_rate, null);
         assert.equal(out[0].attendance_source, 'none');
@@ -307,7 +298,7 @@ test('an AR student is still scored from the sessions, log or no log', () => {
 test('the log joins on the account code, the same id space as the roster', () => {
     // The hub seeds the grid from member.id — the S###/P_ code — never from a
     // typed name. A name-keyed entry has no participant key and is skipped
-    // rather than bucketed under a junk id.
+    // instead of bucketed under a junk id.
     return (async () => {
         const { ex } = exporter({
             pretests: [T1('S050', { condition: 'PAPER_SYMMETRIC' })],
@@ -397,14 +388,12 @@ test('station metrics join, because both sides run through anonymizeId', () => {
 
 test('with PseudonymisedIds absent, rows are DROPPED — not cross-joined', () => {
     // GUARANTEE DELIBERATELY CHANGED (a recorded decision), and the test below
-    // is the one place the trade is visible, so it is spelled out rather than
+    // is the one place the trade is visible, so it is spelled out instead of
     // quietly re-baselined.
     //
-    // The test used to assert the join still worked without the module, because
-    // both sides took the same hash. That hash was a 32-bit digest of an id,
-    // checkable against a class roster of thirty — so the join only worked
-    // because the identifier was recoverable, which is not a property worth
-    // relying on. anonymizeId now returns null instead.
+    // Without the module anonymizeId returns null. A hash of the id, a 32-bit
+    // digest checkable against a class roster of thirty, would let the join
+    // work only because the identifier was recoverable.
     //
     // The important part is what null does NOT do. _participantKey feeds the
     // roster Map, and if a null key were bucketed, every unmappable student
@@ -424,7 +413,7 @@ test('with PseudonymisedIds absent, rows are DROPPED — not cross-joined', () =
 });
 
 test('two unmappable students do NOT merge into one row', () => {
-    // The cross-join the fix must not create. Two distinct participants, both
+    // The cross-join it must not create. Two distinct participants, both
     // unmappable: if null were used as a bucket key they would share a row and
     // one student's survey would be attached to the other's sessions.
     return (async () => {
@@ -440,14 +429,14 @@ test('two unmappable students do NOT merge into one row', () => {
 
 test('no raw uid can reach student_id — an earlier fix closed that, and it stays closed', () => {
     // The audit reported a raw-uid leak. It was already fixed; the test pins it
-    // rather than claiming it.
+    // instead of claiming it.
     return (async () => {
         const { ex } = exporter({});
         const uid = 'auth_uid_9f3ba1c7';
         const out = ex.anonymizeId(uid);
         // Guarantee unchanged — no raw uid reaches the column. The MECHANISM
-        // is stronger now: it used to be replaced by a reversible digest,
-        // and is now not replaced at all.
+        // is that the uid is not replaced by a reversible digest; it is
+        // not replaced at all.
         assert.notEqual(out, uid);
         assert.equal(out, null);
     })();
@@ -468,8 +457,8 @@ test('a session with no participantId is dropped, not emitted', () => {
 
 test('condition skips not_assigned instead of burying the real arm', () => {
     // la-module writes 'not_assigned' when ConditionSystem has not resolved
-    // one yet. The old code took studentSessions[0] unconditionally, so an
-    // unlucky first session hid a student's real condition.
+    // one yet. Take the first session with a real condition, not studentSessions[0]
+    // unconditionally, which an unlucky first session would hide.
     return (async () => {
         const { ex } = exporter({
             sessions: [
@@ -484,10 +473,9 @@ test('condition skips not_assigned instead of burying the real arm', () => {
 });
 
 test('attendance is measured against the class, not against itself', () => {
-    // The old rate was the student's attended sessions over the student's own
-    // sessions — 1.0 for anyone with a session, null for everyone else. With
-    // the join fixed that column would have gone from empty to a constant,
-    // which reads as data and is not.
+    // A rate of the student's attended sessions over the student's own
+    // sessions would be 1.0 for anyone with a session and null for everyone
+    // else: a constant that reads as data and is not.
     return (async () => {
         const { ex } = exporter({
             sessions: [

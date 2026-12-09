@@ -1,24 +1,19 @@
 /**
  * "Need help?" on a phone sits in the page, where it covers nothing.
  *
- * What was wrong: the student app's "Need help?" button (index.html
- * #student-help-btn) floated, position:fixed, in the screen's bottom-left
- * corner, 29 px tall. On a phone that corner is content: it covered option C
- * of a decision, the word bank on the writing screen, the text-size buttons
- * on Team Setup and the edge of Continue.
+ * The student app's "Need help?" button (index.html #student-help-btn) does not
+ * float, position:fixed, in the screen's bottom-left corner (29 px tall): on a
+ * phone that corner is content, and it would cover option C of a decision, the word
+ * bank on the writing screen, the text-size buttons on Team Setup and the edge of
+ * Continue (on a 390 x 844 phone).
  *
- * How it was seen: the user test of 2 December 2026 (FINDINGS.md B11,
- * p3-12, p6-39, p6-43), students on a 390 x 844 phone.
- *
- * The fix: app.js _relocateChromeIntoScreen, which already moves the timer
- * and the language switch into each screen's banner, moves "Need help?" to
- * the end of the active screen's content (on the writing screen, the end of
- * .writing-content, ahead of the room kept for the Submit bar). Up to 900 px
- * wide app-styles.css makes it an ordinary button in the page there, 44 px
- * tall. A wider screen keeps it floating in its corner, as before: none of
- * its new ancestors makes a containing block for a fixed element.
- *
- * Fails against the unmodified tree: 4 of 5.
+ * app.js _relocateChromeIntoScreen, which also moves the timer and the language
+ * switch into each screen's banner, moves "Need help?" to the end of the active
+ * screen's content (on the writing screen, the end of .writing-content, ahead of
+ * the room kept for the Submit bar). Up to 900 px wide app-styles.css makes it an
+ * ordinary button in the page there, 44 px tall. A wider screen keeps it floating
+ * in its corner: none of its new ancestors makes a containing block for a fixed
+ * element.
  *
  * Run via:  cd tests && npm run test:unit
  */

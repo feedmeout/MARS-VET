@@ -1,22 +1,16 @@
 /**
- * The printed report sheet stamped a hard-coded English "ACTION" on the
- * Greek kit.
+ * The printed report sheet stamps "ACTION" in the kit's language.
  *
- *     ${filebar(skin, i, 'ACTION')}
+ *     ${filebar(skin, i, L('action'))}
  *
- * Every other label on the case mats goes through L() over CM_LABELS, which
- * carries an EN/EL pair per key, and the kit language comes from the Print
- * language control — so a teacher printing Greek got Greek everywhere except
- * the one student-facing stamp. It was the only untranslated chrome string
- * on the kit (the MARS-VET brand on the role card is a name, not a label).
+ * Every label on the case mats goes through L() over CM_LABELS, which carries an
+ * EN/EL pair per key, and the kit language comes from the Print language
+ * control, so a teacher printing Greek gets Greek everywhere. `action` is in
+ * CM_LABELS and the stamp goes through L(), like the "SITUATION" / "EVIDENCE"
+ * labels beside it. (The MARS-VET brand on the role card is a name, not a label.)
  *
- * The fix adds `action` to CM_LABELS and routes the stamp through L(), like
- * the "SITUATION" / "EVIDENCE" labels beside it.
- *
- * Deliberately NOT changed: the two other filebar call sites, which stamp the
- * location's own (already bilingual) name.
- *
- * Fails against the unmodified tree: cases 1, 2 and 3 (3 of 4).
+ * The two other filebar call sites stamp the location's own (already bilingual)
+ * name and are not routed through L().
  *
  * Run via:  cd tests && npm run test:unit
  */

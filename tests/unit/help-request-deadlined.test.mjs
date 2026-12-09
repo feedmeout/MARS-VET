@@ -1,40 +1,32 @@
 /**
- * A student's "Need help?" went into total silence on dropped wifi.
+ * A student's "Need help?" on dropped wifi is never met with silence.
  *
- * `studentRequestHelp` wrote help-requests with a bare `.add(doc)`. A
- * Firestore write promise settles on SERVER ACK, so offline it never settles
- * at all — with persistence on (firebase-config.js enablePersistence) the write parks in
- * IndexedDB and its promise simply stays pending. Neither the "Teacher
- * notified" branch nor the "Send failed" branch ran.
+ * `studentRequestHelp` writes help-requests with a deadline, not a bare
+ * `.add(doc)`. A Firestore write promise settles on SERVER ACK, so offline it never
+ * settles at all: with persistence on (firebase-config.js enablePersistence) the
+ * write parks in IndexedDB and its promise stays pending, and neither the "Teacher
+ * notified" branch nor the "Send failed" branch would run. Driving the real button
+ * on the real page, offline:
+ *                            without bound   with bound
+ *   messages shown           0 in 20s        1 at 10.06s
+ *   what it says             (nothing)       saved, not yet sent, ask in person
+ *   online path              "Teacher notified", 1 doc in Firestore (unchanged)
+ * A student on school wifi that has dropped would otherwise type a note, press OK,
+ * and get no confirmation, no error, and no hint that their teacher had not been
+ * told; "Need help?" is the one control a stuck student reaches for.
  *
- * MEASURED by driving the real button on the real page, offline:
+ * The `if (!db)` guard above it does not cover this: it catches an SDK that never
+ * loaded, and the case here is an SDK that loaded and has no network. A TIMEOUT IS
+ * NOT A FAILURE, so the message is not "Send failed": persistence means the write
+ * really will go out when the connection returns. What is untrue is that the
+ * teacher has been alerted, and a student who is stuck right now needs that part.
+ * The `.catch` still says "Send failed" for a real rejection (a rules denial),
+ * which deserves the different sentence.
  *
- *                          before          after
- *   messages shown         0 in 20s        1 at 10.06s
- *   what it says           (nothing)       saved, not yet sent, ask in person
- *   online path            "Teacher        "Teacher notified", 1 doc in
- *                           notified"       Firestore (unchanged)
- *
- * A student on school wifi that has dropped typed their note, pressed OK, and
- * got nothing: no confirmation, no error, no hint that their teacher had not
- * been told. "Need help?" is the one control a stuck student reaches for.
- *
- * THE `if (!db)` GUARD ABOVE DOES NOT COVER IT. That catches an SDK that never
- * loaded. The case here is an SDK that loaded perfectly and has no network,
- * which is the ordinary state of the failure it exists for.
- *
- * A TIMEOUT IS NOT A FAILURE, which is why the message is not "Send
- * failed": persistence means the write really will go out when the connection
- * returns. What is untrue is that the teacher has been alerted, and a student
- * who is stuck right now needs that part, not a reassurance. The `.catch`
- * still says "Send failed" for a real rejection (a rules denial), which is a
- * different thing and deserves the different sentence.
- *
- * THE SAME TRAP IS DOCUMENTED AT FIVE OTHER WRITE SITES in the codebase —
- * data-erasure.js's header carries the list: app.js OFFLINE_SUBMIT_TIMEOUT_MS,
- * research-questionnaire's withTimeout, hub.html HUB_SAVE_TIMEOUT_MS, the
- * paper survey's _withTimeout, and data-erasure itself. The help path was the
- * sixth and the only one with no bound.
+ * The same trap is documented at five other write sites (data-erasure.js's header
+ * carries the list: app.js OFFLINE_SUBMIT_TIMEOUT_MS, research-questionnaire's
+ * withTimeout, hub.html HUB_SAVE_TIMEOUT_MS, the paper survey's _withTimeout, and
+ * data-erasure itself); the help path is the sixth.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -127,9 +119,8 @@ test('a real rejection still says Send failed', () => {
 });
 
 test('the success path is untouched', () => {
-    // The fix must be invisible when the network is fine. The two success
-    // branches (with and without a live class session) are what earlier
-    // fixes established; neither should have moved.
+    // The bound must be invisible when the network is fine. The two success
+    // branches (with and without a live class session) are unchanged.
     const fn = code(handler());
     assert.match(fn, /if \(ctx\.classCode\) \{/,
         'the live-session distinction is gone');

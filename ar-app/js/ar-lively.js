@@ -1,6 +1,5 @@
 /**
- * Lively clues (owner's requests of 27 November 2026; every station since 28
- * November 2026).
+ * Lively clues.
  *
  * In the camera view the printed station card comes alive. Moving parts are
  * drawn over the printed art, lined up with it: the fan on the card spins, a
@@ -20,8 +19,8 @@
  * where CameraARConfig.lively() says so: every block in a camera-demo tab
  * (camera-demo.html) unless the demo's "Lively clues" menu is off, or on a
  * local test server with ?lively=on; a student's session, the blocks opened
- * to students (`students: true`): the two Week 0 stations from 27 November
- * 2026 (seam LIVELY-WEEK0), every station from 28 November 2026 (seam
+ * to students (`students: true`): the two Week 0 stations
+ * (seam LIVELY-WEEK0), every station (seam
  * LIVELY-ALL). Never in the screen view; ?lively=off turns it off for a tab.
  *
  * WHICH STATIONS. A scene config opts in with a `lively` block, in its scene

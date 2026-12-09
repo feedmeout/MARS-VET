@@ -1,38 +1,29 @@
 /**
- * Data-export.js's generic export family is library code no page
- * calls, and its comments said otherwise.
+ * Data-export.js's generic export family is library code no page calls, and its
+ * comments say so.
  *
  * exportAll, quickExport, exportEvents, exportSessions, exportFor*,
  * setSessionFlags and the getEvents / getSessions / getInterventions /
- * getAggregates fetchers — with the anonymisation, summary-statistics and
- * job-queue code they feed — have no caller in ar-app, scripts, functions or
- * the e2e suite (grep). The entry points the hub and the LA dashboard use are
- * exportAllTables and the three table exporters, the instrument converters
- * and downloadFile. Yet the file header listed Parquet, the anonymisation
- * pipeline and the job queue as what the module does, and the note said
- * the exporter "counts events for total_events" — a column that exists only
- * in summaryToCSV on the unreachable path.
+ * getAggregates fetchers, with the anonymisation, summary-statistics and
+ * job-queue code they feed, have no caller in ar-app, scripts, functions or the
+ * e2e suite (grep). The entry points the hub and the LA dashboard use are
+ * exportAllTables and the three table exporters, the instrument converters and
+ * downloadFile. The file header and the note say which entry points ship and
+ * which do not, and the architecture doc says the same; "counts events for
+ * total_events" is a column that exists only in summaryToCSV on the unreachable
+ * path.
  *
- * The family was also defective where it would matter the day a control is
- * wired to it: anonymizeRecord recursed into arrays through anonymizeDataset,
- * which maps EVERY item through anonymizeRecord, and `{ ...'compressor' }`
- * is { 0: 'c', 1: 'o', ... }. OBSERVED in a vm: professionalTermsUsed
- * ['compressor', 'filter'] came back as two char-indexed objects, which
- * eventsToCSV would print as '[object Object];[object Object]'.
+ * anonymizeRecord returns a primitive unchanged: it recurses into arrays through
+ * anonymizeDataset, which maps EVERY item through anonymizeRecord, and
+ * `{ ...'compressor' }` is { 0: 'c', 1: 'o', ... }. Otherwise professionalTermsUsed
+ * ['compressor', 'filter'] would come back as two char-indexed objects, which
+ * eventsToCSV prints as '[object Object];[object Object]'.
  *
- * FIXED: anonymizeRecord returns a primitive unchanged; the file header and
- * the note now say which entry points ship and which do not; the
- * architecture doc says the same.
- *
- * DELIBERATELY NOT CHANGED, per the project rule not to destroy
- * functionality: the family is kept, not deleted (roughly 700 lines, and a
- * library is not dead code as long as it is labelled as one). Its other
- * gaps — exportForWritingQuality's raw teamName as group_id, getEvents'
- * Date-vs-ISO-string range filter, getInterventions not being teacher-scoped
- * — are on the same unreachable path and are documented here rather than
- * reworked with no reachable caller to test against; they must be fixed before any button reaches them.
- *
- * Fails against the unmodified tree: cases 1, 2, 4 and 5 (4 of 7).
+ * The family is kept, not deleted (roughly 700 lines; a library is not dead code
+ * while it is labelled as one). Its other gaps are on the same unreachable path
+ * and must be fixed before any button reaches them: exportForWritingQuality's raw
+ * teamName as group_id, getEvents' Date-vs-ISO-string range filter, and
+ * getInterventions not being teacher-scoped.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -133,7 +124,7 @@ test('case 5: the architecture doc says the generic tables are not downloadable 
 test('case 6: and the claim is true — nothing outside the module calls the family', () => {
     // The header is a statement about the repo; keep it checkable. A caller
     // wired later must update the header (and fix the gaps the header lists)
-    // rather than silently promote library code to a shipping export.
+    // instead of silently promote library code to a shipping export.
     const roots = ['ar-app', 'scripts', 'tests/e2e'];
     const self = new Set([
         'ar-app/analytics/data-export.js',

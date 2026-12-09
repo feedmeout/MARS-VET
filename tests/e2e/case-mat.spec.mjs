@@ -10,16 +10,15 @@
  *    re-layout (information load unchanged);
  *  - the A3 variant renders one combined mat sheet per station.
  *
- * Rewritten on purpose with the loupe slips (owner decision of 3 December
- * 2026, seam PAPER-KIT-LOUPE): the desk no longer prints the shared point's
- * expected finding (it pinned "Winter crew must learn the system"); each
+ * The desk prints no shared point's
+ * expected finding (never "Winter crew must learn the system"); each
  * role is asked about every clue it sees the way the AR card asks, with the
  * answers on an upside-down strip.
  *
- * Rewritten again on 3 December 2026 for layout (b) and the slips on
+ * Layout (b) and the slips on
  * js/brief-model.js: the judgement is on a check page of its own per role (a
- * sheet each on A4, in the slips' print run), and the evidence slips are back
- * to four on one sheet, each carrying what the role's AR card carries (the
+ * sheet each on A4, in the slips' print run), and the evidence slips are four
+ * on one sheet, each carrying what the role's AR card carries (the
  * clock, who and scene, the clue as a list, the key detail, the tasks). A
  * symmetric card, the whole team brief, takes a page.
  * tests/e2e/kit-loupe.spec.mjs checks every scenario;
@@ -130,7 +129,7 @@ test('case mat: desk/quads/report sheets, role-gated meaning only on slips, word
         await expect(slips1.locator('.cm-clue')).toHaveCount(0);
         // A4 slips carry the role's task-steps (the dropped quads sheet's
         // content), so every role that has instructions gets a task block.
-        // Season Handover's stations have none since 8 Dec 2026: their four
+        // Season Handover's stations have none: their four
         // roles had the same three general lines, which repeated the card,
         // and went (seam GENERIC-JOBS-GONE). So no slip here has a task block;
         // where a station has jobs, the kit golden (prescene-kit-golden) holds
@@ -182,7 +181,7 @@ test('case mat: desk/quads/report sheets, role-gated meaning only on slips, word
         const symNav = symSlips.locator('.cm-slip[data-role="navigator"]');
         await expect(symNav.locator('.cm-sl-piece')).toHaveCount(4);
         await expect(symNav.locator('.cm-sl-piece.is-mine')).toHaveAttribute('data-role', 'navigator');
-        // No job list: this scenario's roles have no jobs since 8 Dec 2026
+        // No job list: this scenario's roles have no jobs
         // (seam GENERIC-JOBS-GONE); where a station has jobs, the kit golden
         // (prescene-kit-golden) holds the symmetric card's list.
         await expect(symNav.locator('.cm-sl-jobs')).toHaveCount(0);

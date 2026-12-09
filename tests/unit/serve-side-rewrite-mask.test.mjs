@@ -1,31 +1,17 @@
 /**
- * The serve-side rewrite-mask guard skipped fetch()/XHR requests.
+ * The service worker's serve side refuses the hosting rewrite mask for fetch()/XHR too.
  *
- * Hosting's catch-all rewrite turns a deleted or renamed file into a 200
- * text/html copy of index.html. The install and cache-write paths already
- * refused that mask through isRewriteFallback(); the cached-branch of the
- * fetch handler applied its own inline check, gated on
- * `dest && dest !== 'document'` — and a request made with fetch() has
- * request.destination === '' (Fetch spec), so for assets/scenes-spec.json
- * (ar-hotspots.js) and js/vocab-spec.json (app.js) the check was bypassed.
- * `usable` stayed true on the rewrite's 200, and the app shell's HTML was
- * handed to JSON.parse in preference to the perfectly good cached JSON.
+ * Hosting's catch-all rewrite turns a deleted or renamed file into a 200 text/html copy of index.html. The install and
+ * cache-write paths refuse that mask through isRewriteFallback(), and the serve side uses the same helper on every
+ * non-`document` destination, including ''. A request made with fetch() has request.destination === '' (Fetch spec), so a
+ * check gated on `dest && dest !== 'document'` would let the app shell's HTML reach JSON.parse for assets/scenes-spec.json
+ * (ar-hotspots.js) and js/vocab-spec.json (app.js) in preference to the good cached JSON.
  *
- * OBSERVED by lifting the race verbatim and feeding it an ok 200 with a
- * text/html content-type: destination 'script' → cached copy served;
- * destination '' → the HTML served.
+ * The serve-side call stays existence-guarded because the harness lifts the block with none of `request`, `url`, the helper
+ * or Response headers in scope.
  *
- * FIXED: the serve side now calls the same isRewriteFallback() the other
- * three call sites use (path-based exemption for '/' and *.html, content-type
- * check for everything else), on every non-`document` destination including
- * ''. It stays existence-guarded because the harness lifts the block with
- * none of `request`, `url`, the helper or Response headers in scope.
- *
- * NOT changed: navigations (destination 'document') and HTML paths still
- * return the network's HTML — that IS the page — and the behaviour for
- * 4xx/5xx is untouched (service-worker-cache.test.mjs).
- *
- * Fails against the unmodified tree: 1 of 4.
+ * Unchanged: navigations (destination 'document') and HTML paths return the network's HTML, which IS the page, and the
+ * behaviour for 4xx/5xx is as service-worker-cache.test.mjs pins it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -70,7 +56,7 @@ async function serve({ contentType, pathname, destination, mode = 'cors' }) {
 }
 
 test('a fetch() request (destination "") gets the cached JSON, not the rewrite mask', async () => {
-    // The finding: js/vocab-spec.json deleted by a deploy, a good copy on disk.
+    // js/vocab-spec.json deleted by a deploy, a good copy on disk.
     const r = await serve({ contentType: 'text/html; charset=utf-8',
         pathname: '/js/vocab-spec.json', destination: '' });
     assert.equal(r.body, 'cached');
