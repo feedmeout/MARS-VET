@@ -1,45 +1,30 @@
 /**
- * The live LA branch of exportLearningAnalytics exported session_number
- * null for week 0 while session_log, in the same bundle, exported 0.
+ * The live LA branch of exportLearningAnalytics exports session_number 0 for
+ * week 0, agreeing with session_log in the same bundle.
  *
- * The fix passed _weekFromSession(window.LA.sessionData) into
- * window.LA.assembleAllLocationMetrics and said the live branch now carried
- * the week "as on the stored branch". It did for weeks 1-6. But la-module's
- * assembleLocationMetrics builds the row as
- * `session_number: sessionNumber || this.sessionData?.sessionNumber || null`,
- * and `||` treats 0 as absent — so the training mission's week fell through
- * both alternatives to null. The spread `...m` then carried that null into
- * the export, and the comment beside the call promised an agreement the two
- * branches did not have.
+ * The live branch passes _weekFromSession(window.LA.sessionData) into
+ * window.LA.assembleAllLocationMetrics, but la-module's assembleLocationMetrics
+ * builds the row as
+ * `session_number: sessionNumber || this.sessionData?.sessionNumber || null`, and
+ * `||` treats 0 as absent, so the training mission's week would fall through to
+ * null and the spread `...m` would carry that null into the export. data-export.js
+ * therefore restates `session_number: this._weekFromSession(window.LA.sessionData)`
+ * after the spread, so the exporter owns the column on both branches. The
+ * argument is still passed to la-module (case 8 pins that), and la-module's own
+ * `||` is untouched: getSessionSummary().coreLocationMetrics is its other
+ * consumer.
  *
- * OBSERVED by loading research-config.js, la-module.js and data-export.js
- * into one vm, setting marsvet-current-week to 0, driving the real
- * LA.startSession('Team A', 'navigator', 'week0-ministry-01', ...), pushing
- * one hint_usage event at location 0 and calling both exporters with no
- * injected sessions: learning_analytics session_number null, session_log
- * session_number 0. At week 3 both said 3.
+ * The second case pins the companion comment in _getScaffoldingLevel, which must
+ * say that la-module's startSession stamps weekNumber on the session doc (as the
+ * _weekFromSession docblock does).
  *
- * FIXED in data-export.js only: the live branch restates
- * `session_number: this._weekFromSession(window.LA.sessionData)` after the
- * spread, so the exporter owns the column on both branches. The argument is
- * still passed to la-module (an earlier case 8 pins that), and la-module's own
- * `||` is untouched — getSessionSummary().coreLocationMetrics is its other
- * consumer and its behaviour is out of scope for the change pinned here.
- *
- * The second case pins the companion comment in _getScaffoldingLevel, which
- * still said in the present tense that nothing writes weekNumber onto a
- * session doc — la-module's startSession has stamped it since the fix, and the
- * _weekFromSession docblock a screen below said so.
- *
- * DELIBERATELY NOT CHANGED: a live session with no week information anywhere
- * still exports null rather than a guessed 1, on both branches (case 3).
+ * A live session with no week information anywhere still exports null rather
+ * than a guessed 1, on both branches (case 3).
  *
  * No shipping page loads la-module.js and data-export.js together today
- * (index/scene-viewer load the former, hub/teacher-dashboard the latter), so
- * the live branch is dormant in production; the defect was a comment and a
- * test header asserting an agreement the code did not have.
- *
- * Fails against the unmodified tree: cases 1 and 4 (2 of 4).
+ * (index/scene-viewer load the former, hub/teacher-dashboard the latter), so the
+ * live branch is dormant in production; what is pinned is the code and its
+ * comments agreeing.
  *
  * Run via:  cd tests && npm run test:unit
  */

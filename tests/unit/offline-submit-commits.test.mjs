@@ -1,5 +1,5 @@
 /**
- * Offline, the Recorder was told "✓ Submitted" and nothing was recorded.
+ * Offline, a manual submit still commits the analytics.
  *
  * The manual submit path does
  *
@@ -7,38 +7,29 @@
  *         ...local undo strip, analytics on expire...
  *     });
  *
- * A Firestore write made with no connection **never resolves and never
- * rejects** — it sits in the local queue until the network returns. So that
- * `.catch`, the intended offline fallback, was unreachable.
+ * A Firestore write made with no connection **never resolves and never rejects**:
+ * it sits in the local queue until the network returns. So that `.catch` alone is
+ * unreachable offline, while the onSnapshot listener fires on the optimistic LOCAL
+ * write, so _onPendingSubmissionAppeared renders the pending strip and sets the
+ * button to "✓ Submitted". The real analytics commit runs ONLY from
+ * _onPendingSubmissionFinalized, which needs a db.runTransaction, which cannot run
+ * offline either. Without a fallback, during any network drop at submit time there
+ * would be no writing_submission event (not even to localStorage), no durable
+ * pendingSubmissions doc and a volatile teamDrafts finalize; if the tab closed
+ * before reconnect the team's work for that location would be gone (no grading row,
+ * teammates' completion summary reading "Not completed") after the student was told
+ * it was submitted. The AUTO-submit branch commits analytics directly and is safe
+ * offline.
  *
- * Meanwhile the onSnapshot listener fires on the optimistic LOCAL write, so
- * _onPendingSubmissionAppeared rendered the pending strip and set the button to
- * "✓ Submitted". And the real analytics commit runs ONLY from
- * _onPendingSubmissionFinalized, which needs a db.runTransaction — which cannot
- * run offline either.
+ * Racing the write against a timeout makes the existing fallback reachable. The
+ * online path is unchanged.
  *
- * So during any network drop at submit time: no writing_submission event, not
- * even to localStorage; no durable pendingSubmissions doc; a volatile
- * teamDrafts finalize. If the tab closed before reconnect, the team's work for
- * that location was simply gone — no grading row, and teammates' completion
- * summary reading "Not completed" — with the student having been told it was
- * submitted.
- *
- * Unlike the AUTO-submit branch, which commits analytics directly and was
- * therefore always safe offline. The manual path logged nothing.
- *
- * Racing the write against a timeout is what makes the existing fallback
- * reachable. The online path is unchanged.
- *
- * The "fires at most once" pin below originally fixed the resolve
- * branch as `() => { settled = true; }`, which counted ANY resolution as a
- * success. writePendingSubmission resolves null (never rejects) when it has
- * no Firestore handle, when consent is withdrawn, or when the set() itself
- * fails — and a null resolution marked settled left the tap-time button
- * claim with no echo to release it and no local commit. The pin now demands
- * that a null resolution takes the same goLocal path as a rejection; the
- * at-most-once property it protects is unchanged (goLocal still guards on
- * `settled`). See tests/unit/null-pending-write-falls-local.test.mjs.
+ * The "fires at most once" pin demands that a null resolution
+ * (writePendingSubmission resolves null, never rejects, when it has no Firestore
+ * handle, when consent is withdrawn, or when the set() itself fails) takes the same
+ * goLocal path as a rejection, instead of counting ANY resolution as a success;
+ * goLocal still guards on `settled`. See
+ * tests/unit/null-pending-write-falls-local.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -138,11 +129,11 @@ const CTX = {
 };
 
 // ---------------------------------------------------------------------------
-// The finding.
+// An unconfirmed submit commits.
 // ---------------------------------------------------------------------------
 
 test('an unconfirmed submit still commits the analytics', () => {
-    // The finding: offline, nothing at all was recorded.
+    // Offline, the submit must still be recorded.
     const r = recorder();
     r.s._localSubmitFallback(CTX);
     assert.equal(r.hasStrip(), true, 'the student still gets their 30s undo');
@@ -216,9 +207,9 @@ test('a DIFFERENT location is unaffected', () => {
 });
 
 test('the finalize handler checks the same marker', () => {
-    // The fix moved the mark INSIDE an LA.isActive guard: the boot-time rescue
-    // finalize used to mark the key and then hand the event to an idle LA,
-    // which dropped it — a permanent loss the marker itself guaranteed. The
+    // The mark sits INSIDE an LA.isActive guard: a boot-time rescue finalize that
+    // marked the key and then handed the event to an idle LA would lose it
+    // permanently, guaranteed by the marker itself. The
     // key's SHAPE must stay identical to the offline fallback's (that is
     // what the pin is for), and the finalize path must still consult the
     // one marker.

@@ -1,46 +1,22 @@
 /**
  * Under the symmetric condition every role sees the full scenario.
  *
- * The manuscript: "under the symmetric condition, all four roles see the full
- * scenario, providing the control against which the contribution of
- * role-differentiated information can be measured."
+ * The manuscript: "under the symmetric condition, all four roles see the full scenario, providing the control against which the
+ * contribution of role-differentiated information can be measured." An AR_SYMMETRIC student (or a class whose Information setting is
+ * Shared) must see every role's timeframe, witness, scene and key detail, which an AR_ASYMMETRIC student holds only for their own role.
+ * The printed symmetric kit (hub.html, the slips' sharedKeyDetails) prints every role's key detail on every slip, so a symmetric arm
+ * that saw LESS than one asymmetric role would be the opposite of the design.
  *
- * app.js showed the role perspectives only when ConditionSystem.isAsymmetric()
- * (renderAsymmetricConditionContent), and the shared brief
- * (renderSymmetricConditionContent, used by AR_SYMMETRIC and by a class whose
- * Information setting is Shared) merged only roleExclusiveInfo and
- * roleInstructions. So an AR_SYMMETRIC student never saw any role's
- * timeframe, witness, scene or key detail — information an AR_ASYMMETRIC
- * student holds for their own role — while the printed symmetric kit
- * (hub.html, the slips' sharedKeyDetails) prints every role's key detail on
- * every slip. The symmetric arm saw LESS than one asymmetric role on that
- * axis, the opposite of the design.
+ * The shared brief is drawn by js/briefing-v3.js teamBrief from js/brief-model.js (app.js renderSymmetricConditionContent is a call
+ * into it). It carries no tone line and no AR overlay chips (js/perspective-facets.js is gone; the data keys stay). The manuscript's
+ * claim is pinned on the real renderer over every location of the catalogue, in both languages: every role's clock, who and scene
+ * lines, every line of every role's piece (its role markers gone, as the printed symmetric kit prints it), its key detail and its job
+ * are on the brief, with no role marker left and no tone or overlay drawn (cases 1 and 2); every key detail the printed symmetric slips
+ * carry is on it (case 3); a Scene Builder perspective holding only a key detail renders, escaped, with no empty clock or who line
+ * (case 4); and the brief is no role card, carries no share control and has its words in both languages (case 5).
  *
- * The shared brief now carries an "All Perspectives" section: every role's
- * timeframe, witness, scene and key detail, with the tone line and the AR
- * overlay chips. The test renders the real method over every location of the
- * shipped catalogue in both languages.
- *
- * Rewritten 3 Dec 2026 for the v3 station page: the shared brief is drawn
- * by js/briefing-v3.js teamBrief from js/brief-model.js (app.js
- * renderSymmetricConditionContent is a call into it), and decision D2 of the
- * pre-scene plan took the tone line and the AR overlay chips off the page
- * (js/perspective-facets.js is gone; the data keys stay). The manuscript's
- * claim still holds and is pinned on the real renderer over every location
- * of the catalogue, in both languages: every role's clock, who and scene
- * lines, every line of every role's piece (its role markers gone, as the
- * printed symmetric kit prints it), its key detail and its job are on the
- * brief, with no role marker left and no tone or overlay drawn (cases 1
- * and 2); every key detail the printed symmetric slips carry is on it
- * (case 3); a Scene Builder perspective holding only a key detail renders,
- * escaped, with no empty clock or who line (case 4); and the brief is still
- * no role card, carries no share control and has its words in both
- * languages (case 5).
- *
- * Checked by mutation (3 Dec 2026, scratch copy): the brief's pieces drawn
- * without their who line fails cases 1 and 2; without the key detail, cases
- * 1 to 3; the brief taking the leading marker rule fails cases 1 and 2; the
- * brief showing only the student's own piece fails cases 1 to 3; a share
+ * Checked by mutation: the brief's pieces drawn without their who line fails cases 1 and 2; without the key detail, cases 1 to 3; the
+ * brief taking the leading marker rule fails cases 1 and 2; the brief showing only the student's own piece fails cases 1 to 3; a share
  * button on the brief fails case 5.
  *
  * Run via:  cd tests && npm run test:unit
@@ -119,8 +95,7 @@ for (const lang of ['en', 'el']) {
                     // once, as the piece (whose every line is checked below).
                     if (field === 'scene' && sameText(want, pick(cluesOf(loc)[role], lang))) { carried++; continue; }
                     // So is a witness line the piece or the scene holds whole
-                    // (owner's test of 7 Dec 2026, second round: every tourism
-                    // card printed it twice, once in grey and once in the clue).
+                    // (a card must not print it twice, once in grey and once in the clue).
                     if (field === 'witness' && (sameText(want, pick(cluesOf(loc)[role], lang))
                         || sameText(want, pick(p.scene, lang)))) { carried++; continue; }
                     assert.ok(html.includes(esc(want)), `${id} ${role}.${field} missing`);
@@ -143,8 +118,7 @@ for (const lang of ['en', 'el']) {
             assert.equal((text(html).match(MARKER) || []).length, 0, `${id}: a role marker is left on the shared brief`);
             assert.doesNotMatch(html, /class="pf-|Τόνος|>Tone\b|AR overlay/, `${id}: the tone line or the overlay chips are drawn (D2)`);
         }
-        // The pieces are short since the 9 Dec 2026 cut (before it the walk
-        // passed 1,000), so 700 is the floor that says the whole catalogue
+        // The pieces are short, so 700 is the floor that says the whole catalogue
         // was read.
         assert.ok(checked + carried > 700, 'the walk checked ' + checked + ' fields and lines, ' + carried + ' scenes and witness lines held by the piece');
         // Since the cut every role's scene is the first line of its piece
@@ -157,9 +131,8 @@ for (const lang of ['en', 'el']) {
 
 test('the shared brief matches the printed symmetric kit: every key detail the slips print', () => {
     // The kit's symmetric cards print every role's piece from the brief
-    // model, its key detail included. (Rewritten 8 Dec 2026, when main came
-    // into the slips: the kit's own sharedKeyDetails went with the slips on
-    // js/brief-model.js; paper-slip-brief-parity.test.mjs compares each card
+    // model, its key detail included. (The kit's own sharedKeyDetails went with the
+    // slips on js/brief-model.js; paper-slip-brief-parity.test.mjs compares each card
     // with this brief, string by string.)
     const gen = HUB.slice(HUB.indexOf('async function generateCaseMats('));
     assert.match(gen, /const models = teamOrder\.map\(r => BM\.forRole\(location, r, cardLang, \{ marker: 'all' \}\)\)/,

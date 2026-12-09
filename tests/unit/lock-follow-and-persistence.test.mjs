@@ -1,27 +1,21 @@
 /**
- * Two holes in the teacher's Lock/End reaching a student, both found
- * by probing the AR surface's session guard.
+ * Two guarantees for a teacher's Lock/End reaching a student on the AR surface.
  *
- * 1. THE REDIRECT LANDED UNDER A "CONTINUE" BANNER. ar-session-guard's
- *    Lock/End redirect sends the student to bare index.html while the live
- *    clock still runs. maybeResumeARScene's kept-pointer branch keeps the
- *    saved scene (correct — the lesson is live) but followed NOTHING, so the
- *    lock the student was ejected FOR never arrived on the page they landed
- *    on: they sat under "Continue where you left off", free to walk back in.
- *    The branch now re-arms the classSessions follow (follow-only, same as
- *    the resume path), whose lock-out branch delivers the ejection.
+ * 1. THE REDIRECT LANDS WITH THE LOCK FOLLOWED. ar-session-guard's Lock/End
+ *    redirect sends the student to bare index.html while the live clock still
+ *    runs. maybeResumeARScene's kept-pointer branch keeps the saved scene (the
+ *    lesson is live) and re-arms the classSessions follow (follow-only, as the
+ *    resume path does), whose lock-out branch delivers the ejection. Without
+ *    that the student would sit under "Continue where you left off", free to
+ *    walk back in.
  *
- * 2. THE GUARD COULD DEFEAT OFFLINE PERSISTENCE. The guard's classSessions
- *    onSnapshot could be the FIRST Firestore call on scene-viewer.html;
- *    enablePersistence (FirebaseService init) then rejected with
- *    failed-precondition and the AR page silently lost its offline cache.
- *    The attach now waits (bounded, fail-open) for FirebaseService init.
- *
- * Fails against the unmodified tree: cases 1, 2b, 3, 4 and 5 (5 of 7).
- * (Case 5's first shape pinned an immediate attach for an undefined
- * FirebaseService; the verify pass showed that IS the dangerous window —
- * the service assigns its global only after enablePersistence — so the
- * pin now demands the wait.)
+ * 2. THE GUARD MUST NOT DEFEAT OFFLINE PERSISTENCE. The guard's classSessions
+ *    onSnapshot could be the FIRST Firestore call on scene-viewer.html, and
+ *    enablePersistence (FirebaseService init) would then reject with
+ *    failed-precondition and the AR page would lose its offline cache. The attach
+ *    waits (bounded, fail-open) for FirebaseService init. An immediate attach for
+ *    an undefined FirebaseService is the dangerous window: the service assigns
+ *    its global only after enablePersistence, so case 5 demands the wait.
  *
  * Run via:  cd tests && npm run test:unit
  */

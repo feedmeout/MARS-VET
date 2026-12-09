@@ -1,23 +1,10 @@
 /**
- * Team sizes in plain words in the teacher hub: "Pair", "Team of 3",
- * "Team of 4" (the demo review, decision 5; display only, every class).
+ * Team sizes in plain words in the teacher hub: "Pair", "Team of 3", "Team of 4".
  *
- * What was wrong: the Teams tab's bulk tool read "Form teams of [4 ▾]" with
- * bare numbers, and a team card said nothing about the team's size: it showed
- * "0/4" over four grey circles, which the Greek teacher of the user test of
- * 2 Dec 2026 could not read as full or empty (p2-08).
- *
- * How it was seen: the user test (sessions/p2-greek-teacher, Teams tab) and
- * the decision taken on the dyad option (the dyad review, decision 5).
- *
- * The fix: one plain label per size, from hub-i18n.js. The Form teams menu is
- * "Team size [Team of 4 / Team of 3 / Pair]" (the values stay 4, 3, 2), and a
- * team card names the seats it draws once the team has a size (the teacher's
- * Form teams, or its first student) or a roster. The student app's own size
+ * Display only, every class. The Teams tab's bulk tool reads "Team size [Team of 4 / Team of 3 / Pair]" (the values stay 4, 3, 2) from
+ * one plain label per size in hub-i18n.js, and a team card names the seats it draws once the team has a size (the teacher's Form teams,
+ * or its first student) or a roster, so "0/4" over four grey circles is not left to be read as full or empty. The student app's own size
  * question keeps its strings (login-i18n.js, the student app's file).
- *
- * Fails against the unmodified tree: 3 of 4 (the last passes there: no card
- * named a size at all).
  *
  * Run via:  cd tests && npm run test:unit
  */

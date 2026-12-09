@@ -1,38 +1,32 @@
 /**
- * Three places in the student app that stayed in the old language after
- * the EN/EL toggle, and one that was never translated at all.
+ * Student-app text written from JavaScript follows the EN/EL toggle.
  *
  * The toggle re-applies every static [data-i18n] attribute, so anything the
- * attribute walker can reach flips correctly. The four below could not be reached:
- * they are written from JavaScript, into elements with no data-i18n, by
- * functions that setLanguage did not re-run.
+ * attribute walker can reach flips correctly. Three places are written from
+ * JavaScript into elements with no data-i18n, and setLanguage re-runs the
+ * functions that write them:
  *
- *   • #task-type, the genre badge above the writing form. Not translated in
- *     ANY language — it showed the author's raw slug, "GUEST INCIDENT REPORT",
- *     on a screen where every other word is translated.
- *
- *   • #team-members-info, which holds one of two unrelated messages.
- *
- *   • #consent-status-text on the landing screen, written from i18nT by a
- *     function nothing re-ran.
+ *   - #task-type, the genre badge above the writing form, translated in every
+ *     language (not the author's raw slug).
+ *   - #team-members-info, which holds one of two unrelated messages.
+ *   - #consent-status-text on the landing screen, written from i18nT.
  *
  * TWO THINGS HERE ARE EASY TO GET WRONG, and both are pinned below.
  *
- * (1) THE BADGE MUST NOT UPPERCASE IN JAVASCRIPT. .task-badge already carries
- *     text-transform:uppercase, so String.prototype.toUpperCase was redundant
- *     for English — and wrong for Greek, which drops accents in all-caps.
- *     toUpperCase keeps the tonos ("Έκθεση" → "ΈΚΘΕΣΗ"); browsers implement
- *     the language-specific rule for CSS text-transform. The casing therefore
- *     belongs to the stylesheet, and the test asserts BOTH halves — no
- *     toUpperCase in the writer, and the rule still present in the CSS. Fixing
- *     one without the other gives lower-case badges or accented capitals.
+ * (1) THE BADGE MUST NOT UPPERCASE IN JAVASCRIPT. .task-badge carries
+ *     text-transform:uppercase; String.prototype.toUpperCase would be redundant
+ *     for English and wrong for Greek, which drops accents in all-caps
+ *     (toUpperCase keeps the tonos: "Έκθεση" gives "ΈΚΘΕΣΗ"). Browsers implement
+ *     the language-specific rule for CSS text-transform, so the casing belongs to
+ *     the stylesheet. The test asserts BOTH halves: no toUpperCase in the
+ *     writer, and the rule still present in the CSS.
  *
- * (2) #team-members-info CANNOT BE RE-STAMPED WITH ONE STRING. Its two
- *     messages are "You will be the team captain!" and "Members: 2/4";
- *     whichever you pick on a toggle overwrites the other, and the element's
- *     text does not say which one it currently holds. So the state is recorded
- *     and replayed. The test drives a joiner through a toggle and asserts they
- *     are not suddenly told they are the captain.
+ * (2) #team-members-info CANNOT BE RE-STAMPED WITH ONE STRING. Its two messages
+ *     are "You will be the team captain!" and "Members: 2/4"; whichever you pick
+ *     on a toggle overwrites the other, and the element's text does not say which
+ *     one it currently holds. So the state is recorded and replayed. The test
+ *     drives a joiner through a toggle and asserts they are not told they are
+ *     the captain.
  *
  * Run via:  cd tests && npm run test:unit
  */

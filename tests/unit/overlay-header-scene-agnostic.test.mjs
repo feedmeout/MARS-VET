@@ -1,21 +1,14 @@
 /**
- * Ar-overlay.js's header said the engine was "Feature-gated to
- * HVAC&Refrigeration · Week 1 · Location 0 only" and mirrored a file that
- * never existed.
+ * Ar-overlay.js's header describes a scene-agnostic engine.
  *
- * Two paragraphs below that line the code is a scene-agnostic registry
- * lookup over window.AR_SCENES; scene-viewer.html loads 26 scene modules
- * across every HVAC, tourism and Week-0 location, and CustomScenes.
- * toEngineScene feeds teacher-authored scenes into the same engine. The
- * "mirrored from design/ar-slice/build-spec.json" clause pointed at a file
- * ar-overlay-spec.js's own header records as never having been in the
- * repository (pinned by ar-overlay-spec.test.mjs).
- *
- * Anyone deciding whether the engine could run on a new scene was told no
- * by the header and yes by the code. Fixed: the header names the registry
- * and the real spec file. No code changed.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 4).
+ * The code is a scene-agnostic registry lookup over window.AR_SCENES;
+ * scene-viewer.html loads 26 scene modules across every HVAC, tourism and Week-0
+ * location, and CustomScenes.toEngineScene feeds teacher-authored scenes into the
+ * same engine. So the header must not say the engine is "Feature-gated to
+ * HVAC&Refrigeration · Week 1 · Location 0 only", nor claim to mirror
+ * design/ar-slice/build-spec.json, a file ar-overlay-spec.js's own header records
+ * as never having been in the repository (pinned by ar-overlay-spec.test.mjs). It
+ * names the registry and the real spec file.
  *
  * Run via:  cd tests && npm run test:unit
  */

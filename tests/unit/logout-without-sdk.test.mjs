@@ -1,41 +1,23 @@
 /**
- * The hub's Logout button threw in exactly the states where the gate
- * deliberately reveals the page without a session.
+ * The hub's Logout button works in the states where the gate reveals the page
+ * without a session.
  *
- * The auth gate reveals the console in two degraded states: the Firebase SDK
- * never arrived (behind the "Cannot reach the sign-in service" banner) and
- * Firebase is not configured (local development). In both, the header's
- * Logout button is rendered and enabled. handleLogout guarded nothing:
- *
- *     if (firebase.auth()) { await firebase.auth().signOut(); … replace(…) }
- *
- * With the SDK absent `firebase` is undeclared — ReferenceError. With the SDK
- * loaded but no app initialised, compat `firebase.auth()` throws "No Firebase
- * App [DEFAULT] has been created". The localStorage sweep before it ran, but
- * the navigation to teacher-login.html sat INSIDE the branch that threw, so
- * the button visibly did nothing and the promise rejected unhandled.
- *
- * OBSERVED by lifting `async function handleLogout()` out of hub.html into
- * node:vm: with no `firebase` global it threw ReferenceError; with
- * `firebase.auth()` throwing the compat no-app error it rethrew that; in both
- * runs the sweep had completed and `location.replace` was never called.
- *
- * FIXED: the SDK is probed the way the same script's MCAllStudents._db does
+ * The auth gate reveals the console in two degraded states: the Firebase SDK never
+ * arrived (behind the "Cannot reach the sign-in service" banner) and Firebase is
+ * not configured (local development). In both, Logout is rendered and enabled.
+ * With the SDK absent `firebase` is undeclared (ReferenceError); with the SDK
+ * loaded but no app initialised, compat `firebase.auth()` throws "No Firebase App
+ * [DEFAULT] has been created". So handleLogout probes the SDK the way the same
+ * script's MCAllStudents._db does
  * (`typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length`),
- * signOut and the Firestore-cache clear run only when there is an app, and the
- * navigation now follows unconditionally — with nothing to sign out of, the
- * sweep and the navigation are all a logout can mean.
+ * runs signOut and the Firestore-cache clear only when there is an app, and
+ * navigates to teacher-login.html unconditionally: with nothing to sign out of,
+ * the sweep and the navigation are all a logout can mean.
  *
- * DELIBERATELY NOT CHANGED: the healthy path is byte-for-byte the same
- * sequence — sweep, signOut, MARSVET_clearFirestoreCache, replace — and the
- * C2 constraint (the cache clear terminates Firestore, so it must be
- * immediately followed by the navigation) still holds; case 3 pins the order.
- *
- * Fails against the unmodified tree: 3 of 4.
- * (Cases 1 and 2 directly; case 4 too, because it requires the sweep to be
- *  followed by the navigation in every state and before the fix the degraded
- *  states never navigated. Case 3 is the healthy-path preservation check and
- *  passes either way.)
+ * The healthy path is the sequence sweep, signOut, MARSVET_clearFirestoreCache,
+ * replace, and the C2 constraint (the cache clear terminates Firestore, so it must
+ * be immediately followed by the navigation) holds; case 3 pins the order. Case 4
+ * requires the sweep to be followed by the navigation in every state.
  *
  * Run via:  cd tests && npm run test:unit
  */

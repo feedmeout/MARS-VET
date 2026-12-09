@@ -1,35 +1,18 @@
 /**
  * The writing supports: a two-level fade coupled with the class's CEFR level.
  *
- * Manuscript: "a two-level fade governs the writing scaffolds, from full
- * templates, a visible word bank, and worked examples under fuller support
- * to withdrawn templates and a hidden word bank under lighter support", and
- * the CEFR content model maps each level to "toggleable writing supports".
+ * Manuscript: "a two-level fade governs the writing scaffolds, from full templates, a visible word bank, and worked examples under fuller support to withdrawn
+ * templates and a hidden word bank under lighter support", and the CEFR content model maps each level to "toggleable writing supports". HIGH shows the fill-in template
+ * and its hints, LOW a checklist and free text; #sentence-starters, getSentenceStarters and insertStarter are live; ResearchConfig.getScaffoldingFeatures
+ * (wordBankAlwaysVisible, examplesShown...) has a reader; the writing screen has a word bank and a worked example.
  *
- * Before: HIGH showed the fill-in template and its hints, LOW a checklist and
- * free text; #sentence-starters was always hidden, getSentenceStarters and
- * insertStarter were "Legacy: unused", ResearchConfig.getScaffoldingFeatures
- * (wordBankAlwaysVisible, examplesShown...) had no reader, there was no word
- * bank on the writing screen and no worked example anywhere.
- *
- * What has to hold, run on the REAL app.js methods, research-config.js and
- * the shipped catalogue in node:vm:
- *   - the week's level decides what is allowed: HIGH shows the template, the
- *     word bank visible, a worked example available; LOW withdraws the
- *     template, hides the word bank (revealable) and offers no example
- *     (cases 1, 4);
- *   - the class's CEFR level decides which allowed supports start shown, and
- *     the word bank's vocabulary tier (cases 1 to 3);
- *   - the decision reads ResearchConfig.getScaffoldingFeatures, so its flags
- *     are real (case 6), and is the same in every research condition (case 5);
- *   - every support toggles, each toggle is logged, the delivery is logged
- *     once per task and level, and a re-render keeps the student's toggles
- *     (cases 3, 7);
- *   - a chip inserts where the student writes, through insertStarter, and a
- *     watcher's read-only form takes nothing (case 8); the markup is escaped
- *     (case 9).
- *
- * Fails against the unmodified tree: 9 of 9.
+ * What has to hold, run on the REAL app.js methods, research-config.js and the shipped catalogue in node:vm:
+ *   - the week's level decides what is allowed: HIGH shows the template, the word bank visible, a worked example available; LOW withdraws the template, hides the word
+ *     bank (revealable) and offers no example (cases 1, 4);
+ *   - the class's CEFR level decides which allowed supports start shown, and the word bank's vocabulary tier (cases 1 to 3);
+ *   - the decision reads ResearchConfig.getScaffoldingFeatures, so its flags are real (case 6), and is the same in every research condition (case 5);
+ *   - every support toggles, each toggle is logged, the delivery is logged once per task and level, and a re-render keeps the student's toggles (cases 3, 7);
+ *   - a chip inserts where the student writes, through insertStarter, and a watcher's read-only form takes nothing (case 8); the markup is escaped (case 9).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -467,10 +450,9 @@ test('case 9: the supports markup is escaped and labelled', () => {
     // The static markup: a labelled group, bilingual keys, the model text marked English.
     const INDEX = read('ar-app/index.html');
     assert.match(INDEX, /<div id="ws-toggles" class="ws-toggles" role="group" aria-label="Writing supports" data-i18n-aria-label="writing\.supports\.label"><\/div>/);
-    // Its scroll box a keyboard can reach (axe scrollable-region-focusable,
-    // 2 Dec 2026), named by a label of its own: the panel's visible title
-    // went, since the toggle above names it (owner's test of 7 Dec 2026,
-    // second round), and so did each panel's.
+    // Its scroll box a keyboard can reach (axe scrollable-region-focusable),
+    // named by a label of its own: the panel has no visible title, since the
+    // toggle above names it, and neither has each panel.
     assert.match(INDEX, /<div id="ws-example-text" class="ws-example-text" lang="en" tabindex="0" role="region" aria-label="Worked example" data-i18n-aria-label="writing\.supports\.example"><\/div>/);
     assert.ok(!/class="ws-panel-title"/.test(INDEX), 'no panel repeats its toggle as a title');
     for (const [id, key, name] of [['ws-word-bank', 'wordBank', 'Word bank'], ['sentence-starters', 'starters', 'Sentence starters'],
@@ -484,7 +466,7 @@ test('case 9: the supports markup is escaped and labelled', () => {
         assert.notEqual(at, -1, k);
         assert.match(I18N.slice(at, I18N.indexOf('},', at)), /el: ['"][^'"]*[Ͱ-Ͽ]/, k + ' has Greek');
     }
-    // #sentence-starters is no longer stranded inside the LOW-only surface.
+    // #sentence-starters is not inside the LOW-only surface.
     const free = INDEX.slice(INDEX.indexOf('<div id="guided-freeform"'), INDEX.indexOf('<textarea id="team-response"'));
     assert.ok(!free.includes('id="sentence-starters"'));
 });

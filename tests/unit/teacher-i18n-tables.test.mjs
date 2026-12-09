@@ -1,26 +1,19 @@
 /**
  * Every string a teacher page can show exists in both languages.
  *
- * The teacher side is bilingual since 2 Dec 2026 (the owner's decision). Its
- * strings live in tables that join one layer, js/i18n-core.js:
+ * The teacher side is bilingual. Its strings live in tables that join one layer, js/i18n-core.js:
  *
  *   js/hub-i18n.js                       the hub
  *   teacher-dashboard/dashboard-i18n.js  the live dashboard
  *   analytics/teacher-dashboard.html     the analytics dashboard (TD_I18N)
  *   js/i18n-core.js                      the words every page shares
  *
- * A key with English and no Greek renders English on a Greek page, which is
- * the half-translated blend the teacher side was once pinned to English to
- * avoid. So every key here must carry both, with the same {placeholders};
- * the Greek may not be the English copied, nor carry English words beyond
- * names and codes; and it speaks to the teacher in the polite plural
- * («Επιλέξτε», not «Επίλεξε») — except the keys shared with the student
- * table, which keep the student's Greek byte for byte because the same module
- * shows them to students, and the example texts that show what a student
- * reads.
+ * A key with English and no Greek renders English on a Greek page, a half-translated blend. So every key here must carry both, with
+ * the same {placeholders}; the Greek may not be the English copied, nor carry English words beyond names and codes; and it speaks to
+ * the teacher in the polite plural («Επιλέξτε», not «Επίλεξε»), except the keys shared with the student table, which keep the student's
+ * Greek byte for byte because the same module shows them to students, and the example texts that show what a student reads.
  *
- * What the tables cannot show — English hard-coded in a page — is caught in
- * the browser by tests/e2e/teacher-greek-coverage.spec.mjs.
+ * What the tables cannot show, English hard-coded in a page, is caught in the browser by tests/e2e/teacher-greek-coverage.spec.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,45 +1,35 @@
 /**
- * The rest of the routing row.
+ * Routing: guest exit, "Pick a scenario", the landing flash and a captain's create-team.
  *
- * ── The guest-exit finding is a DUPLICATE of an earlier finding, and saying so is the deliverable ──
+ * ── The guest-exit routing is already correct ──────────────────────────
  *
- * "Guest-solo AR exit bounces to Team Setup" is the recorded finding. Its fix
- * introduced _mayRunScenario() precisely because `teamVerified` alone excludes
- * guests by definition — _isGuestSolo() IS `!teamId && !teamVerified &&
- * isGuestMode()`, so a guest can never satisfy a teamVerified gate. The
- * view=scenarios branch (the scene viewer's "Scenario" exit, until
- * 7 Dec 2026, and the progress page's "Pick a scenario" links) routes through
- * that helper now. Pinned rather than re-fixed.
+ * "Guest-solo AR exit bounces to Team Setup" cannot recur because _mayRunScenario() exists precisely because `teamVerified`
+ * alone excludes guests by definition: _isGuestSolo() IS `!teamId && !teamVerified && isGuestMode()`, so a guest can never
+ * satisfy a teamVerified gate. The view=scenarios branch (the progress page's "Pick a scenario" links) routes through that
+ * helper. Pinned here, not re-fixed.
  *
- * ── "Pick a scenario →" landed on Team Setup ─────────────────────────
+ * ── "Pick a scenario ->" lands on the scenario list ───────────────────
  *
- * The empty-state CTAs linked to a bare `index.html`. A fresh load of that
- * page shows Team Setup, so a student who already has a team and role — the
- * only kind of student who can reach the empty states — was dropped on a
- * setup screen instead of the list they asked for.
- *
- * `?view=scenarios` is the parameter the app ALREADY has for exactly the list
- * view, and it routes through _mayRunScenario(), so it works for guests and
+ * The empty-state CTAs ask for `?view=scenarios`, not a bare `index.html`, which opens on Team Setup: a student who already has
+ * a team and role (the only kind who can reach the empty states) must land on the list they asked for. `?view=scenarios` is the
+ * parameter the app has for exactly the list view, and it routes through _mayRunScenario(), so it works for guests and
  * correctly declines for someone who genuinely still needs to pick a role.
  *
- * ── The landing screen flashed before the redirect ───────────────────
+ * ── The landing screen does not flash before the redirect ──────────────
  *
- * The consent-flash fix hid #consent-screen so a visitor about to be bounced would not first
- * see a research consent form. But app.js's checkConsentOnLoad() runs on
- * DOMContentLoaded and swaps the active screen to #landing-screen without
- * waiting for the gate — so for an already-consented student the home screen
- * appeared and then vanished to a login page. It reads as the app rejecting
- * someone it had already let in.
+ * #consent-screen is hidden so a visitor about to be bounced does not first see a research consent form. app.js's
+ * checkConsentOnLoad() runs on DOMContentLoaded and swaps the active screen to #landing-screen without waiting for the gate,
+ * so #landing-screen is hidden too while the gate decides; otherwise for an already-consented student the home screen would
+ * appear and then vanish to a login page, reading as the app rejecting someone it had already let in.
  *
- * ── A captain's create-team could fail in total silence ──────────────
+ * ── A captain's create-team is not silent on failure ───────────────────
  *
  *     this.joinTeamAsCaptain(team, parseInt(selectedSize.value));
  *
- * Un-awaited, no catch. The method reports a REJECTED join via
- * showTeamError(result.message) — but only when the promise RESOLVES with
- * { success: false }. A THROW became an unhandled rejection: the captain
- * tapped "Create Team & Join as Captain", nothing happened, nothing was said,
- * and their team waited on a code that would never exist.
+ * The method reports a REJECTED join via showTeamError(result.message), but only when the promise RESOLVES with
+ * { success: false }. A THROW, un-awaited with no catch, would be an unhandled rejection: the captain taps "Create Team & Join
+ * as Captain", nothing happens, nothing is said, and their team waits on a code that would never exist. So a thrown join is
+ * reported to the captain.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -61,13 +51,13 @@ const VIEWER = read('ar-app/scene-viewer.html');
 const I18N = read('ar-app/js/login-i18n.js');
 
 // ---------------------------------------------------------------------------
-// Already fixed earlier. Verified, not re-fixed.
+// Already correct; pinned, not changed.
 // ---------------------------------------------------------------------------
 
 test('the guest predicate is why teamVerified alone was wrong', () => {
     // _isGuestSolo() is DEFINED as !teamId && !teamVerified && isGuestMode(),
     // so any gate written `if (!this.teamVerified) return;` excludes exactly
-    // the users the guest path exists for — the whole of that finding.
+    // the users the guest path exists for.
     const at = APP.indexOf('_isGuestSolo() {');
     assert.notEqual(at, -1);
     assert.match(APP.slice(at, at + 300), /!this\.teamId && !this\.teamVerified/);
@@ -89,9 +79,8 @@ test('and the helper admits guests', () => {
     assert.match(APP.slice(at, at + 160), /this\.teamVerified \|\| this\._isGuestSolo\(\)/);
 });
 
-test('the progress page still sends the parameter that branch reads, and the AR view no longer does', () => {
-    // Two files, one contract. The AR view's bar had a "Scenario" exit
-    // that sent it too, until 7 Dec 2026: ← Back leads to the station page.
+test('the progress page sends the parameter that branch reads, and the AR view does not', () => {
+    // Two files, one contract. The AR view's ← Back leads to the station page.
     assert.match(PROGRESS, /href="index\.html\?view=scenarios"/);
     assert.match(APP, /params\.get\('view'\) === 'scenarios'/);
     assert.doesNotMatch(VIEWER, /'view', 'scenarios'/);
@@ -102,7 +91,7 @@ test('the progress page still sends the parameter that branch reads, and the AR 
 // ---------------------------------------------------------------------------
 
 test('every "Pick a scenario" CTA asks for the scenario list', () => {
-    // The finding: the CTAs linked to a bare index.html, which opens on Team
+    // The CTAs must not link to a bare index.html, which opens on Team
     // Setup. All three (two static empty states + the rendered one) move.
     const bare = (PROGRESS.match(/href="index\.html" class="btn-link"/g) || []);
     assert.deepEqual(bare, [], 'a CTA still drops the student on Team Setup');
@@ -127,7 +116,7 @@ test('the parameter it uses is one the app actually handles', () => {
 // ---------------------------------------------------------------------------
 
 test('the landing screen is hidden while the gate decides', () => {
-    // The finding. Only #consent-screen was hidden, and app.js swaps the
+    // Hiding only #consent-screen is not enough: app.js swaps the
     // active screen to #landing-screen without waiting for the gate.
     assert.match(INDEX, /landingScreenEl\.style\.visibility = 'hidden';/);
     assert.match(INDEX, /consentScreenEl\.style\.visibility = 'hidden';/);
@@ -159,7 +148,7 @@ test('hiding is VISIBILITY, never display', () => {
 });
 
 test('the redirect still replaces rather than pushes', () => {
-    // Pre-existing and load-bearing — the same back-loop the finding was about.
+    // Load-bearing: a pushed entry makes Back a loop.
     const at = INDEX.indexOf('var redirect = function () {');
     assert.notEqual(at, -1);
     assert.match(INDEX.slice(at, at + 400), /window\.location\.replace\('student-login\.html'\)/);
@@ -198,8 +187,7 @@ function captainConfirm({ join } = {}) {
 }
 
 test('a THROWN join is reported to the captain', async () => {
-    // The finding. A throw was an unhandled rejection and the screen said
-    // nothing at all.
+    // A throw must not be an unhandled rejection with nothing said on screen.
     const h = captainConfirm({ join: async () => { throw new Error('offline'); } });
     h.run();
     await new Promise((r) => setTimeout(r, 0));

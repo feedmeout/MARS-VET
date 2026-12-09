@@ -1,27 +1,15 @@
 /**
- * Boot-watchdog.js claimed "no page ships a deferred script today".
+ * Boot-watchdog.js's note on deferred scripts is true.
  *
- * The fix rewrote the stand-down rationale so it no longer described the
- * deferred unpkg scanner the fix removed from index.html, and added the
- * parenthetical above. It was false in the tree it was written against:
- * teacher-dashboard/index.html — which loads js/boot-watchdog.js itself —
- * defers four same-origin scripts (the three scenario catalogues and
- * attention-queue.js). The sibling rewrite in offline-manager.js was scoped
- * correctly ("index.html now loads no deferred script at all"), and the earlier
- * pin only checks index.html for `defer`, so the wider claim went unpinned.
+ * The stand-down rationale in boot-watchdog.js says index.html loads no deferred script, and that teacher-dashboard/index.html (which loads
+ * js/boot-watchdog.js itself) defers only same-origin catalogue scripts (the three scenario catalogues and attention-queue.js). A claim that "no page ships a
+ * deferred script" would be false: teacher-dashboard/index.html defers four same-origin scripts. offline-manager.js is scoped correctly ("index.html loads no
+ * deferred script at all"), and the pin on index.html only checks it for `defer`, so the wider claim needs its own pin.
  *
- * Deferred same-origin tags are exactly the DOMContentLoaded-delaying
- * scripts the paragraph is about; misdescribing them weakens the argument
- * the paragraph exists to make. They cannot recreate the hazard, though:
- * the hazard was a THIRD-PARTY origin hanging, and a same-origin fetch that
- * fails fails with the page.
+ * Deferred same-origin tags are the DOMContentLoaded-delaying scripts the paragraph is about; misdescribing them weakens the argument the paragraph exists to make.
+ * They cannot recreate the hazard, though: the hazard is a THIRD-PARTY origin hanging, and a same-origin fetch that fails fails with the page.
  *
- * Fixed: the parenthetical is scoped to what is true — index.html loads no
- * deferred script; teacher-dashboard/index.html defers only same-origin
- * catalogue scripts. Case 1 pins that premise across every shipped page so
- * the comment cannot drift again. No code changed.
- *
- * Fails against the unmodified tree: 1 of 2.
+ * Case 1 pins that premise across every shipped page so the comment cannot drift.
  *
  * Run via:  cd tests && npm run test:unit
  */

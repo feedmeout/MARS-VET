@@ -1,18 +1,16 @@
 /**
- * The live dashboard's activity feed, decisions 32-34 of the demo review.
+ * The live dashboard's activity feed (decisions 32-34 of the demo review, kept
+ * by the maintainer).
  *
- * 32. Rows name the team (the students' events carry their session id and
- *     team id, which the dashboard already maps to the team) and the station
- *     by its title; five event types get plain names instead of their raw
- *     names ("vocabulary interaction", "decision made", "content interaction",
- *     "rashomon sharing", "session end").
- * 33. Still ordered by the events' own times, but an event stamped more than
- *     a minute after it arrived takes its arrival time, so a fast device
- *     clock cannot pin it on top.
+ * 32. Rows name the team (the students' events carry their session id and team
+ *     id, which the dashboard maps to the team) and the station by its title;
+ *     five event types get plain names instead of their raw names ("vocabulary
+ *     interaction", "decision made", "content interaction", "rashomon sharing",
+ *     "session end").
+ * 33. Rows are ordered by the events' own times, but an event stamped more than a
+ *     minute after it arrived takes its arrival time, so a fast device clock
+ *     cannot pin it on top.
  * 34. "Team X joined the session" rows carry the team's session start time.
- *
- * Fails against the unmodified tree: 6 of 6 (the fifth only for its plain
- * names; the order it checks is unchanged).
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,37 +1,28 @@
 /**
- * A date-ranged research read never reached Firestore.
+ * A date-ranged research read reaches Firestore.
  *
  * getSessions({ dateRange }) and getEvents(dateRange) add
- * `where('startTime' | 'timestamp', '>=' / '<=', …)` and then hand the query
- * to _readResearchCollection, which always appends
- * `orderBy(FieldPath.documentId())` so that its cursor has a total order.
+ * `where('startTime' | 'timestamp', '>=' / '<=', …)` and then hand the query to
+ * _readResearchCollection, which appends `orderBy(FieldPath.documentId())` so that its cursor has a
+ * total order.
  *
- * The Firestore SDK the dashboard loads — firebase-firestore-compat 9.22.0 —
- * validates that combination on the CLIENT and throws:
+ * The Firestore SDK the dashboard loads (firebase-firestore-compat 9.22.0) validates that
+ * combination on the CLIENT and throws:
  *
- *     Invalid query. You have a where filter with an inequality (<, <=, !=,
- *     not-in, >, or >=) on field 'startTime' and so you must also use
- *     'startTime' as your first argument to orderBy(), but your first
- *     orderBy() is on field '__name__' instead.
+ *     Invalid query. You have a where filter with an inequality (<, <=, !=, not-in, >, or >=) on
+ *     field 'startTime' and so you must also use 'startTime' as your first argument to orderBy(), but
+ *     your first orderBy() is on field '__name__' instead.
  *
- * (The string is in the 9.22.0 build; it was only removed when the SDK gained
- * multiple-inequality support in a later major.) The throw lands in each
- * getter's catch, which console.warns and carries on — so any caller passing a
- * range got an export built from the device's localStorage only, with nothing
- * on screen to say so. The same silent shape the fix corrected for scoping.
+ * (The string is in the 9.22.0 build; it was removed when the SDK gained multiple-inequality support
+ * in a later major.) The throw would land in each getter's catch, which console.warns and carries
+ * on, so a caller passing a range would get an export built from the device's localStorage only,
+ * with nothing on screen to say so. So each ranged callback orders by its own range field first; the
+ * helper's documentId order is the tiebreaker, and startAfter(doc) pages over both. No live UI passes
+ * a range today, so the ranged read is a latent path, but it is the documented option of four public
+ * methods.
  *
- * Each ranged callback now orders by its own range field first; the helper's
- * documentId order becomes the tiebreaker, and startAfter(doc) pages over
- * both. No live UI passes a range today, so the ranged read is a latent path —
- * but it is the documented option of four public methods.
- *
- * The fake query below enforces the 9.22 rule, so the cases are behavioural
- * tests: on the old tree the ranged reads throw into the catch and return
- * nothing from "Firestore".
- *
- * Fails against the unmodified tree: 3 of 5
- * (the unranged case pins that nothing else moved; the SDK pin holds the
- *  premise).
+ * The fake query below enforces the 9.22 rule, so the cases are behavioural. The unranged case pins
+ * that nothing else moved; the SDK pin holds the premise.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,27 +1,15 @@
 /**
- * "A new version is available! [Update Now]" described a decision the
- * user did not have.
+ * The update notification does not describe a decision the user does not have.
  *
- * sw.js calls skipWaiting() at the end of install and clients.claim() on
- * activate, so a new worker NEVER enters the `waiting` state — it takes over
- * as soon as it installs. The notification fires from a `statechange` handler
- * on `state === 'installed'`, which is AFTER that. By the time the prompt
- * renders, the update has already been applied to the worker.
+ * sw.js calls skipWaiting() at the end of install and clients.claim() on activate, so a new worker NEVER enters the `waiting` state:
+ * it takes over as soon as it installs. The notification fires from a `statechange` handler on `state === 'installed'`, which is AFTER
+ * that, so by the time the prompt renders the update has already been applied to the worker. applyUpdate's
+ * `this.serviceWorkerRegistration?.waiting` branch is therefore always skipped (`waiting` is always null) and the reload does all the
+ * work.
  *
- * Which made applyUpdate's stated mechanism dead code:
- *
- *     if (this.serviceWorkerRegistration?.waiting) {
- *         this.serviceWorkerRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
- *     }
- *
- * `waiting` is always null, so the message was never sent. The reload was
- * doing all the work — and would have happened anyway.
- *
- * The auto-activation is deliberate: active polling is what makes a deploy
- * reach a student who already has the app open, and it stops a class being
- * split across two builds mid-session. So the fix is NOT to start honouring a
- * prompt that was never real. It is to say what is true — the worker is
- * updated, the page still holds the old HTML and JS until it reloads.
+ * The auto-activation is deliberate: active polling is what makes a deploy reach a student who already has the app open, and it stops
+ * a class being split across two builds mid-session. So the prompt says what is true: the worker is updated, and the page still holds
+ * the old HTML and JS until it reloads.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -128,8 +116,8 @@ test('the prompt still fires only for an UPDATE, not a first install', () => {
 });
 
 test('the dead postMessage was the ONLY thing the button claimed to do', () => {
-    // The finding, stated as behaviour: with `waiting` null, the old handler
-    // reduced to a reload. Demonstrated rather than argued.
+    // Stated as behaviour: with `waiting` null, the handler
+    // reduces to a reload. Demonstrated, not argued.
     const reg = { waiting: null };
     let messaged = false;
     if (reg?.waiting) { messaged = true; }

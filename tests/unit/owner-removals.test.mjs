@@ -1,11 +1,10 @@
 /**
- * Removals decided 2026-07-23 after hands-on testing.
+ * Surfaces the owner removed outright.
  *
- * Several surfaces were REMOVED outright rather than improved. The
- * removals are pure deletions, so the regression risk is not that the
- * feature comes back — it is that the deletion took a live neighbour with it.
- * Each case therefore asserts BOTH that the feature is gone AND that the
- * things sitting next to it in the same file survived.
+ * The removals are pure deletions, so the risk is not that the feature comes back
+ * but that the deletion took a live neighbour with it. Each case therefore asserts
+ * BOTH that the feature is gone AND that the things sitting next to it in the same
+ * file survived.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -52,7 +51,7 @@ function loadCollabUI({ lang = 'en' } = {}) {
 }
 
 // A low-score result carrying both per-blank recheck hints and a missing
-// role — exactly the input that used to produce the "Next steps" box.
+// role: the input that would produce the "Next steps" box.
 const LOW_SCORE_RESULT = {
     score: 0.2,
     feedback: [
@@ -239,8 +238,7 @@ test('collateral guard: score, headline and general items still render', () => {
     const html = loadCollabUI().createIntegrationFeedback(LOW_SCORE_RESULT).innerHTML;
     assert.ok(html.includes('score-circle'), 'the score circle must survive');
     assert.ok(html.includes('20%'), 'the score percentage must still render');
-    // The low tier's headline, labelled for what it measures since the user
-    // test of 2 Dec 2026 (it read "More Collaboration Needed").
+    // The low tier's headline is labelled for what it measures.
     assert.ok(html.includes('Report check: few answers match'), 'the headline must survive');
     assert.ok(html.includes('integration-items'), 'the general items list must survive');
     // Role-less 'missing' items are the panel's only stated reason for a 0%.

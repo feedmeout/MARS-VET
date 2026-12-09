@@ -1,34 +1,22 @@
 /**
- * Three teacher surfaces, three different answers to the same
- * question. Fixed together because the bug in each is the other's mirror.
+ * The teacher surfaces answer the same question the same way: a failed teachers-doc read
+ * reveals, a successful one is enforced.
  *
- * hub.html failed CLOSED. Its teachers-doc read sat inside a try whose
- * catch redirected to the login page, so an activated teacher opening the hub
- * on flaky school Wi-Fi — the hub requests IndexedDB persistence through
- * analytics/firebase-service.js but cannot rely on it taking, so the read can
- * simply reject offline — was ejected to login and told to re-activate
- * an account that was already activated. Mid-lesson, when they most need the
- * orchestration view, and it only self-healed on a manual reload because
- * onAuthStateChanged does not re-fire.
+ * hub.html fails OPEN on a failed read. Its teachers-doc read must not sit in a try whose catch redirects to the login page: an
+ * activated teacher opening the hub on flaky school Wi-Fi (the hub requests IndexedDB persistence through
+ * analytics/firebase-service.js but cannot rely on it taking, so the read can reject offline) would be ejected to login and told to
+ * re-activate an account that was already activated, mid-lesson, and it would only self-heal on a manual reload because
+ * onAuthStateChanged does not re-fire. Every sibling fails open on the identical read: analytics/teacher-dashboard.html reveals in its
+ * catch, index.html's student gate has a fail-open budget, teacher-login treats a failed read as data={}.
  *
- * Every sibling already failed OPEN on the identical read:
- * analytics/teacher-dashboard.html reveals in its catch, index.html's student
- * gate has a fail-open budget, teacher-login treats a failed read as data={}.
- * The hub was the outlier.
+ * teacher-dashboard/dashboard.js must not fail open too far. Its gate rejects `!user || user.isAnonymous` and also requires an activated
+ * teachers doc, so an unapproved teacher, or any signed-in STUDENT account, opening the URL directly does not get the live
+ * orchestration UI (Start/Lock session, Send Hint, interventions). Every one of those writes is gated to activated teachers by
+ * firestore.rules, so on an ungated page they would fail silently and look functional.
  *
- * Teacher-dashboard/dashboard.js failed OPEN too far. Its gate rejected
- * only `!user || user.isAnonymous`; the teachers doc was read solely to
- * resolve isAdmin and never to require activation. So an unapproved teacher —
- * or any signed-in STUDENT account — opening the URL directly got the full
- * live orchestration UI: Start/Lock session, Send Hint, interventions. Every
- * one of those writes is gated to activated teachers by firestore.rules, so
- * they all failed silently: a stranded dashboard that looked functional and
- * did nothing, with no gate to explain why.
- *
- * The principle both now follow: a SUCCESSFUL read is a definitive answer and
- * is enforced; a FAILED read is ambiguous and reveals, because firestore.rules
- * is the boundary that actually holds and locking out a real teacher during a
- * lesson costs more than showing a page whose every action is denied.
+ * The principle both follow: a SUCCESSFUL read is a definitive answer and is enforced; a FAILED read is ambiguous and reveals, because
+ * firestore.rules is the boundary that actually holds, and locking out a real teacher during a lesson costs more than showing a page
+ * whose every action is denied.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -108,7 +96,7 @@ const teacherDoc = (data) => ({ exists: true, data: () => data });
 const noDoc = { exists: false, data: () => ({}) };
 
 test('a network blip no longer ejects an activated teacher', async () => {
-    // The finding.
+    // A failed read reveals.
     const r = await hubGate({ readFails: true });
     assert.equal(r.redirected, false, 'they must stay on the hub');
     assert.equal(r.revealed, true);
@@ -202,8 +190,8 @@ function dashGate({ readFails = false, doc = null } = {}) {
 }
 
 test('an unapproved teacher is now bounced', async () => {
-    // The finding: they used to get the full orchestration UI whose every
-    // write then failed silently against firestore.rules.
+    // They must not get the full orchestration UI, whose every
+    // write would fail silently against firestore.rules.
     const r = await dashGate({ doc: teacherDoc({ activated: false }) });
     assert.equal(r.result, '../teacher-login.html');
 });

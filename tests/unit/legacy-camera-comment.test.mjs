@@ -1,23 +1,16 @@
 /**
- * The "Legacy: unreachable" note above populateARContent said the
- * in-page camera helpers "(info cards, vocab, hotspots, capture) are only
- * ever reached from that screen's own markup".
+ * The "Legacy: unreachable" note above populateARContent says which in-page
+ * camera helpers the #ar-camera-screen markup reaches and which have no caller.
  *
  * The #ar-camera-screen block in index.html wires closeARCameraView,
  * closeARImage, launchARMarkerScanner, toggleARInfo and toggleARVocab.
- * captureARMoment, speakGuideText and speakTerm appear nowhere in any
- * ar-app HTML or JS except their own definitions — "capture" is reached from
- * nothing, not from the markup. And the same stretch of app.js holds
- * updateLanguageToggleUI / toggleLanguage, which are live app-wide
- * (#language-toggle-btn is outside the camera screen); "the helpers below"
- * invited reading them as legacy too.
+ * captureARMoment, speakGuideText and speakTerm appear nowhere in any ar-app
+ * HTML or JS except their own definitions: "capture" is reached from nothing,
+ * not from the markup. The same stretch of app.js holds updateLanguageToggleUI /
+ * toggleLanguage, which are live app-wide (#language-toggle-btn is outside the
+ * camera screen), and the note must not invite reading them as legacy.
  *
- * Fixed by rewording the note to what the code shows: which helpers the
- * screen's onclick markup reaches, which three have no caller at all, and
- * that the language toggle beside them is live. Nothing executable changed
- * and nothing is deleted.
- *
- * Fails against the unmodified tree: 2 of 4 (cases 2 and 3).
+ * The note names what the code shows; nothing executable is involved.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -90,7 +83,7 @@ test('case 3: the note marks the language toggle beside them as live', () => {
 });
 
 test('case 4: the language toggle is in fact live outside the camera screen', () => {
-    // The «ΕΛ | EN» switch's options call it (since 2 Dec 2026).
+    // The «ΕΛ | EN» switch's options call it.
     assert.match(INDEX, /id="language-toggle-btn" class="mv-lang-switch"/);
     assert.match(INDEX, /onclick="toggleLanguage\('el'\)"/);
     const cameraAt = INDEX.indexOf('<div id="ar-camera-screen"');

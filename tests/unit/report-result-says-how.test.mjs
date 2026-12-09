@@ -1,23 +1,19 @@
 /**
- * The result screen and the end page say what the numbers are (re-test of
- * 3 Dec 2026, R14).
+ * The result screen and the end page say what the numbers are.
  *
- * p3: "41%" beside "2 of 3 checked answers match" with no reason, no
- * expected answer for the wrong and the empty blanks, and an end page that
- * said "Solid work. Your report uses the scene evidence well" over 15 empty
- * blanks. p6: "26%" beside "2 of 5", "8 new words" after none was used,
- * "51% / 17%" unexplained.
+ * A percentage such as "41%" beside "2 of 3 checked answers match" needs a reason, an expected answer
+ * for the wrong and the empty blanks, and an end page that does not say "Solid work. Your report uses
+ * the scene evidence well" over 15 empty blanks; a "26%" beside "2 of 5", "8 new words" after none was
+ * used, and "51% / 17%" need explaining.
  *
  * What this file pins:
- *   1. A wrong or empty blank shows one answer its key accepts, in English
- *      (AnswerKey.firstAnswer); a matching blank shows none.
- *   2. When the percentage is not the count, one line says what it mixes in;
- *      when it is the count, no line.
- *   3. The end page's verdict reads the reports' own result first: the
- *      lowest station report score, and never above "a start" when a sent
- *      report left half its blanks or more empty.
- *   4. The stamp's word total says how many of the word lists' words the
- *      reports used.
+ *   1. A wrong or empty blank shows one answer its key accepts, in English (AnswerKey.firstAnswer); a
+ *      matching blank shows none.
+ *   2. When the percentage is not the count, one line says what it mixes in; when it is the count, no
+ *      line.
+ *   3. The end page's verdict reads the reports' own result first: the lowest station report score, and
+ *      never above "a start" when a sent report left half its blanks or more empty.
+ *   4. The stamp's word total says how many of the word lists' words the reports used.
  *   5. Every new text has its Greek.
  *
  * Run via:  cd tests && node --test unit/report-result-says-how.test.mjs

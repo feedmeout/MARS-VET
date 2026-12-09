@@ -1,40 +1,35 @@
 /**
- * The station lifecycle must fire on ARRIVAL, and exactly once.
+ * The station lifecycle fires on ARRIVAL, and exactly once.
  *
- * renderCurrentLocation() does two unrelated jobs: it repaints the station's
- * copy, and it closes one station's records while opening the next one's. Two
- * defects came out of conflating them.
+ * renderCurrentLocation() does two unrelated jobs: it repaints the station's copy, and
+ * it closes one station's records while opening the next one's.
  *
- *   1.  showCompletion() flushed the last station's location_duration but
- *          never called PhaseTimer.endLocation(), because endLocation only
- *          ran when the student moved to the NEXT location. Every scenario in
- *          the catalogue has exactly two stations, so the final one — the one
- *          where the writing happens — never emitted its phase_complete or its
- *          location_phase_summary. Half the phase data, always the same half.
+ *   1.  showCompletion() calls PhaseTimer.endLocation() as well as flushing the last
+ *       station's location_duration. endLocation otherwise runs only when the student
+ *       moves to the NEXT location, and every scenario in the catalogue has exactly
+ *       two stations, so the final one (where the writing happens) would never emit its
+ *       phase_complete or its location_phase_summary: half the phase data, always the
+ *       same half.
  *
- *   2.  Tapping EN/EL called renderCurrentLocation, which re-ran the whole
- *          lifecycle: it flushed a duration, closed the phase, logged a second
- *          location_visit and started a fresh phase clock. One station arrived
- *          in the export as fragments — research-analytics-export takes the
- *          FIRST location_duration, and elsewhere the duration array is used
- *          as the station COUNT, so locations_visited inflated while
- *          avg_dwell_time deflated. Those are 2x2 analysis variables, and the
- *          error lands only on bilingual students who use the toggle, which is
- *          the population the app exists to serve.
+ *   2.  Tapping EN/EL calls renderCurrentLocation but must not re-run the whole
+ *       lifecycle (flush a duration, close the phase, log a second location_visit,
+ *       start a fresh phase clock). Otherwise one station arrives in the export as
+ *       fragments (research-analytics-export takes the FIRST location_duration, and
+ *       elsewhere the duration array is used as the station COUNT, so locations_visited
+ *       inflates while avg_dwell_time deflates). Those are 2x2 analysis variables, and
+ *       the error would land only on bilingual students who use the toggle, the
+ *       population the app exists to serve.
  *
- * The last case rewritten 3 Dec 2026 for the v3 station page: the card has
- * no tabs, so setLanguage no longer reads a tab before the repaint and
- * restores it after (MarsBriefingV2.currentTab / restoreTab are gone). What
- * the student opened on the page (a word's meaning, a teammate's piece in
- * the demo) is held by js/briefing-v3.js per station and drawn open again by
- * the repaint itself. The case pins that the lifecycle guard still leaves
- * that intact: one synchronous renderCurrentLocation under _retranslating,
- * no tab capture left behind, the open word reset only by a new station and
- * the open piece read before the team block is redrawn
- * (tests/unit/briefing-tab-preserved.test.mjs runs both).
+ * The last case: the v3 station page has no tabs, so setLanguage reads no tab before
+ * the repaint and restores none after. What the student opened on the page (a word's
+ * meaning, a teammate's piece in the demo) is held by js/briefing-v3.js per station and
+ * drawn open again by the repaint itself. The case pins that the lifecycle guard leaves
+ * that intact: one synchronous renderCurrentLocation under _retranslating, no tab
+ * capture, the open word reset only by a new station and the open piece read before the
+ * team block is redrawn (tests/unit/briefing-tab-preserved.test.mjs runs both).
  *
- * Checked by mutation (3 Dec 2026, scratch copy): the word memory reset on
- * every render, or a second render on the toggle, fails that case.
+ * Mutation: the word memory reset on every render, or a second render on the toggle,
+ * fails that case.
  *
  * Run via:  cd tests && npm run test:unit
  */

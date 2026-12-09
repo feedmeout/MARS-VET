@@ -1,34 +1,25 @@
 /**
- * Two modals outside the AR surface that never managed focus.
+ * Two modals outside the AR surface manage focus.
  *
- * First, the "Your profile" panel: the markup has declared
- * `role="dialog" aria-modal="true"` since it was written, but the JavaScript
- * delivered none of it. openMePanel was one line —
+ * First, the "Your profile" panel: the markup declares
+ * `role="dialog" aria-modal="true"`, so openMePanel moves focus into it (otherwise
+ * focus stays on the button behind the overlay and Tab walks out into the scenario
+ * list that aria-modal declares inert) and closing restores the student's place.
  *
- *     window.openMePanel = function () { ... p.style.display = 'flex'; };
- *
- * — with no `.focus()` anywhere, so focus stayed on the button behind the
- * overlay, Tab walked out into the scenario list that aria-modal declares
- * inert, and closing dropped the student's place entirely.
- *
- * The subtlety is that the panel has THREE close paths — the X, the backdrop
- * click and the Escape handler — and each set `display` directly. Restoring
- * focus in one of them fixes the X and leaves Escape, the fastest way out and
- * the one a keyboard user reaches for, still losing focus. Routing all three
- * through closeMePanel() is what makes a single restore correct, and it is
+ * The panel has THREE close paths (the X, the backdrop click and the Escape
+ * handler). Restoring focus in one of them fixes the X and leaves Escape, the
+ * fastest way out, losing focus, so all three go through closeMePanel(), which is
  * pinned below.
  *
- * Second, the completed-scenario modal: no X, no Escape handler, and exactly one
- * focusable control — "Review submissions" — which navigates away. The only
- * dismissal that kept you on the picker was clicking the thin dark margin
- * around the card, which nothing announced. Tapping the wrong card had no
- * undo that left you where you were.
+ * Second, the completed-scenario modal has more than one focusable control: beside
+ * "Review submissions", which navigates away, there is a visible way out that
+ * keeps you on the picker, and Escape closes it.
  *
- * The assertions are STRUCTURAL — both modals are embedded in files far too
- * large to instantiate here (index.html's inline script, and a closure nested
- * several levels inside app.js's scenario-card renderer). They pin the wiring
- * that was missing rather than observing focus move. An earlier fix's sibling test does
- * the behavioural version for the AR overlays.
+ * The assertions are STRUCTURAL: both modals are embedded in files far too large
+ * to instantiate here (index.html's inline script, and a closure nested several
+ * levels inside app.js's scenario-card renderer). They pin the wiring instead of
+ * observing focus move; the AR overlays' sibling test does the behavioural
+ * version.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -94,7 +85,7 @@ function completedBlock() {
 // ---------------------------------------------------------------------------
 
 test('opening the profile dialog moves focus into it', () => {
-    // The finding: openMePanel was a single line with no .focus() at all.
+    // openMePanel must call .focus().
     const open = code(fn(INDEX, 'openMePanel'));
     assert.match(open, /\.focus\(\)/, 'open must put focus somewhere inside');
     assert.match(open, /meFocusables\(\)/);
@@ -123,8 +114,8 @@ test('focus is NOT yanked back if the student has moved on', () => {
 });
 
 test('ALL THREE close paths go through closeMePanel', () => {
-    // The heart of the profile-panel half. Each used to flip display directly;
-    // restoring focus in one would fix the X and leave Escape — the fastest
+    // The heart of the profile-panel half. A close path that flipped display
+    // directly would bypass the focus restore: fixing the X would leave Escape — the fastest
     // exit, and the one a keyboard user reaches for — still dropping focus.
     const src = code(INDEX);
     assert.match(src, /e\.target === p\) window\.closeMePanel\(\)/,
@@ -162,8 +153,8 @@ test('the markup that promised modal semantics is unchanged', () => {
 // ---------------------------------------------------------------------------
 
 test('there is now a visible way out that keeps you on the picker', () => {
-    // The finding: only ctaLabel was passed, so renderStateCard drew a single
-    // button — one that navigates away.
+    // Passing only ctaLabel would make renderStateCard draw a single button,
+    // one that navigates away.
     const block = code(completedBlock());
     assert.match(block, /secondaryLabel: tt\('state-completed\.close'/);
     assert.match(block, /secondaryHandler: closeCompleted/);
@@ -177,7 +168,7 @@ test('renderStateCard already supported that pair', () => {
 });
 
 test('Escape closes it', () => {
-    // A grep of app.js used to find no keydown handler for the modal's host at all.
+    // The modal's host needs a keydown handler.
     const block = code(completedBlock());
     assert.match(block, /e\.key === 'Escape' \|\| e\.key === 'Esc'/);
     assert.match(block, /closeCompleted\(\)/);

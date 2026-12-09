@@ -1,32 +1,14 @@
 /**
- * session_number was null on every learning_analytics and session_log
- * row while the week it means was known at export time.
+ * session_number carries the week on every learning_analytics and session_log row.
  *
- * The column read `sessionData.sessionNumber || null`, and nothing in the
- * app writes sessionNumber onto a session document. Meanwhile la-module's
- * startSession has stamped weekNumber since the fix, data-export's own
- * _weekFromSession() resolves the week from weekNumber or the scenario id —
- * and used it only for scaffolding_level. So one row carried
- * scaffolding_level 'HIGH', derived from week 3, next to session_number ''.
- * The third table in the same bundle, rashomon_sharing, DOES carry the week
- * as session_number (RashomonNarrative takes it from getCurrentWeek), so the
- * study's only time key was joinable in one table and blank in the other two.
+ * Nothing in the app writes sessionNumber onto a session document, so the column resolves the week at export time with
+ * data-export's _weekFromSession(session) (weekNumber, else the scenario id). That is used in
+ * _assembleLocationMetricsFromEvents, in both branches of exportSessionLog, and in the live LA branch, the same resolution
+ * rashomon_sharing's week already has, so the study's time key is joinable across all three tables. Week 0 (the training
+ * mission) exports as 0, not null.
  *
- * OBSERVED by running data-export.js in a vm with an injected session
- * { weekNumber: 3, scenarioId: 'hvac-refrigeration-03' }: both exporters
- * returned session_number null and session_log's scaffolding_level 'HIGH'.
- *
- * FIXED: session_number is _weekFromSession(session) in
- * _assembleLocationMetricsFromEvents, in both branches of exportSessionLog,
- * and passed to the live LA branch — the same resolution rashomon_sharing's
- * week already has. Week 0 (the training mission) exports as 0, not null.
- *
- * DELIBERATELY NOT CHANGED: a session with no week information anywhere
- * still exports null rather than a guessed 1 — a blank cell reads as missing,
- * a fabricated 1 is indistinguishable from a real week-1 row. The
- * rashomon_sharing column keeps its own `|| null` (pinned earlier).
- *
- * Fails against the unmodified tree: cases 1, 2, 3, 4, 6, 7, 8 and 9 (8 of 9).
+ * A session with no week information anywhere exports null and not a guessed 1: a blank cell reads as missing, and a
+ * fabricated 1 is indistinguishable from a real week-1 row. The rashomon_sharing column keeps its own `|| null`.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -151,8 +133,7 @@ test('case 8: the live LA branch is handed the same resolution', () => {
 });
 
 test('case 9: the docblock tells the truth about who writes the week', () => {
-    // The fix made la-module stamp it; the comment saying no writer exists
-    // described a tree that no longer is.
+    // la-module stamps it, so the docblock must not say no writer exists.
     assert.match(LA, /weekNumber: this\._currentWeekNumber\(\),/, 'startSession stamps weekNumber');
     assert.ok(!/have no writer anywhere in the app/.test(DE), 'stale claim');
     assert.match(DE, /la-module startSession stamps/);

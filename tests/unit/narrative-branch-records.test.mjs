@@ -1,28 +1,23 @@
 /**
- * NarrativeBranch was a non-functional stub, and its output reached both
- * the student's completion screen and every exported research record.
+ * NarrativeBranch records decisions, and its output reaches the student's
+ * completion screen and every exported research record.
  *
- * The class exposed NO state-update method at all. decisionConsequences was
- * set to [] in the constructor and in initialize(), and nothing anywhere
- * pushed to it; narrativeState's reputation and customerTrust were only ever
- * reset to 50 and never moved.
- *
- * So getNarrativeSummary() returned the same object for every participant,
- * forever:
+ * recordDecision() updates decisionConsequences, reputation and customerTrust, so
+ * getNarrativeSummary() differs between participants instead of returning one
+ * constant object:
  *
  *     { totalDecisions: 0, optimalDecisions: 0, optimalPercentage: 0,
  *       narrativeState: { reputation: 50, customerTrust: 50, ... },
  *       narrativeOutcome: 'satisfactory', consequenceHistory: [] }
  *
- * Which showed up twice. On the completion screen as "Decisions: 0/0 optimal"
- * for any student whose device could not read the team's Firestore truth —
- * solo, guest, or simply offline, since app.js falls back to the summary. And
- * in every exported session as a field CONSTANT across the whole study, which
- * is worse than an absent field because it looks like data.
+ * That constant would show up twice: on the completion screen as "Decisions: 0/0
+ * optimal" for any student whose device cannot read the team's Firestore truth
+ * (solo, guest, or offline, since app.js falls back to the summary), and in every
+ * exported session as a field CONSTANT across the whole study, which is worse than
+ * an absent field because it looks like data.
  *
- * decision-system already dispatched everything needed on 'decision-made';
- * dialogue-system.js listens to the same event. NarrativeBranch just never
- * subscribed. (story-flow.js listened too, until the fix deleted it as dead.)
+ * decision-system dispatches everything needed on 'decision-made'; dialogue-system.js
+ * listens to the same event, and NarrativeBranch subscribes to it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -74,7 +69,7 @@ const made = (id, isOptimal, over = {}) => ({
 });
 
 test('decisions are counted now', () => {
-    // The finding: 0/0 for every student, every time.
+    // Not 0/0 for every student.
     const { nb, fire } = realm();
     fire(made('d1', true));
     fire(made('d2', false));

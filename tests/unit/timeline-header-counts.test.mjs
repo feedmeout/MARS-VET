@@ -1,30 +1,16 @@
 /**
- * The Story Timeline prints no perspective text, and the catalogue's
- * timeframes and key details survive the page's escaping as the same text.
+ * The Story Timeline prints no perspective text, and the catalogue's timeframes and key
+ * details survive the page's escaping as the same text.
  *
- * renderTimelineAssembly in ar-app/app.js interpolated each shared
- * perspective's timeframe and its 80-character keyDetail excerpt into the
- * timeline panel's innerHTML through _escapeHtml. It now prints the sharer's
- * role and a tick instead: the timeframe and key detail are the sharer's
- * private piece in the asymmetric arm, and the panel is on every teammate's
- * device (tests/unit/share-shows-role-only.test.mjs). The built-in catalogue
- * (ar-app/scenarios-data.js, loaded in node:vm the way the pages load it)
- * carries no markup in any narrativePerspectives timeframe or keyDetail, but
- * some of those strings hold a bare & or a double quote — the "F&B
- * department" timeframe of tourism-06 (since the 9 Dec 2026 cut the only one;
- * before it, "F&B DEPARTMENT — …" in both languages and a number of quoted key
- * details) — and the briefing still prints them through the same escaper,
- * which must not change what is shown.
+ * renderTimelineAssembly in ar-app/app.js prints the sharer's role and a tick, and interpolates neither the timeframe nor the 80-character
+ * keyDetail excerpt: both are the sharer's private piece in the asymmetric arm, and the panel is on every teammate's device
+ * (tests/unit/share-shows-role-only.test.mjs). The built-in catalogue (ar-app/scenarios-data.js, loaded in node:vm the way the pages load
+ * it) carries no markup in any narrativePerspectives timeframe or keyDetail, but some of those strings hold a bare & or a double quote (the
+ * "F&B department" timeframe of tourism-06), and the briefing prints them through the same escaper, which must not change what is shown.
  *
- * Case 1 pinned that both interpolations went through _escapeHtml. REWRITTEN
- * with the role-only row: it now pins that neither field is interpolated at
- * all, and still that the catalogue's strings are text, never markup. Case 2
- * runs every HTML-significant catalogue string through the page's own
- * _escapeHtml and checks it comes back as entities that decode to the
- * original.
- *
- * Fails against the tree before the role-only row: case 1. Case 2 measures
- * the catalogue and passes either way.
+ * Case 1 pins that neither field is interpolated at all, and that the catalogue's strings are text, never markup. Case 2 runs every
+ * HTML-significant catalogue string through the page's own _escapeHtml and checks it comes back as entities that decode to the original.
+ * Case 2 measures the catalogue and does not depend on the role-only row.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -118,8 +104,8 @@ test('case 2: every HTML-significant built-in string survives the escaping as th
     assert.ok(significant.length > 0, 'the catalogue has strings the escaping rewrites');
     assert.ok(fbTimeframes.some((x) => x.s === 'F&B department' && x.lang === 'en'),
         'the F&B timeframe the escaping is exercised with is a real catalogue string');
-    // The Greek says «Τμήμα εστίασης» since the 9 Dec 2026 cut, so the case
-    // no longer needs a Greek F&B string.
+    // The Greek says «Τμήμα εστίασης», so the case
+    // needs no Greek F&B string.
     for (const { s } of significant) {
         const out = escapeHtml(s);
         assert.ok(!/[<>"]/.test(out) && !/&(?!(amp|lt|gt|quot|#39);)/.test(out),

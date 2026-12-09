@@ -1,22 +1,18 @@
 /**
- * A blocked pop-up made both teacher print buttons die silently.
+ * A blocked pop-up does not make the teacher print buttons die silently.
  *
  *     const printWindow = window.open('', '_blank');
  *     printWindow.document.write(`...`);          // TypeError when blocked
  *
- * window.open returns NULL when a pop-up blocker stops it — it does not
- * throw and it does not return a dud object. The next line dereferenced that
- * null, so the teacher pressed Print, nothing happened, and the only trace
- * was a TypeError in a console they will never open.
+ * window.open returns NULL when a pop-up blocker stops it: it does not throw and it does
+ * not return a dud object. The next line must not dereference that null, or the teacher
+ * presses Print, nothing happens, and the only trace is a TypeError in a console they
+ * will never open. A control that appears to do nothing must say why, so the guard does
+ * not merely return: it tells the teacher, in both languages, what to change.
  *
- * That is the same class as an earlier fix's dead Submit button: a control that appears
- * to do nothing must say why. So the guard does not merely return — it tells
- * the teacher, in both languages, what to change.
- *
- * The two print functions are ~200-line template-literal builders inside
- * hub.html, so the cases are structural assertions over the guard's placement
- * plus a behavioural check of the null semantics. Stated plainly rather than
- * dressed up as more than that.
+ * The two print functions are ~200-line template-literal builders inside hub.html, so the
+ * cases are structural assertions over the guard's placement plus a behavioural check of
+ * the null semantics.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -56,7 +52,7 @@ test('window.open returns null when blocked — it does not throw', () => {
 });
 
 test('both print windows are null-guarded', () => {
-    // The finding. Two buttons, two identical omissions.
+    // Two buttons, each guarded.
     const sites = openSites(HUB);
     assert.ok(sites.length >= 2, `expected the print sites, found ${sites.length}`);
     for (const site of sites) {
@@ -113,11 +109,9 @@ test('fire-and-forget window.open calls are left alone', () => {
     // opener is the one that remains.
     const bare = HUB.split('\n').filter(l =>
         /window\.open\(/.test(l) && !/(?:const|let|var)\s+\w+\s*=\s*window\.open\(/.test(l));
-    // The dashboard opener was the last fire-and-forget call. Since 2 Dec
-    // 2026 it opens the live dashboard in the hub's own tab (the user test's
-    // phone teacher had no way back from a new tab; the dashboard links back
-    // to the class instead), so no bare call is left. One that comes back
-    // still needs no null check.
+    // The dashboard opener opens the live dashboard in the hub's own tab (the
+    // dashboard links back to the class), so no bare window.open call is left.
+    // One that comes back still needs no null check.
     assert.match(HUB, /function mcV2OpenLiveDashboard\(\) \{[\s\S]{0,900}window\.location\.href = 'teacher-dashboard\/index\.html';/,
         'the dashboard opener navigates the tab and so needs no guard');
     for (const line of bare) {

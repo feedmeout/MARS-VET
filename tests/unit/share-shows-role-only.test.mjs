@@ -1,50 +1,23 @@
 /**
- * A teammate's "Mark shared" press shows the sharer's role and a tick, and
- * nothing the sharer holds.
+ * A teammate's "Mark shared" press shows the sharer's role and a tick, and nothing the
+ * sharer holds.
  *
- * In the AR_ASYMMETRIC arm each student holds a piece of the story that the
- * others have to hear about. The share button records that a student passed
- * their piece on: markInfoShared() publishes the student's roles to the
- * teamShares doc, and every teammate's device applies them through
- * RashomonNarrative.applyRemoteShare. That call looked the sharer's
- * perspective up in the device's own copy of the scenario and dispatched
- * perspective-shared with its timeframe and key detail, and two listeners
- * put that text on screen:
+ * In the AR_ASYMMETRIC arm each student holds a piece of the story the others have to hear about. markInfoShared() publishes
+ * the student's roles to the teamShares doc and every teammate's device applies them through
+ * RashomonNarrative.applyRemoteShare. The remote event carries the role and empty text, so the key detail and timeframe never
+ * reach a teammate's screen:
  *
- *   - renderTimelineAssembly (app.js) printed the timeframe and the first
- *     80 characters of the key detail on the Story Timeline row, on every
- *     teammate's device, the moment the press landed;
- *   - the NPC acknowledgement on the AR page (dialogue-system.js) read the
- *     timeframe out: "Good, now the team knows about <timeframe> from the
- *     Narrator."
+ *   - the team block on the station page (js/briefing-v3.js renderStrip, from app.js renderTimelineAssembly) shows the
+ *     sharer's role and a tick ("Told"), the count, and nothing the sharer holds, in English and in Greek (each role named in
+ *     the nominative, the waiting ones "Όχι ακόμα"); the device's own share follows the same rule;
+ *   - the NPC acknowledgement on the AR page (dialogue-system.js) names the role only, never the timeframe;
+ *   - the dormant timeline cards in collaboration-ui.js (createTimelineAssemblyPanel, which no page mounts) match.
  *
- * The dormant timeline cards in collaboration-ui.js (createTimelineAssemblyPanel,
- * which no page mounts) printed the same two strings.
+ * The sharer's own device and the research record are unchanged (case 7).
  *
- * Now the remote event carries the role and empty text, the Story Timeline
- * row is the role's name and a tick, the cards match it, and the NPC names
- * the role only. The sharer's own device and the research record are as
- * they were (case 7).
- *
- * The real modules run here: rashomon-narrative.js and dialogue-system.js in
- * node:vm, renderTimelineAssembly lifted from app.js, collaboration-ui.js in
- * node:vm.
- *
- * Fails against the unmodified tree: cases 1 to 6 (6 of 7). Case 7 pins
- * what the fix leaves alone.
- *
- * Cases 2, 3 and 4 rewritten 3 Dec 2026 for the v3 station page: the Story
- * Timeline became the team block, drawn by js/briefing-v3.js renderStrip
- * from app.js renderTimelineAssembly. They now run that real pair on the
- * device (brief-model.js and briefing-v3.js loaded, the block's host
- * stubbed) and pin the same rule there: a teammate's share shows the
- * sharer's role and a tick ("Told"), the count, and nothing the sharer
- * holds, in English and in Greek (each role named in the nominative, the
- * waiting ones "Όχι ακόμα"), and the device's own share follows the same
- * rule. Markup only changed: the rule is the same.
- *
- * Checked by mutation (3 Dec 2026, scratch copy): a class tile that prints
- * the shared role's key detail, or its timeframe, fails cases 2 to 4.
+ * The real modules run here: rashomon-narrative.js and dialogue-system.js in node:vm, renderTimelineAssembly lifted from app.js,
+ * brief-model.js and briefing-v3.js loaded with the block's host stubbed, and collaboration-ui.js in node:vm. Checked by
+ * mutation: a class tile that prints the shared role's key detail, or its timeframe, fails cases 2 to 4.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -79,7 +52,7 @@ function body(src, sig) {
 }
 
 // The Narrator's private piece. The key detail is longer than the 80
-// characters the timeline used to print, so a cut excerpt is caught too.
+// characters the timeline once cut to, so a cut excerpt is caught too.
 const NARRATOR = {
     timeframe: { en: '12:15 PM — THE CUSTOMER COMPLAINT', el: '12:15 — Η ΚΑΤΑΓΓΕΛΙΑ ΤΟΥ ΠΕΛΑΤΗ' },
     keyDetail: {

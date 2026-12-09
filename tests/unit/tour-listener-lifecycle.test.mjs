@@ -1,19 +1,12 @@
 /**
- * The tour's interactive listener leaked past its step, and past teardown.
+ * The tour's interactive listener does not leak past its step, or past teardown.
  *
- * The interactive step binds a DOCUMENT-LEVEL capture click listener.
- * cleanInteractive() ran only on a target hit or in teardown(), and show()
- * never unhooked when LEAVING the step — so Back-then-Next bound a second
- * handler while the first stayed live and unreferenced.
- *
- * After teardown `state` is null and every orphan throws on any click anywhere
- * in the app. error-reporting.js ships those to `client_errors` until the
- * 25-per-session cap, after which GENUINE field crashes are silently dropped.
- *
- * The tour kept working throughout, which is why nothing noticed: a throwing
- * capture listener does not cancel the event. The damage is telemetry
- * integrity during a live study — the blind spot arrives exactly when a real
- * crash needs reporting.
+ * The interactive step binds a DOCUMENT-LEVEL capture click listener, so cleanInteractive() runs on a target hit, in teardown(), and when
+ * show() LEAVES the step. Otherwise Back-then-Next would bind a second handler while the first stayed live and unreferenced. After teardown
+ * `state` is null, and every orphan would throw on any click anywhere in the app; error-reporting.js ships those to `client_errors` until the
+ * 25-per-session cap, after which GENUINE field crashes are silently dropped. The tour would keep working throughout (a throwing capture
+ * listener does not cancel the event), so the damage is telemetry integrity during a live study: the blind spot arrives exactly when a real crash
+ * needs reporting.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -56,7 +49,7 @@ test('show() unhooks the previous step before drawing the next', () => {
 test('cleanInteractive is null-safe end to end', () => {
     const body = code(fn('cleanInteractive'));
     assert.match(body, /if \(!state\) return;/, 'the whole body is guarded now');
-    // The finger reset used to sit OUTSIDE the guard and dereference state.els.
+    // The finger reset must sit INSIDE the guard: it dereferences state.els.
     const guardAt = body.indexOf('if (!state) return;');
     const finger = body.indexOf('finger');
     assert.ok(finger > guardAt, 'the finger reset must be inside the guard');

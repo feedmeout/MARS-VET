@@ -1,33 +1,22 @@
 /**
- * Teacher-typed hints and broadcasts were parsed as markup on the
- * student page.
+ * Teacher-typed hints and broadcasts are not parsed as markup on the student page.
  *
- * CollabUI.showNudge is the renderer for every doc in the teacher-only
- * `hints` and `nudges` collections: app.js `_showTeacherHint` prefers it and
- * only falls back to its own toast (which uses textContent) when CollabUI is
- * absent — and index.html always loads CollabUI. It interpolated nudgeText
- * straight into the toast's innerHTML template. The dashboard's Broadcast
- * form and per-group "Send message" box deliver the teacher's words as a
- * plain string via sendMessageToGroup ("delivered as-is"), so anything typed
- * there — a "<b>" for emphasis, a "<head of dept>" placeholder, or a script
- * payload from a compromised teacher account — was executed or eaten on
- * every device of the team.
+ * CollabUI.showNudge is the renderer for every doc in the teacher-only `hints` and
+ * `nudges` collections: app.js `_showTeacherHint` prefers it and only falls back to
+ * its own toast (which uses textContent) when CollabUI is absent, and index.html
+ * always loads CollabUI. The dashboard's Broadcast form and per-group "Send
+ * message" box deliver the teacher's words as a plain string via sendMessageToGroup
+ * ("delivered as-is"), so a "<b>", a "<head of dept>" placeholder or a script
+ * payload from a compromised teacher account must not be executed or eaten on
+ * every device of the team. showNudge therefore escapes nudgeText with the same
+ * &<> replacer the file's createIntegrationFeedback uses, before the template is
+ * assembled; the test runs collaboration-ui.js in node:vm with a fake document and
+ * calls showNudge('Teacher: <img src=x onerror=alert(1)>', 'suggestion'). The
+ * Living Story coaching nudges and the dashboard's canned messages are plain
+ * sentences and render as written.
  *
- * Observed by running collaboration-ui.js in node:vm with a fake document
- * and calling showNudge('Teacher: <img src=x onerror=alert(1)>',
- * 'suggestion'): the built element's innerHTML carried the <img> tag.
- *
- * Fixed: showNudge escapes nudgeText with the same &<> replacer the file's
- * createIntegrationFeedback already uses, before the template is assembled.
- * The Living Story coaching nudges and the dashboard's canned messages are
- * plain sentences, so they render exactly as before; the icon, colours,
- * dismiss button and announcement semantics are untouched.
- *
- * DELIBERATELY NOT CHANGED: the hints/nudges Firestore rules (any activated
- * teacher may write to any teamId) — a separate rules decision, not
- * the renderer's defect.
- *
- * Fails against the unmodified tree: 2 of 4.
+ * The hints/nudges Firestore rules (any activated teacher may write to any teamId)
+ * are a separate rules decision, not the renderer's.
  *
  * Run via:  cd tests && npm run test:unit
  */

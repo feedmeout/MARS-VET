@@ -1,42 +1,22 @@
 /**
- * A session started from the orchestration dashboard never ended.
+ * A session started from the orchestration dashboard ends: the auto-lock is armed, and
+ * an expired window is refused at join.
  *
- * startNewSession() wrote
+ * startNewSession() writes `durationMs: 45 * 60 * 1000` and `autoLockAfterMinutes: 45`, and must arm the auto-lock too.
+ * _watchClassSessionDoc is a pure mirror, and lockCurrentSession and endCurrentSession are manual, mvConfirm-gated teacher
+ * actions, so without a timer the classSessions doc would stay `state: 'active'` with `endTime: null` indefinitely: the
+ * dashboard and hub would show a long-dead session as live, and SessionJoin.join would keep accepting the MARS-XXXX code,
+ * because its gate only checks `state`. The hub arms the same timer.
  *
- *     durationMs: 45 * 60 * 1000,
- *     autoLockAfterMinutes: 45,
- *
- * and then armed NOTHING. A grep for setTimeout across dashboard.js returned
- * only the 30s refresh and the 1s header updater; neither writes session
- * state. _watchClassSessionDoc is a pure mirror. lockCurrentSession and
- * endCurrentSession are manual, mvConfirm-gated teacher actions.
- *
- * So the classSessions doc stayed `state: 'active'` with `endTime: null`
- * indefinitely. The dashboard and hub kept presenting a long-dead session as
- * live — the "Session Time" header climbing forever — the doc was never
- * cleaned up, and SessionJoin.join kept accepting the still-valid MARS-XXXX
- * code, because the gate only ever checked `state`:
- *
- *     const state = data.state || 'active';
- *     if (state !== 'active' && state !== 'ACTIVE') return { inactive };
- *
- * The hub has armed the auto-lock timer all along. The dashboard is the surface that
- * did not.
- *
- * Two halves, because the timer only exists while a tab is open — and the
- * finding's own repro is a teacher who does NOT keep a tab open:
+ * Two halves, because the timer only exists while a tab is open and a teacher may not keep one open:
  *
  *   dashboard.js  arms (and re-arms across reloads) the auto-lock;
- *   session-join.js refuses an `active` doc whose shared window is long gone,
- *                   which holds with no teacher tab running at all.
+ *   session-join.js refuses an `active` doc whose shared window is long gone, which holds with no teacher tab running.
  *
- * STATUS OF THE JOIN HALF: SessionJoin.join() is the retired typed-code
- * path — its code-entry box was removed from student-login.html and nothing
- * in the app calls it (the module header says so). The function stays
- * exported and the suite keeps pinning its gate so the retired path cannot
- * silently regress to the old state-only check; the live admission gate is
- * app.js's _onLiveSessionSnapshot on-clock check, which is a different
- * (tighter) bound and is not what the cases below exercise.
+ * The join half: SessionJoin.join() is the retired typed-code path (its code-entry box is gone from student-login.html and
+ * nothing in the app calls it; the module header says so). It stays exported and the suite pins its gate so the retired path
+ * cannot regress to a state-only check. The live admission gate is app.js's _onLiveSessionSnapshot on-clock check, a tighter
+ * bound that these cases do not exercise.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -132,7 +112,7 @@ test('a live session still admits its code', () => {
 });
 
 test('a session hours past its end no longer admits it', () => {
-    // The finding. Same doc, same state:'active', next morning.
+    // Same doc, same state:'active', next morning.
     const doc = activeDoc();
     const SJ = joinWith(doc, doc.liveStartTimeMs + DURATION + GRACE + MIN);
     return SJ.join('MARS-AB12').then(r => {
@@ -152,7 +132,7 @@ test('the OLD gate checked only `state` — demonstrated', () => {
 });
 
 test('the grace is wide enough that a skewed phone still gets in', async () => {
-    // The clock-skew finding is OPEN: device clocks disagree with the teacher's
+    // Clock skew is a known limit: device clocks disagree with the teacher's
     // epoch. The expiry check crosses those two clocks, so a tight bound would turn
     // a minutes-scale skew into "you cannot join your own lesson" — a worse
     // failure than a stale code lingering for an afternoon.
@@ -320,8 +300,8 @@ test('the hub already did this — the dashboard was the gap', () => {
     assert.match(HUB, /sessionAutoLockTimer = setTimeout\(\(\) => \{\s*\n\s*lockClassSession\(\{ silent: true \}\);/);
     // The arming moved out of the localStorage branch into
     // _armAdoptedSessionClock, which BOTH adopt paths now call: the Firestore
-    // recovery branch used to repaint without arming anything, so the second
-    // device recovered the session and not its clock. Anchored on the helper
+    // recovery branch must arm the clock as well as repaint, or the second
+    // device recovers the session and not its clock. Anchored on the helper
     // rather than on the old inline comment.
     assert.match(HUB, /function _armAdoptedSessionClock\(\) \{/);
     assert.match(HUB, /Re-establish auto-lock timer if needed|Arm the clock for a session the device has just adopted/);

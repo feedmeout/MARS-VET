@@ -6,19 +6,16 @@
  * turn-taking balance which are triangulated with three in-app self-report
  * items at two timepoints."
  *
- * Every input was logged — station_content_delivered and hotspot_tap carry
- * the role and whether the content was role-only, cases_info_sharing and
- * rashomon_sharing record the shares, the contribution events carry the role,
- * and the T2/T3 questionnaire waves carry manip_asymmetry, manip_sharing and
- * manip_role_clarity — but no table put them side by side per team.
- * ResearchAnalyticsExport.exportManipulationCheck now does, one row per team
- * x week, and the batch export lists it with the other research tables.
+ * The inputs are logged: station_content_delivered and hotspot_tap carry the role
+ * and whether the content was role-only, cases_info_sharing and rashomon_sharing
+ * record the shares, the contribution events carry the role, and the T2/T3
+ * questionnaire waves carry manip_asymmetry, manip_sharing and manip_role_clarity.
+ * ResearchAnalyticsExport.exportManipulationCheck puts them side by side, one row
+ * per team x week, and the batch export lists it with the other research tables.
  *
- * The rows are built from synthetic sessions, events and survey responses by
- * the shipped module, in node:vm, with the real pseudonym module loaded so
- * S### / T### ids pass the export's fail-closed id check.
- *
- * Fails against the unmodified tree: 6 of 6.
+ * The rows are built from synthetic sessions, events and survey responses by the
+ * shipped module, in node:vm, with the real pseudonym module loaded so S### / T###
+ * ids pass the export's fail-closed id check.
  *
  * Run via:  cd tests && npm run test:unit
  */

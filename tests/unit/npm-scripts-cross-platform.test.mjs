@@ -1,25 +1,18 @@
 /**
- * The same "runs for me, not for you" class as the audit path bug, in the
- * npm scripts.
+ * The npm scripts run on Windows as well as POSIX.
  *
- * `test:rules` wrapped its inner command in SINGLE quotes:
+ * `test:rules` wraps its inner command in DOUBLE quotes:
  *
- *     firebase emulators:exec ... 'node --test firestore-rules/*.test.mjs'
+ *     firebase emulators:exec ... "node --test firestore-rules/*.test.mjs"
  *
- * npm runs scripts through cmd.exe on Windows, where the single quote is not
- * a quote character at all — it is an ordinary character. Firebase would
- * receive `'node` as the script to run, plus the rest as stray arguments,
- * and fail on a command nobody wrote. On POSIX and in CI (ubuntu-latest) it
- * worked, so nothing surfaced it.
+ * npm runs scripts through cmd.exe on Windows, where the single quote is not a
+ * quote character at all: Firebase would receive `'node` as the script to run, plus
+ * the rest as stray arguments. Double quotes are the one form both cmd.exe and
+ * POSIX shells agree on; both pass exactly one argument, with the glob left for the
+ * inner shell to expand.
  *
- * Double quotes are the one form both cmd.exe and POSIX shells agree on.
- * Verified equivalent on POSIX before the change — both forms pass exactly
- * one argument, "node --test firestore-rules/*.test.mjs", with the glob left
- * for the inner shell to expand in both cases.
- *
- * Not changed: `test:unit`'s bare `unit/*.test.mjs` glob. cmd.exe does not
- * expand globs, but Node's own test runner has expanded them since Node 22,
- * so it resolves there rather than in the shell.
+ * `test:unit`'s bare `unit/*.test.mjs` glob is fine: cmd.exe does not expand globs,
+ * but Node's own test runner expands them (since Node 22).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -45,7 +38,7 @@ test('no npm script quotes an argument with single quotes', () => {
 });
 
 test('test:rules still runs the rules tests through the emulator', () => {
-    // Guard the fix against being "simplified" into something that no longer
+    // Guard against "simplification" into something that no longer
     // runs under emulators:exec, which is what provides the emulator env.
     const cmd = scripts['test:rules'];
     assert.ok(cmd, 'test:rules must exist');

@@ -1,32 +1,24 @@
 /**
- * The identity the erasure cascade could not reach.
+ * Erasure reaches the identity held in a `teams` document.
  *
- * The follow-up row calls the problem "`teams` erasure residue: the pseudonym sits
- * inside a `members` array". **It is bigger than that.** A `teams` document
- * holds
+ * A `teams` document holds
  *
- *     members: [{ id: <pseudonym>, name: <REAL NAME>, email: <REAL EMAIL>, … }]
- *     roster:  [<REAL EMAIL>, …]
+ *     members: [{ id: <pseudonym>, name: <REAL NAME>, email: <REAL EMAIL>, ... }]
+ *     roster:  [<REAL EMAIL>, ...]
  *
- * so `teams` is the SECOND collection carrying a real identity — the first was
- * `students`. A learner who withdrew had every pseudonymised
- * trace erased and their **name and email left in their team, permanently**.
+ * so `teams` is the SECOND collection carrying a real identity, after `students`. A learner who withdraws must not have their name and
+ * email left in their team permanently, once every pseudonymised trace is erased.
  *
- * Neither array is reachable by the cascade's `where(keyField, '==', value)`:
- * `array-contains` on an array of OBJECTS matches a whole object exactly, and
- * `roster` is keyed by email, which an erasure request does not carry.
+ * Neither array is reachable by the cascade's `where(keyField, '==', value)`: `array-contains` on an array of OBJECTS matches a whole
+ * object exactly, and `roster` is keyed by email, which an erasure request does not carry.
  *
  * TWO DELIBERATE DIFFERENCES FROM EVERY OTHER COLLECTION, both tested here:
  *
- *   NEVER MARKED, only redacted at purge. Marking sets `_erasurePending` on the
- *   DOCUMENT and every reader filters those out — so tagging a team would make
- *   the whole team vanish for the teammates who did not withdraw. That is also
- *   why the row does not carry the "filter the readers too" work that the
- *   other erasure-tagged collections all needed: nothing is ever tagged, so no reader
- *   sees a different collection during the grace window.
+ *   NEVER MARKED, only redacted at purge. Marking sets `_erasurePending` on the DOCUMENT and every reader filters those out, so tagging a
+ *   team would make the whole team vanish for the teammates who did not withdraw. That is also why `teams` needs no "filter the readers
+ *   too" work: nothing is ever tagged, so no reader sees a different collection during the grace window.
  *
- *   REDACTED, never deleted. A team is shared. Deleting it would erase three
- *   other learners' membership along with it.
+ *   REDACTED, never deleted. A team is shared. Deleting it would erase three other learners' membership along with it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -98,7 +90,7 @@ const team = (over = {}) => ({
 });
 
 // ---------------------------------------------------------------------------
-// The finding.
+// Name and email leave the team.
 // ---------------------------------------------------------------------------
 
 test('a withdrawn learner\'s NAME and EMAIL leave the team', async () => {

@@ -1,31 +1,20 @@
 /**
- * The non-Recorder's "watch it fill in live" screen was unusable with
- * a screen reader, in three separate ways.
+ * The non-Recorder's "watch it fill in live" screen works with a screen reader.
  *
- * 1. HALF THE TEMPLATE WAS INVISIBLE. `_setWritingSurfacesReadOnly` made the
- *    two field types inconsistent:
+ * 1. THE WHOLE TEMPLATE IS PERCEIVABLE. `_setWritingSurfacesReadOnly` treats the two field types consistently:
  *
  *        inp.readOnly = !!on;      // text fields: still announced
- *        box.disabled = !!on;      // checkboxes: gone from the a11y tree
+ *        box.disabled = !!on;      // checkboxes: gone from the a11y tree  (not this)
  *
- *    A disabled control leaves the tab order and is typically not announced
- *    at all, so a watcher could perceive the text fields and not the boxes.
+ *    A disabled control leaves the tab order and is typically not announced at all, so a watcher would perceive the text fields and not the boxes. The HTML
+ *    `readonly` attribute has NO EFFECT on a checkbox, though, so it would leave a watcher able to tick boxes, producing changes that never reach the team and
+ *    are wiped by the Recorder's next broadcast. The checkboxes use aria-disabled (announced, still focusable) plus a delegated guard that blocks the actual
+ *    toggle. The test pins both halves, because either alone is a worse bug than disabling.
  *
- * 2. THE LIVE MIRROR WAS SILENT. `_applyDraftToReadOnlyForm` assigns values
- *    from script, and a scripted value change fires no event a screen reader
- *    reports. The promise on the banner — "the form below updates live as
- *    they write" — produced nothing audible.
+ * 2. THE LIVE MIRROR IS AUDIBLE. `_applyDraftToReadOnlyForm` assigns values from script, and a scripted value change fires no event a screen reader reports, so
+ *    the banner's promise ("the form below updates live as they write") needs a live region to be true.
  *
- * 3. THE BANNER ITSELF WAS NEVER ANNOUNCED. It is the only thing that tells
- *    a student they are watching rather than writing, and it was a plain div.
- *
- * WHERE THE FIX DIVERGES FROM THE AUDIT: it suggested `readOnly` for the
- * checkboxes. The HTML readonly attribute has NO EFFECT on a checkbox — that
- * would have left a watcher able to tick boxes, producing changes that never
- * reach the team and are wiped by the Recorder's next broadcast. The fix uses
- * aria-disabled (announced, still focusable) plus a delegated guard that
- * blocks the actual toggle. The test below pins both halves, because either
- * one alone is a worse bug than the original.
+ * 3. THE BANNER IS ANNOUNCED. It is the only thing that tells a student they are watching instead of writing, so it is not a plain div.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -79,8 +68,8 @@ const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, ''
 // 1. The checkboxes.
 // ---------------------------------------------------------------------------
 
-test('mirrored checkboxes are no longer removed from the a11y tree', () => {
-    // The finding, exactly: `box.disabled = !!on`.
+test('mirrored checkboxes are are not removed from the a11y tree', () => {
+    // Not `box.disabled = !!on`.
     const src = code(method('_setWritingSurfacesReadOnly(on) {'));
     assert.ok(!/box\.disabled\s*=\s*!!on/.test(src),
         'a disabled control leaves the tab order and is not announced');
@@ -128,8 +117,8 @@ test('the guard is installed once, not per box', () => {
 
 test('the text fields are untouched — they were already correct', () => {
     // readOnly on a text input keeps it focusable and announced. Only the
-    // checkbox branch was wrong, and a "consistency" rewrite of both would
-    // have been a regression.
+    // checkbox branch differs, and a "consistency" rewrite of both would
+    // be a regression.
     assert.match(code(method('_setWritingSurfacesReadOnly(on) {')),
         /inp\.readOnly = !!on/);
     assert.match(code(method('_setWritingSurfacesReadOnly(on) {')),
@@ -226,10 +215,9 @@ test('the English fallbacks in app.js match the keys', () => {
     }
 });
 
-test('the way out of watch mode no longer needs a tap', () => {
-    // A watcher with no Recorder must still end up writing. Until 7 Dec 2026
-    // the banner carried a takeover link; since then the Recorder's seat
-    // passes by itself (js/recorder-seat.js) and the gate follows it, so the
+test('the way out of watch mode needs no tap', () => {
+    // A watcher with no Recorder must still end up writing. The banner carries
+    // no takeover link: the Recorder's seat passes by itself (js/recorder-seat.js) and the gate follows it, so the
     // banner says who writes and nothing asks the watcher to act.
     const at = APP.indexOf("banner.id = 'writing-role-gate'");
     const near = APP.slice(at, at + 1600);

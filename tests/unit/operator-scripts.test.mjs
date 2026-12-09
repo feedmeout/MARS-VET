@@ -1,27 +1,20 @@
 /**
- * The five hand-run operator scripts, which had between zero and one
- * test each and perform irreversible operations on a live study database.
+ * The five hand-run operator scripts perform irreversible operations on a live
+ * study database, so they are tested.
  *
- * THE BIG ONE: wipe-firestore's collection list had gone stale. firestore.rules
- * defines the collections that exist; the wipe script carries its own hand-kept
- * list; nothing tied the two together. Eleven collections had appeared in the
- * schema since the list was written and were in neither the wipe set nor the
- * declared-preserve set — among them `questionnaires`, which holds T1/T2/T3
- * (S-FLCAS, WTC, cognitive load): the study's primary dependent variables.
+ * THE BIG ONE: wipe-firestore's collection list is checked against the schema.
+ * firestore.rules defines the collections that exist; the wipe script carries its
+ * own hand-kept list; this test ties the two together, so adding a collection to
+ * the schema fails the build until someone decides, in writing, whether a wipe
+ * should clear it.
  *
- * The failure is worse than "some data survives a wipe". Every row in
- * `questionnaires` is keyed by the S### pseudonym minted by
- * `pseudonymised_ids` — and `pseudonymised_ids` WAS on the wipe list. So the
- * documented "clean start before go-live" deleted the registry and kept the
- * rows, leaving orphaned psychometric data whose pseudonyms the next cohort
- * would be issued afresh. Two children's responses, one id, silently merged in
- * every export. The same applies to `paperProgress`, `teamShares`,
- * `teamDecisions`, `teamDrafts`, `teacherConditions` and `teacherClasses`.
- *
- * The test below is the actual fix. A hand-kept list will go stale again; a
- * list checked against firestore.rules cannot, because adding a collection to
- * the schema now fails the build until someone decides, in writing, whether a
- * wipe should clear it.
+ * It matters because collections such as `questionnaires` (T1/T2/T3: S-FLCAS, WTC,
+ * cognitive load, the study's primary dependent variables) are keyed by the S###
+ * pseudonym minted by `pseudonymised_ids`. Clearing the registry and keeping the
+ * rows would orphan psychometric data whose pseudonyms the next cohort would be
+ * issued afresh: two children's responses, one id, silently merged in every export.
+ * The same applies to `paperProgress`, `teamShares`, `teamDecisions`, `teamDrafts`,
+ * `teacherConditions` and `teacherClasses`.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -81,7 +74,7 @@ test('the participant-data collections that were missing are now wiped', () => {
 });
 
 test('the pseudonym registry is never cleared while data keyed by it survives', () => {
-    // The invariant behind the whole finding: if the registry goes, everything
+    // The invariant: if the registry goes, everything
     // keyed by an S### must go with it, or the next cohort inherits the ids.
     const wiped = new Set(listOf(WIPE, 'WIPE_COLLECTIONS'));
     const preserved = new Set(listOf(WIPE, 'PRESERVED_BY_DEFAULT'));
@@ -173,7 +166,7 @@ test('the destructive scripts all still demand an explicit confirmation', () => 
     assert.match(WIPE, /const CONFIRM_PHRASE = 'wipe-it';/);
     assert.match(WIPE, /--confirm=/);
     // The confirmation names the project it confirms: a bare --confirm from
-    // shell history no longer deletes anything.
+    // shell history does not delete anything.
     assert.match(PURGE, /confirm = confirmedLive\(ARGS, PROJECT_ID\);/);
     for (const [name, src] of [['wipe-firestore', WIPE], ['purge-auth-accounts', PURGE]]) {
         // The operator names the project (--project or FIREBASE_PROJECT_ID,

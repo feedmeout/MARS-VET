@@ -1,30 +1,27 @@
 /**
- * Paper-arm and AR-arm pseudonyms could be the same code for two
- * different children.
+ * Paper-arm and AR-arm pseudonyms are never the same code for two different
+ * children.
  *
- * `student_id` looked like one namespace. It was one namespace filled by two
- * mechanisms that cannot see each other:
+ * `student_id` is one namespace filled by two mechanisms that cannot see each
+ * other:
  *
  *   AR arm     final S### numbers come from a CENTRAL Firestore transaction
  *              (reserveStudentId), so two devices never mint the same one.
- *   Paper arm  the kiosks are UNAUTHENTICATED by design — that is what a paper
- *              condition is — so they cannot reserve anything. They mint from
- *              `mappings.nextStudentNum`, a device-local localStorage counter
- *              that starts at 1.
+ *   Paper arm  the kiosks are UNAUTHENTICATED by design (that is what a paper
+ *              condition is), so they cannot reserve anything.
  *
- * So a kiosk's `S001` and an AR student's reserved `S001` are two different
- * students, and every analysis keyed on `student_id` merges them silently.
+ * A kiosk's `S001` and an AR student's reserved `S001` would be two different
+ * students, and every analysis keyed on `student_id` would merge them silently. So
+ * the paper arm has a separate namespace (`P###`-shaped codes derived from the
+ * identity hash, so the two shapes cannot be equal by construction), with a dated
+ * seam, the same treatment the info-sharing dedupe discontinuity received. Codes
+ * already assigned are adopted unchanged, so nobody is re-keyed mid-study.
  *
- * Decided: a separate namespace GOING FORWARD plus a dated seam — the same
- * treatment the info-sharing dedupe discontinuity received. Paper students
- * minted from now on are `P###`; codes already assigned are adopted unchanged,
- * so nobody is re-keyed mid-study.
- *
- * ⚠ THE HALF-PAIR THE ROW COULD HAVE SHIPPED. `firestore.rules` allowlists the
- * id shapes a client may write to `/pseudonymised_ids` (`isOpaqueToken`). A
- * `P###` client change WITHOUT the matching rules line means every paper
- * student's pseudonym write is denied — silently, on a kiosk with no teacher
- * watching it. Both halves are asserted here.
+ * ⚠ A HALF-PAIR IS A SILENT FAILURE. `firestore.rules` allowlists the id shapes a
+ * client may write to `/pseudonymised_ids` (`isOpaqueToken`). A `P###` client change
+ * WITHOUT the matching rules line means every paper student's pseudonym write is
+ * denied, silently, on a kiosk with no teacher watching it. Both halves are
+ * asserted here.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -94,9 +91,9 @@ test('the AR arm still mints S###', () => {
 });
 
 test('the namespaces cannot meet — the collision, demonstrated closed', () => {
-    // Both arms used to count from 1 into the same namespace. The paper arm
-    // now derives its code from the identity hash, so the two shapes cannot
-    // be equal by construction.
+    // Counting from 1 in both arms would share one namespace. The paper arm
+    // derives its code from the identity hash, so the two shapes cannot be
+    // equal by construction.
     const { ids } = loadIds();
     const ar = ids.assignStudentId('student_ar_1');
     const paper = ids.resolveFreeTextStudentId('B2', 'Μαρία');
@@ -120,7 +117,7 @@ test('paper ids are deterministic, distinct, and consume no counter', () => {
 });
 
 test('the same identity mints the SAME code on a second device', () => {
-    // The cross-device half of the finding: kiosks multiply (second tablet,
+    // The cross-device half: kiosks multiply (second tablet,
     // shared link, between-waves reset), and the counter re-minted P001 for
     // a different child on each fresh device while the same child got a
     // different code per device — merging strangers and splitting waves.
@@ -143,7 +140,7 @@ test('the same identity mints the SAME code on a second device', () => {
 test('a paper student who already has an S### KEEPS it', () => {
     // The study is live-ish and codes may already exist on kiosks. Re-keying
     // would orphan every row that student has already answered under the old
-    // code — the exact harm the finding was fixed to prevent.
+    // code, the harm the seam exists to prevent.
     const { ids } = loadIds();
     const first = loadIds();
     // Derive the canonical key the same way the module does, then pre-seed it.
@@ -199,9 +196,9 @@ test('the seam ships from the export a page actually loads', () => {
     // The trap the row had to avoid, later generalised. The original
     // knownDiscontinuities block lived in analytics/research-data-export.js —
     // which NO page loads, so it reached no analyst. The row put its own seam
-    // in data-export.js instead; a later fix moved all three into
+    // in data-export.js; all three live in
     // analytics/export-seams.js, loaded by every page that exports, so getting
-    // the placement right is no longer a thing each seam's author must notice.
+    // the placement right is not a thing each seam's author must notice.
     const hub = read('ar-app/hub.html');
     assert.match(hub, /<script src="analytics\/data-export\.js">/,
         'the hub must still load the export module');

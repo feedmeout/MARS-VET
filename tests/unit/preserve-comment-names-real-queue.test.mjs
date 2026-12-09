@@ -1,22 +1,16 @@
 /**
- * The handover-sweep rationale attributed the un-flushed-writes
- * protection to a localStorage key nothing writes.
+ * The handover-sweep rationale names the real queue key.
  *
- * MARSVET_clearStudentState's comment said "`marsvet-offline-queue` buffered
- * writes flushed only on `online`". Repo-wide, the only localStorage offline
- * write queue is FirebaseService.OFFLINE_QUEUE_KEY = 'marsvet-fb-offline-queue'
- * (analytics/firebase-service.js), which the later preserve block keeps under
- * its own comment. 'marsvet-offline-queue' is the service worker's Cache
- * Storage name; the OfflineManager localStorage queue of that name was removed
- * under an earlier fix. Anyone auditing "which un-flushed data survives a handover" from
- * the paragraph would have checked the wrong key.
- *
- * FIXED: the paragraph names the real key and marks the old one as legacy;
- * the PRESERVE entry itself is kept (an older build's leftover must never be
- * swept), so the two existing pins that seed it and assert survival stay
- * true — their comments were corrected to say why it is there.
- *
- * Fails against the unmodified tree: 1 of 3.
+ * MARSVET_clearStudentState's comment attributes the un-flushed-writes protection to the
+ * only localStorage offline write queue in the repository,
+ * FirebaseService.OFFLINE_QUEUE_KEY = 'marsvet-fb-offline-queue'
+ * (analytics/firebase-service.js), which the later preserve block keeps under its own
+ * comment. 'marsvet-offline-queue' is the service worker's Cache Storage name (the
+ * OfflineManager localStorage queue of that name no longer exists), so the paragraph marks
+ * it as legacy. The PRESERVE entry itself is kept (an older build's leftover must never be
+ * swept), so the two existing pins that seed it and assert survival stay true; their
+ * comments say why it is there. Anyone auditing "which un-flushed data survives a
+ * handover" from the paragraph must check the right key.
  *
  * Run via:  cd tests && npm run test:unit
  */

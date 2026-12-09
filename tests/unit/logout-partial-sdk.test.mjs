@@ -1,36 +1,20 @@
 /**
- * handleLogout still threw in the third state in which the gate
- * reveals the page: app-compat loaded, auth-compat not.
+ * handleLogout works in the third state in which the gate reveals the page:
+ * app-compat loaded, auth-compat not.
  *
- * The fix made Logout work with no SDK at all and with the SDK loaded but no
- * app. It probed the way MCAllStudents._db does:
+ * The gate reveals the page behind the "Cannot reach the sign-in service" banner
+ * whenever its own SDK_READY probe is false, which includes a partial load. In
+ * that state the TEACHER CONTROLS init (which checks only
+ * `typeof firebase !== 'undefined'`) still calls firebase.initializeApp, so
+ * firebase.apps.length is 1 while firebase.auth is undefined. A probe of
+ * `typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length`
+ * (as MCAllStudents._db uses) would pass, `firebase.auth().signOut()` would throw
+ * TypeError, and the navigation below it would never run. So the probe also
+ * requires `typeof firebase.auth === 'function'`, the surface the function calls,
+ * matching the gate's SDK_READY.
  *
- *     typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length
- *
- * The gate reveals the page behind the "Cannot reach the sign-in service"
- * banner whenever its own SDK_READY probe is false, and that probe
- * spells out a partial load: app-compat arrived, auth-compat did not. In
- * that state the TEACHER CONTROLS init — which checks only
- * `typeof firebase !== 'undefined'` — still calls firebase.initializeApp,
- * so firebase.apps.length is 1 while firebase.auth is undefined. The earlier
- * probe passed, `firebase.auth().signOut()` threw TypeError, and the
- * navigation below it never ran: the same "button does nothing, promise
- * rejects unhandled" outcome the earlier fix set out to remove.
- *
- * OBSERVED by lifting `async function handleLogout()` into node:vm with
- * `firebase = { apps: [{}], firestore: () => ({}) }` and no `auth`:
- * "THREW: TypeError firebase.auth is not a function", trace empty — no
- * `replace teacher-login.html`.
- *
- * FIXED: the probe also requires `typeof firebase.auth === 'function'`, the
- * surface the function actually calls, matching the gate's SDK_READY.
- *
- * DELIBERATELY NOT CHANGED: the healthy path (sweep, signOut, cache clear,
- * navigate — case 3) and the two earlier states, which logout-without-sdk
- * still pins.
- *
- * Fails against the unmodified tree: 2 of 3.
- * (Cases 1 and 2. Case 3 is the healthy-path preservation check.)
+ * The healthy path (sweep, signOut, cache clear, navigate; case 3) and the two
+ * other states, which logout-without-sdk pins, are unchanged.
  *
  * Run via:  cd tests && npm run test:unit
  */

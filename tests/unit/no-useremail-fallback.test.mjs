@@ -1,21 +1,15 @@
 /**
- * The paper micro-survey's identity fallback read a key nothing writes.
+ * The paper micro-survey's identity fallback does not read a key nothing writes.
  *
- * init() derived currentStudentId from 'marsvet-participant-id', else
- * sessionStorage 'userEmail', else 'anonymous', under the comment "use
- * pseudonymised ID for research data". No file under ar-app/ ever calls
- * sessionStorage.setItem('userEmail', …) — the only 'userEmail' references
- * are legacy event fields the analytics modules READ — and the one page that
- * loads the component (paper-survey.html) always overrides the id through
- * show(stationId, { studentId }). So the branch was dead code presented as
- * a live identity path, and one that implied an e-mail address could be fed
- * to PseudonymisedIds.getStudentPseudoId as an internal id.
- *
- * Fixed by dropping the branch. The participant-id default and the
- * 'anonymous' fallback are unchanged, and show() still supplies the real id.
- *
- * Fails against the unmodified tree: 2 of 5
- * (cases 2-4 pin what was already true and passes either way)
+ * init() derives currentStudentId from 'marsvet-participant-id', else 'anonymous'.
+ * No file under ar-app/ calls sessionStorage.setItem('userEmail', ...) (the only
+ * 'userEmail' references are legacy event fields the analytics modules READ), and
+ * the one page that loads the component (paper-survey.html) always overrides the id
+ * through show(stationId, { studentId }). A `sessionStorage 'userEmail'` branch
+ * would be dead code presented as a live identity path, and one that implied an
+ * e-mail address could be fed to PseudonymisedIds.getStudentPseudoId as an internal
+ * id. Cases 2-4 pin the participant-id default, the 'anonymous' fallback and
+ * show()'s real id.
  *
  * Run via:  cd tests && npm run test:unit
  */

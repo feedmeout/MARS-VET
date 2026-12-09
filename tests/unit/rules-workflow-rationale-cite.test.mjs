@@ -1,23 +1,14 @@
 /**
- * The rules workflow's audit rationale cites the file that tells the
- * six-hour story, and that file is the script the step runs.
+ * The rules workflow's audit rationale cites the file that holds the six-hour story,
+ * and that file is the script the step runs.
  *
- * The comment above "Verify production enforces these rules" in
- * .github/workflows/firebase-rules.yml explains why an emulator-green rules
- * file is not a deployed one: a six-hour window in which `help-requests`
- * stayed world-readable while every test was green. That account lives in
- * tests/audit-production-rules.mjs, the script the step runs, and not in the
- * workflow's own header, which covers triggers, an IAM failure, the
- * Actions-minutes pause and the workflow_run gate. Case 1 pins that the
- * rationale points at the file and not at "this workflow's own header". Case
- * 2 resolves the citation against the tree — the file exists, the step's
- * command runs it, and it probes the live Firestore endpoint rather than the
- * emulator.
- *
- * NOT changed: the comment's position above its step, the steps, or their
- * order.
- *
- * Fails against the unmodified tree: case 1 (1 of 2).
+ * The comment above "Verify production enforces these rules" in .github/workflows/firebase-rules.yml explains why an
+ * emulator-green rules file is not a deployed one: a six-hour window in which `help-requests` stayed world-readable
+ * while every test was green. That account lives in tests/audit-production-rules.mjs, the script the step runs, and not
+ * in the workflow's own header, which covers triggers, an IAM failure, the Actions-minutes pause and the workflow_run
+ * gate. Case 1 pins that the rationale points at the file and not at "this workflow's own header". Case 2 resolves the
+ * citation against the tree: the file exists, the step's command runs it, and it probes the live Firestore endpoint, not
+ * the emulator.
  *
  * Run via:  cd tests && npm run test:unit
  */

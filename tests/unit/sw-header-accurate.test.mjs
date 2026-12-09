@@ -1,30 +1,15 @@
 /**
- * sw.js described an offline analytics queue it neither writes nor
- * preserves.
+ * sw.js describes only what the worker does.
  *
- * The file header listed "Queues analytics for sync when back online" and
- * "Shows offline indicator" among the things the worker provides. The fix removed
- * QUEUE_ANALYTICS and queueData(), and the indicator has always been
- * js/offline-manager.js. Deeper in, the note inside processOfflineQueue
- * said a device that ran an older build "still holds" malformed entries in
- * the 'marsvet-offline-queue' cache and that the drop-guard exists for them —
- * but the activate handler deletes EVERY cache whose name is not CACHE_NAME,
- * OFFLINE_QUEUE_NAME included, on every activation, and bump-version.mjs
- * changes CACHE_NAME on every deploy. Nothing from an older build survives to
- * reach that guard; the only thing that cache can ever hold is the empty
- * cache caches.open() re-creates.
+ * The file header says what the worker does (precache, network-first with a timeout) and what it does not (queue analytics, draw the
+ * offline indicator, which is js/offline-manager.js), since QUEUE_ANALYTICS and queueData() are gone. The note inside
+ * processOfflineQueue says the 'marsvet-offline-queue' cache is deleted on activation, because the activate handler deletes EVERY cache
+ * whose name is not CACHE_NAME, OFFLINE_QUEUE_NAME included, and bump-version.mjs changes CACHE_NAME on every deploy. Nothing from an
+ * older build survives to reach the drop-guard, so the guard covers only the empty cache caches.open() re-creates. Observed by lifting
+ * the activate handler and giving caches.keys() both names: caches.delete('marsvet-offline-queue') is called.
  *
- * OBSERVED by lifting the activate handler and giving caches.keys() both
- * names: caches.delete('marsvet-offline-queue') is called.
- *
- * FIXED: the header says what the worker does (precache, network-first with a
- * timeout) and what it does not (queue analytics, draw the indicator); the
- * two cache comments say the cache is deleted on activation and that the guard
- * covers a re-created empty cache. The code is unchanged: the sync handler,
- * processOfflineQueue and getCacheStatus stay as the documented diagnostic
- * surface, per the convention to correct a comment rather than delete a block.
- *
- * Fails against the unmodified tree: 2 of 3.
+ * The code is unchanged: the sync handler, processOfflineQueue and getCacheStatus stay as the documented diagnostic surface, since the
+ * convention is to correct a comment and not delete a block.
  *
  * Run via:  cd tests && npm run test:unit
  */

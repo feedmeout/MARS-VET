@@ -1,40 +1,26 @@
 /**
- * The paper micro-survey modal was not a dialog, and its questions
- * were not attached to their answers.
+ * The paper micro-survey modal is a dialog, and its questions are attached to
+ * their answers.
  *
- * createModalElement() built the three-question instrument as three orphan
- * `<label class="question-text">` elements — no `for`, wrapping nothing —
- * followed by rows of radios. So the radio groups selfSharedInfo /
- * speakingAmount / teamDiscussed had no accessible group name at all: a
- * screen-reader student heard "Yes" / "No" or "1, Very little" with no
- * question attached. speakingAmount is the paper arm's turn-balance proxy,
- * so an answer given without its question is a row that looks like data.
+ * createModalElement() builds the three-question instrument so that each question is
+ * a <fieldset> with the question as its <legend> (chrome cleared in addStyles, as
+ * the questionnaire's .item does), not three orphan `<label class="question-text">`
+ * elements with no `for`. Otherwise the radio groups selfSharedInfo / speakingAmount
+ * / teamDiscussed would have no accessible group name: a screen-reader student would
+ * hear "Yes" / "No" or "1, Very little" with no question attached, and
+ * speakingAmount is the paper arm's turn-balance proxy, so an answer given without
+ * its question is a row that looks like data.
  *
- * The overlay itself carried no role="dialog" and no aria-modal; focus was
- * never moved into it on show() nor handed back on hide() — a grep for
- * `.focus(` in the file returned nothing — so keyboard focus sat on the page
- * behind a z-index:10000 sheet. And #survey-error, which carries both
- * "Please answer all questions" and "your answers were not saved", had no
- * live-region role, so neither message was ever announced.
+ * The content box is role="dialog" aria-modal="true", named by its heading and
+ * focusable with tabindex="-1"; show() moves focus into it and hide() hands it back
+ * (otherwise keyboard focus sits on the page behind a z-index:10000 sheet); and
+ * #survey-error, which carries both "Please answer all questions" and "your answers
+ * were not saved", is role="alert" so the messages are announced. The same class of
+ * fix as research-questionnaire.html (fieldset/legend and its status box).
  *
- * The defect class is the one the fix corrected on research-questionnaire.html
- * (fieldset/legend) and the fix corrected for that page's status box. The sibling
- * instrument was left as it was, and paper-survey.html is not in the axe
- * page list, so nothing caught it.
- *
- * Fixed: each question is a <fieldset> with the question as its <legend>
- * (chrome cleared in addStyles, as the questionnaire's .item does); the
- * content box is role="dialog" aria-modal="true", named by its heading and
- * focusable with tabindex="-1"; show() moves focus into it and hide() hands
- * it back; #survey-error is role="alert".
- *
- * DELIBERATELY NOT DONE: no Tab trap. The two exits (close button, Escape)
- * that established stay the whole escape route, and the kiosk's own
- * completion/dismissal handlers already move focus on to the name box.
- *
- * Fails against the unmodified tree: 6 of 7
- * (case 6 passes either way: the old hide() never moved focus, so it had
- * nothing to hand back — it is here to pin that the new one lets go again)
+ * There is no Tab trap: the two exits (close button, Escape) are the whole escape
+ * route, and the kiosk's own completion/dismissal handlers already move focus on to
+ * the name box. Case 6 pins that hide() lets go of focus again.
  *
  * Run via:  cd tests && npm run test:unit
  */

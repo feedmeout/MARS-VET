@@ -1,43 +1,17 @@
 /**
- * "has been at the same station for N minutes" fired for a team whose
- * card said "Station —".
+ * The "stuck" alert follows the attention rail's rule, and a team that has not reported a
+ * station raises none.
  *
- * The fix made updateGroup honest about a client that has not reported a
- * position: hasProgress=false, and the card/detail panel render "—" /
- * "Not reported yet". But currentLocation still fell back to 0, so
- * lastLocationChangeAt was stamped on first sight and never moved (0 === 0
- * on every heartbeat), and after five minutes checkGroupAlerts raised the
- * stuck alert — repeating every dismissal cooldown for as long as the
- * client stayed silent. The confident zero the same function forbids, one
- * step later.
+ * The alert reads "has been at the same station for N minutes" and must not fire for a team whose card says "Station -". A client
+ * that has not reported a position has hasProgress=false (the card and detail panel render "-" / "Not reported yet"), and a
+ * confident zero for its location would never move on any heartbeat.
  *
- * Observed in node:vm: updateGroup with a session doc lacking
- * currentLocationIndex, Date.now advanced six minutes, a second heartbeat
- * — createAlert received "Team Nova has been at the same station for 6
- * minutes" with group.hasProgress === false.
- *
- * Fixed in checkGroupAlerts: the stuck check is skipped when hasProgress is
- * explicitly false. Groups built by updateGroup always carry the flag; a
- * group without it (dashboard-alerts.test.mjs's hand-built ones) is treated
- * as before, so that pin still holds.
- *
- * Deliberately NOT changed: a reported station still alerts after five
- * minutes; the low-collaboration alert is untouched.
- *
- * Fails against the unmodified tree: 1 of 3.
- *
- * LATER (2 Dec 2026): the five-minute timer went, and the hasProgress guard
- * with it. Teams spend far longer than five minutes at a station, so five
- * minutes after the page opened every team had a banner while the attention
- * rail named the one that had stalled. The alert now follows the rail's own
- * rule (AttentionQueue.stuckTeams: no new location for 10 minutes and no
- * hotspot activity in the last 5), which reads the team's events and does not
- * depend on the dashboard knowing its station. Case 1 still holds; cases 2
- * and 3, which pinned "a reported station still alerts after five minutes",
- * now pin that the rule, not the time at a station, raises the alert, and fail
- * against the tree before that change (2 of 3).
- * tests/unit/dashboard-stuck-follows-rail.test.mjs runs the rail and the
- * dashboard together.
+ * The alert follows the rail's own rule (AttentionQueue.stuckTeams: no new location for 10 minutes and no hotspot activity in the
+ * last 5), which reads the team's events and does not depend on the dashboard knowing its station. A fixed five-minute timer would
+ * put a banner on every team five minutes after the page opened, while the rail names the one that has stalled. So the rule, not the
+ * time at a station, raises the alert (cases 2 and 3), and a team with no reported station raises none (case 1).
+ * tests/unit/dashboard-stuck-follows-rail.test.mjs runs the rail and the dashboard together. The low-collaboration alert is untouched,
+ * and dashboard-alerts.test.mjs's hand-built groups, which carry no hasProgress flag, are treated as before.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -90,8 +64,8 @@ const heartbeat = (D, over = {}) => D.updateGroup(Object.assign(
 // ---------------------------------------------------------------------------
 
 test('case 1: a team that has never reported a station raises nothing in six minutes', () => {
-    // The finding. With no rule naming the team, nothing is raised; the
-    // timer that raised it is gone (header, LATER).
+    // With no rule naming the team, nothing is raised; there is no
+    // timer-based alert (see the header).
     const { D, captured, advance } = loadDashboard();
     heartbeat(D);
     advance(6 * MIN);

@@ -1,45 +1,25 @@
 /**
- * A deleted team's T### could be minted again onto a new group.
+ * A deleted team's T### is not minted again onto a new group.
  *
- * syncTeamCounterFromCloud censused the `teams` collection (plus the local
- * store) and LOWERED the mint counter to one past the highest team that
- * exists — the reclaim that keeps setup churn from using up MAX_TEAMS. But
- * deleteFromFirebase removes only the team doc: the team's events, sessions
- * and drafts stay in Firestore, keyed on its T###. So when the deployment's
- * highest-numbered team was deleted after it had played, the next "Create
- * Teams" (on the same browser or any other) reused its id, and an export keyed on
- * team id merged the two groups.
+ * syncTeamCounterFromCloud lowers the mint counter to one past the highest team that exists, the reclaim that keeps setup churn from using
+ * up MAX_TEAMS. But deleteFromFirebase removes only the team doc: the team's events, sessions and drafts stay in Firestore, keyed on its
+ * T###. If the deployment's highest-numbered team was deleted after it had played and its id were reused, an export keyed on team id would
+ * merge two groups.
  *
- * Now deleteTeam marks `pseudonymised_ids/team_T###` `retired: true` — an
- * update, which firestore.rules allows a teacher (pinned in
- * tests/firestore-rules/team-id-retire.test.mjs) — when the team had members,
- * and the census folds the highest RETIRED number in, so the counter never
- * goes below it. "Had members" is read from the team record: a joined seat
- * (members[]), a captain, or a roster entry; the cloud copy is read when the
- * local one shows nobody, because students join from their own phones. And
- * because the hub's member removal (stripMemberFromTeamCloud) takes all three
- * at once, a team emptied that way looked unused by the time it was deleted:
- * the strip now retires the id itself whenever it frees a seat.
+ * So deleteTeam marks `pseudonymised_ids/team_T###` `retired: true` (an update, which firestore.rules allows a teacher; pinned in
+ * tests/firestore-rules/team-id-retire.test.mjs) when the team had members, and the census folds the highest RETIRED number in, so the
+ * counter never goes below it. "Had members" is read from the team record: a joined seat (members[]), a captain, or a roster entry; the
+ * cloud copy is read when the local one shows nobody, because students join from their own phones. The hub's member removal
+ * (stripMemberFromTeamCloud) takes all three at once, so a team emptied that way would look unused by the time it was deleted: the strip
+ * retires the id itself whenever it frees a seat.
  *
- * What stays as it was, and is pinned here too: a team that never had anyone
- * on it is still reclaimed, even above a live team the strip marked; and a
- * failed retire never blocks the delete.
+ * Also pinned: a team that never had anyone on it is still reclaimed, even above a live team the strip marked; and a failed retire never
+ * blocks the delete.
  *
- * The census has since stopped reading the teams collection (firestore.rules
- * let a teacher list only their own and legacy teams: a team holds its
- * students' names and e-mails). It counts the registry's team_T### docs, which
- * hold no names, plus the teacher's own teams. Every mint writes a registry
- * doc, so deleteFromFirebase now removes a deleted team's doc unless it is
- * retired: the registry holds the live and retired numbers only, and a
- * never-played id is still reclaimed (cases 5 and 6). An unreadable registry
- * now fails the census outright (case 8).
- *
- * Fails against the unmodified tree: cases 1 to 4, 6, 8, 9 and 11 (8 of 12).
- * Case 1 got T004 back and case 2 T003; case 6 on its read-shape check (the
- * old census never read the registry, so its T001 holds either way); case 8
- * lowered the counter to T001 with the registry unreadable; case 11 got T004
- * back. Case 11 also failed, the same way, on the fix branch's first version,
- * which retired only at delete time.
+ * The census does not read the teams collection (firestore.rules let a teacher list only their own and legacy teams, and a team holds its
+ * students' names and e-mails). It counts the registry's team_T### docs, which hold no names, plus the teacher's own teams. Every mint
+ * writes a registry doc, so deleteFromFirebase removes a deleted team's doc unless it is retired: the registry holds the live and retired
+ * numbers only, and a never-played id is still reclaimed (cases 5 and 6). An unreadable registry fails the census outright (case 8).
  *
  * Run via:  cd tests && npm run test:unit
  */

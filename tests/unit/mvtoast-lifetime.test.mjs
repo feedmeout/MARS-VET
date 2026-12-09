@@ -1,29 +1,23 @@
 /**
- * mvToast lived 2.8 s; the project's success-toast lifetime is 3.2 s.
+ * mvToast lives 3.2 s, the project's success-toast lifetime.
  *
- * docs/OPERATIONS.md states the convention plainly — "Success toasts live
- * 3.2 s, error toasts 7 s" — and the attention rail's toast implements it
- * (`isError ? 7000 : 3200`, pinned by teacher-controls-status-accurate).
- * The OTHER toast in the app, window.mvToast in ui-dialogs.js, is what the
- * student surface uses for "Draft saved!" and "AR moment captured!" and what
- * the hub uses for "Team report graded." / "Teacher approved." — and it
- * dismissed after 2800 ms, 0.4 s short of the documented lifetime.
+ * docs/OPERATIONS.md states the convention: "Success toasts live 3.2 s, error
+ * toasts 7 s", and the attention rail's toast implements it
+ * (`isError ? 7000 : 3200`, pinned by teacher-controls-status-accurate). The OTHER
+ * toast in the app, window.mvToast in ui-dialogs.js, is what the student surface
+ * uses for "Draft saved!" and "AR moment captured!" and what the hub uses for
+ * "Team report graded." / "Teacher approved.", so its dismiss timer is 3200 ms.
+ * The test runs ui-dialogs.js against a fake document and records the delay of the
+ * timer mvToast registers.
  *
- * OBSERVED by running ui-dialogs.js against a fake document and recording
- * the delay of the dismiss timer mvToast registers: 2800 before, 3200 after.
+ * The 300 ms fade-out grace, the polite live region, and the create -> mark ->
+ * append -> write order are pinned too, and every caller passes a single message.
  *
- * FIXED by changing the one number. The 300 ms fade-out grace, the polite
- * live region, and the create → mark → append → write order the live-region fix insisted on
- * are untouched, and every caller still passes a single message.
- *
- * DELIBERATELY NOT DONE: no error variant was added. Nothing routes an error
- * through mvToast — hub failures go through mvAlert (a modal), and the two
- * app.js callers that pass a computed `msg` are the revision-refusal
- * notice (whose own comment says the student "is not being blocked by an
- * error") and the role-picker notices. An `{error:true}` option with no
- * caller would be dead code presented as live.
- *
- * Fails against the unmodified tree: cases 1, 2 and 3 (3 of 5).
+ * There is no error variant: nothing routes an error through mvToast (hub failures
+ * go through mvAlert, a modal, and the two app.js callers that pass a computed
+ * `msg` are the revision-refusal notice, whose own comment says the student "is
+ * not being blocked by an error", and the role-picker notices). An `{error:true}`
+ * option with no caller would be dead code presented as live.
  *
  * Run via:  cd tests && npm run test:unit
  */

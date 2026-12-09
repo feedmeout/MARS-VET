@@ -1,23 +1,22 @@
 /**
  * The NEWEST class session is the truth of the class, whatever its state.
  *
- * _onLiveSessionSnapshot used to filter to state==='active' BEFORE picking the
- * newest doc. When the teacher locked or ended their (newest) session it
- * dropped out of the candidate set, and an older forgotten ACTIVE doc — an
- * orphan a failed Start-time sweep left behind — won instead: SessionLock
- * re-adopted it, isLocked recomputed false, and the whole class kept
- * submitting while the hub showed LOCKED. The selection now picks the newest
- * run still on its clock and THEN honours its state.
+ * _onLiveSessionSnapshot picks the newest run still on its clock and THEN honours
+ * its state. Filtering to state==='active' BEFORE picking the newest doc would
+ * let an older forgotten ACTIVE doc (an orphan a failed Start-time sweep left
+ * behind) win once the teacher locked or ended their newest session:
+ * SessionLock would re-adopt it, isLocked would recompute false, and the whole
+ * class would keep submitting while the hub showed LOCKED.
  *
- * The companion teacher-side hardening lives in hub.html: the prior-session
- * sweep also matches by className (classroom pseudo-ids are device-local, so
- * the same class resolves to different C##s across browsers and the id-only
- * sweep missed orphans).
+ * The companion teacher-side hardening lives in hub.html: the prior-session sweep
+ * also matches by className (classroom pseudo-ids are device-local, so the same
+ * class resolves to different C##s across browsers and an id-only sweep misses
+ * orphans).
  *
- * Also pinned here: the mid-lesson membership watch (_initConditionWatch is
- * the only post-join team-doc listener) — a deleted team, a roster removal,
- * or the permission-denied that removal causes must all reach
- * _onTeamMembershipLost instead of being swallowed.
+ * Also pinned here: the mid-lesson membership watch (_initConditionWatch is the
+ * only post-join team-doc listener). A deleted team, a roster removal, or the
+ * permission-denied that removal causes must all reach _onTeamMembershipLost
+ * instead of being swallowed.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -73,7 +72,7 @@ const mk = (state, startedAgoMs, id) => ({
 });
 
 test('a LOCKED newest session shadows an older active orphan', () => {
-    // The finding: lock must not hand the class to the orphan.
+    // Lock must not hand the class to the orphan.
     const picked = pickLive([mk('active', 20 * 60 * 1000, 'orphan'), mk('locked', 5 * 60 * 1000, 'B')], now);
     assert.equal(picked, null, 'nobody is admitted while the newest run is locked');
 });
@@ -119,7 +118,7 @@ test('a device fast by MORE than the remaining time is refused — deliberately'
 });
 
 test('an active doc past its own clock never admits', () => {
-    // The finding. Nothing flips the doc to 'locked' unless a teacher tab is
+    // Nothing flips the doc to 'locked' unless a teacher tab is
     // open, so on a HEALTHY device it kept reading as live for two more hours.
     const overBy15 = pickLive([mk('active', 60 * 60 * 1000, 'stale')], now);
     assert.equal(overBy15, null, 'a lesson that ended 15 minutes ago is not live');

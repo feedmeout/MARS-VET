@@ -1,39 +1,19 @@
 /**
- * exportSpssSyntax described numeric codes the CSV never contains.
+ * exportSpssSyntax labels the string values the CSV contains.
  *
- * The generator's VALUE LABELS block read
+ * analysis_main and analysis_longitudinal emit medium, condition, cefr_level and scaffolding_level as STRINGS: mapCondition gives
+ * 'AR_ASYM', deriveFactors gives 'AR' / 'ASYMMETRIC', getScaffoldingLevel gives 'HIGH' / 'LOW', and cefr_level is whatever the
+ * session stamped ('A2'). SPSS rejects numeric value labels (`medium 1 'AR' 2 'PAPER'`) on a string variable, so the VALUE
+ * LABELS block quotes the strings, names the mapped condition codes the file holds, separates variable lists with slashes,
+ * labels the unresolved-arm codes as "not a cell", and marks the word-count labels AR ARMS ONLY (buildStationRecord and the
+ * longitudinal paper rows null word_count for every non-AR arm). The analysis note's four-cell comparisons therefore do not
+ * include word count.
  *
- *     medium 1 'AR' 2 'PAPER'
- *     condition 1 'AR_ASYMMETRIC' 2 'AR_SYMMETRIC' 3 'PAPER_ASYMMETRIC' ...
- *     cefr_level 1 'A1' 2 'A2' 3 'B1' 4 'B2'
- *     scaffolding_level 1 'HIGH' 2 'LOW'.
+ * The generator is not wired to a button: its docblock says it runs only from the console, and the scaffolding-level pin does not
+ * call it "reachable". Wiring a fourth download into the dashboard's Analysis flow is a product decision.
  *
- * but analysis_main and analysis_longitudinal emit those columns as STRINGS:
- * mapCondition gives 'AR_ASYM', deriveFactors gives 'AR' / 'ASYMMETRIC',
- * getScaffoldingLevel gives 'HIGH' / 'LOW', and cefr_level is whatever the
- * session stamped ('A2'). SPSS rejects numeric value labels on a string
- * variable, the condition codes named the PRE-mapping form the file never
- * holds, and the variable lists were not slash-separated. Its analysis note
- * also listed word count among the "clean four-cell comparisons" while
- * buildStationRecord and the longitudinal paper rows null word_count for
- * every non-AR arm. Observed in node:vm by generating the syntax and calling
- * mapCondition / deriveFactors in the same context.
- *
- * The labels now quote the strings the CSV contains, the unresolved-arm codes
- * are labelled as "not a cell", the word-count labels say AR ARMS ONLY, and
- * the four-cell note no longer claims word count.
- *
- * NOT changed: the generator is still not wired to a button. Its docblock, and
- * the scaffolding-level pin that used to call it "reachable", now say plainly
- * that it runs only from the console. Wiring a fourth download into the
- * dashboard's Analysis flow is a product decision, not a defect fix.
- *
- * The tests are behavioural: the syntax is generated and its values checked
- * against what the mapping functions in the same module actually emit.
- *
- * Fails against the unmodified tree: 6 of 6
- * (the reachability case's page checks hold either way; it fails on the old
- *  tree because the docblock did not yet say the generator is unwired).
+ * The tests are behavioural: the syntax is generated and its values checked against what the mapping functions in the same
+ * module emit. The reachability case's page checks hold regardless; it pins that the docblock says the generator is unwired.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -97,8 +77,8 @@ test('every factor value the module emits is a labelled string', () => {
     const unknown = ex.deriveFactors(ex.mapCondition(undefined));
     assert.ok(block.includes(`'${unknown.medium}' '`), 'UNKNOWN medium is labelled');
     assert.ok(/'UNKNOWN' '[^']*not a cell[^']*'/.test(block), 'and labelled as outside the 2x2');
-    // REWRITTEN. The case used to read the scaffolding labels from the
-    // analysis_main block, but scaffolding_level is a per-week column that
+    // The scaffolding labels are read from the analysis_longitudinal
+    // block, because scaffolding_level is a per-week column that
     // only analysis_longitudinal emits, and SPSS rejects a VALUE LABELS
     // command naming a variable the file does not define. The labels are
     // still required — on the table that carries the column.
@@ -117,9 +97,8 @@ test('the pre-mapping condition names the CSV never holds are gone', () => {
 });
 
 test('the variable lists are slash-separated, as SPSS requires', () => {
-    // REWRITTEN. The case used to count four variables in the analysis_main
-    // block, which took the scaffolding_level clause for granted; that column
-    // exists only in analysis_longitudinal (see spss-main-no-scaffolding).
+    // The slash rule is counted over the variables each table has; the
+    // scaffolding_level column exists only in analysis_longitudinal (see spss-main-no-scaffolding).
     // The slash rule is what the case pins, on both tables.
     // analysis_longitudinal labels scenario_kind too (sequence or library
     // extension, a per-row column like scaffolding_level), so its block

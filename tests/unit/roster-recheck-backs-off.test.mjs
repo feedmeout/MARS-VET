@@ -1,24 +1,15 @@
 /**
- * The student app's roster retry ladder re-armed a refused listener every
- * 8 s, forever.
+ * The student app's roster retry ladder backs off a refused listener.
  *
- * A refused listen still bills the rules' document reads (verifiedPerson's
- * students/{uid} lookup, isTeacher's teachers/{uid}). Since firestore.rules
- * requires a proved e-mail for a roster match, a new e-mail/password student
- * who has not opened the verification link is refused on every try: at a
- * flat 8 s that is ~15 reads a minute each, so one class of them could spend
- * the free plan's 50k daily reads in a single lesson and lock every class
- * out until the quota reset.
+ * A refused listen still bills the rules' document reads (verifiedPerson's students/{uid} lookup, isTeacher's teachers/{uid}).
+ * Since firestore.rules requires a proved e-mail for a roster match, a new e-mail/password student who has not opened the
+ * verification link is refused on every try: at a flat 8 s that would be ~15 reads a minute each, so one class of them could
+ * spend the free plan's 50k daily reads in a single lesson and lock every class out until the quota reset.
  *
- * Fixed: the ladder doubles from 8 s to a 2-minute cap and never gives up
- * (the teacher may still assign the student mid-lesson). A server-confirmed
- * snapshot resets it, a cache-served one does not (with persistence, a
- * refused listen can fire from cache first). Returning to the tab retries at
- * once, with a fresh token, so confirming the e-mail is not followed by a
- * two-minute wait. The ladder's methods are lifted from source and driven
- * with a fake clock.
- *
- * Fails against the unmodified tree: cases 1, 2 and 3 (3 of 4).
+ * So the ladder doubles from 8 s to a 2-minute cap and never gives up (the teacher may still assign the student mid-lesson). A
+ * server-confirmed snapshot resets it, a cache-served one does not (with persistence, a refused listen can fire from cache
+ * first). Returning to the tab retries at once, with a fresh token, so confirming the e-mail is not followed by a two-minute
+ * wait. The ladder's methods are lifted from source and driven with a fake clock.
  *
  * Run via:  cd tests && npm run test:unit
  */

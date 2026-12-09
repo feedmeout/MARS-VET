@@ -1,29 +1,15 @@
 /**
- * translate() was a firewall with a hole in it.
+ * PseudonymisedIds.translate() fails closed: no mapping, no value.
  *
- * PseudonymisedIds.translate() ended in
+ * translate() must not end in `return internalId;`, or anything it cannot map would come straight back out. The mappings live in the CALLING
+ * device's localStorage, which never holds every learner's, so a raw Firebase uid, a teacher-typed student name, a class name or an email address
+ * would pass unchanged through the one function whose job is to stop exactly that. Every caller in the repo feeds either an `*_id` export column or
+ * an analytics event field, and none wants the raw value.
  *
- *     return internalId;
- *
- * so anything it could not map came straight back out. The mappings live in
- * the CALLING device's localStorage, which never holds every learner's — so a
- * raw Firebase uid, a teacher-typed student name, a class name or an email
- * address passed unchanged through the one function whose entire job is to
- * stop exactly that.
- *
- * Every caller in the repo feeds either an `*_id` export column or an
- * analytics event field. None of them ever wants the raw value.
- *
- * Scope, stated rather than claimed. Of the four consumers, two already
- * carried their own guard (`data-export.js` under an earlier fix and
- * `research-analytics-export.js`), and the fix stopped `exportStudents` spreading
- * `doc.data()`, which was the finding's headline. So the reachable leak today
- * is small — `research-data-export.js` is not loaded by any page.
- *
- * That is the argument for fixing the primitive rather than a third call site:
- * the hole is one script include away from mattering, and the next consumer
- * will be written against the documented contract. The contract now says
- * "no mapping, no value".
+ * Scope, stated: of the four consumers, two carry their own guard (`data-export.js` and `research-analytics-export.js`), and `exportStudents` does
+ * not spread `doc.data()`. So the reachable leak is small (`research-data-export.js` is not loaded by any page). That is the argument for fixing
+ * the primitive and not a third call site: the hole would be one script include away from mattering, and the next consumer will be written against
+ * the documented contract, which says "no mapping, no value".
  *
  * Run via:  cd tests && npm run test:unit
  */

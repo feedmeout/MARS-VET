@@ -1,60 +1,30 @@
 /**
- * The vocabulary modal claimed to be modal and behaved like a tooltip,
- * and the dead orchestrator that its header credited as a caller.
+ * The vocabulary modal is a real modal, and story-flow.js is gone.
  *
- * `VocabPopup.show()` built an overlay with `role="dialog"` and
- * `aria-modal="true"` — a promise to assistive technology that everything
- * outside is inert — and then did nothing to keep that promise. No focus was
- * moved into it, no Tab was trapped, no focus was handed back on close.
- * Measured in Chromium against the real index.html, the tab walk out of an
- * open card was:
+ * `VocabPopup.show()` builds an overlay with `role="dialog"` and `aria-modal="true"`, a promise to assistive technology that everything outside is inert, so
+ * it keeps that promise: focus moves into the card, Tab is trapped, and focus is handed back on close. (Measured in Chromium against the real index.html, an
+ * unkept promise let the first Tab leave the dialog and the fifth reach the consent form behind the overlay.)
  *
- *     r38-outside → vocab-popup-close → BODY → sr-only → consent-data-collection
+ * The popup is not an edge case. It is the fallback for terms outside the MarsVocab dictionary, and the card serves custom-scene terms and any future gap,
+ * so it is a vocabulary surface a student can meet in any scenario and in both tracks, and the students it matters most to are the ones looking words up. The
+ * dictionary coverage is measured below and not quoted, so the claim cannot go stale.
  *
- * The FIRST Tab left the dialog and the fifth reached the consent form behind
- * the overlay.
+ * Two more focus rules, both browser-confirmed:
  *
- * THE FOCUS LEAK IS NOT AN EDGE CASE, which is what made it worth fixing. The module
- * describes itself as the fallback for terms outside the MarsVocab dictionary.
- * That dictionary is a curated 16-word core list; the scenarios author 161
- * vocabulary terms. 160 of them land in the popup modal — so it is the vocabulary
- * surface a student actually meets, in every scenario, in both tracks, and the
- * students it matters most to are the ones looking words up. The measurement
- * is re-run below rather than quoted, so the claim cannot quietly go stale.
+ *   - `MarsVocab.showForTerm` records an opener, so opening the popover from a chip does not leave a word tapped EARLIER on record and Escape does not throw
+ *     focus across the page to it.
+ *   - the Vocab panel's chips were keyboard-operable (role, tabindex, Enter and Space); the station page's Words chips are <button>s.
  *
- * Two more focus defects fell out of fixing it, both browser-confirmed:
+ * The interaction with scene-viewer.html matters: it runs its own dialog-stack manager (MarsArDialogs) bound on document/CAPTURE at page start. Its Escape would
+ * close the Vocab PANEL underneath the card (one press dismissing both, and focus falling to <body> because the chip to return to was hidden with it). A
+ * capture-phase listener in vocab-popup.js cannot win that race, because the manager is bound first and `stopPropagation` never reaches a listener that already
+ * ran. So the card REGISTERS with the manager (pushTransient/popTransient, the idiom decision-system.js's confirm card uses) to become the top of its stack, and
+ * keeps the local handler only for index.html, which has no manager at all.
  *
- *   - `MarsVocab.showForTerm` never recorded an opener. Only the two inline
- *     `.vocab-word` handlers ever set `state.lastTrigger`, so opening the
- *     popover from a Vocab-panel chip left the word a student had tapped
- *     EARLIER on record, and Escape threw focus across the page to it.
- *
- *   - the Vocab panel's chips were bare `<div onclick>`: no role, no tabindex,
- *     no key handler. The popup they open was mouse-only.
- *
- * And the interaction that made the first fix wrong twice before it was right:
- * scene-viewer.html runs its own dialog-stack manager (MarsArDialogs) bound on
- * document/CAPTURE at page start. Its Escape closed the Vocab PANEL underneath
- * the card — one press dismissed both, and focus fell to <body> because the
- * chip to return to had just been hidden with it. A capture-phase listener in
- * vocab-popup.js cannot win that race, because the manager is bound first;
- * `stopPropagation` never reaches a listener that already ran. The fix is to
- * REGISTER with the manager (pushTransient/popTransient, the same idiom
- * decision-system.js's confirm card has used since the fix) so the card becomes
- * the top of its stack, and to keep the local handler only for index.html,
- * which has no manager at all.
- *
- * Separately: `story-flow.js`, 487 lines that no code path could reach.
- * `window.STORY_FLOW_AUTOINIT` — the flag its own DOMContentLoaded handler
- * required — was set by nothing, and `window.storyFlow` had zero references
- * outside the file. An earlier fix had already caught it hijacking scenes
- * and neutered it behind that flag; what was left was a hard-coded duplicate
- * of one week's HVAC content, shipped to every student device and precached
- * offline by the service worker. The fix deferred two comparable surfaces because
- * they were live-study behaviour questions; story-flow.js is not one — there is no
- * behaviour to choose, so it is deleted rather than documented. Its inertness
- * guards now assert the stronger property: it is gone, and no HVAC content
- * bleeds into a tourism scene.
+ * `story-flow.js` (487 lines no code path could reach) is deleted. `window.STORY_FLOW_AUTOINIT`, the flag its own DOMContentLoaded handler required, was set by
+ * nothing, and `window.storyFlow` had zero references outside the file. What was left was a hard-coded duplicate of one week's HVAC content, shipped to every
+ * student device and precached offline by the service worker. There is no behaviour to choose, so it is deleted and not documented. The inertness guards assert
+ * the stronger property: it is gone, and no HVAC content bleeds into a tourism scene.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -91,10 +61,8 @@ function body(src, opener) {
 // ── why the modal matters: it is the majority path, not the fallback ────────
 
 test('the dictionary now covers the catalogue — the modal is genuinely the fallback', () => {
-    // Re-measured, not quoted. The fix pinned the opposite (16 dict words, 160
-    // terms falling through to the modal) precisely so that growing the
-    // dictionary would force a rewrite of the case. Full coverage was decided
-    // 2026-08-23: every authored term routes to the MarsVocab popover, and
+    // Re-measured, not quoted. Growing the dictionary forces a rewrite of this
+    // case on purpose. Every authored term routes to the MarsVocab popover, and
     // the modal serves only custom-scene terms and future gaps. The focus
     // contract below stays — a focus promise does not lapse with traffic.
     const spec = JSON.parse(read('ar-app/js/vocab-spec.json'));
@@ -226,10 +194,8 @@ test('showForTerm records the opener it was actually called from', () => {
 
 // ── the chips that opened it from the AR view ───────────────────────────────
 //
-// They were keyboard-operable (role, tabindex, Enter and Space) until they went
-// with the AR view's Vocabulary panel on 8 Dec 2026 (owner's request: the
-// station page's Words list and the writing page's word bank carry the same
-// words). The station page's chips are <button>s (js/briefing-v3.js wordsHTML).
+// The AR view has no Vocabulary panel: the station page's Words list and the
+// writing page's word bank carry the same words. The station page's chips are <button>s (js/briefing-v3.js wordsHTML).
 
 test('the AR view has no Vocab panel chips left, and the station page\'s chips are buttons', () => {
     assert.equal((VIEWER.match(/if \(window\.VocabPopup\) \{/g) || []).length, 0,

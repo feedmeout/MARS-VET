@@ -1,33 +1,21 @@
 /**
- * The app-shell recovery bar was never registered where storage access
- * throws.
+ * The app-shell recovery bar is registered where storage access throws.
  *
- * index.html's last inline script is the 15 s watchdog that paints
- * "Loading is taking longer than usual." with Reload and Reset & reload when
- * app.js never sets window.__marsvetAlive. Its first line read localStorage
- * outside any try/catch:
+ * index.html's last inline script is the 15 s watchdog that paints "Loading is taking longer than
+ * usual." with Reload and Reset & reload when app.js never sets window.__marsvetAlive. Its first line
+ * reads localStorage inside a try/catch, defaulting to English (the same shape js/boot-watchdog.js
+ * pickLang() uses), not as
  *
  *     var el = (typeof localStorage !== 'undefined' && localStorage.getItem(...))
  *
- * In Chromium with site data blocked (cookie policy, some kiosk profiles) the
- * localStorage ACCESSOR itself throws SecurityError — `typeof` does not save
- * it, because evaluating the identifier is what throws — so the IIFE aborted
- * before setTimeout(show, 15000) and the recovery bar never existed. On
- * exactly the locked-down devices that stall. Every other storage read on the
- * page, and js/boot-watchdog.js pickLang(), already wrapped the read.
+ * In Chromium with site data blocked (cookie policy, some kiosk profiles) the localStorage ACCESSOR
+ * itself throws SecurityError ("Access is denied for this document."): `typeof` does not save it,
+ * because evaluating the identifier is what throws. An unguarded read would abort the IIFE before
+ * setTimeout(show, 15000) and the recovery bar would never exist, on exactly the locked-down devices
+ * that stall. The bar's copy, buttons and 15 s timer are pinned below in both languages.
  *
- * OBSERVED by running the exact expression with a throwing accessor:
- * "SecurityError: Access is denied for this document."
- *
- * FIXED: the read is wrapped, defaulting to English (the same shape
- * boot-watchdog.js uses). The bar's copy, buttons and 15 s timer are
- * unchanged — pinned below in both languages.
- *
- * The third case pins that the bar is painted once and only once; the
- * healthy-boot path (window.__marsvetAlive set, nothing painted) is pinned by
- * recovery-bar-alive-flag.test.mjs.
- *
- * Fails against the unmodified tree: 1 of 3.
+ * The third case pins that the bar is painted once and only once; the healthy-boot path
+ * (window.__marsvetAlive set, nothing painted) is pinned by recovery-bar-alive-flag.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -86,8 +74,8 @@ function run({ storage }) {
     return { timers, body };
 }
 
-test('a throwing localStorage accessor no longer kills the recovery bar', () => {
-    // The finding. With storage denied, the timer must still be registered.
+test('a throwing localStorage accessor does not kill the recovery bar', () => {
+    // With storage denied, the timer must still be registered.
     const { timers, body } = run({ storage: 'throws' });
     assert.equal(timers.length, 1, 'the 15 s watchdog must be registered');
     assert.equal(timers[0].ms, 15000);

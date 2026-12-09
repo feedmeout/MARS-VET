@@ -1,36 +1,18 @@
 /**
- * Two things the split scenario bundles said about themselves that
- * were not true.
+ * The generated scenario bundles describe themselves truthfully.
  *
- *   1.  scripts/build-scenarios.mjs buildShared() copied every line above
- *       `const SCENARIOS_DATA = {` verbatim into ar-app/scenarios-shared.js —
- *       including the canonical file's `//` prologue. The generated, deployed
- *       file therefore opened with "CANONICAL SOURCE OF TRUTH",
- *       "Hand-maintained." and "This file is NO LONGER LOADED by deployed
- *       pages", then listed itself among the files that ARE loaded. All three
- *       are the inverse of the truth for that file (five pages load it, and
- *       editing it is exactly the mistake OPERATIONS.md warns about). The two
- *       sector outputs already got a correct "Auto-generated" banner from
- *       buildSector(); the shared output did not.
+ *   1.  scripts/build-scenarios.mjs buildShared() skips the canonical file's leading `//` prologue ("CANONICAL SOURCE OF
+ *       TRUTH", "Hand-maintained.", "NO LONGER LOADED by deployed pages") and prepends the same "Auto-generated ... Edit the
+ *       canonical scenarios-data.js" banner buildSector() gives the two sector outputs, because all three of those lines are
+ *       false for the generated ar-app/scenarios-shared.js (five pages load it, and editing it is the mistake the operations
+ *       guide warns about). The doc-comment blocks, the CEFR template, the helper and the SCENARIOS_DATA root are carried over
+ *       unchanged, so the executed file defines what the canonical one does.
  *
- *       Fixed in the build script: buildShared() now skips the leading `//`
- *       prologue and prepends the same "Auto-generated ... Edit the canonical
- *       scenarios-data.js" banner. The doc-comment blocks, the CEFR template,
- *       the helper and the SCENARIOS_DATA root are carried over unchanged, so
- *       the executed file defines exactly what it defined before.
+ *   2.  The size figures read ~890 KB / ~1.1 MB / ~2.0 MB. The suite checks each claim against the file it describes (15%
+ *       tolerance) and requires the four canonical-size claims (the build script, sw.js, and the PWA and AR-runtime
+ *       architecture docs) to agree with each other, so they cannot drift silently.
  *
- *   2.  The size figures were stale: the canonical header said the tourism
- *       bundle was ~1.5 MB (on disk ~1.17 MB, 25% high) and the hvac bundle
- *       ~860 KB (~911 KB); the build script, sw.js and docs/architecture/
- *       08-pwa-offline.md said the canonical file was ~2.3 MB while
- *       docs/architecture/05-ar-runtime.md said ~2.0 MB (on disk ~2.08 MB).
- *       Every figure now reads ~890 KB / ~1.1 MB / ~2.0 MB, and the suite
- *       checks each claim against the file it describes (15% tolerance) and
- *       requires the four canonical-size claims to agree with each other, so
- *       neither can drift silently again.
- *
- * Fails against the unmodified tree: 3 of 4 (case 4 checks that the shared
- * output still defines what it always defined, and passes either way).
+ * Case 4 checks that the shared output still defines what it always defined.
  *
  * Run via:  cd tests && npm run test:unit
  */

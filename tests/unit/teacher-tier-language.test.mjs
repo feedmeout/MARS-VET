@@ -1,31 +1,17 @@
 /**
  * Every teacher surface follows one language, from one layer.
  *
- * Until 2 Dec 2026 the teacher tier was English-only by decision: the hub's
- * getLanguage() and the analytics dashboard's tdReadLang() hard-returned 'en',
- * because a half-translated hub had shown a blend of English and Greek, and
- * the analytics dashboard had once followed the STUDENT's stored choice while
- * the hub around it stayed English. This file pinned that decision (it was
- * teacher-tier-english-only.test.mjs).
- *
- * The owner reversed it on 2 Dec 2026: "the teacher hub to be also in Greek,
- * because at a later point we will make MARS-PET and MARS-SET for primary and
- * secondary education". So the rule this file now pins is the one the old
- * file was protecting all along: THE TEACHER SURFACES AGREE. They agree by
- * resolving through one layer, js/i18n-core.js (window.MarsI18n):
+ * The rule this file pins is that THE TEACHER SURFACES AGREE: a half-translated hub shows a blend of English and Greek, and an
+ * analytics dashboard that followed the STUDENT's stored choice while the hub around it stayed English would disagree with it. They agree
+ * by resolving through one layer, js/i18n-core.js (window.MarsI18n):
  *
  *   - the stored choice under `marsvet_language` wins, on every page;
- *   - with nothing stored, a teacher page follows the browser's first
- *     language and stores nothing (so a teacher's first visit never decides a
- *     student's language);
- *   - the student app keeps English until a choice is made
- *     (docs/AR_SCENE_PLAYBOOK.md section 8) — the half that would make the
- *     change indefensible if it were wrong.
+ *   - with nothing stored, a teacher page follows the browser's first language and stores nothing (so a teacher's first visit never
+ *     decides a student's language);
+ *   - the student app keeps English until a choice is made (docs/AR_SCENE_PLAYBOOK.md section 8).
  *
- * The blend itself is now caught where it shows: tests/e2e/
- * teacher-greek-coverage.spec.mjs fails on any English left on a Greek
- * teacher page, and tests/unit/teacher-i18n-tables.test.mjs on a key with no
- * Greek.
+ * The blend itself is caught where it shows: tests/e2e/teacher-greek-coverage.spec.mjs fails on any English left on a Greek teacher page,
+ * and tests/unit/teacher-i18n-tables.test.mjs on a key with no Greek.
  *
  * Run via:  cd tests && npm run test:unit
  */

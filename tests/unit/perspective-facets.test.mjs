@@ -1,46 +1,38 @@
 /**
- * Role-keyed perspectives show all six facets.
+ * Role-keyed perspectives keep all six facets in the data, and the station page
+ * draws the four text facets of the roles the student holds.
  *
- * The manuscript: "The role-keyed multi-perspective module loads
- * role-specific perspectives of each scenario—covering the temporal
- * viewpoint, witness identity, scene framing, key detail, emotional tone, and
- * AR overlay—by exposing each perspective only to its role".
+ * The manuscript: "The role-keyed multi-perspective module loads role-specific
+ * perspectives of each scenario—covering the temporal viewpoint, witness identity,
+ * scene framing, key detail, emotional tone, and AR overlay—by exposing each
+ * perspective only to its role".
  *
  * Every location's narrativePerspectives carries all six for all four roles
- * (RashomonNarrative.getRawPerspective returns emotionalTone and arVisuals),
- * but the role card (js/briefing-v2.js getPerspective) and the fallback card
- * (app.js renderAsymmetricConditionContent) printed only timeframe, witness,
- * scene and key detail. The tone and the overlay are authoring keys
- * ('analytical_concerned', 'timeline_bar'), so js/perspective-facets.js
- * labels them in EN and EL; the cards now show a tone line and overlay chips
- * for the roles the student holds, and only those.
+ * (RashomonNarrative.getRawPerspective returns emotionalTone and arVisuals). The v3
+ * station page (decision D2 of the pre-scene plan) draws the temporal viewpoint,
+ * witness, scene and key detail, and does not draw the "Tone" line or the "AR overlay"
+ * chips: the overlay chips named things the scenes do not draw, and the tone is
+ * written into the "You are ..." line in plain words. js/perspective-facets.js and
+ * app.js's fallback card do not exist. The DATA keys stay: every perspective still
+ * carries emotionalTone and arVisuals, the engine still hands all six facets out, and
+ * the exports keep them.
  *
- * Rewritten 3 Dec 2026 for the v3 station page, decision D2 of the
- * pre-scene plan (the owner was told and did not object, 3 Dec 2026): the
- * "Tone" line and the "AR overlay" chips are no longer drawn. The owner named
- * them among what he disliked on the card; the overlay chips named things
- * the scenes do not draw; the tone is to be written into the "You are ..."
- * line in plain words by the content rewrite. js/perspective-facets.js and
- * app.js's fallback card are gone. The DATA keys stay: every perspective
- * still carries emotionalTone and arVisuals, the engine still hands all six
- * facets out, and the exports keep them. What is pinned now:
- *   - the six facets are still in the catalogue for every role (cases 1, 2);
- *   - the station page draws the four text facets of the roles the student
- *     holds and nobody else's, and draws neither the tone nor the overlays,
- *     on any surface, in either language (cases 3 to 6) — the manuscript's
- *     "exposing each perspective only to its role" still holds for the four;
- *   - the change is on the research record: the BRIEF-V3 seam in
- *     analytics/export-seams.js says the tone line and the overlay chips are
- *     no longer drawn, and nothing loads the deleted module (case 7). The
- *     six-facet sentence is the manuscript authors' to reword or accept;
- *     the P3 claims check does not pin it (it covers C1 to C4 only),
- *     so no claims entry is asserted here.
+ * What is pinned:
+ *   - the six facets are in the catalogue for every role (cases 1, 2);
+ *   - the station page draws the four text facets of the roles the student holds and
+ *     nobody else's, and draws neither the tone nor the overlays, on any surface, in
+ *     either language (cases 3 to 6); the manuscript's "exposing each perspective only
+ *     to its role" holds for the four;
+ *   - the research record says so: the BRIEF-V3 seam in analytics/export-seams.js says
+ *     the tone line and the overlay chips are not drawn, and nothing loads the deleted
+ *     module (case 7). The six-facet sentence is the manuscript authors' to reword or
+ *     accept; the P3 claims check does not pin it (it covers C1 to C4 only), so no
+ *     claims entry is asserted here.
  *
- * Checked by mutation (3 Dec 2026, scratch copy): a catalogue perspective
- * without an emotionalTone fails case 1; getCurrentPerspective dropping
- * arVisuals fails case 2; the card drawing the tone key fails cases 3 and
- * 5; the card drawing another role's key detail fails case 4; the model
- * carrying the overlays into the scene line fails cases 3 and 5; the seam
+ * Mutation: a catalogue perspective without an emotionalTone fails case 1;
+ * getCurrentPerspective dropping arVisuals fails case 2; the card drawing the tone key
+ * fails cases 3 and 5; the card drawing another role's key detail fails case 4; the
+ * model carrying the overlays into the scene line fails cases 3 and 5; the seam
  * sentence removed fails case 7.
  *
  * Run via:  cd tests && npm run test:unit

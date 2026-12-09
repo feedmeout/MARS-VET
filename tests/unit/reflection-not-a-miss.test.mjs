@@ -1,30 +1,25 @@
 /**
- * An open-ended deliberation was scored as a wrong answer.
+ * An open-ended deliberation is not scored as a wrong answer.
  *
- * normalizeScenarioDecisionPoints marks a decision point `reflection: true`
- * when the author gave it neither a `correctAnswer` nor an `isOptimal` option:
- * a discussion prompt, deliberately unscored, whose options all carry
- * `points: null` and `isOptimal: false`.
+ * normalizeScenarioDecisionPoints marks a decision point `reflection: true` when the author gave it
+ * neither a `correctAnswer` nor an `isOptimal` option: a discussion prompt, deliberately unscored,
+ * whose options all carry `points: null` and `isOptimal: false`. `isOptimal:false` is
+ * indistinguishable from "the team picked the wrong one", so every consumer of the flag has to know
+ * about `reflection`, or it counts a reflection as a miss:
  *
- * Nothing downstream knew that. `isOptimal:false` is indistinguishable from
- * "the team picked the wrong one", so every consumer of the flag counted a
- * reflection as a miss:
- *
- *   - research-data-export  optimal_decision_rate → 0% for a session whose
- *                           decisions were all reflections. Exported as a
- *                           finding about the team. It is a finding about the
- *                           scenario's authoring, and it lands squarely on the
- *                           HVAC weeks that use discussion prompts.
+ *   - research-data-export  optimal_decision_rate would be 0% for a session whose decisions were all
+ *                           reflections, exported as a finding about the team when it is a finding
+ *                           about the scenario's authoring, and lands squarely on the HVAC weeks that
+ *                           use discussion prompts.
  *   - la-module             the same rate again, in the per-session record.
- *   - narrative-branching   -10 reputation PER PROMPT, so a reflection-only
- *                           run always closed on the worst narrative tier, and
- *                           the completion card read "Decisions: 0/6 optimal".
+ *   - narrative-branching   -10 reputation PER PROMPT, so a reflection-only run would always close on
+ *                           the worst narrative tier, and the completion card would read "Decisions:
+ *                           0/6 optimal".
  *
- * The fix carries the flag (`reflection`) from the decision through the LA
- * payload and the `decision-made` event, and takes unscored decisions out of
- * the numerator AND the denominator everywhere the rate is computed. A rate
- * over nothing is null, not zero — the two mean different things and the
- * codebook now says which.
+ * So the flag (`reflection`) is carried from the decision through the LA payload and the
+ * `decision-made` event, and unscored decisions are out of the numerator AND the denominator everywhere
+ * the rate is computed. A rate over nothing is null, not zero: the two mean different things and the
+ * codebook says which.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,32 +1,26 @@
 /**
- * analysis_longitudinal's paper proxies were dead, and their failure
- * mode was a fabricated negative.
+ * analysis_longitudinal's paper proxies join on (student, week), and an absent
+ * measurement is missing, not negative.
  *
- * The join was:
+ * The paper kiosk has no session. paper-survey.html stamps
+ * `paper_<class>_W<week>_S<station>`, so no stationId can begin with a sessionId
+ * and a join of the form
  *
- *     const sessionSurveys = paperSurveys.filter(s =>
- *         s.stationId && s.stationId.startsWith(session.sessionId));
+ *     paperSurveys.filter(s => s.stationId && s.stationId.startsWith(session.sessionId))
  *
- * The paper kiosk has no session. paper-survey.html:207 stamps
- * `paper_<class>_W<week>_S<station>`, so no stationId can ever begin with a
- * sessionId and the filter returned [] for every row of the study.
+ * returns [] for every row of the study. Rows are therefore joined on
+ * (student, week), the id space the questionnaire and the sessions already share
+ * (paper-survey.html derives its studentId through the same PseudonymisedIds
+ * derivation).
  *
- * Being empty was not the harmful part. `[].some(s => s.teamDiscussed)` is
- * FALSE, and the column was gated only on "not AR" — so every non-AR row
- * exported `team_discussed = FALSE`, a confident claim that a team did not
- * discuss, for students nobody had ever surveyed. speaking_amount escaped by
- * luck: calculateMean of an empty list returns null.
+ * An empty join must not export a confident claim: `[].some(s => s.teamDiscussed)`
+ * is FALSE, so a column gated only on "not AR" would export `team_discussed =
+ * FALSE` for students nobody had surveyed. An absent measurement is missing.
+ * (speaking_amount is safe: calculateMean of an empty list returns null.)
  *
- * Fixed by joining on (student, week) — the id space the questionnaire and
- * the sessions already share, since paper-survey.html derives its studentId
- * through the same PseudonymisedIds derivation — and by making an absent
- * measurement missing rather than negative.
- *
- * The test file also pins the corrected info-sharing columns, which existed
- * at station grain but had never been aggregated up to the two files the 2x2
- * is actually run on. That mattered because the pre-fix double-count happened
- * ONLY in AR_ASYMMETRIC: the error is condition-correlated, so it lands
- * exactly on the between-arm comparison.
+ * The file also pins the info-sharing columns aggregated up to the two files the
+ * 2x2 is run on. A double-count there would happen ONLY in AR_ASYMMETRIC, so the
+ * error would be condition-correlated and land on the between-arm comparison.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -118,7 +112,7 @@ test('a paper survey joins to that student\'s week', () => {
 });
 
 test('no survey means MISSING, never a fabricated FALSE', () => {
-    // The harmful half of the finding.
+    // An absent measurement must be missing, not FALSE.
     return (async () => {
         const { ex } = exporter({ sessions: [session('S050')], paperSurveys: [] });
         const out = await rows(ex);

@@ -1,63 +1,44 @@
 /**
  * The Recorder's seat (js/recorder-seat.js, seam RECORDER-SEAT).
  *
- * The owner's phone test of 7 Dec 2026 met "No Recorder in your team? Submit
- * the answer yourself." on the Decide card: one more line to read and one
- * more choice in the middle of a decision. His decision: the app sees for
- * itself that the Recorder is not there and hands the seat on, with nothing
- * on the screen asking the team to do it.
+ * The app sees for itself that the Recorder is not there and hands the seat on, with nothing on the
+ * screen asking the team to do it (no "No Recorder in your team? Submit the answer yourself." line on
+ * the Decide card).
  *
- * The first build kept one record per station, with every phone checking in
- * on the clock, and passed a suite of single snapshots. Run as a lesson it
- * failed twice. With the Recorder absent and three teammates on screen, the
- * window counted from the oldest of the teammates' last check-ins, which
- * their own check-ins kept young, so the seat never passed. And a Recorder
- * still writing the last station's report counted as absent at the next
- * station, so the seat passed away from a Recorder who was there. The record
- * is now one per team and scenario: the Recorder checks in wherever they
- * are, `firstAt` dates the scenario, and cases 6 to 9 run whole lessons
- * through a stand-in server that keeps the rules' own conditions (90 s of
- * the Recorder's silence by the server's clock, each station's seat once).
+ * The record is one per team and scenario: the Recorder checks in wherever they are, `firstAt` dates
+ * the scenario, and cases 6 to 9 run whole lessons through a stand-in server that keeps the rules' own
+ * conditions (90 s of the Recorder's silence by the server's clock, each station's seat once). One
+ * record per station would fail twice when run as a lesson: with the Recorder absent and three
+ * teammates on screen, the window would count from the oldest of the teammates' last check-ins, which
+ * their own check-ins keep young, so the seat would never pass; and a Recorder still writing the last
+ * station's report would count as absent at the next station.
  *
  * What this suite runs, on the real module:
- *   1. decide(): a written seat holds; else the Recorder while checked in
- *      within 90 s, wherever they are; else due, 'silent' (90 s since the
- *      Recorder's last check-in) or 'absent' (never, and 90 s since
- *      firstAt). heirOf() and heirDelay(): never a phone holding the
- *      Recorder's role; the last stand-in at once, else the Critic, the
- *      Narrator 15 s later, the Navigator 15 s after that.
- *   2. Check-ins: the first opens the record with `firstAt`; a repaint of
- *      the same station within 20 s does not check in again; only the
- *      Recorder's phone checks in on the clock, every 30 s; off screen,
- *      nothing.
- *   3. Never in the open demo, without a team, without Firestore, or
- *      without a known role.
- *   4. A cached record, or one with this device's write pending, decides
- *      nothing.
+ *   1. decide(): a written seat holds; else the Recorder while checked in within 90 s, wherever they
+ *      are; else due, 'silent' (90 s since the Recorder's last check-in) or 'absent' (never, and 90 s
+ *      since firstAt). heirOf() and heirDelay(): never a phone holding the Recorder's role; the last
+ *      stand-in at once, else the Critic, the Narrator 15 s later, the Navigator 15 s after that.
+ *   2. Check-ins: the first opens the record with `firstAt`; a repaint of the same station within 20 s
+ *      does not check in again; only the Recorder's phone checks in on the clock, every 30 s; off
+ *      screen, nothing.
+ *   3. Never in the open demo, without a team, without Firestore, or without a known role.
+ *   4. A cached record, or one with this device's write pending, decides nothing.
  *   5. The Recorder's phone asks the screen to stay on; leaving lets go.
- *   6. The Recorder absent, three teammates on screen and coming and going:
- *      the seat passes 90 s after the scenario opened, to the Critic, who
- *      logs it once and keeps it at the next station at once.
- *   7. The Recorder still writing the last station's report while the team
- *      waits at the next: no seat passes, for as long as the Recorder's
- *      phone checks in.
- *   8. The Recorder's phone dies: the seat passes 90 s after its last
- *      check-in; back on, the Recorder watches the rest of that station and
- *      holds the next.
- *   9. A Critic whose phone is off screen takes nothing; the Narrator takes
- *      the seat 15 s later. A takeover the server refuses is tried again.
+ *   6. The Recorder absent, three teammates on screen and coming and going: the seat passes 90 s after
+ *      the scenario opened, to the Critic, who logs it once and keeps it at the next station at once.
+ *   7. The Recorder still writing the last station's report while the team waits at the next: no seat
+ *      passes, for as long as the Recorder's phone checks in.
+ *   8. The Recorder's phone dies: the seat passes 90 s after its last check-in; back on, the Recorder
+ *      watches the rest of that station and holds the next.
+ *   9. A Critic whose phone is off screen takes nothing; the Narrator takes the seat 15 s later. A
+ *      takeover the server refuses is tried again.
  *  10. The rules' 90 s and the client's window are one number.
- *  11. The pages: both load the module before decision-system.js and the
- *      service worker keeps it; the shell checks in from the station page
- *      and follows the record from the writing page, and stops off the
- *      scenario's screens; the AR view follows it from its load and on a
- *      station change.
+ *  11. The pages: both load the module before decision-system.js and the service worker keeps it; the
+ *      shell checks in from the station page and follows the record from the writing page, and stops
+ *      off the scenario's screens; the AR view follows it from its load and on a station change.
  *
- * Fails against the unmodified tree: every case (11 of 11; the module did
- * not exist). The first build's two faults, put back one at a time: the
- * absent Recorder's window counted from the oldest of the teammates' last
- * check-ins fails cases 1 and 6 (2 of 10); a record per station fails
- * cases 2, 4, 6, 7 and 8 (5 of 10).
+ * Mutation: the absent Recorder's window counted from the oldest of the teammates' last check-ins fails
+ * cases 1 and 6; a record per station fails cases 2, 4, 6, 7 and 8.
  *
  * Run via:  cd tests && npm run test:unit
  */

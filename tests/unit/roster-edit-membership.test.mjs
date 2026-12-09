@@ -1,27 +1,22 @@
 /**
- * A teacher roster edit wiped students who had joined from their phones.
+ * A teacher roster edit does not wipe students who joined from their phones.
  *
- * The teacher's hub hydrates teams once and latches it (window.__mcTeamsHydrated).
- * Students then join from their own devices, writing `members[]` and
- * `captainId` straight to the cloud doc. When the teacher next added a roster
- * email or changed the class condition, syncToFirebase wrote the WHOLE local
- * team object with
+ * The teacher's hub hydrates teams once and latches it (window.__mcTeamsHydrated). Students then join from their own
+ * devices, writing `members[]` and `captainId` straight to the cloud doc. When the teacher next adds a roster email
+ * or changes the class condition, writing the WHOLE local team object with
  *
  *     set(data, { merge: true })
  *
- * and Firestore merges MAPS but REPLACES ARRAY fields. So the teacher's stale
- * `members: []` overwrote the students who had joined in between, and
- * `captainId` went with them.
+ * would be wrong, because Firestore merges MAPS but REPLACES ARRAY fields: the teacher's stale `members: []` would
+ * overwrite the students who had joined in between, and `captainId` with them.
  *
- * The student side already avoids the mirror-image bug — syncMembershipToFirebase
- * uses a field-scoped update() carrying only membership. The teacher side had
- * no reciprocal guard. It does now: syncTeacherFieldsToFirebase.
+ * The student side avoids the mirror-image bug: syncMembershipToFirebase uses a field-scoped update() carrying only
+ * membership. The teacher side has the reciprocal guard, syncTeacherFieldsToFirebase.
  *
- * The tests MODEL Firestore's write semantics (merge-set replaces top-level
- * fields including arrays; update touches only named fields) rather than
- * running the emulator, because team-manager.js speaks the compat SDK while
- * the emulator suite is modular. The model is the mechanism under test, so it
- * is stated explicitly rather than hidden in a helper.
+ * The tests MODEL Firestore's write semantics (merge-set replaces top-level fields including arrays; update touches
+ * only named fields) instead of running the emulator, because team-manager.js speaks the compat SDK while the
+ * emulator suite is modular. The model is the mechanism under test, so it is stated explicitly instead of hidden in a
+ * helper.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -109,7 +104,7 @@ const cloudDocWithStudents = () => ({
 const cloudMembers = (db) => db.docs['teams/T001'].members;
 
 test('adding a roster email keeps the students who joined', () => {
-    // The finding, end to end.
+    // End to end.
     const { TM, db } = loadTeamManager({
         cloud: cloudDocWithStudents(),
         localTeams: [staleLocalTeam()],
@@ -217,13 +212,11 @@ test('the STUDENT membership path still writes membership', () => {
 
 test('only team CREATION still uses the full set()', () => {
     // syncToFirebase itself is deliberately unchanged — it creates docs.
-    // Its caller set has shrunk to exactly the one that NEEDS creation:
-    // createTeam. The two heal paths in ensureSandboxTeam used to be
-    // counted here too, and they were the residual field-scoping hazard — a
-    // whole-document merge set() carrying the browser's cached members
-    // and roster over the cloud copy. They now go through the field-scoped
-    // heal sync, which updates classId/condition only and can never create
-    // or resurrect a team.
+    // Its caller set is exactly the one that NEEDS creation:
+    // createTeam. The two heal paths in ensureSandboxTeam go through the
+    // field-scoped heal sync, which updates classId/condition only and can never
+    // create or resurrect a team (a whole-document merge set() would carry the
+    // browser's cached members and roster over the cloud copy).
     const src = read('ar-app/js/team-manager.js');
     const fullSync = (src.match(/this\.syncToFirebase\(/g) || []).length;
     const scoped = (src.match(/this\.syncTeacherFieldsToFirebase\(/g) || []).length;

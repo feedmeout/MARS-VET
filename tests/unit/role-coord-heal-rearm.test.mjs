@@ -1,28 +1,21 @@
 /**
- * Role coordination stayed pointed at the team the student left.
+ * Role coordination follows the team the student is in.
  *
- * _initRoleCoordination holds an onSnapshot on
- * roleRotationHistory/{teamId}_w{week}, keyed on the team id captured when it
- * was armed. After _healTeamIdFromRoster adopts the canonical team, the
- * device keeps watching claims for a team it is no longer in.
+ * _initRoleCoordination holds an onSnapshot on roleRotationHistory/{teamId}_w{week}, keyed on the team id
+ * captured when it was armed. After _healTeamIdFromRoster adopts the canonical team, the device must not keep
+ * watching claims for a team it is no longer in.
  *
- * The fix re-armed the other three channels and deliberately left the fourth alone,
- * and that caution was RIGHT: _initRoleCoordination CLAIMS a role, and
- * claiming mid-writing-task can flip the device's recorder gate — taking the
- * response away from whoever is typing, mid-sentence. Re-arming
- * unconditionally trades a stale listener for a student losing their work.
+ * But _initRoleCoordination CLAIMS a role, and claiming mid-writing-task can flip the device's recorder gate,
+ * taking the response away from whoever is typing, mid-sentence. Re-arming unconditionally trades a stale
+ * listener for a student losing their work. So the resolution is neither "leave it" nor "always re-arm": re-arm
+ * when it is safe, DEFER when it is not, and flush the deferral the moment the writing screen is left, the
+ * earliest point at which claiming can disturb nobody.
  *
- * So the resolution is neither "leave it" nor "always re-arm": re-arm when it
- * is safe, DEFER when it is not, and flush the deferral the moment the writing
- * screen is left — the earliest point at which claiming can disturb nobody.
+ * FAILS SAFE. _writingTaskInProgress() returns TRUE when it cannot tell. A stale listener is a far smaller harm
+ * than claiming a role while someone is typing, so "don't know" must behave like "yes, leave it alone".
  *
- * FAILS SAFE. _writingTaskInProgress() returns TRUE when it cannot tell. A
- * stale listener is a far smaller harm than claiming a role while someone is
- * typing, so "don't know" must behave like "yes, leave it alone".
- *
- * BEHAVIOURAL: the real predicate, deferral and flush are lifted and run
- * against a stubbed DOM, so the assertions are about whether a claim actually
- * happens.
+ * BEHAVIOURAL: the real predicate, deferral and flush are lifted and run against a stubbed DOM, so the assertions
+ * are about whether a claim actually happens.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,24 +1,15 @@
 /**
- * The tour's coachmark claimed to be a modal and behaved like
- * an overlay.
+ * The tour's coachmark is a real modal: it traps focus, and Skip lives inside it.
  *
- *   1. NO FOCUS TRAP. The card carries role="dialog" aria-modal="true", but
- *      nothing held focus inside it, so Tab walked straight out into the page
- *      behind the scrim — controls the user cannot see, that their screen
- *      reader has been told to ignore, with no way back. Not merely
- *      cosmetic: the tour drives that page (an interactive step forwards a
- *      real click to the spotlit control), so those controls are live.
+ *   1. FOCUS TRAP. The card carries role="dialog" aria-modal="true", so focus is held inside it. Without a trap, Tab would walk straight out into
+ *      the page behind the scrim, into controls the user cannot see and that their screen reader has been told to ignore, with no way back. That is
+ *      not merely cosmetic: the tour drives that page (an interactive step forwards a real click to the spotlit control), so those controls are live.
  *
- *   2. SKIP LIVED OUTSIDE THE DIALOG. `skipAll` was appended to <body>.
- *      aria-modal="true" instructs assistive tech to ignore everything
- *      outside the dialog, so the one control whose entire job is "let me
- *      out" was the one control a screen-reader user could not perceive.
- *      Escape worked, and nothing announced it.
+ *   2. SKIP INSIDE THE DIALOG. `skipAll` is a child of the tooltip, not of <body>: aria-modal="true" tells assistive tech to ignore everything
+ *      outside the dialog, and the one control whose job is "let me out" must be perceivable to a screen-reader user. Escape works, and is announced.
  *
- * The pill is now a child of the tooltip and stays position:fixed, so it
- * paints exactly where it did. The single case where DOM parentage changes
- * painting is `.ms-tour-tooltip.centred`, whose transform makes it the
- * containing block for fixed children — covered by a scoped CSS rule.
+ * The pill stays position:fixed, so it paints where it would anyway. The single case where DOM parentage changes painting is
+ * `.ms-tour-tooltip.centred`, whose transform makes it the containing block for fixed children, covered by a scoped CSS rule.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -145,9 +136,8 @@ test('the centred card gets a scoped rule for the fixed child', () => {
 });
 
 test('the pill is in the tab cycle even though offsetParent is null', () => {
-    // THE BUG THE LIVE PROBE CAUGHT IN THE FIRST VERSION OF THE FIX.
     // position:fixed reports offsetParent === null, so filtering on it
-    // dropped Skip from the cycle on every step whose card is not
+    // would drop Skip from the cycle on every step whose card is not
     // transformed — which is all of them but welcome and exit.
     const h = harness();
     const names = h.focusables().map((n) => n.name);

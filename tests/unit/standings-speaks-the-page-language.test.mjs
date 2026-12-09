@@ -1,31 +1,22 @@
 /**
- * The Standings tab printed two tokens in the wrong language.
+ * The Standings tab speaks the page's language (EN/EL toggle), not the device's.
  *
- * The snapshot note is translated, but the date inside it was formatted with
- * `toLocaleDateString(undefined, …)`, and `undefined` means "the browser's
- * default locale" — the DEVICE, not the app's EN/EL toggle. On any device
- * whose OS locale differs from the selected language, one token came out in
- * the other: «Class leaderboard · weekly snapshot, τελευταία ενημέρωση Aug 19».
- * The toggle defaults to 'en' while the school's tablets are Greek-imaged, so
- * both directions occur. student-progress.html had already fixed exactly the same leak
- * for its chapter dates, two lines away.
+ * The snapshot note's date is formatted for the app's language, not with `toLocaleDateString(undefined, ...)`, where `undefined`
+ * means the browser's default locale (the DEVICE). The toggle defaults to 'en' while the school's tablets are Greek-imaged, so
+ * both directions occur: «Class leaderboard · weekly snapshot, τελευταία ενημέρωση Aug 19» mixes two languages.
+ * student-progress.html does the same for its chapter dates.
  *
- * _formatSeconds hardcoded Latin 's' and 'm' into the Greek «Πρόσθετα σήματα
- * (χωρίς βαθμολογία)» block, for every positive time-to-first-input — the
- * sub-60 branch is the common case, not just the "Xm Ys" one. 'δ' is already
- * the project's student-tier seconds abbreviation (decision.discussTimer, on
- * the same page's decision timer). There was no Greek minute suffix anywhere,
- * so 'λεπ.' is authored to match the AR overlay's.
+ * _formatSeconds does not hardcode Latin 's' and 'm' into the Greek «Πρόσθετα σήματα (χωρίς βαθμολογία)» block, for every positive
+ * time-to-first-input (the sub-60 branch is the common case). 'δ.' is the project's student-tier seconds abbreviation
+ * (decision.discussTimer on the same page's decision timer), and 'λ.' is the minute suffix.
  *
- * MEASURED by running the real modules together, LoginI18n's language coming
- * from the same storage key the app writes:
+ * Measured by running the real modules together, LoginI18n's language coming from the storage key the app writes:
  *
  *          42s        90s          120s      snapshot date
  *   en     42s        1m 30s       2m        Aug 19
- *   el     42δ        1λεπ. 30δ    2λεπ.     19 Αυγ
+ *   el     42δ.       1λ. 30δ.     2λ.       19 Αυγ
  *
- * Cosmetic — the values are correct either way and no exported column is
- * affected. It is the Greek page speaking English at a student.
+ * Cosmetic: the values are correct either way and no exported column is affected.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -82,8 +73,8 @@ test('English is unchanged', () => {
 
 test('Greek gets Greek units, in both branches', () => {
     const U = ui('el');
-    // «1 λ. 30 δ.» since 2 Dec 2026 («1λεπ. 30δ» broke over two lines on a
-    // phone); a no-break space keeps each number with its unit.
+    // «1 λ. 30 δ.»: a no-break space keeps each number with its unit, so
+    // it does not break over two lines on a phone.
     assert.equal(U._formatSeconds(42), '42\u00a0δ.', 'the sub-minute case is the common one');
     assert.equal(U._formatSeconds(90), '1\u00a0λ. 30\u00a0δ.');
     assert.equal(U._formatSeconds(120), '2\u00a0λ.');
@@ -151,7 +142,7 @@ test('the seconds abbreviation matches the one already on this page', () => {
     // decision.discussTimer renders on the same student surface. Two different
     // Greek abbreviations for seconds, side by side, would be worse than one
     // Latin one.
-    // «δ.» on both since 2 Dec 2026, after a no-break space (written as the
+    // «δ.» on both, after a no-break space (written as the
     // escape \u00a0 in the source).
     const timer = I18N_SRC.slice(I18N_SRC.indexOf("'decision.discussTimer'"));
     assert.match(timer.slice(0, 200), /\{n\}\\u00a0δ\./);

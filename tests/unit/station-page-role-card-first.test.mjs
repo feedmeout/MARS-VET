@@ -1,64 +1,25 @@
 /**
- * The station page: the student's own role card first, the training guide
- * once, the shared brief folded on a phone, and the AR View's share line in
- * the scenario guide's name (decisions 11, 16 and 27 of the demo review).
+ * The station page: the student's own role card first, the training guide once, the
+ * shared brief unfolded, and the AR View's share line in the scenario guide's name.
  *
- * What was wrong, as the user test of 2 Dec 2026 met it (marsvet-usertest/
- * FINDINGS.md B3; p3, a student on a phone in English, p4 in Greek, p6 a UX
- * expert, p1 a partner):
+ *   - The role card, the one with the student's piece, their job and the only button to press, sits at the top of the station's
+ *     main column (#bv3-main in index.html, right after the station line), in every class and for each of the four research arms.
+ *     _placeRoleCard keeps it there and puts it back if anything moved it, so an arm arriving later moves nothing (cases 1 and 2).
+ *   - The training guide ("Training mission - how the session works") is in full at the first station and one folded line after it.
+ *   - Nothing on the shared brief folds, in any class, on a phone or a wide screen: the pieces are short and the page is the brief
+ *     (case 4).
+ *   - Each piece is worded for the whole team when the class has no research arm (js/briefing-v3.js teamBrief); the study's shared
+ *     arm keeps its own words (case 5). A piece never reads "Your torn piece of the calibration report reads: ... Share this with
+ *     your team." under another role's heading.
+ *   - In every class the AR View's share line is presented by the scenario's own guide (_presentAsGuide; Inspector Pixel in
+ *     training), not by a fixed HVAC character, so a share is never attributed to someone nobody has met. It changes who presents a
+ *     share, not what is shared (cases 3, 6 and 7).
  *
- *   - About 330 words over three phone screens (the scene, "Your Scenario",
- *     "Key Information", the word list) came before the student's own card,
- *     the one with their piece, their job and the only button to press.
- *   - "Training mission — how the session works" stood again, in full, at the
- *     top of every station.
- *   - The shared brief (every role's information on one page, the training
- *     mission's view in every class) ran to 4,700-5,500 px on a phone, and
- *     told every reader "Your torn piece of the calibration report reads: …
- *     Share this with your team." under another role's heading.
- *   - In the AR View a teammate's share came from "Maria Papadopoulos,
- *     Senior HVAC Technician", HVAC Week 1's character, in every scenario,
- *     the training mission included, where nobody had met her.
- *
- * The fix. In the demo and in a class without a research arm the role card
- * moves to the top of the station's content, after the training guide that
- * points to it (_placeRoleCard); the guide is in full at the first station and
- * one folded line after it; on a phone "All perspectives" and "Team tasks"
- * fold and each piece is worded for the whole team (_teamWordedPiece). A
- * class with an arm keeps its page as it was, in the study's words
- * (decisions 11 and 27). In every class the AR View's share line is presented
- * by the scenario's own guide (_presentAsGuide; Inspector Pixel in training):
- * it changes who presents a share, not what is shared (decision 16). Layout and
- * wording only: no information an arm gives and nothing recorded changes.
- *
- * Executed for real where it can be: the App methods and the dialogue
- * system's guide header run in node:vm with small DOM stubs, against the
- * real scenario catalogue and js/guide-lines.js.
- *
- * Fails against the unmodified tree: 7 of 7.
- *
- * Rewritten 3 Dec 2026 for the v3 station page (js/briefing-v3.js, seam
- * BRIEF-V3), cases 1, 2, 4 and 5:
- *   - Decision 27's study-class exception is overturned (the owner approved
- *     the page with the card first in every class, 3 Dec 2026; one page for
- *     every class, the change recorded in the seam). index.html now holds the
- *     card at the top of the main column (#bv3-main), right after the station
- *     line; _placeRoleCard keeps it there in every class and puts it back if
- *     anything moved it. Cases 1 and 2 run it, with the DOM index.html now
- *     has, for no arm and for each of the four research arms: the same
- *     page, and an arm arriving later moves nothing.
- *   - Nothing on the shared brief folds now, in any class, on a phone or a
- *     wide screen (case 4): the pieces are short and the page is the brief.
- *   - Decision 11's wording stays (case 5), now in js/briefing-v3.js
- *     teamBrief: without an arm each piece is worded for the whole team; the
- *     study's shared arm keeps the words it had.
- * Cases 3, 6 and 7 are unchanged.
- *
- * Checked by mutation (3 Dec 2026, scratch copy): _placeRoleCard putting the
- * card after the station's side column fails case 1; putting it last in a
- * class with an arm fails cases 1 and 2; a teamBrief that folds its jobs on
- * a phone fails case 4; the team wording applied in the study arm too, or
- * dropped without an arm, fails case 5.
+ * Layout and wording only: no information an arm gives and nothing recorded changes. Executed for real where it can be: the App
+ * methods and the dialogue system's guide header run in node:vm with small DOM stubs, against the real scenario catalogue and
+ * js/guide-lines.js. Checked by mutation: _placeRoleCard putting the card after the station's side column fails case 1; putting
+ * it last in a class with an arm fails cases 1 and 2; a teamBrief that folds its jobs on a phone fails case 4; the team wording
+ * applied in the study arm too, or dropped without an arm, fails case 5.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -145,7 +106,7 @@ function dom({ v3 = true } = {}) {
         }
     } else {
         // A page without the column (an older cached index.html): the card
-        // after the station's content, as the page used to be.
+        // after the station's content.
         content.appendChild(node('div', 'key-info-panel'));
         actions = screen.appendChild(node('div', 'role-actions'));
     }
@@ -285,7 +246,7 @@ test('the shared brief folds nothing, on a phone or a wide screen, with or witho
     // fold; a study class keeps them in view". Nothing folds now, in any
     // class, on any screen: every piece and every job is in view. The
     // licensing counter, as the calibration office gives no role a job since
-    // the texts were cut (9 Dec 2026).
+    // the station texts carry no job for it.
     const loc = TRAINING.locations[1];
     for (const arm of [null, 'AR_SYMMETRIC']) {
         for (const phone of [true, false]) {

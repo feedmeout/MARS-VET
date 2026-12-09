@@ -1,38 +1,32 @@
 /**
- * Every AR_SYMMETRIC team sat permanently at "Critical: Almost no
- * information sharing" on the teacher's leaderboard.
+ * An AR_SYMMETRIC team is not flagged "Critical: Almost no information
+ * sharing" on the teacher's leaderboard.
  *
  * The "Mark shared with my team" button is built only by
  * renderAsymmetricConditionContent. app.js routes the symmetric arm to
  * renderSymmetricConditionContent, which has no share control, and
- * markPerspectiveShared is gated on isAsymmetric() — so a `cases_info_sharing`
- * event can NEVER be recorded in AR_SYMMETRIC. cases-framework.js already makes
- * the identical point in its own comment, and the fix corrected the same root cause inside
- * calculateInterdependenceScore.
+ * markPerspectiveShared is gated on isAsymmetric(), so a `cases_info_sharing`
+ * event can NEVER be recorded in AR_SYMMETRIC. cases-framework.js makes the same
+ * point in its own comment, and calculateInterdependenceScore handles it.
  *
- * The leaderboard still read that architectural zero as evidence:
+ * The leaderboard must not read that architectural zero as evidence:
  *
  *     breakdown.infoSharing < this.normalize(critical.infoSharingEvents, 0, 8)
  *
  * normalize(1, 0, 8) is 12.5 and breakdown.infoSharing is always 0 for the
- * symmetric arm, so the branch was unconditionally taken. Three consequences,
- * all of them visible to a real teacher on every render of the hub's team
- * leaderboard:
- *
- *   1. the Health badge read "Critical" for half the study's classes, from
- *      week 1, however well those teams actually worked;
- *   2. the detail row explained it with an alert about a behaviour the app
- *      never gave those students a way to perform;
- *   3. the one recommendation their teacher ever saw was rec.sharing, which
- *      displaced the recommendation matching their real problem.
- *
- * And compositeScore — the number teams are RANKED by — was capped at 75 for
- * the symmetric arm against 100 for the asymmetric one, an arm-correlated gap
- * on exactly the contrast the symmetry factor exists to test.
+ * symmetric arm, so the branch would be taken unconditionally, with three
+ * consequences on every render of the hub's team leaderboard: the Health badge
+ * reads "Critical" for half the study's classes from week 1; the detail row
+ * explains it with an alert about a behaviour the app gives those students no way
+ * to perform; and the one recommendation the teacher sees is rec.sharing, which
+ * displaces the one matching the real problem. compositeScore, the number teams
+ * are RANKED by, would also be capped at 75 for the symmetric arm against 100
+ * for the asymmetric one, an arm-correlated gap on exactly the contrast the
+ * symmetry factor exists to test.
  *
  * The gate is taken from the SESSION's own stamped condition, never from
- * ConditionSystem: on the teacher hub that reflects the teacher's device,
- * which has no assignment.
+ * ConditionSystem: on the teacher hub that reflects the teacher's device, which
+ * has no assignment.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -112,7 +106,7 @@ function assess(LB, run) {
 }
 
 test('a symmetric team that worked well is not flagged Critical', () => {
-    // The finding, in one assertion.
+    // The symmetric team is not Critical.
     const LB = loadLeaderboard();
     const r = assess(LB, goodRun('AR_SYMMETRIC'));
     assert.equal(r.health, 'healthy',
@@ -161,10 +155,9 @@ test('the two arms are no longer ranked on different ceilings', () => {
 });
 
 test('the OLD ceiling really was 75 — demonstrated', () => {
-    // What the arms looked like before, so the gap is on the record rather
-    // than asserted. Scoring the unreachable component as a measured 0 is the
-    // pre-fix behaviour, and that is what infoSharingMeasurable:true does to
-    // a symmetric team's zero.
+    // The gap is shown instead of asserted. Scoring the unreachable component
+    // as a measured 0 is what infoSharingMeasurable:true does to a symmetric
+    // team's zero.
     const LB = loadLeaderboard();
     const asIfMeasured = LB.calculateCompositeScore({
         wordCount: 150, turnBalance: 1.0, consensusReached: true,

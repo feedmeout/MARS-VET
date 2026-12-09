@@ -1,39 +1,25 @@
 /**
- * The focus/visibility resync overrode the probe-verified online state,
- * re-flapping the banner on every tab return.
+ * The focus/visibility resync does not override the probe-verified online state.
  *
- * _confirmOffline() exists because navigator.onLine === false is a CLAIM, not
- * a fact: on a Windows VPN / virtual adapter / sleep-resume the flag stays
- * false while packets flow, so the banner verifies with a /version.json fetch
- * and, on success, sets isOnline = true and runs onNetworkRestored(). The
- * stale-state resync() added later re-read navigator.onLine unconditionally
- * on every window focus and every visibilitychange-to-visible, saw false !==
- * true, and flipped the state offline: banner shown, network_lost logged, the
- * probe re-triggered, network_restored logged, "Back online!" toast — on
- * EVERY tab switch, for the whole lesson, on exactly the machines the probe
- * was written for.
+ * _confirmOffline() exists because navigator.onLine === false is a CLAIM, not a fact: on a Windows VPN /
+ * virtual adapter / sleep-resume the flag stays false while packets flow, so the banner verifies with a
+ * /version.json fetch and, on success, sets isOnline = true and runs onNetworkRestored(). resync() re-reads
+ * navigator.onLine on every window focus and every visibilitychange-to-visible, and must not believe a false
+ * flag unconditionally: that would flip the state offline (banner shown, network_lost logged, the probe
+ * re-triggered, network_restored logged, "Back online!" toast) on EVERY tab switch, for the whole lesson, on
+ * exactly the machines the probe was written for.
  *
- * OBSERVED by lifting setupNetworkListeners / _confirmOffline /
- * updateOfflineIndicator out of the module and driving them with
- * navigator.onLine = false and a fetch that resolves ok: after the initial
- * verification, each simulated focus produced "banner shown, network_lost,
- * banner hidden, network_restored + toast", identically on the 1st and 2nd
- * focus.
+ * So when the flag says offline, resync() runs the same probe and takes the offline path only if the probe
+ * fails (a rejection or a non-ok answer: a captive portal's 503 is not proof of connectivity, per the
+ * offline-banner-verified pins). The flag saying ONLINE is still applied at once, because a missed 'online'
+ * event is the reason for the resync. The state is re-checked when the probe settles, so a real 'offline'
+ * event that landed meanwhile is not logged twice. The test lifts setupNetworkListeners / _confirmOffline /
+ * updateOfflineIndicator out of the module and drives them with navigator.onLine = false and a fetch that
+ * resolves ok.
  *
- * FIXED: when the flag says offline, resync() no longer believes it. It runs
- * the same probe and takes the offline path only if the probe fails (a
- * rejection or a non-ok answer — a captive portal's 503 is not proof of
- * connectivity, per the existing banner pins). The flag saying ONLINE is still
- * applied at once, because a missed 'online' event was the original reason
- * for the resync. The state is re-checked when the probe settles, so a real
- * 'offline' event that landed meanwhile is not logged twice.
- *
- * NOT changed: the 'online' / 'offline' event listeners themselves still trust
- * the event (an event is a transition the browser observed, not a stale
- * flag), and the exact resync line the offline-banner-verified pin asserts is
+ * The 'online' / 'offline' event listeners themselves still trust the event (an event is a transition the
+ * browser observed, not a stale flag), and the exact resync line the offline-banner-verified pin asserts is
  * kept.
- *
- * Fails against the unmodified tree: 2 of 5.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -114,7 +100,7 @@ function makeManager({ onLine, probe }) {
 }
 
 test('a probe-verified online state survives tab focus on a machine whose flag lies', async () => {
-    // The finding. navigator.onLine is falsely false; the probe proves the
+    // navigator.onLine is falsely false; the probe proves the
     // network works; the user then switches tabs and comes back — twice.
     const { m, listeners, log } = makeManager({
         onLine: false, probe: () => Promise.resolve({ ok: true, status: 200 }),

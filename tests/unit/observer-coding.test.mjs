@@ -8,27 +8,19 @@
  * dedicated research-export panel of the same dashboard"; "A multi-level
  * export hierarchy, from school down to student".
  *
- * Before: the observer module had been removed (R16 in
- * analytics/export-seams.js) and nothing replaced it, so the paper arm had no
- * process measure beyond the self-report proxies; analysis_main.school_id was
- * null on every row and the schools table spread a collection nothing writes.
- *
- * Now:
  *   - js/observer-codes.js defines the codes once, each naming its app-side
  *     column; the kit's observer coding sheet, the hub's entry form and the
  *     export all read it, and firestore.rules lists the same keys;
- *   - the research export ships observer_codes (data_source OBSERVER_CODED)
- *     under the stations_export column names and join keys, in
- *     exportAllTables, and one click from the live dashboard;
- *   - a teacher sets her school on her hub profile; ensureSchoolId gives the
- *     same SCH# to the same school on every device; only the SCH# is exported.
+ *   - the research export ships observer_codes (data_source OBSERVER_CODED) under
+ *     the stations_export column names and join keys, in exportAllTables, and one
+ *     click from the live dashboard;
+ *   - a teacher sets her school on her hub profile; ensureSchoolId gives the same
+ *     SCH# to the same school on every device; only the SCH# is exported
+ *     (analysis_main.school_id, and the schools table).
  *
  * The rules themselves are exercised on the emulator in
  * tests/firestore-rules/observer-codes.test.mjs and
  * tests/firestore-rules/teacher-profile-fields.test.mjs.
- *
- * Fails against the unmodified tree: 13 of 13 (js/observer-codes.js and
- * ensureSchoolId do not exist there).
  *
  * Run via:  cd tests && npm run test:unit
  */

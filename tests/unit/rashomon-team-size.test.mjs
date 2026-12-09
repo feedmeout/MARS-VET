@@ -1,6 +1,5 @@
 /**
- * A 3-member team's Rashomon story could never complete on the AR
- * screen.
+ * A 3-member team's Rashomon story can complete on the AR screen.
  *
  *     const size = (window.app && typeof window.app._getTeamSize === 'function')
  *         ? window.app._getTeamSize() : 4;
@@ -8,19 +7,14 @@
  *         ? ['navigator', 'narrator', 'recorder']
  *         : ['navigator', 'narrator', 'recorder', 'critic'];
  *
- * The size came ONLY from window.app — and scene-viewer.html does not load
- * app.js. On the AR surface, reachable by QR or direct URL, window.app is
- * undefined, the fallback 4 applied, and a 3-member team (TeamComposition's
- * CONTINGENCY configuration, which plays without a Critic) was graded against
- * a Critic it never had.
- *
- * Completeness capped at 3/4 = 75%, isComplete stayed false forever,
- * LivingStory's info-sharing metric capped with it, and getWritingPrompt kept
- * returning the PARTIAL prompt telling the team to collect the missing
- * viewpoint from «ο Κριτικός» — a teammate who does not exist.
- *
- * The comment directly above that code says the shrink exists to stop exactly
- * that. It just never ran where the AR scene does.
+ * The size must not come ONLY from window.app: scene-viewer.html does not load app.js, so on the AR
+ * surface (reachable by QR or direct URL) window.app is undefined and the fallback 4 would apply. A
+ * 3-member team (TeamComposition's CONTINGENCY configuration, which plays without a Critic) would
+ * then be graded against a Critic it never had: completeness capped at 3/4 = 75%, isComplete false
+ * forever, LivingStory's info-sharing metric capped with it, and getWritingPrompt returning the
+ * PARTIAL prompt telling the team to collect the missing viewpoint from «ο Κριτικός», a teammate who
+ * does not exist. The comment above that code says the shrink exists to stop exactly that; it has to
+ * run where the AR scene does.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -77,16 +71,16 @@ test('a 3-member team is graded against all four roles on the AR screen', () => 
     assert.equal(sizeFor({ options: { teamSize: 3 } }), 3);
 });
 
-test('without the passed size it really did fall back to four — demonstrated', () => {
-    // What shipped on scene-viewer: no window.app, no option, so 4.
+test('without the passed size it falls back to four — demonstrated', () => {
+    // On scene-viewer with no window.app and no option: 4.
     assert.equal(sizeFor({}), 4);
     assert.deepEqual(rolesFor({}), QUARTET);
 });
 
 test('and a phantom Critic capped completeness at 75%', () => {
-    // The original finding, for the old trio that held no Critic: three
-    // viewpoints out of a graded four, so isComplete could never be true.
-    // A team of three holds the Critic now, so its four shares complete.
+    // A trio that held no Critic would share three viewpoints out of a graded
+    // four, so isComplete could never be true. A team of three holds the Critic,
+    // so its four shares complete.
     const shared = new Set(['navigator', 'narrator', 'recorder']);
     const missing = QUARTET.filter(r => !shared.has(r));
     assert.deepEqual(missing, ['critic']);
@@ -127,18 +121,14 @@ test('a nonsense passed size falls through rather than corrupting the set', () =
 });
 
 test('scene-viewer passes a real team size, resolved not guessed', () => {
-    // INTENT DEEPENED by an earlier fix, not reversed. The case used to pin the
-    // literal `teamSize: gateTeamSize` — the page's own read of
-    // `marsvet-team`. That mechanism is now one of two duplicate readers the
-    // cluster collapsed into js/team-size.js, so the assertion moves from the
-    // plumbing to the guarantee the fix actually cares about: RashomonNarrative
-    // gets a team-derived size on a page where window.app does not exist.
+    // The size comes from js/team-size.js (the one resolver), so the assertion is
+    // on the guarantee, not the plumbing: RashomonNarrative gets a team-derived
+    // size on a page where window.app does not exist.
     //
-    // Strictly stronger than before: an unreadable roster now falls back to
-    // CAPACITY rather than to the hardcoded 4 inside RashomonNarrative, which
-    // is the same deadlock the fix corrected reached by another route.
-    // The fix added sessionNumber to the same options object (the week was null
-    // on every rashomon_sharing row from every surface). The three keys are
+    // An unreadable roster falls back to CAPACITY, not to the hardcoded 4 inside
+    // RashomonNarrative, which would reach the same deadlock by another route.
+    // The same options object carries sessionNumber (so the week is not null on
+    // rashomon_sharing rows from any surface). The three keys are
     // matched individually so the next addition moves the test rather than
     // breaking it, while still pinning that teamSize is the resolved value
     // and not a guess.
@@ -154,9 +144,8 @@ test('scene-viewer passes a real team size, resolved not guessed', () => {
 });
 
 test('the team blob is read ONCE, outside the decisionSystem block', () => {
-    // It used to be resolved inside `if (window.decisionSystem)`, so
-    // RashomonNarrative could not see it at all — that is how the size went
-    // missing. A page without a decision system must still grade correctly.
+    // Resolved inside `if (window.decisionSystem)`, RashomonNarrative could not
+    // see it at all. A page without a decision system must still grade correctly.
     const body = code(SV);
     const readAt = body.indexOf("var teamBlob = JSON.parse(localStorage.getItem('marsvet-team')");
     assert.notEqual(readAt, -1);

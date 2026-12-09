@@ -1,28 +1,12 @@
 /**
- * The Session tab's clock and print link, and Help's first lesson (user test
- * of 2 Dec 2026: B7, B8, p6-07, p6-45).
+ * The Session tab's single clock line and print link, and Help's first-lesson steps.
  *
- * What was wrong: the live session card said "Duration: 15 min" beside
- * "Auto-lock in 75 min", two clocks that read as disagreeing, and printed the
- * start time in the browser's language ("5:34:25 μ.μ." in the English hub).
- * Printing was five steps away under Content Library, and nothing on the
- * Session tab led there. Help opened on the Research mode switch and described
- * only the students' side: no first-lesson steps.
- *
- * How it was seen: the user test (p2-greek-teacher "Nothing on the tab about
- * printing", p5-teacher-phone "Duration 15 min next to Auto-lock in 75 min",
- * p6 "Help starts with the Research mode checkbox").
- *
- * The fix: one clock line, "Running 15 min · locks automatically at 18:30",
- * times in 24-hour HH:MM. "Print materials for the lesson" on the Session tab
- * opens Print Materials on the printed station kits, preset to the class's
- * scenario for its week (the running lesson's, if any; a library scenario's
- * lighter entry from week 4) and to the Information that matches the class
- * (its research arm, else its own setting). Help starts with "Your first
- * lesson in 5 steps", each step one press from the screen it names; Research
- * mode comes below it.
- *
- * Fails against the unmodified tree: 4 of 4.
+ * The live session card shows one clock line, "Running 15 min · locks automatically at 18:30", with times in 24-hour HH:MM
+ * regardless of the browser's language, so two clocks never read as disagreeing. "Print materials for the lesson" on the
+ * Session tab opens Print Materials on the printed station kits, preset to the class's scenario for its week (the running
+ * lesson's, if any; a library scenario's lighter entry from week 4) and to the Information that matches the class (its research
+ * arm, else its own setting). Help starts with "Your first lesson in 5 steps", each step one press from the screen it names;
+ * Research mode comes below it.
  *
  * Run via:  cd tests && npm run test:unit
  */

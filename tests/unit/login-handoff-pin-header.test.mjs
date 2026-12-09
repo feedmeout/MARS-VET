@@ -1,25 +1,17 @@
 /**
- * The student login hands the app exactly one session flag, and the keys
- * once written for a handoff that never happened have no reader, no writer
- * and honest documentation.
+ * The student login hands the app exactly one session flag, and the keys no
+ * page reads or writes are documented as such.
  *
  * student-login.html's goToApp() sets sessionStorage 'marsvet-entered' and
- * replaces the location with index.html, whose entry gate reads that flag;
- * the app identifies the student from firebase.auth().currentUser and the
- * marsvet-* localStorage state. sessionStorage.studentId / studentName were
- * written under "Store user info for the app" and read by nothing;
- * sessionStorage.userEmail was read by the paper micro-survey as a fallback
- * id but written by nothing, so the fallback always resolved to 'anonymous'
- * and the read was removed. Case 1 scans every page and script under ar-app
- * for a sessionStorage read of userEmail. Case 2 pins the handoff that does
- * exist, on both sides, and that login writes no identity key beside it.
- * Case 3 checks docs/DATA_MODEL.md's sessionStorage table describes that flag
- * and not the keys nothing reads. Case 4 pins the userEmail row and the
- * survey.
- *
- * Fails against the unmodified tree: 2 of 4 — case 1 with the survey's
- * userEmail read restored, case 4 with the DATA_MODEL.md row reverted to
- * "read as a fallback"; cases 2 and 3 pin the handoff and pass either way.
+ * replaces the location with index.html, whose entry gate reads that flag; the
+ * app identifies the student from firebase.auth().currentUser and the marsvet-*
+ * localStorage state. Nothing reads sessionStorage.studentId / studentName, and
+ * nothing writes sessionStorage.userEmail (the paper micro-survey does not read
+ * it). Case 1 scans every page and script under ar-app for a sessionStorage read
+ * of userEmail. Case 2 pins the handoff that does exist, on both sides, and that
+ * login writes no identity key beside it. Case 3 checks docs/DATA_MODEL.md's
+ * sessionStorage table describes that flag and not the keys nothing reads. Case
+ * 4 pins the userEmail row and the survey.
  *
  * Run via:  cd tests && npm run test:unit
  */

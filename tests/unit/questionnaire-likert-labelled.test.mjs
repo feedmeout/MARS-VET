@@ -1,7 +1,8 @@
 /**
- * The research instrument's Likert grid announced bare numbers.
+ * The research instrument's Likert grid announces more than bare numbers.
  *
- * Each item was rendered as three unrelated blocks:
+ * Each item is rendered as a <fieldset> with the question as its <legend> (a real radiogroup),
+ * and the scale endpoints are named, not as three unrelated blocks:
  *
  *     <div class="item-text">I feel anxious speaking English…</div>
  *     <div class="scale">
@@ -9,24 +10,17 @@
  *     </div>
  *     <div class="scale-ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
  *
- * No <fieldset>, no <legend>, no role="radiogroup", no aria-* anywhere in the
- * file. So each radio's accessible name was the numeral and nothing else: a
- * screen-reader student heard "radio button, 1" … "radio button, 5" with no
- * idea which question they belonged to, or which end meant "strongly
- * disagree". The question text and the endpoint words were both on screen and
- * both unreachable — no control pointed at either.
+ * Without that, each radio's accessible name is the numeral and nothing else: a screen-reader
+ * student hears "radio button, 1" ... "radio button, 5" with no idea which question they belong to,
+ * or which end means "strongly disagree". The page IS the study's psychometric instrument
+ * (S-FLCAS, WTC, cognitive load, manipulation checks), so a student who cannot tell which way the
+ * scale runs produces rows that look like data.
  *
- * That is not a cosmetic gap. The page IS the study's psychometric
- * instrument (S-FLCAS, WTC, cognitive load, manipulation checks). A student
- * who cannot tell which way the scale runs produces rows that look like data.
+ * The demographic fields and the class/name/wave inputs need a <label> with `for` or wrapping.
  *
- * The demographic fields and the class/name/wave inputs had the same defect
- * in its simpler form — a <label> with no `for` and no wrapping.
- *
- * The renderer is lifted out of the page and RUN here, over the page's own
- * SECTIONS/SCALES/DEMOGRAPHICS constants, so the assertions are made
- * against the markup a student actually gets rather than against the source
- * that produces it.
+ * The renderer is lifted out of the page and RUN here, over the page's own SECTIONS/SCALES/
+ * DEMOGRAPHICS constants, so the assertions are made against the markup a student gets instead of
+ * against the source that produces it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -154,10 +148,9 @@ const fieldsets = (html) => [...html.matchAll(/<fieldset[^>]*>/g)].map((m) => m[
 const radios = (html) => [...html.matchAll(/<input type="radio"[^>]*>/g)].map((m) => m[0]);
 const attrOf = (tag, name) => (tag.match(new RegExp(`${name}="([^"]*)"`)) || [])[1];
 
-// Rendered lazily and memoised: doing it at module scope meant that a
-// regression which stops the renderer loading at all — a missing helper, say
-// — failed the whole FILE with one opaque line, instead of failing the cases
-// that describe what was lost.
+// Rendered lazily and memoised: at module scope, a failure that stops the
+// renderer loading at all (a missing helper, say) would fail the whole FILE
+// with one opaque line, instead of the cases that describe what was lost.
 const _cache = new Map();
 function rendered(wave, lang) {
     const key = wave + '/' + lang;
@@ -170,7 +163,7 @@ function rendered(wave, lang) {
 // ---------------------------------------------------------------------------
 
 test('every Likert item is a real radiogroup', () => {
-    // The finding: a grep of the whole file used to return zero <fieldset>.
+    // Each item is a <fieldset>.
     const groups = fieldsets(rendered('T1','en'));
     assert.ok(groups.length >= 10, `only ${groups.length} groups rendered`);
     // One group per item, and each still carries the code the collector and

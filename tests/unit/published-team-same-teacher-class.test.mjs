@@ -1,32 +1,24 @@
 /**
- * A student whose class link named one of the teacher's classes was
- * still served a SIBLING class's board when it held a same-named team.
+ * A student whose class link names one of the teacher's classes is served only
+ * that class's board, even when a sibling class holds a same-named team.
  *
- * The fix scoped fetchPublishedClassTeams (STUDENT context) to the linked
- * teacher's docs and preferred the doc whose className equals the link's —
- * but then fell through to ANY of that teacher's docs holding a team named
- * like ours (`|| own.find(hasMine)`). TeamManager names teams `Team N` by
- * default, so one teacher with two published classes is the ordinary
- * collision: a student of class B9 whose own team had not yet made it into
- * B9's snapshot got class B2's 'Team 1' — rank, score, the ±1 "Your
- * Standing" window — and the weekly snapshot cached it for the ISO week. The
- * header two screens up says "Never guess among several"; the hasMine branch had
- * both class names in hand, saw they differed, and guessed anyway.
+ * fetchPublishedClassTeams (STUDENT context) is scoped to the linked teacher's docs and
+ * prefers the doc whose className equals the link's, and must not then fall through to ANY of
+ * that teacher's docs holding a team named like ours (`|| own.find(hasMine)`). TeamManager
+ * names teams `Team N` by default, so one teacher with two published classes is the ordinary
+ * collision: a student of class B9 whose own team has not yet made it into B9's snapshot would
+ * get class B2's 'Team 1' (rank, score, the ±1 "Your Standing" window), and the weekly snapshot
+ * would cache it for the ISO week. The header of the module says "Never guess among several".
  *
- * Observed by running the module in node:vm with docs [uid-A__A1, uid-B__B2
- * (Team 1), uid-B__B9 (Team 5 only)] and a link {teacherUid:'uid-B',
- * className:'B9'}: init({teamId:'Team 1'}) returned the B2 doc.
+ * The test runs the module in node:vm with docs [uid-A__A1, uid-B__B2 (Team 1), uid-B__B9
+ * (Team 5 only)] and a link {teacherUid:'uid-B', className:'B9'}: init({teamId:'Team 1'}) must
+ * not return the B2 doc. When the teacher HAS a doc under the linked class name, only that doc
+ * may match; a miss there is null (or the lone-doc fallback), never a sibling class.
  *
- * Fixed: when the teacher HAS a doc under the linked class name, only that
- * doc may match; a miss there is null (or the unchanged lone-doc fallback),
- * never a sibling class. Deliberately KEPT: the name-agnostic scan when no
- * doc carries the linked name — the hub can rename a class
- * (mcSettingsRenameClass) after students joined, so a stale link name must
- * still find the teacher's doc (signed in, through a list of that one
- * teacher's snapshots; the rules no longer let anyone list them all, so the
- * unscoped scan for a student with no class link is gone).
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 5).
+ * KEPT: the name-agnostic scan when no doc carries the linked name. The hub can rename a class
+ * (mcSettingsRenameClass) after students joined, so a stale link name must still find the
+ * teacher's doc (signed in, through a list of that one teacher's snapshots; the rules do not let
+ * anyone list them all, so there is no unscoped scan for a student with no class link).
  *
  * Run via:  cd tests && npm run test:unit
  */

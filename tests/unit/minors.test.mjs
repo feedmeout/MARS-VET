@@ -1,38 +1,28 @@
 /**
- * The minors. Three of the four are things the app SAID that were not
- * true; the fourth is a third-party fetch on every student page load for a
- * feature that cannot be reached.
+ * Four small honesty and hygiene guarantees.
  *
- * 1.  questionnaires.csv EXPORTED THE RAW CLASS STRING.
- *     The questionnaire's class box is free text ("π.χ. Β2"), shown to the
- *     whole paper arm and required at the kiosk, and it was written to the CSV
- *     verbatim — on a row that also carries age, gender, l1 and years_english.
- *     Two harms: a raw class label beside a quasi-identifier set for one named
- *     cohort in one school, and a column that cannot be joined to
- *     analysis_main, whose class_id is a C## pseudonym. Merging on it yields
- *     zero matches, silently. The sibling exporter already treats the very same
+ * 1.  questionnaires.csv DOES NOT EXPORT THE RAW CLASS STRING. The questionnaire's
+ *     class box is free text ("π.χ. Β2"), shown to the whole paper arm and required
+ *     at the kiosk, on a row that also carries age, gender, l1 and years_english.
+ *     A raw class label beside a quasi-identifier set for one named cohort in one
+ *     school is identifying, and the column could not be joined to analysis_main,
+ *     whose class_id is a C## pseudonym. The sibling exporter treats the same
  *     field as unsafe and fails closed to null.
  *
- * 2.  THE 'SESSION ENDED' WAITING ROOM WAS UNREACHABLE.
- *     Six behaviours hang off it — title, subtitle, spinner, Change role, Back
- *     to your scenario, training mission — and no call site ever passed
- *     'ended'. So a teacher locking the class for a discussion left the
- *     bounced-back student reading "the activity starts the moment your
- *     teacher presses Start", under a spinner, for a session that started
- *     forty minutes ago — and offered them the Week 0 training mission.
+ * 2.  THE 'SESSION ENDED' WAITING ROOM IS REACHABLE. Six behaviours hang off it
+ *     (title, subtitle, spinner, Change role, Back to your scenario, training
+ *     mission) and a call site passes 'ended', so a teacher locking the class for
+ *     a discussion does not leave the bounced-back student reading "the activity
+ *     starts the moment your teacher presses Start".
  *
- * 3.  'EXTEND TIME' EXTENDED NOTHING.
- *     Its entire implementation was a message telling the team their time had
- *     been extended. No writer anywhere increases durationMs, and no extend
- *     path exists in the hub. The teacher moved on believing that team had
- *     longer; the team slowed down as instructed and was auto-submitted at the
- *     original deadline mid-sentence.
+ * 3.  'EXTEND TIME' DOES NOT PRETEND. No writer increases durationMs and no extend
+ *     path exists in the hub, so the control must not tell a team their time was
+ *     extended, or they slow down and are auto-submitted at the original deadline
+ *     mid-sentence.
  *
- * 4.  THE QR SCANNER WAS HALF-REMOVED.
- *     Its trigger (#scan-qr-btn) exists in no HTML file, so the bind guard was
- *     always false and startQRScanner() could never run — but the screen, four
- *     methods, six i18n keys, three registry entries and a deferred fetch of
- *     unpkg.com on every student page load all still shipped.
+ * 4.  THE QR SCANNER IS FULLY REMOVED. Its trigger (#scan-qr-btn) exists in no HTML
+ *     file, so the screen, methods, i18n keys, registry entries and the deferred
+ *     unpkg.com fetch on every student page load are not shipped.
  *
  * Run via:  cd tests && npm run test:unit
  */

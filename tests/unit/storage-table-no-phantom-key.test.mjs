@@ -1,23 +1,13 @@
 /**
- * The student-flow storage inventory listed a localStorage key no
- * device ever holds.
+ * The student-flow storage inventory lists no localStorage key that no device holds.
  *
- * docs/architecture/01-student-flow.md, "localStorage (per device/browser)",
- * put `marsvet-specialization` in the Team & class row beside the live keys.
- * The fix removed app.js's only read of it (a _courseComplete fallback that could
- * never recover anything) and pinned that nothing under ar-app/ writes it —
- * the subject is persisted inside the `marsvet-team` blob and restored from
- * there at init. The table is what the wipe/erasure sweeps are cross-checked
- * against, so a maintainer reading it would have added a reader or an
- * erasure entry for a key that does not exist.
+ * docs/architecture/01-student-flow.md, "localStorage (per device/browser)", must not list `marsvet-specialization` in the Team &
+ * class row beside the live keys. Nothing under ar-app/ writes it, and app.js no longer reads it (the subject is persisted inside
+ * the `marsvet-team` blob and restored from there at init). The table is what the wipe/erasure sweeps are cross-checked against, so
+ * a phantom key would send a maintainer to add a reader or an erasure entry for a key that does not exist. The row says where the
+ * subject actually lives and that nothing writes the phantom key.
  *
- * Fixed by taking the key out of the row and saying, in the same row, where
- * the subject actually lives and that nothing writes the phantom key.
- *
- * Deliberately NOT changed: student-progress.html's dead read of the key,
- * which the fix already noted for a follow-up outside 01-student-flow.md.
- *
- * Fails against the unmodified tree: 2 of 3 (cases 1 and 2).
+ * Unchanged: student-progress.html's dead read of the key, noted for follow-up outside 01-student-flow.md.
  *
  * Run via:  cd tests && npm run test:unit
  */

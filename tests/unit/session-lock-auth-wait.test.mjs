@@ -1,32 +1,18 @@
 /**
- * SessionLock.setupSessionListener parked an untracked auth wait, so an
- * adoptSession() before the first auth tick stacked a second classSessions
- * listener that nothing could ever detach.
+ * SessionLock.setupSessionListener tracks its pending auth wait, so adoptSession()
+ * before the first auth tick cannot stack a second classSessions listener.
  *
- * The listener needs an auth user (classSessions reads require
- * request.auth != null), and init() runs at DOMContentLoaded — usually before
- * sign-in — so setupSessionListener registers an onAuthStateChanged callback
- * that will subscribe later. Neither that callback's unsubscriber nor the
- * fact that a subscribe was pending was stored. app.js's admission path
- * calls adoptSession(newId) → setupSessionListener() again; before the first
- * auth tick that parked a SECOND wait. Both fired on the same tick, each
- * called subscribe(), and the later assignment to this.unsubscriber
- * overwrote the earlier without calling it: one orphaned onSnapshot on the
- * OLD session's doc for the life of the page, and every later adoptSession
- * detaching only the tracked one.
+ * The listener needs an auth user (classSessions reads require request.auth != null), and init() runs at DOMContentLoaded,
+ * usually before sign-in, so setupSessionListener registers an onAuthStateChanged callback that subscribes later. app.js's
+ * admission path calls adoptSession(newId) -> setupSessionListener() again. The auth unsubscriber is kept on the module
+ * (_authUnsub) and cancelled at the top of setupSessionListener alongside the doc unsubscriber, so a superseded wait never
+ * subscribes: otherwise two waits fire on the same tick, each subscribes, and the later assignment to this.unsubscriber
+ * orphans the earlier onSnapshot on the old session's doc for the life of the page.
  *
- * Observed by loading the real module in a vm with an auth whose currentUser
- * is null: setupSessionListener() then adoptSession('new') registered two
- * auth waits; firing the tick attached two doc listeners while
- * this.unsubscriber tracked one.
+ * The module still never signs in from here (see the anonymous sign-in note in the last test) and still never attaches when no
+ * user ever appears.
  *
- * FIX: the auth unsubscriber is kept on the module (_authUnsub) and cancelled
- * at the top of setupSessionListener alongside the doc unsubscriber, so a
- * superseded wait never subscribes. Deliberately NOT changed: the module
- * still never signs in from here (see the anonymous sign-in note in the last test) and still never attaches
- * when no user ever appears.
- *
- * Fails against the unmodified tree: 3 of 5.
+ * Loads the real module in a vm with an auth whose currentUser is null.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -87,7 +73,7 @@ function realm({ currentUser = null } = {}) {
     return { SL, auth, waits, live, tick, total };
 }
 
-// ── the finding ──────────────────────────────────────────────────────────────
+// ── the stacked-wait case ──────────────────────────────────────────────────────────────
 
 test('an adoptSession before the first auth tick cancels the earlier wait', () => {
     const r = realm();

@@ -1,20 +1,13 @@
 /**
- * The teacher panel is desktop-only in practice but was capped at
- *        1400px, so everything wider sat in a centred column with empty
- *        gutters. The tables suffered most: Team Progress and grading wrap
- *        columns that would fit given the room.
+ * The teacher panel uses the width it is given, and the grading view shows the whole report.
  *
- * The grading view crammed the submitted report into a 100px scroll
- *        box. "EXPLANATION FOR CUSTOMER..." and "WHY THIS MATTERS..." were
- *        unreachable without scrolling a window smaller than one section,
- *        while a teacher is trying to grade the work.
+ * The teacher panel is desktop-only in practice, so its width caps leave room for tables (Team Progress and grading) to lay out
+ * columns without wrapping. The grading view shows the submitted report in full: "EXPLANATION FOR CUSTOMER..." and "WHY THIS
+ * MATTERS..." must not sit in a 100px scroll box smaller than one section while a teacher is trying to grade the work.
  *
- * Both are CSS/DOM findings, so the tests are structural assertions over the
- * markup rather than behavioural tests — stated plainly rather than dressed
- * up. What they protect is specific: that no height clamp returns to the
- * grading report, that the two grading views stay identical to each other,
- * that the auto-grade block and Grade button survive the rewrite, and that
- * raising the caps did not disturb the existing mobile breakpoints.
+ * Both are CSS/DOM properties, so the tests are structural assertions over the markup, not behavioural tests. What they protect: that no
+ * height clamp returns to the grading report, that the two grading views stay identical to each other, that the auto-grade block and
+ * Grade button survive, and that the width caps do not disturb the existing mobile breakpoints.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -30,9 +23,9 @@ const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
 const HUB = read('ar-app/hub.html');
-// Comments document the OLD clamp values verbatim, which would match the
+// Comments may quote the clamp values verbatim, which would match the
 // "is it gone?" checks below. Strip them: the question is what the markup
-// does, not what the notes say it used to do.
+// does, not what the notes say.
 const stripComments = (src) => src.replace(/<!--[\s\S]*?-->/g, '')
                                   .replace(/\/\*[\s\S]*?\*\//g, '');
 const HUB_CODE = stripComments(HUB);
@@ -106,7 +99,7 @@ test('the hub header stays aligned with the content below it', () => {
 // ------------------------------------------------- the grading report clamp
 
 test('the grading report has no height clamp', () => {
-    // The finding: a 100px window onto a multi-section report.
+    // No 100px window onto a multi-section report.
     assert.match(HUB, /\.mc-grading-report \{/, 'the shared class must exist');
     const rule = HUB.slice(HUB.indexOf('.mc-grading-report {'),
                            HUB.indexOf('.mc-grading-report {') + 260);
@@ -126,11 +119,10 @@ test('both grading views render the report identically', () => {
     // They are the same report. Two inline styles had already drifted apart
     // (100px vs 160px, pre-wrap on one only) — one class prevented a third.
     //
-    // The guarantee got STRONGER when the answer-key mirror landed: the report
-    // is no longer written into each card's template, it is emitted once by
-    // mcRenderAnswerMirror() and both cards call that. So the class now appears
-    // ONCE — in the single builder — and the invariant is checked as "one
-    // renderer, two callers" rather than "two copies that happen to match".
+    // The report is not written into each card's template; it is emitted once by
+    // mcRenderAnswerMirror() and both cards call that. So the class appears
+    // ONCE, in the single builder, and the invariant is "one
+    // renderer, two callers", not "two copies that happen to match".
     const uses = (HUB.match(/class="mc-grading-report"/g) || []).length;
     assert.equal(uses, 1, 'the report must be emitted from exactly one place');
     const at = HUB.indexOf('function mcRenderAnswerMirror');
@@ -167,8 +159,8 @@ test('a long report is not truncated in the markup itself', () => {
 });
 
 test('the Teams tab shows the class\'s teams before the students to place', () => {
-    // Under a roster of twenty rows the team cards began some 2,200px down
-    // the page (user test, 3 Dec 2026).
+    // Under a roster of twenty rows the team cards would begin some 2,200px down
+    // the page.
     const pane = HUB_CODE.slice(HUB_CODE.indexOf('<div id="mc-sub-teams"'), HUB_CODE.indexOf('<div id="mc-sub-session"'));
     const teams = pane.indexOf('<div id="mc-teams-container">');
     const roster = pane.indexOf('<div id="mc-student-roster-container"></div>');
