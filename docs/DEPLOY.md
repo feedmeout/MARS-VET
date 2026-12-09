@@ -153,7 +153,7 @@ PIN), `diagnosticQuizzes`, `customScenarios`, `settings`, `sessionControl`,
 their sign-ins and re-activate with the PIN:
 
 ```bash
-npm i firebase-admin
+(cd scripts && npm ci)   # once; installs firebase-admin
 gcloud auth application-default login --impersonate-service-account=firebase-adminsdk-fbsvc@<id>.iam.gserviceaccount.com   # once; no key file (see below)
 node scripts/wipe-firestore.mjs --project=<id> --dry-run          # shows what would go
 node scripts/wipe-firestore.mjs --project=<id> --confirm=wipe-it  # actually delete
@@ -249,7 +249,7 @@ afterwards.
 Nothing else backs the database up: the Spark plan cannot run managed
 exports, so a wipe or a loss is permanent without this. Once a month, on your
 own computer, signed in as above and with firebase-admin installed
-(`npm install --no-save firebase-admin@13.10.0` from the repository root):
+(`cd scripts && npm ci` from the repository root):
 
 ```bash
 node scripts/backup-firestore.mjs --project ar-vet --out "<backup folder>" --prune

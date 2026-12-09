@@ -674,7 +674,7 @@ Server data (Firestore documents + Auth accounts) is separate from a browser's
 cache and cookies — wiping one does nothing to the other.
 
 ```bash
-npm i firebase-admin
+(cd scripts && npm ci)   # installs firebase-admin
 gcloud auth application-default login --impersonate-service-account=firebase-adminsdk-fbsvc@<id>.iam.gserviceaccount.com   # once, no key file
 
 node scripts/wipe-firestore.mjs --project=<id> --dry-run                      # preview
@@ -710,8 +710,8 @@ on next login. That is expected. With `--include-secure`, re-run
 daily at `15 3 * * *` UTC: MARK, then PURGE (skippable via the `skip_purge`
 dispatch input; both accept `dry_run`). `concurrency: erasure-processor` with
 `cancel-in-progress: false` so two runs never interleave. It installs
-`firebase-admin@^13.0.0` standalone (there is no root `package.json`) pinned to
-match `functions/package.json`, and signs in through `scripts/ci-google-auth.sh`
+`firebase-admin` with `npm ci` in `scripts/` (`scripts/package.json` pins 13.10.0,
+the major `functions/package.json` uses), and signs in through `scripts/ci-google-auth.sh`
 (keyless Workload Identity Federation from `main`, with no key fallback since
 the key secret was deleted on 2026-11-19), failing loudly when the federation
 is missing or refuses, because *"the previous state was silence"*.
@@ -740,7 +740,7 @@ Run from `tests/` unless noted.
 | `npm run test:prod-rules` | The live database enforces the rules in the local checkout, and the three known-open collections are still exactly those three | After any rules deploy |
 | `npm run test:deployed` | Both of the above — "is the live system what the repo says" | Before a pilot session; after an Actions outage |
 | `npm test` | unit → adversarial → rules → e2e, in that order | The full local sweep |
-| `npm run test:px` | The PX sandbox tooling end to end on local emulators: provisioning, the simulator, and the six tasks in the real hub in both task orders | After changing `scripts/px-*.mjs`, the config switch, or the attention rail. Needs Java and `firebase-admin` at the repo root; ports via `PX_*_PORT` |
+| `npm run test:px` | The PX sandbox tooling end to end on local emulators: provisioning, the simulator, and the six tasks in the real hub in both task orders | After changing `scripts/px-*.mjs`, the config switch, or the attention rail. Needs Java and `firebase-admin` installed with `cd scripts && npm ci`; ports via `PX_*_PORT` |
 | `node scripts/app-check.mjs` *(repo root)* | Current App Check enforcement mode, plus whether the repo **and the live bundle** carry a site key | Before touching enforcement; read-only |
 | `node scripts/appcheck-traffic.mjs` *(repo root)* | The live app actually mints App Check tokens, and produces the traffic that makes console metrics real | Between `--set UNENFORCED` and `--set ENFORCED` |
 | `node scripts/wipe-firestore.mjs --project=<id> --dry-run` *(repo root)* | What a reset would delete, and what it would preserve | Always, before the `--confirm=wipe-it` run |

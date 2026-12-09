@@ -16,8 +16,7 @@ cd ar-app && python3 -m http.server 8085          # static server
 PATH="$PWD/tests/node_modules/.bin:$PATH" \
   firebase emulators:start --only firestore,auth --project=demo-test
 # PX sandbox rig: its own emulators (demo-ar-vet-px), provisioning, the
-# simulator and the PX specs; needs `npm install --no-save firebase-admin@^13.0.0`
-# at the repo root. Not part of `npm test`.
+# simulator and the PX specs; needs firebase-admin installed with `cd scripts && npm ci`. Not part of `npm test`.
 cd tests && npm run test:px
 ```
 

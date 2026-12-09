@@ -37,7 +37,8 @@ npm run test:e2e:install
 ```
 
 There is no root `package.json`. Scripts that talk to Firebase need
-`firebase-admin` installed on its own. See [DEPLOY.md](DEPLOY.md).
+`firebase-admin`, which `cd scripts && npm ci` installs at the pinned version.
+See [DEPLOY.md](DEPLOY.md).
 
 ## Run the tests
 
