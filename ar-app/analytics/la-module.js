@@ -540,8 +540,8 @@ class LearningAnalytics {
             // RESEARCH CRITICAL: the repeated-measures factor.
             //
             // Resolved here, not left for a tracker nobody calls.
-            // trackWeekNumber and trackScaffoldingLevelForSession have ZERO
-            // callers outside la-module.js (grep across ar-app), so the
+            // trackScaffoldingLevelForSession has ZERO callers outside
+            // la-module.js (grep across ar-app), so the
             // weekNumber field was null on every session document ever
             // written and the two events they emit have never been logged.
             // (trackCEFRLevelForSession and trackScaffoldingIntensityDelivered
@@ -1240,21 +1240,6 @@ class LearningAnalytics {
         }
     }
 
-    trackWeekNumber(weekNumber) {
-        if (!this.isActive) return;
-
-        // Store in session data
-        if (this.sessionData) {
-            this.sessionData.weekNumber = weekNumber;
-        }
-
-        this.logEvent('week_number_assigned', {
-            weekNumber, // 1-6
-            assignedAt: new Date().toISOString(),
-            researchRelevant: true
-        });
-    }
-
     /**
      * RESEARCH ENHANCEMENT: Track CEFR level for entire session
      * Called once at session start to record the assigned CEFR level
@@ -1797,24 +1782,6 @@ class LearningAnalytics {
     }
 
     /**
-     * RESEARCH ENHANCEMENT: Track consensus event (when consensus is reached)
-     */
-    trackConsensusReached(decisionId, consensusData) {
-        if (!this.isActive) return;
-
-        this.logEvent('consensus_reached', {
-            decisionId,
-            winningOption: consensusData.winningOption,
-            isUnanimous: consensusData.isUnanimous,
-            isMajority: consensusData.isMajority,
-            timeToConsensusSeconds: consensusData.timeToConsensusSeconds,
-            totalVotes: consensusData.totalVotes,
-            voteCounts: consensusData.voteCounts,
-            researchRelevant: true
-        });
-    }
-
-    /**
      * Track navigation patterns
      */
     trackNavigation(from, to, action) {
@@ -2273,8 +2240,8 @@ class LearningAnalytics {
         );
         if (decisionEvents.length > 0) {
             // `consensus_reached` carries no `consensusReached` field:
-            // the event type IS the claim (trackConsensusReached above fires
-            // only when consensus was reached). Requiring the field inverted
+            // the event type IS the claim (a consensus_reached event is only
+            // logged when consensus was reached). Requiring the field inverted
             // the one event whose whole meaning is "they agreed". Kept in step
             // with the identical predicate in leaderboard-system.js, which
             // mirrors getConsensusReached by design.

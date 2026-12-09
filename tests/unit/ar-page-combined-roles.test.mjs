@@ -228,8 +228,6 @@ test('and every consumer still degrades if the module is missing', () => {
     assert.match(method(DS, '_holdsRecorderSeat() {'), guard);
     // _heldRoles falls back to the picked role alone.
     assert.match(method(DS, '_heldRoles() {'), /return \[role\];/);
-    assert.match(read('ar-app/js/condition-system.js'),
-        /\(window\.TeamComposition && userRole\)\s*\?[\s\S]{0,120}:\s*\[userRole\]/);
     assert.match(read('ar-app/app.js'), /if \(window\.TeamComposition && this\.currentRole\) \{/);
 });
 

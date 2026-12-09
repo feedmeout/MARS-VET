@@ -128,7 +128,7 @@ that breaks it. File paths are relative to `ar-app/`.
 | 29 | `js/role-marker.js` | `MARSVET_RoleMarker` | nothing |
 | 30 | `js/brief-model.js` | `MARSVET_BriefModel` | `MARSVET_RoleMarker` (when present) |
 | 31 | `js/briefing-v3.js` | `MarsBriefingV3` | `MARSVET_BriefModel`, `LA` |
-| 32 | `js/condition-system.js` | `ConditionSystem` | `FirebaseService`, `LA`, `SCENARIOS_DATA`, `MARSVET_RoleMarker` |
+| 32 | `js/condition-system.js` | `ConditionSystem` | `FirebaseService`, `LA`, `SCENARIOS_DATA` |
 | 33 | `js/answer-match.js` | `MARSVET_AnswerMatch` | nothing |
 | 34 | `js/answer-key.js` | `AnswerKey` | `MARSVET_AnswerMatch` |
 | 35 | `js/cases-framework.js` | `CASES`, `MARSVETFramework` | `LA`, `ConditionSystem`, `MARSVET_AnswerMatch` |

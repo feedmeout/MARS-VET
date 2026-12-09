@@ -145,17 +145,11 @@ teacher-scoped rules.
 
 ### AR_ASYMMETRIC vs AR_SYMMETRIC: what actually differs
 
-The manipulation is entirely in what content a station shows, implemented in
-`ar-app/js/condition-system.js`:
+The manipulation is entirely in what each role is shown at a station. The
+condition itself (`isAsymmetric()`, `isSymmetric()`) lives in
+`ar-app/js/condition-system.js`; the content is decided by the AR predicate
+below.
 
-- `getAsymmetricContent(location, userRole)` returns
-  `{contentType:'role-specific', shared, exclusive:{info, instructions}, requiresSharing:true}`.
-  Only the roles the student holds (`TeamComposition.getCombinedRoles`) get
-  their entries out of `roleExclusiveInfo` / `roleInstructions`.
-- `getSymmetricContent(location, userRole)` returns
-  `{contentType:'shared', shared:{…, allInformation, allInstructions}, exclusive:null, requiresSharing:false}`.
-  `combineRoleInfo()` merges every role's exclusive text into one list and strips
-  the role headings via `MARSVET_RoleMarker.stripAll`.
 - The timeline assembly panel is asymmetric-only: `shouldShowTimelineAssembly()`
   returns `isAsymmetric()`.
 - In AR, one predicate decides what each role sees:
@@ -339,7 +333,7 @@ emitted.
 | `condition_changed` | `previousCondition, newCondition, reason` | `la-module.trackConditionChange`, driven by the `condition-changed` listener |
 | `research_consent` | the consent booleans + `timestamp`, `version` | `app.js ConsentManager.storeConsent`, only when a session is already active |
 | `station_content_delivered` | `locationIndex, locationName, contentType, condition, visibility, role, brief, reading, text, timestamp, researchRelevant` — `brief: 'v3'` names the station page shown (seam `BRIEF-V3`); rows without it were shown the earlier page. `reading: 'cut1'` (from 7 December 2026, seam `READING-LOAD`) marks the pages of the reading-load cut; rows without it were shown the pages before it. `'cut2'` marks the second round the same day (seams `SAID-ONCE`, `DECIDE-PAGE`, `REPORT-UNTIMED`) `'cut3'` the third, of 8 December 2026 (seams `GENERIC-JOBS-GONE`, `AR-VOCAB-GONE`), and `'cut4'` the fourth, the same day (seams `ONE-LAYER`, `JUSTIFIED-TEXT`); each keeps the cuts before it. `text: 2` (from 9 December 2026, seam `PRESCENE-TEXT-V2`) marks a built-in scenario's station texts cut to the owner's limits, read from the scenario's `textVersion` (`app.js` `_textVersion`); a scenario without the field logs no `text` | `app.js` (2 call sites). `condition` is the arm or `not_assigned`. `contentType: 'shared'` with `condition: 'not_assigned'` means the class's **Information** setting was Shared (a class with no research condition, set in the hub); before that setting existed the pair was impossible. `visibility` (`'role'`/`'shared'`) restates `contentType` in the hotspot events' vocabulary |
-| `week_number_assigned`, `scaffolding_level_per_session` | — | **declared only**: `trackWeekNumber`, `trackScaffoldingLevelForSession` have zero callers outside `la-module.js` |
+| `week_number_assigned`, `scaffolding_level_per_session` | — | **declared only**: `trackScaffoldingLevelForSession` has zero callers (nothing logs the week-number event) outside `la-module.js` |
 | `cefr_level_per_session` | `cefrLevel, source` (`'teacher_assigned'` when the class sets a level, `'system_default'` for B1 by absence), `assignedAt, researchRelevant` | `app.js _trackClassCefrLevel`, after the two scenario-entry `trackSessionStart` calls |
 
 **Navigation and content**

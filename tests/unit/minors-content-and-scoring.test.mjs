@@ -264,7 +264,7 @@ test('EVERY decision must be unanimous, not just one of them', () => {
 });
 
 test('a bare consensus_reached event IS the claim, not a missing field', () => {
-    // la-module#trackConsensusReached fires only when consensus was reached,
+    // A consensus_reached event is only logged when consensus was reached,
     // and its payload carries no `consensusReached` key. Demanding one would
     // score the single event that means "they agreed" as a disagreement.
     const LB = loadLB().LeaderboardSystem;

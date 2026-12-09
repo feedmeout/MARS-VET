@@ -1370,8 +1370,8 @@ const LeaderboardSystem = {
             e.eventType === 'consensus_reached'
         ));
         // `consensus_reached` carries no `consensusReached` field — the event
-        // type IS the claim (la-module#trackConsensusReached fires only when
-        // consensus was reached). Demanding the field would score the one
+        // type IS the claim (it is only logged when consensus was
+        // reached). Demanding the field would score the one
         // event that means "they agreed" as a disagreement.
         const agreed = (e) => e.eventType === 'consensus_reached' ||
             !!(e.data && e.data.consensusReached === true);
