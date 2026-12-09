@@ -145,20 +145,13 @@ teacher-scoped rules.
 
 ### AR_ASYMMETRIC vs AR_SYMMETRIC: what actually differs
 
-The manipulation is entirely in what content a station shows, implemented in
-`ar-app/js/condition-system.js`:
+The manipulation is entirely in what each role is shown at a station. The
+condition itself (`isAsymmetric()`, `isSymmetric()`) lives in
+`ar-app/js/condition-system.js`; the content is decided by the AR predicate
+below.
 
-- `getAsymmetricContent(location, userRole)` returns
-  `{contentType:'role-specific', shared, exclusive:{info, instructions}, requiresSharing:true}`.
-  Only the roles the student holds (`TeamComposition.getCombinedRoles`) get
-  their entries out of `roleExclusiveInfo` / `roleInstructions`.
-- `getSymmetricContent(location, userRole)` returns
-  `{contentType:'shared', shared:{…, allInformation, allInstructions}, exclusive:null, requiresSharing:false}`.
-  `combineRoleInfo()` merges every role's exclusive text into one list and strips
-  the role headings via `MARSVET_RoleMarker.stripAll`.
-- Four affordances are asymmetric-only: `shouldShowExclusiveContent()`,
-  `shouldShowTimelineAssembly()`, `shouldShowGhostLayers()`,
-  `shouldShowSharingButton()` all return `isAsymmetric()`.
+- The timeline assembly panel is asymmetric-only: `shouldShowTimelineAssembly()`
+  returns `isAsymmetric()`.
 - In AR, one predicate decides what each role sees:
   `ar-app/js/ar-hotspots.js` `ARHotspots.isVisibleTo(item, role, condition)`
   returns `true` for every item when the condition value does not contain
@@ -273,7 +266,7 @@ where `app.js` is loaded and `window.MARSVET_isGuestMode()` otherwise (the AR
 surface does not load `app.js`).
 
 `FirebaseService._isWriteBlocked()` gates the *server* side of
-`saveSession`/`saveEvent`/`saveEventsBatch`/`createUserProfile`/`updateRoleHistory`
+`saveSession`/`saveEvent`/`saveEventsBatch`
 on guest mode **and** on `window.MARSVET_doNotTrack()`
 (`ar-app/firebase-config.js`: true when `navigator.globalPrivacyControl === true`,
 or when `navigator.doNotTrack`/`msDoNotTrack`/`window.doNotTrack` is `'1'` or
@@ -340,7 +333,7 @@ emitted.
 | `condition_changed` | `previousCondition, newCondition, reason` | `la-module.trackConditionChange`, driven by the `condition-changed` listener |
 | `research_consent` | the consent booleans + `timestamp`, `version` | `app.js ConsentManager.storeConsent`, only when a session is already active |
 | `station_content_delivered` | `locationIndex, locationName, contentType, condition, visibility, role, brief, reading, text, timestamp, researchRelevant` — `brief: 'v3'` names the station page shown (seam `BRIEF-V3`); rows without it were shown the earlier page. `reading: 'cut1'` (from 7 December 2026, seam `READING-LOAD`) marks the pages of the reading-load cut; rows without it were shown the pages before it. `'cut2'` marks the second round the same day (seams `SAID-ONCE`, `DECIDE-PAGE`, `REPORT-UNTIMED`) `'cut3'` the third, of 8 December 2026 (seams `GENERIC-JOBS-GONE`, `AR-VOCAB-GONE`), and `'cut4'` the fourth, the same day (seams `ONE-LAYER`, `JUSTIFIED-TEXT`); each keeps the cuts before it. `text: 2` (from 9 December 2026, seam `PRESCENE-TEXT-V2`) marks a built-in scenario's station texts cut to the owner's limits, read from the scenario's `textVersion` (`app.js` `_textVersion`); a scenario without the field logs no `text` | `app.js` (2 call sites). `condition` is the arm or `not_assigned`. `contentType: 'shared'` with `condition: 'not_assigned'` means the class's **Information** setting was Shared (a class with no research condition, set in the hub); before that setting existed the pair was impossible. `visibility` (`'role'`/`'shared'`) restates `contentType` in the hotspot events' vocabulary |
-| `week_number_assigned`, `scaffolding_level_per_session` | — | **declared only**: `trackWeekNumber`, `trackScaffoldingLevelForSession` have zero callers outside `la-module.js` |
+| `week_number_assigned`, `scaffolding_level_per_session` | — | **declared only**: `trackScaffoldingLevelForSession` has zero callers (nothing logs the week-number event) outside `la-module.js` |
 | `cefr_level_per_session` | `cefrLevel, source` (`'teacher_assigned'` when the class sets a level, `'system_default'` for B1 by absence), `assignedAt, researchRelevant` | `app.js _trackClassCefrLevel`, after the two scenario-entry `trackSessionStart` calls |
 
 **Navigation and content**
@@ -456,7 +449,7 @@ condition tag alone decided. The export metadata discloses the mismatch as the
 | `network_lost`, `network_restored` | | `js/offline-manager.js` |
 | `language_changed` | `from, to, surface, scenario, location, role, condition` (and `screen` from the shell) — one row per EN/EL switch a student makes; `surface` is `scene` for the scene viewer's button and `app` for the student shell's, where `screen` is the open screen's id (`ar-screen`, `writing-screen`, …) and `scenario` / `location` are null before a scenario is open. Rows without `surface` predate the field and all came from the scene viewer. Not recorded: the student login page's toggle (before sign-in, no participant yet; the next `session_start` carries the language it chose) and the two survey pages' toggles (they do not load `la-module.js`). The JSON events export carries the whole payload; the CSV events export (`eventsToCSV`) has fixed columns, so its row shows the switch and the `role` but not `from` / `to` / `surface` | `scene-viewer.html`, `ar-app/app.js` `setLanguage` |
 | `paper_micro_survey` | the micro-survey response object | `components/paper-micro-survey.js`, gated on `LA.isActive` — **unreachable from the kiosk**, which does not load `la-module.js` |
-| `cefr_*` (twelve types) | — | **declared only**, except `cefr_engagement_metrics`, whose sole caller is `ar-app/app.js` `trackCEFREngagement()` |
+| `cefr_*` (twelve types) | — | **declared only**: their producers have been removed and nothing emits them |
 
 `role_action`'s declared action set is deliberately Recorder-only
 (`submit_writing`, `type_response`); Navigator/Narrator/Critic carry empty
@@ -730,7 +723,7 @@ the optimal rate.
 **`getCEFRMetrics()`** aggregates `cefr_*` events: counts, `currentLevel` (last
 `cefr_level_set`), `scaffoldingExpansionRate = round(expanded/total·100)`,
 `avgHintsPerTask`, `avgVocabLookupsPerTask`, `taskCompletionRate`, autonomous-mode
-state. Only `cefr_engagement_metrics` has a producer, so most fields are
+state. No `cefr_*` event has a producer, so every field is
 structurally empty.
 
 **`getSessionSummary()`** rolls the above into one object for dashboards,

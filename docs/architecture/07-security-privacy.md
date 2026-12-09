@@ -545,7 +545,7 @@ recorded three research events.
 
 What guest mode stops: `FirebaseService._isWriteBlocked()`
 (`ar-app/analytics/firebase-service.js`) short-circuits `saveSession`,
-`saveEvent`, `saveEventsBatch`, `createUserProfile` and `updateRoleHistory`, and
+`saveEvent` and `saveEventsBatch`, and
 `ensureAuth()` returns `null` outright. `LA.isActive` is set false. It
 does **not** stop the student's own work — `pendingSubmissions`, `teamDrafts` and
 `teamDecisions` are written directly by `session-lock.js` and `app.js` and never

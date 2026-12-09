@@ -18,9 +18,7 @@
  * carried their own guard (`data-export.js` under an earlier fix and
  * `research-analytics-export.js`), and the fix stopped `exportStudents` spreading
  * `doc.data()`, which was the finding's headline. So the reachable leak today
- * is small — `research-data-export.js` is not loaded by any page, and
- * la-module's six `_pseudonymiseStudentId` callers are the CEFR trackers,
- * which have zero callers repo-wide.
+ * is small — `research-data-export.js` is not loaded by any page.
  *
  * That is the argument for fixing the primitive rather than a third call site:
  * the hole is one script include away from mattering, and the next consumer
@@ -44,7 +42,6 @@ const PSEUDO = read('ar-app/js/pseudonymised-ids.js');
 // Research-data-export.js was deleted (superseded, unreachable). Its
 // anonymizeId lives on in research-analytics-export.js, already read above as
 // RAE, so the fail-closed rule is pinned on the copy that actually runs.
-const LA = read('ar-app/analytics/la-module.js');
 const DE = read('ar-app/analytics/data-export.js');
 const RAE = read('ar-app/analytics/research-analytics-export.js');
 
@@ -230,45 +227,6 @@ test('a mapped team still resolves to its T###', () => {
     // Same primitive as the student id — see the note above.
     const rae = rdeRealm(realm({ students: { 'my-team-doc': 'T003' } }));
     assert.equal(rae.anonymizeId('my-team-doc'), 'T003');
-});
-
-test('la-module folds an email to an opaque key, never the address', () => {
-    // The worst of the four: la-module events are written to FIRESTORE under a
-    // field named `studentId`, so an email would be persisted server-side
-    // looking already-pseudonymised — and the erasure cascade queries by
-    // S###, so it would never be found again.
-    const start = LA.indexOf('    _pseudonymiseStudentId(identifier) {');
-    assert.notEqual(start, -1);
-    const end = LA.indexOf('\n    }', start);
-    const body = LA.slice(LA.indexOf('{', start) + 1, end);
-    const P = realm();
-    // eslint-disable-next-line no-new-func
-    const fn = new Function('window', 'identifier', body);
-    const out = fn({ PseudonymisedIds: P }, 'anna@school.gr');
-    assert.notEqual(out, 'anna@school.gr');
-    assert.match(String(out), /^k_[0-9a-f]{8}$/, 'the same opaque key the kiosk pages use');
-});
-
-test('la-module still prefers a real pseudonym', () => {
-    const start = LA.indexOf('    _pseudonymiseStudentId(identifier) {');
-    const end = LA.indexOf('\n    }', start);
-    const body = LA.slice(LA.indexOf('{', start) + 1, end);
-    const P = realm({ students: { 'anna@school.gr': 'S009' } });
-    // eslint-disable-next-line no-new-func
-    const fn = new Function('window', 'identifier', body);
-    assert.equal(fn({ PseudonymisedIds: P }, 'anna@school.gr'), 'S009');
-});
-
-test('la-module returns nothing rather than an address when all else fails', () => {
-    const start = LA.indexOf('    _pseudonymiseStudentId(identifier) {');
-    const end = LA.indexOf('\n    }', start);
-    const body = LA.slice(LA.indexOf('{', start) + 1, end);
-    // eslint-disable-next-line no-new-func
-    const fn = new Function('window', 'identifier', body);
-    assert.equal(fn({}, 'anna@school.gr'), null, 'module absent entirely');
-    // And an empty identifier is still passed through untouched, so callers
-    // that already handle "no student" keep working.
-    assert.equal(fn({ PseudonymisedIds: realm() }, ''), '');
 });
 
 // ---------------------------------------------------------------------------

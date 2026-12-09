@@ -72,7 +72,7 @@ function clientFiles() {
             if (statSync(p).isDirectory()) {
                 if (name !== 'vendor' && name !== 'node_modules') walk(p);
             } else if (/\.(js|html)$/.test(name) && !/^scenarios-/.test(name)) {
-                out.push(relative(repo, p));
+                out.push(relative(repo, p).replace(/\\/g, '/'));
             }
         }
     };

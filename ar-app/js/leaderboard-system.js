@@ -204,11 +204,9 @@ const LeaderboardSystem = {
                     if (stored.achievements) delete stored.achievements[id];
                 });
                 this.setStoredData(stored);
-                console.log('[Leaderboard] Purged', mockLike.length, 'stale mock teams from localStorage');
             }
         }
 
-        console.log('[Leaderboard] Initialized for class:', this.classId);
         return this;
     },
 
@@ -839,7 +837,6 @@ const LeaderboardSystem = {
             if (writes.length === 0) return false;
             await Promise.all(writes);
             this._lastPublishedAt = Date.now();
-            console.log('[Leaderboard] Published', writes.length, 'class standings snapshot(s)');
             return true;
         } catch (e) {
             console.warn('[Leaderboard] Standings publish failed:', e);
@@ -1373,8 +1370,8 @@ const LeaderboardSystem = {
             e.eventType === 'consensus_reached'
         ));
         // `consensus_reached` carries no `consensusReached` field — the event
-        // type IS the claim (la-module#trackConsensusReached fires only when
-        // consensus was reached). Demanding the field would score the one
+        // type IS the claim (it is only logged when consensus was
+        // reached). Demanding the field would score the one
         // event that means "they agreed" as a disagreement.
         const agreed = (e) => e.eventType === 'consensus_reached' ||
             !!(e.data && e.data.consensusReached === true);
@@ -2513,7 +2510,6 @@ const LeaderboardSystem = {
      */
     enableDemoMode() {
         try { localStorage.setItem(this.DEMO_MODE_KEY, 'true'); } catch (e) { /* non-fatal */ }
-        console.log('[Leaderboard] Demo mode enabled');
     },
 
     /**
@@ -2525,7 +2521,6 @@ const LeaderboardSystem = {
         // demo session would switch demo data straight back on. Outside a
         // demo session 'false' and absent behave identically.
         try { localStorage.setItem(this.DEMO_MODE_KEY, 'false'); } catch (e) { /* non-fatal */ }
-        console.log('[Leaderboard] Demo mode disabled');
     },
 
     /**
@@ -2566,7 +2561,6 @@ const LeaderboardSystem = {
             stored.teams = {};
             stored.achievements = {};
             this.setStoredData(stored);
-            console.log('[Leaderboard] Mock data cleared');
         }
     },
 
@@ -2803,7 +2797,6 @@ const LeaderboardSystem = {
         }
 
         this.setStoredData(stored);
-        console.log('[Leaderboard] Mock data loaded:', mockTeams.length, 'teams');
 
         return mockTeams;
     },
@@ -2813,7 +2806,6 @@ const LeaderboardSystem = {
      */
     clearAllData() {
         localStorage.removeItem(this.STORAGE_KEY);
-        console.log('[Leaderboard] All data cleared');
     },
 
     /**
@@ -2840,4 +2832,3 @@ if (document.readyState === 'loading') {
     });
 }
 
-console.log('[Leaderboard] System loaded');

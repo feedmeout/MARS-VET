@@ -173,7 +173,6 @@ class FirebaseService {
             const parsed = raw ? JSON.parse(raw) : [];
             if (Array.isArray(parsed) && parsed.length > 0) {
                 this.offlineQueue.push(...parsed);
-                console.log(`Firebase: Restored ${parsed.length} queued items from a previous offline run`);
             }
         } catch (_) { /* corrupt queue — start fresh */ }
     }
@@ -218,9 +217,8 @@ class FirebaseService {
         // Do Not Track, honoured here and nowhere else on purpose.
         //
         // The DNT gate covers exactly the passive telemetry: saveSession,
-        // saveEvent, saveEventsBatch, createUserProfile, updateRoleHistory,
-        // and the localStorage replay of sessions and events
-        // (syncLocalStorageToFirebase).
+        // saveEvent, saveEventsBatch, and the localStorage replay of sessions
+        // and events (syncLocalStorageToFirebase).
         // It does NOT cover the student's own work — pendingSubmissions,
         // teamDrafts and teamDecisions are written by session-lock.js and
         // app.js against Firestore directly and never pass through here, so
@@ -233,7 +231,6 @@ class FirebaseService {
         if (window.MARSVET_doNotTrack && window.MARSVET_doNotTrack()) {
             if (!this._dntAnnounced) {
                 this._dntAnnounced = true;
-                console.log('[Firebase] Do Not Track is set — analytics suppressed for this session');
             }
             return true;
         }
@@ -332,7 +329,6 @@ class FirebaseService {
 
             // Listen for network status to sync offline data
             window.addEventListener('online', () => {
-                console.log('Firebase: Network restored - syncing offline data');
                 this.processOfflineQueue();
             });
 
@@ -340,7 +336,6 @@ class FirebaseService {
             this.syncLocalStorageToFirebase();
 
             this.isInitialized = true;
-            console.log('Firebase Service initialized');
 
         } catch (error) {
             console.error('Firebase initialization error:', error);
@@ -418,115 +413,11 @@ class FirebaseService {
     }
 
     /**
-     * Sign in with email/password
-     */
-    async signInWithEmail(email, password) {
-        if (!this.auth) return null;
-
-        try {
-            const result = await this.auth.signInWithEmailAndPassword(email, password);
-            return result.user;
-        } catch (error) {
-            console.error('Firebase: Email sign-in error:', error);
-            throw error;
-        }
-    }
-
-    /**
-     * Create new user with email/password
-     */
-    async createUser(email, password, displayName) {
-        if (!this.auth) return null;
-
-        try {
-            const result = await this.auth.createUserWithEmailAndPassword(email, password);
-
-            // Update profile with display name
-            if (displayName) {
-                await result.user.updateProfile({ displayName });
-            }
-
-            // Create user document in Firestore
-            await this.createUserProfile(result.user.uid, {
-                email,
-                displayName,
-                createdAt: firebase.firestore.FieldValue.serverTimestamp()
-            });
-
-            return result.user;
-        } catch (error) {
-            console.error('Firebase: User creation error:', error);
-            throw error;
-        }
-    }
-
-    /**
      * Sign out
      */
     async signOut() {
         if (!this.auth) return;
         await this.auth.signOut();
-    }
-
-    // ==========================================
-    // USER PROFILES
-    // ==========================================
-
-    /**
-     * Create or update user profile.
-     * GUEST MODE: No user profiles are created for guest users.
-     */
-    async createUserProfile(userId, data) {
-        if (this._isWriteBlocked()) return;
-        if (!this.db) return;
-
-        try {
-            await this.db.collection('users').doc(userId).set({
-                ...data,
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
-        } catch (error) {
-            console.error('Firebase: Profile creation error:', error);
-        }
-    }
-
-    /**
-     * Get user profile
-     */
-    async getUserProfile(userId) {
-        if (!this.db) return null;
-
-        try {
-            const doc = await this.db.collection('users').doc(userId).get();
-            return doc.exists ? { id: doc.id, ...doc.data() } : null;
-        } catch (error) {
-            console.error('Firebase: Profile fetch error:', error);
-            return null;
-        }
-    }
-
-    /**
-     * Update user's role history.
-     * GUEST MODE: No role history is stored for guest users.
-     */
-    async updateRoleHistory(userId, newRole, teamName) {
-        if (this._isWriteBlocked()) return;
-        if (!this.db) return;
-
-        try {
-            await this.db.collection('users').doc(userId).update({
-                currentRole: newRole,
-                currentTeam: teamName,
-                roleHistory: firebase.firestore.FieldValue.arrayUnion({
-                    role: newRole,
-                    team: teamName,
-                    timestamp: new Date().toISOString()
-                }),
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            });
-        } catch (error) {
-            console.error('Firebase: Role history update error:', error);
-        }
     }
 
     // ==========================================
@@ -539,7 +430,6 @@ class FirebaseService {
      */
     async saveSession(sessionData) {
         if (this._isWriteBlocked()) {
-            console.log('Firebase: Guest mode — session NOT saved');
             return;
         }
 
@@ -561,7 +451,6 @@ class FirebaseService {
                 userId: this.currentUser?.uid || null,
                 savedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
-            console.log('Firebase: Session saved');
             return docRef;
         } catch (error) {
             console.error('Firebase: Session save error:', error);
@@ -643,7 +532,6 @@ class FirebaseService {
                     batch.set(eventsRef.doc(), this._eventDoc(event));
                 });
                 await batch.commit();
-                console.log(`Firebase: ${slice.length} events saved`);
             } catch (error) {
                 // A failed chunk is re-enqueued rather than dropped;
                 // committed chunks stay committed. The localStorage
@@ -700,7 +588,6 @@ class FirebaseService {
         // processOfflineQueue() when the network returns.
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
 
-        console.log(`Firebase: Processing ${this.offlineQueue.length} offline items`);
 
         const events = [];
         const sessions = [];
@@ -838,7 +725,6 @@ class FirebaseService {
             }
 
             this._pruneLocalSessions();
-            console.log('Firebase: localStorage sync complete');
         } catch (error) {
             console.error('Firebase: localStorage sync error:', error);
         }
@@ -1168,116 +1054,6 @@ class FirebaseService {
                 });
         });
         return () => { cancelled = true; if (unsub) unsub(); };
-    }
-
-    // ==========================================
-    // TEACHER AUTHENTICATION
-    // ==========================================
-
-    /**
-     * Check if a user is a verified teacher
-     */
-    async isVerifiedTeacher(userId) {
-        if (!this.db) return false;
-
-        try {
-            const doc = await this.db.collection('teachers').doc(userId).get();
-            return doc.exists && doc.data().verified === true;
-        } catch (error) {
-            console.error('Firebase: Teacher check error:', error);
-            return false;
-        }
-    }
-
-    /**
-     * Get teacher profile
-     */
-    async getTeacherProfile(userId) {
-        if (!this.db) return null;
-
-        try {
-            const doc = await this.db.collection('teachers').doc(userId).get();
-            return doc.exists ? { id: doc.id, ...doc.data() } : null;
-        } catch (error) {
-            console.error('Firebase: Teacher profile error:', error);
-            return null;
-        }
-    }
-
-    /**
-     * Create teacher request
-     */
-    async createTeacherRequest(userId, data) {
-        if (!this.db) return false;
-
-        try {
-            await this.db.collection('teachers').doc(userId).set({
-                ...data,
-                verified: false,
-                requestedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                role: 'teacher'
-            });
-            return true;
-        } catch (error) {
-            console.error('Firebase: Teacher request error:', error);
-            return false;
-        }
-    }
-
-    /**
-     * Verify a teacher (admin only)
-     */
-    async verifyTeacher(teacherId, adminId) {
-        if (!this.db) return false;
-
-        try {
-            await this.db.collection('teachers').doc(teacherId).update({
-                verified: true,
-                verifiedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                verifiedBy: adminId
-            });
-            return true;
-        } catch (error) {
-            console.error('Firebase: Verify teacher error:', error);
-            return false;
-        }
-    }
-
-    /**
-     * Get all teacher requests (for admin dashboard)
-     */
-    async getPendingTeachers() {
-        if (!this.db) return [];
-
-        try {
-            const snapshot = await this.db.collection('teachers')
-                .where('verified', '==', false)
-                .orderBy('requestedAt', 'desc')
-                .get();
-
-            return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        } catch (error) {
-            console.error('Firebase: Get pending teachers error:', error);
-            return [];
-        }
-    }
-
-    /**
-     * Get all verified teachers
-     */
-    async getVerifiedTeachers() {
-        if (!this.db) return [];
-
-        try {
-            const snapshot = await this.db.collection('teachers')
-                .where('verified', '==', true)
-                .get();
-
-            return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        } catch (error) {
-            console.error('Firebase: Get verified teachers error:', error);
-            return [];
-        }
     }
 
     // ==========================================

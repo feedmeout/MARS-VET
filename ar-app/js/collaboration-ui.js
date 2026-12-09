@@ -31,7 +31,6 @@ class CollaborationUI {
         this.currentRole = currentRole;
         this.injectCollaborationStyles();
         this._bindRashomonEventListeners();
-        console.log('Collaboration UI initialized for role:', currentRole);
     }
 
     /**

@@ -71,7 +71,6 @@ const SessionTimer = {
             }
         });
 
-        console.log('Session Timer initialized');
     },
 
     /**
@@ -110,7 +109,6 @@ const SessionTimer = {
      */
     start() {
         if (this.isRunning) {
-            console.log('Timer already running');
             return;
         }
 
@@ -150,7 +148,6 @@ const SessionTimer = {
             });
         }
 
-        console.log('⏱️ Session timer started');
     },
 
     /**
@@ -227,7 +224,6 @@ const SessionTimer = {
                 timestamp: new Date().toISOString()
             });
         }
-        console.log('⏱️ Shared session clock started at', new Date(liveStartTimeMs).toISOString());
     },
 
     /**
@@ -591,7 +587,6 @@ const SessionTimer = {
                          '(the draft was already saved above):', e);
         });
 
-        console.log('Auto-submitted writing task due to session expiration');
     },
 
     /**
@@ -765,7 +760,6 @@ const SessionTimer = {
         }
 
         this.clearSavedState();
-        console.log('⏱️ Session timer stopped');
     },
 
     /**
@@ -842,7 +836,6 @@ const SessionTimer = {
                     this.intervalId = setInterval(() => this.tick(), 1000);
                     this.tick(); // Immediate update
 
-                    console.log('⏱️ Session timer restored from saved state');
                 } else {
                     // Saved window already elapsed while the tab was closed
                     // (cold return). Offer a recoverable restart instead of a

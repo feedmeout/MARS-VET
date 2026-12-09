@@ -84,7 +84,6 @@ test('case 2: 02-teacher-flow.md dashboard and attention-queue cites point at th
         { cite: /`startNewSession` (\d+) —/, mention: '`startNewSession`', file: 'ar-app/teacher-dashboard/dashboard.js', anchor: 'startNewSession()' },
         { cite: /`_realTeamId` \((\d+)\)/, mention: '`_realTeamId`', file: 'ar-app/teacher-dashboard/dashboard.js', anchor: '_realTeamId(' },
         { cite: /`sendMessageToGroup` \((\d+)\) writes/, mention: '`sendMessageToGroup`', file: 'ar-app/teacher-dashboard/dashboard.js', anchor: 'sendMessageToGroup(groupId' },
-        { cite: /\(`renderCEFRPanel`, (\d+)\)/, mention: '`renderCEFRPanel`', file: 'ar-app/teacher-dashboard/dashboard.js', anchor: 'renderCEFRPanel()' },
         { cite: /`writeHintDoc` \((\d+)\) →/, mention: '`writeHintDoc`', file: 'ar-app/teacher-dashboard/attention-queue.js', anchor: 'function writeHintDoc' },
         { cite: /`openHubSection` \((\d+)\), which/, mention: '`openHubSection`', file: 'ar-app/teacher-dashboard/attention-queue.js', anchor: 'function openHubSection' },
         { cite: /\(`waitForTeacherScope`, (\d+)\)/, mention: '`waitForTeacherScope`', file: 'ar-app/teacher-dashboard/attention-queue.js', anchor: 'waitForTeacherScope' },

@@ -109,33 +109,26 @@ else would). Three are load-bearing elsewhere:
 |---|---|---|
 | `classSessions` | `teacherId` ASC, `state` ASC, `startTime` DESC | the hub's prior-active sweep |
 | `deletionRequests` | `status` ASC, `purgeAfter` ASC | the purge query `where('status','==','marked').where('purgeAfter','<=',now)` |
-| `teachers` | `verified` ASC, `requestedAt` DESC | `FirebaseService.getPendingTeachers()` (`ar-app/analytics/firebase-service.js`) |
+| `teachers` | `verified` ASC, `requestedAt` DESC | none: the query that used it has been removed |
 
-The `teachers` index is dead in practice: the only writer of `verified`/`requestedAt` is
-`createTeacherRequest` (`firebase-service.js`) and the only reader is
-`getPendingTeachers`, and neither has a caller anywhere in the tree. The live activation
-fields are `activated` / `activationRequested*`.
+The `teachers` index is dead in practice: nothing writes or reads `verified`/`requestedAt`
+any more. The live activation fields are `activated` / `activationRequested*`.
 
 ## Identity
 
 ### users
 
 - **Path**: `users/{userId}` — doc id = Auth uid.
-- **Writers**: `createUserProfile` (`ar-app/analytics/firebase-service.js`,
-  `set(..., {merge:true})`) and `updateRoleHistory`. `createUserProfile` is
-  called only from `FirebaseService.createUser`, which itself has no caller,
-  so the chain is dead. Empty in practice, as the rules comment states.
-- **Readers**: `getUserProfile` — no callers.
+- **Writers**: none. The profile writers in `ar-app/analytics/firebase-service.js`
+  had no caller and have been removed. Empty in practice, as the rules comment states.
+- **Readers**: none.
 - **Erasure**: `UID_KEYED` — tagged/purged by uid if a doc ever exists.
 - **Rules**: `get` for `isTeacher()` or the owner; **no `list`** (deliberately dropped);
   `write` owner-only.
 
 | Field | Type | Written by |
 |---|---|---|
-| *(caller data)* | map | whatever `createUserProfile(userId, data)` spreads |
-| `currentRole`, `currentTeam` | string | `updateRoleHistory` |
-| `roleHistory` | array of `{role, team, timestamp}` (arrayUnion) | `updateRoleHistory` |
-| `updatedAt` | server timestamp | both |
+| *(none written)* | | |
 
 ### teachers
 
@@ -323,8 +316,8 @@ The teacher-side live lesson: class code, scenario, shared clock, lock state.
   endedReason:'superseded'})`; lock `update({state:'locked', lockedAt})`; unlock
   `update({state:'active', lockedAt: FieldValue.delete()})`; end `update({state:'ended',
   endTime})`; a class-deleted end adds `endedReason:'class-deleted'`; class rename
-  updates `className`. A revision-marker path guarded by `REVISION_PUBLISH_ENABLED =
-  false` deletes `revision_*` docs instead. `dashboard.js` writes the same shapes;
+  updates `className`. The revision-marker path
+  only deletes `revision_*` docs. `dashboard.js` writes the same shapes;
   `teacher-dashboard/attention-queue.js` updates lock state too.
 - **Readers**: students — `ar-app/js/session-join.js` `join()` queries
   `where('classCode','==', 'MARS-XXXX')` (retired typed-code path, no caller

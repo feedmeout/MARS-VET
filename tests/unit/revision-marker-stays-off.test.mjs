@@ -78,42 +78,17 @@ function writer() {
 
 test('the revision marker is not published', () => {
     const fn = writer();
-    assert.match(fn, /const REVISION_PUBLISH_ENABLED = false;/,
-        'the publish gate is gone — see the four consequences in this header');
-    assert.match(fn, /if \(onFinalWeek && REVISION_PUBLISH_ENABLED\) \{/,
-        'the gate must sit on the publish branch itself');
+    assert.ok(!/state: ?'revision'/.test(fn), 'the hub publishes a revision marker again');
+    assert.ok(!/\.set\(/.test(fn), 'the revision writer writes — see the four consequences in this header');
 });
 
 test('and any marker an earlier build wrote gets deleted', () => {
-    // Not merely skipped. A deployment that shipped the enabling build may
-    // hold live revision_* docs right now, and they are what opens another
-    // teacher's class.
+    // A deployment that shipped the enabling build may hold live revision_*
+    // docs right now, and they are what opens another teacher's class.
     const fn = writer();
-    assert.match(fn, /\} else \{\s*\n\s*await db\.collection\('classSessions'\)\.doc\(revId\)\.delete\(\)/,
-        'the else branch must still delete');
-    // With the gate false, EVERY call reaches that else.
-    assert.equal((fn.match(/\.delete\(\)/g) || []).length, 1,
-        'exactly one delete, on the path every call now takes');
-});
-
-test('the teacherId stamp stays, for whenever it is switched on', () => {
-    // It was the correct half of the change: the create rule requires an owner
-    // and always did. Removing it would mean rediscovering that.
-    assert.match(writer(), /teacherId: _revOwner/);
-});
-
-test('the reasons are written down where the switch is', () => {
-    const fn = writer();
-    for (const needle of [
-        'REVISION_PUBLISH_ENABLED',
-        'NOT globally unique',          // the colliding id
-        "where('classId','==',classId)", // the unscoped read
-        'clearExpirationModal',          // lock/end being undone
-        'TAUGHT',                        // firing a week early
-    ]) {
-        assert.ok(fn.includes(needle),
-            'the note no longer explains: ' + needle);
-    }
+    assert.match(fn, /await db\.collection\('classSessions'\)\.doc\('revision_' \+ classId\)\.delete\(\)/,
+        'the sweep is gone');
+    assert.equal((fn.match(/\.delete\(\)/g) || []).length, 1);
 });
 
 // ── the premises, so a false premise fails loudly rather than quietly ───────
@@ -134,11 +109,11 @@ test('and branch 3 still accepts any revision doc in the snapshot', () => {
 });
 
 test('nothing else in the tree publishes a revision state', () => {
-    // The gate is only worth anything if hub.html is the sole writer.
+    // No page may publish one now that the hub only deletes it.
     const writers = [];
     for (const rel of ['ar-app/hub.html', 'ar-app/teacher-dashboard/dashboard.js',
                        'ar-app/app.js', 'ar-app/js/session-join.js']) {
         if (/state: ?'revision'/.test(read(rel))) writers.push(rel);
     }
-    assert.deepEqual(writers, ['ar-app/hub.html']);
+    assert.deepEqual(writers, []);
 });

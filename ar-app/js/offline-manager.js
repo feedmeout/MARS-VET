@@ -57,7 +57,6 @@ const OfflineManager = {
         this._watchWritingScreenActivation();
 
         this.isInitialized = true;
-        console.log('Offline Manager initialized');
     },
 
     /**
@@ -228,14 +227,12 @@ const OfflineManager = {
      */
     setupNetworkListeners() {
         window.addEventListener('online', () => {
-            console.log('Network: Online');
             this.isOnline = true;
             this.updateOfflineIndicator();
             this.onNetworkRestored();
         });
 
         window.addEventListener('offline', () => {
-            console.log('Network: Offline');
             this.isOnline = false;
             this.updateOfflineIndicator();
             this.onNetworkLost();
@@ -292,7 +289,6 @@ const OfflineManager = {
         if (this.serviceWorkerRegistration && 'sync' in this.serviceWorkerRegistration) {
             try {
                 await this.serviceWorkerRegistration.sync.register('marsvet-sync');
-                console.log('Background sync registered');
             } catch (error) {
                 console.warn('Background sync registration failed:', error);
             }
@@ -365,7 +361,6 @@ const OfflineManager = {
                 scope: '/'
             });
 
-            console.log('Service worker registered');
 
             // Handle updates
             this.serviceWorkerRegistration.addEventListener('updatefound', () => {

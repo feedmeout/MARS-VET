@@ -110,8 +110,8 @@ test('the exported shape is unchanged', () => {
 });
 
 test('the email fold is salted too', () => {
-    // _pseudonymiseStudentId in la-module folds an unresolvable identifier —
-    // an email — through the same digest. An unsalted hash of an email is
+    // An unresolvable identifier — an email — is folded through the same
+    // digest by the callers of opaqueLocalKey. An unsalted hash of an email is
     // reversible by anyone who can guess the address format.
     assert.notEqual(load().opaqueLocalKey('kid@school.gr'),
                     load('').opaqueLocalKey('kid@school.gr'));

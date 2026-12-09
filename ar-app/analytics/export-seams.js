@@ -226,7 +226,7 @@
             'and expected finding withheld to a private per-role slip headed "your eyes ' +
             'only". PAPER_SYMMETRIC teams therefore received the asymmetric treatment ' +
             'while every export labelled their rows mechanism=SYMMETRIC. The AR arm did ' +
-            'branch correctly (condition-system.js getSymmetricContent, ar-overlay.js ' +
+            'branch correctly (ar-overlay.js ' +
             'visibleToRole), so the discontinuity is specific to the paper medium: within PAPER, the ' +
             'symmetry factor was not manipulated at all before the fix. Any Paper x ' +
             'Symmetry contrast computed over rows from that period is comparing two ' +

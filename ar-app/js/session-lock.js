@@ -69,7 +69,6 @@ const SessionLock = {
             this._pendingParkedCtx = null;
             if (this.db) this.initPendingSubmissionsListener(parked);
         }
-        console.log('Session Lock module initialized');
     },
 
     /**

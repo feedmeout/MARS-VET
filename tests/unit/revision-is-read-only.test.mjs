@@ -145,8 +145,8 @@ test('a live session still wins over revision', () => {
 
 test('the teacher-side publish is still OFF', () => {
     // The per-student phase replaces it; it must not quietly come back alongside.
-    assert.match(read('ar-app/hub.html'), /const REVISION_PUBLISH_ENABLED = false;/,
-        'the class broadcast is back — see r27b for the four things it broke');
+    assert.ok(!/state: ?'revision'/.test(read('ar-app/hub.html')),
+        'the class broadcast is back — see the four things it broke in revision-marker-stays-off.test.mjs');
 });
 
 // ── read-only: the half the spec emphasises ─────────────────────────────────

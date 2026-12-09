@@ -54,7 +54,7 @@ function aggregatesComment() {
 
 test('case 1: the fact — nothing outside data-export.js reaches getAggregates', () => {
     const callers = [...sources(resolve(repo, 'ar-app')), ...sources(resolve(repo, 'scripts'))]
-        .filter((p) => !p.endsWith('analytics/data-export.js'))
+        .filter((p) => !p.replace(/\\/g, '/').endsWith('analytics/data-export.js'))
         .filter((p) => /\.(exportAll|quickExport|processQueue)\(|getAggregates\(/.test(readFileSync(p, 'utf8')));
     assert.deepEqual(callers, [],
         'something now calls the exportAll family — the rules comment must say who reads aggregates');
