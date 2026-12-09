@@ -29,6 +29,10 @@
       the page loads nothing from another site. The hosting config allows the
       camera on this page, as on scene-viewer.html. ?preview=1 shows the same
       models on the card's picture without the camera, turning slowly.
+
+      The camera view is steadied as the station page's is (steadyFrames
+      below): it shows the camera frame each pose was computed from, so the
+      models cannot trail the card when the phone moves.
     -->
     <script type="importmap">
     {
@@ -52,6 +56,9 @@
            stacking context of its own, #stage's black background was painted
            over the video, and the models stood on black (9 Dec 2026). */
         #stage { position: absolute; inset: 0; overflow: hidden; background: #000; isolation: isolate; }
+        /* The frame each pose was computed from (steadyFrames): over the live
+           video (z-index -2), under the models. */
+        #stage .cam-frame { position: absolute; z-index: -1; pointer-events: none; }
         #intro {
             position: absolute; inset: 0; overflow: auto;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -220,6 +227,80 @@
             say('Stopped.');
         }
 
+        // The steadying, as on the station page (js/camera-mode.js, "steady
+        // view"). On Thanos's phone (9 Dec 2026) the models trailed the phone
+        // and then jumped back onto the card. The tracker takes a moment per
+        // camera frame, so each pose arrived after the live video had moved on,
+        // and MindAR's default smoothing held slow movements back as well. So
+        // the poses are taken raw (filterMinCF 1, as the station takes them),
+        // and the screen shows the very frame each pose was computed from.
+        // MindAR draws each camera frame onto its input canvas, tracks it, and
+        // reports the pose before it draws the next one; a copy of that frame
+        // and the pose go on the screen together, at its next frame. Until a
+        // pose comes, and once the card is lost, the live video shows.
+        function steadyFrames(mindar) {
+            const ctrl = mindar.controller, video = mindar.video;
+            const applyPose = ctrl.onUpdate;     // MindARThree's own: it moves the anchor
+            const shown = document.createElement('canvas');
+            shown.className = 'cam-frame';
+            shown.hidden = true;
+            $('stage').appendChild(shown);
+            const pending = document.createElement('canvas');
+            let next = null;                     // the newest pose with its frame, not yet on the screen
+            // Raw poses now and then put the card at a wrong slant for one
+            // frame (seen with the card half out of view), and a model a few
+            // centimetres tall swings with it. A pose turned further than a
+            // hand turns a phone between two frames is held back once: a lone
+            // wrong pose is dropped (its frame too, so the screen keeps the
+            // last pair), and a real turn shows from its second pose.
+            const MAX_TURN = 30 * Math.PI / 180;
+            const normalOf = (m) => { const l = Math.hypot(m[8], m[9], m[10]) || 1; return [m[8] / l, m[9] / l, m[10] / l]; };
+            const turn = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
+            let lastN = null, doubtN = null;
+            const plausible = (m) => {
+                const n = normalOf(m);
+                if (!lastN || turn(n, lastN) < MAX_TURN || (doubtN && turn(n, doubtN) < MAX_TURN / 2)) {
+                    lastN = n; doubtN = null;
+                    return true;
+                }
+                doubtN = n;
+                return false;
+            };
+            ctrl.onUpdate = (d) => {
+                if (d && d.type === 'updateMatrix') {
+                    const src = d.worldMatrix && ctrl.inputLoader && ctrl.inputLoader.context && ctrl.inputLoader.context.canvas;
+                    // The frame is the video's own size, unless the phone turned since the start.
+                    if (src && src.width === video.videoWidth && src.height === video.videoHeight) {
+                        if (!plausible(d.worldMatrix)) return;
+                        if (pending.width !== src.width || pending.height !== src.height) {
+                            pending.width = src.width; pending.height = src.height;
+                        }
+                        pending.getContext('2d').drawImage(src, 0, 0);
+                        next = d;
+                        return;
+                    }
+                    // Lost, or no frame to go with the pose: the live video, at once.
+                    next = null;
+                    lastN = doubtN = null;
+                    shown.hidden = true;
+                }
+                applyPose(d);
+            };
+            return function step() {
+                if (!next) return;
+                const d = next;
+                next = null;
+                if (shown.width !== pending.width || shown.height !== pending.height) {
+                    shown.width = pending.width; shown.height = pending.height;
+                }
+                shown.getContext('2d').drawImage(pending, 0, 0);
+                // Exactly over the live video, which MindARThree sizes to cover the stage.
+                for (const k of ['left', 'top', 'width', 'height']) shown.style[k] = video.style[k];
+                shown.hidden = false;
+                applyPose(d);
+            };
+        }
+
         // The camera: the models stand on the card the tracker finds.
         async function startCamera() {
             $('start').disabled = true;
@@ -232,6 +313,7 @@
                     container: $('stage'),
                     imageTargetSrc: CARD.mind,
                     uiLoading: 'no', uiScanning: 'no', uiError: 'no',
+                    filterMinCF: 1, filterBeta: 1000,
                 });
                 const { renderer, scene, camera } = mindar;
                 addLights(scene);
@@ -241,8 +323,12 @@
                 anchor.onTargetLost = () => say('Point the camera at the walk-in cooler card.');
                 say('Starting the camera…');
                 await mindar.start();
+                const steady = steadyFrames(mindar);
                 say('Point the camera at the walk-in cooler card.');
-                renderer.setAnimationLoop(() => renderer.render(scene, camera));
+                renderer.setAnimationLoop(() => {
+                    steady();
+                    renderer.render(scene, camera);
+                });
             } catch (err) {
                 failed(err);
             }
