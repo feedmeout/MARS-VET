@@ -311,6 +311,19 @@ export function eraseRecord(rec, erasures) {
             if (Array.isArray(d.roster)) d.roster = d.roster.filter((e) => !emails.includes(e));
         }
     }
+    // The purge hands the captaincy on. A backup keeps the members apart from
+    // the rest of the team (IDENTITY_FIELDS), so it cannot tell who is next:
+    // the team keeps no captain, which the app reads as an ordinary team.
+    if (coll === 'teams' && pseudos.has(d.captainId)) { copy(); d.captainId = null; }
+    // The erasure's own records keep what shows it was done, not the pair
+    // (unlinkFinishedErasures in process-deletion-requests.mjs). The backup
+    // reads the pair from Firestore, never from its own copies.
+    if ((coll === 'deletionRequests' || coll === 'erasureAudit') && ids.has(parts[1])
+        && (d.pseudonym != null || d.authUid != null)) {
+        copy();
+        if (typeof d.namedAccount !== 'boolean') d.namedAccount = !!d.authUid;
+        delete d.pseudonym; delete d.authUid;
+    }
     if (coll === 'paperProgress') {
         const holds = (s) => (s && typeof s === 'object') ? pseudos.has(s.id) : pseudos.has(s);
         if (Array.isArray(d.students) && d.students.some(holds)) { copy(); d.students = d.students.filter((s) => !holds(s)); }

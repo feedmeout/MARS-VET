@@ -329,6 +329,24 @@ test('the record carries pseudonyms and request ids, never an account uid, a nam
     assert.match(rows.find((r) => r.request_id === 'reqStale').last_error, /\[withheld\]/);
 });
 
+test('a finished erasure without the pair still shows it was done, and whether an account was named', () => {
+    // The processor drops the pseudonym and account id from both records
+    // after the purge, keeping a yes/no (unlinkFinishedErasures).
+    const req = { requestedAt: ts('2026-10-01T10:00:00.000Z'), status: 'done', namedAccount: true,
+        processedAt: ts('2026-10-10T03:16:00.000Z') };
+    const audit = { requestId: 'reqOld', phase: 'purged', namedAccount: true, purgeCounts: { events: 40 },
+        purgedAt: ts('2026-10-10T03:16:00.000Z'), pairRemovedAt: ts('2026-11-14T03:16:00.000Z') };
+    const row = M.buildRow('reqOld', req, audit, Date.parse('2026-11-20T12:00:00Z'));
+    assert.equal(row.state, 'erased');
+    assert.equal(row.pseudonym, null);
+    assert.equal(row.pseudonym_withheld, false);
+    assert.equal(row.named_account, true);
+    assert.equal(row.erased_at, '2026-10-10T03:16:00.000Z');
+    assert.deepEqual(plain(row.erased_counts), { events: 40 });
+    const anon = M.buildRow('reqAnon', { status: 'done', namedAccount: false }, { phase: 'purged', namedAccount: false }, Date.now());
+    assert.equal(anon.named_account, false);
+});
+
 test('a row is built from fixed fields: an unexpected field on a document never reaches it', () => {
     const row = M.buildRow('r1', { pseudonym: 'S001', status: 'pending', name: 'Maria Papadopoulou', email: 'm@x.gr' },
         { phase: 'marked', studentName: 'Maria' }, Date.now());

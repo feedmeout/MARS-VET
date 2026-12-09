@@ -675,7 +675,7 @@ Three modes, all idempotent, all needing Google credentials (keyless federation 
 | Mode | Command | Effect |
 |---|---|---|
 | MARK (default) | `node scripts/process-deletion-requests.mjs` | tag matching docs `_erasurePending` / `_erasureRequestId` / `_erasureMarkedAt`, write an `erasureAudit` record, move the request to `status:'marked'` with a `purgeAfter` deadline |
-| PURGE | `… --purge` | hard-delete docs tagged for any request with `status=='marked' && purgeAfter <= now`, run the redactors, then `status:'done'` |
+| PURGE | `… --purge` | hard-delete docs tagged for any request with `status=='marked' && purgeAfter <= now`, run the redactors, then `status:'done'`, dropping the request's pseudonym and account id; `ERASURE_KEEP_PAIR_DAYS` (35) after a purge, drop them from its `erasureAudit` record too |
 | CANCEL | `… --cancel <requestId>` | strip the three tags from every doc marked for that request, `status:'cancelled'` |
 
 `--dry-run` works in all three. `ERASURE_GRACE_DAYS` defaults to 7.
@@ -769,6 +769,10 @@ with a plain `set()` — per-collection `counts`, `purgeAfter`, `graceDays`
 (in `markRequest`); the later phases merge onto it — `purged` (`purgeCounts`),
 `cancelled` (`cancelCounts`), `mark-failed` (`counts`, `failures`). Rules make it admin-read and `write: if false` — only the Admin SDK,
 which bypasses rules, writes it (`match /erasureAudit/{auditId}` in `firestore.rules`).
+The pseudonym and account id together re-identify the pseudonym, so a finished
+erasure keeps them only as long as the backups need them to re-apply it
+(`unlinkFinishedErasures`; docs/DEPLOY.md, "Monthly backup"); the request id, dates,
+counts, phase and a `namedAccount` yes/no stay.
 
 **Supervision: the hub's Erasure requests section.** The owner is the admin who
 supervises the erasure, and the point is a kept record. The hub's Admin tab

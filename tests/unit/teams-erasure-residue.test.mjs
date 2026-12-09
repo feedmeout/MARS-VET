@@ -46,7 +46,8 @@ const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, ''
 
 /**
  * Lift `redactTeamMembership` out of the script and run it against a fake
- * Firestore. Brace-matched, not a byte window.
+ * Firestore. Brace-matched, not a byte window. `retireTeamId` is a stand-in
+ * that records the team ids handed to it (the real one is tested below).
  */
 function lift(src, { docs, dryRun = false }) {
     const at = src.indexOf('async function redactTeamMembership(pseudonym) {');
@@ -78,10 +79,12 @@ function lift(src, { docs, dryRun = false }) {
     });
     const db = { collection: () => query(0) };
 
+    const retired = [];
+    const retireTeamId = async (id) => { retired.push(id); return /^T\d{3,}$/.test(id) ? 1 : 0; };
     // eslint-disable-next-line no-new-func
-    const fn = new Function('db', 'dryRun', 'Array', 'Object',
-        `${body}; return redactTeamMembership;`)(db, dryRun, Array, Object);
-    return { fn, updates, docs };
+    const fn = new Function('db', 'dryRun', 'Array', 'Object', 'retireTeamId',
+        `${body}; return redactTeamMembership;`)(db, dryRun, Array, Object, retireTeamId);
+    return { fn, updates, docs, retired };
 }
 
 const team = (over = {}) => ({
@@ -171,6 +174,118 @@ test('--dry-run changes nothing but still counts', async () => {
     assert.equal(counts.teamsRedacted, 1, 'the operator must see what it would do');
     assert.deepEqual(updates, [], 'and nothing may be written');
     assert.equal(docs.t1.members.length, 2);
+});
+
+// ---------------------------------------------------------------------------
+// The captaincy. captainId holds the first joiner's pseudonym, so it kept the
+// erased learner's id after members and roster were cleared. It is handed on
+// by the rule a teacher's removal follows (TeamManager.stripMemberFromTeamCloud).
+// ---------------------------------------------------------------------------
+
+test('a captain who withdrew hands the captaincy to the next member, and the seat reopens', async () => {
+    const { fn, docs } = lift(SCRIPT, { docs: { t1: team({ captainId: 'S001', maxSize: 2, isFull: true, isConfigured: true }) } });
+    const counts = await fn('S001');
+    assert.equal(counts.captainsCleared, 1);
+    assert.equal(docs.t1.captainId, 'S002');
+    assert.equal(docs.t1.isFull, false, 'a full team that lost a member takes a new one again');
+    assert.equal(docs.t1.maxSize, 2, 'the size the captain chose stays');
+    assert.equal(docs.t1.isConfigured, true);
+    assert.ok(!JSON.stringify(docs.t1).includes('S001'), 'no trace of the pseudonym is left');
+});
+
+test('a captain who was the last member leaves the team as new for its next student', async () => {
+    const solo = team({ members: [team().members[0]], roster: ['maria@school.gr'],
+        captainId: 'S001', maxSize: 3, isConfigured: true });
+    const { fn, docs } = lift(SCRIPT, { docs: { t1: solo } });
+    await fn('S001');
+    assert.equal(docs.t1.captainId, null);
+    assert.equal(docs.t1.isConfigured, false);
+    assert.equal(docs.t1.maxSize, null);
+    assert.deepEqual([...docs.t1.members], []);
+});
+
+test('a captaincy left behind without a member entry is still cleared', async () => {
+    // The learner left the member list by another route; captainId alone
+    // still names them.
+    const { fn, docs, updates } = lift(SCRIPT, { docs: { t1: team({ captainId: 'S009' }) } });
+    const counts = await fn('S009');
+    assert.equal(counts.teamsRedacted, 1);
+    assert.equal(counts.membersRemoved, 0);
+    assert.equal(docs.t1.captainId, 'S001');
+    assert.deepEqual(Object.keys(updates[0].u), ['captainId'], 'nothing else is written');
+});
+
+test('a teammate\'s captaincy, and a team the teacher formed, are left alone', async () => {
+    const { fn, docs } = lift(SCRIPT, { docs: {
+        t1: team({ captainId: 'S002' }),
+        t2: team({ captainId: 'teacher', isFull: false }),
+    } });
+    const counts = await fn('S001');
+    assert.equal(counts.captainsCleared, 0);
+    assert.equal(docs.t1.captainId, 'S002');
+    assert.equal(docs.t2.captainId, 'teacher');
+});
+
+test('a freed seat on a T### team retires the id; a legacy id is passed over', async () => {
+    const { fn, retired } = lift(SCRIPT, { docs: { T004: team(), team_a: team(), T005: team({ members: [] }) } });
+    const counts = await fn('S001');
+    assert.deepEqual(retired, ['T004', 'team_a'], 'every team written, and only those');
+    assert.equal(counts.teamIdsRetired, 1, 'team_a is not a T### and is not retired');
+});
+
+/** The real retireTeamId, against a registry of `docs` (id -> data). */
+function liftRetire(docs, { dryRun = false } = {}) {
+    const at = SCRIPT.indexOf('async function retireTeamId(teamId) {');
+    assert.notEqual(at, -1, 'retireTeamId must exist');
+    const body = SCRIPT.slice(at, SCRIPT.indexOf('\n}\n', at) + 2);
+    const writes = [];
+    const reads = [];
+    const db = {
+        collection: (name) => ({
+            doc: (id) => ({
+                get: async () => {
+                    reads.push(`${name}/${id}`);
+                    const d = docs[id];
+                    return { exists: !!d, get: (f) => (d || {})[f] };
+                },
+                update: async (u) => { writes.push(['update', `${name}/${id}`, u]); },
+                set: async (u) => { writes.push(['set', `${name}/${id}`, u]); },
+            }),
+        }),
+    };
+    // eslint-disable-next-line no-new-func
+    const fn = new Function('db', 'dryRun', `${body}; return retireTeamId;`)(db, dryRun);
+    return { fn, writes, reads };
+}
+
+test('retireTeamId marks the registry doc, or registers it first', async () => {
+    const minted = { entityType: 'team', internalId: 'T004', pseudoId: 'T004', assignedAt: '2026-10-01T00:00:00.000Z' };
+    let r = liftRetire({ team_T004: minted });
+    assert.equal(await r.fn('T004'), 1);
+    assert.equal(r.writes.length, 1);
+    assert.equal(r.writes[0][0], 'update', 'the minted doc keeps its assignedAt');
+    assert.equal(r.writes[0][1], 'pseudonymised_ids/team_T004');
+    assert.equal(r.writes[0][2].retired, true);
+    assert.match(r.writes[0][2].retiredAt, /^\d{4}-\d\d-\d\dT/);
+
+    r = liftRetire({});
+    assert.equal(await r.fn('T007'), 1);
+    assert.equal(r.writes[0][0], 'set');
+    assert.deepEqual(Object.keys(r.writes[0][2]).sort(),
+        ['assignedAt', 'entityType', 'internalId', 'pseudoId', 'retired', 'retiredAt']);
+    assert.equal(r.writes[0][2].pseudoId, 'T007');
+
+    r = liftRetire({ team_T004: { ...minted, retired: true, retiredAt: 'x' } });
+    assert.equal(await r.fn('T004'), 0, 'an id already retired is not written again');
+    assert.deepEqual(r.writes, []);
+
+    r = liftRetire({ team_T004: minted }, { dryRun: true });
+    assert.equal(await r.fn('T004'), 1, 'a dry run reports it');
+    assert.deepEqual(r.writes, [], 'and writes nothing');
+
+    r = liftRetire({});
+    assert.equal(await r.fn('team_a'), 0);
+    assert.deepEqual(r.reads, [], 'not a T###: not even read');
 });
 
 // ---------------------------------------------------------------------------

@@ -18,6 +18,9 @@
  * reload or a navigation — a site that stays alive would be left with no
  * database.
  *
+ * Withdrawing consent with "Delete my data" clears it the same way: the
+ * consent text promises that the data on the device is deleted now.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -203,4 +206,60 @@ test('persistence is still ENABLED — this does not undo enablePersistence', ()
     // keeping it on a shared device, not a retreat from it.
     assert.match(read('ar-app/analytics/firebase-service.js'),
         /await this\.db\.enablePersistence\(\{ synchronizeTabs: true \}\)/);
+});
+
+// ─── Withdrawing consent with "Delete my data" ──────────────────────────────
+
+/** The real handleRevokeConsent from app.js, run against stubs. */
+function withdrawal({ deleteData, clearThrows = false }) {
+    const src = read('ar-app/app.js');
+    const start = src.indexOf('async function handleRevokeConsent() {');
+    assert.notEqual(start, -1, 'handleRevokeConsent must still exist');
+    const body = src.slice(src.indexOf('{', start) + 1, src.indexOf('\n}\n', start));
+    const steps = [];
+    let dismiss;
+    const shown = new Promise((resolve) => { dismiss = resolve; });
+    const win = {
+        i18nT: (k, en) => en,
+        LA: { isActive: true },
+        FirebaseService: { guestMode: false },
+        MARSVET_clearFirestoreCache: async () => {
+            steps.push('clear');
+            if (clearThrows) throw new Error('wedged');
+            return true;
+        },
+        location: { reload: () => steps.push('reload') },
+    };
+    const session = { setItem: (k, v) => steps.push(`session ${k}=${v}`) };
+    const fn = new Function('mvConfirm', 'mvAlert', 'ConsentManager', 'updateConsentManagementUI', 'window', 'sessionStorage',
+        `return (async () => {${body}})();`);
+    const done = fn(
+        async () => deleteData,
+        () => { steps.push('message'); return shown; },
+        { revokeConsent: async (clear) => { steps.push(`revoke ${clear}`); } },
+        () => {},
+        win,
+        session,
+    );
+    return { done, steps, dismiss };
+}
+
+test('"Delete my data" clears the cache as sign-out does, and reloads once the message is read', async () => {
+    const w = withdrawal({ deleteData: true });
+    await new Promise((r) => setTimeout(r, 0));
+    assert.deepEqual(w.steps, ['revoke true', 'clear', 'message'], 'cleared before the message is shown');
+    w.dismiss();
+    await w.done;
+    assert.deepEqual(w.steps.slice(3), ['session marsvet-entered=1', 'reload'],
+        'the page is reloaded into the app, not left with a terminated Firestore');
+});
+
+test('"Delete my data" still reloads when the clear fails; "Keep my data" clears nothing', async () => {
+    const failing = withdrawal({ deleteData: true, clearThrows: true });
+    failing.dismiss();
+    await failing.done;
+    assert.deepEqual(failing.steps, ['revoke true', 'clear', 'message', 'session marsvet-entered=1', 'reload']);
+    const keep = withdrawal({ deleteData: false });
+    await keep.done;
+    assert.deepEqual(keep.steps, ['revoke false', 'message'], 'writes still to be sent are kept data');
 });

@@ -131,3 +131,15 @@ test('the processor script still supports what the workflow calls', () => {
     assert.match(script, /process\.exit\(1\)/,
         'a failed run must exit non-zero so the workflow goes red');
 });
+
+test('a run that completed an erasure asks for the backups to be brought into line', () => {
+    // The backups are kept on the owner's computer and hold erased data until
+    // the backup script re-applies the erasures; no workflow runs it.
+    const purge = stepNamed('purge');
+    assert.equal(purge.id, 'purge', 'the purge step reports how many erasures it completed');
+    const summary = stepNamed('summary');
+    assert.match(String(summary.env && summary.env.PURGED), /steps\.purge\.outputs\.purged/);
+    assert.match(summary.run, /if \[ "\$\{PURGED:-0\}" -gt 0 \][\s\S]*?--apply-erasures[\s\S]*?Monthly backup[\s\S]*?\bfi\b/);
+    const script = read('scripts/process-deletion-requests.mjs');
+    assert.match(script, /appendFileSync\(out, `purged=\$\{n\}\\n`\)/);
+});

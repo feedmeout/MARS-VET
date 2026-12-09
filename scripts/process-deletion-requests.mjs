@@ -25,6 +25,9 @@
  *                        grace window has elapsed (status="marked",
  *                        purgeAfter <= now), delete the learner's Firebase
  *                        Auth account (never a teacher's), then status="done".
+ *                        The request keeps no pseudonym or account id after
+ *                        that; erasureAudit drops them ERASURE_KEEP_PAIR_DAYS
+ *                        (default 35) later (see unlinkFinishedErasures).
  *   --cancel <id>      — un-tag every doc marked for <id> and set the request
  *                        status="cancelled". Use --cancel to undo abuse caught
  *                        during the grace window.
@@ -68,6 +71,7 @@
  * are idempotent.
  */
 
+import { appendFileSync } from 'node:fs';
 import { initializeApp, applicationDefault } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
@@ -77,6 +81,11 @@ const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'ar-vet';
 const GRACE_DAYS = Number(process.env.ERASURE_GRACE_DAYS || 7);
 // GDPR allows one month. Two weeks of an unreviewed request is the alarm.
 const REVIEW_ALERT_DAYS = Number(process.env.ERASURE_REVIEW_ALERT_DAYS || 14);
+// How long erasureAudit keeps a finished erasure's pseudonym and account id:
+// the backup re-applies the erasure to the backups kept by that pair, and the
+// monthly backup must run at least once in between (docs/DEPLOY.md).
+const KEEP_PAIR_DAYS = Number(process.env.ERASURE_KEEP_PAIR_DAYS || 35);
+const DAY_MS = 24 * 60 * 60 * 1000;
 const dryRun = process.argv.includes('--dry-run');
 const doPurge = process.argv.includes('--purge');
 const doCheckReview = process.argv.includes('--check-review');
@@ -339,8 +348,9 @@ async function purgeExpired() {
         .where('status', '==', 'marked')
         .where('purgeAfter', '<=', now)
         .limit(50).get();
-    if (snap.empty) { console.log('[purge] no requests past their grace window.'); return; }
+    if (snap.empty) { console.log('[purge] no requests past their grace window.'); return 0; }
     console.log(`[purge] ${snap.size} request(s) past grace window.`);
+    let done = 0;
     for (const reqDoc of snap.docs) {
         console.log(`[${dryRun ? 'DRY-RUN' : 'LIVE'}] PURGE ${reqDoc.id}`);
         // The redactions first, by pseudonym/uid rather than by tag:
@@ -366,13 +376,88 @@ async function purgeExpired() {
                 phase: 'purged', purgeCounts: counts,
                 purgedAt: FieldValue.serverTimestamp(),
             }, { merge: true });
+            // The request needs the pair no longer. erasureAudit keeps it a
+            // while for the backups (unlinkFinishedErasures).
             await reqDoc.ref.update({
                 status: 'done',
                 processedAt: FieldValue.serverTimestamp(),
                 processedBy: 'process-deletion-requests.mjs',
+                pseudonym: FieldValue.delete(),
+                authUid: FieldValue.delete(),
+                namedAccount: !!reqDoc.get('authUid'),
             });
+            done++;
         }
     }
+    return done;
+}
+
+// ---- UNLINK -----------------------------------------------------------
+
+/**
+ * Drop the pseudonym and account id from the records of finished erasures.
+ *
+ * Together the two re-identify a pseudonym, the link the erasure set out to
+ * end. The purge drops them from the request at once; erasureAudit keeps
+ * them KEEP_PAIR_DAYS longer, because scripts/backup-firestore.mjs re-applies
+ * a finished erasure to the backups it keeps by that pair. What shows the
+ * erasure was done stays on both records: the request id, the dates, the
+ * counts, the phase and status, and whether an account was named.
+ *
+ * The request first, then the audit record, so a run that stops halfway is
+ * finished by the next: the audit record still carries the pair it looks for.
+ */
+async function unlinkFinishedErasures() {
+    const cutoff = Date.now() - KEEP_PAIR_DAYS * DAY_MS;
+    let unlinked = 0;
+    let cursor = null;
+    for (;;) {
+        let q = db.collection('erasureAudit').orderBy('__name__').limit(200);
+        if (cursor) q = q.startAfter(cursor);
+        const snap = await q.get();
+        if (snap.empty) break;
+        for (const doc of snap.docs) {
+            const a = doc.data() || {};
+            if (a.phase !== 'purged') continue;
+            if (a.pseudonym == null && a.authUid == null) continue;
+            const purgedMs = a.purgedAt && typeof a.purgedAt.toMillis === 'function'
+                ? a.purgedAt.toMillis() : null;
+            if (purgedMs === null || purgedMs > cutoff) continue;
+            console.log(`[${dryRun ? 'DRY-RUN' : 'LIVE'}] UNLINK ${doc.id}`);
+            unlinked++;
+            if (dryRun) continue;
+            const reqRef = db.collection('deletionRequests').doc(doc.id);
+            const req = await reqRef.get();
+            if (req.exists && (req.get('pseudonym') != null || req.get('authUid') != null)) {
+                await reqRef.update({
+                    pseudonym: FieldValue.delete(),
+                    authUid: FieldValue.delete(),
+                    namedAccount: !!(req.get('authUid') || a.authUid),
+                });
+            }
+            await doc.ref.update({
+                pseudonym: FieldValue.delete(),
+                authUid: FieldValue.delete(),
+                namedAccount: !!a.authUid,
+                pairRemovedAt: FieldValue.serverTimestamp(),
+            });
+        }
+        cursor = snap.docs[snap.docs.length - 1];
+        if (snap.size < 200) break;
+    }
+    console.log(`[unlink] ${unlinked} finished erasure record(s) unlinked` +
+        ` (pair kept ${KEEP_PAIR_DAYS} day(s) after the purge).`);
+    return unlinked;
+}
+
+/**
+ * Tell the workflow how many erasures this run completed, so its summary
+ * asks for the backups to be brought into line (.github/workflows/
+ * erasure-processor.yml). Nothing outside a workflow run.
+ */
+function reportPurged(n) {
+    const out = process.env.GITHUB_OUTPUT;
+    if (out) appendFileSync(out, `purged=${n}\n`);
 }
 
 // ---- TEAMS REDACTION --------------------------------------------------
@@ -412,10 +497,18 @@ async function purgeExpired() {
  * The email comes from the MEMBER ENTRY ITSELF, not from `students/{authUid}`:
  * that document is in the cascade and may already be gone, and reading identity
  * out of one collection to find it in another is a dependency worth not having.
+ *
+ * `captainId` holds the first joiner's pseudonym too. It is handed on, and
+ * the freed seat reopened, by the rule a teacher's removal of the student
+ * follows (TeamManager.stripMemberFromTeamCloud), so the team works as before.
+ * A T### team id is then retired as that removal retires it.
  */
 async function redactTeamMembership(pseudonym) {
-    if (!pseudonym) return { teamsRedacted: 0, membersRemoved: 0, rosterEntriesRemoved: 0 };
-    let teamsRedacted = 0, membersRemoved = 0, rosterEntriesRemoved = 0;
+    if (!pseudonym) {
+        return { teamsRedacted: 0, membersRemoved: 0, rosterEntriesRemoved: 0, captainsCleared: 0, teamIdsRetired: 0 };
+    }
+    let teamsRedacted = 0, membersRemoved = 0, rosterEntriesRemoved = 0, captainsCleared = 0;
+    const freed = [];
     let cursor = null;
 
     for (;;) {
@@ -426,12 +519,12 @@ async function redactTeamMembership(pseudonym) {
 
         for (const doc of snap.docs) {
             const data = doc.data() || {};
-            const members = Array.isArray(data.members) ? data.members : null;
+            const members = Array.isArray(data.members) ? data.members : [];
             const roster = Array.isArray(data.roster) ? data.roster : null;
-            if (!members && !roster) continue;
 
-            const leaving = (members || []).filter((m) => m && m.id === pseudonym);
-            if (!leaving.length) continue;          // roster alone is not addressable
+            const leaving = members.filter((m) => m && m.id === pseudonym);
+            const captain = data.captainId === pseudonym;
+            if (!leaving.length && !captain) continue;   // roster alone is not addressable
 
             const keptMembers = members.filter((m) => !(m && m.id === pseudonym));
             // Their own entries carry the address the roster was keyed by.
@@ -440,19 +533,53 @@ async function redactTeamMembership(pseudonym) {
                 ? roster.filter((e) => !emails.includes(e))
                 : null;
 
-            const update = { members: keptMembers };
+            const update = {};
+            if (leaving.length) {
+                update.members = keptMembers;
+                if (data.isFull && (!data.maxSize || keptMembers.length < data.maxSize)) update.isFull = false;
+            }
             if (keptRoster && keptRoster.length !== roster.length) update.roster = keptRoster;
+            if (captain) {
+                const next = keptMembers.find((m) => m && m.id);
+                update.captainId = next ? next.id : null;
+                if (!keptMembers.length) { update.isConfigured = false; update.maxSize = null; }
+                captainsCleared++;
+            }
 
             if (!dryRun) await doc.ref.update(update);
             teamsRedacted++;
             membersRemoved += leaving.length;
-            rosterEntriesRemoved += roster ? roster.length - (keptRoster || roster).length : 0;
+            rosterEntriesRemoved += roster ? roster.length - keptRoster.length : 0;
+            freed.push(doc.id);
         }
 
         cursor = snap.docs[snap.docs.length - 1];
         if (snap.size < 200) break;
     }
-    return { teamsRedacted, membersRemoved, rosterEntriesRemoved };
+    let teamIdsRetired = 0;
+    for (const teamId of freed) teamIdsRetired += await retireTeamId(teamId);
+    return { teamsRedacted, membersRemoved, rosterEntriesRemoved, captainsCleared, teamIdsRetired };
+}
+
+/**
+ * Mark a T### team id retired in the id registry, as the hub does when it
+ * frees a seat (PseudonymisedIds.retireTeamId). Once the redaction leaves a
+ * team with no trace of anyone having sat on it, the census could otherwise
+ * mint the number again after the team is deleted, while the team's kept
+ * records (teamDrafts, teamDecisions) still carry it. An id whose mint-time
+ * registry write never landed is registered in the minted shape first.
+ * Returns 1 when it marks the id (or would, in a dry run), 0 otherwise.
+ */
+async function retireTeamId(teamId) {
+    if (!/^T\d{3,}$/.test(teamId || '')) return 0;
+    const ref = db.collection('pseudonymised_ids').doc('team_' + teamId);
+    const snap = await ref.get();
+    if (snap.exists && snap.get('retired') === true) return 0;
+    if (dryRun) return 1;
+    const mark = { retired: true, retiredAt: new Date().toISOString() };
+    if (snap.exists) await ref.update(mark);
+    else await ref.set({ entityType: 'team', internalId: teamId, pseudoId: teamId, assignedAt: mark.retiredAt, ...mark });
+    return 1;
 }
 
 // ---- PAPER-PROGRESS REDACTION ------------------------------------------
@@ -791,7 +918,10 @@ async function checkReview() {
 async function main() {
     console.log(`[erasure] grace window = ${GRACE_DAYS} day(s)${dryRun ? ' (DRY-RUN)' : ''}`);
     if (cancelId) { await cancelRequest(cancelId); }
-    else if (doPurge) { await purgeExpired(); }
+    else if (doPurge) {
+        reportPurged(await purgeExpired());
+        await unlinkFinishedErasures();
+    }
     else if (doCheckReview) {
         if (await checkReview()) process.exitCode = 3;
     }

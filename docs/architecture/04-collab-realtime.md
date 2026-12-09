@@ -1181,10 +1181,10 @@ it, and the DEMO bar on the teacher's pages restarts the demo.
 | Collection | Treatment |
 |---|---|
 | `pendingSubmissions` | In the tagged `CASCADE` by `keyField: 'recorderStudentId'`; `finalizedBy` gets its own redactor |
-| `teams` | Never marked, redacted at purge — `redactTeamMembership(pseudonym)` removes the leaver's `members[]` entries and the `roster` emails those entries carry |
+| `teams` | Never marked, redacted at purge — `redactTeamMembership(pseudonym)` removes the leaver's `members[]` entries and the `roster` emails those entries carry, hands a `captainId` the leaver held to the next member as `stripMemberFromTeamCloud` does, and retires the `T###` |
 | `roleRotationHistory` | Own redactor (`redactRoleRotation`), because the pseudonym is a nested map value |
 | `teamShares` | Own redactor (`redactTeamShares`) deleting only the leaver's own `shares.<role>` keys; the document belongs to the team, so a teammate's share at the same station is untouched |
-| `teamDrafts`, `teamDecisions` | **No redactor and not in the cascade.** They are cleared only wholesale by `scripts/wipe-firestore.mjs` |
+| `teamDrafts`, `teamDecisions` | **No redactor and not in the cascade, by decision**: the team's joint text, keyed by team and role, carrying no pupil's pseudonym (docs/DATA_MODEL.md, "Erasure as a cross-cutting concern"). They are cleared only wholesale by `scripts/wipe-firestore.mjs` |
 | `classSessions` | Not referenced by the deletion script |
 
 ---

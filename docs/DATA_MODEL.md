@@ -83,6 +83,31 @@ never tagged: `redactTeamMembership` (`teams`), `redactPaperProgress` (`paperPro
 `redactRoleRotation` (`roleRotationHistory`), `redactTeamShares` (`teamShares`),
 `redactFinalizedBy` (`pendingSubmissions.finalizedBy`), plus
 `scrubDeletedStudentTombstone` for the name/email on a `deletedStudents` doc.
+`redactTeamMembership` also hands a team's `captainId` on, by the rule a teacher's
+removal of the student follows, and retires the team's `T###` in `pseudonymised_ids`.
+
+After the purge the erasure's own records stop linking the pseudonym to the account.
+The request drops `pseudonym` and `authUid` as it is marked `done`; `erasureAudit` keeps
+them `KEEP_PAIR_DAYS` (env `ERASURE_KEEP_PAIR_DAYS`, default 35) after `purgedAt`,
+because the backups re-apply a finished erasure by them, and the daily purge run then
+drops them too (`unlinkFinishedErasures`). Both records keep the request id, the dates,
+the counts, the phase or status and `namedAccount`, which shows the erasure was done.
+
+The backups (`scripts/backup-firestore.mjs`, kept on the owner's computer) keep erased
+data until the erasures are re-applied to them: every backup run does that, and
+`--apply-erasures` does only that, to be run after each completed erasure (the erasure
+workflow's run summary says when; docs/DEPLOY.md, "Monthly backup"). In a backup the
+erased learner's `captainId` becomes `null` and the erasure records lose the pair.
+
+On the device, "Delete my data" removes the app's local storage and Firestore's offline
+cache (`MARSVET_clearFirestoreCache`, as sign-out does), then reloads the page.
+
+**Outside per-pupil erasure, by decision**: the team-written text in `teamDrafts` and
+`teamDecisions`, and the research archive (`researchArchive`). The team text is the
+team's joint work, keyed by team, scenario and role, with no pupil's pseudonym on it,
+so one pupil's erasure leaves it to the teammates who wrote it with them; the team id it
+is keyed by is retired, never re-used. The archive holds the records of a finished study
+keyed by study codes, not platform users.
 
 ## App Check
 
@@ -581,7 +606,9 @@ The transactional 30 s team-undo window.
   `syncMembershipToFirebase` updates only `{members, captainId, maxSize, isConfigured,
   isFull, updatedAt}`, matching the rules' allowlist exactly; `app.js` `_syncMemberRole`
   mirrors a claimed role into `members[].role`. *Erasure processor* — redacts a leaver
-  from `members[]` and `roster[]` in place.
+  from `members[]` and `roster[]` in place, reopens the seat (`isFull`), and hands
+  `captainId` to the next member (`null`, with `maxSize` and `isConfigured` reset, when
+  none is left), as `TeamManager.stripMemberFromTeamCloud` does.
 - **Readers**: student roster auto-placement `where('roster','array-contains', <their
   lowercase email>)` (`ar-app/app.js` `_armRosterWatch()`); a team-condition watch via
   `doc(teamId).onSnapshot`; a captain-race watch; hub team hydration plus the global
@@ -1280,8 +1307,8 @@ The GDPR right-to-erasure queue.
   without that approval.
 - **Consumer** (Admin SDK, bypassing rules): `scripts/process-deletion-requests.mjs`
   flips `status` `approved → marked` (adding `markedAt`, `purgeAfter`, `processedBy`),
-  then after the grace window to `done` (adding `processedAt`); a failed mark stays
-  `approved` for the next run. The mark query is
+  then after the grace window to `done` (adding `processedAt` and `namedAccount`, and
+  deleting `pseudonym` and `authUid`); a failed mark stays `approved` for the next run. The mark query is
   `where('status','==','approved')`; the purge query is
   `where('status','==','marked').where('purgeAfter','<=',now)`; `--check-review` fails the
   scheduled run when a `pending` request is older than 14 days.
@@ -1297,8 +1324,8 @@ The GDPR right-to-erasure queue.
   the date each becomes final (`purgeAfter`, or an estimate once approved), Cancel as the
   processor's `--cancel <requestId>` command, and **Download the erasure record**
   (`erasure_record_<date>.csv` / `.json`, plus `erasure_record_seams_<date>.json` from
-  `analytics/export-seams.js`). The record carries the pseudonym, the request id and
-  whether an account was named — never the `authUid`.
+  `analytics/export-seams.js`). The record carries the pseudonym while a record still
+  holds one, the request id and whether an account was named — never the `authUid`.
 
 ### erasureAudit
 
@@ -1306,8 +1333,12 @@ The GDPR right-to-erasure queue.
 - **Writer**: the erasure processor only. Mark phase: `{requestId, pseudonym, authUid,
   phase:'marked', counts: {<collection>: n}, markedAt, purgeAfter, graceDays,
   processedBy}`. Purge phase merges `{phase:'purged', purgeCounts (including the
-  redaction counters `teamsRedacted`, `paperProgressRedacted`, `roleRotationRedacted`,
-  `finalizedByRedacted`, `teamSharesRedacted`, `tombstonesScrubbed`), purgedAt}`.
+  redaction counters `teamsRedacted`, `captainsCleared`, `teamIdsRetired`,
+  `paperProgressRedacted`, `roleRotationRedacted`, `finalizedByRedacted`,
+  `teamSharesRedacted`, `tombstonesScrubbed`), purgedAt}`. `KEEP_PAIR_DAYS` after
+  `purgedAt` (default 35) the purge run deletes `pseudonym` and `authUid` and adds
+  `{namedAccount, pairRemovedAt}` (`unlinkFinishedErasures`); until then the backups
+  re-apply the erasure by them.
 - **Rules**: `read` admin-only; `write: if false` — clients never write, and the Admin SDK
   bypasses rules. The `erasureAudit` record is what makes a mistaken erasure
   recoverable during the grace window.
@@ -1435,7 +1466,7 @@ Both default-deny and exist only in the wipe script's lists:
 
 | Script | Touches |
 |---|---|
-| `scripts/process-deletion-requests.mjs` | The erasure processor: marks the cascade, writes `erasureAudit`, redacts teams / paperProgress / roleRotationHistory / teamShares / finalizedBy / tombstones, purges, and progresses `deletionRequests.status`. `--cancel <id>` undoes a mark within the grace window |
+| `scripts/process-deletion-requests.mjs` | The erasure processor: marks the cascade, writes `erasureAudit`, redacts teams / paperProgress / roleRotationHistory / teamShares / finalizedBy / tombstones, purges, progresses `deletionRequests.status`, and later drops the pseudonym and account id from finished erasures' records. `--cancel <id>` undoes a mark within the grace window |
 | `scripts/wipe-firestore.mjs` | Deletes every doc in `WIPE_COLLECTIONS`; preserves `secureSettings`, `diagnosticQuizzes`, `customScenarios`, `settings`, `sessionControl`, `subjects`, `assets`, `researchArchive` and `researchStages` (`PRESERVED_BY_DEFAULT`). `--preset=demo` clears session/progress/team state while keeping identities, config, compliance records and the research archive. Never deletes the archive: an `--only=` naming `researchArchive` or `researchStages`, or a path inside one, is refused |
 | `scripts/wipe-firebase.mjs` | The scorched-earth wipe — can clear every collection including the preserved ones, and every Auth user. Keeps `researchArchive` and `researchStages` (and refuses `--collections` naming either or a path inside one) unless `--include-archive` is passed, and then deletes them recursively |
 | `scripts/import-research-archive.mjs` | Writes `researchArchive/{study}` from a study folder outside the repository, then reads it back; dry run by default, `--confirm=archive-<study>` to write |
