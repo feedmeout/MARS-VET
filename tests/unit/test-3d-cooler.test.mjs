@@ -24,7 +24,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -124,11 +124,13 @@ test('a pose repeated from an earlier frame is not shown with the new frame', ()
 // out of the card as before.
 test('the tilt is calmed, the card\'s outline kept where the tracker puts it, and no piece stands far out', () => {
     assert.match(CODE, /qs\.slerp\(q, /, 'the tilt is smoothed');
-    assert.match(CODE, /const h = homography\(project\(smooth\), project\(group\.matrix\)\);/, 'the smoothed outline is mapped onto the raw one');
+    assert.match(CODE, /const g = homography\(project\(smooth\), project\(group\.matrix\)\);/, 'the smoothed outline is mapped onto the raw one');
+    assert.match(CODE, /ps\.lerp\(pos, b\);/, 'the distance is smoothed as well (the models moved in and out)');
+    assert.match(CODE, /const TURN_PER_SECOND = 60, DISTANCE_PER_SECOND = 1;/, 'a flip of the tilt can pull the pose only so fast');
     assert.match(CODE, /camera\.projectionMatrix\.premultiply\(warp\);/, 'the warp is applied after the projection');
     // The warp changes each point's w; with z halved no depth leaves the
     // range (parts of the models were cut off along a slanting line, 9 Dec 2026).
-    assert.match(CODE, /warp\.set\(h\[0\], h\[1\], 0, h\[2\], h\[3\], h\[4\], 0, h\[5\], 0, 0, 0\.5, 0, h\[6\], h\[7\], 0, 1\);/);
+    assert.match(CODE, /warp\.set\(g\[0\], g\[1\], 0, g\[2\], g\[3\], g\[4\], 0, g\[5\], 0, 0, 0\.5, 0, g\[6\], g\[7\], 0, 1\);/);
     const depths = [...PAGE.matchAll(/\{ id: '([a-z]+)',\s*box: \[[^\]]+\],\s*depth: ([\d.]+)/g)].map((m) => [m[1], Number(m[2])]);
     assert.equal(depths.length, 5);
     for (const [id, d] of depths) assert.ok(d > 0 && d <= 0.45, `${id} stands out ${d} of its depth`);
@@ -144,6 +146,47 @@ test('the tilt is calmed, the card\'s outline kept where the tracker puts it, an
     const apply = ([x, y]) => { const w = H[6] * x + H[7] * y + 1; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
     assert.ok(close(homography(src, src.map(apply)), H), 'a known warp is found again');
     assert.equal(homography([[0, 0], [0, 0], [0, 0], [0, 0]], src), null, 'degenerate points give no warp');
+});
+
+// The calmed pose, run on poses with the pinned three.js: the jumps of the
+// tilt are smoothed, a two-frame flip barely shows, a real turn is followed,
+// and the card's outline still lands exactly where the tracker saw it.
+test('the calmed pose smooths the jumps, barely shows a flip, follows a turn and keeps the outline', async () => {
+    const THREE = await import(pathToFileURL(resolve(app, 'vendor/three/0.160.1/three.module.min.js')).href);
+    const fn = (name) => { const i = CODE.indexOf(`function ${name}(`); return CODE.slice(i, CODE.indexOf('\n        }\n', i) + 10); };
+    const poseCalmer = new Function('THREE', 'CARD', 'RAW_TILT', fn('homography') + fn('poseCalmer') + '\nreturn poseCalmer;')(THREE, { w: 1200, h: 800 }, false);
+    const camera = new THREE.PerspectiveCamera(50, 0.5, 10, 100000);
+    camera.updateProjectionMatrix();
+    const calm = poseCalmer(camera);
+    const group = new THREE.Group();
+    let seed = 7;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+    const truth = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.2, -0.15, 0.05));
+    const place = new THREE.Vector3(30, -20, -1600), size = new THREE.Vector3(1200, 1200, 1200);
+    const raw = (q, wobble = 0) => new THREE.Matrix4().compose(place.clone().multiplyScalar(1 + wobble), q, size);
+    const turned = (deg, x, y) => truth.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x * deg * Math.PI / 180, y * deg * Math.PI / 180, 0)));
+    const off = (m) => { const q = new THREE.Quaternion(); m.decompose(new THREE.Vector3(), q, new THREE.Vector3()); return q.angleTo(truth) * 180 / Math.PI; };
+    const plain = new THREE.PerspectiveCamera(50, 0.5, 10, 100000);   // the projection never warped
+    plain.updateProjectionMatrix();
+    const corners = (P, m) => [[-0.5, 1 / 3], [0.5, 1 / 3], [0.5, -1 / 3], [-0.5, -1 / 3]].map(([x, y]) => new THREE.Vector3(x, y, 0).applyMatrix4(new THREE.Matrix4().multiplyMatrices(P, m)));
+    let t = 0, rawOff = 0, calmOff = 0;
+    for (let i = 0; i < 80; i++) {                          // jumps of about two degrees, at 20 poses a second
+        const m = raw(turned(4, rand(), rand()), 0.02 * rand());
+        group.matrix.copy(m);
+        calm.apply(group, (t += 0.05));
+        const want = corners(plain.projectionMatrix, m), got = corners(camera.projectionMatrix, group.matrix);
+        if (i === 79) want.forEach((p, k) => { assert.ok(Math.abs(p.x - got[k].x) < 1e-6 && Math.abs(p.y - got[k].y) < 1e-6, 'the outline lands where the tracker saw it'); });
+        if (i >= 20) { rawOff += off(m); calmOff += off(group.matrix); }
+    }
+    assert.ok(calmOff < 0.5 * rawOff, `the jumps are smoothed (${(calmOff / 60).toFixed(2)} against ${(rawOff / 60).toFixed(2)} degrees)`);
+    for (let i = 0; i < 2; i++) { group.matrix.copy(raw(turned(20, 1, 0))); calm.apply(group, (t += 0.05)); }
+    assert.ok(off(group.matrix) < 7, `a two-frame flip of 20 degrees moves the models ${off(group.matrix).toFixed(1)} degrees`);
+    for (let i = 0; i < 20; i++) { group.matrix.copy(raw(turned(30, 0, 1))); calm.apply(group, (t += 0.05)); }
+    const left = group.matrix.clone();
+    group.matrix.copy(raw(turned(30, 0, 1)));
+    const q = new THREE.Quaternion(); left.decompose(new THREE.Vector3(), q, new THREE.Vector3());
+    const qWant = new THREE.Quaternion(); group.matrix.decompose(new THREE.Vector3(), qWant, new THREE.Vector3());
+    assert.ok(q.angleTo(qWant) * 180 / Math.PI < 3, 'a real turn of 30 degrees is followed within a second');
 });
 
 // The station's clue layer on the 3D scene: its three markers and readings,

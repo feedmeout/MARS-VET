@@ -170,7 +170,7 @@
 
         const PARAMS = new URLSearchParams(location.search);
         // For checking the steadying on a computer: ?tilt=raw draws the raw
-        // tilt, and ?debug=1 keeps where a corner of the card and the top of
+        // pose, and ?debug=1 keeps where a corner of the card and the top of
         // the shelves land on the screen for each pose shown (window.__test3dTrack).
         const RAW_TILT = PARAMS.get('tilt') === 'raw';
         const TRACK = PARAMS.get('debug') === '1' ? (window.__test3dTrack = []) : null;
@@ -258,7 +258,7 @@
             }
             group.userData.frontZ = frontZ;
             group.userData.anim = addClues(group, frontZ, picture);
-            // The calmed tilt warps the picture after projection, so the
+            // The calmed pose warps the picture after projection, so the
             // camera's usual view volume no longer says what is on the screen.
             group.traverse((o) => { o.frustumCulled = false; });
             return group;
@@ -471,22 +471,28 @@
             return b.map((x, i) => x / A[i][i]);
         }
 
-        // The tilt, calmed. The tracker finds where the card lies on the
-        // screen well, but its tilt (how far the card leans towards or away
-        // from the camera) jumps a little from frame to frame, and a model
-        // standing out of the card swings with every jump (Thanos, 9 Dec 2026,
-        // "the boxes are shaking"). So the models are drawn with a smoothed
-        // tilt, and the drawing is then warped so that the card's outline
-        // lands exactly where the raw pose puts it: each base stays on its
-        // printed piece, and the tops stop swinging. Small turns are smoothed
-        // hard, larger ones less, and a turn of more than 25 degrees is taken
-        // at once.
-        function tiltCalmer(camera) {
+        // The pose, calmed. The tracker finds the card's outline on the screen
+        // well, but the card's tilt and distance jump a little from frame to
+        // frame, and now and then flip to a wrong tilt for a frame or two, and
+        // a model standing out of the card swings, and moves in and out, with
+        // every jump (Thanos, 9 Dec 2026: "the boxes are shaking", then
+        // "moving back and forth, in and out, with a tremble"). So the models
+        // are drawn from a smoothed pose, and the drawing is warped so that the
+        // card's outline lands exactly where the tracker sees it: each base
+        // stays on its printed piece, and the tops stop swinging. Small
+        // differences (the jumps) are smoothed hard and larger ones (the phone
+        // moving) less, and the smoothed pose turns by at most 60 degrees and
+        // moves by at most its own distance a second, so a short flip barely
+        // shows.
+        function poseCalmer(camera) {
             const hh = CARD.h / CARD.w / 2;
             const corners = [[-0.5, hh], [0.5, hh], [0.5, -hh], [-0.5, -hh]].map(([x, y]) => new THREE.Vector3(x, y, 0));
-            const pos = new THREE.Vector3(), scl = new THREE.Vector3(), q = new THREE.Quaternion(), qs = new THREE.Quaternion();
+            const pos = new THREE.Vector3(), scl = new THREE.Vector3(), q = new THREE.Quaternion();
+            const ps = new THREE.Vector3(), qs = new THREE.Quaternion();
             const PM = new THREE.Matrix4(), smooth = new THREE.Matrix4(), warp = new THREE.Matrix4(), v = new THREE.Vector3();
-            let ready = false;
+            const TURN_PER_SECOND = 60, DISTANCE_PER_SECOND = 1;
+            const clamp = THREE.MathUtils.clamp;
+            let last = null;           // the time of the last pose, null until the card is found
             const project = (m) => {
                 PM.multiplyMatrices(camera.projectionMatrix, m);
                 return corners.map((c) => { v.copy(c).applyMatrix4(PM); return [v.x, v.y]; });
@@ -496,18 +502,32 @@
                 camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
             };
             return {
-                reset() { ready = false; plain(); },
-                apply(group) {
+                reset() { last = null; plain(); },
+                apply(group, t) {
                     plain();
                     if (RAW_TILT) return;
                     group.matrix.decompose(pos, q, scl);
-                    if (!ready) { qs.copy(q); ready = true; }
-                    const deg = THREE.MathUtils.radToDeg(qs.angleTo(q));
-                    if (deg > 25) qs.copy(q);
-                    else qs.slerp(q, THREE.MathUtils.clamp(0.15 + 0.85 * (deg - 2) / 18, 0.15, 1));
-                    smooth.compose(pos, qs, scl);
-                    const h = homography(project(smooth), project(group.matrix));
-                    if (!h || h.some((x) => !Number.isFinite(x))) return;
+                    if (last === null) {
+                        qs.copy(q); ps.copy(pos);
+                    } else {
+                        const dt = clamp(t - last, 0.001, 0.5);
+                        // The turn: within 3 degrees a seventh of the way, up to
+                        // six tenths for 30 degrees and more, never faster than
+                        // TURN_PER_SECOND.
+                        const deg = THREE.MathUtils.radToDeg(qs.angleTo(q));
+                        let a = clamp(0.15 + 0.45 * (deg - 3) / 27, 0.15, 0.6);
+                        if (a * deg > TURN_PER_SECOND * dt) a = TURN_PER_SECOND * dt / deg;
+                        qs.slerp(q, a);
+                        // The place: the same, against the distance to the card.
+                        const far = ps.length() || 1, gap = pos.distanceTo(ps);
+                        let b = clamp(0.15 + 0.45 * (gap / far - 0.01) / 0.09, 0.15, 0.6);
+                        if (b * gap > DISTANCE_PER_SECOND * far * dt) b = DISTANCE_PER_SECOND * far * dt / gap;
+                        ps.lerp(pos, b);
+                    }
+                    last = t;
+                    smooth.compose(ps, qs, scl);
+                    const g = homography(project(smooth), project(group.matrix));
+                    if (!g || g.some((x) => !Number.isFinite(x))) return;
                     group.matrix.copy(smooth);
                     // The warp changes each point's w, so its depth (z / w)
                     // moves as well; the models sit near the far end of the
@@ -515,7 +535,7 @@
                     // past it, cut off along a slanting line (Thanos's phone,
                     // 9 Dec 2026). Halving z keeps every depth well inside the
                     // range, in the same order.
-                    warp.set(h[0], h[1], 0, h[2], h[3], h[4], 0, h[5], 0, 0, 0.5, 0, h[6], h[7], 0, 1);
+                    warp.set(g[0], g[1], 0, g[2], g[3], g[4], 0, g[5], 0, 0, 0.5, 0, g[6], g[7], 0, 1);
                     camera.projectionMatrix.premultiply(warp);
                     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
                 },
@@ -534,15 +554,15 @@
         function steadyFrames(mindar, anchor) {
             const ctrl = mindar.controller, video = mindar.video;
             const applyPose = ctrl.onUpdate;     // MindARThree's own: it moves the anchor
-            const calm = tiltCalmer(mindar.camera);
+            const calm = poseCalmer(mindar.camera);
             const frontZ = anchor.group.children[0].userData.frontZ || {};
             const shelf = PIECES.find((p) => p.id === 'shelving').box;
             const shelfTop = [shelf[0] / CARD.w - 0.5, (CARD.h / 2 - shelf[1]) / CARD.w, frontZ.shelving || 0];
-            // A pose goes on the screen: the anchor moves, then its tilt is calmed.
+            // A pose goes on the screen: the anchor moves, then the pose is calmed.
             const showPose = (d) => {
                 applyPose(d);
                 if (!d.worldMatrix) { calm.reset(); return; }
-                calm.apply(anchor.group);
+                calm.apply(anchor.group, performance.now() / 1000);
                 if (TRACK) track(anchor.group, mindar.camera, shelfTop);
             };
             const frame = document.createElement('canvas');
