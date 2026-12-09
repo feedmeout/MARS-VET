@@ -564,13 +564,13 @@
                     hints: [
                         H('hotspot:hvac05_suction_pressure_low',
                           "Compare the suction reading with the normal range. Low suction with a warm box points somewhere specific.",
-                          "Συγκρίνετε την πίεση αναρρόφησης με το κανονικό εύρος. Χαμηλή αναρρόφηση με ζεστό θάλαμο δείχνει κάπου συγκεκριμένα."),
+                          "Σύγκρινε την πίεση αναρρόφησης με το κανονικό εύρος. Χαμηλή αναρρόφηση με ζεστό θάλαμο δείχνει κάπου συγκεκριμένα."),
                         H('hotspot:hvac05_temp_climbing',
                           "Every degree costs time. Work out how long the seafood has before the legal limit.",
-                          "Κάθε βαθμός κοστίζει χρόνο. Υπολογίστε πόσο χρόνο έχουν τα θαλασσινά μέχρι το νόμιμο όριο."),
+                          "Κάθε βαθμός κοστίζει χρόνο. Υπολόγισε πόσο χρόνο έχουν τα θαλασσινά μέχρι το νόμιμο όριο."),
                         H('decision:dp-1-repair-strategy',
                           "Fast or right? Before you vote, ask each role what the risk is on their side.",
-                          "Γρήγορα ή σωστά; Πριν ψηφίσετε, ρωτήστε κάθε ρόλο ποιος είναι ο κίνδυνος από τη δική του πλευρά.")
+                          "Γρήγορα ή σωστά; Πριν ψηφίσεις, ρώτα κάθε ρόλο ποιος είναι ο κίνδυνος από τη δική του πλευρά.")
                     ],
                     roles: {
                         navigator: L("You have seen the same failure before, and you kept the data. Tell the team how that repair ended.",
@@ -589,23 +589,23 @@
                     hints: [
                         H('hotspot:hvac05_inspector_prior_flag',
                           "The inspector already knows something. Decide together what you tell her, and say it plainly.",
-                          "Η επιθεωρήτρια ήδη γνωρίζει κάτι. Αποφασίστε μαζί τι θα της πείτε και πείτε το απλά."),
+                          "Η επιθεωρήτρια ήδη γνωρίζει κάτι. Αποφάσισε μαζί με την ομάδα σου τι θα της πεις, και πες το απλά."),
                         H('decision:dp-2-inspector-handling',
                           "An inspector works with businesses that show good faith. What would good faith look like tonight?",
                           "Μια επιθεωρήτρια συνεργάζεται με επιχειρήσεις που δείχνουν καλή πίστη. Πώς θα έμοιαζε η καλή πίστη απόψε;"),
                         H('decision:dp-3-outcome-response',
                           "Whatever happened, the report outlives the night. Agree on what you own and what you will change.",
-                          "Ό,τι κι αν έγινε, η αναφορά θα μείνει και μετά τη νύχτα. Συμφωνήστε για ποια πράγματα αναλαμβάνετε την ευθύνη και τι θα αλλάξετε.")
+                          "Ό,τι κι αν έγινε, η αναφορά θα μείνει και μετά τη νύχτα. Συμφώνησε με την ομάδα σου για ποια πράγματα αναλαμβάνεις την ευθύνη και τι θα αλλάξεις.")
                     ],
                     roles: {
                         navigator: L("The valve's behaviour matches a case on your phone. Share what you know, and decide with the team who else should hear it.",
-                                     "Η συμπεριφορά της βαλβίδας ταιριάζει με μια περίπτωση στο κινητό σου. Πες τι ξέρεις και αποφασίστε μαζί ποιος άλλος πρέπει να το ακούσει."),
+                                     "Η συμπεριφορά της βαλβίδας ταιριάζει με ένα περιστατικό στο κινητό σου. Πες τι ξέρεις και αποφάσισε με την ομάδα ποιος άλλος πρέπει να το ακούσει."),
                         narrator: L("You know a condition in the insurance policy that tonight's repair may break. Tell the team before anyone signs.",
                                     "Ξέρεις έναν όρο του ασφαλιστηρίου που η αποψινή επισκευή ίσως παραβιάζει. Πες το στην ομάδα πριν υπογράψει κανείς."),
                         recorder: L("Your timeline shows why the correct valve was not ordered in time. Read it to the team, with the times.",
                                     "Το χρονολόγιό σου δείχνει γιατί η σωστή βαλβίδα δεν παραγγέλθηκε εγκαίρως. Διάβασέ το στην ομάδα, με τις ώρες."),
                         critic: L("You know what makes tonight a managed incident, not a violation. Share it; the team's answer to the inspector depends on it.",
-                                  "Ξέρεις τι κάνει τη σημερινή βραδιά διαχειρισμένο περιστατικό και όχι παράβαση. Πες το· από αυτό κρέμεται η απάντηση της ομάδας στην επιθεωρήτρια.")
+                                  "Ξέρεις τι κάνει το αποψινό διαχειρισμένο περιστατικό και όχι παράβαση. Πες το· από αυτό κρέμεται η απάντηση της ομάδας στην επιθεωρήτρια.")
                     },
                     team: L("Everyone sees the repair as it unfolds. Agree who watches the readings and who speaks for the team.",
                             "Όλοι βλέπετε την επισκευή όπως εξελίσσεται. Συμφωνήστε ποιος παρακολουθεί τις μετρήσεις και ποιος μιλά για την ομάδα.")
@@ -647,19 +647,19 @@
                     hints: [
                         H('hotspot:hvac06_cable_tray_crossing',
                           "Two approved designs, one physical space. Describe the clash in facts first; blame can wait.",
-                          "Δύο εγκεκριμένα σχέδια, ένας χώρος. Περιγράψτε πρώτα τη σύγκρουση με γεγονότα· οι ευθύνες μπορούν να περιμένουν."),
+                          "Δύο εγκεκριμένα σχέδια, ένας χώρος. Περίγραψε πρώτα τη σύγκρουση με γεγονότα· οι ευθύνες μπορούν να περιμένουν."),
                         H('hotspot:hvac06_pue_penalty_clause',
                           "Put a number on doing nothing. A clear cost helps both trades agree to move.",
-                          "Βάλτε έναν αριθμό στο κόστος της αδράνειας. Ένα σαφές κόστος βοηθά και τις δύο ειδικότητες να συμφωνήσουν να κινηθούν."),
+                          "Βάλε έναν αριθμό στο κόστος της αδράνειας. Ένα σαφές κόστος βοηθά και τις δύο ειδικότητες να συμφωνήσουν να κινηθούν."),
                         H('decision:cable-tray-resolution',
                           "Before you vote, check that both trades can live with the option. A winner and a loser means delays.",
-                          "Πριν ψηφίσετε, ελέγξτε ότι και οι δύο ειδικότητες μπορούν να δεχτούν την επιλογή. Νικητής και ηττημένος σημαίνει καθυστερήσεις.")
+                          "Πριν ψηφίσεις, έλεγξε ότι και οι δύο ειδικότητες μπορούν να δεχτούν την επιλογή. Νικητής και ηττημένος σημαίνει καθυστερήσεις.")
                     ],
                     roles: {
                         navigator: L("You hold the signed HVAC approval. Share what it shows, calmly; facts settle more than arguments.",
                                      "Έχεις την υπογεγραμμένη έγκριση του HVAC. Πες τι δείχνει, ήρεμα· τα γεγονότα πείθουν περισσότερο από τα επιχειρήματα."),
                         narrator: L("You know how the cable tray got approved and which meeting never happened. Tell the team; it explains the clash.",
-                                    "Ξέρεις πώς εγκρίθηκε η σχάρα καλωδίων και ποια σύσκεψη δεν έγινε ποτέ. Πες το στην ομάδα· εξηγεί τη σύγκρουση."),
+                                    "Ξέρεις πώς εγκρίθηκε η καλωδιοσκάλα και ποια σύσκεψη δεν έγινε ποτέ. Πες το στην ομάδα· εξηγεί τη σύγκρουση."),
                         recorder: L("You hold the deadline and the penalty figures. Share them early; they set how fast we must agree.",
                                     "Έχεις την προθεσμία και τα ποσά των ποινικών ρητρών. Πες τα νωρίς· καθορίζουν πόσο γρήγορα πρέπει να συμφωνήσουμε."),
                         critic: L("You have seen a clash like ours on earlier projects. Tell the team which approach finished on time.",
@@ -672,19 +672,19 @@
                     hints: [
                         H('hotspot:hvac06_pipe_route_conflict',
                           "Water and switchgear in one room. Name the safety risk first, then look for routes that avoid it.",
-                          "Νερό και ηλεκτρικοί πίνακες στον ίδιο χώρο. Ονομάστε πρώτα τον κίνδυνο και μετά ψάξτε διαδρομές που τον αποφεύγουν."),
+                          "Νερό και ηλεκτρικοί πίνακες στον ίδιο χώρο. Ονόμασε πρώτα τον κίνδυνο και μετά ψάξε διαδρομές που τον αποφεύγουν."),
                         H('decision:pipe-routing-decision',
                           "Weigh safety, cost and schedule together. Ask each role which of the three their evidence protects.",
-                          "Ζυγίστε μαζί ασφάλεια, κόστος και χρονοδιάγραμμα. Ρωτήστε κάθε ρόλο ποιο από τα τρία προστατεύουν τα δικά του στοιχεία."),
+                          "Ζύγισε μαζί ασφάλεια, κόστος και χρονοδιάγραμμα. Ρώτα κάθε ρόλο ποιο από τα τρία προστατεύουν τα δικά του στοιχεία."),
                         H('decision:contingency-fund-request',
                           "A fund request needs one story from both teams. Can every role defend the figure you ask for?",
-                          "Ένα αίτημα χρηματοδότησης θέλει μία κοινή ιστορία από τις δύο ομάδες. Μπορεί κάθε ρόλος να υπερασπιστεί το ποσό που ζητάτε;")
+                          "Ένα αίτημα χρηματοδότησης θέλει μία κοινή ιστορία από τις δύο ομάδες. Μπορεί κάθε ρόλος να υπερασπιστεί το ποσό που ζητά η ομάδα;")
                     ],
                     roles: {
                         navigator: L("Your duct modelling gives an option, its airflow and its cost. Share all three so the team can compare.",
                                      "Η μοντελοποίηση των αεραγωγών σου δίνει μια επιλογή, τη ροή αέρα της και το κόστος της. Πες και τα τρία για να συγκρίνει η ομάδα."),
                         narrator: L("You know how much cabling can move under the floor, and at what cost. Tell the team; it changes the overhead problem.",
-                                    "Ξέρεις πόση καλωδίωση μπορεί να περάσει κάτω από το πάτωμα και με τι κόστος. Πες το στην ομάδα· αλλάζει το πρόβλημα στην οροφή."),
+                                    "Ξέρεις πόση καλωδίωση μπορεί να περάσει κάτω από το δάπεδο και με τι κόστος. Πες το στην ομάδα· αλλάζει το πρόβλημα στην οροφή."),
                         recorder: L("You have the cost of both changes and of an HVAC redesign alone. Share both figures before the vote.",
                                     "Έχεις το κόστος των δύο αλλαγών και ενός ανασχεδιασμού HVAC μόνου του. Πες και τα δύο ποσά πριν από την ψηφοφορία."),
                         critic: L("You checked the combined solution against the efficiency target. Tell the team whether it meets the contract, and by how much.",
@@ -730,13 +730,13 @@
                     hints: [
                         H('hotspot:x1_test_pressure_fall',
                           "Compare the reading now with the reading at the start, and ask whether a change in temperature could explain the fall.",
-                          "Συγκρίνετε την τωρινή ένδειξη με την ένδειξη στην αρχή και αναρωτηθείτε αν μια αλλαγή θερμοκρασίας θα μπορούσε να εξηγήσει την πτώση."),
+                          "Σύγκρινε την τωρινή ένδειξη με την ένδειξη στην αρχή και αναρωτήσου αν μια αλλαγή θερμοκρασίας θα μπορούσε να εξηγήσει την πτώση."),
                         H('hotspot:x1_leaking_tee_j4',
                           "Note which joint is leaking and which line it is on. The team needs both before anyone plans a repair.",
-                          "Σημειώστε ποια σύνδεση έχει διαρροή και σε ποια γραμμή βρίσκεται. Η ομάδα χρειάζεται και τα δύο πριν σχεδιάσει κανείς επισκευή."),
+                          "Σημείωσε ποια σύνδεση έχει διαρροή και σε ποια γραμμή βρίσκεται. Η ομάδα χρειάζεται και τα δύο πριν σχεδιάσει κανείς επισκευή."),
                         H('decision:dp1_failed_pressure_test',
                           "Before you vote, ask which choice would let the team sign the test record honestly.",
-                          "Πριν ψηφίσετε, αναρωτηθείτε ποια επιλογή θα επέτρεπε στην ομάδα να υπογράψει με ειλικρίνεια το δελτίο δοκιμής.")
+                          "Πριν ψηφίσεις, αναρωτήσου ποια επιλογή θα επέτρεπε στην ομάδα να υπογράψει με ειλικρίνεια το δελτίο δοκιμής.")
                     ],
                     roles: {
                         navigator: L("Your test record says what the gauge should show and how much fall is allowed. Share both, and what the corridor temperature rules out.",
@@ -758,14 +758,14 @@
                           "Μια ένδειξη που συνεχίζει να ανεβαίνει μετά την απομόνωση σημαίνει διαρροή· αν ανεβαίνει και μετά σταματά, σημαίνει υγρασία. Σε ποια σημεία έγινε επέμβαση μετά τη δοκιμή πίεσης;"),
                         H('hotspot:x1_vapour_charging',
                           "Check which refrigerant the cylinder holds before anyone opens the valve. A blend has its own rule for how it is charged.",
-                          "Ελέγξτε ποιο ψυκτικό περιέχει η φιάλη πριν ανοίξει κανείς τη βάνα. Ένα μείγμα έχει δικό του κανόνα για το πώς γίνεται η πλήρωση."),
+                          "Έλεγξε ποιο ψυκτικό περιέχει η φιάλη πριν ανοίξει κανείς τη βάνα. Ένα μείγμα έχει δικό του κανόνα για το πώς γίνεται η πλήρωση."),
                         H('decision:dp2_client_deadline',
                           "Before you vote, compare each answer with the deadline the client gave. Which promise can the team actually keep?",
-                          "Πριν ψηφίσετε, συγκρίνετε κάθε απάντηση με την προθεσμία που έδωσε ο πελάτης. Ποια υπόσχεση μπορεί πραγματικά να κρατήσει η ομάδα;")
+                          "Πριν ψηφίσεις, σύγκρινε κάθε απάντηση με την προθεσμία που έδωσε ο πελάτης. Ποια υπόσχεση μπορεί πραγματικά να κρατήσει η ομάδα;")
                     ],
                     roles: {
                         navigator: L("You know what was remade after the re-test passed. Tell the team, and what it means for the vacuum.",
-                                     "Ξέρεις τι ξαναφτιάχτηκε μετά την επαναληπτική δοκιμή. Πες το στην ομάδα, και τι σημαίνει για το κενό."),
+                                     "Ξέρεις τι ξαναφτιάχτηκε αφού πέρασε η επαναληπτική δοκιμή. Πες το στην ομάδα, και τι σημαίνει για το κενό."),
                         narrator: L("You took a call about a visit later in the week. Tell the team who is coming, and what they will ask to see.",
                                     "Δέχτηκες ένα τηλεφώνημα για μια επίσκεψη αργότερα μέσα στην εβδομάδα. Πες στην ομάδα ποιος έρχεται και τι θα ζητήσει να δει."),
                         recorder: L("Your record gives the total charge for the run. Tell the team how much goes in, and how a blend is charged.",
@@ -1311,13 +1311,13 @@
                     hints: [
                         H('hotspot:review_on_screen',
                           "List the four complaints in the review. Each one needs a record that confirms or corrects it.",
-                          "Γράψτε τα τέσσερα παράπονα της κριτικής. Το καθένα χρειάζεται ένα αρχείο που το επιβεβαιώνει ή το διορθώνει."),
+                          "Γράψε τα τέσσερα παράπονα της κριτικής. Το καθένα χρειάζεται ένα αρχείο που το επιβεβαιώνει ή το διορθώνει."),
                         H('hotspot:arrival_pms_record',
                           "Compare the time the room was released with the check-in time the guest was promised.",
-                          "Συγκρίνετε την ώρα που παραδόθηκε το δωμάτιο με την ώρα check-in που υποσχέθηκαν στην επισκέπτρια."),
+                          "Σύγκρινε την ώρα που παραδόθηκε το δωμάτιο με την ώρα check-in που υποσχέθηκαν στην επισκέπτρια."),
                         H('decision:dpx1_wait_in_reply',
                           "Before you vote, agree on what the hotel can honestly say about the wait, and what it cannot.",
-                          "Πριν ψηφίσετε, συμφωνήστε τι μπορεί να πει με ειλικρίνεια το ξενοδοχείο για την αναμονή και τι όχι.")
+                          "Πριν ψηφίσεις, συμφώνησε με την ομάδα σου τι μπορεί να πει με ειλικρίνεια το ξενοδοχείο για την αναμονή και τι όχι.")
                     ],
                     roles: {
                         navigator: L("You know why the desk could not offer another room, and what nobody offered while she waited. Share both.",
@@ -1336,13 +1336,13 @@
                     hints: [
                         H('hotspot:recovery_policy_card',
                           "Check who may approve each part of the recovery offer before the team promises anything.",
-                          "Ελέγξτε ποιος μπορεί να εγκρίνει κάθε μέρος της προσφοράς αποκατάστασης πριν υποσχεθεί η ομάδα οτιδήποτε."),
+                          "Έλεγξε ποιος μπορεί να εγκρίνει κάθε μέρος της προσφοράς αποκατάστασης πριν υποσχεθεί η ομάδα οτιδήποτε."),
                         H('decision:dpx1_recovery_offer',
                           "Before you vote, ask what each part of the offer is for, and who has to sign it.",
-                          "Πριν ψηφίσετε, αναρωτηθείτε σε τι χρησιμεύει κάθε μέρος της προσφοράς και ποιος πρέπει να το υπογράψει."),
+                          "Πριν ψηφίσεις, αναρωτήσου σε τι χρησιμεύει κάθε μέρος της προσφοράς και ποιος πρέπει να το υπογράψει."),
                         H('decision:dpx1_root_cause',
                           "A root cause explains several failures, not just one. Check how many of the four complaints your answer explains.",
-                          "Μια βασική αιτία εξηγεί πολλές αστοχίες, όχι μόνο μία. Ελέγξτε πόσα από τα τέσσερα παράπονα εξηγεί η απάντησή σας.")
+                          "Μια βασική αιτία εξηγεί πολλές αστοχίες, όχι μόνο μία. Έλεγξε πόσα από τα τέσσερα παράπονα εξηγεί η απάντησή σου.")
                     ],
                     roles: {
                         navigator: L("You know which part of the offer is a correction and which is a gesture, and who must sign. Share it.",

@@ -118,7 +118,7 @@
                     q: { en: 'Condition of tee J4 under the leak spray?', el: 'Κατάσταση του ταφ J4 με το σπρέι ανίχνευσης;' },
                     opts: [
                         { label: { en: 'Leaking', el: 'Διαρρέει' }, ok: true },
-                        { label: { en: 'Tight', el: 'Στεγανό' }, ok: false, why: { en: '“Tight” would mean the spray film stays clear — but foam keeps growing on J4.', el: 'το «Στεγανό» θα σήμαινε ότι το σπρέι μένει διάφανο — όμως αφρός μεγαλώνει πάνω στο ταφ J4.' } }
+                        { label: { en: 'Tight', el: 'Στεγανό' }, ok: false, why: { en: '“Tight” would mean the spray film stays clear — but foam keeps growing on J4.', el: 'το «Στεγανό» θα σήμαινε ότι το σπρέι μένει διάφανο — όμως ο αφρός μεγαλώνει πάνω στο ταφ J4.' } }
                     ]
                 },
                 note: {
@@ -157,7 +157,7 @@
                     options: [
                         { word: { en: 'discoloured', el: 'μαυρίσει' }, ok: true },
                         { word: { en: 'dented', el: 'βουλιάξει' }, ok: false, why: { en: 'dented means pushed in by a knock — but the pipe at J7 is still round.', el: 'το «βουλιάξει» σημαίνει ότι πατήθηκε από χτύπημα — όμως ο σωλήνας στη J7 μένει στρογγυλός.' } },
-                        { word: { en: 'insulated', el: 'μονωθεί' }, ok: false, why: { en: 'insulated means wrapped in foam — but J7 is bare copper, open for the test.', el: 'το «μονωθεί» σημαίνει τυλίχτηκε σε αφρώδες υλικό — όμως η J7 είναι γυμνός χαλκός, ανοιχτός για τη δοκιμή.' } }
+                        { word: { en: 'insulated', el: 'μονωθεί' }, ok: false, why: { en: 'insulated means wrapped in foam — but J7 is bare copper, open for the test.', el: 'το «μονωθεί» σημαίνει τυλίχτηκε σε αφρώδες υλικό — όμως ο χαλκός στη J7 μένει γυμνός για τη δοκιμή.' } }
                     ]
                 }
             },

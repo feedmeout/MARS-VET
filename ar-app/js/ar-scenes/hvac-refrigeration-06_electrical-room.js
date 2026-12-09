@@ -242,7 +242,7 @@
                     hint: { en: '1.41 is within the ≤ 1.42 target — the PUE ___ it.', el: 'Το 1.41 είναι εντός του στόχου ≤ 1.42 — το PUE τον ___.' },
                     options: [
                         { word: { en: 'satisfies', el: 'ικανοποιεί' }, ok: true },
-                        { word: { en: 'breaches', el: 'παραβιάζει' }, ok: false, why: { en: 'to breach a target is to break past it — but 1.41 stays within 1.42.', el: 'το «παραβιάζει» σημαίνει σπάει τον στόχο — όμως το 1.41 μένει εντός του ορίου 1.42.' } },
+                        { word: { en: 'breaches', el: 'παραβιάζει' }, ok: false, why: { en: 'to breach a target is to break past it — but 1.41 stays within 1.42.', el: 'το «παραβιάζει» σημαίνει δεν τηρεί το όριο — όμως το 1.41 μένει εντός του ορίου 1.42.' } },
                         { word: { en: 'exceeds', el: 'υπερβαίνει' }, ok: false, why: { en: 'to exceed the target is to go above 1.42 — but 1.41 is below it.', el: 'το «υπερβαίνει» σημαίνει πάει πάνω από το 1.42 — όμως το 1.41 είναι χαμηλότερα.' } }
                     ]
                 }
