@@ -16,8 +16,7 @@ cd ar-app && python3 -m http.server 8085          # static server
 PATH="$PWD/tests/node_modules/.bin:$PATH" \
   firebase emulators:start --only firestore,auth --project=demo-test
 # PX sandbox rig: its own emulators (demo-ar-vet-px), provisioning, the
-# simulator and the PX specs; needs `npm install --no-save firebase-admin@^13.0.0`
-# at the repo root. Not part of `npm test`.
+# simulator and the PX specs; needs firebase-admin installed with `cd scripts && npm ci`. Not part of `npm test`.
 cd tests && npm run test:px
 ```
 
@@ -124,8 +123,10 @@ the default run). After a target SVG changes, recompile its camera target:
   test of 2 December 2026; decorative uses keep it.)
 - **Answer keys ship to the client** — accepted, because the teacher's hand
   grade is the grade of record.
-- **CSP ships Report-Only** (header in `firebase.json`) until after the
-  September pilots; test-then-enforce is the post-pilot follow-up.
+- **The script policy ships Report-Only** (header in `firebase.json`) until
+  after the September pilots; test-then-enforce is the post-pilot follow-up.
+  Only `object-src`, `base-uri`, `form-action` and `frame-ancestors` are
+  enforced. All security headers go out on every path.
 - **App Check mints tokens but is not enforced** (key restored 2026-11-19, after
   the secret was re-pasted). The condition that keeps it on and the enforcement
   step are in [APPCHECK.md](APPCHECK.md).

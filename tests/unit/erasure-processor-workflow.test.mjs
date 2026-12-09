@@ -109,15 +109,17 @@ test('concurrent runs cannot interleave', () => {
 });
 
 test('firebase-admin is installed — the script imports it directly', () => {
-    // There is no root package.json, so without the install step the run dies on an
-    // unresolved import.
+    // Without the install step the run dies on an unresolved import. The
+    // install is `npm ci` in scripts/, where the version is pinned.
     const install = stepNamed('firebase-admin');
     assert.ok(install, 'firebase-admin must be installed');
-    assert.match(install.run, /npm install .*firebase-admin/);
+    assert.equal(install['working-directory'], 'scripts');
+    assert.match(install.run, /^npm ci\s*$/);
     // An EXACT version: an unpinned install runs whatever was published that
     // morning, with the run's Google credentials in reach.
-    assert.match(install.run, /firebase-admin@\d+\.\d+\.\d+(\s|$)/,
-        'must install an exact firebase-admin@x.y.z');
+    const scriptsPkg = JSON.parse(read('scripts/package.json'));
+    assert.match(scriptsPkg.dependencies['firebase-admin'], /^\d+\.\d+\.\d+$/,
+        'scripts/package.json must pin an exact firebase-admin x.y.z');
 });
 
 test('the processor script still supports what the workflow calls', () => {

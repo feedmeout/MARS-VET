@@ -174,14 +174,10 @@ SHA-256 hash:    ${hash}
         ({ getFirestore } = await import('firebase-admin/firestore'));
     } catch {
         console.error(`
-firebase-admin is not installed. Install it from any folder you control:
+firebase-admin is not installed. Install it for the scripts:
 
-  npm install -g firebase-admin
-
-Or run from a folder that already has it:
-
-  cd functions && npm install
-  node ../scripts/set-teacher-pin.mjs --project=<id> --write
+  cd scripts && npm ci
+  node scripts/set-teacher-pin.mjs --project=<id> --write
 `);
         process.exit(2);
     }

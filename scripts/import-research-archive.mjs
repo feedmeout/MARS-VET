@@ -6,8 +6,8 @@
  * The study folder, its *_import_manifest.json and the CSV files it lists,
  * stays outside the repository: the data are never committed.
  *
- * USAGE, from the repository root with firebase-admin installed there
- * (npm install --no-save firebase-admin@^13.0.0):
+ * USAGE, from the repository root with firebase-admin installed (npm ci in
+ * scripts/):
  *
  *   Dry run, the default. Checks every file against the manifest and every
  *   row against the codebook and the study's protocol, then prints what would
@@ -72,7 +72,7 @@ async function connect(target) {
     } catch (e) {
         throw new UsageError(`firebase-admin is not installed where Node can find it from scripts/.
 
-  npm install --no-save firebase-admin@^13.0.0     # from the repo root`);
+  cd scripts && npm ci     # from the repo root`);
     }
     const options = { projectId: target.projectId };
     if (serviceAccount) options.credential = appMod.cert(serviceAccount);

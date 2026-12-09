@@ -23,8 +23,8 @@
  * PX_STATIC_PORT [5057]. PW_CHROMIUM_PATH and PX_SCREENSHOT_DIR (where the
  * task screenshots go; tests/test-results-px/screens/ by default) pass through to
  * Playwright.
- * Needs Java (the emulators) and firebase-admin installed at the repo root:
- *   npm install --no-save firebase-admin@^13.0.0
+ * Needs Java (the emulators) and firebase-admin installed for the scripts:
+ *   cd scripts && npm ci
  */
 
 import { spawn } from 'node:child_process';

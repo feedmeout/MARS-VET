@@ -464,7 +464,9 @@ on `**/*.html` and on `/` (the root URL matches no `*.html` glob):
 `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`,
 `Strict-Transport-Security: max-age=31536000; includeSubDomains`, and CSP as
 **`Content-Security-Policy-Report-Only`** — deliberate, per `docs/OPERATIONS.md`:
-test-then-enforce is the post-pilot follow-up.
+test-then-enforce is the post-pilot follow-up. A narrow enforced
+`Content-Security-Policy` (`object-src`, `base-uri`, `form-action`,
+`frame-ancestors`) goes out beside it.
 
 ### The deploy gate
 
@@ -674,7 +676,7 @@ Server data (Firestore documents + Auth accounts) is separate from a browser's
 cache and cookies — wiping one does nothing to the other.
 
 ```bash
-npm i firebase-admin
+(cd scripts && npm ci)   # installs firebase-admin
 gcloud auth application-default login --impersonate-service-account=firebase-adminsdk-fbsvc@<id>.iam.gserviceaccount.com   # once, no key file
 
 node scripts/wipe-firestore.mjs --project=<id> --dry-run                      # preview
@@ -710,8 +712,8 @@ on next login. That is expected. With `--include-secure`, re-run
 daily at `15 3 * * *` UTC: MARK, then PURGE (skippable via the `skip_purge`
 dispatch input; both accept `dry_run`). `concurrency: erasure-processor` with
 `cancel-in-progress: false` so two runs never interleave. It installs
-`firebase-admin@13.10.0` standalone (there is no root `package.json`), at an
-exact version, and signs in through `scripts/ci-google-auth.sh`
+`firebase-admin` with `npm ci` in `scripts/` (`scripts/package.json` pins 13.10.0,
+an exact version), and signs in through `scripts/ci-google-auth.sh`
 (keyless Workload Identity Federation from `main`, with no key fallback since
 the key secret was deleted on 2026-11-19), failing loudly when the federation
 is missing or refuses, because *"the previous state was silence"*.
@@ -740,7 +742,7 @@ Run from `tests/` unless noted.
 | `npm run test:prod-rules` | The live database enforces the rules in the local checkout, and the three known-open collections are still exactly those three | After any rules deploy |
 | `npm run test:deployed` | Both of the above — "is the live system what the repo says" | Before a pilot session; after an Actions outage |
 | `npm test` | unit → adversarial → rules → e2e, in that order | The full local sweep |
-| `npm run test:px` | The PX sandbox tooling end to end on local emulators: provisioning, the simulator, and the six tasks in the real hub in both task orders | After changing `scripts/px-*.mjs`, the config switch, or the attention rail. Needs Java and `firebase-admin` at the repo root; ports via `PX_*_PORT` |
+| `npm run test:px` | The PX sandbox tooling end to end on local emulators: provisioning, the simulator, and the six tasks in the real hub in both task orders | After changing `scripts/px-*.mjs`, the config switch, or the attention rail. Needs Java and `firebase-admin` installed with `cd scripts && npm ci`; ports via `PX_*_PORT` |
 | `node scripts/app-check.mjs` *(repo root)* | Current App Check enforcement mode, plus whether the repo **and the live bundle** carry a site key | Before touching enforcement; read-only |
 | `node scripts/appcheck-traffic.mjs` *(repo root)* | The live app actually mints App Check tokens, and produces the traffic that makes console metrics real | Between `--set UNENFORCED` and `--set ENFORCED` |
 | `node scripts/wipe-firestore.mjs --project=<id> --dry-run` *(repo root)* | What a reset would delete, and what it would preserve | Always, before the `--confirm=wipe-it` run |
@@ -764,8 +766,9 @@ Run from `tests/` unless noted.
   SDK talk to whichever Firebase project the served page is configured for.
 - **`storage.rules` has no workflow.** It ships only with a manual
   `firebase deploy --only storage` (or a full `firebase deploy`).
-- **CSP is Report-Only.** `firebase.json` ships
-  `Content-Security-Policy-Report-Only`; enforcement is a post-pilot follow-up.
+- **The script policy is Report-Only.** `firebase.json` ships
+  `Content-Security-Policy-Report-Only`; enforcing it is a post-pilot follow-up.
+  Only `object-src`, `base-uri`, `form-action` and `frame-ancestors` are enforced.
 - **App Check is not enforced.** `ar-app/firebase-config.js` ships the registered
   site key again since 2026-11-19 (kept beside it as `APP_CHECK_SITE_KEY_PARKED`, so
   a rollback is one line), so pages mint tokens, but Firestore does not require

@@ -1,0 +1,9 @@
+{
+  "name": "marsvet-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Operator scripts for MARS-VET: the Admin SDK they run on, pinned.",
+  "dependencies": {
+    "firebase-admin": "13.10.0"
+  }
+}
