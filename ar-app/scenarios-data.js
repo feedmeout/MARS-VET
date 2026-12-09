@@ -13403,7 +13403,7 @@ const SCENARIOS_DATA = {
                 {
                   "type": "info_panel",
                   "title": {"en":"Reservation Summary","el":"Σύνοψη Κράτησης"},
-                  "content": {"en":"Guest: D. Harrington (VIP)\nBooking: HRG-20247891\n5 nights · Superior Sea-View\nArrival: 23:15 — late check-in\nPMS: no sea-view room assigned","el":"Πελάτης: D. Harrington (VIP)\nΚράτηση: HRG-20247891\n5 διανυκτερεύσεις · Superior Sea-View\nΆφιξη: 23:15 — καθυστερημένο check-in\nPMS: δεν έχει ανατεθεί δωμάτιο με θέα"},
+                  "content": {"en":"Guest: D. Harrington (VIP)\nBooking: AFG-HR-23415\n5 nights · Superior Sea-View\nArrival: 23:15 — late check-in\nPMS: no sea-view room assigned","el":"Πελάτης: D. Harrington (VIP)\nΚράτηση: AFG-HR-23415\n5 διανυκτερεύσεις · Superior Sea-View\nΆφιξη: 23:15 — καθυστερημένο check-in\nPMS: δεν έχει ανατεθεί δωμάτιο με θέα"},
                   "style": "info"
                 }
               ],
@@ -13829,7 +13829,7 @@ const SCENARIOS_DATA = {
                 {
                   "type": "info_panel",
                   "title": {"en":"Room Availability","el":"Διαθεσιμότητα Δωματίων"},
-                  "content": {"en":"Room 507: pre-blocked (tour group)\nOther sea-view rooms, floor 5: both occupied\n504 / 505: free, garden side\nFloor 4: partial sea view only\nAction: GM override or upgrade + compensation","el":"Δωμάτιο 507: προδεσμευμένο (γκρουπ)\nΛοιπά δωμάτια με θέα, 5ος όροφος: και τα δύο κατειλημμένα\n504 / 505: ελεύθερα, πλευρά κήπου\nΌροφος 4: μόνο μερική θέα θάλασσα\nΕνέργεια: έγκριση GM ή αναβάθμιση + αποζημίωση"},
+                  "content": {"en":"Room 507: pre-blocked (tour group)\nOther sea-view rooms, floor 5: both taken\n504 / 505: free, garden side\nFloor 4: partial sea view only\nAction: GM override or upgrade + compensation","el":"Δωμάτιο 507: προδεσμευμένο (γκρουπ)\nΛοιπά δωμάτια με θέα, 5ος όροφος: και τα δύο μη διαθέσιμα\n504 / 505: ελεύθερα, πλευρά κήπου\nΌροφος 4: μόνο μερική θέα θάλασσα\nΕνέργεια: έγκριση GM ή αναβάθμιση + αποζημίωση"},
                   "style": "info"
                 }
               ],
@@ -13873,8 +13873,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "info",
                   "roleVisibility": ["navigator", "recorder"],
                   "expectedDiagnosis": {
-                    "en": "Two sea-view rooms are visible on floor 5 but both are occupied. Only 507 is marked VIP-ready, and it is blocked.",
-                    "el": "Δύο δωμάτια με θέα στον 5ο όροφο είναι κατειλημμένα· μόνο το 507 είναι VIP-ready αλλά δεσμευμένο."
+                    "en": "Two sea-view rooms are visible on floor 5 but both are taken. Only 507 is marked VIP-ready, and it is blocked.",
+                    "el": "Δύο δωμάτια με θέα στον 5ο όροφο δεν είναι διαθέσιμα· μόνο το 507 είναι VIP-ready αλλά δεσμευμένο."
                   },
                   "reportFieldKey": "sea_view_inventory",
                   "required": true,
@@ -14034,8 +14034,8 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει πρόταση για Sunset Dinner Experience: δείπνο 3 πιάτων σε μπαλκόνι σουίτας.\nΔεν δείχνει τι πρόβλημα έχει το δωμάτιο."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: My record shows the upgrade: Junior Suite 502, with sea view and balcony.\nIt does not show any follow-up step.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει την αναβάθμιση: Junior Suite 502, με θέα στη θάλασσα και μπαλκόνι.\nΔεν δείχνει κανένα επόμενο βήμα."
+                  "en": "RECORDER ONLY: My record shows the upgrade: Junior Suite 601, with sea view and balcony.\nIt does not show any follow-up step.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει την αναβάθμιση: Junior Suite 601, με θέα στη θάλασσα και μπαλκόνι.\nΔεν δείχνει κανένα επόμενο βήμα."
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows a room change after 22:00 needs a courtesy call at 09:00.\nIt does not show the recovery offer.",
@@ -14111,8 +14111,8 @@ const SCENARIOS_DATA = {
                     "el": "Κατάλογος δωματίων."
                   },
                   "scene": {
-                    "en": "My record shows the upgrade: Junior Suite 502, with sea view and balcony.",
-                    "el": "Το αρχείο μου δείχνει την αναβάθμιση: Junior Suite 502, με θέα στη θάλασσα και μπαλκόνι."
+                    "en": "My record shows the upgrade: Junior Suite 601, with sea view and balcony.",
+                    "el": "Το αρχείο μου δείχνει την αναβάθμιση: Junior Suite 601, με θέα στη θάλασσα και μπαλκόνι."
                   },
                   "keyDetail": {
                     "en": "The hotel covers the whole difference, €850 in total.",
@@ -14180,7 +14180,7 @@ const SCENARIOS_DATA = {
                     null,
                     {"accept":{"en":["upgrade","complimentary"],"el":["αναβαθμισ","δωρεαν"]},"hint":{"en":"The recovery protocol requires a specific first offer — check the communication protocol.","el":"Το πρωτόκολλο αποκατάστασης απαιτεί μια συγκεκριμένη πρώτη προσφορά — δείτε το πρωτόκολλο επικοινωνίας."}},
                     {"accept":{"en":["dinner","meal"],"el":["δειπνο","γευμα"]},"hint":{"en":"A complimentary meal is part of the compensation — which one?","el":"Ένα δωρεάν γεύμα είναι μέρος της αποζημίωσης — ποιο;"}},
-                    {"accept":{"en":["502","504"],"el":["502","504"]},"hint":{"en":"Which suite was the guest finally checked into?","el":"Σε ποια σουίτα τελικά έγινε το check-in του πελάτη;"}},
+                    {"accept":{"en":["601","504"],"el":["601","504"]},"hint":{"en":"Which suite was the guest finally checked into?","el":"Σε ποια σουίτα τελικά έγινε το check-in του πελάτη;"}},
                     null,
                     {"accept":{"en":["complimentary upgrade","upgrade","gesture","appreciation","loyalty"],"el":["αναβαθμισ","χειρονομ","εκτιμησ","δωρεαν","πιστοτητ"]},"hint":{"en":"The protocol forbids the words \"broken\" or \"damaged\" — how is the change framed instead?","el":"Το πρωτόκολλο απαγορεύει τις λέξεις «χαλασμένο» ή «κατεστραμμένο» — πώς παρουσιάζεται αντ' αυτού η αλλαγή;"}},
                     {"accept":{"en":["restaurant","spa","pool","beach"],"el":["εστιατορι","σπα","πισιν","παραλι"]},"hint":{"en":"List the hotel facilities in the information folder — dining, wellness, swimming, seaside.","el":"Απαριθμήστε τις εγκαταστάσεις από τον φάκελο πληροφοριών — εστίαση, ευεξία, κολύμβηση, παραλία."}},
@@ -14288,8 +14288,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt1_room401",
                 "text": {
-                  "en": "Room 401: 4th floor, partial sea view, recently renovated",
-                  "el": "Δωμάτιο 401: 4ος όροφος, μερική θέα στη θάλασσα, πρόσφατα ανακαινισμένο"
+                  "en": "A 4th-floor room: partial sea view, recently renovated",
+                  "el": "Δωμάτιο στον 4ο όροφο: μερική θέα στη θάλασσα, πρόσφατα ανακαινισμένο"
                 },
                 "consequence": {
                   "en": "Does not meet the guest's request for an unobstructed sea view",
@@ -14513,7 +14513,7 @@ const SCENARIOS_DATA = {
           },
           {
             "id": "ops_alexandros",
-            "name": "Alexandros Dimitriou",
+            "name": "Michalis Vardakis",
             "role": {
               "en": "Operations Manager",
               "el": "Διευθυντής Λειτουργιών"
@@ -14893,8 +14893,8 @@ const SCENARIOS_DATA = {
                   "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει βλάβη του προβολέα στις 09:15 και αίθουσα στους 28°C.\nΔεν δείχνει τι υποσχόταν το συμβόλαιο."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: My record shows a 2.1/10 score; most forms name the Wi-Fi.\nIt does not show why coffee was late.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει βαθμολογία 2,1/10· τα περισσότερα έντυπα αναφέρουν το Wi-Fi.\nΔεν δείχνει γιατί άργησε ο καφές."
+                  "en": "CRITIC ONLY: My record shows a 2.1/10 score; many forms also name the Wi-Fi.\nIt does not show why coffee was late.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει βαθμολογία 2,1/10· πολλά έντυπα αναφέρουν και το Wi-Fi.\nΔεν δείχνει γιατί άργησε ο καφές."
                 }
               },
               "narrativePerspectives": {
@@ -14995,8 +14995,8 @@ const SCENARIOS_DATA = {
                     "el": "Έντυπα αξιολόγησης."
                   },
                   "scene": {
-                    "en": "My record shows a 2.1/10 score; most forms name the Wi-Fi.",
-                    "el": "Το αρχείο μου δείχνει βαθμολογία 2,1/10· τα περισσότερα έντυπα αναφέρουν το Wi-Fi."
+                    "en": "My record shows a 2.1/10 score; many forms also name the Wi-Fi.",
+                    "el": "Το αρχείο μου δείχνει βαθμολογία 2,1/10· πολλά έντυπα αναφέρουν και το Wi-Fi."
                   },
                   "keyDetail": {
                     "en": "Attendees got the guest network, not the contracted conference Wi-Fi.",
@@ -15115,8 +15115,8 @@ const SCENARIOS_DATA = {
                     "el": "Σύγκριση συμβολαίου-παράδοσης"
                   },
                   "observationPrompt": {
-                    "en": "Mark the comparison sheet. Scan the 12 contract items and the actual-delivery entries.",
-                    "el": "Σημειώστε το φύλλο σύγκρισης. Ελέγξτε τα 12 σημεία του συμβολαίου και την πραγματική παράδοση."
+                    "en": "Mark the comparison sheet. Scan the 10 contract items and the actual-delivery entries.",
+                    "el": "Σημειώστε το φύλλο σύγκρισης. Ελέγξτε τα 10 σημεία του συμβολαίου και την πραγματική παράδοση."
                   },
                   "position": { "x": 0, "y": 0.4, "z": 0.5 },
                   "sceneX": 50,
@@ -15170,8 +15170,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["navigator", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Only the Olympus breakout room was delivered; Athena Room was reassigned to a wedding reception group, forcing the workshop tracks to merge.",
-                    "el": "Παραδόθηκε μόνο το breakout room Olympus· το Athena Room εκχωρήθηκε σε γκρουπ δεξίωσης γάμου, αναγκάζοντας τις παράλληλες ενότητες των εργαστηρίων να συγχωνευτούν."
+                    "en": "Only the Olympus breakout room was delivered; Athena Room was reassigned to training, forcing the workshop tracks to merge.",
+                    "el": "Παραδόθηκε μόνο το breakout room Olympus· το Athena Room διατέθηκε για εκπαίδευση, αναγκάζοντας τις παράλληλες ενότητες των εργαστηρίων να συγχωνευτούν."
                   },
                   "reportFieldKey": "breakout_room_availability",
                   "required": true,
@@ -15761,8 +15761,8 @@ const SCENARIOS_DATA = {
               "el": "Πίεση να καταλήξει γρήγορα σε συμπέρασμα χωρίς να κατηγορήσει άδικα το προσωπικό ορόφων ή να ανησυχήσει τους πελάτες εμπλέκοντας πρόωρα την αστυνομία."
             },
             "keyInfo": {
-              "en": "Concludes that no theft occurred and recommends a single procedural change: an automatic notification to both registered guests whenever an in-room safe combination is reset, which would have prevented the five-hour misunderstanding.",
-              "el": "Καταλήγει ότι δεν υπήρξε κλοπή και προτείνει μία διαδικαστική αλλαγή: αυτόματη ειδοποίηση και στους δύο εγγεγραμμένους πελάτες κάθε φορά που επαναφέρεται ο κωδικός του χρηματοκιβωτίου, κάτι που θα είχε αποτρέψει την πεντάωρη παρεξήγηση."
+              "en": "Insists on testing every explanation against the evidence before anyone is blamed, and asks the team to propose the one procedural change that would best prevent a similar incident.",
+              "el": "Επιμένει να ελέγχεται κάθε εξήγηση με βάση τα στοιχεία πριν κατηγορηθεί οποιοσδήποτε και ζητά από την ομάδα να προτείνει τη μία διαδικαστική αλλαγή που θα απέτρεπε καλύτερα ένα παρόμοιο περιστατικό."
             },
             "line": {
               "en": "A missing item is not always a theft. Check every record before you accuse anyone.",
@@ -15795,8 +15795,8 @@ const SCENARIOS_DATA = {
               "el": "Πιστεύει ότι ο σύζυγός της έφυγε για ολοήμερη εκδρομή με ιστιοφόρο στις 08:00, οπότε δεν μπορεί να εξηγήσει ποιος μπορούσε να μπει στο δωμάτιο, γεγονός που την οδηγεί να υποψιάζεται κλοπή."
             },
             "keyInfo": {
-              "en": "Insists that her husband, James, left at 08:00 and would not return until evening and that only housekeeping could have entered, a statement that is later contradicted by the key card log showing his entry at 11:15.",
-              "el": "Επιμένει ότι ο σύζυγός της, James, έφυγε στις 08:00 και δεν θα επέστρεφε παρά το βράδυ και ότι μόνο το προσωπικό ορόφων μπορούσε να μπει, δήλωση που αργότερα διαψεύδεται από το αρχείο καρτών που δείχνει την είσοδό του στις 11:15."
+              "en": "Insists that her husband, James, left at 08:00 and would not return until evening, and that only housekeeping could have entered.",
+              "el": "Επιμένει ότι ο σύζυγός της, James, έφυγε στις 08:00 και δεν θα επέστρεφε παρά το βράδυ, και ότι μόνο το προσωπικό ορόφων μπορούσε να μπει."
             },
             "line": {
               "en": "James left at eight. Only housekeeping could have entered our room.",
@@ -15829,12 +15829,12 @@ const SCENARIOS_DATA = {
               "el": "Πριν φύγει τηλεφώνησε στο κινητό της συζύγου του, αλλά εκείνη το είχε αφήσει στην τσάντα της στην πισίνα και δεν απάντησε· στη θάλασσα το κινητό του έχασε σήμα, οπότε δεν μπόρεσε να την ενημερώσει ότι μετακίνησε τα αντικείμενα, και το χειρόγραφο σημείωμα που έβαλε κάτω από το ημερήσιο πρόγραμμα δραστηριοτήτων στο γραφείο έμεινε αθέατο."
             },
             "keyInfo": {
-              "en": "Confirms that he entered the room at 11:15, locked the valuables in the safe with a new code, called reception from the room phone at 11:20 to ask how to set a safe combination, and slipped a note reading 'Moved everything to the safe — J' under the printed schedule, resolving the apparent theft as a guest miscommunication.",
-              "el": "Επιβεβαιώνει ότι μπήκε στο δωμάτιο στις 11:15, κλείδωσε τα τιμαλφή στο χρηματοκιβώτιο με νέο κωδικό, κάλεσε τη ρεσεψιόν από το τηλέφωνο του δωματίου στις 11:20 για να ρωτήσει πώς ορίζεται ο συνδυασμός του χρηματοκιβωτίου και έβαλε κάτω από το έντυπο πρόγραμμα ένα σημείωμα που έγραφε «Τα μετέφερα όλα στο χρηματοκιβώτιο — J», αποσαφηνίζοντας ότι η φαινομενική κλοπή ήταν παρεξήγηση μεταξύ των πελατών."
+              "en": "Confirms that he came back to the room at 11:15, after strong morning winds delayed his sailing trip, and that he called reception from the room phone at 11:20.",
+              "el": "Επιβεβαιώνει ότι γύρισε στο δωμάτιο στις 11:15, αφού οι ισχυροί πρωινοί άνεμοι καθυστέρησαν την εκδρομή του με ιστιοπλοϊκό, και ότι κάλεσε τη ρεσεψιόν από το τηλέφωνο του δωματίου στις 11:20."
             },
             "line": {
-              "en": "I came back at 11:15 and locked everything in the safe with a new code.",
-              "el": "Γύρισα στις 11:15 και κλείδωσα τα πάντα στο χρηματοκιβώτιο με νέο κωδικό."
+              "en": "Missing? Yes, I came back to the room at 11:15. Ask me anything.",
+              "el": "Λείπουν; Ναι, γύρισα στο δωμάτιο στις 11:15. Ρωτήστε με ό,τι θέλετε."
             },
             "stations": [
               "tourism_03_loc2"
@@ -15866,8 +15866,8 @@ const SCENARIOS_DATA = {
               "el": "Η κάμερα του διαδρόμου του τρίτου ορόφου ήταν εκτός λειτουργίας για προγραμματισμένη ενημέρωση λογισμικού μεταξύ 06:00 και 08:00, αφήνοντας ένα κενό στο υλικό που πρέπει να καλύψει χρησιμοποιώντας άλλες κάμερες και αρχεία."
             },
             "keyInfo": {
-              "en": "Discovers that key card #318-B issued to Mr. Baxter was used at 11:15 and that the lobby cameras show him returning from the marina at 11:08, proving the sailing excursion departed late and explaining his presence in the room.",
-              "el": "Ανακαλύπτει ότι η κάρτα #318-B που είχε εκδοθεί στον κ. Baxter χρησιμοποιήθηκε στις 11:15 και ότι οι κάμερες του λόμπι τον δείχνουν να επιστρέφει από τη μαρίνα στις 11:08, αποδεικνύοντας ότι η εκδρομή αναχώρησε αργότερα και εξηγώντας την παρουσία του στο δωμάτιο."
+              "en": "Discovers that key card #318-B, issued to Mr. Baxter, was used at 11:15, and that the lobby cameras show him returning from the marina at 11:08.",
+              "el": "Ανακαλύπτει ότι η κάρτα #318-B, που είχε εκδοθεί στον κ. Baxter, χρησιμοποιήθηκε στις 11:15 και ότι οι κάμερες του λόμπι τον δείχνουν να επιστρέφει από τη μαρίνα στις 11:08."
             },
             "line": {
               "en": "The key card log shows card 318-B opened the room at 11:15.",
@@ -17318,8 +17318,8 @@ const SCENARIOS_DATA = {
               "el": "Να παραδώσει το τμήμα F&B χωρίς κενά και να διασφαλίσει ότι οι διάδοχοί του κατανοούν τα εκκρεμή ζητήματα προμηθευτών, αποθεμάτων και εσόδων."
             },
             "obstacle": {
-              "en": "He leaves the island on 3 October, after which no one can verify the disputed 1,800 euro airport transfer charge, and he flagged the unreported restaurant closure as something to discuss with the general manager first.",
-              "el": "Αποχωρεί από το νησί στις 3 Οκτωβρίου, οπότε κανείς δεν θα μπορεί να επαληθεύσει την αμφισβητούμενη χρέωση των 1.800 ευρώ για μεταφορές αεροδρομίου, και επισήμανε το μη αναφερθέν κλείσιμο του εστιατορίου ως θέμα προς συζήτηση πρώτα με τη γενική διεύθυνση."
+              "en": "He leaves the island on 3 October, after which no one can verify the disputed 4,700 euro airport transfer invoice, and he flagged the unreported restaurant closure as something to discuss with the general manager first.",
+              "el": "Αποχωρεί από το νησί στις 3 Οκτωβρίου, οπότε κανείς δεν θα μπορεί να επαληθεύσει το αμφισβητούμενο τιμολόγιο των 4.700 ευρώ για μεταφορές αεροδρομίου, και επισήμανε το μη αναφερθέν κλείσιμο του εστιατορίου ως θέμα προς συζήτηση πρώτα με τη γενική διεύθυνση."
             },
             "keyInfo": {
               "en": "Reveals that the 25,000 euro F&B revenue shortfall stems largely from a four-day restaurant closure due to a failed hygiene inspection that has not yet been reported to the parent company.",
@@ -17546,7 +17546,7 @@ const SCENARIOS_DATA = {
                 {
                   "type": "info_panel",
                   "title": {"en":"Off-Season Handover","el":"Παράδοση Εκτός Σεζόν"},
-                  "content": {"en":"Summer system live; volume dropping\nWedding party: 18 Oct, 45 guests\nCorporate retreat: 15–17 Nov, 30 guests\nVIP & loyalty records: transfer to winter crew\nTrain winter staff before summer team leaves","el":"Θερινό σύστημα ενεργό· όγκος σε πτώση\nΓάμος: 18 Οκτ, 45 άτομα\nΕταιρικό retreat: 15–17 Νοε, 30 άτομα\nΑρχεία VIP & loyalty: μεταφορά στη χειμερινή ομάδα\nΕκπαίδευση χειμερινού προσωπικού πριν φύγει το θερινό"},
+                  "content": {"en":"Summer system live; volume dropping\nWedding party: 18 Oct, 45 guests\nCorporate retreat: 15–17 Nov, 30 guests\nVIP & loyalty records: transfer to winter crew\nTrain winter staff before summer team leaves","el":"Θερινό σύστημα ενεργό· όγκος σε πτώση\nΓάμος: 18 Οκτ, 45 άτομα\nΕταιρικό ταξίδι: 15–17 Νοε, 30 άτομα\nΑρχεία VIP & loyalty: μεταφορά στη χειμερινή ομάδα\nΕκπαίδευση χειμερινού προσωπικού πριν φύγει το θερινό"},
                   "style": "info"
                 }
               ],
@@ -17601,7 +17601,7 @@ const SCENARIOS_DATA = {
                   "id": "tour04_corporate_nov",
                   "label": {
                     "en": "Corporate retreat November",
-                    "el": "Εταιρικό retreat Νοεμβρίου"
+                    "el": "Εταιρικό ταξίδι Νοεμβρίου"
                   },
                   "observationPrompt": {
                     "en": "Log this booking in the handover note so the skeleton crew can plan staffing and room allocation.",
@@ -17614,7 +17614,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["recorder", "critic"],
                   "expectedDiagnosis": {
                     "en": "30-person corporate retreat 15-17 November needs meeting rooms, AV equipment, and adjusted catering.",
-                    "el": "Εταιρικό retreat 30 ατόμων 15-17 Νοεμβρίου χρειάζεται αίθουσες συνεδρίασης, εξοπλισμό AV και προσαρμοσμένο catering."
+                    "el": "Εταιρικό ταξίδι 30 ατόμων 15-17 Νοεμβρίου χρειάζεται αίθουσες συνεδρίασης, εξοπλισμό AV και προσαρμοσμένο catering."
                   },
                   "reportFieldKey": "corporate_event_handover",
                   "required": true,
@@ -17873,7 +17873,7 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["wedding","18 october","october 18","retreat","loyalty","45","14","corp"],"el":["γαμ","18 οκτωβριου","retreat","εταιρικ","45","14","εταιρ"]},"hint":{"en":"Two group bookings and a set of unresolved member issues sit in the system — name one.","el":"Δύο ομαδικές κρατήσεις και μια σειρά ανεπίλυτων θεμάτων μελών βρίσκονται στο σύστημα — αναφέρετε ένα."}},
                     {"accept":{"en":["contract","training","complaint","uniform","staff","three","3 of","auditor"],"el":["συμβολαι","εκπαιδευσ","παραπον","στολ","προσωπικ","τρεις","νυχτεριν","συμβασ"]},"hint":{"en":"What staffing gaps does the handover documentation show — contracts, training, returns?","el":"Ποια κενά προσωπικού δείχνει η τεκμηρίωση παράδοσης — συμβόλαια, εκπαίδευση, επιστροφές;"}},
                     {"accept":{"en":["8,400","8.400","8400","invoice","florist","transfer","4,700","2,500","1,200"],"el":["8.400","8,400","8400","τιμολογι","ανθοπωλ","4.700","2.500","1.200"]},"hint":{"en":"Which invoice is disputed, and for how much?","el":"Ποιο τιμολόγιο αμφισβητείται και για πόσα;"}},
-                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου"]},"hint":{"en":"Pick a hard date from the records — uniforms, wedding, retreat or renovation.","el":"Διαλέξτε μια δεσμευτική ημερομηνία από τα αρχεία — στολές, γάμος, retreat ή ανακαίνιση."}},
+                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου"]},"hint":{"en":"Pick a hard date from the records — uniforms, wedding, retreat or renovation.","el":"Διαλέξτε μια δεσμευτική ημερομηνία από τα αρχεία — στολές, γάμος, εταιρικό ταξίδι ή ανακαίνιση."}},
                     {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου"]},"hint":{"en":"A second dated obligation the winter team must not miss.","el":"Μια δεύτερη χρονολογημένη υποχρέωση που δεν πρέπει να χάσει η χειμερινή ομάδα."}},
                     {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","mid-october","october","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","οκτωβρι","νοεμβρι","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου"]},"hint":{"en":"A third dated obligation — check every role's records.","el":"Μια τρίτη χρονολογημένη υποχρέωση — δείτε τα αρχεία όλων των ρόλων."}},
                     null,
@@ -17940,7 +17940,7 @@ const SCENARIOS_DATA = {
                 {
                   "type": "info_panel",
                   "title": {"en":"End-of-Season Status","el":"Κατάσταση Τέλους Σεζόν"},
-                  "content": {"en":"120 rooms · 85 cleaned · 18 flagged\nFlagged rooms: complete before Oct events\nWinter menu: management sign-off by 15 Oct\nPool winterisation: by mid-October (freeze risk)\nSupplier contracts: renegotiate at off-season volumes","el":"120 δωμάτια · 85 καθαρά · 18 με σημείωση\nΣημειωμένα δωμάτια: ολοκλήρωση πριν τις εκδηλώσεις Οκτ\nΧειμερινό μενού: έγκριση διοίκησης έως 15 Οκτ\nΧειμερινή προετοιμασία πισίνας: έως τα μέσα Οκτ (κίνδυνος παγετού)\nΣυμβόλαια προμηθευτών: επαναδιαπραγμάτευση σε όγκους εκτός σεζόν"},
+                  "content": {"en":"120 rooms · 85 cleaned · 18 flagged\nFlagged rooms: complete before Oct events\nWinter menu: management sign-off by 15 Oct\nPool winterisation: by 25 Oct (freeze risk)\nSupplier contracts: renegotiate at off-season volumes","el":"120 δωμάτια · 85 καθαρά · 18 με σημείωση\nΣημειωμένα δωμάτια: ολοκλήρωση πριν τις εκδηλώσεις Οκτ\nΧειμερινό μενού: έγκριση διοίκησης έως 15 Οκτ\nΧειμερινή προετοιμασία πισίνας: έως 25 Οκτ (κίνδυνος παγετού)\nΣυμβόλαια προμηθευτών: επαναδιαπραγμάτευση σε όγκους εκτός σεζόν"},
                   "style": "info"
                 }
               ],
@@ -18007,8 +18007,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Pool must be winterized by mid-October. Delay risks freeze damage to plumbing and filtration system.",
-                    "el": "Η πισίνα πρέπει να προετοιμαστεί για τον χειμώνα έως τα μέσα Οκτωβρίου. Αν η προετοιμασία καθυστερήσει, ο παγετός μπορεί να προκαλέσει ζημιά στις σωληνώσεις και στο σύστημα φιλτραρίσματος."
+                    "en": "Pool must be winterized by 25 October. Delay risks freeze damage to plumbing and filtration system.",
+                    "el": "Η πισίνα πρέπει να προετοιμαστεί για τον χειμώνα έως τις 25 Οκτωβρίου. Αν η προετοιμασία καθυστερήσει, ο παγετός μπορεί να προκαλέσει ζημιά στις σωληνώσεις και στο σύστημα φιλτραρίσματος."
                   },
                   "reportFieldKey": "pool_winterize_handover",
                   "required": true,
@@ -18465,8 +18465,8 @@ const SCENARIOS_DATA = {
                 "el": "Ο φεύγων διευθυντής χαμογελά. 'Ακριβώς η σωστή συλλογιστική. Η Μαρία είναι στο νησί μέχρι τις 30 και μετά φεύγει — μετά η ασφαλιστική απαίτηση χάνεται, όσο προσεκτικά κι αν χειριστούμε τα άλλα. Εξασφάλισε την κατάθεσή της σήμερα· ο έλεγχος πυρασφάλειας και το συμβόλαιο μπορούν να περιμένουν τη σειρά τους.'"
               },
               "highest_impact_first": {
-                "en": "The outgoing manager shakes his head. 'The fire inspection matters, but it is seven weeks away — and you have a whole team to prepare for it. Meanwhile Maria flies out in five days. Impact is not the only dimension; reversibility is. The highest-impact item is not always the most urgent one.'",
-                "el": "Ο φεύγων διευθυντής κουνάει το κεφάλι. 'Ο έλεγχος πυρασφάλειας μετράει, αλλά απέχει επτά εβδομάδες — και έχεις ολόκληρη ομάδα για να προετοιμαστείς. Στο μεταξύ η Μαρία πετάει σε πέντε μέρες. Η επίπτωση δεν είναι η μόνη διάσταση· μετράει και η αναστρεψιμότητα. Το θέμα με τη μεγαλύτερη επίπτωση δεν είναι πάντα το πιο επείγον.'"
+                "en": "The outgoing manager shakes his head. 'The fire inspection matters, but it is not until 15 November — and you have a whole team to prepare for it. Meanwhile Maria flies out on 30 September. Impact is not the only dimension; reversibility is. The highest-impact item is not always the most urgent one.'",
+                "el": "Ο φεύγων διευθυντής κουνάει το κεφάλι. 'Ο έλεγχος πυρασφάλειας μετράει, αλλά γίνεται μόλις στις 15 Νοεμβρίου — και έχεις ολόκληρη ομάδα για να προετοιμαστείς. Στο μεταξύ η Μαρία πετάει στις 30 Σεπτεμβρίου. Η επίπτωση δεν είναι η μόνη διάσταση· μετράει και η αναστρεψιμότητα. Το θέμα με τη μεγαλύτερη επίπτωση δεν είναι πάντα το πιο επείγον.'"
               },
               "financial_priority": {
                 "en": "The outgoing manager frowns. 'Four thousand seven hundred euros can be pursued with invoices and bank statements long after I have left — the paper trail does not evaporate. Maria's memory and her presence on this island do. Do not chase the biggest number; chase the one that disappears first.'",

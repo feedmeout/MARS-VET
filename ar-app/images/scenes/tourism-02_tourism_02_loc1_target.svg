@@ -162,7 +162,7 @@
       <text x="10" y="94">09:15  PROJECTOR FAILED ✗</text>
     </g>
     <g font-family="sans-serif" font-size="9" fill="#2a2d30">
-      <text x="10" y="112">09:18  AV tech contacted (on-call)</text>
+      <text x="10" y="112">09:18  AV tech contacted (by radio)</text>
       <text x="10" y="126">10:00  AV tech arrives (42 min)</text>
       <text x="10" y="142" fill="#2a2d30" font-weight="bold">BACKUP UNIT: unavailable</text>
       <text x="10" y="154" fill="#888">(moved to renovation area)</text>

@@ -791,7 +791,7 @@
                 ],
                 neutral: [
                     L("Mr Harrington is waiting. Has each role told the team what they know about his stay?",
-                      "Ο κ. Χάρινγκτον περιμένει. Έχει πει κάθε ρόλος στην ομάδα τι ξέρει για τη διαμονή του;"),
+                      "Ο κ. Harrington περιμένει. Έχει πει κάθε ρόλος στην ομάδα τι ξέρει για τη διαμονή του;"),
                     L("Before anyone speaks to the guest, check that the whole team has the same facts.",
                       "Πριν μιλήσει κανείς στον επισκέπτη, ελέγξτε ότι όλη η ομάδα έχει τα ίδια στοιχεία.")
                 ],
@@ -911,8 +911,8 @@
                                     "Η αναφορά βάρδιας που έχεις εξηγεί γιατί άργησε το διάλειμμα για καφέ. Πες την αιτία· δεν είναι η ταχύτητα της κουζίνας."),
                         recorder: L("Your equipment log shows where the backup projector was. Tell the team where it went, and when.",
                                     "Το ημερολόγιο εξοπλισμού σου δείχνει πού ήταν ο εφεδρικός προβολέας. Πες στην ομάδα πού πήγε και πότε."),
-                        critic: L("Most feedback forms mention the same problem. Share it, and what the contract actually promised.",
-                                  "Τα περισσότερα έντυπα αξιολόγησης αναφέρουν το ίδιο πρόβλημα. Πες ποιο είναι και τι υποσχόταν πραγματικά η σύμβαση.")
+                        critic: L("Many feedback forms also name a problem beyond the top three complaints. Share it, and what the contract actually promised.",
+                                  "Πολλά έντυπα αξιολόγησης αναφέρουν κι ένα πρόβλημα πέρα από τα τρία κύρια παράπονα. Πες ποιο είναι και τι υποσχόταν πραγματικά η σύμβαση.")
                     },
                     team: L("Everyone sees the full complaint file. Divide the documents, then build one timeline of Day 1 together.",
                             "Όλοι βλέπετε ολόκληρο τον φάκελο του παραπόνου. Μοιράστε τα έγγραφα και φτιάξτε μαζί ένα χρονολόγιο της 1ης ημέρας.")
@@ -993,7 +993,7 @@
                         narrator: L("You cleaned Room 318 and moved some items. Tell the team exactly where you put them, and what you did not touch.",
                                     "Καθάρισες το δωμάτιο 318 και μετακίνησες κάποια αντικείμενα. Πες στην ομάδα πού ακριβώς τα έβαλες και τι δεν άγγιξες."),
                         recorder: L("You took Mrs Baxter's report. Share what she said about her husband's day, word for word.",
-                                    "Κατέγραψες την αναφορά της κυρίας Μπάξτερ. Πες τι είπε για τη μέρα του συζύγου της, λέξη προς λέξη."),
+                                    "Κατέγραψες την αναφορά της κυρίας Baxter. Πες τι είπε για τη μέρα του συζύγου της, λέξη προς λέξη."),
                         critic: L("The access log shows an entry that does not fit the guest's account. Share the card and the time.",
                                   "Το αρχείο πρόσβασης δείχνει μια είσοδο που δεν ταιριάζει με όσα είπε η επισκέπτρια. Πες ποια κάρτα και ποια ώρα.")
                     },
@@ -1020,7 +1020,7 @@
                         recorder: L("The front desk records hold a call nobody linked to Room 318. Share who called, when, and why.",
                                     "Τα αρχεία της ρεσεψιόν έχουν ένα τηλεφώνημα που κανείς δεν συνέδεσε με το δωμάτιο 318. Πες ποιος κάλεσε, πότε και γιατί."),
                         critic: L("The lobby footage shows Mr Baxter's movements in the morning. Share the times you saw, in order.",
-                                  "Το βίντεο του λόμπι δείχνει τις κινήσεις του κυρίου Μπάξτερ το πρωί. Πες τις ώρες που είδες, με τη σειρά.")
+                                  "Το βίντεο του λόμπι δείχνει τις κινήσεις του κυρίου Baxter το πρωί. Πες τις ώρες που είδες, με τη σειρά.")
                     },
                     team: L("Everyone sees the new evidence. Add each piece to your timeline and check which first explanation still holds.",
                             "Όλοι βλέπετε τα νέα στοιχεία. Προσθέστε κάθε κομμάτι στο χρονολόγιο και ελέγξτε ποια αρχική εξήγηση ισχύει ακόμη.")
@@ -1077,8 +1077,8 @@
                                     "Η αναφορά εγκαταστάσεων που έχεις ορίζει προθεσμία για το ανταλλακτικό του ανελκυστήρα. Πες την ημερομηνία και τι γίνεται αν χαθεί."),
                         recorder: L("Your staffing file shows one winter contract still unsigned. Share whose it is and the deadline.",
                                     "Ο φάκελος προσωπικού που έχεις δείχνει μια χειμερινή σύμβαση που δεν έχει υπογραφεί. Πες ποιανού είναι και την προθεσμία."),
-                        critic: L("One supplier invoice includes a disputed charge. Tell the team why it must be settled before 3 October.",
-                                  "Ένα τιμολόγιο προμηθευτή περιλαμβάνει μια αμφισβητούμενη χρέωση. Πες στην ομάδα γιατί πρέπει να διευθετηθεί πριν από τις 3 Οκτωβρίου.")
+                        critic: L("One supplier invoice is disputed. Tell the team why it must be settled before 3 October.",
+                                  "Ένα τιμολόγιο προμηθευτή αμφισβητείται. Πες στην ομάδα γιατί πρέπει να διευθετηθεί πριν από τις 3 Οκτωβρίου.")
                     },
                     team: L("Everyone sees the front-desk handover. Turn every open item into a written line with an owner and a date.",
                             "Όλοι βλέπετε την παράδοση της ρεσεψιόν. Γράψτε κάθε εκκρεμότητα σε μία γραμμή, με υπεύθυνο και ημερομηνία.")

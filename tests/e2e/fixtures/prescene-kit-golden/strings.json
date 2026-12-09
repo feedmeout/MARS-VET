@@ -456,7 +456,7 @@
   "navigator.keyDetail": "So 507 is no backup tonight.",
   "narrator.clue": ["My record shows a Sunset Dinner Experience upsell: a 3-course meal on a suite balcony.","It does not show the room problem."],
   "narrator.keyDetail": "Offer “a complimentary upgrade and a free dinner” in one sentence.",
-  "recorder.clue": ["My record shows the upgrade: Junior Suite 502, with sea view and balcony.","It does not show any follow-up step."],
+  "recorder.clue": ["My record shows the upgrade: Junior Suite 601, with sea view and balcony.","It does not show any follow-up step."],
   "recorder.keyDetail": "The hotel covers the whole difference, €850 in total.",
   "critic.clue": ["My record shows a room change after 22:00 needs a courtesy call at 09:00.","It does not show the recovery offer."],
   "critic.keyDetail": "Log it in the wake-up call system."
@@ -478,7 +478,7 @@
   "navigator.keyDetail": "Άρα το 507 δεν είναι εφεδρική λύση απόψε.",
   "narrator.clue": ["Το αρχείο μου δείχνει πρόταση για Sunset Dinner Experience: δείπνο 3 πιάτων σε μπαλκόνι σουίτας.","Δεν δείχνει τι πρόβλημα έχει το δωμάτιο."],
   "narrator.keyDetail": "Πρόσφερε «δωρεάν αναβάθμιση και δωρεάν δείπνο» σε μία πρόταση.",
-  "recorder.clue": ["Το αρχείο μου δείχνει την αναβάθμιση: Junior Suite 502, με θέα στη θάλασσα και μπαλκόνι.","Δεν δείχνει κανένα επόμενο βήμα."],
+  "recorder.clue": ["Το αρχείο μου δείχνει την αναβάθμιση: Junior Suite 601, με θέα στη θάλασσα και μπαλκόνι.","Δεν δείχνει κανένα επόμενο βήμα."],
   "recorder.keyDetail": "Το ξενοδοχείο καλύπτει όλη τη διαφορά, 850 € συνολικά.",
   "critic.clue": ["Το αρχείο μου δείχνει ότι αλλαγή δωματίου μετά τις 22:00 θέλει κλήση φιλοφρόνησης στις 09:00.","Δεν δείχνει την προσφορά αποκατάστασης."],
   "critic.keyDetail": "Πέρασέ την στο σύστημα κλήσεων αφύπνισης."
@@ -491,7 +491,7 @@
   "narrator.keyDetail": "The shift handover paper went to the wrong mailbox.",
   "recorder.clue": ["My record shows the projector failed at 09:15; the hall reached 28°C.","It does not show what the contract promised."],
   "recorder.keyDetail": "The backup projector went to the renovation two weeks earlier.",
-  "critic.clue": ["My record shows a 2.1/10 score; most forms name the Wi-Fi.","It does not show why coffee was late."],
+  "critic.clue": ["My record shows a 2.1/10 score; many forms also name the Wi-Fi.","It does not show why coffee was late."],
   "critic.keyDetail": "Attendees got the guest network, not the contracted conference Wi-Fi."
  },
  "tourism-02#1 en": {
@@ -513,7 +513,7 @@
   "narrator.keyDetail": "Το χαρτί της παράδοσης βάρδιας μπήκε σε λάθος θυρίδα.",
   "recorder.clue": ["Το αρχείο μου δείχνει βλάβη του προβολέα στις 09:15 και αίθουσα στους 28°C.","Δεν δείχνει τι υποσχόταν το συμβόλαιο."],
   "recorder.keyDetail": "Ο εφεδρικός προβολέας είχε πάει στην ανακαίνιση δύο εβδομάδες νωρίτερα.",
-  "critic.clue": ["Το αρχείο μου δείχνει βαθμολογία 2,1/10· τα περισσότερα έντυπα αναφέρουν το Wi-Fi.","Δεν δείχνει γιατί άργησε ο καφές."],
+  "critic.clue": ["Το αρχείο μου δείχνει βαθμολογία 2,1/10· πολλά έντυπα αναφέρουν και το Wi-Fi.","Δεν δείχνει γιατί άργησε ο καφές."],
   "critic.keyDetail": "Δόθηκε το δίκτυο επισκεπτών, όχι το Wi-Fi συνεδρίου του συμβολαίου."
  },
  "tourism-02#1 el": {

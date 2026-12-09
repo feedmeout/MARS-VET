@@ -67,7 +67,7 @@
       <text x="280" y="132" fill="#c03020" font-weight="bold">✗ 5 Mbps guest</text>
       <text x="10" y="146">7 HVAC 22 °C</text>
       <text x="170" y="146">setpoint</text>
-      <text x="280" y="146" fill="#c03020" font-weight="bold">✗ 26 °C</text>
+      <text x="280" y="146" fill="#c03020" font-weight="bold">✗ 28 °C</text>
       <text x="10" y="160">8 Projector backup</text>
       <text x="170" y="160">on-site</text>
       <text x="280" y="160" fill="#c03020" font-weight="bold">✗ unavailable</text>
@@ -80,7 +80,7 @@
     </g>
     <!-- Gap count footer -->
     <rect x="0" y="196" width="360" height="14" fill="#c03020"/>
-    <text x="180" y="207" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">6 MAJOR BREACHES DOCUMENTED</text>
+    <text x="180" y="207" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">6 BREACHES DOCUMENTED</text>
   </g>
   <!-- Pins on comparison -->
   <circle cx="430" cy="138" r="8" fill="url(#cb-pin)" stroke="#4a0808" stroke-width="1"/>

@@ -175,9 +175,9 @@
                 note: {
                     term: { en: 'requires', el: 'απαιτεί' },
                     gloss: { en: 'needs, must have', el: 'χρειάζεται, πρέπει να έχει' },
-                    pre: { en: 'The 15 Nov corporate retreat (30) still ', el: 'Το εταιρικό retreat 15 Νοε (30) ακόμη ' },
+                    pre: { en: 'The 15 Nov corporate retreat (30) still ', el: 'Το εταιρικό ταξίδι 15 Νοε (30) ακόμη ' },
                     post: { en: ' meeting rooms and AV setup.', el: ' αίθουσες συσκέψεων και εξοπλισμό AV.' },
-                    hint: { en: 'It still needs rooms and AV — the retreat ___ them.', el: 'Χρειάζεται ακόμη αίθουσες και AV — το retreat τα ___.' },
+                    hint: { en: 'It still needs rooms and AV — the retreat ___ them.', el: 'Χρειάζεται ακόμη αίθουσες και AV — το ταξίδι τα ___.' },
                     options: [
                         { word: { en: 'requires', el: 'απαιτεί' }, ok: true },
                         { word: { en: 'has', el: 'διαθέτει' }, ok: false, why: { en: 'has means already holds — but the meeting rooms and AV are still pending.', el: 'το «διαθέτει» σημαίνει ότι ήδη έχει — όμως οι αίθουσες και το AV εκκρεμούν ακόμη.' } },
