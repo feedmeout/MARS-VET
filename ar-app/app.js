@@ -2665,7 +2665,7 @@ class MARSVETApp {
      *   • the cached window must still be OPEN. A finished session must lock,
      *     never restart — that is the failure "never persist a shared clock"
      *     was written to prevent, and re-introducing it here would be worse
-     *     than the bug being fixed.
+     *     than a stale clock.
      *   • both numbers must be present and finite. A cache written before the
      *     numbers were cached has neither, so it falls through to the old
      *     behaviour rather than throwing.
@@ -6548,7 +6548,7 @@ class MARSVETApp {
         // Transactional join: the cloud team doc arbitrates. If a teammate
         // claimed the captaincy while the student was looking at the size
         // selector, the commit lands them as a normal member instead of
-        // minting a second captain (which used to clobber the first join).
+        // minting a second captain (which would clobber the first join).
         const result = await TeamManager.joinTeamTransactional(team.code, {
             id: studentId,
             name: studentName,
@@ -10887,8 +10887,8 @@ class MARSVETApp {
             //                       so a submission stayed pending on-screen
             //   hints / nudges      the dashboard showed "Hint sent" and the
             //                       student's device stayed silent — exactly
-            //                       the bug _initTeacherHintsListener exists
-            //                       to fix, reintroduced by a stale team id
+            //                       the failure _initTeacherHintsListener exists
+            //                       to prevent, brought back by a stale team id
             //   interventions       a scaffolding bump never reached the
             //                       student it was pushed to
             //
@@ -11896,7 +11896,7 @@ class MARSVETApp {
      * "Help me write" (#scaffolding-section, a <details>) on arrival at a
      * station's writing task: open in a class with a research arm, so every
      * support the week shows on arrival is in view there as before (only
-     * below the form now: decision 6, layout); folded in a class without an
+     * below the form); folded in a class without an
      * arm and in the demo, so the form comes first. Set once per station: a return from the station page finds
      * it as the student left it.
      * @private

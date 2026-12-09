@@ -23,8 +23,7 @@ test.beforeEach(async ({}, testInfo) => {
 const KEY = 'hvac-refrigeration-01_walk_in_cooler';
 const ART = 'images/scenes/hvac-refrigeration-01_walk_in_cooler_target.svg';
 
-// switchedOff: the app with the camera switch off (it ships on from
-// 27 November 2026): the demo must run the camera even then.
+// switchedOff: the app with the camera switch off (it ships on): the demo must run the camera even then.
 async function demoBrowser(page, baseURL, { switchedOff = false } = {}) {
     await page.goto((baseURL || '') + '/offline.html');
     const { file } = await renderStationCardY4m(page, ART);

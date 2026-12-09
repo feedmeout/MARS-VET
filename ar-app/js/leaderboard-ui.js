@@ -174,9 +174,9 @@ const LeaderboardUI = {
             const isMineTeam = (team) => !!mine && (team.teamName === mine || team.teamId === mine);
             // The SAME window the AR arm shows (getAdjacentTeams, range 1):
             // the student's own team and the one team on either side. The
-            // paper view used to list the whole class, so the two arms saw
+            // paper view must not list the whole class: the two arms would see
             // different social-comparison information and the leaderboard
-            // stopped being the same manipulation in both. A team missing from
+            // would stop being the same manipulation in both. A team missing from
             // the published list has no position to centre a window on, and
             // showing the whole class instead would hand that student the
             // teacher's view — so it sees no other team.

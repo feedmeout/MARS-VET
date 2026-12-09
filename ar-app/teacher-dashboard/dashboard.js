@@ -111,7 +111,7 @@ const Dashboard = {
     // attention-queue.js fires). The "sent by you" half of Hints Used.
     _hintsSent: {},
     // Which encouragement each team gets next, so the button can show the
-    // words before they are sent (they used to be picked at random on send).
+    // words before they are sent (they are not picked at random on send).
     _encourageNext: {},
     // The scaffolding level the teacher set for each team on the page, so
     // the HIGH/LOW buttons light for the chosen team only.

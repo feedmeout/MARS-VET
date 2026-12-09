@@ -72,9 +72,8 @@
 
     <!-- A camera AR demo tab never shows the student app. camera-demo.html
          makes its tab a demonstration tab with both flags below; the demo sets
-         up no team, class or consent, and in the user test of 2 December 2026
-         "← Back" from a station opened there showed the research consent
-         form. The scene viewer now leads such a tab back to the demo page
+         up no team, class or consent, so "← Back" from a station opened there
+         would show the research consent form. The scene viewer leads such a tab back to the demo page
          (CameraARConfig.demoReturn); any other way here leads there too,
          before the form can paint. A student's tab never carries both flags,
          so the student app is unchanged. -->
@@ -746,7 +745,7 @@
 
             <!-- Station progress dots (Duolingo-style): one pill per
                  location, the current one stretched, finished ones filled.
-                 Not drawn on the station page since 7 Dec 2026 (the header
+                 Not drawn on the station page (the header
                  says "Station 1/2"; briefing-v3.css "moving on"); kept so
                  updateLocationDots always has its element. -->
             <div id="location-dots" class="location-dots" aria-hidden="true"></div>
@@ -899,8 +898,7 @@
                 </div>
 
                 <!-- The Submit bar: in the page at the end of the form
-                     (app-styles.css; it stood fixed at the foot of the screen
-                     until the owner's phone test of 8 Dec 2026), with "4 of 10
+                     (app-styles.css; not fixed at the foot of the screen), with "4 of 10
                      blanks filled" beside the button (app.js _updateFillCount).
                      The report has no clock of its own: the lesson clock ends it. -->
                 <div id="writing-actions" class="writing-actions">

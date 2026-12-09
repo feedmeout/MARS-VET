@@ -17,22 +17,20 @@
  *      the headings, the fold line and the labels around the clue's own text;
  *      and what a student copies into the report in English, marked so (the
  *      words, the sentence around the gap, the finished sentence on the
- *      strip; owner decision of 3 Dec 2026, 10:30).
+ *      strip).
  *   4. PARITY: on every check page, each clue's observed and expected values,
  *      question, calls, meaning, sentence and words, and on its strip the
  *      right call and word, the finished sentence, each wrong call and word
  *      and each `why`, equal the scene config's for the kit's language, in
  *      the card's order (read through js/clue-judgement.js, as the kit reads
  *      it).
- *   5. Layout (b), 3 Dec 2026: a check page per role, one to an A4 sheet and
+ *   5. Layout (b): a check page per role, one to an A4 sheet and
  *      two to an A3 sheet, in the slips' print run; the evidence slips four
  *      to a sheet, each role's text and no judgement; a symmetric card, the
  *      whole team brief, a page each (two to an A3 sheet).
  *
- * Rewritten on purpose for layout (b) and the 10:30 decision: the judgement
- * moved from the slip to the check page, and a Greek kit's copied text from
- * Greek to English. Updated on 8 December 2026, when main came into the
- * slips: the hub now loads js/option-order.js, so the expected calls and
+ * The judgement is on the check page, not the slip, and a Greek kit's copied
+ * text is in English. The hub loads js/option-order.js, so the expected calls and
  * words are read in its fixed order, as the kit prints them.
  *
  * Uses the fake-Firebase fixture so hub.html's auth gate passes; the scenarios

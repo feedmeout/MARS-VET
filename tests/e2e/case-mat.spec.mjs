@@ -10,15 +10,15 @@
  *    re-layout (information load unchanged);
  *  - the A3 variant renders one combined mat sheet per station.
  *
- * Rewritten on purpose with the loupe slips: the desk no longer prints the shared point's
- * expected finding (it pinned "Winter crew must learn the system"); each
+ * The desk prints no shared point's
+ * expected finding (never "Winter crew must learn the system"); each
  * role is asked about every clue it sees the way the AR card asks, with the
  * answers on an upside-down strip.
  *
- * Rewritten again on 3 December 2026 for layout (b) and the slips on
+ * Layout (b) and the slips on
  * js/brief-model.js: the judgement is on a check page of its own per role (a
- * sheet each on A4, in the slips' print run), and the evidence slips are back
- * to four on one sheet, each carrying what the role's AR card carries (the
+ * sheet each on A4, in the slips' print run), and the evidence slips are four
+ * on one sheet, each carrying what the role's AR card carries (the
  * clock, who and scene, the clue as a list, the key detail, the tasks). A
  * symmetric card, the whole team brief, takes a page.
  * tests/e2e/kit-loupe.spec.mjs checks every scenario;

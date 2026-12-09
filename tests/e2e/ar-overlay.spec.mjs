@@ -299,8 +299,8 @@ test('single-language: the report CTA shows only the active language (research Â
 });
 
 test('mobile: no collaboration note over the scene; the panel\'s all-done line says it', async ({ page }) => {
-    // Until 8 Dec 2026 the pinned "share with your team" note sat over the top
-    // of the scene, and rings near the top were dropped clear of it. The scene
+    // The pinned "share with your team" note does not sit over the top
+    // of the scene (rings near the top would be dropped clear of it). The scene
     // viewer has its own findings panel, so the note is not built there: the
     // panel's all-done line carries its sentence. The camera demo, which has no
     // such panel, keeps it on the picture.

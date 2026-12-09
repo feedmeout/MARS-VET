@@ -39,8 +39,7 @@
         @keyframes mvFade{from{opacity:0}to{opacity:1}}
         .mv-dialog{background:#fff;border-radius:14px;max-width:440px;width:100%;margin:auto;max-height:90vh;max-height:90dvh;overflow-y:auto;box-shadow:0 18px 50px -12px rgba(0,0,0,.45);padding:22px 22px 18px;font-family:inherit}
         .mv-dialog-title{margin:0 0 10px;font-size:1.1rem;color:var(--text,#1a2233)}
-        /* The message is running text, justified as the owner asked on 8 Dec
-           2026; Greek breaks at syllables where the browser can. */
+        /* The message is running text, justified; Greek breaks at syllables where the browser can. */
         .mv-dialog-body{font-size:.95rem;line-height:1.5;color:var(--text-light,#5b6470);text-align:justify}
         .mv-dialog-body:lang(el){-webkit-hyphens:auto;hyphens:auto}
         .mv-dialog-input{width:100%;margin-top:14px;padding:9px 11px;border:1px solid #cdd4de;border-radius:9px;font-size:.95rem;box-sizing:border-box}
@@ -90,7 +89,7 @@
             if (input && opts.defaultValue) input.value = opts.defaultValue;
             // A prompt with a `note` asks two things in ONE dialog (a grade
             // and its optional feedback were two pop-ups in a row over the
-            // report, user test 3 Dec 2026) and resolves { value, note }.
+            // report) and resolves { value, note }.
             const note = ov.querySelector('.mv-dialog-note');
             if (note && opts.note.value) note.value = opts.note.value;
             // Restore focus to whatever opened the dialog; without it
@@ -113,12 +112,12 @@
                 const value = input ? input.value : '';
                 fin(note ? { value, note: note.value } : value);
             };
-            // Enter used to call ok() from a DOCUMENT listener whatever had
+            // Enter must not call ok() from a DOCUMENT listener whatever has
             // focus. Because a document keydown handler runs before the
             // browser activates the focused button, pressing Enter while
             // Cancel was focused resolved TRUE — on "Delete All Teams?" and
             // "Delete class?" that confirms the thing the user was
-            // reaching for Cancel to avoid. A focused action button now
+            // reaching for Cancel to avoid. A focused action button
             // activates itself; Enter stays a shortcut only from elsewhere
             // (notably the prompt input, where submitting is the point).
             const onKey = (e) => {

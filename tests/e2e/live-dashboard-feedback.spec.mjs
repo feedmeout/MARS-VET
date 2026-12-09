@@ -4,7 +4,7 @@
  * Open live dashboard), on the demo's own Firebase stand-in: nothing leaves
  * the page.
  *
- * What the 2 Dec 2026 user test found there, and what the page does now:
+ * What the page does, against the faults it replaced:
  *
  *   - the hub opened the dashboard in a new tab, with no class name and no
  *     way back → the same tab, "← Back to <class>", and the hub reopens on
@@ -192,7 +192,7 @@ test('phone: short team rows, and a tap opens the team in a sheet with the hint 
     await openDashboard(page);
 
     // Four figures in one short row, team rows, and a page far shorter than
-    // the user test's 4,533 px.
+    // the 4,533 px of the earlier layout.
     const tops = await page.locator('.kpi-card').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
     expect(new Set(tops).size, 'the four figures share one row').toBe(1);
     const rowHeight = await page.locator('.group-card').first().evaluate((e) => e.getBoundingClientRect().height);

@@ -91,7 +91,7 @@
 
         visuals: {
             // Elevated high-pressure gauge — readout on the cluster's lower panel so the
-            // analog dial face and needle stay visible (it used to cover the dial).
+            // analog dial face and needle stay visible (not over the dial).
             elevated_high_pressure: {
                 anim: 'gauge', anchor: { x: 860, y: 622 }, status: 'danger', order: 1,
                 // The readout climbs from 21, not from the normal band: a frame caught
@@ -211,7 +211,7 @@
                 }
             },
             // Overdue service record — reticle hugs the placard; chip below it on the pad
-            // (it used to sit on the placard's own text).
+            // (not on the placard's own text).
             service_history_gap: {
                 anim: 'mark', anchor: { x: 1030, y: 710 }, status: 'info', order: 5,
                 // Ring at the placard's top-right corner: above it (y −72) a phone-scale

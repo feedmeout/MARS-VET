@@ -324,7 +324,7 @@ test('decision gate: a non-Recorder cannot submit — a tap is a suggestion, not
 });
 
 test('decision gate: when the Recorder\'s seat passes to the Critic, the Critic sends, held to the discuss window', async ({ page }) => {
-    // Owner's decision of 7 Dec 2026: no "No Recorder in your team?" link.
+    // There is no "No Recorder in your team?" link.
     // The seat module (js/recorder-seat.js) decides who sends from the
     // station's check-ins; here it is told the seat has passed, as the
     // station's record would tell it, and the Decide card follows.
@@ -619,7 +619,7 @@ test('a decision on a tourism scene pulls in no HVAC content', async ({ page }) 
 });
 
 // ── side panels ─────────────────────────────────────────────────────────────
-// Info and Characters. The Vocabulary panel went on 8 Dec 2026: the station page's Words list and the writing page's word bank
+// Info and Characters. There is no Vocabulary panel: the station page's Words list and the writing page's word bank
 // carry the same words.
 test('panels: info / agents each toggle open (visible + active) and closed', async ({ page }) => {
     await page.goto(viewer('navigator'));
@@ -747,10 +747,10 @@ test('info panel renders real (non-placeholder) arContent cards, none empty', as
 // the active language on load (it used to stay "EN" even on ?lang=el).
 test('chrome localisation: scene-viewer chrome follows the EN/EL toggle', async ({ page }) => {
     // NOTE: the bottom-bar "Talk" button (lbl-talk) was removed from
-    // scene-viewer.html (dialogue now opens from the Characters panel). Since
-    // 7 Dec 2026 the bar is More, the camera (its words are the camera
-    // mode's) and Decide; More's rows are Station Info and Characters (its
-    // Vocabulary row went on 8 Dec 2026); the findings count sits over the
+    // scene-viewer.html (dialogue now opens from the Characters panel). The
+    // bar is More, the camera (its words are the camera
+    // mode's) and Decide; More's rows are Station Info and Characters (it has no
+    // Vocabulary row); the findings count sits over the
     // station's name, and Next is on the station page.
     const labels = () => page.evaluate(() => ({
         // The «ΕΛ | EN» switch: the option marked as in use.

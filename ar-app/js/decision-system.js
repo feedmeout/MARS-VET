@@ -1830,7 +1830,7 @@ class DecisionSystem {
      * How long the Recorder may stay away (no check-in at the
      * station) before the Recorder's seat passes to a teammate
      * (js/recorder-seat.js), instead of a link letting a teammate
-     * submit the answer themselves).
+     * submit the answer themselves.
      *
      * THE AUTHORITATIVE VALUE FOR BOTH SURFACES. It lives here rather than in
      * app.js because scene-viewer.html — the page decisions actually happen on

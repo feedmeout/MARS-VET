@@ -414,8 +414,7 @@ class PaperMicroSurvey {
                 border-bottom: none;
             }
 
-            /* The question is running text, justified as the owner asked
-               on 8 Dec 2026; Greek breaks at syllables where the browser
+            /* The question is running text, justified; Greek breaks at syllables where the browser
                can, English never. */
             .question-text:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
             .question-text {
@@ -571,10 +570,10 @@ class PaperMicroSurvey {
                     padding: 16px;
                 }
 
-                /* The ENDS keep their anchors. This used to hide all
-                   five, and the question stem ("How much did you speak during
+                /* The ENDS keep their anchors. Hiding all
+                   five would leave a question stem that ("How much did you speak during
                    this activity?") carries no direction, so a narrow screen
-                   left five bare numbers with nothing to say which end meant
+                   would show five bare numbers with nothing to say which end meant
                    "a lot". A student could as easily read 1 as most. That is
                    not a layout detail: speakingAmount is the paper arm's
                    self-report turn-balance proxy, and responses given against
@@ -605,12 +604,12 @@ class PaperMicroSurvey {
         if (form) {
             form.addEventListener('submit', (e) => this.handleSubmit(e));
         }
-        // The modal used to have no way out at all. Once show() ran,
+        // The modal has a way out. Once show() runs,
         // a full-screen z-index:10000 overlay stood between the student and
-        // every control on the page, and hide() was reachable only from a
+        // every control on the page, and hide() is otherwise reachable only from a
         // VALID submission. A student handed the device by mistake, one who
         // declines to answer — which in a study with minors is a right, not
-        // an edge case — or a teacher who picked the wrong week had exactly
+        // an edge case — or a teacher who picked the wrong week would have
         // one escape: reload the page. On the paper-survey kiosk that also
         // wipes the class/week/station setup back to its defaults, so the next
         // student's response is filed under W1_S1 whatever week it is.
@@ -785,12 +784,12 @@ class PaperMicroSurvey {
         const owner = pmsOwningTeacherUid();
         if (owner) response.teacherUid = owner;
 
-        // The thank-you used to be unconditional. saveResponse now
+        // The thank-you is conditional. saveResponse
         // reports whether the answer was actually recorded, because
         // 'paper-micro-survey-complete' is what makes paper-survey.html print
         // "✓ Saved — ready for the next student". Firing that on a failed
-        // write told a whole class their data was collected when none of it
-        // was, and moved the kiosk on to the next student.
+        // write would tell a whole class their data was collected when none of it
+        // was, and move the kiosk on to the next student.
         if (!this.saveResponse(response)) {
             error.textContent = this.t('saveFailed');
             error.style.display = 'block';
@@ -810,21 +809,21 @@ class PaperMicroSurvey {
     /**
      * Returns whether the response was actually recorded.
      *
-     * It used to return nothing and the caller thanked the student
-     * regardless. Two separate ways that lied:
+     * The caller thanks the student only when this returns true. Two
+     * separate failures would otherwise be reported as success:
      *
      *   localStorage.setItem(...)            // throws on a full device
      *
-     * an unguarded quota throw escaped saveResponse(), escaped handleSubmit, and
-     * took the thank-you, the auto-close and the completion event with it —
+     * an unguarded quota throw would escape saveResponse() and handleSubmit, and
+     * take the thank-you, the auto-close and the completion event with it —
      * leaving the student on a frozen form with no message at all. And:
      *
      *   firebase.firestore()...add(response) // never awaited
      *
      * fire-and-forget inside a SYNCHRONOUS try/catch, which cannot see an
      * async rejection (the same dead-catch shape as an un-awaited submit). Offline the promise
-     * never settles, so there was nothing to see anyway. Nothing anywhere
-     * flushed the local copy afterwards, so a station that ran offline was
+     * never settles, so there is nothing to see anyway. The local copy is
+     * therefore the record, and is flushed later; without it a station that ran offline would be
      * simply absent from the research data — silently, and only in the paper
      * arm.
      */

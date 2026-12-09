@@ -11,7 +11,7 @@
  * SESSION MODEL: the module FOLLOWS the hub/dashboard's `classSessions`
  * doc — the one session model students actually join (js/session-join.js
  * stores the linkage in localStorage `marsvet-active-class-session`).
- * The legacy `sessionControl` collection the module used to manage
+ * The legacy `sessionControl` collection
  * (startSession/joinSession/lockSession + its 6-char codes) is retired:
  * nothing ever wrote it in production and nothing could join it, so that
  * whole surface has been removed. Entry/exit gating on the live session
@@ -176,9 +176,9 @@ const SessionLock = {
         // Clean up previous listener — and a previous call's pending auth
         // wait. init() runs at DOMContentLoaded, usually before sign-in, so
         // its subscribe is parked on the first auth tick; adoptSession()
-        // arriving before that tick used to park a SECOND one, and both
-        // fired together: the later assignment to this.unsubscriber
-        // overwrote the earlier without calling it, leaving a duplicate
+        // arriving before that tick would park a SECOND one, and both
+        // would fire together: the later assignment to this.unsubscriber
+        // would overwrite the earlier without calling it, leaving a duplicate
         // classSessions listener nothing could ever detach.
         if (this.unsubscriber) {
             this.unsubscriber();

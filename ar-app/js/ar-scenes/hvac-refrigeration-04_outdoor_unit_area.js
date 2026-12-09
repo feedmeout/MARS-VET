@@ -149,7 +149,7 @@
                 }
             },
             // ODU-3 tight pipe bend on line 3 — reticle re-anchored onto the kink itself
-            // (it used to float on the unit below); chip to its right, ring below-left.
+            // (not floating on the unit below); chip to its right, ring below-left.
             hvac04_odu3_bend_hazard: {
                 anim: 'mark', anchor: { x: 860, y: 205 }, status: 'danger', order: 3,
                 mark: { w: 46, h: 41, text: { en: 'TIGHT BEND · LINE 3', el: 'ΚΛΕΙΣΤΗ ΚΑΜΠΗ · ΓΡ. 3' }, dx: 0, dy: -78 }, ringOff: { x: -30, y: 95 },

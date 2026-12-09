@@ -518,13 +518,12 @@
         if (e.key === 'ArrowRight')  { e.preventDefault(); onNext();            return; }
         if (e.key === 'ArrowLeft')   { e.preventDefault(); show(state.i - 1);   return; }
         // Enter advances the tour ONLY when the focus is not already on
-        // a button. It used to advance unconditionally, and because onKeyDown is a
-        // document-level listener its preventDefault() also cancelled the
-        // browser's synthesised click — so Enter on the focused "Back" went
-        // FORWARD, and Enter on "Skip tour" advanced instead of leaving.
-        // Confirmed in Chromium: step 3, focus Back, press Enter, land on
-        // step 4. Adding the Tab trap above is what makes those buttons
-        // reliably reachable by keyboard, so Enter on a button stops being a corner case.
+        // a button. onKeyDown is a
+        // document-level listener, so advancing unconditionally would let its
+        // preventDefault() cancel the browser's synthesised click: Enter on the
+        // focused "Back" would go FORWARD, and Enter on "Skip tour" would
+        // advance instead of leaving. The Tab trap above makes those buttons
+        // reliably reachable by keyboard, so Enter on a button is not a corner case.
         if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button'))) {
             e.preventDefault(); onNext(); return;
         }

@@ -209,7 +209,7 @@ test('4. in Greek on a 360 x 640 phone the page starts at the taller header\'s e
     // The header's height also turns on whether the "Station 1/2 · Findings
     // 0/3" line above the name wraps, a matter of a few pixels and of the
     // fonts drawn by then. It wrapped in a local run (84 px) and fitted in
-    // the CI run of 9 Dec 2026 (68 px), so the name's own lines are counted.
+    // a CI run (68 px), so the name's own lines are counted.
     expect(at.nameLines).toBe(2);
     expect(Math.abs(at.page.top - at.headBottom)).toBeLessThanOrEqual(1);
     expect(at.page.bottom).toBe(at.vh);

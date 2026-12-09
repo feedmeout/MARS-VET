@@ -3,12 +3,13 @@
  * training mission; the form, the review and the result are the same in
  * every class).
  *
- * The user test of 2 Dec 2026 (findings A4, A5 and B12 of the user test):
- * on a phone the form sat in a ~430 px scroll box below the help material,
- * with 25 px blanks, so it looked complete with six blanks unseen; empty
- * blanks were sent without a word; the review said "Recorder" to a Navigator;
- * the result said "More Collaboration Needed" over a count of matching
- * answers; a Greek student met an English form with nothing saying so. The
+ * Faults it guards against (findings A4, A5 and B12 of the user test):
+ * on a phone the form must not sit in a ~430 px scroll box below the help material,
+ * with 25 px blanks that look complete with six blanks unseen; empty
+ * blanks must not be sent without a word; the review must not say "Recorder"
+ * to a Navigator; the result must not say "More Collaboration Needed" over a
+ * count of matching answers; a Greek student must not meet an English form
+ * with nothing saying so. The
  * unit test tests/unit/report-form-every-class.test.mjs pins the parts; the
  * specs below read what a student's screen does.
  */
@@ -100,15 +101,14 @@ test.describe('on a phone', () => {
     // The Greek run of the same page: "Χρόνος αναφοράς 4:5" ran under the
     // wider "Στείλε την αναφορά", and after sending the demo ribbon, still
     // raised over a bar that was back in the page, covered the strip's Undo.
-    // Since 2 Dec 2026 (a11y and touch fixes) nothing floats there on a phone:
+    // Nothing floats there on a phone:
     // the DEMO bar is at the top of the page, in its flow, and "Need help?"
     // sits in the page at the end of the form's column
-    // (tests/unit/help-button-in-page.test.mjs). Since 8 Dec 2026 the bar and
+    // (tests/unit/help-button-in-page.test.mjs). The bar and
     // the "Response sent · undo" strip are in the page too.
     test('in Greek the count stays whole beside or above the button; the DEMO bar and "Need help?" stay off the bar and the Undo strip', async ({ page }) => {
         // Greek from the station on, as a Greek class plays it. The bar
-        // holds the count and the button: no report clock since the owner's
-        // test of 7 Dec 2026 .
+        // holds the count and the button: no report clock.
         await openWriting(page, 'navigator', 'el');
         await expect(page.locator('#writing-status .writing-timer-label')).toHaveCount(0);
         await expect(page.locator('#writing-fill-count')).toContainText('10');

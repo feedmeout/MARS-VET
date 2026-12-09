@@ -2027,8 +2027,8 @@ const LeaderboardSystem = {
      */
     async generateHealthAlerts(teams) {
         // The teacher view reads the standings and then passes them in: the
-        // two calls used to run side by side, each reading the class's 500
-        // sessions with their events, so every refresh paid for it twice.
+        // two calls must not run side by side, each reading the class's 500
+        // sessions with their events, or every refresh pays for it twice.
         const allTeams = Array.isArray(teams) ? teams : await this.getAllTeams();
         const alerts = [];
 
@@ -2125,9 +2125,9 @@ const LeaderboardSystem = {
      * Get metrics that triggered alert (using core metrics)
      */
     // Entries are {key, fallback} pairs, resolved through the page's
-    // i18n table at RENDER time (LeaderboardUI._t). The English literals
-    // used to be returned directly, so a Greek teacher's fully localized
-    // table carried English alert reasons — the actionable half.
+    // i18n table at RENDER time (LeaderboardUI._t). Returning the English literals
+    // directly would give a Greek teacher's fully localized
+    // table English alert reasons — the actionable half.
     getAlertMetrics(team) {
         const metrics = [];
         const { critical, warning } = this.ALERT_THRESHOLDS;

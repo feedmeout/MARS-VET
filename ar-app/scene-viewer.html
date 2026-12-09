@@ -155,7 +155,7 @@
     <!-- window.LA did not exist on the scene viewer, so every research event
          fired from the AR screen was silently dropped: decision_vote
          (decision-system.js logVoteEvent), decision_recorder_gate_unlocked
-         (no longer logged since 7 Dec 2026; recorder_seat_handover took its
+         (no longer logged; recorder_seat_handover took its
          place), and rashomon_sharing. All three are guarded on `window.LA` with no
          fallback, and decisions and perspective-sharing happen ONLY here — so
          the voting-pattern and information-sharing telemetry the collaboration
@@ -208,8 +208,7 @@
     <script src="js/team-size.js"></script>
     <!-- The combined-role fix was inert on the SCENE VIEWER — the only page
          decisions happen on. Both guards it added (_holdsRecorderSeat, and
-         _recorderClaimedFromLocalTeam until the Recorder's seat replaced it
-         on 7 Dec 2026) resolve the Recorder seat through
+         _recorderClaimedFromLocalTeam until the Recorder's seat replaced it) resolve the Recorder seat through
          TeamComposition.getCombinedRoles, and both open with
          `if (!TC) return false`. The module was never loaded here, so that
          branch is what ran and the bare role comparison it replaced was
@@ -591,8 +590,8 @@
 
         /* ── Bottom controls (footer row of body flex) ──
            Three buttons: More, which opens
-           the station's information and its characters (its vocabulary
-           went on 8 Dec 2026: the station page's Words list and the
+           the station's information and its characters (no vocabulary:
+           the station page's Words list and the
            writing page's word bank carry the same words); the camera,
            where the station can use it (it was in the findings panel's
            header); Decide, the one filled button. Scenario went:
@@ -1247,8 +1246,8 @@
            the picture (dialogue-system.js .gd-dock): first in the camera view
            (js/camera-mode.js), and in the screen view too since a tip covered
            rings 1-2 there. A one-line chip
-           44 px tall. Since 8 Dec 2026 a line opens in the page's flow and
-           pushes the findings down, where it opened over them. Empty, it takes no
+           44 px tall. A line opens in the page's flow and
+           pushes the findings down, not over them. Empty, it takes no
            room. */
         .cam-guide-dock { display: block; position: relative; flex: none; min-height: 44px; margin: 0 0 8px; }
         .cam-guide-dock:empty { display: none; }
@@ -1283,8 +1282,8 @@
            picture or the open card, and every dialog sits above it. Only a
            share that arrives while the student is in the AR view shows one:
            the shares made before, which the station page already showed,
-           announced themselves on every entry (owner's test of 7 Dec 2026,
-           "The Critic shared their piece (3 of 4)"). */
+           would announce themselves on every entry
+           ("The Critic shared their piece (3 of 4)"). */
         #inspection-findings { position: relative; }
         .sv-share-chip { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); z-index: 7; display: flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 32px; padding: 4px 8px; border-radius: 8px; background: #16281e; border: 1px solid #2f6b47; color: #dff3e6; font: 600 0.75rem/1.25 'Commissioner', system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); pointer-events: none; opacity: 0; transition: opacity .2s ease; }
         .sv-share-chip span:last-child { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -1476,7 +1475,7 @@
 
     <!-- Bottom Controls: More, the camera, Decide (see .bottom-controls).
          "Talk" was removed: the Characters panel opens a conversation, and
-         picks who to talk to. Scenario went on 7 Dec 2026: ← Back leads to
+         picks who to talk to. There is no Scenario button: ← Back leads to
          the station page, and the scenario list is reached from there. -->
     <div class="bottom-controls">
         <button type="button" class="control-btn" id="more-btn" onclick="toggleMoreMenu()" aria-expanded="false" aria-controls="more-menu">
@@ -4175,7 +4174,7 @@
         function updateDecideButtonState() {
             // Target the label by stable id, not by matching
             // the English text "Decide"/"Done", which breaks once the labels
-            // are localised).
+            // are localised.
             var labelEl = document.getElementById('lbl-decide');
             if (!labelEl) return;
             var btn = labelEl.closest('.control-btn');
@@ -4957,8 +4956,7 @@
     })();
 
     /* ====================================================================
-       Dialog semantics for the four AR overlays (five until the Vocabulary
-       panel went on 8 Dec 2026).
+       Dialog semantics for the four AR overlays (no Vocabulary panel).
 
        Decide, Talk, Info and Characters all open as centred
        fixed overlays over the camera view, and none of them behaved like a

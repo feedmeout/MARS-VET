@@ -97,7 +97,7 @@
  * Blank, never 0. A 0 would claim the score came from no components at all,
  * which no row can mean.
  *
- * WHAT THE FIX DELIBERATELY IS NOT. It does not make turn balance work. Doing
+ * WHAT THE DEDUPE DELIBERATELY IS NOT. It does not make turn balance work. Doing
  * that means merging turns team-wide, and the obvious channel is the
  * `teamDrafts` doc — a collection that anonymous clients can currently read
  * (see `tests/audit-production-rules.mjs`). Publishing
@@ -108,7 +108,7 @@
  * hurry; stratifying on the denominator column is available to an analyst today.
  */
 const MARSVET_O07_SEAM = {
-    // When the fix was committed. FOR THE CODEBOOK ONLY — never a filter.
+    // When the dedupe was committed. FOR THE CODEBOOK ONLY — never a filter.
     COMMIT_UTC: '2026-07-25T16:04:59Z',
     // The two calls are synchronous inside one click handler. 2s is far wider
     // than that gap and far narrower than any human re-share.
@@ -119,7 +119,7 @@ const MARSVET_O07_SEAM = {
 // dedupes with, rather than a second copy of the number that could drift from
 // it. A top-level `const` in a classic script is NOT a property of `window`, so
 // without the line below `analytics/export-seams.js` reads `undefined` and the
-// codebook ships "timestamps within unknownms" — which is how the bug was found.
+// codebook ships "timestamps within unknownms".
 // The constant stays HERE, not in the seam module: the dedupe below is runtime
 // code and must not stop working because a documentation file failed to load.
 if (typeof window !== 'undefined') window.MARSVET_O07_SEAM = MARSVET_O07_SEAM;
@@ -128,16 +128,15 @@ if (typeof window !== 'undefined') window.MARSVET_O07_SEAM = MARSVET_O07_SEAM;
  * The seams the export publishes now come from
  * `analytics/export-seams.js`, which is the ONE place a seam is written down.
  *
- * `#33b`'s paper-id seam used to be defined here. It moved, with the O-07
- * discontinuity and the Do-Not-Track gap that had been stranded in
- * `research-data-export.js` — a module no page loads, so those two reached no
- * analyst at all. One home means a seam cannot be written into a file nobody
+ * `#33b`'s paper-id seam, the O-07 discontinuity and the Do-Not-Track gap
+ * are all defined there, not in `research-data-export.js` (a module no page
+ * loads, so a seam written there reaches no analyst). One home means a seam cannot be written into a file nobody
  * reads, which is the failure the seam rule exists to prevent.
  *
  * ABSENCE IS ANNOUNCED, NEVER SILENT. If the seam module did not load, the
  * honest answer is not `{}`: an export with no `knownDiscontinuities` key reads
  * as "the dataset has none", which is a confident claim of continuity and
- * worse than the bug the fix addresses. It says it could not attach them instead.
+ * worse than saying nothing. It says it could not attach them instead.
  */
 function marsvetExportSeams() {
     if (typeof window !== 'undefined' && window.MARSVET_exportSeams) {
@@ -1188,7 +1187,7 @@ class DataExportManager {
      * @param {Array} events - optional; when supplied, the per-session
      *   outcome columns are aggregated from it (see _sessionAggregates).
      *   Omitted, the columns fall back to the session doc's own fields,
-     *   which is what every row used to do and why they were blank.
+     *   which leaves them blank for a row with no events.
      */
     sessionsToCSV(sessions, events = null) {
         if (sessions.length === 0) {
@@ -1223,8 +1222,8 @@ class DataExportManager {
             // How many of collaboration_score's four 25-point components were
             // actually measurable. The score is rescaled over them, so a
             // three-component 80 and a four-component 80 are different
-            // measurements wearing the same number, and until now nothing in
-            // the exported data said which one a row was.
+            // measurements wearing the same number, so this column says which one
+            // a row was.
             'collaboration_score_components',
             // Appended: sequence or library extension, from scenario_id
             // (see MARSVET_scenarioKind).
@@ -1593,7 +1592,7 @@ class DataExportManager {
 
         // translate() first, hash as the floor.
         //
-        // The real fix for the bug is loading pseudonymised-ids.js on the dashboard
+        // The right place for this is loading pseudonymised-ids.js on the dashboard
         // page at all (see teacher-dashboard.html): without it every id fell
         // to hashValue(), whose salt was regenerated on EVERY page load, so
         // the same student exported under a different id every time and no
@@ -1624,7 +1623,7 @@ class DataExportManager {
             if (this._isExportable(translated)) return translated;
         }
 
-        // FAILS CLOSED. pseudonymiseId used to return hashValue(value) — a 32-bit
+        // FAILS CLOSED. Returning hashValue(value) would be a 32-bit
         // non-cryptographic digest, salted per device.
         //
         // Against a class roster that is not pseudonymisation, it is an
@@ -1662,11 +1661,10 @@ class DataExportManager {
         // data-export.js beside a pseudonymised-ids.js without the shared
         // predicate. Failing closed here would blank EVERY id column on that
         // device — turning a stale cache into silent data loss, which is worse
-        // than the bug the fix addresses. The literal below is the same predicate,
+        // than a stale predicate. The literal below is the same predicate,
         // kept only for that window; the module's copy is the one that governs,
         // and a test pins the two to identical answers.
-        // The paper shape (P_hex8) was missing here too, so the
-        // literal did not in fact mirror the module it claims to mirror.
+        // The literal includes the paper shape (P_hex8), as the module does.
         return typeof value === 'string' &&
             (/^S\d{3}$/.test(value) || /^T\d{3}$/.test(value) ||
              /^C\d{2}$/.test(value) || /^SCH\d$/.test(value) || /^TCH\d$/.test(value) ||

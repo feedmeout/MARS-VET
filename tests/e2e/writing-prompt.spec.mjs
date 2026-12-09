@@ -11,7 +11,7 @@
  * framing must only be APPENDED (and only the dynamic sharing nudge, in the
  * asymmetric condition while perspectives are still unshared).
  *
- * 7 Dec 2026 (reading load): nothing is appended any more. In the asymmetric
+ * Reading load: nothing is appended. In the asymmetric
  * condition who has told shows as four role ticks under the task
  * (#writing-told); the symmetric condition shows none.
  */

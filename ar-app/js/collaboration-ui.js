@@ -203,7 +203,7 @@ class CollaborationUI {
             .integration-blanks .blank-expected { display: block; color: #1E2936; font-size: 0.92em; }
             .integration-score-how { font-size: 0.85em; color: #3E4A57; margin-top: 4px; }
             /* The result's lines and each blank's verdict are running text,
-               justified as the owner asked on 8 Dec 2026; Greek breaks at
+               justified; Greek breaks at
                syllables where the browser can, English never. */
             .integration-details > div, .integration-blanks .blank-text { text-align: justify; }
             .integration-details > div:lang(el), .integration-blanks .blank-text:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
@@ -543,9 +543,9 @@ class CollaborationUI {
         // removed "Next steps" block. It stays on validationResult for the
         // stored submission and the teacher-facing views.
         const { score, feedback } = validationResult;
-        // The feedback panel used to be hardcoded English even though the app honours
-        // an EN/EL toggle (and the same phrases are already localised in
-        // createCollaborationHealthBar) — a Greek team got English feedback on
+        // The feedback panel is not hardcoded English: the app honours
+        // an EN/EL toggle (and the same phrases are localised in
+        // createCollaborationHealthBar), so a Greek team gets Greek feedback on
         // their report. Localise via the same _getLanguage() the rest of
         // collaboration-ui.js uses.
         const lang = this._getLanguage();

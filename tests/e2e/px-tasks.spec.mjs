@@ -347,7 +347,7 @@ async function t1(p) {
     await expect(page.locator('#mc-new-class-status')).toHaveText(`Created "${NEW_CLASS}"`);
     await expect(page.locator('#mc-detail-title .mc-class-label')).toContainText(NEW_CLASS);
     await expect(page.locator('#mc-detail-title .mc-week-badge')).toHaveAttribute('aria-label', 'Week 1');
-    // A new class opens on its Teams tab (2 Dec 2026; it opened on Settings).
+    // A new class opens on its Teams tab (not on Settings).
     await expect(p.tab('Teams')).toHaveAttribute('aria-selected', 'true');
 
     await p.tab('Teams').click();
@@ -460,8 +460,7 @@ async function t4(p, { uncue }) {
     }
 
     await stuck.getByRole('button', { name: SEND_HINT, exact: true }).click();
-    // The toast names the team since the live dashboard's feedback work of
-    // 2 Dec 2026 (attention-queue.js, case send-hint): "Hint sent to Team C".
+    // The toast names the team (attention-queue.js, case send-hint): "Hint sent to Team C".
     await expect(page.getByText('Hint sent to Team C', { exact: true })).toBeVisible({ timeout: 15_000 });
     await shot(page, p.order, 'T4-team-c-hint');
     await expect.poll(async () => (await docsWhere('hints', 'teamId', p.teamC)).map((h) => h.kind), { timeout: 15_000 })
@@ -497,7 +496,7 @@ async function t3(p) {
     await expect(page.locator('#mc-session-autolock option:checked')).toHaveText('45 min (default)');
     await page.getByRole('button', { name: /Start Session/ }).click();
 
-    // The confirm's calm wording of 2 Dec 2026; it still names both
+    // The confirm's wording is calm; it still names both
     // classes, and the button still names the action.
     const confirm = page.getByRole('dialog', { name: 'One live lesson at a time' });
     await expect(confirm).toBeVisible();

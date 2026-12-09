@@ -137,7 +137,7 @@
                 }
             },
             // Suction pressure 0.5 bar (normal 2-3) — readout as a badge UNDER the dial so
-            // the needle and scale stay visible (it used to sit on the dial face).
+            // the needle and scale stay visible (not on the dial face).
             hvac05_suction_pressure_low: {
                 anim: 'gauge', anchor: { x: 244, y: 592 }, status: 'danger', order: 2,
                 readout: { from: 2.5, to: 0.5, unit: ' bar', decimals: 1, chip: 'NORMAL<br>2–3 bar' },

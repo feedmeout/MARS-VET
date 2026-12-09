@@ -2,8 +2,8 @@
 /**
  * prescene-lint — the checker for the texts a student reads at a station
  * before the AR scene (the pre-scene rewrite: the pre-scene plan, its
- * addendum and the hand-off spec, which wins). The limits are the ones the
- * review of the reading cut set on 7 Dec 2026 (seam PRESCENE-TEXT-V2): a
+ * addendum and the hand-off spec, which wins). The limits are those of the
+ * reading cut set (seam PRESCENE-TEXT-V2): a
  * student meets at most 90 words before the scene, a Symmetric brief at most
  * 150, no sentence runs past 15 words (a key detail's first sentence, which
  * the open demo says as one line, past 20), a piece a teammate tells holds
@@ -170,7 +170,7 @@ export const ROLE_FIELDS = ['timeframe', 'witness', 'scene', 'clue', 'keyDetail'
 const LANGS = ['en', 'el'];
 
 /**
- * Words per field, EN (the hand-off spec, cut to the review of 7 Dec 2026).
+ * Words per field, EN (the hand-off spec, as cut).
  * EL = EN x 1.1, rounded. `option` is a decision option's text.
  */
 export const BUDGET = {

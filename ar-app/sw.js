@@ -43,9 +43,9 @@ const CACHE_FILES = [
     // capable page: it queues a submission locally and flushes it on
     // reconnect, so caching it lets a student answer on a dead network.
     '/research-questionnaire.html',
-    // The PAPER arm's kiosk, and the component that draws it. Missed by
-    // the same oversight fixed for the questionnaire, and with the same
-    // consequence in the same room: the kiosk IS the paper arm's only in-lesson
+    // The PAPER arm's kiosk, and the component that draws it. Cached for
+    // the same reason as the questionnaire, and with the same
+    // consequence in the same room if it were missing: the kiosk IS the paper arm's only in-lesson
     // process measure (paper_micro_surveys — the turn-balance and info-sharing
     // proxies), and it queues locally and flushes on reconnect exactly as the
     // questionnaire does. Every AR student page above was already cached, so on
@@ -223,13 +223,13 @@ const CACHE_FILES = [
 //
 // Both the 30 illustrations the scenario data references AND their 30
 // sibling `*_target.svg` files are listed (the twelve scenarios and
-// training, plus the library's extension scenes). An earlier revision excluded the
-// targets as "assets nothing in the app loads" — which was wrong: every
+// training, plus the library's extension scenes). The targets are not
+// "assets nothing in the app loads": every
 // ar-scenes config declares `targetImg`, and ar-overlay.js ensureTarget()
-// swaps the scene image to it whenever the overlay activates. Offline, that
-// swap 404'd, imgEl.onerror fired the placeholder, and the student got
-// "Photo not added" with orphaned AR rings — even though the base
-// illustration WAS precached.
+// swaps the scene image to it whenever the overlay activates. Offline, a
+// missing target would 404, imgEl.onerror would fire the placeholder, and the student would get
+// "Photo not added" with orphaned AR rings, even though the base
+// illustration is precached.
 const OPTIONAL_CACHE_FILES = [
     // Hotspot/overlay spec — fetched by ar-hotspots.js at runtime
     '/assets/scenes-spec.json',
@@ -515,7 +515,7 @@ self.addEventListener('fetch', event => {
             //
             // /offline.html says what happened and offers a retry. index.html
             // stays as the second fallback: if the offline page itself is
-            // somehow not cached, the old behaviour is still better than a
+            // somehow not cached, falling back to index.html is still better than a
             // bare 503.
             return caches.match('/offline.html')
                 .then(off => off || caches.match('/index.html'))
@@ -640,10 +640,10 @@ async function processOfflineQueue() {
                     const data = await cachedData.json();
 
                     // An entry that does not carry the fetch shape can
-                    // never succeed here. QUEUE_ANALYTICS used to write raw
-                    // analytics events with no url/method/body, and each one
-                    // threw, was caught, and stayed in the cache forever.
-                    // Nothing writes them any more, and the activate handler
+                    // never succeed here. An old QUEUE_ANALYTICS wrote raw
+                    // analytics events with no url/method/body, and each would
+                    // throw, be caught, and stay in the cache forever.
+                    // Nothing writes them now, and the activate handler
                     // above deletes the offline-queue cache (every cache but CACHE_NAME)
                     // on the first activation of any new build, so nothing
                     // from an older build survives to reach the check. Kept

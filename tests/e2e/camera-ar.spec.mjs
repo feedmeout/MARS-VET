@@ -270,10 +270,9 @@ test('as shipped (the switch on), a student\'s AR view opens the camera with no 
     } finally { await browser.close(); }
 });
 
-// The owner's phone test (27 Nov 2026): tracking held, but on a phone the
-// card fills a third of the screen, so a clue's augmentation was a few
-// millimetres across and hard to find, and the guide's bubble covered the
-// card. Now the first ring sends out a beacon, a tapped clue zooms the view
+// On a phone the card fills a third of the screen, so a clue's augmentation
+// would be a few millimetres across and hard to find, and the guide's bubble
+// would cover the card. The first ring sends out a beacon, a tapped clue zooms the view
 // onto itself, the view holds the clue on the card's picture while the card
 // is out of view, the guide speaks in the findings panel, and a phone held
 // sideways puts the camera beside the panel at full height.
@@ -485,9 +484,9 @@ function shakeOf(pts) {
     }
     return Math.sqrt(sum / Math.max(1, pts.length));
 }
-// The owner's phone test (27 Nov 2026): the first steady view (a similarity
-// move inside an 8 % margin, giving way at the edge) made no visible
-// difference in a real hand. The card is now pinned: the camera image is
+// A steady view alone (a similarity
+// move inside an 8 % margin, giving way at the edge) makes no visible
+// difference in a real hand. The card is pinned: the camera image is
 // warped so the card lands in one place whatever the hand does.
 test('the steady view: a card in a trembling hand is pinned on a phone, the overlay on it', async ({ page, baseURL }) => {
     test.setTimeout(150000);
@@ -585,8 +584,8 @@ test('the steady view: a card in a trembling hand is pinned on a phone, the over
     } finally { await browser.close(); }
 });
 
-// The owner's phone test (27 Nov 2026): turning the phone from upright to
-// sideways threw the view into disorder. A phone camera's image swaps its
+// Turning the phone from upright to
+// sideways must not throw the view into disorder. A phone camera's image swaps its
 // sides when the phone turns; here the camera is a canvas stream whose sides
 // swap on __turn(), and the viewport turns with it. Each turn must restart the
 // tracker once and find the card again, without reloading the running video
@@ -657,7 +656,7 @@ test('turning the phone: one restart per turn, the card found again, the video n
     } finally { await browser.close(); }
 });
 
-// Owner's go-ahead (27 Nov 2026): the training scenario's two stations come
+// The training scenario's two stations come
 // alive for students too, in the camera view, with the card pinned.
 test('a student\'s Week 0 station, as shipped: the card pinned, its clues alive', async ({ page, baseURL }) => {
     test.setTimeout(90000);
@@ -690,7 +689,7 @@ test('a student\'s Week 0 station, as shipped: the card pinned, its clues alive'
     } finally { await browser.close(); }
 });
 
-// Owner's go-ahead (28 Nov 2026, seam LIVELY-ALL): every station comes alive
+// Seam LIVELY-ALL: every station comes alive
 // for students too. Here a regular one, scenario 05's walk-in cooler, whose
 // suction gauge's needle falls to its reading and whose display shows the
 // temperature: each of the role's lively clues gets its effect.

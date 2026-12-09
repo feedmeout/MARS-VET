@@ -4,21 +4,20 @@
  * the scenario guide's name,
  * played in the open demo (a class without a research arm).
  *
- * The user test of 2 Dec 2026 (finding B3 of the user test): about 330 words over three
- * phone screens came before the card with the student's piece and the one
- * button to press; "how the session works" stood again at every station; the
- * shared brief ran to 4,700-5,500 px and told every reader "Your torn piece …
- * Share this with your team."; a teammate's share in the AR View came from
+ * Faults it guards against (finding B3 of the user test): about 330 words over three
+ * phone screens before the card with the student's piece and the one
+ * button to press; "how the session works" repeated at every station; a
+ * shared brief of 4,700-5,500 px that tells every reader "Your torn piece …
+ * Share this with your team."; a teammate's share in the AR View naming
  * "Maria Papadopoulos, Senior HVAC Technician" in the training mission. The
  * unit test tests/unit/station-page-role-card-first.test.mjs pins the parts,
  * a study class's unchanged page among them.
  *
- * Two cases rewritten 3 Dec 2026 for the v3 station page (js/briefing-v3.js,
+ * Two cases for the v3 station page (js/briefing-v3.js,
  * seam BRIEF-V3). The first: the card heads the main column, after the
- * training guide and the station line (every class now, decision 27's study
- * exception overturned), and the page reads in the order read, see, tell:
+ * training guide and the station line (every class, the study class included), and the page reads in the order read, see, tell:
  * the card, then the scene doorway, then the share button in the team block
- * (it was on the card, above the scenario); at the next station the guide is
+ * (not on the card, above the scenario); at the next station the guide is
  * one folded line and the card starts on the first screen. The second:
  * nothing on the shared brief folds any more, on a phone too (it folded
  * "All perspectives" and "Team tasks"): its four pieces and every job are in
@@ -120,7 +119,7 @@ test('in the AR View a teammate’s share is a chip over the station’s name, n
     await page.waitForFunction(() => window.dialogueSystem && window.dialogueSystem._guide && window.dialogueSystem._guide.scenarioId);
     await page.evaluate(() => document.dispatchEvent(new CustomEvent('perspective-shared', { detail: { role: 'narrator' } })));
     // the dialogue panel blocked the scene.
-    // Since 7 Dec 2026 the chip is in the header: the findings panel has no
+    // The chip is in the header: the findings panel has no
     // header row.
     const chip = page.locator('.ar-header #sv-share-chip.show');
     await expect(chip).toContainText('The Narrator shared their piece');

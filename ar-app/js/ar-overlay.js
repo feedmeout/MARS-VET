@@ -3,7 +3,7 @@
 // the camera AR mode behind its switch (js/camera-ar-config.js), can lay the
 // same overlay onto a tracked station card through ctx.camera.
 //
-// Turns a printed scene (originally the Walk-in Cooler) into a genuinely *augmented* one: a
+// Turns a printed scene (first the Walk-in Cooler) into a genuinely *augmented* one: a
 // guided sequence of animated overlays anchored onto fixed points of the
 // illustration — a gauge climbing to a flashing 6 °C, ice growing on the
 // coils, a sluggish fan, a stalled defrost timer, warm-air infiltration, and
@@ -1036,7 +1036,7 @@
     // Hide only the dots the overlay actually drew a ring over. A scene
     // config may cover SOME of a location's hotspots — custom-scenes.js
     // toEngineScene emits visuals for animated hotspots only — and the
-    // blanket rule above used to hide the rest too, leaving those clues with
+    // blanket rule above must not hide the rest too, which would leave those clues with
     // neither a ring nor a dot. A student could not observe them at all, so
     // the tracker and the report gate never reached complete, and the AR arm
     // silently had fewer observable clues than the paper arm for the same
@@ -1098,7 +1098,7 @@
     function midOf(f) { return (f.t0 + f.t1) / 2; }
     // Pin a fault for inspection. Paint it immediately (synchronous, so the tap
     // gives instant feedback and tests/measure read a settled frame), then KEEP
-    // the rAF loop running. Freezing the timeline on one frame used to leave
+    // the rAF loop running. Freezing the timeline on one frame would leave
     // oscillating augmentations — the electrical bolts, the mark scan line, the
     // thermal breathe — stuck on whatever phase midOf() happened to hit, which
     // for the bolts is the near-invisible trough: it read as "the animation
@@ -2010,8 +2010,8 @@
                 var okY = ny - RH >= 2 && ny + RH <= H - 2;
                 // Prefer a push whose LANDING spot is off the keep-clear art: minimum
                 // push along the axis of least penetration first, then the other axis,
-                // then the chip's far side on each (the chip pass is what used to lift
-                // ring 1 off the "22 bar" readout straight onto the gauge dial).
+                // then the chip's far side on each (the chip pass is what lifts
+                // ring 1 off the "22 bar" readout without putting it on the gauge dial).
                 var cands = (ox < oy)
                     ? [[nx, p.cy, okX], [p.cx, ny, okY],
                        [fx, p.cy, fx - RH >= 2 && fx + RH <= W - 2], [p.cx, fy, fy - RH >= 2 && fy + RH <= H - 2]]

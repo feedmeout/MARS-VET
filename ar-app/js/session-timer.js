@@ -1,11 +1,10 @@
 /**
  * MARS-VET Session Timer Module
  *
- * The header (and the student-facing copy below it) said FORTY
- * minutes while `config` has run FORTY-FIVE all along. The numbers here are
- * derived from config rather than restated, because restating them is what
- * let them drift: a student was told the session was 40 minutes, watched the
- * clock pass 40, and had no idea whether the app was broken or they were.
+ * The header and the student-facing copy below it derive their numbers
+ * from `config` and do not restate them: a restated number can drift, and a
+ * student told the session was 40 minutes who watches the clock pass 40 has
+ * no idea whether the app is broken or they are.
  *
  * Manages the session countdown. Durations come from `config` below:
  * - warningAt   — the 5-minute warning
@@ -156,14 +155,14 @@ const SessionTimer = {
      * doc), so all devices count down together rather than each from its own
      * page load — no "one student at 12:00 while another's at 38:00".
      *
-     * That used to be written as an unqualified "lockstep… no per-device
-     * drift" guarantee, and it was not one. The epoch is the TEACHER's wall
+     * This is not an unqualified "lockstep… no per-device
+     * drift" guarantee. The epoch is the TEACHER's wall
      * clock and every tick measures it against the STUDENT's, so the promise
      * only held while the two clocks agreed. On a phone whose clock was wrong
-     * — common on cheap and kiosk Android — a device behind counted down from
-     * MORE than the full duration and expired late, and a device ahead by more
-     * than the session length computed elapsed >= autoSubmitAt on the
-     * immediate tick below: the student was force-submitted and shown the
+     * — common on cheap and kiosk Android — a device behind counts down from
+     * MORE than the full duration and expires late, and a device ahead by more
+     * than the session length computes elapsed >= autoSubmitAt on the
+     * immediate tick below: the student would be force-submitted and shown the
      * "Session Complete" lock the moment they joined a live session, with no
      * recourse.
      *
@@ -259,19 +258,18 @@ const SessionTimer = {
      *   AHEAD by at least the whole session (elapsed >= autoSubmitAt). The
      *   device is claiming the lesson it was just admitted to is already over.
      *
-     *   The case used to be treated as skew and re-based to a full fresh
-     *   countdown, on the stated premise that "a genuinely finished session is
-     *   refused at the join gate". It was not: that gate's grace was two hours,
-     *   the same two hours app.js's live gate allowed, so the window where the
-     *   branch fired was exactly the window both gates admitted. On a HEALTHY
+     *   Treating the case as skew and re-basing to a full fresh
+     *   countdown would assume that "a genuinely finished session is
+     *   refused at the join gate". That assumption fails inside the gate's
+     *   grace window, which is exactly the window where this branch fires. On a HEALTHY
      *   device a session that really ended looks identical to a clock a whole
      *   session fast — and the "skew" reading is the dangerous one, because it
      *   hands a student who opened the app after the bell a fresh 45:00 whose
      *   activity is logged against the finished lesson.
      *
-     *   app.js now refuses any session more than ON_CLOCK_TOLERANCE_MS past its
+     *   app.js refuses any session more than ON_CLOCK_TOLERANCE_MS past its
      *   clock, so only that narrow band reaches here — and inside it the
-     *   session really did just end. Expire, rather than re-base.
+     *   session really did just end. Expire; do not re-base.
      *
      * A modest skew — minutes, less than a session — is left ALONE and shows
      * up as ordinary drift. There is no way to tell it apart from having
@@ -497,10 +495,9 @@ const SessionTimer = {
         // writing surfaces depending on scaffolding level: the free-text
         // #team-response textarea (LOW/MED scaffolding) and the structured
         // template under #structured-response (HIGH scaffolding, where
-        // #team-response stays empty). Checking only the textarea — as the
-        // method used to — silently dropped every HIGH-scaffolding team's work
-        // at the auto-submit mark, the same data-loss class as the old
-        // #writing-textarea no-op.
+        // #team-response stays empty). Checking only the textarea would
+        // silently drop every HIGH-scaffolding team's work
+        // at the auto-submit mark.
         //
         // _getWritingResponseStats() reads the LIVE inputs of whichever surface
         // is active, so it is the single source of truth for "did the team put
@@ -615,9 +612,8 @@ const SessionTimer = {
      * A saved session whose window had already elapsed while the tab
      * was closed (a "cold return"). Unlike a live expiry there is nothing to
      * auto-submit — the writing surface reloaded empty — and stranding the
-     * student behind an unrecoverable lock is the bug the study lead reported
-     * ("I closed the tab, came back later, and can't get past Session
-     * Complete"). Clear the stale state, drop the in-progress-scene pointer,
+     * student behind an unrecoverable lock ("I closed the tab, came back
+     * later, and can't get past Session Complete") must not happen. Clear the stale state, drop the in-progress-scene pointer,
      * and show a RECOVERABLE screen. A genuine in-session expiry still routes
      * through handleExpiration() → the firm "wait for your teacher" lock.
      */

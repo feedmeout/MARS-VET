@@ -22,11 +22,10 @@
  * phone held sideways shows the scene and the panel side by side: stacked,
  * the scene was a strip 24 px tall.
  *
- * The (reading load): a character's box sat over
+ * Reading load: a character's box must not sit over
  * a clue's card over the scene. Station Info, Characters and a character's
- * line now open one at a time in the findings panel's place, under the
- * scene, and closing one brings the findings back. (Vocabulary did too until
- * 8 Dec 2026, when it went from the AR view: the station page's Words list
+ * line open one at a time in the findings panel's place, under the
+ * scene, and closing one brings the findings back. (Vocabulary is not in the AR view: the station page's Words list
  * and the writing page's word bank carry the same words.)
  */
 import { test, expect } from '../fixtures.mjs';

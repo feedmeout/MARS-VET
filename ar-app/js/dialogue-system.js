@@ -16,9 +16,8 @@ class DialogueSystem {
         this.shownGreetings = {};  // Track which greetings have been shown
 
         // Avatar ID -> emoji mapping for the Characters panel cards and the
-        // dialogue header portrait. Recovered from the removed ar-agents.js
-        // module (the only place window.arAgentSystem.avatarEmojis used to be
-        // defined) — without it, character portraits fell back to the raw
+        // dialogue header portrait. The only definition of the mapping
+        // (window.arAgentSystem.avatarEmojis is gone); without it, character portraits fall back to the raw
         // internal avatar ID string (e.g. "technician_female_senior").
         // Covers every avatar ID used in scenarios-data.js.
         this.avatarEmojis = {

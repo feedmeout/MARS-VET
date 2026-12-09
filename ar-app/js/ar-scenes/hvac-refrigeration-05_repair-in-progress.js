@@ -173,7 +173,7 @@
                 }
             },
             // Blank F-GAS service report — the compliance gap. Ring on the floor beside the
-            // sheet (it used to sit on the sheet's right edge).
+            // sheet (not on the sheet's right edge).
             hvac05_service_report_blank: {
                 anim: 'mark', anchor: { x: 600, y: 671 }, status: 'info', order: 4,
                 mark: { w: 184, h: 93, text: { en: 'SERVICE REPORT BLANK', el: 'ΚΕΝΗ ΑΝΑΦΟΡΑ ΣΕΡΒΙΣ' }, dy: -132 }, ringOff: { x: 220, y: 10 },

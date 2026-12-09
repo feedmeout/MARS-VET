@@ -1169,10 +1169,10 @@
         // 5. The simulated Recorder answers the decision point. At a
         //    decision a visitor who is not the Recorder can only suggest an
         //    option ("Your suggestion for the Recorder: B"), and the team's
-        //    answer is the Recorder's. The simulated Recorder never answered,
-        //    so in the user test of 2 Dec 2026 (p3) the visitor waited 30 s
-        //    and more, and the only way on was a small "No Recorder in your
-        //    team?" link that forgot the choice. About five seconds after the
+        //    answer is the Recorder's. A simulated Recorder that never answered
+        //    would leave the visitor waiting 30 s
+        //    and more, with only a small "No Recorder in your
+        //    team?" link that forgets the choice. About five seconds after the
         //    visitor's suggestion (and not before the decision's discussion
         //    window is over, as for a real Recorder), the Recorder confirms
         //    it through the same teamDecisions record a Recorder's device

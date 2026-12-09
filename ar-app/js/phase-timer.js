@@ -199,7 +199,7 @@
             }
 
             // The AR round trip is a page NAVIGATION, and every field
-            // below used to be re-initialised by it. phase-timer.js is loaded
+            // below would be re-initialised by it. phase-timer.js is loaded
             // only by index.html; the student's Individual Discovery happens
             // in scene-viewer.html. Measured on one station: 6s on the AR
             // screen, 9s in the AR view, back — and the timer read

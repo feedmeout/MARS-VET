@@ -59,7 +59,7 @@
  * Leaving the calls out of the logs must not hide a new repaint: one that
  * doubles the events of another step fails the pinned list. When the page
  * does not load js/briefing-v2.js (after PR-C), the list must be empty.
- * Checked on 3 Dec 2026 with a mutation of js/briefing-v2.js whose observer
+ * Checked with a mutation of js/briefing-v2.js whose observer
  * repaints a briefing even when the new card is already drawn: the spec as it
  * was, without the pinned list, passed all 7 cases; with it the 4 asymmetric
  * cases fail.
@@ -90,7 +90,7 @@ const STATION_EVENTS = new Set([
     'rashomon_sharing', 'ar_view_opened', 'vocabulary_interaction', 'language_changed',
 ]);
 /** What PR-C may add to station_content_delivered (plan 5.6), and the
- *  reading-load cuts of 7 and 8 Dec 2026 (seams READING-LOAD, SAID-ONCE,
+ *  reading-load cuts (seams READING-LOAD, SAID-ONCE,
  *  GENERIC-JOBS-GONE and ONE-LAYER). */
 const ALLOWED_NEW_FIELDS = { station_content_delivered: { brief: 'v3', reading: 'cut4', text: 2 } };
 

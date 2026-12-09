@@ -11,8 +11,8 @@
 
    The order is read, see, tell: the share button comes after the scene,
    in the team block, not under the card the student has just read
-   (PM review of 3 Dec 2026: pressed straight after reading, before
-   telling anyone, it recorded a share that had not happened).
+   (pressed straight after reading, before
+   telling anyone, it would record a share that had not happened).
 
    Every text comes from js/brief-model.js (MARSVET_BriefModel), which the
    printed slips are to read too, so the card and the slip say the same.

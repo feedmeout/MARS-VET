@@ -1,6 +1,5 @@
 /**
- * Nothing stands over the student app's pages on a phone: the third sweep of
- * 8 Dec 2026.
+ * Nothing stands over the student app's pages on a phone.
  *
  * Walked in the open demo at 390 px: Team Setup, the scenario list, a
  * station, its writing page, the report sent, and the progress page. At

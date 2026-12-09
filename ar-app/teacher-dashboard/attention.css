@@ -509,7 +509,7 @@
 }
 
 /* Touch targets: the All / High / Med / Low filter is 44 px tall on a phone
-   or tablet (27 px before: user test, 2 Dec 2026). `all: unset` above makes
+   or tablet (not 27 px). `all: unset` above makes
    the buttons inline, where a height does nothing, so they become flex boxes
    here. Desktop unchanged. */
 @media (pointer: coarse) {

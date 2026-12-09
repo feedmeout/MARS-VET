@@ -111,7 +111,7 @@
         // Each piece: its outline on the card (x, y, width, height), how far it
         // stands out of the card (a share of the model's own depth) and the
         // colour of its sides. The frost particles stay printed. The depths
-        // were halved for the shelves and the evaporator on 9 Dec 2026: the
+        // are halved for the shelves and the evaporator: the
         // further a model stands out, the more it swings with the tracker.
         const PIECES = [
             { id: 'door',       box: [97.5, 237.5, 245, 450.5], depth: 0.35, side: '#8a9099' },
@@ -123,7 +123,7 @@
         const SHARP = 2;   // the card's picture is drawn at twice its size, so each front stays sharp
 
         // The station's clue layer, as the station draws it over this card on
-        // a phone (9 Dec 2026; the readings come from
+        // a phone (the readings come from
         // js/ar-scenes/hvac-refrigeration-01_walk_in_cooler.js): the three
         // numbered markers, the readings beside them and the reading on the
         // control panel's own display (the 6.0 °C readout covers the
@@ -430,12 +430,12 @@
         }
 
         // The camera view, as at the stations (js/camera-mode.js, "steady
-        // view", and js/ar-depth.js, the 3D room's tilt; 27 and 28 Nov 2026).
-        // Drawn from the tracker's pose, the models shook, moved in and out
-        // and pulsed on Thanos's iPhone (9 Dec 2026), however that pose was
+        // view", and js/ar-depth.js, the 3D room's tilt).
+        // Drawn from the tracker's pose, the models would shake, move in and out
+        // and pulse on an iPhone, however that pose was
         // steadied: a card a few centimetres wide does not give its tilt and
         // distance steadily enough for models standing out of it. The stations
-        // hold still on his phone, so the page now works as they do. Once
+        // hold still on a phone, so the page works as they do. Once
         // found, the card is pinned in one place on the screen: each camera
         // frame (the very frame the tracker read, so the card's outline fits
         // it) is laid on the card's plane, rectified, so that the card lands

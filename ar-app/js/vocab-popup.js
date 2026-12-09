@@ -5,10 +5,6 @@
  * so a lookup does not interrupt the scene with a browser `alert()`.
  *
  * The only caller is the Vocab panel's term chips in `scene-viewer.html`.
- * The header used to name `ar-scene.js` and `story-flow.js` as the
- * callers whose alerts it replaced. `ar-scene.js` has never existed, and
- * `story-flow.js` was a dead orchestrator no page could reach; it is gone.
- *
  * Usage:
  *   window.VocabPopup.show('CFM', 'Cubic feet per minute — a measure of airflow.');
  *
