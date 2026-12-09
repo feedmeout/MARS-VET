@@ -40,7 +40,7 @@ const FILES = readdirSync(dir).filter((f) => f.endsWith('.yml'));
 const raw = (f) => readFileSync(resolve(dir, f), 'utf8');
 const wf = (f) => yaml.load(raw(f));
 const runs = (f) => Object.values(wf(f).jobs).flatMap((j) => (j.steps || []).map((s) => String(s.run || '')));
-const KEYED = ['firebase-deploy.yml', 'firebase-rules.yml', 'firebase-promote.yml', 'firebase-preview.yml', 'erasure-processor.yml'];
+const KEYED = ['firebase-deploy.yml', 'firebase-rules.yml', 'firebase-promote.yml', 'firebase-preview.yml', 'erasure-processor.yml', 'admin-claim.yml'];
 
 test('a workflow_run deploy acts only on a push or manual Tests run of this repository on main', () => {
     for (const f of ['firebase-deploy.yml', 'firebase-rules.yml']) {
@@ -72,6 +72,7 @@ test('a dispatch that gets Google credentials runs from main only', () => {
     assert.equal(wf('firebase-promote.yml').jobs.promote.if, "github.ref == 'refs/heads/main'");
     assert.equal(wf('erasure-processor.yml').jobs.process.if, "github.ref == 'refs/heads/main'");
     assert.equal(wf('firebase-preview.yml').jobs.build_and_preview.if, "github.ref == 'refs/heads/main'");
+    assert.equal(wf('admin-claim.yml').jobs.claim.if, "github.ref == 'refs/heads/main'");
 });
 
 test('every workflow declares least-privilege permissions', () => {
