@@ -58,7 +58,7 @@ function appFiles(dir, out = []) {
     return out;
 }
 const OTHERS = appFiles(resolve(repo, 'ar-app'))
-    .filter((p) => !p.endsWith('js/team-composition.js') && !p.endsWith('js/session-join.js'))
+    .filter((p) => !/js[\\/](team-composition|session-join)\.js$/.test(p))
     .map((p) => [p, readFileSync(p, 'utf8')]);
 
 // ── the premise: what the app actually calls ─────────────────────────────────

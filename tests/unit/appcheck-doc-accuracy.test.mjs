@@ -58,7 +58,7 @@ function callSites() {
             if (statSync(full).isDirectory()) { if (name !== 'vendor') walk(full); continue; }
             if (!/\.(js|html)$/.test(name) || name === 'firebase-config.js') continue;
             if (readFileSync(full, 'utf8').includes('MARSVET_initAppCheck()')) {
-                out.push(relative(resolve(repo, 'ar-app'), full));
+                out.push(relative(resolve(repo, 'ar-app'), full).replace(/\\/g, '/'));
             }
         }
     };

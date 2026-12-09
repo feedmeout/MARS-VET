@@ -77,7 +77,7 @@ test('case 4: and there is still no export path to describe', () => {
             const p = join(dir, name);
             if (statSync(p).isDirectory()) { if (name !== 'node_modules') walk(p); continue; }
             if (!/\.(js|html)$/.test(name)) continue;
-            if (readFileSync(p, 'utf8').includes(key)) hits.push(p.slice(repo.length + 1));
+            if (readFileSync(p, 'utf8').includes(key)) hits.push(p.slice(repo.length + 1).replace(/\\/g, '/'));
         }
     };
     walk(resolve(repo, 'ar-app'));

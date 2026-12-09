@@ -111,7 +111,7 @@ function appFiles() {
             if (['node_modules', 'vendor'].includes(name)) continue;
             const p = join(dir, name);
             if (statSync(p).isDirectory()) walk(p);
-            else if (/\.(html|js)$/.test(name)) out.push(p.slice(repo.length + 1));
+            else if (/\.(html|js)$/.test(name)) out.push(p.slice(repo.length + 1).replace(/\\/g, '/'));
         }
     };
     walk(resolve(repo, 'ar-app'));

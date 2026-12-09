@@ -62,7 +62,7 @@ test('case 1: the premise — the only deferred scripts are same-origin, on the 
     for (const p of pages()) {
         const src = readFileSync(p, 'utf8');
         for (const m of src.matchAll(/<script[^>]*\bdefer\b[^>]*>/g)) {
-            deferred.push({ page: relative(APP_DIR, p), tag: m[0] });
+            deferred.push({ page: relative(APP_DIR, p).replace(/\\/g, '/'), tag: m[0] });
         }
     }
     assert.ok(deferred.length >= 1, 'the dashboard still defers its catalogue scripts');
