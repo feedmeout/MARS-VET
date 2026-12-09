@@ -172,7 +172,7 @@
                     term: { en: 'verify', el: 'επαληθεύσουν' },
                     gloss: { en: 'check and prove that it is true', el: 'ελέγξουν και αποδείξουν ότι κάτι ισχύει' },
                     pre: { en: 'The two-hour gap means the footage cannot ', el: 'Λόγω του δίωρου κενού, τα πλάνα δεν μπορούν να ' },
-                    post: { en: ' when Mr. Baxter left the room.', el: ' πότε έφυγε ο κ. Baxter.' },
+                    post: { en: ' when Mr. Baxter left the room.', el: ' πότε άφησε ο κ. Baxter το δωμάτιο.' },
                     hint: { en: 'Check and prove it — the footage cannot ___ the time he left.', el: 'Να το ελέγξουν και να το αποδείξουν — τα πλάνα δεν μπορούν να ___ την ώρα που έφυγε.' },
                     options: [
                         { word: { en: 'verify', el: 'επαληθεύσουν' }, ok: true },
@@ -232,7 +232,7 @@
                     hint: { en: 'Stored in the records under a heading — the call was ___ there.', el: 'Καταχωρίστηκε στα αρχεία, κάτω από μια κατηγορία — η κλήση ___ εκεί.' },
                     options: [
                         { word: { en: 'filed', el: 'αρχειοθετήθηκε' }, ok: true },
-                        { word: { en: 'deleted', el: 'διαγράφηκε' }, ok: false, why: { en: 'deleted means removed from the system — but the search found the entry still there.', el: 'το «διαγράφηκε» σημαίνει αφαιρέθηκε από το σύστημα — όμως η αναζήτηση βρήκε την καταχώριση εκεί.' } },
+                        { word: { en: 'deleted', el: 'διαγράφηκε' }, ok: false, why: { en: 'deleted means removed from the system — but the search found the entry still there.', el: 'το «διαγράφηκε» σημαίνει αφαιρέθηκε από το σύστημα — όμως η αναζήτηση βρήκε την καταχώριση ακόμη εκεί.' } },
                         { word: { en: 'flagged', el: 'επισημάνθηκε' }, ok: false, why: { en: 'flagged means marked for attention — but nobody linked the call to the Baxters’ room.', el: 'το «επισημάνθηκε» σημαίνει σημειώθηκε ως σημαντικό — όμως κανείς δεν συνέδεσε την κλήση με το δωμάτιο των Baxter.' } }
                     ]
                 }
@@ -248,7 +248,7 @@
                     q: { en: 'Sailing trip departure?', el: 'Αναχώρηση της εκδρομής;' },
                     opts: [
                         { label: { en: 'Late, at 11:45', el: 'Καθυστερημένα, στις 11:45' }, ok: true },
-                        { label: { en: 'On time, at 08:00', el: 'Στην ώρα της, στις 08:00' }, ok: false, why: { en: '“On time, at 08:00” is what the guest believed — but the boat left at 11:45.', el: 'το «Στην ώρα της, στις 08:00» πίστευε η πελάτισσα — όμως το σκάφος έφυγε στις 11:45.' } }
+                        { label: { en: 'On time, at 08:00', el: 'Στην ώρα της, στις 08:00' }, ok: false, why: { en: '“On time, at 08:00” is what the guest believed — but the boat left at 11:45.', el: 'το «Στην ώρα της, στις 08:00» είναι ό,τι πίστευε η πελάτισσα — όμως το σκάφος έφυγε στις 11:45.' } }
                     ]
                 },
                 note: {
