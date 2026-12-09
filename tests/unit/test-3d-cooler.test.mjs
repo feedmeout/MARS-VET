@@ -12,8 +12,10 @@
  *   3. every piece it shows has its model, inside the card's outline, and the
  *      station's tracker target exists;
  *   4. the camera's picture shows behind the models, and each pose goes on
- *      the screen with the camera frame it was computed from;
- *   5. the models carry their CC BY 4.0 credit, on the page and beside them.
+ *      the screen with the camera frame it was computed from, the phone
+ *      upright or sideways, with the tilt calmed;
+ *   5. the station's markers, readings and animations sit on the 3D scene;
+ *   6. the models carry their CC BY 4.0 credit, on the page and beside them.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -95,7 +97,7 @@ test('the camera view shows each pose with the frame it came from, the poses raw
     assert.match(CODE, /filterMinCF:\s*1,\s*filterBeta:\s*1000/, 'the poses are raw');
     assert.match(CODE, /ctrl\.onUpdate = \(d\) =>/, 'the page takes the tracker\'s updates');
     assert.match(CODE, /ctrl\.inputLoader\.context\.canvas/, 'the frame is the tracker\'s own input frame');
-    assert.match(CODE, /setAnimationLoop\(\(\) => \{\s*steady\(\);\s*renderer\.render/,
+    assert.match(CODE, /setAnimationLoop\(\(now\) => \{\s*steady\(\);\s*anim\.step\(now\);\s*renderer\.render/,
         'pose and frame go on the screen together, before the models are drawn');
     // In the pinned MindAR build each camera frame is drawn onto the input
     // canvas before its pose is reported, and the next one only after.
@@ -124,6 +126,9 @@ test('the tilt is calmed, the card\'s outline kept where the tracker puts it, an
     assert.match(CODE, /qs\.slerp\(q, /, 'the tilt is smoothed');
     assert.match(CODE, /const h = homography\(project\(smooth\), project\(group\.matrix\)\);/, 'the smoothed outline is mapped onto the raw one');
     assert.match(CODE, /camera\.projectionMatrix\.premultiply\(warp\);/, 'the warp is applied after the projection');
+    // The warp changes each point's w; with z halved no depth leaves the
+    // range (parts of the models were cut off along a slanting line, 9 Dec 2026).
+    assert.match(CODE, /warp\.set\(h\[0\], h\[1\], 0, h\[2\], h\[3\], h\[4\], 0, h\[5\], 0, 0, 0\.5, 0, h\[6\], h\[7\], 0, 1\);/);
     const depths = [...PAGE.matchAll(/\{ id: '([a-z]+)',\s*box: \[[^\]]+\],\s*depth: ([\d.]+)/g)].map((m) => [m[1], Number(m[2])]);
     assert.equal(depths.length, 5);
     for (const [id, d] of depths) assert.ok(d > 0 && d <= 0.45, `${id} stands out ${d} of its depth`);
@@ -161,6 +166,35 @@ test('the station\'s markers and readings sit on the card, each on a piece that 
     for (const [, text, x, y, w, h, on] of screens) {
         assert.ok(Number(x) + Number(w) <= 1200 && Number(y) + Number(h) <= 800 && ids.includes(on), `${text} on ${on}`);
     }
+});
+
+// Turning the phone between upright and sideways (9 Dec 2026): MindAR then
+// draws each camera frame into its input canvas a quarter turned and turns
+// the pose to fit the video; the page turns the frame back.
+test('the steadying works with the phone turned: the frame is turned back as MindAR turned it', () => {
+    assert.match(CODE, /const turned = src && sized && W !== H && src\.width === H && src\.height === W;/);
+    assert.match(CODE, /g\.setTransform\(1, 0, 0, 1, W \/ 2, H \/ 2\);\s*g\.rotate\(-Math\.PI \/ 2\);\s*g\.drawImage\(src, -src\.width \/ 2, -src\.height \/ 2\);/);
+    const ctrl = read('ar-app/vendor/mindar/1.2.5/controller-mGt1s8dJ.js');
+    assert.match(ctrl, /t\.width === this\.height && t\.height === this\.width\) \{\s*let i = this\.context\.canvas\.width \/ 2, a = this\.context\.canvas\.height \/ 2, l = 90;\s*e\.save\(\), e\.translate\(i, a\), e\.rotate\(l \* Math\.PI \/ 180\), e\.drawImage\(t, -t\.width \/ 2, -t\.height \/ 2\)/,
+        'MindAR turns the frame a quarter clockwise');
+    assert.match(ctrl, /t\.width === this\.inputHeight && t\.height === this\.inputWidth && \(l = this\.getRotatedZ90Matrix\(l\)\)/, 'and turns the pose with it');
+});
+
+// The station's animations on the 3D scene: the counters, the fan on the
+// card's own fan, and the frost glints at the scene's own points.
+test('the animations follow the station: counters, the card\'s fan, the scene\'s frost glints', () => {
+    assert.match(CODE, /readout: \{ dur: [\d.]+, text: \(p\) => \[\(5\.6 \+ 0\.4 \* p\)\.toFixed\(1\) \+ '°C'\] \}/);
+    assert.match(CODE, /fan: +\{ dur: 1\.2, text: \(p\) => \[Math\.round\(420 \* p\) \+ ' RPM · LOW'\] \}/);
+    // The fan sits on the card's fan (the evaporator group is drawn at 260, 156).
+    const svg = read('ar-app/images/scenes/hvac-refrigeration-01_walk_in_cooler_target.svg');
+    assert.match(svg, /<g transform="translate\(260,156\)">[\s\S]*?<circle cx="180" cy="60" r="22"/);
+    assert.match(CODE, /const FAN = \{ at: \[440, 216\], r: 24, on: 'evaporator'/);
+    const scene = read('ar-app/js/ar-scenes/hvac-refrigeration-01_walk_in_cooler.js');
+    const points = /kind: 'glint', points: \[([^\]]+)\]/.exec(scene)[1];
+    const fromScene = [...points.matchAll(/\{ x: (\d+), y: (\d+), s: (\d+) \}/g)].map((m) => m.slice(1).map(Number));
+    const onPage = JSON.parse(/const GLINTS = \{ on: 'evaporator', points: (\[\[[^;]+\]\]) \};/.exec(CODE)[1]);
+    assert.deepEqual(onPage, fromScene);
+    assert.match(CODE, /anchor\.onTargetFound = \(\) => \{ anim\.restart\(\);/, 'the counters start again when the card is found');
 });
 
 test('the models carry their CC BY 4.0 credit, on the page and beside them', () => {
