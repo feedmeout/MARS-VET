@@ -105,6 +105,64 @@ test('the camera view shows each pose with the frame it came from, the poses raw
     assert.ok(loop.indexOf('this.inputLoader.loadInput(t)') < loop.indexOf('type: "updateMatrix"'), 'the frame is drawn before its pose is reported');
 });
 
+// When the tracker misses a frame but keeps the card, MindAR repeats the last
+// pose it found; that pose belongs to an earlier frame and must not be shown
+// with this one (9 Dec 2026, the models stood beside their pieces).
+test('a pose repeated from an earlier frame is not shown with the new frame', () => {
+    assert.match(CODE, /const state = ctrl\.trackingStates && ctrl\.trackingStates\[d\.targetIndex\];\s*if \(d\.worldMatrix && state && !state\.isTracking\) return;/);
+    // The pinned build does repeat it: a frame it missed while still showing reports currentModelViewTransform.
+    const ctrl = read('ar-app/vendor/mindar/1.2.5/controller-mGt1s8dJ.js');
+    assert.match(ctrl, /i\.showing && \(i\.isTracking \? i\.trackMiss = 0 : \(i\.trackCount = 0, i\.trackMiss \+= 1/);
+    assert.match(ctrl, /const a = this\._glModelViewMatrix\(i\.currentModelViewTransform, r\);/);
+});
+
+// The tilt (9 Dec 2026, "the boxes are shaking"): the models are drawn with a
+// smoothed tilt, and the drawing is warped so that the card's outline lands
+// where the raw pose puts it. The shelves and the evaporator stand half as far
+// out of the card as before.
+test('the tilt is calmed, the card\'s outline kept where the tracker puts it, and no piece stands far out', () => {
+    assert.match(CODE, /qs\.slerp\(q, /, 'the tilt is smoothed');
+    assert.match(CODE, /const h = homography\(project\(smooth\), project\(group\.matrix\)\);/, 'the smoothed outline is mapped onto the raw one');
+    assert.match(CODE, /camera\.projectionMatrix\.premultiply\(warp\);/, 'the warp is applied after the projection');
+    const depths = [...PAGE.matchAll(/\{ id: '([a-z]+)',\s*box: \[[^\]]+\],\s*depth: ([\d.]+)/g)].map((m) => [m[1], Number(m[2])]);
+    assert.equal(depths.length, 5);
+    for (const [id, d] of depths) assert.ok(d > 0 && d <= 0.45, `${id} stands out ${d} of its depth`);
+
+    // The homography itself, run on points.
+    const start = CODE.indexOf('function homography(src, dst) {');
+    const end = CODE.indexOf('\n        }\n', start);
+    const homography = new Function(CODE.slice(start, end + 10) + '\nreturn homography;')();
+    const src = [[-0.6, 0.4], [0.7, 0.35], [0.65, -0.45], [-0.55, -0.4]];
+    const close = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 1e-9);
+    assert.ok(close(homography(src, src), [1, 0, 0, 0, 1, 0, 0, 0]), 'four points onto themselves give no warp');
+    const H = [1.05, 0.02, 0.01, -0.03, 0.97, -0.02, 0.04, -0.03];
+    const apply = ([x, y]) => { const w = H[6] * x + H[7] * y + 1; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
+    assert.ok(close(homography(src, src.map(apply)), H), 'a known warp is found again');
+    assert.equal(homography([[0, 0], [0, 0], [0, 0], [0, 0]], src), null, 'degenerate points give no warp');
+});
+
+// The station's clue layer on the 3D scene: its three markers and readings,
+// inside the card and each on a piece the page builds.
+test('the station\'s markers and readings sit on the card, each on a piece that exists', () => {
+    const ids = [...PAGE.matchAll(/\{ id: '([a-z]+)',\s*box:/g)].map((m) => m[1]);
+    const marks = [...CODE.matchAll(/\{ n: (\d), at: \[(\d+), (\d+)\],\s*on: '([a-z]+)' \}/g)];
+    assert.deepEqual(marks.map((m) => Number(m[1])), [1, 2, 3]);
+    const tags = [...CODE.matchAll(/\{ lines: \[([^\]]+)\],\s*look: '([a-z]+)',\s*at: \[(\d+), (\d+)\], size: \[(\d+), (\d+)\],\s*on: '([a-z]+)' \}/g)];
+    assert.deepEqual(tags.map((m) => m[1]), ["'6.0°C'", "'TARGET', '2–4°C'", "'420 RPM · LOW'", "'FROST on coil'", "'DEFROST 8/25 min'"]);
+    const screens = [...CODE.matchAll(/\{ text: '([^']+)',\s*box: \[(\d+), (\d+), (\d+), (\d+)\], on: '([a-z]+)' \}/g)];
+    assert.deepEqual(screens.map((m) => m[1]), ['DEFROST: 8 min']);
+    for (const [, , x, y, on] of marks) assert.ok(x <= 1200 && y <= 800 && ids.includes(on), `marker on ${on}`);
+    for (const m of tags) {
+        const [x, y, w, h, on, look] = [m[3], m[4], m[5], m[6], m[7], m[2]].map((v, i) => (i < 4 ? Number(v) : v));
+        assert.ok(x - w / 2 >= 0 && x + w / 2 <= 1200 && y - h / 2 >= 0 && y + h / 2 <= 800, `${m[1]} lies inside the card`);
+        assert.ok(ids.includes(on), `${m[1]} sits on ${on}`);
+        assert.match(CODE, new RegExp(`\\b${look}:\\s*\\{ bg:`), `${look} has a look`);
+    }
+    for (const [, text, x, y, w, h, on] of screens) {
+        assert.ok(Number(x) + Number(w) <= 1200 && Number(y) + Number(h) <= 800 && ids.includes(on), `${text} on ${on}`);
+    }
+});
+
 test('the models carry their CC BY 4.0 credit, on the page and beside them', () => {
     assert.match(PAGE, /3D models made with Meshy \(meshy\.ai\), CC BY 4\.0/);
     const credits = read('ar-app/assets/models/cooler/CREDITS.md');
