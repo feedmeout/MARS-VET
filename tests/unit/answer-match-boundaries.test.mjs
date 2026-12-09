@@ -157,8 +157,9 @@ test('every authored alternative still grades itself correct', () => {
         }
     }
     // 2505 when the rule landed; 2769 after the re-test of 3 Dec 2026 added the
-    // scenes' own wordings to the keys (answer-keys-accept-scene-facts.test.mjs).
-    assert.equal(checked, 2769, 'the corpus walk found a different number of alternatives');
+    // scenes' own wordings to the keys (answer-keys-accept-scene-facts.test.mjs);
+    // 2787 once tourism-04's deadline keys took the critic's 3 October date.
+    assert.equal(checked, 2787, 'the corpus walk found a different number of alternatives');
     assert.deepEqual(broken, [], 'these authored answers stopped being accepted');
 });
 
