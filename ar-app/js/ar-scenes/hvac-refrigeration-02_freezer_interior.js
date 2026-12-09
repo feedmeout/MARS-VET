@@ -91,7 +91,7 @@
                 observed: { en: '+8°C now', el: '+8°C τώρα' },
                 expected: { en: '−18°C target', el: 'στόχος −18°C' },
                 judge: {
-                    q: { en: 'Freezer temperature?', el: 'Θερμοκρασία καταψύκτη;' },
+                    q: { en: 'Freezer temperature?', el: 'Θερμοκρασία θαλάμου;' },
                     opts: [
                         { label: { en: 'Out of spec', el: 'Εκτός ορίων' }, ok: true },
                         { label: { en: 'Within spec', el: 'Εντός ορίων' }, ok: false, why: { en: '“Within spec” would mean about −18 °C — but the reading is +8 °C.', el: 'το «Εντός ορίων» θα σήμαινε γύρω στους −18 °C — όμως η ένδειξη είναι +8 °C.' } }
@@ -100,7 +100,7 @@
                 note: {
                     term: { en: 'soared', el: 'εκτιναχθεί' },
                     gloss: { en: 'risen sharply and far', el: 'ανέβηκε απότομα και πολύ' },
-                    pre: { en: 'The freezer has ', el: 'Ο καταψύκτης έχει ' },
+                    pre: { en: 'The freezer has ', el: 'Ο θάλαμος έχει ' },
                     post: { en: ' to +8 °C, far above the −18 °C target.', el: ' στους +8 °C, πολύ πάνω από τον στόχο των −18 °C.' },
                     hint: { en: '+8 is far hotter than −18 — the temperature has ___.', el: 'Οι +8 είναι πολύ πιο ζεστά από τους −18 — η θερμοκρασία έχει ___.' },
                     options: [
@@ -172,7 +172,7 @@
                 observed: { en: 'meltwater pooled', el: 'λιωμένος πάγος' },
                 expected: { en: 'dry floor', el: 'στεγνό δάπεδο' },
                 judge: {
-                    q: { en: 'Freezer floor?', el: 'Δάπεδο καταψύκτη;' },
+                    q: { en: 'Freezer floor?', el: 'Δάπεδο θαλάμου;' },
                     opts: [
                         { label: { en: 'Wet', el: 'Βρεγμένο' }, ok: true },
                         { label: { en: 'Dry', el: 'Στεγνό' }, ok: false, why: { en: '“Dry” would mean no water on the floor — but meltwater stands beneath the unit.', el: 'το «Στεγνό» θα σήμαινε δάπεδο χωρίς νερά — όμως κάτω από τη μονάδα υπάρχει νερό από λιωμένο πάγο.' } }

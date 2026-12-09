@@ -101,25 +101,25 @@
                 anim: 'leak', anchor: { x: 200, y: 660 }, status: 'danger', order: 1,
                 mark: { r: 40, text: { en: '105 DRAIN · WATER', el: '105 ΑΠΟΧ. · ΝΕΡΟ' }, dx: 100, dy: 74, fall: 40, dir: 1 }, ringOff: { x: 120, y: 0 },
                 reading: { en: '105 drain · water', el: '105 αποχ. · νερό' },
-                observed: { en: 'standing water in tray', el: 'λιμνάζον νερό στη λεκάνη' },
-                expected: { en: 'tray drains dry', el: 'στεγνή λεκάνη' },
+                observed: { en: 'standing water in tray', el: 'λιμνάζον νερό στον δίσκο' },
+                expected: { en: 'tray drains dry', el: 'στεγνός δίσκος' },
                 judge: {
-                    q: { en: 'Room 105 drip tray?', el: 'Λεκάνη συμπυκν. δωμ. 105;' },
+                    q: { en: 'Room 105 drip tray?', el: 'Δίσκος συμπυκνωμάτων δωμ. 105;' },
                     opts: [
                         { label: { en: 'Standing water', el: 'Λιμνάζον νερό' }, ok: true },
-                        { label: { en: 'Draining', el: 'Αποστραγγίζει' }, ok: false, why: { en: '“Draining” would mean the tray stays dry — but water stands in the room 105 tray.', el: 'το «Αποστραγγίζει» θα σήμαινε στεγνή λεκάνη — όμως στη λεκάνη του δωματίου 105 στέκεται νερό.' } }
+                        { label: { en: 'Draining', el: 'Αποστραγγίζει' }, ok: false, why: { en: '“Draining” would mean the tray stays dry — but water stands in the room 105 tray.', el: 'το «Αποστραγγίζει» θα σήμαινε στεγνό δίσκο — όμως στον δίσκο του δωματίου 105 στέκεται νερό.' } }
                     ]
                 },
                 note: {
                     term: { en: 'stagnating', el: 'λιμνάζει' },
                     gloss: { en: 'sitting still, not flowing or draining', el: 'μένει ακίνητο, δεν ρέει ούτε αποστραγγίζεται' },
                     pre: { en: 'Water is ', el: 'Νερό ' },
-                    post: { en: ' in the room 105 drip tray instead of draining away.', el: ' στη λεκάνη του δωματίου 105 αντί να αποστραγγίζεται.' },
+                    post: { en: ' in the room 105 drip tray instead of draining away.', el: ' στον δίσκο του δωματίου 105 αντί να αποστραγγίζεται.' },
                     hint: { en: 'The water sits still and will not drain — it is ___.', el: 'Το νερό μένει ακίνητο και δεν φεύγει — ___.' },
                     options: [
                         { word: { en: 'stagnating', el: 'λιμνάζει' }, ok: true },
-                        { word: { en: 'draining', el: 'αποστραγγίζεται' }, ok: false, why: { en: 'draining means flowing away through the outlet — but the water sits still in the tray.', el: 'το «αποστραγγίζεται» σημαίνει φεύγει από την έξοδο — όμως το νερό μένει ακίνητο στη λεκάνη.' } },
-                        { word: { en: 'evaporating', el: 'εξατμίζεται' }, ok: false, why: { en: 'evaporating means turning to vapour — but the water is still sitting in the tray.', el: 'το «εξατμίζεται» σημαίνει γίνεται ατμός — όμως το νερό είναι ακόμη μέσα στη λεκάνη.' } }
+                        { word: { en: 'draining', el: 'αποστραγγίζεται' }, ok: false, why: { en: 'draining means flowing away through the outlet — but the water sits still in the tray.', el: 'το «αποστραγγίζεται» σημαίνει φεύγει από την έξοδο — όμως το νερό μένει ακίνητο στον δίσκο.' } },
+                        { word: { en: 'evaporating', el: 'εξατμίζεται' }, ok: false, why: { en: 'evaporating means turning to vapour — but the water is still sitting in the tray.', el: 'το «εξατμίζεται» σημαίνει γίνεται ατμός — όμως το νερό είναι ακόμη μέσα στον δίσκο.' } }
                     ]
                 }
             },

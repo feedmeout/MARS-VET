@@ -177,10 +177,10 @@
                     gloss: { en: 'got in the way of and held back', el: 'μπήκε εμπόδιο και περιόρισε' },
                     pre: { en: 'Debris at the bottom intake has ', el: 'Ακαθαρσίες στην κάτω εισαγωγή έχουν ' },
                     post: { en: ' the airflow into the unit.', el: ' τη ροή αέρα στη μονάδα.' },
-                    hint: { en: 'Something in the way is holding the airflow back — it has been ___.', el: 'Κάτι μπαίνει εμπόδιο και κρατά πίσω τη ροή — έχει ___.' },
+                    hint: { en: 'Something in the way is holding the airflow back — it has been ___.', el: 'Κάτι μπαίνει εμπόδιο και περιορίζει τη ροή — έχει ___.' },
                     options: [
                         { word: { en: 'obstructed', el: 'εμποδίσει' }, ok: true },
-                        { word: { en: 'boosted', el: 'ενισχύσει' }, ok: false, why: { en: 'to boost is to increase — but the debris is holding the airflow back.', el: 'το «ενισχύσει» σημαίνει αυξάνει ή δυναμώνει — όμως οι ακαθαρσίες κρατούν πίσω τη ροή, δεν την ανεβάζουν.' } },
+                        { word: { en: 'boosted', el: 'ενισχύσει' }, ok: false, why: { en: 'to boost is to increase — but the debris is holding the airflow back.', el: 'το «ενισχύσει» σημαίνει αυξάνει ή δυναμώνει — όμως οι ακαθαρσίες περιορίζουν τη ροή αέρα.' } },
                         { word: { en: 'filtered', el: 'φιλτράρει' }, ok: false, why: { en: 'to filter is to clean air as it passes — but the debris restricts the flow.', el: 'το «φιλτράρει» σημαίνει καθαρίζει τον αέρα καθώς περνά — όμως οι ακαθαρσίες περιορίζουν τη ροή.' } }
                     ]
                 }

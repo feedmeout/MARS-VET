@@ -2451,7 +2451,7 @@ const SCENARIOS_DATA = {
                   "id": "blocked_air_intake",
                   "label": {
                     "en": "Leaves and dirt blocking bottom air intake",
-                    "el": "Φύλλα και βρωμιά μπλοκάρουν την κάτω είσοδο αέρα"
+                    "el": "Φύλλα και βρωμιά μπλοκάρουν την κάτω εισαγωγή αέρα"
                   },
                   "observationPrompt": {
                     "en": "Inspect the bottom of the unit. Mark any debris obstructing airflow.",
@@ -2464,7 +2464,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["recorder", "critic"],
                   "expectedDiagnosis": {
                     "en": "Airflow obstruction at the intake compounds the heat-rejection problem caused by dirty coils.",
-                    "el": "Η παρεμπόδιση της ροής αέρα στην είσοδο επιδεινώνει το πρόβλημα απόρριψης θερμότητας που προκαλούν τα βρώμικα πηνία."
+                    "el": "Η παρεμπόδιση της ροής αέρα στην εισαγωγή επιδεινώνει το πρόβλημα απόρριψης θερμότητας που προκαλούν τα βρώμικα πηνία."
                   },
                   "reportFieldKey": "airflow_obstruction",
                   "required": true,
@@ -2580,7 +2580,7 @@ const SCENARIOS_DATA = {
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: My record shows mulch, laid 14 days ago, blocking 30% of the intake.\nIt does not show service dates.",
-              "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει φλοιό στρωμένο πριν 14 μέρες. Φράζει το 30% της εισόδου αέρα.\nΔεν δείχνει ημερομηνίες σέρβις."
+              "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει φλοιό στρωμένο πριν 14 μέρες. Φράζει το 30% της εισαγωγής αέρα.\nΔεν δείχνει ημερομηνίες σέρβις."
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows lunch service, 12:00 to 3:00 PM, cannot stop.\nIt does not show what makes the noise.",
@@ -2607,7 +2607,7 @@ const SCENARIOS_DATA = {
                   },
                   "scene": {
                     "en": "My record shows mulch, laid 14 days ago, blocking 30% of the intake.",
-                    "el": "Το αρχείο μου δείχνει φλοιό στρωμένο πριν 14 μέρες. Φράζει το 30% της εισόδου αέρα."
+                    "el": "Το αρχείο μου δείχνει φλοιό στρωμένο πριν 14 μέρες. Φράζει το 30% της εισαγωγής αέρα."
                   },
                   "keyDetail": {
                     "en": "No one checked the clearance first.",
@@ -2752,7 +2752,7 @@ const SCENARIOS_DATA = {
                   "template": "EXPLANATION FOR CUSTOMER\n\nDear Mr. Stavros,\n\nDuring my inspection of your outdoor cooling unit, I found:\n\nCONDITION OF CONDENSER:\n• The cooling coils are _______________\n• Debris blocking airflow: _______________\n• System pressure: ___ bar (normal: 16-18 bar)\n\nWHY THIS MATTERS:\nWhen the outdoor coils are dirty, the system cannot _______________.\nThis causes the compressor to _______________, which:\n- Increases your electricity costs\n- _______________\n- _______________\n\nCONNECTION TO INDOOR PROBLEM:\nThe dirty outdoor unit is connected to your indoor temperature problem because:\n_______________________________________________\n_______________________________________________\n\nWHAT I RECOMMEND:\n1. Clean the condenser coils today: _______________\n2. Remove debris from the unit base: _______________\n3. Schedule regular maintenance every ___ months\n\nBENEFITS OF REGULAR CLEANING:\n- Lower electricity bills (estimated ___% savings)\n- Longer equipment life\n- Consistent food storage temperatures\n- Reduced risk of expensive compressor failure\n\nDo you have any questions about these findings?\n\nBest regards,\n_______________\nCoolTech Services",
                   "answers": [
                     {"accept":{"en":["dirty","dusty","covered in dust","covered with dust","covered in dirt","clogged","full of dust","fouled"],"el":["βρωμικ","βρομικ","σκον","φραγμεν","λερωμεν"]},"hint":{"en":"Look again at the condition of the condenser coils in the scene.","el":"Κοιτάξτε ξανά την κατάσταση των πηνίων του συμπυκνωτή στη σκηνή."}},
-                    {"accept":{"en":["leaves","dirt","debris","mulch","yes","blocked","obstruct","restricted"],"el":["φυλλα","βρωμια","υπολειμμα","ναι","φλοιος","φραγμεν","εμποδ","περιορισμεν"]},"hint":{"en":"Inspect the bottom air intake of the unit — what is blocking it?","el":"Επιθεωρήστε την κάτω είσοδο αέρα της μονάδας — τι την εμποδίζει;"}},
+                    {"accept":{"en":["leaves","dirt","debris","mulch","yes","blocked","obstruct","restricted"],"el":["φυλλα","βρωμια","υπολειμμα","ναι","φλοιος","φραγμεν","εμποδ","περιορισμεν"]},"hint":{"en":"Inspect the bottom air intake of the unit — what is blocking it?","el":"Επιθεωρήστε την κάτω εισαγωγή αέρα της μονάδας — τι την εμποδίζει;"}},
                     {"num":{"value":22,"tol":1},"unit":"bar","hint":{"en":"Read the high-pressure gauge in the scene again and compare it with the normal range.","el":"Διαβάστε ξανά το μανόμετρο υψηλής πίεσης στη σκηνή και συγκρίνετε την ένδειξη με το κανονικό εύρος."}},
                     {"accept":{"en":["reject heat","release heat","release the heat","get rid of heat","expel heat","remove heat","release enough heat","cool"],"el":["αποβαλ","απορριψ","απορριπτ","θερμοτητα","κρυωσ"]},"hint":{"en":"What job do the outdoor coils do with the heat from inside the cooler?","el":"Τι κάνουν τα εξωτερικά πηνία με τη θερμότητα από το εσωτερικό του θαλάμου;"}},
                     {"accept":{"en":["work harder","overwork","work too hard","strain","labor","labour","run constantly","work much harder"],"el":["πιο σκληρα","σκληροτερα","υπερλειτουργ","καταπον","υπερκοπωσ","συνεχεια","με κοπο","κοπιαζ"]},"hint":{"en":"What happens to the compressor when the pressure stays too high?","el":"Τι παθαίνει ο συμπιεστής όταν η πίεση παραμένει πολύ υψηλή;"}},
@@ -3128,7 +3128,7 @@ const SCENARIOS_DATA = {
             "type": "witness",
             "description": {
               "en": "Was on duty overnight. He reported that the alarm panel showed a 'Freezer High Temp' warning at 2:47 AM but did not know what to do. He tried calling the emergency number but got no answer.",
-              "el": "Ήταν σε βάρδια κατά τη διάρκεια της νύχτας. Ανέφερε ότι ο πίνακας συναγερμού έδειξε προειδοποίηση 'Υψηλή Θερμοκρασία Ψύκτη' στις 2:47 π.μ. αλλά δεν ήξερε τι να κάνει. Προσπάθησε να καλέσει τον αριθμό έκτακτης ανάγκης αλλά δεν απάντησε κανείς."
+              "el": "Ήταν σε βάρδια κατά τη διάρκεια της νύχτας. Ανέφερε ότι ο πίνακας συναγερμού έδειξε προειδοποίηση 'Υψηλή Θερμοκρασία Θαλάμου' στις 2:47 π.μ. αλλά δεν ήξερε τι να κάνει. Προσπάθησε να καλέσει τον αριθμό έκτακτης ανάγκης αλλά δεν απάντησε κανείς."
             },
             "personality": {
               "en": "Nervous and defensive, worried about being blamed. Provides information hesitantly and needs reassurance that he is not in trouble.",
@@ -3692,11 +3692,11 @@ const SCENARIOS_DATA = {
             },
             "keyDiscovery": {
               "en": "The dry evaporator coils and the 5-hour delay between normal temperature and alarm indicate that the compressor stopped working hours before the alarm triggered - the freezer's thermal mass maintained cold temperatures temporarily.",
-              "el": "Τα ξηρά πηνία εξατμιστή και η καθυστέρηση 5 ωρών μεταξύ κανονικής θερμοκρασίας και συναγερμού υποδεικνύουν ότι ο συμπιεστής σταμάτησε να λειτουργεί ώρες πριν ενεργοποιηθεί ο συναγερμός - η θερμική μάζα του ψύκτη διατήρησε χαμηλές θερμοκρασίες προσωρινά."
+              "el": "Τα ξηρά πηνία εξατμιστή και η καθυστέρηση 5 ωρών μεταξύ κανονικής θερμοκρασίας και συναγερμού υποδεικνύουν ότι ο συμπιεστής σταμάτησε να λειτουργεί ώρες πριν ενεργοποιηθεί ο συναγερμός - η θερμική μάζα του θαλάμου διατήρησε χαμηλές θερμοκρασίες προσωρινά."
             },
             "transitionHook": {
               "en": "The evidence here tells us what happened, but not why. Senior technician Dimitris suggests examining the compressor room to find the root cause: 'The freezer shows the result. The machinery room will show the cause.'",
-              "el": "Τα στοιχεία εδώ μας λένε τι συνέβη, αλλά όχι γιατί. Ο ανώτερος τεχνικός Δημήτρης προτείνει να εξετάσουμε το μηχανοστάσιο για να βρούμε τη βασική αιτία: 'Ο ψύκτης δείχνει το αποτέλεσμα. Το μηχανοστάσιο θα δείξει την αιτία.'"
+              "el": "Τα στοιχεία εδώ μας λένε τι συνέβη, αλλά όχι γιατί. Ο ανώτερος τεχνικός Δημήτρης προτείνει να εξετάσουμε το μηχανοστάσιο για να βρούμε τη βασική αιτία: 'Ο θάλαμος δείχνει το αποτέλεσμα. Το μηχανοστάσιο θα δείξει την αιτία.'"
             },
             "timelineOrder": [
               "navigator",
@@ -4174,7 +4174,7 @@ const SCENARIOS_DATA = {
             },
             "keyDiscovery": {
               "en": "The control panel error code E07 was logged at 00:23 AM - over two hours before the temperature alarm. Combined with the burnt contactor, low oil level, and overdue maintenance, this proves the compressor failed due to overheating from insufficient lubrication.",
-              "el": "Ο κωδικός σφάλματος πίνακα ελέγχου E07 καταγράφηκε στις 00:23 π.μ. - πάνω από δύο ώρες πριν τον συναγερμό θερμοκρασίας. Σε συνδυασμό με τον καμένο διακόπτη, το χαμηλό επίπεδο λαδιού και την καθυστερημένη συντήρηση, αυτό αποδεικνύει ότι ο συμπιεστής χάλασε λόγω υπερθέρμανσης από ανεπαρκή λίπανση."
+              "el": "Ο κωδικός σφάλματος πίνακα ελέγχου E07 καταγράφηκε στις 00:23 π.μ. - πάνω από δύο ώρες πριν τον συναγερμό θερμοκρασίας. Σε συνδυασμό με το καμένο ρελέ ισχύος, το χαμηλό επίπεδο λαδιού και την καθυστερημένη συντήρηση, αυτό αποδεικνύει ότι ο συμπιεστής χάλασε λόγω υπερθέρμανσης από ανεπαρκή λίπανση."
             },
             "transitionHook": {
               "en": "You now have a complete picture of what happened and why. Insurance adjuster Kostas is waiting in the manager's office for your investigation report. He needs to know: What failed? When? Why? And most importantly - could it have been prevented?",
@@ -4254,7 +4254,7 @@ const SCENARIOS_DATA = {
             "location": "freezer_interior",
             "description": {
               "en": "Based on the initial evidence at the damage scene, your team must form a hypothesis about the root cause of the freezer failure before proceeding to investigate the machinery room.",
-              "el": "Με βάση τα αρχικά στοιχεία στον χώρο της ζημιάς, η ομάδα σας πρέπει να διαμορφώσει μια υπόθεση για τη βασική αιτία της αστοχίας του ψύκτη πριν προχωρήσει στη διερεύνηση του μηχανοστασίου."
+              "el": "Με βάση τα αρχικά στοιχεία στον χώρο της ζημιάς, η ομάδα σας πρέπει να διαμορφώσει μια υπόθεση για τη βασική αιτία της αστοχίας του θαλάμου πριν προχωρήσει στη διερεύνηση του μηχανοστασίου."
             },
             "prompt": {
               "en": "What is the most likely cause of the complete temperature failure? Discuss the evidence and select your team's hypothesis.",
@@ -4473,7 +4473,7 @@ const SCENARIOS_DATA = {
             "type": "client",
             "description": {
               "en": "A working professional who paid €1,800 for a new split AC installation. She feels the system has never cooled her apartment properly despite multiple calls to the company. She is lost trust in CoolTech and wants either a full refund or a proper solution.",
-              "el": "Μια εργαζόμενη επαγγελματίας που πλήρωσε €1.800 για νέα εγκατάσταση split AC. Αισθάνεται ότι το σύστημα δεν έχει ψύξει ποτέ σωστά το διαμέρισμά της παρά τις πολλές κλήσεις στην εταιρεία. Έχει χάσει την εμπιστοσύνη της στη CoolTech και θέλει είτε πλήρη επιστροφή χρημάτων είτε μια σωστή λύση."
+              "el": "Μια εργαζόμενη επαγγελματίας που πλήρωσε 1.800 € για νέα εγκατάσταση split AC. Αισθάνεται ότι το σύστημα δεν έχει ψύξει ποτέ σωστά το διαμέρισμά της παρά τις πολλές κλήσεις στην εταιρεία. Έχει χάσει την εμπιστοσύνη της στη CoolTech και θέλει είτε πλήρη επιστροφή χρημάτων είτε μια σωστή λύση."
             },
             "personality": {
               "en": "Emotional, practical, feels unheard. Communicates her frustration openly. Values comfort and expects value for money spent.",
@@ -5914,11 +5914,11 @@ const SCENARIOS_DATA = {
             },
             "keyInfo": {
               "en": "Reveals the overall project status (60% complete), the breaker delivery time (8 PM), and the tight bend warning for ODU-3 line 3",
-              "el": "Αποκαλύπτει τη συνολική κατάσταση του έργου (60% ολοκληρωμένο), τον χρόνο παράδοσης του διακόπτη (8 μμ) και την προειδοποίηση για τη στενή καμπύλη στη γραμμή 3 της ODU-3"
+              "el": "Αποκαλύπτει τη συνολική κατάσταση του έργου (60% ολοκληρωμένο), τον χρόνο παράδοσης του διακόπτη (8 μμ) και την προειδοποίηση για την κλειστή καμπή στη γραμμή 3 της ODU-3"
             },
             "line": {
               "en": "60% done, breaker at 8 PM. Mind the tight bend on ODU-3, line 3.",
-              "el": "Έγινε το 60%, ο διακόπτης έρχεται στις 20:00. Προσοχή στη στενή καμπύλη, ODU-3 γραμμή 3."
+              "el": "Έγινε το 60%, ο διακόπτης έρχεται στις 20:00. Προσοχή στην κλειστή καμπή, ODU-3 γραμμή 3."
             },
             "avatar": "technician_male_senior"
           },
@@ -6226,7 +6226,7 @@ const SCENARIOS_DATA = {
                   "id": "hvac04_odu3_bend_hazard",
                   "label": {
                     "en": "ODU-3 tight bend hazard on line 3",
-                    "el": "ODU-3 κίνδυνος στενής καμπής στη γραμμή 3"
+                    "el": "ODU-3 κίνδυνος κλειστής καμπής στη γραμμή 3"
                   },
                   "observationPrompt": {
                     "en": "Flag this safety concern in the handover note for the next shift to find before they continue piping.",
@@ -6344,7 +6344,7 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows a 35 mm bend radius on ODU-3; minimum 50 mm.\nIt does not show spare pipe.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ακτίνα καμπής 35 mm στην ODU-3· ελάχιστο 50 mm.\nΔεν δείχνει πόσος σωλήνας περισσεύει."
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ακτίνα κάμψης 35 mm στην ODU-3· ελάχιστο 50 mm.\nΔεν δείχνει πόσος σωλήνας περισσεύει."
                 }
               },
               "narrativePerspectives": {
@@ -6463,7 +6463,7 @@ const SCENARIOS_DATA = {
                   },
                   "scene": {
                     "en": "My record shows a 35 mm bend radius on ODU-3; minimum 50 mm.",
-                    "el": "Το αρχείο μου δείχνει ακτίνα καμπής 35 mm στην ODU-3· ελάχιστο 50 mm."
+                    "el": "Το αρχείο μου δείχνει ακτίνα κάμψης 35 mm στην ODU-3· ελάχιστο 50 mm."
                   },
                   "keyDetail": {
                     "en": "ODU-1's pipes say Branch A but go to Branch C.",
@@ -6514,7 +6514,7 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["comm","communication"],"el":["επικοινων"]},"hint":{"en":"The ODU-2 panel shows which wiring is still in progress.","el":"Ο πίνακας ODU-2 δείχνει ποια καλωδίωση είναι ακόμη σε εξέλιξη."}},
                     {"accept":{"en":["piping","pipe","lines 3","line 3","lines","2/4"],"el":["σωλην","γραμμ","2/4"]},"hint":{"en":"ODU-3 is 2/4 done on which task?","el":"Η ODU-3 είναι στα 2/4 σε ποια εργασία;"}},
                     {"accept":{"en":["wiring","comm","communication"],"el":["καλωδι","επικοινων"]},"hint":{"en":"Which ODU-3 task has not started at all?","el":"Ποια εργασία της ODU-3 δεν έχει ξεκινήσει καθόλου;"}},
-                    {"accept":{"en":["bend","kink","line 3","radius","spring bender"],"el":["καμπ","τσακισ","γραμμη 3","ακτινα","κουρμπαδορ"]},"hint":{"en":"Line 3 of ODU-3 carries a specific hazard — check the warning hotspot.","el":"Η γραμμή 3 της ODU-3 έχει έναν συγκεκριμένο κίνδυνο — δείτε το σημείο προειδοποίησης."}},
+                    {"accept":{"en":["bend","kink","line 3","radius","spring bender"],"el":["καμπ","καμψ","τσακισ","γραμμη 3","ακτινα","κουρμπαδορ"]},"hint":{"en":"Line 3 of ODU-3 carries a specific hazard — check the warning hotspot.","el":"Η γραμμή 3 της ODU-3 έχει έναν συγκεκριμένο κίνδυνο — δείτε το σημείο προειδοποίησης."}},
                     {"accept":{"en":["40","75","full","cylinder"],"el":["40","75","γεματ","φιαλ"]},"hint":{"en":"How much nitrogen remains? Check the materials hotspot and the inventory notes.","el":"Πόσο άζωτο απομένει; Δείτε το σημείο υλικών και τις σημειώσεις αποθέματος."}},
                     null,
                     {"num":{"value":18,"tol":0},"unit":"m","hint":{"en":"The inventory lists the remaining metres of 3/8-inch copper pipe.","el":"Το απόθεμα αναφέρει τα μέτρα σωλήνα χαλκού 3/8\" που απομένουν."}},
@@ -6528,7 +6528,7 @@ const SCENARIOS_DATA = {
                   "hints": [
                     {"en": "Use clear status indicators: COMPLETE, IN PROGRESS, BLOCKED, NOT STARTED", "el": "Χρησιμοποιήστε σαφείς ενδείξεις κατάστασης: ΟΛΟΚΛΗΡΩΜΕΝΟ, ΣΕ ΕΞΕΛΙΞΗ, ΜΠΛΟΚΑΡΙΣΜΕΝΟ, ΔΕΝ ΞΕΚΙΝΗΣΕ"},
                     {"en": "Include the breaker delivery time (8 PM)", "el": "Συμπεριλάβετε την ώρα παράδοσης του διακόπτη (8 μ.μ.)"},
-                    {"en": "Warn about the tight bend on ODU-3 line 3", "el": "Προειδοποιήστε για τη στενή καμπύλη στη γραμμή 3 της ODU-3"},
+                    {"en": "Warn about the tight bend on ODU-3 line 3", "el": "Προειδοποιήστε για την κλειστή καμπή στη γραμμή 3 της ODU-3"},
                     {"en": "Note that 3/8\" unions are running low", "el": "Σημειώστε ότι τα ρακόρ 3/8\" τελειώνουν"}
                   ]
                 },
@@ -6542,7 +6542,7 @@ const SCENARIOS_DATA = {
             },
             "keyDiscovery": {
               "en": "Three outdoor units in different states of completion require different actions - one ready for pressure test, one blocked by missing breaker, and one needing continued piping work with a critical warning about a tight bend",
-              "el": "Τρεις εξωτερικές μονάδες σε διαφορετικές καταστάσεις ολοκλήρωσης απαιτούν διαφορετικές ενέργειες - μία έτοιμη για δοκιμή πίεσης, μία μπλοκαρισμένη λόγω έλλειψης διακόπτη και μία που χρειάζεται συνέχεια σωληνώσεων με κρίσιμη προειδοποίηση για στενή καμπύλη"
+              "el": "Τρεις εξωτερικές μονάδες σε διαφορετικές καταστάσεις ολοκλήρωσης απαιτούν διαφορετικές ενέργειες - μία έτοιμη για δοκιμή πίεσης, μία μπλοκαρισμένη λόγω έλλειψης διακόπτη και μία που χρειάζεται συνέχεια σωληνώσεων με κρίσιμη προειδοποίηση για κλειστή καμπή"
             },
             "transitionHook": {
               "en": "With the outdoor unit status documented, Katerina needs to report on the 18 indoor units she installed across floors 1-4. Her room-by-room details will be critical for the incoming technician.",
@@ -6566,7 +6566,7 @@ const SCENARIOS_DATA = {
             "content": {
               "introduction": {
                 "en": "Katerina worked on indoor units on floors 1-4 today. Her report must show which rooms are done and which have problems. Room 105's temporary drip tray will overflow in 8-10 hours.",
-                "el": "Η Κατερίνα δούλεψε σήμερα σε εσωτερικές μονάδες στους ορόφους 1-4. Η αναφορά της πρέπει να δείχνει ποια δωμάτια είναι έτοιμα και ποια έχουν προβλήματα. Ο προσωρινός δίσκος στο Δωμάτιο 105 θα ξεχειλίσει σε 8-10 ώρες."
+                "el": "Η Κατερίνα δούλεψε σήμερα σε εσωτερικές μονάδες στους ορόφους 1-4. Η αναφορά της πρέπει να δείχνει ποια δωμάτια είναι έτοιμα και ποια έχουν προβλήματα. Ο προσωρινός δίσκος συμπυκνωμάτων στο Δωμάτιο 105 θα ξεχειλίσει σε 8-10 ώρες."
               },
               "scenario": {
                 "en": "Handover on the hotel floors.",
@@ -6646,7 +6646,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
                     "en": "Temporary drip tray in Room 105 will overflow in 8-10 hours. Night shift must empty tray or re-route drain.",
-                    "el": "Ο προσωρινός δίσκος συλλογής στο δωμάτιο 105 θα υπερχειλίσει σε 8-10 ώρες. Η νυχτερινή βάρδια πρέπει να τον αδειάσει ή να αλλάξει διαδρομή αποστράγγισης."
+                    "el": "Ο προσωρινός δίσκος συμπυκνωμάτων στο δωμάτιο 105 θα υπερχειλίσει σε 8-10 ώρες. Η νυχτερινή βάρδια πρέπει να τον αδειάσει ή να αλλάξει διαδρομή αποστράγγισης."
                   },
                   "reportFieldKey": "room105_drain_handover",
                   "required": true,
@@ -7151,7 +7151,7 @@ const SCENARIOS_DATA = {
             },
             "situation": {
               "en": "The outgoing team has several safety-critical pieces of information: electrical breakers are OFF and must not be energized without testing, there is a tight bend on ODU-3 line 3 requiring a spring bender, and hotel guests require quiet hours after 10 PM. How should these safety points be communicated?",
-              "el": "Η εξερχόμενη ομάδα έχει πολλές κρίσιμες για την ασφάλεια πληροφορίες: οι ηλεκτρικοί διακόπτες είναι OFF και δεν πρέπει να ενεργοποιηθούν χωρίς δοκιμή, υπάρχει στενή καμπύλη στη γραμμή 3 της ODU-3 που απαιτεί κουρμπαδόρο ελατηρίου, και οι πελάτες του ξενοδοχείου απαιτούν ώρες κοινής ησυχίας μετά τις 10 μμ. Πώς πρέπει να κοινοποιηθούν αυτά τα σημεία ασφαλείας;"
+              "el": "Η εξερχόμενη ομάδα έχει πολλές κρίσιμες για την ασφάλεια πληροφορίες: οι ηλεκτρικοί διακόπτες είναι OFF και δεν πρέπει να ενεργοποιηθούν χωρίς δοκιμή, υπάρχει κλειστή καμπή στη γραμμή 3 της ODU-3 που απαιτεί κουρμπαδόρο ελατηρίου, και οι πελάτες του ξενοδοχείου απαιτούν ώρες κοινής ησυχίας μετά τις 10 μμ. Πώς πρέπει να κοινοποιηθούν αυτά τα σημεία ασφαλείας;"
             },
             "options": [
               {
@@ -7204,7 +7204,7 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "dedicated_safety_section": {
                 "en": "Outgoing lead Giorgos signs off on the handover sheet. 'Perfect — a boxed safety section that Stavros reads aloud and initials, plus written record if anyone asks tomorrow. Breaker status, bend hazard, quiet hours — all impossible to miss. That is how handovers avoid injuries.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος υπογράφει το φύλλο παράδοσης. 'Τέλεια — μια πλαισιωμένη ενότητα ασφαλείας που ο Σταύρος διαβάζει φωναχτά και μονογράφει, συν γραπτό αρχείο αν το ζητήσει κανείς αύριο. Κατάσταση διακόπτη, κίνδυνος κάμψης, ώρες ησυχίας — όλα αδύνατο να παραβλεφθούν. Έτσι αποφεύγονται τραυματισμοί στις παραδόσεις.'"
+                "el": "Ο επικεφαλής βάρδιας Γιώργος υπογράφει το φύλλο παράδοσης. 'Τέλεια — μια πλαισιωμένη ενότητα ασφαλείας που ο Σταύρος διαβάζει φωναχτά και μονογράφει, συν γραπτό αρχείο αν το ζητήσει κανείς αύριο. Κατάσταση διακόπτη, κίνδυνος στην καμπή, ώρες ησυχίας — όλα αδύνατο να παραβλεφθούν. Έτσι αποφεύγονται τραυματισμοί στις παραδόσεις.'"
               },
               "inline_mentions": {
                 "en": "Outgoing lead Giorgos hesitates. 'Scattering the warnings through the normal status lines means the incoming tech is reading about materials and stumbling onto a de-energised breaker in the same paragraph. One missed bullet at 3 AM and somebody closes a live circuit. Pull safety out and put it first.'",

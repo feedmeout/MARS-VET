@@ -318,7 +318,7 @@
                           "Σημειώστε την ένδειξη και την επιθυμητή τιμή. Πόσο έχει αποκλίνει και πόσο χρόνο θα χρειαζόταν η απόκλιση;"),
                         H('hotspot:dry_evaporator_coils',
                           "No frost at all on a freezer coil. What does that tell you about the refrigerant flow?",
-                          "Καθόλου πάγος σε πηνίο καταψύκτη. Τι σας λέει για τη ροή του ψυκτικού;"),
+                          "Καθόλου πάγος σε πηνίο θαλάμου κατάψυξης. Τι σας λέει για τη ροή του ψυκτικού;"),
                         H('decision:dp_hypothesis_selection',
                           "Test each hypothesis against every role's evidence. Which one explains all of it, not just one clue?",
                           "Ελέγξτε κάθε υπόθεση με τα στοιχεία όλων των ρόλων. Ποια τα εξηγεί όλα, όχι μόνο ένα στοιχείο;")

@@ -157,7 +157,7 @@
                 mark: { w: 46, h: 41, text: { en: 'TIGHT BEND · LINE 3', el: 'ΚΛΕΙΣΤΗ ΚΑΜΠΗ · ΓΡ. 3' }, dx: 0, dy: -78 }, ringOff: { x: -30, y: 95 },
                 reading: { en: 'TIGHT BEND · L3', el: 'ΚΛΕΙΣΤΗ ΚΑΜΠΗ · Γ3' },
                 observed: { en: 'kinked pipe run', el: 'τσακισμένη σωλήνωση' },
-                expected: { en: 'smooth bend radius', el: 'ομαλή ακτίνα καμπής' },
+                expected: { en: 'smooth bend radius', el: 'ομαλή ακτίνα κάμψης' },
                 judge: {
                     q: { en: 'Line 3 pipe bend?', el: 'Καμπή σωλήνα γραμμής 3;' },
                     opts: [

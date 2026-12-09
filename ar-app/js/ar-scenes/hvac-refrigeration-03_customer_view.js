@@ -167,23 +167,23 @@
                 mark: { r: 120, text: { en: 'OUTDOOR 36°C · FLAT HOT', el: 'ΕΞΩ 36°C · ΜΕΣΑ ΖΕΣΤΗ' }, dy: 172 }, ringOff: { x: -156, y: 0 },
                 reading: { en: '36°C outside', el: '36°C έξω' },
                 observed: { en: 'flat stays hot', el: 'το διαμέρισμα ζεσταίνεται' },
-                expected: { en: 'cools to setpoint', el: 'ψύξη στο setpoint' },
+                expected: { en: 'cools to setpoint', el: 'ψύχεται ως τη ρύθμιση' },
                 judge: {
                     q: { en: 'Does the apartment cool?', el: 'Ψύχεται το διαμέρισμα;' },
                     opts: [
                         { label: { en: "Won't cool", el: 'Δεν ψύχεται' }, ok: true },
-                        { label: { en: 'Cools fine', el: 'Ψύχεται κανονικά' }, ok: false, why: { en: '“Cools fine” would mean reaching the setpoint — but at 36 °C outside, it stays hot.', el: 'το «Ψύχεται κανονικά» θα σήμαινε ότι φτάνει το setpoint — όμως με 36 °C έξω μένει ζεστό.' } }
+                        { label: { en: 'Cools fine', el: 'Ψύχεται κανονικά' }, ok: false, why: { en: '“Cools fine” would mean reaching the setpoint — but at 36 °C outside, it stays hot.', el: 'το «Ψύχεται κανονικά» θα σήμαινε ότι φτάνει τη ρύθμιση — όμως με 36 °C έξω μένει ζεστό.' } }
                     ]
                 },
                 note: {
                     term: { en: 'remains', el: 'παραμένει' },
                     gloss: { en: 'continues to stay in the same state', el: 'συνεχίζει να μένει στην ίδια κατάσταση' },
                     pre: { en: 'With 36 °C outside, the apartment ', el: 'Με 36 °C έξω, το διαμέρισμα ' },
-                    post: { en: ' hot and never reaches the setpoint.', el: ' ζεστό και δεν φτάνει ποτέ το setpoint.' },
+                    post: { en: ' hot and never reaches the setpoint.', el: ' ζεστό και δεν φτάνει ποτέ τη ρύθμιση.' },
                     hint: { en: 'It keeps staying hot — the apartment ___ hot.', el: 'Συνεχίζει να μένει ζεστό — το διαμέρισμα ___ ζεστό.' },
                     options: [
                         { word: { en: 'remains', el: 'παραμένει' }, ok: true },
-                        { word: { en: 'cools', el: 'ψύχεται' }, ok: false, why: { en: 'to cool is to drop in temperature — but the apartment stays hot.', el: 'το «ψύχεται» σημαίνει πέφτει η θερμοκρασία — όμως το διαμέρισμα μένει ζεστό και δεν φτάνει ποτέ το setpoint.' } },
+                        { word: { en: 'cools', el: 'ψύχεται' }, ok: false, why: { en: 'to cool is to drop in temperature — but the apartment stays hot.', el: 'το «ψύχεται» σημαίνει πέφτει η θερμοκρασία — όμως το διαμέρισμα μένει ζεστό και δεν φτάνει ποτέ τη ρύθμιση.' } },
                         { word: { en: 'chills', el: 'κρυώνει' }, ok: false, why: { en: 'to chill is to become cold — but the apartment is staying hot, not turning cold.', el: 'το «κρυώνει» σημαίνει γίνεται κρύο — όμως το διαμέρισμα μένει ζεστό, δεν κρυώνει.' } }
                     ]
                 }

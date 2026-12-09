@@ -151,7 +151,7 @@
                 note: {
                     term: { en: 'scorched', el: 'καψαλισμένες' },
                     gloss: { en: 'surface-burnt and blackened by heat', el: 'καμένες επιφανειακά και μαυρισμένες από τη θερμότητα' },
-                    pre: { en: "The K2 contactor's contacts are badly ", el: 'Οι επαφές του ρελέ K2 είναι σοβαρά ' },
+                    pre: { en: "The K2 contactor's contacts are badly ", el: 'Οι επαφές του ρελέ ισχύος K2 είναι σοβαρά ' },
                     post: { en: ' and blackened.', el: ' και μαυρισμένες.' },
                     hint: { en: 'Burnt and blackened by heat — the contacts are ___.', el: 'Καμένες και μαυρισμένες από τη θερμότητα — οι επαφές είναι ___.' },
                     options: [
