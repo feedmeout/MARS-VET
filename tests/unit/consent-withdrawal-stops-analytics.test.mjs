@@ -1,26 +1,23 @@
 /**
- * Withdrawing consent never stopped the live analytics instance.
+ * Withdrawing consent stops the live analytics instance.
  *
- * `window.LearningAnalytics` was never assigned. `LearningAnalytics` is the
- * CLASS; the instance has only ever been `window.LA`. So all four consent kill
- * switches were guarded on an object that did not exist:
+ * `LearningAnalytics` is the CLASS; the instance is `window.LA`, and
+ * `window.LearningAnalytics` is never assigned. All four consent kill switches
+ * (revokeConsent(), declining consent, a page load that finds stored guest/revoked
+ * state, and the consent-management UI's revoke) therefore act on `window.LA`, not
+ * on a guard such as
  *
  *     if (window.LearningAnalytics) {
- *         window.LearningAnalytics.isActive = false;   // never ran
+ *         window.LearningAnalytics.isActive = false;   // would never run
  *     }
  *
- * in revokeConsent(), on declining consent, on a page load that finds stored
- * guest/revoked state, and in the consent-management UI's revoke.
- *
- * SCOPE, stated precisely. startSession() checks guest mode itself, so a
- * student who declined BEFORE starting was already protected. The live gap was
- * withdrawal against a RUNNING session: isActive stayed true on window.LA until
- * endSession, so a student who withdrew mid-lesson kept being tracked for the
- * rest of it. Nothing else in the app sets LA.isActive = false, so there was no
- * second mechanism covering for the broken kill switches.
- *
- * The same missing global also made 19 logEvent calls and 23 isActive reads no-
- * ops across six other modules — the shape, at scale.
+ * SCOPE. startSession() checks guest mode itself, so a student who declined BEFORE
+ * starting is protected anyway. The live case is withdrawal against a RUNNING
+ * session: isActive must go false on window.LA, or a student who withdrew
+ * mid-lesson would keep being tracked until endSession. Nothing else sets
+ * LA.isActive = false, so no second mechanism covers for a broken kill switch. The
+ * same missing global would also make 19 logEvent calls and 23 isActive reads
+ * no-ops across six other modules.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -73,7 +70,7 @@ test('window.LearningAnalytics now resolves to the live instance', () => {
 });
 
 test('the kill switch actually stops the running instance now', () => {
-    // The finding, exercised: the block below is literally what revokeConsent does.
+    // Exercised: the block below is literally what revokeConsent does.
     const ctx = loadLA();
     ctx.window.LA.isActive = true;
     if (ctx.window.LearningAnalytics) {
@@ -103,14 +100,8 @@ test('a stopped instance refuses to log', () => {
 });
 
 test('analytics is stopped by ONE mechanism, and it is the instance', () => {
-    // The assertion below has INVERTED, and the inversion is the row.
-    //
-    // It used to read: "no code path sets window.LA.isActive = false directly —
-    // the alias is the only route." That was the earlier state, where every call
-    // site said window.LearningAnalytics and the alias forwarded them.
-    //
-    // The fix converted all 62 call sites, so window.LA IS the route now and the
-    // alias is a deprecated shim. What the test is actually for is unchanged:
+    // window.LA IS the route; window.LearningAnalytics is a deprecated alias
+    // shim that no call site uses. What the test is for:
     // there must be exactly ONE mechanism for stopping analytics, so a second
     // one cannot appear and be missed. So it now asserts the other direction —
     // nothing stops analytics by the deprecated name.
@@ -120,8 +111,8 @@ test('analytics is stopped by ONE mechanism, and it is the instance', () => {
             if (name === 'node_modules' || name === 'vendor' || name.startsWith('.')) continue;
             const full = join(dir, name);
             if (statSync(full).isDirectory()) { walk(full); continue; }
-            // Comments stripped. la-module.js QUOTES the old broken line to
-            // explain that finding, and a raw scan reported that explanation as a live
+            // Comments stripped. la-module.js QUOTES the broken line to
+            // explain it, and a raw scan would report that explanation as a live
             // kill switch — a fact about prose, read as a fact about code.
             if (/\.(js|html)$/.test(name)) {
                 files.push(readFileSync(full, 'utf8')
@@ -170,9 +161,8 @@ test('startSession already refused guest mode — the gap was withdrawal', () =>
     // what leaked was withdrawal against a session already running.
     const at = LA_SRC.indexOf('startSession(teamName, role, scenarioId');
     assert.notEqual(at, -1);
-    // To the method's closing brace, not a fixed 500 bytes: the fix added a
-    // comment above the guard and the window stopped short of it, failing a
-    // test whose subject had not changed. Same trap, several times now.
+    // To the method's closing brace, not a fixed 500 bytes: a fixed window
+    // stops short when a comment is added above the guard.
     const end = LA_SRC.indexOf('\n    }', at);
     assert.notEqual(end, -1, 'startSession must still be a class method');
     const body = LA_SRC.slice(at, end);

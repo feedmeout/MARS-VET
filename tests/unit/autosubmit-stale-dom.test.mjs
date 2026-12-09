@@ -1,36 +1,31 @@
 /**
- * The 45-minute session clock filed work that was not there.
+ * The 45-minute session clock files only work that is there.
  *
- * First, content under the wrong id. The writing surfaces are only reset inside
+ * First, content under the right id. The writing surfaces are only reset inside
  * showWritingTask, so a team that submitted location N and then explored
  * location N+1 in AR WITHOUT opening its writing task still has N's text
- * sitting in #team-response / #structured-response. autoSubmitWriting had no
- * active-screen check:
+ * sitting in #team-response / #structured-response. autoSubmitWriting checks
+ * the active screen before it does
  *
  *     const stats = app._getWritingResponseStats();
  *     hasContent = stats.filledFields > 0 || stats.checkedChecks > 0;
  *     ...
  *     app.submitWritingTask(true);
  *
- * It read those stale inputs, saw content, and submitWritingTask filed them
- * under app.currentLocationIndex — now N+1. A location the team never wrote
- * for got a submission carrying a completely different location's report, and
- * the teacher's Grading tab and the research export both recorded content
- * under the wrong id, with an inflated "submitted" count on top.
+ * Otherwise it would read those stale inputs, see content, and
+ * submitWritingTask would file them under app.currentLocationIndex (now N+1): a
+ * location the team never wrote for would get a submission carrying a different
+ * location's report, recorded under the wrong id in the teacher's Grading tab and
+ * the research export, with an inflated "submitted" count.
  *
- * Distinct from an earlier fix, which is the writing-TASK timer force-submitting the
- * CURRENT location's partial text. The session clock mis-attributes a PRIOR
- * location's finished text.
- *
- * Second, the same thing twice. The per-location writing timer fires
- * submitWritingTask(true); with CASES + CollabUI enabled that path shows
- * integration feedback, renders a Continue button and RETURNS — leaving the
+ * Second, no double filing. With CASES + CollabUI enabled, submitWritingTask(true)
+ * shows integration feedback, renders a Continue button and RETURNS, leaving the
  * Recorder on the writing screen with the inputs still filled and the submit
- * already committed. If they do not tap Continue, the session clock expires
- * and calls it again. submitWritingTask had no already-submitted guard (_submitting
- * only covers a call still IN FLIGHT; the two calls are minutes apart),
- * so a second writing_submission, a second location_consensus and a second
- * _finalizeTeamDraft went out for the same location.
+ * already committed. If they do not tap Continue, the session clock expires and
+ * calls it again. submitWritingTask has an already-submitted guard (_submitting
+ * only covers a call still IN FLIGHT; the two calls can be minutes apart), so a
+ * second writing_submission, location_consensus and _finalizeTeamDraft do not go
+ * out for the same location.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -47,7 +42,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const TIMER = read('ar-app/js/session-timer.js');
 const APP = read('ar-app/app.js');
 
-// Code only — the fix quotes the old unguarded read in its comments.
+// Code only — a comment quotes the old unguarded read in its comments.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /**
@@ -108,7 +103,7 @@ const BLANK = { mode: 'structured', filledFields: 0, checkedChecks: 0, totalFiel
 // ---------------------------------------------------------------------------
 
 test('a location only seen in AR gets no phantom submission', () => {
-    // The finding. Location N's text is still in the DOM; the team is on
+    // Location N's text is still in the DOM; the team is on
     // N+1's AR screen and never opened its writing task.
     const r = expire({ writingScreenActive: false, stats: WRITTEN, locationIndex: 2 });
     assert.deepEqual(r.submitted, [], 'nothing is filed under a location nobody wrote for');
@@ -116,7 +111,7 @@ test('a location only seen in AR gets no phantom submission', () => {
 
 test('and the no-content research event IS recorded for it', () => {
     // "The team reached the limit having written nothing HERE" is the true
-    // statement, and it stays a countable data point rather than a hole.
+    // statement, and it stays a countable data point instead of a hole.
     const r = expire({ writingScreenActive: false, stats: WRITTEN, locationIndex: 2 });
     const ev = r.events.find(e => e.name === 'session_expired_no_submission');
     assert.ok(ev, 'the event must still fire');
@@ -143,7 +138,7 @@ test('a team ON the writing screen is still auto-submitted', () => {
 });
 
 test('an empty writing screen still records the no-content event', () => {
-    // The pre-existing behaviour the fix must not disturb.
+    // The pre-existing behaviour it must not disturb.
     const r = expire({ writingScreenActive: true, stats: BLANK, locationIndex: 1 });
     assert.deepEqual(r.submitted, []);
     assert.ok(r.events.find(e => e.name === 'session_expired_no_submission'));
@@ -174,8 +169,8 @@ test('a location already auto-submitted is not auto-submitted again', () => {
 
 test('the mark is written BEFORE the early-returning branches', () => {
     // The CollabUI feedback path returns before the end of the method — and
-    // that is exactly the path that strands the Recorder for the session
-    // clock to find. Marking at the bottom would never run for them.
+    // that is exactly the path that leaves the Recorder stuck until the session
+    // clock finds them. Marking at the bottom would never run for them.
     const body = code(APP);
     const markAt = body.indexOf('this._submittedLocations.add(submitKey);');
     const finalizeAt = body.indexOf('this._finalizeTeamDraft(response, wordCount, writingStats, integrationResult);');
@@ -239,8 +234,7 @@ test('the duplicate path really existed — demonstrated', () => {
 });
 
 test('the lesson clock is the one auto-submit left', () => {
-    // The sibling path, the report's own timer, is no longer started (owner's
-    // test of 7 Dec 2026, second round: the report is untimed). The lesson
+    // The report is untimed, so it has no timer of its own. The lesson
     // clock's call is the only auto-submit, and it is the one guarded above.
     assert.doesNotMatch(code(APP), /this\.submitWritingTask\(true\)/);
     assert.match(code(TIMER), /Promise\.resolve\(app\.submitWritingTask\(true\)\)/);

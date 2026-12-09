@@ -1,30 +1,24 @@
 /**
- * `firebase-service.js` is the module all the research reads
- * share, and it filtered none of them.
+ * `firebase-service.js`, the module all the research reads share, filters
+ * withdrawn learners' docs.
  *
- * The fix wired the consumers: dashboard.js, leaderboard-system.js, hub.html's
- * grading and export reads. But `leaderboard-system.js` has THREE data
- * sources, and only two of them are its own queries. The third is
- *
+ * Consumers (dashboard.js, leaderboard-system.js, hub.html's grading and export
+ * reads) filter their own queries, but `leaderboard-system.js` has THREE data
+ * sources and only two are its own queries. The third is
  *     window.FirebaseService.getAllSessionsWithEvents(500)
+ * which hands back plain objects already mapped out of the snapshot, so a filter
+ * on the local queries never sees them. The same method feeds
+ * `analytics/teacher-dashboard.html`, and `subscribeToAllSessions` drives that
+ * dashboard live. Both `sessions` and `events` are in the erasure cascade, so for
+ * the seven days between MARK and PURGE a withdrawn learner's sessions and events
+ * would keep arriving in the leaderboard on hub.html and student-progress.html, in
+ * the LA dashboard's tables, and in the research tables built from them.
  *
- * which hands back plain objects already mapped out of the snapshot — so the
- * filter the fix added to the two local queries never saw them. The same method
- * feeds `analytics/teacher-dashboard.html`, and `subscribeToAllSessions`
- * drives that dashboard live.
- *
- * Both `sessions` and `events` are in the erasure cascade. So for the seven
- * days between MARK and PURGE, a withdrawn learner's sessions and events kept
- * arriving in the leaderboard on hub.html and student-progress.html, in the LA
- * dashboard's tables, and in the research tables built from them.
- *
- * How it was found: enumerate every file that queries an erasure-tagged
- * collection, subtract the files that call `MarsErasure`, and read what is
- * left. `firebase-service.js` was in the difference, and it is loaded by five
- * pages and has live callers.
- *
- * The guard goes in `_visibleDocs`, one method every read routes through,
- * because filtering per consumer is what left the hole in the first place.
+ * The guard is in `_visibleDocs`, one method every read routes through, because
+ * filtering per consumer leaves holes. To audit: enumerate every file that queries
+ * an erasure-tagged collection, subtract the files that call `MarsErasure`, and
+ * read what is left (`firebase-service.js` is loaded by five pages and has live
+ * callers).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -41,7 +35,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const FS_SRC = read('ar-app/analytics/firebase-service.js');
 const CASCADE = read('scripts/process-deletion-requests.mjs');
 
-/** Code only — the doc comments quote the reads the fix is about. */
+/** Code only — the doc comments quote the reads matter here. */
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /** Brace-match a method out of the source, skipping strings AND comments. */
@@ -114,9 +108,9 @@ test('sessions and events really are erasure-tagged', () => {
 });
 
 test('the leaderboard really does source through this module', () => {
-    // The reason a per-consumer filter was not enough. If the leaderboard's
-    // getAllSessionsWithEvents call ever goes away the finding changes shape, and
-    // the assertion should be revisited rather than deleted.
+    // Why a per-consumer filter is not enough. If the leaderboard's
+    // getAllSessionsWithEvents call ever goes away the risk changes shape, and
+    // the assertion should be revisited, not deleted.
     const lb = code(read('ar-app/js/leaderboard-system.js'));
     assert.match(lb, /window\.FirebaseService\.getAllSessionsWithEvents\(\s*500, \{ className: this\.className \|\| undefined \}\)/,
         'leaderboard-system.js takes its third data source from here');

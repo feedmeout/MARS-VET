@@ -1,19 +1,18 @@
 /**
- * DOM-escaping regression tests (no browser / emulator needed).
+ * DOM-escaping tests (no browser or emulator needed).
  *
- * Guards the stored-XSS fixes: team names and member names/emails come from
+ * Guards against stored XSS: team names and member names/emails come from
  * Firestore, which is anonymous-writable, yet render into the *teacher's*
  * dashboard and leaderboard. A team named `<img src=x onerror=...>` must never
  * reach innerHTML unescaped.
  *
- * Run via:  cd tests && npm run test:unit
- *
  * Two layers of protection:
- *   1. Behavioural — load the real UI modules and assert their escape helper
+ *   1. Behavioural: load the real UI modules and assert their escape helper
  *      neutralises an XSS payload.
- *   2. Source guard — assert the specific sinks that were vulnerable no longer
- *      interpolate the raw value (so a future edit can't silently reintroduce
- *      the hole at the same spot).
+ *   2. Source guard: assert the specific sinks no longer interpolate the raw
+ *      value, so a future edit cannot silently reintroduce the hole.
+ *
+ * Run via:  cd tests && npm run test:unit
  */
 
 import { test } from 'node:test';
@@ -84,7 +83,7 @@ test('dashboard._escapeHtml neutralises an XSS payload including single quotes',
     assert.ok(!/[<>]/.test(out), 'angle brackets must be escaped');
     assert.ok(!out.includes('"'), 'double quotes must be escaped');
     // The single quote is the one that matters for the `selectGroup('...')`
-    // JS-string context — _escapeHtml did not escape it before the fix.
+    // JS-string context — _escapeHtml did not escape it before the guard existed.
     assert.ok(!out.includes("'"), 'single quotes must be escaped');
     assert.equal(mod._escapeHtml(null), '');
     assert.equal(mod._escapeHtml(undefined), '');

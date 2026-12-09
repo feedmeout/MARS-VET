@@ -224,7 +224,7 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
             if (fresh) freshCameraEntry = true;
             activateOverlayForLocation(scenario.locations[index], index);
         };
-        // The AR view's camera button (owner's request of 7 December 2026).
+        // The AR view's camera button.
         __sv.toggleCamera = function () { toggleStationCamera(); };
         __sv.camStation = function () { return camStation; };
     `, ctx);
@@ -466,7 +466,7 @@ test('switched off, on the live host the camera runs only in a camera-demo tab; 
     assert.equal(cam.cam.opened, 1);
 });
 
-// ── the student's camera button (owner's request of 7 December 2026) ──────
+// ── the student's camera button ──────
 test('the camera button: off goes back to the screen view and the next station opens there too; on brings the camera back', async () => {
     const p = page();
     await p.enter('hvac-refrigeration-01', 0);
@@ -619,9 +619,8 @@ test('a role with nothing to draw at a station keeps the screen view and is neve
 });
 
 // ── 6. the camera view's zoom and held view ─────────────────────────────────
-// Owner's phone test (27 Nov 2026): tracking holds, but a clue's augmentation
-// is a few millimetres across on a phone, so a first-time student cannot find
-// it. A tapped clue now zooms the view onto itself; if the card leaves the
+// Tracking holds, but a clue's augmentation is a few millimetres across on a
+// phone, so a first-time student cannot find it. A tapped clue zooms the view onto itself; if the card leaves the
 // view while a clue is open, the clue stays, on the card's picture.
 
 test('the zoom brings a clue to the centre, filling most of the view, at most 2.5 times, the video still covering it', () => {
@@ -768,8 +767,8 @@ test('with the hold off: a clue opens with the zoom; the view holds the clue on 
     assert.equal(p.S.pinned, b.id, 'the clue stays open for when the card is found');
 });
 
-// The owner's phone test (27 Nov 2026): turning the phone upright to
-// sideways threw the view into disorder. A turn restarts the tracker; it must
+// Turning the phone upright to sideways must not throw the view into
+// disorder. A turn restarts the tracker; it must
 // do so once, after the camera image has settled on its new size, without
 // reloading the running video, and never with two trackers at once.
 test('a turn: the old tracker stops at once, the new one starts when the image settles, one restart at a time', async () => {
@@ -921,10 +920,9 @@ test('in the screen view the camera hooks do nothing: no zoom, no pin, no beacon
 });
 
 // ── 7. the camera view's live card ─────────────────────────────────────────
-// Owner, after the phone test (27 Nov 2026): "what do we augment at the end
-// of the day?" With the focused reveal the camera view showed rings and
-// nothing else until a ring was tapped, and most clues' augmentation was a
-// bracket box. In the camera frame, once the card is found and the scan-in
+// What the camera view augments at the end of the day: with only the
+// focused reveal it would show rings and nothing else until a ring was tapped,
+// and most clues' augmentation would be a bracket box. In the camera frame, once the card is found and the scan-in
 // has played, every clue now plays on the card together, with its reading
 // (the scene config's reading / expected, which the findings panel shows);
 // opening a clue shows that one alone, with its expected value.
@@ -1050,7 +1048,7 @@ test('steady view: the card is pinned; a trembling hand leaves it, and the overl
     const shade = p.stage().querySelector('.cam-shade');
     assert.equal(+shade.style.opacity, p.win.CameraAR._logic.PIN_SHADE, 'the camera image round the card is shaded');
     // Lost: the search shows the camera image as it is, the pin easing back
-    // over a quarter of a second rather than snapping.
+    // over a quarter of a second instead of snapping.
     p.cam.events.lost();
     p.frames(1);
     const video = p.stage().querySelector('.cam-video');
@@ -1062,7 +1060,7 @@ test('steady view: the card is pinned; a trembling hand leaves it, and the overl
     assert.equal(p.state().pinned, false);
 });
 
-// The hold (owner's request of 28 November 2026): keeping the camera on the
+// The hold: keeping the camera on the
 // card the whole time was tiring. Once found, the card stays on the screen.
 test('the hold: a short loss changes nothing; a lasting one keeps the card in its place, drawn from its picture, its clues on it; found again, it is live', async () => {
     const p = await lockedWithFrames();
@@ -1163,7 +1161,7 @@ test('the hold: a turned phone keeps the card held, in its place on the turned s
     assert.equal(p.fallbackEvents().length, 0);
 });
 
-// Owner's request of 28 November 2026: how much of each station's camera
+// How much of each station's camera
 // view was live AR, and how much the card was held on the screen.
 test('ar_camera_time: the visit\'s time live and held, counted by screen frames, reported once when the view ends', async () => {
     const p = await lockedWithFrames();
@@ -1216,8 +1214,7 @@ test('ar_camera_time: the seconds the 3D room was shown, and of those cut from t
     assert.ok(d.picture_s <= d.room_s && d.room_s <= d.live_s + d.held_s + d.search_s + 0.05, 'each a share of the one before');
 });
 
-// The 3D room cut from the camera's picture of the card (owner's request of
-// 28 November 2026): every point of the art lands where the camera saw it.
+// The 3D room cut from the camera's picture of the card (every point of the art lands where the camera saw it.
 test('the art to the camera frame it was seen in: the homography the 3D room cuts its layers with', () => {
     const p = page();
     const { artToFrame, projectArt, applyH } = p.win.CameraAR._logic;
@@ -1272,8 +1269,8 @@ test('steady view: ?steady=off keeps the view exactly as before (plain cover, no
 
 // ── lively clues (js/ar-lively.js) ──────────────────────────────────────────
 // The condenser unit (hvac-refrigeration-01, location 1) was the prototype,
-// in the camera demo only. Since the owner's go-ahead of 28 November 2026
-// (seam LIVELY-ALL) every station's lively block is opened to students too,
+// in the camera demo only. Every station's lively block is now opened to
+// students too (seam LIVELY-ALL),
 // in the camera view; the screen view never has them.
 const demoTab = (p) => {
     p.win.sessionStorage.setItem('marsvet-demo-mode', '1');
@@ -1327,8 +1324,8 @@ test('lively clues: the condenser card\'s parts move for a student and in a came
     assert.equal(demo.S.lively, null);
 });
 
-// Owner's go-ahead (27 Nov 2026): the training scenario's two stations come
-// alive for students too; since 28 Nov 2026 every other station as well.
+// The training scenario's two stations, and every other station, come alive
+// for students too.
 test('a student sees each station come alive, Week 0 and the regular ones; the activation says which', async () => {
     const lv = (p) => p.win.LA.events.filter((e) => e.n === 'ar_overlay_activated').map((e) => e.d.lively);
     for (const [index, kinds] of [[0, ['count', 'count', 'screen', 'slot']], [1, ['count', 'glint', 'loupe', 'ticket']]]) {

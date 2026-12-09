@@ -1,9 +1,8 @@
 /**
- * The orchestration dashboard's session controls reported success
- * whatever the write did, and never settled offline: the hub's optimistic-render defect,
- * surviving in dashboard.js.
+ * The orchestration dashboard's session controls report what the write did, and
+ * settle offline.
  *
- * Start / Lock / Unlock / End / auto-lock all had the shape the fix documents:
+ * Start / Lock / Unlock / End / auto-lock must not have the optimistic shape:
  *
  *     session.state = 'locked';                       // adopted FIRST
  *     try { await db...update({ state: 'locked' }); }
@@ -11,33 +10,16 @@
  *     this._persistLocalSessionRecord();              // mirror says locked
  *     this.addActivityItem({ message: 'Session LOCKED - submissions disabled' });
  *
- * Observed by loading dashboard.js in node:vm against a fake Firestore:
- *   - update() rejecting: Lock flipped memory and the localStorage mirror
- *     (which the attention queue reads) to 'locked' and announced it, while
- *     the classSessions doc stayed ACTIVE and students could still submit;
- *   - End on a rejected update still called _clearClassSession(), dropping
- *     the local record and the doc listener — the only handle to a doc that
- *     was still admitting students — and announced "Session ended";
- *   - set() never settling (an offline SDK queue): Start parked forever —
- *     no session, no popup, a dead button (grep found no timeout race
- *     anywhere in the file).
- *
- * Fixed by mirroring hub.html: a bounded `_sessionWrite` (WRITE_TIMEOUT_MS,
- * the hub's HUB_SAVE_TIMEOUT_MS budget) that resolves true only on a server
- * ack; each control asks the server BEFORE changing local state, and on
- * failure leaves everything as it was and logs an 'alert' item naming what
- * the class can do right now. End keeps its handle; a failed Start adopts
- * nothing (Start early-returns while a local record exists, so a phantom
- * record would leave no way to retry) — a late-landing write is recovered
- * on reload and superseded by the next Start's sweep.
- *
- * Deliberately NOT changed: with no db configured the controls still act
- * locally, as they always did; the success paths and their messages are
- * unchanged; the auto-lock still asks nobody anything.
- *
- * Fails against the unmodified tree: 9 of 11.
- * (The two success-path cases pin what must NOT have changed and pass
- *  either way.)
+ * With a rejecting update(), Lock would flip memory and the localStorage mirror
+ * (which the attention queue reads) to 'locked' and announce it while the
+ * classSessions doc stayed ACTIVE and students could still submit; End on a
+ * rejected update would still call _clearClassSession(), dropping the local record
+ * and the doc listener (the only handle to a doc still admitting students) and
+ * announce "Session ended"; and a set() that never settles (an offline SDK queue)
+ * would park Start forever with no session, no popup and a dead button. Like the
+ * hub's `_sessionWrite`, the dashboard uses a bounded write
+ * (WRITE_TIMEOUT_MS) and reports the real outcome; the tests load dashboard.js in
+ * node:vm against a fake Firestore.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -54,7 +36,7 @@ const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const DASH = read('ar-app/teacher-dashboard/dashboard.js');
 
-// Code only — the fix quotes the old shape in its comments.
+// Code only — a comment quotes the old shape in its comments.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /** Brace-matched object-literal member, skipping strings and comments. */
@@ -185,7 +167,7 @@ const mirror = (ls) => JSON.parse(ls.getItem('marsvet-active-session') || 'null'
 // ---------------------------------------------------------------------------
 
 test('case 1: a rejected Lock leaves the session ACTIVE and says so', async () => {
-    // The finding. Lock flipped memory and the mirror to 'locked' and
+    // Lock flipped memory and the mirror to 'locked' and
     // announced "Session LOCKED" over a doc that was still admitting submits.
     const { D, localStorage } = await started();
     D.db = fakeDb('reject');
@@ -233,8 +215,7 @@ test('case 3: a rejected End keeps the handle to the still-live session', async 
 });
 
 test('case 4: an offline Start settles, adopts nothing, and says students cannot join', async () => {
-    // set() never resolves offline. The hang used to park the whole method —
-    // no session, no popup, no message, a dead button.
+    // set() never resolves offline. A hang must not park the whole method: no session, no popup, no message, a dead button.
     const { D, win, ctx, localStorage } = loadDashboard();
     D.WRITE_TIMEOUT_MS = 40;
     seedClassState(win);

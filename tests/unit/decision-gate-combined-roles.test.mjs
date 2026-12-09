@@ -1,38 +1,24 @@
 /**
- * The writing gate and the decision gate disagreed on who the Recorder is.
+ * The writing gate and the decision gate agree on who the Recorder is.
  *
  * app.js's _isDesignatedWriter resolves the question through
- * TeamComposition.getCombinedRoles(). decision-system.js's _canSubmit did not:
+ * TeamComposition.getCombinedRoles(). decision-system.js's _canSubmit does the
+ * same, not a bare `return this.currentRole === 'recorder'`. In a 2-member
+ * SYMMETRIC dyad, getCombinedRoles('critic', 2) returns ['recorder', 'critic'], so
+ * the student who picked the critic seat can write and submit the team's written
+ * response and must not then be held at every Decision point behind "Waiting for
+ * your Recorder…", waiting for themselves. This is the normal 2-person team, which
+ * getAllowedSizes explicitly permits for symmetric teams.
  *
- *     return this.currentRole === 'recorder';
+ * The second half matters as much. _recorderClaimedFromLocalTeam must not scan
+ * members for a literal role === 'recorder' to decide whether to show the "submit
+ * it yourself" fallback: it would report "no Recorder claimed" for the very dyad
+ * just un-blocked, so the dyad's recorder could submit AND their teammate would
+ * still see an unlock link and submit too (a two-writer clash). Both are
+ * combined-role aware.
  *
- * a bare comparison. In a 2-member SYMMETRIC dyad, getCombinedRoles('critic', 2)
- * returns ['recorder', 'critic'] — so a student who picked the critic seat could
- * write and submit the team's written response, then hit every Decision point
- * behind "Waiting for your Recorder…". Waiting for themselves, with no Recorder
- * ever going to arrive.
- *
- * No adversary, no unusual sequence: the gate is broken for a normal 2-person team,
- * which getAllowedSizes explicitly permits for symmetric teams.
- *
- * THE SECOND HALF MATTERS AS MUCH. _recorderClaimedFromLocalTeam scanned members
- * for a literal role === 'recorder' to decide whether to show the "submit it
- * yourself" fallback. Fixing only _canSubmit would have made that scan report
- * "no Recorder claimed" for the very dyad just un-blocked — so the dyad's
- * recorder could submit AND their teammate would still see an unlock link and
- * submit too. That is precisely the two-writer clash finding the fix describes,
- * newly created by a partial fix. Both are combined-role aware now.
- *
- * REWRITTEN 7 Dec 2026 with the Recorder's seat (js/recorder-seat.js): the
- * link, the manual unlock (submitUnlocked) and the claim scan are gone. The
- * second half is now _heldRoles, the roles _canSubmit compares with the
- * seat's holder once the seat has passed to a teammate: combined-role aware
- * as well, so a dyad's critic-seat holder is the Recorder, never an heir
- * besides. The seat cases below run the real methods with the seat module
- * stubbed to say who holds it.
- *
- * BEHAVIOURAL: the two functions are lifted out and run against a stubbed
- * TeamComposition, so the assertions are about who can actually submit.
+ * With the Recorder's seat (js/recorder-seat.js) the gate asks who sends once the
+ * seat has passed.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -90,7 +76,7 @@ function methodsLiteral() {
         .join(',\n');
 }
 
-/** The REAL getCombinedRoles, lifted rather than reimplemented. */
+/** The REAL getCombinedRoles, lifted instead of reimplemented. */
 function realTeamComposition() {
     const at = TC_SRC.indexOf('getCombinedRoles(primaryRole, teamSize = null) {');
     assert.notEqual(at, -1, 'getCombinedRoles not found');
@@ -143,12 +129,12 @@ function gate({ role, teamMembers = null, stored = null, seat = null,
 }
 
 // ---------------------------------------------------------------------------
-// The finding.
+// The defect case.
 // ---------------------------------------------------------------------------
 
 test('in a 2-member dyad the critic-seat holder CAN submit decisions', () => {
     // The bug. getCombinedRoles('critic', 2) === ['recorder','critic'], so the
-    // student writes the response — and used to be blocked on every decision.
+    // student writes the response — and is not blocked on every decision.
     const g = gate({ role: 'critic', teamMembers: [{ role: 'critic' }, { role: 'navigator' }] });
     assert.equal(g._canSubmit(), true);
 });
@@ -230,7 +216,7 @@ test('an absent TeamComposition falls back the same way', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The Recorder's seat (7 Dec 2026): who sends once the seat has passed.
+// The Recorder's seat: who sends once the seat has passed.
 // ---------------------------------------------------------------------------
 
 test('once the seat has passed to the Critic, the Critic sends and nobody else does', () => {

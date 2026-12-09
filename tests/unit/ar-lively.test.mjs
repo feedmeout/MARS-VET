@@ -4,13 +4,13 @@
  *
  * Pins where they may run (CameraARConfig.lively: every block in a
  * camera-demo tab, or a local test server asked with ?lively=on; a student,
- * the blocks opened to students, which since 28 November 2026 is every
- * station, seam LIVELY-ALL), the maths the effects use, every block's clues,
- * kinds and places on the card, the condenser unit's and the Week 0
- * stations' placement data against their printed art, and the page wiring
- * (the scene viewer, the service worker, the demo's menu and badge). What the
- * overlay draws, and when, is pinned in camera-ar-session.test.mjs; every
- * station's effects in a browser in tests/e2e/camera-depth-rooms.spec.mjs.
+ * the blocks opened to students, which is every station, seam LIVELY-ALL), the
+ * maths the effects use, every block's clues, kinds and places on the card, the
+ * condenser unit's and the Week 0 stations' placement data against their
+ * printed art, and the page wiring (the scene viewer, the service worker, the
+ * demo's menu and badge). What the overlay draws, and when, is pinned in
+ * camera-ar-session.test.mjs; every station's effects in a browser in
+ * tests/e2e/camera-depth-rooms.spec.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,29 +1,25 @@
 /**
- * A button that downloaded nothing, and a checklist that named a
- * file that does not exist.
+ * A button that downloads nothing is not offered, and the App Check checklist names
+ * files that exist.
  *
- * "Export xAPI" sat between "Export CSV" and "Export JSON" on the hub's
- * Data Export panel. Its siblings fetch sessions and build a file through
- * window.DataExport. Its own handler was, in full:
+ * The hub's Data Export panel offers "Export CSV" and "Export JSON", which fetch
+ * sessions and build a file through window.DataExport. An "Export xAPI" button whose
+ * handler was only
  *
  *     async function exportDataXAPI() {
  *         mvAlert('xAPI export: Use the JSON export and convert to xAPI format
  *                  using your LRS tools.');
  *     }
  *
- * No query, no serialization, no download. A researcher clicked a button that
- * looked exactly like the two working ones and got a dialog.
+ * (no query, no serialization, no download) would look exactly like the two working
+ * ones and give a researcher a dialog. The guidance is TRUE and useful, so it
+ * survives as a static note beside the working exports, where it does not look like
+ * a broken download.
  *
- * The guidance in that dialog is TRUE and useful, so it survives — as a static
- * note beside the working exports, where it does not look like a broken
- * download. Nobody should have to click a dead control to read it.
- *
- * Docs/APPCHECK.md's call-site inventory ended in `ar-viewer.html`. No such
- * file exists. The AR surface is `scene-viewer.html`, and it is the file that
- * actually calls MARSVET_initAppCheck(). So the one document you follow to
- * turn App Check on named a file that was not there and omitted the one that
- * was — on a go-live checklist where a missed call site is a page that starts
- * failing its requests the moment enforcement is switched on.
+ * docs/APPCHECK.md's call-site inventory names `scene-viewer.html` (the AR surface,
+ * which actually calls MARSVET_initAppCheck()) and no file that does not exist (it
+ * once ended in `ar-viewer.html`), because the one document you follow to turn App
+ * Check on must not name a file that is not there or omit the one that matters.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -121,7 +117,7 @@ test('it names the file that actually calls the bootstrap', () => {
 });
 
 test('every OTHER file the inventory names exists and calls it', () => {
-    // The scan, rather than fixing the one entry the audit spotted. A
+    // The scan, instead of fixing the one entry the audit spotted. A
     // checklist is only useful if all of it is true.
     const named = [...inventory().matchAll(/`([\w./-]+\.(?:html|js))`/g)].map(m => m[1]);
     assert.ok(named.length >= 5, 'sanity: ' + named.join(', '));
@@ -137,10 +133,9 @@ test('the bootstrap it points at is real', () => {
 
 test('nothing here enforces App Check', () => {
     // App Check ENFORCEMENT is deliberately left off and stays off; it is a
-    // server-side switch (scripts/app-check.mjs), never a client one. The fix
-    // here was a doc correction. Since then the site key itself was restored
-    // (2026-11-19, docs/APPCHECK.md), so the client mints tokens; the
-    // bootstrap still returns on an empty key, so parking it again stays a
+    // server-side switch (scripts/app-check.mjs), never a client one. The site
+    // key is live (docs/APPCHECK.md), so the client mints tokens; the
+    // bootstrap still returns on an empty key, so parking it stays a
     // one-line change.
     const cfg = read('ar-app/firebase-config.js');
     assert.match(cfg, /var siteKey = window\.APP_CHECK_SITE_KEY;\s*\n\s*if \(!siteKey\) return;/,

@@ -1,37 +1,29 @@
 /**
- * The integration event fired on two paths out of eight.
+ * The integration event fires on every path out of validation.
  *
- * _validateInfoIntegrationInner has SIX early returns plus the two paths that
- * complete a full validation. Only the two complete paths called
- * logResearchEvent, so the six guarded exits emitted nothing at all.
+ * _validateInfoIntegrationInner has SIX early returns plus the two paths that complete
+ * a full validation. All eight emit through logResearchEvent in the same wrapper that
+ * corrects the STORED score ("one writer cannot miss a branch"). If only the two
+ * complete paths emitted, the six guarded exits would emit nothing, and
+ * leaderboard-system.js AVERAGES those events: a location submitted empty would
+ * contribute NOTHING to the mean instead of the 0 it earned, systematically
+ * over-stating any team that skipped or auto-submitted a location, and hub.html, which
+ * keys the teacher's suggested grade off the same events, would have no suggestion for
+ * those locations.
  *
- * leaderboard-system.js AVERAGES those events. A location submitted empty
- * therefore contributed NOTHING to the mean instead of the 0 it earned, which
- * systematically over-states any team that skipped or auto-submitted a
- * location. hub.html keys the teacher's suggested grade off the same events,
- * so those locations simply had no suggestion.
+ * The `unvalidated` distinction is carried through from the returned objects:
+ *   - score 0, no flag: no submission, empty template, unfilled blanks, too short.
+ *     CHECKED, and it earned a zero. Counts in the mean.
+ *   - unvalidated: true: capped at 0.5, genuinely unverifiable. NOT a 50% grade.
+ *     Excluded from the mean.
+ * The four genuine-zero exits contribute 0 to the integration mean, so it is lower for
+ * teams that submitted empty or too-short work than if those exits emitted nothing.
+ * That is a correction, and it is a pre/post seam in the research record, recorded as
+ * one.
  *
- * The fix corrected the STORED score with a wrapper for exactly the same reason —
- * "one writer cannot miss a branch" — and left the EVENT behind. The change puts the
- * event in the same wrapper.
- *
- * THE `unvalidated` DISTINCTION ALREADY EXISTED in the returned objects and is
- * carried through rather than invented:
- *   • score 0, no flag — no submission, empty template, unfilled blanks, too
- *     short. CHECKED, and it earned a zero. Counts in the mean.
- *   • unvalidated: true — capped at 0.5, genuinely unverifiable. NOT a 50%
- *     grade. Excluded from the mean.
- *
- * WHAT THE FIX CHANGES ABOUT THE DATA, stated plainly: the four genuine-zero
- * exits now contribute 0 where they previously contributed nothing, so the
- * integration mean DROPS for teams that submitted empty or too-short work.
- * That is a correction, not a regression — but it is a pre/post seam in the
- * research record and is recorded here as one.
- *
- * A COUNTER, not a flag on the result: the two inner emits carry different
- * payloads and build their return objects separately, so there is no single
- * object to mark. Comparing the count across the call needs nothing from
- * either of them.
+ * A COUNTER, not a flag on the result: the two inner emits carry different payloads and
+ * build their return objects separately, so there is no single object to mark.
+ * Comparing the count across the call needs nothing from either of them.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -102,7 +94,7 @@ function runWrapper(innerResult, { innerEmits = 0 } = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// The finding.
+// The defect case.
 // ---------------------------------------------------------------------------
 
 test('a guarded exit now emits an event', () => {
@@ -143,7 +135,7 @@ test('a null result emits nothing and does not throw', () => {
 });
 
 test('the stored score still lands on every path', () => {
-    // An earlier fix's guarantee — the row must not disturb it.
+    // The stored-score guarantee: the event must not disturb it.
     const { self } = runWrapper({ score: 0.42, missingElements: [] });
     assert.equal(self.infoSharing.infoIntegrationScore, 0.42);
 });

@@ -1,31 +1,22 @@
 /**
- * Dialogue-system's per-option 'decision-made' NPC feedback listener
- * could never fire, and was presented (and pinned) as a live feature.
+ * Dialogue-system carries no per-option 'decision-made' NPC feedback listener.
  *
- * The handler read `decision.feedbackByOptionId[option.id]` and promised "a
- * distinct NPC line so each answer produces its own reaction". But the
+ * Such a listener would read `decision.feedbackByOptionId[option.id]`, but the
  * `decision` on every dispatched payload is decision-system's currentDecision,
- * which is always an entry of this.decisionPoints — either the built-in dp1-dp6
- * set (npcResponse only, no map) or the output of
- * normalizeScenarioDecisionPoints(), which READS feedbackByOptionId into each
- * option's npcResponse and returns a fresh { id, locationId, question,
- * reflection, options } that does not carry the map. scene-viewer.html (the
- * only page loading either module) passes currentScenario.decisionPoints into
- * init(), so the normalized shape is what every real event carries.
+ * always an entry of this.decisionPoints: either the built-in dp1-dp6 set
+ * (npcResponse only, no map) or the output of normalizeScenarioDecisionPoints(),
+ * which folds feedbackByOptionId into each option's npcResponse and returns a
+ * fresh { id, locationId, question, reflection, options } without the map.
+ * scene-viewer.html (the only page loading either module) passes
+ * currentScenario.decisionPoints into init(), so the normalised shape is what
+ * every real event carries. Over the shipped catalogue 35 authored decision
+ * points carry feedbackByOptionId and 0 normalised decisions do, so the branch
+ * could never run.
  *
- * Measured over the shipped catalogue: 35 authored decision points carry
- * feedbackByOptionId; 0 normalized decisions do. `if (!feedbackMap) return;`
- * was taken on every real event, and the 'decision_feedback' history entry
- * was never written. The only thing that ever reached the branch was the
- * hand-built payload in tests/unit/dialogue-listeners-bound-once.test.mjs.
- *
- * The per-answer reaction the comment promised does exist — decision-system's
- * showFeedback() renders option.npcResponse in the decision panel — so a
- * working listener would have shown the same text twice. The listener is
- * removed (its 28 lines had no reachable behaviour) and r42's inventory is
- * updated; the two guarded listeners that do fire are untouched.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 4).
+ * The per-answer reaction comes from decision-system's showFeedback(), which
+ * renders option.npcResponse in the decision panel; a second listener would show
+ * the same text twice. The two guarded listeners that do fire are covered in
+ * tests/unit/dialogue-listeners-bound-once.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */

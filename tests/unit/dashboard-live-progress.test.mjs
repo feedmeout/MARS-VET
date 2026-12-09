@@ -1,27 +1,20 @@
 /**
- * Every group card on the orchestration dashboard read "Station 1/2",
- * 50% and Collab Score 0, for the whole lesson, for every team.
+ * Every group card on the orchestration dashboard shows the team's real
+ * station, progress and collaboration score.
  *
  *     group.currentLocation = sessionData.currentLocationIndex || 0;
  *     group.progress = sessionData.progressPercentage ||
  *         Math.round(((group.currentLocation + 1) / this.STATIONS_PER_SESSION) * 100);
  *     if (sessionData.collaborationMetrics) { ... }
  *
- * NOTHING wrote those three keys onto a session doc. la-module's sessionData
- * does not carry them and nothing mutates them on afterwards. So
- * currentLocationIndex was always undefined -> 0 -> "Station 1/2";
- * progressPercentage was always undefined -> round((0+1)/2*100) = 50% forever;
- * collaborationMetrics was absent -> 0 forever. updateKPIs then averaged those
- * constants into "Avg Progress 50%" and "Avg Collaboration 0" for the class.
- *
- * The dashboard's core purpose — see where each group is and how far along —
- * did not work. And loadDemoData hardcodes all three fields, so it looked
- * correct in every demo: the "told it's fixed, then broken in testing" trap.
- *
- * Two halves to the fix:
- *   1. la-module._persistSessionDoc stamps the live values on each heartbeat.
- *   2. the dashboard renders "—" where a client has not reported, instead of
- *      inventing station 1 / 50% / 0.
+ * la-module's sessionData carries those three keys and stamps the live values on
+ * each heartbeat (la-module._persistSessionDoc). Without them every card would read
+ * "Station 1/2", 50% and Collab Score 0 for the whole lesson, for every team, and
+ * updateKPIs would average those constants into "Avg Progress 50%" and "Avg
+ * Collaboration 0" for the class. loadDemoData hardcodes all three fields, so a demo
+ * would look correct either way, which is why the real-session fixture is pinned.
+ * The dashboard renders "—" where a client has not reported, instead of inventing
+ * station 1 / 50% / 0.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -39,7 +32,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const LA_SRC = read('ar-app/analytics/la-module.js');
 const DASH = read('ar-app/teacher-dashboard/dashboard.js');
 
-// Code only — the fix quotes the broken lines in its own comments.
+// Code only — a comment quotes the broken lines in its own comments.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 // ── The writer half ─────────────────────────────────────────────────────────
@@ -193,7 +186,7 @@ function derive(sessionData) {
 }
 
 test('a session doc with no reported position no longer reads 50%', () => {
-    // The finding. The fixture is exactly what every real session doc looked like.
+    // The fixture is exactly what every real session doc looked like.
     const g = derive({ startTime: '2026-03-01T09:00:00.000Z' });
     assert.equal(g.hasProgress, false);
     assert.equal(g.progress, null);
@@ -258,9 +251,8 @@ test('the card renders a dash instead of a fabricated station and score', () => 
     assert.match(body, /'Station —'/, 'and say so when nothing was reported');
     assert.match(body, /\$\{group\.hasProgress \? `\$\{group\.progress\}%` : '—'\}/);
     // The Collab Score tile shows a measured score or nothing at all, never a
-    // made-up one (2 Dec 2026: "COLLAB SCORE —" on every card told the
-    // user-test teachers nothing, so the dash went and the tile waits for a
-    // reading).
+    // made-up one ("COLLAB SCORE —" on every card would tell a teacher nothing,
+    // so the tile waits for a reading).
     assert.match(body, /\(typeof group\.collaborationScore === 'number' && isFinite\(group\.collaborationScore\)\) \? `[\s\S]{0,200}\$\{group\.collaborationScore\}[\s\S]{0,120}Collab Score/);
 });
 
@@ -286,7 +278,7 @@ test('a new group starts as unreported, not as 0%', () => {
 });
 
 test('the hardcoded fallbacks are gone from the reader', () => {
-    // Scanned over code only — the fix quotes the old lines to explain them.
+    // Scanned over code only — a comment quotes the old lines to explain them.
     const body = code(DASH);
     assert.ok(!/sessionData\.currentLocationIndex \|\| 0/.test(body));
     assert.ok(!/sessionData\.progressPercentage \|\| Math\.round/.test(body));
@@ -296,7 +288,7 @@ test('the hardcoded fallbacks are gone from the reader', () => {
 test('demo mode still supplies the fields — that is why it looked fine', () => {
     // Pinned deliberately. The demo is not the bug; the demo MASKING the bug
     // was. Now both paths produce the same shape, so a demo that works is
-    // evidence about the real path rather than a substitute for it.
+    // evidence about the real path instead of a substitute for it.
     const at = DASH.indexOf('loadDemoData() {');
     assert.notEqual(at, -1);
     const body = DASH.slice(at, at + 1800);

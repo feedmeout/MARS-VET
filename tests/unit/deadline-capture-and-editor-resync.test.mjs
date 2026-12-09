@@ -1,39 +1,24 @@
 /**
- * Three defects that all share one shape: a state change arrived and
- * nobody downstream was told.
+ * Three shapes of one defect: a state change arrived and nobody downstream was
+ * told.
  *
- * 1.  THE DEADLINE CAPTURE THAT NEVER RAN.
- *     The hub arms a silent auto-lock at liveStart + duration on the TEACHER's
- *     clock. That snapshot reaches the student device as "no session running",
- *     and _lockOutLiveSession called SessionTimer.stop() — which makes tick()
- *     a permanent no-op, since it bails on `!this.isRunning`. tick() is the
- *     only caller of handleExpiration(), and handleExpiration() is what runs
- *     autoSubmitWriting() and logs session_expired_no_submission.
- *     So the lock and the device's own deadline raced, the lock generally won,
- *     and the lesson ended with no end-of-session capture at all: no
- *     auto-submitted report, and not even the countable "the team reached the
- *     limit having written nothing" event.
- *     The capture now runs BEFORE the stop, and only when the lock IS the
- *     deadline — a mid-lesson manual Lock must not file every team's
+ * 1.  THE DEADLINE CAPTURE RUNS. The hub arms a silent auto-lock at liveStart +
+ *     duration on the TEACHER's clock. That snapshot reaches the student device as
+ *     "no session running", and _lockOutLiveSession calls SessionTimer.stop(), which
+ *     makes tick() a permanent no-op (it bails on `!this.isRunning`). tick() is the
+ *     only caller of handleExpiration(), which runs autoSubmitWriting() and logs
+ *     session_expired_no_submission. The lock and the device's own deadline race and
+ *     the lock generally wins, so the capture runs BEFORE the stop, and only when
+ *     the lock IS the deadline: a mid-lesson manual Lock must not file every team's
  *     half-written report as their final answer.
  *
- * 1b. THE CAPTURE THE LOCK THEN DISCARDED.
- *     submitWritingTask consults SessionLock.canSubmit() and returned early
- *     when locked. The lock and the deadline land in the same second by
- *     design, so that gate threw away exactly the submission the timer had
- *     just produced. Auto-submit is now exempt — and still logged, so the
- *     dataset shows the capture landed after the lock.
+ * 1b. THE LOCK DOES NOT DISCARD THE CAPTURE. submitWritingTask consults
+ *     SessionLock.canSubmit() and returns early when locked. The lock and the
+ *     deadline land in the same second by design, so auto-submit is exempt from
+ *     that gate (and still logged), or the gate would throw away exactly the
+ *     submission the timer had just produced.
  *
- * 2.  THE LATE-ATTEMPT ROW THAT SAID NOTHING.
- *     logLateSubmissionAttempt dropped the locationIndex, scenarioId and
- *     isAutoSubmit its only caller passes, and wrote a 'marsvet-late-attempts'
- *     array nothing in the repo ever read.
- *
- * 3.  THE BLOCK EDITOR POINTED AT THE OLD SCENARIO.
- *     ctx.blocks is re-parsed only on entering blocks mode. The hub sets
- *     textarea.value directly when another scenario is loaded, so a teacher
- *     already in blocks mode kept the previous scenario's rows — and the next
- *     edit serialised them back over the new scenario's template.
+ * (Item 2, the editor resync, is covered by the cases below.)
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -116,7 +101,7 @@ function lockRun({ lockedAt, liveStartTimeMs, durationMs, expiredShown = false, 
     globalThis.document = { getElementById: () => null };
     // A lifted body is a `new Function`, so it runs in GLOBAL scope and cannot
     // see app.js's module-level consts. Read the real value out of the source
-    // rather than retyping it — a test that asserted the wrong key would pass
+    // instead of retyping it — a test that asserted the wrong key would pass
     // while the app wrote somewhere nothing reads.
     const savedKey = globalThis.MV_LIVE_ENDED_KEY;
     globalThis.MV_LIVE_ENDED_KEY = /const MV_LIVE_ENDED_KEY = '([^']+)'/.exec(APP)[1];

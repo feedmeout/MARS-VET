@@ -1,5 +1,5 @@
 /**
- * One missing index, three symptoms.
+ * The classSessions query has the composite index it needs.
  *
  * Both the hub (`loadActiveSession`) and the orchestration dashboard
  * (`_initClassSession`) run the identical query:
@@ -10,18 +10,11 @@
  *     .limit(1)
  *
  * Equality filters plus an orderBy on a DIFFERENT field require a composite
- * index. `firestore.indexes.json` carried no `classSessions` entry at all — not
- * a wrong one, none — so in production the query failed FAILED_PRECONDITION every
- * time.
- *
- * The fallback is what made it invisible. Both call sites caught the error and carried
- * on with the localStorage mirror, which works on the device that started the
- * session and nowhere else. That is precisely the case the dashboard's own
- * comment claims to cover — "a fresh device where the hub never ran" — so the
- * feature silently did not exist. Worse, the UI then rendered the no-session
- * state, offering a Start button: a teacher could open a SECOND class session
- * while their real one was still live, because the dashboard presented "we
- * could not check" as "there is no session".
+ * index, so `firestore.indexes.json` must carry a `classSessions` entry. Without
+ * it the query fails FAILED_PRECONDITION every time, and the localStorage-mirror
+ * fallback works only on the device that started the session. The UI would then
+ * present "we could not check" as "there is no session" and offer a Start button,
+ * so a teacher could open a SECOND class session while their real one is live.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -44,7 +37,7 @@ const classSessionIndexes = () =>
     INDEXES.indexes.filter((i) => i.collectionGroup === 'classSessions');
 
 test('a classSessions composite index exists at all', () => {
-    // The finding: there were zero.
+    // There must be at least one.
     assert.ok(classSessionIndexes().length >= 1,
         'firestore.indexes.json had no classSessions entry whatsoever');
 });
@@ -159,7 +152,7 @@ test('the normal no-session path is untouched', () => {
     const at = DASH.indexOf('updateSessionLockUI() {');
     const body = DASH.slice(at, DASH.indexOf('exportSession() {', at));
     const finalElse = body.slice(body.lastIndexOf('} else {'));
-    // Beside an end summary (2 Dec 2026) the summary's "Start a new session"
+    // Beside an end summary the summary's "Start a new session"
     // stands in for it; with no summary on the page the button shows as
     // before.
     assert.match(finalElse, /startBtn\.style\.display = this\._endSummary \? 'none' : 'inline-flex';/);

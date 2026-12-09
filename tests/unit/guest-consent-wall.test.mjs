@@ -1,31 +1,21 @@
 /**
- * "'Continue as Guest' flag is never read — consent wall shown twice."
+ * The 'Continue as Guest' flag is read where the consent wall is decided.
  *
- * THE PREMISE IS HALF RIGHT, and separating the halves is the work.
- *
- * NOT TRUE: that the flag is never read anywhere. `marsvet_guest_mode` is read
- * by ConsentManager.isGuestMode(), by error-reporting.js and by
- * ar-hotspots.js — three modules treat it as authoritative.
- *
- * TRUE, AND THE POINT: it was never read where the CONSENT WALL is decided.
- * All three gates keyed on the stored consent record alone:
- *
+ * `marsvet_guest_mode` is read by ConsentManager.isGuestMode(), by
+ * error-reporting.js and by ar-hotspots.js, so three modules treat it as
+ * authoritative. The consent WALL gates also read it, alongside the stored consent
+ * record:
  *     index.html   advancePastConsentIfDecided() — the synchronous swap
  *     index.html   the fail-open catch copy
  *     app.js       checkConsentOnLoad()
+ * ConsentManager writes both keys together (storeConsent sets GUEST_MODE_KEY
+ * whenever `declined` or `!dataCollection`), so a guest does have a consent record
+ * and the wall is skipped either way. Reading the flag removes a single point of
+ * failure: lose the consent record alone (a partial clear, a quota eviction, a
+ * future sweep that preserves one key and not the other) and a student who already
+ * declined is not asked to decide again.
  *
- * So the one flag that says "the student has already answered" sat unread at
- * the exact moment the question is asked again.
- *
- * NOT A LIVE SYMPTOM, AND SAID SO. ConsentManager writes both keys together
- * (storeConsent sets GUEST_MODE_KEY whenever `declined` or `!dataCollection`),
- * so a guest does have a consent record and the wall IS skipped today. What
- * the row removes is a single point of failure: lose the consent record alone
- * — a partial clear, a quota eviction, a future sweep that preserves one key
- * and not the other — and a student who already declined is asked to decide
- * again. Claiming a fixed crash here would be inventing one.
- *
- * The change can only ever SKIP the wall for someone who already declined. It
+ * The check can only ever SKIP the wall for someone who already declined. It
  * cannot show it to anyone who has not, and a test pins that direction.
  *
  * BEHAVIOURAL: the real inline gate helper is lifted and run against stubbed
@@ -55,7 +45,7 @@ const APP = read('ar-app/app.js');
  * round-trip flash). The gate's `var hasDecidedConsent` further down now
  * delegates to it, which keeps "only the shared helper reads the record"
  * true — but it means lifting the gate copy tests a one-line delegation
- * rather than the logic the rows are about. Lift the reader itself.
+ * instead of the logic the rows are about. Lift the reader itself.
  */
 function decided(store) {
     const at = INDEX.indexOf('window.MARSVET_hasDecidedConsent = function () {');
@@ -75,7 +65,7 @@ const GUEST = 'marsvet_guest_mode';
 // ---------------------------------------------------------------------------
 
 test('a guest flag ALONE counts as decided', () => {
-    // The finding. The reader returned false, and the consent wall came back.
+    // The reader returned false, and the consent wall came back.
     assert.equal(decided(storage({ [GUEST]: 'true' }))(), true);
 });
 
@@ -158,7 +148,7 @@ test('the helper swallows its own storage errors', () => {
     // Called from a catch block, so it must never be the thing that throws.
     // The storage read (and therefore the try/catch) is now the head
     // reader; the gate delegates. Both halves have to be safe, so both are
-    // asserted rather than only whichever one currently holds the try.
+    // asserted instead of only whichever one currently holds the try.
     const rAt = INDEX.indexOf('window.MARSVET_hasDecidedConsent = function () {');
     const reader = INDEX.slice(rAt, INDEX.indexOf('};', rAt));
     assert.match(reader, /catch \(e\) \{ return false; \}/,
@@ -200,7 +190,7 @@ test('"grant consent from guest" still clears BOTH and re-asks', () => {
     // it, a guest could never opt back in.
     const at = APP.indexOf('function handleGrantConsent() {');
     assert.notEqual(at, -1);
-    // Bounded by the function's own end rather than a fixed 700 bytes.
+    // Bounded by the function's own end instead of a fixed 700 bytes.
     // Adding one line to the body used to push the last assertion out of the
     // window, so the row failed on a change that did not touch what it checks.
     const end = APP.indexOf('\n}', at);

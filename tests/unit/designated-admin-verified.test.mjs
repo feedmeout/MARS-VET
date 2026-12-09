@@ -1,32 +1,23 @@
 /**
- * The designated-admin check trusted an unverified email claim.
+ * The designated-admin check must not trust an unverified email claim.
  *
- * firestore.rules had:
- *
- *   function isDesignatedAdmin() {
- *     return request.auth != null &&
- *       request.auth.token.email == '<admin address>';
- *   }
- *
- * No email_verified, no provider check — and `grep email_verified` returned
- * ZERO matches repo-wide, because registration never calls
- * sendEmailVerification. Email/Password sign-up is enabled, so anyone could
- * register the admin address and receive a token carrying it. That token
- * created /teachers/{attackerUid} with isAdmin:true, after which
- * isExistingAdmin() was true permanently from the persisted doc.
+ * firestore.rules' isDesignatedAdmin() requires email_verified as well as the
+ * admin address. Registration never sends a verification email and Email/Password
+ * sign-up is enabled, so anyone could register the admin address and hold a token
+ * carrying it; without the verified check that token would create a teachers doc
+ * with isAdmin:true and the admin rights would persist from that doc.
  *
  * The rules half is covered in firestore-rules/rules.test.mjs. The tests below
- * cover the three CLIENT sites that act on the answer, which the rules
- * cannot protect:
+ * cover the three CLIENT sites that act on the answer, which the rules cannot
+ * protect:
  *
- *   hub.html                       admin UI + re-stamps isAdmin onto the doc
- *   teacher-login.html             SKIPS THE TEACHER PIN GATE
+ *   hub.html                       admin UI, and stamps isAdmin onto the doc
+ *   teacher-login.html             skips the teacher PIN gate
  *   analytics/teacher-dashboard    reveals Clear Data, persists marsvet-admin
  *
- * They used to carry copies of the admin's address. They now ask the rules
- * (MARSVET_isDesignatedAdmin in firebase-config.js), or, on the dashboard,
- * read the teachers-doc flag; admin-email-in-sync.test.mjs pins that no
- * served file carries the address.
+ * They ask the rules (MARSVET_isDesignatedAdmin in firebase-config.js), or, on
+ * the dashboard, read the teachers-doc flag; admin-email-in-sync.test.mjs pins
+ * that no served file carries the address.
  *
  * Run via:  cd tests && npm run test:unit
  */

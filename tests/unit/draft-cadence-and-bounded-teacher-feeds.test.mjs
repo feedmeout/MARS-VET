@@ -1,37 +1,28 @@
 /**
- * The student app's two biggest steady Firestore costs on the free plan
- * (50k reads / 20k writes a day, shared by every class):
+ * The student app's two biggest steady Firestore costs on the free plan (50k
+ * reads / 20k writes a day, shared by every class) stay bounded:
  *
- *  1. The Recorder's live draft (app.js _publishDraft) was written to
- *     teamDrafts after every 350 ms pause in the typing — on a phone, about
- *     once a word — and every write is a read for each watching teammate
- *     and each open teacher hub (attention-queue.js listens to the class's
- *     drafts). Now it goes out after a 2.5 s pause and at least every 10 s
- *     while typing continues, and flushes at once wherever waiting could
- *     strand text: focus leaving the form, the page going hidden or away,
- *     leaving the writing screen, moving on from the station, Save Draft.
- *     Submit cancels it (the final write carries the text), and the send
- *     re-checks consent and refuses to file text under another station.
+ *  1. The Recorder's live draft (app.js _publishDraft) goes to teamDrafts after a
+ *     2.5 s pause in typing and at least every 10 s while typing continues. Every
+ *     write is a read for each watching teammate and each open teacher hub
+ *     (attention-queue.js listens to the class's drafts). It flushes at once
+ *     wherever waiting could lose text: focus leaving the form, the page going
+ *     hidden or away, leaving the writing screen, moving on from the station,
+ *     Save Draft. Submit cancels it (the final write carries the text), and the
+ *     send re-checks consent and refuses to file text under another station.
+ *  2. The teacher -> team channels (hints, nudges, interventions) are bounded
+ *     server-side to createdAt >= local midnight (an ISO string, the type every
+ *     writer stamps; the bound is the same all day so a re-arm is the same
+ *     query), with a composite index per collection and a fallback to the whole
+ *     channel if that index is not built yet. Interventions replay their
+ *     backlog, so they are bounded only while no scaffolding override is cached,
+ *     the one case where no pre-today doc can change anything (case 12 checks
+ *     that by replaying a backlog both ways).
  *
- *  2. The teacher -> team channels (hints, nudges, interventions) were read
- *     in full on every arm — every page load, so every AR round trip — and
- *     hints/nudges then threw away everything older than the arm. They are
- *     bounded server-side to createdAt >= local midnight (an ISO string, the
- *     type every writer stamps; the bound is the same all day so a re-arm is
- *     the same query), with a composite index per collection and a fallback
- *     to the whole channel if that index is not built yet. Interventions
- *     replay their backlog, so they are bounded only while no scaffolding
- *     override is cached — the one case where no pre-today doc can change
- *     anything (case 12 checks that by replaying a backlog both ways).
- *
- * The teacher rail now counts a draft's words once when the snapshot is
- * cached and its idle-writer card reads that count. pendingSubmissions is
- * deliberately NOT bounded (case 16 says why); neither are classSessions
- * and teacherClasses, which are not in this file.
- *
- * Fails against the unmodified tree: 13 of 16 (cases 1-11, 13 and 15: the
- * 350 ms debounce, no flush/cancel/guard paths, unbounded channel queries,
- * no indexes, no cached word count); cases 12, 14 and 16 held.
+ * The teacher rail counts a draft's words once when the snapshot is cached and its
+ * idle-writer card reads that count. pendingSubmissions is deliberately NOT
+ * bounded (case 16 says why); neither are classSessions and teacherClasses, which
+ * are not in this file.
  *
  * Run via:  cd tests && npm run test:unit
  */

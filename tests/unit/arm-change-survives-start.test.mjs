@@ -1,33 +1,27 @@
 /**
- * A teacher's arm change reverted on the student's next Start.
+ * A teacher's arm change survives the student's next Start.
  *
  * The hub's "Change the arm" confirm rewrites the class's team docs
  * (TeamManager.setClassCondition) and tells the teacher students switch
- * "as soon as their device syncs". On a device that already holds the
- * team, _initConditionWatch (or _resolveConditionAuthoritative on reload)
- * does switch ConditionSystem to the new arm — but neither wrote the arm
- * into TeamManager's cached team (marsvet_teams); _refreshTeamMirrorFromDoc
- * copies only members, roster and maxSize. saveTeamData() runs
- * loadConditionFromClassAssignment() on every Start and on both join
- * paths, and that method prefers the cached team.condition. So the student
- * pressed Start and the device went back to the old arm, logged as a fresh
- * class_assignment, and the watch never fired again because the team doc
- * had not changed: the run was delivered and labelled in the arm the
+ * "as soon as their device syncs". On a device that already holds the team,
+ * _initConditionWatch (or _resolveConditionAuthoritative on reload) switches
+ * ConditionSystem to the new arm, and _cacheTeamCondition also writes the arm
+ * into TeamManager's cached team (marsvet_teams), because
+ * _refreshTeamMirrorFromDoc copies only members, roster and maxSize.
+ * saveTeamData() runs loadConditionFromClassAssignment() on every Start and on
+ * both join paths, and that method prefers the cached team.condition. Without
+ * the cache write the device would go back to the old arm on Start, logged as a
+ * fresh class_assignment, and the watch would not fire again because the team
+ * doc had not changed: the run would be delivered and labelled in the arm the
  * teacher left.
  *
- * OBSERVED by lifting the methods and replaying the sequence: cache
- * AR_ASYMMETRIC, team-doc snapshot AR_SYMMETRIC, then Start — the last
- * setCondition was AR_ASYMMETRIC with setBy 'class_assignment'.
+ * Replayed by lifting the methods: cache AR_ASYMMETRIC, team-doc snapshot
+ * AR_SYMMETRIC, then Start; the last setCondition must be AR_SYMMETRIC.
  *
- * FIXED by _cacheTeamCondition: both the watch and the authoritative read
- * write the doc's arm into the cached team before applying it.
- *
- * NOT changed: ConditionSystem.setCondition, the hub, the rules, the
- * fallback to class pins when the team carries no arm, and the watch's
- * skip when the arm already matches.
- *
- * Mutation: remove either _cacheTeamCondition call and the matching test
- * below fails. Fails against the unmodified tree: 2 of 4.
+ * Unchanged: ConditionSystem.setCondition, the hub, the rules, the fallback to
+ * class pins when the team carries no arm, and the watch's skip when the arm
+ * already matches. Removing either _cacheTeamCondition call fails the matching
+ * test below.
  *
  * Run via:  cd tests && npm run test:unit
  */

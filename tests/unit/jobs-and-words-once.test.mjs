@@ -1,48 +1,34 @@
 /**
- * A job that repeats the card, and a word list on three pages.
+ * A job does not repeat the card, and a word list is not on three pages.
  *
- * The owner's third round (8 Dec 2026), on repetition: "Get rid of
- * repetitions" and "Why repeating the exact same thing twice?".
+ * 1. Twelve of the 30 stations (tourism-01 to tourism-06, both stations) give no role a
+ *    job. They once gave every role the same three general job lines, word for word at
+ *    every station: the Navigator "Guide the team through the sharing sequence", the
+ *    Narrator "Read your role's information carefully", the Recorder "Document what each
+ *    team member shares", the Critic "Listen carefully as your teammates share". They say
+ *    what the role card already says (its "Tell your team" and the role's name), so the
+ *    card, the shared brief and the printed kit have no job there.
+ * 2. Seventeen jobs elsewhere do not end with a step that only says to tell the team
+ *    ("Read your report piece aloud to the team", "Say your role's info out loud — the
+ *    form needs it", "Talk your role's info through with the team", and their Greek):
+ *    week0-ministry-01, both stations, all four roles; hvac-refrigeration-01, station 1,
+ *    and hvac-refrigeration-x1, both stations, the Navigator, the Narrator and the
+ *    Critic. A job is one short step or none (seam PRESCENE-TEXT-V2), and the two
+ *    extension scenarios keep one for every role.
+ * 3. A station's word list is on two pages: the station page's Words list and the
+ *    writing page's word bank, where a tap adds the word to the report. The AR view has
+ *    no Vocabulary panel and no More row for it. The dictionary popup still loads in the
+ *    AR view (initVocabForScene, pinned by ar-surface-modules).
+ * 4. The Week 0 guide's hint at the licensing counter's complaints bell does not tell the
+ *    student to tap a highlighted word to hear it. The AR view marks no words (counted in
+ *    a browser: none at load, in Station Info or in a character's line), and nothing
+ *    there opens a word; the station keeps its two other hints.
+ * The research record: seams GENERIC-JOBS-GONE (every arm; the paper arms' kit too, so
+ * its boundary is the teacher's printing) and AR-VOCAB-GONE (the AR arms), both dated in
+ * the AR arms by station_content_delivered's reading "cut3".
  *
- * 1. Twelve of the 30 stations (tourism-01 to tourism-06, both stations)
- *    gave every role the same three general job lines, word for word at
- *    every station: the Navigator "Guide the team through the sharing
- *    sequence", the Narrator "Read your role's information carefully", the
- *    Recorder "Document what each team member shares", the Critic "Listen
- *    carefully as your teammates share". They said what the role card
- *    already says (its "Tell your team" and the role's name), so those
- *    stations now give no role a job, and the card, the shared brief and the
- *    printed kit have no job there.
- * 2. Seventeen jobs elsewhere ended with a step that only said to tell the
- *    team ("Read your report piece aloud to the team", "Say your role's info
- *    out loud — the form needs it", "Talk your role's info through with the
- *    team", and their Greek): week0-ministry-01, both stations, all four
- *    roles; hvac-refrigeration-01, station 1, and hvac-refrigeration-x1, both
- *    stations, the Navigator, the Narrator and the Critic. Each kept its
- *    first two steps, in English and Greek, until the texts were cut to the
- *    owner's limits (9 Dec 2026, seam PRESCENE-TEXT-V2): since then a job is
- *    one short step or none, and the two extension scenarios keep one for
- *    every role.
- * 3. A station's word list was on three pages: the station page's Words
- *    list, Vocabulary under More in the AR view, and the writing page's word
- *    bank, where a tap adds the word to the report. The AR view's panel and
- *    its More row went; the other two stay. The dictionary popup still loads
- *    in the AR view (initVocabForScene, pinned by ar-surface-modules).
- * 4. The Week 0 guide's hint at the licensing counter's complaints bell told
- *    the student to tap a highlighted word to hear it. The AR view marks no
- *    words (counted in a browser: none at load, in Station Info or in a
- *    character's line), and with the panel gone nothing there opens a word,
- *    so the hint went; the station keeps its two other hints.
- *
- * The research record: seams GENERIC-JOBS-GONE (every arm; the paper arms'
- * kit too, so its boundary is the teacher's printing) and AR-VOCAB-GONE (the
- * AR arms), both dated in the AR arms by station_content_delivered's reading
- * "cut3".
- *
- * Fails against the unmodified tree: cases 1, 2, 3, 5, 6, 7 and 8 (7 of 8).
- * Case 4 passed there too: it holds the two places that stay. Case 7 needs
- * no change to the card, which already drew no job section for a role
- * without a job; it failed there because tourism-01 still had its lines.
+ * Case 4 holds the two places that stay. Case 7 needs no change to the card, which draws
+ * no job section for a role without a job.
  *
  * Run via:  cd tests && npm run test:unit
  */

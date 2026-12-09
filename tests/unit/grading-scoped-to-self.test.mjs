@@ -1,51 +1,34 @@
 /**
- * An admin's Grading pane listed another teacher's pupils.
+ * An admin's Grading pane lists only that admin's own class's pupils.
  *
- * mcLoadPendingSubmissions scoped every query by the signed-in teacher's uid
- * for a non-admin and waived the scope entirely for an admin. The comment
- * that stood above it gave the reason the scope exists —
- *
- *     "class NAMES are not unique across teachers"
- *
- * — immediately before exempting the one account for whom the exemption is
- * dangerous. Every filter the function has is a colliding one:
- *
+ * mcLoadPendingSubmissions scopes every query by the signed-in teacher's uid, an
+ * admin included. The scope exists because "class NAMES are not unique across
+ * teachers", and every filter the function has is a colliding one:
  *   className   two teachers both teach "Β2 Τουρισμός"
- *   classId     the spec-id counter is DEVICE-LOCAL, so every teacher's first
- *               class is C01 — the same collision the fix corrected in _applyClassWeek
- *               and again in the revision marker. The Grading query is the third site.
- *   classCode   genuinely unique, but it is read out of the classSessions
- *               query above, so it inherits whatever that over-matched.
+ *   classId     the spec-id counter is DEVICE-LOCAL, so every teacher's first class
+ *               is C01 (the same collision _applyClassWeek and the revision marker
+ *               guard against; the Grading query is the third site)
+ *   classCode   genuinely unique, but it is read out of the classSessions query
+ *               above, so it inherits whatever that over-matched.
+ * With an admin and a colleague each holding a class named "Β2 Τουρισμός" / C01
+ * and one writing submission, an admin opening Grading on THEIR OWN class must see
+ * their own submission and not the colleague's pupil. A colleague's pupil with a
+ * Grade control beside it would let a mark be written against another teacher's
+ * pupil, and every roll-up behind the Grading tab would count it as work by the
+ * admin's class.
  *
- * MEASURED in a browser against the emulator: an admin and a colleague, each
- * with a class named
- * "Β2 Τουρισμός" / C01 and one writing submission. The admin opened Grading
- * on THEIR OWN class:
- *
- *                                   before          after
- *   admin's own submission listed   yes             yes
- *   colleague's pupil listed        YES, first row  no
- *
- * With a Grade control beside it. Grading it would have written a mark
- * against another teacher's pupil, and every roll-up behind the Grading tab counted
- * it as work by the admin's class.
- *
- * WHY THERE WAS NO SERVER BACKSTOP, and why the sibling case turned out fine:
- * classSessions `allow read` is `request.auth != null`, so nothing stopped the
- * over-wide read. The Reset-sandbox action a few hundred lines away has the
- * identical client-side waiver on a DELETE, and the probe for it found the
- * colleague's data intact — because `allow delete` requires
- * `resource.data.teacherId == request.auth.uid` and grants admins no
- * exemption. Read had no such rule; delete did. That asymmetry is the whole
- * difference between a live defect and a latent one, and it is why both are
- * asserted here.
+ * There is no server backstop on read: classSessions `allow read` is
+ * `request.auth != null`. The Reset-sandbox action a few hundred lines away has the
+ * same client-side scope on a DELETE, and there the server does back it up:
+ * `allow delete` requires `resource.data.teacherId == request.auth.uid` and grants
+ * admins no exemption. That asymmetry is the difference between a live defect and
+ * a latent one, and it is why both are asserted here.
  *
  * Nothing an admin may legitimately see is lost. The Grading pane grades ONE class
- * picked from the sidebar, and that list is hydrated from
- * teacherClasses/{uid} — the signed-in teacher's own, admin included, with
- * foreign cached entries dropped at sign-in (CLASSES_OWNER_KEY). Deployment-
- * wide access lives in the Admin tab, where exportDataCSV keeps its waiver on
- * purpose.
+ * picked from the sidebar, and that list is hydrated from teacherClasses/{uid}, the
+ * signed-in teacher's own, admin included, with foreign cached entries dropped at
+ * sign-in (CLASSES_OWNER_KEY). Deployment-wide access lives in the Admin tab, where
+ * exportDataCSV keeps its waiver on purpose.
  *
  * Run via:  cd tests && npm run test:unit
  */

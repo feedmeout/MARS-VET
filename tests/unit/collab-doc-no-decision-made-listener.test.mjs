@@ -1,26 +1,15 @@
 /**
- * The collab architecture doc still listed dialogue-system's
- * 'decision-made' NPC-feedback listener as live wiring after the fix removed it.
+ * The collab architecture doc does not list a 'decision-made' NPC-feedback
+ * listener in dialogue-system as live wiring.
  *
- * The fix deleted the window 'decision-made' handler from
- * DialogueSystem._setupLivingStoryListeners (the per-option feedback it
- * promised is decision-system's job: the normalizer folds the scenario's
- * feedbackByOptionId into each option's npcResponse and showFeedback()
- * renders it) and left a comment saying so. The "Realtime wiring" list in
- * docs/architecture/04-collab-realtime.md kept the bullet "`decision-made` →
- * shows the scenario's feedbackByOptionId[option.id] as a distinct NPC
- * reaction", pointing a reader at a listener that does not exist.
- *
- * Observed by grepping docs/ and ar-app/js/dialogue-system.js for
- * 'decision-made': the doc bullet, and in the module only the comment that
- * denies it.
- *
- * Fixed by replacing the bullet with the same statement the module's comment
- * makes. Deliberately NOT changed: the other 'decision-made' mentions in the
- * docs (living-story's activity feed and decision-system's dispatch) — those
- * listeners exist.
- *
- * Fails against the unmodified tree: case 1 (1 of 2).
+ * DialogueSystem._setupLivingStoryListeners has no window 'decision-made'
+ * handler (the per-option feedback is decision-system's job: the normalizer folds
+ * the scenario's feedbackByOptionId into each option's npcResponse and
+ * showFeedback() renders it), and a comment in the module says so. The "Realtime
+ * wiring" list in docs/architecture/04-collab-realtime.md makes the same
+ * statement, instead of pointing a reader at a listener that does not exist. The
+ * other 'decision-made' mentions in the docs (living-story's activity feed and
+ * decision-system's dispatch) are real listeners and stay.
  *
  * Run via:  cd tests && npm run test:unit
  */

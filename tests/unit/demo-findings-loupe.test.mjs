@@ -1,29 +1,18 @@
 /**
- * The open demo's writing page never shows a clue's expectedDiagnosis, the
- * text the AR loupe deliberately never shows a student.
+ * The open demo never says a clue's expectedDiagnosis, the text the AR loupe
+ * deliberately never shows a student.
  *
- * What was wrong (3 Dec 2026): app.js _demoTeammateFindings listed each
- * clue's expectedDiagnosis under "Found in the scene" on the writing page.
- * The owner decided then that the demo and the printed slips must match the
- * loupe, and the list became the loupe's finished sentence (pre + the right
- * word + post, scene-viewer.html buildSentence), or the clue's label where the
- * scene had no sentence (_demoClueSentence, _demoLoadSceneConfig).
+ * The demo and the printed slips match the loupe: where the loupe shows a finished
+ * sentence (pre + the right word + post, scene-viewer.html buildSentence) or the
+ * clue's label, the demo uses the same. Each simulated teammate says one line, as
+ * speech, the way a teammate in class tells one key fact (app.js
+ * _renderDemoTeamShared, the line from js/briefing-v3.js saidLine), instead of
+ * listing findings under "What your team shared". The rule binds everywhere:
+ * nothing the demo says for a teammate is a clue's expectedDiagnosis, on the
+ * writing page or in the station page's team block.
  *
- * REWRITTEN 7 Dec 2026 (the owner's phone test, seam READING-LOAD): the
- * writing page lost the list. "What your team shared" with each teammate's
- * piece and findings was a wall of text, and the owner's decision of that day
- * is that each simulated teammate says one line, as speech, the way a
- * teammate in class tells one key fact (app.js _renderDemoTeamShared, the
- * line from js/briefing-v3.js saidLine). The rule this pin existed for still
- * binds, more widely: nothing the demo says for a teammate is a clue's
- * expectedDiagnosis, on the writing page or in the station page's team block.
- * The three helpers that built the list are gone with it.
- *
- * Executed for real: the said line runs in node:vm on the real catalogue,
- * for every station, every role and both languages.
- *
- * Fails against the unmodified tree: 2 of 2 (the helpers were there, and
- * the said line did not exist).
+ * Executed for real: the said line runs in node:vm on the real catalogue, for every
+ * station, every role and both languages.
  *
  * Run via:  cd tests && npm run test:unit
  */

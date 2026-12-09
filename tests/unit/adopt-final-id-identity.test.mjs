@@ -1,37 +1,26 @@
 /**
- * Adopting a final S### from the roster left no identity mapping, so
- * the next lookup minted a SECOND, device-local S### for the same student.
+ * Adopting a final S### from the roster records an identity mapping, so the
+ * next lookup does not mint a SECOND, device-local S### for the same student.
  *
  * The roster-rejoin path (app.js: a signed-in student lands on a device with
  * no local identity and adopts the member id their old device published)
- * calls adoptStudentId(finalId). It recorded `reservedStudentId` but, unless
- * a provisional was being superseded, never wrote the identity entry
- * `students[finalId] = finalId` that the reservation path
- * (_adoptReservedStudentId) always writes. getStudentPseudoId(finalId) —
- * called with the live participant id by la-module's getPseudonymisedId and
- * assembleLocationMetrics, and by paper-micro-survey's init — found no entry
- * and fell through to assignStudentId, which had no pass-through for a
- * spec-format S### (only translate() had one) and minted 'S' + the
- * DEVICE-LOCAL counter.
+ * calls adoptStudentId(finalId). Like the reservation path
+ * (_adoptReservedStudentId), it writes the identity entry
+ * `students[finalId] = finalId`. getStudentPseudoId(finalId) is called with the
+ * live participant id by la-module's getPseudonymisedId and
+ * assembleLocationMetrics, and by paper-micro-survey's init; without the entry
+ * it would fall through to assignStudentId and mint 'S' + the DEVICE-LOCAL
+ * counter. That would be a second research code for one child, colliding with
+ * whichever student holds the centrally reserved S001, or a bogus reservation
+ * doc that burns the slot for the central allocator.
  *
- * Observed in node with a Map-backed localStorage and a fake Firestore:
- * adoptStudentId('S005') → true, students {}; getStudentPseudoId('S005') →
- * 'S001', students {"S005":"S001"}, and one write to
- * pseudonymised_ids/student_S001 carrying internalId 'S005'. That is a second
- * research code for one child, colliding with whichever student holds the
- * centrally reserved S001 — and, if nobody does yet, a bogus reservation doc
- * that burns the slot for the central allocator.
+ * So adoptStudentId's final-id branch writes the identity mapping exactly as
+ * _adoptReservedStudentId does, and assignStudentId returns a spec-format S###
+ * unchanged, the way it returns a provisional unchanged.
  *
- * Fixed twice over, both mirroring code the file already had: adoptStudentId's
- * final-id branch now writes the identity mapping exactly as
- * _adoptReservedStudentId does, and assignStudentId returns a spec-format
- * S### unchanged, the way it already returned a provisional unchanged.
- *
- * Deliberately NOT changed: adoptStudentId still writes nothing to Firestore
- * (its header explains why), it still does not bump nextStudentNum, and the
- * provisional → final crosswalk it records is byte-for-byte what it was.
- *
- * Fails against the unmodified tree: 4 of 4.
+ * adoptStudentId still writes nothing to Firestore (its header explains why),
+ * does not bump nextStudentNum, and records the provisional to final crosswalk
+ * as before.
  *
  * Run via:  cd tests && npm run test:unit
  */

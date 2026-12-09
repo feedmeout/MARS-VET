@@ -1,6 +1,6 @@
 /**
- * The copy linter scans files that exist, and the audit scripts on disk are
- * the ones the test package runs.
+ * The copy linter scans files that exist, and the audit scripts on disk are the
+ * ones the test package runs.
  *
  * tests/audit-copy.mjs polices user-facing copy in two passes: the `en:`
  * values of the i18n catalogues it lists in I18N_FILES, and the HTML text and
@@ -12,10 +12,6 @@
  * tests/package.json against tests/: every audit-*.mjs a script runs exists,
  * and every audit-*.mjs on disk is wired to a script, so no guard can be
  * credited that is not runnable and none can sit unrun.
- *
- * Fails against the unmodified tree: 2 of 2 — case 1 with an I18N_FILES
- * entry renamed, case 2 with an audit script added to tests/ and left out of
- * package.json.
  *
  * Run via:  cd tests && npm run test:unit
  */

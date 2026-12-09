@@ -1,33 +1,21 @@
 /**
- * time_to_first_input_sec was blank for every AR station in weeks 0-3,
- * and an AR team in week 1 read exactly like a PAPER team.
+ * time_to_first_input_sec is recorded on both writing surfaces.
  *
- * The only producer of window.LA.trackTimeToFirstInput was an `input` listener
- * on #team-response. That textarea lives inside #guided-freeform, and
- * switchScaffoldLevel does
- *
+ * The producer of window.LA.trackTimeToFirstInput listens for `input` on both
+ * #team-response and the structured template's .template-field inputs.
+ * #team-response lives inside #guided-freeform, and switchScaffoldLevel does
  *     structuredResponse.style.display = 'block';
  *     guidedFreeform.style.display = 'none';
+ * whenever the level is HIGH (ResearchConfig.getScaffoldingLevel makes it so for
+ * the training week and weeks 1-3). On those stations the student types into the
+ * template fields, so they also call LivingStory.noteActivity: otherwise an
+ * asymmetric team's story health would decay to "idle" while they were writing.
  *
- * whenever the level is HIGH — which ResearchConfig.getScaffoldingLevel makes
- * it for the training week and weeks 1-3. On those stations the student types
- * into the structured template's .template-field inputs, which had only an
- * autosave listener: no first-input measurement, and no
- * LivingStory.noteActivity either, so an asymmetric team's story health
- * decayed to "idle" while they were writing — the exact thing the fix corrected for
- * the other surface.
- *
- * The column's own convention makes the gap worse than a hole:
- * research-analytics-export reserves null there for the non-AR arms, "where
- * the metric does not exist at all". A blank AR cell is therefore not read as
- * missing, it is read as PAPER.
- *
- * MEASURED in a browser, week 1, hvac-refrigeration-01, LA session live:
- *
- *                        before      after
- *   guided-freeform      display:none            (the textarea is hidden)
- *   structured fields    12                      (what the student types into)
- *   time_to_first_input  0 events    1 event, 4s
+ * A blank AR cell must not happen: research-analytics-export reserves null in that
+ * column for the non-AR arms, "where the metric does not exist at all", so a blank
+ * AR cell reads as PAPER, not as missing. In a browser, week 1,
+ * hvac-refrigeration-01, LA session live: guided-freeform hidden, 12 structured
+ * fields, and one time_to_first_input event.
  *
  * BEHAVIOURAL: the real _noteWritingInput is lifted and run.
  *

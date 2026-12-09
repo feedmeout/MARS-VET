@@ -1,29 +1,21 @@
 /**
- * getStudents() was described as live by its own comment and by a rule.
+ * getStudents() is described as having no caller, and the comments say why the
+ * read would be denied anyway.
  *
- * research-analytics-export.js said, where exportStudents used to be:
- * "getStudents() is KEPT: exportAnalysisMain and the roster still use it".
- * Neither does. The fix moved exportAnalysisMain onto the participant id space
- * and analysis-main-id-space.test.mjs pins that it must NOT read getStudents;
- * a repo-wide search finds no other caller in ar-app. And the read the method
- * issues — an unfiltered `collection('students').get()` — is a list that
- * firestore.rules has denied every teacher since the fix (studentIsListableBy
- * requires the query to be constrained to the caller's own or unclaimed
- * students), while the rule's comment still said "the hub + research export
- * read it".
+ * research-analytics-export.js's exportAnalysisMain works in the participant id
+ * space, and analysis-main-id-space.test.mjs pins that it must NOT read
+ * getStudents; a repo-wide search finds no other caller in ar-app. The read the
+ * method issues, an unfiltered `collection('students').get()`, is a list that
+ * firestore.rules denies every teacher (studentIsListableBy requires the query to
+ * be constrained to the caller's own or unclaimed students). The source comment,
+ * the rules comment and the comments of export-student-pii.test.mjs say so.
  *
- * The method itself stays: export-student-pii.test.mjs pins it as the place
- * the explicit-column guard lives, and that guard is worth keeping for
- * whatever calls it next. What changed is the prose — the source comment, the
- * rules comment and that test's own comments now say it has no caller and
- * why the read would be denied anyway.
- *
- * NOT done: rewriting the read into the two-query shape. That would be
- * a capability for a caller that does not exist.
- *
- * Fails against the unmodified tree: 2 of 4
- * (the two premise pins hold either way; a caller appearing, or the rule
- *  relaxing, is what should bring someone back here).
+ * The method stays: export-student-pii.test.mjs pins it as the place the
+ * explicit-column guard lives, and that guard is worth keeping for whatever calls
+ * it next. The read is not rewritten into the two-query shape, which would be a
+ * capability for a caller that does not exist. The two premise pins hold either
+ * way; a caller appearing, or the rule relaxing, is what should bring someone back
+ * here.
  *
  * Run via:  cd tests && npm run test:unit
  */

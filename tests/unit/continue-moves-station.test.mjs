@@ -1,20 +1,13 @@
 /**
- * "Continue →" after a station's report did not move the narrative engine to
- * the next station in real classes (the demo review, decision 1,
- * the student-path review, P6).
+ * "Continue →" after a station's report moves the narrative engine to the next station, in
+ * real classes as well as the open demo.
  *
- * proceedAfterWriting raised currentLocationIndex but RashomonNarrative stayed
- * on the previous station until the next page load, so in the AR + Asymmetric
- * arm a share made there was logged with the previous station's number, and a
- * role that had shared before showed "✓ Shared!" and logged nothing. Only the
- * open demo moved the engine (_advanceNarrativeInDemo, demo-guarded). Next and
- * Previous (navigateLocation) always did.
- *
- * FIX: the same move for every class (_advanceNarrativeToStation). The cut-off
- * date for the analysis is in the owner's note on the fault.
- *
- * Fails against the unmodified tree: 3 of 3 (only the demo-guarded
- * _advanceNarrativeInDemo moved the engine; real classes had no move).
+ * proceedAfterWriting raises currentLocationIndex and moves RashomonNarrative with it
+ * (_advanceNarrativeToStation, for every class). Without the move the engine would stay on
+ * the previous station until the next page load, so in the AR + Asymmetric arm a share made
+ * there would be logged with the previous station's number, and a role that had shared
+ * before would show "✓ Shared!" and log nothing. Next and Previous (navigateLocation)
+ * always moved it.
  *
  * Run via:  cd tests && npm run test:unit
  */

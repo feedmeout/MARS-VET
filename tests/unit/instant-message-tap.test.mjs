@@ -1,33 +1,26 @@
 /**
- * One tap brought the previous NPC's line back over an instant message.
+ * One tap does not bring the previous NPC's line back over an instant message.
  *
- * The fix gave showInstantMessage the same _cancelTyping() displayDialogue has,
- * because a surviving typewriter chain overwrote the new message on its next
- * 25ms tick. That stopped the timers. It did not stop the STATE:
- *
+ * showInstantMessage has the same _cancelTyping() displayDialogue has, because a
+ * surviving typewriter chain would overwrite the new message on its next 25ms tick.
+ * Stopping the timers is not enough; it must also stop the STATE:
  *     isTyping        still true
  *     _fullText       still the abandoned message
  *     _pendingOptions still that message's reply options
- *
  * A tap on the dialogue text is wired to skipTyping(), whose only test is
- * `if (!this.isTyping) return;`. So after an instant message the first tap
- * called _finishTyping(), which writes `this._fullText` back into the element
- * and schedules `this._pendingOptions`.
+ * `if (!this.isTyping) return;`. So after an instant message the first tap would call
+ * _finishTyping(), which writes `this._fullText` back into the element and schedules
+ * `this._pendingOptions`: the instant message replaced by the previous NPC's sentence,
+ * with that message's two reply buttons underneath. The student would read a line nobody
+ * said and answer a question no longer on screen. Both messages are authored dialogue,
+ * so it is the wrong content, persistently, not a cosmetic flicker.
  *
- * Measured in a browser on scene-viewer.html, before the fix: the instant
- * message rendered, then one click on the text replaced it with the previous
- * NPC's sentence and rendered that message's two reply buttons underneath.
- * The student is reading a line nobody said and answering a question that is
- * no longer on screen. Both messages here are authored dialogue, so it is not
- * a cosmetic flicker — it is the wrong content, persistently.
+ * The path is ordinary: showInstantMessage is what a REVISIT to a location plays (the
+ * follow-up greeting), and revisiting is normal AR movement. The tap-to-skip
+ * affordance exists because the typewriter is slow, so students tap it by habit.
  *
- * The path is ordinary: showInstantMessage is what a REVISIT to a location
- * plays (the follow-up greeting), and revisiting is normal AR movement. The
- * tap-to-skip affordance exists because the typewriter is slow, so students
- * tap it by habit.
- *
- * BEHAVIOURAL: the real _cancelTyping, _finishTyping and skipTyping are lifted
- * and run against a stub element.
+ * BEHAVIOURAL: the real _cancelTyping, _finishTyping and skipTyping are lifted and run
+ * against a stub element.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -102,7 +95,7 @@ function panel() {
     return { obj: ctx.obj, el, flush: () => timers.forEach((f) => f()) };
 }
 
-// ── the finding ──────────────────────────────────────────────────────────────
+// ── the stale state ──────────────────────────────────────────────────────────────
 
 test('a tap after an instant message does not restore the old line', () => {
     const p = panel();
@@ -158,7 +151,7 @@ test('and a tap with nothing typing does nothing at all', () => {
 
 test('the tap is really wired to skipTyping, and skipTyping to isTyping', () => {
     // If either changes, the tap stops being the reachable path and the test
-    // should be reread rather than trusted.
+    // should be reread instead of trusted.
     assert.match(DLG, /this\.textElement\.addEventListener\('click', \(\) => this\.skipTyping\(\)\)/);
     assert.match(method('skipTyping() {'), /if \(!this\.isTyping\) return;/);
 });

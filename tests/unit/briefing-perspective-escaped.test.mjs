@@ -1,62 +1,38 @@
 /**
- * The role briefing rendered teacher-typed perspective text as markup.
+ * The role briefing escapes teacher-typed perspective text.
  *
- * briefing-v2.js builds the AR_ASYMMETRIC briefing card as an HTML string.
- * roleInstructions and roleExclusiveInfo went through the app's escaping
- * formatters, but the four Rashomon perspective fields — timeframe,
- * witness, scene and keyDetail — were concatenated raw: into .bv2-headwhen,
- * .bv2-when, .bv2-lead, .bv2-body and the KEY DETAIL box.
- *
- * keyDetail is teacher-typed. The hub's Scene Builder stores each hotspot's
- * key-detail textarea verbatim (sbSetHotspotField) and, on publish, joins
- * `${label}: ${keyDetail}` lines into
+ * The card for the AR_ASYMMETRIC briefing is built as an HTML string by
+ * js/briefing-v3.js from js/brief-model.js, which reads the perspective from the
+ * location (content.narrativePerspectives, where the Scene Builder publishes it)
+ * and returns it as authored. The four Rashomon perspective fields (timeframe,
+ * witness, scene and keyDetail) are teacher-typed: the hub's Scene Builder stores
+ * each hotspot's key-detail textarea verbatim (sbSetHotspotField) and, on
+ * publish, joins `${label}: ${keyDetail}` lines into
  * content.narrativePerspectives[role].keyDetail of the customScenarios doc;
- * app.loadCustomScenarios overlays that doc onto SCENARIOS_DATA unchanged,
- * RashomonNarrative.getRawPerspective hands it back and the renderer put it
- * straight into innerHTML on every student device in the class. Observed by
- * running briefing-v2.js in node:vm with a keyDetail of
- * 'Boiler: <img src=x onerror=alert(1)>': the <img> reached the output
- * verbatim in the key box, and the same payload in witness/scene/timeframe
- * reached .bv2-lead, .bv2-body and .bv2-headwhen.
+ * app.loadCustomScenarios overlays that doc onto SCENARIOS_DATA unchanged and
+ * RashomonNarrative.getRawPerspective hands it back. So the renderer escapes every
+ * field once, at the sink, because the payload would otherwise reach innerHTML on
+ * every student device in the class (for example a keyDetail of
+ * 'Boiler: <img src=x onerror=alert(1)>').
  *
- * The same perspective strings were also interpolated raw by
- * collaboration-ui.js createTimelineAssemblyPanel (entry.timeframe,
- * entry.keyDetail on the per-role timeline cards). The cards no longer print
- * them at all (cases 6 and 7, rewritten).
+ * Cases 1 to 5b run the real modules: the payload in any of the four fields
+ * reaches no surface as a tag, plain text and placeholders read as text, nothing
+ * is escaped twice, and a perspective holding only a key detail renders with no
+ * empty line. app.js keeps no fallback card of its own (its
+ * renderAsymmetricConditionContent is a call into the module), so case 5b's second
+ * half pins that. Cases 6 and 7 cover the per-role timeline cards, which print
+ * neither timeframe nor key detail.
  *
- * Fixed: getPerspective escapes all four fields once with bv2Esc, the
- * helper the same file already used for its formatter fallbacks, so every
- * concatenation below it is safe; the timeline cards escaped the two strings
- * they printed with the same replacer createIntegrationFeedback uses, and
- * now print neither.
+ * Newlines are left alone: the hub joins multiple key details with '\n' and 144
+ * built-in witness/scene strings contain one; they collapse to a space inside <p>,
+ * and turning them into <br> would restyle every built-in briefing, which is not
+ * the escaping concern. The built-in data's bare ampersands ("Food & Beverage",
+ * "F&B") ship as &amp;, which the browser paints identically.
  *
- * DELIBERATELY NOT CHANGED: newlines. The hub joins multiple key details
- * with '\n' and 144 built-in witness/scene strings contain one; they
- * collapsed to a space inside <p> before and still do — turning them into
- * <br> would restyle every built-in briefing, which is not the escaping defect.
- * The built-in data's bare ampersands ("Food & Beverage", "F&B") now ship
- * as &amp;, which the browser paints identically.
- *
- * Fails against the unmodified tree: 5 of 7
- * (cases 3 and 7 pin behaviour that was already true).
- *
- * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js is gone. The
- * card, the shared team brief and the demo's opened teammate piece are drawn
- * by js/briefing-v3.js from js/brief-model.js, which reads the perspective
- * from the location (content.narrativePerspectives, where the Scene Builder
- * publishes it) and returns it as authored; the renderer escapes every field
- * once, at the sink. Cases 1 to 5b now run the real modules and pin the same
- * property there: the payload in any of the four fields reaches no surface
- * as a tag, plain text and placeholders read as text, nothing is escaped
- * twice, and a perspective holding only a key detail renders with no empty
- * line. app.js keeps no fallback card of its own any more (its
- * renderAsymmetricConditionContent is a call into the module), so case 5b's
- * second half pins that instead. Cases 6 and 7 are unchanged.
- *
- * Checked by mutation (3 Dec 2026, scratch copy): the key detail
- * concatenated without esc(), or escaped in the model as well, fails cases
- * 1, 4, 5 and 5b; the who and scene line or the clock without esc() fails
- * case 2; a who line drawn when the perspective has none fails case 5b.
+ * Mutations that must fail: the key detail concatenated without esc(), or
+ * escaped in the model as well, fails cases 1, 4, 5 and 5b; the who and scene line
+ * or the clock without esc() fails case 2; a who line drawn when the perspective
+ * has none fails case 5b.
  *
  * Run via:  cd tests && npm run test:unit
  */

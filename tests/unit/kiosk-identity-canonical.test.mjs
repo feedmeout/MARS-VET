@@ -1,33 +1,25 @@
 /**
- * A paper-arm student's own waves did not join to each
- * other.
+ * A paper-arm student's own waves join to each other.
  *
- * The two kiosk pages derived DIFFERENT raw identities for the same person:
- *
+ * The two kiosk pages derive ONE raw identity for the same person. If they derived
+ * different ones,
  *   paper-survey.html          getStudentPseudoIdForFreeText(name)
  *   research-questionnaire.html getStudentPseudoIdForFreeText(
  *                                   (cls ? cls + '::' : '') + name.toLowerCase())
- *
- * Different raw text folds to a different opaque key, which mints a different
- * S###. So Giannis's station micro-surveys carried one code and his T1/T2/T3
- * questionnaires carried another, and the researcher merging the paper exports
- * on student_id got two half-people instead of one participant — silently, and
- * on the within-subject axis the whole paper arm exists to measure.
- *
- * Both pages now call ONE canonical resolver. It also adopts whichever code
- * either page had already assigned, so nobody already part-way through the
+ * different raw text would fold to a different opaque key and mint a different S###, so
+ * Giannis's station micro-surveys would carry one code and his T1/T2/T3 questionnaires
+ * another, and the researcher merging the paper exports on student_id would get two
+ * half-people instead of one participant, silently, and on the within-subject axis the
+ * whole paper arm exists to measure. Both pages call ONE canonical resolver, which also
+ * adopts whichever code either page had already assigned, so nobody part-way through the
  * study is re-keyed and orphaned from their own earlier answers.
  *
- * SECOND HALF — closed later, by the paper-id namespace. The row also covered kiosk-minted
- * S### colliding with the AR arm's centrally-reserved S###: two different
- * people sharing a code across conditions. The two options were having the
- * kiosks reserve S### centrally, or giving the paper arm its own id
- * namespace. The namespace was chosen, so kiosk students are `P###`
- * from that build onward and codes already assigned are adopted unchanged.
- * The tests at the foot of the suite pinned the collision as open; they now pin
- * it as closed, and pin why the kiosks still do not reserve: they sign in
- * anonymously (js/kiosk-auth.js, and the rules require it since kiosk sign-in
- * step two) but never load the reservation machinery.
+ * Kiosk-minted S### must not collide with the AR arm's centrally-reserved S### (two
+ * different people sharing a code across conditions). The paper arm has its own id
+ * namespace: kiosk students are `P###`, and codes already assigned are adopted unchanged.
+ * The tests at the foot of the suite pin the collision as closed, and pin why the kiosks
+ * do not reserve centrally: they sign in anonymously (js/kiosk-auth.js, and the rules
+ * require it) but never load the reservation machinery.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -47,7 +39,7 @@ const SURVEY = read('ar-app/paper-survey.html');
 const QUEST = read('ar-app/research-questionnaire.html');
 const RULES = read('firestore.rules');
 
-// Code only — the fix quotes both old derivations in its comments.
+// Code only — a comment quotes both old derivations in its comments.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 const KEY = 'marsvet_pseudonymised_ids';
@@ -82,7 +74,7 @@ const oldQuestRaw = (cls, name) => (String(cls).trim() ? String(cls).trim() + ':
     String(name).trim().toLowerCase();
 
 // ---------------------------------------------------------------------------
-// The finding.
+// The defect case.
 // ---------------------------------------------------------------------------
 
 test('one student, both pages, ONE code', () => {
@@ -161,10 +153,10 @@ test('no class typed is still a usable identity', () => {
 
 test('neither kiosk page submits without a class', () => {
     // The join key is class + name. A page that accepts one half mints a code
-    // no other page reproduces, which is precisely the split the fix closed —
-    // reopened by an empty box. paper-survey.html got the class guard in an earlier fix;
-    // research-questionnaire.html did not, so a kiosk student could file every
-    // wave under a class-less code.
+    // no other page reproduces, which is precisely the split to avoid, and an
+    // empty box reopens it. paper-survey.html and research-questionnaire.html both
+    // carry the class guard, so a kiosk student cannot file a wave under a
+    // class-less code.
     for (const [label, body] of [['paper-survey', code(SURVEY)], ['questionnaire', code(QUEST)]]) {
         assert.match(body, /Enter the class first/,
             label + ' must refuse a blank class');
@@ -209,7 +201,7 @@ test('the identity hint is shown to whoever sees the identity boxes', () => {
 // ---------------------------------------------------------------------------
 
 test('a student who did the micro-survey first keeps that code', () => {
-    // Their earlier rows carry it. Minting a fresh one would orphan them —
+    // Their earlier rows carry it. Minting a fresh one would orphan them:
     // the same failure in a new place.
     const k = kiosk();
     const legacyKey = k.P.opaqueLocalKey(oldSurveyRaw('Β2', 'Giannis Papadopoulos'));
@@ -279,7 +271,7 @@ test('both pages call the ONE resolver', () => {
 });
 
 test('neither page derives a raw identity of its own any more', () => {
-    // The duplication IS the finding. A page that keeps its own derivation
+    // Duplication is the risk. A page that keeps its own derivation
     // re-opens it the moment the two drift again.
     assert.ok(!/const rawId = \(cls \? cls \+ '::' : ''\)/.test(code(QUEST)),
         'the questionnaire must not build its own raw id');
@@ -304,20 +296,18 @@ test('the survey still sanitises the class for its stationId', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The half the resolver fix did NOT close — closed later, by an earlier fix.
+// The cross-arm half: the resolver alone does not close it.
 // ---------------------------------------------------------------------------
 
 test('kiosk codes are P-namespace, so the cross-arm collision is closed', () => {
-    // The assertion used to read `'S001'` and `'S002'`, and said so in its
-    // name: a fresh kiosk browser minted from the device-local counter, so its
-    // first student took the same code the AR arm's first centrally-reserved
-    // student holds. Distinct people, one id, and the 2x2 merge conflated them.
+    // A kiosk code must not be 'S001' or 'S002': a device-local counter would
+    // give a fresh kiosk's first student the same code the AR arm's first
+    // centrally-reserved student holds, so distinct people would share one id and
+    // the 2x2 merge would conflate them.
     //
-    // The fix gave the paper arm its own namespace rather than authenticating
-    // two deliberately-unauthenticated kiosks. The second seam then
-    // replaced the still-device-local P### counter with a code DERIVED from
-    // the identity's own opaque key — the counter re-minted P001 for a
-    // different child on every fresh kiosk device.
+    // The paper arm has its own namespace, and its code is DERIVED from the
+    // identity's own opaque key; a device-local P### counter would re-mint P001
+    // for a different child on every fresh kiosk device.
     const k = kiosk();
     const giannis = k.P.resolveFreeTextStudentId('Β2', 'Giannis');
     const maria = k.P.resolveFreeTextStudentId('Β2', 'Maria');
@@ -342,7 +332,7 @@ test('the kiosks do not reserve S### — which is WHY it is a namespace', () => 
     assert.match(createClause, /^allow create: if request\.auth != null &&/,
         'the kiosk create needs a signed-in caller, anonymous included');
     // Signed in, their writes carry an account, but they still mint the P_
-    // namespace rather than reserve: reserveStudentId runs only through
+    // namespace instead of reserve: reserveStudentId runs only through
     // FirebaseService, which neither kiosk page loads, so an anonymous kiosk
     // session never claims an S### (one claim per account would hand a whole
     // class one id).
@@ -355,7 +345,7 @@ test('the kiosks do not reserve S### — which is WHY it is a namespace', () => 
     // Matched WITHOUT the declaration keyword: the fix hoisted `user` to a `let`
     // above the call so the seed step can ask whether the client is anonymous,
     // which broke a `const user = await …` anchor that was pinning the
-    // declaration rather than the requirement. What the row cares about is
+    // declaration instead of the requirement. What the row cares about is
     // that a null auth still returns null — so that is what is asserted.
     assert.match(PSEUDO, /user = await window\.FirebaseService\.ensureAuth\(\);\s*\n\s*if \(!user\) return null;/);
 });

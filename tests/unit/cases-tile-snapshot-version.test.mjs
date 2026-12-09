@@ -1,44 +1,37 @@
 /**
- * The cache that outlived the bug it was caching.
+ * The cases-tile snapshot cache carries the version of the code that wrote it.
  *
- * ── The finding ───────────────────────────────────────────────────────────
+ * ── Why ──
  *
- * The fix corrected "Mark shared" counting one click twice. It stopped NEW
- * double-counts. It could not undo the ones already written to
- * `localStorage['marsvet-cases-tiles::<scenario>']`, and that cache never
- * comes down: `_saveCasesTileSnapshot` merges field-wise with `Math.max`, so a
- * persisted number can only ever grow.
- *
- * That would be a cosmetic leftover if the snapshot stayed on the device. It
- * does not. `_readCasesTileSnapshot` has TWO callers:
+ * `localStorage['marsvet-cases-tiles::<scenario>']` never comes down:
+ * `_saveCasesTileSnapshot` merges field-wise with `Math.max`, so a persisted
+ * number can only ever grow. So a count written by a buggy build (once "Mark
+ * shared" counted one click twice) would persist, and it does not stay on the
+ * device: `_readCasesTileSnapshot` has TWO callers,
  *
  *   _completionTileMetrics()      → the student's completion tiles
- *   the finalize path (~line 9512) → teamMetrics on the shared teamDrafts doc
+ *   the finalize path             → teamMetrics on the shared teamDrafts doc
  *
  * and every teammate folds that shared doc in with `Math.max` of their own. So
- * one device carrying a pre-fix number re-inflates the whole team — and each
+ * one device carrying a bad number would re-inflate the whole team, and each
  * teammate who takes it adopts it as their own permanent floor.
  *
- * ── The shape of the fix ──────────────────────────────────────────────────
+ * ── The shape ──
  *
- * Two consumers, ONE chokepoint: both read through `_readCasesTileSnapshot`,
- * so the version gate goes there and covers both. The snapshot now carries the
- * version of the code that wrote it; one with no stamp predates the fix and is
- * discarded — not corrected, because the finding was a duplicate-EVENT bug and no
- * arithmetic turns a bad count into a good one. Discarding under-reports for
- * the rest of that scenario, which is the safe direction to be wrong in.
+ * Two consumers, ONE chokepoint: both read through `_readCasesTileSnapshot`, so
+ * the version gate goes there and covers both. The snapshot carries the version of
+ * the code that wrote it; one with no stamp (or an older one) is discarded, not
+ * corrected, because no arithmetic turns a bad count into a good one. Discarding
+ * under-reports for the rest of that scenario, which is the safe direction to be
+ * wrong in. A device that has not yet updated has not yet re-read its snapshot
+ * either, so each one self-heals on its next load with no coordination.
  *
- * The progress doc recorded the fix as needing to "reach all devices at once".
- * It does not, and that is the point of the stamp: a device that has not yet
- * updated has not yet re-read its snapshot either, so each one self-heals on
- * its next load with no coordination.
- *
- * ── How the tests work ────────────────────────────────────────────────────
+ * ── How the tests work ──
  *
  * They run the REAL methods, lifted out of a 10k-line file that cannot be
- * imported, against a real localStorage stand-in. Asserting on source text
- * would not catch a class-name error: `App.CASES_TILE_SNAPSHOT_VERSION`
- * parses perfectly and throws only in front of a student.
+ * imported, against a real localStorage stand-in. Asserting on source text would
+ * not catch a class-name error: `App.CASES_TILE_SNAPSHOT_VERSION` parses
+ * perfectly and throws only in front of a student.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -137,8 +130,8 @@ test('the constant the code writes is the constant it demands', () => {
 test('a pre-O-07 snapshot is refused, not adopted', () => {
     const { app, store, key } = makeApp({ totalSharingEvents: 3, totalContributions: 2,
                                           interdependenceScore: 40, integrationScore: 55 });
-    // Exactly what a device that ran the old code left behind: no version, and
-    // a sharing count inflated by the double-count bug.
+    // Exactly what a device on an older build left behind: no version, and
+    // a sharing count inflated by the double-count.
     store.set(key, JSON.stringify({
         interdependenceScore: 80, integrationScore: 90,
         totalSharingEvents: 12, totalContributions: 9, ts: 1,
@@ -227,7 +220,7 @@ test('both consumers read through the one gate', () => {
     assert.equal(readers, 3,
         `expected 3 call sites (tiles, teamDrafts mirror, the never-regress merge); found ${readers}`);
     // And nothing touches the storage key outside the two snapshot methods.
-    // Checked by POSITION rather than by a `getItem(this._casesTileKey())`
+    // Checked by POSITION instead of by a `getItem(this._casesTileKey())`
     // pattern: the reader hoists the key into a local now, so a pattern match
     // silently found zero and would have passed no matter who read the key.
     const keyUses = [...APP.matchAll(/this\._casesTileKey\(\)/g)].map((m) => m.index);

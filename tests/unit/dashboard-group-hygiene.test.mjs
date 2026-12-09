@@ -1,35 +1,28 @@
 /**
- * Four ways the orchestration dashboard's group state
- * drifted from the class in front of the teacher. One file, because they are
- * all the same bookkeeping and three of them touch updateGroup's neighbours.
+ * The orchestration dashboard's group state matches the class in front of the
+ * teacher. One file, because it is all the same bookkeeping and three of them
+ * touch updateGroup's neighbours.
  *
- * group.sessions.push(sessionData) ran on 'added' AND 'modified', and
- * la-module re-saves each session doc every 60s. So the array held one copy
- * per HEARTBEAT, not one per member. The Speaking Distribution doughnut and
- * Turn Balance then counted those copies (session docs carry no
- * collaborationMetrics.turnTaking, so the chart falls to
- * `turnCounts[session.role] += 1`): a member connected 40 minutes contributed
- * ~40 to their slice while one who just joined contributed 1. A chart of who
- * has been connected longest, labelled as who is speaking — and an array that
- * grew for as long as the tab stayed open. memberCount at the render site
- * already deduped by id, which is the clearest sign the duplication was known
- * about and worked around rather than fixed.
+ * 1. NO COPY PER HEARTBEAT. group.sessions.push(sessionData) must not run on
+ *    'added' AND 'modified': la-module re-saves each session doc every 60s, so the
+ *    array would hold one copy per HEARTBEAT, not one per member. The Speaking
+ *    Distribution doughnut and Turn Balance count those copies (session docs carry
+ *    no collaborationMetrics.turnTaking, so the chart falls to
+ *    `turnCounts[session.role] += 1`): a member connected 40 minutes would count ~40
+ *    against 1 for one who just joined, a chart of who has been connected longest
+ *    labelled as who is speaking, in an array that grows for as long as the tab
+ *    stays open.
  *
- * Membership was decided purely on time: `started >= cutoff`. The cutoff
- * is the teacher's clock; the student session's startTime is the student
- * device's. A tablet a few minutes behind — routine on school hardware that is
- * not NTP-synced — put a present student before the cutoff, so their card
- * never appeared and their events became unattributable. The teacher saw them
- * as absent. It cut the other way too: a purely temporal test happily includes
- * a second class the same teacher runs concurrently.
+ * 2. MEMBERSHIP IS NOT DECIDED PURELY ON TIME (`started >= cutoff`). The cutoff is
+ *    the teacher's clock; the student session's startTime is the student device's. A
+ *    tablet a few minutes behind (routine on school hardware that is not NTP-synced)
+ *    would put a present student before the cutoff, so their card would never
+ *    appear and their events would become unattributable. A purely temporal test
+ *    also includes a second class the same teacher runs concurrently.
  *
- * _clearClassSession cleared the session and the cutoff but never
- * this.groups, so a tab reused across class periods kept the previous
- * period's cards on screen and in every KPI average.
- *
- * The alert dedup only blocked UNRESOLVED alerts, and the 30s loop
- * re-ran the same checks against unchanged state. Dismiss did not dismiss; it
- * postponed for one tick, and the panel refilled.
+ * (The remaining two are covered by the tests below: a student device five minutes
+ * behind is still in the room, and a 30s loop must not re-create a card against
+ * unchanged state.)
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -44,7 +37,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const DASH = readFileSync(resolve(repo, 'ar-app/teacher-dashboard/dashboard.js'), 'utf8');
 
-// Code only — the fixes quote the old lines in their comments.
+// Code only — the comments quote the old lines in their comments.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /** Brace-match a method out of the object literal. */
@@ -101,7 +94,7 @@ function pushSession(group, sessionData) {
 }
 
 test('a heartbeat refreshes the member instead of adding a copy', () => {
-    // The finding. Forty minutes of heartbeats is one member, not forty.
+    // Forty minutes of heartbeats is one member, not forty.
     const group = { sessions: [] };
     for (let i = 0; i < 40; i++) {
         pushSession(group, { id: 'sess-nav', role: 'navigator', beat: i });
@@ -129,7 +122,7 @@ test('distinct members are still distinct', () => {
 });
 
 test('a session with no id at all is still recorded', () => {
-    // Degrades to the old behaviour for that one doc rather than dropping it.
+    // Degrades to the old behaviour for that one doc instead of dropping it.
     const group = { sessions: [] };
     pushSession(group, { role: 'critic' });
     pushSession(group, { role: 'critic' });
@@ -161,7 +154,7 @@ const classSession = { classCode: 'MARS-ABCD', classId: 'C01',
                        startTime: '2026-03-01T10:00:00.000Z' };
 
 test('a matching classCode wins, whatever the clock says', () => {
-    // The finding: a student device five minutes behind is still in the room.
+    // A student device five minutes behind is still in the room.
     assert.equal(belongs(
         { classCode: 'MARS-ABCD', startTime: '2026-03-01T09:55:00.000Z' },
         classSession, CUTOFF), true);
@@ -260,7 +253,7 @@ const withCooldown = (alerts) => ({
 });
 
 test('a dismissed alert does not come straight back', () => {
-    // The finding: the 30s loop re-created it against unchanged state.
+    // The 30s loop re-created it against unchanged state.
     const self = withCooldown([{
         type: 'stuck', groupId: 'Team Alpha', resolved: true, resolvedAt: Date.now() - 30_000,
     }]);

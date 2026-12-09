@@ -1,23 +1,17 @@
 /**
- * The /aggregates rules comment presented getAggregates as a live
- * reader that "sees an empty doc".
+ * The /aggregates rules comment does not present getAggregates as a live
+ * reader.
  *
- * r43 corrected the block's writer claim (nothing writes the collection)
- * but kept a reader claim: "the one reader
- * (analytics/data-export.js getAggregates) sees an empty doc". getAggregates
- * is called only from DataExport.exportAll, and data-export.js's own header
- * records that exportAll and the getAggregates fetcher have no caller on any
- * page or script — hub.html and the dashboard call exportAllTables, a
- * different method. Observed with a grep over ar-app/, scripts/ and tests/
- * for `.exportAll(`, `.quickExport(`, `.processQueue(` and `getAggregates(`
- * outside data-export.js: no hits. So the collection has neither a writer
- * nor a reachable reader.
- *
- * Fixed by saying so in the comment. NOT changed: the rule (read signed-in,
- * write teacher) — aggregates-comment pins it, and the write gate is what
- * stops a student forging stats if the aggregator is ever wired back in.
- *
- * Fails against the unmodified tree: case 2 (1 of 2).
+ * getAggregates is called only from DataExport.exportAll, and data-export.js's
+ * own header records that exportAll and the getAggregates fetcher have no
+ * caller on any page or script (hub.html and the dashboard call
+ * exportAllTables, a different method). A grep over ar-app/, scripts/ and
+ * tests/ for `.exportAll(`, `.quickExport(`, `.processQueue(` and
+ * `getAggregates(` outside data-export.js finds no hits. So the collection has
+ * neither a writer nor a reachable reader, and the comment says so. The rule
+ * (read signed-in, write teacher) is pinned by aggregates-comment; the write
+ * gate is what stops a student forging stats if the aggregator is ever wired
+ * back in.
  *
  * Run via:  cd tests && npm run test:unit
  */

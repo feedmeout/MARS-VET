@@ -1,32 +1,23 @@
 /**
- * A teacher's message or scaffolding change had no deadline, so
- * offline the control stayed "Sending…" forever.
+ * A teacher's message or scaffolding change has a deadline, so offline the
+ * control does not stay "Sending…" forever.
  *
- * The fix made sendMessageToGroup honest about a REJECTED write (the feed
- * says "Could not deliver…") and every caller releases its busy marker in
- * a finally after awaiting it. But the write itself was
+ * sendMessageToGroup reports a REJECTED write honestly (the feed says "Could not
+ * deliver…") and every caller releases its busy marker in a finally after awaiting
+ * it. The write itself,
  *
  *     this.db.collection('hints').doc(docId).set({...}).then(...).catch(...)
  *
- * with nothing racing it, and an offline Firestore write never settles
- * (docs/OPERATIONS.md). Observed in node:vm with a set() that never
- * resolves: sendGroupMessage stayed pending, the button read "Sending…"
- * and stayed disabled, the modal stayed open, and no activity item —
- * success or failure — was ever logged. The same shape sat under
- * _writeScaffolding's interventions.add().
+ * would otherwise be raced by nothing, and an offline Firestore write never settles
+ * (docs/OPERATIONS.md): sendGroupMessage would stay pending, the button would read
+ * "Sending…" and stay disabled, the modal would stay open, and no activity item
+ * would be logged. The same applies to _writeScaffolding's interventions.add().
  *
- * Fixed by racing both writes through `_withTimeout(…, WRITE_TIMEOUT_MS)`
- * (hub.html's hubWithTimeout / HUB_SAVE_TIMEOUT_MS): a timeout rejects, so
- * the EXISTING catch branch logs the honest "Could not deliver… Check your
- * connection" item, the busy marker is released, the modal closes, and the
- * optimistic scaffolding button is put back.
- *
- * Deliberately NOT changed: the resolving and rejecting paths and their
- * messages (teacher-send-status.test.mjs still pins them); a write that
- * lands late is not double-reported, because the chain is the same promise.
- *
- * Fails against the unmodified tree: 4 of 5.
- * (Case 5 pins the unchanged success path and passes either way.)
+ * Both writes race through `_withTimeout(…, WRITE_TIMEOUT_MS)` (hub.html's
+ * hubWithTimeout / HUB_SAVE_TIMEOUT_MS): a timeout rejects, so the EXISTING catch
+ * branch logs the honest "Could not deliver… Check your connection" item, the busy
+ * marker is released, the modal closes, and the optimistic scaffolding button is put
+ * back. The resolving and rejecting paths are unchanged.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -107,7 +98,6 @@ const within = (p, ms = 2000) => Promise.race([
 // ---------------------------------------------------------------------------
 
 test('case 1: an offline group message releases the button and reports non-delivery', async () => {
-    // The finding.
     const { D, el } = loadDashboard();
     el('group-message').value = 'look at the condenser';
     assert.ok(await within(D.sendGroupMessage()), 'the send must settle within the deadline');

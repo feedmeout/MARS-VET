@@ -2,8 +2,7 @@
  * Camera AR mode: the safety switch, on as it ships, and off as it can be set again.
  *
  * The camera AR mode is built behind CAMERA_AR_ENABLED in
- * ar-app/js/camera-ar-config.js. It was off on the live app from 26 November
- * 2026 and is on from 27 November 2026 (owner decision, for the pilots): every
+ * ar-app/js/camera-ar-config.js. It ships on, for the pilots: every
  * student in an AR class sees each station that has a card through the camera,
  * the consent screen carries its camera line, the hub has "Station cards".
  * Setting the switch back to `false` must restore everything as it was, and
@@ -24,9 +23,9 @@
  *      copy linter exempts exactly those from `no-markers` and nothing else;
  *   7. the camera permission follows the task: camera=(self) on
  *      scene-viewer.html and on the 3D test page (test-3d-cooler.html, which
- *      no student page links to; 9 December 2026), camera=() on every other
+ *      no student page links to), camera=() on every other
  *      route;
- *   8. the student's camera button (owner's request of 7 December 2026):
+ *   8. the student's camera button:
  *      available wherever the camera can run, the ordinary demo included;
  *      its choice holds for the tab; switched off, neither button nor camera.
  * "Switched off" is the shipped config with that one line set to false.
@@ -289,7 +288,7 @@ test('camera=(self) on scene-viewer.html and the 3D test page only, camera=() ev
     assert.deepEqual(blocks.map((b) => b.source), ['**']);
 });
 
-// ── 7. the student's choice (owner's request of 7 December 2026) ─────────
+// ── 7. the student's choice ─────────
 // The AR view's camera button shows wherever the camera can run
 // (available()); a station opens in the camera when the student chose it,
 // else as the switch says (wanted()). The choice holds for the tab.

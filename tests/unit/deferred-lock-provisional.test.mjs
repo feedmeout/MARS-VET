@@ -1,36 +1,22 @@
 /**
- * The questionnaire's deferred wave lock skipped exactly the students
- * who had submitted offline.
+ * The questionnaire's deferred wave lock covers students who submitted offline.
  *
- * AUTO_ID deliberately accepts a device-provisional id
- * (/^S\d{3}(-[a-z0-9]{4,})?$/), and submitQuestionnaire stamps
- * `doc.studentId = AUTO_ID` at submit time, so a response queued while the
- * central reservation was unreachable carries e.g. 'S001-ab12'.
- * PseudonymisedIds._adoptReservedStudentId later rewrites
- * 'marsvet-participant-id' to the final 'S017' and forward-maps the
- * provisional in the pseudonym map — but touches neither the questionnaire
- * queue nor doneMap. On the next load AUTO_ID is 'S017'; flushQueue sends
- * the doc, and then `doc.studentId === AUTO_ID` is false, so markDone never
- * runs. The wave that had just been filed stayed unlocked, and a student
- * who returned to it minted a second row (the id carries Date.now()) for one
- * participant at one timepoint — the duplicate two earlier fixes exist to prevent.
+ * AUTO_ID deliberately accepts a device-provisional id (/^S\d{3}(-[a-z0-9]{4,})?$/),
+ * and submitQuestionnaire stamps `doc.studentId = AUTO_ID` at submit time, so a
+ * response queued while the central reservation was unreachable carries e.g.
+ * 'S001-ab12'. PseudonymisedIds._adoptReservedStudentId later rewrites
+ * 'marsvet-participant-id' to the final 'S017' and forward-maps the provisional in
+ * the pseudonym map, but touches neither the questionnaire queue nor doneMap. On the
+ * next load AUTO_ID is 'S017'; flushQueue sends the doc, and a plain
+ * `doc.studentId === AUTO_ID` check would be false, so markDone would never run: the
+ * wave just filed would stay unlocked and a student who returned to it would mint a
+ * second row (the id carries Date.now()) for one participant at one timepoint.
  *
- * Observed by lifting withTimeout/saveDoc/consentWithdrawn/flushQueue the
- * way questionnaire-save-status does, seeding the queue with a provisional
- * doc and AUTO_ID 'S017': queue drained, markDone calls [].
- *
- * Fixed inside flushQueue: "mine" is also true when the pseudonym map's
- * translate() forward-maps the doc's id to AUTO_ID. A final id translates to
- * itself, so a classmate's response on a shared kiosk still locks nothing,
- * and with no PseudonymisedIds on the page the check is simply the old
- * exact match.
- *
- * DELIBERATELY NOT DONE: rewriting the queued doc's studentId to the final
- * id. The row is joinable as written (the export accepts provisionals and
- * the mapping records provisional → final); only the lock was lost.
- *
- * Fails against the unmodified tree: 1 of 5
- * (cases 2-5 pin the guards the fix must not loosen)
+ * "Mine" is also true when the pseudonym map's translate() forward-maps the doc's id
+ * to AUTO_ID, inside flushQueue. A final id translates to itself, so a classmate's
+ * response on a shared kiosk still locks nothing. The tests lift
+ * withTimeout/saveDoc/consentWithdrawn/flushQueue the way questionnaire-save-status
+ * does, seeding the queue with a provisional doc and AUTO_ID 'S017'.
  *
  * Run via:  cd tests && npm run test:unit
  */

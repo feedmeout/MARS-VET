@@ -1,36 +1,18 @@
 /**
- * Every page fetched the whole application shell instead of a tab icon.
+ * Every page declares a tab icon, so no page falls back to fetching the shell.
  *
- * No page declared rel="icon", on any of the twelve. The icons themselves
- * already existed — the manifest and the iOS home-screen link both pointed at
- * them — but nothing had ever named one for the browser tab.
+ * With no rel="icon", a browser falls back to GET /favicon.ico. firebase.json
+ * rewrites "**" to /index.html, so that path answers 200 text/html with the
+ * entire application shell (98537 bytes) instead of a 404; a plain 404 would
+ * announce itself in the network panel, whereas a 200 leaves nothing in the app or
+ * its logs to notice. (Headless Chromium does not issue the fallback, so only the
+ * DECLARED icon is observable in automation: one fetch of the named icon per
+ * page, including the two pages a directory down.)
  *
- * WHAT WAS MEASURED, precisely, because the two halves have different standing:
- *
- *   • Confirmed against the deployment: GET /favicon.ico returns 200,
- *     text/html, 98537 bytes — the entire application shell. firebase.json
- *     rewrites "**" to /index.html, so the path a browser falls back to does
- *     not 404; it silently succeeds with a document no browser can parse as an
- *     image. That is what makes the defect worth fixing rather than shrugging at: a
- *     plain 404 would be cheap and would announce itself in the network panel,
- *     whereas a 200 leaves nothing in the app or its logs to notice.
- *
- *   • NOT measured here: that a real browser issues that fallback request on
- *     every page load. It is long-standing browser behaviour for a document
- *     with no icon link, but headless Chromium does not exercise it — the
- *     fallback is driven by the tab UI, so a headless run shows no such request
- *     either before or after the change. Only the DECLARED icon is observable
- *     in automation, and it is: one fetch of the named icon per page, including
- *     from the two pages a directory down.
- *
- * So the size of the win is inferred, not clocked; the defect — twelve pages
- * with no tab icon, and a fallback path that answers with the whole shell — is
- * measured.
- *
- * The assertions check the two things that actually break: that every page
- * declares an icon, and that the href RESOLVES FROM THAT PAGE'S OWN DIRECTORY.
- * Two pages live one level down, so a copy-pasted root-relative path would
- * leave exactly the original bug in place while looking correct in review.
+ * The assertions check the two things that break: that every page declares an
+ * icon, and that the href RESOLVES FROM THAT PAGE'S OWN DIRECTORY. Two pages live
+ * one level down, so a copy-pasted root-relative path would look correct in review
+ * and still miss.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -45,7 +27,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const APP_DIR = resolve(repo, 'ar-app');
 
-/** Every shipped HTML page, discovered rather than listed. */
+/** Every shipped HTML page, discovered instead of listed. */
 function pages(dir = APP_DIR, out = [], depth = 0) {
     for (const name of readdirSync(dir)) {
         const p = join(dir, name);

@@ -1,21 +1,15 @@
 /**
  * The teacher Help describes the Narrator as the app defines the role.
  *
- * The hub's Help tab has a table, "Role Responsibilities During Writing",
- * and its Narrator row said "Suggests phrasing, ensures professional
- * language" ("Προτείνει διατύπωση, διασφαλίζει επαγγελματική γλώσσα"), in
- * the catalogue (js/hub-i18n.js hub.help.role.narrator.d) and in the English
- * fallback in hub.html. The app defines the role as "Reads content aloud to
- * team" (js/team-composition.js ROLES.narrator.description), and the student
- * reads the same when picking it (js/login-i18n.js onboard.role.narrator,
- * in both languages). A teacher who followed the Help would brief the
- * Narrator for a job the app never gives them.
- *
- * The row now reads "Reads content aloud to the team", and in Greek the
- * wording of the student's own role picker.
- *
- * Fails against the unmodified tree: cases 1 to 3 (3 of 4). Case 4 pins that
- * the other three rows were left as they were.
+ * The hub's Help tab has a table, "Role Responsibilities During Writing", whose
+ * Narrator row (the catalogue js/hub-i18n.js hub.help.role.narrator.d and the
+ * English fallback in hub.html) reads "Reads content aloud to the team", and in
+ * Greek the wording of the student's own role picker. The app defines the role as
+ * "Reads content aloud to team" (js/team-composition.js ROLES.narrator.description),
+ * and the student reads the same when picking it (js/login-i18n.js
+ * onboard.role.narrator, in both languages). A row such as "Suggests phrasing,
+ * ensures professional language" would have a teacher brief the Narrator for a job
+ * the app never gives them. Case 4 pins that the other three rows are as they were.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -91,7 +85,7 @@ test('case 3: the page\'s own fallback text agrees, and the old job is gone ever
 test('case 4: the other three rows are as they were', () => {
     const rows = {
         'hub.help.role.navigator.d': 'Ensures all parts of the template are addressed, manages time',
-        // Plain words since 2 Dec 2026: "writing help", not "scaffolding".
+        // Plain words: "writing help", not "scaffolding".
         'hub.help.role.recorder.d': 'Types the response, using the writing help',
         'hub.help.role.critic.d': 'Reviews for completeness and accuracy before submission',
     };

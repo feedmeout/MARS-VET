@@ -1,32 +1,19 @@
 /**
- * Teammates paced differently subscribed to different decision documents.
+ * Teammates paced differently subscribe to the same decision document.
  *
- * _teamDecisionDocId embedded `this.locationIndex`, which scene-viewer sets to
- * the VIEWING DEVICE's current location:
+ * _teamDecisionDocId must not embed `this.locationIndex`, which scene-viewer sets to
+ * the VIEWING DEVICE's current location (`window.decisionSystem.locationIndex =
+ * currentLocation`). A decision is chosen globally: getNextUnansweredDecision()
+ * scans Object.values(this.decisionPoints) with no location filter. Two teammates on
+ * the same decision would compute DIFFERENT doc ids (the Recorder still on location
+ * 0 publishing to `team__scen__loc0__dp1` while a teammate who had walked ahead to
+ * location 1 subscribes to `team__scen__loc1__dp1`), waiting on "Waiting for your
+ * Recorder…" forever. Non-writers advance faster, so that desync is the common case.
  *
- *     window.decisionSystem.locationIndex = currentLocation;
- *
- * But a decision is chosen globally — getNextUnansweredDecision() scans
- * Object.values(this.decisionPoints) with no location filter. So two teammates
- * on the same decision computed DIFFERENT doc ids: the Recorder still on
- * location 0 published to `team__scen__loc0__dp1` while a teammate who had
- * walked ahead to location 1 subscribed to `team__scen__loc1__dp1` — waiting on
- * "Waiting for your Recorder…" forever, watching a document nobody would write.
- *
- * Non-writers advance faster precisely because they have nothing to type, so
- * the desync is the common case rather than an edge case.
- *
- * WHY DROPPING THE SEGMENT IS SAFE, and not just convenient: decisionId is
- * already unique within a scenario. decisionPoints is one object per scenario
- * and the next-unanswered lookup matches dp.id across all of it, which only
- * works if ids do not repeat.
- *
- * WHY OTHER IDS KEEP THEIR loc SEGMENT: pendingSubmissions and teamDrafts are
- * genuinely per-location — each location has its own writing task — and they
- * are selected by location, not globally. The segment is correct there and
- * wrong here, which is the whole distinction the row turns on.
- *
- * BEHAVIOURAL: the real _teamDecisionDocId is lifted and run.
+ * Dropping the segment is safe because decisionId is unique within a scenario:
+ * decisionPoints is one object per scenario and the next-unanswered lookup matches
+ * dp.id across all of it. Other ids (pendingSubmissions and teamDrafts) keep their
+ * loc segment, because they are per-location.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -79,7 +66,7 @@ function sys({ teamId = 'T1', scenarioId = 'scen', locationIndex = 0 } = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// The finding.
+// The defect case.
 // ---------------------------------------------------------------------------
 
 test('teammates on different locations compute the SAME decision doc id', () => {
@@ -122,7 +109,7 @@ test('different scenarios stay different', () => {
 
 test('the missing-context fallbacks survive', () => {
     // A solo/guest session has no team; the id must still be well-formed
-    // rather than containing "undefined".
+    // instead of containing "undefined".
     const s = sys({ teamId: null, scenarioId: null });
     const id = s._teamDecisionDocId('dp1');
     assert.equal(id, 'noteam__noscen__dp1');

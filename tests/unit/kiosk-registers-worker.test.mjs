@@ -1,33 +1,24 @@
 /**
- * The PAPER kiosk was precached for offline use by a service worker it
- * never installed.
+ * The PAPER kiosk registers the service worker that precaches it.
  *
- * sw.js lists '/paper-survey.html' and '/components/paper-micro-survey.js' in
- * its precache manifest, deliberately: the kiosk is meant to keep working when
- * the classroom wifi drops, which is the scenario the whole offline stack
- * exists for. But js/offline-manager.js is the ONLY thing in the tree that
- * calls navigator.serviceWorker.register, and it is loaded by index.html,
- * scene-viewer.html, research-questionnaire.html and student-progress.html —
- * not by paper-survey.html.
+ * sw.js lists '/paper-survey.html' and '/components/paper-micro-survey.js' in its precache
+ * manifest, deliberately: the kiosk is meant to keep working when the classroom wifi drops,
+ * which is the scenario the whole offline stack exists for. But js/offline-manager.js is
+ * the ONLY other thing in the tree that calls navigator.serviceWorker.register, and it is
+ * loaded by index.html, scene-viewer.html, research-questionnaire.html and
+ * student-progress.html, not by paper-survey.html. The worker takes scope '/', so a device
+ * that has opened one of those pages is covered by accident; a dedicated kiosk tablet that
+ * only ever opens the survey page (the intended deployment for the paper arm) would never
+ * install it, and those two precache entries could never help the surface they exist for.
+ * With a fresh browser profile per case:
+ *   /paper-survey.html  1 registration, scope '/'
+ *   /index.html         1 registration, scope '/'
  *
- * The worker takes scope '/', so a device that has opened one of those pages is
- * covered by accident. A dedicated kiosk tablet that only ever opens the survey
- * page — the intended deployment for the paper arm — never installs it, and
- * those two precache entries can never help the surface they were added for.
- *
- * MEASURED with a fresh browser profile per case, so nothing else could have
- * registered it:
- *
- *                       before            after
- *   /paper-survey.html  0 registrations   1, scope '/'
- *   /index.html         1 registration    1, scope '/'
- *
- * REGISTERED INLINE, not by loading offline-manager.js. That module self-boots
- * an offline BANNER whose copy comes from LoginI18n — a different i18n system
- * from the kiosk page's own data-en/data-el toggle, reading a different persisted
- * language key. Loading it would put a banner in one language on a page
- * rendered in the other, on a student-facing surface. The kiosk needs the
- * worker, not the chrome.
+ * REGISTERED INLINE, not by loading offline-manager.js. That module self-boots an offline
+ * BANNER whose copy comes from LoginI18n, a different i18n system from the kiosk page's
+ * own data-en/data-el toggle, reading a different persisted language key. Loading it would
+ * put a banner in one language on a page rendered in the other, on a student-facing
+ * surface. The kiosk needs the worker, not the chrome.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -55,7 +46,7 @@ test('sw.js really does precache the kiosk', () => {
 
 test('and offline-manager is still the only shared registrar', () => {
     // If a second one appears, the rule below should point at whichever the
-    // page actually loads rather than at offline-manager.js.
+    // page actually loads instead of at offline-manager.js.
     const registrars = [];
     for (const rel of ['ar-app/js/offline-manager.js', 'ar-app/app.js',
                        'ar-app/js/boot-watchdog.js', 'ar-app/firebase-config.js']) {
@@ -100,7 +91,7 @@ test('the kiosk i18n it keeps is its own data-en/data-el toggle', () => {
 // ── the rule, over every precached page ──────────────────────────────────────
 
 test('every precached page can install the worker that precaches it', () => {
-    // Enumerated from the manifest rather than hardcoded, so a page added to
+    // Enumerated from the manifest instead of hardcoded, so a page added to
     // the precache list without a way to install the worker fails here.
     const entries = [...new Set(
         [...SW.matchAll(/'(\/[A-Za-z0-9._/-]+\.html)'/g)].map((m) => m[1]))];

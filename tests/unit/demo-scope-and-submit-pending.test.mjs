@@ -1,31 +1,25 @@
 /**
- * Two defects found while chasing a report of "the demo does nothing".
+ * The demo reads back what it writes, and a stuck "pending" flag does not kill
+ * Submit.
  *
- * 1. THE DEMO READ NOTHING BACK, FOREVER.
- *    The demonstration environment runs both roles on one stand-in account
- *    (js/demo-mode.js: FAKE_USER is uid 'fake-teacher-uid', isAnonymous:false)
- *    and seeds /teachers/fake-teacher-uid so the hub's auth gate passes.
- *    resolveTeacherScope() asks exactly that: non-anonymous AND has a teachers
- *    doc. So a demo STUDENT resolved a TEACHER scope, and every read went out
- *    as `where('teacherUid','==','fake-teacher-uid')` — while the demo's own
- *    writes stamp teacherUid:null, because _activeClassTeacherUid() reads
- *    'marsvet-active-class-session', a key only a real class join writes and
- *    a sandbox never does. Reads and writes disagreed on every record: a
- *    document written one moment was invisible the next, so the demo progress
- *    page and the demo teacher hub stayed empty no matter what the visitor did.
+ * 1. THE DEMO READS BACK. The demonstration environment runs both roles on one
+ *    stand-in account (js/demo-mode.js: FAKE_USER is uid 'fake-teacher-uid',
+ *    isAnonymous:false) and seeds /teachers/fake-teacher-uid so the hub's auth gate
+ *    passes. resolveTeacherScope() asks: non-anonymous AND has a teachers doc, so a
+ *    demo STUDENT resolves a TEACHER scope. With a scope, every read goes out as
+ *    `where('teacherUid','==','fake-teacher-uid')`, while the demo's own writes
+ *    stamp teacherUid:null (_activeClassTeacherUid() reads
+ *    'marsvet-active-class-session', a key only a real class join writes), so reads
+ *    and writes would disagree on every record and the demo progress page and demo
+ *    teacher hub would stay empty no matter what the visitor did. The demo's
+ *    reads must not filter on a teacherUid the demo's writes do not stamp.
  *
- * 2. A STUCK "PENDING" FLAG KILLED SUBMIT FOR THE REST OF THE LESSON.
- *    showWritingTask's reset block exists to hand the button back on a new
- *    location. It cleared dataset.submitted and carried a comment asserting
- *    that dataset.pending was "cleared the same way everywhere else in this
- *    file" — but it never cleared it here, and here is the place that matters.
- *    dataset.pending is set while a submission awaits its confirmation
- *    listener and cleared in only two spots; if neither runs (an offline
- *    submit whose confirmation never arrives, a tab closed mid-flight) the
- *    flag survives into the next location, where the arming guard reads
- *    `!btn.dataset.pending` and refuses to re-enable the button — Submit is
- *    dead for the rest of the lesson, on a screen the student can still type
- *    into, with nothing in the console.
+ * 2. A STUCK "PENDING" FLAG DOES NOT KILL SUBMIT. showWritingTask's reset block
+ *    hands the button back on a new location, so it clears dataset.pending as well
+ *    as dataset.submitted. dataset.pending is set while a submission awaits its
+ *    confirmation listener and cleared in only two spots; if neither runs (an
+ *    offline submit whose confirmation never arrives, a tab closed mid-flight) it
+ *    would otherwise stay set and block Submit for the rest of the lesson.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -97,7 +91,7 @@ async function resolveScope({ demo, teacherDocExists = true, isAnonymous = false
 }
 
 test('a DEMO visitor resolves NO teacher scope, so demo reads are not filtered', async () => {
-    // The finding: with a scope, every read filtered on a teacherUid the
+    // With a scope, every read filtered on a teacherUid the
     // demo's own writes never stamp, and the demo showed an empty world.
     assert.equal(await resolveScope({ demo: true }), null);
 });
@@ -119,7 +113,7 @@ test('a real signed-in non-teacher still resolves no scope', async () => {
 
 test('the demo check cannot be defeated by a missing sessionStorage', async () => {
     // Privacy modes throw on sessionStorage access; the guard must fall
-    // through to the normal path rather than taking the page down.
+    // through to the normal path instead of taking the page down.
     const body = lift(FS_SRC, 'async resolveTeacherScope()');
     const hostile = { getItem: () => { throw new Error('SecurityError'); } };
     const service = {
@@ -143,7 +137,7 @@ function resetBlock() {
 }
 
 test('re-opening the writing screen clears BOTH submit flags', () => {
-    // The finding. Clearing only `submitted` left `pending` to poison every
+    // Clearing only `submitted` left `pending` to poison every
     // later location.
     const block = resetBlock();
     assert.match(block, /dataset\.submitted\s*=\s*''/, 'submitted must still be cleared');

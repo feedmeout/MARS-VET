@@ -1,36 +1,30 @@
 /**
- * "and in general the back button etc to be working properly".
+ * Back works properly: A GATE REPLACES, A NAVIGATION PUSHES.
  *
- * The fix settled the rule for the codebase: A GATE REPLACES, A NAVIGATION
- * PUSHES. A redirect that fires on page load and bounces you somewhere must
- * not leave the page you were bounced off behind you, because Back then walks
- * straight back into the bounce.
- *
- * The rule was applied to hub.html and stopped there. Three more places kept
- * pushing:
+ * A redirect that fires on page load and bounces you somewhere must not leave
+ * the page you were bounced off behind you, because Back then walks straight
+ * back into the bounce. The rule holds across the codebase, not only in
+ * hub.html:
  *
  *   1. THE TWO TEACHER DASHBOARDS. teacher-dashboard/dashboard.js and
- *      analytics/teacher-dashboard.html both gate on load and both used
- *      location.href to send an unauthorised visitor to teacher-login. Back
- *      from the login page returned to the dashboard, whose gate bounced them
- *      out again — the exact loop the fix describes, in the two surfaces it did
- *      not reach.
+ *      analytics/teacher-dashboard.html both gate on load and use
+ *      location.replace to send an unauthorised visitor to teacher-login, so
+ *      Back from the login page does not return to a dashboard whose gate bounces
+ *      them out again.
  *
- *   2. SIGNING IN. student-login → index and teacher-login → hub pushed, so
- *      one press of Back from inside the app dropped a student onto a
- *      "Welcome back! · Start Learning Experience" re-entry screen, mid
- *      lesson. Logging in is a door, not a stop on a journey; leaving by the
- *      Me panel is what going back to the login page is for.
+ *   2. SIGNING IN. student-login → index and teacher-login → hub replace the
+ *      entry: one press of Back from inside the app must not drop a student onto a
+ *      "Welcome back! · Start Learning Experience" re-entry screen, mid lesson.
+ *      Logging in is a door, not a stop on a journey; leaving by the Me panel is
+ *      what going back to the login page is for.
  *
- *   3. LEAVING THE QUESTIONNAIRE. The fix corrected student-progress so its Back
- *      could never walk into research-questionnaire.html — and named why: a
- *      wave locks after submission, so a student who lands back in one meets
- *      either a confusing "already submitted" card or, on a kiosk where
- *      nothing locks, a live form inviting a second response under the same
- *      wave. But it fixed only the destination. The questionnaire's OWN two
- *      exits still pushed, so the stack read
- *      [progress, questionnaire, progress] and one press of Back put the
- *      student back in the survey they had just left.
+ *   3. LEAVING THE QUESTIONNAIRE. student-progress's Back must never walk into
+ *      research-questionnaire.html: a wave locks after submission, so a student
+ *      who lands back in one meets either a confusing "already submitted" card
+ *      or, on a kiosk where nothing locks, a live form inviting a second response
+ *      under the same wave. The questionnaire's OWN two exits replace as well, so
+ *      the stack does not read [progress, questionnaire, progress] and one press
+ *      of Back does not put the student back in the survey they just left.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -45,7 +39,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
-/** Comments quote the old code; assertions must not read prose. */
+/** Comments may quote code; assertions must not read prose. */
 const code = (src) => src
     .replace(/^[ \t]*\/\/.*$/gm, '')
     .replace(/\/\*[\s\S]*?\*\//g, '')

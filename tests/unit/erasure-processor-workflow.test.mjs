@@ -1,19 +1,17 @@
 /**
- * Filing an erasure request had zero server-side effect.
+ * Filing an erasure request has a server-side effect: a scheduled workflow
+ * processes it.
  *
- * The project is on the Spark plan, which runs no Cloud Functions, and
- * nothing invoked scripts/process-deletion-requests.mjs: no workflow, no npm
- * script. A learner who withdrew consent got a `deletionRequests` doc stuck
- * at status:'pending' forever.
+ * The project is on the Spark plan, which runs no Cloud Functions, so a workflow
+ * invokes scripts/process-deletion-requests.mjs; without one a learner who
+ * withdrew consent would get a `deletionRequests` doc stuck at status:'pending'
+ * for ever. Processing is the last link in the erasure chain, after the
+ * pendingSubmissions cascade, the queue's tamper protection and the request
+ * reaching Firestore.
  *
- * Processing is the last link in the erasure chain. One fix put pendingSubmissions in
- * the cascade, another stopped anyone tampering with the queue, a third made sure the
- * request actually reaches Firestore — and then nothing processed it.
- *
- * The fix is a scheduled workflow, so the tests pin the wiring and the two
- * ways it could be silently wrong: purging without marking first (destroys
- * data with no grace window), or running with no credentials (fails quietly
- * and looks like "no requests to process").
+ * The tests pin the wiring and the two ways it could be silently wrong: purging
+ * without marking first (destroys data with no grace window), or running with no
+ * credentials (fails quietly and looks like "no requests to process").
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -135,7 +133,7 @@ test('the processor script still supports what the workflow calls', () => {
 });
 
 test('a run that completed an erasure asks for the backups to be brought into line', () => {
-    // The backups are kept on the owner's computer and hold erased data until
+    // The backups are kept on the maintainer's computer and hold erased data until
     // the backup script re-applies the erasures; no workflow runs it.
     const purge = stepNamed('purge');
     assert.equal(purge.id, 'purge', 'the purge step reports how many erasures it completed');

@@ -1,24 +1,19 @@
 /**
- * Three icons rendered as solid squares.
+ * Every micon-* class in use is defined, so no icon renders as a solid square.
  *
  * `.micon` is mask-based:
- *
  *     .micon{...;background:currentColor;-webkit-mask:var(--micon) center/contain no-repeat;
  *            mask:var(--micon) center/contain no-repeat;...}
+ * so a class that never sets `--micon` leaves the mask undefined and the element
+ * paints its background in full: a solid 1em block in the current text colour,
+ * sitting next to real icons, which reads as broken instead of as decoration.
+ * micon-clipboard-check, micon-key-round and micon-log-out (the student report
+ * heading, the teacher Admin PIN heading, and the profile Log-out button) are
+ * defined.
  *
- * so a class that never sets `--micon` leaves the mask undefined and the
- * element paints its background in full: a solid 1em block in the current text
- * colour.
- *
- * micon-clipboard-check, micon-key-round and micon-log-out were used —
- * the student report heading, the teacher Admin PIN heading, and the profile
- * Log-out button — and defined nowhere. Three filled squares sitting next to
- * real icons, which reads as broken rather than as decoration.
- *
- * The generalisable half is the scan: the bug class is a class name typed
- * once and never checked, so the test below walks EVERY micon-* use in the app
- * against the stylesheet rather than pinning the three the audit happened to
- * find.
+ * The bug class is a class name typed once and never checked, so the test walks
+ * EVERY micon-* use in the app against the stylesheet and does not pin only those
+ * three.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -81,7 +76,7 @@ test('EVERY micon-* class used in the app is defined', () => {
 });
 
 test('an undefined class really does paint a block — the mechanism', () => {
-    // Why a missing definition is loud rather than invisible: the base rule
+    // Why a missing definition is loud instead of invisible: the base rule
     // paints currentColor and relies entirely on the mask to cut a shape out
     // of it.
     assert.match(ICONS, /\.micon\{[^}]*background:currentColor[^}]*mask:var\(--micon\)/);

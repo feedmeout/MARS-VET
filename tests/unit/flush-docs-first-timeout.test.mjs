@@ -1,20 +1,14 @@
 /**
- * Two architecture docs still said the paper micro-survey flush
- * "stops at the first failure".
+ * The architecture docs describe the paper micro-survey flush as stopping at the
+ * first timeout.
  *
- * The fix changed _flushPass() so a rejected write ('failed' — typically a
- * create that already landed and is permission-denied on retry) no longer
- * ends the pass; only a 'timeout' does (flush-denied-and-overlap pins
- * the behaviour). docs/architecture/08-pwa-offline.md and
- * docs/architecture/06-research-analytics.md each describe that retry rule
- * and were not updated, so a reader of either was told the flush blocks
- * behind any rejected document — the very behaviour the fix removed. The
- * neighbouring questionnaire paragraph in 08 already said "first timeout".
- *
- * Fixed: both rows describe the timeout-only stop and say a rejected
- * document is skipped while the rest are still attempted. No code changed.
- *
- * Fails against the unmodified tree: 2 of 3.
+ * _flushPass() ends a pass only on a 'timeout'; a rejected write ('failed',
+ * typically a create that already landed and is permission-denied on retry) is
+ * skipped and the rest are still attempted (flush-denied-and-overlap pins the
+ * behaviour). docs/architecture/08-pwa-offline.md and
+ * docs/architecture/06-research-analytics.md each describe that retry rule, and
+ * must say so, or a reader would be told the flush blocks behind any rejected
+ * document.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,25 +1,16 @@
 /**
- * 07-security-privacy.md described `--force` on scripts/app-check.mjs
- * as inert, after the flag had been made real.
+ * docs/architecture/07-security-privacy.md describes `--force` on
+ * scripts/app-check.mjs as the script behaves.
  *
- * The fix added `&& !args.force` to the ENFORCED refusal in scripts/app-check.mjs,
- * so a forced run now skips the refusal and falls through to the
- * "[app-check] --force: enforcing with NO live site key. Expect total
- * outage." warning (app-check-force.test.mjs executes that block). The
- * same change left the paragraph in docs/architecture/07-security-privacy.md
- * that documented the OLD dead branch: "`--force` does **not** currently
- * override that refusal … the guard condition is `args.set === 'ENFORCED'
- * && !live.ok` with no `args.force` term … the `--force` warning branch …
- * is unreachable". Every clause was false, and it quoted a condition string
- * the script no longer contains. Observed by grepping the doc for the
- * quoted condition and the script for the real one.
- *
- * Fixed by rewriting the paragraph to say what the guard does now: --force
- * skips the refusal and prints the outage warning before applying. NOT
- * changed: the script, or the neighbouring paragraph on the refusal itself
- * and on OFF / UNENFORCED never being gated.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 2).
+ * The ENFORCED refusal in scripts/app-check.mjs carries `&& !args.force`, so
+ * a forced run skips the refusal and falls through to the "[app-check] --force:
+ * enforcing with NO live site key. Expect total outage." warning
+ * (app-check-force.test.mjs executes that block). The paragraph in the doc
+ * says what the guard does: --force skips the refusal and prints the outage
+ * warning before applying. It must not describe the flag as inert or quote a
+ * guard condition (`args.set === 'ENFORCED' && !live.ok`, with no `args.force`
+ * term) that the script does not contain. The neighbouring paragraph on the
+ * refusal itself and on OFF / UNENFORCED never being gated is unchanged.
  *
  * Run via:  cd tests && npm run test:unit
  */

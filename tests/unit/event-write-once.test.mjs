@@ -1,61 +1,32 @@
 /**
- * The study counted a lot of things twice.
+ * Each event and each sharing row is written once.
  *
- * Measured on the emulator, one student in a real AR_ASYMMETRIC team. They
- * press "Mark shared with my team" once, then open the AR view and come back,
- * pressing NOTHING:
- *
- *   after one share ........................ 1 rashomon_sharing row
- *   after the AR trip, before any press .... 2      ← a share nobody made
- *   after pressing once more ............... 3
- *
- * Three separate defects in one measurement.
- *
- * 1. TWO WRITERS, NO SHARED BOOKKEEPING. logEvent sends every event to
- *    FirebaseService.saveEvent() the moment it happens AND appends it to the
- *    localStorage array that syncLocalStorageToFirebase() replays on the next
- *    page load. Only the replay ever advanced la_synced_count_*, so on every
- *    load each event since the previous one was past the mark, was re-pushed,
- *    and — event docs get random ids — landed as a SECOND document. The AR
- *    round trip is the core per-location loop, so the re-push ran several times a
- *    lesson and inflated every count derived from raw event docs. The
- *    codebase already knew: analytics/teacher-dashboard.html dedupes by
- *    eventId defensively and says why. The exports do not.
- *
- *    The mark could not be fixed by arithmetic: it is an INDEX into an array
- *    that saveToLocalStorage reslices under quota pressure, and that
- *    startSession replaces wholesale on a tab resume. The flag travels with
- *    the event instead.
- *
- * 2. THE DUPLICATE-SHARE GUARD DID NOT SURVIVE THE NAVIGATION. The fix keyed it
- *    on _sharingHistory, described as "scenario-scoped (reset only in init)".
- *    The AR round trip is a real page navigation: index.html boots, init runs,
- *    the array is empty. What stood in for it was the teamShares listener —
- *    a network round trip, against a button briefing-v2 renders enabled
- *    immediately, so it only ever covered a student slower than Firestore.
- *
- * 3. NO TEAM AND NO WEEK ON THE ROW. init()'s options argument is the only
- *    way _teamId and _sessionNumber are ever set, and it was added for
- *    scene-viewer alone. Both shell call sites passed three arguments, so
- *    every row written from index.html — the surface the share button lives
- *    on — carried team_id: null, session_number: null, while the event
- *    envelope beside it carried teamId "T001". The sharing row is the AR_ASYMMETRIC
- *    arm's own instrument and the team is its unit of analysis.
- *
- * After, same journey: 1 row, then 1, then 1, reading
- *   team_id="T001" session_number=1 loc=0 role=navigator order=1
- *
- * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js is gone, and
- * the station page's own start of the Rashomon engine (for a student whose
- * path did not start it) is in js/briefing-v3.js roleCard. Case 13 reads it
- * there and runs it: the engine started from the station page carries the
- * team and the week (app._rashomonOptions()), as the other two call sites
- * do. Every other case is unchanged; the share guard still lives in
- * rashomon-narrative.js, and the button's done state (briefing-v3
- * shareButton) still reads isPerspectiveShared, as briefing-v2's did.
- *
- * Checked by mutation (3 Dec 2026, scratch copy): roleCard starting the
- * engine without the options argument fails case 13.
+ * Walking one student in a real AR_ASYMMETRIC team through "Mark shared with my
+ * team", the AR view and back must leave one rashomon_sharing row, with its team
+ * and week.
+ *  1. TWO WRITERS, ONE BOOKKEEPING. logEvent sends every event to
+ *     FirebaseService.saveEvent() at once AND appends it to the localStorage array
+ *     that syncLocalStorageToFirebase() replays on the next page load. The live
+ *     write marks the event, and the replay skips marked events; otherwise every
+ *     load would re-push each event past the high-water mark as a SECOND document
+ *     (event docs get random ids), inflating every count derived from raw event
+ *     docs. The mark cannot be arithmetic: it is an INDEX into an array that
+ *     saveToLocalStorage reslices under quota pressure and that startSession
+ *     replaces wholesale on a tab resume, so the flag travels with the event.
+ *     analytics/teacher-dashboard.html dedupes by eventId defensively as well.
+ *  2. THE DUPLICATE-SHARE GUARD SURVIVES THE NAVIGATION. The AR round trip is a
+ *     real page navigation: index.html boots, init runs, _sharingHistory is empty.
+ *     The guard therefore reads a ledger that survives a reload, scoped to this
+ *     scenario AND this week, and not _sharingHistory alone (reset in init).
+ *  3. TEAM AND WEEK ON THE ROW. init()'s options argument is the only way _teamId
+ *     and _sessionNumber are set, so every call site, including the station
+ *     page's start of the Rashomon engine (js/briefing-v3.js roleCard, case 13,
+ *     app._rashomonOptions()), passes it. The sharing row is the AR_ASYMMETRIC
+ *     arm's own instrument and the team is its unit of analysis, so team_id and
+ *     session_number must not be null:
+ *       team_id="T001" session_number=1 loc=0 role=navigator order=1
+ * The share guard lives in rashomon-narrative.js, and the button's done state
+ * (briefing-v3 shareButton) reads isPerspectiveShared.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -82,7 +53,7 @@ const code = (src) => src
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/<!--[\s\S]*?-->/g, '');
 
-/** A method body, anchored on its DEFINITION rather than a call site. */
+/** A method body, anchored on its DEFINITION instead of a call site. */
 const body = (src, sig, indent = '    ') => {
     const at = src.indexOf('\n' + indent + sig);
     assert.notEqual(at, -1, `${sig} must still be defined`);
@@ -125,7 +96,8 @@ test('the replay skips what the live write already landed', () => {
 });
 
 test('and the mark then covers everything it examined', () => {
-    // `already + freshEvents.length` was the count BEFORE the filter, so the
+    // The mark counts what was examined, not only what was sent
+    // (`already + freshEvents.length` is the count BEFORE the filter), or the
     // skipped events would be re-examined on every later load forever.
     const fs = code(FS);
     assert.match(fs, /localStorage\.setItem\(hwKey, String\(\(parsed\.events \|\| \[\]\)\.length\)\)/);
@@ -140,7 +112,7 @@ test('the flag is writer bookkeeping and never reaches the research data', () =>
 });
 
 test('both writers build the document the same way', () => {
-    // They diverged before: two literals, maintained separately. A field
+    // Two literals maintained separately would diverge. A field
     // added to one and not the other is a schema split down the middle of
     // one collection.
     const fs = code(FS);
@@ -150,10 +122,10 @@ test('both writers build the document the same way', () => {
 
 test('and the export collapses any duplicate that still reaches it', () => {
     // Belt as well as braces. getEvents merges localStorage and Firestore,
-    // two sources that overlap by construction — every Firestore doc was
-    // written from the same array being read from disk — and nothing deduped
-    // them, so an export run on a machine that had itself been in a lesson
-    // counted its own events twice, before any double-write.
+    // two sources that overlap by construction (every Firestore doc was
+    // written from the same array being read from disk), so without a dedupe
+    // an export run on a machine that had itself been in a lesson would
+    // count its own events twice, before any double-write.
     const rae = read('ar-app/analytics/research-analytics-export.js');
     const b = code(rae);
     const at = b.indexOf('async getEvents(dateRange = null) {');
@@ -218,7 +190,7 @@ test('a share still writes exactly one event', () => {
 // ── 3. the team and the week on the row ──────────────────────────────────
 
 test('every Rashomon init passes the identity', () => {
-    // Three call sites. Two passed three arguments, and options is the only
+    // Three call sites, and options is the only
     // way _teamId and _sessionNumber are ever set.
     assert.match(code(APP), /window\.RashomonNarrative\.init\(scenario, this\.currentRole,\s*this\.currentLocationIndex, this\._rashomonOptions\(\)\)/);
     assert.match(code(BV3), /app\.currentLocationIndex \|\| 0,\s*\(typeof app\._rashomonOptions === 'function'\) \? app\._rashomonOptions\(\) : undefined\)/);

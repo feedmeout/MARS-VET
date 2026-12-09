@@ -1,5 +1,5 @@
 /**
- * Which arm of the 2x2 a student ends up in was decided, in one fallback
+ * Which arm of the 2x2 a student ends up in is not decided, in one fallback
  * path, by object key order.
  *
  * loadConditionFromClassAssignment resolves the study condition in order:
@@ -8,26 +8,24 @@
  *   2. conditionAssignments[teamName]                  (exact)
  *   3. "the team name CONTAINS a class name"           (heuristic)
  *
- * Step 3 used to be a for/break over Object.entries: the FIRST class whose
- * name appeared anywhere in the team name won. With classes "Class 1" and
- * "Class 10", the team "Class 10 Team A" matches both, and which one it got
- * depended on the order the assignments object happened to be built in.
+ * Step 3 must not be a for/break over Object.entries where the FIRST class whose
+ * name appears anywhere in the team name wins: with classes "Class 1" and
+ * "Class 10", the team "Class 10 Team A" matches both, and the result would depend
+ * on the order the assignments object happened to be built in. That would be a
+ * silent mis-assignment: the student runs the wrong arm, their events are logged
+ * under it, and nothing in the app or the export says so. For a factorial design
+ * the wrong condition is worse than no condition, because no condition is visible
+ * and recoverable.
  *
- * That is a silent mis-assignment: the student runs the wrong arm, their
- * events are logged under it, and nothing in the app or the export says so.
- * For a factorial design the wrong condition is worse than no condition,
- * because no condition is visible and recoverable.
+ * The heuristic path runs only when the team carries no condition of its own
+ * (for example teams minted from an unlocked picker instead of inheriting the
+ * class's arm). It also reads a teacher-side localStorage key, so in practice it
+ * bites on a shared or kiosk device, where teacher and student share a browser
+ * profile.
  *
- * WHEN THE HEURISTIC PATH RUNS. Only when the team carries no condition of its own —
- * which is exactly the state the class-pin defect could produce, where teams
- * were minted from an unlocked picker instead of inheriting the class's arm.
- * The two compound. It also reads a teacher-side localStorage key, so in
- * practice it bites on a shared or kiosk device, where teacher and student
- * share a browser profile.
- *
- * Behaviour now: prefer the LONGEST matching class name (most specific), and
- * where the longest match is a tie between classes in DIFFERENT arms, assign
- * nothing and warn.
+ * Behaviour: prefer the LONGEST matching class name (most specific), and where
+ * the longest match is a tie between classes in DIFFERENT arms, assign nothing and
+ * warn.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -104,7 +102,7 @@ test('an exact team-name key still wins over any substring match', () => {
 });
 
 test('the longest matching class name wins — "Class 10" beats "Class 1"', () => {
-    // The finding. Both match; the answer used to depend on key order.
+    // Both match; the answer must not depend on key order.
     const forwards = resolveCondition('Class 10 Team A', { 'Class 1': AR_S, 'Class 10': AR_A });
     const backwards = resolveCondition('Class 10 Team A', { 'Class 10': AR_A, 'Class 1': AR_S });
     assert.equal(forwards.applied, 'AR_ASYMMETRIC');

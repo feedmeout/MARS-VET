@@ -1,29 +1,22 @@
 /**
- * The DEMO ribbon covered the page; the DEMO bar takes its own room.
+ * The DEMO bar takes its own room and does not cover the page.
  *
- * What was wrong: until 2 Dec 2026 the ribbon was a label fixed in a bottom
- * corner at z-index 2147483647, the maximum, so on every page in demo mode it
- * sat above everything. It let taps through (pointer-events:none, the exit
- * link taking them back), but a tap passing through does not let anyone see
- * what is underneath, and its "exit" was about 20 x 15 px in 11 px type.
+ * A label fixed in a bottom corner at z-index 2147483647 (the maximum) would sit
+ * above everything on every page in demo mode. Letting taps through
+ * (pointer-events:none) does not let anyone see what is underneath (option C of a
+ * decision, Submit, the Undo strip, tabs, the text-size buttons), its "exit" would
+ * be about 20 x 15 px in 11 px type, and axe fails its colours (92% opacity; the
+ * link's #FFE3C8 reads 3.6:1).
  *
- * How it was seen: the user test of 2 December 2026 (FINDINGS.md B10, B11;
- * p6-43, p6-47): the ribbon over option C of a decision, Submit, the Undo
- * strip, tabs and the text-size buttons, and axe failing its colours on every
- * page (92% opacity; the link's #FFE3C8 read 3.6:1).
- *
- * The fix: one slim bar, the first thing in the page (after a skip link), in
- * the page's flow, so it pushes the page down instead of covering it. It is
- * fixed only on a page whose body lays out in a row (the sign-in pages centre
- * a card), and the body is then padded by its height. White 13 px text on
- * #8A4006; "Restart the demo" and "Exit" are 44 px tall on a touch screen.
- * The exit still clears the demo's state.
+ * So: one slim bar, the first thing in the page (after a skip link), in the page's
+ * flow, so it pushes the page down instead of covering it. It is fixed only on a
+ * page whose body lays out in a row (the sign-in pages centre a card), and the body
+ * is then padded by its height. White 13 px text on #8A4006; "Restart the demo" and
+ * "Exit" are 44 px tall on a touch screen. The exit clears the demo's state.
  *
  * The layout half of the header tests at the end is measured in
- * e2e/narrow-viewport-layout.spec.mjs — a CSS rule can be present and still
- * not do what it claims, so those assertions are made against real boxes.
- *
- * Fails against the unmodified tree: 4 of 9.
+ * e2e/narrow-viewport-layout.spec.mjs: a CSS rule can be present and still not do
+ * what it claims, so those assertions are made against real boxes.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -138,9 +131,8 @@ test('the modifier out-specifies the base rule', () => {
 
 test('the two .header banners that mount the toggle carry the marker', () => {
     // The audit found one screen that mounts the toggle inline (writing). The
-    // scenario list mounts it too since the owner's phone test of 8 Dec 2026
-    // (one layer at a time: fixed at the corner, it stood over the list's
-    // first Play once the list moved). A third needs the marker as well, and
+    // scenario list mounts it too (fixed at the corner, it would stand over the
+    // list's first Play). A third needs the marker as well, and
     // the test failing is how we learn.
     const marked = (INDEX.match(/class="header header--has-lang"/g) || []).length;
     assert.equal(marked, 2, 'expected the writing and the scenario-list headers');

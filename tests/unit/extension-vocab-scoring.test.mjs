@@ -1,32 +1,27 @@
 /**
- * The extension scenarios' terms are in the professional-vocabulary lists
- * student writing is scored against.
+ * The extension scenarios' terms are in the professional-vocabulary lists student
+ * writing is scored against.
  *
- * The manuscript (Paper 3): "Writing output is scored against per-sector
- * professional-vocabulary lists". Those lists are `location-targets` in
- * ar-app/js/vocab-spec.json, pooled per sector by key prefix ('hvac-',
- * 'tourism-') in ar-app/analytics/la-module.js `_getSectorVocabulary`,
- * which `analyzeVocabulary` scores every writing_submission against. The
- * two library extension scenarios (hvac-refrigeration-x1 "The
- * Commissioning", tourism-x1 "Four Out of Ten") were built with their terms
- * left out of the lists, so a team writing "pressure test" or "service
- * recovery" earned no professional-vocabulary credit. The owner's decision
- * (30 October 2026): the extension terms go in. The pins:
- *
+ * The study's paper: "Writing output is scored against per-sector professional-
+ * vocabulary lists". Those lists are `location-targets` in
+ * ar-app/js/vocab-spec.json, pooled per sector by key prefix ('hvac-', 'tourism-')
+ * in ar-app/analytics/la-module.js `_getSectorVocabulary`, which `analyzeVocabulary`
+ * scores every writing_submission against. The two library extension scenarios
+ * (hvac-refrigeration-x1 "The Commissioning", tourism-x1 "Four Out of Ten") have
+ * their terms in the lists, so a team writing "pressure test" or "service
+ * recovery" earns professional-vocabulary credit. The pins:
  *   1. each extension station has a list entry keyed `<scenario id>-loc<N>`,
- *      holding the station's authored vocabulary as dictionary slugs, in
- *      authored order;
- *   2. every extension term sits in its own sector's pooled list, not the
- *      other sector's;
+ *      holding the station's authored vocabulary as dictionary slugs, in authored
+ *      order;
+ *   2. every extension term sits in its own sector's pooled list, not the other
+ *      sector's;
  *   3. the real la-module scorer credits every extension term, written as
- *      authored, to its own sector's writing ("Property Management System
- *      (PMS)" included: the scorer now normalises a term's parentheses as it
- *      normalises the learner text, or the term could never match);
+ *      authored, to its own sector's writing ("Property Management System (PMS)"
+ *      included: the scorer normalises a term's parentheses as it normalises the
+ *      learner text, or the term could never match);
  *   4. the simulator's mirror of the scorer (scripts/px-fixtures.mjs
- *      vocabularyMetrics) and the demo walkthrough's (Tourism only) give the
- *      same figures as la-module on the extension terms.
- *
- * Fails against the unmodified tree (c8c0e0f): every case (4 of 4).
+ *      vocabularyMetrics) and the demo walkthrough's (Tourism only) give the same
+ *      figures as la-module on the extension terms.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -176,10 +171,9 @@ test('the simulator\'s and the demo walkthrough\'s scorers agree with la-module 
 });
 
 test('a phrase uses up its words: a term inside a longer term is not counted twice', () => {
-    // The extension terms brought the first overlaps into the pooled lists
-    // ("refrigerant charge" holds "refrigerant", "check-in time" holds
-    // "check-in"). Fails against the unmodified tree: the longer term scored
-    // once as itself and again as the shorter one.
+    // The extension terms overlap within the pooled lists ("refrigerant
+    // charge" holds "refrigerant", "check-in time" holds "check-in"), so the
+    // longer term must score once, not also as the shorter one.
     const sandbox = { console, Date, Math, JSON, Object, Array, String, Number, RegExp, Error };
     sandbox.window = sandbox;
     vm.createContext(sandbox);

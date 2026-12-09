@@ -1,30 +1,27 @@
 /**
- * Two ways the Grading tab lied to the teacher, and one way it lost
- * their work.
+ * The Grading tab tells the teacher the truth and does not lose their work.
  *
- * 7. THE PAPER GRID DISCARDED UNSAVED GRADES ON ANY RE-RENDER.
- *    For a PAPER class the Grading tab IS the grading surface, and the only
- *    writer is the explicit Save button. mcRenderPaperProgress reset _ppDoc and
- *    _ppDirty and re-read Firestore every time it ran — and it runs on a
- *    sub-tab switch, on re-clicking the already-active Grading tab
- *    (mcV2ShowTab calls mcSwitchSubtab unconditionally), and on a hub language
- *    toggle. Tick twelve attendances, type twelve writing grades off the marked
- *    papers, click Teams to check an absence: all gone, no prompt, no error,
- *    status line blank. Those grades are the PAPER arm's only per-student
- *    outcome measure (data-export's paperProgressToCSV emits writing_grade
- *    straight from weeks[wk][id].grade).
- *
- *    The sibling paths in the same pane were already hardened against exactly
- *    the loss — mcPpRefreshRoster and the week <select> both call mcPpCollect()
- *    first. Only the outer re-entry had no guard.
- *
- * 8. THE FREE-PROSE WEEKS WERE GRADED AGAINST A TEMPLATE NOBODY SAW.
- *    Scaffolding is week-based: weeks 1-3 HIGH (fill-in template), weeks 4-6
- *    LOW (a plain textarea). buildMirror read scaffolding.high unconditionally,
- *    and reconstructBlanks is fail-closed, so on weeks 4-6 every factual row
- *    came back "?" above a note blaming a "template mismatch". The teacher saw
- *    12-25 unanswered blanks beside a report that fully satisfied the week's
- *    task, and the false explanation actively discouraged questioning it.
+ *  7. THE PAPER GRID KEEPS UNSAVED GRADES ON ANY RE-RENDER.
+ *     For a PAPER class the Grading tab IS the grading surface, and the only
+ *     writer is the explicit Save button. mcRenderPaperProgress runs on a sub-tab
+ *     switch, on re-clicking the already-active Grading tab (mcV2ShowTab calls
+ *     mcSwitchSubtab unconditionally), and on a hub language toggle; if it reset
+ *     _ppDoc and _ppDirty and re-read Firestore every time, then ticking twelve
+ *     attendances, typing twelve writing grades off the marked papers and
+ *     clicking Teams to check an absence would lose all of them: no prompt, no
+ *     error, status line blank. Those grades are the PAPER arm's only per-student
+ *     outcome measure (data-export's paperProgressToCSV emits writing_grade
+ *     straight from weeks[wk][id].grade). The sibling paths in the same pane
+ *     (mcPpRefreshRoster and the week <select>) call mcPpCollect() first, and the
+ *     outer re-entry has the same guard.
+ *  8. THE FREE-PROSE WEEKS ARE NOT GRADED AGAINST A TEMPLATE NOBODY SAW.
+ *     Scaffolding is week-based: weeks 1-3 HIGH (fill-in template), weeks 4-6 LOW
+ *     (a plain textarea). buildMirror reads scaffolding.high only where the report
+ *     used a template, because reconstructBlanks is fail-closed: on weeks 4-6
+ *     every factual row would come back "?" above a note blaming a "template
+ *     mismatch", and the teacher would see 12-25 unanswered blanks beside a report
+ *     that fully satisfied the week's task, with a false explanation that
+ *     discourages questioning it.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -145,8 +142,8 @@ test('weekLevel is hoisted out of the try that computes it', () => {
 test('the LOW week says what is true instead of blaming a mismatch', () => {
     const body = code(HUB);
     assert.match(body, /hub\.mc\.grading\.mirrorLowScaffold/);
-    // The old "no authored answer key" line survives for the case it really
-    // describes — a scenario that has no key at all.
+    // The "no authored answer key" line is for the case it really
+    // describes: a scenario that has no key at all.
     assert.match(body, /hub\.mc\.grading\.mirrorNoKey/);
 });
 
@@ -156,13 +153,13 @@ test('the new note is bilingual', () => {
     const entry = I18N.slice(at, at + 900);
     assert.match(entry, /en: '[^']+'/);
     assert.match(entry, /el: '[^']*[Ͱ-Ͽ][^']*'/);
-    // Plain words since 2 Dec 2026 (decision 15): "writing help", not "scaffolding".
+    // Plain words: "writing help", not "scaffolding".
     assert.match(entry, /week runs with light writing help/);
 });
 
 test('the week->level rule this depends on is unchanged', () => {
     // If the boundary moves, the suppression must move with it. Pin the source
-    // of truth rather than duplicating the number.
+    // of truth instead of duplicating the number.
     assert.match(code(CFG), /return weekNumber <= 3 \? 'HIGH' : 'LOW';/);
 });
 

@@ -1,42 +1,31 @@
 /**
- * The teacher's "stuck" card blamed a marker that does not exist.
+ * The teacher's "stuck" card does not blame a marker that does not exist.
  *
  * The AR view is a 2D scene (js/ar-overlay.js, scene-viewer.html): it tracks
- * no marker and opens no camera. Yet the attention rail's team-stuck card
- * told the teacher "They may not be finding the AR marker", and its only
- * action, Send hint, told the team "Teacher hint: check the AR marker again".
- * In a lesson that is a teacher walking over to look for a marker problem,
- * and a team looking for a marker that is not there. The card fires on two
- * measured facts — no location advance for 10 minutes and no hotspot
- * activity for 5 — so its copy now says exactly that, and the hint sends the
- * team back into AR View.
+ * no marker and opens no camera. The attention rail's team-stuck card fires on
+ * two measured facts (no location advance for 10 minutes and no hotspot
+ * activity for 5), so its copy says exactly that, and its only action, Send
+ * hint, sends the team back into AR View.
  *
- * Three more things travelled with it:
+ * Related copy rules pinned here:
  *
- *   - The hint was written in ONE language, chosen by the teacher's chrome
- *     (which the hub pins to English), so a Greek student read English. The
- *     student app already prefers `textEl` when its UI is Greek; the rail now
- *     writes both, through writeHintDoc, and the hints rule has no key lock
- *     that would refuse the extra field. The idle-writer card's nudge had
- *     the same defect and now writes both as well.
+ *   - The hint is written in BOTH languages: the rail writes `textEl` as well
+ *     as the text through writeHintDoc (the student app prefers `textEl` when
+ *     its UI is Greek, and the hints rule has no key lock that would refuse the
+ *     extra field). The idle-writer card's nudge does the same.
  *   - The permission-denied card fires on ANY NotAllowedError, and nothing in
- *     the app opens a camera, so "camera permission blocked" and "Enable the
- *     camera" named the one permission it could not be.
- *   - Cards named teams by their MARS-XXXX code, which the Teams tab no
- *     longer shows. Every team-addressed card now leads with the team name
- *     and falls back to the code only for a team without one.
+ *     the app opens a camera, so it does not name a camera permission.
+ *   - Cards name teams by team name and fall back to the MARS-XXXX code only
+ *     for a team without one (the Teams tab does not show the code).
  *
- * The same contradiction sat in other copy a teacher or student can read
- * (the AR View button's spoken label, the scenario editor, the Data
- * Collection cards, the standalone dashboard's canned hint and quick
- * message) and in hidden legacy copy. tests/audit-copy.mjs now carries a
- * `no-markers` rule and scans the attention spec, the standalone dashboard
- * and HTML attribute values; the tests below pin that rule's reach, including the
- * two hint payloads it could not see while they were ternaries.
- *
- * Fails against the unmodified tree: cases 1-9 and 11 (10 of 11); case 10
- * is a sanity case (the student app's textEl read and the hints rule) that
- * held before the change.
+ * A teacher or student must not read the same contradiction elsewhere (the AR
+ * View button's spoken label, the scenario editor, the Data Collection cards, the
+ * standalone dashboard's canned hint and quick message) or in hidden legacy
+ * copy. tests/audit-copy.mjs carries a `no-markers` rule and scans the
+ * attention spec, the standalone dashboard and HTML attribute values; the tests
+ * below pin that rule's reach, including the two hint payloads it could not see
+ * while they were ternaries. Case 10 is a sanity case (the student app's textEl
+ * read and the hints rule).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -261,7 +250,7 @@ test('case 5: every team-addressed card leads with the team name and falls back 
 
 test('case 6: the student-facing AR copy names AR View, not a camera or a marker', () => {
     // The AR View button's spoken label. It reuses the visible label's words
-    // (WCAG 2.5.3), as a11y.writingTask does. Since 7 Dec 2026 the station
+    // (WCAG 2.5.3), as a11y.writingTask does. The station
     // page's one way into the AR view is the scene doorway (js/briefing-v3.js,
     // its visible text is its name), so the key is registered but unreachable.
     const arView = entry(LOGIN, 'a11y.arView');
@@ -309,8 +298,7 @@ test('case 7: hub copy — the scenario editor and the Data Collection cards', (
 });
 
 test('case 8: the standalone dashboard sends no marker hint', () => {
-    // The hints live in _quickWords since 2 Dec 2026 (live dashboard
-    // feedback): one table that the Send Hint button's preview and the send
+    // The hints live in _quickWords: one table that the Send Hint button's preview and the send
     // both read, so the teacher sees the words before they go.
     const at = DASH.indexOf('_quickWords(kind, group) {');
     assert.notEqual(at, -1);

@@ -1,21 +1,16 @@
 /**
- * PX glitch 1: the Session tab showed "<class> — ACTIVE" twice.
+ * The hub defines `.sr-only`, so the Session tab does not show "<class> — ACTIVE"
+ * twice.
  *
- * Seen in every T3 screenshot of the PX usability run: the status box reads
- * "Tourism 2B ACTIVE", and above it a second, unstyled line "Tourism 2B —
- * ACTIVE". The second line is the Session tab's live region
- * (#mc-session-state-live, class sr-only), written by mcUpdateSessionUI for
- * screen readers only. `.sr-only` is defined in app-styles.css — the student
- * app's stylesheet — and hub.html does not load it, so in the hub the class
- * did nothing and the announcement painted as ordinary text.
- *
- * The hub now defines `.sr-only` in its own stylesheet. Before adding it every
- * sr-only use the hub renders was checked: the only one in hub.html and in the
- * local scripts it loads is that live region, so the rule hides nothing a
- * teacher sees today. The second case keeps that true — a new sr-only use in
- * the hub must be a live region or the test names it for review.
- *
- * Fails against the unmodified tree: 1 of 2.
+ * The status box reads "Tourism 2B ACTIVE". The Session tab's live region
+ * (#mc-session-state-live, class sr-only), written by mcUpdateSessionUI for screen
+ * readers only, reads "Tourism 2B — ACTIVE". `.sr-only` is defined in
+ * app-styles.css, the student app's stylesheet, and hub.html does not load it, so
+ * the hub defines `.sr-only` in its own stylesheet; otherwise the announcement
+ * paints as ordinary text. The only sr-only use in hub.html and in the local scripts
+ * it loads is that live region, so the rule hides nothing a teacher sees. The second
+ * case keeps that true: a new sr-only use in the hub must be a live region or the
+ * test names it for review.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,22 +1,16 @@
 /**
- * PX glitch 4: straight after sign-in the "Needs attention" rail read "No
- * active session" for about 20 s while a session was live.
+ * Straight after sign-in the "Needs attention" rail does not read "No active
+ * session" while a session is live.
  *
- * Seen in the PX usability run: the Demo class's session is live when the
- * participant signs in, yet the T1-T3 screenshots (taken 10-14 s after the
- * hub loads) show the rail's "No active session". The rail reads the session
- * from 'marsvet-active-session' (attention-queue.js getCurrentSession). Its
- * first check runs when it mounts at DOMContentLoaded; on a fresh browser
- * that record is empty then, and only the post-auth loadActiveSession's
- * cloud lookup writes it, a second or two later. Nothing told the rail, so it
- * waited for its next 20 s tick (POLL_INTERVAL_MS).
- *
- * loadActiveSession now asks the rail to re-check (AttentionQueue.refresh)
- * once it has resolved the session. The test runs the real loadActiveSession
- * from hub.html with a cloud that holds a live session and an empty local
- * record, and checks the rail is refreshed with that session already stored.
- *
- * Fails against the unmodified tree: 2 of 3.
+ * The rail reads the session from 'marsvet-active-session'
+ * (attention-queue.js getCurrentSession). Its first check runs when it mounts
+ * at DOMContentLoaded; on a fresh browser that record is empty then, and only the
+ * post-auth loadActiveSession's cloud lookup writes it, a second or two later.
+ * So loadActiveSession asks the rail to re-check (AttentionQueue.refresh) once
+ * it has resolved the session, instead of leaving it to the next 20 s tick
+ * (POLL_INTERVAL_MS). The test runs the real loadActiveSession from hub.html
+ * with a cloud that holds a live session and an empty local record, and checks
+ * the rail is refreshed with that session already stored.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,42 +1,37 @@
 /**
  * The teacher demo tells one lesson's story.
  *
- * WHAT WAS WRONG (user test of the demo, 2 Dec 2026, six testers; FINDINGS.md
- * A2 and B9, decisions 18, 19 and 22 of the demo review). A partner trying the
- * teacher side for three minutes on a video call could not see a lesson:
+ * A partner trying the teacher side for three minutes on a video call must be able to
+ * see a lesson:
  *
- *   - the live dashboard never showed a team that needs help: all four
- *     simulated teams kept making progress, "Needs attention 0" (p1, p5);
- *   - ending the lesson emptied the dashboard for good: the simulated teams
- *     wait for a session that never comes back (p5);
- *   - "Form teams" had nobody to place: "0 not in a team yet" (p2);
- *   - the Tourism class's Teams panel read "11 students · 0 in the class"
- *     beside "16 joined": its simulated members had no student records (p1,
- *     p5, p6);
- *   - the HVAC class had nothing to grade: "No writing submissions" (p2);
- *   - the QR code the teacher prints led a phone to the real student app.
+ *   - the live dashboard shows a team that needs help, not four simulated teams all
+ *     making progress with "Needs attention 0";
+ *   - ending the lesson does not empty the dashboard for good (the simulated teams
+ *     carry on with the next session);
+ *   - "Form teams" has students to place, not "0 not in a team yet";
+ *   - the Tourism class's Teams panel does not read "11 students · 0 in the class"
+ *     beside "16 joined": its simulated members have student records;
+ *   - the HVAC class has something to grade, not "No writing submissions";
+ *   - the QR code the teacher prints leads a phone to the demo, not the real student
+ *     app.
  *
- * HOW IT WAS OBSERVED: the user-test driver on the demo at 1280 and 390 px
- * (marsvet-usertest sessions p1, p2, p5, p6), and here by running the seeds,
- * the simulator and the attention rail's own evaluators.
- *
- * THE FIX:
- *   - js/demo-walkthrough.js: in the open demo Team C stalls at its station
- *     the way the rail reads a stuck team; the rail's real evaluator raises
- *     its card half a minute after the class is set up, and it is the only
- *     card (the Recorder keeps writing). Help addressed to Team C (a hint, a
- *     nudge, more support) reaches it, and it carries on half a minute later.
- *     The class's sixteen members get student records.
- *   - js/demo-mode.js: the ribbon on the teacher's pages restarts the demo
- *     (the namespace emptied and seeded again as "Enter as a teacher" seeds
- *     it); four sample students wait to be placed; Team Phoenix's station-1
- *     report waits to be graded, written as the week's form so the Grading tab
- *     lines it up with the answer key.
+ * What delivers it:
+ *   - js/demo-walkthrough.js: in the open demo Team C stalls at its station the way
+ *     the rail reads a stuck team; the rail's real evaluator raises its card half a
+ *     minute after the class is set up, and it is the only card (the Recorder keeps
+ *     writing). Help addressed to Team C (a hint, a nudge, more support) reaches it,
+ *     and it carries on half a minute later. The class's sixteen members get student
+ *     records.
+ *   - js/demo-mode.js: the ribbon on the teacher's pages restarts the demo (the
+ *     namespace emptied and seeded again as "Enter as a teacher" seeds it); four
+ *     sample students wait to be placed; Team Phoenix's station-1 report waits to be
+ *     graded, written as the week's form so the Grading tab lines it up with the
+ *     answer key.
  *   - hub.html: in a demonstration tab the QR code leads to demo.html.
- *   - js/demo-storage.js: the seed version moves on, so a browser holding the
- *     earlier sample starts from the new one.
+ *   - js/demo-storage.js: the seed version changes with the sample, so a browser
+ *     holding an earlier sample starts from the new one.
  *
- * Fails against the unmodified tree: 15 of 15.
+ * The tests run the seeds, the simulator and the attention rail's own evaluators.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -429,8 +424,8 @@ test('the ribbon offers the restart on the open demo\u2019s teacher pages only, 
     assert.equal(restartable('/hub.html', { isolated: false }), false, 'never on shared storage');
     const ribbon = DEMO.slice(DEMO.indexOf('function ribbon() {'), DEMO.indexOf('\n    }', DEMO.indexOf('function ribbon() {')));
     assert.match(ribbon, /var restartable = demoRestartable\(\);/);
-    // In the DEMO bar's actions beside "Exit" (a bar in the page's flow since
-    // 2 Dec 2026, so no pointer-events juggling: tests/unit/demo-ribbon-taps).
+    // In the DEMO bar's actions beside "Exit" (a bar in the page's flow, so no
+    // pointer-events juggling: tests/unit/demo-ribbon-taps).
     assert.match(ribbon, /<span class="mv-demo-bar-actions">'\s*\+ \(restartable\s*\? '<a href="#" id="marsvet-demo-restart"/);
     assert.match(ribbon, /restartDemo\(\)\.then\(function \(\) \{\s*window\.location\.reload\(\);/);
     assert.match(code(DEMO), /if \(e\.key === RESTART_KEY && e\.newValue\) window\.location\.reload\(\);/);

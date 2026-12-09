@@ -1,6 +1,6 @@
 /**
- * The same key-order hazard as the condition heuristic, one function over,
- * deciding something costlier: which SUBJECT a student studies.
+ * The key-order hazard of the condition heuristic, one function over, deciding
+ * something costlier: which SUBJECT a student studies.
  *
  * _applyClassWeek resolves a team to its class in order:
  *
@@ -8,22 +8,22 @@
  *   1b. by the browser's pseudonym mapping for older records    (a real key)
  *   2.  legacy: the class name equals, then is CONTAINED IN, the team name
  *
- * Step 2's substring branch was `classes.find(...)`, which returns the first
- * array match. "Class 1" and "Class 10" both appear in "Class 10 Team A", so
- * the winner was whichever the array happened to list first.
+ * Step 2's substring branch must not return the first array match: "Class 1" and
+ * "Class 10" both appear in "Class 10 Team A", so the winner would be whichever
+ * the array happened to list first.
  *
  * What the match decides is not cosmetic:
  *   • _applyClassTrack LOCKS the specialisation picker to the matched class's
- *     track and disables it — a wrong match studies HVAC instead of Tourism,
+ *     track and disables it: a wrong match studies HVAC instead of Tourism,
  *     with no way for the student to correct it;
  *   • matched.week becomes the CONFIRMED week that keys the
  *     role-coordination doc every teammate reads, so a wrong week desynchs
  *     the team, not just the individual.
  *
- * Behaviour now: prefer the LONGEST matching class name, and where the
- * longest is a tie between classes that disagree about track or week, match
- * nothing. An unlocked picker is recoverable and the caller already returns
- * early without a confirmed week; a silently wrong subject is not.
+ * Behaviour: prefer the LONGEST matching class name, and where the longest is a
+ * tie between classes that disagree about track or week, match nothing. An
+ * unlocked picker is recoverable and the caller already returns early without a
+ * confirmed week; a silently wrong subject is not.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -60,7 +60,7 @@ const TOURISM_W2 = { name: 'Class 10', track: 'tourism', week: 2 };
 const HVAC_W1 = { name: 'Class 1', track: 'hvac', week: 1 };
 
 test('the longest matching class name wins — "Class 10" beats "Class 1"', () => {
-    // The finding: matchClass returned whichever came first in the array.
+    // matchClass must not return whichever comes first in the array.
     const forwards = matchClass('Class 10 Team A', [HVAC_W1, TOURISM_W2]);
     const backwards = matchClass('Class 10 Team A', [TOURISM_W2, HVAC_W1]);
     assert.equal(forwards.matched, 'Class 10');

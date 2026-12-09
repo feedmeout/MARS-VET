@@ -1,17 +1,16 @@
 /**
  * A demonstration tab keeps to its own localStorage (ar-app/js/demo-storage.js).
  *
- * The finding it closes: the demo shared every key with a real session in the
- * same browser. A teacher showing the demo in a tab beside their own hub had
- * both tabs on one class cache and one running-session record, and the hub
- * adopts the record another tab of the browser writes ('storage' events on
- * 'marsvet-active-session'). So the real tab could pick up the demo's session,
- * and the demo showed the real tab's classes.
+ * The demo must not share a key with a real session in the same browser. A teacher
+ * showing the demo in a tab beside their own hub would otherwise have both tabs on
+ * one class cache and one running-session record, and the hub adopts the record
+ * another tab of the browser writes ('storage' events on 'marsvet-active-session'),
+ * so the real tab could pick up the demo's session, and the demo would show the real
+ * tab's classes.
  *
- * The file runs here against a Storage with the browser's own shape (methods
- * on the prototype, a `length`), on a window that is an EventTarget, so the
- * replaced property, the key prefix and the relayed 'storage' events are all
- * the real code's.
+ * The file runs here against a Storage with the browser's own shape (methods on the
+ * prototype, a `length`), on a window that is an EventTarget, so the replaced
+ * property, the key prefix and the relayed 'storage' events are all the real code's.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -121,7 +120,7 @@ test('another demo tab’s write reaches the app with the prefix taken off', () 
 });
 
 test('a real tab’s write never reaches the demo’s listeners', () => {
-    // The other half of the finding: the demo hub adopted the real tab's
+    // The other half: the demo hub must not adopt the real tab's
     // running-session record through the same storage event.
     const t = tab(new Map());
     const seen = [];
@@ -253,7 +252,7 @@ test('the first script on every page installs the demo\u2019s storage before the
 });
 
 // ---------------------------------------------------------------------------
-// The open demo's seed version: a browser that opened an earlier demo starts
+// The open demo's seed version: a browser holding an earlier sample starts
 // on the new sample data, not on the old namespace the seeds only add to.
 // ---------------------------------------------------------------------------
 

@@ -1,30 +1,23 @@
 /**
- * Running text is justified on every page: the second sweep of 8 Dec 2026.
+ * Running text is justified on every page.
  *
- * The owner's phone test of that day, after the first pass (pull requests
- * #12 and #13, pinned in justified-prose.test.mjs and
- * teacher-phone-layout.test.mjs): "I have asked for fully justified text",
- * on a screenshot of the Help tab's scaffolding note, still ragged right.
- * The sweep walked every screen of the open demo at 390 px, in English, in
- * Greek and in research mode (the browser check is
- * tests/e2e/justified-everywhere.spec.mjs), and justified what was left.
- * This file pins where each rule lives:
- *
- *  1. Each page justifies its running text: the hub's Help tab, scenario
- *     editor, notes, Session and Grading lines; the student's key
- *     information, writing supports, review and result; the progress page;
- *     the questionnaire and the paper kiosk; the sign-in, demo, camera demo
- *     and offline pages; the live dashboard and the analytics page; the
- *     shared dialog.
- *  2. A sentence set centred under an icon or a control keeps its centred
- *     look: justified, its last line centred.
+ * A fully justified rule applies wherever running text appears, including the Help
+ * tab's scaffolding note. Every screen of the open demo at 390 px, in English, in Greek
+ * and in research mode, was walked (the browser check is
+ * tests/e2e/justified-everywhere.spec.mjs). This file pins where each rule lives (the
+ * first pass is pinned in justified-prose.test.mjs and teacher-phone-layout.test.mjs):
+ *  1. Each page justifies its running text: the hub's Help tab, scenario editor, notes,
+ *     Session and Grading lines; the student's key information, writing supports,
+ *     review and result; the progress page; the questionnaire and the paper kiosk; the
+ *     sign-in, demo, camera demo and offline pages; the live dashboard and the
+ *     analytics page; the shared dialog.
+ *  2. A sentence set centred under an icon or a control keeps its centred look:
+ *     justified, its last line centred.
  *  3. Greek may break at syllables (:lang(el) only); English words never.
- *  4. The Help tab's role table: each role's icon and name on one line, as
- *     the Critic's always was, and the duties justified.
+ *  4. The Help tab's role table: each role's icon and name on one line, as the Critic's
+ *     always was, and the duties justified.
  *  5. Nothing interactive is justified.
- *
- * Fails against the unmodified tree: 1, 2 and 4 (3 of 5). Cases 3 and 5
- * pin neighbouring intent that already held.
+ * Cases 3 and 5 pin neighbouring intent.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -106,8 +99,8 @@ test('1. every page justifies its running text', () => {
     // Set in the markup itself, where an inline style would beat the sheet.
     assert.match(read('ar-app/index.html'), /<p id="next-blocked-hint"[^>]*text-align: justify; text-align-last: center;/);
     assert.match(read('ar-app/js/collaboration-ui.js'), /line-height: 1\.5; text-align: justify;">\$\{esc\(nudgeText\)\}/);
-    // The result's headline is a heading, not running text: set left (third
-    // sweep of 8 Dec 2026; justified beside the score it opened wide gaps).
+    // The result's headline is a heading, not running text: set left (justified
+    // beside the score it opens wide gaps).
     assert.match(read('ar-app/js/collaboration-ui.js'), /\.integration-details > div\.integration-headline \{ text-align: left;/);
     assert.match(read('ar-app/js/collaboration-ui.js'), /<div class="integration-headline" style="font-weight: 600; font-size: 1\.1em;">/);
     assert.doesNotMatch(read('ar-app/hub.html'), /id="mc-session-scenario-full"[^>]*text-align: left/,

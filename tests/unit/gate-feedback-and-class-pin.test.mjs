@@ -1,38 +1,27 @@
 /**
- * Two findings from owner live testing, both of the same family: the app made
- * a correct decision and then failed to say so, or failed to see the decision
- * someone else had already made.
+ * The app says why it made a decision, and sees the decision someone else already
+ * made.
  *
- * ── 1. The waiting room did not say why the student was sent there ─────────
- *
- * Owner repro: student in a scenario, no live session, taps "back to
- * scenarios" → lands on "Waiting for your teacher…". That redirect is the W
- * guard working (see session-gate-training-exit.test.mjs) — without it the
- * student could play graded content the teacher never unlocked. But the
- * screen said only "The activity starts the moment your teacher presses
- * Start", which answers a question the student did not ask. A deliberate
- * redirect with no explanation is indistinguishable from a broken button,
- * and it was reported as one.
- *
- * ── 2. Settings pinned the class condition; the Teams tab could not see it ──
- *
- * Owner repro: the sandbox Settings tab reads "Research condition:
- * AR + Asymmetric — All teams in this testing class share this condition",
- * while the Teams tab offers an enabled "No Condition" picker next to
- * "+ Add Teams".
- *
- * _conditionPickerHtml locks that picker whenever the class carries a pin, so
- * the picker being open means _getClassPin returned null on a class the
- * Settings tab shows as pinned. The panel resolves the class to its C## spec
- * id BEFORE rendering, so the picker asks for the pin by id — and a class
- * object with no specId of its own (the sandbox fallback,
- * `{name, week, isDefault}`, is exactly that) matches neither the specId
- * lookup nor the name lookup.
- *
- * The display was the smaller half. createTeams consults the picker whenever
- * the pin is absent, so the same miss let teams be minted into the wrong arm
- * — or with no condition at all — inside a class whose whole point is that
- * every team shares one condition.
+ *  1. The waiting room says why the student was sent there. A student in a
+ *     scenario with no live session who taps "back to scenarios" lands on
+ *     "Waiting for your teacher…". That redirect is the W guard working (see
+ *     session-gate-training-exit.test.mjs): without it the student could play
+ *     graded content the teacher never unlocked. A deliberate redirect with no
+ *     explanation is indistinguishable from a broken button, so the screen says
+ *     why and not only "The activity starts the moment your teacher presses
+ *     Start".
+ *  2. The Teams tab sees the class pin the Settings tab shows. The sandbox
+ *     Settings tab reads "Research condition: AR + Asymmetric — All teams in this
+ *     testing class share this condition". _conditionPickerHtml locks the picker
+ *     whenever the class carries a pin, so an open picker means _getClassPin
+ *     returned null on a pinned class. The panel resolves the class to its C##
+ *     spec id BEFORE rendering, so the picker asks for the pin by id, and a class
+ *     object with no specId of its own (the sandbox fallback,
+ *     `{name, week, isDefault}`) matches neither the specId lookup nor the name
+ *     lookup. The display is the smaller half: createTeams consults the picker
+ *     whenever the pin is absent, so the same miss would mint teams into the
+ *     wrong arm, or with no condition at all, inside a class whose whole point is
+ *     that every team shares one condition.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -98,7 +87,7 @@ function waitingRoom(state, { lang = 'en', teamName = 'Test Team' } = {}) {
 }
 
 test('the blocked redirect explains that the list opens when the session starts', () => {
-    // The finding: the waiting screen said "The activity starts the moment your teacher
+    // The waiting screen said "The activity starts the moment your teacher
     // presses Start" — true, but not an answer to "why didn't I get the list?"
     const els = waitingRoom('blocked');
     assert.match(els['waiting-room-sub'].textContent, /scenario list/i,
@@ -166,13 +155,11 @@ test('_exitToScenarios asks for the blocked state, not the generic wait', () => 
 const INDEX = readFileSync(resolve(repo, 'ar-app', 'index.html'), 'utf8');
 
 test('the two gated QR surfaces are gone, not un-gated', () => {
-    // The suite used to pin the gate on the QR scanner's Cancel button and on
-    // the camera-blocked card's "Back to scenarios" CTA. The fix removed the whole
-    // scanner: its trigger (#scan-qr-btn) existed in no HTML file, so
-    // startQRScanner() could never run and neither surface could ever render —
-    // while a deferred unpkg.com fetch shipped on every student page load for
-    // it. The gate contract itself is unchanged and still pinned below for the
-    // surface that is real.
+    // There is no QR scanner (its trigger #scan-qr-btn exists in no HTML file, and
+    // a deferred unpkg.com fetch would ship on every student page load for it),
+    // so neither its Cancel button nor the camera-blocked card's "Back to
+    // scenarios" CTA exists. The gate contract is pinned below for the surface
+    // that is real.
     assert.ok(!INDEX.includes('id="scanner-screen"'), 'the scanner screen is gone');
     // Comments stripped: the removal note in app.js names what it removed.
     const src = APP.replace(/\/\/[^\n]*/g, '');
@@ -211,7 +198,7 @@ function pinFor(classId, classes, assignments) {
 const AR_ASYM = { condition: 'AR_ASYMMETRIC' };
 
 test('the sandbox pin resolves from C00 even with no specId on the class', () => {
-    // The finding. getClasses' fallback object is {name, week, isDefault} —
+    // getClasses' fallback object is {name, week, isDefault} —
     // no specId — so both original lookups missed and the picker unlocked.
     const pin = pinFor('C00',
         [{ name: 'Default Class', week: 1, isDefault: true }],

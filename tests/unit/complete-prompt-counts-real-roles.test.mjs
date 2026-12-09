@@ -1,34 +1,26 @@
 /**
- * The congratulation named a role the team was never allowed to have.
+ * The congratulation names only roles the team can have.
  *
- * The fix corrected the hardcoded "all four roles" in the PARTIAL writing prompt, with
- * the reasoning written into the code: a 3-member team's _allRoles is
- * deliberately shrunk to drop the Critic, so telling it to cover four roles is
- * "the same 'collect a viewpoint from a teammate who does not exist' that was
- * fixed in the completeness maths, left standing in the prose".
- *
- * The COMPLETE prompt had the identical defect and the fix did not reach it — and
- * that was invisible, because a 3-of-4 team could never reach 100% on the
- * shell, so the branch was unreachable for precisely the team the sentence is
- * wrong for. Sizing the story by presence made it reachable, and the first
- * thing a three-student team saw on finishing was:
+ * The PARTIAL writing prompt does not hardcode "all four roles": a 3-member
+ * team's _allRoles is deliberately shrunk to drop the Critic, so telling it to
+ * cover four roles would be "collect a viewpoint from a teammate who does not
+ * exist". The COMPLETE prompt follows the same rule. Sizing the story by presence
+ * makes the COMPLETE branch reachable for a 3-student team on a maxSize-4 team,
+ * each sharing through the real button, all three devices reaching 100%; its
+ * prompt must not ask for a fourth perspective:
  *
  *   "Bring together all four perspectives in your report: … and the Critic's
  *    assessment of what was done well or could be improved."
  *
- * FOUND by driving it, not by reading it: three students on a maxSize-4 team,
- * each sharing through the real button, all three devices reaching 100% — and
- * the prompt that appeared asked for a fourth.
- *
- * MEASURED after the fix, running the real module:
+ * Running the real module, the wording per team size is:
  *
  *   3 roles  "Bring together all three perspectives in your report: the
  *             Navigator's sequence of steps, the Narrator's account of what
  *             people said and experienced, and the Recorder's documented data."
- *   4 roles  byte-identical to the sentence that shipped
+ *   4 roles  byte-identical to the standard four-role sentence
  *
- * The serial comma is kept deliberately: the only team whose wording should
- * change is the one the old sentence was wrong for.
+ * The serial comma is kept deliberately: only the team whose wording should change
+ * sees a change.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -72,14 +64,14 @@ function completed(size) {
     return R;
 }
 
-/** Exactly what shipped before the fix, for the four-role team. */
+/** Exactly what shipped before the guard existed, for the four-role team. */
 const SHIPPED_EN_4 = "Bring together all four perspectives in your report: the "
     + "Navigator's sequence of steps, the Narrator's account of what people said and "
     + "experienced, the Recorder's documented data, and the Critic's assessment of "
     + "what was done well or could be improved.";
 
 test('a four-role team reads exactly what it read before', () => {
-    // The fix must be invisible to the team the old sentence was right for.
+    // It must be invisible to the team the old sentence was right for.
     assert.equal(completed(4).getWritingPrompt('en'), SHIPPED_EN_4);
 });
 

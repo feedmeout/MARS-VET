@@ -1,31 +1,18 @@
 /**
- * The architecture docs cited source line numbers that no longer
- * pointed at the named code.
+ * The architecture docs' source line cites name the code they point at.
  *
  * docs/architecture/02-teacher-flow.md, 05-ar-runtime.md, 10-i18n-content.md,
- * 01-student-flow.md, known-unknowns.md and docs/DATA_MODEL.md quote exact
- * lines for symbols in hub.html, dashboard.js, attention-queue.js,
- * scene-viewer.html, hub-i18n.js, research-questionnaire.html and app.js.
- * Every one checked here had drifted by 60–200 lines (hub.html's
- * `mcSetTeacherPin` cited at 13330, defined at 13589; `startNewSession`
- * cited at 2247, defined at 2309; the resolver table's `hubT` at 4911,
- * defined at 4997; `openARCameraView` at 13581, defined at 13731; and so on),
- * and the file sizes in the maps were 100–300 lines short. A reader
- * following a cite landed on unrelated code. Observed with `grep -n` for
- * each symbol against the cited number.
+ * 01-student-flow.md, known-unknowns.md and docs/DATA_MODEL.md quote lines for
+ * symbols in hub.html, dashboard.js, attention-queue.js, scene-viewer.html,
+ * hub-i18n.js, research-questionnaire.html and app.js. Line numbers drift, so the
+ * docs name the symbol or section instead, and keep file sizes rounded. This file
+ * checks each cite it lists: if the doc still attaches a line number to the
+ * symbol, that source line must contain the symbol; if the number is dropped, the
+ * symbol must still be cited. Cites are grouped per source file so a failure names
+ * the file that moved.
  *
- * Fixed by replacing the stale line numbers with the symbol or section the
- * docs already name (which cannot rot) and rounding the file sizes. The test
- * file checks each cite it lists: if the doc still attaches a line number to
- * the symbol, that source line must contain the symbol; if the number was
- * dropped, the symbol must still be cited. Cites are grouped per source
- * file so a future regression names the file that moved.
- *
- * NOT changed: the many other line cites in the same docs that were not
- * individually verified as stale — the change replaces only the ones that
- * were, and the docs remain maps, with the code authoritative.
- *
- * Fails against the unmodified tree: cases 1 through 5 (5 of 6).
+ * Other line cites in the same docs are not individually checked: the docs are
+ * maps and the code is authoritative.
  *
  * Run via:  cd tests && npm run test:unit
  */

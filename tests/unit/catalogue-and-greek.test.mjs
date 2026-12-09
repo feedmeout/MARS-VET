@@ -24,17 +24,14 @@
  *       tolerated variant in Modern Greek and occurs 9 times here; failing on
  *       it would be enforcing a preference, not a rule.
  *
- *   3.  `ar-viewer.html` has not existed for a long time. An earlier fix
- *       (tests/unit/dead-export-and-doc.test.mjs) scrubbed it from
- *       docs/APPCHECK.md's call-site inventory and pinned that one slice, so
- *       two live references outlasted it: the loader comment in
- *       scripts/build-scenarios.mjs and the student-app inventory in
- *       the security model document. The build comment was wrong twice over — it
- *       also claimed pages "pull only the sectors they need", while all five
+ *   3.  `ar-viewer.html` does not exist. tests/unit/dead-export-and-doc.test.mjs
+ *       pins it out of docs/APPCHECK.md's call-site inventory; the loader comment
+ *       in scripts/build-scenarios.mjs and the student-app inventory in the
+ *       security model document must not name it either, and the build comment
+ *       must not claim pages "pull only the sectors they need", since all five
  *       consuming pages load shared + both sectors.
  *
- * Fails against the unmodified tree: 4 of 6
- * (cases 3 and 4 are guards on the scanner itself and pass either way)
+ * Cases 3 and 4 are guards on the scanner itself.
  *
  * Run via:  cd tests && npm run test:unit
  */

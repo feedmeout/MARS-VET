@@ -1,22 +1,18 @@
 /**
  * The grading mirror marks the report itself.
  *
- * The key column numbers its rows; the report beside it was one block of
- * prose. Screenshots from live use make the cost concrete: to check "3. System
- * pressure" a teacher had to count blanks by eye across both columns at once
- * — "very hard, if not impossible, when reading in parallel."
+ * The key column numbers its rows; the report beside it carries matching numbered
+ * markers, so that to check "3. System pressure" a teacher does not have to count
+ * blanks by eye across both columns at once. answer-key.js's alignment walker
+ * knows where each recovered value sits in the report text;
+ * reconstructBlankSpans() returns those positions, buildMirror() carries them
+ * (aligned reports only), and the hub wraps each value in a numbered,
+ * status-coloured inline marker that shares its row number and glyph with the key
+ * row it answers.
  *
- * answer-key.js's alignment walker always knew where each recovered value
- * sits in the report text; reconstructBlankSpans() now returns those
- * positions, buildMirror() carries them (aligned reports only), and the hub
- * wraps each value in a numbered, status-coloured inline marker that shares
- * its row number and glyph with the key row it answers.
- *
- * ONE walker serves both reconstructBlanks and the spans — the 125-case
- * corpus suite (grading-answer-key.test.mjs) pins that refactor; the suite here
- * pins the spans' own contract and the hub wiring.
- *
- * Fails against the unmodified tree: every case (7 of 7).
+ * ONE walker serves both reconstructBlanks and the spans; the 125-case corpus
+ * suite (grading-answer-key.test.mjs) pins that, and the suite here pins the
+ * spans' own contract and the hub wiring.
  *
  * Run via:  cd tests && npm run test:unit
  */

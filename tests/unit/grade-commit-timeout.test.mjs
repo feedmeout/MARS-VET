@@ -1,29 +1,24 @@
 /**
- * Saving a team grade offline did nothing at all, and then lost the grade.
+ * Saving a team grade offline keeps the teacher informed and does not lose the
+ * grade.
  *
  *     await batch.commit();
  *     mvToast('Team report graded.');
+ * A Firestore write promise settles on SERVER ACK. Offline it neither resolves nor
+ * rejects, so an unbounded `await` is permanent: the toast never fires, the catch
+ * never runs because nothing is thrown, the dialog closes, and the app goes
+ * silent. No page in the hub calls enableIndexedDbPersistence, so the queued
+ * mutation lives only in the SDK's memory, and a teacher who concludes the button
+ * is broken and closes the tab destroys the grade.
  *
- * A Firestore write promise settles on SERVER ACK. Offline it neither
- * resolves nor rejects — it never settles. So `await` here is not slow, it is
- * permanent: the toast below never fired, and the catch below that never ran
- * either, because nothing was ever thrown. The teacher pressed "Save grade",
- * the dialog closed, and the app went silent.
+ * The commit is bounded and, on timeout, says the one thing that decides the
+ * outcome: keep the tab open. It deliberately does NOT report failure, because the
+ * commit may still land and telling a teacher to re-grade a report that saved fine
+ * is its own defect.
  *
- * The loss follows from the silence. No page in the hub calls
- * enableIndexedDbPersistence, so the queued mutation lives only in the SDK's
- * memory. A teacher who concludes the button is broken closes the tab — and
- * that is what actually destroys the grade.
- *
- * The fix bounds the commit and, on timeout, says the one thing that decides
- * the outcome: keep the tab open. It deliberately does NOT report failure —
- * the commit may still land, and telling a teacher to re-grade a report that
- * saved fine is its own defect.
- *
- * The cases are behavioural tests, not source assertions, because the whole
- * finding is about a promise that never settles: you have to run it. The
- * never-settling commit and the controllable clock are the two constraints
- * the fakes below enforce rather than simulate.
+ * The cases are behavioural tests, not source assertions, because the subject is a
+ * promise that never settles: you have to run it. The never-settling commit and the
+ * controllable clock are the two constraints the fakes below enforce.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -83,7 +78,7 @@ const tick = () => new Promise((r) => setImmediate(r));
  *   - commit() returns whatever the caller asks for, INCLUDING a promise that
  *     genuinely never settles (not one that rejects late);
  *   - the clock is ours, so "10 seconds passed" is a decision the test makes
- *     rather than something it waits for.
+ *     instead of something it waits for.
  */
 function realm({ commit, source = GRADE_FN }) {
     const calls = { toast: [], alert: [], refresh: 0, warn: [], error: [], keys: [], sets: [] };
@@ -143,7 +138,7 @@ function realm({ commit, source = GRADE_FN }) {
 }
 
 test('an unsettled Firestore write is a permanent stall, not a slow one', async () => {
-    // The premise, demonstrated rather than asserted from memory. The stall is
+    // The premise, demonstrated instead of asserted from memory. The stall is
     // exactly what `await batch.commit()` did offline.
     const never = new Promise(() => {});
     let settled = false;
@@ -152,10 +147,10 @@ test('an unsettled Firestore write is a permanent stall, not a slow one', async 
     assert.equal(settled, false, 'no resolve, no reject — so no catch can ever see it');
 });
 
-// The shipped function with the one edit undone. Reconstructing the OLD code
-// from the CURRENT source is the honest way to show the regression: it cannot
-// drift, and it fails loudly if the fix is ever reworded rather than quietly
-// testing a hand-copied fossil.
+// The shipped function with the one edit undone. Rebuilding the unbounded
+// variant from the CURRENT source shows what the bound does: it cannot drift,
+// and it fails loudly if the code is reworded, where a hand-copied variant
+// would quietly test a fossil.
 const OLD_GRADE_FN = (() => {
     const bounded = 'await hubWithTimeout(batch.commit(), HUB_SAVE_TIMEOUT_MS);';
     assert.ok(GRADE_FN.includes(bounded), 'the bounded commit must still be there to un-do');
@@ -228,7 +223,7 @@ test('the offline message names the team, so it is actionable mid-lesson', async
 
 test('a timed-out grade does NOT refresh the list', async () => {
     // The submission must stay in Pending. Repainting it as graded would be
-    // the same lie the missing toast used to tell, only louder.
+    // the same lie as a missing toast, only louder.
     const r = realm({ commit: () => new Promise(() => {}) });
     const done = r.run();
     for (let i = 0; i < 5; i++) await tick();
@@ -268,7 +263,7 @@ test('a real Firestore error still gets the failure message, not the offline one
 });
 
 test('the grade is still fanned out atomically to every contributor', async () => {
-    // The behaviour the fix must not disturb: one decision, one batch, every
+    // The behaviour it must not disturb: one decision, one batch, every
     // eventId in the team report.
     const r = realm({ commit: async () => undefined });
     await r.run();

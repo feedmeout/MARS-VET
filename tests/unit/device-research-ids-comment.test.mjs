@@ -1,24 +1,13 @@
 /**
- * _deviceResearchIds' header described a "second code" the id module
- * no longer mints.
+ * _deviceResearchIds' header describes the id module as it behaves now.
  *
- * The forward hop in app.js's _deviceResearchIds was justified, in the
- * present tense, by paper-micro-survey.js calling
- * getStudentPseudoId(marsvet-participant-id) with "the participant id used as
- * a map KEY, yielding a second code". That was the roster-adopt bug the fix corrected
- * in pseudonymised-ids.js: adoptStudentId now writes the identity mapping and
- * assignStudentId returns a final S### unchanged, so on any device carrying
- * the fix the call yields the SAME code — observed by running the real module
- * in node:vm (case 1). The hop still matters, but only for mapping stores
- * written by builds before the fix, and a reader taking the comment at its
- * word could have removed it or "fixed" the module again.
- *
- * Fixed by rewording the header: the hop covers older stores where the
- * second code was minted; the live module resolves a final S### to itself.
- * Nothing executable changed.
- *
- * Fails against the unmodified tree: 1 of 2 (case 2; case 1 is the module
- * behaviour the new wording describes, fixed earlier).
+ * The forward hop in app.js's _deviceResearchIds covers mapping stores written by
+ * older builds, where paper-micro-survey.js calling
+ * getStudentPseudoId(marsvet-participant-id) minted a second code. The live
+ * module writes the identity mapping in adoptStudentId and returns a final S###
+ * unchanged from assignStudentId, so the same call yields the SAME code (case 1,
+ * run in node:vm against the real module). The header must say that, so that a
+ * reader does not remove the hop or "fix" the module again (case 2).
  *
  * Run via:  cd tests && npm run test:unit
  */

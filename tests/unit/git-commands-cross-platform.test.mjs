@@ -1,30 +1,22 @@
 /**
- * The drift audit cried DRIFT on Windows while reporting every asset matched.
+ * The drift audit's git commands work on Windows as well as POSIX.
  *
- * compareToLive asked whether the local clone contains the commit the live site
- * stamps, with:
+ * compareToLive asks whether the local clone contains the commit the live site
+ * stamps, with
+ *     git cat-file -e <sha>
+ * and not `git cat-file -e <sha>^{commit}`. The repo's scripts run git through
+ * execSync, which uses a shell, and on Windows that shell is cmd.exe, where `^` is
+ * the ESCAPE character: the argument would arrive as `<sha>{commit}` and git would
+ * answer "fatal: Not a valid object name 7f19cd9{commit}". Every live commit would
+ * then classify as 'unknown' and the audit would print "[drift] 115/115 match
+ * origin/main" and "DRIFT — something on main is not what is serving" in the same
+ * breath, a false alarm that points the operator at the deploy when the deploy is
+ * fine.
  *
- *     git cat-file -e <sha>^{commit}
- *
- * The repo's scripts run git through execSync, which uses a shell — and on Windows
- * that shell is cmd.exe, where `^` is the ESCAPE character. The argument
- * arrived as `<sha>{commit}` and git answered:
- *
- *     fatal: Not a valid object name 7f19cd9{commit}
- *
- * So every live commit classified as 'unknown', and the audit printed
- * "[drift] 115/115 match origin/main" and "DRIFT — something on main is not
- * what is serving" in the same breath. A false alarm that points at the wrong
- * system is worse than no audit: the operator goes looking at the deploy when
- * the deploy is fine.
- *
- * `cat-file -e` alone answers the question actually being asked — does the local
- * clone have that object — with the same exit-code contract and no character
- * a shell wants to interpret. A build stamp is always a commit sha, never a
- * tag needing a peel.
- *
- * The test pins the rule across every script that shells out, not just the one
- * that was wrong.
+ * `cat-file -e` alone answers the question being asked (does the local clone have
+ * that object) with the same exit-code contract and no character a shell wants to
+ * interpret. A build stamp is always a commit sha, never a tag needing a peel. The
+ * test pins the rule across every script that shells out.
  *
  * Run via:  cd tests && npm run test:unit
  */

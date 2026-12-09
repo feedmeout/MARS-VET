@@ -1,29 +1,25 @@
 /**
- * Two modules the AR surface never got.
+ * The AR surface loads the modules it depends on.
  *
- * Scene-viewer.html loaded no error reporter at all. index.html,
- * hub.html and both login pages load js/error-reporting.js, which self-installs
- * window.onerror and unhandledrejection handlers. The scene viewer — the most
- * complex page in the app (AR overlays, hotspot specs, 26 self-registering
- * scene configs) — had none, so a crash there was invisible.
+ * Scene-viewer.html loads js/error-reporting.js, like index.html, hub.html and
+ * both login pages: it self-installs window.onerror and unhandledrejection
+ * handlers. The scene viewer is the most complex page in the app (AR overlays,
+ * hotspot specs, 26 self-registering scene configs), so a crash there must not
+ * be invisible.
  *
- * Scene-viewer.html loads vocab.js and vocab-popup.js and has a whole Key
- * Vocabulary panel, but nothing called MarsVocab.init(). Only app.js does, and
- * app.js is not loaded on scene-viewer.html.
- *
- * Uninitialised, MarsVocab is not merely empty — it is INERT, and that is the
- * part worth demonstrating rather than asserting:
+ * Scene-viewer.html loads vocab.js and vocab-popup.js and calls
+ * MarsVocab.init() itself, because app.js (the only other caller) is not loaded
+ * on this page. Uninitialised, MarsVocab is not merely empty but INERT, which
+ * the tests demonstrate:
  *
  *   - `state.dict` stays {}, so showForTerm() returns false for every term
- *   - init() is what registers the document click delegate for `.vocab-word`,
- *     so inline vocabulary was untappable here
- *   - init() is also what registers the `marsvet-language-changed` listener —
- *     and scene-viewer.html has been DISPATCHING that event all along, to
- *     nothing
- *   - loadPersisted() never ran, so the student's known/seen marks did not
- *     apply on the AR surface
+ *   - init() registers the document click delegate for `.vocab-word`, so
+ *     inline vocabulary is untappable without it
+ *   - init() registers the `marsvet-language-changed` listener, and
+ *     scene-viewer.html dispatches that event
+ *   - loadPersisted() applies the student's known/seen marks
  *
- * So vocabulary support was dead on the one screen carrying the most technical
+ * Vocabulary support matters most on the screen carrying the most technical
  * terminology, for the Greek EFL students it exists for.
  *
  * Run via:  cd tests && npm run test:unit
@@ -103,11 +99,11 @@ test('consent still gates the upload on this new surface', () => {
  */
 /**
  * A tolerant element. showForTerm() genuinely OPENS the popover, so the
- * assertion below exercises a real render path rather than a dictionary
+ * assertion below exercises a real render path instead of a dictionary
  * lookup — which means the element has to answer whatever the DOM code asks
  * of it. Enumerating methods one failure at a time was turning the test into
  * a transcript of vocab.js's internals; a proxy that returns a no-op for
- * unknown members keeps the test about the finding.
+ * unknown members keeps the test about the wiring.
  */
 function makeEl() {
     // `style` needs the same treatment as the element: setProperty,

@@ -1,14 +1,11 @@
 /**
- * The erasure filter must reach the DOWNSTREAM consumers, not just
- * exports.
+ * The erasure filter reaches the DOWNSTREAM consumers, not just exports.
  *
- * The fix built the shared predicate and wired the export modules. But during the
- * 7-day grace window a learner who has asked to be erased still appeared in
- * the live teacher dashboard, the grading view and the leaderboard — every one
- * of those issued a bare collection query.
- *
- * Unlike the export modules (research-analytics-export.js and
- * research-data-export.js are dead code — no page loads them), all of the
+ * During the 7-day grace window a learner who has asked to be erased must not
+ * appear in the live teacher dashboard, the grading view or the leaderboard, so
+ * each routes its reads through the shared predicate instead of a bare collection
+ * query. Unlike the export modules (research-analytics-export.js and
+ * research-data-export.js, which no page loads for these reads), all of the
  * following consumers ARE loaded:
  *
  *   teacher-dashboard/dashboard.js  -> teacher-dashboard/index.html
@@ -16,12 +13,12 @@
  *                                      analytics/teacher-dashboard.html
  *   hub.html                        -> its own inline export + grading reads
  *
- * hub.html's inline exportDataCSV is in fact the REACHABLE research export —
- * the one a teacher can actually click.
+ * hub.html's inline exportDataCSV is the REACHABLE research export, the one a
+ * teacher can actually click.
  *
- * Coverage here is structural (the reads route through the helper, and every
- * page loads it first). The predicate's behaviour — including the `!=` footgun
- * and the absent-field case — is tested against the real module in
+ * Coverage here is structural (the reads route through the helper, and every page
+ * loads it first). The predicate's behaviour, including the `!=` footgun and the
+ * absent-field case, is tested against the real module in
  * export-erasure-filter.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
@@ -47,7 +44,7 @@ function loadFilter() {
 
 test('the live dashboard listeners skip docs mid-erasure', () => {
     // All three are onSnapshot + docChanges(), so the guard is per-change on
-    // change.doc rather than a filter over snapshot.docs.
+    // change.doc instead of a filter over snapshot.docs.
     const src = read('ar-app/teacher-dashboard/dashboard.js');
     const guards = src.match(/window\.MarsErasure\.isErasing\(change\.doc\)/g) || [];
     assert.equal(guards.length, 3,

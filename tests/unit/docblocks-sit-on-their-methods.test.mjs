@@ -1,26 +1,18 @@
 /**
- * Four doc comments sat above the wrong method.
+ * Doc comments sit directly above the method they describe.
  *
- * Three consecutive docblocks preceded _writingScreenIsUp: the 'W — may this
- * student browse the scenario picker' block (which documents
- * _mayBrowseScenarios), the 'is a writing task on screen right
- * now? … Fails SAFE … reports TRUE' block (which documents
- * _writingTaskInProgress), and the writing-timer block that actually belongs to it.
- * So the header a reader saw directly above _writingScreenIsUp said the
- * function fails TRUE, while its body says `return false;   // FAILS CLOSED`
- * — the opposite polarity, on the one pair of predicates whose whole point
- * is that they differ in polarity. Likewise the 'Waiting-room escape hatch:
- * play the Week 0 training mission' comment and the 'Return to the scenario
- * this device already has open' docblock sat above _refreshLocationNav,
- * a hundred lines from _startTrainingFromWaitingRoom and
- * _resumeScenarioFromWaitingRoom.
- *
- * Documentation only — no behaviour changed. FIXED by moving each block to
- * sit immediately above the method it describes. Pinned because a header
- * that contradicts the body beneath it invites the wrong fix on the next
- * edit, and because a moved comment can silently drift again.
- *
- * Fails against the unmodified tree: 4 of 5.
+ * Around _writingScreenIsUp the blocks are: 'W — may this student browse the
+ * scenario picker' (documents _mayBrowseScenarios), 'is a writing task on screen
+ * right now? … Fails SAFE … reports TRUE' (documents _writingTaskInProgress), and
+ * the writing-timer block that belongs to _writingScreenIsUp itself. A header that
+ * says the function fails TRUE above a body that says `return false;   // FAILS
+ * CLOSED` has the opposite polarity, on the one pair of predicates whose whole
+ * point is that they differ in polarity. Likewise 'Waiting-room escape hatch:
+ * play the Week 0 training mission' and 'Return to the scenario this device
+ * already has open' sit above _startTrainingFromWaitingRoom and
+ * _resumeScenarioFromWaitingRoom, not _refreshLocationNav. A header that
+ * contradicts the body beneath it invites the wrong edit, and a moved comment can
+ * drift again.
  *
  * Run via:  cd tests && npm run test:unit
  */

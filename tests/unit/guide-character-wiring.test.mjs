@@ -1,32 +1,25 @@
 /**
  * The guide character speaks: hints on a trigger, role prompts on entering a
- * station, mood lines on a change of collaboration health, one voice at a
- * time with the AR nudge.
+ * station, mood lines on a change of collaboration health, one voice at a time with
+ * the AR nudge.
  *
- * The manuscript: "Additional guidance is delivered by a Non-Player Character
- * through trigger-keyed hints, role-specific perspective prompts, and a
- * four-level mood-adaptive dialogue driven by the collaboration-health score.
- * The character reacts to a single team at the moment its collaboration
- * falters, as a teacher dividing attention across teams cannot."
+ * The study's description: "Additional guidance is delivered by a Non-Player
+ * Character through trigger-keyed hints, role-specific perspective prompts, and a
+ * four-level mood-adaptive dialogue driven by the collaboration-health score. The
+ * character reacts to a single team at the moment its collaboration falters, as a
+ * teacher dividing attention across teams cannot."
  *
- * Before: dialogue-system.js showHint had no caller, the role prompts had
- * been removed, and the NPC spoke only on an intervention below 20, always
- * as Maria, so the encouraging, neutral and concerned lines were never shown.
- * Now js/guide-lines.js holds the lines for every scenario, the scene viewer
- * fires 'hotspot:<id>' from a clue and dialogue-system.js fires
- * 'decision:<id>' from a decision opening, the station's role prompt (or
- * the team invitation under shared information) follows a station entry,
- * and every 'living-story-health' recompute that changes the mood level
- * brings the scenario character's line, with a cooldown it shares with
- * collab-scene's nudge (GuideVoice), never in the writing phase, never over
- * an open panel. The intervention keeps its behaviour in the scenario's own
- * voice. Each line shown is logged as `guide_line`.
+ * js/guide-lines.js holds the lines for every scenario, the scene viewer fires
+ * 'hotspot:<id>' from a clue and dialogue-system.js fires 'decision:<id>' from a
+ * decision opening, the station's role prompt (or the team invitation under shared
+ * information) follows a station entry, and every 'living-story-health' recompute
+ * that changes the mood level brings the scenario character's line, with a
+ * cooldown it shares with collab-scene's nudge (GuideVoice), never in the writing
+ * phase, never over an open panel. The intervention below 20 keeps its behaviour in
+ * the scenario's own voice. Each line shown is logged as `guide_line`.
  *
- * The cases run the real guide-lines.js, dialogue-system.js, collab-scene.js
- * and living-story.js in node:vm over a small fake DOM, with a fake clock.
- *
- * Fails against the unmodified tree: every case (js/guide-lines.js did not
- * exist and showHint, showRolePrompt and onGuideHealth had no lines to show).
+ * The cases run the real guide-lines.js, dialogue-system.js, collab-scene.js and
+ * living-story.js in node:vm over a small fake DOM, with a fake clock.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -339,9 +332,8 @@ test('a decision opening shows its hint at the top of the decision card', () => 
     assert.ok(p.bubble(), 'a decision of the other station');
 });
 
-// N3 (user test, round 2): the line went at its time, about when the discuss
-// timer said "Time to decide!", and the options jumped up under the finger
-// (the test driver hit C instead of B).
+// A line that went at its time, about when the discuss timer said "Time to
+// decide!", would make the options jump up under the finger.
 test('a line in the decision card stays after its time, gives the voice back, and goes with the card', () => {
     const p = page();
     p.context('hvac-refrigeration-01', 0);
@@ -674,12 +666,12 @@ test('without a guide context the old per-NPC hints still work', () => {
 });
 
 // ── the camera view: the guide docks in the findings panel ────────────────
-// Owner's phone test (27 Nov 2026): over the camera view the bubble hid the
-// card the student was aiming at. In the camera view (js/camera-mode.js) the
+// Over the camera view a bubble would hide the card the student is aiming
+// at. In the camera view (js/camera-mode.js) the
 // scene viewer's host is a dock at the top of the findings panel: a line
 // shows in full while the panel is idle, folds to a one-line chip when its
 // time is up (it no longer goes), reopens on a tap, and arrives folded while
-// a clue's card is open. Everywhere else the bubble is as it was.
+// a clue's card is open. Everywhere else the bubble is unchanged.
 
 test('in the camera view a line docks in the findings panel, folds to a chip after its time and reopens on a tap', () => {
     const p = page();
@@ -728,8 +720,7 @@ test('in the camera view a line docks in the findings panel, folds to a chip aft
     assert.equal(dock.children.length, 0, 'a line about the station left behind goes');
 });
 
-// The AR view's lines arrive folded and open only on a tap (owner's decision
-// of 7 Dec 2026), so a line read in full is a line opened: each opening is
+// The AR view's lines arrive folded and open only on a tap so a line read in full is a line opened: each opening is
 // logged as guide_line_opened, with the line's own fields, which opening of
 // the line it is, and the seconds since it came.
 test('a tap that opens a docked line logs guide_line_opened; a fold, by the student or the page, logs nothing', () => {
@@ -770,10 +761,9 @@ test('a tap that opens a docked line logs guide_line_opened; a fold, by the stud
 
 test('the scene viewer docks the guide off the picture in both views, folded, folds it over a new clue card, and "Next clue" opens the clue on the card', () => {
     const arm = SV.slice(SV.indexOf('function armGuide(loc) {'), SV.indexOf('// ── NPC Dialogue ──'));
-    // In the camera view first; in the screen view too since a tip covered
-    // rings 1-2 (user test of 3 Dec 2026, R17). Every line arrives folded
-    // and opens only on a tap (owner's decision of 7 Dec 2026): one that
-    // arrived open covered the panel's idle line and the card under it.
+    // In the camera view first; in the screen view too, since a tip would cover
+    // rings 1-2. Every line arrives folded and opens only on a tap: one that
+    // arrived open would cover the panel's idle line and the card under it.
     assert.match(arm, /var dock = document\.getElementById\('cam-guide-dock'\);\s*if \(dock\) return \{ el: dock, dock: true, open: false \};/,
         'the dock in both views, never opening by itself');
     assert.match(arm, /return document\.getElementById\('scene-container'\);\s*\}/, 'the scene only without the slot');

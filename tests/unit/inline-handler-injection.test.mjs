@@ -1,26 +1,23 @@
 /**
- * Script injection through inline event handlers and unescaped event text.
+ * No script injection through inline event handlers or unescaped event text.
  *
  * An inline handler such as  onclick="fn('${value}')"  is not made safe by
- * HTML-escaping `value`: the browser decodes the attribute (&#39; becomes ')
- * BEFORE it runs the text as script, so a value holding a quote, or the text
- * &#39;, ends the string and runs whatever follows. The subject list did
- * exactly that with a subject id any activated teacher could choose, which put
- * script in other teachers' and the admin's hub.
- *
- * And the Learning Analytics activity feed put an event's title into the page
- * unescaped. Every field of an event is written by a student device, and the
- * events rule cannot vouch for their content, so an unknown eventType or a
- * string locationIndex ran as script in the teacher's session.
- *
+ * HTML-escaping `value`: the browser decodes the attribute (&#39; becomes ') BEFORE it
+ * runs the text as script, so a value holding a quote, or the text &#39;, ends the
+ * string and runs whatever follows. A subject list that did that, with a subject id any
+ * activated teacher could choose, would put script in other teachers' and the admin's
+ * hub. And the Learning Analytics activity feed must not put an event's title into the
+ * page unescaped: every field of an event is written by a student device, and the
+ * events rule cannot vouch for their content, so an unknown eventType or a string
+ * locationIndex would run as script in the teacher's session.
  * Pinned here:
  *   - the feed escapes the title and reads locationIndex as a number;
- *   - the subject list and the team panel take their ids from data
- *     attributes, never from text spliced into a handler;
+ *   - the subject list and the team panel take their ids from data attributes, never
+ *     from text spliced into a handler;
  *   - the class list's handler escapes & as well as quotes;
- *   - every remaining handler that splices a value into a quoted string is on
- *     a reviewed list of values that cannot carry text (uids, fixed ids,
- *     counters). A new one fails here until it is reviewed.
+ *   - every remaining handler that splices a value into a quoted string is on a
+ *     reviewed list of values that cannot carry text (uids, fixed ids, counters). A
+ *     new one fails here until it is reviewed.
  *
  * Run via:  cd tests && npm run test:unit
  */

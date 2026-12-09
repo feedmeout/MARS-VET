@@ -1,32 +1,20 @@
 /**
- * The hub's Admin research export shipped the e2e suite's probe
- * fixtures as research rows.
+ * The hub's Admin research export does not ship the e2e suite's probe fixtures.
  *
- * The automated end-to-end suite drives the real pages against the real
- * project, so its probe sessions land in the production database under
- * reserved names ('E2E Gate Team', 'e2e-team', className 'E2E Class').
- * FirebaseService._isE2eProbe drops them inside _visibleDocs, the choke
- * point every SERVICE read goes through — and the pin for it names research
- * exports among the surfaces it protects. But exportDataCSV / exportDataJSON
- * in hub.html query 'sessions' and 'events' directly, apply only the
- * erasure filter, and hand the result to DataExport, which applies no probe
- * filter of its own. A non-admin's teacherUid-scoped query excluded probes
- * by accident (they are stamped teacherUid null); an admin's unscoped
- * export included every probe session and its events as
- * learning_analytics / session_log / rashomon rows, mixed with real
- * participants' pseudonymised rows.
- *
- * OBSERVED by lifting buildMergedSessionsForExport: a session with teamName
- * 'E2E Gate Team' came through as a merged export row; grep found no
- * _isE2eProbe anywhere in hub.html.
- *
- * FIXED: dropE2eProbesForExport applies FirebaseService._isE2eProbe — the
- * one place the reserved names are written — to the sessions, and drops an
- * event with its probe session (by sessionId) or by its own reserved name,
- * before the merge, on both export paths.
- *
- * Fails against the unmodified tree: 5 of 5 (the lift itself fails where the
- * helper does not exist, so the two "unchanged" checks fail with it).
+ * The automated end-to-end suite drives the real pages against the real project,
+ * so its probe sessions land in the production database under reserved names
+ * ('E2E Gate Team', 'e2e-team', className 'E2E Class'). FirebaseService._isE2eProbe
+ * drops them inside _visibleDocs, the choke point every SERVICE read goes through.
+ * exportDataCSV / exportDataJSON in hub.html query 'sessions' and 'events'
+ * directly and hand the result to DataExport, which applies no probe filter, so
+ * dropE2eProbesForExport applies FirebaseService._isE2eProbe (the one place the
+ * reserved names are written) to the sessions, and drops an event with its probe
+ * session (by sessionId) or by its own reserved name, before the merge, on both
+ * export paths. Without it an admin's unscoped export would include every probe
+ * session and its events as learning_analytics / session_log / rashomon rows,
+ * mixed with real participants' pseudonymised rows (a non-admin's
+ * teacherUid-scoped query excludes probes by accident, since they are stamped
+ * teacherUid null).
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,31 +1,23 @@
 /**
  * "Add scaffolding" on the idle-writer card adds scaffolding.
  *
- * The attention rail's "no writing activity" card (signal idle-writer) has
- * two buttons, "Send nudge" and "Add scaffolding" ("Αύξησε υποστήριξη").
- * The second carried the id `lower-scaffolding`, and its handler sent
- * `{ kind: 'scaffolding-reset' }`. On the student device a reset only removes
- * a teacher bump (app.js _clearScaffoldingBump), so for a stalled team that
- * had no bump the press changed nothing, and for one that had a bump it took
- * the support away. The button never gave anyone more support.
+ * The attention rail's "no writing activity" card (signal idle-writer) has two
+ * buttons, "Send nudge" and "Add scaffolding" ("Αύξησε υποστήριξη"). The second has
+ * the id `add-scaffolding` and sends the same bump as the dashboard's HIGH button:
+ * `{ kind: 'scaffolding-bump', delta: 1 }` (dashboard.js _writeScaffolding), which the
+ * student app applies as full support for the lesson it was sent in
+ * (_applyScaffoldingBump stamps the week, _isCurrentLessonDay stops a replay on
+ * another day). A `{ kind: 'scaffolding-reset' }` would remove support: on the student
+ * device a reset only removes a teacher bump (app.js _clearScaffoldingBump), so for a
+ * stalled team with no bump it would change nothing, and with one it would take the
+ * support away. The dashboard's LOW button sends the reset (case 6).
  *
- * The dashboard's scaffolding control already does what the label promises:
- * its HIGH button sends `{ kind: 'scaffolding-bump', delta: 1 }`
- * (dashboard.js _writeScaffolding), which the student app applies as full
- * support for the lesson it was sent in (_applyScaffoldingBump stamps the
- * week, _isCurrentLessonDay stops a replay on another day), and its LOW
- * button sends the reset. The card's button now sends that same bump, under
- * the id `add-scaffolding`, so the id says what the label says. The old id
- * runs the same branch, because the rail fetches its spec with force-cache
- * and a teacher's browser can keep the copy from before the rename (case 7).
+ * The rail fetches its spec with force-cache and a teacher's browser can keep an older
+ * copy, so the earlier id `lower-scaffolding` runs the same branch (case 7).
  *
  * Run for real: the spec, attention-queue.js handleAction, dashboard.js
- * setScaffolding, and the student app's interventions listener and override
- * methods lifted from app.js.
- *
- * Fails against the unmodified tree: all seven cases (7 of 7). Case 6 pins
- * that the dashboard's LOW still takes the support back off, and fails
- * there only because the old tree has no handler to press.
+ * setScaffolding, and the student app's interventions listener and override methods
+ * lifted from app.js.
  *
  * Run via:  cd tests && npm run test:unit
  */

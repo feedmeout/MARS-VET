@@ -1,58 +1,45 @@
 /**
- * A blocked Firebase host left nine of eleven pages showing nothing.
+ * A blocked Firebase host leaves a page that says so, not a blank one.
  *
- * MEASURED, with every third-party origin left HANGING rather than refused —
- * the ordinary school-firewall behaviour, since content filters drop packets
- * instead of rejecting connections:
- *
- *   readyState after 9s          pages
- *   loading                      9 of 11
- *   ...of which rendered NOTHING 4 (teacher hub, AR scene viewer, both
- *                                   dashboards: zero characters, zero controls)
+ * With every third-party origin left HANGING instead of refused (the ordinary
+ * school-firewall behaviour, since content filters drop packets instead of
+ * rejecting connections), 9 of 11 pages stay in readyState "loading" after 9s
+ * and 4 of them render nothing (teacher hub, AR scene viewer, both dashboards:
+ * zero characters, zero controls).
  *
  * The cause is 38 ordinary synchronous <script src> tags pointing at
  * www.gstatic.com across the app's HTML, none deferred (the count is pinned
  * against the comment in boot-watchdog.js by boot-comments-current). A
- * synchronous script in the head blocks the
- * parser until it arrives; if it never arrives, the parser never resumes and
- * none of the page's own code ever runs. A REFUSED request is harmless — it
- * fails in milliseconds — which is why the hang went unnoticed: the outage suite
- * aborted the gstatic routes, so they resolved instantly and every page passed.
+ * synchronous script in the head blocks the parser until it arrives; if it
+ * never arrives, the parser never resumes and none of the page's own code ever
+ * runs. A REFUSED request is harmless: it fails in milliseconds. That is why the
+ * outage suite aborts nothing but hangs the routes.
  *
- * WHAT THE FIX IS NOT. It does not make the app work without Firebase; it
- * cannot, and is not expected to. It does not defer the SDK either. Deferring
- * means restructuring every script that touches `firebase` at parse time across
- * eleven pages, and getting that subtly wrong breaks the app on a HEALTHY
- * network — trading a rare failure for a constant one. That remains the deeper
- * fix; it is out of scope here.
+ * The watchdog does not make the app work without Firebase, and it does not
+ * defer the SDK. Deferring means restructuring every script that touches
+ * `firebase` at parse time across eleven pages, and getting that subtly wrong
+ * breaks the app on a HEALTHY network, trading a rare failure for a constant
+ * one. The watchdog changes no ordering and no existing script: a timer
+ * registered before the blocking tags, which still fires while the parser is
+ * stalled, and paints a bilingual explanation with a retry.
  *
- * What it does is add a watchdog that changes no ordering and no existing
- * script: a timer registered before the blocking tags, which still fires while
- * the parser is stalled, and paints a bilingual explanation with a retry.
- *
- * THE BUG THE TESTS MOSTLY EXIST TO PREVENT is one an earlier version of the
- * watchdog had, and it pointed the wrong way — it broke a page that was fine. The watchdog stood
- * down on DOMContentLoaded, and DOMContentLoaded waits for DEFERRED scripts.
- * index.html at the time deferred a third-party scanner library, so with that
- * origin hung the document reached "interactive" — parsed, all its own scripts
- * run, working — while DOMContentLoaded never fired. The panel stayed up over a
- * recovered page: measured still showing at 17s on a page interactive since
- * 12s. Standing down on readyState instead fixes it, and the assertions below
- * pin that, because it is not a mistake that announces itself. The deferred tag has since
- * been removed; the gate stays because the next deferred third
- * party would recreate the hazard exactly.
+ * THE BUG THE TESTS MOSTLY EXIST TO PREVENT: standing down on DOMContentLoaded.
+ * DOMContentLoaded waits for DEFERRED scripts, so with a deferred third-party
+ * script on a hung origin the document reaches "interactive" (parsed, all its own
+ * scripts run, working) while DOMContentLoaded never fires, and the panel stays
+ * up over a recovered page. The watchdog stands down on readyState instead, and
+ * the assertions below pin that, because the mistake does not announce itself.
+ * No page defers a third party now; the gate stays because the next one would
+ * recreate the hazard exactly.
  *
  * The browser-level behaviour (panel appears when hung, never on a healthy
  * load, removed on recovery) is verified by tests/e2e/third-party-outage.spec.mjs.
- * The unit tests pin the invariants that make that possible in the first place —
- * chiefly that the watchdog is loaded synchronously and BEFORE any third party
- * on every page that loads one, which is the thing that cannot be observed from
- * a browser once it is wrong.
+ * The unit tests pin the invariants that make that possible: chiefly that the
+ * watchdog is loaded synchronously and BEFORE any third party on every page that
+ * loads one, which cannot be observed from a browser once it is wrong.
  *
- * Scoped to pages that load a third party, deliberately. Adding it everywhere
- * by reflex put it on offline.html, which is shown precisely when the network is
- * down and is required to fetch NOTHING — the one page where a script tag is
- * guaranteed not to arrive.
+ * Scoped to pages that load a third party, deliberately: offline.html is shown
+ * precisely when the network is down and is required to fetch NOTHING.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -109,7 +96,7 @@ test('and the pages that load NO third party do not get one', () => {
     // unavailable, and a separate invariant requires it to fetch NOTHING — a
     // script it had to load would be the one thing guaranteed not to arrive.
     // Adding the watchdog everywhere by reflex broke exactly that, which is why
-    // the rule is scoped to pages that can actually be blocked rather than
+    // the rule is scoped to pages that can actually be blocked instead of
     // applied to all of them.
     const safe = HTML.filter((p) => !THIRD_PARTY.test(readFileSync(p, 'utf8')));
     const pointless = safe.filter((p) => /boot-watchdog\.js/.test(readFileSync(p, 'utf8'))).map(rel);
@@ -128,12 +115,12 @@ test('it is the FIRST script on every page', () => {
     // that CDN hung the parser would stall before the watchdog existed.
     //
     // "First script, full stop" is the rule that has no such gaps, and it is
-    // trivially true or false rather than requiring a judgement about which
+    // trivially true or false instead of requiring a judgement about which
     // URLs count.
     // Compare TAG positions, not the first textual mention of the
     // filename. `indexOf('boot-watchdog.js')` matched whichever came first,
     // and on every page that was the explanatory comment ABOVE the tag — so
-    // the row passed because of a comment rather than because of the tag, and
+    // the row passed because of a comment instead of because of the tag, and
     // reported a false failure the moment a page was reworded. What it means
     // to assert is that the <script> element loading the watchdog is the first
     // <script> element on the page.
@@ -224,7 +211,7 @@ test('it is precached, but NOT in the all-or-nothing shell list', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The stand-down condition — the bug an earlier version had.
+// The stand-down condition.
 // ---------------------------------------------------------------------------
 
 test('it stands down on readyState, not on DOMContentLoaded alone', () => {

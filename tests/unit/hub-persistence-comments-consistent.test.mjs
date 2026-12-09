@@ -1,37 +1,24 @@
 /**
- * hub.html disagreed with itself about IndexedDB persistence.
+ * hub.html is consistent with itself about IndexedDB persistence.
  *
  * The hub loads analytics/firebase-service.js, whose init() awaits
- * db.enablePersistence({ synchronizeTabs: true }) — so every production hub
- * load DOES request persistence, and whether it takes is an ordering race.
- * Two comments said so (the team-grade commit rationale and the script-tag
- * note) while three other places in the same page reasoned from the
- * opposite:
- *
- *   - the sign-in gate's comment: "this page enables no Firestore
+ * db.enablePersistence({ synchronizeTabs: true }), so every production hub load
+ * DOES request persistence, and whether it takes is an ordering race. The comments
+ * say so (the team-grade commit rationale and the script-tag note) and the rest of
+ * the page does not reason from the opposite:
+ *   - the sign-in gate's comment must not say "this page enables no Firestore
  *     persistence, so the read simply rejects when offline";
- *   - the subject-save timeout note: "no page in the hub enables IndexedDB
- *     persistence, so closing the tab discards the queued write";
- *   - the hub.subj.err.saveTimeout copy: "if you close the tab now the
- *     subject is lost" — asserting a loss that may not occur.
+ *   - the subject-save timeout note must not say "no page in the hub enables
+ *     IndexedDB persistence, so closing the tab discards the queued write";
+ *   - the hub.subj.err.saveTimeout copy says the subject "may be lost" (English and
+ *     Greek, fallback and table in step), not that it is lost, which may not occur.
+ * Case 5 pins the premise itself (the enablePersistence call and the script tag
+ * that loads it), so the comments cannot outlive the behaviour they describe.
  *
- * The same file asserted both that it enables no persistence and that it
- * does — a comment describing behaviour the code does not have.
- *
- * FIXED: the two comments now say what the page actually does (requests
- * persistence through firebase-service.js, cannot rely on it taking) and the
- * subject copy says "may be lost" (English and Greek, fallback and table in
- * step). No behaviour change. Case 5 pins the premise itself — the
- * enablePersistence call and the script tag that loads it — so the corrected
- * comments cannot outlive the behaviour they describe.
- *
- * DELIBERATELY NOT CHANGED: the other three "is lost" copies (scene
- * publish, paper-progress grades, team grade) — the team-grade one is pinned
- * by grade-commit-timeout, and none of them sits under a comment reasoning
- * from the false claim; they stay as they are pending a separate decision.
- *
- * Fails against the unmodified tree: 4 of 6
- * (cases 1-4. Cases 5 and 6 are the premise and pass either way.)
+ * The other three "is lost" copies (scene publish, paper-progress grades, team
+ * grade) are not covered here: the team-grade one is pinned by
+ * grade-commit-timeout, and none of them sits under a comment reasoning from the
+ * false claim.
  *
  * Run via:  cd tests && npm run test:unit
  */

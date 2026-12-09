@@ -1,41 +1,34 @@
 /**
- * "Week-0 hotspots overlap the banner text."
+ * The AR guide banner is an obstacle for the chip and ring avoidance passes.
  *
- * THE ROW NAMES THE WRONG FILE, TWICE, and checking that was the work.
+ * Week-0 hotspots must not overlap the banner text. The fix is not a
+ * coordinate in `scenarios-data.js`: Week-0 renders from dedicated scene
+ * modules (js/ar-scenes/week0-ministry-01_*.js) whose `anchor` values drive
+ * the overlay, and whose sibling modules say the data's sceneX/sceneY is
+ * stale. ar-overlay.js runs two avoidance passes over the scene chrome, and
+ * both know the guide banner:
  *
- * It says "edit `scenarios-data.js`, then rebuild". Week-0 does not render
- * from those coordinates: it has dedicated scene modules
- * (js/ar-scenes/week0-ministry-01_*.js) whose `anchor` values drive the
- * overlay, and whose sibling modules say in as many words that the data's
- * sceneX/sceneY is stale. Editing scenarios-data.js and rebuilding would have
- * produced a clean diff, a passing `--check`, and no change whatsoever on
- * screen.
- *
- * And the defect is not in any coordinate. ar-overlay.js runs two avoidance
- * passes over the scene chrome, and the guide banner was in NEITHER:
- *
- *   deconflictTags()   lifted mark chips off `S.dom.cta` only
- *   the ring escape    knew about `S.dom.collab` and `S.dom.cta` only
+ *   deconflictTags()   lifts mark chips off `S.dom.cta` and the guide
+ *   the ring escape    knows `S.dom.collab`, `S.dom.cta` and the guide
  *
  * The guide sits bottom-left at up to 60% width and carries the tutor's
- * speech. Week-0 is simply where it showed: `ministry_plant` is authored at
- * (150, 650) — bottom-left, directly underneath it. Moving that one anchor
- * would have hidden the symptom for one hotspot in one scene and left the
- * class open everywhere else.
+ * speech. Week-0 is where it shows: `ministry_plant` is authored at (150, 650),
+ * bottom-left, directly underneath it. Moving that one anchor would hide the
+ * symptom for one hotspot in one scene and leave the class open everywhere
+ * else.
  *
- * HOW OFTEN THE OBSTACLE IS REAL (measured later, guide-bubble-lifecycle):
- * the guide is on screen only from ~4.6 s to 6 s of the scan-in — the loop
- * settles at INTRO_END on a frame the report beat keeps hidden, and an unpin
- * repaints that frame. fit() runs at activation (t = 0) and on resize, so
- * visibleBox(S.dom.guide) is null on every fit() except a resize inside that
- * window. The passes below are correct for that window and inert outside it;
- * they are not a mission-long safeguard.
+ * How often the obstacle is real (see guide-bubble-lifecycle): the guide is on
+ * screen only from ~4.6 s to 6 s of the scan-in. The loop settles at INTRO_END
+ * on a frame the report beat keeps hidden, and an unpin repaints that frame.
+ * fit() runs at activation (t = 0) and on resize, so visibleBox(S.dom.guide) is
+ * null on every fit() except a resize inside that window. The passes are
+ * correct for that window and inert outside it; they are not a mission-long
+ * safeguard.
  *
  * VISIBILITY IS READ, NOT ASSUMED. The guide is hidden by animating `opacity`
- * to 0 — while a fault is pinned, and through the report beat — so it keeps a
+ * to 0 (while a fault is pinned, and through the report beat), so it keeps a
  * full bounding box the whole time. Treating that box as an obstacle would
- * shove chips and rings away from empty space for most of the timeline, which
- * is its own bug.
+ * shove chips and rings away from empty space for most of the timeline.
  *
  * BEHAVIOURAL where it can be: the real visibleBox is lifted and run against
  * stubbed elements. The avoidance passes themselves need a laid-out DOM, so
@@ -213,7 +206,7 @@ test('a chip is lifted off the FIRST obstacle it hits, one at a time', () => {
 
 test('the outer CTA box is not shadowed by the inner one', () => {
     // `var` is function-scoped, so an inner `var cta` would reassign the outer
-    // one for every later chip. Renamed rather than left to work by accident.
+    // one for every later chip. Renamed instead of left to work by accident.
     const c = code(OV);
     const at = c.indexOf('function deconflictTags()');
     const body = c.slice(at, c.indexOf('\n    }', at));
@@ -234,7 +227,7 @@ test('the ring pass still avoids the collab nudge and the CTA', () => {
 // ---------------------------------------------------------------------------
 
 test('the guide really is bottom-left and wide', () => {
-    // If it ever moves, the row's reasoning needs re-reading rather than its
+    // If it ever moves, the row's reasoning needs re-reading instead of its
     // fix keeping quiet.
     assert.match(OV, /\.arov-guide\{position:absolute;left:3%;bottom:3\.5%;top:auto;width:clamp\(190px,60%,330px\)/);
 });

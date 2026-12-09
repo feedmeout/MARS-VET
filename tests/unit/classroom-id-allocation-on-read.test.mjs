@@ -1,45 +1,34 @@
 /**
- * Two render paths were allocating a pseudonymised classroom id.
+ * Render paths look a classroom id up; they never allocate one.
  *
- * PseudonymisedIds offers two ways to turn a class name into a C## id, and the
- * difference is the whole finding:
+ * PseudonymisedIds offers two ways to turn a class name into a C## id:
  *
- *   getClassroomPseudoId(name)     — returns the mapping, ALLOCATING a new id
- *                                    when there is none.
- *   lookupClassroomPseudoId(name)  — returns the mapping or null. Its own
- *                                    docstring says "Meant for UI code that
- *                                    just wants to look up an existing mapping".
+ *   getClassroomPseudoId(name)     returns the mapping, ALLOCATING a new id
+ *                                  when there is none.
+ *   lookupClassroomPseudoId(name)  returns the mapping or null ("Meant for UI
+ *                                  code that just wants to look up an existing
+ *                                  mapping").
  *
- * The rule is already understood here. TeamManager.createTeam uses the
- * allocating one and explains itself: "Allocation here is intentional —
- * createTeam is a deliberate write, not a hot render path." Two places broke
- * exactly that rule.
+ * TeamManager.createTeam uses the allocating one on purpose ("createTeam is a
+ * deliberate write, not a hot render path"). Two render-reachable paths must not:
  *
- *   TeamManager.setClassCondition — reached from the Teams sub-tab render, and
- *     the thing that keeps every team's condition matching the class's pinned
- *     research arm. Wrong twice over when it allocated: a freshly minted C##
- *     matches no existing team, so the restamp found nothing and reported zero
- *     changes; and the class NAME was permanently repointed at an id none of its
- *     data carries — the same orphaning the rename path goes to real lengths to
- *     prevent, arriving by another route. Plus one of the ninety-nine ids the
- *     C## format can hold, spent for nothing.
+ *   TeamManager.setClassCondition (reached from the Teams sub-tab render, it keeps
+ *     every team's condition matching the class's pinned research arm). A freshly
+ *     minted C## matches no existing team, so the restamp would find nothing, and
+ *     the class NAME would be permanently repointed at an id none of its data
+ *     carries: the orphaning the rename path goes to lengths to prevent, plus one
+ *     of the ninety-nine ids the C## format can hold, spent for nothing.
  *
- *   mcSyncRevisionForClass — whose own comment says it is "safe to call on every
- *     class render". A class with no spec id minted one here, and the
- *     state:'revision' marker was then written under an id none of the class's
- *     teams carry. Students query by their own team's class id, so they would
- *     never see it: the marker would look written and revision mode would simply
- *     never arrive for that class.
+ *   mcSyncRevisionForClass (its own comment: "safe to call on every class
+ *     render"). A class with no spec id would mint one, and the state:'revision'
+ *     marker would be written under an id none of the class's teams carry, so
+ *     revision mode would never arrive for that class.
  *
- * Both now look up without allocating. An unmapped name resolves to nothing and
- * the operation no-ops, which is the same visible outcome as before minus the
- * corrupted mapping — and ids get assigned on write paths that mean it.
- *
- * WHAT THE TEST FILE ASSERTS, and why it is worth having: the two functions are
- * pinned behaviourally, by running the real resolution against a
- * PseudonymisedIds stand-in that FAILS the test if allocation is attempted. A
- * grep for the method name would pass the moment someone reintroduced the call
- * through a variable or a helper.
+ * An unmapped name resolves to nothing and the operation no-ops; ids get assigned
+ * on write paths that mean it. The functions are pinned behaviourally, against a
+ * PseudonymisedIds stand-in that FAILS the test if allocation is attempted. A grep
+ * for the method name would pass the moment someone reintroduced the call through a
+ * variable or a helper.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -141,7 +130,7 @@ function runSetClassCondition({ mapped = {}, teams = [], name = 'Β2 Τουρι�
 }
 
 test('setClassCondition restamps the mapped class as before', () => {
-    // The fix must not change the working case.
+    // It must not change the working case.
     const { res, stored } = runSetClassCondition({
         mapped: { 'Β2 Τουρισμού': 'C03' },
         teams: [
@@ -156,7 +145,7 @@ test('setClassCondition restamps the mapped class as before', () => {
 });
 
 test('an UNMAPPED class name never triggers an allocation', () => {
-    // THE FINDING. Before the fix setClassCondition recorded ALLOCATE and minted C99.
+    // Without the guard setClassCondition recorded ALLOCATE and minted C99.
     const { calls, res } = runSetClassCondition({
         mapped: {},
         teams: [{ id: 'T001', classId: 'C03', condition: 'PAPER_SYMMETRIC' }]
@@ -187,7 +176,7 @@ test('a name already in spec format is used directly, with no lookup at all', ()
 });
 
 test('it still syncs only the teams it changed', () => {
-    // An earlier fix's field-scoping. Worth holding onto while editing setClassCondition.
+    // Field-scoping: worth holding onto while editing setClassCondition.
     const { synced } = runSetClassCondition({
         mapped: { 'Β2 Τουρισμού': 'C03' },
         teams: [

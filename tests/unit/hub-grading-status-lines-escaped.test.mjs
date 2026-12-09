@@ -1,21 +1,18 @@
 /**
- * Three hub lines interpolated stored values into innerHTML unescaped.
+ * Hub lines that show stored values escape them.
  *
  *   - Grading tab, metaLineOf: `${loc}` (g.locationIndex + 1) and `${wc}`
- *     (canonical.wordCount) come from a writing_submission event's `data`
- *     map, which the rules do not type, so any student of the class could
- *     add one event whose locationIndex is markup. Events are append-only,
- *     so the payload ran every time the teacher opened Grading.
- *   - Admin tab, PIN status: `updatedBy` of secureSettings/teacherActivation,
- *     which any admin may write, rendered in the designated admin's session.
- *   - Session status box: the class name and scenario id, which another
- *     teacher can supply through a shared legacy class entry.
- *
- * Fixed by keeping numbers numbers (Number.isInteger / a finite, rounded
- * word count) and passing the strings through mcV2Escape. The Grading case
- * lifts metaLineOf from source and runs it on a hostile event.
- *
- * Fails against the unmodified tree: every case (3 of 3).
+ *     (canonical.wordCount) come from a writing_submission event's `data` map, which
+ *     the rules do not type, so any student of the class could add one event whose
+ *     locationIndex is markup. Events are append-only, so an unescaped payload would
+ *     run every time the teacher opened Grading.
+ *   - Admin tab, PIN status: `updatedBy` of secureSettings/teacherActivation, which
+ *     any admin may write, rendered in the designated admin's session.
+ *   - Session status box: the class name and scenario id, which another teacher can
+ *     supply through a shared legacy class entry.
+ * Numbers stay numbers (Number.isInteger / a finite, rounded word count) and the
+ * strings pass through mcV2Escape. The Grading case lifts metaLineOf from source and
+ * runs it on a hostile event.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -71,8 +68,8 @@ test('Session status: the class name and scenario id are escaped', () => {
     const start = HUB.indexOf('statusContent.innerHTML = `');
     assert.notEqual(start, -1, 'the status template must still exist');
     const template = HUB.slice(start, HUB.indexOf('`;', start));
-    // (class="mc-session-name" since 8 Dec 2026: a phone leaves the name to
-    // the class's header above it.)
+    // (class="mc-session-name": a phone leaves the name to the class's header
+    // above it.)
     assert.match(template, /<strong class="mc-session-name" style="font-size: 1\.1rem;">\$\{mcV2Escape\(currentSession\.className\)\}<\/strong>/);
     // The scenario by name ("Week N · Title"), escaped like the id was.
     assert.match(template, /'Scenario:'\)\} \$\{mcV2Escape\(mcScenarioDisplayName\(currentSession\.scenarioId\)\)\} \|/);

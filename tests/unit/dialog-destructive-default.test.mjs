@@ -1,24 +1,17 @@
 /**
- * A stray Enter confirmed the destructive dialogs.
+ * A stray Enter must not confirm a destructive dialog.
  *
- * ui-dialogs.js backs every mvConfirm in the app, including "Delete All
- * Teams?", "Delete class?" and the sandbox reset. Two things combined to
- * make Enter destructive:
+ * ui-dialogs.js backs every mvConfirm in the app, including "Delete All Teams?",
+ * "Delete class?" and the sandbox reset. Two rules keep Enter safe:
  *
- *   1. The Enter handler was registered on DOCUMENT and called ok()
- *      regardless of what had focus. A document keydown listener runs before
- *      the browser activates the focused button, so pressing Enter while
- *      CANCEL was focused resolved TRUE — confirming the very thing the user
- *      had moved to Cancel to avoid.
+ *   1. The Enter handler acts on the focused element, not on the document. A
+ *      document keydown listener runs before the browser activates the focused
+ *      button, so Enter while CANCEL is focused must resolve false.
+ *   2. A danger:true dialog opens with focus on cancel, so a stray Enter or
+ *      Space never lands on the destroying button.
  *
- *   2. The dialog opened with OK focused even when danger:true, putting the
- *      destroying button under any stray Enter or Space.
- *
- * Measured in a browser before the fix: a danger confirm opened with focus on
- * `ok`, and Enter returned true. After: it opens on `cancel`, and Enter
- * returns false. The unchanged paths were measured too — a plain confirm
- * still opens on OK and Enter still returns true, Escape still cancels, and
- * Enter in an mvPrompt input still submits its value.
+ * Unchanged paths: a plain confirm opens on OK and Enter returns true, Escape
+ * cancels, and Enter in an mvPrompt input submits its value.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -50,18 +43,16 @@ test('a destructive dialog opens with Cancel focused', () => {
 });
 
 test('prompts still focus their input, and ordinary dialogs still focus OK', () => {
-    // The fix must not move focus for the non-destructive cases.
+    // It must not move focus for the non-destructive cases.
     const initial = SRC.slice(SRC.indexOf('const initial ='), SRC.indexOf('setTimeout(() => initial'));
     assert.match(initial, /^const initial = input/m, 'a prompt still focuses its input first');
     assert.match(initial, /\[data-act="ok"\]/, 'and everything else still lands on OK');
 });
 
 test('Escape still cancels a confirm and a prompt', () => {
-    // Escape now also dismisses an ALERT, which previously had no exit
-    // of any kind: not Escape, not the backdrop, only an OK button that a
-    // tall dialog could push off-screen. So the test can no longer pin the old
-    // `isConfirm || isPrompt` condition; it pins the guarantee instead —
-    // whatever Escape resolves for a confirm or a prompt, it is the CANCEL
+    // Escape also dismisses an ALERT, which needs an exit other than an OK
+    // button a tall dialog could push off-screen. So the test pins the
+    // guarantee, not one condition: whatever Escape resolves for a confirm or a prompt, it is the CANCEL
     // value, not the OK one.
     assert.match(SRC, /if \(e\.key === 'Escape'\) \{ fin\(isConfirm \|\| isPrompt \? cancelVal : true\); return; \}/,
         'confirm and prompt cancel; an alert acknowledges');
@@ -94,9 +85,8 @@ test('dialog text is still escaped before any newline conversion', () => {
 test('the listener is removed when the dialog closes', () => {
     // It is a document-level listener; leaking one per dialog would make
     // every later Enter press hit a stale handler.
-    // The fix widened `fin` to a block (it also restores focus to the opener),
-    // so pin the GUARANTEE — the teardown happens inside fin — rather than
-    // the one-line formatting it used to have.
+    // `fin` is a block (it also restores focus to the opener), so pin the
+    // GUARANTEE, that the teardown happens inside fin, and not its formatting.
     const finAt = SRC.indexOf('const fin = (v) =>');
     assert.notEqual(finAt, -1, 'fin must still exist');
     const finBody = SRC.slice(finAt, finAt + 600);

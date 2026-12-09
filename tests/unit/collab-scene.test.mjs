@@ -8,18 +8,14 @@
  * environment with denser content whereas uneven collaboration returns
  * sparseness, a fog overlay, and concerned dialogue nudges."
  *
- * js/living-story.js computed the score, but getARModifications had been
- * deleted for want of a renderer, 'living-story-update' fired only on swings
- * of more than 10 points, and the nudges had a renderer only on the main app
- * page (collaboration-ui.js is not loaded in scene-viewer.html). Nothing in
- * the AR view reacted.
- *
- * Now living-story.js dispatches 'living-story-health' on every recompute,
- * and js/collab-scene.js (loaded by the scene viewer, armed with LivingStory)
- * maps the score to a fog layer, a density level for its own decorative
- * layers and a concerned nudge with a cooldown, and logs each scene-state
- * change as `collab_scene_state`. The tests run the real module over a small
- * fake DOM and the real LivingStory.
+ * js/living-story.js computes the score and dispatches 'living-story-health' on
+ * every recompute. js/collab-scene.js (loaded by the scene viewer, armed with
+ * LivingStory) maps the score to a fog layer, a density level for its own
+ * decorative layers and a concerned nudge with a cooldown, and logs each
+ * scene-state change as `collab_scene_state`. (The nudge renderer in
+ * collaboration-ui.js is not loaded in scene-viewer.html, so the scene module
+ * carries its own.) The tests run the real module over a small fake DOM and the
+ * real LivingStory.
  *
  * Run via:  cd tests && npm run test:unit
  */

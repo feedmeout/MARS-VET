@@ -1,18 +1,15 @@
 /**
- * The research archive's teacher-evaluation card links to a re-creation of
- * the evaluation on sample data (demo.html?walkthrough=teacher-evaluation),
- * and says so.
+ * The research archive's teacher-evaluation card links to a re-creation of the
+ * evaluation on sample data (demo.html?walkthrough=teacher-evaluation), and says
+ * so.
  *
- * Its button read "Replay the teachers' session", which reads as a
- * recording of the study: an examiner could take what it shows for the
- * teachers' own data. The owner kept the button and asked for a label that
- * nobody could mistake for study data. Pinned, in English and Greek, in the
- * string table and in research-archive.js's fallbacks:
+ * A plain "Replay the teachers' session" button would read as a recording of the
+ * study, and an examiner could take what it shows for the teachers' own data. The
+ * label must be one nobody could mistake for study data. Pinned, in English and
+ * Greek, in the string table and in research-archive.js's fallbacks:
  *   1. the label says re-create and sample data;
  *   2. the note says no participant data is shown;
- *   3. the link still goes to the walkthrough, in a new tab.
- *
- * Fails against the unmodified tree: 2 of 3 (cases 1 and 2; the link held).
+ *   3. the link goes to the walkthrough, in a new tab.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,44 +1,30 @@
 /**
  * The running text students read is fully justified, in both arms.
  *
- * The owner's request of 8 Dec 2026, on a screenshot of the station page
- * (the station's line and the Narrator's card, ragged right): "the text is
- * not fully justified. I have OCD. Text should be fully justified where
- * possible." It is his rule for anything students read (6 Dec 2026), and it
- * reverses the decision this file used to pin.
- *
- * That decision (3 Dec 2026) took justification out because of the gaps it
- * opens on a phone. MEASURED in Chromium at a 390px viewport, widest
- * inter-word gap as a multiple of the natural space width:
- *
+ * Text should be fully justified where possible, for anything students read (the
+ * station's line and the Narrator's card, for example). Justification opens gaps on a
+ * phone. MEASURED in Chromium at a 390px viewport, widest inter-word gap as a multiple of
+ * the natural space width:
  *   rule                          measure    EN       EL
  *   .task-instruction             41 ch      2.9x     8.9x   (41.6px)
- *   .bv2-body (the old card)      43 ch      5.8x     3.8x
+ *   .bv2-body (the card)          43 ch      5.8x     3.8x
  *   .symc-sec-body                43 ch      4.7x     3.2x
+ * Chromium ships no Greek hyphenation dictionary, so hyphens:auto does not close them
+ * there. That cost is accepted: some lines on a phone open wide gaps. Two things are
+ * pinned here:
+ *  1. One policy for both arms. The asymmetric role card and the symmetric shared brief
+ *     are drawn with the same classes (.bv3-clue-line and the rest), so a change to one
+ *     is a change to the other, and the 2x2 gets no arm-to-arm difference in how the
+ *     briefing reads. The paper arms' printed deck (hub.html .cm-*) is justified too.
+ *  2. English words are never broken. Hyphenation is a comprehension cost for students
+ *     reading their second language. Greek text breaks at syllables where the browser
+ *     can, as Greek print does (:lang(el) only); where it cannot, nothing changes.
+ * Headings, names, chips, buttons, form labels and centred notes keep their own
+ * alignment: justification is for paragraphs and list items of running text.
  *
- * Chromium ships no Greek hyphenation dictionary, so hyphens:auto did not
- * close them there. The owner accepted that cost: some lines on a phone
- * open wide gaps. Two things from that decision still hold and are pinned
- * here:
- *
- *  1. One policy for both arms. The asymmetric role card and the symmetric
- *     shared brief are drawn with the same classes (.bv3-clue-line and the
- *     rest), so a change to one is a change to the other, and the 2x2 gets
- *     no arm-to-arm difference in how the briefing reads. The paper arms'
- *     printed deck (hub.html .cm-*) was justified already, a teacher request.
- *  2. English words are never broken. Hyphenation is a comprehension cost
- *     for students reading their second language. Greek text breaks at
- *     syllables where the browser can, as Greek print does (:lang(el)
- *     only); where it cannot, nothing changes.
- *
- * Headings, names, chips, buttons, form labels and centred notes keep their
- * own alignment: justification is for paragraphs and list items of running
- * text.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 7). The other five
- * pin neighbouring intent: no small-phone hatch, nothing interactive
- * justified, the printed deck, the card's single frame, the two columns
- * only on a wide screen.
+ * The other five cases pin neighbouring intent: no small-phone hatch, nothing interactive
+ * justified, the printed deck, the card's single frame, the two columns only on a wide
+ * screen.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -154,8 +140,7 @@ test('6. the briefing card is still the single frame it was made into', () => {
 });
 
 test('7. the desktop two-column job panel survives the edit', () => {
-    // Gated at 768px (900 px until the owner's request of 7 Dec 2026, so a
-    // tablet has the two columns too): the card on the left, the scene, the
+    // Gated at 768px (so a tablet has the two columns too): the card on the left, the scene, the
     // pieces, the words and the way on on the right, within 1,100 px.
     // Recorded because a phone-width split would put the card's text on a
     // measure too narrow to read, and justified on it the gaps would grow.

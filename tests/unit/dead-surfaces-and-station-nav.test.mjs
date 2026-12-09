@@ -1,39 +1,24 @@
 /**
- * Five smaller findings. Four are residue (code and prose
- * describing machinery that was never wired), one is a real behavioural gap.
+ * Dead machinery is marked as dead, and "Next →" moves the story layer.
  *
- * 1.  THE AR CALLOUT SOLVER THAT NEVER RAN.
- *     ~135 lines of collision solving (placeCallout + visibleTagRects) with no
- *     caller in ANY revision of the file. What ships instead is deliberate: the
- *     diagnosis card is a fixed, foot-docked panel below the scene, positioned
- *     by CSS from --arov-dock-bottom. The playbook, 26 scene files and five
- *     in-file comments all still credited the solver, so the docs described an
- *     engine the app does not have.
+ * 1.  THE AR CALLOUT SOLVER IS NOT WIRED. ~135 lines of collision solving
+ *     (placeCallout + visibleTagRects) have no caller. The diagnosis card is a fixed,
+ *     foot-docked panel below the scene, positioned by CSS from --arov-dock-bottom,
+ *     so the playbook, the scene files and in-file comments must not credit a solver.
  *
- * 2.  "NEXT →" DID NOT MOVE THE STORY LAYER.  (behavioural)
- *     scene-viewer's goToLocation updated decisionSystem.locationIndex but not
- *     RashomonNarrative, and the teamShares listener — keyed
- *     <team>_<scenario>_loc<index> — was built once in initSubsystems, whose
- *     only callers are in boot(). So after Next the page still held station 1's
- *     shares while a teammate's station-2 share landed in a doc nobody here
- *     watched. LivingStory weights sharing at 0.70, so it read a healthy score
- *     at a station where nobody had shared.
+ * 2.  "NEXT →" MOVES THE STORY LAYER (behavioural). scene-viewer's goToLocation
+ *     updates decisionSystem.locationIndex and RashomonNarrative, and rebuilds the
+ *     teamShares listener (keyed <team>_<scenario>_loc<index>), which is otherwise
+ *     built once in initSubsystems (called only from boot()). Without it the page
+ *     keeps station 1's shares while a teammate's station-2 share lands in a doc
+ *     nobody here watches, and LivingStory (which weights sharing at 0.70) reads a
+ *     healthy score at a station where nobody has shared.
  *
- * 3.  AUTHORED NPC CONTENT NOBODY COULD REACH.
- *     Bilingual per-role perspective prompts and timeline reactions for two
- *     NPCs, read by three methods with zero callers. Deleted rather than wired:
- *     the study is live, and adding role-targeted prompts to AR_ASYMMETRIC
- *     partway through would change the manipulation for later cohorts only.
+ * 3.  AUTHORED NPC CONTENT NOBODY CAN REACH. Bilingual per-role perspective prompts
+ *     and timeline reactions for two NPCs, read by three methods with zero callers,
+ *     are deleted and not wired.
  *
- * 4.  A LEADERBOARD ARGUMENT FED FROM A KEY NOTHING WRITES.
- *     student-progress passed classId: localStorage['marsvet-class'] — one read
- *     and no writer anywhere in the repo, so the value was always the literal
- *     'default-class', and the receiving field is only ever logged.
- *
- * 5.  THE LOW SCAFFOLDING BOX WAS A DEAD INPUT.
- *     Story Creator collected it and storyToScenario dropped it, so prose a
- *     teacher wrote for the LOW condition reached neither Firestore, the
- *     exported JSON, students, nor the paper kit — silently.
+ * (Items 4 and 5 are pinned by the cases below.)
  *
  * Run via:  cd tests && npm run test:unit
  */

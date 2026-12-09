@@ -2,40 +2,36 @@
  * Research exports mark a run of a library extension scenario.
  *
  * The library holds one extension scenario per specialisation
- * (`hvac-refrigeration-x1`, `tourism-x1`: `extension: true`, no week —
- * scenarios-shared.js isExtensionScenario), outside the six-week sequence.
- * A teacher runs one by naming it for a session, and la-module stamps the
- * session with the class's current week, so the run was filed under that
- * week in every research table with no column telling it apart from the
- * week's own scenario. The owner's change: a column `scenario_kind`,
- * `sequence` (weeks 0-6, the training scenario included) or `extension`,
- * with the week column kept exactly as it is.
+ * (`hvac-refrigeration-x1`, `tourism-x1`: `extension: true`, no week;
+ * scenarios-shared.js isExtensionScenario), outside the six-week sequence. A
+ * teacher runs one by naming it for a session, and la-module stamps the session
+ * with the class's current week, so the run would be filed under that week in
+ * every research table with no column telling it apart from the week's own
+ * scenario. A column `scenario_kind` is `sequence` (weeks 0-6, the training
+ * scenario included) or `extension`, with the week column kept exactly as it is.
  *
- * The kind is derived at export time from the row's scenario id
- * (data-export.js MARSVET_scenarioKind; research-analytics-export.js
- * scenarioKind) and appended to every table that carries a week:
- *   data-export.js            learning_analytics, rashomon_sharing,
- *                             session_log, and the generic sessions.csv;
+ * The kind is derived at export time from the row's scenario id (data-export.js
+ * MARSVET_scenarioKind; research-analytics-export.js scenarioKind) and appended to
+ * every table that carries a week:
+ *   data-export.js            learning_analytics, rashomon_sharing, session_log,
+ *                             and the generic sessions.csv;
  *   research-analytics-export sessions, stations (stations_export too),
  *                             observer_codes, manipulation_check,
  *                             analysis_longitudinal, sessions_export;
- * with the SPSS variable and value labels on analysis_longitudinal. The
- * tables without a scenario or a week per row (analysis_main, the survey
- * waves, paper_micro_surveys, paper_progress, the hierarchy tables) are
- * unchanged.
+ * with the SPSS variable and value labels on analysis_longitudinal. The tables
+ * without a scenario or a week per row (analysis_main, the survey waves,
+ * paper_micro_surveys, paper_progress, the hierarchy tables) carry no such column.
  *
  * The cases below run the shipped modules in node:vm:
- *   1. the id rule agrees with isExtensionScenario over the whole catalogue,
- *      and the two modules give identical answers;
- *   2. an extension run exports `extension` and a weekly run `sequence` in
- *      each table, the week column (and the scaffolding level beside it) is
- *      what it was, and the earlier columns keep their order;
+ *   1. the id rule agrees with isExtensionScenario over the whole catalogue, and
+ *      the two modules give identical answers;
+ *   2. an extension run exports `extension` and a weekly run `sequence` in each
+ *      table, the week column (and the scaffolding level beside it) is
+ *      unchanged, and the earlier columns keep their order;
  *   3. manipulation_check keeps an extension run out of the week's own row;
  *   4. the CSV path still ships the discontinuity register, and nothing is
  *      written back;
  *   5. SPSS labels the new variable and its two values.
- *
- * Fails against the unmodified tree (c8c0e0f): 12 of 12.
  *
  * Run via:  cd tests && npm run test:unit
  */
