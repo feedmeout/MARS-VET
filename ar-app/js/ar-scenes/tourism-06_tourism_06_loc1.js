@@ -125,13 +125,13 @@
                 },
                 note: {
                     term: { en: 'collide', el: 'συγκρούονται' },
-                    gloss: { en: 'clash, overlap in conflict', el: 'συγκρούονται, επικαλύπτονται' },
+                    gloss: { en: 'clash, overlap in conflict', el: 'έρχονται σε αντίθεση, επικαλύπτονται' },
                     pre: { en: 'On the master schedule, four events ', el: 'Στο κεντρικό πρόγραμμα, τέσσερα events ' },
                     post: { en: ' with unresolved time overlaps.', el: ' με άλυτες χρονικές επικαλύψεις.' },
-                    hint: { en: 'Four events clash and overlap in time — they ___.', el: 'Τέσσερα events συγκρούονται χρονικά — αυτά ___.' },
+                    hint: { en: 'Four events clash and overlap in time — they ___.', el: 'Τέσσερα events έρχονται σε αντίθεση και επικαλύπτονται χρονικά — αυτά ___.' },
                     options: [
                         { word: { en: 'collide', el: 'συγκρούονται' }, ok: true },
-                        { word: { en: 'align', el: 'ευθυγραμμίζονται' }, ok: false, why: { en: 'align means fit neatly together — but the four events overlap in time.', el: 'το «ευθυγραμμίζονται» σημαίνει ταιριάζουν τακτικά — όμως οι τέσσερις εκδηλώσεις επικαλύπτονται χρονικά.' } },
+                        { word: { en: 'align', el: 'ευθυγραμμίζονται' }, ok: false, why: { en: 'align means fit neatly together — but the four events overlap in time.', el: 'το «ευθυγραμμίζονται» σημαίνει ταιριάζουν αρμονικά — όμως οι τέσσερις εκδηλώσεις επικαλύπτονται χρονικά.' } },
                         { word: { en: 'separate', el: 'διαχωρίζονται' }, ok: false, why: { en: 'separate means stay apart — but the four events run into each other.', el: 'το «διαχωρίζονται» σημαίνει μένουν χωριστά — όμως οι τέσσερις εκδηλώσεις πέφτουν η μία πάνω στην άλλη.' } }
                     ]
                 }
@@ -201,15 +201,15 @@
                     q: { en: 'Late-event noise permit?', el: 'Άδεια θορύβου;' },
                     opts: [
                         { label: { en: 'Not applied · 23:00', el: 'Χωρίς αίτηση · 23:00' }, ok: true },
-                        { label: { en: 'Permit in place', el: 'Άδεια σε ισχύ' }, ok: false, why: { en: '“Permit in place” would mean an approved extension — but nobody asked, so 23:00 stands.', el: 'το «Άδεια σε ισχύ» θα σήμαινε εγκεκριμένη παράταση — όμως δεν υποβλήθηκε αίτηση· ισχύει το 23:00.' } }
+                        { label: { en: 'Permit in place', el: 'Άδεια σε ισχύ' }, ok: false, why: { en: '“Permit in place” would mean an approved extension — but nobody asked, so 23:00 stands.', el: 'το «Άδεια σε ισχύ» θα σήμαινε εγκεκριμένη παράταση — όμως δεν υποβλήθηκε αίτηση· ισχύει το όριο των 23:00.' } }
                     ]
                 },
                 note: {
                     term: { en: 'applied', el: 'ζητηθεί' },
-                    gloss: { en: 'formally requested', el: 'ζητηθεί επίσημα' },
+                    gloss: { en: 'formally requested', el: 'υποβλήθηκε επίσημη αίτηση' },
                     pre: { en: 'The late-night noise-extension permit has not been ', el: 'Η άδεια παράτασης θορύβου δεν έχει ' },
                     post: { en: ' for, leaving a 23:00 cut-off in force.', el: ', οπότε ισχύει λήξη στις 23:00.' },
-                    hint: { en: 'Not formally requested — the permit has not been ___ for.', el: 'Δεν ζητήθηκε επίσημα — η άδεια δεν έχει ___.' },
+                    hint: { en: 'Not formally requested — the permit has not been ___ for.', el: 'Δεν έγινε επίσημη αίτηση — η άδεια δεν έχει ___.' },
                     options: [
                         { word: { en: 'applied', el: 'ζητηθεί' }, ok: true },
                         { word: { en: 'granted', el: 'εγκριθεί' }, ok: false, why: { en: 'granted means given by the authority — but nobody has even asked yet.', el: 'το «εγκριθεί» σημαίνει ότι η αρχή την έδωσε — όμως δεν έχει υποβληθεί καν αίτηση.' } },

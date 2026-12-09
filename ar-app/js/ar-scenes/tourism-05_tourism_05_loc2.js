@@ -161,7 +161,7 @@
                     gloss: { en: 'includes as a necessary part', el: 'περιλαμβάνει ως αναγκαίο μέρος' },
                     pre: { en: 'The alternative villa ', el: 'Η εναλλακτική βίλα ' },
                     post: { en: ' a 30-minute drive up into the hills, away from the beach.', el: ' διαδρομή 30 λεπτών ψηλά στους λόφους, μακριά από την παραλία.' },
-                    hint: { en: 'It entails a 30-minute drive — the villa ___ one.', el: 'Συνεπάγεται διαδρομή 30 λεπτών — η βίλα ___ μία.' },
+                    hint: { en: 'It entails a 30-minute drive — the villa ___ one.', el: 'Απαιτεί διαδρομή 30 λεπτών — η βίλα ___ μία.' },
                     options: [
                         { word: { en: 'involves', el: 'συνεπάγεται' }, ok: true },
                         { word: { en: 'avoids', el: 'αποφεύγει' }, ok: false, why: { en: 'avoids means keeps away from — but reaching the villa takes the 30-minute drive.', el: 'το «αποφεύγει» σημαίνει μένει μακριά από κάτι — όμως για τη βίλα χρειάζεται διαδρομή 30 λεπτών.' } },
@@ -185,7 +185,7 @@
                 },
                 note: {
                     term: { en: 'excluding', el: 'αποκλείοντας' },
-                    gloss: { en: 'leaving out, barring', el: 'αφήνοντας έξω, αποκλείοντας' },
+                    gloss: { en: 'leaving out, barring', el: 'αφήνοντας απέξω, εμποδίζοντας' },
                     pre: { en: 'As offered, neither alternative works, ', el: 'Όπως προσφέρονται, καμία εναλλακτική δεν λειτουργεί, ' },
                     post: { en: ' a guest who needs step-free access.', el: ' έναν πελάτη που χρειάζεται πρόσβαση χωρίς σκαλιά.' },
                     hint: { en: 'Leaving out a guest who needs it — neither option, ___ him.', el: 'Αφήνοντας έξω έναν πελάτη που τη χρειάζεται — καμία επιλογή, ___ τον.' },
@@ -207,15 +207,15 @@
                     q: { en: 'Cost options?', el: 'Επιλογές κόστους;' },
                     opts: [
                         { label: { en: 'None covers all 3', el: 'Καμία δεν καλύπτει 3' }, ok: true },
-                        { label: { en: 'One covers all', el: 'Μία τα καλύπτει όλα' }, ok: false, why: { en: '“One covers all” would mean one option for all rooms — but none does.', el: 'το «Μία τα καλύπτει όλα» θα σήμαινε μία λύση για όλα — όμως καμία δεν αρκεί.' } }
+                        { label: { en: 'One covers all', el: 'Μία τα καλύπτει όλα' }, ok: false, why: { en: '“One covers all” would mean one option for all rooms — but none does.', el: 'το «Μία τα καλύπτει όλα» θα σήμαινε μία επιλογή για όλα τα δωμάτια — όμως καμία δεν αρκεί.' } }
                     ]
                 },
                 note: {
                     term: { en: 'addresses', el: 'αντιμετωπίζει' },
-                    gloss: { en: 'deals with, takes care of', el: 'αντιμετωπίζει, καλύπτει' },
+                    gloss: { en: 'deals with, takes care of', el: 'χειρίζεται, καλύπτει' },
                     pre: { en: 'On the cost table, no single option ', el: 'Στον πίνακα κόστους, καμία μεμονωμένη επιλογή δεν ' },
                     post: { en: ' all three rooms at once.', el: ' και τα τρία δωμάτια μαζί.' },
-                    hint: { en: 'No one option deals with all three rooms — none ___ them.', el: 'Καμία επιλογή δεν αντιμετωπίζει και τα τρία — καμία δεν τα ___.' },
+                    hint: { en: 'No one option deals with all three rooms — none ___ them.', el: 'Καμία επιλογή δεν χειρίζεται και τα τρία δωμάτια — καμία δεν τα ___.' },
                     options: [
                         { word: { en: 'addresses', el: 'αντιμετωπίζει' }, ok: true },
                         { word: { en: 'doubles', el: 'διπλασιάζει' }, ok: false, why: { en: 'doubles means makes twice as many — but no option deals with all three rooms.', el: 'το «διπλασιάζει» σημαίνει κάνει κάτι διπλάσιο — όμως καμία επιλογή δεν λύνει και τα τρία δωμάτια.' } },
