@@ -1,29 +1,18 @@
 /**
- * The print-kit tooltips named the wrong sheets.
+ * The print-kit tooltips name the sheets each run prints.
  *
- * "Print once (reusable)" and "Print weekly pages" print the runs CM_SUBSETS
- * defines: once = ['guide', 'deck'], week = ['mat', 'desk', 'report',
- * 'wordbank', 'slips']. When the word bank moved from the once run to the
- * weekly one (word-bank-is-weekly.test.mjs), the buttons' tooltips were left
- * behind:
+ * "Print once (reusable)" and "Print weekly pages" print the runs CM_SUBSETS defines:
+ * once = ['guide', 'deck'], week = ['mat', 'desk', 'report', 'wordbank', 'slips']. The
+ * word bank is in the weekly run (word-bank-is-weekly.test.mjs), so:
  *
- *   once: "The role deck and word bank — cut and laminate these once, then
- *          reuse them every week."
- *   week: "The station mats, report sheets and evidence slips — …"
+ *   once: names the role deck and the assembly guide, not the word bank (one week's
+ *         terms must not be laminated and reused all study long);
+ *   week: names the station mats, report sheets, evidence slips and the word bank.
  *
- * So the once tooltip told the teacher to laminate the word bank (the very
- * thing the move was to stop: one week's terms reused all study long) and
- * left out the assembly guide it does print, while the weekly tooltip left
- * out the word bank it does print. The kit's own guide and the buttons said
- * one thing; the hover text said another.
- *
- * The tooltip lives in two places: hub-i18n.js (en + el, applied by the
- * data-i18n-title walker) and the hard-coded `title` on each button in
- * hub.html (the pre-walker default). Both are checked, and against the REAL
- * CM_SUBSETS table, so a later change to a run that forgets its tooltip fails
- * here rather than in front of a teacher.
- *
- * Fails against the unmodified tree: 4 of 5.
+ * The tooltip lives in two places: hub-i18n.js (en + el, applied by the data-i18n-title
+ * walker) and the hard-coded `title` on each button in hub.html (the pre-walker default).
+ * Both are checked, and against the REAL CM_SUBSETS table, so a later change to a run that
+ * forgets its tooltip fails here instead of in front of a teacher.
  *
  * Run via:  cd tests && npm run test:unit
  */

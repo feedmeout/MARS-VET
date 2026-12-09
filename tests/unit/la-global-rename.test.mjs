@@ -1,29 +1,15 @@
 /**
  * One object, one name.
  *
- * `LearningAnalytics` is the CLASS; the instance has only ever been
- * `window.LA`. Seven files referenced `window.LearningAnalytics`, which was
- * never assigned — so every one of them silently did nothing, including four
- * consent kill switches. A student who WITHDREW consent mid-session kept being
- * tracked by the live instance until the session ended.
+ * `LearningAnalytics` is the CLASS; the instance is `window.LA`. Seven files
+ * reference `window.LA` by that one name (62 call sites, found by a mechanical
+ * count, not by eye), including four consent kill switches: a student who
+ * withdraws consent mid-session must stop being tracked by the live instance.
  *
- * The fix corrected that with a one-line alias rather than a mass rename, and was
- * right to: a mechanical find/replace across seven files does not belong in a
- * consent fix. But it left two names for one object, and a future author
- * reading `window.LearningAnalytics.logEvent(...)` has no way to tell which one
- * is real. The rename lands here.
- *
- * THE COUNT WAS WRONG, AND ONLY A MECHANICAL COUNT FOUND THAT. The rename's comment
- * and the follow-up row both say 46 call sites. There are **62**, across the
- * same seven files. Nothing depended on the number — but a hand-counted "46"
- * in two places for weeks is exactly why the rename itself was done by
- * substitution rather than by eye.
- *
- * THE SHIM STAYS, deliberately, and the suite is what makes removing it a
- * decision rather than a tidy-up. An unconverted call site — in a file nobody
- * thought to grep, in a page served from a stale service-worker cache — keeps
- * working through the alias instead of silently doing nothing. Silently doing
- * nothing is the exact shape of an earlier finding.
+ * THE SHIM STAYS, deliberately: `window.LearningAnalytics = window.LA` keeps an
+ * unconverted call site (in a file nobody thought to grep, or a page served from a
+ * stale service-worker cache) working instead of silently doing nothing. This
+ * suite makes removing it a decision instead of a tidy-up.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -76,17 +62,14 @@ test('and the module itself only mentions it to define the shim', () => {
 });
 
 test('the deprecated shim is STILL THERE — removing it is a separate decision', () => {
-    // The shim check is the guard the fix built and it is kept, inverted: it used to mean
-    // "do not remove the alias without doing the rename". It now means "the
-    // rename is done, and the alias is still your safety net for one release".
+    // The rename is done, and the alias stays as the safety net for one release.
     assert.match(LA, /window\.LearningAnalytics = window\.LA;/);
     assert.match(LA, /DEPRECATED SHIM, kept on purpose/,
         'the shim must say it is deprecated, or it reads as the real name');
 });
 
 test('the four consent kill switches survived the rename', () => {
-    // The reason the fix did NOT do the rename in its own PR: a typo here silences
-    // a GDPR path, and it fails silently — which is the whole of that finding.
+    // A typo here silences a GDPR path, and it fails silently, so the count is pinned.
     const app = code(read('ar-app/app.js'));
     const kills = (app.match(/window\.LA\.isActive = false;/g) || []).length;
     assert.equal(kills, 4, `expected 4 consent kill switches, found ${kills}`);

@@ -1,24 +1,14 @@
 /**
- * validateExportData's paper check passed vacuously on a missing column.
+ * validateExportData's paper check does not pass vacuously on a missing column.
  *
- * The fix made Check 1 look the six AR-only metric columns up from the header by
- * name, and then `.filter(i => i !== -1)` dropped any name it could not find.
- * So the very drift the rewrite was meant to survive — a metric column
- * renamed or removed from buildStationRecord — silently shrank the check, and
- * with every name absent `every()` ran over an empty list and reported
- * "LA metrics are empty for Paper conditions" as PASSED whatever the paper
- * rows held. Observed in node:vm: a stations CSV whose header carries none of
- * the six names and whose PAPER row is fully populated passed the check.
+ * Check 1 looks the six AR-only metric columns up from the header by name. A name it cannot find is a failure that names the column, and the emptiness
+ * check runs only when all six are present. Otherwise the very drift the lookup is meant to survive (a metric column renamed or removed from
+ * buildStationRecord) would silently shrink the check, and with every name absent `every()` would run over an empty list and report "LA metrics are empty
+ * for Paper conditions" as PASSED whatever the paper rows held. Observed in node:vm: a stations CSV whose header carries none of the six names and whose
+ * PAPER row is fully populated must not pass the check.
  *
- * A missing metric column is now a failure that names the columns, and the
- * emptiness check runs only when all six are present.
- *
- * NOT changed: the names themselves, which match buildStationRecord today
- * (validate-la-columns-by-name pins the header), and the plain
- * `split(',')` parser, for the reason that test gives.
- *
- * Fails against the unmodified tree: 2 of 3
- * (a real paper row passes either way).
+ * Unchanged: the names themselves, which match buildStationRecord (validate-la-columns-by-name pins the header), and the plain `split(',')` parser, for the
+ * reason that test gives. A real paper row passes either way.
  *
  * Run via:  cd tests && npm run test:unit
  */

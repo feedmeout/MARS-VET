@@ -1,26 +1,17 @@
 /**
- * The Recorder's commit jitter was 200 ms, not the 0 the table says.
+ * The Recorder's commit jitter is the 0 the table says.
  *
- * _onPendingSubmissionAppeared schedules the commit transaction on every
- * device with a role-based jitter — `{ recorder: 0, narrator: 150,
- * navigator: 300, critic: 450 }` — so the Recorder's device goes first and
- * the others stagger behind it. The lookup was
+ * _onPendingSubmissionAppeared schedules the commit transaction on every device with a role-based
+ * jitter, `{ recorder: 0, narrator: 150, navigator: 300, critic: 450 }`, so the Recorder's device goes
+ * first and the others stagger behind it. A lookup of the form
  *
  *     roleJitter[role] || 200
  *
- * and 0 is falsy, so the Recorder fell into the unknown-role fallback and
- * fired AFTER the Narrator. The ordering the table encodes was never
- * realised: the Narrator's device won the finalize race by default, which
- * is the device whose LA session and analytics attribution are the LEAST
- * certain (an earlier fix's "winner on the landing screen"). Correctness never
- * depended on it — the transaction arbitrates — but the code did not do
- * what its own table says.
- *
- * FIXED with an own-property test: a role in the table gets its entry, 0
- * included; anything else (empty, unknown, an inherited name like
- * 'constructor') gets the 200 ms fallback as before.
- *
- * Fails against the unmodified tree: 2 of 2.
+ * would treat 0 as falsy, so the Recorder would fall into the unknown-role fallback and fire AFTER the
+ * Narrator, whose device is the one whose LA session and analytics attribution are the LEAST certain.
+ * Correctness never depends on the order (the transaction arbitrates), but the code should do what its
+ * own table says: an own-property test gives a role in the table its entry, 0 included, and anything
+ * else (empty, unknown, an inherited name like 'constructor') the 200 ms fallback.
  *
  * Run via:  cd tests && npm run test:unit
  */

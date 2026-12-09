@@ -1,24 +1,11 @@
 /**
- * The Create-Story wizard taught teachers to write medical reports.
+ * The Create-Story wizard's scaffolding placeholders suit the platform's two tracks.
  *
- * The Scaffolding Templates step showed
- *
- *     PATIENT ASSESSMENT REPORT
- *     Patient Name: ___
- *     - Blood Pressure: ___
- *     ASSESSMENT: Based on the symptoms, I believe the patient has ___
- *
- * on a platform whose two tracks are HVAC/Refrigeration and Tourism, with
- * hints reading "Review the allergy list, Use professional medical terms".
- *
- * And unlike EVERY sibling field in the same wizard — which show
- * "e.g., Walk-in Cooler", "e.g., Condenser Unit" and carry a
- * data-i18n-placeholder key — all four scaffolding placeholders were plain
- * hardcoded English with no key at all.
- *
- * So a teacher writing their first scenario was shown an example from the
- * wrong profession, in the wrong language, on the step that decides what the
- * study's HIGH and LOW scaffolding conditions actually look like.
+ * The Scaffolding Templates step shows examples for HVAC/Refrigeration and Tourism, not a medical report ("PATIENT ASSESSMENT
+ * REPORT", "Patient Name: ___", "Blood Pressure: ___", hints such as "Review the allergy list"). Like every sibling field in the wizard
+ * ("e.g., Walk-in Cooler", "e.g., Condenser Unit"), all four scaffolding placeholders carry a data-i18n-placeholder key, so a teacher
+ * writing a first scenario sees an example from the right profession, in the right language, on the step that decides what the
+ * study's HIGH and LOW scaffolding conditions look like.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -48,8 +35,8 @@ function tag(id) {
 }
 
 test('the wizard no longer shows a medical example', () => {
-    // The finding. Scoped to the four fields, so the explanatory comment
-    // above them (which quotes the old copy) does not mask a regression.
+    // Scoped to the four fields, so the explanatory comment
+    // above them (which quotes the wrong copy) does not mask a regression.
     for (const id of FIELDS) {
         const t = tag(id);
         for (const word of ['PATIENT', 'Patient Name', 'Blood Pressure', 'symptoms',

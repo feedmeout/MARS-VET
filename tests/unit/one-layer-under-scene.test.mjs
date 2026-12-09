@@ -1,38 +1,25 @@
 /**
  * One thing at a time under the AR scene, and nothing over it.
  *
- * The owner's test of 8 Dec 2026, on two phone screenshots of the AR view:
+ * The space between the scene and the bar shows one thing at a time:
  *
- *   Image 1: the guide's folded line (Sofia Alexiou's face, "Your role")
- *   sat above the open line of the same character, so her face showed
- *   twice. "Perhaps the box should also be taking the whole bottom space,
- *   and when closing it you re-appear the drop down."
+ *  - Station Info, Characters or a character's line has the whole space. The
+ *    guide's slot, a camera notice and a collaboration nudge step aside with the
+ *    findings (.has-layer) and come back when it closes (so a character's face is
+ *    never shown twice, and the guide's line never lies over the Characters panel).
+ *  - The guide's line opens in the page's flow and pushes the findings down, so
+ *    nothing below it is covered. The panel fits itself again when the line opens or
+ *    folds.
+ *  - More's menu sits over an empty space: what is under the scene hides in place
+ *    (.has-menu), unmoved, and comes back when the menu closes.
+ *  - Nothing sits over the scene. The overlay's collaboration note ("Share what you
+ *    found with your team to find the cause.") is not built where the host has its
+ *    own findings panel; the panel's all-done line says it. The concerned nudge of
+ *    the collaboration-reactive scene goes under the guide's slot, in the flow, and
+ *    waits while a panel or the menu has the space: it is not delivered then, so
+ *    LivingStory logs none that a student could not see.
  *
- *   Image 3: the guide's line, opened, lay over the Characters panel. "We
- *   still have the problem with the multilayering overload. I was
- *   explicit, I do not like it."
- *
- * So the space between the scene and the bar shows one thing at a time:
- *
- *  - Station Info, Characters or a character's line has the whole space.
- *    The guide's slot, a camera notice and a collaboration nudge step aside
- *    with the findings (.has-layer) and come back when it closes.
- *  - The guide's line opens in the page's flow and pushes the findings
- *    down; it opened over them, so nothing below it moved (3 Dec design).
- *    The panel fits itself again when the line opens or folds.
- *  - More's menu sits over an empty space: what is under the scene hides in
- *    place (.has-menu), unmoved, and comes back when the menu closes.
- *  - Nothing sits over the scene. The overlay's collaboration note ("Share
- *    what you found with your team to find the cause.") is not built where
- *    the host has its own findings panel; the panel's all-done line says
- *    it. The concerned nudge of the collaboration-reactive scene goes under
- *    the guide's slot, in the flow, and waits while a panel or the menu has
- *    the space: it is not delivered then, so LivingStory logs none that a
- *    student could not see.
- *
- * Research record: seam ONE-LAYER (the AR arms), dated by reading "cut4".
- *
- * Fails against the unmodified tree: cases 1 to 8 (8 of 8).
+ * Research record: seam ONE-LAYER (the AR arms).
  *
  * Run via:  cd tests && npm run test:unit
  */

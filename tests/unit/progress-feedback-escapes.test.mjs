@@ -1,40 +1,30 @@
 /**
- * The Feedback tab on the student progress page escapes what the
- * teacher typed, and no longer prints "undefined/16" for a mark-less grade.
+ * The Feedback tab on the student progress page escapes what the teacher typed, and
+ * prints no "undefined/16" for a mark-less grade.
  *
- * The fix wired student-progress.html to `gradingDecisions`, whose `grade` and
- * `feedback` are free text from the hub's two mvPrompt dialogs ('e.g., A, B,
- * C or 85/100'; 'Feedback for the team (optional)'). renderFeedback dropped
- * both, plus the scenario title (which falls back to the raw scenarioId when
- * the catalogue cannot resolve it), straight into `container.innerHTML`
- * unescaped. The hub escapes the same two strings when showing them to the
- * teacher; the analytics dashboard escapes teacherGrade; the progress page
- * already had escHtml and used it for the chapter report text — the feedback
- * cards were the one gap. Since `allow write: if isTeacher()` is collection-wide,
- * any activated teacher's feedback ran as markup in every rostered student's
- * browser on the app's own origin.
+ * student-progress.html reads `gradingDecisions`, whose `grade` and `feedback` are free text
+ * from the hub's two mvPrompt dialogs ('e.g., A, B, C or 85/100'; 'Feedback for the team
+ * (optional)'). renderFeedback passes both, plus the scenario title (which falls back to the
+ * raw scenarioId when the catalogue cannot resolve it), through escHtml before they reach
+ * `container.innerHTML`: the hub escapes the same two strings when showing them to the
+ * teacher, the analytics dashboard escapes teacherGrade, and since
+ * `allow write: if isTeacher()` is collection-wide, any activated teacher's feedback would
+ * otherwise run as markup in every rostered student's browser on the app's own origin. The
+ * test lifts renderFeedback into node against a fake document: a feedback of
+ * '<img src=x onerror="alert(1)">', a grade of '<b>A</b>' and a scenario id of 'x-01<i>'
+ * must not come back verbatim. renderChapters' title, which falls back to the same raw id,
+ * is escaped too.
  *
- * OBSERVED by lifting renderFeedback into node against a fake document: a
- * feedback of '<img src=x onerror="alert(1)">' came back in innerHTML
- * verbatim, as did a grade of '<b>A</b>' and a scenario id of 'x-01<i>'.
+ * The grade badge is rendered only when a mark exists: nothing on the page sets `total` (the
+ * /16 belongs to the removed rubric) and the hub accepts an empty grade string (it rejects
+ * only null, the cancel value), which the page maps to letterGrade null, so a teacher who
+ * saved feedback without a mark must not hand the student a badge reading "undefined/16".
+ * The comment beside the grade mapping describes the badge the code prints.
  *
- * The same card printed `g.letterGrade || g.total + '/16'`. Nothing on the
- * page ever sets `total` — the /16 belongs to the removed rubric — and the
- * hub accepts an empty grade string (it rejects only null, the cancel value),
- * which the page maps to letterGrade null. So a teacher who saved feedback
- * without a mark handed the student a badge reading "undefined/16".
- *
- * FIXED: the three interpolations go through escHtml; the grade badge is
- * rendered only when a mark exists. renderChapters' title, which falls back
- * to the same raw id, is escaped too. The comment beside the grade mapping
- * now describes the badge the code actually prints.
- *
- * NOT changed: which grades are fetched (own team only, graded === true),
- * the "last three, newest first" ordering, the empty-state copy, and the
- * escHtml helper itself. escHtml contains regex literals with quotes, so it
- * is not lifted here — the test supplies an equivalent one.
- *
- * Fails against the unmodified tree: cases 1, 2, 3, 4, 6, 7 and 8 (7 of 8).
+ * Unchanged: which grades are fetched (own team only, graded === true), the "last three,
+ * newest first" ordering, the empty-state copy, and the escHtml helper itself. escHtml
+ * contains regex literals with quotes, so it is not lifted here; the test supplies an
+ * equivalent one.
  *
  * Run via:  cd tests && npm run test:unit
  */

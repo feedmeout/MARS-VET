@@ -1,19 +1,14 @@
 /**
- * Finishing the last station locked a scenario with a skipped report.
+ * Finishing the last station cannot lock a scenario with a skipped report.
  *
- * The AR "Next" button only bounds-checks, and #next-location-btn was disabled
- * ONLY at the last index. So a team could walk past location 0 without writing
- * its report, submit location 1, and proceedAfterWriting would complete the
- * scenario — showCompletion pushes it into marsvet-completed-scenarios
- * unconditionally, and afterwards BOTH submitWritingTask and saveDraft refuse
- * re-entry. The skipped report became unwritable and unrecoverable.
+ * The AR "Next" button only bounds-checks, and #next-location-btn is disabled only at the last index, so a team can walk past
+ * location 0 without writing its report and submit location 1. proceedAfterWriting would then complete the scenario:
+ * showCompletion pushes it into marsvet-completed-scenarios unconditionally, and afterwards BOTH submitWritingTask and saveDraft
+ * refuse re-entry, leaving the skipped report unwritable.
  *
- * The fix must fail OPEN, which is the delicate part. The Recorder ROTATES
- * between locations, so location 0 may have been submitted from a teammate's
- * device and the current device's local `responses` legitimately will not hold it.
- * Team truth is a network read that can time out. Blocking on an unreadable
- * team state would strand a team behind a location they already completed —
- * worse than the bug being fixed.
+ * The guard must fail OPEN. The Recorder ROTATES between locations, so location 0 may have been submitted from a teammate's device
+ * and the current device's local `responses` legitimately will not hold it, and team truth is a network read that can time out.
+ * Blocking on an unreadable team state would leave a team behind a location they already completed, which is worse than the bug.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -99,7 +94,7 @@ function makeApp({ locations, submitted = [], currentLocationIndex = 0,
 const TWO_WRITING_LOCATIONS = [{ writingTask: {} }, { writingTask: {} }];
 
 test('skipping a report blocks completion and routes back', async () => {
-    // The finding: loc 0 skipped, loc 1 submitted, on the last index.
+    // Loc 0 skipped, loc 1 submitted, on the last index.
     const a = makeApp({
         locations: TWO_WRITING_LOCATIONS,
         submitted: [1],

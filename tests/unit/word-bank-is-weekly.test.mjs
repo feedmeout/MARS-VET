@@ -1,36 +1,25 @@
 /**
- * The "print once, reuse every week" sheet carried ONE week's vocabulary.
+ * The word bank is printed in the WEEKLY run, not the "print once, reuse every week" run.
  *
- * The fix split the printed kit into two runs, taken from the kit's own assembly
- * guide:
+ * The printed kit has two runs, taken from the kit's own assembly guide:
  *
- *   Print ONCE per class (reusable): "The ROLE DECK + WORD BANK sheet. Cut the
- *   four role cards and the four word-bank quarters, laminate if you can, and
- *   reuse them every week."
+ *   Print ONCE per class (reusable): "The ROLE DECK + WORD BANK sheet. Cut the four role cards and the four word-bank quarters, laminate if you can, and reuse them
+ *   every week."
  *
- * The role cards are genuinely reusable — the four roles never change. The
- * word bank is not: kitVocab is pooled from the SELECTED SCENARIO's locations,
- * and the scenarios' vocabularies are almost disjoint. Measured over the
- * shipped catalogue, terms shared with week 1:
+ * The role cards are genuinely reusable: the four roles never change. The word bank is not: kitVocab is pooled from the SELECTED SCENARIO's locations, and the
+ * scenarios' vocabularies are almost disjoint. Measured over the shipped catalogue, terms shared with week 1:
  *
- *     hvac    01→02  0/8    01→03  0/8    01→04  0/8
- *     tourism 01→02  0/16   01→03  0/16   01→04  1/16
- *             01→05  1/16   01→06  0/16
+ *     hvac    01->02  0/8    01->03  0/8    01->04  0/8
+ *     tourism 01->02  0/16   01->03  0/16   01->04  1/16
+ *             01->05  1/16   01->06  0/16
  *
- * So a teacher who follows the instruction hands their paper teams week 1's
- * terms for the whole six-week study and none of the other ~40-80. The AR arm
- * gets each week's terms through its vocabulary popups, which makes the gap a
- * content difference along the study's medium variable — the same shape as the
- * decision points weeks 3-6 lost from the same kit.
+ * So a teacher who follows the instruction would hand their paper teams week 1's terms for the whole six-week study and none of the other ~40-80. The AR arm gets
+ * each week's terms through its vocabulary popups, so that would be a content difference along the study's medium variable (the same shape as decision points
+ * missing from the same kit).
  *
- * The word bank therefore moves to its own sheet in the WEEKLY run. The
- * physical design is unchanged and still works: the quarters are cut out and
- * tucked into the laminated role cards' pockets, exactly as the guide says —
- * the cards are just no longer reprinted with them.
- *
- * The move reverses a deliberate earlier choice ("no standalone near-blank page"),
- * so it is stated plainly rather than slipped in: one third of an A4 per team
- * per week is the price of the paper arm having the week's vocabulary at all.
+ * The word bank is therefore on its own sheet in the WEEKLY run. The physical design is unchanged: the quarters are cut out and tucked into the laminated role
+ * cards' pockets, as the guide says, and the cards are not reprinted with them. This is a deliberate trade against a standalone near-blank page: one third of an A4
+ * per team per week is the price of the paper arm having the week's vocabulary at all.
  *
  * Run via:  cd tests && npm run test:unit
  */

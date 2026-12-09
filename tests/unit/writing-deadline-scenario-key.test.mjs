@@ -1,47 +1,25 @@
 /**
- * The writing deadline was keyed by location index alone, so another
- * scenario's parked deadline resumed as the live station's.
+ * The writing-task timer's deadline is keyed by scenario as well as location, so another
+ * scenario's parked deadline cannot resume as the live station's.
  *
- * One fix made the deadline absolute and another made it survive a reload, both by
- * resuming "the same location's deadline": start() compared
- * deadlineLocation === locationIndex and nothing else, and the sessionStorage
- * record held only { deadlineAt, locationIndex }. But a location index is not
- * an identity — every scenario has a location 0 — and nothing stops the timer
- * on a scenario switch: showScreen() only suspend()s (deliberately keeping the
- * deadline), and startScenario / loadScenarioById / _dropIntoLiveScenario
- * never call stop(). stop() runs only on submit and proceedAfterWriting.
+ * start() resumes a deadline only when location AND scenario both match. A location index is not an identity (every scenario has a location 0), and nothing stops
+ * the timer on a scenario switch: showScreen() only suspend()s (deliberately keeping the deadline), and startScenario / loadScenarioById / _dropIntoLiveScenario never
+ * call stop(). stop() runs only on submit and proceedAfterWriting.
  *
- * The classroom route is ordinary: a student in the waiting room taps the
- * Week-0 training mission (loadScenarioById(practiceId, 0); the practice
- * scenario carries a location-0 writing task in both subject buckets), opens
- * its writing screen, and a 10-minute deadline is parked. The teacher goes
- * live; the snapshot handler drops the device into the live scenario at
- * location 0; the first live writing task inherits whatever was left of the
- * practice deadline. The study's fixed time-on-task for that station is
- * shortened by however long the practice screen sat open — in the worst case
- * the live report is force-submitted seconds after it opens, with nothing in
- * the data saying why. PhaseTimer's sibling snapshot already refuses a
- * scenario mismatch (_readSnapshot: `s.scenarioId !== scenarioId → null`);
- * the writing-task timer never had the same guard.
+ * The classroom route is ordinary: a student in the waiting room taps the Week-0 training mission (loadScenarioById(practiceId, 0); the practice scenario carries a
+ * location-0 writing task in both subject buckets), opens its writing screen, and a 10-minute deadline is parked. The teacher goes live; the snapshot handler drops the
+ * device into the live scenario at location 0; without a scenario key the first live writing task would inherit whatever was left of the practice deadline, shortening
+ * the study's fixed time-on-task for that station by however long the practice screen sat open (in the worst case the live report is force-submitted seconds after it
+ * opens, with nothing in the data saying why). PhaseTimer's sibling snapshot already refuses a scenario mismatch (_readSnapshot: `s.scenarioId !== scenarioId -> null`).
  *
- * Observed by loading the real module in a vm: start(loc 0, practice) →
- * suspend → start(loc 0, live) resumed the practice deadline both in-page and
- * across a simulated reload.
+ * start() takes options.scenarioId (showWritingTask passes currentScenario.id), the deadline remembers the scenario it belongs to in memory and in the sessionStorage
+ * record ({ deadlineAt, locationIndex, scenarioId }), and resume requires both to match. A WritingTaskTimer.stop() on every scenario switch in app.js is deliberately
+ * not used: the scenario key already makes a foreign deadline unresumable, and stop() would also drop a same-scenario deadline on the re-entry paths startScenario
+ * resumes on purpose. Observed by loading the real module in a vm: start(loc 0, practice) -> suspend -> start(loc 0, live) must not resume the practice deadline, in-page
+ * or across a simulated reload.
  *
- * FIX: start() takes options.scenarioId (showWritingTask passes
- * currentScenario.id), the deadline remembers the scenario it belongs to in
- * memory and in the sessionStorage record, and resume requires location AND
- * scenario to match. Deliberately NOT done: a WritingTaskTimer.stop() on
- * every scenario switch in app.js — the scenario key already makes a foreign
- * deadline unresumable, and stop() would also drop a same-scenario deadline
- * on the re-entry paths startScenario resumes on purpose.
- *
- * Fails against the unmodified tree: 6 of 7.
- *
- * Since the owner's test of 7 Dec 2026 (second round) the app starts no report
- * clock, so no practice deadline is parked for a live station to inherit, and
- * showWritingTask drops any parked one on entry (case 4). The module's own
- * key is pinned as it stands.
+ * The app starts no report clock (the report is untimed), so no practice deadline is parked for a live station to inherit, and showWritingTask drops any parked one on
+ * entry (case 4). The module's own key is pinned as it stands.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -105,7 +83,7 @@ function age(tab, ms) {
     return rec.deadlineAt - ms;
 }
 
-// ── the finding ──────────────────────────────────────────────────────────────
+// ── the key ──────────────────────────────────────────────────────────────
 
 test('in-page, the live scenario does not inherit the practice deadline', () => {
     // The waiting-room route: practice location 0, then the drop-in at
@@ -146,8 +124,7 @@ test('the stored record carries the scenario, so a reload can tell them apart', 
 
 test('showWritingTask parks no deadline to inherit, and drops one left by an older page', () => {
     // The key was only as good as the caller that supplied it; there is no
-    // caller now (owner's test of 7 Dec 2026, second round: the report is
-    // untimed), and the entry clears what a tab parked before the change.
+    // caller (the report is untimed), and the entry clears what a tab parked before the change.
     assert.equal(APP.indexOf('window.WritingTaskTimer.start({'), -1);
     const at = APP.indexOf('\n    showWritingTask() {');
     const show = APP.slice(at, APP.indexOf('\n    }\n', at));

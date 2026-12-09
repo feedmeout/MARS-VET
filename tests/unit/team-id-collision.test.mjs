@@ -1,24 +1,17 @@
 /**
- * TeamManager — cross-device team hydration + collision-safe T### ids.
+ * TeamManager: cross-device team hydration and collision-safe T### ids.
  *
- * Pins the fix for a blocking defect: on a fresh browser the T### mint
- * counter restarted at 1, so "Create Teams" re-minted teams/T001 and
- * syncToFirebase's set() silently OVERWROTE the original cloud team (team
- * code churned MARS-UUKB → MARS-7P5L → MARS-R95V, rosters wiped), while
- * "Delete All" counted only the local cache ("delete all 1 teams" with 2
- * live teams in the cloud).
+ * On a fresh browser the T### mint counter must not restart at 1: "Create Teams" would re-mint teams/T001 and syncToFirebase's set()
+ * would silently OVERWRITE the original cloud team (team code churned MARS-UUKB -> MARS-7P5L -> MARS-R95V, rosters wiped), while
+ * "Delete All" counted only the local cache.
  *
  * Pinned behaviour:
- *   - refreshClassTeamsFromCloud REPLACES the class's local cache with the
- *     cloud state (teams deleted elsewhere disappear) and advances the mint
- *     counter past every T### it saw;
- *   - syncTeamCounterFromCloud advances the counter past the GLOBAL max
- *     (team ids are global across classes). It no longer reads every team
- *     (firestore.rules let a teacher list only their own and legacy ones):
- *     it counts the T### registry, pseudonymised_ids/team_T###, plus the
- *     teacher's own teams, and the hydration reads are owner-scoped too;
- *   - createTeam never mints an id at/below any T### already in the local
- *     store, even without a cloud round-trip;
+ *   - refreshClassTeamsFromCloud REPLACES the class's local cache with the cloud state (teams deleted elsewhere disappear) and advances
+ *     the mint counter past every T### it saw;
+ *   - syncTeamCounterFromCloud advances the counter past the GLOBAL max (team ids are global across classes). It does not read every team
+ *     (firestore.rules let a teacher list only their own and legacy ones): it counts the T### registry, pseudonymised_ids/team_T###,
+ *     plus the teacher's own teams, and the hydration reads are owner-scoped too;
+ *   - createTeam never mints an id at/below any T### already in the local store, even without a cloud round-trip;
  *   - PseudonymisedIds.bumpTeamCounterTo is monotonic.
  *
  * Run via:  cd tests && npm run test:unit

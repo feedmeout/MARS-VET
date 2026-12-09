@@ -1,27 +1,16 @@
 /**
- * "Take all off" for the teams of a deleted class (the demo review,
- * decision 14).
+ * "Take all off" for the teams of a deleted class.
  *
- * What was wrong: deleting a class keeps its teams and their students, by
- * design. To place those students in another class the teacher had to find
- * each one under the folded "Placed in another class" group of the other
- * class's Teams tab and press "Take off the team" once per student, a
- * confirmation each: eleven students, eleven dialogs. Nothing outside the
- * folded group said they were there.
+ * Deleting a class keeps its teams and their students, by design. To place those students in another class the teacher would
+ * otherwise find each one under the folded "Placed in another class" group of the other class's Teams tab and press "Take off the
+ * team" once per student, a confirmation each (eleven students, eleven dialogs), with nothing outside the folded group saying they were
+ * there. (See the hub's roster code, MCStudentRoster._rowElsewhere and takeOffTeam.)
  *
- * How it was seen: the demo fix's review (decision 14) and the hub's roster
- * code (MCStudentRoster._rowElsewhere and takeOffTeam).
- *
- * The fix: when students are on the teacher's own teams of a class that is
- * not in the list, the Teams tab says how many, outside the folded group,
- * with a "Take all off" button beside the one-at-a-time buttons. One
- * confirmation names every student, then each is taken off through the same
- * removal as "Take off the team" (TeamManager.stripMemberFromTeamCloud). The
- * teacher's own teams only, the same rule as the single button
- * (_mayTakeOff); nothing happens without the teacher asking, so rosters are
- * never emptied automatically. The delete confirmation names the button.
- *
- * Fails against the unmodified tree: 5 of 5.
+ * When students are on the teacher's own teams of a class that is not in the list, the Teams tab says how many, outside the folded
+ * group, with a "Take all off" button beside the one-at-a-time buttons. One confirmation names every student, then each is taken off
+ * through the same removal as "Take off the team" (TeamManager.stripMemberFromTeamCloud). The teacher's own teams only, the same rule
+ * as the single button (_mayTakeOff); nothing happens without the teacher asking, so rosters are never emptied automatically. The
+ * delete confirmation names the button.
  *
  * Run via:  cd tests && npm run test:unit
  */

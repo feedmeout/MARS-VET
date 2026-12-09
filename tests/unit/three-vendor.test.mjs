@@ -1,11 +1,9 @@
 /**
  * three.js for the 3D test page: self-hosted, version-pinned and licensed.
  *
- * The 3D test page (test-3d-cooler.html, 9 December 2026) draws its models
- * with three.js 0.160.1 (MIT), served from ar-app/vendor/three/0.160.1/ and
- * never from a CDN, as the camera mode's tracker is (camera-ar-vendor). The
- * hashes below pin each file, byte for byte from three-0.160.1.tgz (npm
- * integrity sha512-Bgl2wPJy…WrQTBQ==).
+ * The 3D test page (test-3d-cooler.html) draws its models with three.js 0.160.1 (MIT), served from ar-app/vendor/three/0.160.1/ and never
+ * from a CDN, as the camera mode's tracker is (camera-ar-vendor). The hashes below pin each file, byte for byte from three-0.160.1.tgz (npm
+ * integrity sha512-Bgl2wPJy...WrQTBQ==).
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,20 +1,15 @@
 /**
- * Entering revision LOCALLY now retires the spent live window too.
+ * Entering revision LOCALLY retires the spent live window too.
  *
- * An earlier fix retires a spent marsvet-live-cache in _onLiveSessionSnapshot's
- * revision branch — reachable only through a Firestore snapshot (a
- * teacher-created `revision` session doc, online). But an earlier fix's course-complete
- * path enters revision through _enterRevisionMode(), locally, possibly
- * offline, and left the cache standing with its past endMs.
+ * _onLiveSessionSnapshot's revision branch retires a spent marsvet-live-cache, but it is reachable only
+ * through a Firestore snapshot (a teacher-created `revision` session doc, online). The course-complete path
+ * enters revision through _enterRevisionMode(), locally, possibly offline, and must retire it too, or the
+ * cache stands with its past endMs.
  *
- * The shell shrugs that off; ar-session-guard.js does not. It reimplements
- * liveWindowSpent() for scene-viewer with none of the shell's escapes, so a
- * student who finished the course on a device whose tab closed before the
- * teacher pressed End got the non-dismissable "session time is up" overlay
- * on every AR scene they opened — for the whole revision phase, which is the
- * one phase whose entire point is re-reading the scenes.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 4).
+ * The shell shrugs that off; ar-session-guard.js does not. It reimplements liveWindowSpent() for scene-viewer
+ * with none of the shell's escapes, so a student who finished the course on a device whose tab closed before
+ * the teacher pressed End would get the non-dismissable "session time is up" overlay on every AR scene they
+ * opened, for the whole revision phase, which is the one phase whose entire point is re-reading the scenes.
  *
  * Run via:  cd tests && npm run test:unit
  */

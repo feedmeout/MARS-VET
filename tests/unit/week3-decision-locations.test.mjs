@@ -1,27 +1,16 @@
 /**
- * Week-3 decisions print on ONE station sheet each, like every other
- * week's.
+ * Week-3 decisions print on ONE station sheet each, like every other week's.
  *
- * The printed paper kit assigns a decision to a station sheet by
- * `dp.location || dp.locationId`, and a decision with NEITHER matches every
- * station. The six week-3 decision points (both subjects) were the only ones
- * in the catalogue authored without a location, so the paper arm's two
- * station sheets each carried all three decisions — six prompts for three
- * decisions, and nothing on the sheet saying which station they belonged to.
- * Weeks 1-2 and 4-6 all author locations (probed across the full catalogue).
+ * The printed paper kit assigns a decision to a station sheet by `dp.location || dp.locationId`, and a decision with NEITHER matches every station. The six
+ * week-3 decision points (both subjects) author a location, as weeks 1-2 and 4-6 do (probed across the full catalogue), so the paper arm's two station sheets
+ * do not each carry all three decisions (six prompts for three decisions, with nothing saying which station they belong to).
  *
- * The mapping follows the authored texts, not a mechanical 1+2 split:
- * hvac-refrigeration-03's three decisions each state they follow BOTH
- * perspectives ("After hearing both perspectives…" — it is the mediation
- * scenario), so all three sit on the second station's sheet; tourism-03's
- * initial assessment names "the first round of perspectives" (loc1) and the
- * other two turn on loc2's key-card evidence and the wrap-up.
+ * The mapping follows the authored texts, not a mechanical 1+2 split: hvac-refrigeration-03's three decisions each state they follow BOTH perspectives ("After
+ * hearing both perspectives..." - it is the mediation scenario), so all three sit on the second station's sheet; tourism-03's initial assessment names "the first
+ * round of perspectives" (loc1) and the other two turn on loc2's key-card evidence and the wrap-up.
  *
- * The LIVE decision UI is untouched: scene-viewer drives decisions through
- * getNextUnansweredDecision(), which never filters by location (pinned
- * below), so authoring locations changes the PAPER kit only.
- *
- * Fails against the unmodified tree: cases 1, 2 and 3 (3 of 4).
+ * The LIVE decision UI is untouched: scene-viewer drives decisions through getNextUnansweredDecision(), which never filters by location (pinned below), so
+ * authoring locations changes the PAPER kit only.
  *
  * Run via:  cd tests && npm run test:unit
  */

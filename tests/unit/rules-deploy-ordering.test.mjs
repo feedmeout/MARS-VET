@@ -1,34 +1,24 @@
 /**
- * A rules tightening deployed BEFORE the client that needs it.
+ * A rules tightening must not deploy BEFORE the client that needs it.
  *
- * Measured, not theorised. The fix scoped `/students`; the rule went live at
- * **14:22:09** and the client that issues the two scoped queries at
- * **14:26:18**. For four minutes the live hub ran the OLD unfiltered
- * `collection('students').get()` against the NEW rule, and every teacher's
- * Students panel answered `permission-denied`.
+ * When a rule that scopes a collection goes live before the client that issues the scoped queries, the live hub runs the OLD
+ * unfiltered query against the NEW rule and every teacher's panel answers `permission-denied` until the client lands.
  *
- * THE CAUSE IS STRUCTURAL. `firebase-rules.yml` fires on `push`, so it starts
- * the moment a merge lands; `firebase-deploy.yml` waits on `workflow_run` of
- * `Tests`. Rules win that race every time, for every rules change.
+ * THE CAUSE IS STRUCTURAL. `firebase-rules.yml` fires on `push`, so it starts the moment a merge lands; `firebase-deploy.yml`
+ * waits on `workflow_run` of `Tests`. Rules would win that race every time, for every rules change.
  *
- * WHY THE TRIGGERS WERE NOT REWIRED — the part the tests exist to protect:
+ * WHY THE TRIGGERS ARE NOT REWIRED (the part the tests exist to protect):
  *
- *   1. Moving the rules workflow onto `workflow_run` would not fix it. Both
- *      would then start together, and the rules job has far fewer steps, so it
- *      would still win — by seconds instead of minutes.
+ *   1. Moving the rules workflow onto `workflow_run` would not fix it. Both would start together, and the rules job has far
+ *      fewer steps, so it would still win, by seconds instead of minutes.
  *
- *   2. Chaining it behind the hosting workflow WOULD order them, and would
- *      also mean a failed hosting deploy leaves the rules undeployed. The repo
- *      has already lived that failure: three consecutive rules-only runs left three security
- *      fixes merged, tested and UNENFORCED because nothing re-triggered the
- *      deploy, with nothing red anywhere a person would look. The self-healing
- *      `workflow_run` trigger exists because of it.
+ *   2. Chaining it behind the hosting workflow WOULD order them, and would also mean a failed hosting deploy leaves the rules
+ *      undeployed: security fixes merged, tested and UNENFORCED because nothing re-triggered the deploy, with nothing red anywhere
+ *      a person would look. The self-healing `workflow_run` trigger exists to prevent that.
  *
- * So the rules job waits for the live site to serve the triggering commit
- * before it deploys. If the wait times out, the deploy is skipped rather than
- * forced, so tightened rules never meet old pages, and the run that follows the
- * Tests workflow deploys them once the pages are live. The tests below pin
- * both the wait and that follow-up trigger.
+ * So the rules job waits for the live site to serve the triggering commit before it deploys. If the wait times out, the deploy is
+ * skipped instead of forced, so tightened rules never meet old pages, and the run that follows the Tests workflow deploys them once
+ * the pages are live. The tests below pin both the wait and that follow-up trigger.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -102,13 +92,10 @@ test('it retries rather than checking once', () => {
 // ---------------------------------------------------------------------------
 
 test('a timed-out wait does NOT deploy the rules ahead of the client; the run after Tests heals it', () => {
-    // 2026-11-19: a runner-image change failed Tests, the hosting deploy never
-    // ran, and the push-triggered rules run deployed tightened rules after its
-    // wait timed out, so the old pages ran against the new rules mid-lesson.
-    // The earlier trade (deploy anyway, because nothing re-triggered a blocked
-    // deploy) is answered by the run that follows Tests: it starts with the
-    // hosting deploy and finds the new client within a minute (36 s on the
-    // first merge after the change).
+    // If Tests fail the hosting deploy never runs, and a push-triggered rules run
+    // that deployed after its wait timed out would put the old pages against the
+    // new rules mid-lesson. Skipping is safe because the run that follows Tests
+    // starts with the hosting deploy and finds the new client within a minute.
     const wait = step('Wait for the client');
     assert.equal(wait['continue-on-error'], true,
         'a timed-out wait skips the deploy; it does not fail the job');
@@ -151,8 +138,8 @@ test('a manual dispatch is never blocked by it', () => {
 // ---------------------------------------------------------------------------
 
 test('the self-healing workflow_run trigger is untouched', () => {
-    // Added 2026-07-26 after three consecutive rules-only runs died. Rewiring the ordering by moving
-    // the rules workflow onto a different trigger would have removed it.
+    // Rewiring the ordering by moving the rules workflow onto a different trigger
+    // would remove it, and rules-only runs that died would stay unenforced.
     const run = triggers(rules).workflow_run;
     assert.ok(run, 'the self-heal trigger must survive any ordering change');
     assert.ok(run.workflows.includes('Tests'));

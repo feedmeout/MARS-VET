@@ -1,22 +1,18 @@
 /**
- * The PAPER arm's printed kit for HVAC weeks 5 and 6 was blank.
+ * The PAPER arm's printed kit for HVAC weeks 5 and 6 is not blank.
  *
- * Four locations in the shipped catalogue still use the ORIGINAL authoring
- * shape: hvac-refrigeration-05 (both stations) and hvac-refrigeration-06 (both
- * stations). They author vocabulary and role instructions at the LOCATION
- * level rather than under `content`, and writingTask.prompt /
- * .lowScaffolding rather than .instruction / .scaffolding.{low,high}.
+ * Four locations in the shipped catalogue still use the ORIGINAL authoring shape:
+ * hvac-refrigeration-05 (both stations) and hvac-refrigeration-06 (both stations). They
+ * author vocabulary and role instructions at the LOCATION level instead of under
+ * `content`, and writingTask.prompt / .lowScaffolding instead of .instruction /
+ * .scaffolding.{low,high}.
  *
- * app.js repaired that at runtime, so the AR arm never saw a problem. hub.html
- * generates the paper station kit and does NOT load app.js, so it read the
- * modern keys off the catalogue and found nothing: no writing task, no
- * scaffolding hints, no role task steps, and — because the word bank is built
- * by walking loc.content.vocabulary across every location — no vocabulary
- * sheet either.
- *
- * That is the last third of the intervention, on one of the two IVs. The AR
- * arm got the full material and the paper arm got a blank sheet, which is a
- * manipulation failure rather than a formatting bug.
+ * app.js repairs that at runtime, so the AR arm never sees a problem. hub.html generates
+ * the paper station kit and does NOT load app.js, so it has to read the original keys too;
+ * otherwise there would be no writing task, no scaffolding hints, no role task steps and,
+ * because the word bank is built by walking loc.content.vocabulary across every location,
+ * no vocabulary sheet either: the AR arm would get the full material and the paper arm a
+ * blank sheet, a manipulation failure on one of the two IVs.
  *
  * Run via:  cd tests && npm run test:unit
  */

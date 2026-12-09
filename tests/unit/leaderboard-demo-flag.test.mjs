@@ -1,31 +1,24 @@
 /**
- * The teacher leaderboard never noticed the demo.
+ * The teacher leaderboard follows the platform's demo flag.
  *
- * The bugs are filed as two findings against two files, but they are ONE defect
- * with one chokepoint. demo.html sets the platform flag
+ * demo.html sets the platform flag
  *
  *     sessionStorage['marsvet-demo-mode'] = '1'
  *
- * and firebase-config.js, app.js and demo-mode.js all read it. The
- * leaderboard invented its own flag with a different name AND a different
- * medium — localStorage 'marsvet_demo_mode' === 'true' — so a teacher who
- * entered the advertised demo, opened Analytics → Leaderboard, met
- * "No session data. Students need to complete sessions, or try Demo mode."
- * and a small Demo button they had to find and press, with the shipped
- * 8-team sample sitting right there unused.
- *
- * Every consumer in both files goes through isDemoModeEnabled(), so both
- * findings close with one change. leaderboard-ui.js needed no edit at all.
+ * and firebase-config.js, app.js and demo-mode.js all read it. The leaderboard
+ * reads it too, through one chokepoint, isDemoModeEnabled(), which every consumer
+ * in leaderboard-system.js and leaderboard-ui.js goes through. A teacher who
+ * enters the advertised demo and opens Analytics > Leaderboard therefore sees the
+ * shipped 8-team sample, not the "No session data" empty state.
  *
  * THE STATE IS DELIBERATELY THREE-VALUED. The panel's own toggle wins in both
  * directions once used; only an unset toggle inherits the platform session.
- * Without that, a teacher who pressed "Exit demo mode" inside a demo session
- * would watch the mock data come straight back and conclude the button was
- * broken — a worse bug than the one being fixed. Which is also why
- * disableDemoMode() now WRITES 'false' instead of removing the key: absent
- * means "inherit".
+ * Otherwise a teacher who pressed "Exit demo mode" inside a demo session would
+ * watch the mock data come straight back and conclude the button was broken.
+ * That is why disableDemoMode() WRITES 'false' instead of removing the key:
+ * absent means "inherit".
  *
- * Behavioural — leaderboard-system.js loads whole, so the real functions run
+ * Behavioural: leaderboard-system.js loads whole, so the real functions run
  * against swappable storage stubs.
  *
  * Run via:  cd tests && npm run test:unit
@@ -82,7 +75,7 @@ function load({ local = {}, session = {}, brokenLocal = false, brokenSession = f
 }
 
 // ---------------------------------------------------------------------------
-// The finding.
+// A demo session shows the sample.
 // ---------------------------------------------------------------------------
 
 test('entering the platform demo turns the leaderboard demo on', () => {
@@ -108,7 +101,7 @@ test('a stray value in the platform key is not treated as demo', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The panel's own toggle keeps authority — the regression the fix could cause.
+// The panel's own toggle keeps authority.
 // ---------------------------------------------------------------------------
 
 test('turning demo OFF inside a demo session sticks', () => {
@@ -169,7 +162,7 @@ test('enable and disable survive unavailable storage', () => {
 });
 
 // ---------------------------------------------------------------------------
-// One chokepoint — why both findings close together.
+// One chokepoint serves both files.
 // ---------------------------------------------------------------------------
 
 test('every consumer goes through isDemoModeEnabled', () => {

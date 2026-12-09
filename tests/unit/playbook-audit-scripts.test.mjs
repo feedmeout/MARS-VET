@@ -1,30 +1,19 @@
 /**
- * The AR scene playbook cited scripts and a document that are not in
- * the repo as if they were live guards.
+ * The AR scene playbook cites only scripts and documents that exist.
  *
- * docs/AR_SCENE_PLAYBOOK.md said the pause-on-pin behaviour is "Guarded by
- * `audit-pin-animation.mjs`", listed `BASE_URL=… node audit-pin-animation.mjs`
- * (with `audit-reticle-fit.mjs`, `audit-overlay-config.mjs`,
- * `audit-jigsaw.mjs` and `measure-geometry.mjs`) under "run all four after
- * touching scene art", and pointed authors at `docs/AUTHORING_MODEL.md` for
- * the scenario model. None of those files exists anywhere in the tree —
- * tests/ holds only the copy, drift, live-surfaces and production-rules
- * audits — while the guard that does exist, the "a pinned fault must keep
- * its motion alive" case in tests/e2e/ar-overlay.spec.mjs, went unnamed.
- * Observed with find/grep across the repo (node_modules excluded).
+ * docs/AR_SCENE_PLAYBOOK.md must not present `audit-pin-animation.mjs`,
+ * `audit-reticle-fit.mjs`, `audit-overlay-config.mjs`, `audit-jigsaw.mjs` or
+ * `measure-geometry.mjs` as live guards (it may keep their descriptions so the checks
+ * can be rebuilt, and says the scripts are not in the tree: tests/ holds only the copy,
+ * drift, live-surfaces and production-rules audits), nor point authors at
+ * `docs/AUTHORING_MODEL.md`, which does not exist; the scenario model is in
+ * docs/architecture/05-ar-runtime.md's scenario-shape sections. The guard that does
+ * exist for the pause-on-pin behaviour is the "a pinned fault must keep its motion
+ * alive" case in tests/e2e/ar-overlay.spec.mjs, and the playbook names it.
  *
- * Fixed by crediting the ar-overlay.spec regression for pin animation,
- * stating that the audit scripts are not in the tree (their descriptions
- * are kept so the checks can be rebuilt), and pointing the authoring-model
- * reference at docs/architecture/05-ar-runtime.md's scenario-shape sections.
- * Case 1 checks every `docs/*.md` the playbook links to exists; case 2 that
- * no script is presented as a guard unless it exists; case 3 that the
- * guard it credits for pin animation is real.
- *
- * NOT changed: the descriptions of what each missing script checked — they
- * are the only record of those checks.
- *
- * Fails against the unmodified tree: cases 1, 2 and 3 (3 of 3).
+ * Case 1 checks every `docs/*.md` the playbook links to exists; case 2 that no script is
+ * presented as a guard unless it exists; case 3 that the guard it credits for pin
+ * animation is real.
  *
  * Run via:  cd tests && npm run test:unit
  */

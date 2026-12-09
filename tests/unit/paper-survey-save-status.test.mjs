@@ -1,43 +1,35 @@
 /**
- * The paper micro-survey said "✓ Saved" whatever happened.
+ * The paper micro-survey says "✓ Saved" only when it was saved.
  *
- * Three separate defects behind one thank-you card:
+ * Three guarantees behind one thank-you card:
  *
- *   1. localStorage.setItem(...)                    // unguarded
- *      A quota throw escaped saveResponse, escaped handleSubmit, and took the
- *      thank-you, the auto-close and the 'paper-micro-survey-complete' event
- *      with it. The student was left on a frozen form with no message.
+ *   1. localStorage.setItem(...) is guarded: a quota throw must not escape
+ *      saveResponse and handleSubmit and take the thank-you, the auto-close and the
+ *      'paper-micro-survey-complete' event with it, leaving the student on a frozen
+ *      form with no message.
+ *   2. firebase.firestore()...add(response) is awaited, not fire-and-forget inside a
+ *      SYNCHRONOUS try/catch, which cannot see an async rejection (and offline the
+ *      promise never settles, so there is nothing to catch anyway).
+ *   3. The thank-you is conditional. paper-survey.html prints "✓ Saved — ready for the
+ *      next student (N)" on the completion event; firing it on a failed write would
+ *      tell a whole class their data was collected when none of it was, and move the
+ *      kiosk on.
  *
- *   2. firebase.firestore()...add(response)         // never awaited
- *      Fire-and-forget inside a SYNCHRONOUS try/catch, which cannot see an
- *      async rejection (the dead-catch shape of an earlier finding). Offline the promise
- *      never settles, so there was nothing to catch anyway.
- *
- *   3. The thank-you was unconditional.
- *      paper-survey.html prints "✓ Saved — ready for the next student (N)" on
- *      the completion event. Firing it on a failed write told a whole class
- *      their data was collected when none of it was — and moved the kiosk on.
- *
- * The compounding failure is the one that matters for the study: NOTHING
- * anywhere read `marsvet-paper-micro-surveys` back, and the hub's export
- * reads Firestore only. A station that ran offline was simply absent from the
- * dataset — silently, and only in the paper arm.
+ * What matters for the study: the hub's export reads Firestore only, so the local copy
+ * in `marsvet-paper-micro-surveys` has to be read back and flushed, or a station that
+ * ran offline is silently absent from the dataset, only in the paper arm.
  *
  * The fakes below enforce the real constraints rather than simulate them: a
- * byte-budget localStorage that genuinely throws, a Firestore write that
- * genuinely never settles, and a `paper_micro_surveys` collection that
- * enforces firestore.rules' hasOnly() key set.
+ * byte-budget localStorage that genuinely throws, a Firestore write that genuinely
+ * never settles, and a `paper_micro_surveys` collection that enforces firestore.rules'
+ * hasOnly() key set.
  *
- * The "stops at the first failure" case is now fixtured with a write
- * that HANGS, not one that is denied. Its rationale was always the timeout
- * ("ten 10s timeouts re-learning the same fact"), but the fixture used a
- * rejection as a stand-in, and so pinned a behaviour the rationale never
- * asked for: a permanently-denied response at the head of the queue — the
- * create-only rule denies a retry whose create already landed — blocked
- * every response behind it for five flushes. An earlier fix's flushQueue, which the
- * component's own comment cites as the lesson, already distinguished the
- * two. The flush now stops at a timeout and walks past a rejection; see
- * flush-denied-and-overlap.test.mjs.
+ * The "stops at the first failure" case is fixtured with a write that HANGS, not one
+ * that is denied: its rationale is the timeout ("ten 10s timeouts re-learning the
+ * same fact"), and a permanently-denied response at the head of the queue (the
+ * create-only rule denies a retry whose create already landed) must not block every
+ * response behind it. The flush stops at a timeout and walks past a rejection, as
+ * flushQueue does; see flush-denied-and-overlap.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -169,9 +161,9 @@ const response = (id = 'micro_1_aaa') => ({
     teamDiscussed: true,
 });
 
-test('a full device now REPORTS the loss instead of freezing the form', () => {
-    // The finding at its worst. Unguarded, setItem's throw escaped
-    // saveResponse and handleSubmit, so nothing rendered at all.
+test('a full device REPORTS the loss instead of freezing the form', () => {
+    // An unguarded setItem throw would escape saveResponse and handleSubmit, so
+    // nothing would render at all.
     const r = realm({ quotaBytes: 10 });
     const ok = r.survey.saveResponse(response());
     assert.equal(ok, false, 'saveResponse must report the failure, not throw it');
@@ -212,11 +204,9 @@ test('the cloud document carries ONLY the keys the rules allow', async () => {
     // collection with hasOnly(), so shipping `_synced` would have had the rule
     // reject the entire document — a "fix" that broke ingest completely.
     //
-    // Updated for per-teacher isolation (owner decision, 30 October 2026): the
-    // rule's key set gained `teacherUid`, which a response carries only when
-    // the kiosk knows its teacher. Without an owner the document is the seven
-    // answer keys; with one, every key the rule allows. The old assertion
-    // (sent == the rule's whole key set) pinned the seven-key rule.
+    // Per-teacher isolation: the rule's key set includes `teacherUid`, which a
+    // response carries only when the kiosk knows its teacher. Without an owner the
+    // document is the seven answer keys; with one, every key the rule allows.
     const r = realm();
     r.survey.saveResponse(response());
     await tick();
@@ -243,8 +233,8 @@ test('the write is keyed on the response id, so a retry cannot duplicate', async
     assert.equal(r.calls.writes[0].collection, 'paper_micro_surveys');
     assert.equal(r.calls.writes[0].id, 'micro_1_aaa');
     // Scoped to a collection().add() call — a bare /\.add\(/ matches
-    // addStyles(), addEventListener and the comments describing the old code,
-    // so it would fail while the fix was perfectly in place.
+    // addStyles() and addEventListener, so it would fail on code that is
+    // correct.
     assert.ok(!/collection\([^)]*\)\s*\.add\(/.test(SRC),
         'the non-idempotent .add() must be gone');
 });
@@ -302,7 +292,7 @@ test('the flush stops at the first timeout rather than timing out per item', asy
     // Ten stranded responses on a dead network would otherwise sit through
     // ten 10s timeouts re-learning the same fact (an earlier fix's flushQueue lesson).
     // A write that never settles, which is what a dead network looks
-    // like; a rejection is a verdict on one document and no longer stops
+    // like; a rejection is a verdict on one document and does not stop
     // the pass.
     const r = realm({ commit: 'never' });
     const many = Array.from({ length: 5 }, (_, i) => ({
@@ -376,7 +366,7 @@ test('showing a survey retries the backlog first', () => {
 
 test('the thank-you is gated on the save actually succeeding', () => {
     // The half that reaches the student. handleSubmit is DOM-bound, so the
-    // check is structural — but it is the exact line the finding is about.
+    // check is structural — but it is the line that decides what the student sees.
     const at = SRC.indexOf('handleSubmit(e)');
     assert.notEqual(at, -1);
     const body = SRC.slice(at, SRC.indexOf('saveResponse(response) {'));
@@ -414,7 +404,7 @@ test('no fire-and-forget cloud write remains', () => {
 test('the rule key set the fake enforces is the real one', () => {
     // If the key set drifts, the strip-the-bookkeeping test above silently stops
     // testing anything.
-    // `teacherUid` joined the set with per-teacher isolation (30 October 2026).
+    // `teacherUid` is in the set for per-teacher isolation.
     assert.deepEqual([...ALLOWED_KEYS].sort(),
         ['id', 'selfSharedInfo', 'speakingAmount', 'stationId', 'studentId',
          'teacherUid', 'teamDiscussed', 'timestamp']);

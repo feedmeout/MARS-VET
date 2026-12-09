@@ -1,26 +1,16 @@
 /**
- * sharing_order was the constant 1 for the entire study.
+ * sharing_order is the ordinal position of a share, not the constant 1.
  *
- * The rashomon_sharing schema documents the column as "ordinal position at
- * this location: 1st, 2nd, 3rd, 4th". It is the only record of the ORDER in
- * which a team pooled its evidence — which, in a study about collaborative
- * information sharing, is not a minor column.
+ * The rashomon_sharing schema documents the column as "ordinal position at this location: 1st, 2nd, 3rd, 4th". It is the only
+ * record of the ORDER in which a team pooled its evidence, which matters in a study about collaborative information sharing.
  *
- * It was a per-device counter (`_sharingOrderCounters`), incremented in
- * markPerspectiveShared() and nowhere else. applyRemoteShare() — how a
- * teammate's share reaches the device — never touched it. Every student
- * shares their own role's perspective exactly once per location, so the
- * counter went 0 -> 1 and stopped: every row from every student in every team
- * carried sharing_order 1.
+ * A per-device counter (`_sharingOrderCounters`) incremented only in markPerspectiveShared() would stop at 1, because every
+ * student shares their own role's perspective once per location and applyRemoteShare() (how a teammate's share arrives) never
+ * touched it. It would also contradict story_completeness, which IS computed from _sharedPerspectives (updated by
+ * applyRemoteShare): the third sharer would file `sharing_order: 1, story_completeness: 0.75`.
  *
- * The row also contradicted itself. story_completeness IS computed from
- * _sharedPerspectives, which applyRemoteShare DOES update, so the third
- * student to share filed `sharing_order: 1, story_completeness: 0.75` — "I
- * shared first, and after me three of four perspectives are in."
- *
- * Counting the shared set closes both: a new share is already in it, so its
- * size is the new share's ordinal, and it is right however many teammates got
- * there first.
+ * So the ordinal is the size of the shared set: a new share is already in it, so its size is the new share's ordinal, however
+ * many teammates got there first.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -211,10 +201,9 @@ test('every surface that starts Rashomon sets its language first', () => {
     }
     // And the language must be set before init() on each page.
     //
-    // Anchored on "no init happens in between" rather than a byte distance:
-    // The fix added the team/week options argument and a comment explaining it to
-    // both call sites, which pushed setLanguage past a fixed window and made
-    // the test report a missing call rather than a moved one. The distance was
+    // Anchored on "no init happens in between", not a byte distance: the
+    // options argument and its comment sit between the calls at both sites,
+    // and a fixed window would report a missing call and not a moved one. The distance was
     // never the guarantee — the ORDER is.
     for (const [src, name, initNeedle] of [
         [APP, 'app.js', 'window.RashomonNarrative.init(scenario'],

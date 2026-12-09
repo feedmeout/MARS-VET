@@ -1,32 +1,29 @@
 /**
- * `PseudonymisedIds.loadFromFirebase()` is gone.
+ * `PseudonymisedIds.loadFromFirebase()` does not exist.
  *
- * It read the WHOLE `pseudonymised_ids` collection and rebuilt
+ * It would read the WHOLE `pseudonymised_ids` collection and rebuild
  *
  *     mappings.reverseStudents[pseudoId] = internalId
  *
- * in localStorage. That is precisely the name → pseudonym reverse map the server-side
- * design exists to prevent — assembled on the device instead of stored on the server.
- * It had no callers, so it was a loaded gun rather than a live one.
+ * in localStorage: precisely the name -> pseudonym reverse map the server-side design exists
+ * to prevent, assembled on the device instead of stored on the server. It had no callers, so
+ * it was a loaded gun instead of a live one.
  *
- * WHY DELETE RATHER THAN LEAVE IT UNUSED. Two reasons, and the second is the
- * one that makes the deletion more than tidying:
+ * WHY DELETE AND NOT LEAVE IT UNUSED. Two reasons, and the second makes the deletion more than
+ * tidying:
  *
- *   1. The fix closed `list` on that collection to teachers only, so on a student
- *      device it could no longer work anyway. A function that silently no-ops
- *      is worse than one that is gone: the next author debugs it instead of
- *      questioning it.
+ *   1. `list` on that collection is teacher-only, so on a student device it could not work
+ *      anyway. A function that silently no-ops is worse than one that is gone: the next author
+ *      debugs it instead of questioning it.
  *
- *   2. It is now actively WRONG. It derived every counter with
- *      `parseInt(pseudoId.replace('S', ''), 10)`, so after the fix gave the
- *      paper arm its own `P###` namespace a paper id yields NaN, no counter
- *      advances, and paper mappings land in the AR arm's bookkeeping. Reviving
- *      it would silently re-merge the two namespaces the fix had just
- *      separated — which is the whole namespace defect, restored by a helper
- *      nobody remembered was there.
+ *   2. It would be actively WRONG. It derived every counter with
+ *      `parseInt(pseudoId.replace('S', ''), 10)`, so with the paper arm's own `P###` namespace
+ *      a paper id yields NaN, no counter advances, and paper mappings land in the AR arm's
+ *      bookkeeping. Reviving it would silently re-merge the two namespaces that are separated
+ *      on purpose.
  *
- * The tests pin the absence and the reasoning, because "delete dead code" is
- * exactly the kind of change a later author undoes for tidiness.
+ * The tests pin the absence and the reasoning, because "delete dead code" is exactly the kind of
+ * change a later author undoes for tidiness.
  *
  * Run via:  cd tests && npm run test:unit
  */

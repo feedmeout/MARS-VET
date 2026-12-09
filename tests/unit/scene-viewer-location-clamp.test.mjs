@@ -1,28 +1,16 @@
 /**
- * The scene viewer never clamped the ?location= deep-link index, and -1
- * crashed it.
+ * The scene viewer clamps the ?location= deep-link index, and -1 does not crash it.
  *
  * Two halves, both needed:
  *
- *   var startLocation = parseInt(params.get('location'), 10) || 0;
+ *   var startLocation = parseInt(params.get('location'), 10) || 0;   // `|| 0` only catches NaN; '-1' parses to -1
  *
- * `|| 0` only catches NaN. parseInt('-1', 10) is -1, which is perfectly
- * truthy, so a negative sailed through. Then:
+ *   currentLocation = index % locations.length;                       // % PRESERVES THE SIGN: -1 % 3 === -1
  *
- *   currentLocation = index % locations.length;
- *   var loc = locations[currentLocation];
- *   ... loc.name
- *
- * JavaScript's % PRESERVES THE SIGN: -1 % 3 === -1. locations[-1] is
- * undefined and the next line throws on loc.name. A shared or mistyped
- * ?location=-1 link crashed the viewer on load.
- *
- * THE MODULO WAS NOT WRAP-AROUND, which is why replacing it is safe: every
- * in-app caller already comes through goToLocation, which clamps with
- * Math.max(0, Math.min(length - 1, index)), and both nav buttons clamp again
- * themselves. The deep link was the only path that could reach it
- * out-of-range. Clamping matches the convention already in scene-viewer.html rather
- * than inventing a second one.
+ * locations[-1] is undefined and the next line throws on loc.name, so a shared or mistyped ?location=-1 link would crash
+ * the viewer on load. The modulo was not wrap-around: every in-app caller comes through goToLocation, which clamps with
+ * Math.max(0, Math.min(length - 1, index)), and both nav buttons clamp too, so the deep link was the only path that could
+ * arrive out of range. The clamp matches scene-viewer.html's existing convention.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -71,7 +59,7 @@ function clampIndex(index, length) {
 }
 
 test('a negative deep link no longer produces a negative index', () => {
-    // The finding, at the parse step.
+    // The parse step.
     assert.equal(parseStartLocation('-1'), 0);
     assert.equal(parseStartLocation('-99'), 0);
 });

@@ -1,36 +1,24 @@
 /**
- * station_duration_sec measured only the fragment after the AR trip.
+ * station_duration_sec spans the AR trip.
  *
- * locationStartTime was an in-memory field, re-stamped on every render, and
- * the trip into the AR view is a FULL PAGE NAVIGATION: openARCameraView ends
- * in window.location.href, and scene-viewer's "Begin inspection report"
- * navigates back. Nothing flushed on the way out, and scene-viewer emits no
- * location_duration at all — so the pre-launch briefing and the entire AR
- * segment were dropped, and only the post-return remainder reached the study's
- * time-on-task column.
+ * locationStartTime is an in-memory field, re-stamped on every render, and the trip into the AR view is a FULL PAGE NAVIGATION:
+ * openARCameraView ends in window.location.href, and scene-viewer's "Begin inspection report" navigates back. scene-viewer emits no
+ * location_duration, so without a flush on the way out the pre-launch briefing and the whole AR segment would be dropped and only
+ * the post-return remainder would reach the time-on-task column. That would give ONE exported column two meanings: where a
+ * location_duration event exists research-analytics-export prefers it, and where it does not it falls back to max-minus-min over
+ * the station's events, the full span.
  *
- * That left ONE exported column meaning two different things: where a
- * location_duration event exists research-analytics-export prefers it, and
- * where one does not it falls back to max-minus-min over the station's events
- * — the full span, AR included. The truncated number is the one that shipped.
+ * Measured in a browser across the real round trip (4 s briefing, 5 s in the AR viewer, 5 s after returning), the in-memory clock
+ * after the return reads 0 s while the flush records 14 s.
  *
- * MEASURED in a browser across the real round trip (4s briefing, 5s in the AR
- * viewer, 5s after returning):
+ * The stored record is scoped to scenario + station, so another station cannot inherit it, and ages out at four hours, because a
+ * clock somebody left open is not a student who has been standing at the condenser since yesterday.
  *
- *   in-memory clock after the return .......  0s
- *   what the flush now records ............. 14s
+ * The ordering matters. The resume path renders BEFORE the scenario id is known, so a restore at render time never fires and a
+ * scenario-less write at that moment would destroy the real record. The elapsed time is read from storage at FLUSH time, and the
+ * scenario-less render leaves the stored record alone.
  *
- * The stored record is scoped to scenario + station, so another station cannot
- * inherit it, and aged out at four hours, because a clock somebody left open
- * is not a student who has been standing at the condenser since yesterday.
- *
- * THE ORDERING IS THE FIX. The resume path renders BEFORE the scenario id is
- * known, so a restore at render time never fires and a scenario-less write at
- * that moment destroys the real record. The elapsed time is therefore read
- * from storage at FLUSH time, and the scenario-less render leaves the stored
- * record alone.
- *
- * BEHAVIOURAL: the real methods are lifted and run.
+ * Behavioural: the real methods are lifted and run.
  *
  * Run via:  cd tests && npm run test:unit
  */

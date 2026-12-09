@@ -1,20 +1,19 @@
 /**
- * The pseudonym map must not carry real identities.
+ * The pseudonym map does not carry real identities.
  *
- * `pseudonymised_ids` is the one collection whose entire purpose is to link an
- * identity to a pseudonym, so anything identifying stored in it is a reverse
- * lookup table. Two paths put real data there:
+ * `pseudonymised_ids` is the one collection whose entire purpose is to link an identity
+ * to a pseudonym, so anything identifying stored in it is a reverse lookup table. Two
+ * paths could put real data there, and the write path stores neither:
  *
- *   1. _syncToFirebase persisted the CALLER's internalId verbatim. The kiosk
- *      pages passed a typed student name; the team / classroom / school /
- *      teacher paths pass whatever internal name they hold. (The finding names
- *      only the student case — the same write path carries the other four.)
- *   2. The local mapping kept that same raw text in localStorage — on kiosk
- *      pages, which are shared devices handling one student after another.
+ *   1. _syncToFirebase must not persist the CALLER's internalId verbatim. The kiosk pages
+ *      pass a typed student name; the team / classroom / school / teacher paths pass
+ *      whatever internal name they hold.
+ *   2. The local mapping must not keep that same raw text in localStorage, on kiosk pages,
+ *      which are shared devices handling one student after another.
  *
- * The fix is at the write path rather than per call site, so it holds for
- * callers that do not exist yet. The tests load the real module and capture
- * what it would actually send to Firestore.
+ * The guard is at the write path, not per call site, so it holds for callers that do not
+ * exist yet. The tests load the real module and capture what it would actually send to
+ * Firestore.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -95,7 +94,7 @@ test('the persisted internalId is the pseudonym, never the caller value', async 
 });
 
 test('the same holds for team / classroom / school / teacher', async () => {
-    // The finding names the student path, but one write path serves all five
+    // One write path serves all five
     // entity types — a teacher internalId can be an email, a school an
     // institution name.
     const { mod, writes } = loadModule();

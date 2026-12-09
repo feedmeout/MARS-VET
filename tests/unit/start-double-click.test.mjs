@@ -1,19 +1,14 @@
 /**
- * HUB-1: a double-click on "Start Session" must not close the supersede
- * confirm as Cancel, and must not start the session twice.
+ * A double-click on "Start Session" must not close the supersede confirm as Cancel, and
+ * must not start the session twice.
  *
- * Reproduced in Chromium against the emulators (T3 with the Demo session
- * live): the overlay is appended synchronously by the first click, the
- * second click of the double-click lands on the backdrop outside the 440 px
- * dialog box, and ui-dialogs.js resolved it as Cancel — "Kept the live
- * session running. Nothing was started." With no confirm in the way (no
- * other class live), the second click ran startClassSession again and two
- * ACTIVE classSessions docs were published 1 ms apart; End ended only one.
+ * The overlay is appended synchronously by the first click, and the second click of a double-click lands on the backdrop outside the
+ * 440 px dialog box, which ui-dialogs.js would resolve as Cancel ("Kept the live session running. Nothing was started."). With no
+ * confirm in the way (no other class live), the second click would run startClassSession again and publish two ACTIVE classSessions
+ * docs 1 ms apart, of which End ends only one.
  *
  * 1. The backdrop handler ignores a click whose e.detail > 1.
  * 2. mcStartClassSession is single-flight while startClassSession runs.
- *
- * Fails against the unmodified tree: 2 of 3.
  *
  * Run via:  cd tests && npm run test:unit
  */

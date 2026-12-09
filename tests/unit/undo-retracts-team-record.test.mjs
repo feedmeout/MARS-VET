@@ -1,39 +1,23 @@
 /**
- * "Undo retracts the analytics event but leaves team-truth committed."
+ * Undo retracts the team record as well as the analytics event.
  *
- * The submit path commits the shared truth BEFORE the pending window even
- * opens:
+ * The submit path commits the shared truth BEFORE the pending window opens (`this._submittedLocations.add(submitKey)`, then
+ * `this._finalizeTeamDraft(...)` writing teamDrafts { submitted: true, ... }), while the analytics event fires on `final`, so an Undo produces no
+ * writing_submission. The truth is reverted too: leaderboard-system's primeTeamSubmissionTruth counts every teamDrafts doc with `submitted === true`,
+ * summing wordCount and averaging integrationScore, so a submission left committed after Undo would keep contributing to the team's standing, a score
+ * for work the team explicitly took back and the one number a student would notice.
  *
- *     this._submittedLocations.add(submitKey);
- *     this._finalizeTeamDraft(...)      // teamDrafts { submitted: true, … }
+ * EVERY device retracts, not one elected writer. The finalize path can elect a winner because it runs inside a transaction; a removal has no such
+ * handle, and "only the designated writer retracts" would leave the truth committed exactly when the writer's device is the one that walked away, which
+ * is when a teammate taps Undo. The write is idempotent and the window is 30 seconds, so duplicate writes are the cheaper mistake.
  *
- * The analytics event, by contrast, fires on `final` — so an Undo correctly
- * produced no writing_submission. Nothing reverted the truth.
+ * THE DOC IS NOT DELETED. It still carries the live text teammates are watching; only the submission fields are taken back, so the team returns to
+ * "drafting".
  *
- * leaderboard-system's primeTeamSubmissionTruth counts every teamDrafts doc
- * with `submitted === true`, summing wordCount and averaging integrationScore.
- * So an undone submission kept contributing to the team's standing: a score
- * for work the team explicitly took back, and the one number a student would
- * actually notice.
+ * ADDRESSED BY THE REMOVED DOC, never by what is on screen. Undo can be tapped by any teammate for 30 s and the Recorder does not wait:
+ * proceedAfterWriting moves them to location N+1 immediately when no feedback panel shows (see undo-draft-clobber.test.mjs).
  *
- * WHY EVERY DEVICE RETRACTS rather than one elected writer. The finalize path
- * can elect a winner because it runs inside a transaction; a removal has no
- * such handle. "Only the designated writer retracts" leaves the truth
- * committed exactly when the writer's device is the one that walked away —
- * which is precisely when a teammate taps Undo. The write is idempotent and
- * the window is 30 seconds, so duplicate writes are the cheaper mistake.
- *
- * THE DOC IS NOT DELETED. It still carries the live text teammates are
- * watching; only the submission fields are taken back, so the team returns to
- * "drafting" rather than to "nothing ever happened".
- *
- * ADDRESSED BY THE REMOVED DOC, never by what is on screen. Undo can be tapped
- * by any teammate for 30s and the Recorder does not wait — proceedAfterWriting
- * moves them to location N+1 immediately when no feedback panel shows. That is
- * an earlier fix's lesson applied to the shared doc rather than to the textarea.
- *
- * BEHAVIOURAL: the real _retractTeamSubmission runs against a stubbed
- * Firestore, so the assertions are about what is actually written.
+ * Behavioural: the real _retractTeamSubmission runs against a stubbed Firestore, so the assertions are about what is actually written.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -127,7 +111,7 @@ function device({ submitted = [], noFirebase = false, failWrite = false } = {}) 
 }
 
 // ---------------------------------------------------------------------------
-// The finding.
+// A team record retracted by Undo.
 // ---------------------------------------------------------------------------
 
 test('an Undo takes the shared submission back', () => {

@@ -1,36 +1,26 @@
 /**
- * Two in-flight subscribes leaked a classSessions listener for good.
+ * Two in-flight subscribes must not leak a classSessions listener.
  *
  * `_subscribeLiveSession` tears down the previous listener SYNCHRONOUSLY, then
- * awaits `_ensureAuth()` — a real gap, since that waits on Firebase auth
- * rehydration — and only assigns `this._liveSessionUnsub` afterwards. So every
- * `if (this._liveSessionUnsub) return;` check in the callers is blind to a
- * call that is still in flight.
+ * awaits `_ensureAuth()` (a real gap, since that waits on Firebase auth
+ * rehydration) and only assigns `this._liveSessionUnsub` afterwards. So every
+ * `if (this._liveSessionUnsub) return;` check in the callers is blind to a call
+ * that is still in flight. `_lockoutFollowArmed` protects
+ * `_followClassAfterLockout` against itself only; `enterAfterTeamSetup` (the Start
+ * button and the resume banner) and `_rearmLiveFollowAfterNavigation` can still
+ * race each other: a lockout boot subscribes while auth rehydrates, the student
+ * taps the resume banner inside that window, the second call's teardown is a
+ * no-op because nothing is registered yet, and both register.
  *
- * The file already documents exactly the leak, on the one caller it guarded:
- * "Two in-flight calls would leak the first listener, which would then
- * double-deliver every snapshot." But `_lockoutFollowArmed` protects
- * `_followClassAfterLockout` against itself only. `enterAfterTeamSetup` (the
- * Start button and the resume banner) and `_rearmLiveFollowAfterNavigation`
- * still raced each other: a lockout boot subscribes while auth rehydrates, the
- * student taps the resume banner inside that window, the second call's
- * teardown is a no-op because nothing is registered yet, and both awaits then
- * resolve and both register.
+ * `this._liveSessionUnsub` would keep only the second handle, and the first would
+ * deliver `_onLiveSessionSnapshot` for the old class for the rest of the page's
+ * life, double-delivering every snapshot. The guard is the generation counter
+ * `_initRoleCoordination` already uses in app.js, placed so it covers every
+ * caller instead of one.
  *
- * `this._liveSessionUnsub` keeps only the second handle. The first is
- * unreachable for the rest of the page's life: sign-out, membership-lost and
- * re-entry all tear down the tracked one, while the orphan keeps delivering
- * `_onLiveSessionSnapshot` for the old class.
- *
- * The guard is the generation counter `_initRoleCoordination` already uses in
- * app.js, placed so it covers every caller instead of one.
- *
- * The test is BEHAVIOURAL: the real method is lifted out and the race is
- * actually run, with the second call started while the first is parked inside
- * _ensureAuth.
- *
- * Fails against the unmodified tree: 3 of 5
- * (cases 4 and 5 hold the normal paths and pass either way)
+ * BEHAVIOURAL: the real method is lifted out and the race is actually run, with
+ * the second call started while the first is parked inside _ensureAuth. Cases 4
+ * and 5 hold the normal paths.
  *
  * Run via:  cd tests && npm run test:unit
  */

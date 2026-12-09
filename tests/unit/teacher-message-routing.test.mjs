@@ -1,24 +1,19 @@
 /**
- * Every teacher→student message went nowhere.
+ * Every teacher-to-student message is addressed to the team's doc id.
  *
- * Groups on the dashboard are keyed by DISPLAY NAME. Students listen on
- * `where('teamId', '==', this.teamId)` where this.teamId is the team DOC ID.
- * sendMessageToGroup resolved the id as:
+ * Groups on the dashboard are keyed by DISPLAY NAME, while students listen on `where('teamId', '==', this.teamId)` where this.teamId
+ * is the team DOC ID. sendMessageToGroup resolves the id as:
  *
  *     const teamId = (group.teamData && group.teamData.id) || groupId;
  *
- * and `teamData` never attached, because the teams listener guarded on
- * `data.teamName` while team docs carry `name` (team-manager.js builds
- * `name:`). So the fallback fired every time and wrote a display name into a
- * field students match by doc id. Hint, Extend Time, Encourage, Attention,
- * group message and Broadcast all wrote a doc that no device could ever read —
- * and the teacher was told it was sent.
+ * `teamData` must actually attach: team docs carry `name` (team-manager.js builds `name:`), so the teams listener guards on that field,
+ * not `data.teamName`. Otherwise the fallback would fire every time and write a display name into a field students match by doc id, and
+ * Hint, Extend Time, Encourage, Attention, group message and Broadcast would all write a doc no device could read, with the teacher told
+ * it was sent.
  *
- * Fixing the field name alone is not enough: the teams listener only attaches
- * when the group ALREADY exists and does not re-fire for unchanged docs, so if
- * the teams snapshot lands before the sessions snapshot creates the group,
- * teamData is still never attached. The session docs the dashboard already
- * ingests carry the real teamId — that is the robust source.
+ * The field name alone is not enough: the teams listener only attaches when the group ALREADY exists and does not re-fire for unchanged
+ * docs, so if the teams snapshot lands before the sessions snapshot creates the group, teamData is never attached. The session docs the
+ * dashboard already ingests carry the real teamId, which is the robust source.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -67,7 +62,7 @@ const groupWithSession = (teamId) => ({
 });
 
 test('a message is addressed by team DOC ID, not the display name', () => {
-    // The finding. 'Rovers' is the group key; 't1' is what students match on.
+    // 'Rovers' is the group key; 't1' is what students match on.
     const { d, writes } = loadDashboard();
     d.groups['Rovers'] = groupWithSession('t1');
     d.sendMessageToGroup('Rovers', 'look at the condenser', 'hint');

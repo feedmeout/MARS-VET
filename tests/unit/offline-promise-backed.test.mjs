@@ -1,32 +1,24 @@
 /**
- * The offline card promised something no code kept.
+ * The offline card's promise is kept by real mechanisms.
  *
  * The writing screen shows: "You can keep writing. We're holding your team's
  * response on the device, and it will upload automatically the moment the
  * connection returns."
  *
- * OfflineManager held nothing. Its queueForSync() wrote to
- * 'marsvet-offline-queue' and postMessage'd QUEUE_ANALYTICS to the service
- * worker — and had ZERO CALLERS, repo-wide. So processLocalQueue(), which the
- * reconnect handler dutifully invokes, read an empty array every single time.
+ * That promise is kept by two REAL mechanisms: Firestore's IndexedDB persistence
+ * and FirebaseService's own offlineQueue, which catches writes that fail outright,
+ * persists them and re-sends them. The second covers a browser where IndexedDB is
+ * unavailable (Safari Private Browsing), where persistence cannot help.
  *
- * The service-worker half was broken independently. sw.js's
- * processOfflineQueue does
+ * OfflineManager's reconnect handler (processLocalQueue) drains that queue, not an
+ * array nothing writes to ('marsvet-offline-queue' via queueForSync(), which has no
+ * callers). The service-worker half is consistent too: sw.js's processOfflineQueue
+ * does
  *
  *     fetch(data.url, { method: data.method, body: JSON.stringify(data.body) })
  *
- * while the QUEUE_ANALYTICS payload was a raw analytics event with no url,
- * method or body — so every queued item would have thrown, been caught, and
- * been retained forever.
- *
- * Two broken mechanisms standing behind one promise, on the top-priority
- * category: silent data loss with false reassurance.
- *
- * The promise is kept by two REAL mechanisms — Firestore's IndexedDB
- * persistence and FirebaseService's own offlineQueue, which catches
- * writes that fail outright, persists them and re-sends them. The second is
- * what covers the case the row is really about: a browser where IndexedDB is
- * unavailable (Safari Private Browsing), where persistence cannot help.
+ * so anything posted as a QUEUE_ANALYTICS payload would need a url, method and
+ * body, or every queued item would throw, be caught and be retained forever.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -61,7 +53,7 @@ function drainWith(firebaseService) {
 }
 
 test('reconnect now drains the queue that actually holds things', async () => {
-    // The finding: it used to read an array nothing wrote to.
+    // It drains the queue that holds things, not an array nothing writes to.
     let drained = false;
     await drainWith({ processOfflineQueue: async () => { drained = true; } });
     assert.equal(drained, true);

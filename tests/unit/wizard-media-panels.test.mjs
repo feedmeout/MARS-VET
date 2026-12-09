@@ -1,34 +1,17 @@
 /**
- * "Scene 3 Media" was a dead input.
+ * The Create New Story wizard has one media panel per scene it can produce.
  *
- * Step 6 of the Create New Story wizard offered three media panels. The
- * wizard can only ever produce TWO scenes: step 3 ships exactly two
- * `.scene-card` blocks, its own intro says "Define the 2 physical
- * locations", and there is no add-scene path anywhere in the file.
+ * Step 6 of the wizard offers one media panel per scene. The wizard can only produce TWO scenes: step 3 ships exactly two `.scene-card` blocks, its own intro says
+ * "Define the 2 physical locations", and there is no add-scene path anywhere in the file. `storyToScenario()` attaches media with
+ * `story.media.filter(m => m.scene === idx + 1)` over the (at most two) locations and the returned scenario has no root media field, so a panel for a third scene
+ * ("Scene 3 Media") that sits directly below Scene 1 and Scene 2 and looks identical would silently drop a teacher's AR images or videos from the preview, the
+ * exported JSON and the published scenario (`previewFullStory` shows no media at all, so nothing would tell them). That is what docs/OPERATIONS.md forbids: "No dead
+ * code presented as live."
  *
- * `collectStoryData()` still gathered media rows for scenes 1..3, but
- * `storyToScenario()` attaches media with
- * `story.media.filter(m => m.scene === idx + 1)` over the (at most two)
- * locations, and the returned scenario has no root media field. So a teacher
- * who added AR images or videos under "Scene 3 Media" — a panel that sits
- * directly below Scene 1 and Scene 2 and looks identical — had them silently
- * dropped from the preview, the exported JSON and the published scenario.
- * `previewFullStory` shows no media at all, so nothing ever told them.
+ * The pin is a CONSISTENCY rule and not the literal number 2, so it keeps holding if the wizard ever grows a real third scene: the media panels, the collection
+ * loop's upper bound and the authored scene cards must agree. Adding a panel without an add-scene path fails here.
  *
- * That is precisely what docs/OPERATIONS.md forbids: "No dead code presented
- * as live." The panel, its collection loop entry and its now-unused i18n key
- * are gone.
- *
- * The pin is written as a CONSISTENCY rule rather than the literal number 2,
- * so it keeps holding if the wizard ever grows a real third scene: the media
- * panels, the collection loop's upper bound and the authored scene cards must
- * agree. Adding a panel without an add-scene path fails here again.
- *
- * Fails against the unmodified tree: 2 of 4
- * (cases 1 and 2 are the defect. Case 3 is a COUPLING guard and passes either
- *  way — before the fix the i18n table and the markup were consistently wrong
- *  together, three panels and three labels; it fires only if one is changed
- *  without the other. Case 4 is the premise.)
+ * Case 3 is a COUPLING guard (the i18n table and the markup agree); it fires only if one is changed without the other. Case 4 is the premise.
  *
  * Run via:  cd tests && npm run test:unit
  */

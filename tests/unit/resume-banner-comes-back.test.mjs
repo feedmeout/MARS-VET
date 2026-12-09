@@ -1,53 +1,29 @@
 /**
- * The class banner disappeared for good; of three suspected defects in
- * the module, only one was real.
+ * The class banner (js/session-resume.js) comes back after "Continue independently"
+ * and a same-id re-admission.
  *
- * js/session-resume.js had ZERO test references — one of three such modules
- * left, and the only one in the live-lesson path.
- *
- * ── The defect ──────────────────────────────────────────────────────────────
- *
- * handleAction() (the banner's own button) cleared the linkage record,
- * unsubscribed and hid the banner — but left _watchedSessionId set.
- * adoptSession() early-returns when the incoming id equals it. So:
+ * handleAction() (the banner's own button) clears the linkage record, unsubscribes, hides the banner and
+ * also clears _watchedSessionId, because adoptSession() early-returns when the incoming id equals it.
+ * Otherwise:
  *
  *   1. the teacher locks the class for a discussion
- *   2. the banner offers "Continue independently" and the student taps it,
- *      which is exactly what that button is for
+ *   2. the banner offers "Continue independently" and the student taps it, which is what that button is
+ *      for
  *   3. the teacher presses Unlock
  *   4. app.js re-admits the student and calls adoptSession with the SAME id
- *   5. it returns immediately, and there is no banner for the rest of the
- *      lesson
+ *   5. it would return immediately, and there would be no banner for the rest of the lesson
  *
- * The student is in a live class with no sign of it — the mirror of
- * what the fix corrected: there the banner announced the class had ended above a
- * running clock; here it announces nothing at all.
+ * The student would be in a live class with no sign of it. Driving the module's own button and its own
+ * export (banner up, action taken, same-id re-admission) on the emulator, the banner is present.
  *
- * MEASURED against the emulator, driving the module's own button and its own
- * export — banner up, action taken, same-id re-admission:
+ * watchSession stamps _watchedSessionId AFTER the onSnapshot subscription exists, and its catch clears
+ * both, so a throw cannot leave the id recorded with no listener behind it (adoptSession would refuse to
+ * retry that session forever).
  *
- *              before   after
- *   banner     absent   present
- *
- * watchSession had the same wedge by another route: it stamped
- * _watchedSessionId BEFORE onSnapshot, so a throw left the id recorded with no
- * listener behind it and adoptSession refused to retry that session forever.
- * The stamp now happens after the subscription exists, and the catch clears
- * both.
- *
- * ── Two findings that did NOT survive, recorded so nobody re-raises them ────
- *
- * "The banner is English-only." FALSE. All four i18n keys exist and resolve to
- * Greek ("Στην τάξη:", "Η συνεδρία τάξης σας έχει λήξει.", "Έξοδος",
- * "Συνέχιση ανεξάρτητα"). A grep for quoted keys misses them because
- * login-i18n.js defines them unquoted.
- *
- * And the first two runs of the probe reported the defect as ALREADY FIXED —
- * because they imported the emulator harness without calling wireContext, so
- * Firebase never loaded, watchSession bailed at its first line,
- * _watchedSessionId was never set, and the early-return could not be reached.
- * A probe that does not wire its dependencies reports a pass for the wrong
- * reason. Hence the isFirestoreLive check in the driver.
+ * The probe must wire its dependencies (wireContext): without it Firebase never loads, watchSession bails
+ * at its first line, _watchedSessionId is never set, and the early-return cannot be reached, so a probe
+ * that does not wire its dependencies reports a pass for the wrong reason. Hence the isFirestoreLive check
+ * in the driver.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -131,7 +107,7 @@ test('app.js still calls adoptSession on admission', () => {
         /window\.SessionResume\.adoptSession === 'function'\) \{\s*\n\s*window\.SessionResume\.adoptSession\(\);/);
 });
 
-// ── the refuted finding, pinned so it is not re-raised ──────────────────────
+// ── the banner is bilingual ──────────────────────
 
 test('the banner IS bilingual — all four keys are defined', () => {
     // Recorded because the opposite is easy to conclude: a grep for quoted

@@ -1,24 +1,17 @@
 /**
- * Three analytics-dashboard tiles read zero on every real class.
+ * The analytics dashboard has no tiles that read zero on every real class.
  *
- * Paper 3 (Limitations): "Post-evaluation dashboard refinements corrected the
- * consensus-bonus label, the tile set, and counters that had read zero."
+ * The Storytelling Engagement card of analytics/teacher-dashboard.html does not
+ * carry Character Views, Discoveries or Stakes Viewed. They would be counted
+ * from `content_interaction` events by `data.contentType`, whose only producer is
+ * LA.trackContentInteraction, whose only caller is app.js togglePanel, which
+ * nothing in the app calls. Only the dashboard's own demo generator would fill
+ * them.
  *
- * The Storytelling Engagement card of analytics/teacher-dashboard.html carried
- * Character Views, Discoveries and Stakes Viewed. updateStorytellingMetrics
- * filled them by counting `content_interaction` events by `data.contentType`
- * ('character' / 'discovery' / 'stakes'). The only producer of that event is
- * LA.trackContentInteraction, whose only caller is app.js togglePanel — and
- * nothing in the app calls togglePanel. So on every real class the three
- * tiles read 0, and only the dashboard's own demo generator filled them.
- *
- * Removed, tiles and feeder together; the i18n keys that labelled them went
- * with them. The premise pins below are the condition for bringing them back:
- * if a live producer of content_interaction ever appears, they fail, and the
- * tiles can return fed by real data.
- *
- * Fails against the unmodified tree: 3 of 5 (the two premise pins hold
- * either way; they exist so that a live producer appearing is noticed).
+ * The premise pins below are the condition for bringing the tiles back: if a
+ * live producer of content_interaction appears, they fail, and the tiles can
+ * return fed by real data. The two premise pins hold either way; they exist so
+ * that a live producer appearing is noticed.
  *
  * Run via:  cd tests && npm run test:unit
  */

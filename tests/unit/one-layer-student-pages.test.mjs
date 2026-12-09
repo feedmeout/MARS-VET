@@ -1,34 +1,27 @@
 /**
- * Nothing stands over the student app's pages: the third sweep of 8 Dec 2026.
+ * Nothing stands over the student app's pages.
  *
- * The owner's phone test of that day asked for "not overlapping layers of
- * sub-windows". The first two sweeps (pull requests #12 and #14, pinned in
- * one-layer-under-scene.test.mjs and nudges-are-announced.test.mjs) did the
- * AR view, and the station and writing pages' nudge and teacher's hint. He
- * then said yes to moving the writing page's Submit bar, "do whatever is
- * best for the UI/UX", and the sweep put in the page what still stood over
+ * The design rule is "not overlapping layers of sub-windows". The AR view is pinned
+ * in one-layer-under-scene.test.mjs and the station and writing pages' nudge and
+ * teacher's hint in nudges-are-announced.test.mjs; this file pins what stands over
  * the student pages at 390 px (the browser check is
- * tests/e2e/one-layer-pages.spec.mjs). This file pins where each part went:
+ * tests/e2e/one-layer-pages.spec.mjs):
  *
- *  1. Every screen a student reaches mounts the «ΕΛ | EN» switch in its own
- *     slot, in the page: in its header (station, writing, scenario list) or
- *     in a top row (Team Setup, with the profile button; the waiting room;
- *     the end of a scenario; the consent form). Fixed in the corners, the
- *     switch stood over the scenario list's first Play once the list moved,
- *     and the profile button over the logo.
- *  2. The "Response sent · undo" strips stand in the page: after the Submit
- *     bar on the writing page, else under the screen's header (run here in a
- *     small DOM).
- *  3. The class banner and the progress page's tabs no longer stick to the
- *     top of the screen.
- *  4. A notice that comes or goes above what a student reads leaves it where
- *     it is: Chrome and Firefox anchor the scroll themselves, and
- *     window.mvKeepView does it where the browser does not (Safari).
+ *  1. Every screen a student reaches mounts the «ΕΛ | EN» switch in its own slot,
+ *     in the page: in its header (station, writing, scenario list) or in a top row
+ *     (Team Setup, with the profile button; the waiting room; the end of a
+ *     scenario; the consent form). Fixed in the corners, the switch would stand
+ *     over the scenario list's first Play, and the profile button over the logo.
+ *  2. The "Response sent · undo" strips stand in the page: after the Submit bar on
+ *     the writing page, else under the screen's header (run here in a small DOM).
+ *  3. The class banner and the progress page's tabs do not stick to the top of the
+ *     screen.
+ *  4. A notice that comes or goes above what a student reads leaves it where it
+ *     is: Chrome and Firefox anchor the scroll themselves, and window.mvKeepView
+ *     does it where the browser does not (Safari).
  *
  * The Submit bar and the phase notice are pinned beside their neighbours:
  * report-form-every-class.test.mjs and phase-notices.test.mjs.
- *
- * Fails against the unmodified tree: all 4.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -181,7 +174,7 @@ test('2. the undo strips stand in the page: after the Submit bar, else under the
     assert.equal(banner.nextElementSibling.className, 'ms-review-undo');
     assert.equal(banner.nextElementSibling.nextElementSibling, page);
 
-    // Neither strip carries a fixed place of its own any more.
+    // Neither strip carries a fixed place of its own.
     assert.doesNotMatch(MS, /strip\.style\.cssText = 'position:fixed/);
     const css = rule(CSS, '.ms-review-undo');
     assert.doesNotMatch(css, /position: (fixed|sticky)/);

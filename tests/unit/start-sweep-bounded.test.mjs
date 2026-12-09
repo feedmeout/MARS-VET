@@ -1,41 +1,22 @@
 /**
- * An offline Start could still hang silently, upstream of the fix
- * that routed the publish through _sessionWrite.
+ * An offline Start cannot hang silently before the publish: the sweep writes are bounded.
  *
- * The fix routed the session publish through _sessionWrite (hubWithTimeout), so
- * a teacher pressing Start offline is told "not published" instead of
- * nothing. But two writes run BEFORE it with a bare await:
+ * The session publish goes through _sessionWrite (hubWithTimeout), so a teacher pressing Start offline is told "not published".
+ * Two writes run BEFORE it and are bounded the same way, racing HUB_SAVE_TIMEOUT_MS through the file's own hubWithTimeout:
  *
- *   - the supersede update that ends a different class's live session
- *     (`.catch(() => {})` does not help — an offline write never settles,
- *     so there is nothing to catch);
- *   - the same-class sweep, `await Promise.all(...ref.update({ state: ENDED,
- *     endedReason: 'superseded' }))`.
+ *   - the supersede update that ends a different class's live session (`.catch(() => {})` does not help, because an offline
+ *     write never settles, so there is nothing to catch);
+ *   - the same-class sweep, `await Promise.all(...ref.update({ state: ENDED, endedReason: 'superseded' }))`. Offline, the sweep's
+ *     query resolves from cache (the hub listens to its own prior session doc) and the updates never settle, which is the common
+ *     case for a teacher restarting a lesson.
  *
- * Offline, the sweep's query resolves from cache (the hub listens to its
- * own prior session doc), the updates never settle, and startClassSession
- * stops there: no local record, no message, no timer — the same silent hang,
- * reached only when a prior ACTIVE session of the same class is
- * cached, which is the common case for a teacher restarting a lesson.
+ * On timeout the sweep's existing catch logs and the flow carries on to the guarded publish, so the teacher still hears "not
+ * published". The pending update stays queued in the SDK.
  *
- * OBSERVED by lifting the sweep against a fake whose update returns a
- * promise that never settles: the lifted call had not returned after 1 s.
- *
- * FIXED: both awaits are raced against HUB_SAVE_TIMEOUT_MS through the
- * file's own hubWithTimeout — the same budget the publish uses. On timeout
- * the sweep's existing catch logs and the flow carries on to the guarded
- * publish, so the teacher still hears "not published". The pending update
- * is left queued in the SDK, as before.
- *
- * The timeout path must not show the plain "Ended the previous live session"
- * message: before the bound that line was unreachable offline, so nothing was
- * shown, and showing it after the bound would tell the teacher a class's
- * students were locked out while its doc was still ACTIVE. The supersede
- * block tracks whether the update landed and, when it did not, shows
- * hub.mc.session.endedPriorUnconfirmed as an error instead. Test 2 pins
- * that copy; supersede-timeout-status.test.mjs covers the rest.
- *
- * Fails against the unmodified tree: 3 of 4.
+ * The timeout path must not show the plain "Ended the previous live session" message, which would tell the teacher a class's
+ * students were locked out while its doc was still ACTIVE. The supersede block tracks whether the update landed and, when it did
+ * not, shows hub.mc.session.endedPriorUnconfirmed as an error. Test 2 pins that copy; supersede-timeout-status.test.mjs covers the
+ * rest.
  *
  * Run via:  cd tests && npm run test:unit
  */

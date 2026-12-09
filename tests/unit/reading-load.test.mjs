@@ -1,49 +1,34 @@
 /**
- * The reading-load cut (owner's test of 7 Dec 2026, seam READING-LOAD).
+ * The reading-load cut (seam READING-LOAD): a station reads in a few lines on a
+ * phone, not as a book.
  *
- * The owner walked one station on a phone and read close to 900 words before
- * the scene, and 1,500 with every panel opened: a team text wall on the
- * writing page, character bios, three-line notes on the Decide card, a
- * character's box over a clue's card over the scene, and supports that ran as
- * long lists. AR, the story and the team were meant to split the load and
- * make students talk; the station read as a book with a touchpad.
+ * A station walked on a phone must not run to close to 900 words before the scene (1,500 with every
+ * panel opened): a team text wall on the writing page, character bios, three-line notes on the
+ * Decide card, a character's box over a clue's card over the scene, and supports that run as long
+ * lists. AR, the story and the team are meant to split the load and make students talk.
  *
  * What this suite pins, against the real files:
- *   1. No script the app ships uses a regular expression look-behind: Safari
- *      before 16.4 rejects one at parse time and drops the whole file, so an
- *      older iPhone would lose the station page.
- *   2. The characters' own lines: English and Greek, at most 15 words each,
- *      no role marker; a character's `stations` name stations of its own
- *      scenario; and no station of a scenario with characters is left with
- *      none to show.
- *   3. The said line of the open demo (one line per told teammate): every
- *      role of every station of the catalogue says something, in English and
- *      in Greek, in at most 30 words or in one whole sentence (a line is
- *      never cut inside a sentence; today's long key details are one long
- *      sentence until the shorter station texts land).
- *   4. The role card prints a scene once: where the role's piece already
- *      holds the scene word for word, the scene's own line is not drawn.
- *   5. Each writing support's chips wrap onto as many rows as they need,
- *      every chip in view (owner's test of 7 Dec 2026, second round: they
- *      were one sideways row each, and a student would have had to think of
- *      scrolling right); Full and Minimal are chosen by the same switch as
- *      before.
- *   6. The Decide card's cue is one line, its suggestions are badges on the
- *      options, and no card offers the no-Recorder link (the Recorder's
- *      seat passes by itself, js/recorder-seat.js).
- *   7. Every station_content_delivered row of the new pages carries
- *      reading 'cut1' ('cut2' since the second round the same day, seam
- *      SAID-ONCE, 'cut3' since the third, of 8 Dec 2026, seam
- *      GENERIC-JOBS-GONE, and 'cut4' since the fourth, seam ONE-LAYER; each
- *      keeps all of this cut), and the AR view logs character_line_opened.
+ *   1. No script the app ships uses a regular expression look-behind: Safari before 16.4 rejects one
+ *      at parse time and drops the whole file, so an older iPhone would lose the station page.
+ *   2. The characters' own lines: English and Greek, at most 15 words each, no role marker; a
+ *      character's `stations` name stations of its own scenario; and no station of a scenario with
+ *      characters is left with none to show.
+ *   3. The said line of the open demo (one line per told teammate): every role of every station of
+ *      the catalogue says something, in English and in Greek, in at most 30 words or in one whole
+ *      sentence (a line is never cut inside a sentence).
+ *   4. The role card prints a scene once: where the role's piece already holds the scene word for
+ *      word, the scene's own line is not drawn.
+ *   5. Each writing support's chips wrap onto as many rows as they need, every chip in view (not one
+ *      sideways row each, which a student would have to think of scrolling); Full and Minimal are
+ *      chosen by the same switch as ever.
+ *   6. The Decide card's cue is one line, its suggestions are badges on the options, and no card
+ *      offers the no-Recorder link (the Recorder's seat passes by itself, js/recorder-seat.js).
+ *   7. Every station_content_delivered row of the new pages carries a `reading` cut tag: 'cut1', or
+ *      'cut2' (seam SAID-ONCE), 'cut3' (seam GENERIC-JOBS-GONE) or 'cut4' (seam ONE-LAYER), each of
+ *      which keeps all of this cut; and the AR view logs character_line_opened.
  *
- * Fails against the unmodified tree: cases 2 to 7 (7 of 8). Case 1 passed
- * there too: the look-behind came with the first draft of the said line and
- * left before review; the case keeps it out of every shipped file.
- *
- * Checked by mutation (7 Dec 2026, scratch copy): the "You" badge dropped
- * fails case 6; the tracker passing no `reading` fails case 7; the said line
- * drawn without esc() fails timeline-key-detail-escaped.test.mjs case 4b.
+ * Mutation: the "You" badge dropped fails case 6; the tracker passing no `reading` fails case 7; the
+ * said line drawn without esc() fails timeline-key-detail-escaped.test.mjs case 4b.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -205,8 +190,8 @@ test('3. every role of every station says one line: at most 30 words, or one who
         }
     }
     assert.ok(n >= 200, 'the walk said ' + n + ' lines');
-    // 7 Dec 2026: 96 of the 240 lines are one long sentence. The shorter
-    // station texts bring the count down; it never goes up.
+    // A ceiling on the lines that are one long sentence: shorter station texts
+    // bring the count down; it never goes up.
     assert.ok(long <= 110, long + ' of ' + n + ' lines run past 30 words');
 });
 

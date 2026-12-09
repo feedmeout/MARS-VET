@@ -1,25 +1,14 @@
 /**
- * `scaffolding_level_assigned` was null in the research export while
- * `week_number` beside it was populated.
+ * `scaffolding_level_assigned` is filled in the research export wherever `week_number` is.
  *
- * week_number always had a fallback (extractWeekFromScenario). The scaffolding
- * column had none — and NOTHING in the app ever writes `scaffoldingLevel` or
- * `scaffoldingLevelPerSession` onto a session: firebase-service.js has no
- * scaffolding field at all, and trackScaffoldingLevelForSession — the method
- * the LA module names as the setter — has no callers anywhere. So the column
- * was empty in every table that read it from the session.
+ * Nothing in the app writes `scaffoldingLevel` or `scaffoldingLevelPerSession` onto a session (firebase-service.js has no
+ * scaffolding field, and trackScaffoldingLevelForSession has no callers), so the export derives the value from the week:
+ * weeks 0-3 HIGH, 4-6 LOW. That is the study design's rule, and an empty column would lose an experimental factor, since an
+ * analyst cannot cross scaffolding with condition on a null column.
  *
- * Two tables were reported. It is three: the AR table, the PAPER table, and
- * the per-location table (which spelled it `|| null`).
- *
- * Scaffolding is a pure function of the week in the study design — weeks 0-3 HIGH,
- * 4-6 LOW — so the value was derivable from a column sitting in the same row
- * the whole time. That makes the empty column a lost experimental FACTOR, not a
- * cosmetic gap: an analyst cannot cross scaffolding with condition on a null column.
- *
- * The two arms also disagreed: the AR table consulted
- * scaffoldingLevelPerSession first, the PAPER table never did — two different
- * rules for one column in a 2x2 comparison.
+ * All three tables use the same rule: the AR table, the PAPER table and the per-location table. The AR table must not
+ * consult scaffoldingLevelPerSession first while the PAPER table ignores it, as that would give two rules for one column in
+ * a 2x2 comparison.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -92,7 +81,7 @@ const resolve_ = makeResolver();
 // that DOES still happen — is pinned separately underneath.
 
 test('the column is populated from the week', () => {
-    // The finding: every real session takes the week path, because nothing writes the field.
+    // Every real session takes the week path, because nothing writes the field.
     assert.equal(resolve_(2), 'HIGH');
     assert.equal(resolve_(5), 'LOW');
 });
@@ -138,7 +127,7 @@ test('the standalone fallback matches ResearchConfig exactly', () => {
     // factor depends on which page exported it.
     const withoutConfig = makeResolver({ withConfig: false });
     // The range now includes the OUT-OF-RANGE inputs, which is where the
-    // two paths used to disagree: ResearchConfig warns and defaults to 'HIGH'
+    // the two paths must agree: ResearchConfig warns and defaults to 'HIGH'
     // for the live UI, the standalone fallback said 'LOW', and the export
     // therefore depended on whether ResearchConfig happened to be loaded.
     // Both are null outside 0-6 now, so every input agrees.
@@ -196,13 +185,13 @@ test('the premise — nothing ever writes the field', () => {
 });
 
 test('the SPSS labels do not invent a level that never occurs', () => {
-    // It used to say "(high, medium, low)" with value labels 1 high 2 medium
+    // The label is not "(high, medium, low)" with value labels 1 high 2 medium
     // 3 low. There is no medium level — ResearchConfig returns HIGH or LOW —
     // so an analyst following it would have written syntax for a category that
     // never occurs. The fix moved the generator into a file the dashboard loads,
     // which puts it within reach of the console; no button calls it.
     //
-    // REWRITTEN. The case used to pin `scaffolding_level 1 'HIGH' 2 'LOW'.` —
+    // Not `scaffolding_level 1 'HIGH' 2 'LOW'.` —
     // numeric codes. The column is emitted as the STRING 'HIGH' / 'LOW'
     // (getScaffoldingLevel), and SPSS rejects numeric value labels on a string
     // variable, so the form the pin required was itself syntax an analyst

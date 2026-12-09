@@ -1,27 +1,18 @@
 /**
- * The teacher's pages on a phone: the rules behind the owner's review of
- * 8 Dec 2026 ("Teacher view from mobile phone is messed up
- * visual/UI-UX-wise"). tests/e2e/teacher-phone.spec.mjs measures the result
- * at 390 px and checks that a 1366 px laptop keeps its layout; this file pins
- * where each rule lives, so a later edit cannot move a phone rule onto every
- * screen or drop one without notice.
+ * The teacher's pages on a phone: where each rule lives.
  *
- *  1. The hub's tabs have a short name for a phone where the long one will
- *     not fit ("Classes", "Library", "Αναλυτικά"), in both languages, hidden
- *     on a wide screen.
- *  2. Every layout change sits under max-width 600 px (699 px for the My
- *     Classes columns, which stack from there): the header grid, the
- *     one-row tabs, the single padding, the hidden build tag, the class
- *     named once, the short student rows.
- *  3. A student who has joined is marked on the roster, and only a phone
- *     leaves that roster row out: the member's × removes the student from
- *     the team and its roster alike.
- *  4. The live dashboard's red bar leaves the stuck team to the "Needs
- *     attention" card only on a phone, where the card comes right under it.
- *  5. Running text is justified on the teacher pages too; Greek may break
- *     at syllables, English never.
+ * tests/e2e/teacher-phone.spec.mjs measures the result at 390 px and checks that a 1366 px laptop keeps its layout; this file pins
+ * where each rule lives, so a later edit cannot move a phone rule onto every screen or drop one without notice.
  *
- * Fails against the unmodified tree: all five.
+ *  1. The hub's tabs have a short name for a phone where the long one will not fit ("Classes", "Library", "Αναλυτικά"), in both
+ *     languages, hidden on a wide screen.
+ *  2. Every layout change sits under max-width 600 px (699 px for the My Classes columns, which stack from there): the header grid,
+ *     the one-row tabs, the single padding, the hidden build tag, the class named once, the short student rows.
+ *  3. A student who has joined is marked on the roster, and only a phone leaves that roster row out: the member's × removes the
+ *     student from the team and its roster alike.
+ *  4. The live dashboard's red bar leaves the stuck team to the "Needs attention" card only on a phone, where the card comes right
+ *     under it.
+ *  5. Running text is justified on the teacher pages too; Greek may break at syllables, English never.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -104,7 +95,7 @@ test('1. the hub\'s tabs carry a short name for a phone, in both languages', () 
     assert.match(WIDE, /\.tab-btn \.tab-lbl-short \{ display: none; \}/);
     assert.match(PHONE, /\.tab-nav \.tab-btn\.has-short \.tab-lbl \{ display: none; \}/);
     assert.match(PHONE, /\.tab-nav \.tab-btn\.has-short \.tab-lbl-short \{ display: block; \}/);
-    // One row: the phone rule no longer wraps them.
+    // One row: the phone rule does not wrap them.
     assert.match(PHONE, /\.tab-nav \{ flex-wrap: nowrap;/);
 });
 
@@ -177,7 +168,6 @@ test('5. running text on the teacher pages is justified; only Greek breaks at sy
     assert.match(ATTN_CSS, /\.attn-card \.attn-detail \{[^}]*text-align: justify;/);
     assert.match(ATTN_CSS, /\.attn-card \.attn-detail:lang\(el\) \{ -webkit-hyphens: auto; hyphens: auto; \}/);
     // No button, tab, chip or form label is justified (.materials-label is
-    // the print materials' description line, running text since the second
-    // sweep of 8 Dec 2026).
+    // the print materials' description line, which is running text).
     for (const s of just) assert.doesNotMatch(s, /btn|tab|chip|badge|summary|(^|[\s,>+~(])label\b/, s);
 });

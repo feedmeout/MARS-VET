@@ -1,33 +1,25 @@
 /**
- * The offline (local-fallback) Undo did not take the submission back.
+ * The offline (local-fallback) Undo takes the submission back.
  *
  * When writePendingSubmission has not settled within OFFLINE_SUBMIT_TIMEOUT_MS
  * (or navigator.onLine is false) goLocal() hands the submission to
- * _localSubmitFallback, which shows a 30-second local undo strip. Before the
- * strip opened, the submit path had ALREADY queued two Firestore writes that
- * an offline client never rejects:
+ * _localSubmitFallback, which shows a 30-second local undo strip. Before the strip
+ * opens, the submit path has ALREADY queued two Firestore writes that an offline
+ * client never rejects:
  *
  *   pendingSubmissions/{teamId__sid__locN}   (session-lock writePendingSubmission)
- *   teamDrafts/{…}  { submitted: true, … }    (_finalizeTeamDraft)
+ *   teamDrafts/{...}  { submitted: true, ... }    (_finalizeTeamDraft)
  *
- * The strip's onUndo cleared the local analytics marker and logged
- * writing_submission_undone — and nothing else. When the network returned the
- * pending doc flushed: every teammate's device rendered the strip, finalized
- * it after 30 s, and the finalize winner logged a writing_submission for work
- * the Recorder had explicitly taken back; the teamDrafts doc kept
- * submitted:true, so the leaderboard and every completion summary counted it;
- * and _submittedLocations still held the key, so the location stayed
- * auto-submit-blocked. The ONLINE Undo path (_onPendingSubmissionRemoved →
- * _retractTeamSubmission) does the whole clean-up; the local path did none of it.
- *
- * Fixed in onUndo: a plain, queueable delete of the pending doc (the
- * transactional undoSubmission cannot run offline), _retractTeamSubmission for
- * the shared teamDrafts roll-back and the local key release, and the doc id
- * leaves _localFallbackDocIds so a later resubmit of the same location renders
- * its listener strip normally. onExpire (the commit) is untouched.
- *
- * Fails against the unmodified tree: 4 of 5 (case 4 pins what Undo already
- * did, and passed before as well).
+ * So the strip's onUndo must do the whole clean-up the ONLINE Undo path
+ * (_onPendingSubmissionRemoved -> _retractTeamSubmission) does: a plain, queueable
+ * delete of the pending doc (the transactional undoSubmission cannot run
+ * offline), _retractTeamSubmission for the shared teamDrafts roll-back and the
+ * local key release, and the doc id leaves _localFallbackDocIds so a later
+ * resubmit of the same location renders its listener strip normally. Otherwise,
+ * when the network returns, the pending doc flushes, every teammate finalizes it
+ * and logs a writing_submission for work the Recorder took back, the teamDrafts
+ * doc keeps submitted:true, and the location stays auto-submit-blocked.
+ * onExpire (the commit) is untouched; case 4 pins what Undo always did.
  *
  * Run via:  cd tests && npm run test:unit
  */

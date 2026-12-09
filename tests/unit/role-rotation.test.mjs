@@ -74,8 +74,7 @@ test('cycleGroups: full team of 4 → four singleton slots', () => {
     deq(RR.cycleGroups(4), [['navigator'], ['narrator'], ['recorder'], ['critic']]);
 });
 
-// Updated when four roles came to every team: a team of three used to run
-// with three singleton slots and no Critic. It now seats one student on the
+// Four roles come to every team: a team of three seats one student on the
 // Navigator+Narrator pair (one slot holding both roles) and keeps the Critic.
 test('cycleGroups: 3 members → the navigator+narrator pair, recorder, critic', () => {
     deq(RR.cycleGroups(3), [['navigator', 'narrator'], ['recorder'], ['critic']]);

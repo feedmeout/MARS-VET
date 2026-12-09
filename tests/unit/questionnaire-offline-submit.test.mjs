@@ -1,27 +1,22 @@
 /**
- * The questionnaire's Submit hung forever offline: button stuck,
- * response lost.
+ * The questionnaire's Submit does not hang offline.
  *
- * The mechanism is specific and worth stating, because the page ALREADY had
- * an offline queue and a try/catch around the write — so at a glance it looks
- * handled. It is not:
+ * The page has an offline queue and a try/catch around the write, which at a glance looks
+ * handled. It is not unless the write is bounded:
  *
- *   Firestore's set() promise resolves only when the write is ACKNOWLEDGED BY
- *   THE SERVER. With the SDK loaded but no network it does not reject — it
- *   simply never settles.
+ *   Firestore's set() promise resolves only when the write is ACKNOWLEDGED BY THE SERVER. With the
+ *   SDK loaded but no network it does not reject: it simply never settles.
  *
- * `dbReady` only means the SDK initialised, so a student on school wifi that
- * has dropped goes straight past the `if (!dbReady) throw` and awaits a
- * promise that never resolves. The button stays disabled, the catch that
- * queues the answers never runs, and the done card never appears.
+ * `dbReady` only means the SDK initialised, so a student on school wifi that has dropped goes
+ * straight past the `if (!dbReady) throw` and awaits a promise that never resolves: the button
+ * stays disabled, the catch that queues the answers never runs, and the done card never appears.
  *
- * The fix races the write against a timeout so the existing offline path can
- * finally run. A timeout can only ever cause a duplicate WRITE, never a
- * duplicate ROW: doc.id is computed once per submission, so a queued copy
- * re-sets the same document.
+ * So the write is raced against a timeout so the existing offline path can run. A timeout can only
+ * ever cause a duplicate WRITE, never a duplicate ROW: doc.id is computed once per submission, so a
+ * queued copy re-sets the same document.
  *
- * The functions are extracted from the page's inline <script> by
- * brace-matching, the same technique as team-progress-grouping.test.mjs.
+ * The functions are extracted from the page's inline <script> by brace-matching, the same technique
+ * as team-progress-grouping.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -137,8 +132,8 @@ const doc = (id = 'q_T1_ABC_123') => ({ id, timepoint: 'T1', sflcas_1: 3 });
 const queued = (store) => JSON.parse(store.get('marsvet_questionnaire_queue') || '[]');
 
 test('an offline write REJECTS instead of hanging forever', async () => {
-    // The finding. Firestore's set() never settles offline, so the await
-    // above it never returned and the catch that queues never ran.
+    // Firestore's set() never settles offline, so an unbounded await would never
+    // return and the catch that queues would never run.
     const { ctx } = load({ setBehaviour: 'hang' });
     await assert.rejects(() => ctx.saveDoc(doc()), /timeout/,
         'the write must give up rather than hang');
@@ -174,9 +169,9 @@ test('the timeout timer is cleared when the write wins the race', async () => {
 });
 
 test('queueDoc reports whether the answers were actually stored', () => {
-    // It used to swallow every failure into a console warning while the caller
-    // showed the "done" card — telling a student their work was saved when
-    // nothing had been written anywhere.
+    // Swallowing every failure into a console warning while the caller shows the
+    // "done" card would tell a student their work was saved when nothing had
+    // been written anywhere.
     const ok = load();
     assert.equal(ok.ctx.queueDoc(doc()), true);
     assert.equal(queued(ok.store).length, 1);

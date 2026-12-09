@@ -1,25 +1,13 @@
 /**
- * Team-composition.js's header listed CONTINGENCY as something the
- * app consumes "(role-rotation, team-size)"; neither file reads it.
+ * Team-composition.js's header names only what the app consumes.
  *
- * The fix rewrote the header to name only what the app actually uses. Its
- * companion test derived that list from a regex over source TEXT, so the
- * comments "Mirrors TeamComposition.CONTINGENCY" in role-rotation.js and
- * team-size.js counted as reads, and the header was written to match.
- * Outside team-composition.js the only code that touches TeamComposition is the
- * getCombinedRoles calls (app.js, condition-system.js, decision-system.js);
- * CONTINGENCY is read solely by getComposition inside the module, and the
- * two named files carry their own copy of the table.
+ * CONTINGENCY is NOT consumed by the app: outside team-composition.js the only code that touches TeamComposition is the
+ * getCombinedRoles calls (app.js, condition-system.js, decision-system.js). CONTINGENCY is read solely by getComposition inside the
+ * module, and role-rotation.js and team-size.js carry their own copy of the table ("Mirrors TeamComposition.CONTINGENCY" is a comment,
+ * not a read). So the pin counts non-comment lines only. Observed by grepping ar-app for `TeamComposition.CONTINGENCY` on non-comment
+ * lines: none outside team-composition.js.
  *
- * Observed by grepping ar-app for `TeamComposition.CONTINGENCY` on
- * non-comment lines: none outside team-composition.js.
- *
- * Fixed by rewording the header (CONTINGENCY is NOT consumed by the app) and
- * tightening the r43 pin to non-comment lines. Deliberately NOT changed:
- * CONTINGENCY itself, getComposition, and the mirrored tables — they are
- * behaviour, and the project rule is no destruction.
- *
- * Fails against the unmodified tree: case 1 (1 of 2).
+ * CONTINGENCY itself, getComposition and the mirrored tables are kept: they are behaviour.
  *
  * Run via:  cd tests && npm run test:unit
  */

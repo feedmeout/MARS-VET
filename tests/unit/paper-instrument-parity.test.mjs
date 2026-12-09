@@ -1,39 +1,33 @@
 /**
- * The paper arm's Likert was two different instruments wearing one
- * column name.
+ * The paper arm's Likert is one instrument in both languages.
  *
  * `speakingAmount` is the PAPER arm's self-report turn-balance proxy, and the
- * analysis compares it against a turn balance the AR arm measures
- * automatically. The fix established that the verbal anchors are the only thing
- * giving the bare 1-5 row a direction. So a Greek scale that is not the
- * English scale is not a translation problem: it is a different measurement.
+ * analysis compares it against a turn balance the AR arm measures automatically.
+ * The verbal anchors are the only thing giving the bare 1-5 row a direction, so a
+ * Greek scale that is not the English scale is not a translation problem: it is a
+ * different measurement. Two parity rules, both in
+ * ar-app/components/paper-micro-survey.js.
  *
- * Two divergences, both in ar-app/components/paper-micro-survey.js.
+ * 1. THE SCALE HAS A MIDDLE AND ONE TOP.
  *
- * 1. THE SCALE HAD NO MIDDLE AND TWO TOPS.
+ *      EN   Very little / A little / Some    / Quite a bit / A lot
+ *      EL   Πολύ λίγο  / Λίγο     / Μέτρια   / Αρκετά      / Πάρα πολύ
  *
- *      EN   Very little / A little / Some      / Quite a bit  / A lot
- *      EL   Πολύ λίγο   / Λίγο     / Αρκετά    / Αρκετά πολύ  / Πολύ
+ *    «Αρκετά» is the ordinary Greek rendering of "quite a bit" (point 4), and
+ *    «Πολύ» alone reads as point 4, so «Αρκετά» at point 3 and «Αρκετά πολύ» at
+ *    point 4 would leave a Greek student with no true midpoint and two adjacent
+ *    near-equal options at the top, shifting the distribution relative to the
+ *    English one. This is a conventional, monotone Greek five-point.
  *
- *    «Αρκετά» at point 3 is the ordinary Greek rendering of "quite a bit" —
- *    point 4 — and «Αρκετά πολύ» at point 4 is a near-synonym of it. A Greek
- *    student had no true midpoint to sit on and two adjacent near-equal
- *    options at the top, which shifts the distribution relative to the
- *    English one. Now: Πολύ λίγο / Λίγο / Μέτρια / Αρκετά / Πάρα πολύ — a
- *    conventional Greek five-point, monotone, with a real middle and an
- *    unambiguous top («Πολύ» alone reads as point 4).
+ * 2. Q2 ASKS THE INDIVIDUAL, IN BOTH LANGUAGES. «μιλήσατε» is second-person
+ *    PLURAL, sitting between a first-person-singular q1 and a q3 about the team, so
+ *    it reads as "how much did your team speak". An individual-level proxy
+ *    answered at group level by some students and individual level by others is not
+ *    one variable. English "you" is ambiguous for number too, so both languages pin
+ *    the individual.
  *
- * 2. Q2 ASKED THE TEAM, IN GREEK. «μιλήσατε» is second-person PLURAL, sitting
- *    between a first-person-singular q1 and a q3 about the team — so it read
- *    as "how much did your team speak". An individual-level proxy answered at
- *    group level by some students and individual level by others is not one
- *    variable. Both languages now pin the individual, because English "you"
- *    is ambiguous for number too and fixing only the Greek would leave the
- *    arms mismatched the other way round.
- *
- * Changed rather than reported because no data has been collected yet. With a
- * wave already in, editing an instrument is itself a threat to validity and
- * the divergence would have belonged in the limitations section instead.
+ * The instrument is not edited once a wave is in: editing it then is itself a
+ * threat to validity.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,47 +1,39 @@
 /**
  * The printed slips ask the AR loupe's judgement instead of printing the
- * expected finding (owner decision of 3 December 2026, "Yes, match AR";
- * seam PAPER-KIT-LOUPE).
+ * expected finding (seam PAPER-KIT-LOUPE; "match AR").
  *
- * Before: hub.html's case-mat generator printed each clue's
- * expectedDiagnosis on the mat (shared clues) and on the owning role's slip
- * (gated clues). The AR card never shows it (scene-viewer.html
- * renderJudgment; ar-overlay.js suppresses its callout there), so paper
- * students read a finding AR students never saw. Now each slip asks, for
- * every clue its role sees, what the card asks: the observed and expected
- * values, the question and its calls, the finding sentence with its gap and
- * its words; the answers and each wrong answer's `why` sit on an upside-down
- * strip at the slip's foot, below a fold line.
+ * hub.html's case-mat generator never reads a clue's expectedDiagnosis: the AR card
+ * does not show it (scene-viewer.html renderJudgment; ar-overlay.js suppresses its
+ * callout there), so paper students must not read a finding AR students never saw.
+ * Each slip asks, for every clue its role sees, what the card asks: the observed
+ * and expected values, the question and its calls, the finding sentence with its
+ * gap and its words; the answers and each wrong answer's `why` sit on an
+ * upside-down strip at the slip's foot, below a fold line.
  *
- * Updated on purpose for layout (b), 3 Dec 2026: the judgement moved from the
- * slip to a check page of its own, one per role at each station (a whole A4
- * page, two per A3 sheet), and the evidence slips went back to four to a
- * sheet (a symmetric card, the whole team brief, takes a page). And for the
- * owner's decision of 3 Dec 2026, 10:30: in a Greek kit what a student copies
- * into the report stays English (the words, the sentence around the gap, the
- * finished sentence on the strip); the instructions, the question, its calls,
- * the word's meaning and every `why` are Greek.
+ * Layout (b): the judgement is on a check page of its own, one per role at each
+ * station (a whole A4 page, two per A3 sheet), and the evidence slips are four to a
+ * sheet (a symmetric card, the whole team brief, takes a page). In a Greek kit what
+ * a student copies into the report stays English (the words, the sentence around
+ * the gap, the finished sentence on the strip); the instructions, the question, its
+ * calls, the word's meaning and every `why` are Greek.
  *
  * What these tests hold:
  *   - the generator reads no expectedDiagnosis, and loads the scene configs
  *     (through js/clue-judgement.js) and the card's option order
- *     (js/option-order.js, when the app ships it) before it builds a sheet,
- *     with a timeout;
- *   - PARITY: the generator's own clue and strip builders (clueHtml,
- *     checkHtml, judgementOf, lifted from hub.html and run with its own tl,
- *     tlx, L and escaping) print, for every built-in station, clue and
- *     language, exactly the question, calls, whys, meaning, sentence and words
- *     of the scene config, in the card's order, and nothing of the diagnosis;
- *   - a Greek kit prints the copied text in English, marked so, and the rest
- *     in Greek;
- *   - the check page takes its clues with the AR arm's visibility predicate,
- *     the strip is turned upside down below a dotted fold line, and every new
- *     label is bilingual.
- * The printed kit itself, every scenario in both arms, is checked in a browser
- * by tests/e2e/kit-loupe.spec.mjs.
- *
- * Fails against the unmodified tree: every case (no loader, no builders, the
- * finding still read).
+ *     (js/option-order.js, when the app ships it) before it builds a sheet, with a
+ *     timeout;
+ *   - PARITY: the generator's own clue and strip builders (clueHtml, checkHtml,
+ *     judgementOf, lifted from hub.html and run with its own tl, tlx, L and
+ *     escaping) print, for every built-in station, clue and language, exactly the
+ *     question, calls, whys, meaning, sentence and words of the scene config, in the
+ *     card's order, and nothing of the diagnosis;
+ *   - a Greek kit prints the copied text in English, marked so, and the rest in
+ *     Greek;
+ *   - the check page takes its clues with the AR arm's visibility predicate, the
+ *     strip is turned upside down below a dotted fold line, and every label is
+ *     bilingual.
+ * The printed kit itself, every scenario in both arms, is checked in a browser by
+ * tests/e2e/kit-loupe.spec.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -227,7 +219,7 @@ test('a chip that names the gap\'s answer waits for the strip, as the card hides
 });
 
 test('a Greek kit: the copied text in English, marked so; instructions, question, calls, meaning and whys in Greek', () => {
-    // Owner decision of 3 Dec 2026, 10:30: in Greek mode what a student copies
+    // In Greek mode what a student copies
     // into the report stays English; menus, help and instructions are Greek;
     // never both languages for the same text.
     let checked = 0, differs = 0;

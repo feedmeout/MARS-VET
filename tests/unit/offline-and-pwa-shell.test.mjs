@@ -1,33 +1,26 @@
 /**
  * The app shell when the network is not there.
  *
- * ── Every uncached page silently became the entry screen ─────────────
+ * ── An uncached page does not become the entry screen ─────────────────
  *
- * The service worker's navigation fallback was:
+ * The service worker's navigation fallback must not be
  *
  *     return caches.match('/index.html').then(idx => idx || 503)
  *
- * So ANY page it had not cached resolved to the app's front door. A student
- * who tapped the questionnaire link with no signal was returned to the start:
- * no error, no explanation, and no reason to think anything had failed except
- * that they were somewhere they had not asked to be. Twice in a row it reads
- * as the link being broken.
+ * because ANY page it had not cached would then resolve to the app's front door: a
+ * student who tapped the questionnaire link with no signal would be returned to the
+ * start with no explanation. The SW's own precache comment names the shape ("Without
+ * them the SW's offline navigation fallback serves index.html in their place,
+ * silently leaving the student back on the app entry"), so the questionnaire is
+ * precached (it is genuinely offline-capable: flushQueue queues a submission and
+ * flushes it on reconnect) and the fallback is a real page that says what happened.
  *
- * The SW's own precache comment already knew the shape of the bug — "Without them
- * the SW's offline navigation fallback serves index.html in their place,
- * silently stranding the student back on the app entry" — and
- * research-questionnaire.html had been left off the list.
+ * ── Every page carries the PWA metas ─────────────────────────────────
  *
- * Two things fixed: the questionnaire is precached (it is genuinely
- * offline-capable — flushQueue queues a submission and flushes it on reconnect), and
- * the fallback is a real page that says what happened.
- *
- * ── Only index.html carried the PWA metas ────────────────────────────
- *
- * The service worker registers at scope '/', so it already controls every page
- * on the origin. What was per-page and missing was the manifest link, the iOS
- * home-screen icon and the theme colour — so installing from, or landing on,
- * any page other than index.html lost all three.
+ * The service worker registers at scope '/', so it controls every page on the
+ * origin. What is per-page is the manifest link, the iOS home-screen icon and the
+ * theme colour, so installing from, or landing on, any page has all three, not
+ * only index.html.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -57,8 +50,8 @@ const PAGES = [
 // The fallback is a real page.
 // ---------------------------------------------------------------------------
 
-test('the navigation fallback is no longer index.html', () => {
-    // The finding.
+test('the navigation fallback is not index.html', () => {
+    // The fallback is a real page.
     const at = SW.indexOf('const offlineFallback = () => {');
     assert.notEqual(at, -1, 'the fallback was renamed');
     const body = SW.slice(at, SW.indexOf('\n    };', at));
@@ -86,7 +79,7 @@ test('the offline page is precached', () => {
 });
 
 test('the questionnaire is precached too', () => {
-    // The page the finding named. It queues offline and flushes on reconnect,
+    // The questionnaire page. It queues offline and flushes on reconnect,
     // so caching it means a student can actually answer on a dead network
     // rather than being bounced.
     const list = SW.slice(SW.indexOf('const CACHE_FILES = ['), SW.indexOf('];', SW.indexOf('const CACHE_FILES = [')));

@@ -1,12 +1,11 @@
 /**
- * scripts/import-research-archive.mjs and scripts/research-archive-lib.mjs:
- * a finished study's folder goes into researchArchive/{study} only when every
- * file matches its manifest and every row passes the codebook and the
- * study's protocol, and what was written is read back and compared.
+ * scripts/import-research-archive.mjs and scripts/research-archive-lib.mjs: a
+ * finished study's folder goes into researchArchive/{study} only when every file matches its manifest
+ * and every row passes the codebook and the study's protocol, and what was written is read back and
+ * compared.
  *
- * Every folder here is synthetic: built in a temporary directory with the
- * PX tables' columns and the clearly fake codes TEST01 to TEST04. No study
- * data are read or committed.
+ * Every folder here is synthetic: built in a temporary directory with the PX tables' columns and the
+ * clearly fake codes TEST01 to TEST04. No study data are read or committed.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -407,11 +406,10 @@ test("the manifest's updates are kept in the study document", () => {
 });
 
 test('every teacher answered the questionnaires in one order, GP: no counterbalancing', () => {
-    // Correction of 30 October 2026: version G came after the background items,
-    // before the orientation and the tasks, and version P after the tasks, for
-    // every teacher. The planned order by code parity (GP for odd codes, PG
-    // for even) was not used. Fails against the old rule: an even code with GP
-    // was reported as needing PG.
+    // Version G came after the background items, before the orientation and the
+    // tasks, and version P after the tasks, for every teacher. The code-parity
+    // order (GP for odd codes, PG for even) does not apply: an even code with GP
+    // is not reported as needing PG.
     const allGp = makeStudy();
     const evenPg = makeStudy({ edit: (t) => { t.participants.find((p) => p.pid === 'TEST02').order = 'PG'; } });
     try {

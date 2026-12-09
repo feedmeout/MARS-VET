@@ -1,26 +1,19 @@
 /**
- * The production-rules audit probes exactly the collections firestore.rules
- * gives a read rule, one paced request each, and the commands that run it
- * and the emulator suite it complements are wired.
+ * The production-rules audit probes exactly the collections firestore.rules gives a
+ * read rule, one paced request each, and the commands that run it and the emulator suite
+ * it complements are wired.
  *
- * tests/audit-production-rules.mjs derives its expectation from
- * firestore.rules through intendedReadability() and fires one unauthenticated
- * request per collection found, paced by a fixed sleep so a flat-out run
- * cannot trip the rate limiter and read a throttle as a security verdict.
- * The cases measure that against the tree rather than against any stated
- * figure. Case 1 reads tests/package.json: test:rules must run the emulator
- * suite in tests/firestore-rules/ and test:prod-rules the audit. Case 2 lifts
- * main()'s probe loop and checks it iterates the parsed collections, probes
- * each once and pauses between. Case 3 recounts the collections with a read
- * clause by an independent line scan of firestore.rules and compares it with
- * the parser's result, so a rule the parser skips cannot go unprobed. Case 4
- * keeps a floor under the emulator suite's size so a renamed directory
- * cannot make the suite look empty.
- *
- * Fails against the unmodified tree: 3 of 4 — case 1 with test:rules pointed
- * away from tests/firestore-rules/, case 2 with the pause removed from the
- * probe loop, case 3 with a read clause the parser does not see added to
- * firestore.rules; case 4 measures the suite and passes either way.
+ * tests/audit-production-rules.mjs derives its expectation from firestore.rules through
+ * intendedReadability() and fires one unauthenticated request per collection found, paced
+ * by a fixed sleep so a flat-out run cannot trip the rate limiter and read a throttle as a
+ * security verdict. The cases measure that against the tree instead of against any stated
+ * figure. Case 1 reads tests/package.json: test:rules must run the emulator suite in
+ * tests/firestore-rules/ and test:prod-rules the audit. Case 2 lifts main()'s probe loop and
+ * checks it iterates the parsed collections, probes each once and pauses between. Case 3
+ * recounts the collections with a read clause by an independent line scan of firestore.rules
+ * and compares it with the parser's result, so a rule the parser skips cannot go unprobed.
+ * Case 4 keeps a floor under the emulator suite's size so a renamed directory cannot make the
+ * suite look empty.
  *
  * Run via:  cd tests && npm run test:unit
  */

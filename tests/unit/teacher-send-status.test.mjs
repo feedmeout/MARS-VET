@@ -1,38 +1,19 @@
 /**
- * Teacher message sends reported success they did not have.
+ * Teacher message sends report only the success they have.
  *
- * TWO ROWS, ONE CHOKEPOINT. `sendMessageToGroup` is the only path by which a
- * teacher's words reach a student, and it did the following:
+ * `sendMessageToGroup` is the only path by which a teacher's words reach a student. It writes
+ * `this.db.collection('hints').doc(docId).set({...})`, and it must not log "Message sent to ${groupId}..." to the activity feed
+ * unconditionally and synchronously, before the write has been attempted over the network, or a teacher watching the feed would see
+ * confirmation of a delivery that never happened (and a swallowed `.catch(err => console.warn(...))` would hide the rejection). The same
+ * moment seen from the button: pressing must visibly change something (a toast, a disabled control, a spinner), because the natural
+ * response to a control that looks dead is to press it again. One branch of sendMessageToGroup already refuses to claim delivery it cannot
+ * make; the other exit behaves the same way.
  *
- *     this.db.collection('hints').doc(docId).set({…})
- *         .catch(err => console.warn(…));          // rejection swallowed
+ * Broadcast fires N writes and reports how many reached a team, not one flat "Broadcast sent to all groups", so a broadcast that reached
+ * nobody does not read like one that reached everyone.
  *
- *     this.addActivityItem({ message: `Message sent to ${groupId}…` });
- *
- * The activity item ran UNCONDITIONALLY and SYNCHRONOUSLY — before the write
- * had even been attempted over the network. A teacher watching the feed saw
- * confirmation of a delivery that never happened.
- *
- * That is one finding. The other ("no toast, no disable, no spinner") is the same moment
- * seen from the button: nothing changed when pressed, and the natural response
- * to a control that looks dead is to press it again.
- *
- * Same class as an earlier finding (a message written where no student could read it) and
- * an earlier fix's dead Submit. One branch of sendMessageToGroup already refuses to
- * claim delivery it cannot make — the fix is making the OTHER exit behave like
- * the one that was already right.
- *
- * BROADCAST WAS WORSE. It fired N writes and logged one flat "Broadcast sent
- * to all groups", so a broadcast that reached nobody read identically to one
- * that reached everyone.
- *
- * ENGLISH STRINGS, DELIBERATELY. teacher-dashboard/ has zero i18n wiring and
- * the teacher tier is English-only by decision. Adding Greek
- * here would render nowhere and rebuild the partial-translation blend that
- * decision removed.
- *
- * BEHAVIOURAL: the real send and the real busy-marker run against a stubbed
- * Firestore and DOM, so the assertions are about what the teacher is told.
+ * Behavioural: the real send and the real busy-marker run against a stubbed Firestore and DOM, so the assertions are about what the
+ * teacher is told.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -118,7 +99,7 @@ function busy() {
 // ---------------------------------------------------------------------------
 
 test('a FAILED write is reported as not delivered', async () => {
-    // The finding. The old send logged "Message sent to …" and moved on.
+    // A rejected write must not be logged as "Message sent to …".
     const { d, feed } = dash({ writeFails: true });
     const ok = await d.sendMessageToGroup('Group A', 'Try harder');
     assert.equal(ok, false);
@@ -140,8 +121,8 @@ test('a successful write is still reported as sent', async () => {
 });
 
 test('nothing is logged BEFORE the write resolves', async () => {
-    // The synchronous half of the bug: the feed used to be written before the
-    // network had been touched at all.
+    // The synchronous half: the feed must not be written before the
+    // network has been touched at all.
     let release;
     const gate = new Promise((r) => { release = r; });
     const feed = [];
@@ -199,7 +180,7 @@ test('exactly ONE feed entry per send, whatever happens', async () => {
 test('a partial broadcast says how many it reached', () => {
     const src = member('async sendBroadcast()');
     assert.match(src, /const ok = results\.filter\(Boolean\)\.length;/);
-    // "teams", the dashboard's word everywhere else (2 Dec user test); the
+    // "teams", the dashboard's word everywhere else; the
     // count is still the number the writes reached.
     assert.match(src, /Broadcast reached \$\{ok\} of \$\{teams\(total\)\}/);
 });
@@ -285,8 +266,8 @@ test('the three send buttons carry the ids the code looks up', () => {
 // ---------------------------------------------------------------------------
 
 test('a failed send KEEPS the typed message', () => {
-    // The textarea used to be cleared unconditionally, so a failed write left
-    // the teacher with nothing to retry from.
+    // The textarea is not cleared unconditionally: a failed write must leave
+    // the teacher something to retry from.
     const src = member('async sendGroupMessage()');
     assert.match(src, /if \(sent\) textarea\.value = '';/);
     assert.ok(!/^\s*textarea\.value = '';/m.test(src), 'no unconditional clear may remain');

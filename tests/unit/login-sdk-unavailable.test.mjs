@@ -1,30 +1,18 @@
 /**
- * The login pages died silently when the CDN-served sign-in SDK did not load.
+ * The login pages cope when the CDN-served sign-in SDK does not load.
  *
- * Both login pages opened their Firebase setup with:
+ * Both login pages open their Firebase setup guarded on the SDK itself, not on
+ * `window.IS_FIREBASE_CONFIGURED`, which only says a config object exists. The SDK
+ * is four <script> tags pointing at gstatic.com, so a school firewall, a content
+ * blocker, a captive portal or a dropped connection leaves `firebase` undefined.
+ * An unguarded `firebase.apps.length` would throw a ReferenceError at the TOP of
+ * the page's one inline script, so the sign-in handlers, the join-by-code path and
+ * the language toggle wiring would never run: buttons that render and do nothing,
+ * with no message.
  *
- *     if (window.IS_FIREBASE_CONFIGURED) {
- *         if (!firebase.apps.length) { ... }
- *
- * `window.IS_FIREBASE_CONFIGURED` only says a config object exists — it says
- * nothing about whether the SDK arrived. The SDK is four <script> tags
- * pointing at gstatic.com, so a school firewall, a content blocker, a captive
- * portal or a dropped connection leaves `firebase` undefined and that second
- * line throws a ReferenceError.
- *
- * The throw is the small part. It happens at the TOP of the page's one inline
- * script, so everything declared below it never executes: the sign-in
- * handlers, the join-by-code path, the language toggle wiring. The page still
- * renders — buttons and all — and every one of them does nothing, with no
- * message explaining why. For a platform aimed at school networks that is a
- * plausible Monday morning, not an edge case.
- *
- * Every other surface already treats SDK init as fallible (see the try/catch
- * in analytics/firebase-service.js); the two login pages were the exception.
- *
- * Verified in a browser with gstatic blocked: before, both pages raised an
- * uncaught "firebase is not defined" and showed nothing; after, neither
- * raises anything, the script runs to completion, and the notice appears.
+ * Every other surface treats SDK init as fallible (see the try/catch in
+ * analytics/firebase-service.js). With gstatic blocked, neither page raises
+ * anything, the script runs to completion, and the notice appears.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -102,7 +90,7 @@ test('hub: the notice survives running before the body exists', () => {
     // REWRITTEN PIN, twice. It first asserted "bilingual — Greek teachers get
     // Greek" while the Greek keyed off window.LoginI18n, which the hub never
     // loads, so it could never render; then "English only", while teacher
-    // surfaces were English-only by decision. Since 2 Dec 2026 the teacher
+    // surfaces were English-only by decision. The teacher
     // side is bilingual: the banner keys off the teacher layer
     // (js/i18n-core.js, loaded before it), so its Greek is reachable. See
     // hub-banner-language.test.mjs, which paints it in both languages.

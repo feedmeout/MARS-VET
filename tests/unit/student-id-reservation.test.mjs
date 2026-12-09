@@ -1,27 +1,18 @@
 /**
- * PseudonymisedIds — cross-device student-ID reservation.
+ * PseudonymisedIds: cross-device student-ID reservation.
  *
- * Pins the fix for the participant-ID collision: the S### mint counter was
- * device-local localStorage, so EVERY fresh device minted "S001". The
- * team-member dedupe (m.id === student.id) then collapsed all four teammates
- * into one member (roster stuck at 1/4, everyone captain), duplicate-role
- * blocking was defeated, and the rotation history marked all roles played
- * for everyone.
+ * The S### mint counter must not be device-local localStorage, or EVERY fresh device would mint "S001", the team-member dedupe
+ * (m.id === student.id) would collapse all four teammates into one member (roster stuck at 1/4, everyone captain), duplicate-role
+ * blocking would be defeated, and the rotation history would mark all roles played for everyone.
  *
  * Pinned behaviour:
- *   - final S### ids come from a CENTRAL Firestore transaction
- *     (reserveStudentId) over pseudonymised_ids_meta/studentCounter + the
- *     create-once pseudonymised_ids/student_S### reservation doc, so
- *     concurrent fresh devices always receive DISTINCT numbers;
- *   - the transaction probes past mapping docs left by older clients whose
- *     device-local counters lagged the shared counter;
- *   - offline, mintStudentId falls back to a device-suffixed PROVISIONAL id
- *     that CANNOT collide, is NOT spec-format (so safety nets keep retrying
- *     the central reservation), and is REUSED on later calls (one device
- *     never forks into two identities);
- *   - when the reservation finally lands, the provisional is upgraded in
- *     place: translate(provisional) → final S###, and the well-known
- *     localStorage identity keys are rewritten.
+ *   - final S### ids come from a CENTRAL Firestore transaction (reserveStudentId) over pseudonymised_ids_meta/studentCounter + the
+ *     create-once pseudonymised_ids/student_S### reservation doc, so concurrent fresh devices always receive DISTINCT numbers;
+ *   - the transaction probes past mapping docs left by older clients whose device-local counters lagged the shared counter;
+ *   - offline, mintStudentId falls back to a device-suffixed PROVISIONAL id that CANNOT collide, is NOT spec-format (so safety nets keep
+ *     retrying the central reservation), and is REUSED on later calls (one device never forks into two identities);
+ *   - when the reservation finally lands, the provisional is upgraded in place: translate(provisional) -> final S###, and the
+ *     well-known localStorage identity keys are rewritten.
  *
  * Run via:  cd tests && npm run test:unit
  */

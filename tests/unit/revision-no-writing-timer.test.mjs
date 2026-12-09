@@ -1,35 +1,24 @@
 /**
- * The read-only revision screen still armed the 10-minute writing timer.
+ * No writing screen is timed, and the read-only revision screen arms no timer.
  *
- * The fix made revision read-only: showWritingTask locks the surfaces and renders
- * the answer mirror when _revisionReadOnly(), and _submitWritingTaskInner
- * refuses with a toast ("nothing is submitted"). But the WritingTaskTimer.start
- * call sat AFTER that branch and ran unconditionally, so a revising student
- * got a countdown chip on an untimed review, and ten minutes later:
+ * Revision is read-only: showWritingTask locks the surfaces and renders the answer mirror when
+ * _revisionReadOnly(), and _submitWritingTaskInner refuses with a toast ("nothing is submitted"). A
+ * WritingTaskTimer.start after that branch would give a revising student a countdown chip on an untimed
+ * review, and ten minutes later:
  *
- *   handleExpiration → blocking "Time's Up! / Sending your team's response…"
- *   onExpire         → _submitting is false, the writing screen is up, so
- *                      await submitWritingTask(true) — whose body returns
- *                      right after _showRevisionRefusal() without throwing —
- *                      then settle(true, 'submitted')
- *   overlay          → "Your team's response was sent."
+ *   handleExpiration -> blocking "Time's Up! / Sending your team's response..."
+ *   onExpire         -> _submitting is false, the writing screen is up, so await submitWritingTask(true),
+ *                       whose body returns right after _showRevisionRefusal() without throwing, then
+ *                       settle(true, 'submitted')
+ *   overlay          -> "Your team's response was sent."
  *
- * Two overlays telling the opposite of the truth at once, on the screen whose
- * purpose is untimed review (_startSessionClock: "revision is untimed").
+ * Two overlays telling the opposite of the truth at once, on the screen whose purpose is untimed review
+ * (_startSessionClock: "revision is untimed").
  *
- * Fixed in showWritingTask: the timer is not started in revision, and any
- * deadline parked in sessionStorage for the location is dropped there so a
- * resume cannot bring it back. Nothing else on the branch changed — the
- * read-only lock and the answer mirror are exactly as the fix left them, and
- * revision-is-read-only.test.mjs still pins them.
- *
- * Fails against the unmodified tree: 2 of 4 (cases 3 and 4 pin what must
- * stay, and passed before as well).
- *
- * Since the owner's test of 7 Dec 2026 (second round) no writing screen is
- * timed, revision or not: showWritingTask starts no clock and drops a parked
- * deadline on every entry. Cases 1, 2 and 4 pin that now; the lock and the
- * mirror (case 3) are as they were.
+ * In fact no writing screen is timed, revision or not: showWritingTask starts no clock and drops any deadline
+ * parked in sessionStorage for the location on every entry, so a resume cannot bring one back. Cases 1, 2 and
+ * 4 pin that; the read-only lock and the answer mirror (case 3, revision-is-read-only.test.mjs) are as they
+ * were.
  *
  * Run via:  cd tests && npm run test:unit
  */

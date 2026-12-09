@@ -1,58 +1,33 @@
 /**
- * UPDATE: the PIN is now checked IN THE RULES. The page no longer reads
- * secureSettings at all; it sends activationProof with the activation request
- * and the teachers/{uid} rule accepts or refuses it (teacher-activation-pin
- * .test.mjs). The ordering this file pins still matters: the dual-role refusal
- * must come before the request, or a dual-role account reads "PIN not accepted"
- * for a refusal that was about the account. The rule refuses a dual-role
+ * The teacher PIN screen reports the dual-role refusal before it asks for the PIN.
+ *
+ * The PIN is checked IN THE RULES: the page does not read secureSettings at all; it
+ * sends activationProof with the activation request and the teachers/{uid} rule accepts
+ * or refuses it (teacher-activation-pin.test.mjs). The rule also refuses a dual-role
  * request itself, which is the premise checked at the end.
  *
- * The PIN screen blamed the network for a refusal it had already
- * decided on.
+ * The app does not allow dual-role accounts, on purpose, and says so in a clear
+ * sentence:
  *
- * The fix narrowed the secureSettings read to
- * `!exists(students/$(request.auth.uid))`, so the activation PIN hash stops
- * being served to the device every student is already signed into. The note
- * justifying it said "a teacher who is activating has neither that nor yet a
- * teachers doc". That sentence is false for one real person: someone who has
- * opened the STUDENT app on the same account. Every student-login path writes
- * students/{uid} (student-login.html :701 email/password, :952 sign-up, :1059
- * Google, js/session-join.js:221), and a teacher trying the pupil view, or
- * picking up a shared laptop, or following a class QR code, does exactly that.
+ *   "This account is already registered as a student. Please use a different email to
+ *    create a teacher account."
  *
- * MEASURED against the emulator with the real rules:
+ * Every student-login path writes students/{uid} (student-login.html email/password,
+ * sign-up and Google, js/session-join.js), and a teacher trying the pupil view, or
+ * picking up a shared laptop, or following a class QR code, does exactly that. So the
+ * dual-role check must come BEFORE the PIN request. Below the PIN gate, the denied
+ * request would hit first, verifyTeacherPin's catch would turn it into 'error', and the
+ * teacher would be told "Could not check the PIN. Check your connection and try again."
+ * (their connection fine, their PIN perhaps correct, the advice to do the one thing that
+ * can never work, with the real remedy four lines further down the same function).
  *
- *   clean account                              PIN hash readable
- *   + a students/{uid} doc                     permission-denied
- *   + ALSO registering as a teacher first      permission-denied
+ *                                   expected
+ *    clean + right PIN              pending screen
+ *    clean + wrong PIN              "Incorrect PIN"
+ *    holds a students doc           "already registered as a student"
  *
- * The denial is CORRECT — the app does not allow dual-role accounts, on
- * purpose, and has said so in a clear sentence all along:
- *
- *   "This account is already registered as a student. Please use a different
- *    email to create a teacher account."
- *
- * The defect was that the sentence had become unreachable. The check that
- * produces it sat BELOW the PIN gate, so the denied read hit first,
- * verifyTeacherPin's catch turned it into 'error', and the teacher was told:
- *
- *   "Could not check the PIN. Check your connection and try again."
- *
- * Their connection was fine. Their PIN may have been correct. And the advice
- * was to do the one thing that could never work — try again — with the real
- * remedy sitting four lines further down the same function, unreached.
- *
- * MEASURED by driving the real page, three accounts through the real button:
- *
- *                                  before                         after
- *   clean + right PIN              pending screen                 pending screen
- *   clean + wrong PIN              "Incorrect PIN"                "Incorrect PIN"
- *   holds a students doc           "check your connection"        "already registered
- *                                                                  as a student"
- *
- * The fix is the ORDER and nothing else. The refusal, its wording, its
- * fail-open catch and its application to the designated admin are all
- * unchanged.
+ * The ordering is what this file pins. The refusal, its wording, its fail-open catch and
+ * its application to the designated admin are unchanged.
  *
  * Run via:  cd tests && npm run test:unit
  */

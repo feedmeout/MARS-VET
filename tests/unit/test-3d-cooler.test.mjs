@@ -1,22 +1,15 @@
 /**
- * The 3D test on the walk-in cooler card (test-3d-cooler.html, Thanos,
- * 9 December 2026).
+ * The 3D test on the walk-in cooler card (test-3d-cooler.html).
  *
- * A test page only: it shows whether real 3D models make the camera view true
- * augmented reality before anything is paid for. This file pins what keeps it
- * apart from the study, and what it needs to show:
+ * A test page only: it shows whether real 3D models make the camera view true augmented reality before anything is paid for. This file pins
+ * what keeps it apart from the study, and what it needs to show:
  *
  *   1. no other page or script links to it, so no student or teacher meets it;
- *   2. it loads nothing from the study's database and saves nothing (no
- *      Firebase, no analytics, no storage);
- *   3. every piece it shows has its model, inside the card's outline, and the
- *      station's tracker target exists;
- *   4. the camera's picture shows behind the models, and the camera view
- *      works as the stations' does: once found, the card is pinned in one
- *      place on the screen, its camera image laid there from the very frame
- *      the tracker read, and the models stand on it, turned by the phone's
- *      tilt and never by the tracker's pose; the phone upright or sideways,
- *      the tracker using a phone camera's focal length;
+ *   2. it loads nothing from the study's database and saves nothing (no Firebase, no analytics, no storage);
+ *   3. every piece it shows has its model, inside the card's outline, and the station's tracker target exists;
+ *   4. the camera's picture shows behind the models, and the camera view works as the stations' does: once found, the card is pinned in one
+ *      place on the screen, its camera image laid there from the very frame the tracker read, and the models stand on it, turned by the
+ *      phone's tilt and never by the tracker's pose; the phone upright or sideways, the tracker using a phone camera's focal length;
  *   5. the station's markers, readings and animations sit on the 3D scene;
  *   6. the models carry their CC BY 4.0 credit, on the page and beside them.
  *
@@ -75,7 +68,7 @@ test('every piece has its model inside the card, and the tracker target exists',
         assert.ok(existsSync(glb), `${id}.glb exists`);
         assert.equal(readFileSync(glb).subarray(0, 4).toString('latin1'), 'glTF', `${id}.glb is a binary glTF`);
     }
-    // The shelves and the evaporator stand half as far out of the card as at first (9 Dec 2026).
+    // The shelves and the evaporator stand half as far out of the card as at first.
     const depths = [...PAGE.matchAll(/\{ id: '([a-z]+)',\s*box: \[[^\]]+\],\s*depth: ([\d.]+)/g)].map((m) => [m[1], Number(m[2])]);
     assert.equal(depths.length, 5);
     for (const [id, d] of depths) assert.ok(d > 0 && d <= 0.45, `${id} stands out ${d} of its depth`);
@@ -85,7 +78,7 @@ test('every piece has its model inside the card, and the tracker target exists',
 });
 
 // MindAR puts the camera's video in the container at z-index -2. On the page
-// of 9 Dec 2026 #stage had a black background and no stacking context of its
+// #stage needs a stacking context: without one it has a black background and no stacking context of its
 // own, so the background was painted over the video and the models stood on
 // black, with no camera picture behind them.
 test('the camera picture shows behind the models: #stage is a stacking context of its own', () => {
@@ -96,9 +89,9 @@ test('the camera picture shows behind the models: #stage is a stacking context o
         'MindAR still puts the video at z-index -2');
 });
 
-// The camera frames (9 Dec 2026). On Thanos's phone the models trailed the
-// phone and then jumped back onto the card: each pose came after the live
-// video had moved on, and MindAR's default smoothing held slow movements back.
+// The camera frames. Otherwise the models trail the
+// phone and then jump back onto the card: each pose comes after the live
+// video has moved on, and MindAR's default smoothing holds slow movements back.
 // The page takes the poses raw and lays the card from the very camera frame
 // each pose was computed from, as the station page does (js/camera-mode.js).
 test('the card is laid from the frame its pose came from, the poses raw', () => {
@@ -115,9 +108,8 @@ test('the card is laid from the frame its pose came from, the poses raw', () => 
     assert.ok(loop.indexOf('this.inputLoader.loadInput(t)') < loop.indexOf('type: "updateMatrix"'), 'the frame is drawn before its pose is reported');
 });
 
-// The steady view (9 Dec 2026, "still pulsing the 3D content"). Drawn from
-// the tracker's pose, the models shook and pulsed on Thanos's iPhone however
-// the pose was steadied; the stations hold still on it. So the page works as
+// The steady view. Drawn from the tracker's pose, the models shake and pulse
+// on an iPhone however the pose is steadied; the stations hold still on it. So the page works as
 // they do: the card is pinned in one place on the screen (js/camera-mode.js,
 // PIN_FILL), the models stand on it, seen through the card as through a
 // window from an eye that the phone's motion sensors move, with the 3D room's
@@ -202,7 +194,7 @@ test('the card is pinned as at the stations, and the models stand on it, turned 
 
 // When the tracker misses a frame but keeps the card, MindAR repeats the last
 // pose it found; that pose belongs to an earlier frame and must not be shown
-// with this one (9 Dec 2026, the models stood beside their pieces).
+// with this one (otherwise the models stand beside their pieces).
 test('a pose repeated from an earlier frame is not shown with the new frame', () => {
     assert.match(CODE, /const state = ctrl\.trackingStates && ctrl\.trackingStates\[d\.targetIndex\];\s*if \(d\.worldMatrix && state && !state\.isTracking\) return;/);
     // The pinned build does repeat it: a frame it missed while still showing reports currentModelViewTransform.
@@ -211,7 +203,7 @@ test('a pose repeated from an earlier frame is not shown with the new frame', ()
     assert.match(ctrl, /const a = this\._glModelViewMatrix\(i\.currentModelViewTransform, r\);/);
 });
 
-// The camera's lens (9 Dec 2026, "moving in and out", "coming to me"). MindAR
+// The camera's lens (else the models seem to move in and out). MindAR
 // takes every camera to see 45 degrees from the top of its picture to the
 // bottom; a phone's main camera sees about 70 degrees across the long side.
 // The page gives the tracker a phone camera's focal length before the card is
@@ -280,7 +272,7 @@ test('the station\'s markers and readings sit on the card, each on a piece that 
     }
 });
 
-// Turning the phone between upright and sideways (9 Dec 2026): MindAR then
+// Turning the phone between upright and sideways: MindAR then
 // draws each camera frame into its input canvas a quarter turned and turns
 // the pose to fit the video; the page turns the frame back.
 test('the steadying works with the phone turned: the frame is turned back as MindAR turned it', () => {

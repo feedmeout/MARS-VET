@@ -1,48 +1,24 @@
 /**
- * The training scenario is identical across conditions and excluded from all
- * scoring.
+ * The training scenario is identical across conditions and excluded from all scoring.
  *
- * The manuscript: "The training scenario is identical across conditions and
- * excluded from all scoring, so it separates mastering the tool and the
- * collaboration protocol from learning the curricular content."
+ * The manuscript: "The training scenario is identical across conditions and excluded from all scoring, so it separates mastering the tool and
+ * the collaboration protocol from learning the curricular content."
  *
- * Before: the Week-0 scenario followed the team's arm everywhere. Its
- * hotspots and rings were role-filtered for an asymmetric arm
- * (scene-viewer.html visibilityCondition → ARHotspots.visibleSubset and
- * ar-overlay.js visibleToRole), its briefing was the role card or the shared
- * brief by arm (app.js _sharedInformation), its training guide worded steps
- * 1 and 3 by arm, LivingStory nudged and intervened in the asymmetric arm
- * only, and the hub's Grading lists and the LA dashboard's scoring panels
- * counted its reports. Only the standings excluded it.
+ * When the scenario is the practice scenario (ConditionSystem.isPracticeScenario, the leaderboard's rule), every role sees the full information
+ * in every arm (shared information), so the symmetric arm is never exposed to the asymmetry manipulation. This is recorded in
+ * docs/architecture/01-student-flow.md. So: hotspots and rings are not role-filtered (scene-viewer.html visibilityCondition ->
+ * ARHotspots.visibleSubset and ar-overlay.js visibleToRole); the briefing does not follow the arm (app.js _sharedInformation); the training
+ * guide's wording is the same for every arm; the collaboration-reactive engine (LivingStory nudges and interventions) stays off; and the hub's
+ * Grading lists and the LA dashboard's scoring views drop it. The research export keeps the week-0 rows, labelled as training, and the arm
+ * still tags the telemetry.
  *
- * DECISION (recorded in docs/architecture/01-student-flow.md): when the
- * scenario is the practice scenario (ConditionSystem.isPracticeScenario, the
- * leaderboard's rule), every role sees the full information in every arm —
- * shared information — so the symmetric arm is never exposed to the
- * asymmetry manipulation; the guide's wording is the same for every arm;
- * the collaboration-reactive engine stays off; and the Grading lists and the
- * LA dashboard's scoring views drop it. The research export keeps the week-0
- * rows, labelled as training, and the arm still tags the telemetry.
+ * Case 7 pins the station page: nothing in js/briefing-v3.js watches the page or redraws it, the dispatch in showRoleActions draws the training
+ * scenario through the shared-brief renderer whatever the arm, and that brief (js/briefing-v3.js teamBrief, run on the real training scenario)
+ * is the same page, byte for byte, in all four research arms. The writing page has no "collect the missing viewpoint" nudge; its case pins that
+ * no writing-prompt site is left and that the told ticks never show on the training scenario (or in the symmetric arm).
  *
- * Fails against the unmodified tree: 10 of 10.
- *
- * Rewritten 3 Dec 2026 for the v3 station page: briefing-v2.js, whose
- * repaint observer case 7 checked for leaving the shared brief alone, is
- * gone. Case 7 now pins what that guard protected, on the page that replaced
- * it: nothing in js/briefing-v3.js watches the page or redraws it, the
- * dispatch in showRoleActions draws the training scenario through the
- * shared-brief renderer whatever the arm, and that brief (js/briefing-v3.js
- * teamBrief, run on the real training scenario) is the same page, byte for
- * byte, in all four research arms. The other cases are unchanged.
- *
- * 7 Dec 2026 (reading load): the writing page's "collect the missing
- * viewpoint" nudge is gone; its case now pins that no writing-prompt site is
- * left and that the told ticks which replaced it never show on the training
- * scenario (or in the symmetric arm).
- *
- * Checked by mutation (3 Dec 2026, scratch copy): a teamBrief that varies
- * with ConditionSystem.getCondition() fails case 7; showRoleActions
- * dispatching on isAsymmetric() instead of _sharedInformation fails case 7.
+ * Checked by mutation: a teamBrief that varies with ConditionSystem.getCondition() fails case 7; showRoleActions dispatching on isAsymmetric()
+ * instead of _sharedInformation fails case 7.
  *
  * Run via:  cd tests && npm run test:unit
  */

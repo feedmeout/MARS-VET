@@ -1,36 +1,18 @@
 /**
- * Two TeamManager methods with no caller were presented as live API and
- * each carried a latent defect for whoever called them next.
+ * Two TeamManager methods with no caller are documented as such and are safe for the next caller.
  *
- * joinTeamAsync (docblock: "Called from the student app" — it is not; the
- * student path is joinTeamTransactional) decided whether to try Firebase by
- * comparing joinTeam's message against the ENGLISH literal
- * 'Invalid team code. Please check and try again.' — but joinTeam returns
- * TM_T('team-code.err.invalid', …), which is Greek under the student UI. So
- * under Greek the "not found locally" case never reached
- * fetchTeamFromFirebase: observed in a vm with i18nT returning a Greek
- * string — joinTeamAsync returned the Greek invalid-code message and the
- * Firebase lookup was called 0 times.
+ * joinTeamAsync (docblock: it has no caller in the app; the student path is joinTeamTransactional) compares joinTeam's message against
+ * the same localized string joinTeam returns, TM_T('team-code.err.invalid', ...), not the ENGLISH literal 'Invalid team code. Please check
+ * and try again.'. Under the Greek student UI an English-literal comparison would never reach fetchTeamFromFirebase (observed in a vm with
+ * i18nT returning a Greek string: joinTeamAsync returned the Greek invalid-code message and the Firebase lookup was called 0 times).
  *
- * loadTeamsFromFirebase (docblock: "teacher startup" — no caller; hydration
- * goes through refreshClassTeamsFromCloud) merged EVERY team matching the
- * classId into the local store with no owner filter — exactly the
- * cross-teacher C01 collision the file's own owner-keying comments describe and its
- * sibling filters against.
+ * loadTeamsFromFirebase (docblock: no caller; hydration goes through refreshClassTeamsFromCloud) applies the sibling's owner filter,
+ * because merging EVERY team matching the classId into the local store is the cross-teacher C01 collision the file's own owner-keying
+ * comments describe. The owner scope is in the query as well (TeamManager._ownedTeamDocs): firestore.rules let a teacher list only teams
+ * whose createdBy is their uid or the legacy 'teacher' stamp, so signed out there is nothing to read, and a doc with no createdBy at all is
+ * not listable.
  *
- * FIX: both docblocks say they have no caller in the app and why they are
- * kept; joinTeamAsync compares against the same localized string joinTeam
- * returns; loadTeamsFromFirebase applies the sibling's owner filter.
- * Deliberately NOT done: deleting either method (the project rule is to
- * keep code, and both are referenced by name in the
- * file's own comments and the architecture docs).
- *
- * Since then the owner scope is in the query as well (TeamManager.
- * _ownedTeamDocs): firestore.rules let a teacher list only teams whose
- * createdBy is their uid or the legacy 'teacher' stamp, so signed out there
- * is nothing to read, and a doc with no createdBy at all is not listable.
- *
- * Fails against the unmodified tree: 5 of 7.
+ * Both methods are kept: both are referenced by name in the file's own comments and the architecture docs.
  *
  * Run via:  cd tests && npm run test:unit
  */

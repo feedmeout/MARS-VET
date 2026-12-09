@@ -2,38 +2,22 @@
  * The Leaderboard's and the LA dashboard's sample data name the demo's own
  * classes, and the health badge agrees with the score beside it.
  *
- * WHAT WAS WRONG (user test of the demo, 2 Dec 2026; FINDINGS.md A5 and B9,
- * decision 23 of the demo review; p1, p6):
+ * (The demo review, kept by the maintainer, holds the evidence.)
  *
- *   - the Leaderboard ranked eight invented teams in no class ("Frost Force",
- *     "Chill Masters", "HVAC Heroes"…) beside a hub whose classes hold Team
- *     A-D, Team Demo, Phoenix and Odyssey, and the student's ranking marked
- *     "Arctic Explorers (You)" under a profile that said "Team Demo";
- *   - the LA dashboard showed Team Alpha to Delta in a scenario that does not
- *     exist ("tourism_w1_missing_valuables"), two of them "3/2 submitted";
- *   - the Health column contradicted the score: the top team at 75% read
- *     "Warning" (|trend| under 5 over two lessons counted as stagnant, at any
- *     score) and a team at 38% read "Healthy" (the score was never read).
- *
- * HOW IT WAS OBSERVED: the user-test driver on the hub's Analytics tab
- * (sessions p1 and p6, shots 021-025 and 053-057), and here by running the
- * generators and the health rule.
- *
- * THE FIX:
- *   - js/demo-mode.js seedSample sets the two sample classes' teams, with
- *     fixed figures, and js/leaderboard-system.js builds the platform demo's
- *     board from them (elsewhere its random sample is unchanged);
- *     js/leaderboard-ui.js marks the student's own team when the sample holds
- *     it;
+ *   - js/demo-mode.js seedSample sets the two sample classes' teams, with fixed
+ *     figures, and js/leaderboard-system.js builds the platform demo's board from
+ *     them (elsewhere its random sample is unchanged); js/leaderboard-ui.js marks
+ *     the student's own team when the sample holds it. The board therefore agrees
+ *     with the hub's classes (Team A-D, Team Demo, Phoenix, Odyssey) and with
+ *     the profile.
  *   - analytics/teacher-dashboard.html builds the open demo's sample from the
  *     HVAC class's week-1 lesson (Team Demo, Team Odyssey, hvac-refrigeration-01),
- *     and no sample team hands in more stations than a scenario has;
+ *     a scenario that exists, and no sample team hands in more stations than a
+ *     scenario has.
  *   - the health rule reads the score (every class: the teacher's leaderboard
- *     only, nothing recorded): a team holding steady in the green band (70+)
- *     is not stagnant, and a score in the red band (under 50) is at least a
+ *     only, nothing recorded): a team holding steady in the green band (70+) is
+ *     not stagnant, and a score in the red band (under 50) is at least a
  *     Warning, "Low score", with its own advice.
- *
- * Fails against the unmodified tree: 7 of 9.
  *
  * Run via:  cd tests && npm run test:unit
  */

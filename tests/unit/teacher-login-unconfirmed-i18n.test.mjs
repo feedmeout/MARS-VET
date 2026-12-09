@@ -1,36 +1,21 @@
 /**
- * The one alert the fix was written to add had no dictionary entry.
+ * The "activation unconfirmed" alerts have dictionary entries in both languages.
  *
- * teacher-login.html resolves its alerts through tT(key, fallback): the shared
- * login-i18n.js catalogue first, then the page-local PAGE_I18N map, then the
- * hardcoded English fallback. The fix added two showAlert calls keyed
- * 'teacher.alert.activationUnconfirmed' — the message for a PIN that was
- * CORRECT but whose activation write timed out offline — and neither table
- * ever received the key. A teacher on the Greek toggle therefore read that one
- * alert in English, on a page whose header comment says it "stays fully
- * bilingual on its own". Observed by lifting PAGE_I18N and tT out of the page
- * and calling tT under a Greek LoginI18n: the English fallback came back.
+ * teacher-login.html resolves its alerts through tT(key, fallback): the shared login-i18n.js catalogue first, then the page-local
+ * PAGE_I18N map, then the hardcoded English fallback. The two showAlert calls for a PIN that was CORRECT but whose activation write
+ * timed out offline use two keys, 'teacher.alert.activationUnconfirmed' (admin branch: "before we could confirm activation") and
+ * 'teacher.alert.requestUnconfirmed' (request-approval branch: "before we could send your request"), and both carry EN + EL in
+ * PAGE_I18N, so a teacher on the Greek toggle does not read an alert in English on a page whose header comment says it "stays fully
+ * bilingual on its own". The two branches have their own keys because the same entry would make both say the same thing and leave one
+ * fallback describing text the page never shows. The pin that counts the two branches accepts either key and requires exactly two.
  *
- * The two call sites also disagreed about what the key means: the admin
- * branch's fallback says "before we could confirm activation", the
- * request-approval branch's says "before we could send your request". One
- * dictionary entry would have made both branches say the same thing and
- * left one fallback describing text the page never shows. So the request
- * branch now has its own key, 'teacher.alert.requestUnconfirmed', and both
- * keys carry EN + EL in PAGE_I18N. The r39 pin that counts the two branches
- * accepts either key; it still requires exactly two.
+ * The "or" divider between the password form and the Google button carries a data-i18n attribute and uses the shared 'orDivider' key,
+ * as student-login.html's divider does.
  *
- * Same class, same page: the "or" divider between the password form and the
- * Google button was the only piece of static copy on the page without a
- * data-i18n attribute. student-login.html's divider uses the shared
- * 'orDivider' key; the teacher page now does too.
+ * Unchanged: tT's lookup order, the fallback strings at the call sites (they mirror the EN entries, like every other tT call on the
+ * page), and the hub's own table: teacher-login.html ships its own toggle and its own table.
  *
- * Deliberately NOT changed: tT's lookup order, the fallback strings at the
- * call sites (they still mirror the EN entries, like every other tT call on
- * the page), and the English-only decision for the hub — that is HubI18n;
- * teacher-login.html ships its own toggle and its own table.
- *
- * Fails against the unmodified tree: 5 of 5.
+ * Observed by lifting PAGE_I18N and tT out of the page and calling tT under a Greek LoginI18n.
  *
  * Run via:  cd tests && npm run test:unit
  */

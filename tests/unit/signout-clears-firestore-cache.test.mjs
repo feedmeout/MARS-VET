@@ -1,25 +1,17 @@
 /**
- * Signing out must clear Firestore's offline cache.
+ * Signing out clears Firestore's offline cache.
  *
- * The fix enabled `enablePersistence`, which is what makes the app's offline
- * promise true: without an IndexedDB cache, a write made offline lives only in
- * the SDK's volatile in-memory queue and a reload discards it. That was the
- * right call and the sign-out clear does not undo it.
+ * The app enables `enablePersistence`, which makes the offline promise true: without an IndexedDB cache, a write made offline
+ * lives only in the SDK's volatile in-memory queue and a reload discards it. The cost is that on a shared classroom tablet the
+ * cache outlives the student. The logout sweep clears `localStorage` keys, a different store, so team drafts and session docs
+ * would sit in IndexedDB after the student walked away; the sign-out clear closes that.
  *
- * The cost, taken deliberately and recorded here: on a shared
- * classroom tablet the cache outlives the student. The logout sweep
- * clears `localStorage` keys — a different store — so team drafts and session
- * docs sat in IndexedDB after the student walked away.
+ * `clearPersistence()` rejects while any Firestore operation is live, so Firestore must be TERMINATED first, and that is a one-way
+ * door for the page. Every call site therefore has to be immediately followed by a reload or a navigation, since a site that
+ * stays alive would be left with no database.
  *
- * The reason it could not simply be bolted onto that sweep is the thing the
- * tests pin: `clearPersistence()` rejects while any Firestore operation is
- * live, so Firestore must be TERMINATED first, and that is a one-way door for
- * the page. Every call site therefore has to be immediately followed by a
- * reload or a navigation — a site that stays alive would be left with no
- * database.
- *
- * Withdrawing consent with "Delete my data" clears it the same way: the
- * consent text promises that the data on the device is deleted now.
+ * Withdrawing consent with "Delete my data" clears it the same way: the consent text promises that the data on the device is
+ * deleted now.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -116,7 +108,7 @@ test('C2: a wedged IndexedDB is time-boxed, not waited on for ever', () => {
 
 test('C2: an SDK without the compat surface says so', () => {
     // The modular build has neither method. Reporting true here would claim a
-    // clear that never happened — the same silence the finding was fixing.
+    // clear that never happened, which would be a silent failure.
     return (async () => {
         const { fn, warns } = loadHelper({ compat: false });
         assert.equal(await fn(), false);
@@ -173,9 +165,9 @@ test('C2: no call site is left alive after Firestore is terminated', () => {
 });
 
 test('C2: student logout RELOADS rather than re-showing the login screen', () => {
-    // It used to end at showScreen('login-screen'), staying on the page —
-    // which is exactly why the cache could not be cleared there. Same visible
-    // outcome, genuinely fresh state.
+    // Ending at showScreen('login-screen') would stay on the page, where the
+    // cache cannot be cleared. A reload gives the same visible outcome and
+    // genuinely fresh state.
     const src = read('ar-app/student-login.html');
     const at = src.indexOf('async function handleLogout()');
     assert.notEqual(at, -1);

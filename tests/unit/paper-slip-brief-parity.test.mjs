@@ -1,32 +1,24 @@
 /**
- * The printed slip says what the AR station page says (pre-scene plan,
- * addendum 3.1b; the slips on js/brief-model.js, 3 December 2026).
+ * The printed slip says what the AR station page says (pre-scene plan, addendum
+ * 3.1b; the slips on js/brief-model.js).
  *
  * The station page draws the role card and the shared team brief from
- * js/brief-model.js (js/briefing-v3.js). The printed kit's slips used to build
- * their own text in hub.html (the role's piece as one paragraph, the key
- * details joined by " · ") and left out the clock, who and scene lines the
- * card shows. They now take every line from the same model, so the two arms
- * of each medium read the same items in the same order.
+ * js/brief-model.js (js/briefing-v3.js). The printed kit's slips take every line
+ * from the same model (the clock, who and scene lines included), so the two arms of
+ * each medium read the same items in the same order.
  *
- * PARITY, for every built-in station and both languages, with the real
- * renderers on both sides (MarsBriefingV3.html.card / .teamBrief, and
- * hub.html generateCaseMats's slip builders lifted with their own tl, tlx,
- * deAR, L and escaping):
- *   - ASYMMETRIC: the authored strings on a role's AR card equal those on
- *     that role's slip, in order: the clock, the who-and-scene line, the
- *     clue's lead-ins and lines, the key detail and the job (A4; on A3 the
- *     job is on the mat's role box, so the slip ends at the key detail).
- *   - SYMMETRIC: the team brief's strings (every role, the station's time
- *     order, every role marker stripped) equal each role's symmetric card,
- *     and the role the card belongs to is the one marked, as the brief marks
- *     the reader's.
- * The kit prints every string through deAR (paper wording for AR wording),
- * so a slip's string is deAR of the card's.
- *
- * Fails against the slips before 3 Dec 2026: every case (no clock, who or
- * scene on a slip; the clue one run-on paragraph; the symmetric union one
- * paragraph with the key details joined, and no jobs but the holder's).
+ * PARITY, for every built-in station and both languages, with the real renderers on
+ * both sides (MarsBriefingV3.html.card / .teamBrief, and hub.html generateCaseMats's
+ * slip builders lifted with their own tl, tlx, deAR, L and escaping):
+ *   - ASYMMETRIC: the authored strings on a role's AR card equal those on that
+ *     role's slip, in order: the clock, the who-and-scene line, the clue's lead-ins
+ *     and lines, the key detail and the job (A4; on A3 the job is on the mat's role
+ *     box, so the slip ends at the key detail).
+ *   - SYMMETRIC: the team brief's strings (every role, the station's time order,
+ *     every role marker stripped) equal each role's symmetric card, and the role the
+ *     card belongs to is the one marked, as the brief marks the reader's.
+ * The kit prints every string through deAR (paper wording for AR wording), so a
+ * slip's string is deAR of the card's.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -168,7 +160,7 @@ test('PARITY, asymmetric: each role\'s slip prints its AR card\'s strings, in or
             }
         });
     }
-    // 2,544 since the station texts were cut (9 Dec 2026); over 3,000 before.
+    // A floor on how many strings are compared.
     assert.ok(compared > 2400, 'strings compared: ' + compared);
 });
 
@@ -193,8 +185,8 @@ test('PARITY, symmetric: every role\'s card prints the team brief\'s strings, it
                         // The reader's own role is the marked one, as on the brief.
                         assert.deepEqual(marked(brief, /<article class="bv3-brief-piece is-mine"[^>]*>[\s\S]*?data-role="(\w+)"/g), [role]);
                         assert.deepEqual(marked(slip, /<div class="cm-sl-piece is-mine" data-role="(\w+)">/g), [role], `${where}: its own piece marked`);
-                        // Its own job marked, where it has one: since 8 Dec 2026 a station
-                        // may give a role none (tourism-01 to 06, seam GENERIC-JOBS-GONE).
+                        // Its own job marked, where it has one: a station may give a role none
+                        // (tourism-01 to 06, seam GENERIC-JOBS-GONE).
                         if (paper === 'a4') {
                             const hasJob = models.some((m) => m.role === role && m.job);
                             assert.equal((slip.match(/<li class="cm-sl-jobrole is-mine">/g) || []).length, hasJob ? 1 : 0,

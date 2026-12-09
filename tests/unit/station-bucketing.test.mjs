@@ -1,22 +1,14 @@
 /**
- * Every location-less event was filed under station 2.
+ * Location-less events are not filed under station 2.
  *
  *     const locationIndex = event.data?.locationIndex ?? event.locationIndex ?? 1;
  *     const stationNum = locationIndex + 1;   // Convert 0-indexed to 1-indexed
  *
- * The default was 1, and the very next line adds 1 — so session_start,
- * research_condition, consent, week assignment and the scaffolding events all
- * landed on STATION 2. The `1` reads like the 0-indexed and 1-indexed
- * conventions being confused in the one line that converts between them.
- *
- * Every caller turns the station map into one CSV ROW PER STATION, so it ran both
- * ways: station 2's metrics were polluted with session-level events that had
- * nothing to do with it, and a session whose events were ALL location-less
- * produced a phantom station-2 row for a station the team never visited.
- *
- * All 14 scenarios ship two locations, so station 2 is a REAL station. The
- * phantom data landed on top of genuine rows rather than in an obviously bogus
- * bucket — which is why it stayed invisible.
+ * A default of 1 followed by +1 would land session_start, research_condition, consent, week assignment and the scaffolding events on
+ * STATION 2, confusing the 0-indexed and 1-indexed conventions in the one line that converts between them. Every caller turns the
+ * station map into one CSV ROW PER STATION, so it would pollute station 2's metrics with session-level events, and a session whose
+ * events were all location-less would produce a phantom station-2 row. All 14 scenarios ship two locations, so station 2 is a real
+ * station and the phantom data would sit on top of genuine rows. Session-level events belong to no station.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -65,7 +57,7 @@ const atStation = (locationIndex, type = 'writing_submission') =>
 const sessionLevel = (type) => ({ eventType: type, data: {} });
 
 test('session-level events no longer land on station 2', () => {
-    // The finding. None of the session-level events belong to any station.
+    // None of the session-level events belong to any station.
     const grouped = groupByStation([
         sessionLevel('session_start'),
         sessionLevel('research_condition'),
@@ -103,8 +95,8 @@ test('real station events still group correctly', () => {
 });
 
 test('station 2 keeps its own events and gains nobody else\'s', () => {
-    // The pollution half, stated directly: the same input that used to make
-    // station 2 look like four events now reports the two that are real.
+    // The pollution half, stated directly: station 2 reports the two events
+    // that are real, not four.
     const grouped = groupByStation([
         atStation(1, 'writing_submission'),
         atStation(1, 'location_duration'),

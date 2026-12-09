@@ -1,54 +1,46 @@
 /**
- * "Pseudonym reservation: unbounded scan + one hot counter → sign-in
- * stampede splits research identities."
+ * Pseudonym reservation does not scan the collection, and a sign-in stampede does
+ * not split research identities.
  *
- * Two defects, and the second is the one that costs data.
+ * ── 1. No scan that can never succeed ───────────────────────────────
  *
- * ── 1. A scan that could never succeed ─────────────────────────────────────
- *
- * Before the transaction, reserveStudentId ran
+ * reserveStudentId must not run
  *
  *     coll.where('entityType', '==', 'student').get()
  *
- * to seed the probe past any S### already on record. That is a LIST, and the rules
- * made list teacher-only precisely because one query returning the whole map
- * WAS the exploit — firestore.rules says so in a comment beside the rule.
- * Students sign in ANONYMOUSLY. So for every student, on every sign-in, the scan
- * was a guaranteed round-trip to a PERMISSION_DENIED that fell into a catch
- * and left `seed` at 1.
+ * to seed the probe past any S### already on record. That is a LIST, and the rules make
+ * list teacher-only precisely because one query returning the whole map WAS the exploit
+ * (firestore.rules says so in a comment beside the rule). Students sign in ANONYMOUSLY, so
+ * for every student, on every sign-in, the scan would be a guaranteed round-trip to a
+ * PERMISSION_DENIED that fell into a catch and left `seed` at 1. Permitted, it would read
+ * every student mapping in the deployment on every reservation, thousands of reads for a
+ * number the counter already holds.
  *
- * Unbounded, too: had it been permitted it would have read every student
- * mapping in the deployment on every reservation — a class signing in at once
- * turning into thousands of reads for a number the counter already holds.
+ * ── 2. The stampede ─────────────────────────────────────────────────
  *
- * ── 2. The stampede ────────────────────────────────────────────────────────
+ * A class signs in together. Every device reads the same counter, probes forward over the
+ * same reservation docs, and picks the same free slot (a concurrent create is invisible to
+ * `tx.get` until it commits). One device wins; the rest hit contention and Firestore re-runs
+ * them IMMEDIATELY, at which point they collide again on the next slot. The herd stays in
+ * lockstep, resolves roughly one device per round, and the tail runs out of internal retries
+ * and gives up.
  *
- * A class signs in together. Every device reads the same counter, probes
- * forward over the same reservation docs, and picks the same free slot — a
- * concurrent create is invisible to `tx.get` until it commits. One device
- * wins; the rest hit contention and Firestore re-runs them IMMEDIATELY, at
- * which point they collide again on the next slot. The herd stays in
- * lockstep, resolves roughly one device per round, and the tail runs out of
- * internal retries and gives up.
+ * A device with no reservation keeps its PROVISIONAL id, so its research rows are keyed to a
+ * different identity from the same student's later rows: a split identity in the dataset,
+ * far worse than a slow sign-in. This is the defect that costs data.
  *
- * A device with no reservation keeps its PROVISIONAL id. Its research rows
- * are then keyed to a different identity from the same student's later rows —
- * a split identity in the dataset, which is far worse than a slow sign-in.
+ * ── Why the retry jitters TIME and not the ID SPACE ───────────────────────
  *
- * ── Why the fix jitters TIME and not the ID SPACE ──────────────────────────
+ * Starting each retry at a random offset would also break the lockstep, but the counter only
+ * ever moves forward (firestore.rules enforces it), so a jittered winner would drag it past
+ * slots nobody claimed and leave permanent holes in the S### space. Spreading retries in TIME
+ * keeps the ids dense: once the losers can see the winner's doc, the probe loop already does
+ * the right thing. That property is asserted below, because it is the whole reason for the
+ * choice.
  *
- * Starting each retry at a random offset would also break the lockstep, and
- * was rejected: the counter only ever moves forward (firestore.rules enforces
- * it), so a jittered winner would drag it past slots nobody claimed and leave
- * permanent holes in the S### space. Spreading retries in TIME keeps the ids
- * dense — once the losers can actually see the winner's doc, the probe loop
- * already does the right thing. That property is asserted below, because it
- * is the whole reason for the choice.
- *
- * BEHAVIOURAL. A shared doc store with real optimistic concurrency and a
- * REALISTIC internal retry budget, so the stampede actually reproduces. The
- * pre-existing reservation harness allows 20 internal retries, which is
- * generous enough to hide the stampede entirely.
+ * BEHAVIOURAL. A shared doc store with real optimistic concurrency and a REALISTIC internal
+ * retry budget (5), so the stampede actually reproduces; a generous budget (20) would hide it
+ * entirely.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -175,7 +167,7 @@ function device({ db, authUser = { uid: 'anon-' + (++deviceSeq), isAnonymous: tr
 // ---------------------------------------------------------------------------
 
 test('a whole class signing in at once all get a real S###', async () => {
-    // The finding. 30 devices, one counter, a realistic internal retry budget.
+    // 30 devices, one counter, a realistic internal retry budget.
     const cloud = makeCloud({ txRetries: 5, denyList: true });
     const devices = Array.from({ length: 30 }, () => device({ db: cloud.db }));
     const ids = await Promise.all(devices.map((p) => p.reserveStudentId('C01')));
@@ -408,9 +400,9 @@ test('every reservation writes the account\'s claim in the same transaction', as
 });
 
 test('one account, one id: the same account on a second device gets its id back', async () => {
-    // A student signing in on a second tablet (or a device that lost its
-    // local mapping) used to reserve a second S### and split the identity.
-    // A script with one account can no longer walk the id space either.
+    // A student signing in on a second tablet (or a device that lost its local
+    // mapping) must not reserve a second S### and split the identity, and a
+    // script with one account cannot walk the id space.
     const cloud = makeCloud({ denyList: true });
     const first = await device({ db: cloud.db, authUser: { uid: 'kid-2', isAnonymous: false } }).reserveStudentId('C01');
     const again = await device({ db: cloud.db, authUser: { uid: 'kid-2', isAnonymous: false } }).reserveStudentId('C01');

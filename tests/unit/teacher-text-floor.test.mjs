@@ -1,32 +1,17 @@
 /**
- * No text under 12 px on the teacher's screens, nor on the cards over the AR
- * scene.
+ * No text under 12 px on the teacher's screens, nor on the cards over the AR scene.
  *
- * What was wrong: the teacher hub, the live dashboard's attention rail and the
- * learning-analytics page wrote text at 0.62-0.74rem (9.9-11.8 px): the
- * class's week chip "W1", "Live", the Teams roster's e-mails and subtitle, the
- * team cards' "READY", the leaderboard's column heads and badge names, the
- * analytics labels ("STUDENTS ACTIVE NOW", "(manual)"), the build badge.
- * Over the AR scene the guide's and the team nudge's lines and the clue
- * card's chips could fall to 11 px. The student pages already hold a 12 px
- * floor (learner-text-floor.test.mjs); the teacher pages had none.
+ * The teacher hub, the live dashboard's attention rail and the learning-analytics page set every text size at 0.75rem (12 px) or more
+ * (max(0.75rem, its em) where it is relative; px sizes are 12px): the class's week chip "W1", "Live", the Teams roster's e-mails and
+ * subtitle, the team cards' "READY", the leaderboard's column heads and badge names, the analytics labels ("STUDENTS ACTIVE NOW",
+ * "(manual)"), the build badge. Over the AR scene the guide's and the team nudge's lines and the clue card's chips are 12 px at least. The
+ * student pages hold the same 12 px floor (learner-text-floor.test.mjs).
  *
- * How it was seen: the user test of 2 December 2026 (FINDINGS.md B10, p6-47
- * "10-11.8 px text"); the user-test driver counted 256 pieces of text under
- * 12 px on 28 demo screens at 1280 x 800 before the change, 243 at 390 x 844.
+ * The printed sheets the hub builds (the QR sheet, the case mats) keep their paper sizes: they are set in mm for A4 and never shown at
+ * those sizes on screen. On the AR scene, the labels drawn on the art keep their 11 px floor (learner-text-floor.test.mjs).
  *
- * The fix: every such size is 0.75rem (12 px), or max(0.75rem, its em) where
- * it was relative; px sizes are 12px. The printed sheets the hub builds (the
- * QR sheet, the case mats) keep their paper sizes: they are set in mm for
- * A4 and never shown at those sizes on screen. On the AR scene, the labels
- * drawn on the art keep their 11 px floor (learner-text-floor.test.mjs); the
- * cards over it (the clue card, the guide, the team nudge) are 12 px at least.
- *
- * The resolver reads px as px and rem/em as 16 px a unit, clamp() by its
- * minimum, max() by its largest term, var() within the same source. A value
- * it cannot resolve is not judged.
- *
- * Fails against the unmodified tree: 2 of 2.
+ * The resolver reads px as px and rem/em as 16 px a unit, clamp() by its minimum, max() by its largest term, var() within the same
+ * source. A value it cannot resolve is not judged.
  *
  * Run via:  cd tests && npm run test:unit
  */

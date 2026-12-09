@@ -1,62 +1,39 @@
 /**
- * "Delete my data" was undone by the next tap on Write, and the role
- * compliance stream measures almost nothing it claims to.
+ * "Delete my data" is not undone by the next tap on Write, and the role compliance
+ * stream is pinned to what the app really logs.
  *
- * ── 1. THE ERASURE WAS REVERSIBLE ───────────────────────────────────────────
+ * ── 1. THE ERASURE IS NOT REVERSIBLE ────────────────────────────────
  *
- * `ConsentManager.revokeConsent(true)` sweeps every `^marsvet` key, which
- * includes `marsvet-role-compliance`, and then tells the student "Your consent
- * has been withdrawn." It deliberately does NOT reload — the message promises
- * the app keeps working — so every module keeps its in-memory copy.
+ * `ConsentManager.revokeConsent(true)` sweeps every `^marsvet` key, which includes
+ * `marsvet-role-compliance`, and then tells the student "Your consent has been withdrawn." It deliberately does
+ * NOT reload (the message promises the app keeps working), so every module keeps its in-memory copy.
  *
- * RoleCompliance is a singleton object holding `actionLog` in memory.
- * `logAction()` refuses in guest mode; `setRole()` did not, and it calls
- * `saveState()`, which writes `actionLog` back to localStorage. app.js's
- * `showWritingTask()` calls `setRole()` on every open of the writing panel.
+ * RoleCompliance is a singleton object holding `actionLog` in memory. `logAction()` refuses in guest mode, and
+ * `setRole()` calls `saveState()`, which writes `actionLog` back to localStorage; app.js's `showWritingTask()`
+ * calls `setRole()` on every open of the writing panel. Unguarded, the student withdraws and asks for deletion,
+ * is told it is done, taps Write on the next station, and their entire pre-withdrawal action log, original
+ * timestamps intact, is written back to the device.
  *
- * So: the student withdraws and asks for deletion, is told it is done, taps
- * Write on the next station, and their entire pre-withdrawal action log —
- * original timestamps intact — is written back to the device.
+ * It is closed at BOTH ends, because either alone leaves a hole: `saveState()` refuses in guest mode (closing
+ * every present and future caller, not just `setRole`), and the withdrawal clears the live in-memory copy (so
+ * "delete" actually deletes instead of merely failing to re-persist). The test runs the real module in a VM
+ * against a fake localStorage.
  *
- * Reproduced by running the real module in a VM against a fake localStorage:
+ * ── 2. THE STREAM IS WHAT IT SAYS IT IS ─────────────────────────────
  *
- *   1. actions logged before withdrawal            2
- *   2. key present right after the wipe            false
- *   2. in-memory log survived the wipe             2
- *   3. logAction refused in guest mode             true
- *   4. key RESURRECTED by setRole                  true
- *   4. pre-withdrawal actions written back         2
+ * The module declares expected actions per role and scores role compliance from their weights. The declared set
+ * is exactly what the app logs: `type_response`, a recorder action, at the single call site in app.js, logged in
+ * `_noteWritingInput()` (the real typing hook, wired to the input listeners) once per writing session, not in
+ * `showWritingTask()` when the panel is OPENED, which would credit a Recorder who opened the task, read it and
+ * typed nothing.
  *
- * Fixed at BOTH ends, because either alone leaves a hole: `saveState()` now
- * refuses in guest mode (closing every present and future caller, not just
- * `setRole`), and the withdrawal clears the live in-memory copy (so "delete"
- * actually deletes rather than merely failing to re-persist).
- *
- * ── 2. THE STREAM IS NOT WHAT IT SAYS IT IS ─────────────────────────────────
- *
- * The module declares twelve expected actions across four roles and scores
- * role compliance from their weights. Exactly ONE of the twelve is ever
- * logged anywhere in the app — `type_response`, a recorder action, at the
- * single call site in app.js.
- *
- * Navigator, Narrator and Critic therefore score a permanent zero, and the
- * Recorder scores 1 of its 6 available weight. That is not a weak measure, it
- * is a constant wearing a measure's clothes — the exact thing the project
- * removed from the progress page for being "worse than no value, because it
- * looks like a measurement".
- *
- * And the one action that DID fire was mislabelled: it was logged in
- * `showWritingTask()`, i.e. when the panel was OPENED. A Recorder who opened
- * the task, read it and typed nothing was credited with "Type Response".
- * app.js already has the real typing hook — `_noteWritingInput()`, wired to
- * the input listeners — so the call moved there, once per writing session.
- *
- * WHAT IS DELIBERATELY NOT DONE HERE: the eleven silent actions are not wired
- * up. Instrumenting some roles better than others would put a SYSTEMATIC bias
- * into a between-roles comparison, which is worse for the study than a
- * uniformly empty field. Which of the twelve the study actually needs is a
- * recorded project decision (docs/OPERATIONS.md). The test file pins the
- * count so the gap cannot be forgotten, and fails the moment it changes.
+ * The never-logged declarations are dropped instead of wired up: Navigator/Narrator/Critic process compliance
+ * is deliberately not measured in the study, and instrumenting some roles better than others would put a
+ * SYSTEMATIC bias into a between-roles comparison, worse for the study than a uniformly empty field (a recorded
+ * project decision, docs/OPERATIONS.md). Declared constants that no code logs would be a constant wearing a
+ * measure's clothes, the thing the project removed from the progress page for being "worse than no value,
+ * because it looks like a measurement". The test file pins the count so the declared set cannot drift from the
+ * logged one.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -203,9 +180,8 @@ test('the log fires once per writing session, not on every keystroke', () => {
 });
 
 test('the declared action set IS the logged action set — a recorded decision, pinned', () => {
-    // The fix pinned the gap (12 declared, almost none logged) as an open
-    // decision. Decided 2026-08-23: DROP the never-logged declarations
-    // rather than wire them — Navigator/Narrator/Critic process compliance is
+    // The never-logged declarations are dropped, not wired up:
+    // Navigator/Narrator/Critic process compliance is
     // deliberately not measured in the study. What remains declared must be
     // exactly what the app really logs, counted across BOTH logging paths:
     // direct RoleCompliance.logAction(...) calls AND the wrapper methods

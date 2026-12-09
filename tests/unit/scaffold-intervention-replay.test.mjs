@@ -1,39 +1,28 @@
 /**
- * "The Low scaffolding button never reaches students."
+ * The Low scaffolding button reaches students, and an intervention BACKLOG replays in
+ * order and within its lesson.
  *
- * The premise is stale. The fix already gave Low its own kind: the
- * dashboard's Low button writes `kind: 'scaffolding-reset'`, and app.js
- * routes that to `_clearScaffoldingBump`. `scaffolding-intervention.test.mjs`
- * and `scaffold-override-clearable.test.mjs` pin all of it. (The attention
- * queue's idle-writer action wrote the reset too for a while, as
- * `lower-scaffolding`; it is "Add scaffolding" and writes the bump now, so
- * the backlog this file replays holds both kinds from both writers.)
+ * The dashboard's Low button writes `kind: 'scaffolding-reset'`, and app.js routes that to `_clearScaffoldingBump`
+ * (`scaffolding-intervention.test.mjs` and `scaffold-override-clearable.test.mjs` pin all of it). The attention queue's
+ * idle-writer action is "Add scaffolding" and writes the bump, so the backlog this file replays holds both kinds from both
+ * writers.
  *
- * What is NOT fixed is the BACKLOG. `_initTeacherInterventionsListener` opens
- * a query with no `orderBy`, so every intervention doc the team has ever
- * received is replayed as an `added` change on the next page load. Two
- * separate defects came out of that, and each one undoes a landed fix:
+ * `_initTeacherInterventionsListener` opens a query with no `orderBy`, so every intervention doc the team has ever received
+ * is replayed as an `added` change on the next page load. Two things have to hold, each protecting a landed behaviour:
  *
- *  1. **Replay order is random.** A query with no orderBy is returned in
- *     document-id order and `.add()` mints random ids, so a bump and the reset
- *     that took it back off land in either order. About half the time the bump
- *     lands last and the teacher's "back to normal" is silently undone by the
- *     student's next reload — the Low button reaching the device and then
- *     being overwritten by a doc from before it.
+ *  1. **Replay order is deterministic.** A query with no orderBy is returned in document-id order and `.add()` mints random
+ *     ids, so a bump and the reset that took it back off would land in either order, and about half the time the bump would
+ *     land last and the teacher's "back to normal" would be silently undone by the student's next reload.
  *
- *  2. **A replayed bump re-stamps its own week.** `_applyScaffoldingBump`
- *     writes `_writeScaffoldOverride('high', this.getCurrentWeek())` — the
- *     week it is being REPLAYED in, not the week it was sent in. So a week-2
- *     bump rewrote itself as a week-5 bump on every load and an earlier fix's expiry
- *     never fired. The team stayed on HIGH through weeks 4-6, whose assigned
- *     level is LOW. Scaffolding level IS the study's manipulation, so that is
- *     the exact corruption the finding was written to remove, arriving by another door.
+ *  2. **A replayed bump does not re-stamp its own week.** `_applyScaffoldingBump` writes
+ *     `_writeScaffoldOverride('high', this.getCurrentWeek())`, the week it is being REPLAYED in, not the week it was sent in,
+ *     so a week-2 bump would rewrite itself as a week-5 bump on every load and its expiry would never fire. The team would
+ *     stay on HIGH through weeks 4-6, whose assigned level is LOW. Scaffolding level IS the study's manipulation, so that
+ *     would corrupt it.
  *
- * Fixed at the one chokepoint: `_orderInterventions` sorts each batch by
- * `createdAt`, and `_isCurrentLessonDay` bounds a BACKLOG bump to the lesson
- * happening now. Resets are deliberately NOT bounded — clearing returns the
- * team to the level their condition assigns, so it is safe in every direction
- * a bump is not.
+ * The one chokepoint: `_orderInterventions` sorts each batch by `createdAt`, and `_isCurrentLessonDay` bounds a BACKLOG bump
+ * to the lesson happening now. Resets are deliberately NOT bounded: clearing returns the team to the level their condition
+ * assigns, so it is safe in every direction a bump is not.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -195,7 +184,7 @@ const reset = (createdAt, id) => ({ id, data: { kind: 'scaffolding-reset', delta
 // ---------------------------------------------------------------------------
 
 test('a reset is not undone by an older bump replayed after it', () => {
-    // The finding. Firestore returns the batch in document-id order, which is
+    // Firestore returns the batch in document-id order, which is
     // random — here the reset happens to come back first. Applied in arrival
     // order the team ends on HIGH, i.e. the teacher pressed Low and the next
     // reload put the support straight back.

@@ -1,17 +1,9 @@
 /**
  * The tests.yml header lists every job the workflow runs.
  *
- * The header enumerated two jobs ("1. firestore-rules", "2. e2e") while the
- * workflow defines three: `unit`, `firestore-rules` and `e2e-smoke`. The
- * omitted `unit` job is the one that runs on every PR and push and the only
- * one that gates a PR without the `full-ci` label; the e2e job is not named
- * `e2e`. Observed by listing the top-level keys under `jobs:`.
- *
- * Fixed by adding the unit job to the list and using the real job id for
- * the smoke suite. The check below parses the workflow, so a job added or
- * renamed later lands here rather than in a stale header.
- *
- * Fails against the unmodified tree: cases 1 and 2 (2 of 2).
+ * The workflow defines three jobs: `unit`, `firestore-rules` and `e2e-smoke`. The `unit` job runs on every PR and push and is the only
+ * one that gates a PR without the `full-ci` label, and the smoke suite is named by its real job id (`e2e-smoke`). The check below parses the
+ * workflow, so a job added or renamed later lands here and not in a stale header.
  *
  * Run via:  cd tests && npm run test:unit
  */

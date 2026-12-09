@@ -1,38 +1,23 @@
 /**
- * "Shared class clock destroyed on every AR round-trip — countdown
- * resets to 45:00."
+ * The shared class clock survives an AR round-trip: the countdown does not reset to 45:00.
  *
- * The AR round-trip is a real page NAVIGATION: index.html -> scene-viewer.html
- * -> index.html. app.js reboots, so `this._liveSession` starts null and is
- * filled by the classSessions snapshot — which is async.
+ * The AR round-trip is a real page NAVIGATION (index.html -> scene-viewer.html -> index.html). app.js reboots, so
+ * `this._liveSession` starts null and is filled by the async classSessions snapshot, while both callers of _startSessionClock
+ * (startScenario and loadScenarioById) sit on the scenario-entry path, which runs FIRST. The fallback must not win that race:
  *
- * Both callers of _startSessionClock (startScenario and loadScenarioById) sit
- * on the scenario-entry path, which runs FIRST. So on every trip into and out
- * of the AR scene the fallback won the race:
+ *     if (live && live.liveStartTimeMs && live.durationMs) { ...shared... }
+ *     else if (!SessionTimer.isRunning) SessionTimer.start();   // would be a fresh 45:00
  *
- *     if (live && live.liveStartTimeMs && live.durationMs) { …shared… }
- *     else if (!SessionTimer.isRunning) SessionTimer.start();   // <- fresh 45:00
+ * The shared clock is deliberately never persisted to `marsvet-session-timer` (SessionTimer.startShared calls clearSavedState,
+ * because a stale persisted copy gives fresh-40:00 clocks), so after a navigation there is nothing there to rebuild it from. The
+ * epoch is kept in `marsvet-live-cache`, which already exists for offline/blip tolerance, survives navigation, and stores `endMs`,
+ * the SUM of the two numbers stored beside it.
  *
- * and the student's countdown jumped back to the full session length. In a
- * 45-minute lesson a class that scans two markers can end up with everyone on
- * a different clock, which is precisely what the shared clock exists to stop.
+ * The risk is a persisted clock outliving its session and restarting a lesson that is over, so the cache is honoured only while
+ * its window is still OPEN, and half the suite is that boundary.
  *
- * NOT A MISSING GUARD. The shared clock is deliberately never persisted to
- * `marsvet-session-timer` — SessionTimer.startShared calls clearSavedState,
- * because a stale persisted copy is what caused fresh-40:00 clocks in an
- * earlier bug. So after a navigation there was genuinely nothing left to
- * rebuild it from. The fix puts the epoch in `marsvet-live-cache`, which
- * already exists for offline/blip tolerance, already survives navigation, and
- * already stores `endMs` — the SUM of the two numbers now stored beside it.
- *
- * THE RISK THE FIX INTRODUCES, and how it is bounded: a persisted clock that
- * outlives its session would restart a lesson that is over. So the cache is
- * only honoured while its window is still OPEN, and half the suite is that
- * boundary.
- *
- * BEHAVIOURAL: the real _startSessionClock and _cachedSharedClock are lifted
- * and run against a stubbed SessionTimer, so the assertions are about which
- * clock a student actually gets.
+ * Behavioural: the real _startSessionClock and _cachedSharedClock are lifted and run against a stubbed SessionTimer, so the
+ * assertions are about which clock a student gets.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -166,8 +151,8 @@ function run(opts) {
 // ---------------------------------------------------------------------------
 
 test('coming back from the AR scene keeps the SHARED clock', () => {
-    // The finding. _liveSession is null because the snapshot has not landed
-    // yet; the clock path used to fall through to a brand-new 45:00.
+    // _liveSession is null because the snapshot has not landed
+    // yet; the clock path must not fall through to a brand-new 45:00.
     const { calls } = run({
         liveSession: null,
         cache: JSON.stringify({ classId: 'c1', liveStartTimeMs: START, durationMs: DURATION,
@@ -233,14 +218,12 @@ test('a session doc missing its clock fields does not fake one', () => {
 // ---------------------------------------------------------------------------
 
 test('an EXPIRED cached window is refused', () => {
-    // The whole risk of persisting a shared clock, and the reason the original
-    // code refused to persist one at all.
+    // The whole risk of persisting a shared clock, and the reason the clock
+    // is not persisted without a window check.
     //
-    // The assertion used to read `deepEqual(calls, [['start']])`, which
-    // contradicted the sentence directly above it: falling through to start()
-    // IS a restart, with a brand-new full-length clock. That is what let a
-    // student reload the resume=ar URL after the class clock ran out and get
-    // the report form back with 45:00 on it. _liveWindowSpent now catches the
+    // Falling through to start() would be a restart, with a brand-new
+    // full-length clock: a student could reload the resume=ar URL after the class clock ran out and get
+    // the report form back with 45:00 on it. _liveWindowSpent catches the
     // spent window and shows the lock, so nothing starts at all.
     const start = NOW - 60 * 60 * 1000;        // an hour ago
     const { s, calls } = run({

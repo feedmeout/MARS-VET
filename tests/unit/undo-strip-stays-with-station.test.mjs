@@ -1,18 +1,13 @@
 /**
- * The "Response sent · undo" strip stays with its station (re-test of
- * 3 Dec 2026, R12).
+ * The "Response sent · undo" strip stays with its station.
  *
- * p3 sent the station 1 report, pressed Continue, and at station 2 the strip
- * sat its 30 seconds exactly on "Mark shared with my team": the tap did
- * nothing and the share was lost. p6 got "Share what you saw!" after the
- * station 2 report was sent.
+ * A strip left on the page after Continue would sit its 30 seconds on the next station's "Mark shared with my team", so the tap would do nothing and
+ * the share would be lost, and a share nudge would appear after the station's report was sent.
  *
  * What this file pins:
- *   1. showUndoWindow's hide(): the strip leaves the page, the window does
- *      not end early (the commit still comes on expiry), and dispose() still
- *      stops it, so a teammate's Undo still retracts.
- *   2. proceedAfterWriting, the one way on from the writing page, takes both
- *      strips off the screen (_hideUndoStrips) and keeps their handles.
+ *   1. showUndoWindow's hide(): the strip leaves the page, the window does not end early (the commit still comes on expiry), and dispose() still stops
+ *      it, so a teammate's Undo still retracts.
+ *   2. proceedAfterWriting, the one way on from the writing page, takes both strips off the screen (_hideUndoStrips) and keeps their handles.
  *   3. A device already at another station gets no strip for the report.
  *   4. The share nudge is not shown once the station's report is sent.
  *

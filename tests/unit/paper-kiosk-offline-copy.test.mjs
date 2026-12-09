@@ -1,26 +1,18 @@
 /**
- * The kiosk's offline banner promised an export that does not exist.
+ * The kiosk's offline banner describes what actually happens to the answers.
  *
- * #offline-warn on paper-survey.html is shown when Firebase failed to
- * initialise. Its copy said the answers "are kept on this device and can be
- * exported later" / "μπορούν να εξαχθούν αργότερα". Nothing in the tree
- * exports the local store: the only readers of `marsvet-paper-micro-surveys`
- * are the component's own flushUnsynced, app.js's erasure filter and
- * firebase-config.js's hand-over preserve list. What actually happens is
- * what the sibling questionnaire's banner already said — the component
- * sends the local copy itself once the page has a working connection, at
- * the next survey start or when the network returns.
- *
- * A teacher reading the old line was told there was a later export path
- * for the device's answers and might have retired the device on that
- * strength; there is none.
- *
- * Fixed by making both language strings describe the automatic send. No
- * export affordance was added: the flush already delivers the data, and a
- * teacher-facing download on a student surface is a product decision.
- *
- * Fails against the unmodified tree: 2 of 4
- * (cases 3 and 4 pin the mechanism the new copy describes and pass either way)
+ * #offline-warn on paper-survey.html is shown when Firebase failed to initialise.
+ * Nothing in the tree exports the local store: the only readers of
+ * `marsvet-paper-micro-surveys` are the component's own flushUnsynced, app.js's
+ * erasure filter and firebase-config.js's hand-over preserve list. What happens is
+ * what the sibling questionnaire's banner says: the component sends the local copy
+ * itself once the page has a working connection, at the next survey start or when
+ * the network returns. So both language strings describe the automatic send, and
+ * must not promise an export ("can be exported later" / "μπορούν να εξαχθούν
+ * αργότερα"); a teacher told there is a later export path might retire the device
+ * on that strength. No export affordance exists: the flush delivers the data, and a
+ * teacher-facing download on a student surface is a product decision. Cases 3 and 4
+ * pin the mechanism the copy describes.
  *
  * Run via:  cd tests && npm run test:unit
  */

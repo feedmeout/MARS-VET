@@ -1,52 +1,38 @@
 /**
- * The hub's one-click live-session launcher is unreachable, and three
- * places said otherwise.
+ * The hub's one-click live-session launcher is not wired to any control, and
+ * the places that describe it say so.
  *
- * mcV2StartLiveSession / mcV2OpenLiveDashboard (the "Phase C" block in
- * hub.html) resolve a class's track + week to a scenario, start the session
- * and open the orchestration dashboard. The "Start a live session" button
- * that called them lived on the class-screen overview dashboard, and that
- * overview was removed (its renderer's own note says so). What remained:
+ * mcV2StartLiveSession (the "Phase C" block in hub.html) resolves a class's track
+ * + week to a scenario, starts the session and opens the orchestration
+ * dashboard. The "Start a live session" button that called it lived on the
+ * class-screen overview dashboard, which has been removed (its renderer's own
+ * note says so). So:
  *
- *   - the block header still described "the 'Start a live session' button";
- *   - the comment in the catch insisted the path ran "on a button a
- *     teacher presses";
- *   - tests/unit/hub-roster-admin-i18n.test.mjs pinned the claim as
- *     "wired to the 'Start a live session' button" — but asserted only the
- *     window export and the catch, so it could not notice the button was
- *     gone;
- *   - docs/architecture/02-teacher-flow.md offered the teacher a one-click
- *     launcher the class screen does not have.
+ *   - the block header and the comment in the catch say the launcher is not wired
+ *     to any control, and what a re-wiring must check: startClassSession returns
+ *     undefined on every refused or cancelled path, so "Session started" cannot
+ *     be inferred from the absence of a rejection;
+ *   - tests/unit/hub-roster-admin-i18n.test.mjs no longer claims it is wired to a
+ *     button;
+ *   - docs/architecture/02-teacher-flow.md describes the Session sub-tab's Start
+ *     Session as the live path.
  *
- * OBSERVED: grep over ar-app/ (hub.html markup and scripts, js/,
- * teacher-dashboard/) finds no onclick, data attribute or JS reference to
- * either function beyond their definitions and window exports, and the
- * #mc-v2-live-status element they write to is not in the page.
+ * grep over ar-app/ (hub.html markup and scripts, js/, teacher-dashboard/) finds
+ * no onclick, data attribute or JS reference to mcV2StartLiveSession beyond its
+ * definition and window export, and the #mc-v2-live-status element it writes to is
+ * not in the page.
  *
- * FIXED: the header and the comment now say the launcher is not wired to
- * any control (and what a re-wiring must check — startClassSession returns
- * undefined on every refused or cancelled path, so "Session started" cannot
- * be inferred from the absence of a rejection); the pin's header records why
- * its old claim no longer holds; the doc describes the Session sub-tab's
- * Start Session as the live path.
+ * The ~80-line block is neither deleted nor wired: deleting it drops the
+ * track/week resolution a future one-click launch would need, and wiring it is a
+ * product decision (as written it would misreport a cancelled Start). The pin is
+ * self-consistent either way: while nothing calls the launcher, the header must
+ * say so; the moment a caller appears, the "not wired" header becomes wrong and
+ * the pin fails.
  *
- * DELIBERATELY NOT DONE: the ~80-line block is neither deleted nor wired.
- * Deleting it drops the track/week resolution a future one-click launch
- * would need; wiring it is a product decision and, as written, would
- * misreport a cancelled Start. The pin below is self-consistent either way:
- * while nothing calls the launcher, the header must say so; the moment a
- * caller appears, the "not wired" header becomes the lie and the pin fails.
- *
- * Fails against the unmodified tree: 3 of 5.
- *
- * LATER (Paper 3: "All classroom operations run through a single integrated
- * teacher hub"): the live dashboard had no way in from the hub, so
- * mcV2OpenLiveDashboard is wired again — to an "Open live dashboard" button
- * in the Session sub-tab's live-session controls, beside End Session. The
- * launcher (mcV2StartLiveSession) stays unwired. The pins below were split per
- * function: the old premise ("nothing reaches EITHER function") is the
- * behaviour the manuscript replaces, so it now holds for the launcher alone,
- * and the button is pinned in its place.
+ * mcV2OpenLiveDashboard is wired (Paper 3: "All classroom operations run through
+ * a single integrated teacher hub") to an "Open live dashboard" button in the
+ * Session sub-tab's live-session controls, beside End Session, and the button is
+ * pinned separately from the launcher.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -140,9 +126,8 @@ test('the Session sub-tab opens the live dashboard from its live controls', () =
     const I18N = read('ar-app/js/hub-i18n.js');
     assert.match(I18N, /'hub\.mc\.session\.openDashboard':\s*\{ en: 'Open live lesson',\s*el: '[^']+' \}/,
         'the key carries an el value as every hub key does');
-    // The opener itself: the hub's own tab since 2 Dec 2026 (a new tab left
-    // the user test's phone teacher with no way back; the dashboard now links
-    // back to the class's Session tab).
+    // The opener itself opens in the hub's own tab (a new tab left a phone teacher
+    // with no way back; the dashboard links back to the class's Session tab).
     const opener = HUB.slice(HUB.indexOf('function mcV2OpenLiveDashboard()'));
     assert.match(opener.slice(0, 900), /window\.location\.href = 'teacher-dashboard\/index\.html';/);
 });

@@ -1,34 +1,31 @@
 /**
- * The questionnaire said "Your answers were recorded" when they had not
- * been, and locked the wave anyway.
+ * The questionnaire says "Your answers were recorded" only when they were, and
+ * locks the wave only then.
  *
- * `submitQuestionnaire()` caught a failed save, queued the response to
- * localStorage, revealed an offline warning — and then fell straight through
- * to the success path. Two consequences, both on irreplaceable research data:
+ * `submitQuestionnaire()` catches a failed save, queues the response to localStorage and reveals
+ * an offline warning, and must NOT then fall through to the success path. Two consequences, both on
+ * irreplaceable research data:
  *
- *   1. The student saw an unqualified green ✓ over "Thank you! Your answers
- *      were recorded." The offline caveat it revealed lives inside
- *      #setup-card, which the very next line hides, so it was never on screen
- *      for a single frame.
+ *   1. The student would see an unqualified green ✓ over "Thank you! Your answers were recorded."
+ *      The offline caveat lives inside #setup-card, which the very next line hides, so it would
+ *      never be on screen for a single frame.
  *
- *   2. `markDone(wave)` ran regardless. `waveLocked()` then renders "You have
- *      already submitted the questionnaire" and hides the submit button for
- *      signed-in students — permanently. If the queued copy never flushed
- *      (device wiped, reset for the next class, never opened on school wifi
- *      again) the study lost that student's T1/T2/T3 row and the student had
+ *   2. `markDone(wave)` would run regardless. `waveLocked()` then renders "You have already
+ *      submitted the questionnaire" and hides the submit button for signed-in students, permanently.
+ *      If the queued copy never flushed (device wiped, reset for the next class, never opened on
+ *      school wifi again) the study would lose that student's T1/T2/T3 row and the student would have
  *      no way to give it again.
  *
- * The fix had already fixed the neighbouring case where the QUEUE itself fails.
- * The row is the case where the queue works and the server never hears about
- * it — which looks identical to the student and is the far more common one.
+ * The case where the QUEUE itself fails is covered too; this is the case where the queue works and
+ * the server never hears about it, which looks identical to the student and is the far more common
+ * one.
  *
- * The lock is not abandoned, only deferred: flushQueue() now sets it the
- * moment the queued response actually lands.
+ * The lock is deferred, not abandoned: flushQueue() sets it the moment the queued response lands.
  *
- * Functions are lifted out of the page's inline <script> by brace-matching,
- * the same technique as questionnaire-offline-submit.test.mjs. Everything
- * `submitQuestionnaire` collaborates with is SUPPLIED — collect(), the DOM,
- * Firestore — but submitQuestionnaire and showDoneCard are the real ones.
+ * Functions are lifted out of the page's inline <script> by brace-matching, the same technique as
+ * questionnaire-offline-submit.test.mjs. Everything `submitQuestionnaire` collaborates with is
+ * SUPPLIED (collect(), the DOM, Firestore) but submitQuestionnaire and showDoneCard are the real
+ * ones.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -182,7 +179,7 @@ function load({ save = 'resolve', queueOk = true, autoId = 'S042' } = {}) {
     // localStorage, which the harnesses already fake.
     vm.runInContext(extractFunction(SRC, 'function consentWithdrawn()'), ctx);
     // submitQuestionnaire stamps the owning teacher (records are isolated per
-    // teacher, 30 October 2026). The real resolver, over the same fake
+    // teacher). The real resolver, over the same fake
     // localStorage: no owner here, so the field is left out.
     vm.runInContext(extractFunction(SRC, 'function owningTeacherUid(kiosk)'), ctx);
     vm.runInContext(extractFunction(SRC, 'async function submitQuestionnaire()'), ctx);
@@ -236,7 +233,7 @@ test('a write the server acknowledges still says "recorded"', async () => {
 });
 
 // ---------------------------------------------------------------------------
-// The finding.
+// The save status.
 // ---------------------------------------------------------------------------
 
 test('a queued response does NOT claim to have been recorded', SLOW, async () => {
@@ -359,13 +356,12 @@ test('a flush must not wipe answers a student is part-way through', () => {
     // to correct a label, so the re-render is gated on the form being empty.
     const flush = extractFunction(SRC, 'async function flushQueue()');
     assert.match(flush, /if \(landed && formUntouched\(\)\) renderForm\(\);/);
-    // BEHAVIOURAL, because the source-text version could not tell the
-    // two spellings apart. formUntouched() previously fell through to
-    // `.some(el => el.value)` over ALL inputs, and a Likert radio carries
-    // value="1".."5" from the moment it renders — so a blank form reported
-    // TOUCHED and formUntouched() could never return true. The gate above was
-    // therefore permanently closed: a wave that locked in the background never
-    // re-rendered, and the student was re-offered a questionnaire they had
+    // BEHAVIOURAL, because a source-text check could not tell the two spellings
+    // apart. A formUntouched() that fell through to `.some(el => el.value)` over
+    // ALL inputs would never return true: a Likert radio carries value="1".."5"
+    // from the moment it renders, so a blank form would report TOUCHED, the gate
+    // above would stay closed, a wave that locked in the background would never
+    // re-render, and the student would be re-offered a questionnaire they had
     // already completed.
     const untouched = (documentStub) => {
         const c = vm.createContext({ document: documentStub, Array });

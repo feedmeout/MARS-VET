@@ -1,6 +1,6 @@
 /**
- * MCStudentRoster.render painted the class captured when the student
- * load STARTED, not the one selected when it LANDED.
+ * MCStudentRoster.render paints the class selected when the load LANDED, not the one
+ * captured when it STARTED.
  *
  *     render(className) {
  *         if (this._students === null && !this._loading) {
@@ -9,25 +9,16 @@
  *         this.paint(className);
  *     }
  *
- * _load is a one-shot (the `_loading` latch), so a teacher who switched class
- * while the students query was in flight got a second render that only
- * painted "Loading…" for the new class — and then the FIRST call's `.then`
- * fired and painted the OLD class: the per-student team dropdown listed the
- * previous class's teams under the new class's header. assign() resolves the
- * class independently (`this._className()`), so a choice made from that
- * stale dropdown looked up a team code in the wrong class.
+ * _load is a one-shot (the `_loading` latch), so a teacher who switches class while the students query is in flight gets a
+ * second render that only paints "Loading..." for the new class, and then the FIRST call's `.then` fires. That callback must
+ * not paint the OLD class (the per-student team dropdown would list the previous class's teams under the new class's header,
+ * and assign(), which resolves the class independently through `this._className()`, would look a team code up in the wrong
+ * class). So the load asks for the selected class when it lands, the same way refresh() guards its own repaint
+ * (`still === className`), and paints nothing if the selection has been cleared meanwhile.
  *
- * The fix asks for the selected class when the load lands, the same way
- * refresh() already guards its own repaint (`still === className`), and
- * paints nothing if the selection has been cleared meanwhile.
+ * The immediate `paint(className)` below it (the "Loading..." state) and the one-shot latch are unchanged.
  *
- * Deliberately NOT changed: the immediate `paint(className)` below it (the
- * "Loading…" state), and the one-shot latch itself.
- *
- * The real render method is lifted out of the object literal and run over a
- * load the test settles by hand.
- *
- * Fails against the unmodified tree: cases 2, 3 and 4 (3 of 4).
+ * The real render method is lifted out of the object literal and run over a load the test settles by hand.
  *
  * Run via:  cd tests && npm run test:unit
  */

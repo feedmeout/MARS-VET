@@ -1,15 +1,12 @@
 /**
- * Shared-device identity bleed.
+ * Shared-device identity: a sign-out sweep, and what survives it.
  *
- * On a shared classroom tablet, student A signs in, joins a team and works a
- * week. A logs out, B signs in — and B inherits A's team, role, captain flag,
- * S### pseudonym, completed weeks and drafts, because those keys were written
- * with no account stamped on them and no path ever cleared them. B's work is
- * then filed under A's participant id, silently corrupting the dataset.
+ * On a shared classroom tablet, student A signs in, joins a team and works a week; A logs out and B signs in. B must not inherit
+ * A's team, role, captain flag, S### pseudonym, completed weeks or drafts, or B's work would be filed under A's participant id and
+ * corrupt the dataset. So the account is stamped on those keys and the sweep clears them.
  *
- * The sweep is the easy half. The hard half is what must SURVIVE it: the app's
- * origin is shared with the teacher hub, and two queues hold data that has not
- * reached the server yet.
+ * The sweep is the easy half. The hard half is what must SURVIVE it: the app's origin is shared with the teacher hub, and two
+ * queues hold data that has not reached the server yet.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -238,9 +235,9 @@ test('the consent-withdrawal sweep in app.js stays separate', () => {
     // so the student is not re-prompted after opting out. Same sweep shape,
     // different preserve set, which is why it stays separate.
     //
-    // Asserts the PROPERTY, not the exact literal: the test used to pin the whole
-    // `new Set([...])` line, which made it fail when the fix legitimately added
-    // marsvet-erasure-queue to the same set. What matters is that the consent
+    // Asserts the PROPERTY, not the exact literal: pinning the whole
+    // `new Set([...])` line would fail whenever a legitimate key joins the set
+    // (marsvet-erasure-queue did). What matters is that the consent
     // and guest keys survive and the withdrawal sweep is still its own.
     const app = readFileSync(resolve(repo, 'ar-app/app.js'), 'utf8');
     const m = app.match(/const preserve = new Set\(\[([^\]]*)\]\);/);

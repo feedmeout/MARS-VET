@@ -1,61 +1,47 @@
 /**
- * The one function written to keep the two arms' data comparable was
- * itself the place they diverged.
+ * ARHotspots.markByIdFromPaperForm keeps the two arms' data comparable.
  *
- * ARHotspots.markByIdFromPaperForm is how a PAPER student records an
- * observation: they tick it on the writing form instead of tapping a ring in
- * the AR scene. Its own docstring says why it exists — "which keeps the same
- * data schema across all 2x2 arms" — and loadLocation says the same of the
- * paper branch: "we still build the observation set ... which preserves 2x2
- * parity at the data level."
+ * markByIdFromPaperForm is how a PAPER student records an observation: they tick it
+ * on the writing form instead of tapping a ring in the AR scene. Its own docstring
+ * says why it exists ("which keeps the same data schema across all 2x2 arms") and
+ * loadLocation says the same of the paper branch ("we still build the observation
+ * set ... which preserves 2x2 parity at the data level"). So it must match the AR
+ * tap path in three ways.
  *
- * Three ways it did not.
+ * REACHABILITY. In the shipped flow a paper-arm student is routed to
+ * student-progress.html?tab=research&paper=1 the moment the arm resolves, and
+ * showScreen refuses 'writing-screen' to them outright; the landing page carries no
+ * #writing-screen and does not load ARHotspots at all. So markByIdFromPaperForm has
+ * NO reachable caller today, and the two paper-path rules below are LATENT, not
+ * live. They are still pinned: the module, the writing form's paper branch and
+ * loadLocation's paper branch all exist and say the paper arm is meant to produce
+ * the data, so whichever way that conflict is resolved (wire the instrument up, or
+ * retire it) the code should not be wrong while it waits. The third rule, the
+ * unmark order, is in the AR tap path too and IS live.
  *
- * REACHABILITY. It is tempting to read the defect as a PAPER student who "came
- * back to an empty checklist and had to tick every item again". They
- * cannot: driving a real paper-arm lesson end to end shows the student is
- * routed to student-progress.html?tab=research&paper=1 the moment the arm
- * resolves, and showScreen refuses 'writing-screen' to them outright. The
- * landing page carries no #writing-screen and does not load ARHotspots at all.
- * So markByIdFromPaperForm has NO reachable caller in the shipped flow, and
- * the two paper-path defects below are LATENT, not live.
+ * 1. IT PERSISTS. The AR tap path calls persistTappedToStorage() after every tap, "so
+ *    back/forward navigation restores progress for the current (scenario, location)
+ *    pair"; the paper path does too. The test runs the real module: after ticking
+ *    two items the observation store holds them.
  *
- * They are still worth fixing and worth pinning: the module, the writing
- * form's paper branch and loadLocation's paper branch all exist and all say
- * the paper arm is meant to produce the data ("preserves 2x2 parity at
- * the data level"). Whichever way that conflict is resolved — wire the
- * instrument up, or retire it — the code should not be wrong while it waits.
- * The third defect, the unmark order, is in the AR tap path too and IS live.
+ * 2. IT REPORTS A COMPLETED SET. The AR path emits hotspot_observation_set on the
+ *    tap that completes the required set, and so does the paper path, so
+ *    isObservationComplete() going true is matched by the event stream, and
+ *    hotspot_observation_set is not an event only one arm of a 2x2 can produce.
  *
- * 1. IT NEVER PERSISTED. The AR tap path calls persistTappedToStorage() after
- *    every tap, with a comment saying why: "so back/forward navigation
- *    restores progress for the current (scenario, location) pair". The paper
- *    path did not call it at all. Measured by running the real module: after
- *    ticking two items the observation store held NOTHING — zero keys. Were
- *    the checklist reachable, a tick would not survive a navigation.
+ * 3. AN UNMARK ROW DOES NOT CLAIM ANOTHER HOTSPOT'S ORDER. Both paths must not log
+ *    `order: STATE.tapOrder` (the running counter) on an UNMARK: tick h1, tick h2,
+ *    untick h1 would read "h1, order 2", which is h2's position. Tap order is a
+ *    sequencing measure, so a row naming another hotspot's place in the sequence is
+ *    wrong data.
  *
- * 2. IT NEVER REPORTED A COMPLETED SET. The AR path emits
- *    hotspot_observation_set on the tap that completes the required set. The
- *    paper path emitted nothing, so isObservationComplete() went true while
- *    the event stream showed no completion. hotspot_observation_set was an
- *    event only one arm of a 2x2 could ever produce.
- *
- * 3. AN UNMARK ROW CLAIMED ANOTHER HOTSPOT'S ORDER. Both paths logged
- *    `order: STATE.tapOrder` — the running counter — even when the row was an
- *    UNMARK. Tick h1, tick h2, untick h1, and the third row reads "h1, order
- *    2", which is h2's position. Tap order is a sequencing measure; a row
- *    naming another hotspot's place in the sequence is wrong data. Fixed in
- *    both paths.
- *
- * REPORTED, NOT FIXED: re-entering a station logs a second
- * hotspot_location_start while hotspot_observation_set cannot fire again (the
- * set is restored complete, and only a completing TICK emits it). Measured
- * here as 2 starts against 1 set. Whether a re-visit should open a new
- * denominator is a measurement-definition question, and nothing under
- * ar-app/analytics/ except la-module reads any of the three hotspot event types
- * today — so the stream is interpretable by deduping on locationKey, the same
- * idempotency discipline the fix established for eventId. Left as an open
- * measurement decision.
+ * RECORDED, NOT CHANGED: re-entering a station logs a second hotspot_location_start
+ * while hotspot_observation_set cannot fire again (the set is restored complete, and
+ * only a completing TICK emits it): 2 starts against 1 set. Whether a re-visit
+ * should open a new denominator is a measurement-definition question, and nothing
+ * under ar-app/analytics/ except la-module reads any of the three hotspot event
+ * types, so the stream is interpretable by deduping on locationKey, the same
+ * idempotency discipline as eventId.
  *
  * BEHAVIOURAL: the real module is executed.
  *
@@ -235,7 +221,7 @@ test('the paper path exists for parity, and still says so', () => {
 });
 
 test('a re-entry still opens a second start with no second completion', () => {
-    // NOT fixed — recorded so the next reader knows it was measured and left.
+    // Recorded as measured and deliberately left.
     // Whether a re-visit should open a new denominator is a measurement
     // decision, and nothing under ar-app/analytics/ except la-module reads
     // the hotspot event types, so the stream stays interpretable by deduping on

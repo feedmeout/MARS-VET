@@ -1,31 +1,28 @@
 /**
- * The read bound kept events for the newest 30 sessions only, and the hub's
- * leaderboard is built from every session of the term.
+ * Every session of the leaderboard's window gets its events, not just the newest 30.
  *
- * The bound (firebase-service.js, la-dashboard-read-bound.test.mjs) gave
- * events to the newest EVENT_WINDOW_SESSIONS (30) sessions of a window and
- * none to the rest. The hub's leaderboard reads the selected class's window
- * (getAllSessionsWithEvents(500, { className })) and pools every device
- * session of a team run (_aggregateTeamsFromSessions); a run counts as Done
- * only once scenario_completion is in its pooled log. One session per
- * student per lesson makes a class of 30 about 30 sessions a lesson, so by
- * week 3 the window held ~90 sessions and only the latest lesson's carried
- * events: weeks 1-2 scored Done 0, their metrics came from nothing, the
- * hub said nothing, and the LA dashboard published the same last-lesson-only
- * standings to students (publishClassSnapshots).
+ * The hub's leaderboard reads the selected class's window
+ * (getAllSessionsWithEvents(500, { className })) and pools every device session
+ * of a team run (_aggregateTeamsFromSessions); a run counts as Done only once
+ * scenario_completion is in its pooled log. One session per student per lesson
+ * makes a class of 30 about 30 sessions a lesson, so by week 3 the window holds
+ * ~90 sessions, and a bound that gave events to the newest 30 only would score
+ * weeks 1-2 as Done 0 and publish those standings to students
+ * (publishClassSnapshots).
  *
- * FIXED (the read bound at the top of firebase-service.js): every session of
- * the window gets its events, newest first, a page at a time, never more than
- * 3,000 event reads in a pass nor 3,000 reads of history (sessions quiet for
- * 10 minutes that the device does not hold) in a page's life; a quiet
- * session read whole is kept on the device (IndexedDB, at its doc version),
- * so each finished session is read once per device and a later visit picks
- * up where the last one stopped. What a visit does not reach comes back
- * eventsComplete: false; the leaderboard counts such a run as still loading
- * (loadingRuns) instead of scoring it or calling it not done, the hub says
- * how many, and the dashboard does not publish a class with runs still
- * loading. A live lesson costs the pass only and is never starved by
- * history; the device store goes at sign-out with the Firestore cache.
+ * The read bound at the top of firebase-service.js (see
+ * la-dashboard-read-bound.test.mjs) therefore gives every session of the window
+ * its events, newest first, a page at a time, never more than 3,000 event reads
+ * in a pass nor 3,000 reads of history (sessions quiet for 10 minutes that the
+ * device does not hold) in a page's life. A quiet session read whole is kept on
+ * the device (IndexedDB, at its doc version), so each finished session is read
+ * once per device and a later visit picks up where the last one stopped. What a
+ * visit does not reach comes back eventsComplete: false; the leaderboard counts
+ * such a run as still loading (loadingRuns) instead of scoring it or calling it
+ * not done, the hub says how many, and the dashboard does not publish a class
+ * with runs still loading. A live lesson costs the pass only and is never
+ * starved by history; the device store goes at sign-out with the Firestore
+ * cache.
  *
  * Mutation: drop `pool.loading` in _aggregateTeamsFromSessions and cases 1,
  * 7 and 8 fail (a run read in part is scored, or called not done); charge
@@ -33,14 +30,8 @@
  * publishClassSnapshots and case 7 fails; turn the device store off and
  * cases 2-5, 7 and 8 fail (every visit starts the history again).
  *
- * Case 11 (an index still building charged its refusals to the page's
- * history budget, so a tab left open across the build never read the
- * history): fails on the tree before it, which handed nothing back.
- *
- * Fails against the unmodified tree: 11 of 11. Against the branch's
- * previous commit, the bound that gave events to the newest 30 sessions
- * only: 10 of 10, case 1 being the finding itself (Team 10 Done 1 of 3,
- * nothing loading).
+ * Case 11: an index still building must not charge its refusals to the page's
+ * history budget, or a tab left open across the build never reads the history.
  *
  * Run via:  cd tests && npm run test:unit
  */

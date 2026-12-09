@@ -1,38 +1,29 @@
 /**
- * sbSaveScene / sbDeleteScene still stalled silently on the unbounded
- * legacy-scene delete inside sbRetireOwnLegacyScene.
+ * sbSaveScene / sbDeleteScene do not stall on the legacy-scene delete inside
+ * sbRetireOwnLegacyScene.
  *
- * The fix bounded the two set() calls in sbSaveScene and the delete()+set() in
- * sbDeleteScene with hubWithTimeout. Both functions also `await
- * sbRetireOwnLegacyScene()`, whose
+ * Both functions `await sbRetireOwnLegacyScene()`, whose
  *
  *     const snap = await db.collection('customScenes').doc(legacyId).get();
  *     ...
  *     await db.collection('customScenes').doc(legacyId).delete();
  *
- * were still bare. Its try/catch cannot help: an offline Firestore write
- * never rejects, it never settles. When the teacher's own pre-fix legacy
- * doc still exists and the connection drops after the first bounded write
- * landed, the retire delete hung and the caller never reached its own
- * timeout branch — "Saving scene…" forever, or nothing at all after
- * confirming a permanent delete. The test stubbed
- * sbRetireOwnLegacyScene, so the third write path was untested.
+ * must be bounded like the writes around it (hubWithTimeout). Its try/catch
+ * cannot help: an offline Firestore write never rejects, it never settles. If the
+ * teacher's own legacy doc exists and the connection drops after the first
+ * bounded write landed, an unbounded retire delete would hang and the caller
+ * would never reach its own timeout branch ("Saving scene..." forever, or nothing
+ * at all after confirming a permanent delete).
  *
- * OBSERVED by lifting the real sbRetireOwnLegacyScene with hubWithTimeout
- * into node:vm over a store where the legacy doc exists with createdBy =
- * the teacher and delete() never settles: still pending after 20 turns of
- * the loop, zero timers armed, no warning.
+ * The get() and the delete() are raced against HUB_SAVE_TIMEOUT_MS through
+ * hubWithTimeout; the existing catch turns the timeout into "legacy scene cleanup
+ * skipped" and `return false`, so the caller proceeds to its own bounded writes.
+ * The tests lift the real sbRetireOwnLegacyScene with hubWithTimeout into node:vm
+ * over a store where the legacy doc exists with createdBy = the teacher and
+ * delete() never settles.
  *
- * FIXED: the get() and the delete() are raced against HUB_SAVE_TIMEOUT_MS
- * through hubWithTimeout; the existing catch turns the timeout into
- * "legacy scene cleanup skipped" and `return false`, so the caller proceeds
- * to its own bounded writes.
- *
- * DELIBERATELY NOT CHANGED: the createdBy gate and the write ORDER (pinned
- * by scene-ownership-followup), and the online path — case 4.
- *
- * Fails against the unmodified tree: 4 of 5.
- * (Cases 1, 2, 3 and 5. Case 4 is the preservation check.)
+ * The createdBy gate and the write ORDER (pinned by scene-ownership-followup)
+ * and the online path (case 4, the preservation check) are unchanged.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,53 +1,21 @@
 /**
- * The Recorder gate opened its escape hatch at the wrong moments, in
- * both directions.
+ * The Recorder's seat replaces the old Recorder gate hatch, and its two failure
+ * directions stay pinned.
  *
- * 1. THE WRITER AND THE READER USED DIFFERENT DOCUMENT IDS.
+ * The old hatch ("No Recorder in your team? Submit the answer yourself.") opened at the wrong moments
+ * in both directions, because the writer and the reader used different document ids
+ * ({teamId}_w{week} against {teamId}_wpending when the class week was unconfirmed) and hiding the
+ * hatch did not arm its reveal. It, its reveal and the claim lookup are gone (seam RECORDER-SEAT). Who
+ * sends is decided by the Recorder's seat (js/recorder-seat.js) from the scenario's check-in record,
+ * not from role claims, so the two document ids cannot disagree about anything that matters, and the
+ * two directions are pinned on the seat:
  *
- *    app.js _roleCoordDocId writes the team's role claims to
- *    {teamId}_w{week} only when _classWeekConfirmed === true — the class
- *    record matched the student's team AND was served fresh — and to
- *    {teamId}_wpending otherwise. Offline, a cache-served class record, or a
- *    team name that did not match all leave it unconfirmed, so _wpending is a
- *    normal state rather than an edge case.
+ *   Too early: never inside the grace window, measured on the server's clock from the Recorder's last
+ *   check-in at any station, or from the scenario's first check-in when the Recorder never came,
+ *   however often the others check in; the rules refuse an early seat by request.time; and a takeover
+ *   that is due is not real on any device until the heir has written it.
  *
- *    decision-system's _checkRecorderClaim hardcoded {teamId}_w{week}, and
- *    could not have done better: _classWeekConfirmed lives on window.app, and
- *    the module also runs on scene-viewer.html, which does not load app.js.
- *    So for every unconfirmed team the read found nothing, _recorderClaimed
- *    stayed false, and "No Recorder in your team? Submit the answer yourself."
- *    appeared IMMEDIATELY — with none of the RECORDER_QUIET_MS grace it exists
- *    to enforce. The Recorder gate is a study manipulation; a teammate
- *    bypassing it on the first decision contaminates the condition and
- *    misattributes who submitted.
- *
- * 2. HIDING THE HATCH DID NOT ARM ITS REVEAL.
- *
- *    _renderGateNote hides the button AND schedules the reveal, so a claimed
- *    Recorder who then goes quiet does not dead-end their team — the deadlock
- *    the fix corrected. But it can only do that when the claim is already known,
- *    and _checkRecorderClaim, called on its LAST line, resolves
- *    asynchronously off a Firestore read.
- *
- *    So on the first render of every decision the claim was unknown, the
- *    button correctly showed, and then _refreshGateUnlockVisibility hid it
- *    again with no timer behind it. The reveal never happened, and the team
- *    waited for the next renderOptions() — which _liftDiscussHold only fires
- *    at the end of the 30-second discussion. The recorder deadlock came back
- *    through the async door.
- *
- * REWRITTEN 7 Dec 2026 (owner's decision, seam RECORDER-SEAT): the hatch,
- * its reveal and the claim lookup are gone. Who sends is now decided by the
- * Recorder's seat (js/recorder-seat.js) from the scenario's check-in record,
- * not from role claims, so the two document ids can no longer disagree about
- * anything that matters; and the two directions this pin guarded are pinned
- * on the seat instead. Too early: never inside the grace window, measured on
- * the server's clock from the Recorder's last check-in at any station, or
- * from the scenario's first check-in when the Recorder never came, however
- * often the others check in; the rules refuse an early seat by request.time;
- * and a takeover that is due is not real on any device until the heir has
- * written it. Too late: a team whose Recorder is away gets its sender
- * without anyone tapping anything.
+ *   Too late: a team whose Recorder is away gets its sender without anyone tapping anything.
  *
  * Run via:  cd tests && npm run test:unit
  */

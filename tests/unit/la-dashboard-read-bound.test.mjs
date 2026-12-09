@@ -1,39 +1,31 @@
 /**
- * Once its index exists, the LA Dashboard's event read could spend the whole
- * platform's daily reads in one refresh.
+ * The LA Dashboard's event read is bounded, so one refresh cannot spend the
+ * platform's daily reads.
  *
- * Production runs on the Spark plan: 50,000 document reads a day for the
- * whole platform, after which every read fails until the daily reset. The
- * per-session events query (getEventsForSession) had no composite index, so
- * on a real Firestore it failed before reading anything and the dashboard
- * cost about zero event reads. Declaring the index (firestore-index-coverage
- * .test.mjs) makes every call read up to EVENTS_PER_SESSION_LIMIT (500)
- * documents, and the bulk reads called it for every session of a 500-session
- * window: 250,000 reads per getAllSessionsWithEvents, made twice to open the
- * dashboard (its first poll and its realtime listener), again on each return
- * to the tab, twice per hub leaderboard render, and once per changed session
- * on every student heartbeat, each re-reading that session's whole log.
+ * Production runs on the Spark plan: 50,000 document reads a day for the whole
+ * platform, after which every read fails until the daily reset. With the
+ * per-session events index declared (firestore-index-coverage.test.mjs) each
+ * call reads up to EVENTS_PER_SESSION_LIMIT (500) documents, so a 500-session
+ * window would cost 250,000 reads per getAllSessionsWithEvents.
  *
- * FIXED by the read bound at the top of firebase-service.js (_windowEvents):
- * the window's sessions are read newest first, a page of 100 at a time, one
- * pass reads at most 3,000 event documents and passes run one at a time, a
- * page reads at most 3,000 of history (quiet sessions it does not hold) in
- * its life, a session whose doc has not moved is never read again, a changed
- * one reads only what it logged since, a failed read is retried rather than
- * kept as an empty list, and the LA dashboard reports every entry not read in
- * full yet (eventsComplete: false) as a cut window. Covering the whole window
- * over later visits, and the device store that makes that once per device,
- * are pinned by la-history-fill.test.mjs.
+ * The read bound at the top of firebase-service.js (_windowEvents) keeps it
+ * small: the window's sessions are read newest first, a page of 100 at a time;
+ * one pass reads at most 3,000 event documents and passes run one at a time; a
+ * page reads at most 3,000 of history (quiet sessions it does not hold) in its
+ * life; a session whose doc has not moved is never read again, and a changed one
+ * reads only what it logged since; a failed read is retried instead of kept as
+ * an empty list; and the LA dashboard reports every entry not read in full yet
+ * (eventsComplete: false) as a cut window. Covering the whole window over later
+ * visits, and the device store that makes that once per device, are pinned by
+ * la-history-fill.test.mjs.
  *
- * NOT changed: the sessions query (its window and cost), the shape the
- * callers receive (an extra eventsComplete key only), and getEventsForSession
- * itself (still the newest N, oldest first, [] on failure).
+ * The sessions query (its window and cost), the shape the callers receive (an
+ * extra eventsComplete key only) and getEventsForSession (the newest N, oldest
+ * first, [] on failure) are unchanged.
  *
  * Mutation: raise EVENT_READS_PER_PASS, EVENT_READ_PAGE or
  * EVENT_HISTORY_READS_PER_PAGE and case 1 fails; drop the version check in
  * _nextRead and case 2 fails; drop the `since` branch and case 3 fails.
- *
- * Fails against the unmodified tree: 8 of 8.
  *
  * Run via:  cd tests && npm run test:unit
  */

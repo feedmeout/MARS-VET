@@ -1,5 +1,7 @@
 /**
- * Five session_log columns were blank on 100% of rows.
+ * The session_log outcome columns are computed from the events collection.
+ *
+ * These five columns have no source on la-module's sessionData, and nothing mutates them onto the doc:
  *
  *     session.currentLocationIndex ?? ''
  *     session.progressPercentage ?? ''
@@ -7,21 +9,15 @@
  *     session.collaborationMetrics?.infoSharingEvents ?? ''
  *     session.collaborationMetrics?.interdependenceScore ?? ''
  *
- * la-module's sessionData carries none of those keys, and nothing mutates
- * them onto the doc afterwards — so every one of them exported as '' (CSV) or
- * null (JSON) for every session ever recorded. The export still "succeeded",
- * with an alert naming N sessions, which is what hid it: the file looked
- * complete and the per-session outcome analysis it exists for was impossible.
+ * Left alone they would export as '' (CSV) or null (JSON) for every session, with an alert still naming N sessions, so the
+ * file would look complete while per-session outcome analysis was impossible. The signal lives in the `events` collection, so
+ * the export aggregates from it.
  *
- * The signal lives in the `events` collection, which the session_log table never joined.
+ * Computing at export time is deliberate: a writer-side stamp only covers data collected after it ships, while aggregating from
+ * events covers the whole dataset. A stamped value still wins where one exists, so the aggregation composes with the heartbeat
+ * stamp.
  *
- * Computing at export time rather than stamping at write time is deliberate.
- * A writer-side fix only populates data collected AFTER it ships, and sessions
- * have already been run; aggregating from events fixes the whole dataset. A
- * stamped value still wins where one exists, so the aggregation composes with
- * the heartbeat stamp the fix adds rather than fighting it.
- *
- * collaboration_score is deliberately still blank — see the last test.
+ * collaboration_score is deliberately blank; see the last test.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -103,7 +99,7 @@ test('the outcome columns are populated from the events', () => {
 });
 
 test('without the events they are blank — the old behaviour, demonstrated', () => {
-    // Same session doc, no event join — exactly what shipped: the doc
+    // Same session doc, no event join: the doc
     // carries none of the fields, so every column empties.
     const { de } = realm();
     const r = row(de.sessionsToCSV([session()]));
@@ -182,7 +178,7 @@ test('a revised submission counts once, at its final length', () => {
 });
 
 test('progress reads the shared constant rather than hardcoding it', () => {
-    // The finding: a hardcoded 3 locations/scenario when all 14 ship 2. Reading
+    // A hardcoded 3 locations/scenario when all 14 ship 2. Reading
     // ResearchConfig is what keeps that defect from being reintroduced here.
     assert.match(CONFIG, /STATIONS_PER_SESSION: 2,/);
     const { de } = realm();

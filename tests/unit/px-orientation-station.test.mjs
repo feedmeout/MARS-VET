@@ -1,29 +1,21 @@
 /**
  * The PX orientation station: every Demo session holds one completed station
- * (Team A's report for station 1), which the researcher opens from the hub's
- * Grading tab before the tasks. Two promises are checked here against the
- * shipped code rather than restated:
+ * (Team A's report for station 1), which the researcher opens from the hub's Grading tab
+ * before the tasks. Two promises are checked here against the shipped code:
  *
- *   1. Its documents are the ones a real final submission leaves, in the
- *      real writers' shapes: the final pendingSubmissions doc
- *      (js/session-lock.js writePendingSubmission, then commitSubmission),
- *      the submitted teamDrafts doc (app.js _finalizeTeamDraft), and the
- *      commit winner's writing_submission and location_consensus events,
- *      whose data is compared with what the real la-module.js
- *      trackWritingSubmission logs for the same pending doc (vocabulary
- *      metrics included, against js/vocab-spec.json). The text is as long
- *      as the submit review recommends and every id sits outside the
- *      allocators' ranges.
+ *   1. Its documents are the ones a real final submission leaves, in the real writers' shapes:
+ *      the final pendingSubmissions doc (js/session-lock.js writePendingSubmission, then
+ *      commitSubmission), the submitted teamDrafts doc (app.js _finalizeTeamDraft), and the commit
+ *      winner's writing_submission and location_consensus events, whose data is compared with
+ *      what the real la-module.js trackWritingSubmission logs for the same pending doc
+ *      (vocabulary metrics included, against js/vocab-spec.json). The text is as long as the
+ *      submit review recommends and every id sits outside the allocators' ranges.
  *   2. The real attention evaluators (all eight, brace-lifted out of
- *      ar-app/teacher-dashboard/attention-queue.js with the snapshot mappers
- *      that fill their caches) raise no card for a seeded lesson or a fresh
- *      `run` session that carries it, minute by minute, while the simulated
- *      teams work; the same report made too short does raise
- *      submission-flagged, so the evaluator really reads it. The simulated
- *      Team A never writes to the station again.
- *
- * Fails against the unmodified tree: every case (10 of 10); the simulator had
- * no orientation station.
+ *      ar-app/teacher-dashboard/attention-queue.js with the snapshot mappers that fill their
+ *      caches) raise no card for a seeded lesson or a fresh `run` session that carries it, minute
+ *      by minute, while the simulated teams work; the same report made too short does raise
+ *      submission-flagged, so the evaluator really reads it. The simulated Team A never writes to
+ *      the station again.
  *
  * Run via:  cd tests && npm run test:unit
  */

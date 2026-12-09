@@ -1,26 +1,18 @@
 /**
- * The pre-submit review modal could push "Submit response" off-screen
- * with no way to scroll to it.
+ * The pre-submit review modal keeps "Submit response" reachable.
  *
  * `.ms-submit-review` sits inside a scrim that ms-states.js builds inline as
- * `position:fixed; inset:0; display:flex; align-items:center; padding:24px`
- * with no overflow, and the dialog itself had no max-height. A dialog taller
- * than the viewport therefore hung off BOTH ends of a fixed, unscrollable
- * box. Esc and a scrim tap still cancelled — so on a small phone in landscape
- * the only reachable outcome of the app's core submit flow was to back out of
- * it.
+ * `position:fixed; inset:0; display:flex; align-items:center; padding:24px` with no overflow, so the dialog
+ * itself needs a max-height: a dialog taller than the viewport would hang off BOTH ends of a fixed,
+ * unscrollable box. Esc and a scrim tap still cancel, so on a small phone in landscape the only reachable
+ * outcome of the app's core submit flow would be to back out of it.
  *
- * The layout proof lives in tests/e2e/review-modal-reachable.spec.mjs, which
- * renders the dialog at 720×320 and reads the button's real bounding box.
- * Reverted, it reports the submit button at y=636 in a 320px-tall viewport.
- * That suite only runs on merges to main (and on a `full-ci` PR), so the unit
- * file is the gate that runs on every PR: it pins the CSS contract the
- * browser result depends on.
+ * The layout proof lives in tests/e2e/review-modal-reachable.spec.mjs, which renders the dialog at 720x320
+ * and reads the button's real bounding box. That suite only runs on merges to main (and on a `full-ci` PR),
+ * so the unit file is the gate that runs on every PR: it pins the CSS contract the browser result depends on.
  *
- * The contract is pinned on `ar-app/app-styles.css`, the shipped rules.
- * (A design-system source copy of the same component existed until the
- * 2026-08-23 repo cleanup; with it gone, the shipped file is the only
- * copy and re-sync drift is no longer possible.)
+ * The contract is pinned on `ar-app/app-styles.css`, the shipped rules, which is the only copy of the
+ * component.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -71,8 +63,8 @@ const COPIES = Object.entries(CSS);
 // The dialog is bounded.
 // ---------------------------------------------------------------------------
 
-test('the dialog can no longer grow taller than the viewport', () => {
-    // The finding, in one assertion: there was no max-height at all.
+test('the dialog cannot grow taller than the viewport', () => {
+    // A max-height is declared.
     for (const [name, css] of COPIES) {
         const values = decls(block(css, '.ms-submit-review'), 'max-height');
         assert.ok(values.length > 0, `${name}: .ms-submit-review has no max-height`);
@@ -226,8 +218,8 @@ test('the undo strip is untouched — it is not inside the dialog', () => {
     // .ms-review-undo is documented in the component header as if it were a
     // child of .ms-submit-review, but showUndoWindow puts it in the page as
     // its own strip (placeInPage: after the Submit bar, or under a screen's
-    // header, since the owner's phone test of 8 Dec 2026; it was fixed over
-    // the screen's foot). It is deliberately outside the row's scope.
+    // header, not fixed over the screen's foot). It is deliberately outside
+    // the row's scope.
     assert.match(MS_STATES, /strip\.className = 'ms-review-undo'/);
     assert.match(MS_STATES, /placeInPage\(strip\);/);
     assert.doesNotMatch(MS_STATES, /position:fixed;[^']*bottom:20px/);

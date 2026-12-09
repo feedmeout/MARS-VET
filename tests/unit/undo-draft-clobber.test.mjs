@@ -1,24 +1,18 @@
 /**
- * Any teammate's Undo overwrote the Recorder's CURRENT draft.
+ * A teammate's Undo does not overwrite the Recorder's CURRENT draft.
  *
- * The 30-second Undo window is team-wide: anyone can tap it. But the Recorder
- * does not sit and wait — proceedAfterWriting moves them to location N+1, and
- * when no feedback panel is shown it does so immediately. So a watcher tapping
- * Undo on location N fired the removal handler on the Recorder's device while
- * they were typing location N+1, and:
+ * The 30-second Undo window is team-wide: anyone can tap it. But the Recorder does not wait: proceedAfterWriting moves them to location N+1, and when
+ * no feedback panel is shown it does so immediately. A watcher tapping Undo on location N fires the removal handler on the Recorder's device while they
+ * type location N+1, and a restore of the form
  *
- *     if (data && data.recorderStudentId === this.studentId && data.responseText) {
- *         ta.value = data.responseText;      // N's finalized text, over N+1's draft
- *     }
+ *     if (data && data.recorderStudentId === this.studentId && data.responseText) { ta.value = data.responseText; }
  *
- * `recorderStudentId === studentId` is trivially true on the Recorder's own
- * device regardless of who tapped Undo, so it never guarded anything here. The
- * removed doc's locationIndex/scenarioId were never compared to what was on
- * screen — even though the analytics call two lines below reads both.
+ * would put N's finalized text over N+1's draft. `recorderStudentId === studentId` is true on the Recorder's own device regardless of who tapped Undo, so it
+ * guards nothing here. The removed doc's locationIndex/scenarioId are compared to what is on screen (the analytics call two lines below reads both), and
+ * the restore happens only when they match.
  *
- * app.js is ~8k lines and cannot be loaded in a VM, so the method is extracted
- * by brace-matching and invoked against a stub `this`. That exercises the real
- * shipped body rather than pattern-matching the source.
+ * app.js is ~8k lines and cannot be loaded in a VM, so the method is extracted by brace-matching and invoked against a stub `this`, which exercises the
+ * real shipped body and not a pattern match on the source.
  *
  * Run via:  cd tests && npm run test:unit
  */

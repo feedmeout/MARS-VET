@@ -1,48 +1,35 @@
 /**
- * A feature that had never once run was turned on, and it
- * broke four things. It is off again, and the cases below hold it off.
+ * The revision-marker feature is off, and the cases below hold it off.
  *
- * Earlier in an earlier fix mcSyncRevisionForClass's write was made to succeed for the
- * first time, by stamping teacherId: classSessions create requires it, a direct read
- * of an absent key raises in CEL, and a merge onto a missing doc is a create —
- * so no revision_* doc had ever existed in any deployment. That diagnosis was
- * right. Enabling it was still wrong, and a review of the diff is what
- * caught it.
+ * mcSyncRevisionForClass's write could be made to succeed by stamping teacherId (classSessions create
+ * requires it, a direct read of an absent key raises in CEL, and a merge onto a missing doc is a create), so
+ * no revision_* doc exists in any deployment. Enabling it would still be wrong: four consequences, on a
+ * feature with no production history:
  *
- * Four consequences, on a feature with no production history:
+ *  1. COLLIDING DOC ID. The id is revision_<classId>, and classroom spec ids are not globally unique (every
+ *     teacher's first class is C01, minted from a device-local counter). Two teachers would overwrite each
+ *     other's marker. _applyClassWeek guards against the identical collision.
  *
- *  1. COLLIDING DOC ID. The id is revision_<classId>, and classroom spec ids
- *     are not globally unique — every teacher's first class is C01, minted
- *     from a device-local counter. Two teachers overwrite each other's marker.
- *     _applyClassWeek guards against the identical collision.
+ *  2. UNSCOPED READ. Students subscribe with where('classId','==',classId), no teacher scope, and
+ *     classSessions read is `request.auth != null`. So teacher A reaching their final week would put A's
+ *     marker into the snapshot of teacher B's mid-course class, and branch 3 of _onLiveSessionSnapshot would
+ *     set _revisionMode = true and open the scenario screen: free, untimed browsing for B's whole class,
+ *     three weeks from the end of a controlled study, with no way for B to undo it.
  *
- *  2. UNSCOPED READ. Students subscribe with where('classId','==',classId),
- *     no teacher scope, and classSessions read is `request.auth != null`. So
- *     teacher A reaching their final week put A's marker into the snapshot of
- *     teacher B's mid-course class, and branch 3 of _onLiveSessionSnapshot set
- *     _revisionMode = true and opened the scenario screen — free, untimed
- *     browsing for B's whole class, three weeks from the end of a controlled
- *     study, with no way for B to undo it.
+ *  3. IT WOULD UN-DO LOCK AND END. The sync function re-writes the marker on every class-mode paint. On a
+ *     final-week class, the moment a teacher pressed Lock or End, the next snapshot would fire branch 3,
+ *     which calls clearExpirationModal(), taking the lock screen back down under them.
  *
- *  3. IT UN-DID LOCK AND END. The sync function re-writes the marker on every
- *     class-mode paint. On a final-week class, the moment a teacher pressed
- *     Lock or End, the next snapshot fired branch 3, which calls
- *     clearExpirationModal() — taking the lock screen back down under them.
+ *  4. IT WOULD FIRE A WEEK EARLY. onFinalWeek is true as soon as the teacher unlocks week 6, not once week 6
+ *     has been TAUGHT. Students could open and finish the final scenario alone, at home, outside the
+ *     co-present window the study's manipulation is built on, logged as ordinary work.
  *
- *  4. IT FIRED A WEEK EARLY. onFinalWeek is true as soon as the teacher
- *     unlocks week 6, not once week 6 has been TAUGHT. Students could open and
- *     finish the final scenario alone, at home, outside the co-present window
- *     the study's manipulation is built on, logged as ordinary work.
+ * (1) and (2) are code matters. (3) is a precedence decision between a teacher's lock and revision mode; (4)
+ * turns on what "the course is finished" means. Both are decisions about how the study runs, and publishing
+ * while they are open is worse than the feature never firing.
  *
- * (1) and (2) are code fixes. (3) is a precedence decision between a
- * teacher's lock and revision mode; (4) turns on what "the course is finished"
- * means. Both are decisions about how the study runs. Publishing while
- * they are open is worse than the state the study has actually been running
- * in all along — the feature never firing.
- *
- * The delete runs on BOTH branches, not just the disabled one: a deployment
- * that ran the build which enabled the marker may already hold live
- * revision_* docs, and those are the ones doing the damage.
+ * The delete runs on BOTH branches, not just the disabled one: a deployment that ran a build which enabled the
+ * marker may already hold live revision_* docs, and those are the ones doing the damage.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -83,7 +70,7 @@ test('the revision marker is not published', () => {
 });
 
 test('and any marker an earlier build wrote gets deleted', () => {
-    // A deployment that shipped the enabling build may hold live revision_*
+    // A deployment that ran a build which enabled the marker may hold live revision_*
     // docs right now, and they are what opens another teacher's class.
     const fn = writer();
     assert.match(fn, /await db\.collection\('classSessions'\)\.doc\('revision_' \+ classId\)\.delete\(\)/,
