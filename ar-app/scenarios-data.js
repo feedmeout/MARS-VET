@@ -13397,7 +13397,7 @@ const SCENARIOS_DATA = {
               },
               "scenario": {
                 "en": "At the front desk, you prepare a VIP guest's late check-in.",
-                "el": "Στη ρεσεψιόν, ετοιμάζετε την καθυστερημένη άφιξη ενός VIP."
+                "el": "Στη ρεσεψιόν, ετοιμάζεις την καθυστερημένη άφιξη ενός VIP."
               },
               "arContent": [
                 {
@@ -13638,7 +13638,7 @@ const SCENARIOS_DATA = {
                   },
                   "keyDetail": {
                     "en": "Severe shellfish allergy: warn the restaurant and room service before breakfast.",
-                    "el": "Σοβαρή αλλεργία στα οστρακοειδή: ειδοποιήστε εστιατόριο και υπηρεσία δωματίων πριν από το πρωινό."
+                    "el": "Σοβαρή αλλεργία στα οστρακοειδή: ειδοποίησε εστιατόριο και υπηρεσία δωματίων πριν από το πρωινό."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -13667,7 +13667,7 @@ const SCENARIOS_DATA = {
                   },
                   "keyDetail": {
                     "en": "So give the guest extension 501 tonight.",
-                    "el": "Άρα απόψε δώστε στον πελάτη το 501."
+                    "el": "Άρα απόψε δώσε στον πελάτη το 501."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -14087,7 +14087,7 @@ const SCENARIOS_DATA = {
                   },
                   "keyDetail": {
                     "en": "Offer “a complimentary upgrade and a free dinner” in one sentence.",
-                    "el": "Προσφέρετε «δωρεάν αναβάθμιση και δωρεάν δείπνο» με μία φράση."
+                    "el": "Πρόσφερε «δωρεάν αναβάθμιση και δωρεάν δείπνο» με μία φράση."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -14145,7 +14145,7 @@ const SCENARIOS_DATA = {
                   },
                   "keyDetail": {
                     "en": "Log it in the wake-up call system.",
-                    "el": "Περάστε τη στο σύστημα κλήσεων αφύπνισης."
+                    "el": "Πέρασέ τη στο σύστημα κλήσεων αφύπνισης."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -14327,15 +14327,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "opt1_room401": {
                 "en": "The front desk supervisor leans in and lowers his voice. 'A partial sea view for a VIP who specifically booked for the view — he will stand at that window tonight and know we cut a corner. A renovated room does not cancel a missed promise. Try again.'",
-                "el": "Ο προϊστάμενος υποδοχής γέρνει κοντά και χαμηλώνει τη φωνή του. 'Μερική θέα στη θάλασσα σε VIP που έκλεισε ειδικά για τη θέα — θα σταθεί στο παράθυρο απόψε και θα καταλάβει ότι πήραμε τον εύκολο δρόμο. Ανακαινισμένο δωμάτιο δεν ακυρώνει αθετημένη υπόσχεση. Δοκιμάστε ξανά.'"
+                "el": "Ο προϊστάμενος υποδοχής γέρνει κοντά και χαμηλώνει τη φωνή του. «Μερική θέα στη θάλασσα σε VIP που έκλεισε ειδικά για τη θέα — θα σταθεί στο παράθυρο απόψε και θα καταλάβει ότι πήραμε τον εύκολο δρόμο. Ανακαινισμένο δωμάτιο δεν ακυρώνει αθετημένη υπόσχεση. Δοκίμασε ξανά.»"
               },
               "opt2_room507": {
                 "en": "The front desk supervisor nods firmly. 'Good call — 507 ticks every box on his booking form. Page the duty manager now so the tour operator block gets released through the proper channel, and flag it in the log. VIP priority is exactly what the override is for.'",
-                "el": "Ο προϊστάμενος υποδοχής γνέφει αποφασιστικά. 'Καλή επιλογή — το 507 καλύπτει κάθε σημείο στη φόρμα κράτησής του. Καλέστε αμέσως τον υπεύθυνο βάρδιας, ώστε να αρθεί η δέσμευση του tour operator με τη σωστή διαδικασία, και καταχωρίστε το στο μητρώο. Η έγκριση εξαίρεσης από διευθυντή υπάρχει ακριβώς για την προτεραιότητα των VIP.'"
+                "el": "Ο προϊστάμενος υποδοχής γνέφει αποφασιστικά. «Καλή επιλογή — το 507 καλύπτει κάθε σημείο στη φόρμα κράτησής του. Κάλεσε αμέσως τον υπεύθυνο βάρδιας, ώστε να αρθεί η δέσμευση του tour operator με τη σωστή διαδικασία, και καταχώρισέ το στο μητρώο. Η έγκριση εξαίρεσης από διευθυντή υπάρχει ακριβώς για την προτεραιότητα των VIP.»"
               },
               "opt3_room312": {
                 "en": "The front desk supervisor winces. 'Full sea view, but twin beds on the third floor for a guest who requested a king on a high floor? He will smile politely at reception and complain to the GM tomorrow. Matching one criterion out of three is not a match.'",
-                "el": "Ο προϊστάμενος υποδοχής μορφάζει. 'Πλήρης θέα στη θάλασσα, αλλά δύο μονά κρεβάτια στον τρίτο όροφο για πελάτη που ζήτησε king σε ψηλό όροφο; Θα χαμογελάσει ευγενικά στην υποδοχή και θα παραπονεθεί στη γενική διευθύντρια αύριο. Ένα σημείο στα τρία δεν είναι ταίριασμα.'"
+                "el": "Ο προϊστάμενος υποδοχής μορφάζει. «Πλήρης θέα στη θάλασσα, αλλά δύο μονά κρεβάτια στον τρίτο όροφο για πελάτη που ζήτησε king σε ψηλό όροφο; Θα χαμογελάσει ευγενικά στην υποδοχή και θα παραπονεθεί στη γενική διευθύντρια αύριο. Ένα σημείο στα τρία δεν είναι ταίριασμα.»"
               }
             }
           },
@@ -14389,15 +14389,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "opt1_upgrade_only": {
                 "en": "The front desk supervisor shakes his head. 'An upgrade alone is the shortcut version of the Guest Recovery Protocol — and VIPs notice the shortcut. The protocol is upgrade *and* dinner, stated in the same breath. Half the gesture lands as half an apology.'",
-                "el": "Ο προϊστάμενος υποδοχής κουνάει αρνητικά το κεφάλι. 'Η αναβάθμιση μόνη της είναι η συντομευμένη εκδοχή του πρωτοκόλλου αποκατάστασης — και οι VIP αντιλαμβάνονται τη συντόμευση. Το πρωτόκολλο είναι αναβάθμιση *και* δείπνο, στην ίδια πρόταση. Μισή χειρονομία περνάει ως μισή συγγνώμη.'"
+                "el": "Ο προϊστάμενος υποδοχής κουνάει αρνητικά το κεφάλι. «Η αναβάθμιση μόνη της είναι η συντομευμένη εκδοχή του πρωτοκόλλου αποκατάστασης — και οι VIP αντιλαμβάνονται τη συντόμευση. Το πρωτόκολλο είναι αναβάθμιση *και* δείπνο, στην ίδια πρόταση. Μισή χειρονομία περνάει ως μισή συγγνώμη.»"
               },
               "opt2_upgrade_and_dinner": {
                 "en": "The front desk supervisor smiles. 'Textbook. Upgrade to the Junior Suite and dinner at the hotel restaurant, announced in one sentence so he hears the full gesture at once. That turns a maintenance problem into an upgrade story he will tell on TripAdvisor.'",
-                "el": "Ο προϊστάμενος υποδοχής χαμογελά. 'Υποδειγματικό. Αναβάθμιση σε Junior Suite και δείπνο στο εστιατόριο του ξενοδοχείου, ανακοινωμένα σε μία πρόταση ώστε να ακούσει τη συνολική χειρονομία μεμιάς. Αυτό μετατρέπει ένα πρόβλημα συντήρησης σε ιστορία αναβάθμισης που θα γράψει στο TripAdvisor.'"
+                "el": "Ο προϊστάμενος υποδοχής χαμογελά. «Υποδειγματικό. Αναβάθμιση σε Junior Suite και δείπνο στο εστιατόριο του ξενοδοχείου, ανακοινωμένα σε μία πρόταση ώστε να ακούσει τη συνολική χειρονομία μεμιάς. Αυτό μετατρέπει ένα πρόβλημα συντήρησης σε ιστορία αναβάθμισης που θα γράψει στο TripAdvisor.»"
               },
               "opt3_discount": {
                 "en": "The front desk supervisor's lips tighten. 'A ten-percent discount cheapens the whole stay — and opens a precedent for every VIP who hears Mr Harrington got money off. The Recovery Protocol exists exactly to avoid that: we give *experience*, not price cuts.'",
-                "el": "Ο προϊστάμενος υποδοχής σφίγγει τα χείλη. 'Έκπτωση δέκα τοις εκατό ευτελίζει όλη τη διαμονή — και δημιουργεί προηγούμενο για κάθε VIP που θα ακούσει ότι ο κ. Harrington πήρε έκπτωση. Το Πρωτόκολλο Αποκατάστασης υπάρχει ακριβώς για να το αποφεύγουμε αυτό: δίνουμε *εμπειρία*, όχι μειώσεις τιμής.'"
+                "el": "Ο προϊστάμενος υποδοχής σφίγγει τα χείλη. «Έκπτωση δέκα τοις εκατό ευτελίζει όλη τη διαμονή — και δημιουργεί προηγούμενο για κάθε VIP που θα ακούσει ότι ο κ. Harrington πήρε έκπτωση. Το Πρωτόκολλο Αποκατάστασης υπάρχει ακριβώς για να το αποφεύγουμε αυτό: δίνουμε *εμπειρία*, όχι μειώσεις τιμής.»"
               }
             }
           }
@@ -14416,7 +14416,7 @@ const SCENARIOS_DATA = {
         },
         "description": {
           "en": "A corporate client called its three-day conference at the hotel \"a complete disaster\" on TripAdvisor. Work back from the complaint to find the whole chain of causes.",
-          "el": "Ένας εταιρικός πελάτης χαρακτήρισε στο TripAdvisor το τριήμερο συνέδριό του στο ξενοδοχείο «πλήρη καταστροφή». Ξεκινήστε από το παράπονο, πηγαίνετε προς τα πίσω και βρείτε όλη την αλυσίδα των αιτιών."
+          "el": "Ένας εταιρικός πελάτης χαρακτήρισε στο TripAdvisor το τριήμερο συνέδριό του στο ξενοδοχείο «πλήρη καταστροφή». Ξεκίνα από το παράπονο, πήγαινε προς τα πίσω και βρες όλη την αλυσίδα των αιτιών."
         },
         "narrativeFlow": "reverse-forensic",
         "targetLevel": "B1-B2",
@@ -15097,7 +15097,7 @@ const SCENARIOS_DATA = {
               },
               "scenario": {
                 "en": "You turn to the staff's own accounts of the event.",
-                "el": "Περνάτε στις καταθέσεις του προσωπικού για την εκδήλωση."
+                "el": "Περνάς στις καταθέσεις του προσωπικού για την εκδήλωση."
               },
               "arContent": [
                 {
@@ -15612,15 +15612,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "opt_av_failure": {
                 "en": "GM Sofia taps the review with her pen. 'The projector on the keynote is the moment Despina K. remembers, yes — but investigate it in isolation and you will replace the projector and miss the real story. One big symptom, not the system beneath it. Keep reading the other complaints.'",
-                "el": "Η γενική διευθύντρια Σοφία χτυπά την κριτική με το στυλό. 'Ο προβολέας στην κεντρική ομιλία είναι η στιγμή που θυμάται η Despina K., ναι — αλλά αν τον ερευνήσετε μεμονωμένα, θα αντικαταστήσετε τον προβολέα και θα χάσετε την πραγματική ιστορία. Ένα μεγάλο σύμπτωμα, όχι το σύστημα από κάτω. Συνεχίστε να διαβάζετε τα υπόλοιπα παράπονα.'"
+                "el": "Η γενική διευθύντρια Σοφία χτυπά την κριτική με το στυλό. «Ο προβολέας στην κεντρική ομιλία είναι η στιγμή που θυμάται η Despina K., ναι — αλλά αν τον ερευνήσεις μεμονωμένα, θα αντικαταστήσεις τον προβολέα και θα χάσεις την πραγματική ιστορία. Ένα μεγάλο σύμπτωμα, όχι το σύστημα από κάτω. Συνέχισε να διαβάζεις τα υπόλοιπα παράπονα.»"
               },
               "opt_communication_breakdown": {
                 "en": "GM Sofia nods slowly. 'That is the pattern. Late coffee, wrong Wi-Fi, lost breakout room, unbriefed receptionist — four departments failing separately is actually one problem repeating. Take that hypothesis into the staff interviews; it will hold up.'",
-                "el": "Η γενική διευθύντρια Σοφία γνέφει αργά. 'Αυτό είναι το μοτίβο. Καθυστερημένος καφές, λάθος Wi-Fi, χαμένη αίθουσα, μη ενημερωμένος υπάλληλος ρεσεψιόν — τέσσερα τμήματα που αποτυγχάνουν ξεχωριστά είναι στην πραγματικότητα ένα πρόβλημα που επαναλαμβάνεται. Πάρτε αυτή την υπόθεση στις συνεντεύξεις με το προσωπικό· θα αντέξει.'"
+                "el": "Η γενική διευθύντρια Σοφία γνέφει αργά. «Αυτό είναι το μοτίβο. Καθυστερημένος καφές, λάθος Wi-Fi, χαμένη αίθουσα, μη ενημερωμένος υπάλληλος ρεσεψιόν — τέσσερα τμήματα που αποτυγχάνουν ξεχωριστά είναι στην πραγματικότητα ένα πρόβλημα που επαναλαμβάνεται. Πάρε αυτή την υπόθεση στις συνεντεύξεις με το προσωπικό· θα αντέξει.»"
               },
               "opt_food_quality": {
                 "en": "GM Sofia considers it. 'Frozen seafood at a gala dinner is unforgivable, and the coffee delays were embarrassing — but F&B failed the same way the AV team and the front desk failed, and it is the sameness that tells the story. Do not mistake the loudest failure for the most important one.'",
-                "el": "Η γενική διευθύντρια Σοφία σκέφτεται. 'Κατεψυγμένα θαλασσινά σε γκαλά δείπνο είναι ασυγχώρητο και οι καθυστερήσεις καφέ ήταν ντροπιαστικές — αλλά το F&B απέτυχε με τον ίδιο τρόπο που απέτυχαν το τμήμα AV και η ρεσεψιόν, και είναι η ομοιότητα που λέει την ιστορία. Μην μπερδεύετε την πιο θορυβώδη αστοχία με την πιο σημαντική.'"
+                "el": "Η γενική διευθύντρια Σοφία σκέφτεται. «Κατεψυγμένα θαλασσινά σε γκαλά δείπνο είναι ασυγχώρητο και οι καθυστερήσεις καφέ ήταν ντροπιαστικές — αλλά το F&B απέτυχε με τον ίδιο τρόπο που απέτυχαν το τμήμα AV και η ρεσεψιόν, και είναι η ομοιότητα που λέει την ιστορία. Μην μπερδεύεις την πιο θορυβώδη αστοχία με την πιο σημαντική.»"
               }
             }
           },
@@ -15685,15 +15685,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "opt_individual_failures": {
                 "en": "GM Sofia sighs. 'If we write it as a handful of staff mistakes, I dismiss three employees and ownership thinks we have solved it. Then the next conference books in, the same understaffed team hits the same communication gaps, and we are back here in six months. Naming individuals lets the system off the hook.'",
-                "el": "Η γενική διευθύντρια Σοφία αναστενάζει. 'Αν το γράψουμε ως λίγα λάθη προσωπικού, απολύω τρεις υπαλλήλους και οι ιδιοκτήτες νομίζουν ότι το λύσαμε. Μετά γίνεται κράτηση για το επόμενο συνέδριο, το ίδιο υποστελεχωμένο τμήμα πέφτει πάνω στα ίδια κενά επικοινωνίας, και γυρνάμε εδώ σε έξι μήνες. Κατονομάζοντας άτομα αθωώνουμε το σύστημα.'"
+                "el": "Η γενική διευθύντρια Σοφία αναστενάζει. «Αν το γράψουμε ως λίγα λάθη προσωπικού, απολύω τρεις υπαλλήλους και οι ιδιοκτήτες νομίζουν ότι το λύσαμε. Μετά γίνεται κράτηση για το επόμενο συνέδριο, το ίδιο υποστελεχωμένο τμήμα πέφτει πάνω στα ίδια κενά επικοινωνίας, και γυρνάμε εδώ σε έξι μήνες. Κατονομάζοντας άτομα αθωώνουμε το σύστημα.»"
               },
               "opt_systemic_management": {
                 "en": "GM Sofia closes the folder firmly. 'That is the honest finding. Elena's formal email warning, the 30% staffing cut, the ignored corrective actions from the medical conference — it is all there in writing. Management conditions made failure predictable. Writing it that way gives ownership something they can actually fix.'",
-                "el": "Η γενική διευθύντρια Σοφία κλείνει τον φάκελο αποφασιστικά. 'Αυτό είναι το ειλικρινές εύρημα. Η επίσημη προειδοποίηση της Έλενας με email, η περικοπή 30% στη στελέχωση, οι αγνοημένες διορθωτικές ενέργειες από το ιατρικό συνέδριο — όλα υπάρχουν γραπτά. Οι συνθήκες διοίκησης έκαναν την αστοχία προβλέψιμη. Έτσι γραμμένο, δίνει στους ιδιοκτήτες κάτι που μπορούν όντως να διορθώσουν.'"
+                "el": "Η γενική διευθύντρια Σοφία κλείνει τον φάκελο αποφασιστικά. «Αυτό είναι το ειλικρινές εύρημα. Η επίσημη προειδοποίηση της Έλενας με email, η περικοπή 30% στη στελέχωση, οι αγνοημένες διορθωτικές ενέργειες από το ιατρικό συνέδριο — όλα υπάρχουν γραπτά. Οι συνθήκες διοίκησης έκαναν την αστοχία προβλέψιμη. Έτσι γραμμένο, δίνει στους ιδιοκτήτες κάτι που μπορούν όντως να διορθώσουν.»"
               },
               "opt_external_factors": {
                 "en": "GM Sofia stiffens. 'External factors? The weather did not cut two event-support positions. The east wing renovation did not write Elena's email telling her to do her best with less. That framing asks me to lie on behalf of ownership, and I will not put my signature on it.'",
-                "el": "Η γενική διευθύντρια Σοφία σφίγγεται. 'Εξωτερικοί παράγοντες; Ο καιρός δεν έκοψε δύο θέσεις υποστήριξης εκδηλώσεων. Η ανακαίνιση της ανατολικής πτέρυγας δεν έγραψε το email στην Έλενα να κάνει ό,τι μπορεί με λιγότερα. Αυτή η διατύπωση μου ζητά να πω ψέματα για λογαριασμό των ιδιοκτητών, και δεν βάζω την υπογραφή μου εκεί.'"
+                "el": "Η γενική διευθύντρια Σοφία σφίγγεται. «Εξωτερικοί παράγοντες; Ο καιρός δεν έκοψε δύο θέσεις υποστήριξης εκδηλώσεων. Η ανακαίνιση της ανατολικής πτέρυγας δεν έγραψε το email στην Έλενα να κάνει ό,τι μπορεί με λιγότερα. Αυτή η διατύπωση μου ζητά να πω ψέματα για λογαριασμό των ιδιοκτητών, και δεν βάζω την υπογραφή μου εκεί.»"
               }
             }
           }
@@ -17050,15 +17050,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "theft_by_staff": {
                 "en": "The duty manager frowns. 'Housekeeping has a flawless five-year record on this floor and Room 318 was serviced hours before Mrs. Baxter noticed anything missing. If we call it staff theft without evidence, I am terminating careers on a hunch and we will be paying settlements by next month. Find the evidence first.'",
-                "el": "Ο υπεύθυνος βάρδιας συνοφρυώνεται. 'Το τμήμα ορόφων έχει άψογο ιστορικό πέντε ετών σε αυτόν τον όροφο και το δωμάτιο 318 καθαρίστηκε ώρες πριν η κα Baxter αντιληφθεί κάτι. Αν το πούμε κλοπή από προσωπικό χωρίς στοιχεία, καταστρέφω καριέρες με βάση μια υποψία και θα πληρώνουμε αποζημιώσεις μέχρι τον επόμενο μήνα. Βρείτε πρώτα τα στοιχεία.'"
+                "el": "Ο υπεύθυνος βάρδιας συνοφρυώνεται. «Το τμήμα ορόφων έχει άψογο ιστορικό πέντε ετών σε αυτόν τον όροφο και το δωμάτιο 318 καθαρίστηκε ώρες πριν η κα Baxter αντιληφθεί κάτι. Αν το πούμε κλοπή από προσωπικό χωρίς στοιχεία, καταστρέφω καριέρες με βάση μια υποψία και θα πληρώνουμε αποζημιώσεις μέχρι τον επόμενο μήνα. Βρες πρώτα τα στοιχεία.»"
               },
               "external_access": {
                 "en": "The duty manager checks the system. 'External access would show on the key card log and the lobby CCTV — and there is nothing. The corridor camera was offline for firmware between 06:00 and 08:00, but Mrs. Baxter only found the items gone at 13:45. That is a gap, not an entry. That framing is chasing a villain we do not have.'",
-                "el": "Ο υπεύθυνος βάρδιας ελέγχει το σύστημα. 'Εξωτερική πρόσβαση θα φαινόταν στο αρχείο καρτών και στην κάμερα λόμπι — και δεν φαίνεται. Η κάμερα διαδρόμου ήταν εκτός για ενημέρωση από 06:00 έως 08:00, αλλά η κα Baxter διαπίστωσε την απώλεια μόλις στις 13:45. Αυτό είναι κενό, όχι είσοδος. Αυτή η εκδοχή κυνηγά έναν δράστη που δεν υπάρχει.'"
+                "el": "Ο υπεύθυνος βάρδιας ελέγχει το σύστημα. «Εξωτερική πρόσβαση θα φαινόταν στο αρχείο καρτών και στην κάμερα λόμπι — και δεν φαίνεται. Η κάμερα διαδρόμου ήταν εκτός για ενημέρωση από 06:00 έως 08:00, αλλά η κα Baxter διαπίστωσε την απώλεια μόλις στις 13:45. Αυτό είναι κενό, όχι είσοδος. Αυτή η εκδοχή κυνηγά έναν δράστη που δεν υπάρχει.»"
               },
               "miscommunication": {
                 "en": "The duty manager tilts his head, interested. 'That is the hypothesis that actually fits the data — a routine clean that ended at 10:45, Mr. Baxter's own key card at 11:15, and a wife who believes he left at 08:00. Before we call in police and burn the hotel's reputation, we should check whether they spoke to each other today. Smart move.'",
-                "el": "Ο υπεύθυνος βάρδιας γέρνει το κεφάλι, με ενδιαφέρον. 'Αυτή είναι η υπόθεση που ταιριάζει με τα δεδομένα — ένας κανονικός καθαρισμός που τελείωσε στις 10:45, η κάρτα του ίδιου του κ. Baxter στις 11:15, και μια σύζυγος που πιστεύει ότι εκείνος έφυγε στις 08:00. Πριν καλέσουμε αστυνομία και κάψουμε τη φήμη του ξενοδοχείου, ας ελέγξουμε αν μίλησαν μεταξύ τους σήμερα. Έξυπνη κίνηση.'"
+                "el": "Ο υπεύθυνος βάρδιας γέρνει το κεφάλι, με ενδιαφέρον. «Αυτή είναι η υπόθεση που ταιριάζει με τα δεδομένα — ένας κανονικός καθαρισμός που τελείωσε στις 10:45, η κάρτα του ίδιου του κ. Baxter στις 11:15, και μια σύζυγος που πιστεύει ότι εκείνος έφυγε στις 08:00. Πριν καλέσουμε αστυνομία και κάψουμε τη φήμη του ξενοδοχείου, ας ελέγξουμε αν μίλησαν μεταξύ τους σήμερα. Έξυπνη κίνηση.»"
               }
             }
           },
@@ -17113,15 +17113,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "husband_suspect": {
                 "en": "The duty manager raises a hand. 'Be very careful. Treating Mr. Baxter as a suspect before we have asked him a single question crosses a line — and if we are wrong, he will be on the phone to our lawyers by evening. The 11:15 entry needs explanation, not accusation.'",
-                "el": "Ο υπεύθυνος βάρδιας σηκώνει το χέρι. 'Προσέξτε. Το να θεωρήσουμε τον κ. Baxter ύποπτο πριν του κάνουμε μία ερώτηση περνάει μια γραμμή — και αν κάνουμε λάθος, θα έχει πάρει τηλέφωνο τους δικηγόρους μας μέχρι το βράδυ. Η είσοδος στις 11:15 χρειάζεται εξήγηση, όχι κατηγορία.'"
+                "el": "Ο υπεύθυνος βάρδιας σηκώνει το χέρι. «Πρόσεξε πολύ. Το να θεωρήσουμε τον κ. Baxter ύποπτο πριν του κάνουμε μία ερώτηση περνάει μια γραμμή — και αν κάνουμε λάθος, θα έχει πάρει τηλέφωνο τους δικηγόρους μας μέχρι το βράδυ. Η είσοδος στις 11:15 χρειάζεται εξήγηση, όχι κατηγορία.»"
               },
               "innocent_return": {
                 "en": "The duty manager nods. 'That is the right first framing. The concierge can confirm the excursion departed late due to winds — that gives us a plausible reason he came back at 11:15, and his 11:20 call about the safe code, from the room phone, lines up with it. Ask the calm questions before the alarming ones.'",
-                "el": "Ο υπεύθυνος βάρδιας γνέφει. 'Αυτή είναι η σωστή πρώτη διατύπωση. Ο θυρωρός μπορεί να επιβεβαιώσει ότι η εκδρομή αναχώρησε αργότερα λόγω ανέμων — αυτό μας δίνει εύλογο λόγο για την επιστροφή στις 11:15, και η κλήση του για τον κωδικό του χρηματοκιβωτίου στις 11:20, από το τηλέφωνο του δωματίου, συνάδει. Κάντε τις ήρεμες ερωτήσεις πριν από τις ανησυχητικές.'"
+                "el": "Ο υπεύθυνος βάρδιας γνέφει. «Αυτή είναι η σωστή πρώτη διατύπωση. Ο θυρωρός μπορεί να επιβεβαιώσει ότι η εκδρομή αναχώρησε αργότερα λόγω ανέμων — αυτό μας δίνει εύλογο λόγο για την επιστροφή στις 11:15, και η κλήση του για τον κωδικό του χρηματοκιβωτίου στις 11:20, από το τηλέφωνο του δωματίου, συνάδει. Κάνε τις ήρεμες ερωτήσεις πριν από τις ανησυχητικές.»"
               },
               "wife_unaware": {
                 "en": "The duty manager considers it. 'Useful framing — it explains the contradiction without accusing anyone. Mrs. Baxter was at the pool from 09:30, and over a morning apart two people can easily lose track of each other's movements. Cross-check her schedule with his, and ask her gently whether they have spoken since breakfast.'",
-                "el": "Ο υπεύθυνος βάρδιας σκέφτεται. 'Χρήσιμη διατύπωση — εξηγεί την αντίφαση χωρίς να κατηγορεί κανέναν. Η κα Baxter ήταν στην πισίνα από τις 09:30, και σε ένα ολόκληρο πρωινό χωριστά δύο άνθρωποι εύκολα χάνουν την επαφή με τις κινήσεις ο ένας του άλλου. Διασταυρώστε το πρόγραμμά της με το δικό του και ρωτήστε την ευγενικά αν μίλησαν μετά το πρωινό.'"
+                "el": "Ο υπεύθυνος βάρδιας σκέφτεται. «Χρήσιμη διατύπωση — εξηγεί την αντίφαση χωρίς να κατηγορεί κανέναν. Η κα Baxter ήταν στην πισίνα από τις 09:30, και σε ένα ολόκληρο πρωινό χωριστά δύο άνθρωποι εύκολα χάνουν την επαφή με τις κινήσεις ο ένας του άλλου. Διασταύρωσε το πρόγραμμά της με το δικό του και ρώτα την ευγενικά αν μίλησαν μετά το πρωινό.»"
               }
             }
           },
@@ -17176,15 +17176,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "dual_notification": {
                 "en": "The duty manager underlines the recommendation. 'That is the one. A text to both registered guests the moment the safe combination resets — Mrs. Baxter would have seen her husband's action before she walked into the room, and this whole five-hour panic never happens. Simple, cheap, and prevents exactly this incident.'",
-                "el": "Ο υπεύθυνος βάρδιας υπογραμμίζει τη σύσταση. 'Αυτή είναι. Μήνυμα στους δύο εγγεγραμμένους πελάτες τη στιγμή που επαναφέρεται ο κωδικός χρηματοκιβωτίου — η κα Baxter θα έβλεπε την ενέργεια του συζύγου της πριν μπει στο δωμάτιο, και όλη η πεντάωρη αναστάτωση δεν θα είχε συμβεί ποτέ. Απλό, φθηνό, και αποτρέπει ακριβώς αυτό το περιστατικό.'"
+                "el": "Ο υπεύθυνος βάρδιας υπογραμμίζει τη σύσταση. «Αυτή είναι. Μήνυμα στους δύο εγγεγραμμένους πελάτες τη στιγμή που επαναφέρεται ο κωδικός χρηματοκιβωτίου — η κα Baxter θα έβλεπε την ενέργεια του συζύγου της πριν μπει στο δωμάτιο, και όλη η πεντάωρη αναστάτωση δεν θα είχε συμβεί ποτέ. Απλό, φθηνό, και αποτρέπει ακριβώς αυτό το περιστατικό.»"
               },
               "housekeeping_protocol": {
                 "en": "The duty manager weighs it up. 'Tidier housekeeping procedures are always worth having — but the attendant left the desk exactly as she should, and the note went under the schedule after she had gone. It is a side lesson, not the fix. The incident was not caused by housekeeping; it was caused by a missing notification. Do not solve the wrong problem.'",
-                "el": "Ο υπεύθυνος βάρδιας ζυγίζει. 'Τακτοποιημένες διαδικασίες ορόφων αξίζει πάντα να υπάρχουν — όμως η καμαριέρα άφησε το γραφείο ακριβώς όπως έπρεπε, και το σημείωμα μπήκε κάτω από το πρόγραμμα αφού εκείνη είχε φύγει. Είναι δευτερεύον μάθημα, όχι η λύση. Το περιστατικό δεν προκλήθηκε από το τμήμα ορόφων· προκλήθηκε από απουσία ειδοποίησης. Μη λύνετε το λάθος πρόβλημα.'"
+                "el": "Ο υπεύθυνος βάρδιας ζυγίζει. «Τακτοποιημένες διαδικασίες ορόφων αξίζει πάντα να υπάρχουν — όμως η καμαριέρα άφησε το γραφείο ακριβώς όπως έπρεπε, και το σημείωμα μπήκε κάτω από το πρόγραμμα αφού εκείνη είχε φύγει. Είναι δευτερεύον μάθημα, όχι η λύση. Το περιστατικό δεν προκλήθηκε από το τμήμα ορόφων· προκλήθηκε από απουσία ειδοποίησης. Μη λύνεις το λάθος πρόβλημα.»"
               },
               "comprehensive_logging": {
                 "en": "The duty manager taps the screen. 'Better cross-department logs help us investigate faster — but investigating faster is not the same as preventing the incident. Mrs. Baxter still panics, still calls us, still tells her friends the hotel lost her jewellery. Logs are an audit tool; notifications are the actual prevention.'",
-                "el": "Ο υπεύθυνος βάρδιας χτυπάει την οθόνη. 'Καλύτερα διατμηματικά αρχεία μας βοηθούν να ερευνούμε γρηγορότερα — αλλά η γρήγορη έρευνα δεν είναι ίδιο με την αποτροπή. Η κα Baxter πάλι πανικοβάλλεται, πάλι μας καλεί, πάλι λέει στους φίλους της ότι το ξενοδοχείο έχασε τα κοσμήματά της. Τα αρχεία είναι εργαλείο ελέγχου· οι ειδοποιήσεις είναι η πραγματική πρόληψη.'"
+                "el": "Ο υπεύθυνος βάρδιας χτυπάει την οθόνη. «Καλύτερα διατμηματικά αρχεία μας βοηθούν να ερευνούμε γρηγορότερα — αλλά η γρήγορη έρευνα δεν είναι ίδιο με την αποτροπή. Η κα Baxter πάλι πανικοβάλλεται, πάλι μας καλεί, πάλι λέει στους φίλους της ότι το ξενοδοχείο έχασε τα κοσμήματά της. Τα αρχεία είναι εργαλείο ελέγχου· οι ειδοποιήσεις είναι η πραγματική πρόληψη.»"
               }
             }
           }
@@ -17203,7 +17203,7 @@ const SCENARIOS_DATA = {
         },
         "description": {
           "en": "A 120-room Greek island resort is closing its summer season. The summer team hands over to a small winter crew. Find what is done, still open or at risk.",
-          "el": "Ένα θέρετρο 120 δωματίων σε ελληνικό νησί κλείνει τη θερινή του σεζόν. Η θερινή ομάδα παραδίδει τα καθήκοντά της σε μικρό χειμερινό προσωπικό. Βρείτε τι έχει γίνει, τι εκκρεμεί και τι κινδυνεύει."
+          "el": "Ένα θέρετρο 120 δωματίων σε ελληνικό νησί κλείνει τη θερινή του σεζόν. Η θερινή ομάδα παραδίδει τα καθήκοντά της σε μικρό χειμερινό προσωπικό. Βρες τι έχει γίνει, τι εκκρεμεί και τι κινδυνεύει."
         },
         "narrativeFlow": "handover-documentation",
         "targetLevel": "B1-B2",
@@ -17540,7 +17540,7 @@ const SCENARIOS_DATA = {
               },
               "scenario": {
                 "en": "You hand over the front desk to the winter team.",
-                "el": "Παραδίδετε τη ρεσεψιόν στη χειμερινή ομάδα."
+                "el": "Παραδίδεις τη ρεσεψιόν στη χειμερινή ομάδα."
               },
               "arContent": [
                 {
@@ -17934,7 +17934,7 @@ const SCENARIOS_DATA = {
               },
               "scenario": {
                 "en": "You continue the handover: housekeeping, maintenance, restaurant, events.",
-                "el": "Συνεχίζετε την παράδοση: τμήμα ορόφων, συντήρηση, εστιατόριο, εκδηλώσεις."
+                "el": "Συνεχίζεις την παράδοση: τμήμα ορόφων, συντήρηση, εστιατόριο, εκδηλώσεις."
               },
               "arContent": [
                 {
@@ -18341,7 +18341,7 @@ const SCENARIOS_DATA = {
                 "id": "document_immediately",
                 "text": {
                   "en": "Record the verbal agreement now and get it in writing before the manager leaves.",
-                  "el": "Καταγράψτε τώρα την προφορική συμφωνία και πάρτε γραπτή επιβεβαίωση πριν φύγει ο διευθυντής."
+                  "el": "Κατάγραψε τώρα την προφορική συμφωνία και πάρε γραπτή επιβεβαίωση πριν φύγει ο διευθυντής."
                 },
                 "consequence": {
                   "en": "Excellent - creates a written record, prevents the suite from being double-booked, and protects the hotel's reputation with the wedding party",
@@ -18353,7 +18353,7 @@ const SCENARIOS_DATA = {
                 "id": "wait_for_confirmation",
                 "text": {
                   "en": "Wait for the wedding party to contact the hotel closer to the date.",
-                  "el": "Περιμένετε να επικοινωνήσει το ζευγάρι του γάμου πιο κοντά στην ημερομηνία."
+                  "el": "Περίμενε να επικοινωνήσει το ζευγάρι του γάμου πιο κοντά στην ημερομηνία."
                 },
                 "consequence": {
                   "en": "Risky - by then the summer manager will have left, the suite may be assigned to another guest, and there will be no proof of the agreement",
@@ -18365,7 +18365,7 @@ const SCENARIOS_DATA = {
                 "id": "deny_agreement",
                 "text": {
                   "en": "There is no written record, so treat the agreement as if it never happened.",
-                  "el": "Δεν υπάρχει γραπτό αρχείο, οπότε αντιμετωπίστε τη συμφωνία σαν να μην έγινε ποτέ."
+                  "el": "Δεν υπάρχει γραπτό αρχείο, οπότε αντιμετώπισε τη συμφωνία σαν να μην έγινε ποτέ."
                 },
                 "consequence": {
                   "en": "Dangerous - could result in a serious complaint, damage the hotel's reputation, and potentially a legal dispute if the wedding couple has any evidence",
@@ -18387,15 +18387,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "document_immediately": {
                 "en": "The outgoing manager nods gratefully. 'Good — catch me today while I can still confirm the upgrade in writing and sign it into the PMS. That suite would have been rented by October 15th otherwise, and a wedding couple arriving to a double booking is a story that never ends. Thank you for protecting both of us.'",
-                "el": "Ο απερχόμενος διευθυντής γνέφει με ευγνωμοσύνη. 'Ωραία — πιάστε με σήμερα, όσο μπορώ ακόμα να επιβεβαιώσω γραπτώς την αναβάθμιση και να την καταχωρίσω επίσημα στο PMS. Αλλιώς η σουίτα θα είχε νοικιαστεί μέχρι τις 15 Οκτωβρίου, και ένα ζευγάρι που έρχεται για τον γάμο του και βρίσκει διπλοκράτηση είναι ιστορία που δεν τελειώνει. Ευχαριστώ που προστατεύετε και τους δύο μας.'"
+                "el": "Ο απερχόμενος διευθυντής γνέφει με ευγνωμοσύνη. «Ωραία — πιάσε με σήμερα, όσο μπορώ ακόμα να επιβεβαιώσω γραπτώς την αναβάθμιση και να την καταχωρίσω επίσημα στο PMS. Αλλιώς η σουίτα θα είχε νοικιαστεί μέχρι τις 15 Οκτωβρίου, και ένα ζευγάρι που έρχεται για τον γάμο του και βρίσκει διπλοκράτηση είναι ιστορία που δεν τελειώνει. Ευχαριστώ που προστατεύεις και τους δύο μας.»"
               },
               "wait_for_confirmation": {
                 "en": "The outgoing manager winces. 'If you wait, I am already on a ferry by the time they call — and there is no proof the promise ever existed. The wedding party will be upset; you will be embarrassed; and whoever's on duty that night will take the complaint without context. Pin it down now, not in October.'",
-                "el": "Ο απερχόμενος διευθυντής μορφάζει. 'Αν περιμένετε, θα είμαι ήδη σε φέρι όταν τηλεφωνήσουν — και δεν υπάρχει απόδειξη ότι υπήρξε ποτέ η υπόσχεση. Το ζευγάρι θα αναστατωθεί· εσείς θα βρεθείτε σε δύσκολη θέση· και όποιος έχει βάρδια εκείνο το βράδυ θα δεχτεί το παράπονο χωρίς να ξέρει το ιστορικό. Κλείστε το τώρα, όχι τον Οκτώβριο.'"
+                "el": "Ο απερχόμενος διευθυντής μορφάζει. «Αν περιμένεις, θα είμαι ήδη σε φέρι όταν τηλεφωνήσουν — και δεν υπάρχει απόδειξη ότι υπήρξε ποτέ η υπόσχεση. Το ζευγάρι θα αναστατωθεί· εσύ θα βρεθείς σε δύσκολη θέση· και όποιος έχει βάρδια εκείνο το βράδυ θα δεχτεί το παράπονο χωρίς να ξέρει το ιστορικό. Κλείσε το τώρα, όχι τον Οκτώβριο.»"
               },
               "deny_agreement": {
                 "en": "The outgoing manager stiffens. 'That is not how we honour a promise. They have my email confirming the date and probably a screenshot of something I wrote. If you treat it as if it never happened, we are in a legal dispute by November and on TripAdvisor by December. Notification is a professional obligation, not a loophole.'",
-                "el": "Ο απερχόμενος διευθυντής σφίγγεται. 'Έτσι δεν τιμάμε μια υπόσχεση. Έχουν το email μου που επιβεβαιώνει την ημερομηνία και πιθανότατα στιγμιότυπο οθόνης από κάτι που έγραψα. Αν το αντιμετωπίσετε σαν να μη συνέβη ποτέ, είμαστε σε νομική διαμάχη μέχρι τον Νοέμβριο και στο TripAdvisor μέχρι τον Δεκέμβριο. Η ενημέρωση είναι επαγγελματική υποχρέωση, όχι παραθυράκι.'"
+                "el": "Ο απερχόμενος διευθυντής σφίγγεται. «Έτσι δεν τιμάμε μια υπόσχεση. Έχουν το email μου που επιβεβαιώνει την ημερομηνία και πιθανότατα στιγμιότυπο οθόνης από κάτι που έγραψα. Αν το αντιμετωπίσεις σαν να μη συνέβη ποτέ, είμαστε σε νομική διαμάχη μέχρι τον Νοέμβριο και στο TripAdvisor μέχρι τον Δεκέμβριο. Η ενημέρωση είναι επαγγελματική υποχρέωση, όχι παραθυράκι.»"
               }
             }
           },
@@ -18416,7 +18416,7 @@ const SCENARIOS_DATA = {
                 "id": "earliest_deadline_first",
                 "text": {
                   "en": "Earliest deadline first: get Maria's witness statement before she leaves on 30 September.",
-                  "el": "Πρώτα η πιο κοντινή προθεσμία: πάρτε την κατάθεση της Μαρίας πριν φύγει στις 30 Σεπτεμβρίου."
+                  "el": "Πρώτα η πιο κοντινή προθεσμία: πάρε την κατάθεση της Μαρίας πριν φύγει στις 30 Σεπτεμβρίου."
                 },
                 "consequence": {
                   "en": "Correct - this is the most time-sensitive item with an irreversible consequence if missed. Maria cannot provide the statement remotely, and the insurance claim may be denied",
@@ -18428,7 +18428,7 @@ const SCENARIOS_DATA = {
                 "id": "highest_impact_first",
                 "text": {
                   "en": "Highest impact first: focus on the fire inspection; losing the licence closes the hotel.",
-                  "el": "Πρώτα η μεγαλύτερη επίπτωση: εστιάστε στον έλεγχο πυρασφάλειας, γιατί χωρίς άδεια κλείνει το ξενοδοχείο."
+                  "el": "Πρώτα η μεγαλύτερη επίπτωση: εστίασε στον έλεγχο πυρασφάλειας, γιατί χωρίς άδεια κλείνει το ξενοδοχείο."
                 },
                 "consequence": {
                   "en": "The fire inspection has the highest impact, but it is not until 15 November — there is time to prepare. Meanwhile, the 30 September deadline will pass and the witness statement will be lost forever",
@@ -18440,7 +18440,7 @@ const SCENARIOS_DATA = {
                 "id": "financial_priority",
                 "text": {
                   "en": "Largest amount first: settle the disputed €4,700 airport transfer invoice right away.",
-                  "el": "Πρώτα το μεγαλύτερο ποσό: διευθετήστε άμεσα το αμφισβητούμενο τιμολόγιο μεταφορών αεροδρομίου των €4.700."
+                  "el": "Πρώτα το μεγαλύτερο ποσό: διευθέτησε άμεσα το αμφισβητούμενο τιμολόγιο μεταφορών αεροδρομίου των €4.700."
                 },
                 "consequence": {
                   "en": "While financially significant, this dispute can potentially be resolved through documentation review even after the summer manager leaves — other deadlines are more irreversible",
@@ -18462,15 +18462,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "earliest_deadline_first": {
                 "en": "The outgoing manager smiles. 'Exactly the right reasoning. Maria is on the island until the 30th and then she is gone — after that the insurance claim dies, no matter how carefully we handle everything else. Lock in her statement today; fire inspection and contract can wait their turn.'",
-                "el": "Ο απερχόμενος διευθυντής χαμογελά. 'Ακριβώς η σωστή συλλογιστική. Η Μαρία είναι στο νησί μέχρι τις 30 και μετά φεύγει — από εκεί και πέρα η ασφαλιστική απαίτηση χάνεται, όσο προσεκτικά κι αν χειριστούμε τα άλλα. Εξασφαλίστε την κατάθεσή της σήμερα· ο έλεγχος πυρασφάλειας και η σύμβαση μπορούν να περιμένουν τη σειρά τους.'"
+                "el": "Ο απερχόμενος διευθυντής χαμογελά. «Ακριβώς η σωστή συλλογιστική. Η Μαρία είναι στο νησί μέχρι τις 30 και μετά φεύγει — από εκεί και πέρα η ασφαλιστική απαίτηση χάνεται, όσο προσεκτικά κι αν χειριστούμε τα άλλα. Εξασφάλισε την κατάθεσή της σήμερα· ο έλεγχος πυρασφάλειας και η σύμβαση μπορούν να περιμένουν τη σειρά τους.»"
               },
               "highest_impact_first": {
                 "en": "The outgoing manager shakes his head. 'The fire inspection matters, but it is not until 15 November — and you have a whole team to prepare for it. Meanwhile Maria flies out on 30 September. Impact is not the only dimension; reversibility is. The highest-impact item is not always the most urgent one.'",
-                "el": "Ο απερχόμενος διευθυντής κουνάει αρνητικά το κεφάλι. 'Ο έλεγχος πυρασφάλειας μετράει, αλλά γίνεται μόλις στις 15 Νοεμβρίου — και έχετε ολόκληρη ομάδα για να προετοιμαστείτε. Στο μεταξύ η Μαρία πετάει στις 30 Σεπτεμβρίου. Η επίπτωση δεν είναι η μόνη διάσταση· μετράει και η αναστρεψιμότητα. Το θέμα με τη μεγαλύτερη επίπτωση δεν είναι πάντα το πιο επείγον.'"
+                "el": "Ο απερχόμενος διευθυντής κουνάει αρνητικά το κεφάλι. «Ο έλεγχος πυρασφάλειας μετράει, αλλά γίνεται μόλις στις 15 Νοεμβρίου — και έχεις ολόκληρη ομάδα για την προετοιμασία. Στο μεταξύ η Μαρία πετάει στις 30 Σεπτεμβρίου. Η επίπτωση δεν είναι η μόνη διάσταση· μετράει και η αναστρεψιμότητα. Το θέμα με τη μεγαλύτερη επίπτωση δεν είναι πάντα το πιο επείγον.»"
               },
               "financial_priority": {
                 "en": "The outgoing manager frowns. 'Four thousand seven hundred euros can be pursued with invoices and bank statements long after I have left — the paper trail does not evaporate. Maria's memory and her presence on this island do. Do not chase the biggest number; chase the one that disappears first.'",
-                "el": "Ο απερχόμενος διευθυντής συνοφρυώνεται. 'Τέσσερις χιλιάδες εφτακόσια ευρώ μπορούν να διεκδικηθούν με τιμολόγια και αντίγραφα κίνησης λογαριασμού πολύ καιρό αφού φύγω — τα έγγραφα δεν εξατμίζονται. Η μνήμη της Μαρίας και η παρουσία της στο νησί εξατμίζονται. Μην κυνηγάτε τον μεγαλύτερο αριθμό· κυνηγήστε αυτό που εξαφανίζεται πρώτο.'"
+                "el": "Ο απερχόμενος διευθυντής συνοφρυώνεται. «Τέσσερις χιλιάδες εφτακόσια ευρώ μπορούν να διεκδικηθούν με τιμολόγια και αντίγραφα κίνησης λογαριασμού πολύ καιρό αφού φύγω — τα έγγραφα δεν εξατμίζονται. Η μνήμη της Μαρίας και η παρουσία της στο νησί εξατμίζονται. Μην κυνηγάς τον μεγαλύτερο αριθμό· κυνήγα αυτό που εξαφανίζεται πρώτο.»"
               }
             }
           },
@@ -18491,7 +18491,7 @@ const SCENARIOS_DATA = {
                 "id": "report_transparently",
                 "text": {
                   "en": "Report the closure to the parent company now, with full documentation: transparency protects everyone.",
-                  "el": "Αναφέρετε τώρα το κλείσιμο στη μητρική εταιρεία με πλήρη τεκμηρίωση: η διαφάνεια προστατεύει όλους."
+                  "el": "Ανάφερε τώρα το κλείσιμο στη μητρική εταιρεία με πλήρη τεκμηρίωση: η διαφάνεια προστατεύει όλους."
                 },
                 "consequence": {
                   "en": "Correct approach — delaying the report could create a bigger problem if the parent company discovers the concealment. The re-inspection passed, so reporting shows professionalism and accountability",
@@ -18503,7 +18503,7 @@ const SCENARIOS_DATA = {
                 "id": "follow_outgoing_instruction",
                 "text": {
                   "en": "Follow the outgoing manager's note: the general manager first, then any report.",
-                  "el": "Ακολουθήστε τη σημείωση του απερχόμενου διευθυντή: πρώτα η γενική διεύθυνση, μετά η αναφορά."
+                  "el": "Ακολούθησε τη σημείωση του απερχόμενου διευθυντή: πρώτα η γενική διεύθυνση, μετά η αναφορά."
                 },
                 "consequence": {
                   "en": "Partly reasonable — consulting the GM shows respect for hierarchy, but the winter team should not become complicit in concealing the information indefinitely",
@@ -18537,15 +18537,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "report_transparently": {
                 "en": "The incoming manager exhales with relief. 'Yes — the re-inspection passed, and a late report with full documentation looks like professional housekeeping. A concealed closure that surfaces later looks like a cover-up. Send it today, loop in the GM as courtesy, and attach the re-inspection certificate. Clean paper, clean conscience.'",
-                "el": "Ο εισερχόμενος διευθυντής αναπνέει με ανακούφιση. 'Ναι — ο επανέλεγχος ήταν επιτυχής, και μια καθυστερημένη αναφορά με πλήρη τεκμηρίωση μοιάζει με επαγγελματικό νοικοκύρεμα. Ένα κρυμμένο κλείσιμο που αποκαλύπτεται αργότερα μοιάζει με συγκάλυψη. Στείλτε το σήμερα, κοινοποιήστε το στη γενική διεύθυνση από ευγένεια και επισυνάψτε το πιστοποιητικό επανελέγχου. Καθαρό χαρτί, καθαρή συνείδηση.'"
+                "el": "Ο εισερχόμενος διευθυντής αναπνέει με ανακούφιση. «Ναι — ο επανέλεγχος ήταν επιτυχής, και μια καθυστερημένη αναφορά με πλήρη τεκμηρίωση μοιάζει με επαγγελματικό νοικοκύρεμα. Ένα κρυμμένο κλείσιμο που αποκαλύπτεται αργότερα μοιάζει με συγκάλυψη. Στείλε την αναφορά σήμερα, κοινοποίησέ τη στη γενική διεύθυνση από ευγένεια και επισύναψε το πιστοποιητικό επανελέγχου. Καθαρό χαρτί, καθαρή συνείδηση.»"
               },
               "follow_outgoing_instruction": {
                 "en": "The incoming manager considers it. 'Consulting the GM shows respect for hierarchy, I will grant that — but set a deadline. If the GM has not authorised reporting within seven days, you file anyway. The outgoing note was advisory; a silent shelf is how knowable issues become scandals.'",
-                "el": "Ο εισερχόμενος διευθυντής το σκέφτεται. 'Η διαβούλευση με τη γενική διεύθυνση δείχνει σεβασμό στην ιεραρχία, το δέχομαι — αλλά βάλτε προθεσμία. Αν η γενική διεύθυνση δεν εγκρίνει την αναφορά μέσα σε επτά μέρες, την υποβάλλετε έτσι κι αλλιώς. Η σημείωση του απερχόμενου ήταν συμβουλευτική· έτσι, όταν μένουν σιωπηλά στο ράφι, ζητήματα που μπορούσαν να εντοπιστούν εγκαίρως γίνονται σκάνδαλα.'"
+                "el": "Ο εισερχόμενος διευθυντής το σκέφτεται. «Η διαβούλευση με τη γενική διεύθυνση δείχνει σεβασμό στην ιεραρχία, το δέχομαι — αλλά βάλε προθεσμία. Αν η γενική διεύθυνση δεν εγκρίνει την αναφορά μέσα σε επτά μέρες, την υποβάλλεις έτσι κι αλλιώς. Η σημείωση του απερχόμενου ήταν συμβουλευτική· έτσι, όταν μένουν σιωπηλά στο ράφι, ζητήματα που μπορούσαν να εντοπιστούν εγκαίρως γίνονται σκάνδαλα.»"
               },
               "ignore_issue": {
                 "en": "The incoming manager's jaw sets. 'The moment you read that note, it became your problem. If the parent company audits next spring and finds an unreported health closure on your watch, 'it happened in summer' is not a defence — continued silence is. That is how careers end. Do not pretend you did not see it.'",
-                "el": "Ο εισερχόμενος διευθυντής σφίγγει το σαγόνι. 'Τη στιγμή που διαβάσατε τη σημείωση, έγινε δικό σας πρόβλημα. Αν η μητρική εταιρεία κάνει έλεγχο την άνοιξη και βρει μη αναφερθέν υγειονομικό κλείσιμο κατά τη θητεία σας, το «έγινε το καλοκαίρι» δεν είναι δικαιολογία — το πρόβλημα είναι η συνεχιζόμενη σιωπή. Έτσι τελειώνουν καριέρες. Μην κάνετε πως δεν το είδατε.'"
+                "el": "Ο εισερχόμενος διευθυντής σφίγγει το σαγόνι. «Τη στιγμή που διάβασες τη σημείωση, έγινε δικό σου πρόβλημα. Αν η μητρική εταιρεία κάνει έλεγχο την άνοιξη και βρει μη αναφερθέν υγειονομικό κλείσιμο κατά τη θητεία σου, το “έγινε το καλοκαίρι” δεν είναι δικαιολογία — το πρόβλημα είναι η συνεχιζόμενη σιωπή. Έτσι τελειώνουν καριέρες. Μην κάνεις πως δεν το είδες.»"
               }
             }
           }

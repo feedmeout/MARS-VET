@@ -823,13 +823,13 @@
                     ],
                     roles: {
                         navigator: L("The booking confirmation you hold carries an alert that other departments need before breakfast. Share it with the team.",
-                                     "Η επιβεβαίωση κράτησης που έχετε περιέχει μια ειδοποίηση που χρειάζονται άλλα τμήματα πριν από το πρωινό. Μοιραστείτε τη με την ομάδα."),
+                                     "Η επιβεβαίωση κράτησης που έχεις περιέχει μια ειδοποίηση που χρειάζονται άλλα τμήματα πριν από το πρωινό. Μοιράσου τη με την ομάδα."),
                         narrator: L("Your late-arrival protocol includes a number the guest must receive tonight. Tell the team what it is and why.",
-                                    "Το πρωτόκολλο καθυστερημένης άφιξης που έχετε περιλαμβάνει έναν αριθμό που πρέπει να πάρει ο πελάτης απόψε. Πείτε στην ομάδα ποιος είναι και γιατί."),
+                                    "Το πρωτόκολλο καθυστερημένης άφιξης που έχεις περιλαμβάνει έναν αριθμό που πρέπει να πάρει ο πελάτης απόψε. Πες στην ομάδα ποιος είναι και γιατί."),
                         recorder: L("Your room chart shows one room that fits every request, with a catch. Explain the catch to the team.",
-                                    "Ο πίνακας δωματίων που έχετε δείχνει ένα δωμάτιο που καλύπτει κάθε αίτημα, αλλά με μια δυσκολία. Εξηγήστε τη δυσκολία στην ομάδα."),
+                                    "Ο πίνακας δωματίων που έχεις δείχνει ένα δωμάτιο που καλύπτει κάθε αίτημα, αλλά με μια δυσκολία. Εξήγησε τη δυσκολία στην ομάδα."),
                         critic: L("Your pre-arrival checklist has one item that failed. Tell the team which room and why, before the key card is issued.",
-                                  "Η λίστα ελέγχου άφιξης που έχετε έχει ένα σημείο που απέτυχε. Πείτε στην ομάδα ποιο δωμάτιο και γιατί, πριν εκδοθεί η κάρτα-κλειδί.")
+                                  "Η λίστα ελέγχου άφιξης που κρατάς έχει ένα σημείο που απέτυχε. Πες στην ομάδα ποιο δωμάτιο και γιατί, πριν εκδοθεί η κάρτα-κλειδί.")
                     },
                     team: L("Everyone sees the whole front desk tonight. Divide the check-in steps, then walk through them together.",
                             "Απόψε όλοι βλέπετε ολόκληρη τη ρεσεψιόν. Μοιράστε τα βήματα της άφιξης και μετά κάντε τα μαζί βήμα βήμα.")
@@ -848,13 +848,13 @@
                     ],
                     roles: {
                         navigator: L("The maintenance log you hold says how long the repair will take. Share it: it decides whether 507 is a backup at all.",
-                                     "Το μητρώο συντήρησης που έχετε λέει πόσο θα κρατήσει η επισκευή. Πείτε το: κρίνει αν το 507 είναι καν εφεδρική λύση."),
+                                     "Το μητρώο συντήρησης που έχεις λέει πόσο θα κρατήσει η επισκευή. Πες το: κρίνει αν το 507 είναι καν εφεδρική λύση."),
                         narrator: L("Your recovery protocol says what to offer and how to say it. Share the exact wording with the team.",
-                                    "Το πρωτόκολλο αποκατάστασης που έχετε λέει τι να προσφέρετε και πώς να το πείτε. Μοιραστείτε με την ομάδα την ακριβή διατύπωση."),
+                                    "Το πρωτόκολλο αποκατάστασης που έχεις λέει τι να προσφέρεις και πώς να το πεις. Μοιράσου με την ομάδα την ακριβή διατύπωση."),
                         recorder: L("Your room inventory shows the upgrade suite and what the hotel covers. Share both so the team agrees before you write.",
-                                    "Ο κατάλογος δωματίων που έχετε δείχνει τη σουίτα της αναβάθμισης και τι καλύπτει το ξενοδοχείο. Πείτε τα στην ομάδα, για να συμφωνήσει πριν γράψετε."),
+                                    "Ο κατάλογος δωματίων που έχεις δείχνει τη σουίτα της αναβάθμισης και τι καλύπτει το ξενοδοχείο. Πες τα στην ομάδα, για να συμφωνήσει πριν γράψεις."),
                         critic: L("Your quality audit adds a follow-up step after a late room change. Tell the team what it is and when.",
-                                  "Ο ποιοτικός έλεγχος που έχετε προσθέτει ένα βήμα παρακολούθησης μετά από αλλαγή δωματίου αργά το βράδυ. Πείτε στην ομάδα ποιο είναι και πότε.")
+                                  "Ο ποιοτικός έλεγχος που έχεις προσθέτει ένα βήμα παρακολούθησης μετά από αλλαγή δωματίου αργά το βράδυ. Πες στην ομάδα ποιο είναι και πότε.")
                     },
                     team: L("Everyone sees the room options. Agree on one offer and one way to say it, then rehearse it once.",
                             "Όλοι βλέπετε τις επιλογές δωματίων. Συμφωνήστε σε μία πρόταση και στον τρόπο που θα την πείτε, και κάντε μία πρόβα.")
@@ -906,13 +906,13 @@
                     ],
                     roles: {
                         navigator: L("Your booking records and the staffing schedule disagree on one service. Tell the team which one, and for which days.",
-                                     "Τα αρχεία κράτησης και το πρόγραμμα προσωπικού που έχετε διαφωνούν σε μία υπηρεσία. Πείτε στην ομάδα ποια και για ποιες μέρες."),
+                                     "Τα αρχεία κράτησης και το πρόγραμμα προσωπικού που έχεις διαφωνούν σε μία υπηρεσία. Πες στην ομάδα ποια και για ποιες μέρες."),
                         narrator: L("Your shift report explains why the coffee break was late. Share the cause; it is not the kitchen's speed.",
-                                    "Η αναφορά βάρδιας που έχετε εξηγεί γιατί άργησε το διάλειμμα για καφέ. Πείτε την αιτία· δεν είναι η ταχύτητα της κουζίνας."),
+                                    "Η αναφορά βάρδιας που έχεις εξηγεί γιατί άργησε το διάλειμμα για καφέ. Πες την αιτία· δεν είναι η ταχύτητα της κουζίνας."),
                         recorder: L("Your equipment log shows where the backup projector was. Tell the team where it went, and when.",
-                                    "Το ημερολόγιο εξοπλισμού που έχετε δείχνει πού ήταν ο εφεδρικός προβολέας. Πείτε στην ομάδα πού πήγε και πότε."),
+                                    "Το ημερολόγιο εξοπλισμού που έχεις δείχνει πού ήταν ο εφεδρικός προβολέας. Πες στην ομάδα πού πήγε και πότε."),
                         critic: L("Many feedback forms also name a problem beyond the top three complaints. Share it, and what the contract actually promised.",
-                                  "Πολλά έντυπα αξιολόγησης αναφέρουν κι ένα πρόβλημα πέρα από τα τρία κύρια παράπονα. Πείτε ποιο είναι και τι υποσχόταν πραγματικά το συμβόλαιο.")
+                                  "Πολλά έντυπα αξιολόγησης αναφέρουν κι ένα πρόβλημα πέρα από τα τρία κύρια παράπονα. Πες ποιο είναι και τι υποσχόταν πραγματικά το συμβόλαιο.")
                     },
                     team: L("Everyone sees the full complaint file. Divide the documents, then build one timeline of Day 1 together.",
                             "Όλοι βλέπετε ολόκληρο τον φάκελο του παραπόνου. Μοιράστε τα έγγραφα και φτιάξτε μαζί ένα χρονολόγιο της 1ης ημέρας.")
@@ -931,13 +931,13 @@
                     ],
                     roles: {
                         navigator: L("Elena's timeline shows when her urgent email was read, and by whom. Share the times with the team.",
-                                     "Το χρονολόγιο της Έλενας δείχνει πότε διαβάστηκε το επείγον email της και από ποιον. Πείτε τις ώρες στην ομάδα."),
+                                     "Το χρονολόγιο της Έλενας δείχνει πότε διαβάστηκε το επείγον email της και από ποιον. Πες τις ώρες στην ομάδα."),
                         narrator: L("The kitchen records show a menu change nobody announced. Tell the team what changed and who decided.",
-                                    "Τα αρχεία της κουζίνας δείχνουν μια αλλαγή στο μενού που δεν ανακοινώθηκε. Πείτε στην ομάδα τι άλλαξε και ποιος το αποφάσισε."),
+                                    "Τα αρχεία της κουζίνας δείχνουν μια αλλαγή στο μενού που δεν ανακοινώθηκε. Πες στην ομάδα τι άλλαξε και ποιος το αποφάσισε."),
                         recorder: L("Your facilities notes explain why the hall stayed hot all morning. Share how the request was classified.",
-                                    "Οι σημειώσεις εγκαταστάσεων που έχετε εξηγούν γιατί η αίθουσα έμεινε ζεστή όλο το πρωί. Πείτε πώς χαρακτηρίστηκε το αίτημα."),
+                                    "Οι σημειώσεις εγκαταστάσεων που έχεις εξηγούν γιατί η αίθουσα έμεινε ζεστή όλο το πρωί. Πες πώς χαρακτηρίστηκε το αίτημα."),
                         critic: L("The front desk logs show where the guests' complaints went. Tell the team why the events team never saw them.",
-                                  "Τα αρχεία της ρεσεψιόν δείχνουν πού κατέληξαν τα παράπονα των συμμετεχόντων. Πείτε στην ομάδα γιατί δεν τα είδε ποτέ το τμήμα εκδηλώσεων.")
+                                  "Τα αρχεία της ρεσεψιόν δείχνουν πού κατέληξαν τα παράπονα των συμμετεχόντων. Πες στην ομάδα γιατί δεν τα είδε ποτέ το τμήμα εκδηλώσεων.")
                     },
                     team: L("Everyone sees the staff accounts. Read them side by side and mark where one department's gap became another's problem.",
                             "Όλοι βλέπετε τις καταθέσεις του προσωπικού. Διαβάστε τες δίπλα δίπλα και σημειώστε πού το κενό ενός τμήματος έγινε πρόβλημα άλλου.")
@@ -989,13 +989,13 @@
                     ],
                     roles: {
                         navigator: L("Your 07:00 check from the corridor recorded Room 318's status. Tell the team what you saw, and what you could not see.",
-                                     "Ο έλεγχος των 07:00 από τον διάδρομο κατέγραψε την κατάσταση του δωματίου 318. Πείτε στην ομάδα τι είδατε και τι δεν μπορούσατε να δείτε."),
+                                     "Ο έλεγχος των 07:00 από τον διάδρομο κατέγραψε την κατάσταση του δωματίου 318. Πες στην ομάδα τι είδες και τι δεν μπορούσες να δεις."),
                         narrator: L("You cleaned Room 318 and moved some items. Tell the team exactly where you put them, and what you did not touch.",
-                                    "Καθαρίσατε το δωμάτιο 318 και μετακινήσατε κάποια αντικείμενα. Πείτε στην ομάδα πού ακριβώς τα βάλατε και τι δεν αγγίξατε."),
+                                    "Καθάρισες το δωμάτιο 318 και μετακίνησες κάποια αντικείμενα. Πες στην ομάδα πού ακριβώς τα έβαλες και τι δεν άγγιξες."),
                         recorder: L("You took Mrs Baxter's report. Share what she said about her husband's day, word for word.",
-                                    "Καταγράψατε την αναφορά της κας Baxter. Πείτε τι είπε για τη μέρα του συζύγου της, λέξη προς λέξη."),
+                                    "Κατέγραψες την αναφορά της κας Baxter. Πες τι είπε για τη μέρα του συζύγου της, λέξη προς λέξη."),
                         critic: L("The access log shows an entry that does not fit the guest's account. Share the card and the time.",
-                                  "Το αρχείο πρόσβασης δείχνει μια είσοδο που δεν ταιριάζει με όσα είπε η πελάτισσα. Πείτε ποια κάρτα και ποια ώρα.")
+                                  "Το αρχείο πρόσβασης δείχνει μια είσοδο που δεν ταιριάζει με όσα είπε η πελάτισσα. Πες ποια κάρτα και ποια ώρα.")
                     },
                     team: L("Everyone sees Room 318 and its records. Build one timeline from the 07:00 inspection to the 14:00 report, entry by entry.",
                             "Όλοι βλέπετε το δωμάτιο 318 και τα αρχεία του. Φτιάξτε μαζί ένα χρονολόγιο από τον έλεγχο των 07:00 έως την αναφορά των 14:00, εγγραφή προς εγγραφή.")
@@ -1014,13 +1014,13 @@
                     ],
                     roles: {
                         navigator: L("Your logbook explains why the third-floor footage shows nothing for two hours. Share the reason and the times.",
-                                     "Το ημερολόγιό σας εξηγεί γιατί το βίντεο του τρίτου ορόφου δεν δείχνει τίποτα για δύο ώρες. Πείτε τον λόγο και τις ώρες."),
+                                     "Το ημερολόγιό σου εξηγεί γιατί το βίντεο του τρίτου ορόφου δεν δείχνει τίποτα για δύο ώρες. Πες τον λόγο και τις ώρες."),
                         narrator: L("You remember exactly how you left the desk at 10:45. Describe it to the team, item by item.",
-                                    "Θυμάστε ακριβώς πώς αφήσατε το γραφείο στις 10:45. Περιγράψτε το στην ομάδα, αντικείμενο προς αντικείμενο."),
+                                    "Θυμάσαι ακριβώς πώς άφησες το γραφείο στις 10:45. Περίγραψέ το στην ομάδα, αντικείμενο προς αντικείμενο."),
                         recorder: L("The front desk records hold a call nobody linked to Room 318. Share who called, when, and why.",
-                                    "Τα αρχεία της ρεσεψιόν έχουν ένα τηλεφώνημα που κανείς δεν συνέδεσε με το δωμάτιο 318. Πείτε ποιος κάλεσε, πότε και γιατί."),
+                                    "Τα αρχεία της ρεσεψιόν έχουν ένα τηλεφώνημα που κανείς δεν συνέδεσε με το δωμάτιο 318. Πες ποιος κάλεσε, πότε και γιατί."),
                         critic: L("The lobby footage shows Mr Baxter's movements in the morning. Share the times you saw, in order.",
-                                  "Το βίντεο του λόμπι δείχνει τις κινήσεις του κ. Baxter το πρωί. Πείτε τις ώρες που είδατε, με τη σειρά.")
+                                  "Το βίντεο του λόμπι δείχνει τις κινήσεις του κ. Baxter το πρωί. Πες τις ώρες που είδες, με τη σειρά.")
                     },
                     team: L("Everyone sees the new evidence. Add each piece to your timeline and check which first explanation still holds.",
                             "Όλοι βλέπετε τα νέα στοιχεία. Προσθέστε κάθε κομμάτι στο χρονολόγιο και ελέγξτε ποια αρχική εξήγηση ισχύει ακόμη.")
@@ -1072,13 +1072,13 @@
                     ],
                     roles: {
                         navigator: L("You know about a promise to the wedding party that is not in the reservation system. Tell the team now.",
-                                     "Ξέρετε για μια υπόσχεση προς το ζευγάρι του γάμου που δεν καταχωρήθηκε στο σύστημα κρατήσεων. Πείτε το στην ομάδα τώρα."),
+                                     "Ξέρεις για μια υπόσχεση προς το ζευγάρι του γάμου που δεν καταχωρήθηκε στο σύστημα κρατήσεων. Πες το στην ομάδα τώρα."),
                         narrator: L("Your facilities report has a deadline for the lift repair part. Share the date and what happens if it is missed.",
-                                    "Η αναφορά εγκαταστάσεων που έχετε ορίζει προθεσμία για το ανταλλακτικό του ανελκυστήρα. Πείτε την ημερομηνία και τι γίνεται αν χαθεί."),
+                                    "Η αναφορά εγκαταστάσεων που έχεις ορίζει προθεσμία για το ανταλλακτικό του ανελκυστήρα. Πες την ημερομηνία και τι γίνεται αν χαθεί."),
                         recorder: L("Your staffing file shows one winter contract still unsigned. Share whose it is and the deadline.",
-                                    "Ο φάκελος προσωπικού που έχετε δείχνει μια χειμερινή σύμβαση που δεν έχει υπογραφεί. Πείτε ποιανού είναι και την προθεσμία."),
+                                    "Ο φάκελος προσωπικού που έχεις δείχνει μια χειμερινή σύμβαση που δεν έχει υπογραφεί. Πες ποιανού είναι και την προθεσμία."),
                         critic: L("One supplier invoice is disputed. Tell the team why it must be settled before 3 October.",
-                                  "Ένα τιμολόγιο προμηθευτή αμφισβητείται. Πείτε στην ομάδα γιατί πρέπει να διευθετηθεί πριν από τις 3 Οκτωβρίου.")
+                                  "Ένα τιμολόγιο προμηθευτή αμφισβητείται. Πες στην ομάδα γιατί πρέπει να διευθετηθεί πριν από τις 3 Οκτωβρίου.")
                     },
                     team: L("Everyone sees the front-desk handover. Turn every open item into a written line with an owner and a date.",
                             "Όλοι βλέπετε την παράδοση της ρεσεψιόν. Γράψτε κάθε εκκρεμότητα σε μία γραμμή, με υπεύθυνο και ημερομηνία.")
@@ -1097,13 +1097,13 @@
                     ],
                     roles: {
                         navigator: L("Your room report links one water-damaged room to a bigger risk. Tell the team which room and why it cannot wait.",
-                                     "Η αναφορά δωματίων που έχετε συνδέει με μεγαλύτερο κίνδυνο ένα δωμάτιο με ζημιά από νερό. Πείτε στην ομάδα ποιο δωμάτιο και γιατί δεν περιμένει."),
+                                     "Η αναφορά δωματίων που έχεις συνδέει με μεγαλύτερο κίνδυνο ένα δωμάτιο με ζημιά από νερό. Πες στην ομάδα ποιο δωμάτιο και γιατί δεν περιμένει."),
                         narrator: L("One item in lost and found needs special handling. Share who may collect it, and by when.",
-                                    "Ένα αντικείμενο στα απολεσθέντα χρειάζεται ειδικό χειρισμό. Πείτε ποιος μπορεί να το παραλάβει και μέχρι πότε."),
+                                    "Ένα αντικείμενο στα απολεσθέντα χρειάζεται ειδικό χειρισμό. Πες ποιος μπορεί να το παραλάβει και μέχρι πότε."),
                         recorder: L("Your maintenance schedule has one appointment the licence depends on. Tell the team which one and the date.",
-                                    "Το πρόγραμμα συντήρησης που έχετε περιλαμβάνει ένα ραντεβού από το οποίο εξαρτάται η άδεια λειτουργίας. Πείτε στην ομάδα ποιο και πότε."),
+                                    "Το πρόγραμμα συντήρησης που έχεις περιλαμβάνει ένα ραντεβού από το οποίο εξαρτάται η άδεια λειτουργίας. Πες στην ομάδα ποιο και πότε."),
                         critic: L("An insurance claim needs a statement from someone who is leaving soon. Tell the team who, and the last day.",
-                                  "Μια ασφαλιστική απαίτηση χρειάζεται κατάθεση από κάποια που φεύγει σύντομα. Πείτε στην ομάδα ποια είναι και ποια η τελευταία μέρα.")
+                                  "Μια ασφαλιστική απαίτηση χρειάζεται κατάθεση από κάποια που φεύγει σύντομα. Πες στην ομάδα ποια είναι και ποια η τελευταία μέρα.")
                     },
                     team: L("Everyone sees the full handover file. Put every deadline on one calendar and give each a named owner.",
                             "Όλοι βλέπετε ολόκληρο τον φάκελο παράδοσης. Βάλτε κάθε προθεσμία σε ένα ημερολόγιο και δώστε σε καθεμία υπεύθυνο με όνομα.")

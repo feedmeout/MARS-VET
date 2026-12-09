@@ -241,7 +241,7 @@
                 mark: { w: 72, h: 54, text: { en: 'CALL NIGHT MGR?', el: 'ΚΛΗΣΗ ΥΠΕΥΘ. ΝΥΧΤΑΣ;' }, dx: -90, dy: -100 }, ringOff: { x: 95, y: -14 },
                 reading: { en: 'BELL: idle', el: 'ΚΟΥΔΟΥΝΙ: αδρανές' },
                 observed: { en: 'not yet used', el: 'αχρησιμοποίητο' },
-                expected: { en: 'ring to escalate', el: 'χτυπήστε για κλιμάκωση' },
+                expected: { en: 'ring to escalate', el: 'χτύπα για κλιμάκωση' },
                 judge: {
                     q: { en: 'Night manager escalation?', el: 'Κλιμάκωση στον υπεύθυνο;' },
                     opts: [
