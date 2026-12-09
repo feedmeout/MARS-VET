@@ -171,7 +171,7 @@ test('a sandbox whose Auth holds an account with the admin claim is refused, on 
     assert.equal(clean.auth.calls, 2, 'every page is read');
     await assert.rejects(lib.refuseAdminClaimAccounts(ctx([[plain], [plain, admin]])),
         (e) => e instanceof lib.UsageError && /admin claim/.test(e.message) && !/owner/.test(e.message));
-    // The rules no longer name an address for the scripts to read.
+    // The rules name no address for the scripts to read.
     assert.equal(lib.designatedAdminEmail, undefined);
 });
 

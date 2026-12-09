@@ -68,7 +68,7 @@ beforeEach(async () => {
         const db = ctx.firestore();
         await setDoc(doc(db, 'secureSettings/teacherActivation'), { pinHash: PIN_HASH });
         await setDoc(doc(db, `teachers/${ADMIN}`), { activated: true, isAdmin: true });
-        // A profile from an earlier sign-up (registration used to write one).
+        // A profile written at registration by an earlier build.
         await setDoc(doc(db, `teachers/${T}`), { name: 'New Teacher', email: T_EMAIL, uid: T, activated: false });
     });
 });

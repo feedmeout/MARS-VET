@@ -67,9 +67,8 @@ export function anonymous(uid = 'anon-student') {
 // Google / email-password sign-in would.
 //
 // email_verified defaults to TRUE because that is what a real Google-federated
-// token carries. The helper previously omitted the claim entirely, which
-// under-modelled the token. See authedUnverifiedEmail below for an address
-// the provider never proved.
+// token carries; a token without the claim would under-model a real sign-in.
+// See authedUnverifiedEmail below for an address the provider never proved.
 export function authedEmail(uid, email, { emailVerified = true } = {}) {
     return testEnv.authenticatedContext(uid, { email, email_verified: emailVerified }).firestore();
 }

@@ -602,10 +602,9 @@ const TeamManagerUI = {
 
             const teams = TeamManager.createMultipleTeams(count, { classId: specId, condition });
             // createTeam refuses rather than minting a legacy id the
-            // research export cannot see, so fewer teams than asked for is a real
-            // outcome the teacher has to be told about. The old message reported
-            // teams.length as a success no matter what it was. It also refuses
-            // a team with no owner, before the sign-in has restored.
+            // research export cannot see, and refuses a team with no owner
+            // before the sign-in has restored, so fewer teams than asked for
+            // is a real outcome: the message says which, and how many were made.
             if (teams.length === 0 && !TeamManager._currentTeacherUid()) {
                 mvAlert(this._t('team.notSignedIn',
                     'Your sign-in has not finished loading. Wait a moment, then try again.'));

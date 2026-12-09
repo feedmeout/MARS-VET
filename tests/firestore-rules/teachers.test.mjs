@@ -32,18 +32,14 @@ import {
 useRulesTestEnv('demo-rules-teachers');
 
 // =====================================================================
-// isDesignatedAdmin() once trusted an e-mail address.
+// isDesignatedAdmin() checks the `admin` custom claim, which only the Admin
+// SDK sets (scripts/set-admin-claim.mjs), and no e-mail address.
 //
-// The rule was `request.auth.token.email == '<admin address>'`, at first with
-// no email_verified and no provider check. Email/Password sign-up is enabled,
-// so anyone could register the admin address and get a token carrying it.
-// That token created /teachers/{attackerUid} with isAdmin:true through the
-// create branch — after which isExistingAdmin() was true PERMANENTLY from the
-// persisted doc. The impersonation only had to succeed once.
-//
-// Now the rule checks the `admin` custom claim, which only the Admin SDK sets
-// (scripts/set-admin-claim.mjs). An account without it gains nothing,
-// whatever address it carries, verified or not.
+// Email/Password sign-up is open, so a rule on the token's address would let
+// anyone who registered the admin's address create /teachers/{uid} with
+// isAdmin:true through the create branch, and isExistingAdmin() would then
+// hold for good from the persisted doc. An account without the claim gains
+// nothing, whatever address it carries, verified or not.
 // =====================================================================
 
 test('an UNVERIFIED token with the admin\'s address cannot bootstrap itself as admin', async () => {
@@ -51,7 +47,7 @@ test('an UNVERIFIED token with the admin\'s address cannot bootstrap itself as a
     await assertFails(setDoc(doc(authedUnverifiedEmail('imposter', ADMIN_EMAIL), 'teachers/imposter'),
         { email: ADMIN_EMAIL, isAdmin: true, activated: true }));
     // A verified one without the claim gains nothing either: the address
-    // decides nothing now.
+    // decides nothing.
     await assertFails(setDoc(doc(authedEmail('imposter-v', ADMIN_EMAIL), 'teachers/imposter-v'),
         { email: ADMIN_EMAIL, isAdmin: true, activated: true }));
 });
@@ -305,7 +301,7 @@ test('teachers: a verified admin CAN read (get) any teacher doc', async () => {
 const ADMIN_UID = 'admin-uid';
 
 test('teacher-trust: a self-minted UNACTIVATED teacher doc does NOT pass isTeacher() (no student PII list)', async () => {
-    // An anonymous session can no longer make one at all.
+    // An anonymous session cannot make one at all.
     await assertFails(setDoc(doc(anonymous('attacker-uid'), 'teachers/attacker-uid'),
         { name: 'x', email: 'x@x.gr', activated: false }));
     // A verified account may (a new teacher's own profile), with activated
