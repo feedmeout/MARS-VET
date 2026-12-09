@@ -125,8 +125,8 @@
                     hint: { en: '22 bar is higher than 16–18 — the pressure has ___.', el: 'Τα 22 bar είναι πάνω από τα 16–18 — η πίεση έχει ___.' },
                     options: [
                         { word: { en: 'climbed', el: 'ανέβει' }, ok: true },
-                        { word: { en: 'dropped', el: 'πέσει' }, ok: false, why: { en: 'to drop is to fall to a lower level — but 22 bar is above the 16–18 bar range, not below it.', el: 'το «πέσει» σημαίνει κατεβαίνει σε χαμηλότερο επίπεδο — όμως τα 22 bar είναι πάνω από τα 16–18 bar, όχι κάτω.' } },
-                        { word: { en: 'settled', el: 'σταθεροποιηθεί' }, ok: false, why: { en: 'to settle is to come to rest within range — but the reading has gone past the normal limit.', el: 'το «σταθεροποιηθεί» σημαίνει ηρεμεί εντός ορίων — όμως η ένδειξη έχει ξεπεράσει το φυσιολογικό όριο.' } }
+                        { word: { en: 'dropped', el: 'πέσει' }, ok: false, why: { en: 'to drop is to fall lower — but 22 bar is above the normal range.', el: 'το «πέσει» σημαίνει κατεβαίνει χαμηλότερα — όμως τα 22 bar είναι πάνω από το φυσιολογικό.' } },
+                        { word: { en: 'settled', el: 'σταθεροποιηθεί' }, ok: false, why: { en: 'to settle is to stay steady in range — but the reading is past the limit.', el: 'το «σταθεροποιηθεί» σημαίνει ηρεμεί εντός ορίων — όμως η ένδειξη έχει ξεπεράσει το φυσιολογικό όριο.' } }
                     ]
                 }
             },
@@ -142,7 +142,7 @@
                     q: { en: 'Condition of the condenser coils?', el: 'Κατάσταση πτερυγίων συμπυκνωτή;' },
                     opts: [
                         { label: { en: 'Fouled', el: 'Βρώμικα' }, ok: true },
-                        { label: { en: 'Clean', el: 'Καθαρά' }, ok: false, why: { en: '“Clean” would mean open fins that air passes through freely — but the fins are coated with dirt and debris.', el: 'το «Καθαρά» θα σήμαινε ανοιχτά πτερύγια όπου ο αέρας περνά ελεύθερα — όμως τα πτερύγια είναι γεμάτα σκόνη και ακαθαρσίες.' } }
+                        { label: { en: 'Clean', el: 'Καθαρά' }, ok: false, why: { en: '“Clean” would mean open fins with free airflow — but the fins are coated with dirt.', el: 'το «Καθαρά» θα σήμαινε ανοιχτά πτερύγια με ελεύθερη ροή αέρα — όμως τα πτερύγια είναι γεμάτα σκόνη.' } }
                     ]
                 },
                 note: {
@@ -153,7 +153,7 @@
                     hint: { en: 'Dirt has built up until the fins are blocked — they are ___.', el: 'Η σκόνη μαζεύτηκε ώσπου τα πτερύγια φράχτηκαν — είναι ___.' },
                     options: [
                         { word: { en: 'clogged', el: 'βουλωμένα' }, ok: true },
-                        { word: { en: 'polished', el: 'γυαλισμένα' }, ok: false, why: { en: 'polished means cleaned to a shine — but the fins are covered in dirt and debris, not clean.', el: 'το «γυαλισμένα» σημαίνει καθαρισμένα ώσπου να λάμπουν — όμως αυτά τα πτερύγια είναι γεμάτα σκόνη και ακαθαρσίες, όχι καθαρά.' } },
+                        { word: { en: 'polished', el: 'γυαλισμένα' }, ok: false, why: { en: 'polished means cleaned to a shine — but the fins are covered in dirt.', el: 'το «γυαλισμένα» σημαίνει καθαρισμένα ώσπου να λάμπουν — όμως τα πτερύγια είναι γεμάτα σκόνη.' } },
                         { word: { en: 'ventilated', el: 'αεριζόμενα' }, ok: false, why: { en: 'ventilated means air passes through freely — but dirt has built up and blocked the fins.', el: 'το «αεριζόμενα» σημαίνει ότι ο αέρας περνά ελεύθερα — όμως η σκόνη μαζεύτηκε και φράζει αυτά τα πτερύγια.' } }
                     ]
                 }
@@ -169,7 +169,7 @@
                     q: { en: 'Bottom air intake?', el: 'Κάτω εισαγωγή αέρα;' },
                     opts: [
                         { label: { en: 'Blocked', el: 'Φραγμένη' }, ok: true },
-                        { label: { en: 'Clear', el: 'Ελεύθερη' }, ok: false, why: { en: '“Clear” would mean nothing in front of the intake — but debris at the bottom intake holds the airflow back.', el: 'το «Ελεύθερη» θα σήμαινε ότι τίποτα δεν βρίσκεται μπροστά στην εισαγωγή — όμως ακαθαρσίες στην κάτω εισαγωγή κρατούν πίσω τη ροή αέρα.' } }
+                        { label: { en: 'Clear', el: 'Ελεύθερη' }, ok: false, why: { en: '“Clear” would mean nothing in front of the intake — but debris holds the airflow back.', el: 'το «Ελεύθερη» θα σήμαινε άδειο χώρο μπροστά στην εισαγωγή — όμως ακαθαρσίες κρατούν πίσω τη ροή αέρα.' } }
                     ]
                 },
                 note: {
@@ -180,8 +180,8 @@
                     hint: { en: 'Something in the way is holding the airflow back — it has been ___.', el: 'Κάτι μπαίνει εμπόδιο και κρατά πίσω τη ροή — έχει ___.' },
                     options: [
                         { word: { en: 'obstructed', el: 'εμποδίσει' }, ok: true },
-                        { word: { en: 'boosted', el: 'ενισχύσει' }, ok: false, why: { en: 'to boost is to increase or strengthen — but the debris is holding the airflow back, not raising it.', el: 'το «ενισχύσει» σημαίνει αυξάνει ή δυναμώνει — όμως οι ακαθαρσίες κρατούν πίσω τη ροή, δεν την ανεβάζουν.' } },
-                        { word: { en: 'filtered', el: 'φιλτράρει' }, ok: false, why: { en: 'to filter is to clean air as it passes through — but here the debris is restricting the flow, not cleaning it.', el: 'το «φιλτράρει» σημαίνει καθαρίζει τον αέρα καθώς περνά — όμως εδώ οι ακαθαρσίες περιορίζουν τη ροή, δεν την καθαρίζουν.' } }
+                        { word: { en: 'boosted', el: 'ενισχύσει' }, ok: false, why: { en: 'to boost is to increase — but the debris is holding the airflow back.', el: 'το «ενισχύσει» σημαίνει αυξάνει ή δυναμώνει — όμως οι ακαθαρσίες κρατούν πίσω τη ροή, δεν την ανεβάζουν.' } },
+                        { word: { en: 'filtered', el: 'φιλτράρει' }, ok: false, why: { en: 'to filter is to clean air as it passes — but the debris restricts the flow.', el: 'το «φιλτράρει» σημαίνει καθαρίζει τον αέρα καθώς περνά — όμως οι ακαθαρσίες περιορίζουν τη ροή.' } }
                     ]
                 }
             },
@@ -196,7 +196,7 @@
                     q: { en: 'Compressor load?', el: 'Φορτίο συμπιεστή;' },
                     opts: [
                         { label: { en: 'Labouring', el: 'Καταπονημένος' }, ok: true },
-                        { label: { en: 'Normal', el: 'Κανονικό' }, ok: false, why: { en: '“Normal” would mean a steady, even load — but the compressor is running laboured under a heavy load.', el: 'το «Κανονικό» θα σήμαινε σταθερό, ομαλό φορτίο — όμως ο συμπιεστής δουλεύει με κόπο κάτω από βαρύ φορτίο.' } }
+                        { label: { en: 'Normal', el: 'Κανονικό' }, ok: false, why: { en: '“Normal” would mean a steady, even load — but the compressor is under a heavy load.', el: 'το «Κανονικό» θα σήμαινε σταθερό, ομαλό φορτίο — όμως ο συμπιεστής δουλεύει με κόπο κάτω από βαρύ φορτίο.' } }
                     ]
                 },
                 note: {
@@ -207,8 +207,8 @@
                     hint: { en: 'Working too hard under load — the compressor is ___.', el: 'Δουλεύει υπερβολικά υπό φορτίο — ο συμπιεστής ___.' },
                     options: [
                         { word: { en: 'straining', el: 'καταπονείται' }, ok: true },
-                        { word: { en: 'idling', el: 'ρελαντάρει' }, ok: false, why: { en: 'to idle is to run gently with no load — but the compressor is working hard under a heavy load.', el: 'το «ρελαντάρει» σημαίνει δουλεύει ήπια χωρίς φορτίο — όμως αυτός ο συμπιεστής δουλεύει σκληρά κάτω από βαρύ φορτίο.' } },
-                        { word: { en: 'coasting', el: 'κυλά ελεύθερα' }, ok: false, why: { en: 'to coast is to move along effortlessly — but the compressor is under stress, not running easy.', el: 'το «κυλά ελεύθερα» σημαίνει κινείται άκοπα — όμως αυτός ο συμπιεστής είναι υπό πίεση, δεν δουλεύει άνετα.' } }
+                        { word: { en: 'idling', el: 'ρελαντάρει' }, ok: false, why: { en: 'to idle is to run gently with no load — but the compressor works hard.', el: 'το «ρελαντάρει» σημαίνει δουλεύει ήπια χωρίς φορτίο — όμως αυτός ο συμπιεστής δουλεύει σκληρά κάτω από βαρύ φορτίο.' } },
+                        { word: { en: 'coasting', el: 'κυλά ελεύθερα' }, ok: false, why: { en: 'to coast is to move along effortlessly — but the compressor is under stress.', el: 'το «κυλά ελεύθερα» σημαίνει κινείται άκοπα — όμως αυτός ο συμπιεστής είναι υπό πίεση, δεν δουλεύει άνετα.' } }
                     ]
                 }
             },
@@ -228,7 +228,7 @@
                     q: { en: 'Service record status?', el: 'Κατάσταση μητρώου σέρβις;' },
                     opts: [
                         { label: { en: 'Overdue', el: 'Εκπρόθεσμο' }, ok: true },
-                        { label: { en: 'Up to date', el: 'Ενημερωμένο' }, ok: false, why: { en: '“Up to date” would mean the service was done on schedule — but the record shows it is 8 months overdue.', el: 'το «Ενημερωμένο» θα σήμαινε ότι το σέρβις έγινε στην ώρα του — όμως το μητρώο δείχνει καθυστέρηση 8 μηνών.' } }
+                        { label: { en: 'Up to date', el: 'Ενημερωμένο' }, ok: false, why: { en: '“Up to date” would mean service on schedule — but it is 8 months overdue.', el: 'το «Ενημερωμένο» θα σήμαινε σέρβις στην ώρα του — όμως το μητρώο δείχνει καθυστέρηση 8 μηνών.' } }
                     ]
                 },
                 note: {
@@ -240,7 +240,7 @@
                     options: [
                         { word: { en: 'lapsed', el: 'λήξει' }, ok: true },
                         { word: { en: 'completed', el: 'ολοκληρωθεί' }, ok: false, why: { en: 'completed means carried out and finished — but the service is 8 months overdue, never done.', el: 'το «ολοκληρωθεί» σημαίνει έγινε και τελείωσε — όμως αυτό το σέρβις είναι 8 μήνες εκπρόθεσμο, δεν έγινε ποτέ.' } },
-                        { word: { en: 'renewed', el: 'ανανεωθεί' }, ok: false, why: { en: 'renewed means refreshed and brought back up to date — but the due date passed with no service done.', el: 'το «ανανεωθεί» σημαίνει ανανεώθηκε κι ήρθε στην ώρα του — όμως η προθεσμία πέρασε χωρίς να γίνει σέρβις.' } }
+                        { word: { en: 'renewed', el: 'ανανεωθεί' }, ok: false, why: { en: 'renewed means refreshed and up to date — but the due date passed with no service.', el: 'το «ανανεωθεί» σημαίνει ανανεώθηκε κι ήρθε στην ώρα του — όμως η προθεσμία πέρασε χωρίς να γίνει σέρβις.' } }
                     ]
                 }
             }

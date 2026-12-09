@@ -1,8 +1,14 @@
 #!/usr/bin/env node
 /**
  * prescene-lint — the checker for the texts a student reads at a station
- * before the AR scene (the pre-scene rewrite: plan PLAN-fable-v1.md sections
- * 4.1, 4.3 and 7.3, its addendum, and SPEC-handoff.md, which wins).
+ * before the AR scene (the pre-scene rewrite: the pre-scene plan, its
+ * addendum and the hand-off spec, which wins). The limits are the ones the
+ * review of the reading cut set on 7 Dec 2026 (seam PRESCENE-TEXT-V2): a
+ * student meets at most 90 words before the scene, a Symmetric brief at most
+ * 150, no sentence runs past 15 words (a key detail's first sentence, which
+ * the open demo says as one line, past 20), a piece a teammate tells holds
+ * at most two numbers and speaks in the two frames «My record shows…» and
+ * «It does not show…», and decision options are short.
  *
  * Nothing here changes a file in the repository. It reads a scenarios-data.js
  * and reports.
@@ -42,9 +48,13 @@
  *   A word is a whitespace-separated token holding a letter or a digit. A
  *   clue is counted as the student sees it: without its role marker
  *   (role-marker.js stripLeading, as the card strips it). The student's page
- *   is the station line plus the role's six fields: timeframe, witness,
- *   scene, clue (roleExclusiveInfo), keyDetail and job (roleInstructions, or
- *   roleSpecificInstructions where the station keeps the legacy key).
+ *   is the station line plus the role's six fields as the role card shows
+ *   them (js/brief-model.js forRole): timeframe, witness, scene, clue
+ *   (roleExclusiveInfo), keyDetail and job (roleInstructions, or
+ *   roleSpecificInstructions where the station keeps the legacy key), a
+ *   witness or scene line the clue already holds printed once (SAID-ONCE).
+ *   The Symmetric brief is the station line plus all four pieces and jobs as
+ *   the shared brief shows them (forRole with every marker stripped).
  *   Sentences end at . ! ? … (and the Greek question mark ; in EL) and at a
  *   line break; the timeframe is not a sentence. A title ("Mr.", "Dr.") or
  *   "e.g." never ends one; a time or list abbreviation ("p.m.", «μ.μ.»,
@@ -56,12 +66,27 @@
  *   shape   E  an allowed value that is not { en, el } strings; keyInformation
  *              rewritten rather than deleted; the two subject copies of a
  *              scenario (week0-ministry-01) differing
- *   missing E  a role's field or the station line empty, in EN or EL
- *   budget-field, budget-student E   words per field; per student page
- *              (cap 150 EN / 165 EL; the mean against 130 is printed)
- *   sentence-long, sentence-mean E   none over 18 words; page mean 12 or fewer
+ *   missing E  the station line, or a role's timeframe, clue or key detail,
+ *              empty in EN or EL (a witness, scene or job line may be empty:
+ *              the card then shows none)
+ *   budget-field, budget-student, budget-symmetric E   words per field; per
+ *              student page (cap 90, EN and EL; the mean against 70 is
+ *              printed); per Symmetric brief (cap 150, EN and EL)
+ *   sentence-long, sentence-mean E   none over 15 words (a key detail's first
+ *              sentence: 20); page mean 12 or fewer
  *   clue-lines E  heading up to 8 words (a first line ending in ":"), then at
- *              most 4 lines of at most 14 words, separated by \n
+ *              most 4 lines of at most 15 words, separated by \n
+ *   frames  E  the clue's lines open with the two speaking frames: one with
+ *              "My record shows" («Το αρχείο μου δείχνει»), one with "It does
+ *              not show" («Δεν δείχνει»)
+ *   piece-numbers E  more than two numbers in what a role tells (who, scene,
+ *              clue and key detail as the card shows them; a code such as
+ *              R-410A is a name, not a number; the timeframe is the piece's
+ *              time, not told)
+ *   key-info E  a station that keeps keyInformation: its panel shows before
+ *              the scene, beside the station's texts (delete it)
+ *   option  E  a decision option over 15 words (EL 17), or a sentence of one
+ *              over 15; EN and EL with different numbers
  *   marker  E  the clue opens with its own role marker once (role-marker.js),
  *              written "NAVIGATOR ONLY: " (one space) with the first line on
  *              the same line, and in the base's form (candidate)
@@ -92,8 +117,6 @@
  *   answerability E  an answer the base held only in this station's texts
  *              that no text holds now (a number with its unit after it, or
  *              a currency on either side: "€46", "46 €")
- *   key-info W  a rewritten station that still has keyInformation (the
- *              rewrite deletes it, plan 4.1) (candidate)
  *   conflicts W  a changed character note (<id>:characters[n].keyInfo or
  *              .description, alignment only: no budget, but the copy rules,
  *              EN/EL numbers) that the scenario's conflicts.md, beside its
@@ -107,9 +130,10 @@
  *
  * DECISIONS THE PLAN LEFT OPEN (the stricter reading was taken)
  *
- *   - EL budgets are EN x 1.1, rounded; the clue's line limits scale the same
- *     way (heading 9, line 15), the line count does not (4). Sentence limits
- *     are the same in both languages (mean 12, none over 18).
+ *   - EL field budgets are EN x 1.1, rounded; the clue's line limits scale
+ *     the same way (heading 9, line 17), the line count does not (4). The
+ *     page caps (90 and 150) and the sentence limits are the same in both
+ *     languages: a Greek student meets the Greek text.
  *   - The mean sentence length is checked per student page; a field's own
  *     mean is printed, not enforced.
  *   - The copy rules of tests/audit-copy.mjs run on the English texts as
@@ -138,24 +162,40 @@ import { execFileSync } from 'node:child_process';
 import {
     repoPaths, parseScenariosData, loadRoleMarker, loadAnswerModules, loadNormalizer,
     loadTermExtractor, loadKitText, loadCopyRules, loadGreekPlural, loadSceneConfigs,
-    loadTeamWorded, loadGraderHasTerm, svgText,
+    loadTeamWorded, loadGraderHasTerm, svgText, loadBriefModel,
 } from './prescene-sources.mjs';
 
 export const ROLES = ['navigator', 'narrator', 'recorder', 'critic'];
 export const ROLE_FIELDS = ['timeframe', 'witness', 'scene', 'clue', 'keyDetail', 'job'];
 const LANGS = ['en', 'el'];
 
-/** Words per field, EN (SPEC-handoff.md). EL = EN x 1.1, rounded. */
+/**
+ * Words per field, EN (the hand-off spec, cut to the review of 7 Dec 2026).
+ * EL = EN x 1.1, rounded. `option` is a decision option's text.
+ */
 export const BUDGET = {
-    station: 30, timeframe: 5, witness: 14, scene: 18, clue: 55, keyDetail: 25, job: 16,
-    introduction: 45, description: 30,
+    station: 20, timeframe: 5, witness: 10, scene: 15, clue: 32, keyDetail: 20, job: 15,
+    introduction: 45, description: 30, option: 15,
 };
 export const EL_FACTOR = 1.1;
-/** Station line + one role's six fields. */
-export const STUDENT_CAP = { en: 150, el: 165 };
-export const STUDENT_TARGET = 130;
-export const SENTENCE = { mean: 12, max: 18 };
-export const CLUE = { heading: 8, lines: 4, lineWords: 14 };
+/** Station line + one role's six fields, as the role card shows them. */
+export const STUDENT_CAP = { en: 90, el: 90 };
+export const STUDENT_TARGET = 70;
+/** Station line + the four pieces and jobs, as the shared brief shows them. */
+export const SYMMETRIC_CAP = { en: 150, el: 150 };
+export const SENTENCE = { mean: 12, max: 15 };
+/** A key detail's first sentence: the open demo says it as one line. */
+export const KEY_FIRST = 20;
+/** Numbers in what a role tells. */
+export const PIECE_NUMBERS = 2;
+export const CLUE = { heading: 8, lines: 4, lineWords: 15 };
+/** The two speaking frames a clue's lines open with. */
+export const FRAMES = {
+    en: { shows: 'My record shows', not: 'It does not show' },
+    el: { shows: 'Το αρχείο μου δείχνει', not: 'Δεν δείχνει' },
+};
+/** The fields a role must have; a witness, scene or job line may be empty. */
+const REQUIRED = new Set(['timeframe', 'clue', 'keyDetail']);
 
 export function budgetFor(field, lang) {
     const b = BUDGET[field];
@@ -288,6 +328,7 @@ export function loadLintContext(repo = DEFAULT_REPO) {
         scenes: loadSceneConfigs(paths),
         teamWorded: loadTeamWorded(paths),
         hasTerm: loadGraderHasTerm(paths),
+        briefModel: loadBriefModel(paths),
     };
 }
 
@@ -364,7 +405,7 @@ function stationEntry(sc, sector, li, loc, copies) {
 // ── Allowed addresses (candidate mode) ─────────────────────────────────────
 
 const ROLE_RE = '(navigator|narrator|recorder|critic)';
-/** Where a candidate may differ from the base (SPEC-handoff.md). */
+/** Where a candidate may differ from the base (the hand-off spec; decision options since 8 Dec 2026). */
 export const ALLOWED = [
     { re: /^[^#:]+:description$/, what: 'scenario description' },
     { re: /^[^#:]+#\d+:content\.scenario$/, what: 'station line' },
@@ -374,6 +415,7 @@ export const ALLOWED = [
     { re: new RegExp('^[^#:]+#\\d+:content\\.roleInstructions\\.' + ROLE_RE + '$'), what: 'job' },
     { re: new RegExp('^[^#:]+#\\d+:roleSpecificInstructions\\.' + ROLE_RE + '$'), what: 'job (legacy key)' },
     { re: new RegExp('^[^#:]+#\\d+:content\\.narrativePerspectives\\.' + ROLE_RE + '\\.(timeframe|witness|scene|keyDetail)$'), what: 'perspective field' },
+    { re: /^[^#:]+:decisionPoints\[\d+\]\.options\[\d+\]\.text$/, what: 'decision option' },
     // The scene's Characters panel (scene-viewer.html). Alignment only: a
     // change removes a contradiction with the fixed points, is listed in the
     // scenario's conflicts.md, and has no word budget.
@@ -571,9 +613,10 @@ export function analyseField(ctx, f) {
     const sents = field === 'timeframe' ? [] : sentenceLengths(shown, lang);
     const maxSent = sents.length ? Math.max(...sents) : 0;
     if (text && n > budget) issues.push(issue('E', 'budget-field', address, lang, `${n} words, budget ${budget}`, { role, field }));
-    for (const s of sents) {
-        if (s > SENTENCE.max) issues.push(issue('E', 'sentence-long', address, lang, `a sentence of ${s} words (limit ${SENTENCE.max})`, { role, field }));
-    }
+    sents.forEach((s, i) => {
+        const limit = field === 'keyDetail' && i === 0 ? KEY_FIRST : SENTENCE.max;
+        if (s > limit) issues.push(issue('E', 'sentence-long', address, lang, `a sentence of ${s} words (limit ${limit})`, { role, field }));
+    });
     if (field === 'clue' && shown) {
         const lines = shown.split('\n').map((l) => l.trim()).filter(Boolean);
         let heading = null;
@@ -590,6 +633,13 @@ export function analyseField(ctx, f) {
             const w = wordCount(l);
             if (w > scaled(CLUE.lineWords, lang)) issues.push(issue('E', 'clue-lines', address, lang, `line ${i + 1} has ${w} words (limit ${scaled(CLUE.lineWords, lang)})`, { role, field }));
         });
+        // The two speaking frames (review of 7 Dec 2026): what the record
+        // shows, and what it does not, each a line of its own.
+        for (const frame of [FRAMES[lang].shows, FRAMES[lang].not]) {
+            if (!facts.some((l) => l.startsWith(frame))) {
+                issues.push(issue('E', 'frames', address, lang, `no line opens with the frame "${frame}…"`, { role, field }));
+            }
+        }
     }
     // A range written with a dash, digits touching it ("3–5"): _extractKeyTerms
     // cuts it in two. A spaced dash between numbers ("22:48 — 3 occurrences")
@@ -631,6 +681,50 @@ export function analyseField(ctx, f) {
 
 // ── Station checks ─────────────────────────────────────────────────────────
 
+/** Words of a role's piece as js/brief-model.js gives it (who and scene said once). */
+function shownWords(m) {
+    return [m.when, m.who, m.scene, m.clueText, m.keyDetail, m.job].reduce((n, t) => n + wordCount(t), 0);
+}
+
+/** Words of the station's keyInformation lines in one language. */
+function kiWords(st, lang) {
+    const ki = st.loc.keyInformation;
+    const list = Array.isArray(ki) ? ki : (ki ? [ki] : []);
+    return list.reduce((n, k) => n + wordCount(textOf(k && k.content ? k.content : k, lang)), 0);
+}
+
+/**
+ * The numbers in what a role tells, each once: digit groups, separators
+ * removed, as numberTokens reads them. A code that opens with a letter
+ * (R-410A, TES-5, B2) is a name, not a number.
+ */
+export function pieceNumbers(text) {
+    const bare = String(text == null ? '' : text).replace(/(^|[^\p{L}\p{N}])\p{L}[\p{L}‐-]*\d[\p{L}\p{N}‐-]*/gu, '$1');
+    return [...new Set(numberTokens(bare))];
+}
+
+/** Every decision option of a scenario, EN and EL: budget, sentences, numbers. */
+export function lintOptions(ctx, sc, only) {
+    const issues = [];
+    (Array.isArray(sc.decisionPoints) ? sc.decisionPoints : []).forEach((dp, i) => {
+        ((dp && dp.options) || []).forEach((o, j) => {
+            const address = `${sc.id}:decisionPoints[${i}].options[${j}].text`;
+            if (only && !only.has(address)) return;
+            const got = {};
+            for (const lang of LANGS) {
+                const a = analyseField(ctx, { field: 'option', role: null, lang, text: textOf(o && o.text, lang), address });
+                got[lang] = a;
+                issues.push(...a.issues.map((x) => (x.code === 'budget-field' ? { ...x, code: 'option' } : x)));
+            }
+            const d = multisetDiff(numberTokens(got.en.shown), numberTokens(got.el.shown));
+            if (d.onlyA.length || d.onlyB.length) {
+                issues.push(issue('E', 'option', address, null, `EN and EL differ in numbers: only in EN [${d.onlyA.join(', ')}], only in EL [${d.onlyB.join(', ')}]`));
+            }
+        });
+    });
+    return issues;
+}
+
 /** Every text of a station that the rewrite may touch, as [address, lang, text]. */
 function stationTexts(st, langs = LANGS) {
     const out = [];
@@ -650,6 +744,7 @@ export function lintStation(ctx, st, opts = {}) {
     const issues = [];
     const rows = [];
     const pages = {};
+    const briefs = {};
     const fieldAt = {};
     const descChanged = !!opts.checkDescription;
     const pinned = isWeek0(st.scenario);
@@ -684,15 +779,30 @@ export function lintStation(ctx, st, opts = {}) {
                 rows.push(a);
                 issues.push(...a.issues);
                 fieldAt[`${r}.${f}.${lang}`] = a;
-                if (!a.text.trim()) issues.push(issue('E', 'missing', ref.address, lang, `the ${r}'s ${f} is missing or empty`, { role: r, field: f }));
-                total += a.words;
+                if (REQUIRED.has(f) && !a.text.trim()) issues.push(issue('E', 'missing', ref.address, lang, `the ${r}'s ${f} is missing or empty`, { role: r, field: f }));
                 sents.push(...a.sentences);
             }
+            // The page as the role card shows it: a witness or scene line
+            // the clue already holds is printed once (js/brief-model.js).
+            const m = ctx.briefModel.forRole(st.loc, r, lang);
+            total += shownWords(m) + kiWords(st, lang);
             const mean = sents.length ? sents.reduce((x, y) => x + y, 0) / sents.length : 0;
             pages[`${r}.${lang}`] = { role: r, lang, words: total, cap: STUDENT_CAP[lang], meanSentence: mean, maxSentence: sents.length ? Math.max(...sents) : 0 };
-            if (total > STUDENT_CAP[lang]) issues.push(issue('E', 'budget-student', `${st.key}:${r}`, lang, `the ${r}'s page is ${total} words (station line + six fields), cap ${STUDENT_CAP[lang]}`, { role: r }));
+            if (total > STUDENT_CAP[lang]) issues.push(issue('E', 'budget-student', `${st.key}:${r}`, lang, `the ${r}'s page is ${total} words (station line + six fields, as the card shows them), cap ${STUDENT_CAP[lang]}`, { role: r }));
+            const told = pieceNumbers([m.who, m.scene, m.clueText, m.keyDetail].join('\n'));
+            if (told.length > PIECE_NUMBERS) issues.push(issue('E', 'piece-numbers', `${st.key}:${r}`, lang, `the ${r} tells ${told.length} numbers (${told.join(', ')}), limit ${PIECE_NUMBERS}`, { role: r }));
             if (mean > SENTENCE.mean) issues.push(issue('E', 'sentence-mean', `${st.key}:${r}`, lang, `the ${r}'s page has a mean sentence of ${mean.toFixed(1)} words (limit ${SENTENCE.mean})`, { role: r }));
         }
+        // The Symmetric brief: the station line and all four pieces and jobs,
+        // every marker stripped, as the shared brief shows them.
+        const sym = stationA.words + kiWords(st, lang)
+            + ROLES.reduce((n, r) => n + shownWords(ctx.briefModel.forRole(st.loc, r, lang, { marker: 'all' })), 0);
+        briefs[lang] = { lang, words: sym, cap: SYMMETRIC_CAP[lang] };
+        if (sym > SYMMETRIC_CAP[lang]) issues.push(issue('E', 'budget-symmetric', `${st.key}:brief`, lang, `the Symmetric brief is ${sym} words (station line + four pieces and jobs), cap ${SYMMETRIC_CAP[lang]}`));
+    }
+    // The Key Information panel shows before the scene, beside these texts.
+    if (kiWords(st, 'en') || kiWords(st, 'el')) {
+        issues.push(issue('E', 'key-info', `${st.key}:keyInformation`, null, `the station keeps keyInformation, shown before the scene beside its texts: delete the field once any fact it holds is in the station line or a clue`));
     }
     // EN and EL carry the same numbers, field by field.
     const pairs = [['station', st.station.address, 'station'], ['introduction', st.introduction.address, 'introduction']];
@@ -747,7 +857,7 @@ export function lintStation(ctx, st, opts = {}) {
     const terms = gradingTerms(ctx, st, opts.base ? opts.base : null);
     issues.push(...terms.issues);
     if (opts.facts) issues.push(...checkFacts(ctx, st, opts.facts));
-    return { station: st, rows, pages, issues, terms };
+    return { station: st, rows, pages, briefs, issues, terms };
 }
 
 // ── Grading terms ──────────────────────────────────────────────────────────
@@ -1338,6 +1448,12 @@ export function lintCatalogue(ctx, data, opts = {}) {
         if (opts.answerability) r.issues.push(...answerabilityRegressions(ctx, st, opts.answerability.answers));
         return r;
     });
+    const optionsDone = new Set();
+    for (const st of stations) {
+        if (optionsDone.has(st.scenarioId)) continue;
+        optionsDone.add(st.scenarioId);
+        extra.push(...lintOptions(ctx, st.scenario));
+    }
     const counts = LANGS.map((lang) => countAverages(ctx, data, lang));
     return { mode: 'catalogue', stations: results, counts, ...summarise(results, extra) };
 }
@@ -1372,18 +1488,16 @@ export function lintCandidate(ctx, base, cand, opts = {}) {
         });
         const record = baseAnswers || (b ? stationAnswerability(ctx, b) : {});
         r.issues.push(...answerabilityRegressions(ctx, st, record));
-        // The rewrite deletes keyInformation (plan 4.1): kept, the Key
-        // Information panel goes on showing the old lines beside the new texts.
-        const ki = st.loc.keyInformation;
-        const kiLines = Array.isArray(ki) ? ki.length : (ki ? 1 : 0);
-        if (kiLines) {
-            r.issues.push(issue('W', 'key-info', `${st.key}:keyInformation`, null, `the station is rewritten but keeps its keyInformation (${kiLines} line${kiLines === 1 ? '' : 's'}), shown in the Key Information panel beside the new texts: delete it ({ "op": "del", "at": "${st.key}:keyInformation" }) once any fact it holds is in the station line or a clue`));
-        }
         r.changed = [...cmp.changed.get(st.key)];
         results.push(r);
     }
     for (const note of characterNotes) {
         if (keep({ scenarioId: note.id })) extra.push(...checkCharacterNote(ctx, cand, note, opts.factsDir));
+    }
+    for (const x of scenarioLevel) {
+        const changedOptions = new Set(x.addrs.filter((a) => /:decisionPoints\[\d+\]\.options\[\d+\]\.text$/.test(a)));
+        const sc = candStations.find((s) => s.scenarioId === x.id);
+        if (changedOptions.size && sc && keep({ scenarioId: x.id })) extra.push(...lintOptions(ctx, sc.scenario, changedOptions));
     }
     // A rewritten description whose scenario has no station in scope.
     for (const id of descChanged) {
@@ -1452,6 +1566,11 @@ export function formatReport(result, opts = {}) {
                 const pc = (p) => pad(`${p.words}/${p.cap}`, 10) + pad(p.meanSentence.toFixed(1), 6);
                 const st2 = [en, el].map((p) => (p.words > p.cap ? `over the cap(${p.lang})` : '') + (p.meanSentence > SENTENCE.mean ? ` mean sentence(${p.lang})` : '')).join(' ').trim();
                 lines.push('   ' + pad(role, 10) + pad('PAGE', 13) + pc(en) + pc(el) + (st2 ? 'ERR ' + st2 : 'ok'));
+            }
+            if (r.briefs && r.briefs.en) {
+                const b = (x) => pad(`${x.words}/${x.cap}`, 16);
+                const over = ['en', 'el'].filter((l) => r.briefs[l].words > r.briefs[l].cap);
+                lines.push('   ' + pad('team', 10) + pad('SYMMETRIC', 13) + b(r.briefs.en) + b(r.briefs.el) + (over.length ? 'ERR over the cap(' + over.join(',') + ')' : 'ok'));
             }
             const t = r.terms.roles;
             lines.push('   grading terms from the clues, EN+EL (* = no other role\'s clue earns it, ~ = weak; counted: the facts the * terms stand for):');

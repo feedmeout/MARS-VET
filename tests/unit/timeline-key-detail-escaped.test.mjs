@@ -20,9 +20,10 @@
  * >), and the Scene Builder writes plain text, so escaping changes nothing a
  * student was meant to see. Some built-in timeframe/keyDetail strings carry
  * a bare & or a double quote (the "F&B DEPARTMENT — …" timeframes among
- * them), and many more carry an apostrophe — all now ship as entities the
- * browser paints identically. Case 5 holds one of them, "F&B DEPARTMENT —
- * The Staffing Budget", and shows it still displays as F&B.
+ * them, "F&B department" since the 9 Dec 2026 cut), and many more carry an
+ * apostrophe — all now ship as entities the browser paints identically.
+ * Case 5 holds one of them as it read then, "F&B DEPARTMENT — The Staffing
+ * Budget", and shows it still displays as F&B.
  *
  * The excerpt was TRUNCATED FIRST, THEN ESCAPED: the other order can cut an
  * entity in half and leave a dangling "&am" on screen.

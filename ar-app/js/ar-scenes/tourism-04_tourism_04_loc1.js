@@ -115,7 +115,7 @@
                     q: { en: 'Reservation system session?', el: 'Session συστήματος κρατήσεων;' },
                     opts: [
                         { label: { en: 'Still on summer', el: 'Ακόμη καλοκαίρι' }, ok: true },
-                        { label: { en: 'Rolled to winter', el: 'Άλλαξε σε χειμώνα' }, ok: false, why: { en: '“Rolled to winter” would mean the system is now on the winter session — but the screen still shows the summer session.', el: 'το «Άλλαξε σε χειμώνα» θα σήμαινε ότι το σύστημα είναι πια στη χειμερινή session — όμως η οθόνη δείχνει ακόμη τη θερινή.' } }
+                        { label: { en: 'Rolled to winter', el: 'Άλλαξε σε χειμώνα' }, ok: false, why: { en: '“Rolled to winter” would mean a winter session — but the screen still shows summer.', el: 'το «Άλλαξε σε χειμώνα» θα σήμαινε χειμερινή λειτουργία — όμως η οθόνη δείχνει ακόμη τη θερινή.' } }
                     ]
                 },
                 note: {
@@ -126,8 +126,8 @@
                     hint: { en: 'Still set up for summer mode — the system is ___ to it.', el: 'Ακόμη ρυθμισμένο σε θερινή λειτουργία — το σύστημα είναι ___ σε αυτήν.' },
                     options: [
                         { word: { en: 'configured', el: 'ρυθμισμένο' }, ok: true },
-                        { word: { en: 'switched', el: 'αλλαγμένο' }, ok: false, why: { en: 'switched means changed over to something new — but the system has not changed; it is still set up for summer.', el: 'το «αλλαγμένο» σημαίνει ότι πέρασε σε κάτι νέο — όμως το σύστημα δεν έχει αλλάξει, είναι ακόμη στημένο για το καλοκαίρι.' } },
-                        { word: { en: 'updated', el: 'ενημερωμένο' }, ok: false, why: { en: 'updated means brought up to date — but the system is still on the summer session and has not been rolled over.', el: 'το «ενημερωμένο» σημαίνει ότι έγινε επικαιροποίηση — όμως το σύστημα είναι ακόμη στη θερινή session και δεν έχει γίνει η αλλαγή.' } }
+                        { word: { en: 'switched', el: 'αλλαγμένο' }, ok: false, why: { en: 'switched means changed over to something new — but the system has not changed yet.', el: 'το «αλλαγμένο» σημαίνει ότι πέρασε σε κάτι νέο — όμως το σύστημα δεν έχει αλλάξει ακόμη.' } },
+                        { word: { en: 'updated', el: 'ενημερωμένο' }, ok: false, why: { en: 'updated means brought up to date — but the system is still on the summer session.', el: 'το «ενημερωμένο» σημαίνει ότι έγινε επικαιροποίηση — όμως το σύστημα είναι ακόμη στη θερινή περίοδο.' } }
                     ]
                 }
             },
@@ -142,7 +142,7 @@
                     q: { en: '18 Oct wedding (45)?', el: 'Γάμος 18 Οκτ (45);' },
                     opts: [
                         { label: { en: 'Needs prep', el: 'Χρειάζεται ετοιμασία' }, ok: true },
-                        { label: { en: 'Fully arranged', el: 'Πλήρως έτοιμος' }, ok: false, why: { en: '“Fully arranged” would mean rooms and F&B are in place — but the room block and F&B for the 18 Oct wedding are still pending.', el: 'το «Πλήρως έτοιμος» θα σήμαινε ότι δωμάτια και F&B είναι κανονισμένα — όμως η δέσμευση δωματίων και το F&B για τον γάμο της 18ης Οκτ εκκρεμούν ακόμη.' } }
+                        { label: { en: 'Fully arranged', el: 'Πλήρως έτοιμος' }, ok: false, why: { en: '“Fully arranged” would mean all is ready — but the room block and F&B are pending.', el: 'το «Πλήρως έτοιμος» θα σήμαινε ότι όλα είναι κανονισμένα — όμως η δέσμευση δωματίων και το F&B εκκρεμούν.' } }
                     ]
                 },
                 note: {
@@ -153,8 +153,8 @@
                     hint: { en: 'Still waiting for its arrangements — the wedding ___ them.', el: 'Περιμένει ακόμη τις διευθετήσεις του — ο γάμος τις ___.' },
                     options: [
                         { word: { en: 'awaits', el: 'αναμένει' }, ok: true },
-                        { word: { en: 'has', el: 'διαθέτει' }, ok: false, why: { en: 'has means already holds — but the room block and F&B arrangements are not in place yet.', el: 'το «διαθέτει» σημαίνει ότι ήδη έχει — όμως η δέσμευση δωματίων και οι διευθετήσεις F&B δεν είναι ακόμη έτοιμες.' } },
-                        { word: { en: 'cancels', el: 'ακυρώνει' }, ok: false, why: { en: 'cancels means calls off — but the wedding is going ahead; it is the preparations that are still pending.', el: 'το «ακυρώνει» σημαίνει ματαιώνει — όμως ο γάμος θα γίνει κανονικά· οι προετοιμασίες είναι αυτές που εκκρεμούν ακόμη.' } }
+                        { word: { en: 'has', el: 'διαθέτει' }, ok: false, why: { en: 'has means already holds — but the room block and F&B are not in place yet.', el: 'το «διαθέτει» σημαίνει ότι ήδη έχει — όμως η δέσμευση δωματίων και το F&B δεν είναι έτοιμα.' } },
+                        { word: { en: 'cancels', el: 'ακυρώνει' }, ok: false, why: { en: 'cancels means calls off — but the wedding goes ahead; only the preparations are pending.', el: 'το «ακυρώνει» σημαίνει ματαιώνει — όμως ο γάμος θα γίνει· μόνο οι προετοιμασίες εκκρεμούν.' } }
                     ]
                 }
             },
@@ -169,7 +169,7 @@
                     q: { en: 'Nov corporate retreat (30)?', el: 'Εταιρικό Νοε (30);' },
                     opts: [
                         { label: { en: 'Needs prep', el: 'Χρειάζεται ετοιμασία' }, ok: true },
-                        { label: { en: 'Fully arranged', el: 'Πλήρως έτοιμο' }, ok: false, why: { en: '“Fully arranged” would mean rooms and AV are booked — but meeting rooms and AV for the 15 Nov retreat are still pending.', el: 'το «Πλήρως έτοιμο» θα σήμαινε ότι αίθουσες και AV είναι κλεισμένα — όμως οι αίθουσες συσκέψεων και ο εξοπλισμός AV για το retreat της 15ης Νοε εκκρεμούν ακόμη.' } }
+                        { label: { en: 'Fully arranged', el: 'Πλήρως έτοιμο' }, ok: false, why: { en: '“Fully arranged” would mean rooms and AV are booked — but both are still pending.', el: 'το «Πλήρως έτοιμο» θα σήμαινε ότι αίθουσες και AV είναι κλεισμένα — όμως εκκρεμούν ακόμη.' } }
                     ]
                 },
                 note: {
@@ -180,8 +180,8 @@
                     hint: { en: 'It still needs rooms and AV — the retreat ___ them.', el: 'Χρειάζεται ακόμη αίθουσες και AV — το retreat τα ___.' },
                     options: [
                         { word: { en: 'requires', el: 'απαιτεί' }, ok: true },
-                        { word: { en: 'has', el: 'διαθέτει' }, ok: false, why: { en: 'has means already holds — but the meeting rooms and AV are still pending, not in place.', el: 'το «διαθέτει» σημαίνει ότι ήδη έχει — όμως οι αίθουσες και ο εξοπλισμός AV εκκρεμούν, δεν είναι έτοιμα.' } },
-                        { word: { en: 'drops', el: 'καταργεί' }, ok: false, why: { en: 'drops means takes out of the plan — but the meeting rooms and AV are still part of the retreat; they are just not set up yet.', el: 'το «καταργεί» σημαίνει βγάζει από το πρόγραμμα — όμως οι αίθουσες και το AV είναι ακόμη μέρος του retreat· απλώς δεν έχουν στηθεί.' } }
+                        { word: { en: 'has', el: 'διαθέτει' }, ok: false, why: { en: 'has means already holds — but the meeting rooms and AV are still pending.', el: 'το «διαθέτει» σημαίνει ότι ήδη έχει — όμως οι αίθουσες και το AV εκκρεμούν ακόμη.' } },
+                        { word: { en: 'drops', el: 'καταργεί' }, ok: false, why: { en: 'drops means removes from the plan — but rooms and AV are still part of it.', el: 'το «καταργεί» σημαίνει βγάζει από το πρόγραμμα — όμως αίθουσες και AV είναι ακόμη μέρος του.' } }
                     ]
                 }
             },
@@ -196,7 +196,7 @@
                     q: { en: 'VIP/loyalty records transfer?', el: 'Μεταφορά αρχείων VIP;' },
                     opts: [
                         { label: { en: 'Pending', el: 'Εκκρεμεί' }, ok: true },
-                        { label: { en: 'Transferred', el: 'Ολοκληρώθηκε' }, ok: false, why: { en: '“Transferred” would mean the winter team already has the VIP records — but they have not been handed over yet.', el: 'το «Ολοκληρώθηκε» θα σήμαινε ότι η χειμερινή ομάδα έχει ήδη τα αρχεία VIP — όμως δεν έχουν παραδοθεί ακόμη.' } }
+                        { label: { en: 'Transferred', el: 'Ολοκληρώθηκε' }, ok: false, why: { en: '“Transferred” would mean the winter team has the VIP records — but not yet.', el: 'το «Ολοκληρώθηκε» θα σήμαινε ότι η χειμερινή ομάδα έχει τα αρχεία VIP — όμως δεν τα έχει ακόμη.' } }
                     ]
                 },
                 note: {
@@ -207,8 +207,8 @@
                     hint: { en: 'Not yet moved over to the winter team — the records have not been ___.', el: 'Δεν έχουν μεταφερθεί στη χειμερινή ομάδα ακόμη — τα αρχεία δεν έχουν ___.' },
                     options: [
                         { word: { en: 'migrated', el: 'μεταφερθεί' }, ok: true },
-                        { word: { en: 'received', el: 'παραληφθεί' }, ok: false, why: { en: 'received is what the winter team would do at its end, and it does not fit “to the winter team” — the missing step is moving the records over.', el: 'το «παραληφθεί» είναι αυτό που θα κάνει η χειμερινή ομάδα όταν τα πάρει, και δεν ταιριάζει με το «στη χειμερινή ομάδα» — το βήμα που λείπει είναι το πέρασμα των αρχείων.' } },
-                        { word: { en: 'archived', el: 'αρχειοθετηθεί' }, ok: false, why: { en: 'archived means filed away for storage — but the records need to move to the winter team to be used, not be put away.', el: 'το «αρχειοθετηθεί» σημαίνει μπήκε στο αρχείο για φύλαξη — όμως τα αρχεία πρέπει να περάσουν στη χειμερινή ομάδα για να χρησιμοποιηθούν, όχι να φυλαχτούν.' } }
+                        { word: { en: 'received', el: 'παραληφθεί' }, ok: false, why: { en: 'received means taken in by the winter team — but nobody has sent the records yet.', el: 'το «παραληφθεί» σημαίνει ότι τα πήρε η χειμερινή ομάδα — όμως κανείς δεν έστειλε ακόμη τα αρχεία.' } },
+                        { word: { en: 'archived', el: 'αρχειοθετηθεί' }, ok: false, why: { en: 'archived means filed away for storage — but the records must go to the winter team.', el: 'το «αρχειοθετηθεί» σημαίνει μπήκε στο αρχείο για φύλαξη — όμως τα αρχεία πρέπει να πάνε στη χειμερινή ομάδα.' } }
                     ]
                 }
             }

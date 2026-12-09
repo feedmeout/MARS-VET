@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Splits the canonical `ar-app/scenarios-data.js` (~2.4 MB) into:
+ * Splits the canonical `ar-app/scenarios-data.js` (~1.7 MB) into:
  *
  *   ar-app/scenarios-shared.js   — doc comments, CEFR variant template, helper
  *   ar-app/scenarios-hvac.js     — populates window.SCENARIOS_DATA["hvac-refrigeration"]

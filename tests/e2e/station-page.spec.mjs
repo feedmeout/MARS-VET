@@ -88,7 +88,7 @@ test('the student’s own card comes first, after the guide and the station line
     await expect(guide).toHaveJSProperty('open', true);
 });
 
-test('the shared brief on a phone: nothing folded, every piece and job in view, each piece worded for the team', async ({ page }) => {
+test('the shared brief on a phone: nothing folded, every piece in view, each piece worded for the team', async ({ page }) => {
     await enterAs(page);
     // The demo follows the class's Information setting: Shared.
     await page.evaluate(() => { localStorage.setItem('marsvet-class-info-mode', 'shared'); window.app.renderCurrentLocation(); });
@@ -99,12 +99,15 @@ test('the shared brief on a phone: nothing folded, every piece and job in view, 
     const pieces = brief.locator('.bv3-brief-piece');
     await expect(pieces).toHaveCount(4);
     for (let i = 0; i < 4; i++) await expect(pieces.nth(i)).toBeVisible();
-    await expect(brief.locator('.bv3-brief-jobs > li')).toHaveCount(4);
+    // Week 0's first station gives no role a job since the texts were cut
+    // (9 Dec 2026); the jobs in view are pinned at the second station, in
+    // unit/station-page-role-card-first.test.mjs.
+    await expect(brief.locator('.bv3-brief-jobs > li')).toHaveCount(0);
     await expect(brief.locator('.bv3-brief-piece.is-mine')).toHaveCount(1);
     await expect(brief).toContainText('The torn piece of the calibration report reads:');
     await expect(brief).not.toContainText('Your torn piece');
     await expect(brief).not.toContainText('Share this with your team');
-    await expect(brief).toContainText('09:05 — The machine beeped politely three times.');
+    await expect(brief).toContainText('My record shows the Bureau-Tron beeping politely.');
     // Everyone holds everything: nothing to mark shared, no team block.
     await expect(page.locator('.bv3-share')).toHaveCount(0);
     await expect(page.locator('#rashomon-timeline-panel')).toBeHidden();

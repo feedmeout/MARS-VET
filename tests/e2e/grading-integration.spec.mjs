@@ -47,10 +47,11 @@ async function grade(page, id, lang, response) {
 
 test('tourism location is graded on role integration (was: zero requirements → ungraded)', async ({ page }) => {
     await boot(page);
-    // A report weaving in each role's concrete details earns a high score.
-    const good = 'VIP guest Mr. David Harrington arrived at 23:15 for a late check-in (booking HRG-20247891). '
-        + 'We requested a passport, assigned Room 507 with a full sea view and king bed, programmed the key card '
-        + 'for the elevator, set the air conditioning to 24°C and confirmed the minibar VIP welcome selection.';
+    // A report weaving in each role's concrete details earns a high score
+    // (the station's pieces since the 9 Dec 2026 cut).
+    const good = 'VIP guest Mr. David Harrington has a 5-night booking with a full sea view and checks in after 23:00. '
+        + 'The concierge closes at 22:00, so we gave him the night manager\'s extension 501. Of the three Superior '
+        + 'Sea-View rooms, 312 has no king bed, so only Room 507 fits; a Do Not Disturb error kept its welcome basket out.';
     const r = await grade(page, 'tourism-01', 'en', good);
     expect(r.gradedRoles).toBe(r.infoRoles);   // every role with info is graded
     expect(r.gradedRoles).toBeGreaterThanOrEqual(4);
@@ -69,8 +70,9 @@ test('a trivial / off-topic report scores 0 on integration', async ({ page }) =>
 
 test('a Greek-language report earns integration credit (was: matched only English terms)', async ({ page }) => {
     await boot(page);
-    const greek = 'Ο VIP πελάτης Mr. David Harrington έφτασε στις 23:15 για καθυστερημένο check-in. Ζητήσαμε '
-        + 'διαβατήριο, του δώσαμε το δωμάτιο 507 με θέα θάλασσα, και επιβεβαιώσαμε τον κλιματισμό στους 24°C.';
+    const greek = 'Ο VIP πελάτης Mr. David Harrington έχει κράτηση 5 νυχτών και φτάνει μετά τις 23:00. Το κονσιέρζ '
+        + 'κλείνει στις 22:00, οπότε του δώσαμε το εσωτερικό 501 του υπεύθυνου νύχτας. Από τα δωμάτια Superior '
+        + 'Sea-View το 312 δεν έχει υπέρδιπλο κρεβάτι, άρα ταιριάζει μόνο το 507.';
     const r = await grade(page, 'tourism-01', 'el', greek);
     expect(r.score).toBeGreaterThan(0.5);
     // Feedback is localised to Greek.
@@ -81,9 +83,9 @@ test('a Greek-language report earns integration credit (was: matched only Englis
 test('HVAC integration still grades correctly', async ({ page }) => {
     await boot(page);
     const r = await grade(page, 'hvac-refrigeration-01', 'en',
-        'We inspected the walk-in cooler following the sequence. Temperature readings were taken in °C, the '
-        + 'Evaporator coils and door seals were checked, and the diagnosis connected the warm air infiltration '
-        + 'to the gasket condensation problem within the 17 minute allocation.');
+        'We inspected the walk-in cooler. Last night\'s 8-minute defrost should have run 25 minutes, and the door '
+        + 'is propped open 10 to 15 minutes daily. The cooler reads 6°C, over the 5°C food-safety limit, and the '
+        + 'compressor runtime is up 40%, nearly nonstop for 14 days.');
     expect(r.gradedRoles).toBe(r.infoRoles);
     expect(r.score).toBeGreaterThan(0.5);
 });

@@ -101,8 +101,8 @@
                     hint: { en: 'Drawing no current, doing nothing — the compressor is ___.', el: 'Δεν τραβά ρεύμα, δεν κάνει τίποτα — ο συμπιεστής είναι ___.' },
                     options: [
                         { word: { en: 'inert', el: 'αδρανής' }, ok: true },
-                        { word: { en: 'energised', el: 'υπό τάση' }, ok: false, why: { en: 'energised means live and powered up — but the compressor is drawing 0 A and sits completely still.', el: 'το «υπό τάση» σημαίνει ζωντανός και τροφοδοτημένος — όμως αυτός ο συμπιεστής τραβά 0 A και είναι εντελώς ακίνητος.' } },
-                        { word: { en: 'loaded', el: 'υπό φορτίο' }, ok: false, why: { en: 'loaded means working under load — but the compressor is drawing no current and doing nothing.', el: 'το «υπό φορτίο» σημαίνει δουλεύει υπό φορτίο — όμως αυτός ο συμπιεστής δεν τραβά ρεύμα και δεν κάνει τίποτα.' } }
+                        { word: { en: 'energised', el: 'υπό τάση' }, ok: false, why: { en: 'energised means live and powered up — but the compressor draws 0 A and sits still.', el: 'το «υπό τάση» σημαίνει ζωντανός και τροφοδοτημένος — όμως ο συμπιεστής τραβά 0 A και μένει ακίνητος.' } },
+                        { word: { en: 'loaded', el: 'υπό φορτίο' }, ok: false, why: { en: 'loaded means working under load — but the compressor is drawing no current and doing nothing.', el: 'το «υπό φορτίο» σημαίνει δουλεύει υπό φορτίο — όμως ο συμπιεστής δεν τραβά ρεύμα, δεν κάνει τίποτα.' } }
                     ]
                 }
             },
@@ -117,7 +117,7 @@
                     q: { en: 'Control panel status?', el: 'Κατάσταση πίνακα ελέγχου;' },
                     opts: [
                         { label: { en: 'Fault E07', el: 'Σφάλμα E07' }, ok: true },
-                        { label: { en: 'Clear', el: 'Καθαρό' }, ok: false, why: { en: '“Clear” would mean no fault code on the display — but the panel shows E07, logged at 00:23.', el: 'το «Καθαρό» θα σήμαινε οθόνη χωρίς κωδικό βλάβης — όμως ο πίνακας δείχνει E07 από τις 00:23.' } }
+                        { label: { en: 'Clear', el: 'Καθαρό' }, ok: false, why: { en: '“Clear” would mean no fault code — but the panel shows E07, logged at 00:23.', el: 'το «Καθαρό» θα σήμαινε οθόνη χωρίς κωδικό βλάβης — όμως ο πίνακας δείχνει E07 από τις 00:23.' } }
                     ]
                 },
                 note: {
@@ -128,8 +128,8 @@
                     hint: { en: 'The panel recorded the code on its display — it ___ E07.', el: 'Ο πίνακας κατέγραψε τον κωδικό στην οθόνη — ___ τον E07.' },
                     options: [
                         { word: { en: 'registered', el: 'κατέγραψε' }, ok: true },
-                        { word: { en: 'cleared', el: 'εκκαθάρισε' }, ok: false, why: { en: 'to clear a code is to remove it from the display — but the panel is still showing E07 at 00:23.', el: 'το «εκκαθάρισε» σημαίνει αφαίρεσε τον κωδικό από την οθόνη — όμως ο πίνακας εξακολουθεί να δείχνει τον E07 στις 00:23.' } },
-                        { word: { en: 'ignored', el: 'αγνόησε' }, ok: false, why: { en: 'to ignore is to take no notice — but the panel did record the fault and put E07 on its display.', el: 'το «αγνόησε» σημαίνει δεν έδωσε σημασία — όμως ο πίνακας όντως σημείωσε τη βλάβη κι εμφάνισε τον E07 στην οθόνη.' } }
+                        { word: { en: 'cleared', el: 'εκκαθάρισε' }, ok: false, why: { en: 'to clear is to remove a code — but the panel still shows E07 at 00:23.', el: 'το «εκκαθάρισε» σημαίνει αφαίρεσε τον κωδικό — όμως ο πίνακας δείχνει ακόμα τον E07 στις 00:23.' } },
+                        { word: { en: 'ignored', el: 'αγνόησε' }, ok: false, why: { en: 'to ignore is to take no notice — but the panel recorded the fault as E07.', el: 'το «αγνόησε» σημαίνει δεν έδωσε σημασία — όμως ο πίνακας σημείωσε τη βλάβη ως E07.' } }
                     ]
                 }
             },
@@ -156,7 +156,7 @@
                     hint: { en: 'Burnt and blackened by heat — the contacts are ___.', el: 'Καμένες και μαυρισμένες από τη θερμότητα — οι επαφές είναι ___.' },
                     options: [
                         { word: { en: 'scorched', el: 'καψαλισμένες' }, ok: true },
-                        { word: { en: 'polished', el: 'γυαλισμένες' }, ok: false, why: { en: 'polished means cleaned to a bright shine — but the contacts are burnt and blackened by heat.', el: 'το «γυαλισμένες» σημαίνει καθαρισμένες ώσπου να λάμπουν — όμως αυτές οι επαφές είναι καμένες και μαυρισμένες από τη θερμότητα.' } },
+                        { word: { en: 'polished', el: 'γυαλισμένες' }, ok: false, why: { en: 'polished means cleaned to a bright shine — but the contacts are burnt and blackened.', el: 'το «γυαλισμένες» σημαίνει καθαρισμένες ώσπου να λάμπουν — όμως οι επαφές είναι καμένες και μαυρισμένες.' } },
                         { word: { en: 'intact', el: 'ακέραιες' }, ok: false, why: { en: 'intact means whole and undamaged — but the contacts are badly burnt and blackened.', el: 'το «ακέραιες» σημαίνει ολόκληρες κι άθικτες — όμως αυτές οι επαφές είναι σοβαρά καμένες και μαυρισμένες.' } }
                     ]
                 }
@@ -172,7 +172,7 @@
                     q: { en: 'Compressor oil level?', el: 'Στάθμη λαδιού συμπιεστή;' },
                     opts: [
                         { label: { en: 'Low', el: 'Χαμηλή' }, ok: true },
-                        { label: { en: 'Normal', el: 'Κανονική' }, ok: false, why: { en: '“Normal” would mean oil up to the mark on the sight glass — but the level sits below it.', el: 'το «Κανονική» θα σήμαινε λάδι μέχρι τη γραμμή στον δείκτη στάθμης — όμως η στάθμη είναι κάτω από αυτήν.' } }
+                        { label: { en: 'Normal', el: 'Κανονική' }, ok: false, why: { en: '“Normal” would mean oil up to the sight-glass mark — but the level sits below it.', el: 'το «Κανονική» θα σήμαινε λάδι ως τη γραμμή του δείκτη — όμως η στάθμη είναι από κάτω.' } }
                     ]
                 },
                 note: {
@@ -183,8 +183,8 @@
                     hint: { en: 'Run down to a low level — the oil is ___.', el: 'Έχει μειωθεί σε χαμηλό επίπεδο — το λάδι είναι ___.' },
                     options: [
                         { word: { en: 'depleted', el: 'εξαντλημένο' }, ok: true },
-                        { word: { en: 'replenished', el: 'αναπληρωμένο' }, ok: false, why: { en: 'replenished means topped back up to full — but the oil is sitting below the sight-glass mark.', el: 'το «αναπληρωμένο» σημαίνει ξαναγέμισε ως πάνω — όμως το λάδι βρίσκεται κάτω από τον δείκτη στάθμης.' } },
-                        { word: { en: 'overfilled', el: 'υπερπλήρες' }, ok: false, why: { en: 'overfilled means above the maximum level — but the oil is below the mark, not above it.', el: 'το «υπερπλήρες» σημαίνει πάνω από τη μέγιστη στάθμη — όμως το λάδι είναι κάτω από τον δείκτη, όχι πάνω.' } }
+                        { word: { en: 'replenished', el: 'αναπληρωμένο' }, ok: false, why: { en: 'replenished means topped back up to full — but the oil sits below the sight-glass mark.', el: 'το «αναπληρωμένο» σημαίνει ξαναγέμισε ως πάνω — όμως το λάδι βρίσκεται κάτω από τον δείκτη στάθμης.' } },
+                        { word: { en: 'overfilled', el: 'υπερπλήρες' }, ok: false, why: { en: 'overfilled means above the maximum level — but the oil sits below the mark.', el: 'το «υπερπλήρες» σημαίνει πάνω από τη μέγιστη στάθμη — όμως το λάδι είναι κάτω από τον δείκτη.' } }
                     ]
                 }
             },
@@ -199,7 +199,7 @@
                     q: { en: 'Maintenance log?', el: 'Αρχείο συντήρησης;' },
                     opts: [
                         { label: { en: 'Overdue', el: 'Εκπρόθεσμο' }, ok: true },
-                        { label: { en: 'Current', el: 'Ενημερωμένο' }, ok: false, why: { en: '“Current” would mean maintenance on schedule — but the last service was 14 months ago.', el: 'το «Ενημερωμένο» θα σήμαινε συντήρηση στην ώρα της — όμως το τελευταίο σέρβις έγινε πριν από 14 μήνες.' } }
+                        { label: { en: 'Current', el: 'Ενημερωμένο' }, ok: false, why: { en: '“Current” would mean maintenance on schedule — but the last service was 14 months ago.', el: 'το «Ενημερωμένο» θα σήμαινε συντήρηση στην ώρα της — όμως το τελευταίο σέρβις έγινε πριν 14 μήνες.' } }
                     ]
                 },
                 note: {
@@ -210,8 +210,8 @@
                     hint: { en: 'Left undone and not attended to — maintenance has been ___.', el: 'Έμεινε αναξιοποίητη, χωρίς φροντίδα — η συντήρηση έχει ___.' },
                     options: [
                         { word: { en: 'neglected', el: 'παραμεληθεί' }, ok: true },
-                        { word: { en: 'performed', el: 'εκτελεστεί' }, ok: false, why: { en: 'performed means carried out as scheduled — but maintenance was last done 14 months ago, left undone since.', el: 'το «εκτελεστεί» σημαίνει έγινε όπως προγραμματίστηκε — όμως η συντήρηση έγινε τελευταία πριν 14 μήνες, έκτοτε παραμελημένη.' } },
-                        { word: { en: 'logged', el: 'καταγραφεί' }, ok: false, why: { en: 'logged means recorded in the book — but the issue here is the work was left undone, not whether it was written down.', el: 'το «καταγραφεί» σημαίνει σημειώθηκε στο αρχείο — όμως το θέμα εδώ είναι ότι η δουλειά έμεινε αναξιοποίητη, όχι αν γράφτηκε.' } }
+                        { word: { en: 'performed', el: 'εκτελεστεί' }, ok: false, why: { en: 'performed means carried out as scheduled — but maintenance was last done 14 months ago.', el: 'το «εκτελεστεί» σημαίνει έγινε όπως προγραμματίστηκε — όμως η συντήρηση έγινε τελευταία πριν 14 μήνες.' } },
+                        { word: { en: 'logged', el: 'καταγραφεί' }, ok: false, why: { en: 'logged means recorded in the book — but the work itself was left undone.', el: 'το «καταγραφεί» σημαίνει σημειώθηκε στο αρχείο — όμως η ίδια η δουλειά δεν έγινε.' } }
                     ]
                 }
             }

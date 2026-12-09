@@ -102,7 +102,7 @@
                     q: { en: 'Prior inspection record?', el: 'Προηγούμενος έλεγχος;' },
                     opts: [
                         { label: { en: 'Flagged before', el: 'Είχε επισημανθεί' }, ok: true },
-                        { label: { en: 'Clear', el: 'Καθαρό' }, ok: false, why: { en: '“Clear” would mean no warnings on earlier inspections — but the record shows a warning from a previous visit.', el: 'το «Καθαρό» θα σήμαινε καμία προειδοποίηση σε προηγούμενους ελέγχους — όμως το αρχείο δείχνει προειδοποίηση από προηγούμενη επίσκεψη.' } }
+                        { label: { en: 'Clear', el: 'Καθαρό' }, ok: false, why: { en: '“Clear” would mean no earlier warnings — but the record shows a previous warning.', el: 'το «Καθαρό» θα σήμαινε καμία προειδοποίηση σε προηγούμενους ελέγχους — όμως το αρχείο δείχνει προειδοποίηση από προηγούμενη επίσκεψη.' } }
                     ]
                 },
                 note: {
@@ -113,8 +113,8 @@
                     hint: { en: 'It drew attention to the kitchen as a concern — the inspection ___ it.', el: 'Τράβηξε την προσοχή στην κουζίνα ως πρόβλημα — ο έλεγχος την ___.' },
                     options: [
                         { word: { en: 'highlighted', el: 'επισημάνει' }, ok: true },
-                        { word: { en: 'cleared', el: 'απαλλάξει' }, ok: false, why: { en: 'to clear a kitchen is to pass it with no concerns — but the kitchen was issued a warning, not passed.', el: 'το «απαλλάξει» σημαίνει την περνά χωρίς παρατηρήσεις — όμως αυτή πήρε προειδοποίηση, δεν πέρασε.' } },
-                        { word: { en: 'approved', el: 'εγκρίνει' }, ok: false, why: { en: 'to approve is to formally accept as compliant — but the prior visit raised a warning, not an approval.', el: 'το «εγκρίνει» σημαίνει την αποδέχεται επίσημα ως συμμορφούμενη — όμως ο προηγούμενος έλεγχος έβγαλε προειδοποίηση, όχι έγκριση.' } }
+                        { word: { en: 'cleared', el: 'απαλλάξει' }, ok: false, why: { en: 'to clear a kitchen is to pass it — but the kitchen got a warning.', el: 'το «απαλλάξει» σημαίνει την περνά χωρίς παρατηρήσεις — όμως αυτή πήρε προειδοποίηση, δεν πέρασε.' } },
+                        { word: { en: 'approved', el: 'εγκρίνει' }, ok: false, why: { en: 'to approve is to accept as compliant — but the prior visit gave a warning.', el: 'το «εγκρίνει» σημαίνει την αποδέχεται επίσημα ως συμμορφούμενη — όμως ο προηγούμενος έλεγχος έβγαλε προειδοποίηση, όχι έγκριση.' } }
                     ]
                 }
             },
@@ -141,8 +141,8 @@
                     hint: { en: '+12 is well past the 4 °C limit — the temperature has ___ it.', el: 'Οι +12 είναι πολύ πάνω από τους 4 °C — η θερμοκρασία το ___.' },
                     options: [
                         { word: { en: 'overshot', el: 'ξεπεράσει' }, ok: true },
-                        { word: { en: 'met', el: 'πιάσει' }, ok: false, why: { en: 'to meet a limit is to reach it exactly — but +12 °C is far past the 4 °C limit, not on it.', el: 'το «πιάσει» σημαίνει φτάνει ακριβώς το όριο — όμως οι +12 °C είναι πολύ πέρα από τους 4 °C, όχι πάνω σε αυτό.' } },
-                        { word: { en: 'held', el: 'κρατήσει' }, ok: false, why: { en: 'to hold a temperature is to keep it steady in range — but the reading has climbed well past the limit.', el: 'το «κρατήσει» σημαίνει διατηρεί σταθερή τη θερμοκρασία εντός ορίων — όμως η ένδειξη έχει ανέβει πολύ πάνω από το όριο.' } }
+                        { word: { en: 'met', el: 'πιάσει' }, ok: false, why: { en: 'to meet a limit is to reach it exactly — but +12 °C is far beyond.', el: 'το «πιάσει» σημαίνει φτάνει ακριβώς το όριο — όμως οι +12 °C είναι πολύ πάνω από το όριο.' } },
+                        { word: { en: 'held', el: 'κρατήσει' }, ok: false, why: { en: 'to hold is to keep steady in range — but the reading climbed past the limit.', el: 'το «κρατήσει» σημαίνει μένει σταθερή εντός ορίων — όμως η ένδειξη ανέβηκε πολύ πάνω από το όριο.' } }
                     ]
                 }
             },
@@ -169,8 +169,8 @@
                     hint: { en: 'Getting dangerously too hot at 92 °C — the compressor is ___.', el: 'Ζεσταίνεται επικίνδυνα στους 92 °C — ο συμπιεστής ___.' },
                     options: [
                         { word: { en: 'overheating', el: 'υπερθερμαίνεται' }, ok: true },
-                        { word: { en: 'cooling', el: 'ψύχεται' }, ok: false, why: { en: 'cooling means dropping in temperature — but at 92 °C the compressor is far hotter than normal, not cooling.', el: 'το «ψύχεται» σημαίνει πέφτει η θερμοκρασία — όμως στους 92 °C ο συμπιεστής είναι πολύ πιο ζεστός από το κανονικό, δεν ψύχεται.' } },
-                        { word: { en: 'stabilising', el: 'σταθεροποιείται' }, ok: false, why: { en: 'to stabilise is to settle at a steady safe level — but 92 °C is far above normal running, not settled.', el: 'το «σταθεροποιείται» σημαίνει κάθεται σε σταθερό ασφαλές επίπεδο — όμως οι 92 °C είναι πολύ πάνω από το κανονικό, όχι σταθεροί.' } }
+                        { word: { en: 'cooling', el: 'ψύχεται' }, ok: false, why: { en: 'cooling means dropping in temperature — but the compressor reads 92 °C, far above normal.', el: 'το «ψύχεται» σημαίνει πέφτει η θερμοκρασία — όμως ο συμπιεστής δείχνει 92 °C, πολύ πάνω από το κανονικό.' } },
+                        { word: { en: 'stabilising', el: 'σταθεροποιείται' }, ok: false, why: { en: 'to stabilise is to settle at a safe level — but 92 °C is too hot.', el: 'το «σταθεροποιείται» σημαίνει μένει σε ασφαλές επίπεδο — όμως οι 92 °C είναι πολύ πάνω από το κανονικό.' } }
                     ]
                 }
             },
@@ -197,8 +197,8 @@
                     hint: { en: 'Still not done, with nothing filled in — the report remains ___.', el: 'Δεν έχει γίνει ακόμη, τίποτα συμπληρωμένο — η αναφορά ___.' },
                     options: [
                         { word: { en: 'outstanding', el: 'εκκρεμεί' }, ok: true },
-                        { word: { en: 'completed', el: 'ολοκληρωθεί' }, ok: false, why: { en: 'completed means fully done and filled in — but the report is blank, with no entries made.', el: 'το «ολοκληρωθεί» σημαίνει έχει γίνει πλήρως και συμπληρωθεί — όμως η αναφορά είναι κενή, χωρίς καμία καταχώριση.' } },
-                        { word: { en: 'filed', el: 'αρχειοθετηθεί' }, ok: false, why: { en: 'filed means finished and stored away on record — but the form is still empty, not put on record.', el: 'το «αρχειοθετηθεί» σημαίνει ολοκληρώθηκε και φυλάχθηκε στο αρχείο — όμως το έντυπο είναι ακόμη κενό, δεν καταχωρήθηκε.' } }
+                        { word: { en: 'completed', el: 'ολοκληρωθεί' }, ok: false, why: { en: 'completed means fully done and filled in — but the report is blank.', el: 'το «ολοκληρωθεί» σημαίνει έχει γίνει πλήρως και συμπληρωθεί — όμως η αναφορά είναι κενή, χωρίς καμία καταχώριση.' } },
+                        { word: { en: 'filed', el: 'αρχειοθετηθεί' }, ok: false, why: { en: 'filed means finished and stored on record — but the form is still empty.', el: 'το «αρχειοθετηθεί» σημαίνει ολοκληρώθηκε και φυλάχθηκε στο αρχείο — όμως το έντυπο είναι ακόμη κενό, δεν καταχωρήθηκε.' } }
                     ]
                 }
             },
@@ -213,7 +213,7 @@
                     q: { en: 'Catering contract status?', el: 'Κατάσταση συμβολαίου;' },
                     opts: [
                         { label: { en: 'Open · €8k Sunday', el: 'Ανοιχτό · €8k Κυρ.' }, ok: true },
-                        { label: { en: 'Fulfilled', el: 'Εκπληρωμένο' }, ok: false, why: { en: '“Fulfilled” would mean the order has already been delivered — but the €8,000 catering order is still due on Sunday.', el: 'το «Εκπληρωμένο» θα σήμαινε ότι η παραγγελία έχει ήδη παραδοθεί — όμως η παραγγελία catering των €8.000 είναι ακόμη για την Κυριακή.' } }
+                        { label: { en: 'Fulfilled', el: 'Εκπληρωμένο' }, ok: false, why: { en: '“Fulfilled” would mean the order is delivered — but the €8,000 order is due Sunday.', el: 'το «Εκπληρωμένο» θα σήμαινε ότι η παραγγελία παραδόθηκε — όμως η παραγγελία των €8.000 είναι για την Κυριακή.' } }
                     ]
                 },
                 note: {
@@ -224,8 +224,8 @@
                     hint: { en: 'It binds the business by a firm obligation — the contract ___ them.', el: 'Δεσμεύει την επιχείρηση με σταθερή υποχρέωση — το συμβόλαιο την ___.' },
                     options: [
                         { word: { en: 'commits', el: 'δεσμεύει' }, ok: true },
-                        { word: { en: 'releases', el: 'απαλλάσσει' }, ok: false, why: { en: 'to release is to free from an obligation — but the signed contract binds the business to the order, not frees it.', el: 'το «απαλλάσσει» σημαίνει ελευθερώνει από υποχρέωση — όμως αυτό το υπογεγραμμένο συμβόλαιο υποχρεώνει την επιχείρηση να εκτελέσει την παραγγελία, δεν την ελευθερώνει.' } },
-                        { word: { en: 'exempts', el: 'εξαιρεί' }, ok: false, why: { en: 'to exempt is to excuse from a duty — but the contract places the €8,000 order on the business, not excuses it.', el: 'το «εξαιρεί» σημαίνει απαλλάσσει από καθήκον — όμως το συμβόλαιο επιβάλλει την παραγγελία €8.000 στην επιχείρηση, δεν την εξαιρεί.' } }
+                        { word: { en: 'releases', el: 'απαλλάσσει' }, ok: false, why: { en: 'to release is to free from an obligation — but the signed contract binds the business.', el: 'το «απαλλάσσει» σημαίνει ελευθερώνει από υποχρέωση — όμως το υπογεγραμμένο συμβόλαιο υποχρεώνει την επιχείρηση.' } },
+                        { word: { en: 'exempts', el: 'εξαιρεί' }, ok: false, why: { en: 'to exempt is to excuse from a duty — but the business owes the €8,000 order.', el: 'το «εξαιρεί» σημαίνει απαλλάσσει από καθήκον — όμως η επιχείρηση οφείλει την παραγγελία των €8.000.' } }
                     ]
                 }
             }

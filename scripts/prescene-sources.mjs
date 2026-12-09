@@ -260,6 +260,7 @@ export function repoPaths(repo) {
         hub: join(arApp, 'hub.html'),
         cases: join(arApp, 'js', 'cases-framework.js'),
         roleMarker: join(arApp, 'js', 'role-marker.js'),
+        briefModel: join(arApp, 'js', 'brief-model.js'),
         answerMatch: join(arApp, 'js', 'answer-match.js'),
         answerKey: join(arApp, 'js', 'answer-key.js'),
         normalize: join(arApp, 'js', 'scenario-normalize.js'),
@@ -276,6 +277,13 @@ export function loadRoleMarker(paths) {
         throw new Error('role-marker.js did not register MARSVET_RoleMarker');
     }
     return rm;
+}
+
+/** js/brief-model.js, after js/role-marker.js, which it reads, as the pages load them. */
+export function loadBriefModel(paths) {
+    const bm = runScripts([paths.roleMarker, paths.briefModel]).window.MARSVET_BriefModel;
+    if (!bm || typeof bm.forRole !== 'function') throw new Error('brief-model.js did not register MARSVET_BriefModel');
+    return bm;
 }
 
 /** js/answer-match.js and js/answer-key.js, in the order hub.html loads them. */

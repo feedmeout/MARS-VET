@@ -260,13 +260,15 @@ test('the team block opens each told teammate to one spoken line in the demo, an
     }
     const narrator = piecePanel(html, 'narrator');
     // The training mission's pinned piece is short: said whole, as speech,
-    // without its quote marks and without the lead-in that names the paper.
-    assert.match(narrator, /<p class="bv3-said"[^>]*><span class="bv3-said-who">[^]*?Narrator<\/span><\/span><q class="bv3-said-line">09:05 — The machine beeped politely three times\. Nobody listened\. It beeped less politely\.<\/q><\/p>/);
+    // in its two speaking frames (the texts of 9 Dec 2026), without the
+    // lead-in that names the paper and without the closing.
+    assert.match(narrator, /<p class="bv3-said"[^>]*><span class="bv3-said-who">[^]*?Narrator<\/span><\/span><q class="bv3-said-line">My record shows the Bureau-Tron beeping politely\. It does not show why\.<\/q><\/p>/);
     assert.doesNotMatch(narrator, /bv3-clue|bv3-key|The torn piece/, 'no card, no key detail box, no lead-in');
     // The visitor's own piece is on their card: their tile is "You" and opens nothing.
     assert.match(html, /<li class="bv3-tile is-told is-mine"[^>]*><span class="bv3-tile-name">[^]*?Navigator<\/span><span class="bv3-tag">You<\/span>/);
-    assert.ok(!html.includes('bv3-piece-navigator') && !html.includes('09:00 — Inspector Pixel'), 'not repeated in the block');
-    assert.ok(html.indexOf('09:05') < html.indexOf('09:10') && html.indexOf('09:10') < html.indexOf('09:15'), 'in the station’s time order');
+    assert.ok(!html.includes('bv3-piece-navigator') && !html.includes('Inspector Pixel loading'), 'not repeated in the block');
+    const at = (s) => { const i = html.indexOf(s); assert.ok(i !== -1, s); return i; };
+    assert.ok(at('the Bureau-Tron beeping') < at('ERROR 4.4') && at('ERROR 4.4') < at('Form 4-4 filed'), 'in the station’s time order');
     assert.doesNotMatch(html, /Your torn piece|Share this with your team|NARRATOR ONLY/, 'the card’s words to its holder are left out');
     assert.match(html, /Demo: tap a teammate to see what they said\./);
 
@@ -277,7 +279,7 @@ test('the team block opens each told teammate to one spoken line in the demo, an
     const plain = panelHTML(cls);
     assert.match(plain, /4 of 4 told/);
     assert.match(plain, /All four told\./);
-    assert.doesNotMatch(plain, /09:0|09:1|beeped|bv3-strip-piece|bv3-tile-btn|bv3-said|Demo:/);
+    assert.doesNotMatch(plain, /09:0|09:1|beeping|bv3-strip-piece|bv3-tile-btn|bv3-said|Demo:/);
 });
 
 test('in Greek the line is the Greek card’s; a long piece is said as its key detail’s opening', () => {
@@ -285,22 +287,33 @@ test('in Greek the line is the Greek card’s; a long piece is said as its key d
     el.share('narrator');
     el.app.renderTimelineAssembly();
     const html = panelHTML(el);
-    assert.match(piecePanel(html, 'narrator'), /<q class="bv3-said-line">09:05 — Η μηχανή έκανε ευγενικά μπιπ τρεις φορές/);
+    assert.match(piecePanel(html, 'narrator'), /<q class="bv3-said-line">Το αρχείο μου δείχνει την Bureau-Tron να κάνει ευγενικά μπιπ\. Δεν δείχνει γιατί\.<\/q>/);
     assert.doesNotMatch(html, /Το κομμάτι της αναφοράς σας γράφει|Μοιραστείτε το με την ομάδα σας/);
     assert.match(html, /Δοκιμή: πάτησε έναν συμπαίκτη για να δεις τι είπε\./);
 
-    // Week 2's pieces run past 100 words: the line is the role's key detail.
+    // A piece past 30 words is said as the role's key detail. Since the
+    // texts were cut (9 Dec 2026) no built-in piece runs so long, so the
+    // case lengthens Week 2's Narrator piece and key detail in the realm.
     const long = appRealm({ role: 'navigator', scenarioId: 'hvac-refrigeration-02' });
+    const loc = long.app.currentScenario.locations[0];
+    const info = loc.content.roleExclusiveInfo.narrator;
+    loc.content.roleExclusiveInfo.narrator = Object.assign({}, info, {
+        en: info.en + '\nMy record also shows ' + 'a long list of calls and notes, '.repeat(12).trim() + '.'
+    });
+    const np = loc.content.narrativePerspectives.narrator;
+    loc.content.narrativePerspectives.narrator = Object.assign({}, np, {
+        keyDetail: { en: np.keyDetail.en + ' Then the team checked every log, every call and every note from the night shift before anyone touched the controller or the door again.', el: np.keyDetail.el }
+    });
     long.share('narrator');
     long.app.renderTimelineAssembly();
     const lh = piecePanel(panelHTML(long), 'narrator');
-    const loc = long.app.currentScenario.locations[0];
     const authored = long.ctx.MARSVET_RoleMarker.stripLeading(loc.content.roleExclusiveInfo.narrator.en);
-    assert.ok(authored.split(/\s+/).length > 100, 'the premise: a piece past 100 words');
+    assert.ok(authored.split(/\s+/).length > 30, 'the premise: a piece past 30 words');
     const key = long.ctx.MARSVET_BriefModel.forRole(loc, 'narrator', 'en').keyDetail;
     const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    // That key detail runs to 70 words: the line is its opening sentence,
-    // as many sentences as fit 30 words (always the first).
+    assert.ok(key.split(/\s+/).length > 30, 'the premise: a key detail past 30 words');
+    // The line is the key detail's opening sentence, as many sentences as
+    // fit 30 words (always the first).
     const first = key.split(/(?<=[.!?])\s+/)[0];
     assert.ok(lh.includes('<q class="bv3-said-line">' + esc(first) + '</q>'), 'one line: the key detail’s opening: ' + first);
     assert.ok(first.split(/\s+/).length <= 30);
@@ -328,11 +341,12 @@ test('the writing page says, above the form, one line from each teammate who tol
     assert.equal(r.parent.children.indexOf(box), r.parent.children.indexOf(r.area) - 1, 'right above the form');
     const html = box.innerHTML;
     assert.match(html, /^<p class="wd-tells-lead">Demo: you write for the team\.<\/p>/);
-    assert.match(html, /<q class="wd-tell-line" lang="en">09:05 — The machine beeped politely three times\. Nobody listened\. It beeped less politely\.<\/q>/);
+    assert.match(html, /<q class="wd-tell-line" lang="en">My record shows the Bureau-Tron beeping politely\. It does not show why\.<\/q>/);
     assert.equal((html.match(/class="wd-tell"/g) || []).length, 3, 'one line per teammate, none for the visitor');
-    assert.doesNotMatch(html, /09:00 — Inspector Pixel|\(You\)/, 'not the visitor’s own piece');
+    assert.doesNotMatch(html, /Inspector Pixel loading|\(You\)/, 'not the visitor’s own piece');
     assert.doesNotMatch(html, /Found in the scene|<details|What your team shared|simulated/, 'no box of pieces, no findings, no note');
-    assert.ok(html.indexOf('09:05') < html.indexOf('09:10') && html.indexOf('09:10') < html.indexOf('09:15'), 'in the station’s time order');
+    const at = (t) => { const i = html.indexOf(t); assert.ok(i !== -1, t); return i; };
+    assert.ok(at('the Bureau-Tron beeping') < at('ERROR 4.4') && at('ERROR 4.4') < at('Form 4-4 filed'), 'in the station’s time order');
     // Station 2: the route code and the motto the application asks for.
     const s2 = writingRealm({ role: 'critic', loc: 1 });
     s2.share('navigator', 'narrator');

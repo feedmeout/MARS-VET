@@ -84,7 +84,7 @@
                     q: { en: 'Temperature against target?', el: 'Θερμοκρασία ως προς τον στόχο;' },
                     opts: [
                         { label: { en: 'Out of spec', el: 'Εκτός ορίων' }, ok: true },
-                        { label: { en: 'Within spec', el: 'Εντός ορίων' }, ok: false, why: { en: '“Within spec” would mean a reading inside the 2–4 °C target — but the display shows 6 °C.', el: 'το «Εντός ορίων» θα σήμαινε ένδειξη μέσα στον στόχο 2–4 °C — όμως η οθόνη δείχνει 6 °C.' } }
+                        { label: { en: 'Within spec', el: 'Εντός ορίων' }, ok: false, why: { en: '“Within spec” would mean a reading on target — but the display shows 6 °C.', el: 'το «Εντός ορίων» θα σήμαινε ένδειξη μέσα στον στόχο — όμως η οθόνη δείχνει 6 °C.' } }
                     ]
                 },
                 note: {
@@ -95,8 +95,8 @@
                     hint: { en: '6 °C sits above the 4 °C limit — what does the reading do to it?', el: 'Οι 6 °C είναι πάνω από το όριο των 4 °C — τι κάνει η ένδειξη;' },
                     options: [
                         { word: { en: 'exceeds', el: 'υπερβαίνει' }, ok: true },
-                        { word: { en: 'meets', el: 'πληροί' }, ok: false, why: { en: 'to meet a target is to reach it exactly — but 6 °C is above the 2–4 °C limit, not on it.', el: 'το «πληροί» σημαίνει φτάνει ακριβώς τον στόχο — όμως οι 6 °C είναι πάνω από το όριο, όχι μέσα σε αυτό.' } },
-                        { word: { en: 'holds', el: 'διατηρεί' }, ok: false, why: { en: 'to hold a temperature is to keep it steady in range — but the reading has gone past the limit.', el: 'το «διατηρεί» σημαίνει κρατά σταθερή τη θερμοκρασία εντός ορίων — όμως η ένδειξη έχει ξεπεράσει το όριο.' } }
+                        { word: { en: 'meets', el: 'πληροί' }, ok: false, why: { en: 'to meet a target is to reach it exactly — but 6 °C is above it.', el: 'το «πληροί» σημαίνει φτάνει ακριβώς τον στόχο — όμως οι 6 °C είναι πάνω από αυτόν.' } },
+                        { word: { en: 'holds', el: 'διατηρεί' }, ok: false, why: { en: 'to hold is to keep steady in range — but the reading is past the limit.', el: 'το «διατηρεί» σημαίνει κρατά σταθερή τη θερμοκρασία εντός ορίων — όμως η ένδειξη έχει ξεπεράσει το όριο.' } }
                     ]
                 }
             },
@@ -109,7 +109,7 @@
                     q: { en: 'State of the evaporator coil?', el: 'Κατάσταση του εξατμιστή;' },
                     opts: [
                         { label: { en: 'Iced over', el: 'Παγωμένος' }, ok: true },
-                        { label: { en: 'Clear', el: 'Καθαρός' }, ok: false, why: { en: '“Clear” would mean bare fins with no ice — but a thick layer of frost covers the coil.', el: 'το «Καθαρός» θα σήμαινε πτερύγια χωρίς πάγο — όμως ένα παχύ στρώμα πάγου καλύπτει τον εξατμιστή.' } }
+                        { label: { en: 'Clear', el: 'Καθαρός' }, ok: false, why: { en: '“Clear” would mean bare fins with no ice — but thick frost covers the coil.', el: 'το «Καθαρός» θα σήμαινε πτερύγια χωρίς πάγο — όμως ένα παχύ στρώμα πάγου καλύπτει τον εξατμιστή.' } }
                     ]
                 },
                 note: {
@@ -120,7 +120,7 @@
                     hint: { en: 'The frost built up slowly over time — it has ___.', el: 'Ο πάγος μαζεύτηκε σιγά-σιγά — έχει ___.' },
                     options: [
                         { word: { en: 'accumulated', el: 'συσσωρευτεί' }, ok: true },
-                        { word: { en: 'melted', el: 'λιώσει' }, ok: false, why: { en: 'melted means it turned from ice to water and went away — but the frost is still there, thick on the coil.', el: 'το «λιώσει» σημαίνει έγινε νερό και έφυγε — όμως ο πάγος είναι ακόμη εκεί, παχύς στον εξατμιστή.' } },
+                        { word: { en: 'melted', el: 'λιώσει' }, ok: false, why: { en: 'melted means turned to water and gone — but thick frost is still on the coil.', el: 'το «λιώσει» σημαίνει έγινε νερό και έφυγε — όμως ο πάγος είναι ακόμη εκεί, παχύς στον εξατμιστή.' } },
                         { word: { en: 'cleared', el: 'καθαρίσει' }, ok: false, why: { en: 'cleared means removed and gone — but the coil is iced over, not clear.', el: 'το «καθαρίσει» σημαίνει αφαιρέθηκε — όμως ο εξατμιστής είναι παγωμένος, όχι καθαρός.' } }
                     ]
                 }
@@ -134,7 +134,7 @@
                     q: { en: 'Defrost cycle status?', el: 'Κατάσταση κύκλου απόψυξης;' },
                     opts: [
                         { label: { en: 'Faulted', el: 'Με βλάβη' }, ok: true },
-                        { label: { en: 'Normal', el: 'Κανονικό' }, ok: false, why: { en: '“Normal” would mean the 25-minute defrost cycle the setting calls for — but the timer runs for only 8 minutes.', el: 'το «Κανονικό» θα σήμαινε τον κύκλο απόψυξης των 25 λεπτών που ορίζει η ρύθμιση — όμως ο χρονοδιακόπτης τρέχει μόνο 8 λεπτά.' } }
+                        { label: { en: 'Normal', el: 'Κανονικό' }, ok: false, why: { en: '“Normal” would mean the 25-minute cycle the setting calls for — but it ran 8 minutes.', el: 'το «Κανονικό» θα σήμαινε τον κύκλο των 25 λεπτών της ρύθμισης — όμως κράτησε μόνο 8 λεπτά.' } }
                     ]
                 },
                 note: {
@@ -145,7 +145,7 @@
                     hint: { en: '8 minutes is not 25 — the cycle ___ from spec.', el: 'Τα 8 λεπτά δεν είναι 25 — ο κύκλος ___ από τις προδιαγραφές.' },
                     options: [
                         { word: { en: 'deviates', el: 'αποκλίνει' }, ok: true },
-                        { word: { en: 'matches', el: 'ταιριάζει' }, ok: false, why: { en: 'matches means it is the same as the spec — but 8 minutes is not the 25 the spec requires.', el: 'το «ταιριάζει» σημαίνει είναι ίδιο με τις προδιαγραφές — όμως τα 8 λεπτά δεν είναι τα 25 που απαιτούνται.' } },
+                        { word: { en: 'matches', el: 'ταιριάζει' }, ok: false, why: { en: 'matches means it is the same as the spec — but 8 minutes is not 25.', el: 'το «ταιριάζει» σημαίνει είναι ίδιο με τις προδιαγραφές — όμως τα 8 λεπτά δεν είναι 25.' } },
                         { word: { en: 'complies', el: 'συμμορφώνεται' }, ok: false, why: { en: 'complies means it follows the spec correctly — but the cycle breaks it.', el: 'το «συμμορφώνεται» σημαίνει ακολουθεί σωστά τις προδιαγραφές — όμως αυτός ο κύκλος τις παραβιάζει.' } }
                     ]
                 }
@@ -161,7 +161,7 @@
                     q: { en: 'Threshold at the door?', el: 'Κατώφλι στην πόρτα;' },
                     opts: [
                         { label: { en: 'Wet', el: 'Υγρό' }, ok: true },
-                        { label: { en: 'Dry', el: 'Στεγνό' }, ok: false, why: { en: '“Dry” would mean a threshold with no water on it — but there is water on the floor at the door.', el: 'το «Στεγνό» θα σήμαινε κατώφλι χωρίς νερά — όμως στο δάπεδο της πόρτας υπάρχει νερό.' } }
+                        { label: { en: 'Dry', el: 'Στεγνό' }, ok: false, why: { en: '“Dry” would mean a threshold with no water — but water lies at the door.', el: 'το «Στεγνό» θα σήμαινε κατώφλι χωρίς νερά — όμως στο δάπεδο της πόρτας υπάρχει νερό.' } }
                     ]
                 },
                 note: {
@@ -172,7 +172,7 @@
                     hint: { en: 'The water gathered into a standing puddle — it has ___.', el: 'Το νερό μαζεύτηκε σε στάσιμη λιμνούλα — έχει ___.' },
                     options: [
                         { word: { en: 'pooled', el: 'λιμνάσει' }, ok: true },
-                        { word: { en: 'evaporated', el: 'εξατμιστεί' }, ok: false, why: { en: 'evaporated means it turned to vapour and left — but the water is still standing on the floor.', el: 'το «εξατμιστεί» σημαίνει έγινε ατμός και έφυγε — όμως το νερό στέκεται ακόμη στο δάπεδο.' } },
+                        { word: { en: 'evaporated', el: 'εξατμιστεί' }, ok: false, why: { en: 'evaporated means turned to vapour and gone — but the water is still on the floor.', el: 'το «εξατμιστεί» σημαίνει έγινε ατμός και έφυγε — όμως το νερό στέκεται ακόμη στο δάπεδο.' } },
                         { word: { en: 'drained', el: 'στραγγίξει' }, ok: false, why: { en: 'drained means it flowed away through an outlet — but the water is standing, not gone.', el: 'το «στραγγίξει» σημαίνει έφυγε μέσα από αποχέτευση — όμως αυτό το νερό λιμνάζει, δεν έχει φύγει.' } }
                     ]
                 }
@@ -186,7 +186,7 @@
                     q: { en: 'Condition of the door seal?', el: 'Κατάσταση λάστιχου πόρτας;' },
                     opts: [
                         { label: { en: 'Damaged', el: 'Φθαρμένο' }, ok: true },
-                        { label: { en: 'Sealed', el: 'Ερμητικό' }, ok: false, why: { en: '“Sealed” would mean the gasket closes flush all round — but it has a 15 cm split and does not sit flush.', el: 'το «Ερμητικό» θα σήμαινε ότι το λάστιχο κλείνει εφαρμοστά παντού — όμως έχει σκίσιμο 15 cm και δεν εφαρμόζει.' } }
+                        { label: { en: 'Sealed', el: 'Ερμητικό' }, ok: false, why: { en: '“Sealed” would mean a flush gasket all round — but it has a 15 cm split.', el: 'το «Ερμητικό» θα σήμαινε λάστιχο που εφαρμόζει παντού — όμως έχει σκίσιμο 15 cm.' } }
                     ]
                 },
                 note: {

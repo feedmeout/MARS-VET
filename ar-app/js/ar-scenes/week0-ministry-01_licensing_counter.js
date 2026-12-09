@@ -117,7 +117,7 @@
                     q: { en: 'For approval, the application needs…', el: 'Για έγκριση, η αίτηση χρειάζεται…' },
                     opts: [
                         { label: { en: 'Every section complete', el: 'Κάθε ενότητα πλήρη' }, ok: true },
-                        { label: { en: 'Only the team name', el: 'Μόνο το όνομα ομάδας' }, ok: false, why: { en: '“Only the team name” would leave four of the five sections empty — and the clerk stamps a form only when every section is filled in.', el: 'το «Μόνο το όνομα ομάδας» θα άφηνε κενές τέσσερις από τις πέντε ενότητες — και η υπάλληλος σφραγίζει μόνο όταν κάθε ενότητα είναι συμπληρωμένη.' } }
+                        { label: { en: 'Only the team name', el: 'Μόνο το όνομα ομάδας' }, ok: false, why: { en: '“Only the team name” would leave four sections empty — but all five must be filled.', el: 'το «Μόνο το όνομα ομάδας» θα άφηνε τέσσερις ενότητες κενές — όμως πρέπει να συμπληρωθούν και οι πέντε.' } }
                     ]
                 },
                 note: {
@@ -129,7 +129,7 @@
                     options: [
                         { word: { en: 'complete', el: 'πλήρεις' }, ok: true },
                         { word: { en: 'colourful', el: 'πολύχρωμες' }, ok: false, why: { en: 'colourful describes how it looks — the stamp cares about missing fields, not decoration.', el: 'το «πολύχρωμες» περιγράφει την εμφάνιση — τη σφραγίδα την ενδιαφέρουν τα κενά πεδία, όχι η διακόσμηση.' } },
-                        { word: { en: 'folded', el: 'διπλωμένες' }, ok: false, why: { en: 'folded means bent over on itself — how the paper is folded says nothing about the sections being filled.', el: 'το «διπλωμένες» σημαίνει λυγισμένες στη μέση — το δίπλωμα δεν λέει τίποτα για το αν οι ενότητες είναι συμπληρωμένες.' } }
+                        { word: { en: 'folded', el: 'διπλωμένες' }, ok: false, why: { en: 'folded means bent over on itself — folding says nothing about filled sections.', el: 'το «διπλωμένες» σημαίνει λυγισμένες στη μέση — το δίπλωμα δεν λέει αν συμπληρώθηκαν οι ενότητες.' } }
                     ]
                 }
             },
@@ -144,7 +144,7 @@
                     q: { en: 'Ticket Nº 4 stands for…', el: 'Το εισιτήριο Νº 4 σημαίνει…' },
                     opts: [
                         { label: { en: 'Four voices to be heard', el: 'Τέσσερις φωνές να ακουστούν' }, ok: true },
-                        { label: { en: 'Four hours of waiting', el: 'Τέσσερις ώρες αναμονής' }, ok: false, why: { en: '“Four hours of waiting” would mean the number counts time — but the counter counts voices, not hours: one for each role.', el: 'το «Τέσσερις ώρες αναμονής» θα σήμαινε ότι ο αριθμός μετρά χρόνο — όμως το γκισέ μετρά φωνές, όχι ώρες: μία για κάθε ρόλο.' } }
+                        { label: { en: 'Four hours of waiting', el: 'Τέσσερις ώρες αναμονής' }, ok: false, why: { en: '“Four hours of waiting” would count time — but the number counts voices, one per role.', el: 'το «Τέσσερις ώρες αναμονής» θα μετρούσε χρόνο — όμως ο αριθμός μετρά φωνές, μία ανά ρόλο.' } }
                     ]
                 },
                 note: {
@@ -155,7 +155,7 @@
                     hint: { en: 'The counter calls you forward — you are being ___.', el: 'Το γκισέ σε φωνάζει μπροστά — ___.' },
                     options: [
                         { word: { en: 'served', el: 'εξυπηρετούνται' }, ok: true },
-                        { word: { en: 'seated', el: 'κάθονται' }, ok: false, why: { en: 'seated means given a chair — the counter serves standing teams; the ticket is about whose turn it is.', el: 'το «κάθονται» σημαίνει παίρνουν καρέκλα — το γκισέ εξυπηρετεί όρθιες ομάδες· το εισιτήριο αφορά τη σειρά.' } },
+                        { word: { en: 'seated', el: 'κάθονται' }, ok: false, why: { en: 'seated means given a chair — the ticket is about whose turn it is.', el: 'το «κάθονται» σημαίνει παίρνουν καρέκλα — το εισιτήριο αφορά τη σειρά.' } },
                         { word: { en: 'scanned', el: 'σαρώνονται' }, ok: false, why: { en: 'scanned means read by a machine — Stavroula reads applications herself, with great ceremony.', el: 'το «σαρώνονται» σημαίνει διαβάζονται από μηχάνημα — η Σταυρούλα διαβάζει τις αιτήσεις μόνη της, με μεγάλη επισημότητα.' } }
                     ]
                 }
@@ -171,7 +171,7 @@
                     q: { en: 'When does the stamp come down?', el: 'Πότε κατεβαίνει η σφραγίδα;' },
                     opts: [
                         { label: { en: 'After the final checklist is done', el: 'Αφού ολοκληρωθεί η τελική λίστα ελέγχου' }, ok: true },
-                        { label: { en: 'Immediately, to save time', el: 'Αμέσως, για εξοικονόμηση χρόνου' }, ok: false, why: { en: '“Immediately, to save time” would skip the checks — but the engraving on the handle says the stamp waits for the final checklist.', el: 'το «Αμέσως, για εξοικονόμηση χρόνου» θα παρέλειπε τους ελέγχους — όμως η χάραξη στη λαβή λέει ότι η σφραγίδα περιμένει την τελική λίστα ελέγχου.' } }
+                        { label: { en: 'Immediately, to save time', el: 'Αμέσως, για εξοικονόμηση χρόνου' }, ok: false, why: { en: '“Immediately, to save time” would skip the checks — but the stamp waits for the checklist.', el: 'το «Αμέσως, για εξοικονόμηση χρόνου» θα παρέλειπε τους ελέγχους — όμως η σφραγίδα περιμένει τη λίστα ελέγχου.' } }
                     ]
                 },
                 note: {
@@ -198,7 +198,7 @@
                     q: { en: 'When may the bell be rung?', el: 'Πότε επιτρέπεται να χτυπήσει το κουδούνι;' },
                     opts: [
                         { label: { en: 'If a teammate did not get to speak', el: 'Αν κάποιο μέλος δεν πρόλαβε να μιλήσει' }, ok: true },
-                        { label: { en: 'Whenever the queue feels slow', el: 'Όποτε η ουρά πηγαίνει αργά' }, ok: false, why: { en: '“Whenever the queue feels slow” would mean the bell is about waiting time — but it is rung only when a teammate was not heard.', el: 'το «Όποτε η ουρά πηγαίνει αργά» θα σήμαινε ότι το κουδούνι αφορά την αναμονή — όμως χτυπά μόνο όταν κάποιο μέλος δεν ακούστηκε.' } }
+                        { label: { en: 'Whenever the queue feels slow', el: 'Όποτε η ουρά πηγαίνει αργά' }, ok: false, why: { en: '“Whenever the queue feels slow” would mean waiting — but it rings only for someone unheard.', el: 'το «Όποτε η ουρά πηγαίνει αργά» θα σήμαινε αναμονή — όμως χτυπά μόνο για όποιον δεν ακούστηκε.' } }
                     ]
                 },
                 note: {
@@ -209,8 +209,8 @@
                     hint: { en: 'Hearing is not enough — good teams have ___ to each other.', el: 'Το να ακούς δεν αρκεί — οι καλές ομάδες έχουν ___ ο ένας τον άλλον.' },
                     options: [
                         { word: { en: 'listened', el: 'άκουσαν' }, ok: true },
-                        { word: { en: 'whistled', el: 'σφύριξαν' }, ok: false, why: { en: 'whistling is making a sound yourself — the sign is about giving attention to a teammate’s words.', el: 'το σφύριγμα είναι δικός σου ήχος — η ταμπέλα μιλά για προσοχή στα λόγια του συμμαθητή.' } },
-                        { word: { en: 'pointed', el: 'έδειξαν' }, ok: false, why: { en: 'pointing shows a direction with your finger — it does not mean taking in what someone said.', el: 'το να δείχνεις είναι κατεύθυνση με το δάχτυλο — δεν σημαίνει ότι κατανοείς αυτά που ειπώθηκαν.' } }
+                        { word: { en: 'whistled', el: 'σφύριξαν' }, ok: false, why: { en: 'whistling is making a sound yourself — the sign is about attention to a teammate’s words.', el: 'το σφύριγμα είναι δικός σου ήχος — η ταμπέλα μιλά για προσοχή στα λόγια του συμμαθητή.' } },
+                        { word: { en: 'pointed', el: 'έδειξαν' }, ok: false, why: { en: 'pointing shows a direction — it does not mean taking in what someone said.', el: 'το να δείχνεις είναι κατεύθυνση με το δάχτυλο — δεν σημαίνει ότι κατανοείς αυτά που ειπώθηκαν.' } }
                     ]
                 }
             }

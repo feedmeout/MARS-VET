@@ -124,7 +124,7 @@
                     q: { en: 'Sea-view king (507)?', el: 'King με θέα (507);' },
                     opts: [
                         { label: { en: 'Blocked', el: 'Δεσμευμένο' }, ok: true },
-                        { label: { en: 'Available', el: 'Διαθέσιμο' }, ok: false, why: { en: '“Available” would mean room 507 is free to give the VIP — but it is blocked for a tour group.', el: 'το «Διαθέσιμο» θα σήμαινε ότι το 507 είναι ελεύθερο για τον VIP — όμως είναι δεσμευμένο για ένα γκρουπ.' } }
+                        { label: { en: 'Available', el: 'Διαθέσιμο' }, ok: false, why: { en: '“Available” would mean 507 is free for the VIP — but a tour group holds it.', el: 'το «Διαθέσιμο» θα σήμαινε ότι το 507 είναι ελεύθερο για τον VIP — όμως είναι δεσμευμένο για γκρουπ.' } }
                     ]
                 },
                 note: {
@@ -135,8 +135,8 @@
                     hint: { en: "Set aside for the group's use — room 507 is ___.", el: 'Δεσμευμένο για χρήση του γκρουπ — το 507 είναι ___.' },
                     options: [
                         { word: { en: 'earmarked', el: 'κρατημένο' }, ok: true },
-                        { word: { en: 'vacant', el: 'ελεύθερο' }, ok: false, why: { en: 'vacant means empty and free to let — but room 507 is held back for a tour group.', el: 'το «ελεύθερο» σημαίνει άδειο και διαθέσιμο για πώληση — όμως το 507 είναι δεσμευμένο για ένα γκρουπ.' } },
-                        { word: { en: 'released', el: 'αποδεσμευμένο' }, ok: false, why: { en: 'released means freed from a block and back on sale — but the tour group’s block on room 507 is still in place.', el: 'το «αποδεσμευμένο» σημαίνει ότι η δέσμευση άρθηκε και το δωμάτιο ξαναπουλιέται — όμως η δέσμευση του γκρουπ στο 507 ισχύει ακόμη.' } }
+                        { word: { en: 'vacant', el: 'ελεύθερο' }, ok: false, why: { en: 'vacant means empty and free to let — but 507 is held for a tour group.', el: 'το «ελεύθερο» σημαίνει άδειο και διαθέσιμο για πώληση — όμως το 507 είναι δεσμευμένο για ένα γκρουπ.' } },
+                        { word: { en: 'released', el: 'αποδεσμευμένο' }, ok: false, why: { en: 'released means freed from a block and back on sale — but 507’s block still stands.', el: 'το «αποδεσμευμένο» σημαίνει ότι η δέσμευση άρθηκε — όμως η δέσμευση του γκρουπ στο 507 ισχύει ακόμη.' } }
                     ]
                 }
             },
@@ -163,7 +163,7 @@
                     hint: { en: 'All reserved and taken by guests — 501–503 are ___.', el: 'Όλα κρατημένα και πιασμένα — τα 501–503 είναι ___.' },
                     options: [
                         { word: { en: 'booked', el: 'κλεισμένα' }, ok: true },
-                        { word: { en: 'vacant', el: 'άδεια' }, ok: false, why: { en: 'vacant means empty and free to let — but 501–503 all have guests in them, with none free.', el: 'το «άδεια» σημαίνει χωρίς πελάτες και ελεύθερα για πώληση — όμως τα 501–503 έχουν όλα πελάτες, κανένα δεν είναι ελεύθερο.' } },
+                        { word: { en: 'vacant', el: 'άδεια' }, ok: false, why: { en: 'vacant means empty and free to let — but 501–503 all have guests in them.', el: 'το «άδεια» σημαίνει χωρίς πελάτες και ελεύθερα για πώληση — όμως τα 501–503 έχουν όλα πελάτες.' } },
                         { word: { en: 'available', el: 'διαθέσιμα' }, ok: false, why: { en: 'available means free to offer a guest — but every one of 501–503 is already taken.', el: 'το «διαθέσιμα» σημαίνει ελεύθερα για να δοθούν σε πελάτη — όμως όλα τα 501–503 είναι ήδη πιασμένα.' } }
                     ]
                 }
@@ -181,7 +181,7 @@
                     q: { en: 'Rooms 504/505 for the VIP?', el: 'Δωμ. 504/505 για τον VIP;' },
                     opts: [
                         { label: { en: 'No sea view', el: 'Χωρίς θέα' }, ok: true },
-                        { label: { en: 'Sea-view king', el: 'King με θέα' }, ok: false, why: { en: '“Sea-view king” would mean 504/505 match the request — but both face the garden, not the sea.', el: 'το «King με θέα» θα σήμαινε ότι τα 504/505 ταιριάζουν στο αίτημα — όμως και τα δύο βλέπουν στον κήπο, όχι στη θάλασσα.' } }
+                        { label: { en: 'Sea-view king', el: 'King με θέα' }, ok: false, why: { en: '“Sea-view king” would mean 504/505 match the request — but both face the garden.', el: 'το «King με θέα» θα σήμαινε ότι τα 504/505 ταιριάζουν στο αίτημα — όμως βλέπουν στον κήπο.' } }
                     ]
                 },
                 note: {
@@ -192,8 +192,8 @@
                     hint: { en: 'They are free but do not have the sea view — they ___ it.', el: 'Είναι ελεύθερα αλλά δεν διαθέτουν θέα — την ___.' },
                     options: [
                         { word: { en: 'lack', el: 'στερούνται' }, ok: true },
-                        { word: { en: 'offer', el: 'προσφέρουν' }, ok: false, why: { en: 'to offer a sea view is to have one to give the guest — but 504 and 505 face the garden.', el: 'το «προσφέρουν» σημαίνει ότι έχουν θέα να δώσουν στον πελάτη — όμως τα 504 και 505 βλέπουν στον κήπο.' } },
-                        { word: { en: 'guarantee', el: 'εγγυώνται' }, ok: false, why: { en: 'to guarantee a sea view is to promise it for certain — but 504 and 505 face the garden, so there is no sea view to promise.', el: 'το «εγγυώνται» σημαίνει υπόσχονται με βεβαιότητα — όμως τα 504 και 505 βλέπουν στον κήπο, άρα δεν υπάρχει θέα θάλασσας να υποσχεθούν.' } }
+                        { word: { en: 'offer', el: 'προσφέρουν' }, ok: false, why: { en: 'to offer a sea view is to have one — but 504/505 face the garden.', el: 'το «προσφέρουν» σημαίνει ότι έχουν θέα να δώσουν — όμως τα 504 και 505 βλέπουν στον κήπο.' } },
+                        { word: { en: 'guarantee', el: 'εγγυώνται' }, ok: false, why: { en: 'to guarantee a sea view is to promise it — but 504/505 face the garden.', el: 'το «εγγυώνται» σημαίνει υπόσχονται με βεβαιότητα — όμως τα 504/505 βλέπουν στον κήπο.' } }
                     ]
                 }
             },
@@ -208,7 +208,7 @@
                     q: { en: 'Floor 4 option?', el: 'Επιλογή 4ου ορόφου;' },
                     opts: [
                         { label: { en: 'Loses the sea view', el: 'Χάνει τη θέα' }, ok: true },
-                        { label: { en: 'Keeps sea view', el: 'Διατηρεί τη θέα' }, ok: false, why: { en: '“Keeps sea view” would mean floor 4 still looks out to sea — but the lower floor loses the view the guest asked for.', el: 'το «Διατηρεί τη θέα» θα σήμαινε ότι ο 4ος όροφος βλέπει ακόμη θάλασσα — όμως ο χαμηλότερος όροφος χάνει τη θέα που ζήτησε ο πελάτης.' } }
+                        { label: { en: 'Keeps sea view', el: 'Διατηρεί τη θέα' }, ok: false, why: { en: '“Keeps sea view” would mean floor 4 faces the sea — but the view is lost.', el: 'το «Διατηρεί τη θέα» θα σήμαινε ότι ο 4ος όροφος βλέπει θάλασσα — όμως η θέα χάνεται.' } }
                     ]
                 },
                 note: {
@@ -219,8 +219,8 @@
                     hint: { en: 'It gives up the sea view as a trade-off — floor 4 ___ it.', el: 'Παραιτείται από τη θέα ως αντιστάθμισμα — ο 4ος την ___.' },
                     options: [
                         { word: { en: 'forfeits', el: 'θυσιάζει' }, ok: true },
-                        { word: { en: 'preserves', el: 'διατηρεί' }, ok: false, why: { en: 'preserves means keeps as it is — but a floor-4 room loses the sea view the guest asked for.', el: 'το «διατηρεί» σημαίνει κρατά κάτι όπως είναι — όμως ένα δωμάτιο στον 4ο όροφο χάνει τη θέα που ζήτησε ο πελάτης.' } },
-                        { word: { en: 'guarantees', el: 'εγγυάται' }, ok: false, why: { en: 'guarantees means promises for certain — but on floor 4 the sea view is exactly what is lost.', el: 'το «εγγυάται» σημαίνει υπόσχεται με βεβαιότητα — όμως στον 4ο όροφο η θέα θάλασσας είναι ακριβώς αυτό που χάνεται.' } }
+                        { word: { en: 'preserves', el: 'διατηρεί' }, ok: false, why: { en: 'preserves means keeps as it is — but a floor-4 room loses the requested sea view.', el: 'το «διατηρεί» σημαίνει κρατά κάτι όπως είναι — όμως στον 4ο όροφο χάνεται η θέα που ζητήθηκε.' } },
+                        { word: { en: 'guarantees', el: 'εγγυάται' }, ok: false, why: { en: 'guarantees means promises for certain — but on floor 4 the sea view is lost.', el: 'το «εγγυάται» σημαίνει υπόσχεται με βεβαιότητα — όμως στον 4ο όροφο η θέα θάλασσας χάνεται.' } }
                     ]
                 }
             },
@@ -235,7 +235,7 @@
                     q: { en: "Guest's room requirements?", el: 'Απαιτήσεις δωματίου;' },
                     opts: [
                         { label: { en: 'King + sea view', el: 'King + θέα' }, ok: true },
-                        { label: { en: 'No preference', el: 'Καμία προτίμηση' }, ok: false, why: { en: '“No preference” would mean any room will do — but the booking asks for a king bed, a sea view and a welcome amenity.', el: 'το «Καμία προτίμηση» θα σήμαινε ότι κάνει οποιοδήποτε δωμάτιο — όμως η κράτηση ζητά κρεβάτι king, θέα στη θάλασσα και παροχή υποδοχής.' } }
+                        { label: { en: 'No preference', el: 'Καμία προτίμηση' }, ok: false, why: { en: '“No preference” would mean any room — but he booked a king bed and sea view.', el: 'το «Καμία προτίμηση» θα σήμαινε ότι κάνει οποιοδήποτε δωμάτιο — όμως έκλεισε κρεβάτι king και θέα.' } }
                     ]
                 },
                 note: {
@@ -246,8 +246,8 @@
                     hint: { en: 'It states exactly what the guest needs — the booking ___ three things.', el: 'Ορίζει με ακρίβεια τι χρειάζεται ο πελάτης — η κράτηση ___ τρία πράγματα.' },
                     options: [
                         { word: { en: 'specifies', el: 'προσδιορίζει' }, ok: true },
-                        { word: { en: 'omits', el: 'παραλείπει' }, ok: false, why: { en: 'omits means leaves out — but the booking clearly includes all three: the king bed, the sea view and the amenity.', el: 'το «παραλείπει» σημαίνει αφήνει έξω — όμως η κράτηση περιλαμβάνει καθαρά και τα τρία: κρεβάτι king, θέα και παροχή.' } },
-                        { word: { en: 'waives', el: 'παραιτείται' }, ok: false, why: { en: 'to waive is to give up a right or a request — but the VIP is asking for all three, not giving them up.', el: 'το «παραιτείται» σημαίνει εγκαταλείπει ένα δικαίωμα ή αίτημα — όμως ο VIP ζητά και τα τρία, δεν τα εγκαταλείπει.' } }
+                        { word: { en: 'omits', el: 'παραλείπει' }, ok: false, why: { en: 'omits means leaves out — but the booking includes all three: king bed, sea view, amenity.', el: 'το «παραλείπει» σημαίνει αφήνει έξω — όμως η κράτηση περιλαμβάνει και τα τρία: κρεβάτι king, θέα και παροχή.' } },
+                        { word: { en: 'waives', el: 'παραιτείται' }, ok: false, why: { en: 'to waive is to give up a request — but the VIP asks for all three.', el: 'το «παραιτείται» σημαίνει εγκαταλείπει ένα αίτημα — όμως ο VIP ζητά και τα τρία.' } }
                     ]
                 }
             }

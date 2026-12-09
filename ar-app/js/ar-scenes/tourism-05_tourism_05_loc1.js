@@ -134,7 +134,7 @@
                     q: { en: 'PMS booking check?', el: 'Έλεγχος κρατήσεων PMS;' },
                     opts: [
                         { label: { en: 'Double-booked · 3 rooms', el: 'Διπλοκρατημένα · 3' }, ok: true },
-                        { label: { en: 'No conflicts', el: 'Καμία σύγκρουση' }, ok: false, why: { en: '“No conflicts” would mean each room booked once — but the PMS shows three rooms booked twice, across six parties.', el: 'το «Καμία σύγκρουση» θα σήμαινε μία κράτηση ανά δωμάτιο — όμως το PMS δείχνει τρία δωμάτια κλεισμένα δύο φορές, σε έξι κρατήσεις.' } }
+                        { label: { en: 'No conflicts', el: 'Καμία σύγκρουση' }, ok: false, why: { en: '“No conflicts” would mean each room booked once — but three rooms are booked twice.', el: 'το «Καμία σύγκρουση» θα σήμαινε μία κράτηση ανά δωμάτιο — όμως τρία δωμάτια έχουν κλειστεί δύο φορές.' } }
                     ]
                 },
                 note: {
@@ -145,8 +145,8 @@
                     hint: { en: 'It automatically discovered the clash — the PMS has ___ it.', el: 'Εντόπισε αυτόματα τη σύγκρουση — το PMS την έχει ___.' },
                     options: [
                         { word: { en: 'detected', el: 'εντοπίσει' }, ok: true },
-                        { word: { en: 'cleared', el: 'εκκαθαρίσει' }, ok: false, why: { en: 'cleared means sorted out and removed — but the double bookings are still there on the error screen.', el: 'το «εκκαθαρίσει» σημαίνει τακτοποίησε και έσβησε — όμως οι διπλές κρατήσεις εμφανίζονται ακόμη στην οθόνη σφάλματος.' } },
-                        { word: { en: 'merged', el: 'συγχωνεύσει' }, ok: false, why: { en: 'merged means joined into one — but the six bookings are still separate parties clashing over three rooms.', el: 'το «συγχωνεύσει» σημαίνει ένωσε σε ένα — όμως οι έξι κρατήσεις είναι ακόμη χωριστές και διεκδικούν τα ίδια τρία δωμάτια.' } }
+                        { word: { en: 'cleared', el: 'εκκαθαρίσει' }, ok: false, why: { en: 'cleared means sorted out and removed — but the double bookings are still showing.', el: 'το «εκκαθαρίσει» σημαίνει τακτοποίησε και έσβησε — όμως οι διπλές κρατήσεις εμφανίζονται ακόμη στην οθόνη σφάλματος.' } },
+                        { word: { en: 'merged', el: 'συγχωνεύσει' }, ok: false, why: { en: 'merged means joined into one — but six separate parties still clash over three rooms.', el: 'το «συγχωνεύσει» σημαίνει ένωσε σε ένα — όμως έξι χωριστές κρατήσεις διεκδικούν ακόμη τρία δωμάτια.' } }
                     ]
                 }
             },
@@ -161,7 +161,7 @@
                     q: { en: 'Honeymoon party?', el: 'Κράτηση μήνα του μέλιτος;' },
                     opts: [
                         { label: { en: 'In the conflict', el: 'Μέσα στη σύγκρουση' }, ok: true },
-                        { label: { en: 'Unaffected', el: 'Ανεπηρέαστη' }, ok: false, why: { en: '“Unaffected” would mean the honeymoon booking is safe — but it is one of the six parties competing for three rooms.', el: 'το «Ανεπηρέαστη» θα σήμαινε ότι η κράτηση του μήνα του μέλιτος είναι ασφαλής — όμως είναι μία από τις έξι κρατήσεις που διεκδικούν τρία δωμάτια.' } }
+                        { label: { en: 'Unaffected', el: 'Ανεπηρέαστη' }, ok: false, why: { en: '“Unaffected” would mean a safe booking — but it is one of six clashing parties.', el: 'το «Ανεπηρέαστη» θα σήμαινε ασφαλή κράτηση — όμως είναι μία από έξι κρατήσεις σε σύγκρουση.' } }
                     ]
                 },
                 note: {
@@ -172,8 +172,8 @@
                     hint: { en: 'Caught up in the clash — the honeymoon booking is ___.', el: 'Μπλεγμένο στη σύγκρουση — το πακέτο είναι ___.' },
                     options: [
                         { word: { en: 'entangled', el: 'μπλεγμένο' }, ok: true },
-                        { word: { en: 'excluded', el: 'εξαιρεμένο' }, ok: false, why: { en: 'excluded means kept out — but the honeymoon booking is one of the six parties in the clash.', el: 'το «εξαιρεμένο» σημαίνει κρατημένο έξω — όμως η κράτηση του μήνα του μέλιτος είναι μία από τις έξι της διπλής κράτησης.' } },
-                        { word: { en: 'secured', el: 'εξασφαλισμένο' }, ok: false, why: { en: 'secured means safely confirmed — but the honeymoon room is at risk in the double booking, not safe.', el: 'το «εξασφαλισμένο» σημαίνει επιβεβαιωμένο με ασφάλεια — όμως το δωμάτιο του μήνα του μέλιτος κινδυνεύει από τη διπλή κράτηση.' } }
+                        { word: { en: 'excluded', el: 'εξαιρεμένο' }, ok: false, why: { en: 'excluded means kept out — but the honeymoon booking is one of six clashing parties.', el: 'το «εξαιρεμένο» σημαίνει κρατημένο έξω — όμως η κράτηση των νεόνυμφων είναι μία από έξι σε σύγκρουση.' } },
+                        { word: { en: 'secured', el: 'εξασφαλισμένο' }, ok: false, why: { en: 'secured means safely confirmed — but the honeymoon room is at risk.', el: 'το «εξασφαλισμένο» σημαίνει σίγουρα επιβεβαιωμένο — όμως το δωμάτιο των νεόνυμφων κινδυνεύει.' } }
                     ]
                 }
             },
@@ -188,7 +188,7 @@
                     q: { en: 'House occupancy?', el: 'Πληρότητα ξενοδοχείου;' },
                     opts: [
                         { label: { en: 'Full · no swap room', el: 'Γεμάτο · χωρίς εφεδρ.' }, ok: true },
-                        { label: { en: 'Spare rooms', el: 'Υπάρχουν ελεύθερα' }, ok: false, why: { en: '“Spare rooms” would mean a room to move a guest into — but the board shows 100% occupancy with none free.', el: 'το «Υπάρχουν ελεύθερα» θα σήμαινε δωμάτιο για να μετακινηθεί ένας πελάτης — όμως ο πίνακας δείχνει 100% πληρότητα χωρίς κανένα ελεύθερο.' } }
+                        { label: { en: 'Spare rooms', el: 'Υπάρχουν ελεύθερα' }, ok: false, why: { en: '“Spare rooms” would mean a free room — but the board shows 100% occupancy.', el: 'το «Υπάρχουν ελεύθερα» θα σήμαινε ελεύθερο δωμάτιο — όμως ο πίνακας δείχνει 100% πληρότητα.' } }
                     ]
                 },
                 note: {
@@ -200,7 +200,7 @@
                     options: [
                         { word: { en: 'saturated', el: 'κορεσμένο' }, ok: true },
                         { word: { en: 'empty', el: 'άδειο' }, ok: false, why: { en: 'empty means with no guests at all — but the hotel is at 100% occupancy.', el: 'το «άδειο» σημαίνει χωρίς κανέναν πελάτη — όμως το ξενοδοχείο είναι στο 100% πληρότητας.' } },
-                        { word: { en: 'available', el: 'διαθέσιμο' }, ok: false, why: { en: 'available means free to offer — but at 100% occupancy there is no room left to swap into.', el: 'το «διαθέσιμο» σημαίνει ελεύθερο για να δοθεί — όμως στο 100% πληρότητας δεν μένει δωμάτιο για αλλαγή.' } }
+                        { word: { en: 'available', el: 'διαθέσιμο' }, ok: false, why: { en: 'available means free to offer — but at 100% occupancy no room is free.', el: 'το «διαθέσιμο» σημαίνει ελεύθερο για να δοθεί — όμως στο 100% πληρότητας δεν μένει δωμάτιο για αλλαγή.' } }
                     ]
                 }
             },
@@ -215,7 +215,7 @@
                     q: { en: 'Affected guest tier?', el: 'Κατηγορία πελάτη;' },
                     opts: [
                         { label: { en: 'VIP · churn risk', el: 'VIP · ρίσκο απώλειας' }, ok: true },
-                        { label: { en: 'Standard', el: 'Απλός' }, ok: false, why: { en: '“Standard” would mean an ordinary booking — but the flag marks the guest as a platinum-tier VIP.', el: 'το «Απλός» θα σήμαινε συνηθισμένο πελάτη — όμως η σήμανση δείχνει πελάτη VIP βαθμίδας platinum.' } }
+                        { label: { en: 'Standard', el: 'Απλός' }, ok: false, why: { en: '“Standard” would mean an ordinary booking — but the flag marks a platinum-tier VIP.', el: 'το «Απλός» θα σήμαινε συνηθισμένο πελάτη — όμως η σήμανση δείχνει πελάτη VIP βαθμίδας platinum.' } }
                     ]
                 },
                 note: {
@@ -226,8 +226,8 @@
                     hint: { en: 'He holds platinum status — the guest ___ as a VIP.', el: 'Κατέχει βαθμίδα platinum — ο πελάτης ___ ως VIP.' },
                     options: [
                         { word: { en: 'ranks', el: 'κατατάσσεται' }, ok: true },
-                        { word: { en: 'registers', el: 'εγγράφεται' }, ok: false, why: { en: 'registers means signs up or checks in — but the sentence is about the guest’s level in the loyalty scheme, not signing up.', el: 'το «εγγράφεται» σημαίνει γράφεται ή κάνει check-in — όμως η πρόταση μιλά για το επίπεδο του πελάτη στο πρόγραμμα πιστότητας, όχι για εγγραφή.' } },
-                        { word: { en: 'downgrades', el: 'υποβιβάζεται' }, ok: false, why: { en: 'downgrades means drops to a lower level — but the guest holds platinum status as a loyal VIP.', el: 'το «υποβιβάζεται» σημαίνει πέφτει σε χαμηλότερο επίπεδο — όμως ο πελάτης έχει βαθμίδα platinum ως πιστός VIP.' } }
+                        { word: { en: 'registers', el: 'εγγράφεται' }, ok: false, why: { en: 'registers means signs up or checks in — but the sentence gives a loyalty level.', el: 'το «εγγράφεται» σημαίνει γράφεται ή κάνει check-in — όμως η πρόταση δίνει βαθμίδα πιστότητας.' } },
+                        { word: { en: 'downgrades', el: 'υποβιβάζεται' }, ok: false, why: { en: 'downgrades means drops to a lower level — but the guest holds platinum status.', el: 'το «υποβιβάζεται» σημαίνει πέφτει σε χαμηλότερο επίπεδο — όμως ο πελάτης έχει βαθμίδα platinum ως πιστός VIP.' } }
                     ]
                 }
             },
@@ -242,7 +242,7 @@
                     q: { en: 'Decision window?', el: 'Χρονικό περιθώριο;' },
                     opts: [
                         { label: { en: 'Tight · 10:00 arrival', el: 'Στενό · άφιξη 10:00' }, ok: true },
-                        { label: { en: 'Ample', el: 'Άνετο' }, ok: false, why: { en: '“Ample” would mean plenty of time to sort it out — but the first affected guest arrives at 10:00 tomorrow.', el: 'το «Άνετο» θα σήμαινε άφθονο χρόνο για λύση — όμως ο πρώτος θιγόμενος πελάτης φτάνει αύριο στις 10:00.' } }
+                        { label: { en: 'Ample', el: 'Άνετο' }, ok: false, why: { en: '“Ample” would mean plenty of time — but the first guest arrives at 10:00 tomorrow.', el: 'το «Άνετο» θα σήμαινε άφθονο χρόνο — όμως ο πρώτος πελάτης φτάνει αύριο στις 10:00.' } }
                     ]
                 },
                 note: {
@@ -253,8 +253,8 @@
                     hint: { en: 'It approaches and feels pressing — the 10:00 arrival ___.', el: 'Πλησιάζει και γίνεται πιεστική — η άφιξη των 10:00 ___.' },
                     options: [
                         { word: { en: 'looms', el: 'πλησιάζει' }, ok: true },
-                        { word: { en: 'passed', el: 'πέρασε' }, ok: false, why: { en: 'passed means already over — but the arrival is still ahead, at 10:00 tomorrow.', el: 'το «πέρασε» σημαίνει ότι έχει ήδη γίνει — όμως η άφιξη είναι ακόμη μπροστά μας, αύριο στις 10:00.' } },
-                        { word: { en: 'eases', el: 'χαλαρώνει' }, ok: false, why: { en: 'eases means becomes less pressing — but with the arrival at 10:00 tomorrow the pressure is growing, not easing.', el: 'το «χαλαρώνει» σημαίνει γίνεται λιγότερο πιεστικό — όμως με την άφιξη αύριο στις 10:00 η πίεση μεγαλώνει, δεν μειώνεται.' } }
+                        { word: { en: 'passed', el: 'πέρασε' }, ok: false, why: { en: 'passed means already over — but the arrival is still ahead, at 10:00 tomorrow.', el: 'το «πέρασε» σημαίνει ότι έχει ήδη γίνει — όμως η άφιξη είναι ακόμη μπροστά, αύριο στις 10:00.' } },
+                        { word: { en: 'eases', el: 'χαλαρώνει' }, ok: false, why: { en: 'eases means becomes less pressing — but with a 10:00 arrival tomorrow, pressure is growing.', el: 'το «χαλαρώνει» σημαίνει γίνεται λιγότερο πιεστικό — όμως με την άφιξη αύριο στις 10:00 η πίεση μεγαλώνει.' } }
                     ]
                 }
             }
