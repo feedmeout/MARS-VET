@@ -13162,7 +13162,7 @@ const SCENARIOS_DATA = {
           },
           {
             "id": "front_desk_supervisor",
-            "name": "Nikos Papadopoulos",
+            "name": "Pavlos Zervas",
             "role": {
               "en": "Front Desk Supervisor",
               "el": "Προϊστάμενος Υποδοχής"
@@ -14476,7 +14476,7 @@ const SCENARIOS_DATA = {
           },
           {
             "id": "client_maria",
-            "name": "Maria Konstantinou",
+            "name": "Despina Kanellou",
             "role": {
               "en": "HR Director, Aegean Finance Group",
               "el": "Διευθύντρια Ανθρώπινου Δυναμικού, Aegean Finance Group"
@@ -15611,8 +15611,8 @@ const SCENARIOS_DATA = {
             },
             "feedbackByOptionId": {
               "opt_av_failure": {
-                "en": "GM Sofia taps the review with her pen. 'The projector on the keynote is the moment Maria K. remembers, yes — but investigate it in isolation and you will replace the projector and miss the real story. One big symptom, not the system beneath it. Keep reading the other complaints.'",
-                "el": "Η γενική διευθύντρια Σοφία χτυπά την κριτική με το στυλό. 'Ο προβολέας στην κεντρική ομιλία είναι η στιγμή που θυμάται η Maria K., ναι — αλλά αν τον ερευνήσεις μεμονωμένα, θα αντικαταστήσεις τον προβολέα και θα χάσεις την πραγματική ιστορία. Ένα μεγάλο σύμπτωμα, όχι το σύστημα από κάτω. Συνέχισε να διαβάζεις τα υπόλοιπα παράπονα.'"
+                "en": "GM Sofia taps the review with her pen. 'The projector on the keynote is the moment Despina K. remembers, yes — but investigate it in isolation and you will replace the projector and miss the real story. One big symptom, not the system beneath it. Keep reading the other complaints.'",
+                "el": "Η γενική διευθύντρια Σοφία χτυπά την κριτική με το στυλό. 'Ο προβολέας στην κεντρική ομιλία είναι η στιγμή που θυμάται η Despina K., ναι — αλλά αν τον ερευνήσεις μεμονωμένα, θα αντικαταστήσεις τον προβολέα και θα χάσεις την πραγματική ιστορία. Ένα μεγάλο σύμπτωμα, όχι το σύστημα από κάτω. Συνέχισε να διαβάζεις τα υπόλοιπα παράπονα.'"
               },
               "opt_communication_breakdown": {
                 "en": "GM Sofia nods slowly. 'That is the pattern. Late coffee, wrong Wi-Fi, lost breakout room, unbriefed receptionist — four departments failing separately is actually one problem repeating. Take that hypothesis into the staff interviews; it will hold up.'",
@@ -17873,9 +17873,9 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["wedding","18 october","october 18","retreat","loyalty","45","14","corp"],"el":["γαμ","18 οκτωβριου","retreat","εταιρικ","45","14","εταιρ"]},"hint":{"en":"Two group bookings and a set of unresolved member issues sit in the system — name one.","el":"Δύο ομαδικές κρατήσεις και μια σειρά ανεπίλυτων θεμάτων μελών βρίσκονται στο σύστημα — αναφέρετε ένα."}},
                     {"accept":{"en":["contract","training","complaint","uniform","staff","three","3 of","auditor"],"el":["συμβολαι","εκπαιδευσ","παραπον","στολ","προσωπικ","τρεις","νυχτεριν","συμβασ"]},"hint":{"en":"What staffing gaps does the handover documentation show — contracts, training, returns?","el":"Ποια κενά προσωπικού δείχνει η τεκμηρίωση παράδοσης — συμβόλαια, εκπαίδευση, επιστροφές;"}},
                     {"accept":{"en":["8,400","8.400","8400","invoice","florist","transfer","4,700","2,500","1,200"],"el":["8.400","8,400","8400","τιμολογι","ανθοπωλ","4.700","2.500","1.200"]},"hint":{"en":"Which invoice is disputed, and for how much?","el":"Ποιο τιμολόγιο αμφισβητείται και για πόσα;"}},
-                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου"]},"hint":{"en":"Pick a hard date from the records — uniforms, wedding, retreat or renovation.","el":"Διαλέξτε μια δεσμευτική ημερομηνία από τα αρχεία — στολές, γάμος, εταιρικό ταξίδι ή ανακαίνιση."}},
-                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου"]},"hint":{"en":"A second dated obligation the winter team must not miss.","el":"Μια δεύτερη χρονολογημένη υποχρέωση που δεν πρέπει να χάσει η χειμερινή ομάδα."}},
-                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","mid-october","october","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","οκτωβρι","νοεμβρι","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου"]},"hint":{"en":"A third dated obligation — check every role's records.","el":"Μια τρίτη χρονολογημένη υποχρέωση — δείτε τα αρχεία όλων των ρόλων."}},
+                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"Pick a hard date from the records — wedding or retreat.","el":"Διαλέξτε μια δεσμευτική ημερομηνία από τα αρχεία — γάμος ή εταιρικό ταξίδι."}},
+                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"A second dated obligation the winter team must not miss.","el":"Μια δεύτερη χρονολογημένη υποχρέωση που δεν πρέπει να χάσει η χειμερινή ομάδα."}},
+                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","mid-october","october","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","οκτωβρι","νοεμβρι","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"A third dated obligation — check every role's records.","el":"Μια τρίτη χρονολογημένη υποχρέωση — δείτε τα αρχεία όλων των ρόλων."}},
                     null,
                     null,
                     null,
