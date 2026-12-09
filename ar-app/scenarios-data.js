@@ -18650,8 +18650,8 @@ const SCENARIOS_DATA = {
               "el": "Καμία μεμονωμένη επιλογή δεν λειτουργεί και για τις τρεις ομάδες, ο ιδιοκτήτης απαιτεί άμεσο έλεγχο κόστους, και η ομάδα έχει το πολύ 14 ώρες να ειδοποιήσει τους πελάτες πριν αντιμετωπίσει πρόστιμα έως 5.000 ευρώ ανά πελάτη."
             },
             "keyInfo": {
-              "en": "Concludes that the three guests need three different answers and that the journalist must not be the guest who is relocated, recommending a coordinated hybrid solution documented in writing.",
-              "el": "Καταλήγει ότι οι τρεις πελάτες χρειάζονται τρεις διαφορετικές λύσεις και ότι η δημοσιογράφος δεν πρέπει να είναι αυτή που θα μετακινηθεί, προτείνοντας μια συντονισμένη υβριδική λύση τεκμηριωμένη γραπτώς."
+              "en": "Sees three guests with three different problems, and wants whatever the team decides documented in writing.",
+              "el": "Βλέπει τρεις πελάτες με τρία διαφορετικά προβλήματα και θέλει ό,τι αποφασίσει η ομάδα να τεκμηριωθεί γραπτώς."
             },
             "line": {
               "en": "Three guests, three different problems. One answer for everyone will not work.",
@@ -19354,7 +19354,7 @@ const SCENARIOS_DATA = {
                 {
                   "type": "info_panel",
                   "title": {"en":"Relocation Options","el":"Επιλογές Μετεγκατάστασης"},
-                  "content": {"en":"Partner hotel: only 2 rooms now (was 3)\nVilla: 30-min drive, limited transport\nMr. Katsaros: accessibility — cannot move to either\nHybrid may be required; rating 4.7/5.0 at risk\nThreshold: a peak-season complaint could drop below 4.5","el":"Συνεργαζόμενο ξενοδοχείο: μόνο 2 δωμάτια πλέον (ήταν 3)\nΒίλα: 30 λεπτά οδικώς, περιορισμένη μεταφορά\nΚ. Κατσαρός: προσβασιμότητα — δεν μετακινείται σε καμία\nΕνδεχομένως υβριδική λύση· βαθμολογία 4,7/5,0 σε κίνδυνο\nΌριο: ένα παράπονο σε αιχμή ίσως ρίξει κάτω από 4,5"},
+                  "content": {"en":"Partner hotel: only 2 rooms now (was 3)\nVilla: 30-min drive, limited transport\nMr. Katsaros: accessibility — neither fits as offered\nHybrid may be required; rating 4.7/5.0 at risk\nThreshold: a peak-season complaint could drop below 4.5","el":"Συνεργαζόμενο ξενοδοχείο: μόνο 2 δωμάτια πλέον (ήταν 3)\nΒίλα: 30 λεπτά οδικώς, περιορισμένη μεταφορά\nΚ. Κατσαρός: προσβασιμότητα — καμία δεν του ταιριάζει όπως προσφέρεται\nΕνδεχομένως υβριδική λύση· βαθμολογία 4,7/5,0 σε κίνδυνο\nΌριο: ένα παράπονο σε αιχμή ίσως ρίξει κάτω από 4,5"},
                   "style": "info"
                 }
               ],
@@ -19398,8 +19398,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "narrator"],
                   "expectedDiagnosis": {
-                    "en": "30-minute drive from the beach with limited transport. Not suitable for the honeymoon couple (who booked for beach access) or the guest with mobility issues — the alternative creates new problems.",
-                    "el": "30 λεπτά με το αυτοκίνητο από την παραλία, με περιορισμένα μέσα μεταφοράς. Ακατάλληλη για το ζευγάρι του μήνα του μέλιτος (που έκανε την κράτηση για την πρόσβαση στην παραλία) ή για τον πελάτη με κινητικά προβλήματα — η εναλλακτική δημιουργεί νέα προβλήματα."
+                    "en": "30-minute drive from the beach with limited transport. Not suitable for the honeymoon couple (who booked for beach access), nor, without transport, for the guest with mobility issues — the alternative creates new problems.",
+                    "el": "30 λεπτά με το αυτοκίνητο από την παραλία, με περιορισμένα μέσα μεταφοράς. Ακατάλληλη για το ζευγάρι του μήνα του μέλιτος (που έκανε την κράτηση για την πρόσβαση στην παραλία) και, χωρίς μεταφορά, για τον πελάτη με κινητικά προβλήματα — η εναλλακτική δημιουργεί νέα προβλήματα."
                   },
                   "reportFieldKey": "villa_viability",
                   "required": true,
@@ -19421,8 +19421,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Mr. Katsaros cannot be relocated to the partner hotel (accessibility issues) or the hilltop villa (no accessible transport). That rules out simple rotation plans — a consequence of not checking guest profiles when the crisis first emerged.",
-                    "el": "Ο κ. Κατσαρός δεν μπορεί να μεταφερθεί στο συνεργαζόμενο ξενοδοχείο (ζητήματα προσβασιμότητας) ούτε στη βίλα στον λόφο (χωρίς προσβάσιμη μεταφορά). Αυτό αποκλείει τα απλά σχέδια εναλλαγής — συνέπεια του ότι δεν ελέγχθηκαν τα προφίλ των πελατών όταν πρωτοεμφανίστηκε η κρίση."
+                    "en": "Mr. Katsaros cannot be relocated to the partner hotel (accessibility issues) or the hilltop villa without accessible transport. That rules out simple rotation plans — a consequence of not checking guest profiles when the crisis first emerged.",
+                    "el": "Ο κ. Κατσαρός δεν μπορεί να μεταφερθεί στο συνεργαζόμενο ξενοδοχείο (ζητήματα προσβασιμότητας) ούτε στη βίλα στον λόφο χωρίς προσβάσιμη μεταφορά. Αυτό αποκλείει τα απλά σχέδια εναλλαγής — συνέπεια του ότι δεν ελέγχθηκαν τα προφίλ των πελατών όταν πρωτοεμφανίστηκε η κρίση."
                   },
                   "reportFieldKey": "mobility_constraint",
                   "required": true,
@@ -19894,8 +19894,8 @@ const SCENARIOS_DATA = {
                   "el": "Εφάρμοσε την Επιλογή Α μόνο για 2 πελάτες και βρες άλλη λύση για τον τρίτο."
                 },
                 "consequence": {
-                  "en": "Acknowledges the constraint but still requires a secondary plan. The third guest cannot be Mr. Katsaros (mobility issue) and should not be the journalist (reputation risk). Little flexibility remains.",
-                  "el": "Αναγνωρίζει τον περιορισμό αλλά απαιτεί δευτερεύον σχέδιο. Ο τρίτος πελάτης δεν μπορεί να είναι ο κ. Κατσαρός (κινητικότητα) ούτε θα έπρεπε να είναι η δημοσιογράφος (κίνδυνος για τη φήμη). Μένει ελάχιστη ευελιξία."
+                  "en": "Acknowledges the constraint but still requires a secondary plan. Mr. Katsaros cannot be one of the two (mobility issue). The third should not be the journalist (reputation risk). Little flexibility remains.",
+                  "el": "Αναγνωρίζει τον περιορισμό αλλά απαιτεί δευτερεύον σχέδιο. Ο κ. Κατσαρός δεν μπορεί να είναι ένας από τους δύο (κινητικότητα). Ο τρίτος πελάτης δεν θα έπρεπε να είναι η δημοσιογράφος (κίνδυνος για τη φήμη). Μένει ελάχιστη ευελιξία."
                 },
                 "isOptimal": false
               },
@@ -20375,7 +20375,7 @@ const SCENARIOS_DATA = {
                 {
                   "type": "info_panel",
                   "title": {"en":"Festival Constraints","el":"Περιορισμοί Φεστιβάλ"},
-                  "content": {"en":"4 major events in 3 weeks, shared venues\nKitchen: 12-chef demos OR guest service, not both\nVisiting chefs: halal, vegetarian, shellfish allergy\nLive music must end 23:00 (no extension permit yet)\nOpen-flame cooking not insured — rider €2,800","el":"4 μεγάλες εκδηλώσεις σε 3 εβδομάδες, κοινοί χώροι\nΚουζίνα: demos 12 σεφ Ή εξυπηρέτηση πελατών, όχι και τα δύο\nΦιλοξενούμενοι σεφ: halal, χορτοφαγία, αλλεργία σε οστρακοειδή\nΖωντανή μουσική έως 23:00 (χωρίς άδεια παράτασης ακόμη)\nΜαγείρεμα με φλόγα χωρίς ασφάλιση — rider €2.800"},
+                  "content": {"en":"4 major events in 1 week, shared venues\nKitchen: 12-chef demos OR guest service, not both\nVisiting chefs: halal, vegetarian, shellfish allergy\nLive music must end 23:00 (no extension permit yet)\nOpen-flame cooking not insured — rider €2,800","el":"4 μεγάλες εκδηλώσεις σε 1 εβδομάδα, κοινοί χώροι\nΚουζίνα: demos 12 σεφ Ή εξυπηρέτηση πελατών, όχι και τα δύο\nΦιλοξενούμενοι σεφ: halal, χορτοφαγία, αλλεργία σε οστρακοειδή\nΖωντανή μουσική έως 23:00 (χωρίς άδεια παράτασης ακόμη)\nΜαγείρεμα με φλόγα χωρίς ασφάλιση — rider €2.800"},
                   "style": "info"
                 }
               ],
@@ -20396,8 +20396,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Four major events in 3 weeks with shared venue spaces — cooking demos, welcome reception, wine tastings, and gala dinner all compete for the same staff, kitchen, and facilities. The schedule has unresolved overlaps no single department can fix.",
-                    "el": "Τέσσερις μεγάλες εκδηλώσεις σε 3 εβδομάδες με κοινούς χώρους — επιδείξεις μαγειρικής, δεξίωση, wine tastings και gala dinner ανταγωνίζονται για το ίδιο προσωπικό, την ίδια κουζίνα και τις ίδιες εγκαταστάσεις. Το πρόγραμμα έχει ανεπίλυτες επικαλύψεις που κανένα τμήμα δεν μπορεί να λύσει μόνο του."
+                    "en": "Four major events in one week with shared venue spaces — cooking demos, welcome reception, wine tastings, and gala dinner all compete for the same staff, kitchen, and facilities. The schedule has unresolved overlaps no single department can fix.",
+                    "el": "Τέσσερις μεγάλες εκδηλώσεις σε μία εβδομάδα με κοινούς χώρους — επιδείξεις μαγειρικής, δεξίωση, wine tastings και gala dinner ανταγωνίζονται για το ίδιο προσωπικό, την ίδια κουζίνα και τις ίδιες εγκαταστάσεις. Το πρόγραμμα έχει ανεπίλυτες επικαλύψεις που κανένα τμήμα δεν μπορεί να λύσει μόνο του."
                   },
                   "reportFieldKey": "schedule_pressure",
                   "required": true,
@@ -20857,8 +20857,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["narrator"],
                   "expectedDiagnosis": {
-                    "en": "The primary sponsor (€15,000) requires visible logo placement in all filmed festival segments. Excluding sponsor branding from rooftop filming breaches the sponsorship contract and jeopardizes the festival's main funding source.",
-                    "el": "Ο κύριος χορηγός (15.000€) απαιτεί εμφανή τοποθέτηση λογοτύπου σε όλα τα κινηματογραφημένα τμήματα του φεστιβάλ. Ο αποκλεισμός του branding του χορηγού από τα γυρίσματα στο rooftop παραβιάζει το συμβόλαιο χορηγίας και θέτει σε κίνδυνο την κύρια πηγή χρηματοδότησης του φεστιβάλ."
+                    "en": "Sponsor OLIO HELLAS (€15,000) requires visible logo placement in all filmed festival segments. Excluding sponsor branding from rooftop filming breaches the sponsorship contract and puts the €15,000 at risk.",
+                    "el": "Ο χορηγός OLIO HELLAS (15.000€) απαιτεί εμφανή τοποθέτηση λογοτύπου σε όλα τα κινηματογραφημένα τμήματα του φεστιβάλ. Ο αποκλεισμός του branding του χορηγού από τα γυρίσματα στο rooftop παραβιάζει το συμβόλαιο χορηγίας και θέτει σε κίνδυνο τα 15.000€."
                   },
                   "reportFieldKey": "sponsor_obligation",
                   "required": true,
@@ -20903,8 +20903,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["critic"],
                   "expectedDiagnosis": {
-                    "en": "The gala dinner for 200 guests plus chefs, staff, and film crew exceeds the ballroom's fire marshal capacity of 180. Either the guest list must shrink or an extension into the adjacent terrace is needed — but the terrace is already contested space.",
-                    "el": "Το gala dinner για 200 καλεσμένους συν σεφ, προσωπικό και συνεργείο υπερβαίνει τη χωρητικότητα της αίθουσας χορού (ballroom) που έχει ορίσει η πυροσβεστική, 180 άτομα. Είτε πρέπει να μειωθεί η λίστα καλεσμένων είτε να γίνει επέκταση στη διπλανή βεράντα — όμως τη βεράντα τη διεκδικούν ήδη και άλλοι."
+                    "en": "The gala dinner for 200 guests plus chefs, staff, and film crew exceeds the ballroom's fire marshal capacity of 180. The guest list cannot shrink, so the layout must change, for example into the adjacent terrace — but the terrace is already contested space.",
+                    "el": "Το gala dinner για 200 καλεσμένους συν σεφ, προσωπικό και συνεργείο υπερβαίνει τη χωρητικότητα της αίθουσας χορού (ballroom) που έχει ορίσει η πυροσβεστική, 180 άτομα. Η λίστα καλεσμένων δεν μπορεί να μειωθεί, άρα πρέπει να αλλάξει η διάταξη, για παράδειγμα με επέκταση στη διπλανή βεράντα — όμως τη βεράντα τη διεκδικούν ήδη και άλλοι."
                   },
                   "reportFieldKey": "capacity_compliance",
                   "required": true,
@@ -21380,8 +21380,8 @@ const SCENARIOS_DATA = {
                 "el": "Η γενική διευθύντρια Σοφία σκύβει μπροστά. 'Τώρα σκεφτόμαστε σαν ένα ξενοδοχείο. Οι επαγωγικές εστίες βγάζουν δύο σταθμούς από το πρόβλημα απόστασης πυρός χωρίς να κόψουμε τη λίστα σεφ. Ο δημιουργικός συμβιβασμός σημάτων κρατά τον Dupont *και* τη Naxos Gold. Επιτάχυνε την ανανέωση ασφάλισης και καλυπτόμαστε για την εκδήλωση 500 ατόμων. Φέρε μου υπογεγραμμένη προσφορά για τα €12.600 και την πηγαίνω στην ιδιοκτησία εγώ η ίδια.'"
               },
               "postpone_festival": {
-                "en": "GM Sofia shakes her head. 'Ms. Fontaine's international tourism board contract has fixed dates. Chef Dupont flies in from Paris on a booked flight. The media kits were sent last week. Asking for a two-week delay now does not solve the problem; it tells every partner we cannot deliver. We would never get another festival contract on this island.'",
-                "el": "Η γενική διευθύντρια Σοφία κουνάει το κεφάλι. 'Το συμβόλαιο της κας Fontaine με τον διεθνή τουριστικό οργανισμό έχει σταθερές ημερομηνίες. Ο Chef Dupont πετάει από το Παρίσι σε κλεισμένη πτήση. Τα media kits στάλθηκαν την περασμένη εβδομάδα. Το να ζητήσουμε αναβολή δύο εβδομάδων τώρα δεν λύνει το πρόβλημα· λέει σε κάθε συνεργάτη ότι δεν μπορούμε να εκπληρώσουμε. Δεν θα παίρναμε ξανά συμβόλαιο φεστιβάλ σε αυτό το νησί.'"
+                "en": "GM Sofia shakes her head. 'Ms. Fontaine's international tourism board contract has fixed dates. Chef Dupont flies in from Lyon on a booked flight. The media kits were sent last week. Asking for a two-week delay now does not solve the problem; it tells every partner we cannot deliver. We would never get another festival contract on this island.'",
+                "el": "Η γενική διευθύντρια Σοφία κουνάει το κεφάλι. 'Το συμβόλαιο της κας Fontaine με τον διεθνή τουριστικό οργανισμό έχει σταθερές ημερομηνίες. Ο Chef Dupont πετάει από τη Λυών σε κλεισμένη πτήση. Τα media kits στάλθηκαν την περασμένη εβδομάδα. Το να ζητήσουμε αναβολή δύο εβδομάδων τώρα δεν λύνει το πρόβλημα· λέει σε κάθε συνεργάτη ότι δεν μπορούμε να εκπληρώσουμε. Δεν θα παίρναμε ξανά συμβόλαιο φεστιβάλ σε αυτό το νησί.'"
               }
             }
           },
@@ -21417,8 +21417,8 @@ const SCENARIOS_DATA = {
                   "el": "Χαμηλό κόστος: 8 σεφ συνολικά, χωρίς δορυφορικούς σταθμούς, χωρίς ζωντανή μουσική, ελάχιστο στήσιμο έξω."
                 },
                 "consequence": {
-                  "en": "Minimises infrastructure costs but sacrifices festival appeal. Dropping to 8 total chefs is just at the sponsorship threshold — any further withdrawal means losing €25,000. No live music reduces the atmosphere significantly. Media coverage may focus on what the festival lacks rather than what it offers. The hotel misses an opportunity to establish itself as a premier culinary event destination.",
-              "el": "Ελαχιστοποιεί το κόστος υποδομής αλλά θυσιάζει την ελκυστικότητα του φεστιβάλ. Η πτώση στους 8 συνολικά σεφ είναι ακριβώς στο όριο της χορηγίας — οποιαδήποτε περαιτέρω αποχώρηση σημαίνει απώλεια €25.000. Η απουσία ζωντανής μουσικής μειώνει σημαντικά την ατμόσφαιρα. Η κάλυψη των μέσων μπορεί να εστιάσει σε αυτό που λείπει από το φεστιβάλ αντί για αυτό που προσφέρει. Το ξενοδοχείο χάνει μια ευκαιρία να καθιερωθεί ως κορυφαίος προορισμός γαστρονομικών εκδηλώσεων."
+                  "en": "Minimises infrastructure costs but sacrifices festival appeal. Dropping to 8 total chefs falls below the 10-chef sponsorship threshold, losing €25,000. No live music reduces the atmosphere significantly. Media coverage may focus on what the festival lacks rather than what it offers. The hotel misses an opportunity to establish itself as a premier culinary event destination.",
+              "el": "Ελαχιστοποιεί το κόστος υποδομής αλλά θυσιάζει την ελκυστικότητα του φεστιβάλ. Με 8 σεφ συνολικά, το φεστιβάλ πέφτει κάτω από το όριο των 10 σεφ της χορηγίας και χάνει €25.000. Η απουσία ζωντανής μουσικής μειώνει σημαντικά την ατμόσφαιρα. Η κάλυψη των μέσων μπορεί να εστιάσει σε αυτό που λείπει από το φεστιβάλ αντί για αυτό που προσφέρει. Το ξενοδοχείο χάνει μια ευκαιρία να καθιερωθεί ως κορυφαίος προορισμός γαστρονομικών εκδηλώσεων."
                 },
                 "isOptimal": false
               },
@@ -21429,8 +21429,8 @@ const SCENARIOS_DATA = {
                   "el": "Πρώτα οι χορηγοί: πείσε τον σεφ Dupont να δεχτεί σήματα κοντά στους σταθμούς μαγειρικής."
                 },
                 "consequence": {
-                  "en": "Risks losing Chef Dupont and his 3 associated chefs (dropping from 12 to 8), which would put the festival right at the sponsorship threshold. If even one more chef drops out, the €25,000 funding is lost anyway. The Michelin inspector may view visible commercial branding negatively, undermining the hotel's culinary credibility. The Marketing team's creative compromise is a proven safer solution.",
-              "el": "Κινδυνεύει να χάσει τον σεφ Dupont και τους 3 συνδεδεμένους σεφ του (πτώση από 12 σε 8), που θα έφερνε το φεστιβάλ ακριβώς στο όριο της χορηγίας. Αν αποχωρήσει έστω και ένας ακόμη σεφ, η χρηματοδότηση των €25.000 χάνεται έτσι κι αλλιώς. Ο επιθεωρητής Michelin μπορεί να δει αρνητικά το εμφανές εμπορικό branding, υπονομεύοντας τη γαστρονομική αξιοπιστία του ξενοδοχείου. Ο δημιουργικός συμβιβασμός της ομάδας μάρκετινγκ είναι μια αποδεδειγμένα ασφαλέστερη λύση."
+                  "en": "Risks losing Chef Dupont and his 3 associated chefs (dropping from 12 to 8). Eight chefs would be below the 10-chef sponsorship threshold, losing the €25,000 funding. The Michelin inspector may view visible commercial branding negatively, undermining the hotel's culinary credibility. The Marketing team's creative compromise is a proven safer solution.",
+              "el": "Κινδυνεύει να χάσει τον σεφ Dupont και τους 3 συνδεδεμένους σεφ του (πτώση από 12 σε 8). Οκτώ σεφ θα ήταν κάτω από το όριο των 10 σεφ της χορηγίας, με απώλεια των €25.000. Ο επιθεωρητής Michelin μπορεί να δει αρνητικά το εμφανές εμπορικό branding, υπονομεύοντας τη γαστρονομική αξιοπιστία του ξενοδοχείου. Ο δημιουργικός συμβιβασμός της ομάδας μάρκετινγκ είναι μια αποδεδειγμένα ασφαλέστερη λύση."
                 },
                 "isOptimal": false
               }
@@ -21451,12 +21451,12 @@ const SCENARIOS_DATA = {
                 "el": "Η γενική διευθύντρια Σοφία κλείνει το σημειωματάριό της. 'Αυτό είναι το σχέδιο που μπορώ να υπερασπιστώ στην ιδιοκτησία. Δώδεκα σεφ παραμένουν πάνω από το όριο χορηγίας, η ιδιωτική τραπεζαρία κατανέμεται καθαρά στον Chef Yamamoto με στρατηγική 'VIP παντού' για τον επιθεωρητή Michelin, η κα Παπαδάκη επισπεύδει την άδεια ήχου, και τα λεωφορεία αναλαμβάνουν το παρκάρισμα. Τα €12.600 είναι πραγματικά χρήματα, αλλά σε σχέση με τη χορηγία των €25.000 είναι υπερασπίσιμο αίτημα. Ας το χτίσουμε.'"
               },
               "cost_conservative": {
-                "en": "GM Sofia sighs. 'Eight chefs is the exact threshold — if even one cancels the morning of, sponsorship is gone. No live music means the rooftop bar is silent at the gala. This option protects the bottom line tonight and torpedoes the hotel's culinary reputation for the next five years. Do not hand ownership the win they want today at that price.'",
-                "el": "Η γενική διευθύντρια Σοφία αναστενάζει. 'Οκτώ σεφ είναι ακριβώς στο όριο — αν ακόμα ένας ακυρώσει το πρωί, η χορηγία χάνεται. Χωρίς ζωντανή μουσική το rooftop bar μένει σιωπηλό στο γκαλά. Αυτή η επιλογή προστατεύει τα οικονομικά απόψε και τορπιλίζει τη γαστρονομική φήμη του ξενοδοχείου για τα επόμενα πέντε χρόνια. Μην δίνεις στην ιδιοκτησία τη νίκη που θέλει σήμερα σε αυτή την τιμή.'"
+                "en": "GM Sofia sighs. 'Eight chefs is below the sponsor's ten-chef minimum, so the €25,000 is gone. No live music means the rooftop bar is silent at the gala. This option protects the bottom line tonight and torpedoes the hotel's culinary reputation for the next five years. Do not hand ownership the win they want today at that price.'",
+                "el": "Η γενική διευθύντρια Σοφία αναστενάζει. 'Οκτώ σεφ είναι κάτω από το ελάχιστο των δέκα σεφ του χορηγού, άρα τα €25.000 χάνονται. Χωρίς ζωντανή μουσική το rooftop bar μένει σιωπηλό στο γκαλά. Αυτή η επιλογή προστατεύει τα οικονομικά απόψε και τορπιλίζει τη γαστρονομική φήμη του ξενοδοχείου για τα επόμενα πέντε χρόνια. Μην δίνεις στην ιδιοκτησία τη νίκη που θέλει σήμερα σε αυτή την τιμή.'"
               },
               "sponsor_first": {
-                "en": "GM Sofia frowns. 'Ask Chef Dupont to swallow branding near his stations and three chefs walk with him — we are at eight, same threshold, same risk, with Dupont's name now in the press release of his reasons for leaving. Marketing already built a compromise that works; using Dupont as the lever instead is picking a fight we do not need to win.'",
-                "el": "Η γενική διευθύντρια Σοφία συνοφρυώνεται. 'Ζήτα από τον Chef Dupont να δεχτεί σήματα κοντά στους σταθμούς του και τρεις σεφ φεύγουν μαζί του — είμαστε στους οκτώ, ίδιο όριο, ίδιος κίνδυνος, με το όνομα του Dupont τώρα σε δελτίο τύπου για τους λόγους αποχώρησής του. Το Marketing έχει ήδη χτίσει έναν συμβιβασμό που δουλεύει· το να χρησιμοποιήσεις τον Dupont ως μοχλό είναι να επιλέξεις μια μάχη που δεν χρειάζεται να κερδίσουμε.'"
+                "en": "GM Sofia frowns. 'Ask Chef Dupont to swallow branding near his stations and three chefs walk with him — we are at eight, below the sponsor's ten, with Dupont's name now in the press release of his reasons for leaving. Marketing already built a compromise that works; using Dupont as the lever instead is picking a fight we do not need to win.'",
+                "el": "Η γενική διευθύντρια Σοφία συνοφρυώνεται. 'Ζήτα από τον Chef Dupont να δεχτεί σήματα κοντά στους σταθμούς του και τρεις σεφ φεύγουν μαζί του — είμαστε στους οκτώ, κάτω από τους δέκα του χορηγού, με το όνομα του Dupont τώρα σε δελτίο τύπου για τους λόγους αποχώρησής του. Το Marketing έχει ήδη χτίσει έναν συμβιβασμό που δουλεύει· το να χρησιμοποιήσεις τον Dupont ως μοχλό είναι να επιλέξεις μια μάχη που δεν χρειάζεται να κερδίσουμε.'"
               }
             }
           }
