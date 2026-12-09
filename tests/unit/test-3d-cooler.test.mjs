@@ -4,14 +4,15 @@
  *
  * A test page only: it shows whether real 3D models make the camera view true
  * augmented reality before anything is paid for. This file pins what keeps it
- * apart from the study:
+ * apart from the study, and what it needs to show:
  *
  *   1. no other page or script links to it, so no student or teacher meets it;
  *   2. it loads nothing from the study's database and saves nothing (no
  *      Firebase, no analytics, no storage);
  *   3. every piece it shows has its model, inside the card's outline, and the
  *      station's tracker target exists;
- *   4. the models carry their CC BY 4.0 credit, on the page and beside them.
+ *   4. the camera's picture shows behind the models;
+ *   5. the models carry their CC BY 4.0 credit, on the page and beside them.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -70,6 +71,18 @@ test('every piece has its model inside the card, and the tracker target exists',
     for (const rel of [/art: '([^']+)'/.exec(PAGE)[1], /mind: '([^']+)'/.exec(PAGE)[1]]) {
         assert.ok(existsSync(resolve(app, rel)), `${rel} exists`);
     }
+});
+
+// MindAR puts the camera's video in the container at z-index -2. On the page
+// of 9 Dec 2026 #stage had a black background and no stacking context of its
+// own, so the background was painted over the video and the models stood on
+// black, with no camera picture behind them.
+test('the camera picture shows behind the models: #stage is a stacking context of its own', () => {
+    const stage = /#stage\s*\{([^}]*)\}/.exec(CODE.replace(/\/\*[\s\S]*?\*\//g, ''));
+    assert.ok(stage, '#stage has a rule');
+    assert.match(stage[1], /isolation:\s*isolate/);
+    assert.match(read('ar-app/vendor/mindar/1.2.5/mindar-image-three.prod.js'), /this\.video\.style\.zIndex = "-2"/,
+        'MindAR still puts the video at z-index -2');
 });
 
 test('the models carry their CC BY 4.0 credit, on the page and beside them', () => {

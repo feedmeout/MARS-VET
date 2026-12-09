@@ -48,7 +48,10 @@
             font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         }
         main { flex: 1; position: relative; min-height: 0; }
-        #stage { position: absolute; inset: 0; overflow: hidden; background: #000; }
+        /* MindAR puts the camera's video in #stage at z-index -2. Without a
+           stacking context of its own, #stage's black background was painted
+           over the video, and the models stood on black (9 Dec 2026). */
+        #stage { position: absolute; inset: 0; overflow: hidden; background: #000; isolation: isolate; }
         #intro {
             position: absolute; inset: 0; overflow: auto;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
