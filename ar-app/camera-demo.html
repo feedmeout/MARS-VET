@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <title>MARS-VET Camera AR Demo</title>
-    <!-- The camera AR mode on sample data (owner decision, 26 November 2026):
+    <!-- The camera AR mode on sample data:
          every station of the built-in scenarios, each one in the phone's
          camera, with its card to show or print. js/camera-demo.js makes the
          tab a demonstration tab (the in-browser demo backend, nothing saved,
          no account) and turns the camera on for that tab only; students' app
          keeps the camera switch (js/camera-ar-config.js) as it is.
 
-         The user test of 2 December 2026 found the page a research control
-         panel: five settings, then 30 stations with four role buttons each,
-         and no steps. It now leads with what the camera mode is, three steps
+         The page must not read as a research control
+         panel (five settings, then 30 stations with four role buttons each,
+         and no steps). It leads with what the camera mode is, three steps
          and one station; every station folds under "All stations" and the
          research team's settings under "Advanced options", closed by default. -->
     <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
@@ -109,8 +109,7 @@
             .card .side canvas { width: 180px; }
         }
         #print-area { display: none; }
-        /* Running text is justified, as the owner asked on 8 Dec 2026 ("Text
-           should be fully justified where possible"): the lead, the steps,
+        /* Running text is justified (full justification where possible): the lead, the steps,
            the notes and the folds' introductions. The full-screen card's
            centred lines keep their centred look, their last line centred.
            Greek breaks at syllables where the browser can, English never. */

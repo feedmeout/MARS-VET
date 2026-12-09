@@ -2,12 +2,12 @@
  * The open demo's student view tells one story, played in the browser on the
  * real demo stand-in (demo.html → "Enter as a student", js/demo-mode.js).
  *
- * The user test of 2 Dec 2026 found the student demo contradicting itself:
- * "Full Story Assembled!" over four ticks while the report asked for pieces
- * the visitor never saw; a decision waiting 30 s and more for a simulated
- * Recorder; a "Write it yourself" button that moved nothing; "You worked on
- * the scenario on your own" after 4/4 shared; "Great work" after 21 % and
- * 36 %; a sample team marked "(You)" on the leaderboard. Each spec plays the
+ * The student demo must not contradict itself: no
+ * "Full Story Assembled!" over four ticks while the report asks for pieces
+ * the visitor never saw; no decision waiting 30 s and more for a simulated
+ * Recorder; no "Write it yourself" button that moves nothing; no "You worked on
+ * the scenario on your own" after 4/4 shared; no "Great work" after 21 % and
+ * 36 %; no sample team marked "(You)" on the leaderboard. Each spec plays the
  * part a visitor plays and reads what the screen then says.
  *
  * The three simulated teammates share about 15, 30 and 45 s after a station
@@ -16,17 +16,15 @@
  * by demo-student-a/b/c); the app reads them through its own listener.
  * The unit test tests/unit/demo-student-story.test.mjs pins the parts.
  *
- * The first case rewritten 3 Dec 2026 for the v3 station page: the Story
- * Timeline became the team block (js/briefing-v3.js). Decision 17 holds
- * there: once the simulated teammates have told, each told teammate's tile
+ * The first case is for the v3 station page: the team block
+ * (js/briefing-v3.js) replaces the Story Timeline. Once the simulated teammates have told, each told teammate's tile
  * opens to that teammate's piece (one at a time, closed until tapped),
  * worded for the team, under the demo note; the visitor's own tile opens
  * nothing, their piece being on their card. On the writing page a
- * teammate's finding now reads as the AR loupe completes it, not as the
- * clue's expected diagnosis (owner's decision of 3 Dec 2026; the unit test
- * pins the same).
+ * teammate's finding reads as the AR loupe completes it, not as the
+ * clue's expected diagnosis.
  *
- * Rewritten 7 Dec 2026 (the owner's phone test: a wall of text). A told
+ * A told
  * teammate's tile opens to one line of what they said, never their whole
  * piece; the writing page shows the teammates' lines one at a time under
  * "Demo: you write for the team." (no "What your team shared" box, no note,
@@ -53,7 +51,7 @@ async function enterAs(page, role) {
     await expect(page.locator('#role-select')).toBeVisible();
     await page.selectOption('#role-select', role);
     await page.click('#start-btn');
-    // The demo list leads with the hotel complaint (R7); the training mission is named.
+    // The demo list leads with the hotel complaint; the training mission is named.
     await page.locator('#scenario-list .scenario-card[data-scenario-id="week0-ministry-01"]').click();
     await expect(page.locator('#ar-screen')).toHaveClass(/active/);
 }

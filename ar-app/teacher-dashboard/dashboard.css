@@ -34,7 +34,7 @@
     --card: #ffffff;
     --text: #121A24;
     --text-light: #3E4A57;
-    /* #8A95A1 was 3.0:1 on white (axe, user test): small labels need 4.5:1. */
+    /* #8A95A1 is 3.0:1 on white: small labels need 4.5:1. */
     --text-muted: #5B6573;
     --border: #D0D7DE;
 
@@ -499,7 +499,7 @@ body {
     gap: 24px;
     margin-bottom: 24px;
     /* The teams card is as tall as its teams, not as tall as the column
-       beside it (a large empty white block in the user test). */
+       beside it (not a large empty white block). */
     align-items: start;
 }
 
@@ -638,7 +638,7 @@ body {
     color: #333F66;
 }
 
-/* The stuck rule names the team (re-test 3 Dec): not a green "active". */
+/* The stuck rule names the team: not a green "active". */
 .group-status.stuck {
     background: #F8E1DE;
     color: #8A1F14;
@@ -1596,7 +1596,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     }
 }
 
-/* ==================== THE PAGE IN GREEK (2 Dec 2026) ====================
+/* ==================== THE PAGE IN GREEK ====================
    The teacher's language («ΕΛ | EN» in the header, js/i18n-core.js). The
    Greek words are longer: at 1366 px the header row no longer fits, and the
    session code broke over two lines at its hyphen. The code stays whole, and
@@ -1622,7 +1622,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     }
 }
 
-/* R5 (re-test 3 Dec): from 1101 px the open demo's DEMO bar is fixed to the
+/* from 1101 px the open demo's DEMO bar is fixed to the
    top (above), and a header that flows with the page (Greek, research mode)
    started under it: "Πίσω στην τάξη" sat behind ΔΟΚΙΜΗ and could not be
    clicked. The flowing header starts below the bar. And in Greek the session
@@ -2240,9 +2240,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 }
 
 /* Touch targets: on a phone or tablet the way back, every button, menu and
-   field at least 44 px tall, a button at least 44 px wide (user test, 2 Dec
-   2026: the back link 19 px, the header buttons 40, the menus 35, the filter
-   chips 27, "Send hint" 28, "Clear all" 24, the map's team dots 30). Only
+   field at least 44 px tall, a button at least 44 px wide. Only
    where the main pointer is a finger: desktop layouts are unchanged. */
 @media (pointer: coarse) {
     .back-link,
@@ -2264,7 +2262,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     }
 }
 
-/* R2 (re-test 3 Dec): from a team to its report. */
+/* from a team to its report. */
 .team-reports {
     list-style: none;
     margin: 0 0 10px;
@@ -2306,12 +2304,11 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 }
 
 /* --- A phone: the header ------------------------------------------------ */
-/* The owner's review of 8 Dec 2026 ("teacher view from mobile phone is
-   messed up"): at 390 px the header ran to six rows, 205 px, with the
-   language switch alone on the last one. Now four short rows: the way back
+/* The header on a phone (390 px) is four short rows, not six (205 px) with the
+   language switch alone on the last one: the way back
    beside the language switch; the title and its connection; the session
    code; the controls side by side, each an icon over its word (the words
-   stay, as the user test of 2 Dec 2026 asked). */
+   stay, so each control is still named). */
 @media (max-width: 600px) {
     .dashboard-header {
         display: grid;
@@ -2365,8 +2362,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     }
 }
 
-/* Running text is justified, as the owner asked on 8 Dec 2026 ("Text should
-   be fully justified where possible"): the activity feed's lines, the map's
+/* Running text is justified (full justification where possible): the activity feed's lines, the map's
    help, the actions' hint and note, the hints' line, a report and a
    suggestion's reason. An empty panel's line, centred under its icon, keeps
    its centred look: justified, its last line centred. Greek breaks at

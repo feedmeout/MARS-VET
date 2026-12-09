@@ -154,7 +154,6 @@ async function inside(work) {
         // (px-fixtures demoSessionDoc), so two slots started together could
         // mint the same id in the same millisecond and share one session,
         // and the first participant's T3 then ended the other's Demo lesson
-        // (seen 2 Dec 2026: "one live Demo session before T3", PX02).
         for (const account of ACCOUNTS) await startSim(account, sims);
 
         // Its own output folder: every Playwright run empties its output

@@ -50,8 +50,7 @@
             { x: 80, y: 608, w: 162, h: 82 }     // crisis to-do notepad
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the PMS's three conflicting
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the PMS's three conflicting
         // rooms light up one by one, a marker runs over the honeymoon
         // package, the occupancy board's 100% blinks, and the platinum
         // medal glints; a pin marks the first arrival on the timeline.
@@ -93,8 +92,7 @@
         // the marker; `ok:true` makes the finding true + professional, the others are
         // plausible ESP confusions. Crisis-reading only — what each screen/doc SHOWS;
         // NEVER the resolution the team must decide.
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the front office's wall deep in
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the front office's wall deep in
         // the card with the timeline and the occupancy board, the lamp
         // hanging in front of it, the PMS monitor and the honeymoon printout
         // standing out from it, the desk top coming forward with the badge,

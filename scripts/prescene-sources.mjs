@@ -395,7 +395,7 @@ export function loadKitText(paths) {
     /**
      * The kit's task items for one role's instructions, as quadHtml (the A3
      * mat's role boxes) builds them. The slips take a job's steps from
-     * js/brief-model.js jobSteps, as the AR card does (3 Dec 2026).
+     * js/brief-model.js jobSteps, as the AR card does.
      */
     const taskItems = (text) => String(text || '').split(splitRe).filter(Boolean).map((s) => s.trim());
     return { deAR, splitRe, splitSource: literals[0], taskItems, receivers: splits.map((s) => s.receiver) };

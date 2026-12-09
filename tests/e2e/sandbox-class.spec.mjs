@@ -57,8 +57,7 @@ test('sandbox class opens on Teams, its Settings tab with Reset-sandbox; real cl
     await expect(page.locator('#mc-detail-title .mc-week-badge')).toHaveText('Testing sandbox');
 
     // With a class selected, the no-class empty-state holder is hidden and
-    // the class opens on its Teams tab (2 Dec 2026: Settings is the last tab,
-    // no longer the one a class opens on); Settings is one tab away.
+    // the class opens on its Teams tab; Settings is one tab away.
     await expect(page.locator('#mc-v2-class-screen')).toBeHidden();
     await expect(page.locator('#mc-sub-teams')).toBeVisible();
     await expect(page.locator('#mc-class-tabs [role="tab"]')).toHaveText(['Teams', 'Session', 'Grading', 'Settings']);
@@ -132,7 +131,7 @@ test('class settings: Information, deliberation time and leaderboard scoring sav
 
     const settings = page.locator('#mc-sub-settings');
     await expect(settings).toContainText('Information');
-    // 'Discussion time before a team decision' since 2 Dec 2026 (plain words).
+    // 'Discussion time before a team decision' (plain words).
     await expect(settings).toContainText('Discussion time before a team decision');
     const info = settings.locator('#mc-settings-info');
     const delib = settings.locator('#mc-settings-deliberation');

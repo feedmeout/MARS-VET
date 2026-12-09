@@ -1,10 +1,9 @@
 /**
- * The teacher's pages on a phone, measured: the owner's review of 8 Dec 2026
- * ("Teacher view from mobile phone is messed up visual/UI-UX-wise"), in the
+ * The teacher's pages on a phone, measured, in the
  * open demo at a 390 px phone and, for what must not change, a 1366 px
  * laptop.
  *
- * What a 390 px phone showed before, and what it shows now:
+ * What a 390 px phone shows, against the layout it replaced:
  *
  *   - the hub's header took 210 px (the logo, then the name, then the
  *     school, the language switch and Logout) → two rows: the logo beside
@@ -24,8 +23,7 @@
  *     and in Needs attention under it → four short rows, and once;
  *   - on the sign-in page the language switch sat on the logo.
  *
- * Running text is justified (the owner, the same day: "Text should be
- * fully justified where possible"). The rules are pinned in
+ * Running text is justified. The rules are pinned in
  * tests/unit/teacher-phone-layout.test.mjs.
  */
 import { test, expect } from '../fixtures.mjs';

@@ -30,8 +30,7 @@
         // Lively clues (js/ar-lively.js): moving parts over the card art, in
         // the camera view, lined up with it (scene coords, read from the
         // _target.svg). students: true opens them to students as well as the
-        // camera demo (owner's go-ahead of 27 November 2026; Week 0 is the
-        // training scenario). Each shows its own clue's label, nothing more:
+        // camera demo. Each shows its own clue's label, nothing more:
         // the checklist's four empty signature boxes light up in turn, the
         // BUREAU-TRON's screen blinks its error, dashes run round the empty
         // plaque frame, and the watering log's four signed lines light up one
@@ -72,7 +71,7 @@
         // The 3D room (js/ar-depth.js; docs/AR_SCENE_PLAYBOOK.md section 5f):
         // the card's own art, its parts set at depth, in the camera view.
         // students: true opens it to students as well as the camera demo
-        // (owner's request of 27 November 2026, Week 0 first). Parts are named
+        // Parts are named
         // by the art's section comments (`section`; `pick`: which of the
         // section's elements; `children`: which of one element's children).
         // `base` is where a part stands on the floor, `z` a depth of its own

@@ -1,7 +1,7 @@
 /**
- * The open demo's scenario list (user test of 3 Dec 2026, round 2).
+ * The open demo's scenario list.
  *
- * R7: the demo student's list was eight HVAC cards of about 60 words each,
+ * The demo student's list was eight HVAC cards of about 60 words each,
  * 4,325 px on a phone, the training mission first ("45 min" against the
  * start page's "about 5 minutes"), "UNLOCKED" on every card, no Play button
  * and nothing for the hotel complaint the start page promises. Now the list

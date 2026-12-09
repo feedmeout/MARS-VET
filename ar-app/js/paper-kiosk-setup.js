@@ -7,7 +7,7 @@
  * asked for silently brought the page back at Week 1 / Station 1 — rows that
  * look valid and name the wrong week, unrecoverable mid-study.
  *
- * WHY it is a separate file and not the inline block it used to be: the
+ * WHY it is a separate file and not an inline block: the
  * inline script sits BELOW the synchronous gstatic tags. When the school
  * firewall leaves those hanging — the exact case js/boot-watchdog.js exists
  * for — the parser stalls before the setup code ever runs, while the form above

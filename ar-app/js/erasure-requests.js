@@ -3,8 +3,7 @@
  *
  * The manuscript says the right to erasure "runs through a supervised process
  * with a full audit trail". The owner is the admin who supervises, and the
- * point of the section is a kept record (owner decision, 30 October 2026:
- * "meant to be for offline record"). The section:
+ * point of the section is a kept record. The section:
  *
  *   - lists the requests still open (deletionRequests with status pending,
  *     approved, marked or failed) with the date each becomes final; a pending

@@ -53,7 +53,7 @@
         // role purely to re-render localised labels. That re-arm must not
         // restart the time-to-first-tap clock (msSinceLocationStart is
         // measured from locationStartedAt) nor log another location-start:
-        // each toggle used to re-base the research measure and add a
+        // each toggle must not re-base the research measure and add a
         // spurious start row to the analytics stream.
         const rearm = STATE.currentLocationKey === key &&
             STATE.role === (role || 'navigator');
@@ -616,11 +616,11 @@
         const def = STATE.hotspots.find((h) => h.id === hotspotId);
         if (!def) return;
         // The order the telemetry row is ABOUT, captured before the entry goes.
-        // An unmark used to be logged with STATE.tapOrder, the running counter,
-        // which by then belongs to whichever hotspot was marked LAST: ticking
-        // h1 then h2 then unticking h1 wrote "h1, order 2". Tap order is a
-        // sequencing measure, so a row naming another hotspot's position is
-        // simply wrong. Same bug, same fix, in the AR tap path above.
+        // An unmark is logged with the order captured here, not with STATE.tapOrder
+        // (the running counter, which by then belongs to whichever hotspot was
+        // marked LAST: ticking h1 then h2 then unticking h1 would write "h1, order
+        // 2"). Tap order is a sequencing measure, so a row naming another hotspot's
+        // position is simply wrong. Same rule in the AR tap path above.
         const existing = STATE.tapped.get(hotspotId);
         let rowOrder;
         if (existing) {

@@ -32,8 +32,7 @@
             { x: 1076, y: 704, w: 58, h: 18 }    // charging-scale display
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the micron gauge shows its
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the micron gauge shows its
         // reading and its light blinks, the wall lamp glows, and the
         // commissioning sheet is stamped with its tag. The unit's fan stays
         // still: the system is under vacuum, not running. Vapour rises
@@ -57,8 +56,7 @@
             }
         },
 
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the depot's back wall deep in
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the depot's back wall deep in
         // the card with the sheet and the lamp, the condensing unit on its
         // plinth in the yard with its pipes and valves, the service rig (the
         // gauges, the hoses, the micron gauge) just in front of it, the pump

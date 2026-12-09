@@ -59,7 +59,7 @@ const SURFACE_FILES = [
 // that saves nothing), so camera wording is allowed there: every rule runs on
 // them except `no-markers`, which describes the screen view a student sees
 // with the switch off. tests/unit/camera-ar-switch.test.mjs pins how the
-// switch ships (on from 27 November 2026) and that, set off, nothing in these
+// switch ships and that, set off, nothing in these
 // files reaches a student's page.
 const CAMERA_MODE_FILES = new Set(['js/camera-ar-config.js', 'js/camera-mode.js', 'js/station-cards.js',
     'camera-demo.html', 'js/camera-demo.js']);

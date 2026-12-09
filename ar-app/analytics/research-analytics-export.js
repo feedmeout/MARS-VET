@@ -56,18 +56,16 @@ if (typeof window !== 'undefined') window.MARSVET_O07_SEAM = MARSVET_O07_SEAM;
  * The seams, or a marker saying why they are absent.
  *
  * The module is the ONLY producer of analysis_main and analysis_longitudinal —
- * the flagship one-row-per-student and per-week files the 2x2 is run on — and
- * it shipped both with no seam block at all. export-seams.js's own header
- * states the contract it was breaking: "An export whose knownDiscontinuities
- * key is simply absent reads as 'there are none', which is worse than the bug:
- * it is a confident claim of continuity." The seam module even lists
- * 'analysis_main' inside C1-DNT's own `affects` array, so it declares that the
- * analysis export needs the disclosure.
+ * the flagship one-row-per-student and per-week files the 2x2 is run on — so
+ * each carries a seam block. export-seams.js's own header states the
+ * contract: "An export whose knownDiscontinuities key is simply absent reads
+ * as 'there are none', which is worse than the bug: it is a confident claim
+ * of continuity." The seam module lists 'analysis_main' inside C1-DNT's own
+ * `affects` array, so the analysis export needs the disclosure.
  *
- * The page did load export-seams.js — which is all the reachability test
- * checked — but nothing here ever called the accessor, so the seams reached the
- * page and never reached an analyst. Copied verbatim from data-export.js so the
- * three modules answer identically.
+ * The accessor is called from here (loading export-seams.js is not enough:
+ * the seams must reach the analyst). Copied verbatim from data-export.js so
+ * the three modules answer identically.
  */
 function marsvetExportSeams() {
     if (typeof window !== 'undefined' && window.MARSVET_exportSeams) {
@@ -148,12 +146,12 @@ class ResearchAnalyticsExport {
     /**
      * Firestore, resolved on first use.
      *
-     * `db` used to be bound once in the constructor, and the instance is
-     * created at the bottom of the file — so whether `db` was ever set came
-     * down to whether firebase-config.js had already run when the plain
-     * <script> tag was evaluated. Lose that race and `db` stays null for the
-     * life of the page: every fetch below takes its "no database" branch and
-     * the export comes out empty, with nothing on screen saying so. Resolving
+     * `db` is not bound once in the constructor: the instance is
+     * created at the bottom of the file, so whether `db` was set would depend on
+     * whether firebase-config.js had already run when the plain
+     * <script> tag was evaluated. Losing that race would leave `db` null for the
+     * life of the page: every fetch below would take its "no database" branch and
+     * the export would come out empty, with nothing on screen saying so. Resolving
      * lazily removes the ordering requirement.
      *
      * The setter exists so a caller (and the unit harness) can inject one.
@@ -1215,19 +1213,16 @@ class ResearchAnalyticsExport {
      * untouched, so both sides of a join move together. Comparing raw ids
      * would not.
      *
-     * WHAT CHANGED, stated rather than left implied. The comment used to say
-     * that when PseudonymisedIds is absent "every value takes the same stable
-     * hash", so joins still worked. They no longer do: an unmappable value is
-     * now null on both sides, and the caller DROPS null keys rather than
-     * bucketing them. That is the intended trade — the alternative was a token
-     * reversible by anyone holding the export and a class roster, and a join
-     * that only worked because the identifier was recoverable was never safe
-     * to rely on. The path that matters is unaffected: participantId is
-     * spec-format.
+     * When PseudonymisedIds is absent an unmappable value is null on both
+     * sides, and the caller DROPS null keys instead of bucketing them. That is
+     * the intended trade: the alternative was a token reversible by anyone
+     * holding the export and a class roster, and a join that only worked
+     * because the identifier was recoverable would not be safe to rely on.
+     * The path that matters is unaffected: participantId is spec-format.
      *
-     * A provisional id ("S001-k3f9x2q") is NOT spec-format, so it now returns
-     * null rather than hashing consistently — it no longer joins to itself
-     * either. Multi-id filing remains the fix for that, and remains deliberately not
+     * A provisional id ("S001-k3f9x2q") is NOT spec-format, so it returns
+     * null instead of hashing consistently — it does not join to itself
+     * either. Multi-id filing remains the fix for that, and is deliberately not
      * folded in here.
      */
     _participantKey(rawId) {
@@ -1238,19 +1233,15 @@ class ResearchAnalyticsExport {
     /**
      * Export denormalized analysis_main view (one row per student)
      *
-     * exportAnalysisMain used to iterate the `students` collection and join on
-     * `student.studentId`, which is the auth uid. Every join therefore
-     * compared a uid against an S### pseudonym and matched nothing, so the
-     * flagship per-student table came out with condition='UNKNOWN' and every
-     * score, demographic and aggregate null — while still looking
-     * structurally valid, which is what made it dangerous.
+     * exportAnalysisMain enumerates rows from the study's own id space, not
+     * from the `students` collection: `student.studentId` is the auth uid, and
+     * a join of a uid against an S### pseudonym matches nothing, which would
+     * leave the flagship per-student table with condition='UNKNOWN' and every
+     * score, demographic and aggregate null while still looking structurally
+     * valid.
      *
-     * The demographics were doubly wrong: they were read from the students
-     * doc (`student.gender`, `student.age`, `student.cefrLevel`), and those
-     * docs only ever hold { name, email, uid, role, lastSeen }. Those columns
-     * could not have been populated even if the join had worked. They are
-     * collected by the T1 questionnaire, which is where they now come from.
-     *
+     * Demographics come from the T1 questionnaire, not from the students doc
+     * (those docs only hold { name, email, uid, role, lastSeen }).
      * So the rows are enumerated from the study's own id space instead. The
      * union of sessions and questionnaires, not sessions alone: the PAPER arm
      * may have no `sessions` at all, and dropping those students would have
@@ -1610,7 +1601,7 @@ class ResearchAnalyticsExport {
      * carries her own `teacherUid` stamp.
      *
      * The stamp is now the first test. Both survey collections are isolated
-     * per teacher (owner decision, 30 October 2026): the pages stamp the
+     * per teacher: the pages stamp the
      * owning teacher's uid, the rules let her read only her stamp, and
      * _surveyCollection scopes the reads to it. A row stamped with her uid is
      * hers by that record; the participant match stays for any reader that
@@ -1882,11 +1873,10 @@ class ResearchAnalyticsExport {
                 medium,
                 mechanism,
                 // `sessionWeek` above already applies the scenarioId
-                // fallback; scaffolding_level used to read the raw field and so
-                // was null on every row of analysis_longitudinal — the
-                // repeated-measures table, whose whole purpose is the
-                // week-over-week HIGH->LOW progression. Reusing it also drops a
-                // duplicate derivation.
+                // fallback; reading the raw field would leave scaffolding_level null on
+                // rows of analysis_longitudinal, the repeated-measures table whose
+                // whole purpose is the week-over-week HIGH->LOW progression. Reusing it
+                // also avoids a duplicate derivation.
                 week_number: sessionWeek,
                 scaffolding_level: this.getScaffoldingLevel(sessionWeek),
                 // AR metrics
@@ -1923,11 +1913,11 @@ class ResearchAnalyticsExport {
         // speaking_amount and team_discussed — were null in every row of every
         // analysis-ready file.
         //
-        // exportAnalysisMain, immediately above, was fixed for exactly the same gap
-        // ("the union of sessions and questionnaires, not sessions alone: the
+        // As in exportAnalysisMain, immediately above, the rows are the union
+        // of sessions and questionnaires, not sessions alone: the
         // PAPER arm may have no `sessions` at all, and dropping those students
-        // would have silently excluded a whole condition from the analysis
-        // file"). Same author, same file, same problem, one table fixed.
+        // would silently exclude a whole condition from the analysis
+        // file.
         //
         // A paper row carries nulls for the six AR-only metrics — the same
         // nulls buildStationRecord already writes for a paper station — and
@@ -2012,9 +2002,8 @@ class ResearchAnalyticsExport {
                 await this.exportClasses({ format, conditionFilter });
             exports[`MARSVET_teams_${exportDate}_${filterSuffix}.${format}`] =
                 await this.exportTeams({ format, conditionFilter });
-            // MARSVET_students_*.csv is deliberately NOT emitted — see the note
-            // where exportStudents() used to be. Five of its six columns were
-            // null for every student because the source docs never held them.
+            // MARSVET_students_*.csv is deliberately NOT emitted: five of its six columns
+            // would be null for every student because the source docs never held them.
 
             // Session and station data
             exports[`MARSVET_sessions_${exportDate}_${filterSuffix}.${format}`] =
@@ -2304,8 +2293,7 @@ class ResearchAnalyticsExport {
 
     async getSchools(options = {}) {
         // No database, or a denied read, is an EMPTY table — never an
-        // invented one. getSchools used to substitute two fictitious 'VET School'
-        // rows on both paths, and formatExport rendered them as data.
+        // invented one (no fictitious 'VET School' rows rendered as data).
         if (!this.db) return [];
         // The school level, built from the SCH# each teacher's doc carries
         // (the hub stamps it when the teacher sets her school on her profile:
@@ -2314,7 +2302,7 @@ class ResearchAnalyticsExport {
         // with it; teachers.school_id and analysis_main.school_id carry the
         // same SCH#. No school NAME leaves the platform: the name stays on
         // teachers/{uid}, and the legacy `schools` collection — which nothing
-        // writes, and which the schools table used to spread wholesale — is no longer
+        // writes, and which must not be spread wholesale into the schools table — is not
         // read, so free text there cannot reach an export either.
         const { schools } = await this._teacherStampsByUid();
         const counts = new Map();
@@ -2804,7 +2792,7 @@ class ResearchAnalyticsExport {
      * asks the same question within READ_MEMO_TTL_MS of it landing.
      *
      * One click builds many tables and each builder fetches its own inputs,
-     * so the same query used to run several times seconds apart: per
+     * so without the memo the same query would run several times seconds apart: per
      * "Download all tables", sessions 7x, events 4x, the T2 wave 4x, T1, T3
      * and the teachers list 3-4x each.
      *
@@ -3075,7 +3063,7 @@ class ResearchAnalyticsExport {
      * Base query over a survey collection (`questionnaires`,
      * `paper_micro_surveys`), scoped to who is asking.
      *
-     * Records are isolated per teacher (owner decision, 30 October 2026):
+     * Records are isolated per teacher:
      * firestore.rules lets a teacher read only the responses stamped with her
      * own `teacherUid`, and rules are not filters, so an unscoped read by a
      * non-admin is denied outright rather than trimmed. An admin reads the
@@ -3202,21 +3190,18 @@ class ResearchAnalyticsExport {
 
             // An event with no location belongs to NO station.
             //
-            // The default used to be `?? 1`, and the very next line adds 1 to
-            // convert 0-indexed to 1-indexed — so every location-less event
+            // The default is not `?? 1`: the very next line adds 1 to
+            // convert 0-indexed to 1-indexed, so every location-less event
             // (session_start, research_condition, consent, week assignment,
-            // scaffolding) was filed under STATION 2. The `1` looks like the
-            // 0-indexed and 1-indexed conventions being confused in the one
-            // line that converts between them.
+            // scaffolding) would be filed under STATION 2.
             //
             // Every caller turns the map into one CSV ROW PER STATION, so the
-            // damage ran both ways: station 2's metrics were polluted with
+            // damage would run both ways: station 2's metrics polluted with
             // session-level events that had nothing to do with it, and a
-            // session whose events were ALL location-less produced a phantom
+            // session whose events were ALL location-less would produce a phantom
             // station-2 row for a station the team never visited. All 14
-            // scenarios ship two locations, so station 2 is a real station —
-            // the phantom data landed on top of genuine rows rather than in an
-            // obviously bogus bucket, which is why it stayed invisible.
+            // scenarios ship two locations, so station 2 is a real station and the
+            // phantom data would land on top of genuine rows.
             //
             // `??` rather than `||` is load-bearing: location 0 IS station 1,
             // and `||` would discard the first station of every scenario.
@@ -3261,17 +3246,16 @@ class ResearchAnalyticsExport {
      * The two factor columns of the 2x2, for a code already through
      * mapCondition().
      *
-     * The factor columns used to be derived by string test at each call site
+     * The factor columns are derived here, not by string test at each call site
      * (`condition.startsWith('AR_') ? 'AR' : 'PAPER'` and
-     * `condition.includes('ASYM') ? 'ASYMMETRIC' : 'SYMMETRIC'`), and BOTH
-     * tests have a silent default arm. So every session whose arm never
+     * `condition.includes('ASYM') ? 'ASYMMETRIC' : 'SYMMETRIC'`): both
+     * tests have a silent default arm, so every session whose arm never
      * resolved — 'not_assigned', which is exactly what la-module writes when
      * ConditionSystem has no condition, and the 'UNKNOWN' minted above for a
-     * missing value — was exported as medium=PAPER, mechanism=SYMMETRIC and
-     * inflated the n of one REAL cell of the factorial. That is the worst
-     * shape a data defect can take here: the Paper x Symmetric group still
-     * looks plausible, so nothing prompts anyone to check it, and every
-     * between-condition test is run on a contaminated cell.
+     * missing value — would be exported as medium=PAPER, mechanism=SYMMETRIC and
+     * inflate the n of one REAL cell of the factorial. The Paper x Symmetric
+     * group would still look plausible, so nothing would prompt anyone to check
+     * it, and every between-condition test would run on a contaminated cell.
      *
      * Only the four canonical codes yield a factor level. Anything else is
      * UNKNOWN in BOTH columns. The row is still emitted — a dropped row is a
@@ -3297,9 +3281,8 @@ class ResearchAnalyticsExport {
      * The paper kiosk's station id — `paper_<class>_W<week>_S<station>`, as
      * paper-survey.html stamps it.
      *
-     * It was never `<sessionId>_S1`: the survey page has no session at all,
-     * which is why the prefix test analysis_longitudinal used to join on
-     * could not match a single row.
+     * It is never `<sessionId>_S1`: the survey page has no session at all,
+     * so a prefix test could not match a single row.
      *
      * @returns {{classToken: string, week: number, station: number}|null}
      */
@@ -3353,7 +3336,7 @@ class ResearchAnalyticsExport {
 
     getScaffoldingLevel(weekNumber) {
         // Week 0 (training) genuinely ran with HIGH scaffolding — export it
-        // truthfully instead of a null the falsy guard used to produce.
+        // truthfully instead of a null from the falsy guard.
         if (weekNumber === 0) return 'HIGH';
         if (!weekNumber) return null;
         // Out of range is null, not a default. ResearchConfig answers
@@ -3530,20 +3513,20 @@ class ResearchAnalyticsExport {
             }
         }
 
-        // FAILS CLOSED, by design. anonymizeId used to fall back to a
-        // 32-bit non-cryptographic digest.
+        // FAILS CLOSED, by design: anonymizeId has no 32-bit
+        // non-cryptographic digest fallback.
         //
         // Against a class roster that is not pseudonymisation: the input space
         // is thirty people, so anyone holding the export and a list of names
         // recovers the mapping by hashing the roster and comparing. The
-        // principle was settled at the primitive — an identifier the firewall
+        // principle is settled at the primitive — an identifier the firewall
         // cannot map must not be handed back — and failing closed is that principle at
         // the export boundary. A null column is a visible gap an analyst can
         // ask about; a reversible token is an invisible one.
         //
-        // The prefix the fallback used to mint (STU_/TM_/CLS_) also disclosed WHICH
+        // A minted prefix (STU_/TM_/CLS_) would also disclose WHICH
         // kind of identifier had been hashed, which is a hint the raw column
-        // never gave.
+        // never gives.
         //
         // _participantKey feeds the result straight into the analysis_main roster
         // Map. A null key must NOT be bucketed — every unmappable student

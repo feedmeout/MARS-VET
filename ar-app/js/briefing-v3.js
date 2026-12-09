@@ -1,9 +1,6 @@
 /* ============================================================
    briefing-v3.js — the station page before the scene
 
-   Replaces briefing-v2.js (owner's request of 2 December 2026: the
-   "Your job" / "Read" tabs, the separate KEY DETAIL box, the "Tone" and
-   "AR overlay" chips, the long Story Timeline and the vocabulary grid).
    What a student sees at a station, top to bottom:
 
      station line (index.html #scenario-panel, filled by app.js)
@@ -14,8 +11,8 @@
 
    The order is read, see, tell: the share button comes after the scene,
    in the team block, not under the card the student has just read
-   (PM review of 3 Dec 2026: pressed straight after reading, before
-   telling anyone, it recorded a share that had not happened).
+   (pressed straight after reading, before
+   telling anyone, it would record a share that had not happened).
 
    Every text comes from js/brief-model.js (MARSVET_BriefModel), which the
    printed slips are to read too, so the card and the slip say the same.
@@ -52,8 +49,8 @@
 
     // Role names, icons and colours. The inks are the darker set the role
     // card already used in app.js (showRoleActions), with the Narrator's
-    // taken one step darker (#8F5A14, as the accessibility work of 2 Dec
-    // 2026 chose): role-coloured text sits on the role's tint in the key
+    // taken one step darker (#8F5A14, from the accessibility work):
+    // role-coloured text sits on the role's tint in the key
     // detail and the team pieces, and #A05F12 reads 4.3:1 there.
     var ROLE = {
         navigator: { icon: 'micon-compass',    ink: '#1F7A4D', tint: '#E7F1E3', name: { en: 'Navigator', el: 'Πλοηγός' } },
@@ -269,8 +266,7 @@
 
     /**
      * What a simulated teammate says when the demo visitor taps their tile:
-     * one line, as speech (owner's decision of 7 Dec 2026: teammates tell
-     * one key fact each, never a block of text).
+     * one line, as speech.
      */
     var SAID_MAX_WORDS = 30;
     function saidLine(m) {
@@ -498,7 +494,7 @@
     function teamBrief(app, location) {
         var lang = langOf(app);
         var order = window.MARSVET_BriefModel.order(location);
-        // Decision 11 of the demo review: in the demo and in a class without
+        // In the demo and in a class without
         // a research arm each piece is worded for the whole team ("The torn
         // piece … reads:", no "Share this with your team."); the study's
         // shared arm keeps the words it had.

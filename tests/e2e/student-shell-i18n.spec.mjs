@@ -25,7 +25,7 @@ test('student shell chrome follows the EN/EL toggle (no English leaking in EL)',
     const checks = {
         // onboard.subtitle was intentionally dropped ("drop login subtitle");
         // the role rotation hint is the newest landing-screen chrome instead.
-        // The student's own words since 2 Dec 2026 («Η ομάδα σου», «Ξεκίνα»).
+        // The student's own words («Η ομάδα σου», «Ξεκίνα»).
         'p[data-i18n="onboard.role.rotationHint"]': 'αλλάζεις ρόλο',
         'h2[data-i18n="onboard.teamSetup"]': 'Η ομάδα σου',
         '#start-btn': 'Ξεκίνα',

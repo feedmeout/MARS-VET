@@ -92,7 +92,7 @@ test('and the desktop two-column layout is untouched', async ({ baseURL }) => {
                 hidden: !!(aside && aside.hidden), cap: aside ? aside.style.maxWidth : null };
         });
         expect(r.over).toBe(0);
-        // Since 2 Dec 2026 the "Needs attention" rail shows only while a
+        // The "Needs attention" rail shows only while a
         // lesson runs (hub-layout.spec.mjs has it beside a running lesson).
         // With none, the main column has the room; the rail keeps its cap.
         expect(r.hidden).toBe(true);

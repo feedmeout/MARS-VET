@@ -1,16 +1,7 @@
 /* AR motion-storyboard spec — the ONLY copy of the spec in the repository.
  *
- * The header here used to read "AUTO-MIRRORED from
- * design/ar-slice/build-spec.json — do not hand-edit; regenerate with
- * scripts." That instruction cannot be followed: design/ar-slice/build-spec.json
- * has never existed in the repository's history, and no script here
- * regenerates ar-overlay-spec.js. It presumably named a design working file kept
- * outside version control.
- *
- * The effect was to forbid editing the only copy that exists while pointing
- * at a regeneration path that does not, so anyone needing to change an AR
- * overlay had to either give up or act against the instruction. Edit the
- * spec file directly; there is nothing to regenerate it from.
+ * Edit this file directly: it is not generated from anything, and no script
+ * regenerates it.
  *
  * Consumed by js/ar-overlay.js, which reads scene.coordinateSpace,
  * motionParams.directionA and meta.chosenDirection, and no-ops with a console

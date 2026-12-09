@@ -352,7 +352,7 @@ example texts that show what a student reads.
 | sandbox class | δοκιμαστική τάξη |
 | English level (CEFR) | Επίπεδο αγγλικών (CEFR) |
 
-The Greek was written by Claude and waits for a Greek speaker's review; the
+The Greek has not yet been reviewed by a native speaker; the
 table keeps its "AI-DRAFTED AND AWAITS A NATIVE SPEAKER'S REVIEW" markers until
 then.
 

@@ -410,27 +410,25 @@ const OfflineManager = {
      * Show update available notification
      */
     showUpdateAvailable() {
-        // The update prompt used to describe a decision the user did not have.
+        // The update prompt must not describe a decision the user does not have.
         //
         // sw.js calls skipWaiting() at the end of install and clients.claim()
         // on activate, so a new worker NEVER enters the `waiting` state — it
         // takes over as soon as it installs. By the time the notification
         // renders, the update has already been applied to the worker.
         //
-        // applyUpdate()'s `registration.waiting.postMessage({SKIP_WAITING})`
-        // was therefore dead code: `waiting` is always null. The reload was
-        // doing all the work, and would have happened anyway.
+        // So `registration.waiting` is always null and the reload does all
+        // the work of applying the update.
         //
         // The auto-activation is deliberate (see the polling comment above —
         // it is what makes a deploy reach a student who has the app open, and
         // it stops a class being split across two builds mid-session). So the
-        // fix is not to start honouring a prompt that was never real: it is to
-        // say what is actually true. The worker is updated; the PAGE still
+        // prompt does not offer a choice that is not real: it says
+        // what is actually true. The worker is updated; the PAGE still
         // holds the old HTML and JS until it reloads.
-        // One banner, dismissible. Each updatefound appended another
-        // copy unconditionally (two deploys during one long session = two
-        // stacked banners), and with no dismiss affordance a student
-        // mid-task had to either reload or work around a fixed overlay.
+        // One banner, dismissible. Appending a copy on every updatefound
+        // would stack banners (two deploys during one long session), and with no dismiss affordance a student
+        // mid-task would have to either reload or work around a fixed overlay.
         const existing = document.querySelector('.update-notification');
         if (existing) return;
         const notification = document.createElement('div');
@@ -494,24 +492,14 @@ const OfflineManager = {
     /**
      * Drain the offline queue that actually exists.
      *
-     * OfflineManager used to keep its OWN queue: queueForSync() wrote to
-     * 'marsvet-offline-queue' and postMessage'd QUEUE_ANALYTICS to the
-     * service worker, and processLocalQueue() read it back on reconnect.
+     * OfflineManager keeps no queue of its own. The writing screen promises
+     * "We're holding your team's response on this device, and it will upload
+     * automatically the moment the connection returns." A private queue
+     * backed by the service worker could not keep that promise: sw.js's
+     * processOfflineQueue needs a url, method and body, which a raw analytics
+     * event does not carry.
      *
-     * queueForSync had ZERO callers, repo-wide. So the reconnect handler
-     * faithfully processed an empty array, every time, while the writing
-     * screen showed a card promising "We're holding your team's response on
-     * this device, and it will upload automatically the moment the
-     * connection returns."
-     *
-     * The service-worker half was broken independently: sw.js's
-     * processOfflineQueue does
-     *     fetch(data.url, { method: data.method, body: JSON.stringify(data.body) })
-     * but the QUEUE_ANALYTICS payload was a raw analytics event with no url,
-     * method or body — so every queued item would have thrown, been caught,
-     * and been retained forever. Two broken mechanisms backing one promise.
-     *
-     * The promise is kept by two REAL mechanisms, and the method now drives the one
+     * The promise is kept by two mechanisms, and this method drives the one
      * that needs driving:
      *
      *   - Firestore offline persistence, so a write made offline
@@ -522,7 +510,7 @@ const OfflineManager = {
      *     IndexedDB is unavailable (Safari Private Browsing), where
      *     persistence cannot help.
      *
-     * Delegating rather than reimplementing: one queue, one drain, and the
+     * Delegating, not reimplementing: one queue, one drain, and the
      * reconnect signal the module already owns.
      */
     async processLocalQueue() {

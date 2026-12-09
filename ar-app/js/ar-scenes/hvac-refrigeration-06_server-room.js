@@ -39,8 +39,7 @@
             // the card may rest on them (like the compressor tank in hvac-02).
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the racks' status lights
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the racks' status lights
         // blink, and a marker runs over the penalty clause's monthly figure
         // and the reroute estimate's total, and a pink one over the ceiling's
         // load rating.
@@ -77,8 +76,7 @@
         // the marker; `ok:true` makes the finding true + professional, the others are
         // plausible ESP confusions. Observation/document-level only — each finding
         // reports what is measured or what a document says; NEVER the team's decision.
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the data hall's wall deep in the
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the data hall's wall deep in the
         // card with its two placards, the racks and the CRAC unit standing in
         // the aisle, the cable tray crossing it overhead, the monitor and the
         // cost sheet in front, the aisle markings on the floor.

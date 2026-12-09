@@ -1,8 +1,6 @@
 /**
  * The open demo starts afresh on every new visit, and what a visitor removes
- * stays removed while the visit lasts (the owner's question of 8 Dec 2026:
- * "What happens in the demo if a tester unassigns or deletes a student? Next
- * time someone goes back to the demo, is everything reset?").
+ * stays removed while the visit lasts.
  *
  * The demo lives only in the visitor's own browser, under its own storage
  * prefix (js/demo-storage.js), so no other visitor and nothing real is

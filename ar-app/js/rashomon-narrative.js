@@ -89,9 +89,8 @@ class RashomonNarrative {
         // seats one student on Navigator+Narrator and a team of two pairs
         // Recorder+Critic too (TeamComposition.seatsFor), and a paired seat
         // shares both of its roles (app.js markInfoShared marks every held
-        // role). The set used to shrink to three for a team of three, when
-        // that team ran without a Critic; four roles now operate everywhere,
-        // so the size no longer changes the set.
+        // role). Four roles operate everywhere, so the team's size does not change the set
+        // (a team of three still has a Critic).
         //
         // The history below explains why the size is still resolved here:
         // The size came ONLY from window.app._getTeamSize(), and
@@ -346,13 +345,11 @@ class RashomonNarrative {
         // The ordinal is HOW MANY PERSPECTIVES ARE IN, not how many
         // times the local device pressed the button.
         //
-        // It used to be a per-device counter (`_sharingOrderCounters`),
-        // incremented here and nowhere else — applyRemoteShare, which is how a
-        // teammate's share reaches the local device, never touched it. Every
+        // It is not a per-device counter: applyRemoteShare, which is how a
+        // teammate's share reaches the local device, would never touch it. Every
         // student shares their own role's perspective exactly once per
-        // location, so the counter went 0 -> 1 and stopped: `sharing_order`
-        // was the constant 1 on every row from every student in every team,
-        // for the whole study. The column is documented as "ordinal position
+        // location, so such a counter would go 0 -> 1 and stop: `sharing_order`
+        // would be the constant 1 on every row from every student in every team. The column is documented as "ordinal position
         // at this location: 1st, 2nd, 3rd, 4th" and is the only record of the
         // ORDER a team pooled its evidence in.
         //

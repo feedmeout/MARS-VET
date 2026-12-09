@@ -1,9 +1,9 @@
 /**
- * The open demo as the user test of 2 December 2026 walked it: audited with
+ * The open demo as a user test walks it: audited with
  * axe (WCAG 2.1 A and AA) and measured on a 390 x 844 touch phone.
  *
  * a11y.spec.mjs audits each entry page as it first loads. The testers'
- * failures were further in (marsvet-usertest/FINDINGS.md B10, B11; p6-43,
+ * failures were further in (findings B10 and B11 of the user test; p6-43,
  * p6-47, p6-48): the DEMO ribbon on every page, the Teams roster's grey
  * e-mails, the scenario editor's unnamed selects and faded steps, the
  * analytics frame without a title, the analytics page's scroll box and
@@ -14,9 +14,7 @@
  * included; on the phone the bar must cover nothing and the controls a
  * finger needs must be 44 px.
  *
- * The station's check rewritten 3 Dec 2026 for the v3 station page: the
- * role card's tabs it measured are gone (the check had nothing left to
- * measure); it now measures the page's own controls, the share button, the
+ * The station's check is for the v3 station page: it measures the page's own controls, the share button, the
  * scene doorway, the word chips and the phone bar's two buttons, and fails
  * if they are not found.
  */
@@ -175,10 +173,9 @@ test('on a 390 x 844 touch phone the DEMO bar covers nothing and the controls a 
     await page.locator('#scenario-list .scenario-card').first().click();
     await expect(page.locator('#ar-screen')).toHaveClass(/active/);
     expect(small(await boxes('#ar-screen .back-btn')), 'back to the scenarios').toEqual([]);
-    // Rewritten 3 Dec 2026 for the v3 station page: the role card's tabs are
-    // gone. Its controls now are the share button in the team block, the
+    // The v3 station page has no role card tabs. Its controls are the share button in the team block, the
     // scene doorway, the word chips and the way on after them (Writing Task,
-    // Previous and Next; no phone bar since 7 Dec 2026), all measured (and
+    // Previous and Next; no phone bar), all measured (and
     // found, so the check cannot pass on nothing).
     const controls = await boxes('#ar-screen .bv3-share, #ar-screen .bv3-door, #ar-screen .bv3-chip, #ar-screen .ar-navigation .nav-btn');
     expect(controls.length, 'the station page’s controls are on the page').toBeGreaterThanOrEqual(5);

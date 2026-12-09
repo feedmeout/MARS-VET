@@ -51,8 +51,7 @@
             { x: 960, y: 659, w: 166, h: 47 }    // contact note
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the schedule's four events and
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the schedule's four events and
         // the three dietary needs light up one by one, and a marker runs over
         // the kitchen plan's demand, the ordinance's cut-off and its permit
         // line, and the policy's open-flame exclusion.
@@ -86,8 +85,7 @@
             }
         },
 
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the festival desk seen from
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the festival desk seen from
         // above, so no floor (the desk top reaches the card's lower edge).
         // The documents lie on its mat, the schedule and the permit on top of
         // the papers they cover, the folders stacked up out of it.
