@@ -68,7 +68,7 @@ const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, ''
 // 1. The checkboxes.
 // ---------------------------------------------------------------------------
 
-test('mirrored checkboxes are are not removed from the a11y tree', () => {
+test('mirrored checkboxes are not removed from the a11y tree', () => {
     // Not `box.disabled = !!on`.
     const src = code(method('_setWritingSurfacesReadOnly(on) {'));
     assert.ok(!/box\.disabled\s*=\s*!!on/.test(src),
