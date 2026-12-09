@@ -962,7 +962,8 @@ name/email/uid/role/lastSeen), `cefr_level` from the most recent session's
 (`change = post − pre`, `delayed change = T3 − T1`, 2 dp, null if either wave
 missing), cognitive-load means from T2, attendance, station aggregates
 (`calculateMean`, 3 dp, ignoring null/NaN), the dedupe-corrected
-`avg_info_sharing_deduped`, and `duplicate_waves_pre/post/delayed`.
+`avg_info_sharing_deduped`, `duplicate_waves_pre/post/delayed`, and last the two
+checks against the teachers' records, `arm_check` and `never_joined_class` (below).
 
 Attendance is auditable rather than assumed:
 `sessions_attended` counts **distinct weeks** with a session,
@@ -974,6 +975,33 @@ cannot be resolved),
 has no session documents at all, attendance is re-read from
 `_paperAttendanceByStudent()` over `paperProgress`; with no register at all both
 numbers are `null`, never 0.
+
+`condition` comes from the student's sessions, else the questionnaires, and the
+pupil's device stamps both. The two columns at the end of each row set it beside the
+teachers' own records (`_classCheckRecords`, `_classCheck`), read as they stand at
+export time, once per export and shared with the classes and teams tables:
+
+- `arm_check` is `match` or `mismatch` when `condition` is one of the four arms and the
+  owning teacher has pinned one on the student's class
+  (`teacherConditions/{uid}.assignments`), and `unknown` otherwise. The class is the one
+  the student's rows name (a session's `classId` or `className`, a questionnaire's
+  `classId`) on that teacher's class list (`teacherClasses/{uid}`, by `specId` or name),
+  newest session first, else the class of the one team or paper progress log that lists
+  the student. A class pinned to another arm mid-study shows as `mismatch` on the rows
+  written before the change.
+- `never_joined_class` is `TRUE` when no team's `members` or `captainId` and no
+  `paperProgress` log (its `students` and weeks) list the student, `FALSE` when one
+  does, and empty when that cannot be told: the teams could not all be read, the export
+  read no class record at all, or a team the student's sessions name is not among the
+  teams read (deleted, or another teacher's). A student the teacher has removed from
+  every team reads `TRUE`. An admin's export reads only her own paper progress log (the
+  rules list it by owner), so for another teacher's students the teams alone decide.
+
+Both are flags: no row is dropped and no other column changes. Duplicate
+questionnaires per student and time point were already marked:
+`duplicate_waves_pre/post/delayed` here, `duplicate_wave_count` in the wave tables,
+and `duplicate_wave_count` and `duplicate_wave_rank` on every response in
+`data-export.js`'s questionnaires CSV.
 
 **`analysis_longitudinal`** emits one row per session with per-session
 aggregates, then a second pass adds a row per (student, week) for paper

@@ -613,7 +613,9 @@ The transactional 30 s team-undo window.
   lowercase email>)` (`ar-app/app.js` `_armRosterWatch()`); a team-condition watch via
   `doc(teamId).onSnapshot`; a captain-race watch; hub team hydration plus the global
   `T###` mint census (a whole-collection `.get()` — which is why reads stay broad);
-  leaderboard `where('classId','==',classId)`; dashboard team panels; the research export.
+  leaderboard `where('classId','==',classId)`; dashboard team panels; the research export
+  (the teams table, and `analysis_main`'s `never_joined_class`, which looks the rows'
+  students up in `members[].id` and `captainId` and exports no member list).
 - **Rules**: `read` teacher **or** a caller whose non-null `request.auth.token.email` is
   in `resource.data.roster`. That single clause both authorises the auto-placement query
   and blocks roster scraping; it is incompatible with anonymous code-join, which was
@@ -830,7 +832,9 @@ The transactional 30 s team-undo window.
 - **Research exports**: the classes table (`analytics/research-analytics-export.js`
   `getClasses` → `_classRecords`) reads the class lists, every teacher's for an admin and
   the teacher's own for anyone else, and takes each entry's `specId` (as `class_id`) and
-  owner (as the TCH# and SCH#), never its name. No per-class setting reaches an export
+  owner (as the TCH# and SCH#), never its name. `analysis_main`'s `arm_check` reads the
+  same lists, in the same read, to find a student's class by `specId` or name; the name
+  is matched, never exported. No per-class setting reaches an export
   column: the CEFR level reaches the exports through the sessions
   (`cefrLevelPerSession` → `cefr_level`), and the other settings not at all.
 
@@ -866,8 +870,9 @@ The transactional 30 s team-undo window.
   record is kept and given back. Students never read it — their arm reaches them
   via `teams/{id}.condition`. The research export's classes table reads the
   `assignments` map for each class's `condition` (every teacher's doc for an admin,
-  the teacher's own otherwise) and nothing else; `assignedBy` and `updatedBy` never
-  reach a column.
+  the teacher's own otherwise) and nothing else, and `analysis_main`'s `arm_check`
+  compares each student's `condition` with the same pin; `assignedBy` and `updatedBy`
+  never reach a column.
 - **Rules**: `read` and `write` both owner-teacher or admin. Teacher-only read is
   deliberate: the pins are the allocation schedule and carry the teacher's email.
 
