@@ -155,7 +155,7 @@
                     hint: { en: 'The counter calls you forward — you are being ___.', el: 'Το γκισέ σε φωνάζει μπροστά — ___.' },
                     options: [
                         { word: { en: 'served', el: 'εξυπηρετούνται' }, ok: true },
-                        { word: { en: 'seated', el: 'κάθονται' }, ok: false, why: { en: 'seated means given a chair — the ticket is about whose turn it is.', el: 'το «κάθονται» σημαίνει παίρνουν καρέκλα — το εισιτήριο αφορά τη σειρά.' } },
+                        { word: { en: 'seated', el: 'κάθονται' }, ok: false, why: { en: 'seated means given a chair — the ticket is about whose turn it is.', el: 'το «κάθονται» σημαίνει παίρνουν καρέκλα — το εισιτήριο δείχνει ποιος έχει σειρά.' } },
                         { word: { en: 'scanned', el: 'σαρώνονται' }, ok: false, why: { en: 'scanned means read by a machine — Stavroula reads applications herself, with great ceremony.', el: 'το «σαρώνονται» σημαίνει διαβάζονται από μηχάνημα — η Σταυρούλα διαβάζει τις αιτήσεις μόνη της, με μεγάλη επισημότητα.' } }
                     ]
                 }

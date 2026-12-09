@@ -162,7 +162,7 @@
                     q: { en: 'Line 3 pipe bend?', el: 'Καμπή σωλήνα γραμμής 3;' },
                     opts: [
                         { label: { en: 'Too tight', el: 'Πολύ κλειστή' }, ok: true },
-                        { label: { en: 'Acceptable', el: 'Αποδεκτή' }, ok: false, why: { en: '“Acceptable” would mean a wide, smooth bend — but the line 3 pipe is kinked.', el: 'το «Αποδεκτή» θα σήμαινε ομαλή, ανοιχτή καμπύλη — όμως ο σωλήνας της γραμμής 3 έχει τσακίσει.' } }
+                        { label: { en: 'Acceptable', el: 'Αποδεκτή' }, ok: false, why: { en: '“Acceptable” would mean a wide, smooth bend — but the line 3 pipe is kinked.', el: 'το «Αποδεκτή» θα σήμαινε ομαλή, ανοιχτή καμπή — όμως ο σωλήνας της γραμμής 3 έχει τσακίσει.' } }
                     ]
                 },
                 note: {
@@ -173,8 +173,8 @@
                     hint: { en: 'A tight bend does what to the flow?', el: 'Τι κάνει μια κλειστή καμπή στη ροή;' },
                     options: [
                         { word: { en: 'restricts', el: 'περιορίζει' }, ok: true },
-                        { word: { en: 'eases', el: 'διευκολύνει' }, ok: false, why: { en: 'to ease is to let flow pass freely — but a tight bend holds it back.', el: 'το «διευκολύνει» σημαίνει αφήνει τη ροή να περνά ελεύθερα — όμως η στενή καμπύλη την εμποδίζει.' } },
-                        { word: { en: 'balances', el: 'εξισορροπεί' }, ok: false, why: { en: 'to balance is to share flow evenly — but a tight bend simply chokes the flow.', el: 'το «εξισορροπεί» σημαίνει μοιράζει τη ροή ομοιόμορφα — όμως η στενή καμπύλη απλώς τη στραγγαλίζει.' } }
+                        { word: { en: 'eases', el: 'διευκολύνει' }, ok: false, why: { en: 'to ease is to let flow pass freely — but a tight bend holds it back.', el: 'το «διευκολύνει» σημαίνει αφήνει τη ροή να περνά ελεύθερα — όμως η κλειστή καμπή την εμποδίζει.' } },
+                        { word: { en: 'balances', el: 'εξισορροπεί' }, ok: false, why: { en: 'to balance is to share flow evenly — but a tight bend simply chokes the flow.', el: 'το «εξισορροπεί» σημαίνει μοιράζει τη ροή ομοιόμορφα — όμως η κλειστή καμπή απλώς τη στραγγαλίζει.' } }
                     ]
                 }
             },

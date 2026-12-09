@@ -161,7 +161,7 @@
                 judge: {
                     q: { en: 'Floors 3–4 access?', el: 'Πρόσβαση ορόφων 3–4;' },
                     opts: [
-                        { label: { en: 'Unavailable', el: 'Μη διαθέσιμοι' }, ok: false, why: { en: '“Unavailable” would mean floors 3-4 are closed — but the handover marks them open for work.', el: 'το «Μη διαθέσιμοι» θα σήμαινε κλειστούς ορόφους 3-4 — όμως η παράδοση τους δείχνει ανοιχτούς για εργασία.' } },
+                        { label: { en: 'Unavailable', el: 'Μη διαθέσιμοι' }, ok: false, why: { en: '“Unavailable” would mean floors 3-4 are closed — but the handover marks them open for work.', el: 'το «Μη διαθέσιμοι» θα σήμαινε κλειστούς ορόφους 3-4 — όμως στην παράδοση είναι ανοιχτοί για εργασία.' } },
                         { label: { en: 'Available', el: 'Διαθέσιμοι' }, ok: true }
                     ]
                 },
@@ -200,7 +200,7 @@
                     hint: { en: 'Officially marked out and assigned a spot — it has been ___.', el: 'Έχει οριστεί και καθοριστεί επίσημα μια θέση — έχει ___.' },
                     options: [
                         { word: { en: 'designated', el: 'καθοριστεί' }, ok: true },
-                        { word: { en: 'hidden', el: 'αποκρυφτεί' }, ok: false, why: { en: 'hidden means kept out of sight — but the storage point is marked and logged.', el: 'το «αποκρυφτεί» σημαίνει κρατημένο εκτός ορατότητας — όμως το σημείο φύλαξης είναι σημειωμένο και καταγεγραμμένο.' } },
+                        { word: { en: 'hidden', el: 'αποκρυφτεί' }, ok: false, why: { en: 'hidden means kept out of sight — but the storage point is marked and logged.', el: 'το «αποκρυφτεί» σημαίνει κρυμμένο, να μη φαίνεται — όμως το σημείο φύλαξης είναι σημειωμένο και καταγεγραμμένο.' } },
                         { word: { en: 'abandoned', el: 'εγκαταλειφθεί' }, ok: false, why: { en: 'abandoned means left behind and given up — but the storage point was chosen and logged.', el: 'το «εγκαταλειφθεί» σημαίνει αφημένο και παρατημένο — όμως το σημείο φύλαξης επιλέχθηκε και καταγράφηκε.' } }
                     ]
                 }

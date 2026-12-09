@@ -169,7 +169,7 @@
                     q: { en: 'Bottom air intake?', el: 'Κάτω εισαγωγή αέρα;' },
                     opts: [
                         { label: { en: 'Blocked', el: 'Φραγμένη' }, ok: true },
-                        { label: { en: 'Clear', el: 'Ελεύθερη' }, ok: false, why: { en: '“Clear” would mean nothing in front of the intake — but debris holds the airflow back.', el: 'το «Ελεύθερη» θα σήμαινε άδειο χώρο μπροστά στην εισαγωγή — όμως ακαθαρσίες κρατούν πίσω τη ροή αέρα.' } }
+                        { label: { en: 'Clear', el: 'Ελεύθερη' }, ok: false, why: { en: '“Clear” would mean nothing in front of the intake — but debris holds the airflow back.', el: 'το «Ελεύθερη» θα σήμαινε άδειο χώρο μπροστά στην εισαγωγή — όμως ακαθαρσίες περιορίζουν τη ροή αέρα.' } }
                     ]
                 },
                 note: {
@@ -235,7 +235,7 @@
                     term: { en: 'lapsed', el: 'λήξει' },
                     gloss: { en: 'fell due and went past without being done', el: 'έληξε η προθεσμία και πέρασε χωρίς να γίνει' },
                     pre: { en: 'The scheduled service has ', el: 'Το προγραμματισμένο σέρβις έχει ' },
-                    post: { en: ', and the last one was 8 months ago.', el: ', και το τελευταίο έγινε πριν από 8 μήνες.' },
+                    post: { en: ', and the last one was 8 months ago.', el: ' και το τελευταίο έγινε πριν από 8 μήνες.' },
                     hint: { en: 'The due date passed with no service done — it has ___.', el: 'Η προθεσμία πέρασε χωρίς να γίνει σέρβις — έχει ___.' },
                     options: [
                         { word: { en: 'lapsed', el: 'λήξει' }, ok: true },
