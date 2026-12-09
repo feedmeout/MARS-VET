@@ -45,8 +45,7 @@
  *     content rewrite changes it; its diff is the record of what changed on
  *     paper (addendum 3.3: no old sentence survives).
  *
- * Updated on purpose with the loupe slips (owner decision of 3 December 2026,
- * seam PAPER-KIT-LOUPE): the kit no longer prints any clue's
+ * Updated on purpose with the loupe slips: the kit no longer prints any clue's
  * expectedDiagnosis, so a hotspot's field is its label and prompt, and every
  * print is checked for the finding: its marker in the marked copy, its text in
  * either language in the real one, on every sheet. The slips now carry every

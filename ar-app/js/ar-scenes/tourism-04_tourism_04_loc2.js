@@ -26,7 +26,7 @@
  * built tourism scenes use. DELIBERATELY no readout tags: the artwork already prints every datum
  * (18 rooms / PENDING MGT APPROVAL / POOL WINTERIZE · Deadline 25 Oct / 3 PENDING). Differentiation is
  * by status colour: beacon (amber) for the shared flagged rooms + the pool deadline, danger (red) for
- * the time-critical menu sign-off (hard 15 Oct cutoff), info (teal) for the supplier-renewal shelf.
+ * the time-critical menu sign-off, info (teal) for the supplier-renewal shelf.
  * Rings sit in the wall margins beside each object, never on it.
  *
  * Anchors derived from the real back-office art (group translate + body rect on the 0 0 1200 800
@@ -50,8 +50,7 @@
             { x: 760, y: 661, w: 122, h: 98 }    // DAILY CHECK note
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): a marker runs over the report's
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): a marker runs over the report's
         // flagged line and the menu's effective date, the pool not yet
         // winterized still ripples, and the three RENEW binders light up.
         lively: {
@@ -80,8 +79,7 @@
         // the marker; `ok:true` makes the finding true + professional, the others are
         // plausible ESP confusions. Handover-readiness only — what is done vs pending;
         // NEVER the plan the team must assemble.
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the housekeeping office's wall
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the housekeeping office's wall
         // deep in the card, its window opening onto the pool deck far behind
         // with the note stuck on the glass, the menu board and the checklist
         // on the wall, the binder shelf, the cart and the clipboard on the

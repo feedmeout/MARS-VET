@@ -24,8 +24,7 @@
  *     and in Needs attention under it → four short rows, and once;
  *   - on the sign-in page the language switch sat on the logo.
  *
- * Running text is justified (the owner, the same day: "Text should be
- * fully justified where possible"). The rules are pinned in
+ * Running text is justified. The rules are pinned in
  * tests/unit/teacher-phone-layout.test.mjs.
  */
 import { test, expect } from '../fixtures.mjs';

@@ -10,8 +10,7 @@
  *    re-layout (information load unchanged);
  *  - the A3 variant renders one combined mat sheet per station.
  *
- * Rewritten on purpose with the loupe slips (owner decision of 3 December
- * 2026, seam PAPER-KIT-LOUPE): the desk no longer prints the shared point's
+ * Rewritten on purpose with the loupe slips: the desk no longer prints the shared point's
  * expected finding (it pinned "Winter crew must learn the system"); each
  * role is asked about every clue it sees the way the AR card asks, with the
  * answers on an upside-down strip.

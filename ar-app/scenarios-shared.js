@@ -192,7 +192,7 @@ function getScaffoldingWeekForScenario(scenario, classWeek) {
 window.isExtensionScenario = isExtensionScenario;
 window.getScaffoldingWeekForScenario = getScaffoldingWeekForScenario;
 
-// Bundle splitting (April 2026): the SCENARIOS_DATA object is now
+// Bundle splitting: the SCENARIOS_DATA object is now
 // populated by per-sector files (scenarios-hvac.js, scenarios-tourism.js)
 // loaded after scenarios-shared.js, which establishes the shared scaffolding
 // (CEFR variant template + helper) and an empty SCENARIOS_DATA root.

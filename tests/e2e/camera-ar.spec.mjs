@@ -507,7 +507,7 @@ test('the steady view: a card in a trembling hand is pinned on a phone, the over
         expect((await camState(p)).steady).toBe('synced');
         // One record per pose on the screen, for `ms` and until there are
         // `min` of them (at most 20 s): a busy runner's tracker gave fewer
-        // than 10 poses in 4 s (2 Dec 2026).
+        // than 10 poses in 4 s.
         const sample = (ms, min = 12) => p.evaluate(({ ms, min, BC }) => new Promise((done) => {
             const sc = document.createElement('canvas'); sc.width = 640; sc.height = 480;
             const sg = sc.getContext('2d', { willReadFrequently: true });
@@ -539,7 +539,7 @@ test('the steady view: a card in a trembling hand is pinned on a phone, the over
         // The zoom eases a frame at a time (camera-mode.js updateZoom: at
         // most 0.1 s of easing a frame). On a runner drawing 1-2 frames a
         // second it was still easing 1.2 s later, and the easing counted as
-        // shake (2 Dec 2026): the zoomed view is measured once it is at rest.
+        // shake: the zoomed view is measured once it is at rest.
         await p.waitForFunction(() => window.CameraAR.state().zoom > 1.5, null, { timeout: 15000 });
         await p.waitForFunction(() => {
             const d = window.CameraAR._steady();

@@ -2,8 +2,7 @@
  * The camera AR mode: its safety switch and every string it shows.
  *
  * THE SWITCH. CAMERA_AR_ENABLED below is the one place the camera AR mode is
- * turned on. It is ON (owner decision of 27 November 2026, for the pilots,
- * after the phone tests of the steady view): every student in an AR class
+ * turned on. It is ON: every student in an AR class
  * sees each station that has a card through the camera, on its printed
  * station card, with the screen view as the automatic fallback; the consent
  * screen carries the camera line and the hub has "Station cards". It is not
@@ -19,8 +18,7 @@
  * window.MARSVET_CAMERA_AR_TEST = true before this file runs, or
  * sessionStorage['camera-ar-test'] = '1'. Nothing on a real host reads them.
  *
- * THE CAMERA DEMO (owner decision, 26 November 2026, for demonstrations such
- * as a viva). camera-demo.html turns the mode on for its own tab on any host,
+ * THE CAMERA DEMO. camera-demo.html turns the mode on for its own tab on any host,
  * the live one included, because that tab is a demonstration tab: it carries
  * the demo flag (sessionStorage 'marsvet-demo-mode'), so firebase-config.js
  * replaces the backend with the in-browser demo stand-in (js/demo-mode.js) and
@@ -81,9 +79,9 @@
 
     // The way back from a station opened from the camera demo. The scene
     // viewer's exits (Back, Scenario, the report button) lead to the student
-    // app (index.html), which the camera demo never sets up: in the user test
-    // of 2 December 2026 "Back" from a station opened there showed the
-    // research consent form. In a camera-demo tab they lead back to the demo
+    // app (index.html), which the camera demo never sets up: "Back" from a
+    // station opened there would show the research consent form. In a
+    // camera-demo tab they lead back to the demo
     // page the station was opened from instead: js/camera-demo.js keeps its
     // address in sessionStorage 'camera-demo-return' when a station or a card
     // is opened, and only an address of the demo page itself (its first view
@@ -115,7 +113,7 @@
     function enabled() { return (switchOn() && !ordinaryDemo()) || testOptIn() || cameraDemo(); }
 
     // ── THE STUDENT'S CHOICE ────────────────────────────────────────────
-    // Owner's request of 7 December 2026: in the AR view a student can turn
+    // In the AR view a student can turn
     // the camera on or off. available() says where the camera can run at
     // all: the switch (the ordinary demo too), a local test opt-in or the
     // camera demo; the scene viewer shows its camera button there, at a
@@ -147,7 +145,7 @@
         return enabled();
     }
 
-    // Lively clues (js/ar-lively.js; owner's requests of 27 November 2026):
+    // Lively clues (js/ar-lively.js):
     // the card's own parts move with its clues, in the camera view. Which
     // stations' lively blocks run in this tab:
     //   'all'       a camera-demo tab (unless the demo's menu turns them off,
@@ -168,7 +166,7 @@
     }
 
     // ── THE 3D ROOM'S SWITCH ─────────────────────────────────────────────
-    // The 3D room (js/ar-depth.js; owner's request of 27 November 2026): in
+    // The 3D room (js/ar-depth.js): in
     // the camera view the station card's own art is drawn as a small lit
     // room, its parts at depth, turning with the phone's tilt. Setting
     // DEPTH_ENABLED to false (a one-line pull request) turns it off
@@ -209,8 +207,7 @@
     }
 
     // ── THE ROOM'S PICTURE ───────────────────────────────────────────────
-    // The live picture (js/ar-depth.js; owner's request of 28 November
-    // 2026): while the camera sees the card, the 3D room is cut from the
+    // The live picture (js/ar-depth.js): while the camera sees the card, the 3D room is cut from the
     // camera's own picture of it, and a phone too slow to cut it keeps the
     // room drawn from the card's art. To compare, in a phone test or in the
     // demo's menu:

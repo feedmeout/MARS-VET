@@ -26,7 +26,7 @@
  *      at its edge; the dot is said in Greek.
  *
  * Fails against the unmodified tree: 4 of 4, run there with the Decide button
- * given the id it has now (7 Dec 2026): the card's top sat 163 px below the
+ * given the id it has now: the card's top sat 163 px below the
  * header on the 390 px phone and 34 px on the 360 px one (cases 1 and 4), the
  * confirm was not in the card (case 2), and ← Back left the scene for the
  * station page with the card open (case 3).

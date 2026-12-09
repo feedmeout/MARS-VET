@@ -101,9 +101,8 @@
     var RASTER_K = 1.5, RASTER_K_LOW = 1;
     // Too slow: the room's own drawing taking longer than SLOW_DRAW_MS (the
     // median of its last SLOW_N draws, after the first second). Not the
-    // page's frame rate: the card tracker sets that (on the owner's iPhone,
-    // 27 November 2026, a frame-rate rule took the room away from a phone
-    // that drew it easily).
+    // page's frame rate: the card tracker sets that (a frame-rate rule would take the room away from a phone
+    // that draws it easily).
     var SLOW_DRAW_MS = 16, SLOW_N = 40;
     var FADE_MS = 300;
     // The live picture. While the camera

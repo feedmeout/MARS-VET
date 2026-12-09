@@ -484,8 +484,7 @@
 }
 .bv3-strip-count.is-full { color: #1F7A4D; }
 /* The button has the block's full width at every size, on its own row
-   under the heading and the count (owner's request of 7 Dec 2026: one
-   full-width button, as in his design of the page). */
+   under the heading and the count. */
 .bv3-strip-head .bv3-share { flex: 1 1 100%; margin: 4px 0 2px; }
 
 /* The four pieces sit as one square: the station's whole story. A told
@@ -663,9 +662,7 @@
 /* Writing Task, then Previous and Next, at the end of the side column
    (on a phone, at the end of the page). No bar at the foot of the screen,
    no station dots and no AR View button besides the scene doorway, which
-   is the way into the scene (owner's request of 7 Dec 2026; until then
-   the four buttons were a row at the end of the page, and on a phone AR
-   View and Writing Task were pinned to the foot of the screen). Writing
+   is the way into the scene. Writing
    Task has the full width; Previous and Next share the row under it. */
 #ar-screen .bv3-side .ar-navigation {
     display: flex;

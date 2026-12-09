@@ -35,8 +35,7 @@
             { x: 75, y: 500, w: 270, h: 185 }    // CATERING CONTRACT
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the display shows the product
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the display shows the product
         // temperature, a marker runs over the prior inspection's outcome and
         // the order's day, and the empty service report's fields light up.
         lively: {
@@ -69,8 +68,7 @@
         // the marker; `ok:true` makes the finding true + professional, the others
         // are plausible ESP confusions. Observation/document-level only — it reports
         // what is read or measured; NEVER the cause, the fix, or the ethical call.
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the kitchen's tiled wall deep
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the kitchen's tiled wall deep
         // in the card with the papers on it, the monitor out on its arm, the
         // compressor before the wall, the blank report on the floor in front.
         depth: {

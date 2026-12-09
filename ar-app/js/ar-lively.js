@@ -20,7 +20,7 @@
  * (camera-demo.html) unless the demo's "Lively clues" menu is off, or on a
  * local test server with ?lively=on; a student's session, the blocks opened
  * to students (`students: true`): the two Week 0 stations
- * 2026 (seam LIVELY-WEEK0), every station (seam
+ * (seam LIVELY-WEEK0), every station (seam
  * LIVELY-ALL). Never in the screen view; ?lively=off turns it off for a tab.
  *
  * WHICH STATIONS. A scene config opts in with a `lively` block, in its scene

@@ -55,8 +55,7 @@
             { x: 860, y: 600, w: 200, h: 140 }   // re-negotiate / decision sticky
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): a marker runs over the
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): a marker runs over the
         // partner's confirmed rooms, the review's warning and the guest's two
         // access needs (pink on the yellow note), the villa's route to the
         // beach is measured, and the three options light up one by one.
@@ -92,8 +91,7 @@
         // the marker; `ok:true` makes the finding true + professional, the others are
         // plausible ESP confusions. Each clue is read on its own; NEVER the hybrid
         // plan the team must assemble.
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the planning office's wall deep
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the planning office's wall deep
         // in the card with the bookshelf, the cost table and the notes on it,
         // the map propped in front of them, the desk top coming forward with
         // the laptop, the coffee and the pen on it.

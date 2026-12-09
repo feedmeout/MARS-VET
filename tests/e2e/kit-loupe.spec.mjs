@@ -1,7 +1,6 @@
 /**
  * The printed kit asks the AR loupe's judgement and prints no expected
- * finding (owner decision of 3 December 2026, "Yes, match AR"; seam
- * PAPER-KIT-LOUPE).
+ * finding.
  *
  * For every built-in scenario, on A4 and A3, in both paper arms and both print
  * languages, the hub's own generator (generateCaseMats, printed through

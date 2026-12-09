@@ -8703,7 +8703,7 @@ class MARSVETApp {
     startScenario(scenario) {
         // Where to land. Re-opening the scenario the student is ALREADY in —
         // "← Scenarios", then tapping the same card again — resumes at the
-        // current index rather than the start, so a student does not
+        // current index, not the start, so a student does not
         // re-read content they had finished. Only a re-entry into the SAME scenario resumes;
         // picking a different card must still begin at its first location, or
         // the index of one scenario would leak into another (loc 3 of a 4-stop
@@ -9270,7 +9270,7 @@ class MARSVETApp {
 
         // Pull team roles for the identity card. The student's pseudonymised
         // ID is the only stable label we can show — never display real
-        // names per BACKUP.md's privacy contract.
+        // names, in line with the backup and privacy contract.
         //
         // Primary source: the live role-claims map (role → S###) that every
         // teammate mirrors via the roleRotationHistory onSnapshot — it is the

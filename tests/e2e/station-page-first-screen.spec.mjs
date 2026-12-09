@@ -23,7 +23,7 @@
  *
  * The stations are read from ar-app/scenarios-data.js (every scenario and
  * location, Week 0 once), as the plan asks once every station's texts have
- * landed (9 Dec 2026). Its acceptance stands: the rule for at least 90 % of
+ * landed. Its acceptance stands: the rule for at least 90 % of
  * role-stations, the rest named in EXCEPT below with the reason.
  *
  * Served locally only through a server that blanks the Firebase key; the

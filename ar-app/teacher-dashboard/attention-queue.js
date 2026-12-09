@@ -1034,8 +1034,7 @@
      * The hub keeps one class open in My Classes while a lesson can be
      * running in another, and with Demo · HVAC & Refrigeration open the rail
      * showed "Team C stuck at the same location" for a team of Demo · Tourism
-     * & Hospitality, a team the open class does not have (2 Dec 2026, building
-     * the teacher demo story). The not-unlocked card is headed by the class
+     * & Hospitality, a team the open class does not have. The not-unlocked card is headed by the class
      * itself, so it only says when the class is not the open one.
      *
      * `where` is { className, otherClass } from render().

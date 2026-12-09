@@ -3,7 +3,7 @@
  * axe (WCAG 2.1 A and AA) and measured on a 390 x 844 touch phone.
  *
  * a11y.spec.mjs audits each entry page as it first loads. The testers'
- * failures were further in (marsvet-usertest/FINDINGS.md B10, B11; p6-43,
+ * failures were further in (findings B10 and B11 of the user test; p6-43,
  * p6-47, p6-48): the DEMO ribbon on every page, the Teams roster's grey
  * e-mails, the scenario editor's unnamed selects and faded steps, the
  * analytics frame without a title, the analytics page's scroll box and

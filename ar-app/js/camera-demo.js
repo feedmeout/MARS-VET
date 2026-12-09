@@ -2,7 +2,7 @@
  * The camera AR demo (camera-demo.html): every built-in station, each one in
  * the phone's camera, with its card to show on a second screen or print.
  *
- * Owner decision, 26 November 2026: a permanent demonstration of the camera
+ * A permanent demonstration of the camera
  * AR mode (for a viva or a visit) that needs no account and saves nothing.
  *
  * The page makes its tab a demonstration tab:
@@ -25,11 +25,11 @@
  *   camera-demo.html?card=<key>      the station's card, full screen
  * <key> is <scenarioId>_<locationId>, as in assets/mind/manifest.json.
  *
- * The user test of 2 December 2026 (partner and expert sessions) found the
- * page a research control panel (five settings, then 30 stations with four
- * role buttons each, no steps), the last setting cut off on a phone, nothing
- * saying the camera mode needs a phone, and "← Back" from a station opened
- * here landing on the student app's research consent form.
+ * The page is a demonstration surface, not a research control panel (no
+ * long list of settings, no 30 stations with four role buttons each and no
+ * steps): the camera mode needs a phone and the page says so, and "← Back"
+ * from a station opened here must not land on the student app's research
+ * consent form.
  *
  * The way back. Each link to a station or a card carries the address of the
  * view to come back to (data-back); following it keeps that address in
@@ -72,8 +72,8 @@
     // The camera view's steady view (js/camera-mode.js), on unless the viewer
     // turns it off to compare with the view as it was.
     var steady = pref('camera-demo-steady', 'on') === 'off' ? 'off' : 'on';
-    // Lively clues (js/ar-lively.js): on in the demo, as for students since
-    // 28 November 2026, unless the viewer turns them off to compare.
+    // Lively clues (js/ar-lively.js): on in the demo, as for students,
+    // unless the viewer turns them off to compare.
     var lively = pref('camera-demo-lively', 'on') === 'off' ? 'off' : 'on';
     // The 3D room (js/ar-depth.js): on in the demo unless the viewer turns it
     // off to compare with the flat card, or asks for it drawn from the card's

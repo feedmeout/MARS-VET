@@ -24,8 +24,7 @@
             { x: 892, y: 166, w: 188, h: 118 }   // DEFROST · STANDBY control panel
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the card's own displays show
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the card's own displays show
         // their readings, frost glints on the coil, water ripples at the door.
         lively: {
             students: true,
@@ -49,8 +48,7 @@
             }
         },
 
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the cooler's back wall deep in
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the cooler's back wall deep in
         // the card with its door, the units on the wall standing proud of it,
         // the shelving in front, frost in the air before it all.
         depth: {

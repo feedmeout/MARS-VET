@@ -8,7 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <!--
-      The 3D test on the walk-in cooler card (Thanos, 9 December 2026).
+      The 3D test on the walk-in cooler card.
 
       A test page only. No student or teacher page links to it, it loads
       nothing from the study's database and it saves nothing
@@ -54,7 +54,7 @@
         main { flex: 1; position: relative; min-height: 0; }
         /* MindAR puts the camera's video in #stage at z-index -2. Without a
            stacking context of its own, #stage's black background was painted
-           over the video, and the models stood on black (9 Dec 2026). */
+           over the video, and the models stood on black. */
         #stage { position: absolute; inset: 0; overflow: hidden; background: #000; isolation: isolate; }
         #intro {
             position: absolute; inset: 0; overflow: auto;

@@ -86,8 +86,7 @@
         if (e.key === p + 'mvet-research-mode') document.body.classList.toggle('mv-research-mode', e.newValue === '1');
     });
     </script>
-    <!-- Header. The hub opens the dashboard in the same tab (2 Dec user
-         test: a new tab left a phone teacher with no way back), so the way
+    <!-- Header. The hub opens the dashboard in the same tab, so the way
          back is a link that names the class and lands on its Session tab;
          dashboard.js fills in the class name (_renderHeaderContext). -->
     <header class="dashboard-header">
@@ -121,8 +120,7 @@
             </div>
 
             <!-- Session Control Buttons. Every one keeps its words on a phone
-                 (the user test found four unnamed icons there, and a red lock
-                 louder than anything else); the accessible name starts with
+; the accessible name starts with
                  the visible word. Lock is not styled as a danger: it can be
                  undone. End can not, and its confirmation says so. -->
             <button class="btn btn-success" id="start-session-btn" onclick="Dashboard.startNewSession()">
@@ -537,7 +535,7 @@
             <div class="modal-footer">
                 <!-- btn-secondary, not btn-light: btn-light is the header's
                      white-on-dark style, and in the white footer it made
-                     Cancel white on white (user test, 2 Dec). -->
+                     Cancel white on white. -->
                 <button class="btn btn-secondary" onclick="Dashboard.closeModal('broadcast-modal')" data-i18n="dash.modal.cancel">Cancel</button>
                 <button id="broadcast-send-btn" class="btn btn-primary" onclick="Dashboard.sendBroadcast()" data-i18n="dash.broadcast.sendAll">Send to all teams</button>
             </div>

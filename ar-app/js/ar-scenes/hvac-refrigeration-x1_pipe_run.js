@@ -31,8 +31,7 @@
             { x: 1048, y: 112, w: 64, h: 30 }    // CR-2 panel plate
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the unclipped span is measured
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the unclipped span is measured
         // between the two clips that hold its ends, black scale flakes off
         // joint J7, and the wall clock ticks on.
         lively: {
@@ -48,8 +47,7 @@
             }
         },
 
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the corridor's wall and the new
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the corridor's wall and the new
         // cold room deep in the card, the pipe run on its clips just off the
         // wall, the test gauge hanging from it, the cylinder, the trolley and
         // the toolbox on the floor in front. The test gauge's fall is marked

@@ -246,8 +246,7 @@
     font-size: 0.84rem;
     line-height: 1.5;
     color: var(--fg-2, var(--text-light, #3E4A57));
-    /* Running text justified (the owner, 8 Dec 2026: "Text should be fully
-       justified where possible"); Greek may break at syllables, English
+    /* Running text justified; Greek may break at syllables, English
        never. */
     text-align: justify;
 }

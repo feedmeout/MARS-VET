@@ -3,7 +3,7 @@
  * training mission; the form, the review and the result are the same in
  * every class).
  *
- * The user test of 2 Dec 2026 (marsvet-usertest/FINDINGS.md A4, A5, B12):
+ * The user test of 2 Dec 2026 (findings A4, A5 and B12 of the user test):
  * on a phone the form sat in a ~430 px scroll box below the help material,
  * with 25 px blanks, so it looked complete with six blanks unseen; empty
  * blanks were sent without a word; the review said "Recorder" to a Navigator;

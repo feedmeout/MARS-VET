@@ -12,7 +12,7 @@
 //   name        {en,el}  display name, bilingual
 //   shortCode   string   2-6 chars A-Z/0-9, used on scenario-card tags
 //   trackColor  string   hex from TRACK_PALETTE (approved workshop palette)
-//   createdBy   string   teacher uid (owner-stamped)
+//   createdBy   string   teacher uid
 //   active      bool     inactive subjects are hidden from the student picker
 //   builtin     bool     true only on the two seeded built-ins
 //

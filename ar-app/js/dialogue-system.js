@@ -1614,13 +1614,13 @@ DialogueSystem.GUIDE_CSS = [
     '.gd-head{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline;margin-bottom:2px}',
     '.gd-name{font-weight:700;color:#F3C77E}',
     '.gd-tag{font-size:12px;color:#C9D3DE}',
-    // Justified, as all running text students read (owner, 8 Dec 2026); a
+    // Justified, as all running text students read; a
     // folded chip is one line and keeps its ellipsis.
     '.gd-text{white-space:pre-line;overflow-wrap:anywhere;text-align:justify}',
     '.gd-text:lang(el){-webkit-hyphens:auto;hyphens:auto}',
     '.gd-x{position:absolute;top:5px;right:5px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(247,249,251,.14);color:#F7F9FB;font:700 15px/1 "Commissioner",sans-serif;cursor:pointer;pointer-events:auto}',
-    // A 44 px target on a touch screen (it was 24 px: user test, 2 Dec
-    // 2026); the round mark keeps its size in the middle of it.
+    // A 44 px target on a touch screen (it was 24 px); the round mark
+    // keeps its size in the middle of it.
     '@media (pointer:coarse){.gd-bubble{padding-right:46px}.gd-bubble:not(.gd-dock) .gd-x{top:0;right:0;width:44px;height:44px;border-radius:8px;background:radial-gradient(circle,rgba(247,249,251,.14) 0 12px,transparent 12.5px)}}',
     '.gd-x:focus-visible{outline:2px solid #5FCB99;outline-offset:2px}',
     '.gd-role_prompt{border-left-color:#B39DDB}',

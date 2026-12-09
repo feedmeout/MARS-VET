@@ -24,8 +24,8 @@
  *   no_lock      the card is not found within 10 s of the camera going live
  *                (tracking running on the camera image); only before the
  *                first lock at a station
- * After the first lock the card stays on the screen (the hold; owner's
- * request of 28 November 2026, CameraARConfig.hold()). When the camera
+ * After the first lock the card stays on the screen (the hold,
+ * CameraARConfig.hold()). When the camera
  * loses it for longer than LOSS_GRACE_MS, the card stays in its pinned
  * place, drawn from its own picture (its target art), with its clues and,
  * at a station that has one, the 3D room still turning with the phone's
@@ -124,8 +124,7 @@
     function enabled() { var c = cfg(); return !!(c && c.enabled()); }
     // Where the camera can run in this tab at all, and whether a station
     // opens in it: the student's choice for the tab, else the switch
-    // (CameraARConfig.available and wanted; owner's request of 7 December
-    // 2026). A config without them answers with enabled(), as before.
+    // (CameraARConfig.available and wanted). A config without them answers with enabled(), as before.
     function available() { var c = cfg(); return !!(c && (typeof c.available === 'function' ? c.available() : c.enabled())); }
     function wanted() { var c = cfg(); return !!(c && (typeof c.wanted === 'function' ? c.wanted() : c.enabled())); }
     function holdOn() { var c = cfg(); return !!(c && typeof c.hold === 'function' && c.hold()); }
@@ -429,10 +428,9 @@
     // card: each frame is warped (a homography, perspective included) so that
     // the card lands on one fixed place on the stage, whatever the hand does.
     // The overlay is laid on that place, so it does not move at all, and the
-    // camera image round the card is shaded. The first version moved the
-    // picture by a similarity inside an 8 % margin and gave way at the edge,
-    // which a hand's ordinary sway already passed: on the owner's phone it
-    // made no visible difference (27 November 2026).
+    // camera image round the card is shaded. A similarity inside an 8 % margin
+    // that gave way at the edge was not enough: a hand's ordinary sway already
+    // passed it and the picture showed no visible difference.
 
     /** object-fit: cover, drawn `k` times bigger about the stage's centre. */
     function stageFit(vw, vh, sw, sh, k) {
@@ -1262,7 +1260,7 @@
         }
         var mindUrl = mindUrlFor(info.scenarioId, info.locationId);
         // ?camdebug=1: a small readout on the stage of what this phone's
-        // camera view is doing, for the owner's phone tests. Never on a
+        // camera view is doing, for phone tests. Never on a
         // student's address.
         try { c.debug = /[?&]camdebug=1(?:&|$)/.test(String(global.location && global.location.search || '')); } catch (e) { c.debug = false; }
         if (c.debug) startDebug(c, parts.chrome);

@@ -527,7 +527,7 @@
            "0 / 3 observed", Next): its instruction is the findings panel's
            idle line, the count sits here, and Next is on the station page,
            so the student reads the next station's role card before its
-           scene (owner's decision of 7 Dec 2026). The panel below has the
+           scene. The panel below has the
            room the strip took. */
         .ar-header {
             position: relative;
@@ -590,7 +590,7 @@
         }
 
         /* ── Bottom controls (footer row of body flex) ──
-           Three buttons (owner's decision of 7 Dec 2026): More, which opens
+           Three buttons: More, which opens
            the station's information and its characters (its vocabulary
            went on 8 Dec 2026: the station page's Words list and the
            writing page's word bank carry the same words); the camera,
@@ -667,8 +667,7 @@
            button did, and the menu closes; a tap outside it or Escape
            closes it too. While it is open, what is under the scene hides in
            place (.has-menu), so the menu sits over an empty space and not
-           over a clue's card (owner's test of 8 Dec 2026: no layer over
-           another); it all comes back, unmoved, when the menu closes. */
+           over a clue's card; it all comes back, unmoved, when the menu closes. */
         #inspection-findings.has-menu > * { visibility: hidden; }
         .more-menu {
             position: absolute;
@@ -762,7 +761,7 @@
         }
         /* The close of a light panel (Station info, Characters):
            dark on light. It was the dialogue's white × on the panels' white,
-           so it could not be seen (7 Dec 2026), and More's rows are now the
+           so it could not be seen, and More's rows are now the
            way into these panels. */
         .info-panel-header .dialogue-close { background: #E4EAF0; color: #121A24; }
         .info-panel-header .dialogue-close:hover { background: #D0D7DE; }
@@ -861,8 +860,7 @@
 
         /* ── Decide: a page of its own ──
            It takes everything under the header, the scene, the findings
-           panel and the bar (owner's test of 7 Dec 2026, second round:
-           "make the Decide window cover the whole screen of the scene"). It
+           panel and the bar. It
            was a card in the middle of the scene, with the scene, the
            findings panel and the bar around it. The header stays, and its
            ← Back brings the scene back (goBackSmart). The page starts where
@@ -1034,7 +1032,7 @@
         /* A phone held sideways: the scene and the findings panel side by
            side, the scene as large as its column allows. Stacked, the panel
            took 45 % of a 390 px screen and the scene was a strip 24 px tall
-           under the header and the findings strip (7 Dec 2026). The camera
+           under the header and the findings strip. The camera
            view had this layout already (body.cam-active); the screen view
            has it too now. The panel is the only place a clue is judged and
            the report reached, so it is never hidden; .fd-main scrolls. */
@@ -1056,7 +1054,7 @@
         /* A desktop, or a tablet held sideways: the scene and the findings
            panel side by side, about 60/40, the scene as large as its column
            allows. Stacked, the scene was a 425 x 285 picture on a 1280 x 800
-           screen, half of it an empty panel (user test of 3 Dec 2026, R15).
+           screen, half of it an empty panel.
            Where container units are missing, the scene takes the column's
            width and is capped at its height. */
         @media (orientation: landscape) and (min-width: 900px) and (min-height: 521px) {
@@ -1078,7 +1076,7 @@
         /* The panel has no header row: "Inspection findings" names it for a
            screen reader only (the section is labelled by it), the count is
            in the page's header, and the camera button is in the bar
-           (owner's decision of 7 Dec 2026). */
+. */
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
         /* Scroll region between the guide's slot and the report button. The
@@ -1088,8 +1086,7 @@
            than the panel starts at the top and scrolls. It was
            `justify-content: safe center`, which Safari does not honour: on
            an iPhone a card taller than the panel was centred with its top,
-           the question, out of reach above the scroll (owner's test of
-           7 Dec 2026). Auto margins never go below zero in any browser. */
+           the question, out of reach above the scroll. Auto margins never go below zero in any browser. */
         .fd-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
         .fd-stack { flex: none; margin: auto 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
         .fd-body { flex: 0 0 auto; min-height: 0; display: flex; flex-direction: column; }
@@ -1238,7 +1235,7 @@
         .decision-question,
         .feedback-text { text-align: justify; }
         /* The panel's idle line under its target keeps its centred look:
-           justified, its last line centred (the second sweep of 8 Dec 2026). */
+           justified, its last line centred. */
         .fd-empty > span { text-align: justify; text-align-last: center; }
         /* Greek is broken at syllables where the browser can, as Greek print
            is; English words stay whole for the students learning them. */
@@ -1249,24 +1246,22 @@
            Its lines dock at the top of the findings panel instead of over
            the picture (dialogue-system.js .gd-dock): first in the camera view
            (js/camera-mode.js), and in the screen view too since a tip covered
-           rings 1-2 there (user test of 3 Dec 2026, R17). A one-line chip
+           rings 1-2 there. A one-line chip
            44 px tall. Since 8 Dec 2026 a line opens in the page's flow and
-           pushes the findings down, where it opened over them (owner's test:
-           the open line sat over the Characters panel). Empty, it takes no
+           pushes the findings down, where it opened over them. Empty, it takes no
            room. */
         .cam-guide-dock { display: block; position: relative; flex: none; min-height: 44px; margin: 0 0 8px; }
         .cam-guide-dock:empty { display: none; }
         /* While Station Info, Characters or a character's line is open it has
            the whole space under the scene: the guide's chip and a camera
            notice step aside with the findings and come back when it closes
-           (owner's test of 8 Dec 2026: the guide's face over the open line of
-           the same character, and its open line over Characters). */
+. */
         #inspection-findings.has-layer > .cam-guide-dock,
         #inspection-findings.has-layer > .cam-notice,
         #inspection-findings.has-layer > .cs-nudge { display: none; }
         /* A panel too short for what it shows: in Safari on an iPhone the
            open card's question sat under the guide's slot, scrolled up out
-           of sight while the two calls showed (owner's test of 7 Dec 2026).
+           of sight while the two calls showed.
            fitPanel() sets .fd-tight when the panel's content would not fit:
            the card tightens, and its calls stay 46 px tall. */
         #inspection-findings.fd-tight { padding-top: 4px; }
@@ -1278,7 +1273,7 @@
         #inspection-findings.fd-tight .fd-opt { min-height: 46px; }
         /* On a phone the reading line is two rows, each label beside its own
            value: wrapped as one line, "EXPECTED" ended the first row and its
-           value began the second (owner's test of 7 Dec 2026). */
+           value began the second. */
         @media (max-width: 480px) {
             .fd-reading { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 2px; align-items: baseline; }
             .fd-reading .fd-sep { display: none; }
@@ -2670,7 +2665,7 @@
                 // Tapping a clue opens its finding task directly — the two-call
                 // judgement, then the fill-the-gap cloze. The Stage-1 zoom/loupe was removed:
                 // magnifying text & panel clues mangled them and added nothing
-                // (see IMPLEMENTATION_STATUS.md → rejected approaches).
+                // (a rejected approach in the implementation notes).
                 render();
                 // Camera view: a guide line open in the panel's slot folds to
                 // its chip, so it does not sit over the card just opened.

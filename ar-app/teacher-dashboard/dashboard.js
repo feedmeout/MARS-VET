@@ -1202,7 +1202,7 @@ const Dashboard = {
         // The group.sessions push is conditional, because updateGroup runs on
         // 'added' AND 'modified' and la-module re-saves each session doc every
         // 60s: an unconditional push would accumulate ONE COPY PER HEARTBEAT
-        // rather than one per member, and the Speaking Distribution doughnut
+        // instead of one per member, and the Speaking Distribution doughnut
         // and Turn Balance stat would count those copies (a chart of who has been
         // connected longest, labelled as who is speaking). Session docs carry no
         // collaborationMetrics.turnTaking.
@@ -1793,7 +1793,7 @@ const Dashboard = {
     /**
      * The chosen team, or null after telling the teacher to choose one.
      * A selection whose team has gone (it left, or the session ended) is
-     * dropped rather than used: Send hint after End must not throw on the missing
+     * dropped, not used: Send hint after End must not throw on the missing
      * group.
      */
     _requireTeam() {

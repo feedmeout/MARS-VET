@@ -42,8 +42,7 @@
             { x: 331, y: 450, w: 249, h: 182 }   // EQUIPMENT LIST / projector log
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): a marker runs over what each
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): a marker runs over what each
         // document says: the contract's package and price, the rota's AV
         // row, the coffee log's due and served times, and the projector
         // log's failure and missing backup; the feedback bar's shortfall to its
@@ -79,8 +78,7 @@
             }
         },
 
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): a desk seen from above, so no
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): a desk seen from above, so no
         // floor (the wall, the desk top, reaches the card's lower edge). The
         // papers lie on it, the shift report on top of the others, the
         // paperweight and the cup standing up out of it.

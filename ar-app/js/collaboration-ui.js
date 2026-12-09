@@ -527,8 +527,7 @@ class CollaborationUI {
      * "Report check: 3 of 5 checked answers match", not "More Collaboration
      * Needed", which blamed teamwork for wrong answers; a low score shows in
      * a neutral colour; and `extra.blanks`, when the caller passes them,
-     * lists each checked blank as matching, not matching or empty. Since the
-     * re-test of 3 Dec 2026, a wrong or empty blank
+     * lists each checked blank as matching, not matching or empty. A wrong or empty blank
      * shows one answer that matches, in English as the report is written,
      * and when the percentage is not the count itself, one line says what
      * else it mixes in. The score, the grading and what is stored are
@@ -1024,11 +1023,9 @@ class CollaborationUI {
     /**
      * Display a Living Story nudge, or a teacher's hint, as a non-modal notice.
      *
-     * One layer at a time (the: "not
-     * overlapping layers of sub-windows"): the notice stood fixed over the
-     * top of the screen, over the station's header and its back button, the
-     * lesson clock and the language switch. It now stands in the page, under
-     * the active screen's header, and pushes the page down while it shows.
+     * One layer at a time: the notice stands in the page, under the active
+     * screen's header, and pushes the page down while it shows (never fixed over
+     * the station's header and its back button, the lesson clock or the language switch).
      * A notice that arrives while the student is further down the page is
      * scrolled into view, unless `opts.onlyInView` asks for it to be shown
      * only where the student is already looking: then it is not shown at all
@@ -1218,8 +1215,8 @@ class CollaborationUI {
         // Living Story nudge → show nudge notification (ONLY for AR_ASYMMETRIC)
         document.addEventListener('living-story-nudge', (e) => {
             if (!window.ConditionSystem || !window.ConditionSystem.isAsymmetric()) return;
-            // "Share what you saw!" came after the station's report was sent
-            //: the sharing there is over. That
+            // "Share what you saw!" after the station's report was sent: the
+            // sharing there is over. That
             // nudge is not shown then, so it is not logged as delivered.
             if (this._shareNudgeIsLate(e.detail && e.detail.nudge)) return;
             if (e.detail && e.detail.nudge) {

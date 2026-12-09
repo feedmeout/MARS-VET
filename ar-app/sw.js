@@ -59,7 +59,7 @@ const CACHE_FILES = [
     '/js/kiosk-auth.js',
     // And the fallback itself, which is useless if it is not cached.
     '/offline.html',
-    // Bundle-split scenario data (April 2026): the canonical source of
+    // Bundle-split scenario data: the canonical source of
     // truth lives at /scenarios-data.js but the deployed pages load
     // the three split files below instead. /scenarios-data.js is no longer
     // referenced from any HTML — keep it out of the cache list to save

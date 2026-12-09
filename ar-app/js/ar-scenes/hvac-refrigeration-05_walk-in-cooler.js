@@ -34,8 +34,7 @@
             { x: 913, y: 538, w: 260, h: 152 }   // VAN TOOLKIT (substitute valve)
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the suction gauge's needle
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the suction gauge's needle
         // falls to its reading, the display shows the temperature, liquid
         // runs along its line up to the seized valve and no further, a pink
         // marker runs over the substitute's model, and the old body's wrench
@@ -86,8 +85,7 @@
         // the marker; `ok:true` makes the finding true + professional, the others
         // are plausible ESP confusions. Observation-level only — each finding reports
         // what is seen at ITS OWN clue, NEVER the diagnosis chaining the clues together.
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the cooler's walls deep in the
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the cooler's walls deep in the
         // card with the door, the panel and the card on them, the evaporator
         // and its circuit coming forward to the gauge, the shelving and the
         // van's toolkit standing in front. The suction gauge's reading is

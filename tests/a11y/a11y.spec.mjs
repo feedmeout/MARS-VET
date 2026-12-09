@@ -62,7 +62,7 @@ const PAGES_TO_AUDIT = [
 
 // The pages poll version.json, which CI's bump-version step writes and a plain
 // checkout lacks. Without it the hub's build badge never shows, so a local run
-// could not see what CI audits (the badge's contrast, 2 Dec 2026). A server
+// could not see what CI audits. A server
 // that has none gets a stamp of the same shape; one that has it is unchanged.
 test.beforeEach(async ({ page }) => {
     await page.route(/\/version\.json(\?|$)/, async (route) => {

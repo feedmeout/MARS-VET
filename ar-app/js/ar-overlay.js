@@ -96,10 +96,10 @@
     var SVGNS = 'http://www.w3.org/2000/svg';
     function svg(tag, attrs) { var n = document.createElementNS(SVGNS, tag); if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]); return n; }
     function tr(o) { return S.lang === 'el' ? (o && (o.el || o.en) || '') : (o && (o.en || o.el) || ''); } // active language
-    // A ring's name is its number, as the scene shows it: "Clue 3". It was
-    // "Inspect fault 3: Worn door gasket on bottom edge", which read the
-    // answer aloud to a screen reader before the student had looked (user
-    // test, 2 Dec 2026); the findings card says what the clue is once it is
+    // A ring's name is its number, as the scene shows it: "Clue 3". The
+    // longer "Inspect fault 3: Worn door gasket on bottom edge" would read the
+    // answer aloud to a screen reader before the student had looked; the
+    // findings card says what the clue is once it is
     // opened. "Clue" and "Στοιχείο" are the findings card's own words.
     function ringName(f) { return (S.lang === 'el' ? 'Στοιχείο ' : 'Clue ') + f.n; }
     // A mark/readout tag's text is a bilingual {en,el} object (every built-in
@@ -142,10 +142,9 @@
             '.arov-wash{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 45%,rgba(13,93,193,0.30),rgba(13,93,193,0) 70%)}',
             '.arov-spot{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s ease}',
             // Type floor for the labels drawn ON the scene: 11px. The clamps
-            // used to bottom out at 7-10px, which is where they land on a
-            // phone (2vw of a 360px screen is 7.2px). Only the floors rose:
-            // a label whose cap was already 11px is now a fixed 11px, the
-            // others keep their vw term and cap, so tablets and laptops
+            // bottom out at 11px (2vw of a 360px screen is only 7.2px on a
+            // phone). Only the floors are raised:
+            // a label whose cap is 11px is a fixed 11px, the
             // render exactly as before. Ring geometry does not depend on type
             // (a ring is a fixed 40px box), and the chip/tag/nudge collision
             // passes measure the rendered boxes at fit() time. The interface
@@ -234,7 +233,7 @@
             '.arov-collab .c1{font:700 clamp(12px,3vw,13px)/1.3 "Commissioner",sans-serif;color:#9FC3EE}',
             '.arov-collab .c2{font:500 italic 12px/1.2 "Commissioner",sans-serif;color:rgba(247,249,251,.6);margin-top:2px}',
             // On a touch screen the two closes are 44 px targets (the
-            // guide's was 16 px, the callout's 22 px: user test, 2 Dec 2026);
+            // guide's close is 16 px and the callout's 22 px otherwise);
             // each keeps its small round look, drawn in the middle of the
             // larger box. The rings keep their 40 px box (docs/OPERATIONS.md,
             // a decision). Text on the cards is 12 px at least (the labels
@@ -1193,9 +1192,8 @@
     function pause() { if (S.raf) { cancelAnimationFrame(S.raf); S.raf = null; } }
 
     // ── the camera view's live card ─────────────────────────────────────────
-    // Owner's phone test (27 Nov 2026): with the focused reveal, the camera
-    // view showed numbered rings and nothing else until a ring was tapped,
-    // so the card never looked augmented. In the camera frame, once the card
+    // The camera view shows the card's own augmentation, not only numbered rings
+    // until a ring is tapped (else the card would never look augmented).
     // is found and the scan-in has played, every clue's augmentation plays on
     // the card together, with its reading (buildDataTags), until a clue is
     // opened. The screen view keeps the focused reveal.

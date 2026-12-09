@@ -63,7 +63,7 @@ const PMS_MAX_SYNC_TRIES = 5;
 
 // The teacher who owns a kiosk answer, or null.
 //
-// Records are isolated per teacher (owner decision, 30 October 2026):
+// Records are isolated per teacher:
 // firestore.rules lets only the teacher named in `teacherUid`, or an admin,
 // read a response, and an answer with no owner is admin-only.
 //

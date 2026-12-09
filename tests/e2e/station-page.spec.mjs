@@ -4,7 +4,7 @@
  * the scenario guide's name,
  * played in the open demo (a class without a research arm).
  *
- * The user test of 2 Dec 2026 (FINDINGS.md B3): about 330 words over three
+ * The user test of 2 Dec 2026 (finding B3 of the user test): about 330 words over three
  * phone screens came before the card with the student's piece and the one
  * button to press; "how the session works" stood again at every station; the
  * shared brief ran to 4,700-5,500 px and told every reader "Your torn piece …
@@ -100,7 +100,7 @@ test('the shared brief on a phone: nothing folded, every piece in view, each pie
     await expect(pieces).toHaveCount(4);
     for (let i = 0; i < 4; i++) await expect(pieces.nth(i)).toBeVisible();
     // Week 0's first station gives no role a job since the texts were cut
-    // (9 Dec 2026); the jobs in view are pinned at the second station, in
+    // the jobs in view are pinned at the second station, in
     // unit/station-page-role-card-first.test.mjs.
     await expect(brief.locator('.bv3-brief-jobs > li')).toHaveCount(0);
     await expect(brief.locator('.bv3-brief-piece.is-mine')).toHaveCount(1);

@@ -47,8 +47,7 @@
             { x: 865, y: 510, w: 230, h: 190 }   // DUCT MOD RESULTS screen
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): a marker runs over the email's
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): a marker runs over the email's
         // two budget lines, and the projection panel shows its figure, steady
         // and green as its own tag has it (within the target); the live
         // switchgear's status lights pulse; the parallel plan's span is measured.
@@ -88,8 +87,7 @@
         // the marker; `ok:true` makes the finding true + professional, the others are
         // plausible ESP confusions. Observation/document-level only — each finding
         // reports what is measured or what a document says; NEVER the team's decision.
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the electrical room's wall deep
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the electrical room's wall deep
         // in the card with its placards, the chilled-water pipe, the UPS and
         // the switchgear standing out from it, the laptop and the monitor in
         // front, the safety placard on the floor.

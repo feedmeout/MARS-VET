@@ -11,8 +11,8 @@
  * Its Firebase stand-in shares an ancestor with tests/e2e/fixtures/
  * fake-firebase.js — the two were the same file once and have since diverged;
  * neither is generated from the other, and changing one does not change the
- * other. (The header used to be that fixture's, describing Playwright route
- * interception that has nothing to do with how demo-mode.js is loaded.)
+ * other. (The header is not that fixture's: Playwright route
+ * interception has nothing to do with how demo-mode.js is loaded.)
  *
  * The demonstration bootstrap that uses all of the above — page gates, App Check,
  * the DEMO bar and its exit, the seeded sandbox — is the second IIFE, at
@@ -67,10 +67,10 @@
 
     // ---- Live listeners ----
     //
-    // onSnapshot used to deliver one snapshot and never another, so a page
-    // showed the store as it was when the listener attached: a hub tab never
-    // saw what a student tab or a walkthrough wrote afterwards, and the
-    // attention rail aged its one snapshot until every team looked stalled.
+    // onSnapshot delivers every change, not just one snapshot, so a page
+    // shows the store as it is now: a hub tab sees
+    // what a student tab or a walkthrough writes afterwards, and the
+    // attention rail does not age its one snapshot until every team looks stalled.
     // Firestore fires again whenever the result changes; so does the stand-in. After
     // any write in the current tab, and after another demo tab writes the store,
     // each listener's result is worked out again and delivered only if it
@@ -722,14 +722,12 @@
     // Honest labelling: one slim DEMO bar at the top of every page in demo
     // mode.
     //
-    // Until 2 Dec 2026 this was a small orange pill, position:fixed in a
-    // bottom corner at the maximum z-index, which let taps through to what
-    // lay beneath it. The user test of that day found it covering controls
-    // all the same (option C of a decision, Submit, the Undo strip, tabs, the
-    // text-size buttons): a tap can pass through, but a reader cannot see
-    // through. Its "exit" link was about 20 x 15 px in 11 px type, and axe
-    // failed its colours on every page (the pill was 92% opaque, its link
-    // text #FFE3C8 read 3.6:1).
+    // The bar is a slim one at the top of the page, not a small pill fixed in
+    // a corner at the maximum z-index: a pill lets taps through to what lies
+    // beneath it but still covers controls a reader cannot see through (option C
+    // of a decision, Submit, the Undo strip, tabs, the text-size buttons).
+    // Its "exit" link is big enough to tap (44 px on a touch screen), and the
+    // colours pass axe (white 13 px text on #8A4006, 7.5:1).
     //
     // The bar takes its own room instead: it is the first thing in the page
     // (after a skip link), pushes the page down by its height and scrolls
@@ -907,9 +905,9 @@
 
     // ---- "Restart the demo" (the ribbon, on the open demo's teacher pages) --
     //
-    // Ending the class's lesson emptied the live dashboard for good: the
+    // Ending the class's lesson empties the live dashboard for good: the
     // simulated teams wait for a session that never comes back, and only
-    // "exit" and a new "Enter as a teacher" brought them back. The ribbon now offers a restart on the hub, the live
+    // "exit" and a new "Enter as a teacher" bring them back. The ribbon offers a restart on the hub, the live
     // dashboard and the analytics page: the open demo's namespace is emptied
     // (the visitor's language kept) and seeded again as demo.html's teacher
     // entry seeds it (seedSample, then js/demo-walkthrough.js seedOpen), and
@@ -1484,9 +1482,8 @@
         // sample's teams, students and report are put in on the first load of
         // a visit and never again, so a team the visitor deleted or a student
         // they removed stays as they left it when a page loads again. Every
-        // load used to put back whatever was missing: a removed student came
-        // back on the next reload while also standing under Removed (the
-        // owner's question of 8 Dec 2026). A new visit starts afresh
+        // load must not put back whatever was missing: a removed student would come
+        // back on the next reload while also standing under Removed. A new visit starts afresh
         // (demo.html), as do "Restart the demo" and "Exit".
         var SAMPLE_SEEDED_KEY = 'marsvet-demo-sample-data';
         var ownNamespace = typeof window !== 'undefined' && !!(window.MARSVET_DEMO_STORAGE && window.MARSVET_DEMO_STORAGE.isolated);
@@ -1784,9 +1781,9 @@
 
         // The leaderboard's sample (js/leaderboard-system.js generateMockTeams
         // reads it in a demonstration tab): the two sample classes' teams,
-        // with fixed figures for the lessons they have finished. The board
-        // named eight invented teams in no class ("Frost Force") beside a hub
-        // that holds these. The Tourism class is in week 4, so its teams finished
+        // with fixed figures for the lessons they have finished, so the board
+        // shows the teams of a hub that holds these, not invented teams in no class
+        // ("Frost Force"). The Tourism class is in week 4, so its teams finished
         // weeks 1 to 3; in the HVAC class Team Demo and Team Odyssey finished
         // week 1 yesterday, and Team Phoenix has a station still to finish
         // (its first report waits in Grading). Team C shares little and reads

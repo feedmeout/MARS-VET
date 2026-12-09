@@ -33,8 +33,7 @@
             { x: 812, y: 156, w: 96, h: 96 }     // rooftop carton (bend hazard)
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the low sun glows, the new
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the low sun glows, the new
         // ODU-1 glints (installed, never run), dashes run round ODU-2's empty
         // breaker slot and ODU-3's kinked bend, and the few copper lengths
         // left light up. No fan turns: none of the three units runs yet.
@@ -70,8 +69,7 @@
         // printed on the marker — and the completed sentence becomes the
         // report-ready finding. `ok:true` is the word that makes the finding
         // true + professional; a wrong pick gets a gentle language hint.
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the sky and the parapet deep in
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the sky and the parapet deep in
         // the card, the roof coming forward, the three outdoor units on it
         // with their header, the crate, the cone and the placard in front.
         // ODU-3's clue is marked above the unit (its tight bend): its box

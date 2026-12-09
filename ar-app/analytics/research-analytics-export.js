@@ -1601,7 +1601,7 @@ class ResearchAnalyticsExport {
      * carries her own `teacherUid` stamp.
      *
      * The stamp is now the first test. Both survey collections are isolated
-     * per teacher (owner decision, 30 October 2026): the pages stamp the
+     * per teacher: the pages stamp the
      * owning teacher's uid, the rules let her read only her stamp, and
      * _surveyCollection scopes the reads to it. A row stamped with her uid is
      * hers by that record; the participant match stays for any reader that
@@ -3063,7 +3063,7 @@ class ResearchAnalyticsExport {
      * Base query over a survey collection (`questionnaires`,
      * `paper_micro_surveys`), scoped to who is asking.
      *
-     * Records are isolated per teacher (owner decision, 30 October 2026):
+     * Records are isolated per teacher:
      * firestore.rules lets a teacher read only the responses stamped with her
      * own `teacherUid`, and rules are not filters, so an unscoped read by a
      * non-admin is denied outright rather than trimmed. An admin reads the

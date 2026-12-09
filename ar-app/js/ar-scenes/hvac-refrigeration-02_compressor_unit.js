@@ -31,8 +31,7 @@
             { x: 720, y: 540, w: 52, h: 66 }     // DO NOT OPERATE lockout tag (signage)
         ],
 
-        // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
-        // for every station, seam LIVELY-ALL): the control panel's display
+        // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the control panel's display
         // shows its fault code, an OVERDUE stamp lands on the log. The
         // stopped compressor stays still: its ammeter is printed at 0.
         lively: {
@@ -57,8 +56,7 @@
         // are plausible ESP confusions. Observation-level only — NEVER the
         // cause/diagnosis (each finding reports what is seen at ITS OWN clue, not the
         // chain that links them).
-        // The 3D room (js/ar-depth.js; owner's go-ahead of 28 November 2026
-        // for every station, seam DEPTH-ALL): the plant room's wall deep in
+        // The 3D room (js/ar-depth.js; every station, seam DEPTH-ALL): the plant room's wall deep in
         // the card with its panels and log standing proud of it, the lines
         // coming forward to the oil separator, the compressor on the floor.
         depth: {

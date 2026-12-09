@@ -2240,9 +2240,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 }
 
 /* Touch targets: on a phone or tablet the way back, every button, menu and
-   field at least 44 px tall, a button at least 44 px wide (user test, 2 Dec
-   2026: the back link 19 px, the header buttons 40, the menus 35, the filter
-   chips 27, "Send hint" 28, "Clear all" 24, the map's team dots 30). Only
+   field at least 44 px tall, a button at least 44 px wide. Only
    where the main pointer is a finger: desktop layouts are unchanged. */
 @media (pointer: coarse) {
     .back-link,
