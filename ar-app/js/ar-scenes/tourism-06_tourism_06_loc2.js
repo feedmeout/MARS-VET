@@ -141,7 +141,7 @@
                 },
                 note: {
                     term: { en: 'demands', el: 'απαιτεί' },
-                    gloss: { en: 'insists on, requires firmly', el: 'απαιτεί, αξιώνει σταθερά' },
+                    gloss: { en: 'insists on, requires firmly', el: 'ζητά επίμονα, αξιώνει' },
                     pre: { en: 'Chef Dupont ', el: 'Ο σεφ Dupont ' },
                     post: { en: ' three hours of exclusive rooftop use.', el: ' τρεις ώρες αποκλειστικής χρήσης της ταράτσας.' },
                     hint: { en: 'He insists firmly on it — the chef ___ exclusive use.', el: 'Το αξιώνει σταθερά — ο σεφ ___ αποκλειστική χρήση.' },

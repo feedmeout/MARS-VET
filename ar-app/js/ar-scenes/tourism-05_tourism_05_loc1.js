@@ -139,10 +139,10 @@
                 },
                 note: {
                     term: { en: 'detected', el: 'εντοπίσει' },
-                    gloss: { en: 'discovered or picked up automatically', el: 'εντόπισε αυτόματα' },
+                    gloss: { en: 'discovered or picked up automatically', el: 'βρήκε ή ανακάλυψε αυτόματα' },
                     pre: { en: 'The PMS has ', el: 'Το PMS έχει ' },
                     post: { en: ' three rooms double-booked across six parties.', el: ' τρία δωμάτια διπλοκρατημένα σε έξι κρατήσεις.' },
-                    hint: { en: 'It automatically discovered the clash — the PMS has ___ it.', el: 'Εντόπισε αυτόματα τη σύγκρουση — το PMS την έχει ___.' },
+                    hint: { en: 'It automatically discovered the clash — the PMS has ___ it.', el: 'Ανακάλυψε αυτόματα τη σύγκρουση — το PMS την έχει ___.' },
                     options: [
                         { word: { en: 'detected', el: 'εντοπίσει' }, ok: true },
                         { word: { en: 'cleared', el: 'εκκαθαρίσει' }, ok: false, why: { en: 'cleared means sorted out and removed — but the double bookings are still showing.', el: 'το «εκκαθαρίσει» σημαίνει τακτοποίησε και έσβησε — όμως οι διπλές κρατήσεις εμφανίζονται ακόμη στην οθόνη σφάλματος.' } },
@@ -166,14 +166,14 @@
                 },
                 note: {
                     term: { en: 'entangled', el: 'μπλεγμένο' },
-                    gloss: { en: 'caught up in a complicated situation', el: 'μπλεγμένο σε μια περίπλοκη κατάσταση' },
+                    gloss: { en: 'caught up in a complicated situation', el: 'παγιδευμένο σε μια περίπλοκη κατάσταση' },
                     pre: { en: 'The honeymoon package is ', el: 'Το πακέτο μήνα του μέλιτος είναι ' },
                     post: { en: ' in the double-booking clash.', el: ' στη διπλή κράτηση.' },
-                    hint: { en: 'Caught up in the clash — the honeymoon booking is ___.', el: 'Μπλεγμένο στη σύγκρουση — το πακέτο είναι ___.' },
+                    hint: { en: 'Caught up in the clash — the honeymoon booking is ___.', el: 'Παγιδευμένο στη σύγκρουση — το πακέτο είναι ___.' },
                     options: [
                         { word: { en: 'entangled', el: 'μπλεγμένο' }, ok: true },
-                        { word: { en: 'excluded', el: 'εξαιρεμένο' }, ok: false, why: { en: 'excluded means kept out — but the honeymoon booking is one of six clashing parties.', el: 'το «εξαιρεμένο» σημαίνει κρατημένο έξω — όμως η κράτηση των νεόνυμφων είναι μία από έξι σε σύγκρουση.' } },
-                        { word: { en: 'secured', el: 'εξασφαλισμένο' }, ok: false, why: { en: 'secured means safely confirmed — but the honeymoon room is at risk.', el: 'το «εξασφαλισμένο» σημαίνει σίγουρα επιβεβαιωμένο — όμως το δωμάτιο των νεόνυμφων κινδυνεύει.' } }
+                        { word: { en: 'excluded', el: 'εξαιρεμένο' }, ok: false, why: { en: 'excluded means kept out — but the honeymoon booking is one of six clashing parties.', el: 'το «εξαιρεμένο» σημαίνει κρατημένο έξω — όμως η κράτηση των νεονύμφων είναι μία από έξι σε σύγκρουση.' } },
+                        { word: { en: 'secured', el: 'εξασφαλισμένο' }, ok: false, why: { en: 'secured means safely confirmed — but the honeymoon room is at risk.', el: 'το «εξασφαλισμένο» σημαίνει σίγουρα επιβεβαιωμένο — όμως το δωμάτιο των νεονύμφων κινδυνεύει.' } }
                     ]
                 }
             },
@@ -247,10 +247,10 @@
                 },
                 note: {
                     term: { en: 'looms', el: 'πλησιάζει' },
-                    gloss: { en: 'approaches and feels close and pressing', el: 'πλησιάζει και γίνεται πιεστικό' },
+                    gloss: { en: 'approaches and feels close and pressing', el: 'έρχεται όλο και πιο κοντά και γίνεται πιεστικό' },
                     pre: { en: 'The first affected arrival ', el: 'Η πρώτη θιγόμενη άφιξη ' },
                     post: { en: ' at 10:00 tomorrow, leaving little time to decide.', el: ' στις 10:00 αύριο, αφήνοντας λίγο χρόνο για απόφαση.' },
-                    hint: { en: 'It approaches and feels pressing — the 10:00 arrival ___.', el: 'Πλησιάζει και γίνεται πιεστική — η άφιξη των 10:00 ___.' },
+                    hint: { en: 'It approaches and feels pressing — the 10:00 arrival ___.', el: 'Έρχεται κοντά και γίνεται πιεστική — η άφιξη των 10:00 ___.' },
                     options: [
                         { word: { en: 'looms', el: 'πλησιάζει' }, ok: true },
                         { word: { en: 'passed', el: 'πέρασε' }, ok: false, why: { en: 'passed means already over — but the arrival is still ahead, at 10:00 tomorrow.', el: 'το «πέρασε» σημαίνει ότι έχει ήδη γίνει — όμως η άφιξη είναι ακόμη μπροστά, αύριο στις 10:00.' } },

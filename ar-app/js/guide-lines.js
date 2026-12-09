@@ -1161,7 +1161,7 @@
                         recorder: L("Your reputation notes include a request from the journalist. Tell the team; it raises the stakes of every option.",
                                     "Οι σημειώσεις σου για τη φήμη περιλαμβάνουν ένα αίτημα της δημοσιογράφου. Πες το στην ομάδα· ανεβάζει το διακύβευμα κάθε επιλογής."),
                         critic: L("You know the notification rule for relocated guests. Tell the team how long the hotel has to notify them.",
-                                  "Ξέρεις τον κανόνα ειδοποίησης για τους πελάτες που μετακινούνται. Πες στην ομάδα πόσο χρόνο έχει το ξενοδοχείο για να τους ειδοποιήσει.")
+                                  "Ξέρεις τον κανόνα ειδοποίησης για τους πελάτες που μεταφέρονται. Πες στην ομάδα πόσο χρόνο έχει το ξενοδοχείο για να τους ειδοποιήσει.")
                     },
                     team: L("Everyone sees the four analyses. Score each option on guests, cost, reputation and law together.",
                             "Όλοι βλέπετε τις τέσσερις αναλύσεις. Βαθμολογήστε μαζί κάθε επιλογή για επισκέπτες, κόστος, φήμη και νομικά.")
@@ -1218,7 +1218,7 @@
                 ],
                 worried: [
                     L("Stop. We are a week out and planning in four separate rooms. Every role, share your constraints now.",
-                      "Σταματήστε. Απέχουμε μία εβδομάδα και σχεδιάζουμε σε τέσσερα χωριστά δωμάτια. Όλοι οι ρόλοι, μοιραστείτε τους περιορισμούς σας τώρα."),
+                      "Σταματήστε. Μένει μία εβδομάδα και σχεδιάζουμε σε τέσσερα χωριστά δωμάτια. Όλοι οι ρόλοι, μοιραστείτε τους περιορισμούς σας τώρα."),
                     L("Nobody can coordinate what they cannot see. Go round the team, one constraint each.",
                       "Κανείς δεν μπορεί να συντονίσει κάτι που δεν βλέπει. Ακούστε όλους με τη σειρά, ένας περιορισμός ο καθένας.")
                 ]
@@ -1263,7 +1263,7 @@
                     ],
                     roles: {
                         navigator: L("Ms Fontaine passed you an insurance rule about the pool terrace. Share the distance it requires and the planned distance.",
-                                     "Η κα Fontaine σού μετέφερε έναν κανόνα της ασφαλιστικής εταιρείας για τη βεράντα της πισίνας. Πες την απόσταση που απαιτεί και την απόσταση στο σχέδιο."),
+                                     "Η κα Fontaine σού μετέφερε έναν ασφαλιστικό όρο για τη βεράντα της πισίνας. Πες την απόσταση που απαιτεί και την απόσταση στο σχέδιο."),
                         narrator: L("Chef Stavros explained what a private prep area would cost in kitchen space. Tell the team the station numbers.",
                                     "Ο σεφ Σταύρος εξήγησε τι θα κόστιζε σε χώρο κουζίνας ένας ιδιωτικός χώρος προετοιμασίας. Πες στην ομάδα τους αριθμούς των σταθμών."),
                         recorder: L("Operations found a problem with the hotel's own insurance dates. Share it; it affects the whole event.",

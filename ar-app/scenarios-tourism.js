@@ -6910,7 +6910,7 @@ window.SCENARIOS_DATA["tourism"] = {
             },
             "keyInfo": {
               "en": "Sees three guests with three different problems, and wants whatever the team decides documented in writing.",
-              "el": "Βλέπει τρεις πελάτες με τρία διαφορετικά προβλήματα και θέλει ό,τι αποφασίσει η ομάδα να τεκμηριωθεί γραπτώς."
+              "el": "Βλέπει τρεις πελάτες με τρία διαφορετικά προβλήματα και θέλει να καταγραφεί γραπτώς ό,τι αποφασίσει η ομάδα."
             },
             "line": {
               "en": "Three guests, three different problems. One answer for everyone will not work.",
@@ -7400,11 +7400,11 @@ window.SCENARIOS_DATA["tourism"] = {
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows Option B risks a €22,000 contract; C loses €1,080 later.\nIt does not show the review risk.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: η Επιλογή Β ρισκάρει συμβόλαιο 22.000€, η Γ χάνει 1.080€ αργότερα.\nΔεν δείχνει τον κίνδυνο κριτικών."
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: η Επιλογή Β ρισκάρει συμβόλαιο €22.000, η Γ χάνει €1.080 αργότερα.\nΔεν δείχνει τον κίνδυνο αρνητικών κριτικών."
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows 78% of moved guests leave bad reviews.\nJournalist Elena Maris reaches 120,000 readers.\nIt does not show the deadline.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι το 78% όσων μετακινούνται αφήνει αρνητικές κριτικές.\nΗ δημοσιογράφος Έλενα Μάρις έχει 120.000 αναγνώστες.\nΔεν δείχνει την προθεσμία."
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι το 78% όσων μεταφέρονται αφήνει αρνητικές κριτικές.\nΗ δημοσιογράφος Έλενα Μάρις έχει 120.000 αναγνώστες.\nΔεν δείχνει την προθεσμία."
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows the Greek Tourism Authority wants 12 hours' notice before arrival.\nIt does not show who is affected.",
@@ -7427,7 +7427,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "keyDetail": {
                     "en": "Option A cancels the honeymoon couple's private beach package.",
-                    "el": "Η Επιλογή Α ακυρώνει το πακέτο ιδιωτικής παραλίας των νεόνυμφων."
+                    "el": "Η Επιλογή Α ακυρώνει το πακέτο ιδιωτικής παραλίας των νεονύμφων."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -7452,11 +7452,11 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "scene": {
                     "en": "My record shows Option B risks a €22,000 contract; C loses €1,080 later.",
-                    "el": "Το αρχείο μου δείχνει: η Επιλογή Β ρισκάρει συμβόλαιο 22.000€, η Γ χάνει 1.080€ αργότερα."
+                    "el": "Το αρχείο μου δείχνει: η Επιλογή Β ρισκάρει συμβόλαιο €22.000, η Γ χάνει €1.080 αργότερα."
                   },
                   "keyDetail": {
                     "en": "Option B moves two corporate clients with a €22,000 yearly contract.",
-                    "el": "Η Επιλογή Β μετακινεί δύο εταιρικούς πελάτες με ετήσιο συμβόλαιο 22.000€."
+                    "el": "Η Επιλογή Β μεταφέρει δύο εταιρικούς πελάτες με ετήσιο συμβόλαιο €22.000."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -7481,7 +7481,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "scene": {
                     "en": "My record shows 78% of moved guests leave bad reviews.",
-                    "el": "Το αρχείο μου δείχνει ότι το 78% όσων μετακινούνται αφήνει αρνητικές κριτικές."
+                    "el": "Το αρχείο μου δείχνει ότι το 78% όσων μεταφέρονται αφήνει αρνητικές κριτικές."
                   },
                   "keyDetail": {
                     "en": "Elena Maris asked to interview our manager.",
@@ -7603,7 +7603,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "content": {
               "introduction": {
                 "en": "It is evening at the Meltemi Beach Hotel. The partner hotel, the Poseidon Palace, has called. It can now take only 2 of the 3 rooms. Your team must adapt the plan and agree on a final strategy.",
-                "el": "Βράδυ στο Meltemi Beach Hotel. Το συνεργαζόμενο ξενοδοχείο, το Poseidon Palace, τηλεφώνησε. Μπορεί πλέον να δεχτεί μόνο 2 από τα 3 δωμάτια. Η ομάδα σου πρέπει να προσαρμόσει το σχέδιο και να συμφωνήσει σε τελική στρατηγική."
+                "el": "Βράδυ στο Meltemi Beach Hotel. Το συνεργαζόμενο ξενοδοχείο, το Poseidon Palace, τηλεφώνησε. Μπορεί πλέον να διαθέσει μόνο 2 από τα 3 δωμάτια. Η ομάδα σου πρέπει να προσαρμόσει το σχέδιο και να συμφωνήσει σε τελική στρατηγική."
               },
               "scenario": {
                 "en": "That evening, new complications change all three options.",
@@ -7815,7 +7815,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows Mr Katsaros used a promo code: refund €252, not €360.\nIt does not show where he can stay.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: ο κ. Κατσαρός είχε κωδικό προσφοράς· επιστροφή 252€, όχι 360€.\nΔεν δείχνει πού μπορεί να μείνει."
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: ο κ. Κατσαρός χρησιμοποίησε εκπτωτικό κωδικό· επιστροφή €252, όχι €360.\nΔεν δείχνει πού μπορεί να μείνει."
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows Azure Bay Resort's overbooking video reached 50,000 views.\nIt does not show the insurance rules.",
@@ -7823,7 +7823,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows Elena Maris booked via Booking.com: no move beyond 1km.\nIt does not show the press risk.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει: η Έλενα Μάρις έκλεισε μέσω Booking.com, όριο μετακίνησης 1 χιλιόμετρο.\nΔεν δείχνει τον κίνδυνο φήμης."
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει: η Έλενα Μάρις έκλεισε μέσω Booking.com· μεταφορά μόνο έως 1 χιλιόμετρο.\nΔεν δείχνει τον κίνδυνο φήμης."
                 }
               },
               "narrativePerspectives": {
@@ -7842,7 +7842,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "keyDetail": {
                     "en": "Mr Katsaros cannot use stairs, and the Poseidon Palace has no lift.",
-                    "el": "Ο κ. Κατσαρός δεν ανεβαίνει σκάλες και το Poseidon Palace δεν έχει ανελκυστήρα."
+                    "el": "Ο κ. Κατσαρός δεν ανεβαίνει σκάλες και το Poseidon Palace δεν έχει ασανσέρ."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -7867,11 +7867,11 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "scene": {
                     "en": "My record shows Mr Katsaros used a promo code: refund €252, not €360.",
-                    "el": "Το αρχείο μου δείχνει: ο κ. Κατσαρός είχε κωδικό προσφοράς· επιστροφή 252€, όχι 360€."
+                    "el": "Το αρχείο μου δείχνει: ο κ. Κατσαρός χρησιμοποίησε εκπτωτικό κωδικό· επιστροφή €252, όχι €360."
                   },
                   "keyDetail": {
                     "en": "A promo-code refund of only €252 could insult our loyal guest.",
-                    "el": "Επιστροφή μόνο 252€ λόγω προσφοράς ίσως προσβάλει τον πιστό πελάτη."
+                    "el": "Επιστροφή μόνο €252 λόγω έκπτωσης ίσως προσβάλει τον πιστό πελάτη."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -7925,11 +7925,11 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "scene": {
                     "en": "My record shows Elena Maris booked via Booking.com: no move beyond 1km.",
-                    "el": "Το αρχείο μου δείχνει: η Έλενα Μάρις έκλεισε μέσω Booking.com, όριο μετακίνησης 1 χιλιόμετρο."
+                    "el": "Το αρχείο μου δείχνει: η Έλενα Μάρις έκλεισε μέσω Booking.com· μεταφορά μόνο έως 1 χιλιόμετρο."
                   },
                   "keyDetail": {
                     "en": "Insurance needs a partner within 1km with 4 stars: the Poseidon Palace qualifies.",
-                    "el": "Η ασφάλιση θέλει έως 1 χιλιόμετρο και 4 αστέρια: το Poseidon Palace τα έχει."
+                    "el": "Η ασφάλιση θέλει συνεργάτη 4 αστέρων έως 1 χιλιόμετρο: το Poseidon Palace καλύπτεται."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -8154,7 +8154,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 },
                 "consequence": {
                   "en": "Acknowledges the constraint but still requires a secondary plan. Mr. Katsaros cannot be one of the two (mobility issue). The third should not be the journalist (reputation risk). Little flexibility remains.",
-                  "el": "Αναγνωρίζει τον περιορισμό αλλά απαιτεί δευτερεύον σχέδιο. Ο κ. Κατσαρός δεν μπορεί να είναι ένας από τους δύο (κινητικότητα). Ο τρίτος πελάτης δεν θα έπρεπε να είναι η δημοσιογράφος (κίνδυνος για τη φήμη). Μένει ελάχιστη ευελιξία."
+                  "el": "Αναγνωρίζει τον περιορισμό αλλά απαιτεί δευτερεύον σχέδιο. Ο κ. Κατσαρός δεν μπορεί να είναι ένας από τους δύο (πρόβλημα κινητικότητας). Ο τρίτος πελάτης δεν θα έπρεπε να είναι η δημοσιογράφος (κίνδυνος για τη φήμη). Μένει ελάχιστη ευελιξία."
                 },
                 "isOptimal": false
               },
@@ -8162,7 +8162,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 "id": "hybrid_approach",
                 "text": {
                   "en": "Develop a hybrid approach: tailor a different solution to each guest's needs and limits.",
-                  "el": "Ανάπτυξε υβριδική προσέγγιση: διαφορετική λύση για κάθε πελάτη, ανάλογα με ανάγκες και περιορισμούς."
+                  "el": "Ακολούθησε υβριδική προσέγγιση: διαφορετική λύση για κάθε πελάτη, ανάλογα με τις ανάγκες και τους περιορισμούς."
                 },
                 "consequence": {
                   "en": "Most responsive to individual needs but requires coordinating three different solutions simultaneously, increasing operational complexity and risk of errors. The 12-hour legal notification deadline adds time pressure.",
@@ -8249,7 +8249,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 "id": "cost_minimization",
                 "text": {
                   "en": "Lowest cost: walk the honeymooners and journalist; Mr Katsaros gets a discounted refund and villa.",
-                  "el": "Ελάχιστο κόστος: μεταφορά νεόνυμφων και δημοσιογράφου· στον κ. Κατσαρό επιστροφή στη μειωμένη τιμή και βίλα."
+                  "el": "Ελάχιστο κόστος: μεταφορά νεονύμφων και δημοσιογράφου· στον κ. Κατσαρό επιστροφή στη μειωμένη τιμή και βίλα."
                 },
                 "consequence": {
                   "en": "Cheapest approach but highest long-term risk. Walking the journalist virtually guarantees a negative article reaching 120,000 readers — especially since she is already focused on overbooking failures. The honeymoon couple's once-in-a-lifetime experience is destroyed. The discounted refund to loyal Mr. Katsaros may be seen as insulting.",
@@ -8624,7 +8624,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "content": {
               "introduction": {
                 "en": "Ms. Fontaine, the festival organiser, wants cooking stations on the pool terrace. She also wants a rooftop welcome reception, live music and a seated gala for 200. At the opening, the Japanese delegation wants no alcohol; the Lebanese plan an arak toast.",
-                "el": "Η κα Fontaine, η διοργανώτρια, θέλει σταθμούς μαγειρικής στη βεράντα της πισίνας. Θέλει επίσης δεξίωση στο μπαρ της ταράτσας, ζωντανή μουσική και καθιστό γκαλά δείπνο για 200. Στην έναρξη, η ιαπωνική αντιπροσωπεία δεν θέλει αλκοόλ· η λιβανέζικη ετοιμάζει πρόποση με αράκ."
+                "el": "Η κα Fontaine, η διοργανώτρια του φεστιβάλ, θέλει σταθμούς μαγειρικής στη βεράντα της πισίνας. Θέλει επίσης δεξίωση καλωσορίσματος στην ταράτσα, ζωντανή μουσική και καθιστό δείπνο γκαλά για 200. Στην έναρξη, η ιαπωνική αντιπροσωπεία δεν θέλει αλκοόλ· η λιβανέζικη ετοιμάζει πρόποση με αράκ."
               },
               "scenario": {
                 "en": "Each department brings its own limits to the first meeting.",
@@ -8634,7 +8634,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 {
                   "type": "info_panel",
                   "title": {"en":"Festival Constraints","el":"Περιορισμοί Φεστιβάλ"},
-                  "content": {"en":"4 major events in 1 week, shared venues\nKitchen: 12-chef demos OR guest service, not both\nVisiting chefs: halal, vegetarian, shellfish allergy\nLive music must end 23:00 (no extension permit yet)\nOpen-flame cooking not insured — rider €2,800","el":"4 μεγάλες εκδηλώσεις σε 1 εβδομάδα, κοινοί χώροι\nΚουζίνα: demos 12 σεφ Ή εξυπηρέτηση πελατών, όχι και τα δύο\nΦιλοξενούμενοι σεφ: halal, χορτοφαγία, αλλεργία σε οστρακοειδή\nΖωντανή μουσική έως 23:00 (χωρίς άδεια παράτασης ακόμη)\nΜαγείρεμα με φλόγα χωρίς ασφάλιση — rider €2.800"},
+                  "content": {"en":"4 major events in 1 week, shared venues\nKitchen: 12-chef demos OR guest service, not both\nVisiting chefs: halal, vegetarian, shellfish allergy\nLive music must end 23:00 (no extension permit yet)\nOpen-flame cooking not insured — rider €2,800","el":"4 μεγάλες εκδηλώσεις σε 1 εβδομάδα, κοινοί χώροι\nΚουζίνα: demos 12 σεφ Ή εξυπηρέτηση πελατών, όχι και τα δύο\nΦιλοξενούμενοι σεφ: halal, χορτοφαγία, αλλεργία σε οστρακοειδή\nΖωντανή μουσική έως 23:00 (χωρίς άδεια παράτασης ακόμη)\nΜαγείρεμα με φλόγα χωρίς ασφάλιση — πρόσθετη κάλυψη €2.800"},
                   "style": "info"
                 }
               ],
@@ -8656,7 +8656,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
                     "en": "Four major events in one week with shared venue spaces — cooking demos, welcome reception, wine tastings, and gala dinner all compete for the same staff, kitchen, and facilities. The schedule has unresolved overlaps no single department can fix.",
-                    "el": "Τέσσερις μεγάλες εκδηλώσεις σε μία εβδομάδα με κοινούς χώρους — επιδείξεις μαγειρικής, δεξίωση, wine tastings και gala dinner ανταγωνίζονται για το ίδιο προσωπικό, την ίδια κουζίνα και τις ίδιες εγκαταστάσεις. Το πρόγραμμα έχει ανεπίλυτες επικαλύψεις που κανένα τμήμα δεν μπορεί να λύσει μόνο του."
+                    "el": "Τέσσερις μεγάλες εκδηλώσεις σε μία εβδομάδα με κοινούς χώρους — επιδείξεις μαγειρικής, δεξίωση καλωσορίσματος, γευσιγνωσίες κρασιού και δείπνο γκαλά ανταγωνίζονται για το ίδιο προσωπικό, την ίδια κουζίνα και τις ίδιες εγκαταστάσεις. Το πρόγραμμα έχει ανεπίλυτες επικαλύψεις που κανένα τμήμα δεν μπορεί να λύσει μόνο του."
                   },
                   "reportFieldKey": "schedule_pressure",
                   "required": true,
@@ -8832,11 +8832,11 @@ window.SCENARIOS_DATA["tourism"] = {
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: My record shows the sponsor gives €25,000 only with at least 10 chefs.\nIt does not show the kitchen's limit.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει ότι ο χορηγός δίνει 25.000 € μόνο με τουλάχιστον 10 σεφ.\nΔεν δείχνει το όριο της κουζίνας."
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει ότι ο χορηγός δίνει €25.000 μόνο με τουλάχιστον 10 σεφ.\nΔεν δείχνει το όριο της κουζίνας."
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows Chef Stavros's kitchen runs only 4 stations at once.\nIt does not show the sponsor's chef minimum.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: η κουζίνα του σεφ Σταύρου αντέχει μόνο 4 σταθμούς μαζί.\nΔεν δείχνει πόσους σεφ θέλει ο χορηγός."
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: η κουζίνα του σεφ Σταύρου αντέχει μόνο 4 σταθμούς ταυτόχρονα.\nΔεν δείχνει πόσους σεφ θέλει ο χορηγός."
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows the sound permit deadline is tomorrow, 15 October.\nIt does not show who could help.",
@@ -8859,11 +8859,11 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "scene": {
                     "en": "My record shows the sponsor gives €25,000 only with at least 10 chefs.",
-                    "el": "Το αρχείο μου δείχνει ότι ο χορηγός δίνει 25.000 € μόνο με τουλάχιστον 10 σεφ."
+                    "el": "Το αρχείο μου δείχνει ότι ο χορηγός δίνει €25.000 μόνο με τουλάχιστον 10 σεφ."
                   },
                   "keyDetail": {
                     "en": "Below 10 chefs, the hotel must cover €25,000 itself.",
-                    "el": "Κάτω από 10 σεφ, το ξενοδοχείο πληρώνει μόνο του 25.000 €."
+                    "el": "Κάτω από 10 σεφ, το ξενοδοχείο πληρώνει μόνο του €25.000."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -8888,11 +8888,11 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "scene": {
                     "en": "My record shows Chef Stavros's kitchen runs only 4 stations at once.",
-                    "el": "Το αρχείο μου δείχνει: η κουζίνα του σεφ Σταύρου αντέχει μόνο 4 σταθμούς μαζί."
+                    "el": "Το αρχείο μου δείχνει: η κουζίνα του σεφ Σταύρου αντέχει μόνο 4 σταθμούς ταυτόχρονα."
                   },
                   "keyDetail": {
                     "en": "He needs 6 temporary staff; the budget covers only 4.",
-                    "el": "Θέλει 6 έκτακτους υπαλλήλους· ο προϋπολογισμός καλύπτει μόνο 4."
+                    "el": "Χρειάζεται 6 έκτακτους εργαζομένους· ο προϋπολογισμός καλύπτει μόνο 4."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -8909,7 +8909,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 "recorder": {
                   "timeframe": {
                     "en": "Operations",
-                    "el": "Λειτουργίες"
+                    "el": "Τμήμα λειτουργιών"
                   },
                   "witness": {
                     "en": "Permit check.",
@@ -8921,7 +8921,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "keyDetail": {
                     "en": "A noise study takes 5 working days: too late.",
-                    "el": "Η μελέτη θορύβου θέλει 5 εργάσιμες, άρα δεν προλαβαίνουμε."
+                    "el": "Η μελέτη θορύβου χρειάζεται 5 εργάσιμες ημέρες, άρα δεν προλαβαίνουμε."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -8950,7 +8950,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "keyDetail": {
                     "en": "Chef Dupont and three friends leave if branding is near the stations.",
-                    "el": "Ο σεφ Dupont και τρεις φίλοι φεύγουν αν δουν διαφήμιση κοντά στους σταθμούς."
+                    "el": "Ο σεφ Dupont και τρεις φίλοι του φεύγουν αν υπάρχουν σήματα χορηγών κοντά στους σταθμούς."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -9039,7 +9039,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "content": {
               "introduction": {
                 "en": "Ms. Fontaine accepts 8 active chefs instead of 12, but no fewer. Chef Dupont can film for 90 minutes if he gets a VIP meet-and-greet. Sponsor Naxos Gold wants banners at every station; Marketing offers the entrance instead. The seated gala for 200 cannot change.",
-                "el": "Η κα Fontaine δέχεται 8 ενεργούς σεφ αντί για 12, όχι λιγότερους. Ο σεφ Dupont δέχεται γύρισμα 90 λεπτών, αν έχει συνάντηση με τους VIP. Ο χορηγός Naxos Gold θέλει πανό σε κάθε σταθμό· το μάρκετινγκ προτείνει την είσοδο. Το καθιστό γκαλά δείπνο για 200 δεν αλλάζει."
+                "el": "Η κα Fontaine δέχεται 8 ενεργούς σεφ αντί για 12, αλλά όχι λιγότερους. Ο σεφ Dupont δέχεται γύρισμα 90 λεπτών, αν έχει συνάντηση με τους VIP. Ο χορηγός Naxos Gold θέλει πανό σε κάθε σταθμό· το μάρκετινγκ προτείνει την είσοδο. Το καθιστό δείπνο γκαλά για 200 δεν αλλάζει."
               },
               "scenario": {
                 "en": "New conflicts surface, all linked.",
@@ -9117,7 +9117,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   "roleVisibility": ["narrator"],
                   "expectedDiagnosis": {
                     "en": "Sponsor OLIO HELLAS (€15,000) requires visible logo placement in all filmed festival segments. Excluding sponsor branding from rooftop filming breaches the sponsorship contract and puts the €15,000 at risk.",
-                    "el": "Ο χορηγός OLIO HELLAS (15.000€) απαιτεί εμφανή τοποθέτηση λογοτύπου σε όλα τα κινηματογραφημένα τμήματα του φεστιβάλ. Ο αποκλεισμός του branding του χορηγού από τα γυρίσματα στο rooftop παραβιάζει το συμβόλαιο χορηγίας και θέτει σε κίνδυνο τα 15.000€."
+                    "el": "Ο χορηγός OLIO HELLAS (€15.000) απαιτεί εμφανή τοποθέτηση λογοτύπου σε όλα τα κινηματογραφημένα τμήματα του φεστιβάλ. Ο αποκλεισμός του λογοτύπου από τα γυρίσματα στην ταράτσα παραβιάζει το συμβόλαιο χορηγίας και θέτει σε κίνδυνο τα €15.000."
                   },
                   "reportFieldKey": "sponsor_obligation",
                   "required": true,
@@ -9163,7 +9163,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   "roleVisibility": ["critic"],
                   "expectedDiagnosis": {
                     "en": "The gala dinner for 200 guests plus chefs, staff, and film crew exceeds the ballroom's fire marshal capacity of 180. The guest list cannot shrink, so the layout must change, for example into the adjacent terrace — but the terrace is already contested space.",
-                    "el": "Το gala dinner για 200 καλεσμένους συν σεφ, προσωπικό και συνεργείο υπερβαίνει τη χωρητικότητα της αίθουσας χορού (ballroom) που έχει ορίσει η πυροσβεστική, 180 άτομα. Η λίστα καλεσμένων δεν μπορεί να μειωθεί, άρα πρέπει να αλλάξει η διάταξη, για παράδειγμα με επέκταση στη διπλανή βεράντα — όμως τη βεράντα τη διεκδικούν ήδη και άλλοι."
+                    "el": "Το δείπνο γκαλά για 200 καλεσμένους συν σεφ, προσωπικό και συνεργείο γυρισμάτων υπερβαίνει τη χωρητικότητα της αίθουσας χορού (ballroom) που έχει ορίσει η πυροσβεστική, 180 άτομα. Η λίστα καλεσμένων δεν μπορεί να μειωθεί, άρα πρέπει να αλλάξει η διάταξη, για παράδειγμα με επέκταση στη διπλανή βεράντα — όμως τη βεράντα τη διεκδικούν ήδη και άλλοι."
                   },
                   "reportFieldKey": "capacity_compliance",
                   "required": true,
@@ -9255,7 +9255,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows the hotel's insurance expires in 10 days.\nShuttles need a €2,000 deposit tomorrow.\nIt does not show the pool rule.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει: η ασφάλιση του ξενοδοχείου λήγει σε 10 ημέρες.\nΤα λεωφορεία θέλουν προκαταβολή 2.000 € αύριο.\nΔεν δείχνει τον κανόνα της πισίνας."
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει: η ασφάλιση του ξενοδοχείου λήγει σε 10 ημέρες.\nΤα λεωφορεία θέλουν προκαταβολή €2.000 αύριο.\nΔεν δείχνει τον κανόνα της πισίνας."
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows the private dining room is for the Michelin inspector.\nWine sponsor Ktima Voyatzi competes with the inspector's own winery.\nIt does not show the kitchen's plans.",
@@ -9307,7 +9307,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "keyDetail": {
                     "en": "A kitchen prep area leaves 3 stations, not 4.",
-                    "el": "Χώρος προετοιμασίας στην κουζίνα αφήνει 3 σταθμούς, όχι 4."
+                    "el": "Ένας χώρος προετοιμασίας στην κουζίνα αφήνει 3 σταθμούς, όχι 4."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -9324,7 +9324,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 "recorder": {
                   "timeframe": {
                     "en": "Operations",
-                    "el": "Λειτουργίες"
+                    "el": "Τμήμα λειτουργιών"
                   },
                   "witness": {
                     "en": "Operations file.",
@@ -9336,7 +9336,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "keyDetail": {
                     "en": "No renewal yet: the festival would be uninsured.",
-                    "el": "Δεν έχει ανανεωθεί: το φεστιβάλ θα έμενε ανασφάλιστο."
+                    "el": "Δεν έχει ανανεωθεί ακόμη: το φεστιβάλ θα έμενε ανασφάλιστο."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -9365,7 +9365,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "keyDetail": {
                     "en": "Its exclusive pouring could look commercial to the inspector.",
-                    "el": "Η αποκλειστικότητά του θα φαινόταν εμπορική στον επιθεωρητή."
+                    "el": "Η αποκλειστικότητά του στο κρασί θα φαινόταν εμπορική στον επιθεωρητή."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -9523,7 +9523,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 "id": "option_b_satellite_stations",
                 "text": {
                   "en": "Option B — 8-10 chefs on site, 2 satellite restaurants, emergency sound permit through Mrs. Papadaki.",
-                  "el": "Επιλογή Β — 8-10 σεφ στο ξενοδοχείο, 2 δορυφορικά εστιατόρια, επείγουσα άδεια ήχου μέσω κας Παπαδάκη."
+                  "el": "Επιλογή Β — 8-10 σεφ επιτόπου, 2 δορυφορικά εστιατόρια, επείγουσα άδεια ήχου μέσω της κας Παπαδάκη."
                 },
                 "consequence": {
                   "en": "Respects kitchen and fire safety constraints while maintaining festival variety through local partnerships. The satellite concept expands the festival beyond the hotel, potentially enhancing the visitor experience. The emergency sound permit through the Regional Tourism Director is a realistic workaround. Keeps chef count above the 10-chef sponsorship threshold.",
@@ -9535,7 +9535,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 "id": "option_c_scaled_down",
                 "text": {
                   "en": "Option C — Scale down to 6 chefs, indoors only, with no outdoor setup.",
-                  "el": "Επιλογή Γ — Μείωση σε 6 σεφ, μόνο σε εσωτερικούς χώρους, χωρίς υπαίθριες υποδομές."
+                  "el": "Επιλογή Γ — Μείωσε τους σεφ σε 6, μόνο σε εσωτερικούς χώρους, χωρίς υπαίθριο στήσιμο."
                 },
                 "consequence": {
                   "en": "Eliminates most infrastructure problems but drops below the 10-chef sponsorship threshold, losing €25,000 in funding. The hotel would need to cover this gap. The simplified format may disappoint media expectations and damage the hotel's reputation as a culinary destination.",
@@ -9557,15 +9557,15 @@ window.SCENARIOS_DATA["tourism"] = {
             "feedbackByOptionId": {
               "option_a_full_scale": {
                 "en": "GM Sofia puts a hand up. 'Stop. The kitchen supports four stations — that is a hard number, not a target. Chef Stavros is telling you he will not sign off on food safety at twelve. The sound permit will not arrive in time. This plan asks the hotel to pretend physical and legal constraints do not exist, and that is how we end up on the evening news.'",
-                "el": "Η γενική διευθύντρια Σοφία σηκώνει το χέρι. 'Σταμάτα. Η κουζίνα υποστηρίζει τέσσερις σταθμούς — αυτός είναι αδιαπραγμάτευτος αριθμός, όχι στόχος. Ο Chef Σταύρος σου λέει ότι δεν υπογράφει για ασφάλεια τροφίμων στους δώδεκα. Η άδεια ήχου δεν θα φτάσει εγκαίρως. Αυτό το σχέδιο ζητάει από το ξενοδοχείο να προσποιηθεί ότι φυσικοί και νομικοί περιορισμοί δεν υπάρχουν, κι έτσι καταλήγουμε στις βραδινές ειδήσεις.'"
+                "el": "Η γενική διευθύντρια Σοφία σηκώνει το χέρι. «Σταμάτα. Η κουζίνα υποστηρίζει τέσσερις σταθμούς — αυτός είναι αδιαπραγμάτευτος αριθμός, όχι στόχος. Ο σεφ Σταύρος σου λέει ότι δεν υπογράφει για ασφάλεια τροφίμων στους δώδεκα. Η άδεια ήχου δεν θα φτάσει εγκαίρως. Αυτό το σχέδιο ζητάει από το ξενοδοχείο να προσποιηθεί ότι φυσικοί και νομικοί περιορισμοί δεν υπάρχουν, κι έτσι καταλήγουμε στις βραδινές ειδήσεις.»"
               },
               "option_b_satellite_stations": {
                 "en": "GM Sofia nods, impressed. 'Now that is coordination. Eight to ten in-house within the kitchen's real capacity, four more at partner restaurants so the festival spills into the town — sponsors keep their chef count, Chef Stavros keeps control of food safety, and Mrs. Papadaki can actually expedite the sound permit because we are asking inside her remit. That is the plan I present to ownership.'",
-                "el": "Η γενική διευθύντρια Σοφία γνέφει, εντυπωσιασμένη. 'Αυτό είναι συντονισμός. Οκτώ έως δέκα εντός, στην πραγματική χωρητικότητα της κουζίνας, και τέσσερις ακόμα σε συνεργαζόμενα εστιατόρια ώστε το φεστιβάλ να ξεχυθεί στην πόλη — οι χορηγοί κρατούν τον αριθμό σεφ, ο Chef Σταύρος κρατά τον έλεγχο ασφάλειας τροφίμων, και η κα Παπαδάκη μπορεί όντως να επισπεύσει την άδεια ήχου γιατί ζητάμε εντός της αρμοδιότητάς της. Αυτό το σχέδιο παρουσιάζω στην ιδιοκτησία.'"
+                "el": "Η γενική διευθύντρια Σοφία γνέφει, εντυπωσιασμένη. «Αυτό είναι συντονισμός. Οκτώ έως δέκα εντός, στην πραγματική χωρητικότητα της κουζίνας, και τέσσερις ακόμα σε συνεργαζόμενα εστιατόρια ώστε το φεστιβάλ να ξεχυθεί στην πόλη — οι χορηγοί κρατούν τον αριθμό σεφ, ο σεφ Σταύρος κρατά τον έλεγχο ασφάλειας τροφίμων, και η κα Παπαδάκη μπορεί όντως να επισπεύσει την άδεια ήχου γιατί ζητάμε εντός της αρμοδιότητάς της. Αυτό το σχέδιο παρουσιάζω στην ιδιοκτησία.»"
               },
               "option_c_scaled_down": {
                 "en": "GM Sofia grimaces. 'Six chefs drops us under Ms. Fontaine's ten-chef threshold and the €25,000 walks out the door with her. Worse, the city media showed up expecting a festival; what they get is a tasting menu. We protected ourselves from infrastructure risk and accepted reputation risk in exchange. Bad trade.'",
-                "el": "Η γενική διευθύντρια Σοφία μορφάζει. 'Έξι σεφ μας ρίχνουν κάτω από το όριο δέκα σεφ της κας Fontaine και τα €25.000 φεύγουν μαζί της. Χειρότερα, τα μέσα της πόλης ήρθαν περιμένοντας φεστιβάλ· αυτό που παίρνουν είναι ένα δοκιμαστικό μενού. Προστατευτήκαμε από τον κίνδυνο υποδομής και δεχτήκαμε τον κίνδυνο φήμης σε αντάλλαγμα. Κακή ανταλλαγή.'"
+                "el": "Η γενική διευθύντρια Σοφία μορφάζει. «Έξι σεφ μας ρίχνουν κάτω από το όριο δέκα σεφ της κας Fontaine και τα €25.000 φεύγουν μαζί της. Χειρότερα, τα μέσα της πόλης ήρθαν περιμένοντας φεστιβάλ· αυτό που παίρνουν είναι ένα δοκιμαστικό μενού. Προστατευτήκαμε από τον κίνδυνο υποδομής και δεχτήκαμε τον κίνδυνο φήμης σε αντάλλαγμα. Κακή ανταλλαγή.»"
               }
             }
           },
@@ -9598,7 +9598,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 "id": "integrated_workarounds",
                 "text": {
                   "en": "Joint workarounds: 2 induction stations, branding moved, new space for Chef Yamamoto, insurance fast-tracked.",
-                  "el": "Κοινές λύσεις: επαγωγή σε 2 σταθμούς, σήματα χορηγών αλλού, χώρος για τον Yamamoto, επίσπευση ασφάλισης."
+                  "el": "Κοινές λύσεις: 2 σταθμοί επαγωγής, σήματα χορηγών αλλού, χώρος για τον σεφ Yamamoto, επίσπευση ασφάλισης."
                 },
                 "consequence": {
                   "en": "Most responsive approach that preserves festival scale while respecting hard constraints. Induction cooktops avoid the fire-distance issue for 2 stations, creative sponsor placement satisfies both Chef Dupont and Naxos Gold, and the private dining room conflict can be surfaced and resolved. However, total infrastructure costs (€12,600) remain unbudgeted and require ownership approval.",
@@ -9632,15 +9632,15 @@ window.SCENARIOS_DATA["tourism"] = {
             "feedbackByOptionId": {
               "address_individually": {
                 "en": "GM Sofia groans quietly. 'That is how the private dining room ends up double-booked — F&B solving their Chef Yamamoto problem without knowing Marketing has already promised it to the Michelin inspector. These conflicts are linked; solving them in isolation guarantees we will hit a contradiction the day of the festival. Please do not hand me that.'",
-                "el": "Η γενική διευθύντρια Σοφία βογγάει σιγά. 'Έτσι καταλήγει η ιδιωτική τραπεζαρία διπλοκρατημένη — το F&B λύνει το πρόβλημά του με τον Chef Yamamoto χωρίς να ξέρει ότι το Marketing την έχει ήδη υποσχεθεί στον επιθεωρητή Michelin. Αυτές οι συγκρούσεις είναι συνδεδεμένες· λύνοντάς τες μεμονωμένα εγγυόμαστε αντίφαση την ημέρα του φεστιβάλ. Μη μου φέρεις αυτό.'"
+                "el": "Η γενική διευθύντρια Σοφία βογγάει σιγά. «Έτσι καταλήγει η ιδιωτική τραπεζαρία διπλοκρατημένη — το τμήμα εστίασης λύνει το πρόβλημά του με τον σεφ Yamamoto χωρίς να ξέρει ότι το μάρκετινγκ την έχει ήδη υποσχεθεί στον επιθεωρητή Michelin. Αυτές οι συγκρούσεις είναι συνδεδεμένες· λύνοντάς τες μεμονωμένα εγγυόμαστε αντίφαση την ημέρα του φεστιβάλ. Μη μου φέρεις αυτό.»"
               },
               "integrated_workarounds": {
                 "en": "GM Sofia leans forward. 'Now we are thinking like one hotel. Induction cooktops pull two stations out of the fire-distance problem without cutting the chef list. The creative branding compromise keeps Dupont *and* Naxos Gold. Fast-track the insurance renewal and we are covered for the 500-person event. Get me a signed quote for the €12,600 and I will take it to ownership myself.'",
-                "el": "Η γενική διευθύντρια Σοφία σκύβει μπροστά. 'Τώρα σκεφτόμαστε σαν ένα ξενοδοχείο. Οι επαγωγικές εστίες βγάζουν δύο σταθμούς από το πρόβλημα απόστασης πυρός χωρίς να κόψουμε τη λίστα σεφ. Ο δημιουργικός συμβιβασμός σημάτων κρατά τον Dupont *και* τη Naxos Gold. Επιτάχυνε την ανανέωση ασφάλισης και καλυπτόμαστε για την εκδήλωση 500 ατόμων. Φέρε μου υπογεγραμμένη προσφορά για τα €12.600 και την πηγαίνω στην ιδιοκτησία εγώ η ίδια.'"
+                "el": "Η γενική διευθύντρια Σοφία σκύβει μπροστά. «Τώρα σκεφτόμαστε σαν ένα ξενοδοχείο. Οι επαγωγικές εστίες βγάζουν δύο σταθμούς από το πρόβλημα απόστασης πυρός χωρίς να κόψουμε τη λίστα σεφ. Ο δημιουργικός συμβιβασμός σημάτων κρατά τον Dupont *και* τη Naxos Gold. Επιτάχυνε την ανανέωση ασφάλισης και καλυπτόμαστε για την εκδήλωση 500 ατόμων. Φέρε μου υπογεγραμμένη προσφορά για τα €12.600 και την πηγαίνω στην ιδιοκτησία εγώ η ίδια.»"
               },
               "postpone_festival": {
                 "en": "GM Sofia shakes her head. 'Ms. Fontaine's international tourism board contract has fixed dates. Chef Dupont flies in from Lyon on a booked flight. The media kits were sent last week. Asking for a two-week delay now does not solve the problem; it tells every partner we cannot deliver. We would never get another festival contract on this island.'",
-                "el": "Η γενική διευθύντρια Σοφία κουνάει το κεφάλι. 'Το συμβόλαιο της κας Fontaine με τον διεθνή τουριστικό οργανισμό έχει σταθερές ημερομηνίες. Ο Chef Dupont πετάει από τη Λυών σε κλεισμένη πτήση. Τα media kits στάλθηκαν την περασμένη εβδομάδα. Το να ζητήσουμε αναβολή δύο εβδομάδων τώρα δεν λύνει το πρόβλημα· λέει σε κάθε συνεργάτη ότι δεν μπορούμε να εκπληρώσουμε. Δεν θα παίρναμε ξανά συμβόλαιο φεστιβάλ σε αυτό το νησί.'"
+                "el": "Η γενική διευθύντρια Σοφία κουνάει το κεφάλι. «Το συμβόλαιο της κας Fontaine με τον διεθνή τουριστικό οργανισμό έχει σταθερές ημερομηνίες. Ο σεφ Dupont πετάει από τη Λυών σε κλεισμένη πτήση. Τα media kits στάλθηκαν την περασμένη εβδομάδα. Το να ζητήσουμε αναβολή δύο εβδομάδων τώρα δεν λύνει το πρόβλημα· λέει σε κάθε συνεργάτη ότι δεν μπορούμε να ανταποκριθούμε. Δεν θα παίρναμε ποτέ ξανά συμβόλαιο φεστιβάλ σε αυτό το νησί.»"
               }
             }
           },
@@ -9661,11 +9661,11 @@ window.SCENARIOS_DATA["tourism"] = {
                 "id": "balanced_hybrid",
                 "text": {
                   "en": "Hybrid: 8 chefs on site, 4 at satellites, Yamamoto gets the dining room, emergency permit.",
-                  "el": "Υβριδικό: 8 σεφ εδώ, 4 σε δορυφορικά εστιατόρια, η τραπεζαρία στον Yamamoto, επείγουσα άδεια."
+                  "el": "Υβριδική λύση: 8 σεφ επιτόπου, 4 σε δορυφορικά εστιατόρια, η τραπεζαρία στον Yamamoto, επείγουσα άδεια."
                 },
                 "consequence": {
                   "en": "Addresses every major constraint while preserving festival scale. Keeps 12 chefs total (above sponsor threshold), respects fire safety and kitchen capacity, resolves the sponsor-chef branding conflict, and allocates the private dining room clearly. The Michelin inspector benefits from the 'VIP quality everywhere' approach rather than a dedicated space. Requires €12,600 infrastructure budget approval from ownership plus budget reallocation for marketing shortfall.",
-              "el": "Αντιμετωπίζει κάθε μεγάλο περιορισμό ενώ διατηρεί την κλίμακα του φεστιβάλ. Κρατά 12 σεφ συνολικά (πάνω από το όριο χορηγίας), σέβεται την πυρασφάλεια και τη χωρητικότητα της κουζίνας, επιλύει τη σύγκρουση χορηγού-σεφ για το branding, και κατανέμει σαφώς την ιδιωτική τραπεζαρία. Ο επιθεωρητής Michelin επωφελείται από την προσέγγιση 'ποιότητα VIP παντού' αντί για έναν αποκλειστικό χώρο. Απαιτεί έγκριση προϋπολογισμού υποδομής €12.600 από την ιδιοκτησία συν ανακατανομή προϋπολογισμού για το έλλειμμα μάρκετινγκ."
+              "el": "Αντιμετωπίζει κάθε μεγάλο περιορισμό ενώ διατηρεί την κλίμακα του φεστιβάλ. Κρατά 12 σεφ συνολικά (πάνω από το όριο χορηγίας), σέβεται την πυρασφάλεια και τη χωρητικότητα της κουζίνας, επιλύει τη σύγκρουση χορηγού και σεφ για τα σήματα, και κατανέμει σαφώς την ιδιωτική τραπεζαρία. Ο επιθεωρητής Michelin επωφελείται από την προσέγγιση «ποιότητα VIP παντού» αντί για έναν αποκλειστικό χώρο. Απαιτεί έγκριση προϋπολογισμού υποδομής €12.600 από την ιδιοκτησία συν ανακατανομή προϋπολογισμού για το έλλειμμα μάρκετινγκ."
                 },
                 "isOptimal": true
               },
@@ -9673,11 +9673,11 @@ window.SCENARIOS_DATA["tourism"] = {
                 "id": "cost_conservative",
                 "text": {
                   "en": "Low cost: 8 chefs in total, no satellites, no live music, minimal outdoor setup.",
-                  "el": "Χαμηλό κόστος: 8 σεφ συνολικά, χωρίς δορυφορικούς σταθμούς, χωρίς ζωντανή μουσική, ελάχιστο στήσιμο έξω."
+                  "el": "Χαμηλό κόστος: 8 σεφ συνολικά, χωρίς δορυφορικά εστιατόρια, χωρίς ζωντανή μουσική, ελάχιστο υπαίθριο στήσιμο."
                 },
                 "consequence": {
                   "en": "Minimises infrastructure costs but sacrifices festival appeal. Dropping to 8 total chefs falls below the 10-chef sponsorship threshold, losing €25,000. No live music reduces the atmosphere significantly. Media coverage may focus on what the festival lacks rather than what it offers. The hotel misses an opportunity to establish itself as a premier culinary event destination.",
-              "el": "Ελαχιστοποιεί το κόστος υποδομής αλλά θυσιάζει την ελκυστικότητα του φεστιβάλ. Με 8 σεφ συνολικά, το φεστιβάλ πέφτει κάτω από το όριο των 10 σεφ της χορηγίας και χάνει €25.000. Η απουσία ζωντανής μουσικής μειώνει σημαντικά την ατμόσφαιρα. Η κάλυψη των μέσων μπορεί να εστιάσει σε αυτό που λείπει από το φεστιβάλ αντί για αυτό που προσφέρει. Το ξενοδοχείο χάνει μια ευκαιρία να καθιερωθεί ως κορυφαίος προορισμός γαστρονομικών εκδηλώσεων."
+              "el": "Ελαχιστοποιεί το κόστος υποδομής αλλά θυσιάζει την ελκυστικότητα του φεστιβάλ. Με 8 σεφ συνολικά, το φεστιβάλ πέφτει κάτω από το όριο των 10 σεφ της χορηγίας και χάνει €25.000. Η απουσία ζωντανής μουσικής μειώνει σημαντικά την ατμόσφαιρα. Η κάλυψη των μέσων ενημέρωσης μπορεί να εστιάσει σε αυτό που λείπει από το φεστιβάλ αντί για αυτό που προσφέρει. Το ξενοδοχείο χάνει μια ευκαιρία να καθιερωθεί ως κορυφαίος προορισμός γαστρονομικών εκδηλώσεων."
                 },
                 "isOptimal": false
               },
@@ -9689,7 +9689,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 },
                 "consequence": {
                   "en": "Risks losing Chef Dupont and his 3 associated chefs (dropping from 12 to 8). Eight chefs would be below the 10-chef sponsorship threshold, losing the €25,000 funding. The Michelin inspector may view visible commercial branding negatively, undermining the hotel's culinary credibility. The Marketing team's creative compromise is a proven safer solution.",
-              "el": "Κινδυνεύει να χάσει τον σεφ Dupont και τους 3 συνδεδεμένους σεφ του (πτώση από 12 σε 8). Οκτώ σεφ θα ήταν κάτω από το όριο των 10 σεφ της χορηγίας, με απώλεια των €25.000. Ο επιθεωρητής Michelin μπορεί να δει αρνητικά το εμφανές εμπορικό branding, υπονομεύοντας τη γαστρονομική αξιοπιστία του ξενοδοχείου. Ο δημιουργικός συμβιβασμός της ομάδας μάρκετινγκ είναι μια αποδεδειγμένα ασφαλέστερη λύση."
+              "el": "Κινδυνεύει να χάσει τον σεφ Dupont και τους 3 σεφ που τον ακολουθούν (πτώση από 12 σε 8). Οκτώ σεφ θα ήταν κάτω από το όριο των 10 σεφ της χορηγίας, με απώλεια των €25.000. Ο επιθεωρητής Michelin μπορεί να δει αρνητικά τα εμφανή σήματα χορηγών, υπονομεύοντας τη γαστρονομική αξιοπιστία του ξενοδοχείου. Ο δημιουργικός συμβιβασμός της ομάδας μάρκετινγκ είναι μια αποδεδειγμένα ασφαλέστερη λύση."
                 },
                 "isOptimal": false
               }
@@ -9707,15 +9707,15 @@ window.SCENARIOS_DATA["tourism"] = {
             "feedbackByOptionId": {
               "balanced_hybrid": {
                 "en": "GM Sofia closes her notebook. 'This is the plan I can defend to ownership. Twelve chefs stays above the sponsor threshold, the private dining room is cleanly allocated to Chef Yamamoto with a 'VIP everywhere' strategy for the Michelin inspector, Mrs. Papadaki fast-tracks the sound permit, and shuttles handle parking. €12,600 is real money, but set against the €25,000 sponsorship it is a defensible ask. We will build it.'",
-                "el": "Η γενική διευθύντρια Σοφία κλείνει το σημειωματάριό της. 'Αυτό είναι το σχέδιο που μπορώ να υπερασπιστώ στην ιδιοκτησία. Δώδεκα σεφ παραμένουν πάνω από το όριο χορηγίας, η ιδιωτική τραπεζαρία κατανέμεται καθαρά στον Chef Yamamoto με στρατηγική 'VIP παντού' για τον επιθεωρητή Michelin, η κα Παπαδάκη επισπεύδει την άδεια ήχου, και τα λεωφορεία αναλαμβάνουν το παρκάρισμα. Τα €12.600 είναι πραγματικά χρήματα, αλλά σε σχέση με τη χορηγία των €25.000 είναι υπερασπίσιμο αίτημα. Ας το χτίσουμε.'"
+                "el": "Η γενική διευθύντρια Σοφία κλείνει το σημειωματάριό της. «Αυτό είναι το σχέδιο που μπορώ να υπερασπιστώ στην ιδιοκτησία. Δώδεκα σεφ παραμένουν πάνω από το όριο χορηγίας, η ιδιωτική τραπεζαρία κατανέμεται καθαρά στον σεφ Yamamoto με στρατηγική “VIP παντού” για τον επιθεωρητή Michelin, η κα Παπαδάκη επισπεύδει την άδεια ήχου, και τα λεωφορεία αναλαμβάνουν το παρκάρισμα. Τα €12.600 είναι πραγματικά χρήματα, αλλά σε σχέση με τη χορηγία των €25.000 είναι υπερασπίσιμο αίτημα. Ας το χτίσουμε.»"
               },
               "cost_conservative": {
                 "en": "GM Sofia sighs. 'Eight chefs is below the sponsor's ten-chef minimum, so the €25,000 is gone. No live music means the rooftop bar is silent at the gala. This option protects the bottom line tonight and torpedoes the hotel's culinary reputation for the next five years. Do not hand ownership the win they want today at that price.'",
-                "el": "Η γενική διευθύντρια Σοφία αναστενάζει. 'Οκτώ σεφ είναι κάτω από το ελάχιστο των δέκα σεφ του χορηγού, άρα τα €25.000 χάνονται. Χωρίς ζωντανή μουσική το rooftop bar μένει σιωπηλό στο γκαλά. Αυτή η επιλογή προστατεύει τα οικονομικά απόψε και τορπιλίζει τη γαστρονομική φήμη του ξενοδοχείου για τα επόμενα πέντε χρόνια. Μην δίνεις στην ιδιοκτησία τη νίκη που θέλει σήμερα σε αυτή την τιμή.'"
+                "el": "Η γενική διευθύντρια Σοφία αναστενάζει. «Οκτώ σεφ είναι κάτω από το ελάχιστο των δέκα σεφ του χορηγού, άρα τα €25.000 χάνονται. Χωρίς ζωντανή μουσική το μπαρ της ταράτσας μένει σιωπηλό στο γκαλά. Αυτή η επιλογή προστατεύει τα οικονομικά απόψε και τορπιλίζει τη γαστρονομική φήμη του ξενοδοχείου για τα επόμενα πέντε χρόνια. Μη δίνεις στην ιδιοκτησία τη νίκη που θέλει σήμερα σε αυτή την τιμή.»"
               },
               "sponsor_first": {
                 "en": "GM Sofia frowns. 'Ask Chef Dupont to swallow branding near his stations and three chefs walk with him — we are at eight, below the sponsor's ten, with Dupont's name now in the press release of his reasons for leaving. Marketing already built a compromise that works; using Dupont as the lever instead is picking a fight we do not need to win.'",
-                "el": "Η γενική διευθύντρια Σοφία συνοφρυώνεται. 'Ζήτα από τον Chef Dupont να δεχτεί σήματα κοντά στους σταθμούς του και τρεις σεφ φεύγουν μαζί του — είμαστε στους οκτώ, κάτω από τους δέκα του χορηγού, με το όνομα του Dupont τώρα σε δελτίο τύπου για τους λόγους αποχώρησής του. Το Marketing έχει ήδη χτίσει έναν συμβιβασμό που δουλεύει· το να χρησιμοποιήσεις τον Dupont ως μοχλό είναι να επιλέξεις μια μάχη που δεν χρειάζεται να κερδίσουμε.'"
+                "el": "Η γενική διευθύντρια Σοφία συνοφρυώνεται. «Ζήτα από τον σεφ Dupont να δεχτεί σήματα κοντά στους σταθμούς του και τρεις σεφ φεύγουν μαζί του — είμαστε στους οκτώ, κάτω από τους δέκα του χορηγού, με το όνομα του Dupont τώρα σε δελτίο τύπου για τους λόγους αποχώρησής του. Το μάρκετινγκ έχει ήδη βρει έναν συμβιβασμό που δουλεύει· το να χρησιμοποιήσεις τον Dupont ως μοχλό σημαίνει να ανοίξεις μια μάχη που δεν χρειάζεται να κερδίσουμε.»"
               }
             }
           }
