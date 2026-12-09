@@ -21,8 +21,7 @@
  *
  * The banner is the first thing in <body>, ~40px tall, mobile-safe. It
  * stays in the page and scrolls away with it: it stuck to the top of the
- * screen with every page sliding under it (the owner's phone test of
- * 8 Dec 2026, one layer at a time).
+ * screen with every page sliding under it.
  * i18n strings are pulled from `LoginI18n.map` if loaded; otherwise
  * fall back to English defaults.
  */

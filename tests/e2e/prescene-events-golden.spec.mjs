@@ -421,7 +421,7 @@ async function openDevice(context, page, { condition = 'AR_ASYMMETRIC', teamSize
 async function startScenario(page, scenarioId, { role = 'navigator', guest = false, specialization = 'hvac-refrigeration' } = {}) {
     // js/briefing-v2.js puts its card in place on a 100 ms timer once window.app
     // exists. A student never starts a scenario that soon, but the test can, and
-    // on GitHub's faster runners (from 29 Nov 2026) it did. The station was drawn
+    // on GitHub's faster runners it did. The station was drawn
     // with the old card, v2 repainted it, and the arrival's calls came out as a
     // v2 repaint (language-repaint and guest-solo on every run, asymmetric-single
     // and merged-roles-team-of-3 now and then). Start once v2 is in place, as it
@@ -487,7 +487,7 @@ test('one role in a team of four: arrival, a word, the share, the AR view and th
     expect(steps[2][1].state.teamShares).toEqual(['navigator:described_it']);
 
     await stay(page);
-    // The scene doorway: the page's one AR View button since 7 Dec 2026. It
+    // The scene doorway: the page's one AR View button. It
     // calls openARCameraView() as the old bar's AR View did.
     await tap(page, '#scene-doorway .bv3-door');
     await page.waitForURL(/\/scene-viewer\.html/);

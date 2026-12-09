@@ -278,7 +278,7 @@ export function pxConfigProblem(source) {
     if (!px) return 'MARSVET_PX_FIREBASE_CONFIG was not found in ar-app/firebase-config.js';
     if (!px.apiKey || px.apiKey === 'YOUR_PX_API_KEY') {
         return 'MARSVET_PX_FIREBASE_CONFIG in ar-app/firebase-config.js still has the placeholder apiKey. ' +
-            'Send the config block from `create` (or `config`) to Claude, and update this folder once it is merged';
+            'Send the config block from `create` (or `config`) to the maintainer, and update this folder once it is merged';
     }
     const placeholder = CONFIG_KEYS.find((k) => /^YOUR_/.test(px[k] || ''));
     if (placeholder) return `MARSVET_PX_FIREBASE_CONFIG.${placeholder} is still a placeholder`;
@@ -290,7 +290,7 @@ export function pxConfigProblem(source) {
     return null;
 }
 
-/** The block to send to Claude, in the exact shape of firebase-config.js. */
+/** The block to send to the maintainer, in the exact shape of firebase-config.js. */
 export function formatConfigBlock(sdkConfig, current = {}) {
     const lines = [];
     const kept = [];
@@ -309,7 +309,7 @@ export function formatConfigBlock(sdkConfig, current = {}) {
             'const MARSVET_PX_FIREBASE_CONFIG = {',
             ...lines,
             '};',
-            '----- to this line, and send it to Claude -----',
+            '----- to this line, and send it to the maintainer -----',
         ].join('\n'),
         kept,
     };
@@ -406,7 +406,7 @@ account's Firebase projects.
     (cd tests && npx firebase projects:addfirebase ${PX_PROJECT_ID} && cd ..) and run this again.
   - If you created it yourself under another Google account, sign the CLI in with that one
     (cd tests && npx firebase logout && npx firebase login && cd ..) and run this again.
-Otherwise (most likely it is someone else's) stop here and tell Claude: the code, the scripts and the
+Otherwise (most likely it is someone else's) stop here and tell the maintainer: the code, the scripts and the
 runbook all name ${PX_PROJECT_ID}, so do not choose another ID.`;
 
 // A site created with the project's own id is expected to become the default
@@ -489,7 +489,7 @@ function check(ctx) {
     r = cliJson(ctx, CMD.sitesList());
     const sites = r.ok ? siteStatus(r.result) : { px: null, otherDefault: null };
     out(`  Hosting site    ${sites.px ? `https://${PX_PROJECT_ID}.web.app` : 'none named ' + PX_PROJECT_ID}` +
-        (sites.otherDefault ? ` (the default site is "${sites.otherDefault}": tell Claude)` : ''));
+        (sites.otherDefault ? ` (the default site is "${sites.otherDefault}": tell the maintainer)` : ''));
     if (!sites.px || sites.otherDefault) missing++;
 
     let source = '';
@@ -499,7 +499,7 @@ function check(ctx) {
     const known = apps.some((a) => a.appId === committed.appId);
     out(`  Config in repo  ${problem ? 'not yet (MARSVET_PX_FIREBASE_CONFIG has placeholders or is wrong)'
         : !appsListed ? 'could not list the web apps'
-            : known ? `MARSVET_PX_FIREBASE_CONFIG, app ${committed.appId}` : `MARSVET_PX_FIREBASE_CONFIG names app ${committed.appId}, which is not one of ${PX_PROJECT_ID}'s web apps: tell Claude`}`);
+            : known ? `MARSVET_PX_FIREBASE_CONFIG, app ${committed.appId}` : `MARSVET_PX_FIREBASE_CONFIG names app ${committed.appId}, which is not one of ${PX_PROJECT_ID}'s web apps: tell the maintainer`}`);
     out('  Not checked     Email/Password sign-in, sign-up off, the service-account key (console only)');
 
     if (missing) {
@@ -507,7 +507,7 @@ function check(ctx) {
         return 1;
     }
     if (problem || !known) {
-        out(`\nNext: send the config block (${selfCmd(ctx, 'config')} prints it) to Claude; once it is merged, update this folder.`);
+        out(`\nNext: send the config block (${selfCmd(ctx, 'config')} prints it) to the maintainer; once it is merged, update this folder.`);
         return 1;
     }
     out(`\nReady: ${selfCmd(ctx, 'deploy')}`);
@@ -572,7 +572,7 @@ function create(ctx, location) {
     const sites = siteStatus(r.result);
     if (sites.otherDefault) {
         ctx.err(`The project's default Hosting site is "${sites.otherDefault}", not ${PX_PROJECT_ID}. The app picks the
-sandbox config only on ${PX_PROJECT_ID}.web.app, so stop here and tell Claude.`);
+sandbox config only on ${PX_PROJECT_ID}.web.app, so stop here and tell the maintainer.`);
         return 1;
     }
     if (sites.px) {
@@ -591,8 +591,8 @@ sandbox config only on ${PX_PROJECT_ID}.web.app, so stop here and tell Claude.`)
     printConsoleSteps(ctx);
     const code = printConfig(ctx, app.appId);
     if (code) return code;
-    out('\nSend everything between the two dashed lines to Claude (the values are public identifiers, not secrets).');
-    out(`Once Claude's change is merged and this folder is updated: ${selfCmd(ctx, 'deploy')}`);
+    out('\nSend everything between the two dashed lines to the maintainer (the values are public identifiers, not secrets).');
+    out(`Once the maintainer's change is merged and this folder is updated: ${selfCmd(ctx, 'deploy')}`);
     return 0;
 }
 
@@ -617,14 +617,14 @@ function deploy(ctx) {
     let r = cliJson(ctx, CMD.appsList());
     if (!r.ok) return fail(ctx, 'listing the web apps', r.message, false);
     if (!(Array.isArray(r.result) ? r.result : []).some((a) => a && a.appId === committed.appId)) {
-        ctx.err(`MARSVET_PX_FIREBASE_CONFIG names app ${committed.appId}, which is not one of ${PX_PROJECT_ID}'s web apps. Not deploying: tell Claude.`);
+        ctx.err(`MARSVET_PX_FIREBASE_CONFIG names app ${committed.appId}, which is not one of ${PX_PROJECT_ID}'s web apps. Not deploying: tell the maintainer.`);
         return 1;
     }
     r = cliJson(ctx, CMD.sitesList());
     if (!r.ok) return fail(ctx, 'listing the Hosting sites', r.message, false);
     const sites = siteStatus(r.result);
     if (sites.otherDefault) {
-        ctx.err(`The project's default Hosting site is "${sites.otherDefault}", not ${PX_PROJECT_ID}. Not deploying: tell Claude.`);
+        ctx.err(`The project's default Hosting site is "${sites.otherDefault}", not ${PX_PROJECT_ID}. Not deploying: tell the maintainer.`);
         return 1;
     }
     if (!sites.px) {

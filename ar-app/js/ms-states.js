@@ -52,8 +52,7 @@
     }
 
     /**
-     * Put an undo strip in the page, never over it (the owner's phone test of
-     * 8 Dec 2026, one layer at a time). On the writing page it goes right
+     * Put an undo strip in the page, never over it. On the writing page it goes right
      * after the Submit bar, where the report was just sent, ahead of the
      * feedback and its Continue; on any other screen right under the
      * header, where the coaching notes stand. Until then it was fixed over
@@ -244,7 +243,7 @@
      *   .submitLabel — the send button's words to match it ("Send anyway")
      *
      * The eyebrow names no role: it read "Recorder · review before sending"
-     * to a Navigator who wrote the report (user test of 2 Dec 2026, p3, p4).
+     * to a Navigator who wrote the report.
      */
     function showSubmitReview(options = {}) {
         return new Promise((resolve) => {
@@ -635,7 +634,7 @@
      * The route's decorative line: one ticked stop per station, joined by
      * dashes, in the sprite's look (assets/illustrations.svg
      * #completion-route). The sprite always drew three stops, so a
-     * two-station scenario showed three (user test of 2 Dec 2026, p1, p4).
+     * two-station scenario showed three.
      * aria-hidden: the station names under it are what a screen reader reads.
      */
     function routeSvg(count) {

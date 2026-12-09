@@ -1,6 +1,5 @@
 /**
- * Decide as a page of its own (owner's test of 7 Dec 2026, second round,
- * seam DECIDE-PAGE).
+ * Decide as a page of its own.
  *
  * On his phone Decide was a card in the middle of the scene, with the scene,
  * the findings panel and the bar around it, a "Discuss: 10s" countdown on it,

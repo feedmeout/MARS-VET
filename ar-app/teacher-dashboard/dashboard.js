@@ -108,8 +108,7 @@ const Dashboard = {
     _teamEvents: [],
     // Hints the teacher sent from the page, per team: Send hint, and the
     // Needs attention list's Send hint (the 'mv:teacher-hint-sent' event
-    // attention-queue.js fires). The "sent by you" half of Hints Used: the
-    // 2 Dec user test sent two hints and read "Hints Used 0".
+    // attention-queue.js fires). The "sent by you" half of Hints Used.
     _hintsSent: {},
     // Which encouragement each team gets next, so the button can show the
     // words before they are sent (they used to be picked at random on send).
@@ -121,7 +120,7 @@ const Dashboard = {
     // page is open (_showEndSummary). Null otherwise.
     _endSummary: null,
     // How long a send button rests after a send that landed, so one tap
-    // cannot send twice (the user test sent the same hint twice).
+    // cannot send twice.
     SEND_HOLD_MS: 2000,
     // At the layout's single-column width the chosen team opens as a sheet
     // over the page (dashboard.css, same breakpoint).
@@ -177,14 +176,12 @@ const Dashboard = {
     // js/collab-trend.js, whose window and floor live there — the attention
     // rail's collab-dropping card reads the same rule.
     //
-    // `stuckDuration: 5 minutes at the same location` went on 2 Dec 2026.
-    // Teams spend far longer than five minutes at a station by design, so
-    // five minutes after the page opened every team in the class had a red
-    // banner and a "!" while the rail beside it named only the team that had
-    // stalled. The stuck alert follows the rail's own rule now (no new
+    // The stuck alert follows the attention rail's own rule (no new
     // location for 10 minutes and no hotspot activity in the last 5,
     // attention-queue.js evalTeamStuck), read through AttentionQueue.stuckTeams
-    // (checkGroupAlerts).
+    // (checkGroupAlerts). A fixed "5 minutes at the same location" would flag
+    // every team in the class, since teams spend far longer than that at a
+    // station by design.
 
     /**
      * Initialize the dashboard
@@ -209,8 +206,8 @@ const Dashboard = {
                 // so Firebase rehydrates that session here. The orchestration
                 // writes the dashboard makes (hints / nudges / messages /
                 // interventions) are gated to real teachers in firestore.rules,
-                // so forcing an anonymous sign-in here (the old behaviour) both
-                // downgraded the shared session AND would now fail every write.
+                // so forcing an anonymous sign-in here would both
+                // downgrade the shared session AND fail every write.
                 // If there is genuinely no teacher session, send them to log in
                 // rather than leaving a dashboard whose actions silently fail.
                 const user = await new Promise((resolve) => {
@@ -340,8 +337,7 @@ const Dashboard = {
                 try { window.AttentionQueue.mount(attnPanel); } catch (_) {}
             });
             // The "Needs Attention" KPI mirrors the queue's live cards
-            // (the two used to disagree on one screen). The queue
-            // re-renders its panel on every refresh, so a childList
+            // (the two must agree on one screen). The queue
             // observer is a cheap "queue changed" signal. The stuck alert
             // reads the queue's rule (checkGroupAlerts), so it is checked
             // there too: a team's banner and "!" come and go with its card
@@ -365,7 +361,7 @@ const Dashboard = {
         // The rail's drafts listener has delivered: the cards' writing line
         // and "Last active" read it. They waited for the team's next
         // heartbeat, so a page opened on a class read "Writing: —" for up
-        // to a minute (re-test 3 Dec).
+        // to a minute.
         if (!this._draftsWired && typeof window.addEventListener === 'function') {
             this._draftsWired = true;
             window.addEventListener('mv:team-drafts', () => {
@@ -806,7 +802,7 @@ const Dashboard = {
             this.updateSpatialVisualization();
             // The chosen team went with the session: a Send hint pressed
             // after End threw on the missing group and showed nothing at
-            // all (user test, 2 Dec), and the details kept the old team.
+            // all, and the details kept the old team.
             this._clearSelection();
         } catch (_) { /* pre-render teardown — nothing on screen yet */ }
         try { localStorage.removeItem('marsvet-active-session'); } catch (_) {}
@@ -875,7 +871,7 @@ const Dashboard = {
         }
 
         // No live session: if this page's class has a lesson that ended, the
-        // page opens on it ended (R1, re-test 3 Dec).
+        // page opens on it ended.
         if (!this.classSession) await this._restoreEndedView();
 
         this._refreshClassSessionCutoff();
@@ -1100,9 +1096,9 @@ const Dashboard = {
      */
     _sessionBelongsToCurrentClass(sessionData) {
         // No class session — show everything, unless the page shows a lesson
-        // that ended: then no team is live (R1, re-test 3 Dec: after End, a
-        // reload or Back showed the class's four teams "active" again, since
-        // their devices' session docs stay open).
+        // that ended: then no team is live (after End, a reload or Back must not
+        // show the class's teams "active" again, since their devices' session
+        // docs stay open).
         if (!this.classSession) return !this._endSummary;
         if (!sessionData) return false;
 
@@ -1180,9 +1176,8 @@ const Dashboard = {
                 color: this.getGroupColor(Object.keys(this.groups).length)
             };
 
-            // At the time the team's session started (decision 34,
-            // the demo review), not when this page first saw it: on load
-            // every team "joined" at once and sat on top of the feed.
+            // At the time the team's session started, not when this page first saw
+            // it: on load
             const startedMs = this._activityMs(sessionData.startTime)
                 || this._activityMs(this.classSession && this.classSession.startTime);
             const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
@@ -1196,7 +1191,7 @@ const Dashboard = {
 
         // Let events (which carry only sessionId) resolve to the group.
         if (sessionData.id) this._sessionTeam[sessionData.id] = groupId;
-        // …and the feed's rows, which carry the team's id (decision 32).
+        // …and the feed's rows, which carry the team's id.
         if (sessionData.teamId && sessionData.teamName) {
             if (!this._teamIdName) this._teamIdName = {};
             this._teamIdName[sessionData.teamId] = groupId;
@@ -1204,23 +1199,13 @@ const Dashboard = {
 
         // Update group data
         const group = this.groups[groupId];
-        // The group.sessions push used to be unconditional, and updateGroup runs on
-        // 'added' AND 'modified'. la-module re-saves each session doc every
-        // 60s, so group.sessions accumulated ONE COPY PER HEARTBEAT rather
-        // than one per member.
-        //
-        // The Speaking Distribution doughnut and the Turn Balance stat then
-        // counted those copies: session docs carry no
-        // collaborationMetrics.turnTaking, so the chart fell to
-        // `turnCounts[session.role] += 1` per entry. A member connected 40
-        // minutes contributed ~40 to their slice while one who just joined
-        // contributed 1 — a chart of who has been connected longest,
-        // labelled as who is speaking. The array also grew unbounded for as
-        // long as the tab stayed open.
-        //
-        // memberCount at the render site already deduped by id, which is the
-        // clearest evidence the accumulation was known about and worked
-        // around rather than fixed.
+        // The group.sessions push is conditional, because updateGroup runs on
+        // 'added' AND 'modified' and la-module re-saves each session doc every
+        // 60s: an unconditional push would accumulate ONE COPY PER HEARTBEAT
+        // rather than one per member, and the Speaking Distribution doughnut
+        // and Turn Balance stat would count those copies (a chart of who has been
+        // connected longest, labelled as who is speaking). Session docs carry no
+        // collaborationMetrics.turnTaking.
         //
         // Replace-by-id, so a heartbeat refreshes the member's entry instead
         // of adding another.
@@ -1370,8 +1355,7 @@ const Dashboard = {
      * Get color for group visualization
      */
     getGroupColor(index) {
-        // The fourth was the danger red (#B3261E): in the user test a
-        // teacher read Team D's red dot as "this team has a problem". A team
+        // The fourth is not the danger red (#B3261E): a team
         // colour must not look like an alert.
         const colors = ['#121A24', '#11657D', '#0D5DC1', '#6B4FA0', '#4E5F94', '#2D9D93', '#C28E0E', '#A8612C'];
         return colors[index % colors.length];
@@ -1480,7 +1464,7 @@ const Dashboard = {
         // Card status shares the KPI's definition of "active" (ACTIVE_WINDOW_MS)
         // so the badge and the "Active Groups" count can never disagree. A
         // team the stuck rule names reads "needs help": its card stayed a
-        // green "active" beside the rail's card (re-test 3 Dec).
+        // green "active" beside the rail's card.
         const stuckNow = this.alerts.some(a => a.groupId === groupId && a.type === 'stuck_group' && !a.resolved);
         const statusClass = stuckNow ? 'stuck' : this._groupStatusClass(group);
 
@@ -1658,7 +1642,7 @@ const Dashboard = {
             : all;
         // Reports the team has sent this lesson at its other stations: Team
         // A's card read "Drafting · 7 words" beside its 126-word report in
-        // the feed (re-test 3 Dec, R19).
+        // the feed.
         const sent = all.filter((d) => d.submitted && drafts.indexOf(d) === -1).length;
         const latest = drafts.reduce((a, d) =>
             (!a || (d.updatedAtMs || 0) > (a.updatedAtMs || 0)) ? d : a, null);
@@ -1695,7 +1679,7 @@ const Dashboard = {
     /**
      * When the team last did something: its newest event the page has seen
      * or its newest draft. A team the rail called stuck read "Last active:
-     * now", from its devices' heartbeats (re-test 3 Dec, R19). The heartbeat
+     * now", from its devices' heartbeats. The heartbeat
      * time stands in only while neither feed has anything from the team.
      */
     _teamLastActivityMs(group) {
@@ -1744,9 +1728,8 @@ const Dashboard = {
      * Choose a team: its card is marked, its details and the words each
      * quick action would send it are drawn, and the team panel shows it.
      * Narrower than the single-column breakpoint the panel opens as a sheet
-     * titled with the team's name; on the 390 px phone of the user test a
-     * tap on a team only changed its border, with the details a screen and a
-     * half further down and the actions a screen below those.
+     * titled with the team's name; a tap on a team must show its details
+     * and actions there, not only change its border.
      */
     selectGroup(groupId) {
         if (!groupId || !this.groups[groupId]) return;
@@ -1810,8 +1793,8 @@ const Dashboard = {
     /**
      * The chosen team, or null after telling the teacher to choose one.
      * A selection whose team has gone (it left, or the session ended) is
-     * dropped rather than used: Send hint after End threw on the missing
-     * group in the user test and showed nothing at all.
+     * dropped rather than used: Send hint after End must not throw on the missing
+     * group.
      */
     _requireTeam() {
         const id = this.selectedGroupId;
@@ -2143,7 +2126,7 @@ const Dashboard = {
     /**
      * The reports the team has sent this lesson, each with Read report, and
      * Open grading (the class's Grading tab in the hub). The page had no way
-     * from a team to its report (re-test 3 Dec, R2). Empty until a report
+     * from a team to its report. Empty until a report
      * is in.
      */
     _teamReportsHTML(group) {
@@ -2315,14 +2298,10 @@ const Dashboard = {
      */
     checkGroupAlerts(group) {
         // Stuck: the attention rail's rule, read from the rail
-        // (AttentionQueue.stuckTeams): nothing from the team for 5 minutes
-        // (re-test 3 Dec: the rule timed the team at its station, so a team
-        // working at one station was flagged in real lessons). The alert used to
-        // time the group at its station from when the page first saw it and
-        // fire at five minutes, and teams spend far longer than that at a
-        // station by design: with the live dashboard open five minutes, every
-        // team had a red banner and a "!" while the rail beside it named only
-        // the team that had stalled (2 Dec 2026, the teacher demo story). The
+        // (AttentionQueue.stuckTeams): nothing from the team for 5 minutes.
+        // Timing the group at its station from when the page first saw it would
+        // flag every team after five minutes, since teams spend far longer than
+        // that at a station by design. The
         // alert is raised for the teams the rule names and cleared when it
         // stops naming them, as the rail's card is. No reading, no change.
         const stuck = this._stuckByRule(group);
@@ -2505,8 +2484,8 @@ const Dashboard = {
     updateAlertBar() {
         // On a phone the "Needs attention" panel comes right under the bar
         // and carries the same stuck team, with its "Send hint": the bar
-        // leaves that alert to the panel (the owner's review, 8 Dec 2026:
-        // the one message twice, one above the other). Other alerts stay.
+        // leaves that alert to the panel (the one message must not appear
+        // twice, one above the other). Other alerts stay.
         let phone = false;
         try { phone = !!(window.matchMedia && window.matchMedia('(max-width: 600px)').matches); } catch (e) { phone = false; }
         const leaveToPanel = phone && !!document.getElementById('attn-panel');
@@ -2661,19 +2640,12 @@ const Dashboard = {
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
         // Send to Firebase
         if (this.db) {
-            // _writeScaffolding used to write
-            //   { type:'scaffolding_change', groupId:<display name>, level,
-            //     timestamp: serverTimestamp() }
-            // which the student listener could never consume. THREE
-            // independent mismatches, each fatal on its own:
-            //   1. the query is .where('teamId','==',this.teamId) and the doc
-            //      carried no teamId field at all;
-            //   2. groupId's value is a DISPLAY NAME, not the team doc id;
-            //   3. the handler tests data.kind === 'scaffolding-bump', not
-            //      data.type.
-            // attention-queue.js already writes the contract the student side
-            // implements, and the rules tests encode the same shape — that is
-            // the intended one, so match it.
+            // The doc matches the contract the student listener consumes (the
+            // same shape attention-queue.js writes and the rules tests encode):
+            //   1. the query is .where('teamId','==',this.teamId), so the doc
+            //      carries a teamId field;
+            //   2. the team doc id, not the display name;
+            //   3. the handler tests data.kind === 'scaffolding-bump'.
             //
             // ⚠ createdAt must stay an ISO STRING. app.js does
             //   const isLive = !data.createdAt || data.createdAt >= sinceIso;
@@ -2801,10 +2773,7 @@ const Dashboard = {
     /**
      * Send a hint to the chosen team.
      *
-     * Every quick action answers the teacher now. In the user test (2 Dec)
-     * Send Hint changed nothing on screen: two testers pressed it again and
-     * sent the same hint twice, the only trace was in the feed two screens
-     * down, and "Hints Used" still read 0. Now the button says "Sending…",
+     * Every quick action answers the teacher: the button says "Sending…",
      * then "Sent ✓" and rests for SEND_HOLD_MS, a toast names the team, and
      * the hint counts in Hints Used. A send that did not land says why.
      */
@@ -2972,22 +2941,14 @@ const Dashboard = {
             }
             // Random suffix. sendBroadcast loops every group
             // synchronously within one millisecond, so once two groups resolve
-            // to the SAME real team id (they used to be distinct display
-            // names) `teamId + '__' + Date.now()` collides and one .set()
-            // silently overwrites the other.
+            // to the SAME real team id, `teamId + '__' + Date.now()` would collide
+            // and one .set() would silently overwrite the other.
             const docId = `${teamId}__${Date.now()}__${Math.random().toString(36).slice(2, 8)}`;
-            // The feed used to say "sent" whether or not the write landed.
-            //
-            // The rejection went to console.warn and the activity item below
-            // ran UNCONDITIONALLY and SYNCHRONOUSLY — before the write had even
-            // been attempted over the network. A teacher watching the feed saw
-            // confirmation of a delivery that never happened, which is the same
-            // class as a message written where no student could read it
-            // and the questionnaire's dead Submit: a control that appears to work must not
-            // report success it does not have.
-            //
-            // The branch immediately above already got the reporting right for its
-            // own failure. The write below is the other exit from the same function.
+            // The feed must not say "sent" whether or not the write landed: the
+            // activity item below waits for the write, so a teacher watching the
+            // feed is never shown confirmation of a delivery that never happened.
+            // A control that appears to work must not report success it does not
+            // have.
             //
             // Deadlined: an offline write never settles, and every caller's
             // busy marker and modal wait on the returned promise.
@@ -3023,7 +2984,7 @@ const Dashboard = {
         }
 
         // No database at all (offline dev / unconfigured). Nothing was sent, so
-        // nothing may claim it was — the old code logged "sent" here too.
+        // nothing may claim it was.
         this.addActivityItem({
             type: 'alert',
             groupId,
@@ -3114,10 +3075,9 @@ const Dashboard = {
             done();
         }
 
-        // sendBroadcast used to log one flat "Broadcast sent to all groups"
-        // regardless of what happened, and log it BEFORE any write had
-        // resolved. A broadcast that reached nobody read identically to one
-        // that reached everyone. The toast says the same as the feed, where
+        // The broadcast logs what happened, after the writes have resolved:
+        // one that reached nobody must not read like one that reached everyone.
+        // The toast says the same as the feed, where
         // the teacher is looking.
         const ok = results.filter(Boolean).length;
         const total = groupIds.length;
@@ -3550,8 +3510,8 @@ const Dashboard = {
 
             // The publish that decides whether ANY student can join. Bounded
             // and confirmed before the dashboard adopts the session: an offline
-            // write used to park here forever (dead Start button), and a
-            // rejected one was announced as started. Nothing is adopted on
+            // write would park here forever (dead Start button), and a
+            // rejected one would be announced as started. Nothing is adopted on
             // failure — Start early-returns while a local record exists, so
             // a phantom record would leave the teacher no way to retry; a
             // write that lands late is recovered by _initClassSession on
@@ -3627,9 +3587,8 @@ const Dashboard = {
             return;
         }
 
-        // Lock and End used to ask the same thing ("…will not be able to
-        // submit" / "…will prevent any further submissions"), so a teacher
-        // could not tell the pause from the finish. Lock pauses and can be
+        // Lock and End ask different things, so a teacher can tell the pause
+        // from the finish. Lock pauses and can be
         // undone, so it is not dressed as a danger; End is (below).
         if (await mvConfirm(T('dash.lock.message', 'Pause submissions: students cannot send their reports while the session is locked. You can unlock it at any time.'),
             { title: T('dash.lock.title', 'Lock the session?'), okText: T('dash.lock.ok', 'Lock'), cancelText: T('dash.dialog.cancel', 'Cancel') })) {
@@ -3792,8 +3751,8 @@ const Dashboard = {
     /**
      * No live session, and the page's class (the hub's chosen class) has a
      * lesson that ended: the page opens ended, with the summary, no teams, no
-     * alerts and no Start (R1, re-test 3 Dec: after End, Back or a reload
-     * showed the lesson live again, "Connected" with its four teams "active").
+     * alerts and no Start (after End, Back or a reload must not
+     * show the lesson live again, "Connected" with its teams "active").
      * The teacher's newest ended session of the class is read from
      * classSessions, so a lesson ended in the hub counts too; without a
      * reading (offline, rules) the record this page kept at End is used.
@@ -3838,7 +3797,7 @@ const Dashboard = {
      * After End: a summary at the top of the page, "Session ended at 17:33",
      * the class and the teams, with Open grading and Start a new session
      * (both to the class in the hub), instead of a page of zeros and
-     * "Waiting for Groups" (user test, 2 Dec). Null hides it.
+     * "Waiting for Groups". Null hides it.
      */
     _showEndSummary(summary, opts) {
         this._endSummary = summary || null;
@@ -3983,7 +3942,7 @@ const Dashboard = {
             if (endBtn) endBtn.style.display = 'none';
         }
         // An ended lesson shows nothing live: no "Connected", no "Message
-        // all" to a class that has gone (R1, re-test 3 Dec).
+        // all" to a class that has gone.
         const endedView = !!this._endSummary && !(session && session.state !== 'ended');
         const conn = document.getElementById('connection-status');
         if (conn) conn.style.display = endedView ? 'none' : '';
@@ -4006,8 +3965,8 @@ const Dashboard = {
 
     /**
      * The way back names the class: "← Back to <class>" in the header, and
-     * the class in the tab's title. The page used to say only "MARS-VET
-     * Orchestration", with no class and no way back (user test, 2 Dec).
+     * the class in the tab's title (not only "MARS-VET
+     * Orchestration").
      */
     _renderHeaderContext() {
         const name = this._dashboardClassName();
@@ -4033,8 +3992,8 @@ const Dashboard = {
     },
 
     /**
-     * The "Needs attention" count is a way to the list it counts: in the
-     * user test a teacher tapped it and nothing happened.
+     * The "Needs attention" count is a way to the list it counts: tapping it
+     * opens the list.
      */
     showNeedsAttention() {
         const panel = document.getElementById('attn-panel');
@@ -4154,8 +4113,7 @@ const Dashboard = {
             const esc = this._escapeHtml(label);
             // Room for the name: to the map's edges, and half-way to any
             // station on about the same line, so two names cannot run into
-            // each other ("Front Desk and R…tions H" in the user test). The
-            // name wraps onto up to three lines inside that width.
+            // each other ("Front Desk and R…tions H"). The
             const maxW = this._markerLabelWidth(i, count);
             html += `
                 <div class="marker-location" data-marker="${i + 1}" style="left: ${pos.x}%; top: ${pos.y}%; max-width: ${maxW}%;" title="${esc}">
@@ -4210,8 +4168,7 @@ const Dashboard = {
         const P = this.SPATIAL_POSITIONS;
         const groups = Object.values(this.groups);
         // Teams at the same station stand side by side above its pin, not
-        // stacked eight pixels apart on top of it (pins 2, 3 and 4 hid one
-        // another in the user test).
+        // stacked eight pixels apart on top of it.
         const slotOf = (g) => ((Number(g.currentLocation) || 0) % P.length + P.length) % P.length;
         const atSlot = {};
         groups.forEach((g) => { const k = slotOf(g); (atSlot[k] = atSlot[k] || []).push(g); });
@@ -4445,13 +4402,13 @@ const Dashboard = {
      * cannot be read is skipped instead of stopping every later repaint.
      * An event stamped more than a minute after it arrived (a device clock
      * running fast) takes its arrival time, so it cannot sit on top of the
-     * feed (decision 33, the demo review).
+     * feed.
      */
     renderActivityFeed() {
         const feed = document.getElementById('activity-feed');
         if (!feed) return;
         const listed = [];
-        // This lesson's rows only (re-test 3 Dec, R19): the events listener
+        // This lesson's rows only: the events listener
         // reads all the teacher's events, so another class's report
         // ("Submitted report (187 words)", with no team) sat in the feed. A
         // student event from another lesson, or one that names no team,
@@ -4580,7 +4537,7 @@ const Dashboard = {
 
         const et = event.eventType || event.type || 'event';
         const data = event.data || {};
-        // The team's name (decision 32, the demo review): the students' LA
+        // The team's name: the students' LA
         // events carry their session id, which the sessions listener maps to
         // the team (updateGroup, _sessionTeam), not the team's name.
         const sessionTeam = (event.sessionId && Dashboard._sessionTeam && Dashboard._sessionTeam[event.sessionId]) || null;
@@ -4698,7 +4655,7 @@ const Dashboard = {
                         : T('dash.feed.spentAny', `Spent ${took} at ${where}`, { took: tookHere });
                 }
                 // Plain names for the event types that read as raw names
-                // (decision 32): "vocabulary interaction", "decision made",
+                //: "vocabulary interaction", "decision made",
                 // "content interaction", "rashomon sharing", "session end".
                 case 'vocabulary_interaction':
                     if (typeof data.term === 'string' && data.term) {
@@ -4881,9 +4838,7 @@ const Dashboard = {
 
         // Info Integration = the group's interdependence score (how much
         // role-exclusive info the team integrated), which is what the
-        // session docs actually provide. (updateCollaborationChart used to write
-        // #info-integration-* while the markup declared #info-sharing-*,
-        // throwing a TypeError on every group selection.)
+        // session docs actually provide.
         // `|| 0` showed a confident 0% for a group that had simply
         // not reported. An empty bar and a dash say "not measured yet".
         const integration = group.collaborationScore;
@@ -5095,20 +5050,13 @@ const Dashboard = {
     /**
      * Calculate turn-taking balance (Gini-like)
      *
-     * An earlier fix corrected the DENOMINATOR here (0.75T -> 1.5T); the follow-up fixes what
-     * that constant was standing in for: 1.5T is `2T(N-1)/N` evaluated at N=4,
-     * and the caller seeds all four roles at zero however many the team has. So
-     * a 3-person team carried the Critic's seeded zero into the sum and was
-     * scored against a role nobody held — a perfectly even trio read as 67%,
-     * the same defect cases-framework.js already fixed on the student side.
-     *
-     * The formula below is now the one cases-framework.js uses, and a unit
+     * The formula is the one cases-framework.js uses, and a unit
      * test pins the three sites to identical output for identical input.
-     * Three byte-identical copies that disagreed about what
-     * `values` CONTAINED is how that defect survived; the guard against a
-     * fourth copy is that agreement test, not the comment.
-     *
-     * All four of the earlier fix's anchors are unchanged at N=4 — see the test.
+     * The caller seeds all four roles at zero however many the team has, so
+     * the denominator is `2T(N-1)/N` for the roles actually held (1.5T is that
+     * expression at N=4): a 3-person team must not be scored against a role
+     * nobody held (a perfectly even trio would read as 67%).
+     * The anchors are unchanged at N=4 (see the test).
      */
     calculateTurnBalance(turnCounts, teamSize) {
         // Only the roles that took a turn. The seeded zeros come back below via

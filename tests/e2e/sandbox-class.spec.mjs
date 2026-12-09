@@ -132,7 +132,7 @@ test('class settings: Information, deliberation time and leaderboard scoring sav
 
     const settings = page.locator('#mc-sub-settings');
     await expect(settings).toContainText('Information');
-    // 'Discussion time before a team decision' since 2 Dec 2026 (plain words).
+    // 'Discussion time before a team decision' (plain words).
     await expect(settings).toContainText('Discussion time before a team decision');
     const info = settings.locator('#mc-settings-info');
     const delib = settings.locator('#mc-settings-deliberation');

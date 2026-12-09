@@ -153,7 +153,7 @@ for (const station of STATIONS) {
         test(`${station.name}, ${role}: the clue ends within the first screen and the key detail starts within it`, async ({ page, context }) => {
             test.skip(!TEXTS_LANDED && !ALWAYS,
                 `${station.name} still has the texts from before the rewrite: the first-screen rule applies from the `
-                + 'content branch (claude/prescene-texts, seam PRESCENE-TEXT-V2). FIRST_SCREEN_ALWAYS=1 measures a candidate.');
+                + 'content branch (the prescene-texts branch, seam PRESCENE-TEXT-V2). FIRST_SCREEN_ALWAYS=1 measures a candidate.');
             await openClass(context, page, role);
             await openStation(page, station, role);
             const m = await measure(page);

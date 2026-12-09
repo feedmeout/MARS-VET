@@ -180,7 +180,7 @@ test('"Try camera again" returns to the camera', async ({ page, baseURL }) => {
     } finally { await browser.close(); }
 });
 
-// The student's camera button (owner's request of 7 December 2026). In the
+// The student's camera button. In the
 // ordinary demo, as shipped, a station opens on the screen with "Camera" in
 // the findings panel's header: it opens the station in the camera, on the
 // card, and reads "Picture", which goes back to the screen view.
@@ -237,7 +237,7 @@ test('switched off, the AR view never asks for the camera', async ({ page, baseU
     } finally { await browser.close(); }
 });
 
-// As it ships from 27 November 2026 (the switch on, for the pilots): a student
+// As it ships (the switch on, for the pilots): a student
 // in an AR class gets the camera with no test opt-in, and the station opens on
 // the card; the overlay records that it opened in the camera.
 test('as shipped (the switch on), a student\'s AR view opens the camera with no test opt-in', async ({ page, baseURL }) => {
@@ -291,8 +291,8 @@ test('on a phone: the beacon, the zoom onto a tapped clue, the held view, the gu
         await p.goto((baseURL || '') + station('hvac-refrigeration-06', 1, 'navigator'));
         // The station's role prompt: in the panel's slot, nothing over the
         // camera. It comes 1.2 s after the station opens (dialogue-system.js),
-        // as a one-line chip: since 7 Dec 2026 every line arrives folded and
-        // opens only on a tap (owner's decision).
+        // as a one-line chip: every line arrives folded and
+        // opens only on a tap.
         const openLine = p.locator('#cam-guide-dock .gd-bubble.gd-open');
         await expect(p.locator('#cam-guide-dock .gd-bubble')).toHaveCount(1, { timeout: 15000 });
         await expect(openLine, 'folded on arrival').toHaveCount(0);
@@ -391,7 +391,7 @@ const ringCentres = (p) => p.evaluate(() => [...document.querySelectorAll('.arov
 }));
 const farthest = (a, b) => Math.max(...a.map((q, i) => Math.hypot(q[0] - b[i][0], q[1] - b[i][1])));
 
-// The hold (owner's request of 28 November 2026): keeping the camera on the
+// The hold: keeping the camera on the
 // card the whole time was tiring. Once found, the card stays on the screen
 // when the camera looks away, drawn from its own picture, its rings on their
 // items, until the camera finds it again. ?hold=off keeps the view as before.

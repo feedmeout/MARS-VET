@@ -1,6 +1,5 @@
 /**
- * The teacher hub's decided display fixes (the demo review, decisions 5, 14,
- * 27 and 30), in the open demo, at the widths the user test of 2 Dec 2026
+ * The teacher hub's decided display fixes, in the open demo, at the widths the user test of 2 Dec 2026
  * used (a 1366 px laptop and a 390 px phone):
  *
  *   - decision 27: on a phone the Teams tab's student rows are about 60 px,

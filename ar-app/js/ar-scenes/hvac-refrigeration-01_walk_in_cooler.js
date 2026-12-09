@@ -74,7 +74,7 @@
                 anim: 'gauge', anchor: { x: 720, y: 196 }, status: 'danger', order: 1, ringOff: { x: 0, y: 70 },
                 // The default readout climbs from 4.0 °C, inside the 2–4 °C target, and the
                 // report's temperature blank is 6 ±0.5: a frame caught early read as a
-                // normal value the report then marked wrong (R11). From 5.6 every frame
+                // normal value the report then marked wrong. From 5.6 every frame
                 // the student can copy is accepted.
                 readout: { from: 5.6, to: 6, unit: '°C', decimals: 1 },
                 reading: { en: '6°C', el: '6°C' },

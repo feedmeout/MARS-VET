@@ -133,7 +133,7 @@
                     ]
                 }
             },
-            // Winter-menu chalkboard, draft awaiting management sign-off before 15 Oct (narrator, recorder).
+            // Winter-menu chalkboard, draft awaiting management sign-off (narrator, recorder).
             tour04_winter_menu: {
                 anim: 'mark', anchor: { x: 370, y: 218 }, status: 'danger', order: 2,
                 mark: { w: 128, h: 98 }, ringOff: { x: 0, y: 132 },

@@ -439,7 +439,7 @@ test('check reports what is missing and exits 1 until everything is in place', (
     assert.equal(unlisted.code, 1);
     assert.match(unlisted.out, /Web app {9}could not list the web apps/);
     assert.match(unlisted.out, /Config in repo {2}could not list the web apps/);
-    assert.ok(!/tell Claude/.test(unlisted.out), unlisted.out);
+    assert.ok(!/tell the maintainer/.test(unlisted.out), unlisted.out);
 });
 
 test('a dry run of every subcommand starts nothing', () => {

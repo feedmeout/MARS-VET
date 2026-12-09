@@ -1,5 +1,5 @@
 /**
- * The Recorder's seat (owner's test of 7 Dec 2026, seam RECORDER-SEAT).
+ * The Recorder's seat.
  *
  * Only the Recorder writes the team's report and sends the team's answer at
  * a decision. A team whose Recorder was absent, or whose Recorder's phone

@@ -1,7 +1,5 @@
 /**
- * The camera view's 3D room (owner's request of 27 November 2026: "real 3D
- * augmentation on the station cards: objects stand out of the card with
- * depth and light, moving with the phone's tilt"; Week 0 first).
+ * The camera view's 3D room.
  *
  * WHAT IT DRAWS. Once the card is pinned (js/camera-mode.js, the steady
  * view), the card's own art (its *_target.svg, the picture the tracker
@@ -19,8 +17,7 @@
  * Nothing else is added: no new fact, no link between clues.
  *
  * THE LIVE PICTURE. While the camera sees the card, the room is cut from the
- * camera's own picture of it (owner's request of 28 November 2026: the real
- * card popping up, plainly augmented reality): each frame the tracker posed
+ * camera's own picture of it: each frame the tracker posed
  * is rectified onto the card's art on the GPU, and every layer takes the
  * camera's pixels on its surface the camera sees (its shape at rest, less
  * what stands in front of it). What a part hides, which no photo holds, is
@@ -51,7 +48,7 @@
  * WHERE IT RUNS. In the camera view only, on the pinned card, at stations
  * whose scene config has a `depth` block, where CameraARConfig.depth() says
  * so: 'all' in a camera-demo tab, 'students' elsewhere (only the blocks with
- * `students: true`: every station since 28 November 2026), 'none' with ?depth=off
+ * `students: true`: every station), 'none' with ?depth=off
  * or with DEPTH_ENABLED off. A phone too slow to draw it (the room's own
  * drawing slower than SLOW_DRAW_MS) gets today's view back for the station:
  * the room fades out. Under prefers-reduced-motion the room holds its rest
@@ -71,8 +68,7 @@
     var EYE_D = 1800;
     // At rest the room is seen a little from above and from the left
     // (REST, scene units: the eye's offset), so even a phone held still shows
-    // a room in a box, its side and its floor (owner's phone test of
-    // 27 November 2026: seen straight on, a still room looked flat).
+    // a room in a box, its side and its floor.
     var REST = { x: -300, y: -210 };
     // A tilt of the phone turns the view TILT_GAIN times as far, at most
     // TILT_MAX (radians) from the rest view, and the eye stays within
@@ -110,8 +106,7 @@
     // that drew it easily).
     var SLOW_DRAW_MS = 16, SLOW_N = 40;
     var FADE_MS = 300;
-    // The live picture (owner's request of 28 November 2026: a room made of
-    // the real card, so it is plainly augmented reality). While the camera
+    // The live picture. While the camera
     // sees the card, each layer of the room is the camera's own picture of
     // the card cut to the art's shape: the picture is rectified onto the
     // card's art on the GPU at CAM_K px per scene unit, at most once per

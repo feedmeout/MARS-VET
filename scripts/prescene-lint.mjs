@@ -405,7 +405,7 @@ function stationEntry(sc, sector, li, loc, copies) {
 // ── Allowed addresses (candidate mode) ─────────────────────────────────────
 
 const ROLE_RE = '(navigator|narrator|recorder|critic)';
-/** Where a candidate may differ from the base (the hand-off spec; decision options since 8 Dec 2026). */
+/** Where a candidate may differ from the base (the hand-off spec; decision options). */
 export const ALLOWED = [
     { re: /^[^#:]+:description$/, what: 'scenario description' },
     { re: /^[^#:]+#\d+:content\.scenario$/, what: 'station line' },
@@ -633,7 +633,7 @@ export function analyseField(ctx, f) {
             const w = wordCount(l);
             if (w > scaled(CLUE.lineWords, lang)) issues.push(issue('E', 'clue-lines', address, lang, `line ${i + 1} has ${w} words (limit ${scaled(CLUE.lineWords, lang)})`, { role, field }));
         });
-        // The two speaking frames (review of 7 Dec 2026): what the record
+        // The two speaking frames: what the record
         // shows, and what it does not, each a line of its own.
         for (const frame of [FRAMES[lang].shows, FRAMES[lang].not]) {
             if (!facts.some((l) => l.startsWith(frame))) {

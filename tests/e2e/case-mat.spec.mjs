@@ -130,7 +130,7 @@ test('case mat: desk/quads/report sheets, role-gated meaning only on slips, word
         await expect(slips1.locator('.cm-clue')).toHaveCount(0);
         // A4 slips carry the role's task-steps (the dropped quads sheet's
         // content), so every role that has instructions gets a task block.
-        // Season Handover's stations have none since 8 Dec 2026: their four
+        // Season Handover's stations have none: their four
         // roles had the same three general lines, which repeated the card,
         // and went (seam GENERIC-JOBS-GONE). So no slip here has a task block;
         // where a station has jobs, the kit golden (prescene-kit-golden) holds
@@ -182,7 +182,7 @@ test('case mat: desk/quads/report sheets, role-gated meaning only on slips, word
         const symNav = symSlips.locator('.cm-slip[data-role="navigator"]');
         await expect(symNav.locator('.cm-sl-piece')).toHaveCount(4);
         await expect(symNav.locator('.cm-sl-piece.is-mine')).toHaveAttribute('data-role', 'navigator');
-        // No job list: this scenario's roles have no jobs since 8 Dec 2026
+        // No job list: this scenario's roles have no jobs
         // (seam GENERIC-JOBS-GONE); where a station has jobs, the kit golden
         // (prescene-kit-golden) holds the symmetric card's list.
         await expect(symNav.locator('.cm-sl-jobs')).toHaveCount(0);

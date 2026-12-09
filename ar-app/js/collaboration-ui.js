@@ -523,13 +523,12 @@ class CollaborationUI {
     /**
      * Create integration validation feedback display.
      *
-     * Labelled for what it measures (user test of 2 Dec 2026, p1, p3, p4,
-     * p6): the headline of a report graded against its answer key reads
+     * Labelled for what it measures: the headline of a report graded against its answer key reads
      * "Report check: 3 of 5 checked answers match", not "More Collaboration
      * Needed", which blamed teamwork for wrong answers; a low score shows in
      * a neutral colour; and `extra.blanks`, when the caller passes them,
      * lists each checked blank as matching, not matching or empty. Since the
-     * re-test of 3 Dec 2026 (R14, p3 "why 41%?"), a wrong or empty blank
+     * re-test of 3 Dec 2026, a wrong or empty blank
      * shows one answer that matches, in English as the report is written,
      * and when the percentage is not the count itself, one line says what
      * else it mixes in. The score, the grading and what is stored are
@@ -571,7 +570,7 @@ class CollaborationUI {
             : score >= 0.5 ? 'mixed'
             : 'low';
         // Low is neutral grey, not red: the report is sent and the number
-        // counts matches; it is not an alarm (user test of 2 Dec 2026, p6).
+        // counts matches; it is not an alarm.
         const scoreClass = tier === 'strong' ? 'high' : tier === 'mixed' ? 'medium' : tier === 'unvalidated' ? 'medium' : 'neutral';
         const scorePercent = Math.round(score * 100);
 
@@ -674,7 +673,7 @@ class CollaborationUI {
 
         // Each checked blank, matching, not matching or empty: the student's
         // own words beside a mismatch, and beside a mismatch or an empty
-        // blank one answer that matches, in English (R14).
+        // blank one answer that matches, in English.
         const blanks = (counted && extra && Array.isArray(extra.blanks)) ? extra.blanks : [];
         const blankRow = (b) => {
             const status = b && b.status === 'correct' ? 'right' : b && b.status === 'wrong' ? 'wrong' : 'empty';
@@ -1025,7 +1024,7 @@ class CollaborationUI {
     /**
      * Display a Living Story nudge, or a teacher's hint, as a non-modal notice.
      *
-     * One layer at a time (the owner's phone test of 8 Dec 2026: "not
+     * One layer at a time (the: "not
      * overlapping layers of sub-windows"): the notice stood fixed over the
      * top of the screen, over the station's header and its back button, the
      * lesson clock and the language switch. It now stands in the page, under
@@ -1220,7 +1219,7 @@ class CollaborationUI {
         document.addEventListener('living-story-nudge', (e) => {
             if (!window.ConditionSystem || !window.ConditionSystem.isAsymmetric()) return;
             // "Share what you saw!" came after the station's report was sent
-            // (re-test of 3 Dec 2026, p6): the sharing there is over. That
+            //: the sharing there is over. That
             // nudge is not shown then, so it is not logged as delivered.
             if (this._shareNudgeIsLate(e.detail && e.detail.nudge)) return;
             if (e.detail && e.detail.nudge) {

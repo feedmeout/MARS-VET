@@ -125,7 +125,7 @@
     // its host's own source and, with none, to English. It does not read the
     // raw marsvet_language key itself: a page whose chrome did not follow
     // that key showed a Greek "Χρειάζονται προσοχή" panel inside English
-    // chrome (the hub before 2 Dec 2026, when its Greek was off).
+    // chrome (the hub, when its Greek was off).
     function currentLang() {
         if (window.MarsI18n && typeof window.MarsI18n.lang === 'function') {
             return window.MarsI18n.lang() === 'el' ? 'el' : 'en';
@@ -555,7 +555,7 @@
         // report. The rule used to time the team at its station (no new
         // location for 10 minutes and no scene tap for 5), so a team reading,
         // sharing and writing at one station, as every station asks, was
-        // flagged as stuck in real lessons (re-test 3 Dec). Activity counts
+        // flagged as stuck in real lessons. Activity counts
         // from the session's start: an earlier lesson's draft is not work.
         var IDLE_MIN = 5;
         var NEVER_STARTED_MIN = 10;
@@ -1047,7 +1047,7 @@
             parts.push(L({ en: 'Class: ', el: 'Τάξη: ' }) + where.className);
         }
         if (where.otherClass) {
-            // Greek AI-drafted; awaits a native speaker's review.
+            // Greek awaits a native speaker's review.
             parts.push(parts.length
                 ? L({ en: 'not the class you have open', el: 'όχι η τάξη που έχετε ανοιχτή' })
                 : L({ en: 'Not the class you have open', el: 'Όχι η τάξη που έχετε ανοιχτή' }));
@@ -1651,7 +1651,7 @@
                 // textEl from nudges docs too, and the teacher's chrome
                 // language does not choose the student's. Team-addressed
                 // Greek copy uses the plural, like the dashboard's canned
-                // messages. Greek AI-drafted; awaits a native speaker's review.
+                // messages. Greek awaits a native speaker's review.
                 nDb.collection('nudges').add({
                     teamId: meta.teamId,
                     text: 'Keep going — you are on the right track.',
@@ -1667,7 +1667,7 @@
                 // carried on. A hint to the team, in both languages (the
                 // student app shows textEl when its UI is Greek); it names no
                 // student, since the card knows a role, not who holds it.
-                // Greek AI-drafted; awaits a native speaker's review.
+                // Greek awaits a native speaker's review.
                 if (!meta.teamId) { stubbed(actionId); return; }
                 writeHintDoc(meta.teamId, {
                     text: 'Teacher note: make sure every role gets a turn — ask your quietest teammate what their role found.',
@@ -1710,7 +1710,7 @@
                     delta: 1,
                     createdAt: new Date().toISOString(),
                 }).then(function () {
-                    // Greek AI-drafted; awaits a native speaker's review.
+                    // Greek awaits a native speaker's review.
                     toast(lang === 'el'
                         ? 'Η βοήθεια στο γράψιμο αυξήθηκε για το τρέχον μάθημα'
                         : 'Writing support raised for the current lesson');

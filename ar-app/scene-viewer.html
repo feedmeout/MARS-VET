@@ -112,7 +112,7 @@
     <!-- The 3D room: the card's art at depth in the camera view (CameraARConfig.depth) -->
     <script src="js/ar-depth.js"></script>
     <!-- The fixed shuffled order of a clue's answer options (the findings card).
-         async: it is not in sw.js's precache list yet, and an uncached script
+         async: it may not be in sw.js's precache list, and an uncached script
          must never hold the parser; the card reads it when a clue opens and
          keeps the authored order until it has loaded. -->
     <script src="js/option-order.js" async></script>
@@ -229,9 +229,9 @@
     <script src="js/decision-text.js"></script>
     <script src="js/recorder-seat.js"></script>
     <script src="js/decision-system.js"></script>
-    <!-- Decisions HAPPEN on the scene viewer, and until now the only
-         'decision-made' listener that fed the completion screen's summary
-         lived on index.html. The module persists per scenario, so what is
+    <!-- Decisions HAPPEN on the scene viewer, so the 'decision-made'
+         listener that feeds the completion screen's summary must run here
+         too. The module persists per scenario, so what is
          recorded here is what the shell's completion screen reads back. -->
     <script src="js/narrative-branching.js"></script>
     <script src="js/rashomon-narrative.js"></script>
@@ -996,7 +996,7 @@
             border-top: 1px solid #0a0d14;
             padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
         }
-        /* One layer at a time (owner's test of 7 Dec 2026). Station Info, a
+        /* One layer at a time. Station Info, a
            character's line and Characters sit inside the findings
            panel and open in its place: the findings and the report button
            step aside while one is open (.has-layer, MarsArDialogs), so a
@@ -1224,8 +1224,8 @@
             .fd-report button, .fd-go { transition: none; }
         }
 
-        /* Running text is fully justified (owner's request of 8 Dec 2026, his
-           rule for anything students read): Station Info, a character's line,
+        /* Running text is fully justified (the rule for anything
+           students read): Station Info, a character's line,
            the clue's question, its sentence and gloss, the nudge under a call,
            and Decide's question and feedback. Names, labels, chips and buttons
            keep their own alignment. */
@@ -1283,7 +1283,7 @@
             .fd-reading { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 2px; align-items: baseline; }
             .fd-reading .fd-sep { display: none; }
         }
-        /* A teammate's share (R17): a chip over the station's name in the
+        /* A teammate's share: a chip over the station's name in the
            header for a few seconds. It takes no taps, never covers the
            picture or the open card, and every dialog sits above it. Only a
            share that arrives while the student is in the AR view shows one:
@@ -1299,8 +1299,8 @@
         .sv-share-chip .micon { color: #5FCB99; flex: none; }
         @media (prefers-reduced-motion: reduce) { .sv-share-chip { transition: none; } }
 
-        /* Touch targets: 44 px on a phone or tablet (user test, 2 Dec 2026:
-           zoom 31 px, "Next" 26, Back 35, a panel's close 30). The zoom
+        /* Touch targets: 44 px on a phone or tablet (zoom, "Next",
+           Back and a panel's close were under that). The zoom
            buttons show on a touch screen only where it can also hover. The
            bar's buttons and More's rows are 44 px tall everywhere. */
         @media (pointer: coarse) {
@@ -1407,8 +1407,8 @@
             </button>
             <div class="fd-prefill" id="fd-prefill"></div>
         </div>
-        <!-- One layer at a time (owner's test of 7 Dec 2026: a character's
-             box sat over the clue card over the scene). Station Info, a
+        <!-- One layer at a time (a character's
+             box must not sit over the clue card over the scene). Station Info, a
              character's line and Characters open HERE, in the
              findings panel's place: while one is open the findings and the
              report button step aside (.has-layer, set by MarsArDialogs),
@@ -1632,10 +1632,9 @@
 
         // ── Bring the vocabulary dictionary up on the AR surface ──
         //
-        // The scene viewer loads vocab.js and vocab-popup.js, but nothing ever
-        // called MarsVocab.init() (it had a Key Vocabulary panel of its own
-        // then; that went on 8 Dec 2026, a third copy of the station page's
-        // Words list and the writing page's word bank). Only
+        // The scene viewer loads vocab.js and vocab-popup.js, but nothing
+        // calls MarsVocab.init() here. Only
+        // app.js does (_loadVocabSpec), and app.js is not loaded here — the
         // app.js does (_loadVocabSpec), and app.js is not loaded here — the
         // scene viewer is a separate page.
         //
@@ -1686,9 +1685,9 @@
         // ── UI chrome localisation ──
         // The scenario CONTENT (titles, intro, vocab, character data) is
         // localised inline from the {en,el} data. The static UI chrome
-        // (buttons, panel titles, tracker text, status labels) used to be
-        // hardcoded English and ignored the EN/EL toggle entirely — so a
-        // Greek learner saw a half-translated screen. UI_STRINGS is the
+        // (buttons, panel titles, tracker text, status labels) is not
+        // hardcoded English: it follows the EN/EL toggle, so a
+        // Greek learner does not see a half-translated screen. UI_STRINGS is the
         // single source for every chrome string; applyChromeLang() paints
         // the static elements and the runtime builders call t() inline.
         // Greek is tone-matched and pending a native review.
@@ -1748,7 +1747,7 @@
                 findNext: 'Next clue',
                 findAllDone: 'All findings logged.',
                 findShare: 'Share what you found with your team to find the cause.',
-                // A teammate's share, the chip over the findings panel (R17).
+                // A teammate's share, the chip over the findings panel.
                 shareChip: '{role} shared their piece',
                 shareCount: '({n} of {total})',
                 shareRole_navigator: 'The Navigator',
@@ -2030,8 +2029,8 @@
             return [role];
         }
 
-        // The Recorder's seat at this station (js/recorder-seat.js, owner's
-        // decision of 7 Dec 2026): the device checks in from here and follows
+        // The Recorder's seat at this station (js/recorder-seat.js):
+        // the device checks in from here and follows
         // the scenario's record, so the Decide card's gate knows who sends
         // when the Recorder is not there. The team is the marsvet-team blob's,
         // as the Decide gate's; no team, the open demo or no Firestore:
@@ -2310,14 +2309,13 @@
                     imgEl: imgEl,
                     lang: currentLang,
                     // Suppress the overlay's foot-docked diagnosis card (it
-                    // revealed expectedDiagnosis — the bug we're killing); the
+                    // would reveal expectedDiagnosis); the
                     // scene's ambient augmentation stays as-is.
                     suppressCallout: true,
                     // And its caption over the scene ("Inspect the scene.",
                     // then the share-with-your-team line) as the rings come
                     // in: the findings panel's idle line already says what
                     // to do, and the guide character speaks in its own slot
-                    // (owner's decision of 7 Dec 2026).
                     quietGuide: true,
                     // Option B: a ring tap FOCUSES the clue in the findings band
                     // — it does NOT mark/green it. The student's logged verdict
@@ -2388,7 +2386,7 @@
             return window.CameraAR.forStation(info);
         }
 
-        // ── The camera button (owner's request of 7 December 2026) ──
+        // ── The camera button ──
         // Where the camera could run at the station (CameraAR.usable: the
         // switch, the ordinary demo included, or the camera demo; a station
         // with a printed card; a student role; not a paper arm) and the
@@ -2441,7 +2439,7 @@
             if (existing) existing.remove();
 
             // Localised, like the header above — the data carries {en, el};
-            // the placeholder used to print the raw English loc.name inside
+            // the placeholder must not print the raw English loc.name inside
             // Greek sessions.
             var loc = locations[currentLocation];
             var name = 'Scene';
@@ -2467,8 +2465,7 @@
         // ── The findings count ──
         // "Findings 1/3" over the station's name: the clues the student has
         // logged out of every clue they see, green with a tick once all are
-        // in, so the count, the markers and the report gate agree. It had a
-        // strip of its own under the header until 7 Dec 2026. Called from
+        // in, so the count, the markers and the report gate agree. Called from
         // loadLocation (restored taps) and from the ARHotspots subscription
         // (every new one).
         function renderObservationState(state) {
@@ -2571,8 +2568,8 @@
                     window.addEventListener('resize', refit);
                     window.addEventListener('orientationchange', function () { setTimeout(refit, 250); });
                     var dock = $('cam-guide-dock');
-                    // A line arriving, and (since 8 Dec 2026, when an open
-                    // line pushes the findings down) a line opening or folding.
+                    // A line arriving, a line opening or folding (an open
+                    // line pushes the findings down).
                     if (dock && typeof MutationObserver === 'function') new MutationObserver(refit).observe(dock, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
                     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
                 } catch (e) { /* the panel scrolls as before */ }
@@ -2703,13 +2700,13 @@
                 if (typeof v === 'string') return v;
                 return v[currentLang] || v.en || v.el || '';
             }
-            // The English task stays English in Greek mode (Thanos, 3 Dec
-            // 2026; docs/AR_SCENE_PLAYBOOK.md section 8): the Finding
+            // The English task stays English in Greek mode
+            // (docs/AR_SCENE_PLAYBOOK.md section 8): the Finding
             // Builder's word choices, the term and the finding sentence, also
             // as logged for the report. Its instructions, the definition that
             // serves as the clue, the feedback and the buttons follow the
-            // language. In Greek the cloze had become a Greek exercise and the
-            // findings were logged in Greek (user test of 3 Dec 2026, p6).
+            // language (otherwise the cloze would become a Greek exercise and the
+            // findings be logged in Greek).
             function task(v) {
                 if (!v) return '';
                 if (typeof v === 'string') return v;
@@ -3006,8 +3003,8 @@
                 return false;
             }
             // A clue's options in their fixed shuffled order (js/option-order.js):
-            // authored indices in display order. The right option came first
-            // at every cloze and most calls (user test of 3 Dec 2026). The key
+            // authored indices in display order (the right option does not always
+            // come first). The key
             // is [scenarioId, locationId, clueId, part], part 'call' or 'cloze',
             // so the order is the same on every visit and device; without the
             // module, the authored order.
@@ -3289,9 +3286,8 @@
                         // every clue judged → calm confirmation + the report draft + CTA
                         els.empty.classList.add('done');
                         setEmptyIcon('micon-check');
-                        // A role without the cause adds the line the overlay
-                        // put over the scene until 8 Dec 2026 (its
-                        // collaboration nudge): one place, in the panel.
+                        // A role without the cause adds the line (the
+                        // collaboration nudge) the overlay no longer puts over the scene: one place, in the panel.
                         var ov = window.AROverlay && window.AROverlay._state;
                         var share = !!(ov && ov.active && ov.faults && ov.faults.length && !ov.hasRoot);
                         els.emptyText.textContent = t('findAllDone') + (share ? ' ' + t('findShare') : '');
@@ -3363,9 +3359,8 @@
             // words, "Next clue" or the calls, never so far that the question
             // over the calls (or the sentence over the words) leaves the top.
             // On a phone the third word sat under the panel's bottom edge
-            // (user test of 3 Dec 2026, R10); in Safari on an iPhone the calls
+            // in Safari on an iPhone the calls
             // came into view and the question went up under the guide's slot
-            // (owner's test of 7 Dec 2026).
             function keepActionInView() {
                 try {
                     var main = (els.card && typeof els.card.closest === 'function') ? els.card.closest('.fd-main') : null;
@@ -3406,8 +3401,7 @@
             // A panel too short for what it shows gets .fd-tight (see the
             // CSS), measured in the full layout every time, so the class
             // never flips back and forth. On every render, a resize or turn,
-            // and a guide line arriving in its slot (owner's test of
-            // 7 Dec 2026).
+            // and a guide line arriving in its slot.
             function fitPanel() {
                 try {
                     var band = els.band, main = band && typeof band.querySelector === 'function' ? band.querySelector('.fd-main') : null;
@@ -3428,9 +3422,9 @@
 
         // ── A station change inside the page ──
         // Go to a specific location (clamped to range). No control in the AR
-        // view calls it since 7 Dec 2026: Next and Previous are on the station
+        // view calls it: Next and Previous are on the station
         // page, so the student reads each station's role card before its
-        // scene (Next here skipped it, and with it the jigsaw's own piece).
+        // scene (Next here would skip it, and with it the jigsaw's own piece).
         // window.nextLocation below stays the page's one way to change
         // station in place, which the browser tests use.
         function goToLocation(index) {
@@ -3512,8 +3506,8 @@
          *
          * A station opened from the camera AR demo (camera-demo.html) has no
          * student app behind it: the demo sets up no team, no class and no
-         * consent, and in the user test of 2 December 2026 "← Back" from such
-         * a station showed the research consent form. In a camera-demo tab
+         * consent, so "← Back" from such
+         * a station must not show the research consent form. In a camera-demo tab
          * every exit goes back to the demo page instead
          * (CameraARConfig.demoReturn, null in every other tab), and the report
          * button leaves the demo page a note saying where the report is
@@ -3601,9 +3595,8 @@
         window.closeLayers = closeLayers;
 
         // ── More: the station's information and its characters ──
-        // One button in the bar opens both (owner's decision of
-        // 7 Dec 2026; they were buttons of their own). Its third row,
-        // Vocabulary, went on 8 Dec 2026: the station page's Words list and
+        // One button in the bar opens both Station Info and Characters.
+        // Vocabulary is not a row here: the station page's Words list and
         // the writing page's word bank already carry the station's words.
         // A row opens its panel as its button did, and the menu closes; a tap anywhere else,
         // Escape, or another panel opening closes it too. Focus goes to the
@@ -3760,9 +3753,8 @@
 
             // No line pointing to Vocabulary: the station page's Words list
             // and the writing page's word bank carry the station's words
-            // (owner's tests of 7 and 8 Dec 2026). No station name either:
-            // the header over the scene says it (second round of the test of
-            // 7 Dec 2026: one place for each thing).
+            // No station name either:
+            // the header over the scene says it (one place for each thing).
             contentEl.innerHTML =
                 (intro ? '<div style="font-size: 0.9em; color: #3E4A57; margin-bottom: 12px; line-height: 1.5;">' + esc(intro).replace(/\n/g, '<br>') + '</div>' : '') +
                 arHtml;
@@ -3808,19 +3800,19 @@
                 phases: currentScenario.phases || null,
                 who: who,
                 // The guide keeps off the picture, in the camera view and in
-                // the screen view (a tip covered rings 1-2: user test of
-                // 3 Dec 2026, R17): its lines go to the slot at the top of
+                // the screen view (a tip must not cover rings 1-2):
+                // its lines go to the slot at the top of
                 // the findings panel. Each arrives as a one-line chip with
                 // the speaker's face and opens only on a tap, which
                 // dialogue-system.js logs as guide_line_opened. A line that
                 // arrived open covered the panel's idle line and the card
-                // under it (owner's test of 7 Dec 2026).
+                // under it.
                 host: function () {
                     var dock = document.getElementById('cam-guide-dock');
                     if (dock) return { el: dock, dock: true, open: false };
                     return document.getElementById('scene-container');
                 },
-                // A share: a chip, not the dialogue panel (R17).
+                // A share: a chip, not the dialogue panel.
                 onShare: function (detail) { return showShareChip(detail, roles); }
             });
             var key = currentScenario.id + '::' + (loc.id || currentLocation) + '::' + (currentRole || '');
@@ -3837,11 +3829,10 @@
         // for a few seconds, naming the role and how many of the team's
         // pieces are in. Nothing for the student's own share: they know, and
         // it came back from the team's record on entry as a pop-up thanking
-        // them (user test of 3 Dec 2026, R17). Nothing either for the shares
+        // them. Nothing either for the shares
         // already in the team's record when the view opens (armTeamShareSync
         // marks them as replayed): the station page showed them, and on
-        // entry the chip announced them as news (owner's test of 7 Dec 2026,
-        // "The Critic shared their piece (3 of 4)").
+        // entry the chip would announce them as news ("The Critic shared their piece (3 of 4)").
         // Returns true: the share is handled, no panel opens.
         var shareChipTimer = null;
         var shareReplaying = false;
@@ -3930,8 +3921,8 @@
             // (nameEl), the form its Greek story uses.
             var name = (currentLang === 'el' && char.nameEl) ? char.nameEl : (char.name || 'Character');
             var role = localized(char.role);
-            // One line in the character's own words (owner's test of 7 Dec
-            // 2026: a greeting, a bio and the facts ran to 60 words and
+            // One line in the character's own words (a greeting, a bio and the
+            // facts would run to 60 words and
             // more). The header already names them. A character without a
             // line (a teacher-made scenario) says what they know.
             var said = localized(char.line) || localized(char.keyInfo) || localized(char.description);
@@ -4042,7 +4033,7 @@
                 list.innerHTML = '';
                 // Only the characters this station uses (a character's
                 // `stations`, when the scenario gives one; every station
-                // otherwise), owner's test of 7 Dec 2026.
+                // otherwise).
                 var here = locations[currentLocation];
                 var characters = (currentScenario ? (currentScenario.characters || []) : []).filter(function (c) {
                     return !(c && Array.isArray(c.stations) && c.stations.length && here && here.id && c.stations.indexOf(here.id) === -1);
@@ -4082,7 +4073,7 @@
                                 '<span style="font-size: max(0.75rem, 0.65em); background: ' + color + '; color: white; padding: 2px 8px; border-radius: 6px; font-weight: 600; text-transform: uppercase;">' + escC(typeLabel) + '</span>' +
                                 // Name, job and type only: what a character
                                 // says is one line, a tap away (no bio to
-                                // read first; owner's test of 7 Dec 2026).
+                                // read first).
                                 '<span class="micon micon-message-circle" aria-hidden="true" style="flex-shrink: 0; font-size: 1.2em; color: ' + color + ';"></span>' +
                             '</div>';
                         // The keyboard-affordance idiom, applied to the cards it skipped.
@@ -4101,7 +4092,7 @@
                             // from the scenario character's own data so clicking
                             // Nikos/Elena/etc. shows THEIR text, not Maria's.
                             // A character with a line of their own says it
-                            // (owner's test of 7 Dec 2026); the authored
+                            // the authored
                             // dialogue trees stay for characters without one.
                             if (!char.line) {
                                 var matchedKey = matchHardcodedNPC(char.id);
@@ -4187,9 +4178,9 @@
         };
 
         function updateDecideButtonState() {
-            // Target the label by stable id (it used to be found by matching
-            // the English text "Decide"/"Done", which broke once the labels
-            // were localised).
+            // Target the label by stable id, not by matching
+            // the English text "Decide"/"Done", which breaks once the labels
+            // are localised).
             var labelEl = document.getElementById('lbl-decide');
             if (!labelEl) return;
             var btn = labelEl.closest('.control-btn');
@@ -4476,9 +4467,8 @@
             // shows the CURRENT scenario's decisions rather than the built-in HVAC set.
             //
             // The team blob is read ONCE, here, because two subsystems
-            // need it. It used to be resolved inside the decisionSystem block,
-            // so RashomonNarrative could not see it at all — and that is how a
-            // 3-member team ended up graded against four roles.
+            // need it: the decisionSystem block and RashomonNarrative (a
+            // 3-member team must not be graded against four roles).
             var gateTeamId = null;
             var gateTeamSize = null;
             try {
@@ -4611,7 +4601,7 @@
                         // Its nudge goes under the guide's slot in the
                         // findings panel, in the page's flow, never over the
                         // scene, and waits while a panel or a menu has the
-                        // space (owner's test of 8 Dec 2026).
+                        // space.
                         noticeHost: document.getElementById('inspection-findings') || document.getElementById('scene-container') || wrapperEl,
                         noticeAfter: document.getElementById('cam-guide-dock'),
                         quiet: function () {
@@ -5006,8 +4996,7 @@
         // the visible control does — including the "one panel at a time"
         // bookkeeping in closeAllPanels().
         var REGISTRY = [
-            // page: Decide is a page under the header (owner's test of 7 Dec
-            // 2026, second round), not a card over the scene. It is a
+            // page: Decide is a page under the header, not a card over the scene. It is a
             // labelled region like the in-page panels, Tab is not held in
             // it, and the header's ← Back stays in reach; what it covers (the
             // scene, the findings panel, the bar) is made inert while it is
@@ -5015,7 +5004,7 @@
             // The findings panel does not step aside for it (syncLayer).
             { id: 'decision-container', labelledBy: 'decision-title', inPage: true, page: true,
               close: function () { if (window.minimizeDecision) window.minimizeDecision(); } },
-            // inPage: opens in the findings panel's place (7 Dec 2026), so it
+            // inPage: opens in the findings panel's place, so it
             // is a labelled region of the page, not a modal dialog: Escape
             // still closes it and focus still goes in and comes back, but Tab
             // is not held inside, and the rest of the page is not hidden.

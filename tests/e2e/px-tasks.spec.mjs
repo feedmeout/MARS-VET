@@ -83,7 +83,7 @@ test.skip(({ baseURL }) => !LOOPBACK.test(baseURL || ''), 'PX specs run only aga
 test.skip(!ON, 'PX emulator rig only: npm run test:px');
 test.skip(({ isMobile, browserName }) => isMobile || browserName !== 'chromium', 'the teacher tasks run on desktop chromium');
 // The PX sessions run in English (the PX documents quote the English texts). The
-// teacher pages follow the browser's language on a first visit since 2 Dec
+// teacher pages follow the browser's language on a first visit
 // 2026, so the rig names the locale rather than trusting the machine's.
 test.use({ pxEmulator: true, viewport: { width: 1380, height: 1000 }, locale: 'en-US' });
 test.describe.configure({ mode: 'serial' });
@@ -309,14 +309,14 @@ async function orientationCompletedStation(p) {
     await expect(card).toHaveCount(1, { timeout: 30_000 });
     await expect(page.locator('#mc-pending-submissions > div')).toHaveCount(1);
     // The submitter by name: the Demo class has no research arm, so its own
-    // teacher reads the student's name, not the pseudonym (decision 15). The
+    // teacher reads the student's name, not the pseudonym. The
     // name is the team member's, once the hub has the class's teams.
     const recorder = fx.simMembers(s, fx.ORIENTATION_TEAM, '').find((m) => m.id === pending.recorderStudentId);
     expect(recorder, 'the recorder is a member of Team A').toBeTruthy();
     await expect(card).toContainText(`Submitted by: ${recorder.name}`, { timeout: 30_000 });
     await expect(card).not.toContainText(pending.recorderStudentId);
     // The scenario by its name, as the Session dropdown gives it, not its id;
-    // the place by its station number (decision 15: "Station", not "Location").
+    // the place by its station number.
     await expect(card).toContainText(`Scenario: Week 4 · The Season Handover: Summer to Winter Transition | Station: ${fx.ORIENTATION_LOCATION + 1} | ${fx.wordCount(fx.ORIENTATION_TEXT)} words`);
     await expect(card).toContainText("Team's report");
     await expect(card.locator('.mc-grading-report')).toHaveText(fx.ORIENTATION_TEXT);
@@ -371,7 +371,7 @@ async function t1(p) {
     // Logged-in students: four to each team, one at a time, by team name.
     const roster = page.locator('#mc-student-roster-container');
     await expect(roster).toContainText('Logged-in students');
-    // The class's own count since 2 Dec 2026: "in teams" and "waiting".
+    // The class's own count: "in teams" and "waiting".
     await expect(roster).toContainText('8 students · 0 in teams · 8 waiting', { timeout: 20_000 });
     const firstSelect = roster.getByLabel(`Team for Student A1 (${s.uid}.a1@${fx.PX_EMAIL_DOMAIN})`);
     const teamNames = (await firstSelect.locator('option').allTextContents()).filter((t) => t !== '— Unassigned —');
@@ -497,8 +497,7 @@ async function t3(p) {
     await expect(page.locator('#mc-session-autolock option:checked')).toHaveText('45 min (default)');
     await page.getByRole('button', { name: /Start Session/ }).click();
 
-    // The confirm's calm wording of 2 Dec 2026 (the user test: "END …
-    // locked out straight away" alarmed every tester); it still names both
+    // The confirm's calm wording of 2 Dec 2026; it still names both
     // classes, and the button still names the action.
     const confirm = page.getByRole('dialog', { name: 'One live lesson at a time' });
     await expect(confirm).toBeVisible();
@@ -547,7 +546,7 @@ async function t5(p, browser) {
     const { page, s } = p;
     await openClass(p, NEW_CLASS, 'Settings');
     const settings = page.locator('#mc-sub-settings');
-    // "Discussion time before a team decision" since 2 Dec 2026 (plain words).
+    // "Discussion time before a team decision" (plain words).
     const delib = settings.getByLabel('Discussion time before a team decision');
     await expect(delib.locator('option:checked')).toHaveText('30 seconds (default)');
     await delib.selectOption({ label: '20 seconds' });
@@ -586,8 +585,7 @@ async function t5(p, browser) {
             && window.decisionSystem.getNextUnansweredDecision()), null, { timeout: 20_000 });
         await phone.evaluate(() => window.decisionSystem.triggerDecision(window.decisionSystem.getNextUnansweredDecision().id));
         expect(await phone.evaluate(() => window.decisionSystem.discussionWindowSeconds)).toBe(20);
-        // The window runs unseen since 7 Dec 2026 (owner's test, second
-        // round: no clock on the Decide page); the engine counts it.
+        // The window runs unseen; the engine counts it.
         const left = await phone.evaluate(() => window.decisionSystem.discussionTime);
         expect(left).toBeGreaterThanOrEqual(18);
         expect(left).toBeLessThanOrEqual(20);
@@ -605,11 +603,11 @@ async function t6(p) {
     await page.getByRole('button', { name: 'Print Materials' }).click();
     // The same tab under either name: "Physical Cards (Control Condition)" in
     // research mode, "Printed station kits (no app)" in the ordinary view
-    // (item 2). Which one a PX session shows is the owner's call (the demo review).
+    // (item 2). Which one a PX session shows is the owner's call.
     await page.getByRole('button', { name: /^(Physical Cards \(Control Condition\)|Printed station kits \(no app\))$/ }).click();
     const cards = page.locator('#cards-section');
     await expect(cards).toBeVisible();
-    // "Week 4 · Title" under the subject, as the Session tab names it (decision 24).
+    // "Week 4 · Title" under the subject, as the Session tab names it.
     const label = 'Week 4 · The Season Handover: Summer to Winter Transition';
     await expect(cards.locator('#cards-scenario-select optgroup[label="Tourism & Hospitality"] option', { hasText: label })).toHaveCount(1);
     await cards.locator('#cards-scenario-select').selectOption({ label });

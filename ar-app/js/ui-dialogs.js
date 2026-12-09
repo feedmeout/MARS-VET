@@ -223,7 +223,7 @@
     };
     // Change the page above what the reader is looking at without moving
     // what they look at. Notices stand in the page, under a screen's header,
-    // not over it (the owner's phone test of 8 Dec 2026, one layer at a
+    // not over it (the, one layer at a
     // time), so one can come or go above a student reading further down.
     // Chrome and Firefox hold the view still by themselves (CSS scroll
     // anchoring); Safari has none, and the text jumped by the notice's

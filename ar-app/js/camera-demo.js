@@ -114,7 +114,7 @@
     setting(depthSel, 'camera-demo-depth');
 
     // The stations whose scene config has a `lively` block (js/ar-scenes/*.js;
-    // every station since 28 November 2026, seam LIVELY-ALL);
+    // every station, seam LIVELY-ALL);
     // tests/unit/ar-lively.test.mjs keeps this list and the configs in step.
     var LIVELY_STATIONS = {
         'hvac-refrigeration-01_condenser_unit': true,

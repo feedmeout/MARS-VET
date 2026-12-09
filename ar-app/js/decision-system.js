@@ -565,28 +565,20 @@ class DecisionSystem {
     }
 
     /**
-     * R20 — REOPEN a decision that is still open, from wherever.
+     * REOPEN a decision that is still open, from wherever.
      *
-     * The re-arm below used to live only inside triggerDecision's resume
-     * branch, and the pulsing "Decision pending" button in scene-viewer.html
-     * did not go through it: its handler poked the DOM directly
-     * (closeAllPanels + classList.add('active')). So the one control whose
-     * whole purpose is "come back to the decision you minimised" was the one
-     * path that skipped the fix — and the R12 comment inside triggerDecision
-     * describes exactly what then happens: "onTimerEnd() never fires,
-     * _liftDiscussHold() is never reached, and the submitter's options stay
-     * disabled for the rest of the session with no way to answer the decision
-     * at all."
+     * The re-arm lives here, and not only inside triggerDecision's resume
+     * branch, so that every way back into an open decision goes through it
+     * (the R12 comment inside triggerDecision describes what happens otherwise:
+     * "onTimerEnd() never fires, _liftDiscussHold() is never reached, and the
+     * submitter's options stay disabled for the rest of the session with no way
+     * to answer the decision at all."). Minimise, open Vocab (closeAllPanels →
+     * hide → stopTimer) and close it again: without the re-arm the countdown is
+     * frozen and every option greyed out.
      *
-     * Minimise, open Vocab (closeAllPanels → hide → stopTimer), close it, tap
-     * the pulsing button: a frozen countdown and every option greyed out. The
-     * only escape was tapping Decide in the bottom bar again, which nothing
-     * tells the student to do.
-     *
-     * The pulsing button is gone (owner's test of 7 Dec 2026, second round:
-     * a second way to the same decision). The Decide button is the way back
-     * now, and scene-viewer.html's triggerDecisionPoint calls this for a
-     * decision that was left open, so it too reopens through the re-arm.
+     * The Decide button is the way back, and scene-viewer.html's
+     * triggerDecisionPoint calls this for a decision that was left open, so it
+     * reopens through the re-arm.
      *
      * The clock RESUMES rather than restarts — a team does not earn a fresh
      * thirty seconds by opening a panel — and the re-arm is gated on the hold
@@ -607,10 +599,10 @@ class DecisionSystem {
             return;
         }
 
-        // FIX: Check if the decision is already currently active (just minimized)
+        // Check if the decision is already currently active (just minimized)
         // If so, just show it again without restarting timer
         if (this.currentDecision && this.currentDecision.id === decisionId && !this.answerSelected) {
-            // R12 — MINIMIZE keeps its interval running, so it never lands
+            // MINIMIZE keeps its interval running, so it never lands
             // here with a dead clock. closeAllPanels() does: opening Vocab,
             // Info or Characters — or walking to the next location — calls
             // hide(), which stopTimer()s. Without re-arming, onTimerEnd()
@@ -621,7 +613,7 @@ class DecisionSystem {
             // fresh 30 seconds for having opened a panel. Gated on the hold
             // still being up, so an already-timed-out decision is not re-armed
             // into a second `decision-timeout`.
-            // R20 — one implementation, so no way back into a decision can
+            // One implementation, so no way back into a decision can
             // skip it (the Decide button calls reopen() directly). See reopen().
             this.reopen();
             return;
@@ -637,7 +629,7 @@ class DecisionSystem {
             if (nextDecision) {
                 this.triggerDecision(nextDecision.id);
             } else {
-                // FIX: Don't show alert, handled by UI (button will be faded)
+                // Don't show alert, handled by UI (button will be faded)
             }
             return;
         }
@@ -646,7 +638,7 @@ class DecisionSystem {
         this.answerSelected = false;  // Reset for new decision
         this._suggestionSelection = null;  // advisory pick is per-decision
         this._remoteSuggestions = {};
-        // #75 — re-resolve at the moment the decision opens. The team join is
+        // Re-resolve at the moment the decision opens. The team join is
         // async, so a size captured at init can predate the roster landing,
         // and a hold sized from a stale roster lifts before the team has
         // actually discussed.
@@ -787,7 +779,7 @@ class DecisionSystem {
     }
 
     async selectOption(option, buttonElement) {
-        // FIX: Prevent multiple selections with stronger guards
+        // Prevent multiple selections with stronger guards
         if (this.answerSelected) {
             return;
         }
@@ -826,7 +818,7 @@ class DecisionSystem {
         this.stopTimer();
 
         const buttons = this.optionsElement.querySelectorAll('.decision-option');
-        // FIX: Disable all buttons AND remove onclick handlers to truly prevent further clicks
+        // Disable all buttons AND remove onclick handlers to truly prevent further clicks
         buttons.forEach(btn => {
             btn.disabled = true;
             btn.style.pointerEvents = 'none';
@@ -883,23 +875,12 @@ class DecisionSystem {
         // the same result in real time (no-op offline / without a team).
         this._publishOfficialAnswer(option);
 
-        // P04 — the bridge that was never built.
-        //
-        // Everything below was computed and thrown away. The one consumer that
-        // touched the consensus payload was story-flow.js, copying four fields
-        // into an in-memory log that was never persisted — and R38 deleted it
-        // as unreachable, so now nothing reads the payload at all.
-        // la-module's trackDecisionWithConsensus — the
-        // SOLE emitter of the `decision_made` event — had zero callers
-        // anywhere in the repo.
-        //
-        // Meanwhile both consumers were already wired FOR it:
-        // teacher-dashboard's activity feed lists 'decision_made' with its own
-        // icon, and research-data-export filters on it to build
-        // consensus_rate, avg_time_to_consensus_sec, optimal_decision_rate,
-        // total_decisions and unanimous_decisions. Those columns were null or
-        // 0 for 100% of AR participants — the core RQ2 decision-quality
-        // outcome, never captured for a single real session.
+        // The consensus payload is logged through la-module's
+        // trackDecisionWithConsensus, the SOLE emitter of the `decision_made` event.
+        // Both consumers are wired for it: teacher-dashboard's activity feed lists
+        // 'decision_made' with its own icon, and research-data-export filters on it
+        // to build consensus_rate, avg_time_to_consensus_sec, optimal_decision_rate,
+        // total_decisions and unanimous_decisions (the RQ2 decision-quality outcome).
         //
         // Logged on the SUBMITTING device only. The mirrored copies on
         // teammates' devices carry remote=true (see _publishOfficialAnswer);
@@ -907,9 +888,8 @@ class DecisionSystem {
         // size. The selectOption() path is the submitter by construction, and the
         // guard states that rather than relying on it.
         //
-        // Reachable at last: window.LA exists on scene-viewer as of P29, and
-        // its session is armed there — before that, the call would have been
-        // one more silent no-op.
+        // window.LA exists on scene-viewer and its session is armed there; without
+        // it the call is a silent no-op.
         if (window.LA && typeof window.LA.trackDecisionWithConsensus === 'function') {
             window.LA.trackDecisionWithConsensus({
                 decisionId: this.currentDecision.id,
@@ -942,7 +922,7 @@ class DecisionSystem {
                 votingPattern: votingPattern?.votes || {},
                 voteCounts: consensusResult.voteCounts,
                 totalVotes: consensusResult.totalVotes,
-                // R15 — the quorum the consensus was judged against. It was
+                // The quorum the consensus was judged against. It was
                 // computed and then discarded, so an analyst could not tell a
                 // 4-of-4 unanimity from a 2-of-4 one.
                 expectedVotes: consensusResult.expectedVotes,
@@ -983,13 +963,12 @@ class DecisionSystem {
     }
 
     /**
-     * The sender's confirm, a step in the Decide page itself (owner's test of
-     * 7 Dec 2026, second round: one layer at a time). It was a card over a
-     * dimmed screen, over the Decide card, and it showed the chosen answer a
-     * second time in a box of its own. Now the other options step aside, the
-     * chosen one stays where it was, and the question and its two buttons
-     * come under it; "Choose again" brings the options back. Before the card
-     * it was the native confirm(), which showed the browser's "<site> says…"
+     * The sender's confirm, a step in the Decide page itself (one layer at
+     * a time): the other options step aside, the chosen one stays where it
+     * was, and the question and its two buttons come under it; "Choose again"
+     * brings the options back. It is not the native confirm(), which shows
+     * the browser's "<site> says…" chrome.
+     * Returns a Promise<boolean>: true = confirm, false = choose again.
      * chrome. Returns a Promise<boolean>: true = confirm, false = choose again.
      *
      * @param {string} answerText the chosen answer, said in the step only
@@ -1004,13 +983,13 @@ class DecisionSystem {
             if (this._dismissActiveConfirm) this._dismissActiveConfirm();
             const list = this.optionsElement;
             const inList = !!(chosen && list && list.parentNode && chosen.parentNode === list);
-            // R11 — the option that opened the confirm. Focus goes back to it
+            // The option that opened the confirm. Focus goes back to it
             // on "Choose again", so the student resumes where they were.
             // Passed in: a tap does not focus a button in Safari.
             const opener = chosen || document.activeElement;
             const step = document.createElement('div');
             step.className = 'decision-confirm';
-            // R11 — an id, because MarsArDialogs' stack is keyed on one: the
+            // An id, because MarsArDialogs' stack is keyed on one: the
             // step is pushed on top of the Decide page, so Tab stays in it
             // and Escape means "Choose again", not "close the page".
             step.id = 'decision-confirm';
@@ -1091,7 +1070,7 @@ class DecisionSystem {
     }
 
     showFeedback(option) {
-        // FIX: Defensively re-fetch feedbackElement if null (first-time initialization issue)
+        // Defensively re-fetch feedbackElement if null (first-time initialization issue)
         if (!this.feedbackElement) {
             this.feedbackElement = document.getElementById('decision-feedback');
         }
@@ -1131,14 +1110,14 @@ class DecisionSystem {
             }
         }
 
-        // FIX: Ensure the feedback panel becomes visible
+        // Ensure the feedback panel becomes visible
         this.feedbackElement.style.display = 'block';
         this.feedbackElement.classList.add('active');
         this._revealContinue();
     }
 
     /**
-     * N2 (user test, round 2): the feedback opens below the fold, so on a
+     * N2: the feedback opens below the fold, so on a
      * phone (and on a 1280x800 laptop) Continue sat under the bottom edge,
      * a thin strip of it showing. The Decide page scrolls itself (it is the
      * scroller: under the header to the bottom of the screen, overflow auto),
@@ -1179,12 +1158,12 @@ class DecisionSystem {
      *   (discussionWindowSeconds), so a 45 s remainder in a 60 s class
      *   resumes at 45 and no resume can exceed the class's window.
      *
-     * R15 — startTimer() took no argument and hard-reset to 30, so the R12 resume in
-     * triggerDecision (`startTimer(this.discussionTime)`) silently handed the
-     * team a brand-new 30 seconds. Its own comment says the opposite, and the
-     * consequence was worse than a slow clock: opening Vocab, Info or
-     * Characters re-armed the full window each time, so a team could hold the
-     * submitter's options disabled indefinitely and never reach onTimerEnd().
+     * startTimer() takes the seconds to arm, so the resume in
+     * triggerDecision (`startTimer(this.discussionTime)`) continues the
+     * remaining window instead of handing the team a brand-new 30 seconds:
+     * opening Vocab, Info or Characters must not re-arm the full window each
+     * time, or a team could hold the submitter's options disabled
+     * indefinitely and never reach onTimerEnd().
      */
     startTimer(seconds) {
         // Never leave a previous interval running: triggerDecision arms a new
@@ -1198,8 +1177,8 @@ class DecisionSystem {
             ? Math.min(full, Math.ceil(n))
             : full;
 
-        // No countdown on the card (owner's test of 7 Dec 2026, second round:
-        // "Discuss: 10s" read as ten seconds to decide). The window still
+        // No countdown on the card ("Discuss: 10s" reads as ten seconds to
+        // decide). The window still
         // runs, unseen: it is how long the sender's options wait for the
         // team, and the analytics measure against it.
         this.updateTimerDisplay();
@@ -1222,7 +1201,7 @@ class DecisionSystem {
     }
 
     /**
-     * The countdown is not shown (owner's test of 7 Dec 2026, second round):
+     * The countdown is not shown:
      * a clock on the card read as a deadline, and there is none, only the
      * window the sender's options wait. The element stays in the page,
      * hidden and empty, so nothing that looks it up breaks.
@@ -1237,8 +1216,7 @@ class DecisionSystem {
     onTimerEnd() {
         this.stopTimer();
         // No "Time to decide!" and no pulsing options: the end of the window
-        // only lets the sender send (owner's test of 7 Dec 2026, second
-        // round: no clock and no alarm on the card).
+        // only lets the sender send (no clock and no alarm on the card).
         this.updateTimerDisplay();
 
         // Log timeout event for analytics
@@ -1297,7 +1275,7 @@ class DecisionSystem {
     }
 
     /**
-     * #75/#79 — the device-local team size was the whole bug.
+     * The device-local team size was the whole bug.
      *
      * `this.teamSize` defaulted to 3 and was set only from scene-viewer.html's
      * inline read of `marsvet-team`. So a device with no blob, an empty
@@ -1438,8 +1416,8 @@ class DecisionSystem {
         // role to 'navigator', so checking currentRole alone is not enough.
         if (!this.teamId) return true;
         if (!this.currentRole) return true;     // no role assigned → don't block (degenerate)
-        // The Recorder's seat (js/recorder-seat.js, owner's decision of
-        // 7 Dec 2026): once the station's record hands it to a teammate
+        // The Recorder's seat (js/recorder-seat.js): once the station's record
+        // hands it to a teammate
         // because the Recorder is not there, only that teammate sends, and a
         // Recorder whose phone comes back suggests like everyone else.
         const seat = this._seatHolder();
@@ -1470,7 +1448,7 @@ class DecisionSystem {
     }
 
     /**
-     * #43 — does the student hold the Recorder seat, counting COMBINED roles?
+     * Does the student hold the Recorder seat, counting COMBINED roles?
      *
      * The check was `this.currentRole === 'recorder'`, a bare comparison, while the
      * writing gate (app.js _isDesignatedWriter) resolves the same question
@@ -1545,8 +1523,8 @@ class DecisionSystem {
         return ['A', 'B', 'C', 'D', 'E', 'F'][idx] || String(idx + 1);
     }
 
-    // The cue above the options: one line (owner's test of 7 Dec 2026; it
-    // was a three-line box). Non-submitters read who sends and that a tap
+    // The cue above the options: one line.
+    // Non-submitters read who sends and that a tap
     // suggests (the tap is the vote, and it lifts the discuss hold, so the
     // cue stays), with the live status beside it. Who sends is whoever holds
     // the Recorder's seat (js/recorder-seat.js): the Recorder, or the
@@ -1595,10 +1573,9 @@ class DecisionSystem {
             'Suggest an answer. The {role} sends it.',
             'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.').replace('{role}', this._roleLabel(who)));
 
-        // The status line starts empty: "Waiting for the Recorder…" said the
-        // lead line's "The Recorder sends it" a second time (owner's test of
-        // 7 Dec 2026, second round). It speaks when there is news, such as
-        // the team's answer arriving.
+        // The status line starts empty: "Waiting for the Recorder…" would say the
+        // lead line's "The Recorder sends it" a second time. It speaks when there
+        // is news, such as the team's answer arriving.
         const status = document.createElement('div');
         status.id = 'decision-gate-status';
         status.className = 'decision-gate-status';
@@ -1655,9 +1632,9 @@ class DecisionSystem {
 
     // Who suggested what, on the options themselves, for every member: each
     // option carries a small badge per role that suggested it, and "You" for
-    // this device's own pick (owner's test of 7 Dec 2026; the Recorder used
-    // to read a "Team suggestions: Navigator — A · Critic — B" line, and the
-    // others "Your suggestion for the Recorder: B"). The badges sit inside
+    // this device's own pick (replacing a "Team suggestions: Navigator — A ·
+    // Critic — B" line for the Recorder and "Your suggestion for the
+    // Recorder: B" for the others). The badges sit inside
     // the option, so a screen reader reads them with it.
     _renderSuggestionSummary() {
         this._renderSuggestionBadges();
@@ -1740,23 +1717,18 @@ class DecisionSystem {
     }
 
     /**
-     * #63 — the shared doc id for a decision, keyed by the DECISION, not by
+     * The shared doc id for a decision, keyed by the DECISION, not by
      * whoever is looking at it.
      *
-     * The doc id used to embed `this.locationIndex`, which scene-viewer sets to the
-     * viewing DEVICE's current location:
-     *
-     *     window.decisionSystem.locationIndex = currentLocation;
-     *
-     * But a decision is selected globally — getNextUnansweredDecision() scans
-     * Object.values(this.decisionPoints) with no location filter at all. So
-     * two teammates paced differently computed DIFFERENT doc ids for the SAME
-     * decision: the Recorder still on location 0 published to
-     * `team__scen__loc0__dp1` while a teammate who had walked ahead to
-     * location 1 subscribed to `team__scen__loc1__dp1`. The teammate waited on
-     * "Waiting for your Recorder…" forever, watching a document nobody would
-     * ever write. Non-writers advance faster precisely because they have
-     * nothing to type, so the mismatch is the common case, not the edge case.
+     * The doc id does not embed `this.locationIndex` (which scene-viewer sets
+     * to the viewing DEVICE's current location), because a decision is
+     * selected globally: getNextUnansweredDecision() scans
+     * Object.values(this.decisionPoints) with no location filter at all. Two
+     * teammates paced differently would otherwise compute DIFFERENT doc ids for
+     * the SAME decision (`team__scen__loc0__dp1` against `team__scen__loc1__dp1`)
+     * and the one who had walked ahead would wait on "Waiting for your
+     * Recorder…" forever. Non-writers advance faster precisely because they
+     * have nothing to type, so the mismatch would be the common case.
      *
      * Dropping the segment is safe because decisionId is already unique within
      * a scenario: decisionPoints is one object per scenario and the
@@ -1855,9 +1827,9 @@ class DecisionSystem {
     }
 
     /**
-     * #68/#69 — how long the Recorder may stay away (no check-in at the
+     * How long the Recorder may stay away (no check-in at the
      * station) before the Recorder's seat passes to a teammate
-     * (js/recorder-seat.js; before 7 Dec 2026, before a link let a teammate
+     * (js/recorder-seat.js), instead of a link letting a teammate
      * submit the answer themselves).
      *
      * THE AUTHORITATIVE VALUE FOR BOTH SURFACES. It lives here rather than in
@@ -2111,15 +2083,12 @@ class DecisionSystem {
 
         // Unanimity means EVERY expected voter voted, and all the same.
         //
-        // R15 — the old floor was `Math.min(2, this.teamSize)`, i.e. a literal
-        // 2 for every size the study uses. It existed to accommodate the
-        // device-local default of 3 that #79 removed, and it outlived that fix:
-        // with teamSize correctly 4, two agreeing votes still set
-        // consensusReached HERE, while the majority branch below correctly
-        // refused them (2 > 2 is false). So a 4-person team recorded consensus
-        // AND unanimity on a decision half of it never voted on — verbatim the
-        // failure team-size.js documents as fixed, reached one branch earlier.
-        // It also labelled 2-of-3 and 3-of-4 as unanimous.
+        // The floor is not `Math.min(2, this.teamSize)`, a literal
+        // 2 for every size the study uses: with teamSize 4, two agreeing votes
+        // would set consensusReached HERE while the majority branch below
+        // correctly refuses them (2 > 2 is false), so a 4-person team would record
+        // consensus AND unanimity on a decision half of it never voted on.
+        // 2-of-3 and 3-of-4 must not be labelled unanimous either.
         //
         // Math.max(2, …) rather than teamSize alone: _resolveTeamSize()'s last
         // fallback can hand back a 1-member roster, and a lone device must not
@@ -2132,24 +2101,17 @@ class DecisionSystem {
         // Majority = more than half of the EXPECTED voters agree, and at
         // least two people voted.
         //
-        // R15 put the max(2, …) floor above because "a lone device must not
-        // report unanimity on its own single vote", then left the majority branch
-        // alone as "already correctly sized". It is — for every size from two
-        // up. At teamSize 1 it is `1 > 0.5`: the same lone device certifies
-        // consensus here instead, isMajority true, isUnanimous false. Run
-        // against the real checkConsensus, that is the only row of the table
-        // that comes out wrong.
-        //
-        // teamSize 1 is not hypothetical. TeamSize.forGating deliberately has
+        // The max(2, …) floor above exists because "a lone device must not
+        // report unanimity on its own single vote"; the majority branch needs the
+        // same floor. For every size from two up it is already correctly sized.
+        // At teamSize 1 it would be `1 > 0.5`: the same lone device certifies
+        // a majority on its own vote. teamSize 1 is not hypothetical.
+        // TeamSize.forGating deliberately has
         // no lower clamp — a one-student roster must not become a gate that
         // waits for someone who is not on it — so presence of 1 reaches
-        // _resolveTeamSize intact. R17 and the roster-mirror refresh in
-        // app.js each closed a route to it, and each was found because "the
-        // consensus majority clears on one vote" was the visible symptom. The
-        // invariant those fixes rely on is enforced nowhere in here. A floor
-        // costs nothing at any real team size — a dyad still needs both votes
-        // — and makes the whole class of team-size regression stop short of
-        // the research record.
+        // _resolveTeamSize intact. The floor costs nothing at any real team size
+        // (a dyad still needs both votes) and keeps team-size errors out of the
+        // research record.
         if (totalVoters >= 2 && maxVotes > this.teamSize / 2) {
             result.isMajority = true;
             result.consensusReached = true;
@@ -2183,13 +2145,13 @@ class DecisionSystem {
         // Identify dissenters — against the answer the team actually
         // SUBMITTED, when the caller knows it.
         //
-        // R12 — consensusResult.winningOption is only the vote PLURALITY, and
+        // consensusResult.winningOption is only the vote PLURALITY, and
         // on the Recorder-gate path the two routinely differ: the Recorder
         // weighs the suggestions and decides, and their own pick is folded
         // into currentVotes by recordVote() an instant before getVotingPattern() runs.
-        // So the Recorder can never truly dissent from the team's answer — yet
-        // comparing against the plurality logged them as its sole dissenter,
-        // and on a tie inverted the whole team. dissenterRoles is a
+        // So the Recorder can never truly dissent from the team's answer, and
+        // comparing against the plurality would log them as its sole dissenter
+        // (and on a tie invert the whole team). dissenterRoles is a
         // collaboration measure in the exported record; getting it backwards
         // is worse than not having it.
         const reference = decidedOption || pattern.consensusResult.winningOption;

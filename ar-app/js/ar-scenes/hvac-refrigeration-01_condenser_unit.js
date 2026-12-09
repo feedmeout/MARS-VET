@@ -98,7 +98,7 @@
                 anim: 'gauge', anchor: { x: 860, y: 622 }, status: 'danger', order: 1,
                 // The readout climbs from 21, not from the normal band: a frame caught
                 // at the start read "16 bar" beside "NORMAL 16–18 bar", and the report's
-                // pressure blank (22 ±1) marked that wrong (re-test 3 Dec, R11). Every
+                // pressure blank (22 ±1) marked that wrong. Every
                 // frame now shows 21 or 22. The dial's needle still swings up from 16.
                 readout: { from: 21, to: 22, unit: ' bar', decimals: 0, chip: 'NORMAL<br>16–18 bar' },
                 // Ring above-right of the gauge cluster: the old below-the-readout spot

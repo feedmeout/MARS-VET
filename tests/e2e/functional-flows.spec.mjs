@@ -422,8 +422,7 @@ test('decision gate: the Recorder is held to the discuss window before the offic
 // The class's deliberation time (hub Settings) reaches the page through the
 // localStorage value app.js caches from the class record. The window is read
 // off the engine, and so is the countdown, to the second or two the 1 Hz clock
-// may already have taken: the page shows no clock (owner's test of 7 Dec 2026,
-// second round), so #decision-timer stays hidden and empty.
+// may already have taken: the page shows no clock, so #decision-timer stays hidden and empty.
 test('decision gate: a class deliberation time replaces the 30 s default window', async ({ page }) => {
     await seedTeam(page, 'recorder');
     await page.addInitScript(() => {
@@ -620,8 +619,7 @@ test('a decision on a tourism scene pulls in no HVAC content', async ({ page }) 
 });
 
 // ── side panels ─────────────────────────────────────────────────────────────
-// Info and Characters. The Vocabulary panel went on 8 Dec 2026 (owner's
-// request): the station page's Words list and the writing page's word bank
+// Info and Characters. The Vocabulary panel went on 8 Dec 2026: the station page's Words list and the writing page's word bank
 // carry the same words.
 test('panels: info / agents each toggle open (visible + active) and closed', async ({ page }) => {
     await page.goto(viewer('navigator'));

@@ -638,7 +638,7 @@ body {
     color: #333F66;
 }
 
-/* The stuck rule names the team (re-test 3 Dec): not a green "active". */
+/* The stuck rule names the team: not a green "active". */
 .group-status.stuck {
     background: #F8E1DE;
     color: #8A1F14;
@@ -1622,7 +1622,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     }
 }
 
-/* R5 (re-test 3 Dec): from 1101 px the open demo's DEMO bar is fixed to the
+/* from 1101 px the open demo's DEMO bar is fixed to the
    top (above), and a header that flows with the page (Greek, research mode)
    started under it: "Πίσω στην τάξη" sat behind ΔΟΚΙΜΗ and could not be
    clicked. The flowing header starts below the bar. And in Greek the session
@@ -2264,7 +2264,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     }
 }
 
-/* R2 (re-test 3 Dec): from a team to its report. */
+/* from a team to its report. */
 .team-reports {
     list-style: none;
     margin: 0 0 10px;

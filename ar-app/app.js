@@ -157,7 +157,7 @@ const ConsentManager = {
     _dropOwnEntriesFromSharedQueues() {
         const mine = this._deviceResearchIds();
         // Nothing to match on. Dropping the queues anyway would take the
-        // classmates' answers with them, which is the bug the method exists to fix.
+        // classmates' answers with them, which the method exists to prevent.
         if (mine.size === 0) return;
         const owns = (entry) => !!entry && typeof entry === 'object' &&
             mine.has(entry.studentId);
@@ -294,13 +294,12 @@ const ConsentManager = {
             // record (proves the erasure was honoured) and the guest-mode flag (keeps
             // collection off without re-prompting). The server cascade above handles
             // the synced copy.
-            // marsvet-erasure-queue is preserved: it matches ^marsvet, so
-            // the sweep below used to delete the only copy of a withdrawal that
-            // had not reached the server — the request the student just made
-            // was destroyed by the wipe that request triggered. firebase-config
-            // preserves it in the device-handover sweep for the same reason;
-            // that sweep stays separate on purpose (it clears the consent
-            // record, the withdrawal sweep keeps it), so the key is listed in both.
+            // marsvet-erasure-queue is preserved: it matches ^marsvet, but it can hold
+            // the only copy of a withdrawal that has not reached the server, so the
+            // sweep below must not delete it. firebase-config preserves it in the
+            // device-handover sweep for the same reason; that sweep stays separate on
+            // purpose (it clears the consent record, the withdrawal sweep keeps it), so
+            // the key is listed in both.
             // Two shared buffers that hold other students' only copy.
             //
             // The sweep below matches ^marsvet, which takes
@@ -309,17 +308,13 @@ const ConsentManager = {
             // marsvet-paper-micro-surveys (whose own header says "localStorage
             // is the RECORD: if that write fails the answer does not exist
             // anywhere"). Both are arrays spanning STUDENTS on a shared
-            // classroom tablet, so student B pressing "delete my data"
-            // destroyed student A's un-transmitted S-FLCAS / WTC answers — and
-            // A saw a done card, so nobody ever finds out.
-            //
-            // firebase-config.js's device-handover sweep already preserves
-            // exactly the same two keys, with a note explaining why; the reasoning was
-            // never carried across to the withdrawal sweep.
+            // classroom tablet, so one student's "delete my data" must not destroy
+            // another student's un-transmitted S-FLCAS / WTC answers.
+            // firebase-config.js's device-handover sweep preserves the same two keys.
             //
             // Preserved but FILTERED, not blanket-kept: every entry carries its
-            // own author, so the withdrawing student's entries still go — which is what
-            // they asked for — and their classmates' stay. marsvet-fb-offline-
+            // own author, so the withdrawing student's entries still go and their
+            // classmates' stay. marsvet-fb-offline-
             // queue is deliberately NOT preserved: that is the withdrawing student's own
             // analytics awaiting retry, and deleting it is the point.
             this._dropOwnEntriesFromSharedQueues();
@@ -329,9 +324,9 @@ const ConsentManager = {
                 if (preserve.has(k)) return;
                 // Match every app-owned prefix. NOTE the bare `mvet:` family
                 // (ar-hotspots.js `mvet:tapped:<scenario>::<location>`) — it is
-                // NOT `marsvet`, so it used to slip through and the learner's
-                // observation marks (the green ✓ / "N/N observed") survived a
-                // "delete my data", restoring pre-ticked on the next visit.
+                // NOT `marsvet`, so it needs its own pattern: the learner's
+                // observation marks (the green ✓ / "N/N observed") must not survive a
+                // "delete my data".
                 // `leaderboard_snapshot_<week>__<team>` (the weekly standings
                 // freeze: team name, scores, rank, neighbours) is the other
                 // app-owned family outside the marsvet prefix; the handover
@@ -911,7 +906,7 @@ class MARSVETApp {
         // recovered. Everything else keeps its window and stays locked.
         if (MV_BOOT_STALE_LOCAL_TIMER) this._clearLocalSessionWindow();
         // …and if the window ran out with the app OPEN, put the lock back up:
-        // it used to live only in page memory, so F5 dismissed it.
+        // the lock must survive a reload, not live only in page memory.
         try { this._restoreSessionEndedLock(); } catch (e) { /* non-fatal */ }
         // The cache exception in _mayBrowseScenarios keys on _liveClassId,
         // which lives in page memory and is only set by enterAfterTeamSetup —
@@ -1806,16 +1801,16 @@ class MARSVETApp {
         // hub's setTimeout, dashboard.js _armSessionAutoLock); there is no
         // server-side sweep. And startShared's skew heuristic reads
         // elapsed >= autoSubmitAt as a wrong clock and grants a fresh
-        // full-length countdown — which is exactly what a session that really
+        // full-length countdown, which is exactly what a session that really
         // ended looks like on a HEALTHY device. So a student opening the app
-        // within two hours of the bell was dropped into the class scenario on
-        // a fresh 45:00, and every tap, vote and submission was written with
+        // within two hours of the bell would be dropped into the class scenario on
+        // a fresh 45:00, and every tap, vote and submission would be written with
         // the finished lesson's classSessionId: post-lesson work, filed as
         // in-session research data, in a study whose whole manipulation is a
         // fixed co-present window.
         //
         // The pastItsClock check deliberately re-accepts a bounded slice of the
-        // old stranding: a device fast by more than the REMAINING time is refused
+        // stranding the check replaced: a device fast by more than the REMAINING time is refused
         // a live lesson. That failure is visible and in-room — the teacher is there,
         // the session can be restarted or extended, the device clock can be fixed —
         // while the contamination it replaces is silent and unrecoverable in the export.
@@ -1834,8 +1829,8 @@ class MARSVETApp {
         } catch (e) {}
         if (liveNow) {
             this._cacheActiveSession(liveNow); // remember for offline/blip tolerance
-            // Write the class-session linkage the retired code-entry UI
-            // used to write (localStorage marsvet-active-class-session).
+            // Write the class-session linkage the code-entry UI wrote
+            // (localStorage marsvet-active-class-session).
             // Everything that attributes research data to the owning teacher
             // reads that record at write time, so without the linkage write every
             // session/event carried teacherUid: null and was invisible to
@@ -2284,7 +2279,7 @@ class MARSVETApp {
         // Verify the scenario is resolvable BEFORE handing off.
         // loadScenarioById's miss path is alert('Scenario not found') plus
         // the landing screen, and the snapshot handler has already committed
-        // _liveSession/_inLiveScenario — so a miss used to strand the
+        // _liveSession/_inLiveScenario — so a miss would strand the
         // student on the landing screen with every later snapshot skipping
         // the re-drop ("sessionId already matches"). The common miss is a
         // teacher-authored scenario: it arrives via the async
@@ -2407,9 +2402,9 @@ class MARSVETApp {
         // A per-device window that has already been SPENT must stay spent.
         //
         // SessionTimer.handleExpiration() ends with stop(), and stop() deletes
-        // marsvet-session-timer — so once the "Session Complete" lock was up,
-        // the only record that the window had been used lived in page memory.
-        // F5 threw that away: the lock vanished and the fallback below handed the
+        // marsvet-session-timer — so once the "Session Complete" lock is up,
+        // the only record that the window had been used would live in page memory.
+        // A reload would then drop the lock and the fallback below would hand the
         // student a brand-new full-length session. A timed research condition
         // a participant can reset with a refresh is not a condition, so the
         // window is mirrored to a key SessionTimer does not own (see
@@ -2865,13 +2860,12 @@ class MARSVETApp {
      * Recompute the Previous/Next buttons for the current location.
      *
      * Lifted out of the location render so it can also run when the student
-     * comes BACK to the location screen. It used to exist only inside that
-     * render, and "Back to Location" is a bare showScreen('ar-screen') — so a
-     * student who opened the writing task, submitted it, and returned found
-     * Next still disabled from before they wrote anything. On a multi-location
-     * scenario that is not a cosmetic staleness: it is a hard stop. The work
-     * was saved and accepted, and the only way onward was to leave the
-     * scenario and re-enter it, or reload the page.
+     * comes BACK to the location screen: "Back to Location" is a bare
+     * showScreen('ar-screen'), so a student who opened the writing task,
+     * submitted it, and returned would find Next still disabled from before
+     * they wrote anything. On a multi-location scenario that is a hard stop:
+     * the only way onward would be to leave the scenario and re-enter it, or
+     * reload the page.
      *
      * Cheap and idempotent — three DOM reads and two writes — so calling it on
      * every return to the location screen costs nothing.
@@ -2975,8 +2969,7 @@ class MARSVETApp {
         // the table has not loaded. Kept in both languages regardless: the
         // button is the sole exit from the final location, and falling back to
         // English on a Greek class would be a worse failure than a slightly
-        // redundant literal. (The comment here used to say the keys were
-        // missing, which stopped being true when they were added.)
+        // redundant literal.
         const el = (this.currentLanguage === 'el');
         btn.textContent = window.i18nT('ar.nav.finishScenario',
             el ? 'Ολοκλήρωση σεναρίου →' : 'Finish scenario →');
@@ -3088,8 +3081,8 @@ class MARSVETApp {
     //
     // The method arms a KEPT-ALIVE auth listener (not a one-shot race against a
     // timeout): auth-state rehydration on a fresh device (cold IndexedDB,
-    // school Wi-Fi) can outlast any fixed wait, which used to permanently
-    // disable auto-placement for the whole page lifetime — the student stayed
+    // school Wi-Fi) can outlast any fixed wait, which would permanently
+    // disable auto-placement for the whole page lifetime: the student would stay
     // stuck on "Your teacher will add you to a team." even after the teacher
     // assigned them. Whenever a real (email) account appears the roster
     // listener is (re)armed with that email; on sign-out it is torn down.
@@ -3270,9 +3263,9 @@ class MARSVETApp {
             }
             if (!doc) return;                                         // not assigned — keep listening
             const team = doc.data();
-            // A full team must NOT consume the watch: the old path tore the
-            // listener down, the join then failed, and the student was
-            // stranded on a dead error toast. Keep listening instead — the
+            // A full team must NOT consume the watch: tearing the
+            // listener down would leave the student stranded on a dead error toast after
+            // the failed join. Keep listening instead — the
             // teacher enlarging the team or freeing a slot fires the
             // snapshot again and the student joins automatically.
             const _members = Array.isArray(team.members) ? team.members : [];
@@ -3548,7 +3541,7 @@ class MARSVETApp {
         const want = this._pendingRoleClaim || this.currentRole;
         this._pendingRoleClaim = null;
         // Never AUTO-claim into a past week's doc. A fat-fingered week
-        // rollback (2 → 1 → back to 2 within a minute) used to make every
+        // rollback (2 → 1 → back to 2 within a minute) would otherwise make every
         // device retro-claim its CURRENT role into the week-1 history doc —
         // deleting the student's genuine week-1 entry inside the claim
         // transaction and falsifying the rotation record. Past-week docs are
@@ -3730,10 +3723,10 @@ class MARSVETApp {
      * @private
      */
     _usesStandaloneCritic() {
-        // The test once read `_getTeamSize() === 3`, wrong twice over. It used
-        // CAPACITY, so a team of three declared as four was offered a Critic
-        // and left the Recorder unheld; and the exact `=== 3` meant a
-        // TWO-person team was offered a standalone Critic as well.
+        // The standalone Critic is decided by the declared roster, not by
+        // CAPACITY (a team of three declared as four must not be offered a
+        // Critic and leave the Recorder unheld) and not by an exact `=== 3`
+        // (a two-person team must not get one either).
         return !window.TeamSize
             ? this._getTeamSize() >= 3
             : window.TeamSize.usesStandaloneCritic(this._rosterMembers(), this.teamId);
@@ -3801,8 +3794,8 @@ class MARSVETApp {
         //
         // Through the shared helper, so the marked-out valve in
         // _effectiveMarkedOutRoles decides the Critic question the same way.
-        // The two used to hold separate copies of the question and answered it
-        // differently, which is how a trio could end up with every option disabled.
+        // The two once held separate copies of the question and could disagree,
+        // leaving a trio with every option disabled.
         const noCritic = !this._usesStandaloneCritic();
         const unusedLbl = ' ' + window.i18nT('onboard.role.criticWithRecorder', '— held with the Recorder in a team of 2');
         Array.from(sel.options).forEach((opt) => {
@@ -4227,14 +4220,10 @@ class MARSVETApp {
                 .onSnapshot((doc) => {
                     try {
                         // Membership honesty: the watch is the ONLY post-join
-                        // listener on the team doc, and it used to read
-                        // nothing but `condition` — a deleted team
-                        // (doc.exists false) or a student the teacher removed
-                        // mid-lesson changed NOTHING on the live device. The
-                        // student kept playing, claiming roles and writing
-                        // team docs into a team the teacher's UI showed gone —
-                        // a permanent cross-device desync nobody was told
-                        // about.
+                        // listener on the team doc, so it must notice a deleted team
+                        // (doc.exists false) or a student the teacher removed mid-lesson;
+                        // otherwise the live device keeps playing, claiming roles and writing
+                        // team docs into a team the teacher's UI shows as gone.
                         if (doc && doc.exists === false) {
                             this._onTeamMembershipLost('team-deleted');
                             return;
@@ -4279,9 +4268,8 @@ class MARSVETApp {
                     // firestore.rules gate a student's team read on their
                     // email being in roster[] — removal turns the stream
                     // into a permission-denied, and Firestore CANCELS the
-                    // listener on denial. Swallowing it (the old behaviour)
-                    // was exactly how a removed student's device stayed in
-                    // the phantom team. For a signed-in email user the
+                    // listener on denial. Swallowing it would leave a removed student's
+                    // device in the phantom team. For a signed-in email user the
                     // denial IS the removal signal.
                     if (err && err.code === 'permission-denied') {
                         this._onTeamMembershipLost('read-denied');
@@ -4453,7 +4441,7 @@ class MARSVETApp {
         // The scenario list re-renders on every entry. Several paths reach
         // ar-screen without ever painting the list (QR scan, scene-viewer
         // resume via loadScenarioById), so the inline "← Scenarios" /
-        // scanner-cancel buttons in index.html used to land on an empty
+        // scanner-cancel buttons in index.html would land on an empty
         // scenario-screen. Centralising here means no caller has to
         // remember to pair showScreen with loadScenarioList.
         if (screenId === 'scenario-screen') {
@@ -4515,8 +4503,8 @@ class MARSVETApp {
      * "Need help?") in whichever screen is up, however it came up.
      * showScreen moves them, but the consent gate and the consent decision
      * swap the consent form and Team Setup by their class alone, and the
-     * switch then stood fixed in the screen's corner over the page (the
-     * owner's phone test of 8 Dec 2026, one layer at a time). Display only.
+     * switch would otherwise stand fixed in the screen's corner over the
+     * page. Display only.
      * @private
      */
     _watchActiveScreen() {
@@ -4574,8 +4562,8 @@ class MARSVETApp {
         // the writing screen, inside .writing-content, after the form, the
         // Submit bar and "Help me write"). On a phone it sits there in the
         // page and covers nothing (app-styles.css, "Need help?" on a phone);
-        // it floated in the bottom-left corner over option C, the word bank
-        // and the text-size buttons (user test, 2 Dec 2026). Wider screens keep it floating in
+        // it would float in the bottom-left corner over option C, the word bank
+        // and the text-size buttons. Wider screens keep it floating in
         // that corner: no ancestor here makes a containing block for it.
         // Display only.
         const help = document.getElementById('student-help-btn');
@@ -4594,8 +4582,7 @@ class MARSVETApp {
         const writing = params.get('writing');
 
         // A "Pick a scenario" link (student-progress.html) asks with
-        // view=scenarios, as the AR view's "Scenario" button did until
-        // 7 Dec 2026: show the scenario list instead of auto-resuming the
+        // view=scenarios: show the scenario list instead of auto-resuming the
         // in-progress scene.
         if (params.get('view') === 'scenarios') this._pendingView = 'scenarios';
 
@@ -4623,9 +4610,9 @@ class MARSVETApp {
         // resume affordances still work.
         if (this._pendingView === 'scenarios') {
             this._pendingView = null;
-            // A guest pressing "Scenario" in the AR view used to match
-            // neither the list branch nor anything after it, so the button did
-            // literally nothing and left them stranded in the AR slice.
+            // A guest pressing "Scenario" in the AR view matches neither the list
+            // branch nor anything after it, so it must open the list here rather
+            // than leave them stranded in the AR slice.
             if (this._mayRunScenario()) this.showScreen('scenario-screen');
             return;
         }
@@ -4844,10 +4831,10 @@ class MARSVETApp {
         const saved = localStorage.getItem('marsvet-team');
         if (saved) {
             // A corrupt record (quota-interrupted write on a shared tablet)
-            // used to throw out of init() and abort the whole boot before
-            // the subject picker or consent routing ran — the watchdog bar
-            // was the only thing left. Fresh team-setup state is the right
-            // fallback; the bad key is dropped so the next boot is clean.
+            // must not throw out of init() and abort the whole boot before
+            // the subject picker or consent routing runs. Fresh team-setup
+            // state is the right fallback; the bad key is dropped so the next
+            // boot is clean.
             let data;
             try {
                 data = JSON.parse(saved);
@@ -4942,9 +4929,8 @@ class MARSVETApp {
     /**
      * Subscribe to teacher-pushed hints/nudges for the team and surface
      * them in-app. The teacher attention queue writes to the `hints` and
-     * `nudges` collections keyed by teamId (see attention-queue.js); until
-     * now nothing on the student side read them, so a teacher's "Send hint"
-     * was a silent no-op despite the dashboard's "Hint sent" toast.
+     * `nudges` collections keyed by teamId (see attention-queue.js); this
+     * listener shows them, so a teacher's "Send hint" reaches the team.
      *
      * Only docs created after the listener attaches are shown, so joining
      * or reloading mid-session doesn't replay a backlog of old hints. Each
@@ -5079,10 +5065,8 @@ class MARSVETApp {
      * Subscribe to teacher-pushed interventions for the team and apply them.
      * The attention queue's "Add scaffolding" action writes an
      * `interventions` doc `{ teamId, kind:'scaffolding-bump', delta, createdAt }`
-     * (see attention-queue.js handleAction). Until now nothing on the student
-     * side consumed those docs, so the dashboard's "Scaffolding bumped" toast
-     * was a silent no-op — the listener mirrors the hints/nudges channel and
-     * actually raises the writing scaffolding to full support.
+     * (see attention-queue.js handleAction). The listener mirrors the
+     * hints/nudges channel and raises the writing scaffolding to full support.
      *
      * A scaffolding bump is a *persistent* state change (unlike a one-off
      * hint), so the chosen level is cached per-team in localStorage and
@@ -5173,18 +5157,16 @@ class MARSVETApp {
      * Replay a snapshot's changes in the order the teacher made them.
      *
      * A query with no orderBy is returned in document-id order, and `.add()`
-     * mints RANDOM ids — so the backlog (every existing doc arrives together
-     * in the first snapshot) was replayed in an order unrelated to when
+     * mints RANDOM ids, so the backlog (every existing doc arrives together
+     * in the first snapshot) would replay in an order unrelated to when
      * anything was pressed. A bump and the reset that took it back off could
-     * land either way round, and about half the time the bump landed last:
-     * the teacher's "back to normal" was silently undone by the student's
-     * next reload, and the team spent the rest of the lesson on HIGH.
+     * land either way round, so the order is restored client-side.
      *
-     * Not fixed with `.orderBy('createdAt')`, deliberately: that needs a
+     * Not `.orderBy('createdAt')`, deliberately: that needs a
      * composite index on (teamId, createdAt), and Firestore drops documents
-     * that lack the ordered field entirely — so a doc written without a
-     * `createdAt` would stop being delivered at all rather than sorting
-     * first. Sorting the batch client-side has neither cost.
+     * that lack the ordered field entirely, so a doc written without a
+     * `createdAt` would stop being delivered at all. Sorting the batch
+     * client-side has neither cost.
      *
      * `createdAt` is an ISO-8601 string, so a lexicographic sort is a
      * chronological one. Ties and missing values keep their arrival order.
@@ -5274,12 +5256,10 @@ class MARSVETApp {
         try { raw = localStorage.getItem(key); } catch (_) { return null; }
         if (!raw) return null;
 
-        // The override used to be the bare string 'high', with no week
-        // and no expiry, so a bump applied in an early week silently pinned
-        // that team to HIGH through the LOW-default weeks 4-6. A teacher
-        // intervention is an in-LESSON adjustment, not a permanent change to
-        // the team's assigned condition, so it now carries the week it was
-        // made in and stops applying outside it.
+        // The override carries the week it was made in and stops applying
+        // outside it: a teacher intervention is an in-LESSON adjustment, not a
+        // permanent change to the team's assigned condition (a bare 'high' with
+        // no week would pin the team to HIGH through the LOW-default weeks 4-6).
         let level = null;
         let week = null;
         if (raw.charAt(0) === '{') {
@@ -5536,9 +5516,9 @@ class MARSVETApp {
         // Deadlines must not compare the RECORDER's clock against the LOCAL
         // device's. For a LIVE arrival (fresh submit; arrival ≈ write time)
         // schedule the full window RELATIVE to now — immune to absolute
-        // skew, where a device >30s ahead used to see pendingUntilMs as
+        // skew (a device >30s ahead would see pendingUntilMs as
         // already past and commit instantly, destroying the team's undo
-        // window. For an initial-snapshot doc (reload mid-window) anchor to
+        // window). For an initial-snapshot doc (reload mid-window) anchor to
         // the doc's SERVER timestamp when present; the recorder's own
         // latency-compensated echo has recordedAt still null and falls back
         // to pendingUntilMs, which is self-consistent there (same clock).
@@ -5555,13 +5535,11 @@ class MARSVETApp {
         this._activePendingStrip = window.MarsStates.renderUndoStrip({
             // WHOSE submission the doc holds, and whether it is MINE.
             //
-            // The call passed this.currentRole, the role of whoever is LOOKING.
-            // So every device in the team read the strip off its own seat:
-            // with the Recorder's seat passed to a teammate (then a link, the
-            // seat itself since 7 Dec 2026), all of them were told
-            // "Recorder submitted" — including the student who had just
-            // pressed the button, and about a Recorder who is absent by
-            // construction, which is the only reason the seat passes.
+            // The strip is read off the doc, not off this.currentRole (the role of
+            // whoever is LOOKING): otherwise every device in the team would be told
+            // "Recorder submitted", including the student who had just pressed the
+            // button, and about a Recorder who is absent by construction (the only
+            // reason the seat passes).
             //
             // submittedByRole comes off the pending doc, so every device
             // agrees; `mine` is decided by student id, not by role, because
@@ -5575,7 +5553,7 @@ class MARSVETApp {
                 }
             }
         });
-        // The strip belongs to the station whose report it is (R12): a
+        // The strip belongs to the station whose report it is: a
         // device already at another station is not given one over that
         // page's buttons. The handle stays, and the commit below is
         // scheduled all the same.
@@ -5626,22 +5604,19 @@ class MARSVETApp {
      * @private
      */
     _onPendingSubmissionRemoved(docId, data) {
-        // Undo used to retract only what had NOT been written yet.
+        // Undo retracts what the submit path already committed.
         //
         // The analytics event is fired on `final` (see
-        // _onPendingSubmissionFinalized), so an Undo correctly produced no
-        // writing_submission. But the submit path had ALREADY committed the
-        // team truth before the pending window even opened:
+        // _onPendingSubmissionFinalized), so an Undo correctly produces no
+        // writing_submission. But the submit path commits the team truth before
+        // the pending window even opens:
         //
         //     this._submittedLocations.add(submitKey);
         //     this._finalizeTeamDraft(...)   // teamDrafts { submitted: true }
         //
-        // and nothing reverted either. leaderboard-system's
-        // primeTeamSubmissionTruth counts every teamDrafts doc with
-        // `submitted === true`, so an undone submission kept contributing its
-        // word count and integration score to the team's standing — a score
-        // for work the team explicitly took back, and the one number a
-        // student would notice.
+        // leaderboard-system's primeTeamSubmissionTruth counts every teamDrafts doc
+        // with `submitted === true`, so an undone submission would keep contributing
+        // its word count and integration score to the team's standing.
         //
         // Retracted FIRST, before any UI restoration below can return early.
         this._retractTeamSubmission(data);
@@ -5674,9 +5649,8 @@ class MARSVETApp {
         }
         this._activePendingStrip = null;
         this._activePendingDocId = null;
-        // The button reset used to hardcode "Submit Response", which is the
-        // WRITER's label. A watcher's button came back from an Undo saying
-        // Submit Response on a form they cannot type in.
+        // The button reset must not hardcode "Submit Response", which is the
+        // WRITER's label: a watcher cannot type in the form.
         this._restoreSubmitButtonAffordance();
         // Unlock only the device that is allowed to write. An unconditional
         // readOnly=false here would leave every WATCHER's (always-visible,
@@ -6519,10 +6493,10 @@ class MARSVETApp {
     /**
      * Resolve the device's student ID for publication into SHARED state
      * (team membership, role claims). Prefers the CENTRAL Firestore
-     * reservation so four fresh devices get four DISTINCT S### ids — the
-     * device-local counter used to hand every fresh device "S001", which
-     * collapsed the whole team into one member (dedupe on m.id), made
-     * everyone captain and defeated duplicate-role blocking.
+     * reservation so four fresh devices get four DISTINCT S### ids (a
+     * device-local counter would hand every fresh device "S001", collapsing
+     * the whole team into one member (dedupe on m.id), making everyone
+     * captain and defeating duplicate-role blocking).
      * Bounded by a timeout so a join can never hang: on
      * timeout/offline it falls back to generateStudentId(), which now
      * returns a device-suffixed provisional (also collision-free) that is
@@ -6878,12 +6852,12 @@ class MARSVETApp {
             // The name match is a heuristic standing in for a link the team record
             // does not carry here, and it decides which arm of the study a student
             // is in — so where it cannot be sure, it must decline rather than guess.
-            // It used to take the FIRST match in Object.entries order
-            // and break: with classes "Class 1" and "Class 10", team
-            // "Class 10 Team A" matched whichever the object happened to list
-            // first, so the arm depended on insertion order. Assigning a
-            // student to the wrong condition is silent and contaminates the
-            // 2x2 design; assigning none is visible and recoverable.
+            // It takes the longest match, not the FIRST in Object.entries order:
+            // with classes "Class 1" and "Class 10", team "Class 10 Team A" must not
+            // match whichever the object happens to list first, or the arm would
+            // depend on insertion order. Assigning a student to the wrong condition
+            // is silent and contaminates the 2x2 design; assigning none is visible
+            // and recoverable.
             //
             // So: prefer the LONGEST matching class name, because it is the
             // most specific ("Class 10" beats "Class 1"). If the longest match
@@ -6974,28 +6948,16 @@ class MARSVETApp {
      * written from index.html — the surface where the share button actually
      * lives — named no team and no week.
      *
-     * teamSize used to be left to the callee, on the reasoning that
-     * RashomonNarrative's own fallback is _getTeamSize() so passing it would
-     * duplicate the lookup. That was true and still wrong: _getTeamSize() is
+     * teamSize is passed in, not left to the callee: _getTeamSize() is
      * CAPACITY, and completeness asks "can the perspective ever arrive?",
-     * which is a GATE and therefore takes presence — the resolution
-     * scene-viewer.html:3665 already uses and the unit suite already pins.
+     * which is a GATE and therefore takes presence (the resolution
+     * scene-viewer.html:3665 uses and the unit suite pins). Sizing by capacity
+     * would leave a team declared maxSize 4 with three students and no teacher
+     * roster at 75% completeness for ever: isComplete would never become true
+     * and the writing screen would keep asking for a Critic the app itself
+     * would not let anyone be (see _usesStandaloneCritic); story_completeness
+     * in the rashomon_sharing export would top out at 0.75.
      *
-     * Left as it was, index.html refused the seat and then graded against it:
-     * for a team declared maxSize 4 with three students and no teacher
-     * roster, the role picker disabled the Critic and toasted "Teams of 3 play
-     * without the Critic role" (the rule before four roles came to every
-     * team; see _usesStandaloneCritic), while
-     * RashomonNarrative was handed a four-role set. Measured on exactly that
-     * team: capacity 4, forGating 3. Completeness stuck at 75%, isComplete
-     * never became true, the writing screen permanently appended "Still to
-     * gather: the Critic … so your report covers all four roles" naming a
-     * teammate the app itself would not let anyone be, and story_completeness
-     * in the rashomon_sharing export — written only from index.html — topped
-     * out at 0.75 for a team that had shared everything it had.
-     *
-     * That is the same team-size bug, reached by the other route: the fix covered the AR page,
-     * where window.app is absent, and left the shell sizing by capacity.
      *
      * forGating falls back to capacity when presence is unknowable and takes
      * the teacher's roster when there is one, so an absent teammate on a
@@ -7552,13 +7514,11 @@ class MARSVETApp {
     /**
      * Close the phase log for the station in progress, if any.
      *
-     * endLocation() used to run only when the student MOVED to the
-     * next location, so the final station of every scenario emitted no
-     * location_phase_summary; the completion path was fixed first. Then the
-     * other half: a lesson can also end because the clock ran out or the
-     * teacher pressed Lock/End, and neither of those went anywhere near the
-     * phase log. One helper, so the next end-of-lesson path added cannot
-     * quietly become a third hole.
+     * endLocation() runs when the student MOVES to the next location, and
+     * this helper covers the other ways a station can end: the completion
+     * path, the clock running out, and the teacher pressing Lock/End. One
+     * helper, so a further end-of-lesson path cannot quietly skip the
+     * location_phase_summary.
      *
      * @param {string} why  for the warning only — the student is never told.
      * @private
@@ -7586,7 +7546,7 @@ class MARSVETApp {
      *
      * The writing phase has no warning: no boundary follows it but the end
      * of the lesson, which the lesson clock announces. The report has no
-     * clock of its own (owner's test of 7 Dec 2026, second round).
+     * clock of its own.
      * @private
      */
     _armPhaseNotices() {
@@ -7638,10 +7598,10 @@ class MARSVETApp {
         if (!detail || !detail.phaseId) return '';
         if (this._revisionReadOnly()) return '';
         // Once the station's report is sent, its phases are over for the
-        // team, in every class. "About 25 seconds left in Individual
-        // Discovery. Next: Collaborative Sharing" came after the report (user
-        // test of 2 Dec 2026, p6): a team that writes early is ahead of the
-        // phase plan. The notice is only shown; PhaseTimer logs the phases as
+        // team, in every class. A team that writes early is ahead of the
+        // phase plan, so "About 25 seconds left in Individual Discovery.
+        // Next: Collaborative Sharing" must not appear after the report.
+        // The notice is only shown; PhaseTimer logs the phases as
         // before. typeof: unit harnesses lift the method alone.
         if (typeof this._reportSentHere === 'function' && this._reportSentHere()) return '';
         const scenario = this.currentScenario;
@@ -7732,8 +7692,7 @@ class MARSVETApp {
      * Where the phase notice stands: in the page, right under the active
      * screen's header (its role="banner" row, or the top row of a screen
      * without one), where the coaching notes stand, or at the top of the
-     * screen. It floated at the screen's foot over the page until the
-     * owner's phone test of 8 Dec 2026 (one layer at a time). Display only.
+     * screen. Display only.
      * @private
      */
     _placePhaseNotice(box) {
@@ -8146,8 +8105,8 @@ class MARSVETApp {
         } catch (e) { /* ignore corrupt localStorage */ }
 
         // show .ms-state-empty when no scenarios are unlocked
-        // yet for the class. The legacy "scenario list with all-locked
-        // cards" still works, but if every scenario is locked we render
+        // yet for the class. The scenario list with all-locked
+        // cards still works, but if every scenario is locked we render
         // the designed empty state instead so the student knows what's
         // happening ("your teacher will unlock scenarios in class").
         const unlockedCount = sortedScenarios.filter(s => isLibrary(s) || (s.week ?? 1) <= currentWeek).length;
@@ -8165,11 +8124,10 @@ class MARSVETApp {
             return;
         }
 
-        // R7 (user test of 3 Dec 2026, round 2): the open demo listed eight
-        // HVAC cards of about 60 words each, the training mission first,
-        // while its start page promises a hotel complaint. There the list is
-        // by subject, the hotel complaint first ("Start here"), each card a
-        // title, one line and Play (see _demoScenarioGroups). A real class
+        // The open demo lists scenarios by subject, the hotel complaint
+        // first ("Start here"), each card a title, one line and Play (see
+        // _demoScenarioGroups): its start page promises a hotel complaint, so the
+        // HVAC training mission does not lead. A real class
         // keeps its own cards: one card per scenario, built below.
         // `spec` is the card's subject, `demo` its place in the demo list.
         const renderCard = (scenario, host = container, spec = this.currentSpecialization, demo = null) => {
@@ -8263,11 +8221,10 @@ class MARSVETApp {
                         mvAlert(window.i18nT('app.alreadyCompletedScenario', 'You\'ve already completed "{scenario}". Your teacher will unlock the next week when ready.').replace('{scenario}', this.getText(scenario.name)));
                         return;
                     }
-                    // The only way to dismiss the card and STAY on the picker
-                    // used to be clicking the thin dark margin around the card.
-                    // Nothing said so, and a keyboard user had exactly one
-                    // focusable control — "Review submissions" — which navigates
-                    // away. So "I tapped the wrong card" had no undo that kept
+                    // Dismissing the card and STAYING on the picker must not depend on
+                    // clicking the thin dark margin around it: a keyboard user would
+                    // otherwise have one focusable control, "Review submissions", which
+                    // navigates away. So "I tapped the wrong card" has an undo that keeps
                     // you where you were.
                     const returnTo = document.activeElement;
                     const closeCompleted = () => {
@@ -8339,7 +8296,7 @@ class MARSVETApp {
                 });
             } else {
                 card.addEventListener('click', () => {
-                    // R7: a demo card of another subject plays in its subject.
+                    // A demo card of another subject plays in its subject.
                     if (demo && spec) this.currentSpecialization = spec;
                     this.startScenario(scenario);
                 });
@@ -8374,7 +8331,7 @@ class MARSVETApp {
             // the tag disappears once they tap into it. Skip it entirely for
             // the verification sandbox: there every week is permanently
             // unlocked, which would stamp every card forever. The demo opens
-            // every week on purpose: no card is new there (R7).
+            // every week on purpose: no card is new there.
             if (!demo && !isLocked && !isCompleted && !this._isVerificationTeam() && window.MarsStates) {
                 window.MarsStates.markUnlockSeal(card, scenario.id);
             }
@@ -8411,7 +8368,7 @@ class MARSVETApp {
     }
 
     /**
-     * R7: the open demo's scenario list, by subject. The start page promises
+     * The open demo's scenario list, by subject. The start page promises
      * a hotel complaint, so "Four Out of Ten" (a guest's 4/10 review of a
      * hotel) leads as "Start here"; then each subject's weeks and library,
      * its subject first; the training mission, which every subject carries,
@@ -8448,7 +8405,7 @@ class MARSVETApp {
     }
 
     /**
-     * R7: a short demo card: the eyebrow, the title, one line and Play. The
+     * A short demo card: the eyebrow, the title, one line and Play. The
      * title is the name up to its colon and the line the rest ("The VIP
      * Check-In" / "Hotel Guest Arrival Protocol"); a name with no colon gets
      * the description's first sentence, cut to one line by the stylesheet.
@@ -8605,11 +8562,10 @@ class MARSVETApp {
                 this._retranslating = false;
             }
         } else if (this.currentScenario && completionActive) {
-            // The toggle on the COMPLETION screen used to re-render the
+            // The completion screen's language toggle must not re-render the
             // hidden AR location (re-writing the resume pointer showCompletion
-            // had just cleared and re-emitting a location_visit for a finished
-            // scenario) while the completion content itself stayed in the old
-            // language. Retranslate the screen from cached state instead: no
+            // has cleared and re-emitting a location_visit for a finished
+            // scenario). Retranslate the screen from cached state instead: no
             // re-fetch, no analytics, no resume-pointer writes.
             try {
                 // The closing line is repainted with the summary
@@ -8724,8 +8680,8 @@ class MARSVETApp {
      */
     // The version of the station texts the current scenario carries
     // (seam PRESCENE-TEXT-V2 in analytics/export-seams.js): the built-in
-    // scenarios say `textVersion: 2` since their texts were cut on 9 Dec 2026
-    // to the limits of the reading cut's review of 7 Dec. null for a scenario
+    // scenarios say `textVersion: 2` for the texts cut to the limits of the
+    // reading cut's review. null for a scenario
     // without the field (a teacher's own, or a copy saved before the cut), so
     // the row then carries no `text`.
     _textVersion() {
@@ -8746,9 +8702,9 @@ class MARSVETApp {
 
     startScenario(scenario) {
         // Where to land. Re-opening the scenario the student is ALREADY in —
-        // "← Scenarios", then tapping the same card again — used to hard-reset
-        // the index to 0 and march them back through location 1, re-reading content
-        // they had finished. Only a re-entry into the SAME scenario resumes;
+        // "← Scenarios", then tapping the same card again — resumes at the
+        // current index rather than the start, so a student does not
+        // re-read content they had finished. Only a re-entry into the SAME scenario resumes;
         // picking a different card must still begin at its first location, or
         // the index of one scenario would leak into another (loc 3 of a 4-stop
         // scenario opening a 2-stop one out of range).
@@ -8778,9 +8734,9 @@ class MARSVETApp {
             ? Math.min(Math.max(resumeAt, 0), _locCount - 1)
             : 0;
         // Only initialise the bucket if it doesn't exist — wiping it
-        // unconditionally discards drafts the constructor just hydrated
-        // from localStorage, which is exactly what caused Report 2/2 to
-        // reappear empty after an F5 mid-scenario.
+        // unconditionally would discard drafts the constructor just hydrated
+        // from localStorage (a Report 2/2 would reappear empty after an F5
+        // mid-scenario).
         if (!this.responses[scenario.id]) {
             this.responses[scenario.id] = {};
         }
@@ -8856,13 +8812,12 @@ class MARSVETApp {
      * Initialize the CASES framework and register every location's
      * role-integration requirements for a scenario.
      *
-     * MUST run on EVERY path that makes a scenario current. It used to live
-     * inline in startScenario() only, so the loadScenarioById() path — QR
-     * scan, ?scenario=…&resume=ar reload, live-session join — never
-     * registered requirements. Result (user-verified in production): the
-     * condenser location graded with requiredInfoElements = {} and fell into
-     * the length-only fallback, showing "Good Teamwork! 50%" with the
-     * template's own prose counted as words.
+     * MUST run on EVERY path that makes a scenario current: startScenario(),
+     * and also loadScenarioById() (QR scan, ?scenario=…&resume=ar reload,
+     * live-session join). A path that skips it registers no requirements, so
+     * the location would be graded with requiredInfoElements = {} and fall
+     * into the length-only fallback ("Good Teamwork! 50%" with the
+     * template's own prose counted as words).
      */
     _initCasesForScenario(scenario) {
         if (!window.CASES || !this.casesEnabled || !scenario) return;
@@ -8897,11 +8852,11 @@ class MARSVETApp {
      * (proper nouns, numbers/times/codes/measurements, quoted phrases, listed
      * vocabulary), drawn from BOTH the English and Greek copy.
      *
-     * The method replaces an earlier version that sniffed each role's English
-     * text for hardcoded HVAC keywords ("temperature"/"°C"/"reading" …): tourism
-     * locations matched nothing and registered zero requirements (so reports
-     * were never graded on integration and fell back to a length-only score),
-     * and a team writing in Greek was matched against English terms. The
+     * The keys are not sniffed from each role's English text for hardcoded
+     * HVAC keywords ("temperature"/"°C"/"reading" …): tourism
+     * locations would match nothing and register zero requirements (so reports
+     * would fall back to a length-only score), and a team writing in Greek
+     * would be matched against English terms. The
      * distinctive tokens we now key on (names, room numbers, references, times,
      * "24°C") are largely language-invariant, so the check works for either
      * writing language. Returns { role: [{ id, terms }] }.
@@ -9143,7 +9098,7 @@ class MARSVETApp {
 
         // Show role-specific actions
         this.showRoleActions();
-        // Decision 27: the student's own card up the page, in the demo and in
+        // The student's own card up the page, in the demo and in
         // a class without a research arm; a study class keeps its page.
         if (typeof this._placeRoleCard === 'function') this._placeRoleCard();
 
@@ -9357,7 +9312,7 @@ class MARSVETApp {
             }];
         }
         // The open demo: the team card shows the whole team, the visitor and
-        // the three simulated teammates (decision 20). It listed the visitor
+        // the three simulated teammates. It listed the visitor
         // alone, beside "All 4 role seats filled" and "4/4 perspectives shared".
         if (window.MARSVET_DEMO_SIMULATED_TEAM === true) {
             const tr = (k, f) => (window.i18nT ? window.i18nT(k, f) : f);
@@ -9399,8 +9354,8 @@ class MARSVETApp {
             UNIT_FALLBACK[kind][n === 1 ? 0 : 1]
         ).replace('{n}', n);
 
-        // "8 new words" stood there after none was used (re-test of 3 Dec
-        // 2026, p6). When the reports can be read, the total says how many
+        // A total of "8 new words" must not stand after none was used.
+        // When the reports can be read, the total says how many
         // of the word lists' words they used ("2 of 8 new words in your
         // reports"): this device's copies first, then the team's, once read
         // (showCompletion paints the stamp again with them).
@@ -9629,16 +9584,14 @@ class MARSVETApp {
                         // The station page drawn (seam BRIEF-V3): rows
                         // without it were shown the earlier page. `reading`
                         // (seams READING-LOAD, SAID-ONCE, GENERIC-JOBS-GONE,
-                        // ONE-LAYER): 'cut1' was the reading-load cut of 7 Dec
-                        // 2026; 'cut2' the second round the same day (things
-                        // said once, the Decide page, the untimed report);
-                        // 'cut3' the third, of 8 Dec 2026 (no general job
-                        // lines, no Vocabulary in the AR view); 'cut4' the
-                        // fourth, the same day (justified text, one thing at a
-                        // time under the AR scene). Each keeps the cuts before.
+                        // ONE-LAYER): 'cut1' is the reading-load cut; 'cut2' adds things
+                        // said once, the Decide page and the untimed report; 'cut3' adds no
+                        // general job lines and no Vocabulary in the AR view; 'cut4' adds
+                        // justified text and one thing at a time under the AR scene. Each
+                        // keeps the cuts before.
                         // `text` (seam PRESCENE-TEXT-V2): 2 where the station's
-                        // texts are the built-in ones as cut on 9 Dec 2026;
-                        // absent for a scenario without the marker.
+                        // texts are the built-in ones as cut; absent for a scenario
+                        // without the marker.
                         { brief: 'v3', reading: 'cut4', text: this._textVersion() }
                     );
                 }
@@ -9968,7 +9921,7 @@ class MARSVETApp {
 
     /**
      * The open demo only: the simulated teammates' shares count as the
-     * team's (decision 20). In class each teammate's own device tracks its
+     * team's. In class each teammate's own device tracks its
      * share; the demo's teammates have no device, so the visitor's tracks
      * theirs, once per role and station (CASES dedupes), and the Scenario
      * Complete card's teamwork score counts the team that took part. Only
@@ -10024,7 +9977,7 @@ class MARSVETApp {
      * the role and a tick and nothing the sharer holds: the block is on every
      * teammate's device, and in the asymmetric arm the piece is the sharer's
      * to say. Only the open demo, whose teammates are simulated and cannot
-     * speak, opens a told teammate's tile to the piece (decision 17).
+     * speak, opens a told teammate's tile to the piece.
      */
     renderTimelineAssembly() {
         const strip = window.MarsBriefingV3;
@@ -10249,9 +10202,8 @@ class MARSVETApp {
             ['micon-square-pen',     t('train.s4', 'The Recorder types the form — everyone else watches it fill in live')],
             ['micon-circle-check',   t('train.s5', 'The Critic checks every field, then the Recorder submits')]
         ];
-        // Once (decision 27; user test of 2 Dec 2026, p3, p4, p6): the box
-        // stood again at the top of every station. In the demo and in a class
-        // without a research arm it is in full at the first station and one
+        // Once per station list: in the demo and in a class
+        // without a research arm the box is in full at the first station and one
         // folded line after it; a study class keeps it at every station.
         const folded = this.currentLocationIndex > 0
             && typeof this._hasResearchArm === 'function' && !this._hasResearchArm();
@@ -10277,13 +10229,11 @@ class MARSVETApp {
      * every class, right under the station line (and the training guide on
      * Week 0), before the scene doorway, the team block and the words.
      *
-     * Decision 27 of the demo review and the user test of 2 Dec 2026 (p3,
-     * p4, p6) put the card first in the demo and in a class without a
-     * research arm, and kept a class with an arm on its old page (the card
-     * after the scenario, Key Information and the word list). The station
-     * page of 3 Dec 2026 (briefing-v3, seam BRIEF-V3) is one page for every
-     * class, so the card is first there too. index.html already holds the
-     * card in its column (#bv3-main); this puts it back if anything moved it.
+     * The card comes first in the demo and in a class without a
+     * research arm. The station page (briefing-v3, seam BRIEF-V3) is one
+     * page for every class, so the card is first there too. index.html
+     * already holds the card in its column (#bv3-main); this puts it back if
+     * anything moved it.
      * @private
      */
     _placeRoleCard() {
@@ -10306,7 +10256,7 @@ class MARSVETApp {
 
     /**
      * A role's piece worded for the whole team, for the shared brief in the
-     * demo and in a class without a research arm (decision 11). The pieces
+     * demo and in a class without a research arm. The pieces
      * speak to their holder ("Your torn piece of the calibration report
      * reads: … Share this with your team."), which is right on the holder's
      * own card and wrong on a page that every role reads, under the heading
@@ -10348,11 +10298,10 @@ class MARSVETApp {
             const roles = (typeof this._getEffectiveRoles === 'function')
                 ? (this._getEffectiveRoles() || [this.currentRole])
                 : [this.currentRole];
-            // The Recorder's seat (js/recorder-seat.js, owner's decision of
-            // 7 Dec 2026): once the scenario's record hands this station's
-            // seat to a teammate because the Recorder is not there, that
-            // teammate writes, and a Recorder whose phone comes back watches
-            // like everyone else.
+            // The Recorder's seat (js/recorder-seat.js): once the scenario's
+            // record hands this station's seat to a teammate because the Recorder is
+            // not there, that teammate writes, and a Recorder whose phone comes back
+            // watches like everyone else.
             const seat = this._seatHolder();
             if (seat && seat !== 'recorder') return roles.indexOf(seat) !== -1;
             return roles.indexOf('recorder') !== -1;
@@ -10441,10 +10390,9 @@ class MARSVETApp {
      * the Recorder types and the others tell the Recorder what they found;
      * in the demo the visitor writes for the team, and the simulated
      * teammates tell their facts, one line each, above the form
-     * (_renderDemoTeamShared). The orange note that explained the
+     * (_renderDemoTeamShared). The earlier orange note that explained the
      * simulation, its "Go to the form" button and the box of the team's
-     * whole pieces went on 7 Dec 2026 (owner's iPhone test: too much to
-     * read; the form now sits under three short lines). This only takes
+     * whole pieces are gone; this only takes
      * away a note an older build may have left. Real classes never had it.
      * @private
      */
@@ -10477,9 +10425,9 @@ class MARSVETApp {
     // it is short (the training mission's pinned pieces, and every station
     // once the shorter station texts land), else the role's key detail
     // (MarsBriefingV3.saidLine, the same line the station page's team block
-    // opens to). Decision 17 of the demo review stands: the report never asks
-    // for a piece the visitor could not hear. Owner's decision of 7 Dec 2026:
-    // teammates tell one key fact each, never a block of text, and the lines
+    // opens to). The report never asks
+    // for a piece the visitor could not hear. Teammates tell one key fact
+    // each, never a block of text, and the lines
     // arrive one at a time while the visitor writes.
 
     /**
@@ -10590,12 +10538,11 @@ class MARSVETApp {
     /**
      * Who has told, as four small role marks beside the task, in a class
      * whose pieces are divided by role (the asymmetric arm, Story Timeline
-     * running, not the training mission). It replaces the sentence that was
-     * added under the task ("Perspectives shared so far: …. Still to gather:
-     * …. Collect the missing viewpoints …", RashomonNarrative
-     * getWritingPrompt): the same news, without the reading (owner's test of
-     * 7 Dec 2026). The marks carry the names for a screen reader. The open
-     * demo shows its teammates' lines instead (_renderDemoTeamShared).
+     * running, not the training mission). It replaces the sentence that
+     * RashomonNarrative getWritingPrompt would add under the task
+     * ("Perspectives shared so far: …. Still to gather: …"): the same news,
+     * without the reading. The marks carry the names for a screen reader. The
+     * open demo shows its teammates' lines instead (_renderDemoTeamShared).
      * @private
      */
     _renderToldTicks() {
@@ -10650,9 +10597,8 @@ class MARSVETApp {
      * Support with a template), it already lists everything the task asks
      * for, so the task shows its first sentence: "Write the hotel's public
      * reply to Ms Brennan's review." Elsewhere (Minimal Support, no template)
-     * the whole instruction stays, as the research design gives it (owner's
-     * test of 7 Dec 2026; the learning-design review kept Minimal Support's
-     * text whole).
+     * the whole instruction stays, as the research design gives it (Minimal
+     * Support's text is kept whole).
      * @private
      */
     _renderTaskInstruction() {
@@ -10783,12 +10729,12 @@ class MARSVETApp {
             // accept their typing and was told nothing about why.
             banner.setAttribute('role', 'status');
             banner.style.cssText = 'background:#E4EEF3; border-left:4px solid #11657D; border-radius:8px; padding:13px 15px; margin-bottom:14px; color:#1F4A55;';
-            // One line (owner's test of 7 Dec 2026): who writes, and what this
+            // One line: who writes, and what this
             // student does. The form under it fills as the writer types. The
             // writer is whoever holds the Recorder's seat: the Recorder, or
             // the teammate it passed to when the Recorder was not there
             // (js/recorder-seat.js). No link asks the team to take it over:
-            // the app hands the seat on by itself (the same day).
+            // the app hands the seat on by itself.
             const seat = this._seatHolder();
             const who = this._roleLabel(seat && seat !== 'recorder' ? seat : 'recorder');
             const lead = el
@@ -11049,12 +10995,12 @@ class MARSVETApp {
      * Every teamDrafts write is one write against the free plan's 20k/day
      * and one READ for every listener on the doc: the 2-3 watching
      * teammates and every open teacher hub (attention-queue.js subscribes
-     * to the class's drafts). The broadcast used to go out after every
-     * 350 ms pause, which on a phone is roughly every word: about one write
+     * to the class's drafts). Broadcasting after every short pause (roughly
+     * every word on a phone) would cost about one write
      * a second per typing Recorder, times four or five reads, for the whole
-     * writing phase of every station. One class could spend a day's quota.
+     * writing phase of every station: one class could spend a day's quota.
      *
-     * Now: after a 2.5 s pause, and at least every 10 s while the typing
+     * The broadcast goes out after a 2.5 s pause, and at least every 10 s while the typing
      * never pauses that long, so watchers still see the answer grow and the
      * teacher's word count and idle-writer clock stay honest (the takeover
      * link's quiet window is 90 s, the idle-writer card 5 min). Anything
@@ -11244,17 +11190,17 @@ class MARSVETApp {
         const structured = document.getElementById('structured-response');
         if (structured) {
             structured.querySelectorAll('input.template-field').forEach((inp) => { inp.readOnly = !!on; });
-            // The checkboxes used to be set with `box.disabled = !!on`, which drops a
+            // The checkboxes are not set with `box.disabled = !!on`, which drops a
             // control out of the tab order AND out of the accessibility tree.
-            // The text fields beside them stayed announced (readOnly keeps
-            // them there); the checkboxes simply vanished, so a watcher using
+            // The text fields beside them stay announced (readOnly keeps
+            // them there); disabled checkboxes would vanish, so a watcher using
             // a screen reader could not perceive half the template at all.
             //
             // NOT `readOnly`, the more obvious alternative: the HTML
             // readonly attribute has no effect on a checkbox. Setting it
             // would have left the watcher able to tick boxes — changes that
             // never reach the team and are wiped by the Recorder's next
-            // broadcast, which is worse than the bug being fixed.
+            // broadcast.
             //
             // aria-disabled keeps the box focusable and announced ("dimmed"),
             // and _guardReadOnlyChecks below is what actually stops the tick.
@@ -11453,21 +11399,18 @@ class MARSVETApp {
     /**
      * Paint the deliverable's genre badge above the writing form.
      *
-     * Two things were wrong with the one-liner the method replaces.
+     * The badge shows a label for the closed set of type slugs. `task.type`
+     * is a slug the scenario author writes — 'guest_incident_report' — and
+     * the raw field would read "GUEST INCIDENT REPORT" in both languages, on
+     * a screen whose every other word is translated. Each slug has a proper
+     * label in both languages; an unknown slug falls back to the
+     * de-slugged English.
      *
-     * It showed the RAW field. `task.type` is a slug the scenario author
-     * writes — 'guest_incident_report' — so the badge read "GUEST INCIDENT
-     * REPORT" in both languages, on a screen whose every other word is
-     * translated. The type vocabulary is a closed set, so each slug now has a
-     * proper label in both languages; an unknown slug falls back to the
-     * de-slugged English, which is exactly what shipped before.
-     *
-     * And it uppercased in JavaScript. `.task-badge` already carries
-     * text-transform:uppercase, so the call was redundant for English and
-     * WRONG for Greek: String.prototype.toUpperCase keeps the tonos
+     * The label is not uppercased in JavaScript: `.task-badge` already carries
+     * text-transform:uppercase, and String.prototype.toUpperCase keeps the tonos
      * ("Έκθεση" → "ΈΚΘΕΣΗ"), whereas Greek orthography drops accents in
      * all-caps. Browsers implement that language-specific rule for CSS
-     * text-transform. Leaving the casing to the stylesheet gets it right.
+     * text-transform, so the casing is left to the stylesheet.
      *
      * The type is remembered so a mid-task language switch can re-stamp it —
      * showWritingTask does not re-run on a toggle.
@@ -11582,20 +11525,18 @@ class MARSVETApp {
     /**
      * The student typed into the team's report — on EITHER writing surface.
      *
-     * Both instruments below used to live only on the #team-response
-     * textarea. switchScaffoldLevel hides that textarea and shows the
-     * structured template whenever the level is HIGH, and the level is HIGH
-     * for weeks 0-3 (ResearchConfig.getScaffoldingLevel), so:
+     * Both instruments below live on both surfaces, not only on the
+     * #team-response textarea. switchScaffoldLevel hides that textarea and
+     * shows the structured template whenever the level is HIGH, and the level
+     * is HIGH for weeks 0-3 (ResearchConfig.getScaffoldingLevel), so:
      *
-     *   - time_to_first_input_sec was blank for every AR station in the
+     *   - time_to_first_input_sec must be measured for every AR station in the
      *     training week and the first three intervention weeks. The exporter
      *     reserves null in that column for the non-AR arms ("the metric does
-     *     not exist at all" there), so an AR team in week 1 read exactly like
-     *     a PAPER team;
-     *   - the Living Story health decayed to "idle" while a HIGH-scaffolding
-     *     team was writing — the same thing fixed for the freeform
-     *     surface, still true on the surface three of the six intervention
-     *     weeks actually use.
+     *     not exist at all" there), so a blank would make an AR team read
+     *     exactly like a PAPER team;
+     *   - the Living Story health must not decay to "idle" while a
+     *     HIGH-scaffolding team is writing.
      *
      * Idempotent: firstInputTracked makes the measurement once per station,
      * whichever surface the student typed into first.
@@ -11678,15 +11619,15 @@ class MARSVETApp {
         // In the asymmetric (jigsaw) condition we APPEND a dynamic reminder of
         // which teammates' perspectives are still unshared — the one piece of
         // guidance the static task can't give. We must never REPLACE the task:
-        // the old code swapped every scenario's real prompt for a generic,
-        // HVAC-flavoured "reconstruct the timeline of events" boilerplate, so a
-        // tourism team was told to interview "witnesses" instead of writing the
-        // hospitality report the scenario actually defines.
+        // the task: a generic, HVAC-flavoured "reconstruct the timeline of
+        // events" prompt would tell a tourism team to interview "witnesses"
+        // instead of writing the hospitality report the scenario actually
+        // defines.
         // Drawn here in full so the screen is never empty, and again after
         // the scaffolding loads (_renderTaskInstruction), which knows whether
         // the template is on screen. Who has told shows as four role marks
-        // under it in the asymmetric arm (_renderToldTicks), where a sentence
-        // used to be appended (RashomonNarrative getWritingPrompt).
+        // under it in the asymmetric arm (_renderToldTicks), not as an
+        // appended sentence (RashomonNarrative getWritingPrompt).
         document.getElementById('task-instruction').textContent = this.getText(task.instruction);
         this._renderToldTicks();
 
@@ -11723,15 +11664,11 @@ class MARSVETApp {
             submitBtnReset.disabled = false;
             // '' not 'false': the release guard in submitWritingTask's
             // finally block tests `!btn.dataset.submitted`, and the string
-            // 'false' is truthy — so after any refused submit (empty
+            // 'false' is truthy, so after any refused submit (empty
             // template, hotspot gate, "Keep editing" on the review modal)
-            // the button stayed disabled with no message until the student
+            // the button would stay disabled with no message until the student
             // left and re-opened the writing screen.
             submitBtnReset.dataset.submitted = '';
-            // The line above used to carry a comment claiming dataset.pending
-            // was "cleared the same way everywhere else in this file". It was
-            // not cleared HERE, which is the one place that matters: the reset block
-            // exists precisely to hand the button back on a new location.
             // dataset.pending is set when a submission is awaiting its
             // confirmation listener (line ~3747, and the offline path at
             // ~9878) and cleared in only two places — the affordance restore
@@ -11771,13 +11708,10 @@ class MARSVETApp {
         // ====================================================================
         this.renderHotspotChecklist();
 
-        // Collaboration tracking. Two panels that used to sit here are gone:
-        // the "Collaborative Writing - Turn Taking" info panel, and the
-        // removed "Track Your Contribution" panel (four self-report buttons
-        // judged to cost students time without returning value). Neither
-        // removal costs the study anything — the CASES turn-taking and
-        // collaborative_contribution analytics come from the typing listener
-        // below, which is where they always really came from.
+        // Collaboration tracking. The "Collaborative Writing - Turn Taking" info
+        // panel and a "Track Your Contribution" panel are not shown: the CASES
+        // turn-taking and collaborative_contribution analytics come from the
+        // typing listener below.
         if (window.CollabUI && this.collaborationEnabled) {
             // Track typing activity on textarea
             const textarea = document.getElementById('team-response');
@@ -11846,17 +11780,13 @@ class MARSVETApp {
         const structuredEl = document.getElementById('structured-response');
         if (structuredEl && !structuredEl._autosaveBound) {
             structuredEl.addEventListener('input', () => {
-                // The same two instruments the freeform textarea carries.
-                // They lived ONLY on #team-response, which switchScaffoldLevel
-                // hides whenever the level is HIGH — and the level is HIGH for
-                // weeks 0-3. So time_to_first_input_sec was blank for every AR
-                // station in the training week and the first three
-                // intervention weeks, in a column whose own convention
-                // reserves null for the non-AR arms: an AR team in week 1 was
-                // indistinguishable from a PAPER team. And the Living Story
-                // health decayed to "idle" while a HIGH-scaffolding team was
-                // typing, which is exactly what was fixed for the other
-                // surface.
+                // The same two instruments the freeform textarea carries. The
+                // textarea is hidden whenever the level is HIGH (weeks 0-3), so they
+                // must live here too: time_to_first_input_sec would otherwise be blank
+                // for every AR station in those weeks, in a column whose own convention
+                // reserves null for the non-AR arms, and the Living Story
+                // health would decay to "idle" while a HIGH-scaffolding team was
+                // typing.
                 this._noteWritingInput();
                 if (this._structuredAutosaveTimer) clearTimeout(this._structuredAutosaveTimer);
                 this._structuredAutosaveTimer = setTimeout(() => {
@@ -11902,13 +11832,11 @@ class MARSVETApp {
             this._renderRevisionAnswers(location);
         }
 
-        // No report clock (owner's test of 7 Dec 2026, second round: "let
-        // them take as much time as they want"). The team writes for as long
-        // as it needs, and the lesson clock ends the lesson: at its end
-        // session-timer.js sends a report in progress (autoSubmitWriting),
-        // which this countdown did after five minutes, or seven for a long
-        // form. WritingTaskTimer is no longer started; a deadline a tab
-        // parked before the change is dropped here, so none comes back.
+        // No report clock: the team writes for as long as it needs, and the
+        // lesson clock ends the lesson (session-timer.js sends a report in
+        // progress, autoSubmitWriting, at its end). WritingTaskTimer is not
+        // started; a deadline a tab parked earlier is dropped here, so none
+        // comes back.
         try {
             if (window.WritingTaskTimer && typeof window.WritingTaskTimer.stop === 'function') {
                 window.WritingTaskTimer.stop();
@@ -11917,10 +11845,9 @@ class MARSVETApp {
 
         // Log role compliance action.
         //
-        // The logAction call that used to sit HERE fired on every open of
-        // the writing panel, so a Recorder who opened the task, read it and
-        // typed nothing was recorded as having done "Type Response". It moved
-        // to _noteWritingInput(), which the input listeners already call. The line below
+        // The logAction call lives in _noteWritingInput(), which the input
+        // listeners call: opening the writing panel alone must not record "Type
+        // Response" for a Recorder who typed nothing. The line below
         // re-arms the once-per-writing-session flag it uses.
         this._typeResponseLogged = false;
         if (window.RoleCompliance && this.currentRole) {
@@ -11970,8 +11897,7 @@ class MARSVETApp {
      * station's writing task: open in a class with a research arm, so every
      * support the week shows on arrival is in view there as before (only
      * below the form now: decision 6, layout); folded in a class without an
-     * arm and in the demo, so the form comes first (user test of 2 Dec 2026,
-     * p3, p4, p6). Set once per station: a return from the station page finds
+     * arm and in the demo, so the form comes first. Set once per station: a return from the station page finds
      * it as the student left it.
      * @private
      */
@@ -11987,7 +11913,7 @@ class MARSVETApp {
     /**
      * «Γράψε στα αγγλικά» above the form while the app is in Greek and the
      * form is English. A Greek student met an all-English slip with nothing
-     * saying the report is written in English (user test of 2 Dec 2026, p4);
+     * saying the report is written in English;
      * the authored templates are English, a teacher's own may be Greek.
      * Greek only, so one language stays on screen (AR_SCENE_PLAYBOOK.md §8).
      * @private
@@ -12061,7 +11987,7 @@ class MARSVETApp {
      * The vocabulary words a report uses, for the review before sending.
      *
      * The review said "Used 0 vocabulary words" to students who had used
-     * them (user test of 2 Dec 2026, p1, p6): it knew only the stations' word
+     * them: it knew only the stations' word
      * lists, matched only the exact form ("signature" missed "signatures",
      * "calibration" missed "calibrated"), and not the words the scene itself
      * taught ("perished", "jammed"), which the Finding Builder shows as
@@ -12161,8 +12087,7 @@ class MARSVETApp {
      * (cases-framework.js _validateStructuredWithAnswers), so the list and
      * the count can never disagree. Nothing is stored or logged. Each blank
      * carries one answer its key accepts, in English (AnswerKey.firstAnswer),
-     * which the result shows beside a wrong or empty blank (re-test of
-     * 3 Dec 2026, R14).
+     * which the result shows beside a wrong or empty blank.
      * @returns {Array<{label: string, value: string, status: string, expected: string}>}
      * @private
      */
@@ -12238,10 +12163,10 @@ class MARSVETApp {
      * Render the writing screen for a scaffolding level.
      *
      * The teacher's "Add scaffolding" bump re-renders the writing screen while
-     * the team is mid-sentence, and BOTH re-renders used to destroy work:
+     * the team is mid-sentence, and BOTH re-renders must keep the work:
      *
      *   LOW → HIGH   hides #guided-freeform and shows the structured template.
-     *                The Recorder's paragraphs were still sitting in the (now
+     *                The Recorder's paragraphs sit in the (now
      *                hidden) textarea, but collectWritingResponse() picks its
      *                source by which surface is VISIBLE — so the submission,
      *                the graded response and the broadcast team draft all
@@ -12252,7 +12177,7 @@ class MARSVETApp {
      *   HIGH → HIGH  renderStructuredTemplate() rewrites innerHTML, so every
      *                blank the Recorder had already filled came back empty.
      *                (A week 1-3 team is on HIGH by default, so HIGH → HIGH is the
-     *                common case, not the exotic one.)
+     *                common case.)
      *
      * `opts.preserveWork` keeps whatever surface is on screen when it holds
      * the team's work, and carries filled template blanks across a re-render.
@@ -12344,8 +12269,8 @@ class MARSVETApp {
         const hintsShown = !supports || supports.shown.hints;
 
         // Show hints in scaffold-content area. No heading: the "Hints"
-        // toggle above names the panel (owner's test of 7 Dec 2026, second
-        // round: each support named once), and the list carries the name for
+        // toggle above names the panel (each support is named once), and
+        // the list carries the name for
         // a screen reader.
         let html = '';
         if (scaffold.hints && scaffold.hints.length) {
@@ -12695,7 +12620,7 @@ class MARSVETApp {
         // "Compressor status"). Without that, screen-reader users hear
         // an undifferentiated stream of "edit text · edit text · …".
         //
-        // The layout (user test of 2 Dec 2026, p3, p4, p6): the form sat in a
+        // The layout: the form sat in a
         // 400 px scroll box of its own, in a monospace font, with 25 px blanks
         // and 13 px checkboxes. Each line is now a block (.tpl-line), each
         // blank sits in a <label class="tpl-field"> with the words before it,
@@ -12904,7 +12829,7 @@ class MARSVETApp {
      * Same shape the rejected-write path always had: the local undo strip, so
      * the student still gets the 30 seconds they are used to, and the
      * analytics on expiry. The difference is that it is now REACHABLE — an
-     * offline Firestore write never settles, so nothing used to call it.
+     * offline Firestore write never settles, so only this path covers it.
      * @private
      */
     _localSubmitFallback(ctx) {
@@ -13107,10 +13032,10 @@ class MARSVETApp {
     //     totalFields, filledFields,   // .template-field inputs
     //     totalChecks, checkedChecks } // .template-checkbox inputs
     //
-    // An earlier version tried to infer "did anyone actually fill the template in?" by parsing
-    // the serialized response and counting "___" markers — that heuristic
-    // failed because the template's own prose ("CHAIN OF EVENTS:",
-    // "RECOMMENDED:", etc.) easily blows past the 20-char "no content" cap.
+    // The stats are read directly off the live <input>s, not by parsing the
+    // serialized response and counting "___" markers: the template's own prose
+    // ("CHAIN OF EVENTS:", "RECOMMENDED:", etc.) easily blows past the 20-char
+    // "no content" cap.
     // Reading directly off the live <input>s is the only source of truth.
     _getWritingResponseStats() {
         const structured = document.getElementById('structured-response');
@@ -13720,8 +13645,7 @@ class MARSVETApp {
         }
         // An AUTO-submit must never re-file a location that has already
         // been submitted. A submit (the Recorder's own, or the report timer's
-        // while it ran: it is no longer started, owner's test of 7 Dec 2026,
-        // second round) can show, with CASES + CollabUI enabled,
+        // while it ran) can show, with CASES + CollabUI enabled,
         // integration feedback, render a Continue button and RETURN —
         // leaving the Recorder on the writing screen with the inputs still
         // filled and the submit already committed. If they do not tap
@@ -13870,11 +13794,11 @@ class MARSVETApp {
         // Skip if the helper module isn't loaded either.
         if (!isAutoSubmit && window.MarsStates) {
             // Stop the writing timer BEFORE suspending on the modal, not
-            // after. The stop used to sit past the modal await, so a deadline that
-            // elapsed while the student was reading the review sheet fired
-            // onExpire → submitWritingTask(true), which ran all the way to
-            // proceedAfterWriting and advanced the location. The parked manual
-            // call then resumed and filed location N's DOM text under N+1.
+            // after: a deadline that elapsed while the student was reading
+            // the review sheet would fire onExpire → submitWritingTask(true),
+            // which would run all the way to proceedAfterWriting and advance
+            // the location; the parked manual call would then resume and file
+            // location N's DOM text under N+1.
             // Once the student has opened the review sheet the deadline has
             // effectively been met — they submitted; they are confirming.
             if (window.WritingTaskTimer) {
@@ -13883,7 +13807,7 @@ class MARSVETApp {
             // Count ONLY what the team actually typed. The serialized template
             // (collectWritingResponse) carries the template's own prose — its
             // labels contain the vocabulary terms and ~135 words of boilerplate,
-            // which used to inflate both checklist rows below.
+            // which would inflate both checklist rows below.
             const userPreview = (typeof writingStats.userText === 'string')
                 ? writingStats.userText
                 : (this.collectWritingResponse() || '');
@@ -13934,7 +13858,7 @@ class MARSVETApp {
             // The free-writing report's recommended length. A fill-in slip
             // has no word target (its blanks are short), so the slip's row
             // counts the blanks instead: "80 words" on a ten-blank slip read
-            // as a fault (user test of 2 Dec 2026, p1, p4, p6).
+            // as a fault.
             const targetWords = 80;
             const isSlip = writingStats.mode === 'structured' && writingStats.totalFields > 0;
             const emptyBlanks = isSlip ? Math.max(0, writingStats.totalFields - writingStats.filledFields) : 0;
@@ -14318,16 +14242,14 @@ class MARSVETApp {
                     feedbackSection.appendChild(continueBtn);
                     // The feedback and its Continue appear below the Submit
                     // button, off-screen, and nothing brought them into view.
-                    // The page now shows what follows the bar from the bar
+                    // The page shows what follows the bar from the bar
                     // down: its "Submitted", the "Response sent · undo"
-                    // strip (in the page right after the bar since the
-                    // owner's phone test of 8 Dec 2026, js/ms-states.js; it
-                    // was fixed over the screen's foot, and Continue needed
-                    // room to clear it), then the feedback, read from its top
+                    // strip (in the page right after the bar, js/ms-states.js, so
+                    // Continue has room to clear it), then the feedback, read from its top
                     // down to its Continue. The strip comes a moment after
                     // this (the team's pending report arrives through a
                     // listener), so the page waits for it, briefly, before it
-                    // moves: a strip put in during the move pushed Continue
+                    // moves: a strip put in during the move would push Continue
                     // off the screen.
                     try {
                         feedbackSection.style.marginBottom = '';
@@ -14377,8 +14299,8 @@ class MARSVETApp {
      * location 0 may have been submitted from a teammate's device, so the current
      * device's local `responses` legitimately will not have it. If the read is
      * degraded or unavailable we must let the scenario complete: wrongly
-     * trapping a team behind a location they already did is worse than the bug
-     * being fixed, and it would strand them mid-lesson with no way out.
+     * trapping a team behind a location they already did is worse than a
+     * skipped check, and it would strand them mid-lesson with no way out.
      *
      * @returns {Promise<number|null>} index of the first unfinished writing
      *   location, or null when everything is done (or cannot be determined)
@@ -14449,9 +14371,9 @@ class MARSVETApp {
                     { title: window.i18nT('app.reportStillMissingTitle', 'One report left') });
                 return;
             }
-            // (The post-session peer-evaluation modal used to interpose here;
-            // it was retired — its data was never part of the analysis
-            // datasets, and it cost every student ~25 ratings per week.)
+            // (There is no post-session peer-evaluation modal here: its data
+            // was never part of the analysis datasets, and it cost every student
+            // ~25 ratings per week.)
             this.showCompletion();
         } else {
             // Move to next location
@@ -14464,7 +14386,7 @@ class MARSVETApp {
 
     /**
      * The "Response sent · undo" strip belongs to its station's writing page
-     * and goes when the student moves on (re-test of 3 Dec 2026, R12): it
+     * and goes when the student moves on: it
      * stayed its 30 seconds on the next station, over "Mark shared with my
      * team", and the tap meant for that button did nothing. Only the strip
      * goes. The team's commit still runs at the deadline (_pendingCommitTimer;
@@ -14488,15 +14410,12 @@ class MARSVETApp {
      *
      * navigateLocation (Next / Previous) moves RashomonNarrative to the new
      * station, which resets its per-station share tracking; proceedAfterWriting,
-     * the way on after a report ("Continue →"), did not. So until the next
-     * page load the station opened with the previous one's state: the Story
+     * the way on after a report ("Continue →"), must do the same. Without it
+     * the station would open with the previous one's state: the Story
      * Timeline full ("Full Story Assembled!"), "✓ Shared!", the role card's
-     * Read tab on the previous perspective, and a share made then was recorded
-     * with the previous station's number (AR + Asymmetric arm). Fixed for real
-     * classes on the owner's decision 1 (the demo review), which corrects the
-     * recorded station; the owner's note on the fault tells the analysis
-     * which shares before the fix to treat with care. The engine moves as
-     * Next moves it; advanceLocation records nothing itself.
+     * Read tab on the previous perspective, and a share would be recorded
+     * with the previous station's number (AR + Asymmetric arm). The engine
+     * moves as Next moves it; advanceLocation records nothing itself.
      * @private
      */
     _advanceNarrativeToStation() {
@@ -14604,8 +14523,8 @@ class MARSVETApp {
         const summary = document.getElementById('responses-summary');
         const scenarioResponses = this.responses[this.currentScenario.id] || {};
 
-        // TEAM TRUTH: the summary used to be built purely from the CURRENT device's
-        // localStorage + in-memory CASES metrics, so every non-recorder saw
+        // TEAM TRUTH: the summary is not built purely from the CURRENT device's
+        // localStorage + in-memory CASES metrics: every non-recorder would see
         // blank templates / "Not completed" / 0-score tiles even though the
         // team (via the Recorder) submitted real work. Show the completion
         // screen immediately, then fetch the team's shared submitted docs
@@ -14702,9 +14621,9 @@ class MARSVETApp {
                 // — the same false verdict the tiles above stopped printing,
                 // re-entering through the outcome line. A run with no teammates
                 // gets the neutral closing summary instead of a tier.
-                // The reports' own result comes first (_reportOutcomeTier,
-                // R14): "Solid work" stood over 15 empty blanks because the
-                // verdict read this tile, not the reports.
+                // The reports' own result comes first (_reportOutcomeTier): the
+                // verdict must not read only this tile ("Solid work" over 15 empty
+                // blanks).
                 const intgScore = tiles.soloRun ? null : (Number(tiles.integration) || 0);
                 const reportTier = tiles.soloRun ? null : this._reportOutcomeTier(teamTruth);
                 const outcomeTier = reportTier || (intgScore === null ? null
@@ -14881,7 +14800,7 @@ class MARSVETApp {
                 }
             } catch (err) { teamMetrics = null; }
             // A reload wipes the in-memory CASES state, so a post-reload
-            // submit used to mirror all-zero tiles over the real numbers.
+            // submit would mirror all-zero tiles over the real numbers.
             // Fold in the persisted per-scenario snapshot (field-wise max)
             // so the shared mirror never under-reports what the device
             // actually tracked earlier in the session.
@@ -15067,7 +14986,7 @@ class MARSVETApp {
 
     /**
      * The open demo's run, counted from what the team's records say happened
-     * (decision 20; the user test of 2 Dec 2026, p1, p3, p6). The card said
+     * The card said
      * "1 time you shared something" after two shares, because the device's
      * counters start again at every page load (the AR view is another page)
      * and the saved copy keeps the larger of two numbers, never their sum;
@@ -15105,7 +15024,7 @@ class MARSVETApp {
      * The closing line on Scenario Complete, in every class: what was done
      * and each station's report score, the numbers shown after each report
      * ("Station 1: 21% · Station 2: 36%"). "Great work, {team}!" stood there
-     * whatever the scores (user test of 2 Dec 2026, p3, p4); the praise now
+     * whatever the scores; the praise now
      * comes only when every station's report scored 80 % or more, the
      * feedback panel's "most answers match" tier. A station whose report was
      * not sent shows "–"; with no score to read at all (a run alone, a team
@@ -15142,7 +15061,7 @@ class MARSVETApp {
 
     /**
      * The end page's verdict on the reports, from what the report check
-     * found (re-test of 3 Dec 2026, R14, p3): "Solid work. Your report uses
+     * found: "Solid work. Your report uses
      * the scene evidence well" stood over 15 empty blanks, because the
      * verdict read the teamwork tile, not the reports. Now it reads the
      * lowest station report score the closing line shows (80 % or more for
@@ -15190,7 +15109,7 @@ class MARSVETApp {
 
     /**
      * How many of the scenario's word-list words the team's reports used,
-     * for the stamp's total (R14, p6: "8 new words" after none). The words
+     * for the stamp's total ("8 new words" must not stand after none). The words
      * the team typed: a structured report's blanks (AnswerKey
      * reconstructBlanks, so the form's own prose does not count), a freeform
      * report whole; matched as the review before sending matches them
@@ -15288,32 +15207,24 @@ class MARSVETApp {
     // summary numbers every time CASES tracks a sharing/contribution event;
     // the finalize mirror and the completion tiles fold it back in.
 
-    // The snapshot outlived the bug it was caching.
+    // The snapshot carries a version stamp so it can say which code wrote it.
     //
-    // O-07 fixed "Mark shared" counting one click twice. It stopped NEW
-    // double-counts; it could not undo the ones already written here. And the
-    // cache never comes down: _saveCasesTileSnapshot merges field-wise with
-    // Math.max so a previously-persisted number can only ever grow.
+    // _readCasesTileSnapshot has two callers, the completion tiles AND the
+    // teamDrafts mirror, so an inflated snapshot (from the duplicate-event
+    // "Mark shared" count, O-07) would be written into the team's shared doc,
+    // where every teammate folds it in with Math.max of their own, and one
+    // device carrying an old number would re-inflate the whole team.
+    // _saveCasesTileSnapshot merges field-wise with Math.max, so a
+    // persisted number can only ever grow.
     //
-    // That would be a cosmetic leftover if the snapshot stayed on the device.
-    // It does not. _readCasesTileSnapshot has two callers — the completion
-    // tiles AND the teamDrafts mirror — so an inflated snapshot is written
-    // into the team's shared doc, where every teammate folds it in with
-    // Math.max of their own. One device carrying a pre-O-07 number re-inflates
-    // the whole team, permanently, and the more sessions run the more devices
-    // have taken the inflated value as their new floor.
-    //
-    // Stamping the version is what lets a snapshot say which code wrote it.
     // A snapshot with no stamp predates the fix and cannot be trusted, so it
     // is discarded rather than corrected: O-07 was a duplicate-event bug, not
     // a constant factor, and there is no arithmetic that turns a bad count
     // into a good one. Discarding under-reports for the rest of that scenario,
     // which is the safe direction to be wrong in for research data.
     //
-    // Self-healing per device on next load. The progress doc recorded the repair as
-    // needing to "reach all devices at once"; a version stamp removes that
-    // requirement, because a device that has not yet updated is one that has
-    // not yet re-read its snapshot either.
+    // Self-healing per device on next load: a device that has not yet updated
+    // has not yet re-read its snapshot either.
     static get CASES_TILE_SNAPSHOT_VERSION() { return 2; }
 
     _casesTileKey() {
@@ -15520,7 +15431,7 @@ class MARSVETApp {
     _hadCompanyThisRun(teamTruth) {
         try {
             // The open demo: the simulated teammates are the visitor's team
-            // (decision 20). The card said "You worked on the scenario on your
+            // The card said "You worked on the scenario on your
             // own" after "All 4 role seats filled" and "4/4 perspectives
             // shared". Their shares are on the team's records.
             if (window.MARSVET_DEMO_SIMULATED_TEAM === true && teamTruth && teamTruth.demoRun

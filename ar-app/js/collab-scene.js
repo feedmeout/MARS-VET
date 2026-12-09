@@ -152,7 +152,7 @@
      * @param {Element} [opts.noticeHost] - where the nudge sits (the scene container)
      * @param {Element} [opts.noticeAfter] - a child of noticeHost the nudge goes
      *   right after, in the host's flow (the AR view: the guide's slot at the
-     *   top of the findings panel, since 8 Dec 2026, so no note sits over the
+     *   top of the findings panel, so no note sits over the
      *   scene); it then takes the class cs-inline
      * @param {function(): boolean} [opts.quiet] - true while the nudge must not
      *   show (the AR view: a panel or a menu has the space); a nudge then is

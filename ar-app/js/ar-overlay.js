@@ -405,8 +405,7 @@
 
         // Not in a host with its own inspection surface (suppressCallout, the
         // AR view): there the panel under the scene says it with its
-        // all-done line, and nothing sits over the scene (owner's test of
-        // 8 Dec 2026). The camera demo keeps it on the picture.
+        // all-done line, and nothing sits over the scene. The camera demo keeps it on the picture.
         if (!S.hasRoot && !S.suppressCallout) {
             var cb = el('div', 'arov-collab');
             cb.innerHTML = '<div class="c1"></div>';

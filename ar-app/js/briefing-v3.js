@@ -269,8 +269,7 @@
 
     /**
      * What a simulated teammate says when the demo visitor taps their tile:
-     * one line, as speech (owner's decision of 7 Dec 2026: teammates tell
-     * one key fact each, never a block of text).
+     * one line, as speech.
      */
     var SAID_MAX_WORDS = 30;
     function saidLine(m) {

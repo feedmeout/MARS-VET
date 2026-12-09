@@ -1,5 +1,5 @@
 /**
- * The Decide card on a phone (user test of 3 Dec 2026, round 2).
+ * The Decide card on a phone.
  *
  * N2: after an answer the feedback opened below the card's own scroll fold,
  * so Continue sat under the card's bottom edge, a thin strip of it showing

@@ -155,7 +155,7 @@
     //               server with ?lively=on;
     //   'students'  any other tab, a student's included: only the blocks a
     //               station opens to students (`students: true` in its scene
-    //               config; every station since 28 November 2026);
+    //               config; every station);
     //   'none'      ?lively=off.
     function lively() {
         try {
@@ -180,7 +180,7 @@
     //               server with ?depth=on;
     //   'students'  any other tab, a student's included: only the blocks a
     //               station opens to students (`students: true` in its scene
-    //               config; every station since 28 November 2026);
+    //               config; every station);
     //   'none'      ?depth=off, or the switch off.
     var DEPTH_ENABLED = true;
     function depth() {
@@ -195,8 +195,7 @@
     }
 
     // ── THE HOLD'S SWITCH ────────────────────────────────────────────────
-    // The hold (owner's request of 28 November 2026: keeping the camera on
-    // the card the whole time was tiring): once the camera has found the
+    // The hold: once the camera has found the
     // station card, the card stays on the screen when the camera loses it,
     // drawn from its own art, with its clues and its 3D room, so the student
     // can move the phone freely; pointing at the card again shows it live.
@@ -261,7 +260,7 @@
         depthButton: { en: 'Tap to see in 3D', el: 'Πάτησε για να δεις σε 3D' },
         depthHint: { en: 'Tilt the phone a little to look inside.',
             el: 'Γείρε λίγο το κινητό για να δεις μέσα.' },
-        // The AR view's camera button (owner's request of 7 December 2026),
+        // The AR view's camera button,
         // in the findings panel's header: from the screen view it opens the
         // station in the camera, from the camera it goes back to the picture.
         toCamera: { en: 'Camera', el: 'Κάμερα' },
@@ -342,7 +341,7 @@
         copy: copy,
         COPY: COPY,
         addConsentLine: addConsentLine,
-        // The student's choice (owner's request of 7 December 2026).
+        // The student's choice.
         available: available,
         choice: choice,
         setChoice: setChoice,

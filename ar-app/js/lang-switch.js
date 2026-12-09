@@ -4,7 +4,7 @@
  * The student pages had a 45 x 29 px button that showed the CURRENT language
  * as a code ("EN" / "ΕΛ", and "EL" in Latin letters on the AR page). A Greek
  * student on an English screen saw "EN" and did not know it was the way to
- * Greek (user test of 2 Dec 2026). The switch now shows both options, Greek
+ * Greek. The switch now shows both options, Greek
  * first, the one in use marked; each option is a button at least 44 px high
  * and wide (lang-switch.css), named in its own language ("Ελληνικά",
  * "English"), and the group is named "Language" / «Γλώσσα» in the page's

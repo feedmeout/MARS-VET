@@ -125,7 +125,7 @@
         <p class="note" id="walk-note" role="status">Best on a computer. The exit link at the bottom left ends it.</p>
     </div>
 </div>
-<!-- "What students agree to" (the demo review, decision 21): the consent text
+<!-- "What students agree to": the consent text
      of the student app itself, read from index.html when asked for, so there is
      one text to keep. -->
 <dialog id="consent-dialog" aria-labelledby="consent-title">
@@ -138,9 +138,7 @@
 // demo's namespace, with the camera switch as it is.
 try { sessionStorage.removeItem('marsvet-camera-demo'); } catch (e) { /* storage unavailable */ }
 
-// A new visit starts the open demo afresh (the owner's question of 8 Dec 2026:
-// what happens when a tester removes a student, and is the demo reset for the
-// next visit?). The open demo lives in this browser's storage under its own
+// A new visit starts the open demo afresh. The open demo lives in this browser's storage under its own
 // prefix (js/demo-storage.js), so no other visitor and nothing real is ever
 // touched, but it stayed there after a visitor closed the tab without "Exit":
 // the next visit in the same browser found the students they had removed or
@@ -356,9 +354,7 @@ try { sessionStorage.removeItem('marsvet-camera-demo'); } catch (e) { /* storage
 })();
 </script>
 <script>
-// The start page in English or Greek (user test of 2 Dec 2026: a partner could
-// not say what MARS-VET is from the old page, and Greek visitors found no
-// Greek). The choice follows the browser's language until the visitor picks
+// The start page in English or Greek. The choice follows the browser's language until the visitor picks
 // one; it is kept for the tab, and written to the demo's own copy of the key
 // the student app reads, so the student demo opens in the same language. Real
 // keys are not touched. The teacher hub is English only, and the Greek text

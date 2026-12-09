@@ -302,8 +302,7 @@ test('mobile: no collaboration note over the scene; the panel\'s all-done line s
     // Until 8 Dec 2026 the pinned "share with your team" note sat over the top
     // of the scene, and rings near the top were dropped clear of it. The scene
     // viewer has its own findings panel, so the note is not built there: the
-    // panel's all-done line carries its sentence (owner's test of 8 Dec 2026,
-    // no layer over another; seam ONE-LAYER). The camera demo, which has no
+    // panel's all-done line carries its sentence. The camera demo, which has no
     // such panel, keeps it on the picture.
     // hvac-06 loc1 / recorder has no root (so the note is due).
     await page.setViewportSize({ width: 412, height: 915 }); // Pixel-7-ish portrait

@@ -23,10 +23,9 @@
  * worded for the team, under the demo note; the visitor's own tile opens
  * nothing, their piece being on their card. On the writing page a
  * teammate's finding now reads as the AR loupe completes it, not as the
- * clue's expected diagnosis (owner's decision of 3 Dec 2026; the unit test
- * pins the same).
+ * clue's expected diagnosis.
  *
- * Rewritten 7 Dec 2026 (the owner's phone test: a wall of text). A told
+ * Rewritten 7 Dec 2026. A told
  * teammate's tile opens to one line of what they said, never their whole
  * piece; the writing page shows the teammates' lines one at a time under
  * "Demo: you write for the team." (no "What your team shared" box, no note,
@@ -53,7 +52,7 @@ async function enterAs(page, role) {
     await expect(page.locator('#role-select')).toBeVisible();
     await page.selectOption('#role-select', role);
     await page.click('#start-btn');
-    // The demo list leads with the hotel complaint (R7); the training mission is named.
+    // The demo list leads with the hotel complaint; the training mission is named.
     await page.locator('#scenario-list .scenario-card[data-scenario-id="week0-ministry-01"]').click();
     await expect(page.locator('#ar-screen')).toHaveClass(/active/);
 }

@@ -1,21 +1,20 @@
 /**
- * The scene viewer's findings panel on a phone and on a desktop (user test of
- * 3 Dec 2026, round 2).
+ * The scene viewer's findings panel on a phone and on a desktop.
  *
- * R10: on a 390 px phone in Greek the bottom bar wrapped to two rows and the
+ * On a 390 px phone in Greek the bottom bar wrapped to two rows and the
  * third word of a finding sat under the findings panel's bottom edge. Now the
  * bar stays on one row and the panel scrolls the step to act on into view.
  *
- * R15: on a 1280 x 800 desktop the scene was a 425 x 285 picture with half
+ * On a 1280 x 800 desktop the scene was a 425 x 285 picture with half
  * the screen an empty findings panel under it. Now the two sit side by side,
  * about 60/40, the picture as large as its column allows.
  *
- * The owner's test of 7 Dec 2026: in Safari on an iPhone the open card's
+ * The: in Safari on an iPhone the open card's
  * question sat out of sight under the guide's slot while its two calls
  * showed. Now the question stays in view with its calls, and a panel too
  * short for its card tightens (.fd-tight).
  *
- * The AR view tidied the same day (owner's decision): the strip under the
+ * The AR view tidied the same day: the strip under the
  * header went (its count sits over the station's name, its Next is on the
  * station page), the findings panel lost its header row, the bar is More,
  * the camera and Decide, the guide's lines arrive folded, and the scene's
@@ -23,7 +22,7 @@
  * phone held sideways shows the scene and the panel side by side: stacked,
  * the scene was a strip 24 px tall.
  *
- * The owner's test of 7 Dec 2026 (reading load): a character's box sat over
+ * The (reading load): a character's box sat over
  * a clue's card over the scene. Station Info, Characters and a character's
  * line now open one at a time in the findings panel's place, under the
  * scene, and closing one brings the findings back. (Vocabulary did too until
@@ -94,7 +93,7 @@ test.describe('findings panel on a phone', () => {
     });
 });
 
-// The owner's test of 7 Dec 2026: in Safari on an iPhone (393 x 696 of page
+// The: in Safari on an iPhone (393 x 696 of page
 // with the browser's bars, the demo's bar on top) the panel scrolled the two
 // calls into view and the question went up under the guide's slot. A touch
 // screen, as there: its 44 px targets take more of the panel.

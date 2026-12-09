@@ -637,7 +637,7 @@
     }
 
     // A first visit reads the demo in the browser's language: a Greek phone
-    // opened the student demo in English (user test of 2 Dec 2026). Only when
+    // opened the student demo in English. Only when
     // no language is stored yet, only in the demo's own storage, and before
     // any page script reads the key (firebase-config.js writes this file
     // first). The «ΕΛ | EN» switch changes it as before. Real classes keep
@@ -909,8 +909,7 @@
     //
     // Ending the class's lesson emptied the live dashboard for good: the
     // simulated teams wait for a session that never comes back, and only
-    // "exit" and a new "Enter as a teacher" brought them back (user test,
-    // 2 Dec 2026). The ribbon now offers a restart on the hub, the live
+    // "exit" and a new "Enter as a teacher" brought them back. The ribbon now offers a restart on the hub, the live
     // dashboard and the analytics page: the open demo's namespace is emptied
     // (the visitor's language kept) and seeded again as demo.html's teacher
     // entry seeds it (seedSample, then js/demo-walkthrough.js seedOpen), and
@@ -1258,8 +1257,7 @@
         };
         if (/\/index\.html$|\/scene-viewer\.html$|\/$/.test(window.location.pathname)) watchDecisions();
 
-        // 6. The simulated teammates suggest too (owner's test of 7 Dec 2026:
-        //    a decision showed no team at all). On each decision, every
+        // 6. The simulated teammates suggest too. On each decision, every
         //    simulated teammate who does not hold the Recorder's seat taps an
         //    option, SUGGEST_GAP_MS apart, through the same teamDecisions
         //    record a real teammate's tap writes, so the options show their
@@ -1268,7 +1266,7 @@
         //    decision's id sets: two teammates never pick the same option,
         //    so there is something to talk over, and no pick is chosen for
         //    being right, so a student who opens the demo cannot read an
-        //    answer off them (learning-design review of 7 Dec 2026). Never
+        //    answer off them. Never
         //    over an answer already in, never twice.
         var SUGGEST_GAP_MS = 3000;
         var suggestTimers = [];
@@ -1318,7 +1316,7 @@
         }
     }
 
-    // ---- The sample HVAC class at work (user test, 3 Dec 2026, R4) --------
+    // ---- The sample HVAC class at work --------
     //
     // A lesson started in the sample HVAC class showed no teams on the live
     // dashboard: only the Tourism class had teams at work
@@ -1537,8 +1535,7 @@
         // And four more who are in no team yet (Students L to O), so "Form
         // teams" can be tried at once: with everyone placed the panel read
         // "0 not in a team yet", and the visitor had to take students off
-        // their teams first (user test, 2 Dec 2026; decision 18 of the demo
-        // review).
+        // their teams first.
         var nowIso = new Date().toISOString();
         var SAMPLE = 'abcdefghijk'.split('');
         var WAITING = 'lmno'.split('');
@@ -1593,7 +1590,7 @@
         });
 
         // A report to grade in the sample class. Its Grading tab read "No
-        // writing submissions" (user test, 2 Dec 2026): Team Phoenix handed in
+        // writing submissions": Team Phoenix handed in
         // station 1 of week 1 (the walk-in cooler) yesterday, the documents a
         // real final submission leaves behind (the student's learning-analytics
         // session, its writing_submission and location_consensus events, the
@@ -1789,8 +1786,7 @@
         // reads it in a demonstration tab): the two sample classes' teams,
         // with fixed figures for the lessons they have finished. The board
         // named eight invented teams in no class ("Frost Force") beside a hub
-        // that holds these (user test, 2 Dec 2026; decision 23 of the demo
-        // review). The Tourism class is in week 4, so its teams finished
+        // that holds these. The Tourism class is in week 4, so its teams finished
         // weeks 1 to 3; in the HVAC class Team Demo and Team Odyssey finished
         // week 1 yesterday, and Team Phoenix has a station still to finish
         // (its first report waits in Grading). Team C shares little and reads

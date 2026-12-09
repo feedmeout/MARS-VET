@@ -27,7 +27,7 @@ async function openWriting(page, role = 'navigator', lang = 'en') {
     await expect(page.locator('#role-select')).toBeVisible();
     await page.selectOption('#role-select', role);
     await page.click('#start-btn');
-    // The demo list leads with the hotel complaint (R7); the training mission is named.
+    // The demo list leads with the hotel complaint; the training mission is named.
     await page.locator('#scenario-list .scenario-card[data-scenario-id="week0-ministry-01"]').click();
     await expect(page.locator('#ar-screen')).toHaveClass(/active/);
     if (lang !== 'en') await page.locator(`#language-toggle-btn .mv-lang-opt[data-lang="${lang}"]`).click();
@@ -65,11 +65,11 @@ test.describe('on a phone', () => {
         expect(layout.helpOpen, 'the demo has no research arm: folded').toBe(false);
 
         // The bar: in the page right after the form, its count beside the
-        // button (the owner's phone test of 8 Dec 2026, one layer at a time;
+        // button (the, one layer at a time;
         // it stood fixed at the foot of the screen with the form under it).
         const bar = page.locator('#writing-actions');
         await expect(page.locator('#writing-fill-count')).toHaveText('0 of 10 blanks filled');
-        // No report clock in it (owner's test of 7 Dec 2026, second round).
+        // No report clock in it.
         await expect(bar).not.toContainText('Report time');
         await expect(page.locator('#writing-screen .writing-task-timer')).toHaveCount(0);
         const fields = page.locator('#structured-response input.template-field');
@@ -108,7 +108,7 @@ test.describe('on a phone', () => {
     test('in Greek the count stays whole beside or above the button; the DEMO bar and "Need help?" stay off the bar and the Undo strip', async ({ page }) => {
         // Greek from the station on, as a Greek class plays it. The bar
         // holds the count and the button: no report clock since the owner's
-        // test of 7 Dec 2026 (second round).
+        // test of 7 Dec 2026 .
         await openWriting(page, 'navigator', 'el');
         await expect(page.locator('#writing-status .writing-timer-label')).toHaveCount(0);
         await expect(page.locator('#writing-fill-count')).toContainText('10');
@@ -180,7 +180,7 @@ test('empty blanks are asked about, the review names no role, and the result say
     await openWriting(page, 'navigator');
     const fields = page.locator('#structured-response input.template-field');
     await fields.nth(2).fill('4');       // the checklist's signature boxes: matches
-    // The error code: does not match. ("4.4" did until 3 Dec 2026; the
+    // The error code: does not match. ("4.4" did; the
     // display reads "ERROR 4.4", and the key now takes the scene's words, R11.)
     await fields.nth(3).fill('READY');
     await page.click('#submit-btn');
@@ -205,7 +205,7 @@ test('empty blanks are asked about, the review names no role, and the result say
     await expect(result.locator('.blank-wrong')).toContainText('“READY”');
     await expect(result.locator('.blank-empty')).toContainText('left empty');
     // A matching answer beside the wrong and the empty blank, in English,
-    // none beside the right one; and one line on how the percentage is made (R14).
+    // none beside the right one; and one line on how the percentage is made.
     await expect(result.locator('.blank-wrong .blank-expected')).toHaveText('A matching answer: “teamwork-required”');
     await expect(result.locator('.blank-empty .blank-expected')).toHaveCount(1);
     await expect(result.locator('.blank-right .blank-expected')).toHaveCount(0);
@@ -217,8 +217,8 @@ test('«Γράψε στα αγγλικά» over the English form in Greek, the l
     const note = page.locator('#writing-lang-note');
     await expect(note).toBeHidden();
     await expect(page.locator('#writing-screen .session-timer-label')).toHaveText('Lesson');
-    // One clock in sight (R8), the lesson's: the report has no clock of its
-    // own since the owner's test of 7 Dec 2026 (second round).
+    // One clock in sight, the lesson's: the report has no clock of its
+    // own since .
     await expect(page.locator('#writing-screen .writing-task-timer')).toHaveCount(0);
     await expect(page.locator('#writing-screen #session-timer-container')).toBeVisible();
     await page.locator('#language-toggle-btn .mv-lang-opt[data-lang="el"]').click();

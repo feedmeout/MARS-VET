@@ -178,7 +178,7 @@ test('on a 390 x 844 touch phone the DEMO bar covers nothing and the controls a 
     // Rewritten 3 Dec 2026 for the v3 station page: the role card's tabs are
     // gone. Its controls now are the share button in the team block, the
     // scene doorway, the word chips and the way on after them (Writing Task,
-    // Previous and Next; no phone bar since 7 Dec 2026), all measured (and
+    // Previous and Next; no phone bar), all measured (and
     // found, so the check cannot pass on nothing).
     const controls = await boxes('#ar-screen .bv3-share, #ar-screen .bv3-door, #ar-screen .bv3-chip, #ar-screen .ar-navigation .nav-btn');
     expect(controls.length, 'the station page’s controls are on the page').toBeGreaterThanOrEqual(5);

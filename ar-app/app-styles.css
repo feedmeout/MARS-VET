@@ -833,7 +833,7 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     font-weight: 500;
     line-height: 1.6;
     white-space: pre-line; /* render the \n\n between task + sharing nudge */
-    /* Justified again since 8 Dec 2026, at the owner's request (the rule
+    /* Justified again, at the owner's request (the rule
        is at the end of this file, one policy for the prose students read).
        From 3 Dec it was ragged right: MEASURED in Chromium at a 390px
        viewport, .task-instruction is a 41-character measure and the widest
@@ -7562,7 +7562,7 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
     font-size: 0.85rem;
     color: #3E4A57;
 }
-/* Each support is named once (owner's test of 7 Dec 2026, second round).
+/* Each support is named once.
    Folded, the summary lists what is inside; open, the toggles name the
    supports, so the list goes, and so do the level's name ("Full Support",
    "Minimal Support": the supports on offer are the level) and each panel's
@@ -7672,7 +7672,7 @@ details.symc-fold > summary.symc-kick-tasks {
     }
 }
 
-/* R7 (user test of 3 Dec 2026, round 2): the open demo's scenario list
+/* the open demo's scenario list
    (app.js _demoCardHTML). It was eight HVAC cards of about 60 words each,
    5,007 px on a phone, "UNLOCKED" on every card and no Play button. Now:
    by subject, the hotel complaint first ("Start here"), each card a title,

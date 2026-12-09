@@ -89,8 +89,7 @@ const SessionTimer = {
         // the first paint.
         // "Lesson": the clock says what it counts down. On the writing screen
         // it stood unlabelled beside the report's own countdown, two clocks
-        // with nothing to tell them apart (user test of 2 Dec 2026, p3, p4,
-        // p6). The label follows the language switch (data-i18n).
+        // with nothing to tell them apart. The label follows the language switch (data-i18n).
         const label = (window.i18nT ? window.i18nT('sessionTimer.label', 'Lesson') : 'Lesson');
         const timerHTML = `
             <div id="session-timer-container" class="session-timer-container" style="display: none;">

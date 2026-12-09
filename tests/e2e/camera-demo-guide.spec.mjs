@@ -2,7 +2,7 @@
  * The camera AR demo as a first-time visitor meets it, and the way back from
  * a station opened there.
  *
- * What was wrong (user test of 2 December 2026, FINDINGS A6): a partner on a
+ * What was wrong: a partner on a
  * video call opened the Camera AR demo, opened Station 1 as the Recorder and
  * pressed "← Back": the student app opened on its research consent form
  * (p1-partner, shots 059-060). The page itself was a research control panel:

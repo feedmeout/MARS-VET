@@ -102,7 +102,7 @@
     // Events older than EVENT_KEEP_MS leave the store (the rail reads the last hour).
     var EVENT_KEEP_MS = 2 * 60 * 60 * 1000;
 
-    // ---- The open demo's team that needs help (user test, 2 Dec 2026) ----
+    // ---- The open demo's team that needs help ----
     //
     // In the open demo all four teams kept making progress, so the live
     // dashboard's "Needs attention" never showed a team, and the feature a
@@ -117,10 +117,7 @@
     // walkthrough keeps its own alert button (cue, uncue).
     //
     // The class is seeded OPEN_HISTORY_MIN minutes back and run minute by
-    // minute to the visit, so every screen tells one story (re-test 3 Dec,
-    // R19: the stuck team read "Last active: now", every team "Drafting ·
-    // 7 words", one role 100% and three 0%, and the card came up only half
-    // a minute in, so the hub read 0 beside the dashboard's 1). In the open
+    // minute to the visit, so every screen tells one story. In the open
     // demo the teams stay at their stations (no team moves on without a
     // report), each team's shares go round its four roles, and a heartbeat
     // carries the team's progress as reports sent out of the stations.
@@ -352,7 +349,7 @@
         };
         // The open demo: progress is the reports sent out of the stations
         // (Team A's one report), not the station the team stands at, which
-        // read 100% for Team A at its second station (re-test 3 Dec).
+        // read 100% for Team A at its second station.
         if (state.open) {
             var count = (state.scenario && state.scenario.locations && state.scenario.locations.length) || 1;
             doc.progressPercentage = Math.round(100 * (letter === ORIENTATION_TEAM ? 1 : 0) / count);
@@ -837,7 +834,7 @@
      * Student records for the class's sixteen simulated members, under the
      * demonstration account: the Teams tab's student list counts a team's
      * members only when they have one, so it read "0 in the class" beside
-     * "16 joined" (user test, 2 Dec 2026; decision 19 of the demo review).
+     * "16 joined".
      */
     function openStudents(store, nowIso) {
         var students = bucket(store, 'students');

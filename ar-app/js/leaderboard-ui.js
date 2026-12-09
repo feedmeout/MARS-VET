@@ -68,7 +68,7 @@ const LeaderboardUI = {
                 // demo's sample is the demo classes' teams, Team Demo among
                 // them); otherwise the third, as before. The profile said
                 // "Team Demo" over a ranking that marked "Arctic Explorers
-                // (You)" (user test, 2 Dec 2026).
+                // (You)".
                 const own = teamId ? teamIds.find((id) => id === teamId
                     || (stored.teams[id] && stored.teams[id].teamName === teamId)) : null;
                 teamId = own || teamIds[Math.min(2, teamIds.length - 1)];
@@ -118,7 +118,7 @@ const LeaderboardUI = {
             }
             const prefs = LeaderboardSystem.getPreferences();
             // Sample data is an example class, not the student's run: in the
-            // platform demo (user test of 2 Dec 2026, p3, p4, p6) a sample
+            // platform demo a sample
             // team was marked "(You)" ("The Innovators (You)", "Arctic
             // Explorers (You)") under a header reading "Team Demo", with 71%
             // and "+4% from last session" after a run that scored 21% and 36%.

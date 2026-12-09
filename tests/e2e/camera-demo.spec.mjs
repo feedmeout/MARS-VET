@@ -2,7 +2,7 @@
  * The camera AR demo (camera-demo.html): a permanent demonstration of the
  * camera mode on sample data, for a viva or a visit, with no account.
  *
- * Even with the camera switch OFF (it ships on from 27 November 2026; the test
+ * Even with the camera switch OFF (it ships on; the test
  * runs its tab switched off) and no test opt-in, the demo page must still
  * open every station in the camera, because it makes its tab a
  * demonstration tab: the in-browser demo backend (js/demo-mode.js, nothing
@@ -46,8 +46,7 @@ test('the camera demo opens a station in the camera, on sample data, with the sw
         const p = await context.newPage();
         await p.goto(base + '/camera-demo.html');
         await expect(p.locator('.st')).toHaveCount(30);
-        // Every station folds under "All stations" (user test of 2 December
-        // 2026; tests/e2e/camera-demo-guide.spec.mjs has the page itself).
+        // Every station folds under "All stations".
         await p.locator('#cd-all > summary').click();
         await expect(p.locator('.scn-h h4').first()).toBeVisible();
         expect(await p.evaluate(() => window.CameraARConfig.SWITCH)).toBe(false);
@@ -142,7 +141,7 @@ test('lively clues: the demo\'s condenser card comes alive on a phone, and for a
         const errors = [];
         p.on('pageerror', (e) => errors.push(e.message));
         await p.goto(base + '/camera-demo.html');
-        // The stations with lively clues are badged: every station since 28 November 2026.
+        // The stations with lively clues are badged: every station.
         await expect(p.locator('.st .lv')).toHaveCount(30);
         await expect(p.locator('.st', { has: p.locator('.lv') }).locator(`img[src="${LIVELY_ART}"]`), 'the condenser unit is one').toHaveCount(1);
         await p.goto(base + CONDENSER);
