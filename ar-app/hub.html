@@ -14465,6 +14465,8 @@ Remember to:
                             // admin-only under the teacher-scoped read rules,
                             // invisible even to the teacher who assigned it.
                             teacherUid: (window.currentTeacher && window.currentTeacher.uid) || null,
+                            // The writer, which the events rule requires.
+                            userId: (window.currentTeacher && window.currentTeacher.uid) || null,
                             timestamp: firebase.firestore.FieldValue.serverTimestamp()
                         }).catch(err => console.error('Error logging condition assignment:', err));
                     } catch (e) { /* ignore */ }
@@ -17192,6 +17194,8 @@ Remember to:
                             // admin-only under the teacher-scoped read rules,
                             // invisible even to the teacher who assigned it.
                             teacherUid: (window.currentTeacher && window.currentTeacher.uid) || null,
+                            // The writer, which the events rule requires.
+                            userId: (window.currentTeacher && window.currentTeacher.uid) || null,
                             timestamp: firebase.firestore.FieldValue.serverTimestamp()
                         }).catch(err => console.error('Error logging condition assignment:', err));
                     } catch (e) { /* ignore */ }

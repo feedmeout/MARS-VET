@@ -1737,7 +1737,7 @@ test('events: a signed-in session posts an event-shaped doc; anything else is re
     // The hub's condition_assigned event carries a server timestamp; the
     // student stream an ISO string. Both stay valid.
     await assertSucceeds(addDoc(collection(anonymous('stu-1'), 'events'), {
-        eventType: 'scenario_started', timestamp: serverTimestamp(),
+        eventType: 'scenario_started', timestamp: serverTimestamp(), userId: 'stu-1',
     }));
     await assertSucceeds(addDoc(collection(anonymous('stu-1'), 'events'), {
         eventId: 'evt_1_abc', sessionId: 'sess_1', participantId: 'S001', teacherUid: null,
@@ -1866,6 +1866,7 @@ test('sessions isolation: anonymous student CAN still create a stamped session',
         teamName: 'Team Gamma',
         teacherUid: TEACHER_A,
         startTime: '2026-06-02T09:00:00Z',
+        userId: 'stu-1',
     }));
 });
 
@@ -1874,6 +1875,7 @@ test('sessions isolation: anonymous student CAN still create an UNstamped sessio
         teamName: 'Solo Practice',
         teacherUid: null,
         startTime: '2026-06-02T09:00:00Z',
+        userId: 'stu-1',
     }));
 });
 
@@ -1950,12 +1952,14 @@ test('events isolation: anonymous create still allowed (stamped and unstamped)',
         sessionId: 'sess-x',
         teacherUid: TEACHER_A,
         timestamp: '2026-06-02T09:05:00Z',
+        userId: 'stu-1',
     }));
     await assertSucceeds(addDoc(collection(anonymous('stu-1'), 'events'), {
         eventType: 'location_visit',
         sessionId: 'sess-x',
         teacherUid: null,
         timestamp: '2026-06-02T09:06:00Z',
+        userId: 'stu-1',
     }));
 });
 
@@ -1996,6 +2000,7 @@ test('events: append-only — no client deletes an event, the admins included', 
     // The stream still takes new events, and the admin still reads them all.
     await assertSucceeds(addDoc(collection(anonymous('stu-1'), 'events'), {
         eventType: 'hint_usage', sessionId: 'sess-x', teacherUid: TEACHER_A, timestamp: '2026-06-02T09:07:00Z',
+        userId: 'stu-1',
     }));
     await assertSucceeds(getDoc(doc(authed('admin-uid'), 'events/evt-a')));
     // Overwriting an event with set() is an update: denied too.

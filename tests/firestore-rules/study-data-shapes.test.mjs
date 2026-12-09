@@ -88,15 +88,19 @@ test('case 1: the session the app writes is accepted, created and re-saved', asy
     await assertSucceeds(setDoc(doc(db, 'sessions/sess_1'), sessionDoc(), { merge: true }));
     await assertSucceeds(setDoc(doc(db, 'sessions/sess_1'),
         sessionDoc({ lastActivityAt: '2026-11-20T09:02:00.000Z', endTime: '2026-11-20T09:40:00.000Z' }), { merge: true }));
-    // condition-system.js merges its three fields onto the same doc.
+    // condition-system.js merges its fields onto the same doc: here the
+    // team's arm, which the teacher has just corrected.
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        await setDoc(doc(ctx.firestore(), 'teams/T001'), { name: 'Team A', createdBy: 't1', condition: 'AR_SYMMETRIC' });
+    });
     await assertSucceeds(setDoc(doc(db, 'sessions/sess_1'),
-        { condition: 'AR_SYMMETRIC', conditionSetAt: '2026-11-20T09:03:00.000Z', conditionSetBy: 'teacher' }, { merge: true }));
+        { condition: 'AR_SYMMETRIC', conditionSetAt: '2026-11-20T09:03:00.000Z', conditionSetBy: 'teacher', userId: 'stu-1' }, { merge: true }));
     // A localStorage replay may carry _truncated.
-    await assertSucceeds(setDoc(doc(db, 'sessions/sess_1'), sessionDoc({ _truncated: true }), { merge: true }));
+    await assertSucceeds(setDoc(doc(db, 'sessions/sess_1'), sessionDoc({ _truncated: true, condition: 'AR_SYMMETRIC' }), { merge: true }));
     // condition-system.js may create the doc first, with only its fields.
     await assertSucceeds(setDoc(doc(db, 'sessions/sess_2'),
-        { condition: 'AR_SYMMETRIC', conditionSetAt: '2026-11-20T09:03:00.000Z', conditionSetBy: 'teacher' }, { merge: true }));
-    await assertSucceeds(setDoc(doc(db, 'sessions/sess_2'), sessionDoc({ sessionId: 'sess_2' }), { merge: true }));
+        { condition: 'AR_SYMMETRIC', conditionSetAt: '2026-11-20T09:03:00.000Z', conditionSetBy: 'teacher', userId: 'stu-1' }, { merge: true }));
+    await assertSucceeds(setDoc(doc(db, 'sessions/sess_2'), sessionDoc({ sessionId: 'sess_2', condition: 'AR_SYMMETRIC' }), { merge: true }));
 });
 
 test('case 2: a session takes no unnamed key and no oversized device, metrics or list', async () => {
@@ -138,9 +142,9 @@ test('case 4: conditions are condition-system.js\'s keys and a server timestamp'
 
 test('case 5: an event\'s server-time fields are the server\'s', async () => {
     const db = anon('stu-1');
-    const e = { eventType: 'tap', sessionId: 's', participantId: 'S001', timestamp: '2026-11-20T09:00:00.000Z', data: {}, savedAt: serverTimestamp() };
+    const e = { eventType: 'tap', sessionId: 's', participantId: 'S001', timestamp: '2026-11-20T09:00:00.000Z', data: {}, userId: 'stu-1', savedAt: serverTimestamp() };
     await assertSucceeds(addDoc(collection(db, 'events'), e));
-    await assertSucceeds(addDoc(collection(db, 'events'), { eventType: 'condition_assigned', timestamp: serverTimestamp() }));
+    await assertSucceeds(addDoc(collection(db, 'events'), { eventType: 'condition_assigned', timestamp: serverTimestamp(), userId: 'stu-1' }));
     await assertFails(addDoc(collection(db, 'events'), { ...e, savedAt: Timestamp.fromMillis(Date.parse('2030-01-01')) }));
     await assertFails(addDoc(collection(db, 'events'), { eventType: 'tap', timestamp: Timestamp.fromMillis(0) }));
 });

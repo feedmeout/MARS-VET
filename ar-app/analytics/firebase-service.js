@@ -397,16 +397,8 @@ class FirebaseService {
     async ensureAuth() {
         if (!this.auth) return null;
         if (this.guestMode) return null;
-        // Wait for auth-state rehydration before deciding anything. Raced
-        // against a timeout because a wedged auth IndexedDB can stall the
-        // first onAuthStateChanged tick indefinitely and callers only need
-        // best-effort auth.
-        if (this._authReady) {
-            await Promise.race([
-                this._authReady,
-                new Promise(resolve => setTimeout(resolve, 6000))
-            ]);
-        }
+        // Wait for auth-state rehydration before deciding anything.
+        await this._authSettled();
         // Never downgrade an existing session (real email user or anonymous).
         if (this.auth.currentUser) return this.auth.currentUser;
         // Coalesce concurrent callers onto one sign-in attempt.
@@ -415,6 +407,36 @@ class FirebaseService {
                 .finally(() => { this._ensureAuthPromise = null; });
         }
         return this._ensureAuthPromise;
+    }
+
+    /**
+     * Resolves once the persisted sign-in has been restored (the first
+     * onAuthStateChanged tick). Raced against a timeout because a wedged auth
+     * IndexedDB can stall that tick indefinitely and callers only need
+     * best-effort auth.
+     *
+     * The session and event writers wait on it too: firestore.rules takes a
+     * session or an event only with its writer's uid as userId, and a write
+     * made at boot, before the restore, would carry none.
+     * @private
+     */
+    _authSettled() {
+        if (!this._authReady) return Promise.resolve();
+        return Promise.race([
+            this._authReady,
+            new Promise(resolve => setTimeout(resolve, 6000))
+        ]);
+    }
+
+    /**
+     * The uid a session or event is stamped with (userId). The auth object
+     * has the account before the onAuthStateChanged listener copies it to
+     * currentUser.
+     * @private
+     */
+    _writerUid() {
+        const user = (this.auth && this.auth.currentUser) || this.currentUser;
+        return (user && user.uid) || null;
     }
 
     /**
@@ -549,6 +571,7 @@ class FirebaseService {
         }
 
         try {
+            await this._authSettled();
             // merge:true — the live-session heartbeat re-saves the session doc every
             // few minutes, and other writers (condition-system.js) merge partial
             // fields onto the same doc; a full .set() would wipe theirs.
@@ -558,7 +581,7 @@ class FirebaseService {
                 // Re-resolve when the record carries none, so legacy
                 // localStorage replays get attributed too.
                 teacherUid: sessionData.teacherUid ?? this._activeClassTeacherUid(),
-                userId: this.currentUser?.uid || null,
+                userId: this._writerUid(),
                 savedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
             console.log('Firebase: Session saved');
@@ -589,6 +612,7 @@ class FirebaseService {
         }
 
         try {
+            await this._authSettled();
             await this.db.collection('events').add(this._eventDoc(event));
             return true;
         } catch (error) {
@@ -612,7 +636,7 @@ class FirebaseService {
         return {
             ...rest,
             teacherUid: rest.teacherUid ?? this._activeClassTeacherUid(),
-            userId: this.currentUser?.uid || null,
+            userId: this._writerUid(),
             savedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
     }
@@ -624,6 +648,7 @@ class FirebaseService {
     async saveEventsBatch(events, opts = {}) {
         if (this._isWriteBlocked()) return;
         if (!this.db || events.length === 0) return;
+        await this._authSettled();
 
         // Firestore rejects any WriteBatch over 500 writes. One giant
         // batch meant a long-offline tablet replaying its queue (cap 2000)

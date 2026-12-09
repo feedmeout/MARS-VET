@@ -146,6 +146,7 @@ test('case 1: a condition chosen in the New class dialog writes one condition_as
             condition,
             assignedBy: TEACHER.uid,
             teacherUid: TEACHER.uid,
+            userId: TEACHER.uid,
             timestamp: SERVER_TS,
         }, condition);
         assert.ok(!JSON.stringify(evs[0].doc).includes(TEACHER.email), 'no email reaches the research log');

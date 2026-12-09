@@ -770,14 +770,17 @@ service cloud.firestore {
     // rules do not govern.
     // Writes need a signed-in caller and a session-shaped document. Same
     // reasoning as events below: the student app writes behind its sign-in
-    // gate and queues a refused write for replay; userId, when present, is
-    // the writer.
+    // gate and queues a refused write for replay. A session is created by
+    // the account its userId names, and the stamp never changes after, so
+    // only that account writes it again.
     // The key list is every writer's: la-module.js sessionData plus the
     // heartbeat's lastActivityAt / live-progress fields (and `_truncated`
     // on a localStorage replay), firebase-service.js saveSession (userId,
-    // savedAt), condition-system.js (conditionSetAt, conditionSetBy), and the
-    // erasure processor's tags, which a later merge re-sends. A key-count cap
-    // would let unnamed keys of any size through, so the keys are listed.
+    // savedAt) and condition-system.js (conditionSetAt, conditionSetBy). A
+    // key-count cap would let unnamed keys of any size through, so the keys
+    // are listed. The erasure markers are not: only the deletion script sets
+    // them, through the Admin SDK, and a session it has marked takes no
+    // further client write.
     function isValidSession() {
       let d = request.resource.data;
       return d.keys().hasOnly(['sessionId', 'participantId', 'startTime', 'endTime', 'teamName',
@@ -785,8 +788,7 @@ service cloud.firestore {
           'teacherUid', 'condition', 'device', 'weekNumber', 'scaffoldingLevelPerSession',
           'cefrLevelPerSession', 'scaffoldingIntensityDelivered', 'lastActivityAt',
           'currentLocationIndex', 'progressPercentage', 'collaborationMetrics', '_truncated',
-          'userId', 'savedAt', 'conditionSetAt', 'conditionSetBy',
-          '_erasurePending', '_erasureRequestId', '_erasureMarkedAt']) &&
+          'userId', 'savedAt', 'conditionSetAt', 'conditionSetBy']) &&
         (!('device' in d) || d.device == null || (d.device is map && d.device.keys().hasOnly(
           ['userAgent', 'platform', 'language', 'screenWidth', 'screenHeight', 'touchSupport']) &&
           strUnder(d.device, 'userAgent', 1024) && strUnder(d.device, 'platform', 128) &&
@@ -828,12 +830,15 @@ service cloud.firestore {
       allow read: if (request.auth != null &&
           request.auth.uid == resource.data.teacherUid) ||
         isExistingAdmin();
-      allow create: if request.auth != null && isValidSession();
+      allow create: if request.auth != null && isValidSession() &&
+        request.resource.data.get('userId', null) == request.auth.uid;
       // Anonymous ingest is allowed, but the ownership stamp is write-once:
       // it may be set while absent/null (covers the legacy backfill written
       // by the same student's later saves) and is never changed once set.
       // Otherwise a malicious signed-in client could re-stamp another class's
-      // session with its own uid and read it.
+      // session with its own uid and read it. The writer's stamp (userId) is
+      // write-once too, a session older than the stamp taking its first
+      // writer's.
       //
       // The participant and the start are write-once as well: set while
       // absent (condition-system.js may create the doc with only its
@@ -844,10 +849,12 @@ service cloud.firestore {
       // to its reserved S### by a resumed session (pseudonymised-ids.js).
       // teamId/classId stay writable: a session resumed after a team switch
       // re-sends them.
-      allow update: if request.auth != null && isValidSession() && (
+      allow update: if request.auth != null && isValidSession() &&
+        !resource.data.keys().hasAny(['_erasurePending', '_erasureRequestId', '_erasureMarkedAt']) && (
         resource.data.get('teacherUid', null) == null ||
         request.resource.data.get('teacherUid', null) == resource.data.teacherUid) &&
-        writeOnce('sessionId') && writeOnce('startTime') && (
+        writeOnce('sessionId') && writeOnce('startTime') && writeOnce('userId') &&
+        sessionArmKept() && (
           writeOnce('participantId') ||
           (resource.data.participantId is string &&
            resource.data.participantId.matches('^S[0-9]{3,}-[a-z0-9]+$') &&
@@ -858,6 +865,21 @@ service cloud.firestore {
     function writeOnce(k) {
       return resource.data.get(k, null) == null ||
         request.resource.data.get(k, null) == resource.data.get(k, null);
+    }
+    // A session's arm (condition) is the study's allocation. It is set while
+    // the session has none ('not_assigned' included), and after that it
+    // changes only to the current arm of the team the session names, which
+    // only teachers write: a teacher's mid-lesson correction reaches the
+    // session through la-module.js trackConditionChange and
+    // condition-system.js. A strict write-once would lose that correction.
+    // The team doc is read only when the arm changes, never on a heartbeat.
+    function sessionArmKept() {
+      let before = resource.data.get('condition', null);
+      let after = request.resource.data.get('condition', null);
+      let team = request.resource.data.get('teamId', null);
+      return before == null || before == 'not_assigned' || after == before ||
+        (team is string && team.matches('^[A-Za-z0-9_-]{1,128}$') &&
+          get(/databases/$(database)/documents/teams/$(team)).data.get('condition', null) == after);
     }
 
     // Class sessions - the teacher console manages class-level sessions
@@ -933,8 +955,9 @@ service cloud.firestore {
     // student app writes only behind its sign-in gate, and a write refused
     // before sign-in is queued and replayed (firebase-service.js
     // _enqueueOffline / processOfflineQueue), so requiring auth loses no
-    // event. userId, when present, must be the writer, which stamps every
-    // row with the account that sent it.
+    // event. userId must be the writer, which stamps every row with the
+    // account that sent it. The erasure markers are the deletion script's
+    // (Admin SDK) alone, so no event may carry them.
     //
     // A student can still forge events into their own teacher's stream: the
     // student device is the writer by design, and only server-side ingestion
@@ -965,7 +988,8 @@ service cloud.firestore {
         (!('timestamp' in d) || d.timestamp == request.time ||
           (d.timestamp is string && d.timestamp.size() <= 64)) &&
         (!('data' in d) || d.data == null || (d.data is map && d.data.keys().size() <= 80)) &&
-        d.get('userId', null) in [null, request.auth.uid];
+        !d.keys().hasAny(['_erasurePending', '_erasureRequestId', '_erasureMarkedAt']) &&
+        d.get('userId', null) == request.auth.uid;
     }
     match /events/{eventId} {
       allow read: if (request.auth != null &&
@@ -2008,8 +2032,13 @@ service cloud.firestore {
     // Session flags - data-export QA annotations on sessions. Written only by
     // the teacher hub's data-export tool (loaded only in hub.html). Gate to
     // real teachers so an anonymous student can't annotate/flag research data.
+    // A flag is read by the teacher who owns its session (the doc id is the
+    // session id) or an admin; a list is an admin's.
     match /session_flags/{sessionId} {
-      allow read: if request.auth != null;
+      allow get: if isExistingAdmin() || (isTeacher() &&
+        exists(/databases/$(database)/documents/sessions/$(sessionId)) &&
+        get(/databases/$(database)/documents/sessions/$(sessionId)).data.get('teacherUid', null) == request.auth.uid);
+      allow list: if isExistingAdmin();
       allow write: if isTeacher();
     }
 

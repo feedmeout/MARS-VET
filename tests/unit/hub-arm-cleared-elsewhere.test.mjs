@@ -832,9 +832,10 @@ test('condition_assigned is written once per assign, change or new class with an
     assert.deepEqual(events.map((e) => [e.className, e.condition]),
         [['Alpha', 'AR_ASYMMETRIC'], ['Alpha', 'PAPER_SYMMETRIC'], ['Epsilon', 'AR_SYMMETRIC']]);
     for (const e of events) {
-        assert.deepEqual(Object.keys(e).sort(), ['assignedBy', 'className', 'condition', 'eventType', 'teacherUid', 'timestamp']);
+        assert.deepEqual(Object.keys(e).sort(), ['assignedBy', 'className', 'condition', 'eventType', 'teacherUid', 'timestamp', 'userId']);
         assert.equal(e.assignedBy, UID, 'the uid, never the email');
         assert.equal(e.teacherUid, UID);
+        assert.equal(e.userId, UID, 'the writer, as the events rule requires');
         assert.equal(e.timestamp, 'server-time');
     }
     assert.equal(Object.keys(w.cloud.docs).filter((p) => p.startsWith('events/')).length, 3,
