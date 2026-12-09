@@ -7496,7 +7496,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Note the valve condition and what may have caused it.",
-                    "el": "Σημείωσε την κατάσταση της βαλβίδας και τι μπορεί να την προκάλεσε."
+                    "el": "Σημειώστε την κατάσταση της βαλβίδας και τι μπορεί να την προκάλεσε."
                   },
                   "position": { "x": 0.0, "y": 0.5, "z": 0.3 },
                   "sceneX": 43,
@@ -7521,7 +7521,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Record the gauge reading and compare to the normal range.",
-                    "el": "Κατάγραψε την ένδειξη του μανομέτρου και σύγκρινέ τη με το κανονικό εύρος."
+                    "el": "Καταγράψτε την ένδειξη του μανομέτρου και συγκρίνετέ τη με το κανονικό εύρος."
                   },
                   "position": { "x": -0.3, "y": 0.3, "z": 0.5 },
                   "sceneX": 19,
@@ -7544,7 +7544,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Assess the consequence of this reading for stored product.",
-                    "el": "Αξιολόγησε τη συνέπεια αυτής της ένδειξης για τα αποθηκευμένα προϊόντα."
+                    "el": "Αξιολογήστε τη συνέπεια αυτής της ένδειξης για τα αποθηκευμένα προϊόντα."
                   },
                   "position": { "x": 0.4, "y": 0.6, "z": 0.2 },
                   "sceneX": 87,
@@ -7567,7 +7567,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Evaluate whether this part matches the failed unit's specifications.",
-                    "el": "Αξιολόγησε αν αυτό το εξάρτημα ταιριάζει στις προδιαγραφές της μονάδας."
+                    "el": "Αξιολογήστε αν αυτό το εξάρτημα ταιριάζει στις προδιαγραφές της μονάδας."
                   },
                   "position": { "x": 0.3, "y": 0.2, "z": 0.6 },
                   "sceneX": 88,
@@ -7593,7 +7593,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Identify what this evidence suggests about the valve's history.",
-                    "el": "Βρες τι δείχνουν αυτά τα στοιχεία για το ιστορικό της βαλβίδας."
+                    "el": "Βρείτε τι δείχνουν αυτά τα στοιχεία για το ιστορικό της βαλβίδας."
                   },
                   "position": { "x": -0.4, "y": 0.7, "z": 0.4 },
                   "sceneX": 88,
@@ -7835,14 +7835,14 @@ const SCENARIOS_DATA = {
             },
             "writingTask": {
               "genre": "Decision Justification Email",
-              "prompt": {"en": "Write an email to your supervisor explaining which option you chose and why. Include your risk assessment and what you'll do if the decision doesn't work out as planned.", "el": "Γράψε email στον προϊστάμενό σου και εξήγησε ποια επιλογή διάλεξες και γιατί. Να περιέχει την εκτίμηση κινδύνου και τι θα κάνεις αν η απόφαση δεν εξελιχθεί όπως τη σχεδίασες."},
+              "prompt": {"en": "Write an email to your supervisor explaining which option you chose and why. Include your risk assessment and what you'll do if the decision doesn't work out as planned.", "el": "Γράψτε email στον προϊστάμενό σας και εξηγήστε ποια επιλογή διαλέξατε και γιατί. Να περιέχει την εκτίμηση κινδύνου και τι θα κάνετε αν η απόφαση δεν εξελιχθεί όπως τη σχεδιάσατε."},
               "scaffoldingLevel": "low",
               "lowScaffolding": {
-                "instruction": {"en": "Write a professional email (150-200 words) justifying your decision. Address the technical reasoning, risk factors, and contingency plan.", "el": "Γράψε επαγγελματικό email (150-200 λέξεις) που να αιτιολογεί την απόφασή σου. Κάλυψε το τεχνικό σκεπτικό, τους παράγοντες κινδύνου και το σχέδιο έκτακτης ανάγκης."},
+                "instruction": {"en": "Write a professional email (150-200 words) justifying your decision. Address the technical reasoning, risk factors, and contingency plan.", "el": "Γράψτε επαγγελματικό email (150-200 λέξεις) που να αιτιολογεί την απόφασή σας. Καλύψτε το τεχνικό σκεπτικό, τους παράγοντες κινδύνου και το σχέδιο έκτακτης ανάγκης."},
                 "promptQuestions": [
-                  {"en": "What option did you choose and why?", "el": "Ποια επιλογή διάλεξες και γιατί;"},
-                  {"en": "What could go wrong and how will you handle it?", "el": "Τι μπορεί να πάει στραβά και πώς θα το αντιμετωπίσεις;"},
-                  {"en": "What would you do differently next time?", "el": "Τι θα έκανες διαφορετικά την επόμενη φορά;"}
+                  {"en": "What option did you choose and why?", "el": "Ποια επιλογή διαλέξατε και γιατί;"},
+                  {"en": "What could go wrong and how will you handle it?", "el": "Τι μπορεί να πάει στραβά και πώς θα το αντιμετωπίσετε;"},
+                  {"en": "What would you do differently next time?", "el": "Τι θα κάνατε διαφορετικά την επόμενη φορά;"}
                 ]
               }
             },
@@ -7909,7 +7909,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Note what the inspector already knows before she speaks.",
-                    "el": "Σημείωσε τι ξέρει ήδη η επιθεωρήτρια πριν μιλήσει."
+                    "el": "Σημειώστε τι ξέρει ήδη η επιθεωρήτρια πριν μιλήσει."
                   },
                   "position": { "x": 0.0, "y": 0.6, "z": 0.3 },
                   "sceneX": 30,
@@ -7932,7 +7932,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Determine what this means for the seafood inventory.",
-                    "el": "Κρίνε τι σημαίνει αυτό για το απόθεμα των θαλασσινών."
+                    "el": "Κρίνετε τι σημαίνει αυτό για το απόθεμα των θαλασσινών."
                   },
                   "position": { "x": -0.3, "y": 0.4, "z": 0.5 },
                   "sceneX": 74,
@@ -7955,7 +7955,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Consider what you document here and its downstream effects.",
-                    "el": "Σκέψου τι θα καταγράψεις εδώ και ποιες συνέπειες θα έχει αργότερα."
+                    "el": "Σκεφτείτε τι θα καταγράψετε εδώ και ποιες συνέπειες θα έχει αργότερα."
                   },
                   "position": { "x": 0.4, "y": 0.3, "z": 0.4 },
                   "sceneX": 50,
@@ -7978,7 +7978,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Assess whether continued operation risks further equipment damage.",
-                    "el": "Αξιολόγησε αν η συνέχιση της λειτουργίας φέρνει κίνδυνο για επιπλέον ζημιά στον εξοπλισμό."
+                    "el": "Αξιολογήστε αν η συνέχιση της λειτουργίας φέρνει κίνδυνο για επιπλέον ζημιά στον εξοπλισμό."
                   },
                   "position": { "x": 0.3, "y": 0.5, "z": 0.6 },
                   "sceneX": 84,
@@ -8001,7 +8001,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Note the financial stake beyond tonight's service.",
-                    "el": "Σημείωσε το οικονομικό διακύβευμα πέρα από την αποψινή λειτουργία."
+                    "el": "Σημειώστε το οικονομικό διακύβευμα πέρα από την αποψινή λειτουργία."
                   },
                   "position": { "x": -0.4, "y": 0.2, "z": 0.3 },
                   "sceneX": 18,
@@ -8245,10 +8245,10 @@ const SCENARIOS_DATA = {
             },
             "writingTask": {
               "genre": "Incident Report Entry",
-              "prompt": {"en": "Document this checkpoint in an incident report. Include: current status, decisions made so far, rationale, and anticipated next steps. This entry may be reviewed by your company and possibly regulators.", "el": "Κατάγραψε αυτό το σημείο ελέγχου σε αναφορά συμβάντος. Να περιέχει: τρέχουσα κατάσταση, αποφάσεις ως τώρα, αιτιολόγηση και αναμενόμενα επόμενα βήματα. Η καταχώριση μπορεί να ελεγχθεί από την εταιρεία σου και ίσως από τις αρχές."},
+              "prompt": {"en": "Document this checkpoint in an incident report. Include: current status, decisions made so far, rationale, and anticipated next steps. This entry may be reviewed by your company and possibly regulators.", "el": "Καταγράψτε αυτό το σημείο ελέγχου σε αναφορά συμβάντος. Να περιέχει: τρέχουσα κατάσταση, αποφάσεις ως τώρα, αιτιολόγηση και αναμενόμενα επόμενα βήματα. Η καταχώριση μπορεί να ελεγχθεί από την εταιρεία σας και ίσως από τις αρχές."},
               "scaffoldingLevel": "low",
               "lowScaffolding": {
-                "instruction": {"en": "Write a factual, professional incident report entry (150-200 words). Document what has happened, why decisions were made, and what comes next. Use precise, objective language.", "el": "Γράψε τεκμηριωμένη, επαγγελματική καταχώριση αναφοράς συμβάντος (150-200 λέξεις). Κατάγραψε τι έχει συμβεί, γιατί πάρθηκαν οι αποφάσεις και τι ακολουθεί. Χρησιμοποίησε ακριβή, αντικειμενική γλώσσα."},
+                "instruction": {"en": "Write a factual, professional incident report entry (150-200 words). Document what has happened, why decisions were made, and what comes next. Use precise, objective language.", "el": "Γράψτε τεκμηριωμένη, επαγγελματική καταχώριση αναφοράς συμβάντος (150-200 λέξεις). Καταγράψτε τι έχει συμβεί, γιατί πάρθηκαν οι αποφάσεις και τι ακολουθεί. Χρησιμοποιήστε ακριβή, αντικειμενική γλώσσα."},
                 "promptQuestions": [
                   {"en": "What is the current status of the equipment and product?", "el": "Ποια είναι η τρέχουσα κατάσταση εξοπλισμού και προϊόντων;"},
                   {"en": "What decisions have been made and why?", "el": "Ποιες αποφάσεις έχουν παρθεί και γιατί;"},
@@ -8328,7 +8328,7 @@ const SCENARIOS_DATA = {
             },
             "description": {
               "en": "Choose between immediate repair with available parts, waiting for correct parts, or attempting a risky temporary bypass.",
-              "el": "Διάλεξε ανάμεσα σε άμεση επισκευή με τα διαθέσιμα ανταλλακτικά, αναμονή για τα σωστά ανταλλακτικά ή μια επικίνδυνη προσωρινή παράκαμψη."
+              "el": "Διαλέξτε ανάμεσα σε άμεση επισκευή με τα διαθέσιμα ανταλλακτικά, αναμονή για τα σωστά ανταλλακτικά ή μια επικίνδυνη προσωρινή παράκαμψη."
             },
             "location": "walk-in-cooler",
             "options": [
@@ -8396,7 +8396,7 @@ const SCENARIOS_DATA = {
             },
             "description": {
               "en": "The health inspector arrives mid-repair. How you communicate affects compliance outcomes and professional relationships.",
-              "el": "Η υγειονομική επιθεωρήτρια φτάνει στη μέση της επισκευής. Ο τρόπος που επικοινωνείς επηρεάζει την έκβαση του ελέγχου και τις επαγγελματικές σχέσεις."
+              "el": "Η υγειονομική επιθεωρήτρια φτάνει στη μέση της επισκευής. Ο τρόπος που επικοινωνείτε επηρεάζει την έκβαση του ελέγχου και τις επαγγελματικές σχέσεις."
             },
             "location": "repair-in-progress",
             "options": [
@@ -8464,7 +8464,7 @@ const SCENARIOS_DATA = {
             },
             "description": {
               "en": "Based on how events unfolded, how do you frame the experience in your debrief and lessons learned?",
-              "el": "Με βάση το πώς εξελίχθηκαν τα γεγονότα, πώς παρουσιάζεις την εμπειρία στον απολογισμό και στα διδάγματά σου;"
+              "el": "Με βάση το πώς εξελίχθηκαν τα γεγονότα, πώς παρουσιάζετε την εμπειρία στον απολογισμό και στα διδάγματά σας;"
             },
             "location": "repair-in-progress",
             "options": [
@@ -8830,7 +8830,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Note the spatial conflict and its implications.",
-                    "el": "Σημείωσε τη χωρική σύγκρουση και τις επιπτώσεις της."
+                    "el": "Σημειώστε τη χωρική σύγκρουση και τις επιπτώσεις της."
                   },
                   "position": { "x": 0.0, "y": 0.5, "z": 0.3 },
                   "sceneX": 50,
@@ -8853,7 +8853,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Interpret what these temperature values mean.",
-                    "el": "Ερμήνευσε τι σημαίνουν αυτές οι θερμοκρασίες."
+                    "el": "Ερμηνεύστε τι σημαίνουν αυτές οι θερμοκρασίες."
                   },
                   "position": { "x": -0.3, "y": 0.4, "z": 0.5 },
                   "sceneX": 20,
@@ -8876,7 +8876,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Weigh this figure against the alternatives.",
-                    "el": "Ζύγισε αυτό το ποσό σε σχέση με τις εναλλακτικές."
+                    "el": "Ζυγίστε αυτό το ποσό σε σχέση με τις εναλλακτικές."
                   },
                   "position": { "x": 0.3, "y": 0.3, "z": 0.4 },
                   "sceneX": 82,
@@ -8899,7 +8899,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Check what this allows structurally.",
-                    "el": "Έλεγξε τι επιτρέπει αυτό δομικά."
+                    "el": "Ελέγξτε τι επιτρέπει αυτό δομικά."
                   },
                   "position": { "x": 0.4, "y": 0.6, "z": 0.3 },
                   "sceneX": 78,
@@ -8922,7 +8922,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Calculate the cost of leaving this unresolved.",
-                    "el": "Υπολόγισε τι κοστίζει αν αυτό μείνει άλυτο."
+                    "el": "Υπολογίστε τι κοστίζει αν αυτό μείνει άλυτο."
                   },
                   "position": { "x": -0.4, "y": 0.2, "z": 0.4 },
                   "sceneX": 20,
@@ -9164,14 +9164,14 @@ const SCENARIOS_DATA = {
             },
             "writingTask": {
               "genre": "Technical Coordination Email",
-              "prompt": {"en": "Write an email to both team leads summarizing the conflict and proposing a path forward. Be diplomatic but clear about what needs to happen.", "el": "Γράψε email στους επικεφαλής των δύο ομάδων που να συνοψίζει τη σύγκρουση και να προτείνει πορεία επίλυσης. Κράτα διπλωματικό τόνο, αλλά πες καθαρά τι πρέπει να γίνει."},
+              "prompt": {"en": "Write an email to both team leads summarizing the conflict and proposing a path forward. Be diplomatic but clear about what needs to happen.", "el": "Γράψτε email στους επικεφαλής των δύο ομάδων που να συνοψίζει τη σύγκρουση και να προτείνει πορεία επίλυσης. Κρατήστε διπλωματικό τόνο, αλλά πείτε καθαρά τι πρέπει να γίνει."},
               "scaffoldingLevel": "low",
               "lowScaffolding": {
-                "instruction": {"en": "Write a professional coordination email (200-250 words) that acknowledges both teams' concerns, summarizes the technical conflict, and proposes next steps. Maintain neutrality while driving toward resolution.", "el": "Γράψε επαγγελματικό email συντονισμού (200-250 λέξεις) που να αναγνωρίζει τις ανησυχίες και των δύο ομάδων, να συνοψίζει την τεχνική σύγκρουση και να προτείνει επόμενα βήματα. Κράτα ουδέτερη στάση και οδήγησε ταυτόχρονα προς τη λύση."},
+                "instruction": {"en": "Write a professional coordination email (200-250 words) that acknowledges both teams' concerns, summarizes the technical conflict, and proposes next steps. Maintain neutrality while driving toward resolution.", "el": "Γράψτε επαγγελματικό email συντονισμού (200-250 λέξεις) που να αναγνωρίζει τις ανησυχίες και των δύο ομάδων, να συνοψίζει την τεχνική σύγκρουση και να προτείνει επόμενα βήματα. Κρατήστε ουδέτερη στάση και οδηγήστε ταυτόχρονα προς τη λύση."},
                 "promptQuestions": [
                   {"en": "What are the key concerns from each team?", "el": "Ποιες είναι οι βασικές ανησυχίες κάθε ομάδας;"},
                   {"en": "What options have been identified?", "el": "Ποιες επιλογές έχουν εντοπιστεί;"},
-                  {"en": "What do you recommend and why?", "el": "Τι προτείνεις και γιατί;"}
+                  {"en": "What do you recommend and why?", "el": "Τι προτείνετε και γιατί;"}
                 ]
               }
             },
@@ -9257,7 +9257,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Identify the safety tension here.",
-                    "el": "Εντόπισε το ζήτημα ασφάλειας εδώ."
+                    "el": "Εντοπίστε το ζήτημα ασφάλειας εδώ."
                   },
                   "position": { "x": 0.0, "y": 0.4, "z": 0.3 },
                   "sceneX": 50,
@@ -9280,7 +9280,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Evaluate which duct option works best.",
-                    "el": "Αξιολόγησε ποια επιλογή αεραγωγών λειτουργεί καλύτερα."
+                    "el": "Αξιολογήστε ποια επιλογή αεραγωγών λειτουργεί καλύτερα."
                   },
                   "position": { "x": 0.3, "y": 0.5, "z": 0.5 },
                   "sceneX": 85,
@@ -9303,7 +9303,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Note the financial boundary and client flexibility.",
-                    "el": "Σημείωσε το οικονομικό όριο και την ευελιξία του πελάτη."
+                    "el": "Σημειώστε το οικονομικό όριο και την ευελιξία του πελάτη."
                   },
                   "position": { "x": -0.3, "y": 0.3, "z": 0.4 },
                   "sceneX": 30,
@@ -9326,7 +9326,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Determine whether the timeline is achievable.",
-                    "el": "Κρίνε αν το χρονοδιάγραμμα είναι εφικτό."
+                    "el": "Κρίνετε αν το χρονοδιάγραμμα είναι εφικτό."
                   },
                   "position": { "x": 0.4, "y": 0.2, "z": 0.3 },
                   "sceneX": 88,
@@ -9349,7 +9349,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Verify whether this meets the contract target.",
-                    "el": "Επαλήθευσε αν πληροί τον συμβατικό στόχο."
+                    "el": "Επαληθεύστε αν πληροί τον συμβατικό στόχο."
                   },
                   "position": { "x": -0.2, "y": 0.5, "z": 0.5 },
                   "sceneX": 18,
@@ -9597,10 +9597,10 @@ const SCENARIOS_DATA = {
             },
             "writingTask": {
               "genre": "Joint Technical Recommendation and Meeting Summary",
-              "prompt": {"en": "Write a joint recommendation and meeting summary documenting the integrated solutions developed by both teams, the Technical Director's approval, and the action items assigned. This serves as both the technical recommendation and official coordination meeting record.", "el": "Γράψε κοινή εισήγηση και σύνοψη σύσκεψης που να τεκμηριώνει τις ενιαίες λύσεις των δύο ομάδων, την έγκριση της τεχνικής διευθύντριας και τις ενέργειες που ανατέθηκαν. Θα είναι ταυτόχρονα η τεχνική εισήγηση και το επίσημο πρακτικό της σύσκεψης συντονισμού."},
+              "prompt": {"en": "Write a joint recommendation and meeting summary documenting the integrated solutions developed by both teams, the Technical Director's approval, and the action items assigned. This serves as both the technical recommendation and official coordination meeting record.", "el": "Γράψτε κοινή εισήγηση και σύνοψη σύσκεψης που να τεκμηριώνει τις ενιαίες λύσεις των δύο ομάδων, την έγκριση της τεχνικής διευθύντριας και τις ενέργειες που ανατέθηκαν. Θα είναι ταυτόχρονα η τεχνική εισήγηση και το επίσημο πρακτικό της σύσκεψης συντονισμού."},
               "scaffoldingLevel": "low",
               "lowScaffolding": {
-                "instruction": {"en": "Create a professional technical recommendation and meeting summary (300-350 words) that presents the combined solution, demonstrates team alignment, documents the approval decision, and lists action items with owners and deadlines. Use clear, action-oriented language throughout.", "el": "Σύνταξε επαγγελματική τεχνική εισήγηση και σύνοψη σύσκεψης (300-350 λέξεις) που να παρουσιάζει τη συνδυασμένη λύση, να δείχνει τη συμφωνία των ομάδων, να τεκμηριώνει την έγκριση και να απαριθμεί ενέργειες με υπευθύνους και προθεσμίες. Χρησιμοποίησε σαφή, πρακτική γλώσσα."},
+                "instruction": {"en": "Create a professional technical recommendation and meeting summary (300-350 words) that presents the combined solution, demonstrates team alignment, documents the approval decision, and lists action items with owners and deadlines. Use clear, action-oriented language throughout.", "el": "Συντάξτε επαγγελματική τεχνική εισήγηση και σύνοψη σύσκεψης (300-350 λέξεις) που να παρουσιάζει τη συνδυασμένη λύση, να δείχνει τη συμφωνία των ομάδων, να τεκμηριώνει την έγκριση και να απαριθμεί ενέργειες με υπευθύνους και προθεσμίες. Χρησιμοποιήστε σαφή, πρακτική γλώσσα."},
                 "promptQuestions": [
                   {"en": "What are the key trade-offs between options and why was this solution chosen?", "el": "Ποιοι είναι οι βασικοί συμβιβασμοί μεταξύ των επιλογών και γιατί επιλέχθηκε αυτή η λύση;"},
                   {"en": "Why did both teams agree on this recommendation?", "el": "Γιατί συμφώνησαν και οι δύο ομάδες σε αυτή την εισήγηση;"},
@@ -9682,7 +9682,7 @@ const SCENARIOS_DATA = {
             },
             "description": {
               "en": "Determine how to resolve the conflict between cable tray routing and CRAC unit airflow in the server room.",
-              "el": "Καθόρισε πώς θα λυθεί η σύγκρουση ανάμεσα στη δρομολόγηση της καλωδιοσκάλας και στη ροή αέρα της μονάδας CRAC στην αίθουσα διακομιστών."
+              "el": "Καθορίστε πώς θα λυθεί η σύγκρουση ανάμεσα στη δρομολόγηση της καλωδιοσκάλας και στη ροή αέρα της μονάδας CRAC στην αίθουσα διακομιστών."
             },
             "location": "server-room",
             "options": [
@@ -9749,7 +9749,7 @@ const SCENARIOS_DATA = {
             },
             "description": {
               "en": "Choose the approach for routing chilled water pipes relative to the main electrical room.",
-              "el": "Επίλεξε την προσέγγιση για τη δρομολόγηση των σωλήνων ψυχρού νερού σε σχέση με την κύρια ηλεκτρική αίθουσα."
+              "el": "Επιλέξτε την προσέγγιση για τη δρομολόγηση των σωλήνων ψυχρού νερού σε σχέση με την κύρια ηλεκτρική αίθουσα."
             },
             "location": "electrical-room",
             "options": [
@@ -9816,7 +9816,7 @@ const SCENARIOS_DATA = {
             },
             "description": {
               "en": "Decide whether to request access to the 25,000 EUR contingency fund and how to justify its use to management.",
-              "el": "Αποφάσισε αν θα ζητηθεί πρόσβαση στο αποθεματικό ταμείο των 25.000 EUR και πώς θα αιτιολογηθεί η χρήση του στη διοίκηση."
+              "el": "Αποφασίστε αν θα ζητηθεί πρόσβαση στο αποθεματικό ταμείο των 25.000 EUR και πώς θα αιτιολογηθεί η χρήση του στη διοίκηση."
             },
             "location": "electrical-room",
             "options": [
@@ -10274,7 +10274,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Read the nitrogen test gauge and mark it. Record the reading and the time.",
-                    "el": "Διάβασε το μανόμετρο της δοκιμής αζώτου και σημείωσέ το. Κατάγραψε την ένδειξη και την ώρα."
+                    "el": "Διαβάστε το μανόμετρο της δοκιμής αζώτου και σημειώστε το. Καταγράψτε την ένδειξη και την ώρα."
                   },
                   "position": {
                     "x": -0.4,
@@ -10306,7 +10306,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Look at the tee near the cold-room wall after the leak spray. Mark the joint that shows the fault.",
-                    "el": "Κοίτα το ταφ κοντά στον τοίχο του θαλάμου μετά τον ψεκασμό με σπρέι ανίχνευσης διαρροών. Σημείωσε τη σύνδεση που παρουσιάζει το πρόβλημα."
+                    "el": "Κοιτάξτε το ταφ κοντά στον τοίχο του θαλάμου μετά τον ψεκασμό με σπρέι ανίχνευσης διαρροών. Σημειώστε τη σύνδεση που παρουσιάζει το πρόβλημα."
                   },
                   "position": {
                     "x": 0.9,
@@ -10336,7 +10336,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Inspect the joints near the ceiling drop. Mark the joint whose colour differs from the others.",
-                    "el": "Επιθεώρησε τις συγκολλήσεις κοντά στην κάθοδο από την οροφή. Σημείωσε εκείνη που έχει διαφορετικό χρώμα από τις άλλες."
+                    "el": "Επιθεωρήστε τις συγκολλήσεις κοντά στην κάθοδο από την οροφή. Σημειώστε εκείνη που έχει διαφορετικό χρώμα από τις άλλες."
                   },
                   "position": {
                     "x": -1,
@@ -10366,7 +10366,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Follow the run along the wall. Mark the section where the pipes have no support.",
-                    "el": "Ακολούθησε το δίκτυο κατά μήκος του τοίχου. Σημείωσε το τμήμα όπου οι σωλήνες δεν έχουν στήριξη."
+                    "el": "Ακολουθήστε το δίκτυο κατά μήκος του τοίχου. Σημειώστε το τμήμα όπου οι σωλήνες δεν έχουν στήριξη."
                   },
                   "position": {
                     "x": 0,
@@ -10396,7 +10396,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Check where the pipes enter the cold-room wall. Mark any gap around them.",
-                    "el": "Έλεγξε το σημείο όπου οι σωλήνες μπαίνουν στον τοίχο του θαλάμου. Σημείωσε κάθε κενό γύρω τους."
+                    "el": "Ελέγξτε το σημείο όπου οι σωλήνες μπαίνουν στον τοίχο του θαλάμου. Σημειώστε κάθε κενό γύρω τους."
                   },
                   "position": {
                     "x": 1.2,
@@ -10666,7 +10666,7 @@ const SCENARIOS_DATA = {
               "genre": "Pressure test record and snag list",
               "instruction": {
                 "en": "Complete the pressure test record and snag list for the new pipe run. Include the test gas, the readings with their times, every fault you found, and the actions needed before evacuation.",
-                "el": "Συμπλήρωσε το δελτίο δοκιμής πίεσης και τη λίστα ελαττωμάτων για το νέο δίκτυο σωληνώσεων. Συμπεριέλαβε το αέριο της δοκιμής, τις ενδείξεις με τις ώρες τους, κάθε πρόβλημα που βρήκες και τις ενέργειες που χρειάζονται πριν από το κενό."
+                "el": "Συμπληρώστε το δελτίο δοκιμής πίεσης και τη λίστα ελαττωμάτων για το νέο δίκτυο σωληνώσεων. Συμπεριλάβετε το αέριο της δοκιμής, τις ενδείξεις με τις ώρες τους, κάθε πρόβλημα που βρήκατε και τις ενέργειες που χρειάζονται πριν από το κενό."
               },
               "scaffolding": {
                 "high": {
@@ -10688,7 +10688,7 @@ const SCENARIOS_DATA = {
                       },
                       "hint": {
                         "en": "Check the cylinder by the gauge: which gas is used for the test?",
-                        "el": "Δες τη φιάλη δίπλα στο μανόμετρο: ποιο αέριο χρησιμοποιείται για τη δοκιμή;"
+                        "el": "Δείτε τη φιάλη δίπλα στο μανόμετρο: ποιο αέριο χρησιμοποιείται για τη δοκιμή;"
                       }
                     },
                     {
@@ -10710,7 +10710,7 @@ const SCENARIOS_DATA = {
                       "unit": "bar",
                       "hint": {
                         "en": "Read the test gauge again: what does it show at 09:00?",
-                        "el": "Διάβασε ξανά το μανόμετρο της δοκιμής: τι δείχνει στις 09:00;"
+                        "el": "Διαβάστε ξανά το μανόμετρο της δοκιμής: τι δείχνει στις 09:00;"
                       }
                     },
                     {
@@ -10771,7 +10771,7 @@ const SCENARIOS_DATA = {
                       },
                       "hint": {
                         "en": "Look again at the colour of joint J7 compared with the joints beside it.",
-                        "el": "Κοίτα ξανά το χρώμα της συγκόλλησης J7 σε σύγκριση με τις διπλανές."
+                        "el": "Κοιτάξτε ξανά το χρώμα της συγκόλλησης J7 σε σύγκριση με τις διπλανές."
                       }
                     },
                     {
@@ -10795,7 +10795,7 @@ const SCENARIOS_DATA = {
                       },
                       "hint": {
                         "en": "Count the clips against drawing M-03: is the run supported every 1.5 m?",
-                        "el": "Μέτρησε τα στηρίγματα με βάση το σχέδιο M-03: στηρίζεται το δίκτυο ανά 1,5 m;"
+                        "el": "Μετρήστε τα στηρίγματα με βάση το σχέδιο M-03: στηρίζεται το δίκτυο ανά 1,5 m;"
                       }
                     },
                     {
@@ -10817,7 +10817,7 @@ const SCENARIOS_DATA = {
                       },
                       "hint": {
                         "en": "Look at the space around the pipes where they enter the cold room.",
-                        "el": "Κοίτα τον χώρο γύρω από τους σωλήνες εκεί που μπαίνουν στον θάλαμο."
+                        "el": "Κοιτάξτε τον χώρο γύρω από τους σωλήνες εκεί που μπαίνουν στον θάλαμο."
                       }
                     },
                     null,
@@ -10826,19 +10826,19 @@ const SCENARIOS_DATA = {
                   "hints": [
                     {
                       "en": "Start with the gauge: did the pressure hold for the full hour?",
-                      "el": "Ξεκίνα από το μανόμετρο: κράτησε η πίεση για ολόκληρη την ώρα;"
+                      "el": "Ξεκινήστε από το μανόμετρο: κράτησε η πίεση για ολόκληρη την ώρα;"
                     },
                     {
                       "en": "Give every reading with its time and its unit",
-                      "el": "Δώσε κάθε ένδειξη με την ώρα και τη μονάδα της"
+                      "el": "Δώστε κάθε ένδειξη με την ώρα και τη μονάδα της"
                     },
                     {
                       "en": "Name each fault by its place on the run: joint, clip or sleeve",
-                      "el": "Ονόμασε κάθε πρόβλημα με τη θέση του στο δίκτυο: σύνδεση, στήριγμα ή χιτώνιο"
+                      "el": "Ονομάστε κάθε πρόβλημα με τη θέση του στο δίκτυο: σύνδεση, στήριγμα ή χιτώνιο"
                     },
                     {
                       "en": "Your actions should fix every fault before the test is repeated",
-                      "el": "Οι ενέργειές σου πρέπει να διορθώνουν κάθε πρόβλημα πριν επαναληφθεί η δοκιμή"
+                      "el": "Οι ενέργειές σας πρέπει να διορθώνουν κάθε πρόβλημα πριν επαναληφθεί η δοκιμή"
                     }
                   ]
                 },
@@ -10846,15 +10846,15 @@ const SCENARIOS_DATA = {
                   "hints": [
                     {
                       "en": "Record every pressure with its time and unit",
-                      "el": "Κατάγραψε κάθε πίεση με την ώρα και τη μονάδα της"
+                      "el": "Καταγράψτε κάθε πίεση με την ώρα και τη μονάδα της"
                     },
                     {
                       "en": "List each snag with its place on the run, then the action that fixes it",
-                      "el": "Ανάφερε κάθε ελάττωμα με τη θέση του στο δίκτυο και μετά την ενέργεια που το διορθώνει"
+                      "el": "Αναφέρετε κάθε ελάττωμα με τη θέση του στο δίκτυο και μετά την ενέργεια που το διορθώνει"
                     },
                     {
                       "en": "Say clearly whether the test passed and what must happen before evacuation",
-                      "el": "Πες καθαρά αν η δοκιμή πέρασε και τι πρέπει να γίνει πριν από το κενό"
+                      "el": "Πείτε καθαρά αν η δοκιμή πέρασε και τι πρέπει να γίνει πριν από το κενό"
                     }
                   ]
                 }
@@ -10964,7 +10964,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Read the micron gauge ten minutes after the pump was valved off. Mark it and record the reading.",
-                    "el": "Διάβασε τον μετρητή κενού δέκα λεπτά μετά την απομόνωση της αντλίας. Σημείωσέ τον και κατάγραψε την ένδειξη."
+                    "el": "Διαβάστε τον μετρητή κενού δέκα λεπτά μετά την απομόνωση της αντλίας. Σημειώστε τον και καταγράψτε την ένδειξη."
                   },
                   "position": {
                     "x": 0.6,
@@ -10996,7 +10996,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "The system was filled with nitrogen again and sprayed. Look at the service valves and mark the connection where the spray shows a fault.",
-                    "el": "Το σύστημα γέμισε ξανά με άζωτο και ψεκάστηκε. Κοίτα τις βάνες σέρβις και σημείωσε τη σύνδεση όπου το σπρέι δείχνει πρόβλημα."
+                    "el": "Το σύστημα γέμισε ξανά με άζωτο και ψεκάστηκε. Κοιτάξτε τις βάνες σέρβις και σημειώστε τη σύνδεση όπου το σπρέι δείχνει πρόβλημα."
                   },
                   "position": {
                     "x": 0.4,
@@ -11026,7 +11026,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Look at the refrigerant cylinder on the scale. Mark it and note how it is set up.",
-                    "el": "Κοίτα τη φιάλη ψυκτικού πάνω στη ζυγαριά. Σημείωσέ την και κατάγραψε πώς είναι στημένη."
+                    "el": "Κοιτάξτε τη φιάλη ψυκτικού πάνω στη ζυγαριά. Σημειώστε την και καταγράψτε πώς είναι στημένη."
                   },
                   "position": {
                     "x": 1.1,
@@ -11056,7 +11056,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Look at the unit's feet on the concrete plinth. Mark how the unit is fixed.",
-                    "el": "Κοίτα τα πόδια της μονάδας πάνω στην τσιμεντένια βάση. Σημείωσε πώς είναι στερεωμένη η μονάδα."
+                    "el": "Κοιτάξτε τα πόδια της μονάδας πάνω στην τσιμεντένια βάση. Σημειώστε πώς είναι στερεωμένη η μονάδα."
                   },
                   "position": {
                     "x": -0.6,
@@ -11086,7 +11086,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Read the commissioning sheet on the wall. Mark it and note which fields are still empty.",
-                    "el": "Διάβασε το φύλλο θέσης σε λειτουργία στον τοίχο. Σημείωσέ το και κατάγραψε ποια πεδία είναι ακόμη κενά."
+                    "el": "Διαβάστε το φύλλο θέσης σε λειτουργία στον τοίχο. Σημειώστε το και καταγράψτε ποια πεδία είναι ακόμη κενά."
                   },
                   "position": {
                     "x": -1.1,
@@ -11365,7 +11365,7 @@ const SCENARIOS_DATA = {
               "genre": "Commissioning status message for the client",
               "instruction": {
                 "en": "Write to the depot manager, Andreas Petridis, about the commissioning of his cold room. Explain what you found, why the system cannot be charged yet, and your plan, with a realistic time for a cold room before the Thursday delivery.",
-                "el": "Γράψε στον διευθυντή της αποθήκης, Ανδρέα Πετρίδη, για τη θέση σε λειτουργία του ψυκτικού του θαλάμου. Εξήγησε τι βρήκες, γιατί το σύστημα δεν μπορεί ακόμη να γεμίσει με ψυκτικό, και το σχέδιό σου, με ρεαλιστική εκτίμηση για το πότε ο θάλαμος θα είναι κρύος πριν από την παράδοση της Πέμπτης."
+                "el": "Γράψτε στον διευθυντή της αποθήκης, Ανδρέα Πετρίδη, για τη θέση σε λειτουργία του ψυκτικού του θαλάμου. Εξηγήστε τι βρήκατε, γιατί το σύστημα δεν μπορεί ακόμη να γεμίσει με ψυκτικό, και το σχέδιό σας, με ρεαλιστική εκτίμηση για το πότε ο θάλαμος θα είναι κρύος πριν από την παράδοση της Πέμπτης."
               },
               "scaffolding": {
                 "high": {
@@ -11380,7 +11380,7 @@ const SCENARIOS_DATA = {
                       "unit": "microns",
                       "hint": {
                         "en": "Read the micron gauge again: what does it show ten minutes after isolation?",
-                        "el": "Διάβασε ξανά τον μετρητή κενού: τι δείχνει δέκα λεπτά μετά την απομόνωση;"
+                        "el": "Διαβάστε ξανά τον μετρητή κενού: τι δείχνει δέκα λεπτά μετά την απομόνωση;"
                       }
                     },
                     {
@@ -11448,7 +11448,7 @@ const SCENARIOS_DATA = {
                       },
                       "hint": {
                         "en": "Look at the feet of the unit on the plinth: is there anything between steel and concrete?",
-                        "el": "Κοίτα τα πόδια της μονάδας στη βάση: υπάρχει κάτι ανάμεσα στο ατσάλι και στο τσιμέντο;"
+                        "el": "Κοιτάξτε τα πόδια της μονάδας στη βάση: υπάρχει κάτι ανάμεσα στο ατσάλι και στο τσιμέντο;"
                       }
                     },
                     {
@@ -11486,7 +11486,7 @@ const SCENARIOS_DATA = {
                       "unit": "kg",
                       "hint": {
                         "en": "Use the data plate: 3.6 kg for 7.5 m, plus 60 g for every extra metre of the 18 m run.",
-                        "el": "Χρησιμοποίησε την πινακίδα: 3,6 kg για 7,5 m, συν 60 g για κάθε επιπλέον μέτρο του δικτύου των 18 m."
+                        "el": "Χρησιμοποιήστε την πινακίδα: 3,6 kg για 7,5 m, συν 60 g για κάθε επιπλέον μέτρο του δικτύου των 18 m."
                       }
                     },
                     {
@@ -11509,19 +11509,19 @@ const SCENARIOS_DATA = {
                   "hints": [
                     {
                       "en": "Open with what you did today, then give the numbers",
-                      "el": "Ξεκίνα με ό,τι έκανες σήμερα και μετά δώσε τους αριθμούς"
+                      "el": "Ξεκινήστε με ό,τι κάνατε σήμερα και μετά δώστε τους αριθμούς"
                     },
                     {
                       "en": "Explain each finding in words a manager understands",
-                      "el": "Εξήγησε κάθε εύρημα με λόγια που καταλαβαίνει ένας διευθυντής"
+                      "el": "Εξηγήστε κάθε εύρημα με λόγια που καταλαβαίνει ένας διευθυντής"
                     },
                     {
                       "en": "Connect the faults to the delay: why can the system not be charged today?",
-                      "el": "Σύνδεσε τα προβλήματα με την καθυστέρηση: γιατί δεν μπορεί να γεμίσει το σύστημα σήμερα;"
+                      "el": "Συνδέστε τα προβλήματα με την καθυστέρηση: γιατί δεν μπορεί να γεμίσει το σύστημα σήμερα;"
                     },
                     {
                       "en": "Give a realistic time that protects the Thursday delivery",
-                      "el": "Δώσε έναν ρεαλιστικό χρόνο που προστατεύει την παράδοση της Πέμπτης"
+                      "el": "Δώστε έναν ρεαλιστικό χρόνο που προστατεύει την παράδοση της Πέμπτης"
                     }
                   ]
                 },
@@ -11529,15 +11529,15 @@ const SCENARIOS_DATA = {
                   "hints": [
                     {
                       "en": "Say what you found and what it means for the client",
-                      "el": "Πες τι βρήκες και τι σημαίνει για τον πελάτη"
+                      "el": "Πείτε τι βρήκατε και τι σημαίνει για τον πελάτη"
                     },
                     {
                       "en": "Give a clear plan with times and the charge in kg",
-                      "el": "Δώσε ένα σαφές σχέδιο με ώρες και την πλήρωση σε kg"
+                      "el": "Δώστε ένα σαφές σχέδιο με ώρες και την πλήρωση σε kg"
                     },
                     {
                       "en": "Keep the tone honest and polite",
-                      "el": "Κράτα τον τόνο ειλικρινή και ευγενικό"
+                      "el": "Κρατήστε τον τόνο ειλικρινή και ευγενικό"
                     }
                   ]
                 }
@@ -11681,7 +11681,7 @@ const SCENARIOS_DATA = {
             "location": "condensing_unit",
             "question": {
               "en": "The vacuum will not hold, and Andreas wants the room cold tonight. What do you tell him?",
-              "el": "Το κενό δεν κρατά και ο Ανδρέας θέλει τον θάλαμο κρύο απόψε. Τι του λες;"
+              "el": "Το κενό δεν κρατά και ο Ανδρέας θέλει τον θάλαμο κρύο απόψε. Τι του λέτε;"
             },
             "options": [
               {
@@ -21833,7 +21833,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Mark the review on the laptop. Note the score, the date and the four complaints it makes.",
-                    "el": "Σημείωσε την κριτική στον φορητό υπολογιστή. Κατάγραψε τον βαθμό, την ημερομηνία και τα τέσσερα παράπονα που αναφέρει."
+                    "el": "Σημειώστε την κριτική στον φορητό υπολογιστή. Καταγράψτε τον βαθμό, την ημερομηνία και τα τέσσερα παράπονα που αναφέρει."
                   },
                   "position": {
                     "x": 0,
@@ -21865,7 +21865,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Mark the arrival record. Compare the hotel's check-in time with the time the room was released.",
-                    "el": "Σημείωσε την εγγραφή άφιξης. Σύγκρινε την ώρα check-in του ξενοδοχείου με την ώρα που παραδόθηκε το δωμάτιο."
+                    "el": "Σημειώστε την εγγραφή άφιξης. Συγκρίνετε την ώρα check-in του ξενοδοχείου με την ώρα που παραδόθηκε το δωμάτιο."
                   },
                   "position": {
                     "x": -0.7,
@@ -21895,7 +21895,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Mark the inspection sheet. Find Room 305 and check the supervisor's column.",
-                    "el": "Σημείωσε το φύλλο επιθεώρησης. Βρες το δωμάτιο 305 και έλεγξε τη στήλη της επόπτριας."
+                    "el": "Σημειώστε το φύλλο επιθεώρησης. Βρείτε το δωμάτιο 305 και ελέγξτε τη στήλη της επόπτριας."
                   },
                   "position": {
                     "x": -0.6,
@@ -21925,7 +21925,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Mark the breakfast refill log for 13 May. Find the last refill and compare it with the closing time.",
-                    "el": "Σημείωσε το αρχείο αναπλήρωσης πρωινού της 13ης Μαΐου. Βρες την τελευταία αναπλήρωση και σύγκρινέ τη με την ώρα λήξης."
+                    "el": "Σημειώστε το αρχείο αναπλήρωσης πρωινού της 13ης Μαΐου. Βρείτε την τελευταία αναπλήρωση και συγκρίνετέ τη με την ώρα λήξης."
                   },
                   "position": {
                     "x": 0.7,
@@ -21955,7 +21955,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Mark the guest folio and the restaurant docket clipped to it. Compare the room number on each.",
-                    "el": "Σημείωσε τον λογαριασμό της επισκέπτριας και το δελτίο του εστιατορίου που είναι πιασμένο πάνω του με συνδετήρα. Σύγκρινε τον αριθμό δωματίου σε καθένα."
+                    "el": "Σημειώστε τον λογαριασμό της επισκέπτριας και το δελτίο του εστιατορίου που είναι πιασμένο πάνω του με συνδετήρα. Συγκρίνετε τον αριθμό δωματίου σε καθένα."
                   },
                   "position": {
                     "x": 0.6,
@@ -22219,7 +22219,7 @@ const SCENARIOS_DATA = {
               "genre": "Public reply to an online review",
               "instruction": {
                 "en": "Write the hotel's public reply to Ms Brennan's review. Thank her, apologise for each problem your team confirmed in the records, say what the hotel has changed, and invite her back. Do not publish her room number, staff names or any compensation.",
-                "el": "Γράψε τη δημόσια απάντηση του ξενοδοχείου στην κριτική της κας Brennan. Ευχαρίστησέ την, ζήτησε συγγνώμη για κάθε πρόβλημα που επιβεβαίωσε η ομάδα σου στα αρχεία, πες τι άλλαξε το ξενοδοχείο και προσκάλεσέ την να ξανάρθει. Μη δημοσιεύσεις τον αριθμό του δωματίου της, ονόματα προσωπικού ή οποιαδήποτε αποζημίωση."
+                "el": "Γράψτε τη δημόσια απάντηση του ξενοδοχείου στην κριτική της κας Brennan. Ευχαριστήστε την, ζητήστε συγγνώμη για κάθε πρόβλημα που επιβεβαίωσε η ομάδα σας στα αρχεία, πείτε τι άλλαξε το ξενοδοχείο και προσκαλέστε την να ξανάρθει. Μη δημοσιεύσετε τον αριθμό του δωματίου της, ονόματα προσωπικού ή οποιαδήποτε αποζημίωση."
               },
               "scaffolding": {
                 "high": {
@@ -22268,7 +22268,7 @@ const SCENARIOS_DATA = {
                       },
                       "hint": {
                         "en": "Greet the guest by the name on her review.",
-                        "el": "Χαιρέτησε την επισκέπτρια με το όνομα που υπογράφει την κριτική της."
+                        "el": "Χαιρετήστε την επισκέπτρια με το όνομα που υπογράφει την κριτική της."
                       }
                     },
                     {
@@ -22367,7 +22367,7 @@ const SCENARIOS_DATA = {
                       },
                       "hint": {
                         "en": "Compare the room number on the docket with the room on the folio.",
-                        "el": "Σύγκρινε τον αριθμό δωματίου στο δελτίο με το δωμάτιο στον λογαριασμό."
+                        "el": "Συγκρίνετε τον αριθμό δωματίου στο δελτίο με το δωμάτιο στον λογαριασμό."
                       }
                     },
                     null,
@@ -22394,19 +22394,19 @@ const SCENARIOS_DATA = {
                   "hints": [
                     {
                       "en": "Apologise only for what the records confirm, and say so plainly",
-                      "el": "Ζήτησε συγγνώμη μόνο για όσα επιβεβαιώνουν τα αρχεία, και πες το καθαρά"
+                      "el": "Ζητήστε συγγνώμη μόνο για όσα επιβεβαιώνουν τα αρχεία, και πείτε το καθαρά"
                     },
                     {
                       "en": "Keep room numbers, staff names and compensation out of the public reply",
-                      "el": "Κράτα εκτός της δημόσιας απάντησης αριθμούς δωματίων, ονόματα προσωπικού και αποζημίωση"
+                      "el": "Κρατήστε εκτός της δημόσιας απάντησης αριθμούς δωματίων, ονόματα προσωπικού και αποζημίωση"
                     },
                     {
                       "en": "Say what has changed, so future guests can see the hotel acted",
-                      "el": "Πες τι άλλαξε, ώστε οι μελλοντικοί επισκέπτες να δουν ότι το ξενοδοχείο έλαβε μέτρα"
+                      "el": "Πείτε τι άλλαξε, ώστε οι μελλοντικοί επισκέπτες να δουν ότι το ξενοδοχείο έλαβε μέτρα"
                     },
                     {
                       "en": "Write in a warm, formal register and never argue with the guest",
-                      "el": "Γράψε σε ζεστό, επίσημο ύφος και μην αντιπαρατίθεσαι ποτέ με την επισκέπτρια"
+                      "el": "Γράψτε σε ζεστό, επίσημο ύφος και μην αντιπαρατίθεστε ποτέ με την επισκέπτρια"
                     }
                   ]
                 },
@@ -22414,11 +22414,11 @@ const SCENARIOS_DATA = {
                   "hints": [
                     {
                       "en": "Organise the reply: thanks, what you found, apology, what changed, invitation",
-                      "el": "Οργάνωσε την απάντηση: ευχαριστίες, τι βρήκες, συγγνώμη, τι άλλαξε, πρόσκληση"
+                      "el": "Οργανώστε την απάντηση: ευχαριστίες, τι βρήκατε, συγγνώμη, τι άλλαξε, πρόσκληση"
                     },
                     {
                       "en": "Support every apology with something your team confirmed in a record",
-                      "el": "Στήριξε κάθε συγγνώμη σε κάτι που επιβεβαίωσε η ομάδα σου σε ένα αρχείο"
+                      "el": "Στηρίξτε κάθε συγγνώμη σε κάτι που επιβεβαίωσε η ομάδα σας σε ένα αρχείο"
                     }
                   ]
                 }
@@ -22485,7 +22485,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Mark the policy card. Note who may approve a goodwill gesture, and up to what value.",
-                    "el": "Σημείωσε την κάρτα πολιτικής. Κατάγραψε ποιος μπορεί να εγκρίνει μια χειρονομία καλής θέλησης και μέχρι ποια αξία."
+                    "el": "Σημειώστε την κάρτα πολιτικής. Καταγράψτε ποιος μπορεί να εγκρίνει μια χειρονομία καλής θέλησης και μέχρι ποια αξία."
                   },
                   "position": {
                     "x": -0.8,
@@ -22517,7 +22517,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Mark the housekeeping roster for 12 May. Count the room attendants planned and on duty, and check the cover column.",
-                    "el": "Σημείωσε το πρόγραμμα του τμήματος ορόφων για τις 12 Μαΐου. Μέτρησε τις καμαριέρες που είχαν προγραμματιστεί και όσες ήταν σε υπηρεσία, και έλεγξε τη στήλη κάλυψης."
+                    "el": "Σημειώστε το πρόγραμμα του τμήματος ορόφων για τις 12 Μαΐου. Μετρήστε τις καμαριέρες που είχαν προγραμματιστεί και όσες ήταν σε υπηρεσία, και ελέγξτε τη στήλη κάλυψης."
                   },
                   "position": {
                     "x": -0.3,
@@ -22547,7 +22547,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Mark the refund form for the dinner charge. Check its status and the signature line.",
-                    "el": "Σημείωσε το έντυπο επιστροφής χρημάτων για τη χρέωση του δείπνου. Έλεγξε την κατάστασή του και τη γραμμή υπογραφής."
+                    "el": "Σημειώστε το έντυπο επιστροφής χρημάτων για τη χρέωση του δείπνου. Ελέγξτε την κατάστασή του και τη γραμμή υπογραφής."
                   },
                   "position": {
                     "x": 0.3,
@@ -22577,7 +22577,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Mark the draft voucher. Note its value and who has to sign it under the policy.",
-                    "el": "Σημείωσε το προσχέδιο δωροεπιταγής. Κατάγραψε την αξία της και ποιος πρέπει να την υπογράψει σύμφωνα με την πολιτική."
+                    "el": "Σημειώστε το προσχέδιο δωροεπιταγής. Καταγράψτε την αξία της και ποιος πρέπει να την υπογράψει σύμφωνα με την πολιτική."
                   },
                   "position": {
                     "x": 0.8,
@@ -22607,7 +22607,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Mark the whiteboard. Check that every action has an owner and a deadline.",
-                    "el": "Σημείωσε τον πίνακα. Έλεγξε ότι κάθε ενέργεια έχει υπεύθυνο και προθεσμία."
+                    "el": "Σημειώστε τον πίνακα. Ελέγξτε ότι κάθε ενέργεια έχει υπεύθυνο και προθεσμία."
                   },
                   "position": {
                     "x": 0,
@@ -22872,7 +22872,7 @@ const SCENARIOS_DATA = {
               "genre": "Internal service-recovery note",
               "instruction": {
                 "en": "Write the internal service-recovery note for the heads of department. Say what went wrong in each department, name the root cause the failures share, set out the recovery for Ms Brennan and who approves it, and list each action with an owner and a deadline.",
-                "el": "Γράψε το εσωτερικό σημείωμα αποκατάστασης για τους προϊσταμένους των τμημάτων. Πες τι πήγε στραβά σε κάθε τμήμα, ονόμασε τη βασική αιτία που έχουν κοινή οι αστοχίες, περίγραψε την αποκατάσταση για την κα Brennan και ποιος την εγκρίνει, και κατάγραψε κάθε ενέργεια με υπεύθυνο και προθεσμία."
+                "el": "Γράψτε το εσωτερικό σημείωμα αποκατάστασης για τους προϊσταμένους των τμημάτων. Πείτε τι πήγε στραβά σε κάθε τμήμα, ονομάστε τη βασική αιτία που έχουν κοινή οι αστοχίες, περιγράψτε την αποκατάσταση για την κα Brennan και ποιος την εγκρίνει, και καταγράψτε κάθε ενέργεια με υπεύθυνο και προθεσμία."
               },
               "scaffolding": {
                 "high": {
@@ -22897,7 +22897,7 @@ const SCENARIOS_DATA = {
                       },
                       "hint": {
                         "en": "Name the guest and the score she gave.",
-                        "el": "Γράψε το όνομα της επισκέπτριας και τον βαθμό που έδωσε."
+                        "el": "Γράψτε το όνομα της επισκέπτριας και τον βαθμό που έδωσε."
                       }
                     },
                     {
@@ -23035,7 +23035,7 @@ const SCENARIOS_DATA = {
                       },
                       "hint": {
                         "en": "Name what housekeeping and breakfast had in common, not one person.",
-                        "el": "Ονόμασε τι είχαν κοινό το τμήμα ορόφων και το πρωινό, όχι ένα πρόσωπο."
+                        "el": "Ονομάστε τι είχαν κοινό το τμήμα ορόφων και το πρωινό, όχι ένα πρόσωπο."
                       }
                     },
                     {
@@ -23083,7 +23083,7 @@ const SCENARIOS_DATA = {
                       },
                       "hint": {
                         "en": "Check the policy card: who signs a gesture above €100?",
-                        "el": "Δες την κάρτα πολιτικής: ποιος υπογράφει χειρονομία πάνω από €100;"
+                        "el": "Δείτε την κάρτα πολιτικής: ποιος υπογράφει χειρονομία πάνω από €100;"
                       }
                     },
                     {
@@ -23167,19 +23167,19 @@ const SCENARIOS_DATA = {
                   "hints": [
                     {
                       "en": "Report each department's failure as a fact from its own record",
-                      "el": "Κατάγραψε την αστοχία κάθε τμήματος ως γεγονός από το δικό του αρχείο"
+                      "el": "Καταγράψτε την αστοχία κάθε τμήματος ως γεγονός από το δικό του αρχείο"
                     },
                     {
                       "en": "Name the cause the failures share, not one person to blame",
-                      "el": "Ονόμασε την αιτία που έχουν κοινή οι αστοχίες, όχι ένα πρόσωπο που φταίει"
+                      "el": "Ονομάστε την αιτία που έχουν κοινή οι αστοχίες, όχι ένα πρόσωπο που φταίει"
                     },
                     {
                       "en": "Keep the refund of the wrong charge separate from the goodwill gesture",
-                      "el": "Κράτα την επιστροφή της λάθος χρέωσης χωριστά από τη χειρονομία καλής θέλησης"
+                      "el": "Κρατήστε την επιστροφή της λάθος χρέωσης χωριστά από τη χειρονομία καλής θέλησης"
                     },
                     {
                       "en": "Give every action one owner and one deadline",
-                      "el": "Δώσε σε κάθε ενέργεια έναν υπεύθυνο και μία προθεσμία"
+                      "el": "Δώστε σε κάθε ενέργεια έναν υπεύθυνο και μία προθεσμία"
                     }
                   ]
                 },
@@ -23187,11 +23187,11 @@ const SCENARIOS_DATA = {
                   "hints": [
                     {
                       "en": "Organise the note by department, then cause, recovery and actions",
-                      "el": "Οργάνωσε το σημείωμα ανά τμήμα και μετά αιτία, αποκατάσταση και ενέργειες"
+                      "el": "Οργανώστε το σημείωμα ανά τμήμα και μετά αιτία, αποκατάσταση και ενέργειες"
                     },
                     {
                       "en": "Make every action specific: what, who and by when",
-                      "el": "Κάνε κάθε ενέργεια συγκεκριμένη: τι, ποιος και μέχρι πότε"
+                      "el": "Κάντε κάθε ενέργεια συγκεκριμένη: τι, ποιος και μέχρι πότε"
                     }
                   ]
                 }
