@@ -1362,6 +1362,7 @@
         // of them" is the one thing the teacher needs to know before they
         // hand out codes.
         'team.createdPartial':     { en: 'Created {n} of {requested} teams. The team ID range is full — delete unused teams, then try again.', el: 'Δημιουργήθηκαν {n} από {requested} ομάδες. Το εύρος αναγνωριστικών ομάδας είναι πλήρες — διάγραψε ομάδες που δεν χρησιμοποιούνται και δοκίμασε ξανά.' },
+        'team.notSignedIn':        { en: 'Your sign-in has not finished loading. Wait a moment, then try again.', el: 'Η σύνδεσή σας δεν έχει ολοκληρωθεί ακόμη. Περιμένετε λίγο και δοκιμάστε ξανά.' },
         'team.rosterRemoveUnsynced': { en: "Couldn't update the cloud roster — the student may still be auto-placed onto the team. Check your connection and remove them again.", el: 'Δεν ήταν δυνατή η ενημέρωση της ομάδας στο διαδίκτυο — ο μαθητής μπορεί να μπει ξανά αυτόματα σε αυτή την ομάδα. Ελέγξτε τη σύνδεση και αφαιρέστε τον ξανά.' },
         // A joined member is movable/removable from BOTH teacher panels.
         'team.member.remove':        { en: 'Remove from team', el: 'Αφαίρεση από την ομάδα' },
@@ -1553,6 +1554,10 @@
         'hub.admin.pendingHint':   { en: 'The teachers below entered the PIN and are waiting for you to approve them. Approve only people you recognise.',
                                      el: 'Οι παρακάτω εκπαιδευτικοί έγραψαν το PIN και περιμένουν την έγκρισή σας. Εγκρίνετε μόνο άτομα που γνωρίζετε.' },
         'hub.admin.approve':       { en: 'Approve',                                                              el: 'Έγκριση' },
+        // A pending request: the name is whatever the requester typed; the
+        // e-mail is their verified sign-in address (firestore.rules).
+        'hub.admin.nameAsTyped':   { en: 'name as typed by the requester',                                       el: 'όνομα όπως το έγραψε ο ίδιος ο αιτών' },
+        'hub.admin.signInEmail':   { en: 'Verified sign-in e-mail:',                                             el: 'Επιβεβαιωμένο e-mail σύνδεσης:' },
         'hub.admin.approveConfirm':{ en: 'Approve the teacher? They will be able to sign in to the hub.',     el: 'Έγκριση του εκπαιδευτικού; Θα μπορεί να συνδεθεί στον χώρο εκπαιδευτικού.' },
         'hub.admin.approved':      { en: 'Teacher approved.',                                                    el: 'Ο εκπαιδευτικός εγκρίθηκε.' },
         'hub.admin.dismiss':       { en: 'Dismiss',                                                             el: 'Απόρριψη' },

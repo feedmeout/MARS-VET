@@ -165,10 +165,11 @@ test('case 7: teachers/{self} takes the profile fields, and a legacy field on th
         await setDoc(doc(ctx.firestore(), 'teachers/t1'), { lastLoginFromAnOlderBuild: 'x' }, { merge: true });
     });
     await assertSucceeds(setDoc(doc(db, 'teachers/t1'), { pseudonymousTeacherId: 'TCH1' }, { merge: true }));
-    // A new registration holds only the profile fields.
-    const fresh = testEnv.authenticatedContext('t2', { email: 't2@school.gr' }).firestore();
+    // A new profile holds only the profile fields (and is made by a
+    // verified account under its sign-in e-mail: teacher-gating.test.mjs).
+    const fresh = testEnv.authenticatedContext('t2', { email: 't2@school.gr', email_verified: true }).firestore();
     await assertSucceeds(setDoc(doc(fresh, 'teachers/t2'), { name: 'N', email: 't2@school.gr', uid: 't2', activated: false, createdAt: serverTimestamp() }));
-    const fresh3 = testEnv.authenticatedContext('t3', { email: 't3@school.gr' }).firestore();
+    const fresh3 = testEnv.authenticatedContext('t3', { email: 't3@school.gr', email_verified: true }).firestore();
     await assertFails(setDoc(doc(fresh3, 'teachers/t3'), { name: 'N', email: 't3@school.gr', uid: 't3', activated: false, padding: big }));
 });
 

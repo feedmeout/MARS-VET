@@ -165,8 +165,10 @@ const SITES = [
     { file: 'ar-app/hub.html', site: 'async function loadActiveSession() {',
         calls: { orderBy: 1 },
         shapes: [{ collection: 'classSessions', eq: ['teacherId', 'state'], order: ['startTime', DESC] }] },
-    // array-contains with nothing else: single-field.
-    { file: 'ar-app/hub.html', site: '_queries(db, uid) {', calls: { range: 1 }, shapes: [] },
+    // array-contains with nothing else: single-field. The unclaimed students
+    // are asked for while recently seen: teacherUids == [] and a lastSeen range.
+    { file: 'ar-app/hub.html', site: '_queries(db, uid) {', calls: { range: 2 },
+        shapes: [{ collection: 'students', eq: ['teacherUids'], order: ['lastSeen', ASC] }] },
     // remove() matches the roster client-side now: array-contains next to the
     // teams owner filter would have needed a composite index.
 

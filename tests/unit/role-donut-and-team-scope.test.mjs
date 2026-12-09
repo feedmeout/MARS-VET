@@ -211,7 +211,9 @@ test('team docs really do carry classId and createdBy, and the rules now refuse 
     const TM = read('ar-app/js/team-manager.js');
     assert.match(TM, /classId: specClassId,/,
         'team-manager must stamp classId or the class scope matches nothing');
-    assert.match(TM, /createdBy: options\.teacherId \|\| TeamManager\._currentTeacherUid\(\) \|\| 'teacher',/,
+    assert.match(TM, /const owner = options\.teacherId \|\| TeamManager\._currentTeacherUid\(\);\s*if \(!owner\) \{/,
+        'team-manager must have an owner before it makes a team');
+    assert.match(TM, /createdBy: owner,/,
         'team-manager must stamp the owner or the owner scope matches nothing');
     const at = RULES.indexOf('match /teams/{teamId}');
     assert.notEqual(at, -1);

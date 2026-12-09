@@ -123,6 +123,10 @@
         pendingTitle:           { en: 'Waiting for approval',                                           el: 'Αναμονή έγκρισης' },
         pendingBody:            { en: "Your PIN was accepted. Your teacher account now needs to be approved by the administrator before you can sign in. You'll be able to log in as soon as they approve it — no need to register again.", el: 'Το PIN έγινε δεκτό. Ο λογαριασμός σας πρέπει τώρα να εγκριθεί από τον διαχειριστή πριν μπορέσετε να συνδεθείτε. Θα μπορείτε να συνδεθείτε μόλις τον εγκρίνει — δεν χρειάζεται να εγγραφείτε ξανά.' },
         pendingSignOut:         { en: 'Sign out',                                                        el: 'Αποσύνδεση' },
+        // Confirm-your-e-mail screen: an e-mail/password account confirms its
+        // address before it asks for access (the text itself is the page's).
+        teacherVerifyCheck:     { en: "I've confirmed my e-mail",                                        el: 'Επιβεβαίωσα το e-mail μου' },
+        teacherVerifyResend:    { en: 'Send the link again',                                             el: 'Αποστολή του συνδέσμου ξανά' },
         resetWelcome:           { en: 'Enter your email and we will send you a reset link.',            el: 'Εισάγετε το email σας και θα σας στείλουμε σύνδεσμο επαναφοράς.' },
 
         // Session resume banner (sticky banner showing current class link)

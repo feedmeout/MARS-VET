@@ -25,18 +25,40 @@ service cloud.firestore {
 
     // Does the calling teacher own the team being written?
     //
-    // True for a team stamped with their own uid, and for a legacy team with
-    // no real owner (createdBy missing, null or the literal 'teacher'), so
-    // classes created before ownership stamping stay manageable. Mirrors the
-    // classSessions null-teacherId escape. See /teams for why reads stay
-    // broad while writes are bound.
+    // True for a team stamped with their own uid. A legacy team with no real
+    // owner (createdBy missing, null or the literal 'teacher', written before
+    // ownership stamping) is the teacher's whose class it sits in: their
+    // class list (teacherClasses/{uid}, the hub's saveClasses) holds a class
+    // with the team's classId. The admin may change one too. Class ids are
+    // numbered per teacher (C01 is every teacher's first class), so a
+    // colleague with a class of the same number still passes;
+    // scripts/adopt-legacy-teams.mjs gives such a team its real owner. See
+    // /teams for why reads stay broad while writes are bound.
     function teamOwnedByCaller() {
       return request.auth != null && (
-        !('createdBy' in resource.data) ||
-        resource.data.createdBy == null ||
-        resource.data.createdBy == 'teacher' ||
-        resource.data.createdBy == request.auth.uid
+        resource.data.get('createdBy', null) == request.auth.uid ||
+        (resource.data.get('createdBy', null) in [null, 'teacher'] &&
+          (isExistingAdmin() || teacherHasClass(resource.data.get('classId', null))))
       );
+    }
+
+    // Does the caller's class list hold a class with this id? Rules cannot
+    // search a list, so the first 30 entries are read one by one.
+    function teacherHasClass(classId) {
+      let path = /databases/$(database)/documents/teacherClasses/$(request.auth.uid);
+      let l = exists(path) ? get(path).data.get('classes', []) : [];
+      return classId is string && l is list && classId in [
+        classSpecIdAt(l, 0), classSpecIdAt(l, 1), classSpecIdAt(l, 2), classSpecIdAt(l, 3),
+        classSpecIdAt(l, 4), classSpecIdAt(l, 5), classSpecIdAt(l, 6), classSpecIdAt(l, 7),
+        classSpecIdAt(l, 8), classSpecIdAt(l, 9), classSpecIdAt(l, 10), classSpecIdAt(l, 11),
+        classSpecIdAt(l, 12), classSpecIdAt(l, 13), classSpecIdAt(l, 14), classSpecIdAt(l, 15),
+        classSpecIdAt(l, 16), classSpecIdAt(l, 17), classSpecIdAt(l, 18), classSpecIdAt(l, 19),
+        classSpecIdAt(l, 20), classSpecIdAt(l, 21), classSpecIdAt(l, 22), classSpecIdAt(l, 23),
+        classSpecIdAt(l, 24), classSpecIdAt(l, 25), classSpecIdAt(l, 26), classSpecIdAt(l, 27),
+        classSpecIdAt(l, 28), classSpecIdAt(l, 29)];
+    }
+    function classSpecIdAt(l, i) {
+      return l.size() > i && l[i] is map ? l[i].get('specId', null) : null;
     }
 
     // May the teacher `uid` see the student document in a LIST?
@@ -70,14 +92,27 @@ service cloud.firestore {
     // a string returns a length and `in` raises. Neither client query can
     // return such a document anyway (`array-contains` does not match a string
     // field, and `== []` does not match a non-empty one).
+    //
+    // An unclaimed student is listable only while recently seen
+    // (studentSeenRecently): the hub needs the ones signing in for the class
+    // it is forming teams for, not every account nobody has claimed.
     function studentIsListableBy(uid) {
-      return resource.data.teacherUids.size() == 0 ||
+      return (resource.data.teacherUids.size() == 0 && studentSeenRecently()) ||
         uid in resource.data.teacherUids;
     }
 
-    // A signed-in account that is not an anonymous student session. It is
-    // defined for rules that need "has a real credential" but is not called
-    // anywhere in this file at the moment.
+    // Seen in the last 30 days: student-login.html stamps lastSeen with the
+    // server's clock on every sign-in (the students rule allows no other
+    // value). The hub asks for the last 14 days, so a list it keeps open
+    // stays inside the window for 16 more days.
+    function studentSeenRecently() {
+      return seenWithin30Days(resource.data.lastSeen);
+    }
+    function seenWithin30Days(lastSeen) {
+      return lastSeen > request.time - duration.value(30, 'd');
+    }
+
+    // A signed-in account that is not an anonymous student session.
     //
     // `request.auth != null` does not distinguish staff from students, since
     // every student signs in anonymously. This predicate is weaker than
@@ -87,6 +122,17 @@ service cloud.firestore {
     function isNonAnonymousAccount() {
       return request.auth != null &&
         request.auth.token.get('firebase', {}).get('sign_in_provider', 'anonymous') != 'anonymous';
+    }
+
+    // A real account whose e-mail the sign-in provider has verified: Google
+    // verifies it, and teacher-login.html sends an e-mail/password account a
+    // link before it may ask for access. A teacher profile is made, and
+    // access is asked for, only by such an account, under that address, so
+    // the admin's approval list shows the verified sign-in address.
+    function isVerifiedAccount() {
+      return isNonAnonymousAccount() &&
+        request.auth.token.get('email', null) is string &&
+        request.auth.token.get('email_verified', false) == true;
     }
 
     // An already-verified admin teacher: the /teachers doc exists and has
@@ -192,11 +238,12 @@ service cloud.firestore {
 
     // May the calling TEACHER reach this team's records? Its owner may, and
     // so may any teacher for a team with no real owner: `createdBy` missing,
-    // null or the legacy literal 'teacher' (team-manager.js still writes it
-    // when auth has not restored), the same escape the /teams rule keeps.
-    // A legacy channel (a non-T### id with no team doc: `code_ABCD`,
-    // `team_<ts>_…`) has no owner to ask either. A T### id whose team is
-    // gone is admin-only.
+    // null or the legacy literal 'teacher' (written before owner stamping;
+    // only the class's teacher or the admin may change such a team, see
+    // teamOwnedByCaller, but reaching its records needs no further read, so
+    // an `in` query stays inside the read limit below). A legacy channel (a
+    // non-T### id with no team doc: `code_ABCD`, `team_<ts>_…`) has no owner
+    // to ask either. A T### id whose team is gone is admin-only.
     //
     // Two document reads (the caller's teachers doc, the team doc), so an
     // `in` query passes for at most 9 teams at once: the rules engine stops
@@ -475,8 +522,8 @@ service cloud.firestore {
     // Existing admins can promote others via the second `update` rule below.
     match /teachers/{teacherId} {
       // The fields a teacher writes on their own doc: teacher-login.html
-      // (register, Google sign-in, activation request, the designated
-      // admin's bootstrap) and the hub (pseudonym stamps, school, isAdmin).
+      // (Google sign-in, activation request, the designated admin's
+      // bootstrap) and the hub (pseudonym stamps, school, isAdmin).
       // A CREATE may hold only these. An UPDATE may change only these, so a
       // legacy field an older build left on the doc does not block the next
       // sign-in. The admin rule below is not bound by the list.
@@ -544,11 +591,19 @@ service cloud.firestore {
       // A teacher owns their profile, with two field locks: they may not
       // self-grant `isAdmin` or `activated`. Only an admin may set
       // activated:true: the designated admin bootstraps themselves, an
-      // existing admin approves others. Registration and the activation
-      // request are ordinary self-writes (activated stays false). create and
-      // update are split so `create` never dereferences the (null) `resource`.
+      // existing admin approves others. The activation request is an
+      // ordinary self-write (activated stays false). create and update are
+      // split so `create` never dereferences the (null) `resource`.
+      //
+      // A profile is made only by a verified account (isVerifiedAccount),
+      // and its e-mail is the sign-in one. Later self-writes need no
+      // verification, so teachers activated before the check keep working,
+      // but a changed e-mail must be the verified sign-in one, and so must
+      // the e-mail of a new access request.
       allow create: if request.auth != null &&
         request.auth.uid == teacherId &&
+        isVerifiedAccount() &&
+        request.resource.data.get('email', null) == request.auth.token.email &&
         (
           request.resource.data.get('isAdmin', false) == false ||
           isDesignatedAdmin() ||
@@ -586,6 +641,14 @@ service cloud.firestore {
           isExistingAdmin() ||
           activationRequestOk()
         ) &&
+        (
+          !startsActivationRequest(resource.data.get('activationRequested', false)) ||
+          (isVerifiedAccount() && request.resource.data.get('email', null) == request.auth.token.email)
+        ) &&
+        (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['email']) ||
+          (isVerifiedAccount() && request.resource.data.get('email', null) == request.auth.token.email)
+        ) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(teacherSelfKeys()) &&
         teacherProfileFieldsOk();
       // An existing admin may edit / promote / ACTIVATE any teacher (the
@@ -604,25 +667,27 @@ service cloud.firestore {
     // the rule denies; nothing in the app calls it.)
     match /students/{studentId} {
       // A teacher reads a student's doc (a real name and e-mail) on the same
-      // terms as deleting it: their own student, an unclaimed one, or as an
-      // admin. Every teacher read the hub makes is the scoped list below or a
-      // self-get, so nothing more is needed. This stops a teacher from taking
-      // a writerUid from a draft and reading the name and e-mail behind it.
+      // terms as deleting it: their own student, an unclaimed one seen in the
+      // last 30 days, or as an admin. Every teacher read the hub makes is the
+      // scoped list below or a self-get, so nothing more is needed. This
+      // stops a teacher from taking a writerUid from a draft and reading the
+      // name and e-mail behind it.
       allow get: if (request.auth != null && request.auth.uid == studentId) ||
       isExistingAdmin() ||
       (isTeacher() && (resource == null ||
-      resource.data.get('teacherUids', []).size() == 0 ||
+      (resource.data.get('teacherUids', []).size() == 0 && studentSeenRecently()) ||
       request.auth.uid in resource.data.get('teacherUids', [])));
       // A teacher may list the students they own, plus the ones nobody
-      // owns yet. /students holds real names and e-mail addresses, so an
-      // unscoped `isTeacher()` list would let any teacher enumerate every
-      // student in the study.
+      // owns yet who were seen in the last 30 days. /students holds real
+      // names and e-mail addresses, so an unscoped `isTeacher()` list would
+      // let any teacher enumerate every student in the study.
       //
       // Firestore refuses a list whose results could include a document the
       // rule denies, so the scoping forces the client into two queries:
       //
       //     where('teacherUids', 'array-contains', <my uid>)   mine
-      //     where('teacherUids', '==', [])                     unclaimed
+      //     where('teacherUids', '==', [])
+      //       .where('lastSeen', '>=', <14 days ago>)          unclaimed
       //
       // The second one is required. Teachers build teams before students
       // join a class, and the owning teacher is stamped on the student doc at
@@ -660,18 +725,23 @@ service cloud.firestore {
         // (legacyStudentAccount). It may only be set to now, kept, or dropped.
         (!('createdAt' in request.resource.data) ||
           request.resource.data.createdAt == request.time ||
-          (resource != null && request.resource.data.createdAt == resource.data.get('createdAt', null)));
+          (resource != null && request.resource.data.createdAt == resource.data.get('createdAt', null))) &&
+        // lastSeen likewise: it decides how long an unclaimed student stays
+        // listable (studentSeenRecently).
+        (!('lastSeen' in request.resource.data) ||
+          request.resource.data.lastSeen == request.time ||
+          (resource != null && request.resource.data.lastSeen == resource.data.get('lastSeen', null)));
       allow delete: if request.auth != null && request.auth.uid == studentId &&
         !exists(/databases/$(database)/documents/deletedStudents/$(studentId));
       // A teacher may REMOVE a student record (Students tab → Remove). The
       // student still owns create/update of their own doc (the write rule
       // above); only delete is extended to teachers so they can clean up the
       // roster. Scoped to delete so a teacher can't rewrite a student's PII.
-      // And only a student the teacher owns or an unclaimed one (the two
-      // lists the hub shows); an admin removes anyone. A doc already gone (a
-      // stale tab re-removing) is a no-op and allowed.
+      // And only a student the teacher owns or a recently seen unclaimed one
+      // (the two lists the hub shows); an admin removes anyone. A doc already
+      // gone (a stale tab re-removing) is a no-op and allowed.
       allow delete: if isExistingAdmin() || (isTeacher() && (resource == null ||
-        resource.data.get('teacherUids', []).size() == 0 ||
+        (resource.data.get('teacherUids', []).size() == 0 && studentSeenRecently()) ||
         request.auth.uid in resource.data.get('teacherUids', [])));
     }
 
@@ -719,16 +789,18 @@ service cloud.firestore {
       // Never a tombstone on a teacher's account: scripts/purge-auth-accounts.mjs
       // deletes the Auth account behind every tombstone, so this keeps a
       // teacher from getting another teacher's (or the admin's) login
-      // deleted. A teacher tombstones only a student they own or an unclaimed one, read
-      // from the students doc BEFORE the hub's batch deletes it; once that doc
-      // is gone, only the teacher who removed the student re-writes the
-      // tombstone. Restore (delete) is the remover's or an admin's; the admin
-      // Purge is an admin update.
+      // deleted. A teacher tombstones only a student they may remove (one
+      // they own or a recently seen unclaimed one), read from the students
+      // doc BEFORE the hub's batch deletes it; once that doc is gone, only
+      // the teacher who removed the student re-writes the tombstone. Restore
+      // (delete) is the remover's or an admin's; the admin Purge is an admin
+      // update.
       allow create, update: if isTeacher() &&
         !exists(/databases/$(database)/documents/teachers/$(studentId)) && (
           isExistingAdmin() ||
           (exists(/databases/$(database)/documents/students/$(studentId)) && (
-            get(/databases/$(database)/documents/students/$(studentId)).data.get('teacherUids', []).size() == 0 ||
+            (get(/databases/$(database)/documents/students/$(studentId)).data.get('teacherUids', []).size() == 0 &&
+              seenWithin30Days(get(/databases/$(database)/documents/students/$(studentId)).data.lastSeen)) ||
             request.auth.uid in get(/databases/$(database)/documents/students/$(studentId)).data.get('teacherUids', []))) ||
           (!exists(/databases/$(database)/documents/students/$(studentId)) &&
             (resource == null || resource.data.get('deletedBy', '') == request.auth.uid)));
@@ -1602,19 +1674,17 @@ service cloud.firestore {
       // (team-manager createTeam) and writes are bound to it, mirroring the
       // classSessions teacherId model.
       //
-      // Legacy escape: docs with the literal 'teacher' or no `createdBy`
-      // (written before owner stamping, or by a cached PWA client that has
-      // not picked it up) stay writable by any teacher, since locking them
-      // would strand existing classes. Same shape as the classSessions
-      // null-teacherId escape.
+      // A new team carries its owner: team-manager.js stamps the signed-in
+      // teacher's uid and makes no team without one. Legacy docs with the
+      // literal 'teacher' or no `createdBy` (written before owner stamping)
+      // stay writable by the teacher whose class they sit in and by the
+      // admin (teamOwnedByCaller), so existing classes are not stranded.
       //
       // Ownership is enforced on writes as on reads (above). A set() onto
       // another teacher's team id is refused by the update rule, which reads
       // the stored doc itself; no client read of a colleague's team is needed.
       allow create: if isTeacher()
-        && (!('createdBy' in request.resource.data)
-            || request.resource.data.createdBy == 'teacher'
-            || request.resource.data.createdBy == request.auth.uid);
+        && request.resource.data.get('createdBy', null) == request.auth.uid;
 
       allow delete: if isTeacher() && teamOwnedByCaller();
 
@@ -1622,7 +1692,7 @@ service cloud.firestore {
       // authenticated non-teacher) joining or leaving may change ONLY the
       // membership-related fields — never roster / code / classId / name /
       // condition / isActive / createdBy. Teachers may change anything on
-      // teams they own (or legacy/unowned teams).
+      // teams they own (or a legacy team in one of their classes).
       // The student client writes exactly the fields below (syncMembershipToFirebase).
       allow update: if (isTeacher() && teamOwnedByCaller()
             && (!('createdBy' in request.resource.data)

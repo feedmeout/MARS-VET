@@ -391,6 +391,20 @@
                 </div>
             </div>
 
+            <!-- Screen: confirm the e-mail. The administrator approves a
+                 teacher by their e-mail, so an e-mail/password account
+                 confirms its address before it can ask for access
+                 (firestore.rules, isVerifiedAccount). Google accounts arrive
+                 confirmed. The text is filled in by renderVerifyNote(). -->
+            <div id="verify-screen" class="screen">
+                <div class="info-box" id="verify-text" role="status"></div>
+                <button type="button" class="btn btn-primary" id="verify-btn" onclick="checkEmailVerified()" data-i18n="teacherVerifyCheck">I've confirmed my e-mail</button>
+                <button type="button" class="btn btn-outline" style="margin-top: 10px;" onclick="resendVerification()" data-i18n="teacherVerifyResend">Send the link again</button>
+                <div class="toggle-link" style="margin-top: 20px;">
+                    <p><a href="#" onclick="handleLogout()" data-i18n="useDifferentAccount">Use different account</a></p>
+                </div>
+            </div>
+
             <!-- Screen 3: Enter PIN (first-time activation) -->
             <div id="pin-screen" class="screen">
                 <div class="info-box" data-i18n="pinWelcome">
@@ -576,6 +590,27 @@
                 en: 'Your connection dropped before we could send your request. Your PIN was correct — reconnect and try again.',
                 el: 'Η σύνδεση διακόπηκε πριν σταλεί το αίτημά σας. Το PIN σας ήταν σωστό — επανασυνδεθείτε και δοκιμάστε ξανά.',
             },
+            // The confirm-your-e-mail screen (an e-mail/password account).
+            'teacher.verify.note': {
+                en: 'Confirm your e-mail before you ask for access: the administrator approves teachers by their confirmed address. We sent a link to {email}: open it, then come back here.',
+                el: 'Επιβεβαιώστε το e-mail σας πριν ζητήσετε πρόσβαση: ο διαχειριστής εγκρίνει τους εκπαιδευτικούς με βάση την επιβεβαιωμένη διεύθυνσή τους. Στείλαμε σύνδεσμο στο {email}: ανοίξτε τον και μετά επιστρέψτε εδώ.',
+            },
+            'teacher.verify.notYet': {
+                en: 'Not confirmed yet. Open the link in the e-mail we sent, then try again.',
+                el: 'Δεν έχει επιβεβαιωθεί ακόμη. Ανοίξτε τον σύνδεσμο στο e-mail που σας στείλαμε και δοκιμάστε ξανά.',
+            },
+            'teacher.verify.checkFailed': {
+                en: 'Could not check right now. Check your connection and try again.',
+                el: 'Δεν ήταν δυνατός ο έλεγχος αυτή τη στιγμή. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.',
+            },
+            'teacher.verify.sent': {
+                en: 'We sent the link again. Check your inbox and spam folder.',
+                el: 'Στείλαμε ξανά τον σύνδεσμο. Ελέγξτε τα εισερχόμενα και τα ανεπιθύμητα.',
+            },
+            'teacher.verify.sendFailed': {
+                en: 'The link could not be sent just now. Wait a minute and try again.',
+                el: 'Ο σύνδεσμος δεν στάλθηκε αυτή τη στιγμή. Περιμένετε ένα λεπτό και δοκιμάστε ξανά.',
+            },
         };
 
         // Resolve an i18n key from window.LoginI18n if loaded (falling back
@@ -734,7 +769,10 @@
 
             // Check auth state
             auth.onAuthStateChanged(async (user) => {
-                if (user) {
+                // An anonymous session (a student's, on a shared device) is
+                // no teacher account: it stays on the sign-in screen, where
+                // signing in replaces it. The rules give it no teacher profile.
+                if (user && !user.isAnonymous) {
                     currentUser = user;
                     // Read the teacher doc once: decide between hub (activated),
                     // the pending-approval screen (PIN already accepted, waiting
@@ -793,6 +831,8 @@
                         // Already entered the PIN; just awaiting admin approval.
                         showScreen('pending-screen');
                         watchActivation(user.uid);   // live-redirect on approval — no F5
+                    } else if (needsVerification(user)) {
+                        showVerifyScreen();
                     } else {
                         showScreen('pin-screen');
                     }
@@ -841,6 +881,98 @@
                 (err) => { console.warn('[teacher-login] activation watch failed:', err); }
             );
         }
+
+        // ── E-mail confirmation ──────────────────────────────────────────
+        // The administrator approves a teacher by their e-mail, so
+        // firestore.rules (isVerifiedAccount) take a teacher profile and an
+        // access request only from a confirmed address. Google confirms it;
+        // an e-mail/password account is sent the link below. Teachers
+        // activated before the check are not asked again.
+        function needsVerification(user) {
+            if (!user || user.isAnonymous || user.emailVerified) return false;
+            return (user.providerData || []).some((p) => p && p.providerId === 'password');
+        }
+
+        async function sendVerificationLink(user) {
+            try {
+                if (auth) auth.languageCode = (window.LoginI18n && window.LoginI18n.getLanguage()) || 'en';
+                await user.sendEmailVerification({ url: location.origin + '/teacher-login.html' });
+                return true;
+            } catch (e) {
+                console.warn('[teacher-login] verification e-mail not sent:', e);
+                return false;
+            }
+        }
+
+        function renderVerifyNote() {
+            const el = document.getElementById('verify-text');
+            const user = auth && auth.currentUser;
+            if (!el) return;
+            el.textContent = tT('teacher.verify.note',
+                'Confirm your e-mail before you ask for access: the administrator approves teachers by their confirmed address. We sent a link to {email}: open it, then come back here.')
+                .replace('{email}', (user && user.email) || '');
+        }
+
+        // A teacher back from the link in another tab is let through without
+        // pressing the button.
+        function showVerifyScreen() {
+            showScreen('verify-screen');
+            renderVerifyNote();
+            checkEmailVerified(true);
+        }
+
+        // The rules read the confirmation from the sign-in token, which keeps
+        // the value it was minted with: reload the account, then mint a fresh
+        // token, so the rules see the confirmed address now.
+        async function checkEmailVerified(quiet) {
+            const user = auth && auth.currentUser;
+            if (!user) return false;
+            try {
+                await user.reload();
+                const fresh = auth.currentUser;
+                if (fresh && fresh.emailVerified) {
+                    await fresh.getIdToken(true);
+                    if (document.getElementById('verify-screen').classList.contains('active')) showScreen('pin-screen');
+                    return true;
+                }
+                if (!quiet) showAlert(tT('teacher.verify.notYet', 'Not confirmed yet. Open the link in the e-mail we sent, then try again.'), 'info');
+            } catch (e) {
+                if (!quiet) showAlert(tT('teacher.verify.checkFailed', 'Could not check right now. Check your connection and try again.'), 'error');
+            }
+            return false;
+        }
+
+        // Does the sign-in token itself say the e-mail is confirmed? A token
+        // minted before the confirmation says not, so it is refreshed once.
+        async function tokenConfirmed(user) {
+            try {
+                const t = await user.getIdTokenResult();
+                if (t && t.claims && t.claims.email_verified === true) return true;
+                return await checkEmailVerified(true);
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function resendVerification() {
+            const user = auth && auth.currentUser;
+            if (!user) return;
+            const ok = await sendVerificationLink(user);
+            showAlert(ok
+                ? tT('teacher.verify.sent', 'We sent the link again. Check your inbox and spam folder.')
+                : tT('teacher.verify.sendFailed', 'The link could not be sent just now. Wait a minute and try again.'),
+                ok ? 'info' : 'error');
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState !== 'visible') return;
+            const screen = document.getElementById('verify-screen');
+            if (screen && screen.classList.contains('active')) checkEmailVerified(true);
+        });
+        document.addEventListener('marsvet-language-changed', () => {
+            const screen = document.getElementById('verify-screen');
+            if (screen && screen.classList.contains('active')) renderVerifyNote();
+        });
 
         // UI Functions
         function showScreen(screenId) {
@@ -1048,19 +1180,14 @@
                 const result = await auth.createUserWithEmailAndPassword(email, password);
                 await result.user.updateProfile({ displayName: name });
 
-                // Save basic info (not activated yet)
-                // Not a trust decision — the PIN screen below is the next
-                // step either way, and it writes again.
-                await withWriteDeadline(db.collection('teachers').doc(result.user.uid).set({
-                    name: name,
-                    email: email,
-                    uid: result.user.uid,
-                    activated: false,
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                }), 'registration profile');
+                // No profile yet: the rules take one only from a confirmed
+                // address. The access request after the PIN writes it, with
+                // the name above (displayName) and the sign-in e-mail. A link
+                // that fails to send is offered again on the screen.
+                await sendVerificationLink(result.user);
 
                 currentUser = result.user;
-                showScreen('pin-screen');
+                showVerifyScreen();
             } catch (error) {
                 console.error('Register error:', error);
                 showAlert(authErrorMessage(error.code, 'auth.err.registerGeneric', 'Failed to create account.'), 'error');
@@ -1139,6 +1266,14 @@
             const pin = document.getElementById('teacher-pin').value.trim();
 
             setLoading('pin-btn', true);
+
+            // The request is refused without a confirmed e-mail, and a PIN
+            // error would be the wrong thing to say.
+            if (currentUser && !(await tokenConfirmed(currentUser))) {
+                setLoading('pin-btn', false);
+                showVerifyScreen();
+                return;
+            }
 
             // The designated admin BOOTSTRAPS the deployment — they are the one
             // who sets the PIN for everyone else, so they must be able to

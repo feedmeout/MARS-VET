@@ -32,9 +32,10 @@ Shared helpers at the top of `firestore.rules`:
 | Helper | Line | What it means |
 |---|---|---|
 | `isTeacher()` | 24 | a `/teachers/{uid}` doc with `activated == true` **or** `isAdmin == true` |
-| `teamOwnedByCaller()` | 41 | `createdBy` is the caller, or is missing/null/the literal `'teacher'` (legacy escape) |
-| `studentIsListableBy(uid)` | 84 | student is owned by `uid`, or is unclaimed |
+| `teamOwnedByCaller()` | 41 | `createdBy` is the caller; a legacy team (`createdBy` missing/null/the literal `'teacher'`) is the admin's or that of a teacher whose class list (`teacherClasses/{uid}`, first 30 classes) holds its `classId` |
+| `studentIsListableBy(uid)` | 84 | student is owned by `uid`, or is unclaimed and was seen in the last 30 days (`studentSeenRecently()`) |
 | `isNonAnonymousAccount()` | 101 | `sign_in_provider != 'anonymous'` |
+| `isVerifiedAccount()` | 132 | a non-anonymous account whose token carries an e-mail with `email_verified == true` |
 | `isExistingAdmin()` | 106 | persisted `teachers/{uid}.isAdmin == true` |
 | `isDesignatedAdmin()` | 116 | token email is the admin address **and** `email_verified == true` |
 | `strUnder(data, field, max)` | 159 | null-tolerant string cap — `data.get(f,'').size()` errors on a present-but-null field and denies the whole write |
@@ -142,9 +143,9 @@ fields are `activated` / `activationRequested*`.
 The privilege anchor of the whole rules file.
 
 - **Path**: `teachers/{teacherId}` — doc id = Auth uid.
-- **Writers**: `ar-app/teacher-login.html` — registration `set({name, email, uid,
-  activated:false, createdAt})`; Google sign-in `set({name, email, uid, createdAt},
-  {merge:true})`; designated-admin self-activation `set({...userData, activated:true,
+- **Writers**: `ar-app/teacher-login.html` — registration writes no profile (it sends
+  the e-mail confirmation link; the access request below makes the profile); Google
+  sign-in `set({name, email, uid, createdAt}, {merge:true})`; designated-admin self-activation `set({...userData, activated:true,
   activatedAt, role:'teacher'}, {merge:true})` (passes rules only for
   `isDesignatedAdmin()`); PIN-passed activation request `set({...userData,
   activationRequested:true, activationRequestedAt, role:'teacher'}, {merge:true})` —
@@ -171,7 +172,11 @@ The privilege anchor of the whole rules file.
   `teacherProfileFieldsOk()` — `school` a string of at most 120 characters,
   `pseudonymousSchoolId` matching `^SCH[0-9]{1,2}$`, `pseudonymousTeacherId` matching
   `^TCH[0-9]{1,2}$`, each when present; a second `update` rule lets
-  `isExistingAdmin()` edit anyone.
+  `isExistingAdmin()` edit anyone. A profile is created only by a verified account
+  (`isVerifiedAccount()`) and its `email` is the token's e-mail; a new access request,
+  or a changed `email`, needs the same, so the admin's approval list shows the verified
+  sign-in address. Other self-writes need no verification, so teachers activated
+  before the check keep working.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -198,15 +203,19 @@ handling.
   `set({email, uid, role:'student', createdAt, name?}, {merge:true})`; every
   non-anonymous auth resolution upserts `{email, uid, role:'student', lastSeen, name?}`
   and seeds `teacherUids: []` **only when the field is absent** — that
-  seed is what makes the hub's unclaimed-students query match.
+  seed is what makes the hub's unclaimed-students query match. `lastSeen` may only be
+  the server's clock (or kept), since it decides how long an unclaimed student stays
+  listable.
   `ar-app/js/session-join.js` `_stampOwningTeacher` merges
   `teacherUids: arrayUnion(teacherUid)` at class join. Teacher-side delete:
   the hub Students tab batches `delete(students/{uid})` with the tombstone write.
 - **Readers**: the hub's two-query pattern —
-  `where('teacherUids','array-contains', uid)` and `where('teacherUids','==',[])`
-  (`ar-app/hub.html` `_queries()`); `analytics/research-analytics-export.js`;
+  `where('teacherUids','array-contains', uid)` and `where('teacherUids','==',[])
+  .where('lastSeen','>=', <14 days ago>)` (`ar-app/hub.html` `_queries()`; the second
+  needs the `students` composite index in `firestore.indexes.json`); `analytics/research-analytics-export.js`;
   self-reads on the login page.
-- **Rules**: `get` self-or-teacher; `list` `isTeacher() && studentIsListableBy(uid)`.
+- **Rules**: `get` self, admin, or a teacher on the same terms as delete; `list`
+  `isTeacher() && studentIsListableBy(uid)`.
   The list predicate reads `teacherUids` **directly** rather than through
   `.get(field, default)`, so a doc without the field is invisible; both idioms are
   emulator-proven, per the long comment in `firestore.rules`. `create, update` self,
@@ -214,8 +223,8 @@ handling.
   **and** an e-mail or Google account whose token e-mail is the stored `email`, with
   `uid`/`role` pinned, `name` capped and `teacherUids` a list (an anonymous script could
   plant a fake student in every teacher's unclaimed list); self-`delete` as before;
-  teacher `delete` only for an owned or unclaimed student (admin: any), scoped to delete
-  so a teacher cannot rewrite a student's PII.
+  teacher `delete` only for an owned student or an unclaimed one seen in the last 30
+  days (admin: any), scoped to delete so a teacher cannot rewrite a student's PII.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -245,8 +254,9 @@ Client-side substitute for an Admin-SDK account delete (Cloud Functions are not 
   removed); `list` `isTeacher() && resource.data.get('deletedBy','') == uid` — tombstones
   carry names and emails, so the list is scoped to the removing teacher;
   `create, update` a teacher, never on a uid that has a `teachers` doc (the purge script
-  deletes the Auth account behind every tombstone), and only for an owned or unclaimed
-  student, read from the `students` doc before the batch deletes it; once that doc is
+  deletes the Auth account behind every tombstone), and only for an owned student or an
+  unclaimed one seen in the last 30 days, read from the `students` doc before the batch
+  deletes it; once that doc is
   gone, only the original remover re-writes the tombstone (update because re-removal via
   merge-set is an idempotent update); `delete` (Restore) the remover or an admin.
 
@@ -590,8 +600,9 @@ The transactional 30 s team-undo window.
 - **Rules**: `read` teacher **or** a caller whose non-null `request.auth.token.email` is
   in `resource.data.roster`. That single clause both authorises the auto-placement query
   and blocks roster scraping; it is incompatible with anonymous code-join, which was
-  retired. `create` teacher with `createdBy` unset / `'teacher'` / own uid; `update`
-  owner-teacher (with the legacy escape) **or** a signed-in account whose token e-mail
+  retired. `create` teacher with `createdBy` the caller's uid (`createTeam` makes no
+  team before the teacher's sign-in has restored); `update` owner-teacher (a legacy
+  team without an owner: the admin, or the teacher whose class holds it) **or** a signed-in account whose token e-mail
   (lower-cased) is on this team's `roster` and whose diff
   `hasOnly(['members','captainId','maxSize','isConfigured','isFull','updatedAt'])` (it
   was any signed-in account, anonymous included, on any team); `delete` owner-teacher.
@@ -606,7 +617,7 @@ The transactional 30 s team-undo window.
 | `classId` | string `C##` | pseudonymised class — device-local, which is why ownership exists |
 | `condition` | string \| null | study arm stamped from the class pin — **how students learn their arm** |
 | `createdAt` | ISO string | creation |
-| `createdBy` | string uid \| `'teacher'` | **owner** |
+| `createdBy` | string uid (legacy: `'teacher'` or missing) | **owner** |
 | `maxSize` | 2–4 \| null | team size: set by the teacher's Form teams, else chosen by the first student (captain) |
 | `isConfigured` | bool | size set |
 | `roster` | array of lowercase emails | teacher pre-assignment list — the auto-placement trust anchor, and what the `/teams` and `/gradingDecisions` student-read rules key on |

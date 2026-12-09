@@ -81,8 +81,10 @@ test('a malformed pseudonym is refused', async () => {
 });
 
 test('registration with a school is still a plain self-create', async () => {
+    // By a verified account, under its sign-in e-mail (teacher-gating.test.mjs).
     const NEW = 'new-teacher-uid';
-    await assertSucceeds(setDoc(doc(as(NEW), `teachers/${NEW}`),
+    const db = testEnv.authenticatedContext(NEW, { email: 'n@school.gr', email_verified: true }).firestore();
+    await assertSucceeds(setDoc(doc(db, `teachers/${NEW}`),
         { name: 'New', email: 'n@school.gr', uid: NEW, activated: false, school: 'ΕΠΑΛ Πάτρας' }));
 });
 

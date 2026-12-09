@@ -604,8 +604,12 @@ const TeamManagerUI = {
             // createTeam refuses rather than minting a legacy id the
             // research export cannot see, so fewer teams than asked for is a real
             // outcome the teacher has to be told about. The old message reported
-            // teams.length as a success no matter what it was.
-            if (teams.length < count) {
+            // teams.length as a success no matter what it was. It also refuses
+            // a team with no owner, before the sign-in has restored.
+            if (teams.length === 0 && !TeamManager._currentTeacherUid()) {
+                mvAlert(this._t('team.notSignedIn',
+                    'Your sign-in has not finished loading. Wait a moment, then try again.'));
+            } else if (teams.length < count) {
                 mvAlert(this._t('team.createdPartial',
                     'Created {n} of {requested} teams. The team ID range is full — ' +
                     'delete unused teams, then try again.')

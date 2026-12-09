@@ -159,7 +159,7 @@ failures landing in *other* files.
 | `undo-and-revision.test.mjs` | 9 | Two writes the rules refused, so two features never worked — Team Undo's `retractedAt` merge against `isValidTeamDraft()`'s `hasOnly()` key set. |
 | `student-reads-own-grades.test.mjs` | 12 | A student may read their own team's grades and nobody else's; the negative cases are the point. |
 | `grading-teacher-scope.test.mjs` | 17 | Two activated teachers, an admin and a student over `gradingDecisions`: a teacher reads and writes only decisions stamped with their own `teacherUid`, an admin reads everything (legacy unstamped decisions included), and the two read shapes the clients used to issue (unfiltered, and by doc id over ungraded reports) are refused. |
-| `students-scoped-list.test.mjs` | 11 | `/students` (the one collection holding a real name and email) is listable only when scoped by `teacherUids`. Guards the shipped rules. |
+| `students-scoped-list.test.mjs` | 12 | `/students` (the one collection holding a real name and email) is listable only when scoped by `teacherUids`, and an unclaimed student only while seen in the last 30 days. Guards the shipped rules. |
 | `students-scoping-feasibility.test.mjs` | 5 | A feasibility probe that loads a **hypothetical** rules string, not `firestore.rules`. It is history, not a guard — kept because it settled a claim ("not fixable in rules") that was wrong and was blocking the work. |
 
 The emulator suite proves the rules are *right*. It cannot prove they are

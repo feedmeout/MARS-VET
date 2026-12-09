@@ -2170,7 +2170,7 @@ test('the VERIFIED designated admin still bootstraps normally', async () => {
     // The lockout risk the fix has to avoid. Google tokens carry
     // email_verified:true, so the designated admin is unaffected.
     await assertSucceeds(setDoc(doc(authedEmail('real-admin', ADMIN_EMAIL), 'teachers/real-admin'),
-        { isAdmin: true, activated: true }));
+        { email: ADMIN_EMAIL, isAdmin: true, activated: true }));
 });
 
 test('an already-promoted admin is unaffected by the email claim', async () => {
@@ -2285,7 +2285,7 @@ test('the designated admin can still bootstrap', async () => {
     // isDesignatedAdmin() is email-based, so the console can never be locked
     // out by revoking every admin.
     await assertSucceeds(setDoc(doc(authedEmail('designated-25', ADMIN_EMAIL), 'teachers/designated-25'),
-        { isAdmin: true, activated: true }));
+        { email: ADMIN_EMAIL, isAdmin: true, activated: true }));
 });
 
 test('events: unauth client CANNOT delete', async () => {
@@ -3060,14 +3060,15 @@ test('teachers: a teacher CAN create/update their own profile (no admin, no self
     // A teacher owns their profile — registration + the activation REQUEST are
     // self-writes — but may NOT self-set activated:true (that is now an admin
     // action; self-activation was the self-grant hole). See the teacher-trust
-    // tests for the activation lock itself.
+    // tests for the activation lock itself. The profile is made by a
+    // verified account under its sign-in e-mail (teacher-gating.test.mjs).
     await assertSucceeds(setDoc(doc(authedEmail('teacher-1', 'a@school.gr'), 'teachers/teacher-1'),
-        { name: 'Maria', activated: false, role: 'teacher' }));
+        { name: 'Maria', email: 'a@school.gr', activated: false, role: 'teacher' }));
     // The activation REQUEST needs the PIN, as a proof the rule checks
     // (teacher-activation-pin.test.mjs holds that flow). Without one it is
     // refused: the request used to need no PIN at all.
     await assertFails(setDoc(doc(authedEmail('teacher-1', 'a@school.gr'), 'teachers/teacher-1'),
-        { name: 'Maria', activated: false, activationRequested: true, role: 'teacher' }));
+        { name: 'Maria', email: 'a@school.gr', activated: false, activationRequested: true, role: 'teacher' }));
 });
 
 test('teachers: a teacher CANNOT self-grant admin', async () => {
@@ -3082,7 +3083,7 @@ test('teachers: a teacher CANNOT write another teacher\'s doc', async () => {
 
 test('teachers: the designated admin email CAN bootstrap its own admin flag', async () => {
     await assertSucceeds(setDoc(doc(authedEmail('admin-uid', ADMIN_EMAIL), 'teachers/admin-uid'),
-        { name: 'Admin', isAdmin: true }, { merge: true }));
+        { name: 'Admin', email: ADMIN_EMAIL, isAdmin: true }, { merge: true }));
 });
 
 test('teachers: a NON-designated email CANNOT self-grant admin even with token email', async () => {
@@ -4383,6 +4384,9 @@ test('teams: the T### census reads the id registry, which holds no names', async
 test('teams: the teacher roster write (full set merge, the assign path) is allowed for teachers only', async () => {
     await seedTeams();
     await seedTeacher('teacher-1', { activated: true });
+    // The seeded team has no owner field; it sits in teacher-1's class C01.
+    await testEnv.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'teacherClasses/teacher-1'),
+        { ownerUid: 'teacher-1', classes: [{ name: 'B1', specId: 'C01' }] }));
     // TeamManager.syncToFirebase: set(..., { merge: true }) on the team doc.
     await assertSucceeds(setDoc(doc(authed('teacher-1'), 'teams/team-1'),
         { roster: [ROSTERED_EMAIL, 'nikos@school.gr'] }, { merge: true }));
@@ -4426,7 +4430,7 @@ test('students: a TOMBSTONED student CANNOT re-create their record (the resurrec
 test('students: teacher CAN delete a student record (the Remove path)', async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         await setDoc(doc(ctx.firestore(), 'students/maria-uid'),
-            { name: 'Maria', email: 'maria@school.gr', uid: 'maria-uid' });
+            { name: 'Maria', email: 'maria@school.gr', uid: 'maria-uid', teacherUids: [], lastSeen: new Date() });
     });
     await seedTeacher('teacher-1', { activated: true });
     await assertSucceeds(deleteDoc(doc(authed('teacher-1'), 'students/maria-uid')));
@@ -4466,7 +4470,7 @@ test('deletedStudents/students: a teacher removes only an owned or unclaimed stu
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         const db = ctx.firestore();
         await setDoc(doc(db, 'students/owned'), { uid: 'owned', teacherUids: ['teacher-1'] });
-        await setDoc(doc(db, 'students/unclaimed'), { uid: 'unclaimed', teacherUids: [] });
+        await setDoc(doc(db, 'students/unclaimed'), { uid: 'unclaimed', teacherUids: [], lastSeen: new Date() });
         await setDoc(doc(db, 'students/theirs'), { uid: 'theirs', teacherUids: ['teacher-2'] });
     });
     const t1 = authed('teacher-1');
@@ -4979,12 +4983,16 @@ test('classLeaderboards: an oversized teams array (>200) is rejected', async () 
 const ADMIN_UID = 'admin-uid';
 
 test('teacher-trust: a self-minted UNACTIVATED teacher doc does NOT pass isTeacher() (no student PII list)', async () => {
-    // Attacker (anonymous student) creates their own teachers doc with
-    // activated absent — allowed as a self-write, but must NOT grant powers.
-    await assertSucceeds(setDoc(doc(authed('attacker-uid'), 'teachers/attacker-uid'),
+    // An anonymous session can no longer make one at all.
+    await assertFails(setDoc(doc(anonymous('attacker-uid'), 'teachers/attacker-uid'),
+        { name: 'x', email: 'x@x.gr', activated: false }));
+    // A verified account may (a new teacher's own profile), with activated
+    // absent or false, but it must NOT grant powers.
+    const attacker = authedEmail('attacker-uid', 'x@x.gr');
+    await assertSucceeds(setDoc(doc(attacker, 'teachers/attacker-uid'),
         { name: 'x', email: 'x@x.gr', activated: false }));
     // students list is isTeacher()-gated; the unactivated doc must not pass.
-    await assertFails(getDocs(collection(authed('attacker-uid'), 'students')));
+    await assertFails(getDocs(collection(attacker, 'students')));
 });
 
 test('teacher-trust: a non-admin CANNOT self-write activated:true (the self-grant is closed)', async () => {
@@ -5008,12 +5016,13 @@ test('teacher-trust: a non-admin CAN record an activation REQUEST (activated sta
     await testEnv.withSecurityRulesDisabled((ctx) =>
         setDoc(doc(ctx.firestore(), 'secureSettings/teacherActivation'), { pinHash: sha('20262026') }));
     const request = { name: 'Nikos', email: 'nikos@school.gr', activated: false, activationRequested: true };
-    await assertFails(setDoc(doc(authed('pending-uid'), 'teachers/pending-uid'), request, { merge: true }));
-    await assertSucceeds(setDoc(doc(authed('pending-uid'), 'teachers/pending-uid'),
+    const pending = authedEmail('pending-uid', 'nikos@school.gr');
+    await assertFails(setDoc(doc(pending, 'teachers/pending-uid'), request, { merge: true }));
+    await assertSucceeds(setDoc(doc(pending, 'teachers/pending-uid'),
         { ...request, activationProof: sha(sha('20262026') + ':pending-uid') },
         { merge: true }));
     // But an unactivated (merely requested) teacher still can't act.
-    await assertFails(getDocs(collection(authed('pending-uid'), 'students')));
+    await assertFails(getDocs(collection(pending, 'students')));
 });
 
 test('teacher-trust: the DESIGNATED ADMIN can self-activate (bootstrap)', async () => {
@@ -5107,11 +5116,16 @@ test('teams: the OWNING teacher still has full control', async () => {
     await assertSucceeds(deleteDoc(doc(a, 'teams/T001')));
 });
 
-test('teams: LEGACY unowned teams stay writable by any teacher', async () => {
+test('teams: LEGACY unowned teams stay writable by the teacher whose class they are in', async () => {
     // Docs written before ownership stamping carry 'teacher' or nothing.
-    // Locking them would strand every class created before ownership stamping.
+    // Locking them would strand every class created before ownership
+    // stamping; leaving them to any teacher let one change another's teams.
+    // teacher-gating.test.mjs holds the rest (the admin, the claim).
     await seedTeacher('teacher-b');
+    await seedTeacher('teacher-c');
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        await setDoc(doc(ctx.firestore(), 'teacherClasses/teacher-b'),
+            { ownerUid: 'teacher-b', classes: [{ name: 'B1', specId: 'C01' }] });
         await setDoc(doc(ctx.firestore(), 'teams/T002'), {
             id: 'T002', name: 'Legacy Team', classId: 'C01', createdBy: 'teacher',
         });
@@ -5122,6 +5136,7 @@ test('teams: LEGACY unowned teams stay writable by any teacher', async () => {
     const b = authed('teacher-b');
     await assertSucceeds(updateDoc(doc(b, 'teams/T002'), { name: 'Adopted' }));
     await assertSucceeds(updateDoc(doc(b, 'teams/T003'), { name: 'Adopted too' }));
+    await assertFails(updateDoc(doc(authed('teacher-c'), 'teams/T002'), { name: 'Not my class' }));
 });
 
 test('teams: a teacher cannot reassign ownership to someone else', async () => {

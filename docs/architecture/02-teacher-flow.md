@@ -24,12 +24,20 @@ teacher flow depends on Cloud Functions. Server-side authority is
 ### Sign-in (`ar-app/teacher-login.html`)
 
 Screens toggled by `showScreen()`: `login-screen`, `register-screen`,
-`reset-screen`, `pin-screen`, plus a `pending-screen` waiting room.
+`reset-screen`, `verify-screen`, `pin-screen`, plus a `pending-screen` waiting
+room.
 
 - **Email/password** — `handleLogin()` → `signInWithEmailAndPassword`.
 - **Registration** — `handleRegister()` creates the Auth user, sets
-  `displayName`, and writes `teachers/{uid}` `{name, email, uid, activated:
-  false, createdAt}`.
+  `displayName`, sends the e-mail confirmation link and shows `verify-screen`.
+  It writes no `teachers/{uid}` doc: `firestore.rules` take a teacher profile
+  only from a verified account (`isVerifiedAccount()`), under its sign-in
+  e-mail. The access request after the PIN makes the profile.
+- **E-mail confirmation** — `verify-screen` waits for the link:
+  `checkEmailVerified()` reloads the account and mints a fresh token (the rules
+  read `email_verified` from the token), on the button, when the tab comes
+  back into view, and quietly when the screen opens; `resendVerification()`
+  sends the link again. Google accounts arrive verified and skip it.
 - **Google** — `handleGoogleLogin()` via `signInWithPopup`, then merges
   `{name, email, uid, createdAt}` into `teachers/{uid}`. Popup-blocked,
   account-exists and network errors get distinct bilingual copy; a
@@ -52,7 +60,11 @@ Reads `teachers/{uid}` once, then:
 | read failed, first time | one-shot handoff to `hub.html` (which fails open), tracked in `sessionStorage['marsvet-teacher-activation-handoff']` so the two pages cannot bounce |
 | read failed, second time | PIN screen plus an explicit "we could not check your account" alert |
 | `activationRequested === true` | `pending-screen` + `watchActivation(uid)` |
+| an e-mail/password account whose e-mail is not confirmed (`needsVerification`) | `verify-screen` |
 | otherwise | `pin-screen` |
+
+An anonymous session (a student's, on a shared device) is not routed at all:
+the sign-in screen stays, and signing in replaces it.
 
 `watchActivation` is an `onSnapshot` on the teacher's own `teachers/{uid}` doc.
 It redirects into the hub the instant an admin sets `activated: true`, and drops
@@ -94,7 +106,10 @@ and a network failure are never blamed on each other:
 3. **Everyone else.** On verdict `ok`, `requestActivation()` writes
    `{name, email, activationRequested: true, activationRequestedAt,
    role:'teacher'}`. The trust bit `activated` is deliberately absent so a merge
-   can neither raise nor lower it. Admin approval is the only path.
+   can neither raise nor lower it. Admin approval is the only path. The rules
+   accept a new request only from a verified account whose sign-in e-mail is
+   the `email` sent, so `handlePinSubmit` first checks the token
+   (`tokenConfirmed`) and returns to `verify-screen` if it is not confirmed.
 
 ### `scripts/set-teacher-pin.mjs`
 
@@ -723,13 +738,17 @@ Cross-class roster of every logged-in student the teacher may see, with live
 
   ```js
   db.collection('students').where('teacherUids', 'array-contains', uid)   // mine
-  db.collection('students').where('teacherUids', '==', [])                // unclaimed
+  db.collection('students').where('teacherUids', '==', [])                // unclaimed,
+      .where('lastSeen', '>=', <14 days ago>)                             // seen lately
   ```
 
   The second is mandatory: teams are built *before* students join, and ownership
   is stamped at join time, so an unclaimed student would otherwise be invisible
   to the teacher about to place them. `ar-app/student-login.html` initialises
-  `teacherUids: []` at doc creation precisely so that query can match. A
+  `teacherUids: []` at doc creation precisely so that query can match. The rules
+  list an unclaimed student only while seen in the last 30 days (`lastSeen`,
+  the server's clock at each sign-in), so the hub asks for 14: the ones signing
+  in for the class it is forming teams for. A
   partial answer is refused rather than shown. Every read passes through
   `window.MarsErasure.keep()`, which fails closed, so a learner mid-erasure
   vanishes.
@@ -963,9 +982,10 @@ live-sync), and the role responsibility table.
 
 - **Teacher activation PIN** — status and set; see Identity above.
 - **Pending approval** — `loadPendingTeachers` reads `teachers where
-  activationRequested == true`, filters out `activated === true`, and shows real
-  name and email (that is the point of the gate; the fields are teacher-written,
-  so they are escaped). **Approve** sets `activated: true`, clears the request and
+  activationRequested == true`, filters out `activated === true`, and shows the
+  name, labelled as typed by the requester, and the verified sign-in e-mail
+  (the rules bind a new request's `email` to the token's verified address; the
+  fields are teacher-written, so they are escaped). **Approve** sets `activated: true`, clears the request and
   stamps `activatedAt`; **Dismiss** clears the request, and the waiting teacher's
   live watcher tells them so. `refreshAdminPendingBadge` puts a count on
   the Admin nav button from any tab.
