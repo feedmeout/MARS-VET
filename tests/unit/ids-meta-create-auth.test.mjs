@@ -76,7 +76,7 @@ test('case 3: every client writer signs in before touching the collection', () =
 });
 
 test('case 4: the emulator suites carry the unauthenticated-create case', () => {
-    const rules = read('tests/firestore-rules/rules.test.mjs');
+    const rules = read('tests/firestore-rules/pseudonymised-ids.test.mjs');
     const adversarial = read('tests/firestore-rules/adversarial.test.mjs');
     assert.match(rules, /studentCounter: an unauth client CANNOT create it, however well-formed/);
     assert.match(rules, /pseudonymised_ids_meta: an unauth client CANNOT plant `latest` or any other doc/);

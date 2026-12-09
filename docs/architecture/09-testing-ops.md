@@ -148,12 +148,17 @@ on exit. Java is required (the CI job installs Temurin 21).
 `--test-concurrency=1` is mandatory and the npm script passes it. The reason is
 recorded in `firestore-rules/student-readable-secrets.test.mjs`: every file
 talks to one emulator database, and the files that clear it in `beforeEach`
-(five of the seven) wipe each other's fixtures when run in parallel — with the
-failures landing in *other* files.
+wipe each other's fixtures when run in parallel — with the failures landing in
+*other* files.
 
 | File | Cases | What it guards |
 |---|---|---|
-| `rules.test.mjs` | 429 | The declared security boundaries of `firestore.rules`. One invariant per `test()`, verbosely named so a CI failure names what regressed. |
+| One file per collection, 40 in all (`sessions.test.mjs`, `teams.test.mjs`, `pending-submissions.test.mjs`, …) | 421 | The declared security boundaries of `firestore.rules`. One invariant per `test()`, verbosely named so a CI failure names what regressed. A few files hold collections that share one rule: `pseudonymised-ids` (with `pseudonymised_ids_meta` and `studentIdClaims`), `students` (with `deletedStudents`), `hints-nudges-interventions`, `research-responses` and `retired-collections` (`messages`, `sessionControl`). They share `helpers.mjs`: the emulator set-up (`useRulesTestEnv`, a project id per file, the database cleared before each test) and the account and seeding helpers. |
+| `client-errors.test.mjs` | 15 | Error reports: any signed-in device files one, held to a fixed key set and per-field caps; only the admin and the teacher a report names (`teacherUid`) read it, through the attention rail's own query. |
+| `research-ownership.test.mjs` | 13 | Research data belongs to the account that wrote it: `sessions` and `events` carry the writer's uid, a session's arm changes only to its team's, the erasure markers are the deletion script's, and `session_flags` are read by the owning teacher or an admin. |
+| `events-size.test.mjs` | 13 | Event size caps, with every event the app writes still saving at its largest. |
+| `teacher-gating.test.mjs` | 19 | A teacher profile and an access request need a verified sign-in e-mail; an unclaimed pupil is listable only while seen in the last 30 days; a team carries its creator's uid. |
+| `admin-claim.test.mjs` | 6 | The designated admin is the account holding the `admin` custom claim; no e-mail address, verified or not, and no field an account writes counts. |
 | `adversarial.test.mjs` | 25 | The attacker's side: given an anonymous student token, what is actually reachable. Where an attack succeeds and that is accepted, the test says so and names the decision. |
 | `student-readable-secrets.test.mjs` | 10 | Two collections a rostered (non-anonymous) student could read — `secureSettings` (the activation PIN hash) and `client_errors` (the crash log). |
 | `undo-and-revision.test.mjs` | 9 | Two writes the rules refused, so two features never worked — Team Undo's `retractedAt` merge against `isValidTeamDraft()`'s `hasOnly()` key set. |

@@ -17,7 +17,7 @@
  *       and `hotspot_tap.order` started mid-sequence.
  *   3.  The rules gate tested id SHAPE, not ownership — and an underscore in a
  *       scenario id or a uid defeated it. (Rules-layer proof lives in
- *       tests/firestore-rules/rules.test.mjs; the source pin is here.)
+ *       tests/firestore-rules/custom-scenes.test.mjs; the source pin is here.)
  *   4.  Three docs still described the pre-fix global id as the contract.
  *   5.  The legacy READ fallback — the whole migration promise — had no
  *       behavioural coverage at all: it is the sole resolution path for every

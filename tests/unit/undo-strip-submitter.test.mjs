@@ -30,7 +30,7 @@
  * emulator probe could not get writePendingSubmission to fire in the harness
  * (identically before and after the change, so not a regression — but not a
  * verification either). The rule half is covered by a real emulator test in
- * tests/firestore-rules/rules.test.mjs.
+ * tests/firestore-rules/pending-submissions.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -71,7 +71,7 @@ test('case 3: the block comment no longer describes a gate the rule did not have
 });
 
 test('case 4: the emulator suites carry the student-cannot-dismiss case', () => {
-    const rules = read('tests/firestore-rules/rules.test.mjs');
+    const rules = read('tests/firestore-rules/help-requests.test.mjs');
     const adversarial = read('tests/firestore-rules/adversarial.test.mjs');
     assert.match(rules, /help-requests: another STUDENT cannot delete or resolve it/);
     assert.match(rules, /help-requests: the teacher attention queue CAN mark one handled/);

@@ -17,7 +17,9 @@
  *   - the named teacher reads it, through the rail's own query; another
  *     teacher, a student and an unscoped list read nothing;
  *   - the admin (promoted, or the designated admin's claim) reads them all,
- *     unstamped ones included.
+ *     unstamped ones included;
+ *   - below the banner, the shape every report is held to: a signed-in
+ *     caller, the fixed key set, per-field caps, and no update or delete.
  *
  * tests/unit/error-report-page-address.test.mjs pins the browser side: no
  * query string or fragment, and the class teacher's stamp.
@@ -25,35 +27,31 @@
  * Run via:  cd tests && npm run test:rules
  */
 
-import { test, before, after, beforeEach } from 'node:test';
+import { test, beforeEach } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import {
-    initializeTestEnvironment,
-    assertFails,
-    assertSucceeds,
-} from '@firebase/rules-unit-testing';
-import { doc, getDoc, getDocs, setDoc, addDoc, collection, query, where } from 'firebase/firestore';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const RULES_PATH = resolve(here, '..', '..', 'firestore.rules');
+    doc,
+    getDoc,
+    getDocs,
+    setDoc,
+    addDoc,
+    updateDoc,
+    deleteDoc,
+    collection,
+    query,
+    where,
+    serverTimestamp,
+} from 'firebase/firestore';
+import { useRulesTestEnv, testEnv, unauth, authed, anonymous } from './helpers.mjs';
 
 const MINUTE = 60 * 1000;
 const START = new Date(Date.now() - 30 * MINUTE).toISOString();
 
-let testEnv;
+useRulesTestEnv('demo-client-errors');
 
-before(async () => {
-    testEnv = await initializeTestEnvironment({
-        projectId: 'demo-client-errors',
-        firestore: { rules: readFileSync(RULES_PATH, 'utf8'), host: '127.0.0.1', port: 8080 },
-    });
-});
-after(async () => { if (testEnv) await testEnv.cleanup(); });
+// After the shared hook has cleared the database.
 beforeEach(async () => {
-    await testEnv.clearFirestore();
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         const db = ctx.firestore();
         await setDoc(doc(db, 'teachers/t1'), { activated: true });
@@ -141,4 +139,111 @@ test('the admin reads them all, unstamped ones included', async () => {
 test('reports stay immutable', async () => {
     await assertFails(setDoc(doc(teacher('t1'), 'client_errors/mine'), report({ message: 'changed' })));
     await assertFails(setDoc(doc(teacher('promoted'), 'client_errors/mine'), report({ message: 'changed' })));
+});
+
+// =====================================================================
+// client_errors — write-only for triage, immutable, size-capped
+// =====================================================================
+
+test('client_errors: a signed-in (anonymous) client CAN create a small valid error doc; no sign-in is refused', async () => {
+    const report = {
+        message: 'TypeError: x is null',
+        stack: '...',
+        url: 'https://ar-vet.web.app/scene-viewer.html',
+        userAgent: 'Mozilla/5.0',
+        timestamp: serverTimestamp(),
+        sessionId: 'abc123',
+        language: 'en',
+        errorType: 'unhandled-error',
+        appVersion: '5a7ca59',
+    };
+    await assertSucceeds(addDoc(collection(anonymous('stu-1'), 'client_errors'), report));
+    // js/error-reporting.js buffers a report until its page has a user.
+    await assertFails(addDoc(collection(unauth(), 'client_errors'), report));
+    // The timestamp is a server time or a short ISO string, nothing else.
+    await assertSucceeds(addDoc(collection(anonymous('stu-1'), 'client_errors'),
+        { ...report, timestamp: '2026-11-20T10:00:00.000Z' }));
+    await assertFails(addDoc(collection(anonymous('stu-1'), 'client_errors'),
+        { ...report, timestamp: 'x'.repeat(5000) }));
+    await assertFails(addDoc(collection(anonymous('stu-1'), 'client_errors'),
+        { ...report, timestamp: { padding: 'x'.repeat(5000) } }));
+});
+
+test('client_errors: unauth client CANNOT include extra/unexpected fields', async () => {
+    await assertFails(addDoc(collection(anonymous('stu-1'), 'client_errors'), {
+        message: 'Trying to inject',
+        evilField: 'pwn',
+    }));
+});
+
+test('client_errors: unauth client CANNOT read other clients\' errors', async () => {
+    let errId;
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        const ref = await addDoc(collection(ctx.firestore(), 'client_errors'),
+            { message: 'seeded' });
+        errId = ref.id;
+    });
+    await assertFails(getDoc(doc(unauth(), `client_errors/${errId}`)));
+});
+
+test('client_errors: error log is immutable — no updates or deletes', async () => {
+    let errId;
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        const ref = await addDoc(collection(ctx.firestore(), 'client_errors'),
+            { message: 'seeded' });
+        errId = ref.id;
+    });
+    await assertFails(updateDoc(
+        doc(authed('researcher'), `client_errors/${errId}`),
+        { message: 'redacted' }
+    ));
+    await assertFails(deleteDoc(
+        doc(authed('researcher'), `client_errors/${errId}`)
+    ));
+});
+
+test('client_errors: oversized stack (>8KB) is rejected', async () => {
+    const huge = 'A'.repeat(9000);
+    await assertFails(addDoc(collection(anonymous('stu-1'), 'client_errors'), {
+        message: 'small',
+        stack: huge,
+    }));
+});
+
+test('client_errors: oversized message (>2KB) is rejected', async () => {
+    const huge = 'A'.repeat(3000);
+    await assertFails(addDoc(collection(anonymous('stu-1'), 'client_errors'), {
+        message: huge,
+    }));
+});
+
+// The four largest client_errors fields were capped and the remaining
+// short identifiers were not. Not a plausible attack on their own, but
+// "the big ones are capped" is not a bound on the document.
+test('client_errors: the short identifier fields are capped', async () => {
+    for (const [field, value] of [
+        ['sessionId', 's'.repeat(128)],
+        ['language', 'e'.repeat(16)],
+        ['errorType', 'e'.repeat(64)],
+        ['appVersion', 'v'.repeat(64)],
+    ]) {
+        await assertFails(addDoc(collection(anonymous('stu-1'), 'client_errors'), {
+            message: 'TypeError', stack: '...', url: 'https://x/y', userAgent: 'UA',
+            timestamp: '2026-05-27T10:00:00Z',
+            sessionId: 'abc', language: 'en', errorType: 'unhandled-error', appVersion: '1',
+            [field]: value,
+        }));
+    }
+});
+
+test('client_errors: a serverTimestamp is still accepted', async () => {
+    // The cap that was NOT added, and why. .size() on a Timestamp is an
+    // evaluation error, so capping `timestamp` denies the write outright — an
+    // earlier version of the rule did exactly that and broke every report
+    // using serverTimestamp. Pinned so it is not "completed" later.
+    await assertSucceeds(addDoc(collection(anonymous('stu-1'), 'client_errors'), {
+        message: 'TypeError', stack: '...', url: 'https://x/y', userAgent: 'UA',
+        timestamp: serverTimestamp(),
+        sessionId: 'abc', language: 'en', errorType: 'unhandled-error', appVersion: '1',
+    }));
 });

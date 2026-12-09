@@ -24,7 +24,7 @@
  * worth obeying, and is now ignored and healed rather than trusted.
  *
  * The rules half (an upper bound on `next`, plus the heal) is pinned in
- * tests/firestore-rules/rules.test.mjs.
+ * tests/firestore-rules/pseudonymised-ids.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -18,7 +18,7 @@
  * After:
  *   - /events allows create and read only: no client deletes or changes an
  *     event, admins included (the emulator suite pins it:
- *     tests/firestore-rules/rules.test.mjs "events: append-only");
+ *     tests/firestore-rules/events.test.mjs "events: append-only");
  *   - no client code path deletes an event; Clear Data clears the
  *     dashboard's copy on the device (the sample data and the copies of
  *     sessions the database holds) and keeps a session the device has not

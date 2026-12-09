@@ -27,7 +27,7 @@
  * was wrong: a LIST rule that names a resource field (`resource.data.classCode
  * is string`) can only be met by a query filtering on that field, so the rules
  * now admit session-join.js's where('classCode','==',code) and refuse the
- * unfiltered list (tests/firestore-rules/rules.test.mjs, "classSessions: a
+ * unfiltered list (tests/firestore-rules/class-sessions.test.mjs, "classSessions: a
  * student cannot list every class session"). A get by id stays open to any
  * signed-in caller.
  *

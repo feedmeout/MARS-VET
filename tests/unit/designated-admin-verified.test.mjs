@@ -19,7 +19,7 @@
  * email_verified fixed that hole. The rules now check the `admin` custom
  * claim instead, which only the Admin SDK sets (scripts/set-admin-claim.mjs),
  * so no e-mail, verified or not, makes an admin. The rules half is covered in
- * firestore-rules/rules.test.mjs and admin-claim.test.mjs. The tests below
+ * firestore-rules/teachers.test.mjs and admin-claim.test.mjs. The tests below
  * cover the three CLIENT sites that act on the answer, which the rules
  * cannot protect:
  *

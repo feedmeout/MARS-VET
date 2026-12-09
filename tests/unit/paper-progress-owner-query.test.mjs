@@ -27,7 +27,7 @@
  * The rule is now split into `get` (checks the id) and `list` (checks the
  * document's own teacherUid). Rules are not filters, so every caller has to
  * carry the owner clause in the query itself — that is what the test file pins.
- * The rule behaviour is pinned in tests/firestore-rules/rules.test.mjs.
+ * The rule behaviour is pinned in tests/firestore-rules/paper-progress.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -338,8 +338,9 @@ delete-then-recreate rewrite of a finalised report (the comment above
 remain unbindable to a team, and the file says so out loud: "The delete rule
 closes destruction, not forgery."
 
-**Coverage.** `tests/firestore-rules/` holds seven emulator suites —
-`rules.test.mjs`, `adversarial.test.mjs`, `students-scoped-list.test.mjs`,
+**Coverage.** `tests/firestore-rules/` holds the emulator suites — one file
+per collection, sharing `helpers.mjs`, beside topical suites such as
+`adversarial.test.mjs`, `students-scoped-list.test.mjs`,
 `students-scoping-feasibility.test.mjs` (a feasibility probe that runs a
 hypothetical scoped `students` list rule against the emulator, not a guard on
 the shipped rules), `student-readable-secrets.test.mjs`,
