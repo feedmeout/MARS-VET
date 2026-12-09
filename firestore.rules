@@ -987,9 +987,70 @@ service cloud.firestore {
         strUnder(d, 'assignedBy', 129) &&
         (!('timestamp' in d) || d.timestamp == request.time ||
           (d.timestamp is string && d.timestamp.size() <= 64)) &&
-        (!('data' in d) || d.data == null || (d.data is map && d.data.keys().size() <= 80)) &&
+        d.keys().join('').size() <= 600 &&
+        d.values().removeAll([d.get('data', null), request.time]).join('').size() <= 4096 &&
+        (!('data' in d) || d.data == null || (d.data is map && eventDataOk(d.data))) &&
         !d.keys().hasAny(['_erasurePending', '_erasureRequestId', '_erasureMarkedAt']) &&
         d.get('userId', null) == request.auth.uid;
+    }
+    // Size caps, so one event stays small. Outside data an event holds only
+    // plain values (strings, numbers, true/false, null) and server times,
+    // 4096 characters in all. Data of plain values holds at most 110000
+    // characters (strings by length, numbers as written). Data that also
+    // holds lists, maps or times has at most 32 values, checked in runs of
+    // eight and four, and value by value only where a run holds one:
+    // rules cannot recurse, and a walk over every value costs most of the
+    // 1000 steps a rule may take. There a writing submission's two texts
+    // (responseText, userText) are strings under 50000 characters, as in
+    // pendingSubmissions; other plain values take at most 16000 characters
+    // per run of eight, 8000 per run of four, or 2000 each beside a list or
+    // map; a list or map takes at most 4000 characters, with at most 300
+    // items, 40 keys or 16 flat maps. Every event the app writes fits
+    // (tests/firestore-rules/events-size.test.mjs).
+    function eventDataOk(m) {
+      return m.size() <= 80 && m.keys().join('').size() <= 2000 && (
+        m.values().join('').size() <= 110000 || eventNestedOk(m));
+    }
+    function eventNestedOk(m) {
+      let rt = m.get('responseText', m);
+      let ut = m.get('userText', m);
+      // The texts are measured apart; no third value may share them.
+      let v = m.values().removeAll([rt, ut]).concat([0, 0, 0, 0, 0, 0, 0]);
+      return m.size() <= 32 && v.size() >= m.size() + 5 &&
+        (rt == m || (rt is string && rt.size() < 50000)) &&
+        (ut == m || (ut is string && ut.size() < 50000)) &&
+        eventRun8(v) &&
+        (v.size() < 16 || eventRun8(v[8:16])) &&
+        (v.size() < 24 || eventRun8(v[16:24])) &&
+        (v.size() < 32 || eventRun8(v[24:32]));
+    }
+    function eventRun8(w) {
+      return w[0:8].join('').size() <= 16000 || (eventRun4(w) && eventRun4(w[4:8]));
+    }
+    function eventRun4(w) {
+      return w[0:4].join('').size() <= 8000 || (
+        ([w[0]].join('').size() <= 2000 || eventNestedValueOk(w[0])) &&
+        ([w[1]].join('').size() <= 2000 || eventNestedValueOk(w[1])) &&
+        ([w[2]].join('').size() <= 2000 || eventNestedValueOk(w[2])) &&
+        ([w[3]].join('').size() <= 2000 || eventNestedValueOk(w[3])));
+    }
+    function eventNestedValueOk(x) {
+      return (x is list && x.size() <= 300 && x.join('').size() <= 4000) ||
+        (x is map && eventMapSize(x) <= 4000) ||
+        (x is list && x.size() <= 16 && eventMapsSize(x) <= 4000) ||
+        x is timestamp;
+    }
+    function eventMapsSize(l) {
+      let w = l.concat([{}, {}, {}]);
+      return eventMaps4(w) + (l.size() <= 4 ? 0 : eventMaps4(w[4:8]) +
+        (l.size() <= 8 ? 0 : eventMaps4(w[8:12]) +
+        (l.size() <= 12 ? 0 : eventMaps4(w[12:16]))));
+    }
+    function eventMaps4(w) {
+      return eventMapSize(w[0]) + eventMapSize(w[1]) + eventMapSize(w[2]) + eventMapSize(w[3]);
+    }
+    function eventMapSize(m) {
+      return m.size() > 40 ? 1000000 : m.keys().concat(m.values()).join('').size();
     }
     match /events/{eventId} {
       allow read: if (request.auth != null &&
