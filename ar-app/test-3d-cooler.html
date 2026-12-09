@@ -155,6 +155,19 @@
             defrost: { bg: '#bccbf7', fg: '#18213d', mono: true },
         };
 
+        // The station's animations on the 3D scene. When the scene appears the
+        // readout climbs from 5.6 to 6.0 °C (the scene's readout, 5.6 to 6)
+        // and the fan reading counts up to 420 RPM in 1.2 s (js/ar-overlay.js);
+        // the fan turns slowly, frost glints on the coil at the scene's own
+        // points (js/ar-scenes/hvac-refrigeration-01_walk_in_cooler.js) and
+        // the markers pulse.
+        const COUNTERS = {
+            readout: { dur: 2.0, text: (p) => [(5.6 + 0.4 * p).toFixed(1) + '°C'] },
+            fan:     { dur: 1.2, text: (p) => [Math.round(420 * p) + ' RPM · LOW'] },
+        };
+        const FAN = { at: [440, 216], r: 24, on: 'evaporator', turnsPerSecond: 0.6 };
+        const GLINTS = { on: 'evaporator', points: [[296, 212, 7], [348, 228, 6], [392, 204, 8], [478, 226, 6]] };
+
         const PARAMS = new URLSearchParams(location.search);
         // For checking the steadying on a computer: ?tilt=raw draws the raw
         // tilt, and ?debug=1 keeps where a corner of the card and the top of
@@ -244,7 +257,7 @@
                 frontZ[p.id] = size.z * sz;
             }
             group.userData.frontZ = frontZ;
-            addClues(group, frontZ);
+            group.userData.anim = addClues(group, frontZ, picture);
             // The calmed tilt warps the picture after projection, so the
             // camera's usual view volume no longer says what is on the screen.
             group.traverse((o) => { o.frustumCulled = false; });
@@ -293,9 +306,32 @@
             return t;
         }
 
+        function glintCanvas() {
+            const c = document.createElement('canvas');
+            c.width = c.height = 128;
+            const g = c.getContext('2d');
+            const glow = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+            glow.addColorStop(0, 'rgba(255, 255, 255, 1)'); glow.addColorStop(0.25, 'rgba(210, 240, 255, 0.6)'); glow.addColorStop(1, 'rgba(210, 240, 255, 0)');
+            g.fillStyle = glow; g.fillRect(0, 0, 128, 128);
+            g.fillStyle = '#ffffff';
+            g.beginPath(); g.moveTo(64, 0); g.lineTo(70, 58); g.lineTo(128, 64); g.lineTo(70, 70); g.lineTo(64, 128); g.lineTo(58, 70); g.lineTo(0, 64); g.lineTo(58, 58); g.closePath(); g.fill();
+            return c;
+        }
+
+        function ringCanvas() {
+            const c = document.createElement('canvas');
+            c.width = c.height = 256;
+            const g = c.getContext('2d');
+            g.strokeStyle = 'rgba(150, 175, 255, 1)'; g.lineWidth = 14;
+            g.beginPath(); g.arc(128, 128, 112, 0, 2 * Math.PI); g.stroke();
+            return c;
+        }
+
         // The markers and readings face the viewer and stay on top, as on the
-        // station; the control panel's reading lies on its display.
-        function addClues(group, frontZ) {
+        // station; the control panel's reading lies on its display. Returns
+        // what runs the animations: restart() when the scene appears, and
+        // step(now) before each drawing.
+        function addClues(group, frontZ, picture) {
             const k = 1 / CARD.w;
             const at = ([x, y], z) => new THREE.Vector3(x * k - 0.5, (CARD.h / 2 - y) * k, z);
             for (const s of SCREENS) {
@@ -306,20 +342,76 @@
                 plane.position.copy(at([x + w / 2, y + h / 2], frontZ[s.on] + 0.004));
                 group.add(plane);
             }
+            const counted = [];
             for (const t of TAGS) {
                 const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture(labelCanvas(t.lines, t.size, LOOKS[t.look])), depthTest: false, depthWrite: false }));
                 sprite.scale.set(t.size[0] * k, t.size[1] * k, 1);
                 sprite.position.copy(at(t.at, frontZ[t.on] + 0.02));
                 sprite.renderOrder = 10;
                 group.add(sprite);
+                if (COUNTERS[t.look]) counted.push({ sprite, tag: t, count: COUNTERS[t.look], shown: t.lines.join('|') });
             }
+            const rings = [];
             for (const m of MARKS) {
                 const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture(markCanvas(m.n)), depthTest: false, depthWrite: false }));
                 sprite.scale.set(98 * k, 98 * k, 1);
                 sprite.position.copy(at(m.at, frontZ[m.on] + 0.03));
                 sprite.renderOrder = 11;
                 group.add(sprite);
+                const ring = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture(ringCanvas()), depthTest: false, depthWrite: false, transparent: true }));
+                ring.position.copy(sprite.position);
+                ring.renderOrder = 10;
+                group.add(ring);
+                rings.push(ring);
             }
+
+            // The fan: the card's own fan, cut out round and turned.
+            const [fx, fy] = FAN.at, fr = FAN.r;
+            const cut = document.createElement('canvas');
+            cut.width = cut.height = Math.round(2 * fr * SHARP);
+            const cg = cut.getContext('2d');
+            cg.beginPath(); cg.arc(cut.width / 2, cut.height / 2, cut.width / 2, 0, 2 * Math.PI); cg.clip();
+            cg.drawImage(picture, (fx - fr) * SHARP, (fy - fr) * SHARP, 2 * fr * SHARP, 2 * fr * SHARP, 0, 0, cut.width, cut.height);
+            const fan = new THREE.Mesh(new THREE.CircleGeometry(fr * k, 40), new THREE.MeshBasicMaterial({ map: texture(cut), transparent: true }));
+            fan.position.copy(at(FAN.at, frontZ[FAN.on] + 0.003));
+            group.add(fan);
+
+            const glints = GLINTS.points.map(([x, y, size], i) => {
+                const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture(glintCanvas()), depthTest: false, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
+                sprite.position.copy(at([x, y], frontZ[GLINTS.on] + 0.006));
+                sprite.renderOrder = 9;
+                sprite.userData = { size: 3.2 * size * k, phase: i * 1.7 };
+                group.add(sprite);
+                return sprite;
+            });
+
+            let t0 = performance.now(), last = t0;
+            return {
+                restart() { t0 = performance.now(); },
+                step(now) {
+                    const t = (now - t0) / 1000, dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+                    last = now;
+                    for (const c of counted) {
+                        const lines = c.count.text(Math.min(1, t / c.count.dur));
+                        const key = lines.join('|');
+                        if (key === c.shown) continue;
+                        c.shown = key;
+                        c.sprite.material.map.image = labelCanvas(lines, c.tag.size, LOOKS[c.tag.look]);
+                        c.sprite.material.map.needsUpdate = true;
+                    }
+                    fan.rotation.z -= dt * 2 * Math.PI * FAN.turnsPerSecond;
+                    for (const g of glints) {
+                        const a = Math.pow(Math.max(0, Math.sin(now / 1000 * 2.2 + g.userData.phase)), 3);
+                        g.material.opacity = a;
+                        g.scale.setScalar(g.userData.size * (0.6 + 0.4 * a));
+                    }
+                    const beat = (now / 1600) % 1;
+                    for (const r of rings) {
+                        r.scale.setScalar((98 + 70 * beat) * k);
+                        r.material.opacity = 0.7 * (1 - beat);
+                    }
+                },
+            };
         }
 
         function addLights(scene) {
@@ -417,7 +509,13 @@
                     const h = homography(project(smooth), project(group.matrix));
                     if (!h || h.some((x) => !Number.isFinite(x))) return;
                     group.matrix.copy(smooth);
-                    warp.set(h[0], h[1], 0, h[2], h[3], h[4], 0, h[5], 0, 0, 1, 0, h[6], h[7], 0, 1);
+                    // The warp changes each point's w, so its depth (z / w)
+                    // moves as well; the models sit near the far end of the
+                    // depth range, and a few per cent pushed parts of them
+                    // past it, cut off along a slanting line (Thanos's phone,
+                    // 9 Dec 2026). Halving z keeps every depth well inside the
+                    // range, in the same order.
+                    warp.set(h[0], h[1], 0, h[2], h[3], h[4], 0, h[5], 0, 0, 0.5, 0, h[6], h[7], 0, 1);
                     camera.projectionMatrix.premultiply(warp);
                     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
                 },
@@ -482,13 +580,29 @@
                 const state = ctrl.trackingStates && ctrl.trackingStates[d.targetIndex];
                 if (d.worldMatrix && state && !state.isTracking) return;
                 const src = d.worldMatrix && ctrl.inputLoader && ctrl.inputLoader.context && ctrl.inputLoader.context.canvas;
-                // The frame is the video's own size, unless the phone turned since the start.
-                if (src && src.width === video.videoWidth && src.height === video.videoHeight) {
+                // The tracker's frame keeps the size the camera had at the
+                // start. Once the phone has been turned between upright and
+                // sideways, MindAR draws each camera frame into it a quarter
+                // turned (and turns the pose to fit the video); the frame is
+                // turned back here, so the steadying works both ways up.
+                const W = video.videoWidth, H = video.videoHeight;
+                const sized = video.width === W && video.height === H;   // MindARThree has caught up with the turn
+                const straight = src && sized && src.width === W && src.height === H;
+                const turned = src && sized && W !== H && src.width === H && src.height === W;
+                if (straight || turned) {
                     if (!plausible(d.worldMatrix)) return;
-                    if (pending.width !== src.width || pending.height !== src.height) {
-                        pending.width = src.width; pending.height = src.height;
+                    if (pending.width !== W || pending.height !== H) {
+                        pending.width = W; pending.height = H;
                     }
-                    pending.getContext('2d').drawImage(src, 0, 0);
+                    const g = pending.getContext('2d');
+                    if (turned) {
+                        g.setTransform(1, 0, 0, 1, W / 2, H / 2);
+                        g.rotate(-Math.PI / 2);
+                        g.drawImage(src, -src.width / 2, -src.height / 2);
+                        g.setTransform(1, 0, 0, 1, 0, 0);
+                    } else {
+                        g.drawImage(src, 0, 0);
+                    }
                     next = d;
                     return;
                 }
@@ -531,14 +645,16 @@
                 addLights(scene);
                 const anchor = mindar.addAnchor(0);
                 anchor.group.add(pieces);
-                anchor.onTargetFound = () => say('Card found. Move the phone round it to see the sides.');
+                const anim = pieces.userData.anim;
+                anchor.onTargetFound = () => { anim.restart(); say('Card found. Move the phone round it to see the sides.'); };
                 anchor.onTargetLost = () => say('Point the camera at the walk-in cooler card.');
                 say('Starting the camera…');
                 await mindar.start();
                 const steady = steadyFrames(mindar, anchor);
                 say('Point the camera at the walk-in cooler card.');
-                renderer.setAnimationLoop(() => {
+                renderer.setAnimationLoop((now) => {
                     steady();
+                    anim.step(now);
                     renderer.render(scene, camera);
                 });
             } catch (err) {
@@ -580,9 +696,12 @@
                 fit();
                 window.addEventListener('resize', fit);
                 const t0 = performance.now();
-                const turn = new URLSearchParams(location.search).get('turn');
-                renderer.setAnimationLoop(() => {
-                    board.rotation.y = turn !== null ? Number(turn) : Math.sin((performance.now() - t0) / 2500) * 0.6;
+                const turn = PARAMS.get('turn');
+                const anim = pieces.userData.anim;
+                anim.restart();
+                renderer.setAnimationLoop((now) => {
+                    board.rotation.y = turn !== null ? Number(turn) : Math.sin((now - t0) / 2500) * 0.6;
+                    anim.step(now);
                     renderer.render(scene, camera);
                 });
                 say('Preview without the camera. The card turns slowly.');
