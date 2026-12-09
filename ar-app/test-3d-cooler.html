@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <title>3D test: the walk-in cooler card — MARS-VET</title>
+    <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <!--
+      The 3D test on the walk-in cooler card (Thanos, 9 December 2026).
+
+      A test page only. No student or teacher page links to it, it loads
+      nothing from the study's database and it saves nothing
+      (tests/unit/test-3d-cooler.test.mjs pins all three). It answers one
+      question before anything is paid for: do real 3D models make the camera
+      view true augmented reality? Five models made with Meshy's free plan
+      (Meshy 6 Lite, licensed CC BY 4.0) from the card's own pieces stand out
+      of the printed card where those pieces are drawn.
+
+      The free models come without colour, so each piece takes the card's own
+      picture on its front (a straight projection from the front, as each
+      model was made from that picture) and a plain colour on its sides.
+
+      MindAR (the image tracker the camera mode already uses, here its three.js
+      build of the same version, 1.2.5) finds the card from the station's own
+      .mind target. MindAR and three.js are self-hosted and pinned, as the
+      camera mode's tracker is (vendor/mindar/1.2.5, vendor/three/0.160.1), so
+      the page loads nothing from another site. The hosting config allows the
+      camera on this page, as on scene-viewer.html. ?preview=1 shows the same
+      models on the card's picture without the camera, turning slowly.
+
+      The camera view is steadied as the station page's is (steadyFrames
+      below): it shows the camera frame each pose was computed from, so the
+      models cannot trail the card when the phone moves.
+    -->
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/0.160.1/three.module.min.js",
+        "three/addons/": "./vendor/three/0.160.1/examples/jsm/",
+        "mindar-image-three": "./vendor/mindar/1.2.5/mindar-image-three.prod.js"
+      }
+    }
+    </script>
+    <style>
+        [hidden] { display: none !important; }
+        html, body { height: 100%; margin: 0; }
+        body {
+            display: flex; flex-direction: column;
+            background: #0f1418; color: #eef2f4;
+            font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        main { flex: 1; position: relative; min-height: 0; }
+        /* MindAR puts the camera's video in #stage at z-index -2. Without a
+           stacking context of its own, #stage's black background was painted
+           over the video, and the models stood on black (9 Dec 2026). */
+        #stage { position: absolute; inset: 0; overflow: hidden; background: #000; isolation: isolate; }
+        /* The frame each pose was computed from (steadyFrames): over the live
+           video (z-index -2), under the models. */
+        #stage .cam-frame { position: absolute; z-index: -1; pointer-events: none; }
+        #intro {
+            position: absolute; inset: 0; overflow: auto;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 14px; padding: 24px; box-sizing: border-box;
+        }
+        #intro h1 { margin: 0; font-size: 21px; text-align: center; }
+        #intro p { margin: 0; max-width: 32em; text-align: justify; hyphens: auto; color: #cfd8dc; }
+        #intro .actions { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: center; }
+        #start {
+            font: inherit; font-size: 18px; font-weight: 600; padding: 12px 22px;
+            border: 0; border-radius: 10px; background: #8bc34a; color: #10161a; cursor: pointer;
+        }
+        #start:disabled { opacity: .6; cursor: default; }
+        #intro a { color: #a5d6ff; }
+        #note { color: #ffcc80; }
+        footer {
+            flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px;
+            padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #0b0f12;
+            font-size: 13px; color: #cfd8dc;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div id="stage" hidden></div>
+        <section id="intro">
+            <h1>3D test: the walk-in cooler card</h1>
+            <p>Show the walk-in cooler card on another screen or on paper, press Start and point the phone's camera at it. The door, the evaporator, the display, the control panel and the shelves then stand out of the card in 3D. Move the phone round the card to see their sides.</p>
+            <p>The models are rough on purpose. They come from Meshy's free plan, so they have no colour of their own, and each one takes the card's picture on its front.</p>
+            <div class="actions">
+                <button id="start" type="button">Start the camera</button>
+                <a href="camera-demo.html?card=hvac-refrigeration-01_walk_in_cooler" target="_blank" rel="noopener">Show the card</a>
+                <a href="?preview=1">Look without the camera</a>
+            </div>
+            <p id="note" hidden></p>
+        </section>
+    </main>
+    <footer>
+        <span id="status">Ready.</span>
+        <span>3D models made with Meshy (meshy.ai), CC BY 4.0</span>
+    </footer>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+        // The card's picture and tracker target, in the art's own units (1200 by 800).
+        const CARD = {
+            w: 1200, h: 800,
+            art: 'images/scenes/hvac-refrigeration-01_walk_in_cooler_target.svg',
+            mind: 'assets/mind/hvac-refrigeration-01_walk_in_cooler.mind',
+        };
+        // Each piece: its outline on the card (x, y, width, height), how far it
+        // stands out of the card (a share of the model's own depth) and the
+        // colour of its sides. The frost particles stay printed.
+        const PIECES = [
+            { id: 'door',       box: [97.5, 237.5, 245, 450.5], depth: 0.45, side: '#8a9099' },
+            { id: 'evaporator', box: [258.5, 154.5, 243, 91],   depth: 0.8,  side: '#3b434d' },
+            { id: 'display',    box: [653.5, 154.5, 133, 83],   depth: 0.4,  side: '#1d2127' },
+            { id: 'control',    box: [898.5, 168.5, 173, 133],  depth: 0.5,  side: '#2a2d33' },
+            { id: 'shelving',   box: [378, 288, 444, 404],      depth: 0.9,  side: '#9c7a55' },
+        ];
+        const SHARP = 2;   // the card's picture is drawn at twice its size, so each front stays sharp
+
+        const $ = (id) => document.getElementById(id);
+        const say = (text) => { $('status').textContent = text; };
+
+        // The card's own picture, drawn at SHARP times its size.
+        async function cardPicture() {
+            const svg = (await (await fetch(CARD.art)).text())
+                .replace('<svg ', `<svg width="${CARD.w * SHARP}" height="${CARD.h * SHARP}" `);
+            const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+            const c = document.createElement('canvas');
+            c.width = CARD.w * SHARP; c.height = CARD.h * SHARP;
+            c.getContext('2d').drawImage(img, 0, 0);
+            URL.revokeObjectURL(url);
+            return c;
+        }
+
+        // The five pieces, placed where the card draws them. The card is 1 wide
+        // and centred on 0 (the tracker's units), x to the right, y up and z out
+        // of the card towards the viewer.
+        async function buildPieces(picture) {
+            const loader = new GLTFLoader();
+            const group = new THREE.Group();
+            const k = 1 / CARD.w;
+            for (const p of PIECES) {
+                say(`Loading the ${p.id} model…`);
+                const gltf = await loader.loadAsync(`assets/models/cooler/${p.id}.glb`);
+                let geo = null;
+                gltf.scene.traverse((o) => { if (o.isMesh && !geo) geo = o.geometry; });
+                geo.computeVertexNormals();
+                geo.computeBoundingBox();
+                const bb = geo.boundingBox;
+                const size = bb.getSize(new THREE.Vector3());
+                const mid = bb.getCenter(new THREE.Vector3());
+
+                // The card's picture projected straight onto the front, and
+                // how much each point faces the front (1) or a side (0).
+                const pos = geo.attributes.position, nor = geo.attributes.normal;
+                const uv = new Float32Array(pos.count * 2), front = new Float32Array(pos.count);
+                for (let i = 0; i < pos.count; i++) {
+                    uv[2 * i] = (pos.getX(i) - bb.min.x) / size.x;
+                    uv[2 * i + 1] = (pos.getY(i) - bb.min.y) / size.y;
+                    front[i] = THREE.MathUtils.smoothstep(nor.getZ(i), 0.35, 0.8);
+                }
+                geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+                geo.setAttribute('front', new THREE.BufferAttribute(front, 1));
+
+                const [x, y, w, h] = p.box;
+                const crop = document.createElement('canvas');
+                crop.width = Math.round(w * SHARP); crop.height = Math.round(h * SHARP);
+                crop.getContext('2d').drawImage(picture, x * SHARP, y * SHARP, w * SHARP, h * SHARP, 0, 0, crop.width, crop.height);
+                const map = new THREE.CanvasTexture(crop);
+                map.colorSpace = THREE.SRGBColorSpace;
+                map.anisotropy = 4;
+
+                const material = new THREE.MeshStandardMaterial({ map, roughness: 0.85, metalness: 0.05, flatShading: true });
+                const sideColor = new THREE.Color(p.side);
+                material.onBeforeCompile = (shader) => {
+                    shader.uniforms.sideColor = { value: sideColor };
+                    shader.vertexShader = 'attribute float front;\nvarying float vFront;\n' + shader.vertexShader
+                        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvFront = front;');
+                    shader.fragmentShader = 'uniform vec3 sideColor;\nvarying float vFront;\n' + shader.fragmentShader
+                        .replace('#include <map_fragment>', [
+                            '#ifdef USE_MAP',
+                            '\tvec4 texel = texture2D( map, vMapUv );',
+                            '\tdiffuseColor.rgb = mix( sideColor, texel.rgb, clamp( vFront, 0.0, 1.0 ) * texel.a );',
+                            '#endif',
+                        ].join('\n'));
+                };
+
+                const mesh = new THREE.Mesh(geo, material);
+                const sx = (w * k) / size.x, sy = (h * k) / size.y, sz = p.depth * (sx + sy) / 2;
+                mesh.scale.set(sx, sy, sz);
+                const cx = (x + w / 2) * k - 0.5, cy = (CARD.h / 2 - (y + h / 2)) * k;
+                mesh.position.set(cx - mid.x * sx, cy - mid.y * sy, -bb.min.z * sz);
+                mesh.name = p.id;
+                group.add(mesh);
+            }
+            return group;
+        }
+
+        function addLights(scene) {
+            scene.add(new THREE.HemisphereLight(0xffffff, 0x8a97a3, 1.8));
+            const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+            sun.position.set(0.4, 0.9, 1.4);
+            scene.add(sun);
+        }
+
+        function showStage() {
+            $('intro').hidden = true;
+            $('stage').hidden = false;
+        }
+
+        function failed(err) {
+            console.error(err);
+            $('stage').hidden = true;
+            $('intro').hidden = false;
+            $('start').disabled = false;
+            $('note').hidden = false;
+            $('note').textContent = 'The test could not start: ' + (err && err.message ? err.message : String(err)) + '.';
+            say('Stopped.');
+        }
+
+        // The steadying, as on the station page (js/camera-mode.js, "steady
+        // view"). On Thanos's phone (9 Dec 2026) the models trailed the phone
+        // and then jumped back onto the card. The tracker takes a moment per
+        // camera frame, so each pose arrived after the live video had moved on,
+        // and MindAR's default smoothing held slow movements back as well. So
+        // the poses are taken raw (filterMinCF 1, as the station takes them),
+        // and the screen shows the very frame each pose was computed from.
+        // MindAR draws each camera frame onto its input canvas, tracks it, and
+        // reports the pose before it draws the next one; a copy of that frame
+        // and the pose go on the screen together, at its next frame. Until a
+        // pose comes, and once the card is lost, the live video shows.
+        function steadyFrames(mindar) {
+            const ctrl = mindar.controller, video = mindar.video;
+            const applyPose = ctrl.onUpdate;     // MindARThree's own: it moves the anchor
+            const shown = document.createElement('canvas');
+            shown.className = 'cam-frame';
+            shown.hidden = true;
+            $('stage').appendChild(shown);
+            const pending = document.createElement('canvas');
+            let next = null;                     // the newest pose with its frame, not yet on the screen
+            // Raw poses now and then put the card at a wrong slant for one
+            // frame (seen with the card half out of view), and a model a few
+            // centimetres tall swings with it. A pose turned further than a
+            // hand turns a phone between two frames is held back once: a lone
+            // wrong pose is dropped (its frame too, so the screen keeps the
+            // last pair), and a real turn shows from its second pose.
+            const MAX_TURN = 30 * Math.PI / 180;
+            const normalOf = (m) => { const l = Math.hypot(m[8], m[9], m[10]) || 1; return [m[8] / l, m[9] / l, m[10] / l]; };
+            const turn = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
+            let lastN = null, doubtN = null;
+            const plausible = (m) => {
+                const n = normalOf(m);
+                if (!lastN || turn(n, lastN) < MAX_TURN || (doubtN && turn(n, doubtN) < MAX_TURN / 2)) {
+                    lastN = n; doubtN = null;
+                    return true;
+                }
+                doubtN = n;
+                return false;
+            };
+            ctrl.onUpdate = (d) => {
+                if (d && d.type === 'updateMatrix') {
+                    const src = d.worldMatrix && ctrl.inputLoader && ctrl.inputLoader.context && ctrl.inputLoader.context.canvas;
+                    // The frame is the video's own size, unless the phone turned since the start.
+                    if (src && src.width === video.videoWidth && src.height === video.videoHeight) {
+                        if (!plausible(d.worldMatrix)) return;
+                        if (pending.width !== src.width || pending.height !== src.height) {
+                            pending.width = src.width; pending.height = src.height;
+                        }
+                        pending.getContext('2d').drawImage(src, 0, 0);
+                        next = d;
+                        return;
+                    }
+                    // Lost, or no frame to go with the pose: the live video, at once.
+                    next = null;
+                    lastN = doubtN = null;
+                    shown.hidden = true;
+                }
+                applyPose(d);
+            };
+            return function step() {
+                if (!next) return;
+                const d = next;
+                next = null;
+                if (shown.width !== pending.width || shown.height !== pending.height) {
+                    shown.width = pending.width; shown.height = pending.height;
+                }
+                shown.getContext('2d').drawImage(pending, 0, 0);
+                // Exactly over the live video, which MindARThree sizes to cover the stage.
+                for (const k of ['left', 'top', 'width', 'height']) shown.style[k] = video.style[k];
+                shown.hidden = false;
+                applyPose(d);
+            };
+        }
+
+        // The camera: the models stand on the card the tracker finds.
+        async function startCamera() {
+            $('start').disabled = true;
+            $('note').hidden = true;
+            try {
+                const { MindARThree } = await import('mindar-image-three');
+                const pieces = await buildPieces(await cardPicture());
+                showStage();
+                const mindar = new MindARThree({
+                    container: $('stage'),
+                    imageTargetSrc: CARD.mind,
+                    uiLoading: 'no', uiScanning: 'no', uiError: 'no',
+                    filterMinCF: 1, filterBeta: 1000,
+                });
+                const { renderer, scene, camera } = mindar;
+                addLights(scene);
+                const anchor = mindar.addAnchor(0);
+                anchor.group.add(pieces);
+                anchor.onTargetFound = () => say('Card found. Move the phone round it to see the sides.');
+                anchor.onTargetLost = () => say('Point the camera at the walk-in cooler card.');
+                say('Starting the camera…');
+                await mindar.start();
+                const steady = steadyFrames(mindar);
+                say('Point the camera at the walk-in cooler card.');
+                renderer.setAnimationLoop(() => {
+                    steady();
+                    renderer.render(scene, camera);
+                });
+            } catch (err) {
+                failed(err);
+            }
+        }
+
+        // Without the camera: the same models on the card's picture, turning slowly.
+        async function startPreview() {
+            try {
+                const picture = await cardPicture();
+                const pieces = await buildPieces(picture);
+                showStage();
+                const stage = $('stage');
+                const renderer = new THREE.WebGLRenderer({ antialias: true });
+                renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+                stage.appendChild(renderer.domElement);
+                const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x1b2228);
+                addLights(scene);
+                const cardTex = new THREE.CanvasTexture(picture);
+                cardTex.colorSpace = THREE.SRGBColorSpace;
+                const card = new THREE.Mesh(new THREE.PlaneGeometry(1, CARD.h / CARD.w), new THREE.MeshBasicMaterial({ map: cardTex }));
+                const board = new THREE.Group();
+                board.add(card, pieces);
+                board.rotation.x = -0.55;
+                scene.add(board);
+                const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 20);
+                const fit = () => {
+                    const r = stage.getBoundingClientRect();
+                    renderer.setSize(r.width, r.height);
+                    camera.aspect = r.width / r.height;
+                    // Far enough back that the whole card fits across the screen, a phone held upright included.
+                    const d = Math.max(1.45, 0.62 / (Math.tan(THREE.MathUtils.degToRad(20)) * camera.aspect));
+                    camera.position.set(0, 0.17 * d, d);
+                    camera.lookAt(0, 0, 0);
+                    camera.updateProjectionMatrix();
+                };
+                fit();
+                window.addEventListener('resize', fit);
+                const t0 = performance.now();
+                const turn = new URLSearchParams(location.search).get('turn');
+                renderer.setAnimationLoop(() => {
+                    board.rotation.y = turn !== null ? Number(turn) : Math.sin((performance.now() - t0) / 2500) * 0.6;
+                    renderer.render(scene, camera);
+                });
+                say('Preview without the camera. The card turns slowly.');
+                window.__test3dReady = true;
+            } catch (err) {
+                failed(err);
+            }
+        }
+
+        $('start').addEventListener('click', startCamera);
+        if (new URLSearchParams(location.search).get('preview') === '1') startPreview();
+    </script>
+</body>
+</html>
