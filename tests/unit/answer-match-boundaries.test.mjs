@@ -157,8 +157,10 @@ test('every authored alternative still grades itself correct', () => {
         }
     }
     // 2505 when the rule landed; 2769 after the re-test of 3 Dec 2026 added the
-    // scenes' own wordings to the keys (answer-keys-accept-scene-facts.test.mjs).
-    assert.equal(checked, 2769, 'the corpus walk found a different number of alternatives');
+    // scenes' own wordings to the keys (answer-keys-accept-scene-facts.test.mjs);
+    // 2776 after the Greek review of tourism-05 and tourism-06 added its new
+    // Greek wordings to the keys.
+    assert.equal(checked, 2776, 'the corpus walk found a different number of alternatives');
     assert.deepEqual(broken, [], 'these authored answers stopped being accepted');
 });
 

@@ -19700,7 +19700,7 @@ const SCENARIOS_DATA = {
                     null,
                     null,
                     {"accept":{"en":["partner","walk","2 rooms","two rooms","negative review","only 2","poseidon","2 of 3","short by"],"el":["συνεργαζομεν","μεταφορ","2 δωματια","δυο δωματια","αρνητικ","poseidon","2 απο 3","ελλειμμα"]},"hint":{"en":"Option A changed overnight — how many rooms can the partner hotel actually take?","el":"Η Επιλογή Α άλλαξε μέσα στη νύχτα — πόσα δωμάτια μπορεί τελικά να δεχτεί το συνεργαζόμενο ξενοδοχείο;"}},
-                    {"accept":{"en":["upgrade","suite","displaced","corporate","22,000","22.000","3,400","3.400"],"el":["αναβαθμισ","σουιτ","μετακιν","εταιρικ","22.000","3.400"]},"hint":{"en":"Option B keeps everyone in-house — at whose expense, and what contract is at risk?","el":"Η Επιλογή Β κρατά όλους εντός — σε βάρος ποιων, και ποιο συμβόλαιο κινδυνεύει;"}},
+                    {"accept":{"en":["upgrade","suite","displaced","corporate","22,000","22.000","3,400","3.400"],"el":["αναβαθμισ","σουιτ","μετακιν","μεταφερ","μεταφορ","εταιρικ","22.000","3.400"]},"hint":{"en":"Option B keeps everyone in-house — at whose expense, and what contract is at risk?","el":"Η Επιλογή Β κρατά όλους εντός — σε βάρος ποιων, και ποιο συμβόλαιο κινδυνεύει;"}},
                     {"accept":{"en":["villa","refund","30 min","30 λεπτ","12","booking","insurance","4,600","4.600"],"el":["βιλα","επιστροφ","30","12","booking","ασφαλ","4.600"]},"hint":{"en":"Option C's villa has a distance problem and a platform-policy problem — name one.","el":"Η βίλα της Επιλογής Γ έχει πρόβλημα απόστασης και πρόβλημα πολιτικής πλατφόρμας — αναφέρετε ένα."}},
                     {"accept":{"en":["mobility","proposed","proposal","booking.com","instagram","15,000","15.000","anniversary"],"el":["κινητικ","προταση","booking","instagram","15.000","επετει"]},"hint":{"en":"A newly revealed personal fact changes the plan — check the guest-impact update.","el":"Ένα νέο προσωπικό στοιχείο αλλάζει το σχέδιο — δείτε την ενημέρωση επιπτώσεων πελατών."}},
                     {"accept":{"en":["insurance","only option a","option a","notification","1 kilometre","1 km","written"],"el":["ασφαλ","επιλογη α","ειδοποιησ","1 χιλιομετρ","1 χλμ","γραπτ"]},"hint":{"en":"What do the insurer and the regulations each require? The Critic holds both.","el":"Τι απαιτούν ο ασφαλιστής και οι κανονισμοί; Ο Κριτικός γνωρίζει και τα δύο."}},
@@ -19862,15 +19862,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "option_a_walk_guests": {
                 "en": "The duty manager rubs his temples. 'The cheapest and safest on paper — and the option that worked when we did not have a journalist on the arrival list. She just published a hit piece on Azure Bay; if we walk her, we are the sequel. Option A is the right shape for three guests we do not recognise, but not these three.'",
-                "el": "Ο υπεύθυνος βάρδιας τρίβει τους κροτάφους. 'Η πιο φθηνή και ασφαλής στα χαρτιά — και η επιλογή που θα δούλευε αν δεν είχαμε δημοσιογράφο στη λίστα αφίξεων. Μόλις δημοσίευσε καταστροφικό άρθρο για το Azure Bay· αν τη μεταφέρουμε, είμαστε η συνέχεια. Η Α ταιριάζει σε τρεις πελάτες που δεν γνωρίζουμε, όχι σε αυτούς τους τρεις.'"
+                "el": "Ο υπεύθυνος βάρδιας τρίβει τους κροτάφους. «Η πιο φθηνή και ασφαλής στα χαρτιά — και η επιλογή που θα δούλευε αν δεν είχαμε δημοσιογράφο στη λίστα αφίξεων. Μόλις δημοσίευσε καταστροφικό άρθρο για το Azure Bay· αν τη μεταφέρουμε, είμαστε η συνέχεια. Η Α ταιριάζει σε τρεις πελάτες που δεν γνωρίζουμε, όχι σε αυτούς τους τρεις.»"
               },
               "option_b_suite_upgrades": {
                 "en": "The duty manager grimaces. 'Upgrading the arrivals feels generous until you remember who the current suite guests are. Displacing the corporate clients over a double booking we caused will torpedo the €22,000 annual contract — finance will eat me alive by Friday. A short-term kindness that costs us next year's revenue.'",
-                "el": "Ο υπεύθυνος βάρδιας μορφάζει. 'Η αναβάθμιση των αφικνουμένων φαίνεται γενναιόδωρη μέχρι να θυμηθείς ποιοι είναι οι τωρινοί πελάτες των σουιτών. Η εκτόπιση των εταιρικών πελατών για διπλοκράτηση που προκαλέσαμε εμείς θα τορπιλίσει το ετήσιο συμβόλαιο των €22.000 — το οικονομικό τμήμα θα με φάει ζωντανό μέχρι την Παρασκευή. Μια βραχυπρόθεσμη ευγένεια που κοστίζει τα έσοδα της επόμενης χρονιάς.'"
+                "el": "Ο υπεύθυνος βάρδιας μορφάζει. «Η αναβάθμιση των αφικνουμένων φαίνεται γενναιόδωρη μέχρι να θυμηθείς ποιοι είναι οι τωρινοί πελάτες των σουιτών. Η εκτόπιση των εταιρικών πελατών για διπλοκράτηση που προκαλέσαμε εμείς θα τορπιλίσει το ετήσιο συμβόλαιο των €22.000 — το οικονομικό τμήμα θα με φάει ζωντανό μέχρι την Παρασκευή. Μια βραχυπρόθεσμη ευγένεια που κοστίζει τα έσοδα της επόμενης χρονιάς.»"
               },
               "option_c_refund_villa": {
                 "en": "The duty manager hesitates. 'The villa sounds elegant until you read the Booking.com small print — twelve kilometres puts Elena Maris outside the 1-km relocation rule, and the villa is not on our insurance policy. You are pitching the most expensive option with the highest liability. Smart if we control all three bookings; we do not.'",
-                "el": "Ο υπεύθυνος βάρδιας διστάζει. 'Η βίλα ακούγεται κομψή μέχρι να διαβάσεις τα ψιλά γράμματα της Booking.com — τα δώδεκα χιλιόμετρα βγάζουν την Έλενα Μάρις εκτός του κανόνα μετακίνησης 1 χλμ, και η βίλα δεν είναι στο ασφαλιστήριο συμβόλαιό μας. Προτείνεις την ακριβότερη επιλογή με τη μεγαλύτερη ευθύνη. Έξυπνο αν ελέγχαμε και τις τρεις κρατήσεις· δεν τις ελέγχουμε.'"
+                "el": "Ο υπεύθυνος βάρδιας διστάζει. «Η βίλα ακούγεται κομψή μέχρι να διαβάσεις τα ψιλά γράμματα της Booking.com — τα δώδεκα χιλιόμετρα βγάζουν την Έλενα Μάρις εκτός του κανόνα μεταφοράς 1 χλμ, και η βίλα δεν είναι στο ασφαλιστήριο συμβόλαιό μας. Προτείνεις την ακριβότερη επιλογή με τη μεγαλύτερη ευθύνη. Έξυπνο αν ελέγχαμε και τις τρεις κρατήσεις· δεν τις ελέγχουμε.»"
               }
             }
           },
@@ -19937,15 +19937,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "modified_option_a": {
                 "en": "The duty manager shakes his head. 'Two to the partner hotel and a handwave for the third just means we have the same problem tomorrow, still unsolved. You have not adapted — you have bought time. The complications tell us these three guests need three different answers. Stop trying to squeeze them into a single template.'",
-                "el": "Ο υπεύθυνος βάρδιας κουνάει το κεφάλι. 'Δύο στο συνεργαζόμενο ξενοδοχείο και μια αόριστη χειρονομία για τον τρίτο σημαίνει ότι έχουμε το ίδιο πρόβλημα αύριο, ακόμη άλυτο. Δεν προσαρμόστηκες — κέρδισες χρόνο. Οι επιπλοκές μας λένε ότι αυτοί οι τρεις πελάτες χρειάζονται τρεις διαφορετικές απαντήσεις. Σταμάτα να τους στριμώχνεις σε ένα πρότυπο.'"
+                "el": "Ο υπεύθυνος βάρδιας κουνάει το κεφάλι. «Δύο στο συνεργαζόμενο ξενοδοχείο και μια αόριστη χειρονομία για τον τρίτο σημαίνει ότι έχουμε το ίδιο πρόβλημα αύριο, ακόμη άλυτο. Δεν προσαρμόστηκες — κέρδισες χρόνο. Οι επιπλοκές μας λένε ότι αυτοί οι τρεις πελάτες χρειάζονται τρεις διαφορετικές απαντήσεις. Σταμάτα να τους στριμώχνεις σε ένα πρότυπο.»"
               },
               "hybrid_approach": {
                 "en": "The duty manager nods slowly. 'Yes — one size does not fit this situation. The mobility issue, the journalist's influence, the honeymoon story, the €22k contract — those are not variables on the same axis. Tailor each guest's solution; I will personally own the coordination risk. That is the response the complications actually demand.'",
-                "el": "Ο υπεύθυνος βάρδιας γνέφει αργά. 'Ναι — μία λύση για όλους δεν ταιριάζει σε αυτή την κατάσταση. Το θέμα κινητικότητας, η επιρροή της δημοσιογράφου, η ιστορία του μήνα του μέλιτος, το συμβόλαιο των €22χιλ — δεν είναι μεταβλητές στον ίδιο άξονα. Προσάρμοσε τη λύση για κάθε πελάτη· εγώ αναλαμβάνω προσωπικά τον κίνδυνο συντονισμού. Αυτή είναι η απάντηση που απαιτούν πραγματικά οι επιπλοκές.'"
+                "el": "Ο υπεύθυνος βάρδιας γνέφει αργά. «Ναι — μία λύση για όλους δεν ταιριάζει σε αυτή την κατάσταση. Το θέμα κινητικότητας, η επιρροή της δημοσιογράφου, η ιστορία του μήνα του μέλιτος, το συμβόλαιο των €22χιλ — δεν είναι μεταβλητές στον ίδιο άξονα. Προσάρμοσε τη λύση για κάθε πελάτη· εγώ αναλαμβάνω προσωπικά τον κίνδυνο συντονισμού. Αυτή είναι η απάντηση που απαιτούν πραγματικά οι επιπλοκές.»"
               },
               "escalate_to_ownership": {
                 "en": "The duty manager checks his watch. 'Escalate and we lose three of the fourteen hours waiting for Mr. Papadimitriou to call back — and if he does not answer quickly, we are paying €15,000 in missed-notification fines that dwarf any option's cost. We are in a crisis where deferring the decision *is* the wrong decision. Act now; report afterwards.'",
-                "el": "Ο υπεύθυνος βάρδιας κοιτάζει το ρολόι. 'Κλιμακώνουμε και χάνουμε τρεις από τις δεκατέσσερις ώρες περιμένοντας τον κ. Παπαδημητρίου να απαντήσει — και αν δεν απαντήσει γρήγορα, πληρώνουμε €15.000 πρόστιμα από μη έγκαιρη ειδοποίηση, που ξεπερνούν το κόστος οποιασδήποτε επιλογής. Αυτή είναι κρίση όπου η αναβολή *είναι* η λάθος απόφαση. Δράσε τώρα· ανάφερε μετά.'"
+                "el": "Ο υπεύθυνος βάρδιας κοιτάζει το ρολόι. «Κλιμακώνουμε και χάνουμε τρεις από τις δεκατέσσερις ώρες περιμένοντας τον κ. Παπαδημητρίου να απαντήσει — και αν δεν απαντήσει γρήγορα, πληρώνουμε €15.000 πρόστιμα από μη έγκαιρη ειδοποίηση, που ξεπερνούν το κόστος οποιασδήποτε επιλογής. Αυτή είναι κρίση όπου η αναβολή *είναι* η λάθος απόφαση. Δράσε τώρα· ανάφερε μετά.»"
               }
             }
           },
@@ -19994,7 +19994,7 @@ const SCENARIOS_DATA = {
                 },
                 "consequence": {
                   "en": "Cheapest approach but highest long-term risk. Walking the journalist virtually guarantees a negative article reaching 120,000 readers — especially since she is already focused on overbooking failures. The honeymoon couple's once-in-a-lifetime experience is destroyed. The discounted refund to loyal Mr. Katsaros may be seen as insulting.",
-              "el": "Φθηνότερη προσέγγιση αλλά με τον υψηλότερο μακροπρόθεσμο κίνδυνο. Η μετακίνηση της δημοσιογράφου εγγυάται σχεδόν ένα αρνητικό άρθρο που θα φτάσει σε 120.000 αναγνώστες — ειδικά αφού είναι ήδη επικεντρωμένη στις αποτυχίες υπερκράτησης. Η μοναδική εμπειρία ζωής του ζευγαριού του μήνα του μέλιτος καταστρέφεται. Η εκπτωτική επιστροφή χρημάτων στον πιστό κ. Κατσαρό μπορεί να θεωρηθεί προσβλητική."
+              "el": "Φθηνότερη προσέγγιση αλλά με τον υψηλότερο μακροπρόθεσμο κίνδυνο. Η μεταφορά της δημοσιογράφου εγγυάται σχεδόν ένα αρνητικό άρθρο που θα φτάσει σε 120.000 αναγνώστες — ειδικά αφού είναι ήδη επικεντρωμένη στις αποτυχίες υπερκράτησης. Η μοναδική εμπειρία ζωής του ζευγαριού του μήνα του μέλιτος καταστρέφεται. Η εκπτωτική επιστροφή χρημάτων στον πιστό κ. Κατσαρό μπορεί να θεωρηθεί προσβλητική."
                 },
                 "isOptimal": false
               }
@@ -20002,15 +20002,15 @@ const SCENARIOS_DATA = {
             "feedbackByOptionId": {
               "tailored_hybrid": {
                 "en": "The duty manager exhales, finally relieved. 'That is the plan I can execute. Honeymoon couple stays for the beach significance, Mr. Katsaros gets personal-driver treatment so mobility is not a barrier, Elena Maris keeps insurance coverage and becomes the positive case study she is ready to write. Three solutions, one coherent strategy. Time to move.'",
-                "el": "Ο υπεύθυνος βάρδιας αναπνέει, επιτέλους ανακουφισμένος. 'Αυτό είναι το σχέδιο που μπορώ να εκτελέσω. Το ζευγάρι μήνα του μέλιτος μένει λόγω της σημασίας της παραλίας, ο κ. Κατσαρός λαμβάνει υπηρεσία προσωπικού οδηγού ώστε η κινητικότητα να μην είναι εμπόδιο, η Έλενα Μάρις μένει εντός ασφαλιστικής κάλυψης και γίνεται η θετική μελέτη περίπτωσης που είναι έτοιμη να γράψει. Τρεις λύσεις, μία συνεκτική στρατηγική. Κινούμαστε.'"
+                "el": "Ο υπεύθυνος βάρδιας αναπνέει, επιτέλους ανακουφισμένος. «Αυτό είναι το σχέδιο που μπορώ να εκτελέσω. Το ζευγάρι μήνα του μέλιτος μένει λόγω της σημασίας της παραλίας, ο κ. Κατσαρός λαμβάνει υπηρεσία προσωπικού οδηγού ώστε η κινητικότητα να μην είναι εμπόδιο, η Έλενα Μάρις μένει εντός ασφαλιστικής κάλυψης και γίνεται η θετική μελέτη περίπτωσης που είναι έτοιμη να γράψει. Τρεις λύσεις, μία συνεκτική στρατηγική. Κινούμαστε.»"
               },
               "safe_option_a_plus": {
                 "en": "The duty manager weighs it. 'Keeping the journalist is smart, and splitting the walk into two feels defensible on paper. But you are shrugging off the honeymoon couple's beach significance — Mr. Andreou proposed on that sand — and you have not actually solved Mr. Katsaros's mobility constraint. You have protected one relationship and broken the other two.'",
-                "el": "Ο υπεύθυνος βάρδιας ζυγίζει. 'Το να κρατάμε τη δημοσιογράφο είναι έξυπνο, και ο χωρισμός της μεταφοράς σε δύο φαίνεται υπερασπίσιμος στα χαρτιά. Αλλά σηκώνεις τους ώμους για τη σημασία της παραλίας για το ζευγάρι του μήνα του μέλιτος — ο κ. Ανδρέου έκανε πρόταση σε αυτή την άμμο — και δεν έχεις λύσει πραγματικά τον περιορισμό κινητικότητας του κ. Κατσαρού. Προστάτεψες μία σχέση και έσπασες τις άλλες δύο.'"
+                "el": "Ο υπεύθυνος βάρδιας ζυγίζει. «Το να κρατάμε τη δημοσιογράφο είναι έξυπνο, και ο χωρισμός της μεταφοράς σε δύο φαίνεται υπερασπίσιμος στα χαρτιά. Αλλά σηκώνεις τους ώμους για τη σημασία της παραλίας για το ζευγάρι του μήνα του μέλιτος — ο κ. Ανδρέου έκανε πρόταση σε αυτή την άμμο — και δεν έχεις λύσει πραγματικά τον περιορισμό κινητικότητας του κ. Κατσαρού. Προστάτεψες μία σχέση και έσπασες τις άλλες δύο.»"
               },
               "cost_minimization": {
                 "en": "The duty manager stops writing. 'Walking Elena Maris *and* the honeymoon couple? The journalist writes the sequel to her Azure Bay piece with our name on the cover, the honeymoon couple posts the proposal-beach story to every friend they have, and Mr. Katsaros is offered a refund at a discounted rate like we are haggling with a loyal regular. That is not minimising cost — it is guaranteeing a much larger one next quarter.'",
-                "el": "Ο υπεύθυνος βάρδιας σταματάει να γράφει. 'Να μεταφέρουμε την Έλενα Μάρις *και* το ζευγάρι του μήνα του μέλιτος; Η δημοσιογράφος γράφει τη συνέχεια του άρθρου της για το Azure Bay με το όνομά μας στο εξώφυλλο, το ζευγάρι γράφει σε κάθε φίλο του την ιστορία της παραλίας, και στον κ. Κατσαρό προτείνουμε επιστροφή με μειωμένη τιμή σαν να παζαρεύουμε με πιστό πελάτη. Αυτό δεν είναι ελαχιστοποίηση κόστους — είναι εγγύηση πολύ μεγαλύτερου κόστους το επόμενο τρίμηνο.'"
+                "el": "Ο υπεύθυνος βάρδιας σταματάει να γράφει. «Να μεταφέρουμε την Έλενα Μάρις *και* το ζευγάρι του μήνα του μέλιτος; Η δημοσιογράφος γράφει τη συνέχεια του άρθρου της για το Azure Bay με το όνομά μας στο εξώφυλλο, το ζευγάρι γράφει σε κάθε φίλο του την ιστορία της παραλίας, και στον κ. Κατσαρό προτείνουμε επιστροφή με μειωμένη τιμή σαν να παζαρεύουμε με πιστό πελάτη. Αυτό δεν είναι ελαχιστοποίηση κόστους — είναι εγγύηση πολύ μεγαλύτερου κόστους το επόμενο τρίμηνο.»"
               }
             },
             "discussionQuestions": [
@@ -20074,7 +20074,7 @@ const SCENARIOS_DATA = {
             "type": "mentor",
             "description": {
               "en": "The hotel general manager overseeing the 'Aegean Flavours' festival. She coordinates the event, F&B, operations, and marketing teams and must approve a plan she can defend to ownership while balancing physical, legal, and financial constraints.",
-              "el": "Η γενική διευθύντρια του ξενοδοχείου που επιβλέπει το φεστιβάλ «Aegean Flavours». Συντονίζει τις ομάδες εκδηλώσεων, F&B, λειτουργίας και marketing και πρέπει να εγκρίνει ένα σχέδιο που μπορεί να υπερασπιστεί ενώπιον της ιδιοκτησίας, ισορροπώντας φυσικούς, νομικούς και οικονομικούς περιορισμούς."
+              "el": "Η γενική διευθύντρια του ξενοδοχείου που επιβλέπει το φεστιβάλ «Aegean Flavours». Συντονίζει τις ομάδες εκδηλώσεων, εστίασης, λειτουργιών και μάρκετινγκ και πρέπει να εγκρίνει ένα σχέδιο που μπορεί να υπερασπιστεί ενώπιον της ιδιοκτησίας, ισορροπώντας φυσικούς, νομικούς και οικονομικούς περιορισμούς."
             },
             "personality": {
               "en": "Decisive and systems-minded, she pushes the team to treat linked conflicts as one problem rather than solving them in isolation. She respects hard constraints and rejects plans that pretend they do not exist.",
@@ -20090,7 +20090,7 @@ const SCENARIOS_DATA = {
             },
             "keyInfo": {
               "en": "Endorses the integrated solution: keeping the chef count above the sponsor threshold via satellite stations, the branding compromise that retains both Chef Dupont and Naxos Gold, and using Mrs. Papadaki to fast-track the sound permit.",
-              "el": "Υιοθετεί την ολοκληρωμένη λύση: τη διατήρηση του αριθμού των σεφ πάνω από το όριο των χορηγών μέσω δορυφορικών σταθμών, τον συμβιβασμό προβολής που διατηρεί τόσο τον σεφ Dupont όσο και τη Naxos Gold, και τη χρήση της κας Παπαδάκη για την επίσπευση της άδειας ήχου."
+              "el": "Υιοθετεί την ολοκληρωμένη λύση: τη διατήρηση του αριθμού των σεφ πάνω από το όριο των χορηγών μέσω δορυφορικών σταθμών, τον συμβιβασμό σημάτων που διατηρεί τόσο τον σεφ Dupont όσο και τη Naxos Gold, και τη χρήση της κας Παπαδάκη για την επίσπευση της άδειας ήχου."
             },
             "line": {
               "en": "I need a safe, legal plan within budget that I can defend to the owners.",
@@ -20108,7 +20108,7 @@ const SCENARIOS_DATA = {
             "type": "client",
             "description": {
               "en": "The festival organiser from the International Culinary Arts Network. She has requested outdoor cooking stations, a rooftop celebrity-chef reception, live music wine tastings, and a seated gala dinner for 200 guests across eight international delegations.",
-              "el": "Η διοργανώτρια του φεστιβάλ από το International Culinary Arts Network. Έχει ζητήσει υπαίθριους σταθμούς μαγειρικής, δεξίωση celebrity σεφ στην ταράτσα, γευσιγνωσίες κρασιού με ζωντανή μουσική και επίσημο δείπνο γκαλά για 200 καλεσμένους από οκτώ διεθνείς αποστολές."
+              "el": "Η διοργανώτρια του φεστιβάλ από το International Culinary Arts Network. Έχει ζητήσει υπαίθριους σταθμούς μαγειρικής, δεξίωση με διάσημους σεφ στην ταράτσα, γευσιγνωσίες κρασιού με ζωντανή μουσική και επίσημο δείπνο γκαλά για 200 καλεσμένους από οκτώ διεθνείς αποστολές."
             },
             "personality": {
               "en": "Ambitious and reputation-driven, but willing to make specific compromises when the quality and international standing of the festival are preserved.",
@@ -20180,7 +20180,7 @@ const SCENARIOS_DATA = {
             },
             "personality": {
               "en": "Proud and uncompromising about culinary artistry, he regards visible commercial branding near the cooking stations as an insult and is quick to threaten withdrawal.",
-              "el": "Υπερήφανος και ανυποχώρητος ως προς τη γαστρονομική τέχνη, θεωρεί προσβολή την ορατή εμπορική προβολή κοντά στους σταθμούς μαγειρικής και απειλεί εύκολα με αποχώρηση."
+              "el": "Υπερήφανος και ανυποχώρητος ως προς τη γαστρονομική τέχνη, θεωρεί προσβολή τα ορατά σήματα χορηγών κοντά στους σταθμούς μαγειρικής και απειλεί εύκολα με αποχώρηση."
             },
             "goal": {
               "en": "To present his cuisine and film his television segment in conditions he considers worthy of his artistic standing.",
@@ -20188,15 +20188,15 @@ const SCENARIOS_DATA = {
             },
             "obstacle": {
               "en": "His demands for an exclusive rooftop filming slot and for no sponsor branding near the stations clash directly with the Naxos Gold sponsorship and with regular guests' access to the rooftop bar.",
-              "el": "Οι απαιτήσεις του για αποκλειστική χρήση της ταράτσας για γυρίσματα και για απουσία χορηγικής προβολής κοντά στους σταθμούς συγκρούονται ευθέως με τη χορηγία της Naxos Gold και με την πρόσβαση των τακτικών πελατών στο μπαρ της ταράτσας."
+              "el": "Οι απαιτήσεις του για αποκλειστική χρήση της ταράτσας για γυρίσματα και για απουσία σημάτων χορηγών κοντά στους σταθμούς συγκρούονται ευθέως με τη χορηγία της Naxos Gold και με την πρόσβαση των τακτικών πελατών στο μπαρ της ταράτσας."
             },
             "keyInfo": {
               "en": "Has stated in writing that he will withdraw if commercial branding is visible near the cooking stations; if he leaves, three allied French and Italian chefs leave too, dropping the chef count from twelve to eight.",
-              "el": "Έχει δηλώσει γραπτώς ότι θα αποχωρήσει αν υπάρχει ορατή εμπορική προβολή κοντά στους σταθμούς μαγειρικής· αν φύγει, αποχωρούν και τρεις συνεργαζόμενοι Γάλλοι και Ιταλοί σεφ, μειώνοντας τον αριθμό από δώδεκα σε οκτώ."
+              "el": "Έχει δηλώσει γραπτώς ότι θα αποχωρήσει αν υπάρχουν ορατά σήματα χορηγών κοντά στους σταθμούς μαγειρικής· αν φύγει, αποχωρούν και τρεις συνεργαζόμενοι Γάλλοι και Ιταλοί σεφ, μειώνοντας τον αριθμό από δώδεκα σε οκτώ."
             },
             "line": {
               "en": "If I see branding near the cooking stations, I leave, and my friends follow.",
-              "el": "Αν δω εμπορική προβολή κοντά στους σταθμούς μαγειρικής, φεύγω, και οι φίλοι μου με ακολουθούν."
+              "el": "Αν δω σήματα χορηγών κοντά στους σταθμούς μαγειρικής, φεύγω, και οι φίλοι μου με ακολουθούν."
             },
             "avatar": "professional_male"
           }
@@ -20375,7 +20375,7 @@ const SCENARIOS_DATA = {
                 {
                   "type": "info_panel",
                   "title": {"en":"Festival Constraints","el":"Περιορισμοί Φεστιβάλ"},
-                  "content": {"en":"4 major events in 1 week, shared venues\nKitchen: 12-chef demos OR guest service, not both\nVisiting chefs: halal, vegetarian, shellfish allergy\nLive music must end 23:00 (no extension permit yet)\nOpen-flame cooking not insured — rider €2,800","el":"4 μεγάλες εκδηλώσεις σε 1 εβδομάδα, κοινοί χώροι\nΚουζίνα: demos 12 σεφ Ή εξυπηρέτηση πελατών, όχι και τα δύο\nΦιλοξενούμενοι σεφ: halal, χορτοφαγία, αλλεργία σε οστρακοειδή\nΖωντανή μουσική έως 23:00 (χωρίς άδεια παράτασης ακόμη)\nΜαγείρεμα με φλόγα χωρίς ασφάλιση — πρόσθετη κάλυψη €2.800"},
+                  "content": {"en":"4 major events in 1 week, shared venues\nKitchen: 12-chef demos OR guest service, not both\nVisiting chefs: halal, vegetarian, shellfish allergy\nLive music must end 23:00 (no extension permit yet)\nOpen-flame cooking not insured — rider €2,800","el":"4 μεγάλες εκδηλώσεις σε 1 εβδομάδα, κοινοί χώροι\nΚουζίνα: επιδείξεις 12 σεφ Ή εξυπηρέτηση πελατών, όχι και τα δύο\nΦιλοξενούμενοι σεφ: χαλάλ, χορτοφαγία, αλλεργία σε οστρακοειδή\nΖωντανή μουσική έως 23:00 (χωρίς άδεια παράτασης ακόμη)\nΜαγείρεμα με φλόγα χωρίς ασφάλιση — πρόσθετη κάλυψη €2.800"},
                   "style": "info"
                 }
               ],
@@ -20443,7 +20443,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["narrator"],
                   "expectedDiagnosis": {
                     "en": "Three visiting chefs have conflicting dietary and cultural requirements — halal, strict vegetarian, and severe shellfish allergy — affecting shared kitchen workspace, cross-contamination protocols, and the gala menu. Ignoring any one creates a safety or diplomatic incident.",
-                    "el": "Τρεις προσκεκλημένοι σεφ έχουν αντικρουόμενες διατροφικές και πολιτισμικές απαιτήσεις — halal, αυστηρή χορτοφαγία και σοβαρή αλλεργία σε οστρακοειδή — επηρεάζοντας τον κοινό χώρο κουζίνας, τα πρωτόκολλα διασταυρούμενης μόλυνσης και το μενού gala. Η παράβλεψη οποιασδήποτε από αυτές προκαλεί περιστατικό ασφάλειας ή διπλωματικό επεισόδιο."
+                    "el": "Τρεις προσκεκλημένοι σεφ έχουν αντικρουόμενες διατροφικές και πολιτισμικές απαιτήσεις — χαλάλ, αυστηρή χορτοφαγία και σοβαρή αλλεργία σε οστρακοειδή — επηρεάζοντας τον κοινό χώρο κουζίνας, τα πρωτόκολλα διασταυρούμενης μόλυνσης και το μενού του γκαλά. Η παράβλεψη οποιασδήποτε από αυτές προκαλεί περιστατικό ασφάλειας ή διπλωματικό επεισόδιο."
                   },
                   "reportFieldKey": "dietary_complexity",
                   "required": true,
@@ -20466,7 +20466,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["recorder"],
                   "expectedDiagnosis": {
                     "en": "Live music must end by 11 PM per municipal ordinance; the special permit for extension has not been applied for. The gala's live band at 10:30 PM will violate this unless the permit is secured within 10 days — a regulatory constraint with a hard deadline.",
-                    "el": "Η ζωντανή μουσική πρέπει να σταματά στις 11 μ.μ. σύμφωνα με δημοτική διάταξη. Δεν έχει υποβληθεί αίτηση για την ειδική άδεια παράτασης. Η μπάντα του gala στις 10:30 μ.μ. θα παραβιάσει τη διάταξη, εκτός αν η άδεια εξασφαλιστεί μέσα σε 10 ημέρες — ένας κανονιστικός περιορισμός με αυστηρή προθεσμία."
+                    "el": "Η ζωντανή μουσική πρέπει να σταματά στις 11 μ.μ. σύμφωνα με δημοτική διάταξη. Δεν έχει υποβληθεί αίτηση για την ειδική άδεια παράτασης. Η μπάντα του γκαλά στις 10:30 μ.μ. θα παραβιάσει τη διάταξη, εκτός αν η άδεια εξασφαλιστεί μέσα σε 10 ημέρες — ένας κανονιστικός περιορισμός με αυστηρή προθεσμία."
                   },
                   "reportFieldKey": "noise_compliance",
                   "required": true,
@@ -20489,7 +20489,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["critic"],
                   "expectedDiagnosis": {
                     "en": "Current event insurance does not cover outdoor cooking with open flames on the pool terrace. A liability rider costs €2,800 and takes 5 business days — without it, the signature outdoor demos cannot legally proceed regardless of other planning.",
-                    "el": "Η τρέχουσα ασφάλιση δεν καλύπτει υπαίθρια μαγειρική με ανοιχτή φλόγα στο pool terrace. Η πρόσθετη κάλυψη αστικής ευθύνης κοστίζει 2.800€ και χρειάζεται 5 εργάσιμες ημέρες — χωρίς αυτήν, οι βασικές υπαίθριες επιδείξεις δεν μπορούν νομικά να γίνουν, όσο καλός κι αν είναι ο υπόλοιπος σχεδιασμός."
+                    "el": "Η τρέχουσα ασφάλιση δεν καλύπτει υπαίθρια μαγειρική με ανοιχτή φλόγα στη βεράντα της πισίνας. Η πρόσθετη κάλυψη αστικής ευθύνης κοστίζει €2.800 και χρειάζεται 5 εργάσιμες ημέρες — χωρίς αυτήν, οι βασικές υπαίθριες επιδείξεις δεν μπορούν νομικά να γίνουν, όσο καλός κι αν είναι ο υπόλοιπος σχεδιασμός."
                   },
                   "reportFieldKey": "insurance_gap",
                   "required": true,
@@ -20720,7 +20720,7 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["fontaine","outdoor","rooftop","gala","200","live music","12"],"el":["fontaine","υπαιθρι","rooftop","γκαλα","200","ζωντανη μουσικη","12"]},"hint":{"en":"What does Ms. Fontaine's brief ask for — stations, reception, music, dinner?","el":"Τι ζητά η ενημέρωση της κας Fontaine — σταθμούς, δεξίωση, μουσική, δείπνο;"}},
+                    {"accept":{"en":["fontaine","outdoor","rooftop","gala","200","live music","12"],"el":["fontaine","υπαιθρι","rooftop","ταρατσ","γκαλα","200","ζωντανη μουσικη","12"]},"hint":{"en":"What does Ms. Fontaine's brief ask for — stations, reception, music, dinner?","el":"Τι ζητά η ενημέρωση της κας Fontaine — σταθμούς, δεξίωση, μουσική, δείπνο;"}},
                     {"accept":{"en":["4","four","6","six","temporary","allergen","staff","capacity"],"el":["4","τεσσερ","6","εξι","προσωριν","αλλεργιογον","προσωπικ","δυναμικοτητ"]},"hint":{"en":"Chef Stavros set hard kitchen numbers — how many stations, how many extra staff?","el":"Ο σεφ Σταύρος έθεσε αυστηρά όρια κουζίνας — πόσοι σταθμοί, πόσο επιπλέον προσωπικό;"}},
                     {"accept":{"en":["halal","vegetarian","shellfish","separate","michelin","dietary"],"el":["χαλαλ","halal","χορτοφαγ","οστρακοειδ","ξεχωριστ","michelin","διατροφ"]},"hint":{"en":"The visiting chefs bring dietary and cultural requirements — list them.","el":"Οι φιλοξενούμενοι σεφ έχουν διατροφικές και πολιτισμικές απαιτήσεις — απαριθμήστε τις."}},
                     {"accept":{"en":["permit","11 pm","23:00","noise","sound","municipality","extension"],"el":["αδεια","23:00","11","θορυβ","ηχ","δημ","παρατασ"]},"hint":{"en":"What do the municipal rules say about music, and what paper is needed?","el":"Τι ορίζουν οι δημοτικοί κανόνες για τη μουσική, και ποιο έγγραφο απαιτείται;"}},
@@ -20729,7 +20729,7 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["tomorrow","2 weeks","two weeks","permit","10 days","deadline"],"el":["αυριο","2 εβδομαδ","δυο εβδομαδ","αδεια","10 ημερ","προθεσμ"]},"hint":{"en":"One application has a deadline of tomorrow — which permit, and why so soon?","el":"Μία αίτηση έχει προθεσμία αύριο — ποια άδεια, και γιατί τόσο σύντομα;"}},
                     {"accept":{"en":["12","4","8","japanese","lebanese","alcohol","fire safety","noise","kitchen","stations"],"el":["12","4","8","ιαπων","λιβαν","αλκοολ","πυρασφαλ","θορυβ","κουζιν","σταθμ"]},"hint":{"en":"Conflict 1 — two parties want incompatible things. Name who clashes with whom.","el":"Σύγκρουση 1 — δύο πλευρές θέλουν ασύμβατα πράγματα. Πείτε ποιος συγκρούεται με ποιον."}},
                     {"accept":{"en":["12","4","8","japanese","lebanese","alcohol","toast","fire safety","noise","guests"],"el":["12","4","8","ιαπων","λιβαν","αλκοολ","προποσ","πυρασφαλ","θορυβ","επισκεπτ"]},"hint":{"en":"Conflict 2 — a cultural protocol clash sits inside the welcome ceremony.","el":"Σύγκρουση 2 — μια πολιτισμική σύγκρουση κρύβεται στην τελετή υποδοχής."}},
-                    {"accept":{"en":["12","4","8","alcohol","toast","japanese","lebanese","stations","capacity","demo","meal"],"el":["12","4","8","αλκοολ","προποσ","ιαπων","λιβαν","σταθμ","δυναμικοτητ","γευμα"]},"hint":{"en":"Which two numbers or protocols clash head-on with no obvious middle ground?","el":"Ποιοι δύο αριθμοί ή πρωτόκολλα συγκρούονται μετωπικά χωρίς προφανή μέση λύση;"}},
+                    {"accept":{"en":["12","4","8","alcohol","toast","japanese","lebanese","stations","capacity","demo","meal"],"el":["12","4","8","αλκοολ","προποσ","ιαπων","λιβαν","σταθμ","δυναμικοτητ","επιδειξ","γευμα"]},"hint":{"en":"Which two numbers or protocols clash head-on with no obvious middle ground?","el":"Ποιοι δύο αριθμοί ή πρωτόκολλα συγκρούονται μετωπικά χωρίς προφανή μέση λύση;"}},
                     null,
                     null
                   ],
@@ -20790,7 +20790,7 @@ const SCENARIOS_DATA = {
                 {
                   "type": "info_panel",
                   "title": {"en":"Venue Conflicts","el":"Συγκρούσεις Χώρων"},
-                  "content": {"en":"Chef Dupont: 3-hour rooftop exclusivity (own crew)\nRooftop closure: ~€4,200 lost, 40+ guests displaced\nSponsor (€15,000): logo in all filmed segments\nPool terrace: cooking demos 16:00 vs kids 16:30\nGala 235 vs ballroom limit 180 — 55 over capacity","el":"Σεφ Dupont: αποκλειστικότητα ταράτσας 3 ώρες (δικό του συνεργείο)\nΚλείσιμο ταράτσας: ~€4.200 απώλεια, 40+ πελάτες μετακινούνται\nΧορηγός (€15.000): λογότυπο σε όλα τα γυρίσματα\nΠισίνα: demos μαγειρικής 16:00 vs παιδικό 16:30\nGala 235 vs όριο αίθουσας 180 — 55 πάνω από τη χωρητικότητα"},
+                  "content": {"en":"Chef Dupont: 3-hour rooftop exclusivity (own crew)\nRooftop closure: ~€4,200 lost, 40+ guests displaced\nSponsor (€15,000): logo in all filmed segments\nPool terrace: cooking demos 16:00 vs kids 16:30\nGala 235 vs ballroom limit 180 — 55 over capacity","el":"Σεφ Dupont: αποκλειστικότητα ταράτσας 3 ώρες (δικό του συνεργείο)\nΚλείσιμο ταράτσας: ~€4.200 απώλεια, 40+ πελάτες μετακινούνται\nΧορηγός (€15.000): λογότυπο σε όλα τα γυρίσματα\nΒεράντα πισίνας: επιδείξεις μαγειρικής 16:00 έναντι παιδικού 16:30\nΓκαλά 235 έναντι ορίου αίθουσας 180 — 55 πάνω από τη χωρητικότητα"},
                   "style": "info"
                 }
               ],
@@ -20799,7 +20799,7 @@ const SCENARIOS_DATA = {
                   "id": "tour06_rooftop_exclusivity_demand",
                   "label": {
                     "en": "Film crew rooftop exclusivity demand",
-                    "el": "Αίτημα του τηλεοπτικού συνεργείου για αποκλειστική χρήση του rooftop"
+                    "el": "Αίτημα του τηλεοπτικού συνεργείου για αποκλειστική χρήση της ταράτσας"
                   },
                   "observationPrompt": {
                     "en": "Consider who is affected by this.",
@@ -20812,7 +20812,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
                     "en": "Chef Dupont's 3-hour rooftop exclusivity blocks regular guests AND other festival activities — a cascading venue conflict that cannot be evaluated without understanding its revenue, contractual, scheduling, and safety dimensions.",
-                    "el": "Η 3ωρη αποκλειστικότητα του rooftop από τον Chef Dupont αποκλείει τους τακτικούς πελάτες ΚΑΙ άλλες δραστηριότητες του φεστιβάλ — μια αλυσιδωτή σύγκρουση χώρων που δεν μπορεί να αξιολογηθεί χωρίς την κατανόηση των διαστάσεών της σε έσοδα, συμβόλαια, προγραμματισμό και ασφάλεια."
+                    "el": "Η 3ωρη αποκλειστικότητα της ταράτσας από τον σεφ Dupont αποκλείει τους τακτικούς πελάτες ΚΑΙ άλλες δραστηριότητες του φεστιβάλ — μια αλυσιδωτή σύγκρουση χώρων που δεν μπορεί να αξιολογηθεί χωρίς την κατανόηση των διαστάσεών της σε έσοδα, συμβόλαια, προγραμματισμό και ασφάλεια."
                   },
                   "reportFieldKey": "rooftop_conflict",
                   "required": true,
@@ -20822,7 +20822,7 @@ const SCENARIOS_DATA = {
                   "id": "tour06_rooftop_revenue_loss",
                   "label": {
                     "en": "Rooftop bar revenue projection",
-                    "el": "Πρόβλεψη εσόδων rooftop bar"
+                    "el": "Πρόβλεψη εσόδων του μπαρ της ταράτσας"
                   },
                   "observationPrompt": {
                     "en": "Quantify what is at stake financially.",
@@ -20835,7 +20835,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["navigator"],
                   "expectedDiagnosis": {
                     "en": "Closing the rooftop bar for 3 peak hours loses approximately €4,200 in beverage revenue and risks complaints from 40+ regular guests who expect rooftop access — a tangible cost to weigh against the TV exposure value.",
-                    "el": "Με το κλείσιμο του rooftop bar για 3 ώρες αιχμής χάνονται περίπου 4.200€ σε έσοδα ποτών και υπάρχει κίνδυνος παραπόνων από 40+ τακτικούς πελάτες που προσδοκούν πρόσβαση στο rooftop — ένα απτό κόστος που πρέπει να σταθμιστεί έναντι της αξίας της τηλεοπτικής προβολής."
+                    "el": "Με το κλείσιμο του μπαρ της ταράτσας για 3 ώρες αιχμής χάνονται περίπου €4.200 σε έσοδα ποτών και υπάρχει κίνδυνος παραπόνων από 40+ τακτικούς πελάτες που προσδοκούν πρόσβαση στην ταράτσα — ένα απτό κόστος που πρέπει να σταθμιστεί έναντι της αξίας της τηλεοπτικής προβολής."
                   },
                   "reportFieldKey": "revenue_impact",
                   "required": true,
@@ -20868,7 +20868,7 @@ const SCENARIOS_DATA = {
                   "id": "tour06_terrace_double_booking",
                   "label": {
                     "en": "Pool terrace scheduling overlap",
-                    "el": "Αλληλοεπικάλυψη χρήσης pool terrace"
+                    "el": "Αλληλοεπικάλυψη χρήσης στη βεράντα της πισίνας"
                   },
                   "observationPrompt": {
                     "en": "Identify the conflict in this schedule.",
@@ -20881,7 +20881,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["recorder"],
                   "expectedDiagnosis": {
                     "en": "The pool terrace is double-booked: outdoor cooking demos at 4 PM and children's cooking workshop at 4:30 PM in the same space. Displacing one requires an alternative venue that depends on resolving the rooftop situation first.",
-                    "el": "Το pool terrace είναι διπλά κρατημένο: υπαίθριες επιδείξεις μαγειρικής στις 4 μ.μ. και παιδικό εργαστήριο μαγειρικής στις 4:30 μ.μ. στον ίδιο χώρο. Η μετακίνηση της μίας απαιτεί εναλλακτικό χώρο που εξαρτάται από την προηγούμενη επίλυση του ζητήματος του rooftop."
+                    "el": "Η βεράντα της πισίνας είναι διπλά κρατημένη: υπαίθριες επιδείξεις μαγειρικής στις 4 μ.μ. και παιδικό εργαστήριο μαγειρικής στις 4:30 μ.μ. στον ίδιο χώρο. Η μετακίνηση της μίας απαιτεί εναλλακτικό χώρο που εξαρτάται από την προηγούμενη επίλυση του ζητήματος της ταράτσας."
                   },
                   "reportFieldKey": "terrace_scheduling",
                   "required": true,
@@ -20904,7 +20904,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["critic"],
                   "expectedDiagnosis": {
                     "en": "The gala dinner for 200 guests plus chefs, staff, and film crew exceeds the ballroom's fire marshal capacity of 180. The guest list cannot shrink, so the layout must change, for example into the adjacent terrace — but the terrace is already contested space.",
-                    "el": "Το δείπνο γκαλά για 200 καλεσμένους συν σεφ, προσωπικό και συνεργείο γυρισμάτων υπερβαίνει τη χωρητικότητα της αίθουσας χορού (ballroom) που έχει ορίσει η πυροσβεστική, 180 άτομα. Η λίστα καλεσμένων δεν μπορεί να μειωθεί, άρα πρέπει να αλλάξει η διάταξη, για παράδειγμα με επέκταση στη διπλανή βεράντα — όμως τη βεράντα τη διεκδικούν ήδη και άλλοι."
+                    "el": "Το δείπνο γκαλά για 200 καλεσμένους συν σεφ, προσωπικό και συνεργείο γυρισμάτων υπερβαίνει τη χωρητικότητα της αίθουσας χορού που έχει ορίσει η πυροσβεστική, 180 άτομα. Η λίστα καλεσμένων δεν μπορεί να μειωθεί, άρα πρέπει να αλλάξει η διάταξη, για παράδειγμα με επέκταση στη διπλανή βεράντα — όμως τη βεράντα τη διεκδικούν ήδη και άλλοι."
                   },
                   "reportFieldKey": "capacity_compliance",
                   "required": true,
@@ -21135,17 +21135,17 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ"]},"hint":{"en":"Problem 1 and its agreed fix — start with the rooftop filming compromise.","el":"Πρόβλημα 1 και η συμφωνημένη λύση — ξεκινήστε από τον συμβιβασμό για τα γυρίσματα στο rooftop."}},
+                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ"]},"hint":{"en":"Problem 1 and its agreed fix — start with the rooftop filming compromise.","el":"Πρόβλημα 1 και η συμφωνημένη λύση — ξεκινήστε από τον συμβιβασμό για τα γυρίσματα στην ταράτσα."}},
                     {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","local"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","τοπικ"]},"hint":{"en":"Problem 2 and its fix — how was the kitchen-capacity gap closed?","el":"Πρόβλημα 2 και η λύση του — πώς καλύφθηκε το κενό δυναμικότητας της κουζίνας;"}},
                     {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","voucher"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","κουπον"]},"hint":{"en":"Problem 3 and its fix — power, permits or placement.","el":"Πρόβλημα 3 και η λύση του — ρεύμα, άδειες ή τοποθέτηση σημάτων."}},
                     {"accept":{"en":["dupont","90","8","fontaine","naxos","sponsor","meet-and-greet","vip","entrance"],"el":["dupont","90","8","fontaine","naxos","χορηγ","vip","εισοδο"]},"hint":{"en":"Name a concession: who accepted less, and what did they receive in exchange?","el":"Κατονομάστε έναν συμβιβασμό: ποιος δέχτηκε λιγότερα, και τι έλαβε ως αντάλλαγμα;"}},
                     {"accept":{"en":["dupont","90","8","fontaine","naxos","sponsor","gala","entrance","staging","influencer","day pass"],"el":["dupont","90","8","fontaine","naxos","χορηγ","γκαλα","εισοδο","influencer"]},"hint":{"en":"A second trade-off — check the marketing team's compromise.","el":"Ένας δεύτερος συμβιβασμός — δείτε την πρόταση της ομάδας μάρκετινγκ."}},
                     {"accept":{"en":["2,000","2.000","2000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher"],"el":["2.000","2,000","2000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον"]},"hint":{"en":"Task 1 with owner and deadline — one deposit is due tomorrow.","el":"Εργασία 1 με υπεύθυνο και προθεσμία — μία προκαταβολή λήγει αύριο."}},
                     {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει"]},"hint":{"en":"Task 2 — the sound permit route runs through a specific person.","el":"Εργασία 2 — η διαδρομή της άδειας ήχου περνά από συγκεκριμένο πρόσωπο."}},
-                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs","insurance","rider"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει","ασφαλ"]},"hint":{"en":"Task 3 — what must Operations secure before the outdoor stations can run?","el":"Εργασία 3 — τι πρέπει να εξασφαλίσει το τμήμα λειτουργίας πριν λειτουργήσουν οι υπαίθριοι σταθμοί;"}},
-                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs","insurance","rider","spa"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει","ασφαλ","σπα"]},"hint":{"en":"Task 4 — how are the disturbed hotel guests being looked after?","el":"Εργασία 4 — πώς αποζημιώνονται οι ενοχλημένοι πελάτες του ξενοδοχείου;"}},
+                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs","insurance","rider"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει","ασφαλ","προσθετη καλυψ"]},"hint":{"en":"Task 3 — what must Operations secure before the outdoor stations can run?","el":"Εργασία 3 — τι πρέπει να εξασφαλίσει το τμήμα λειτουργιών πριν λειτουργήσουν οι υπαίθριοι σταθμοί;"}},
+                    {"accept":{"en":["2,000","2.000","tomorrow","shuttle","deposit","permit","papadaki","generator","voucher","customs","insurance","rider","spa"],"el":["2.000","αυριο","λεωφορει","προκαταβολ","αδεια","papadaki","παπαδακ","γεννητρι","κουπον","τελωνει","ασφαλ","προσθετη καλυψ","σπα"]},"hint":{"en":"Task 4 — how are the disturbed hotel guests being looked after?","el":"Εργασία 4 — πώς αποζημιώνονται οι ενοχλημένοι πελάτες του ξενοδοχείου;"}},
                     {"accept":{"en":["180","fire","capacity","6","open flame","distance","terrace","235","55"],"el":["180","πυρ","χωρητικοτητ","6","φλογ","αποστασ","βεραντ"]},"hint":{"en":"A safety rule forces a layout change — the ballroom limit or the open-flame count.","el":"Ένας κανόνας ασφαλείας επιβάλλει αλλαγή διάταξης — το όριο της αίθουσας ή ο αριθμός εστιών φλόγας."}},
-                    {"accept":{"en":["insurance","2,800","2.800","rider","open flame","liability"],"el":["ασφαλ","2.800","2,800","φλογ","ευθυν"]},"hint":{"en":"Which policy has a coverage gap for the outdoor cooking, and what does closing it cost?","el":"Ποιο συμβόλαιο έχει κενό κάλυψης για το υπαίθριο μαγείρεμα, και πόσο κοστίζει να κλείσει;"}},
+                    {"accept":{"en":["insurance","2,800","2.800","rider","open flame","liability"],"el":["ασφαλ","2.800","2,800","προσθετη καλυψ","φλογ","ευθυν"]},"hint":{"en":"Which policy has a coverage gap for the outdoor cooking, and what does closing it cost?","el":"Ποιο συμβόλαιο έχει κενό κάλυψης για το υπαίθριο μαγείρεμα, και πόσο κοστίζει να κλείσει;"}},
                     null,
                     null,
                     null
@@ -21320,7 +21320,7 @@ const SCENARIOS_DATA = {
             },
             "situation": {
               "en": "New complications have emerged: the insurance policy requires 15 metres between open-flame stations and the pool (reducing terrace capacity from 8 to 5 stations), imported ingredients are stuck in customs with a 5-day delay, Chef Yamamoto demands a private prep area (reducing kitchen capacity from 4 to 3 stations), Chef Dupont threatens to withdraw if sponsor branding is near cooking stations (taking 3 other chefs with him, dropping from 12 to 8), the building insurance expires in 10 days and emergency renewal with event coverage costs €4,500, and the generator available is smaller than ordered (6 stations, not 8). How should the team respond to these cascading conflicts?",
-              "el": "Νέες επιπλοκές προέκυψαν: το ασφαλιστήριο απαιτεί 15 μέτρα μεταξύ των σταθμών με ανοιχτή φλόγα και της πισίνας (μειώνοντας τη χωρητικότητα της βεράντας από 8 σε 5 σταθμούς), τα εισαγόμενα συστατικά είναι κολλημένα στο τελωνείο με καθυστέρηση 5 ημερών, ο σεφ Yamamoto απαιτεί ιδιωτικό χώρο προετοιμασίας (μειώνοντας τη χωρητικότητα της κουζίνας από 4 σε 3 σταθμούς), ο σεφ Dupont απειλεί να αποχωρήσει αν το branding των χορηγών είναι κοντά στους σταθμούς μαγειρικής (παίρνοντας 3 άλλους σεφ μαζί του, πέφτοντας από 12 σε 8), η ασφάλιση του κτιρίου λήγει σε 10 ημέρες και η επείγουσα ανανέωση με κάλυψη εκδήλωσης κοστίζει €4.500, και η διαθέσιμη γεννήτρια είναι μικρότερη από την παραγγελθείσα (6 σταθμοί, όχι 8). Πώς πρέπει να ανταποκριθεί η ομάδα σε αυτές τις αλυσιδωτές συγκρούσεις;"
+              "el": "Νέες επιπλοκές προέκυψαν: το ασφαλιστήριο απαιτεί 15 μέτρα μεταξύ των σταθμών με ανοιχτή φλόγα και της πισίνας (μειώνοντας τη χωρητικότητα της βεράντας από 8 σε 5 σταθμούς), τα εισαγόμενα συστατικά είναι κολλημένα στο τελωνείο με καθυστέρηση 5 ημερών, ο σεφ Yamamoto απαιτεί ιδιωτικό χώρο προετοιμασίας (μειώνοντας τη χωρητικότητα της κουζίνας από 4 σε 3 σταθμούς), ο σεφ Dupont απειλεί να αποχωρήσει αν τα σήματα των χορηγών είναι κοντά στους σταθμούς μαγειρικής (παίρνοντας 3 άλλους σεφ μαζί του, πέφτοντας από 12 σε 8), η ασφάλιση του κτιρίου λήγει σε 10 ημέρες και η επείγουσα ανανέωση με κάλυψη εκδήλωσης κοστίζει €4.500, και η διαθέσιμη γεννήτρια είναι μικρότερη από την παραγγελθείσα (6 σταθμοί, όχι 8). Πώς πρέπει να ανταποκριθεί η ομάδα σε αυτές τις αλυσιδωτές συγκρούσεις;"
             },
             "options": [
               {
@@ -21355,7 +21355,7 @@ const SCENARIOS_DATA = {
                 },
                 "consequence": {
                   "en": "Would solve most logistical problems but is likely impossible — media coverage, chef schedules, and sponsor contracts are already locked in. Ms. Fontaine's contract with the international tourism board has fixed dates. A postponement request could damage the hotel's professional reputation as a reliable event partner.",
-              "el": "Θα έλυνε τα περισσότερα logistics προβλήματα αλλά είναι πιθανώς αδύνατο — η κάλυψη των μέσων, τα προγράμματα των σεφ, και τα συμβόλαια χορηγών είναι ήδη κλειδωμένα. Το συμβόλαιο της κας Fontaine με τον διεθνή οργανισμό τουρισμού έχει σταθερές ημερομηνίες. Ένα αίτημα αναβολής θα μπορούσε να βλάψει την επαγγελματική φήμη του ξενοδοχείου ως αξιόπιστου εταίρου εκδηλώσεων."
+              "el": "Θα έλυνε τα περισσότερα οργανωτικά προβλήματα αλλά είναι πιθανώς αδύνατο — η κάλυψη των μέσων ενημέρωσης, τα προγράμματα των σεφ και τα συμβόλαια χορηγών είναι ήδη κλειδωμένα. Το συμβόλαιο της κας Fontaine με τον διεθνή οργανισμό τουρισμού έχει σταθερές ημερομηνίες. Ένα αίτημα αναβολής θα μπορούσε να βλάψει την επαγγελματική φήμη του ξενοδοχείου ως αξιόπιστου εταίρου εκδηλώσεων."
                 },
                 "isOptimal": false
               }
@@ -21381,7 +21381,7 @@ const SCENARIOS_DATA = {
               },
               "postpone_festival": {
                 "en": "GM Sofia shakes her head. 'Ms. Fontaine's international tourism board contract has fixed dates. Chef Dupont flies in from Lyon on a booked flight. The media kits were sent last week. Asking for a two-week delay now does not solve the problem; it tells every partner we cannot deliver. We would never get another festival contract on this island.'",
-                "el": "Η γενική διευθύντρια Σοφία κουνάει το κεφάλι. «Το συμβόλαιο της κας Fontaine με τον διεθνή τουριστικό οργανισμό έχει σταθερές ημερομηνίες. Ο σεφ Dupont πετάει από τη Λυών σε κλεισμένη πτήση. Τα media kits στάλθηκαν την περασμένη εβδομάδα. Το να ζητήσουμε αναβολή δύο εβδομάδων τώρα δεν λύνει το πρόβλημα· λέει σε κάθε συνεργάτη ότι δεν μπορούμε να ανταποκριθούμε. Δεν θα παίρναμε ποτέ ξανά συμβόλαιο φεστιβάλ σε αυτό το νησί.»"
+                "el": "Η γενική διευθύντρια Σοφία κουνάει το κεφάλι. «Το συμβόλαιο της κας Fontaine με τον διεθνή τουριστικό οργανισμό έχει σταθερές ημερομηνίες. Ο σεφ Dupont πετάει από τη Λυών σε κλεισμένη πτήση. Οι φάκελοι Τύπου στάλθηκαν την περασμένη εβδομάδα. Το να ζητήσουμε αναβολή δύο εβδομάδων τώρα δεν λύνει το πρόβλημα· λέει σε κάθε συνεργάτη ότι δεν μπορούμε να ανταποκριθούμε. Δεν θα παίρναμε ποτέ ξανά συμβόλαιο φεστιβάλ σε αυτό το νησί.»"
               }
             }
           },
@@ -21395,7 +21395,7 @@ const SCENARIOS_DATA = {
             },
             "situation": {
               "en": "All flexibility areas are now known. Ms. Fontaine can reduce to 8 active chefs if cuisine variety remains strong. Chef Stavros proposes satellite stations at 2 local restaurants for 4 additional chefs. Operations has workarounds for power (6 gas + 2 induction) and transport (shuttle buses from town). Marketing's creative compromise places sponsor branding at entrance, registration, and gala tables — not cooking stations. But total unbudgeted infrastructure costs are €12,600, marketing has only €2,000 remaining, the gala dinner for 200 is non-negotiable, and the private dining room is double-claimed. What is the team's final integrated plan?",
-              "el": "Όλα τα περιθώρια ευελιξίας είναι πλέον γνωστά. Η κα Fontaine μπορεί να δεχτεί μείωση σε 8 ενεργούς σεφ, αν η ποικιλία των κουζινών παραμείνει ισχυρή. Ο σεφ Σταύρος προτείνει δορυφορικούς σταθμούς σε 2 τοπικά εστιατόρια για 4 επιπλέον σεφ. Το τμήμα λειτουργίας έχει εναλλακτικές για το ρεύμα (6 με αέριο + 2 επαγωγικοί) και τη μεταφορά (λεωφορεία από την πόλη). Ο δημιουργικός συμβιβασμός του Marketing βάζει τα σήματα των χορηγών στην είσοδο, στον χώρο εγγραφών και στα τραπέζια του γκαλά — όχι στους σταθμούς μαγειρικής. Όμως το κόστος υποδομής εκτός προϋπολογισμού φτάνει τα €12.600, στο Marketing απομένουν μόνο €2.000, το γκαλά δείπνο για 200 άτομα δεν είναι διαπραγματεύσιμο και την ιδιωτική τραπεζαρία τη διεκδικούν δύο τμήματα. Ποιο είναι το τελικό ολοκληρωμένο σχέδιο;"
+              "el": "Όλα τα περιθώρια ευελιξίας είναι πλέον γνωστά. Η κα Fontaine μπορεί να δεχτεί μείωση σε 8 ενεργούς σεφ, αν η ποικιλία των κουζινών παραμείνει ισχυρή. Ο σεφ Σταύρος προτείνει δορυφορικούς σταθμούς σε 2 τοπικά εστιατόρια για 4 επιπλέον σεφ. Το τμήμα λειτουργιών έχει εναλλακτικές για το ρεύμα (6 με αέριο + 2 επαγωγικοί) και τη μεταφορά (λεωφορεία από την πόλη). Ο δημιουργικός συμβιβασμός του τμήματος μάρκετινγκ βάζει τα σήματα των χορηγών στην είσοδο, στον χώρο εγγραφών και στα τραπέζια του γκαλά — όχι στους σταθμούς μαγειρικής. Όμως το κόστος υποδομής εκτός προϋπολογισμού φτάνει τα €12.600, στο μάρκετινγκ απομένουν μόνο €2.000, το δείπνο γκαλά για 200 άτομα δεν είναι διαπραγματεύσιμο και την ιδιωτική τραπεζαρία τη διεκδικούν δύο τμήματα. Ποιο είναι το τελικό ολοκληρωμένο σχέδιο;"
             },
             "options": [
               {
