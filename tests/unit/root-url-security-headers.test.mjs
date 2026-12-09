@@ -23,9 +23,9 @@
  * The tests resolve the headers the way Hosting does and compare the two
  * URLs of the same document.
  *
- * NOT changed: CSP stays Report-Only (a deliberate decision in OPERATIONS.md);
- * directory requests such as /teacher-dashboard/ and the nosniff on JS/CSS
- * are outside the fix.
+ * The security headers now come from one block on every path (directory
+ * requests such as /teacher-dashboard/ and the nosniff on JS/CSS included),
+ * with a narrow enforced Content-Security-Policy beside the Report-Only one.
  *
  * Fails against the unmodified tree: 2 of 4.
  *
@@ -85,10 +85,35 @@ test('"/" revalidates like every other page, rather than re-downloading', () => 
         '/index.html takes **/*.html\'s rule');
 });
 
-test('the CSP on "/" is the Report-Only header, not an enforcing one', () => {
-    // OPERATIONS.md: Report-Only until after the September pilots.
+test('the Report-Only policy stays as it is, beside a narrow enforced one', () => {
+    // The Report-Only policy still gathers evidence; the enforced one carries
+    // only the directives that break nothing.
     const root = headersFor('/');
     assert.ok(root['Content-Security-Policy-Report-Only']);
-    assert.equal(root['Content-Security-Policy'], undefined,
-        'enforcement is the post-pilot follow-up, not this fix');
+    assert.equal(root['Content-Security-Policy'],
+        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
+    assert.doesNotMatch(root['Content-Security-Policy'], /default-src|script-src|unsafe-/,
+        'a script policy would need the inline handlers rewritten first');
+});
+
+test('frame-ancestors mirrors X-Frame-Options', () => {
+    const h = headersFor('/');
+    assert.equal(h['X-Frame-Options'], 'SAMEORIGIN');
+    assert.match(h['Content-Security-Policy'], /frame-ancestors 'self'/);
+});
+
+test('the security headers reach every path, not only pages', () => {
+    for (const path of ['/', '/index.html', '/app.js', '/styles.css', '/version.json', '/sw.js',
+        '/teacher-dashboard/dashboard.js', '/teacher-dashboard/', '/assets/icon.svg', '/anything/else']) {
+        const h = headersFor(path);
+        for (const key of [...SECURITY, 'Content-Security-Policy']) {
+            assert.ok(h[key], `${key} missing on ${path}`);
+        }
+    }
+});
+
+test('the camera pages still allow the camera and keep their own cache rules', () => {
+    assert.match(headersFor('/scene-viewer.html')['Permissions-Policy'], /camera=\(self\)/);
+    assert.match(headersFor('/test-3d-cooler.html')['Permissions-Policy'], /camera=\(self\)/);
+    assert.equal(headersFor('/sw.js')['Cache-Control'], 'no-cache, no-store, max-age=0, must-revalidate');
 });

@@ -464,7 +464,9 @@ on `**/*.html` and on `/` (the root URL matches no `*.html` glob):
 `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`,
 `Strict-Transport-Security: max-age=31536000; includeSubDomains`, and CSP as
 **`Content-Security-Policy-Report-Only`** — deliberate, per `docs/OPERATIONS.md`:
-test-then-enforce is the post-pilot follow-up.
+test-then-enforce is the post-pilot follow-up. A narrow enforced
+`Content-Security-Policy` (`object-src`, `base-uri`, `form-action`,
+`frame-ancestors`) goes out beside it.
 
 ### The deploy gate
 
@@ -764,8 +766,9 @@ Run from `tests/` unless noted.
   SDK talk to whichever Firebase project the served page is configured for.
 - **`storage.rules` has no workflow.** It ships only with a manual
   `firebase deploy --only storage` (or a full `firebase deploy`).
-- **CSP is Report-Only.** `firebase.json` ships
-  `Content-Security-Policy-Report-Only`; enforcement is a post-pilot follow-up.
+- **The script policy is Report-Only.** `firebase.json` ships
+  `Content-Security-Policy-Report-Only`; enforcing it is a post-pilot follow-up.
+  Only `object-src`, `base-uri`, `form-action` and `frame-ancestors` are enforced.
 - **App Check is not enforced.** `ar-app/firebase-config.js` ships the registered
   site key again since 2026-11-19 (kept beside it as `APP_CHECK_SITE_KEY_PARKED`, so
   a rollback is one line), so pages mint tokens, but Firestore does not require
