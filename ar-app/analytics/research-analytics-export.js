@@ -1342,6 +1342,9 @@ class ResearchAnalyticsExport {
         // The school level: uid -> SCH#, the school each teacher set on her
         // hub profile.
         const schoolStamps = await this._schoolPseudonymsByUid();
+        // The teachers' own records of their classes, for the two checks
+        // that end each row.
+        const classRecords = await this._classCheckRecords();
 
         const analysisRecords = [];
 
@@ -1481,6 +1484,9 @@ class ResearchAnalyticsExport {
                 ? Math.round((sessionsAttended / sessionsExpected) * 100) / 100
                 : null;
 
+            const check = this._classCheck(classRecords, student.key, condition,
+                byRecency, [pretest, posttest, delayed]);
+
             analysisRecords.push({
                 student_id: student.key,
                 // Roster columns come from the student's own sessions. The
@@ -1570,7 +1576,12 @@ class ResearchAnalyticsExport {
                 // analyst can check rather than take it on trust.
                 duplicate_waves_pre: pretest ? (pretest.duplicate_wave_count || 1) : null,
                 duplicate_waves_post: posttest ? (posttest.duplicate_wave_count || 1) : null,
-                duplicate_waves_delayed: delayed ? (delayed.duplicate_wave_count || 1) : null
+                duplicate_waves_delayed: delayed ? (delayed.duplicate_wave_count || 1) : null,
+                // What the teachers' own records say beside the arm and class
+                // the student's rows carry (_classCheck). Flags only: they
+                // drop and change nothing. Appended, like the columns above.
+                arm_check: check.arm,
+                never_joined_class: check.neverJoined
             });
         }
 
@@ -1633,6 +1644,148 @@ class ResearchAnalyticsExport {
                 return !!(k && keys.has(k));
             });
         };
+    }
+
+    /**
+     * The teachers' own records of their classes, for the two checks that
+     * end an analysis_main row (_classCheck).
+     *
+     * `condition` comes from the student's sessions or questionnaires, which
+     * the pupil's device stamps, so a class moved to another arm, or a device
+     * holding an old or altered arm, went unnoticed. These records are the
+     * teacher's: the class lists and research-arm pins (_classRecords, as the
+     * classes table reads them) and who is in each class (the teams' members
+     * and captains, and the paper progress log, which keeps every student it
+     * ever listed). They are read as they stand at export time, once per
+     * export. What cannot be read leaves its check unknown, never guessed.
+     *
+     * `classes`: teacher uid -> { bySpec: C## -> class name, arms: class
+     * name -> pinned arm, mapped, or null }. `members`: the participant keys
+     * the class records list, or null when the teams could not all be read
+     * or there is no class record at all. `teamIds`: the teams read.
+     * `joined`: participant key -> the { owner, classId } of each team or
+     * paper log that lists it.
+     * @private
+     */
+    async _classCheckRecords() {
+        const out = { classes: new Map(), members: null, teamIds: new Set(), joined: new Map() };
+        if (!this.db) return out;
+        // A pin counts only when it names one of the four arms, as getClasses reads it.
+        const ARMS = ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'];
+        const teacher = (uid) => {
+            if (!out.classes.has(uid)) out.classes.set(uid, { bySpec: new Map(), arms: new Map() });
+            return out.classes.get(uid);
+        };
+        try {
+            const { lists, pins } = await this._classRecords();
+            for (const doc of lists) {
+                const t = teacher(doc.id);
+                const listed = (doc.data() || {}).classes;
+                for (const cls of (Array.isArray(listed) ? listed : [])) {
+                    if (!cls || typeof cls.name !== 'string' || !cls.name) continue;
+                    if (!t.arms.has(cls.name)) t.arms.set(cls.name, null);
+                    if (typeof cls.specId === 'string' && cls.specId && !t.bySpec.has(cls.specId)) {
+                        t.bySpec.set(cls.specId, cls.name);
+                    }
+                }
+            }
+            for (const [uid, assignments] of pins) {
+                const t = teacher(uid);
+                for (const name of Object.keys(assignments || {})) {
+                    const pin = assignments[name];
+                    t.arms.set(name, (pin && ARMS.indexOf(pin.condition) !== -1)
+                        ? this.mapCondition(pin.condition) : null);
+                }
+            }
+        } catch (e) {
+            console.warn('analysis_main: the class lists could not be read; arm_check is unknown', e);
+        }
+
+        const members = new Set();
+        const note = (id, owner, classId) => {
+            const key = (typeof id === 'string' && id) ? this._participantKey(id) : null;
+            if (!key) return;
+            members.add(key);
+            if (!out.joined.has(key)) out.joined.set(key, []);
+            out.joined.get(key).push({ owner, classId });
+        };
+        let teamsComplete = false;
+        try {
+            const { docs, complete } = await this._teamDocs();
+            for (const doc of window.MarsErasure.keep(docs)) {
+                const d = doc.data() || {};
+                out.teamIds.add(doc.id);
+                for (const m of (Array.isArray(d.members) ? d.members : [])) {
+                    note((m && typeof m === 'object') ? m.id : m, d.createdBy, d.classId);
+                }
+                note(d.captainId, d.createdBy, d.classId);
+            }
+            teamsComplete = complete;
+        } catch (e) {
+            console.warn('analysis_main: the teams could not be read; never_joined_class is empty', e);
+        }
+        // The reader's own log only: the rules list it by owner, admin or not.
+        const paperLogs = await this._getPaperProgressDocs();
+        for (const doc of paperLogs) {
+            const id = String(doc.id || '');
+            const classId = doc.classId || (id.includes('__') ? id.split('__')[1] : id) || null;
+            const codes = (Array.isArray(doc.students) ? doc.students : [])
+                .map((s) => (s && typeof s === 'object') ? s.id : s);
+            for (const wk of Object.keys(doc.weeks || {})) codes.push(...Object.keys(doc.weeks[wk] || {}));
+            for (const code of codes) note(code, doc.teacherUid, classId);
+        }
+        if (teamsComplete && (out.teamIds.size > 0 || paperLogs.length > 0)) out.members = members;
+        return out;
+    }
+
+    /**
+     * The two checks that end one analysis_main row, from _classCheckRecords.
+     *
+     * arm: 'match' or 'mismatch' when the row's `condition` is one of the
+     * four arms and the teacher has pinned one on the student's class,
+     * 'unknown' otherwise. The class is the one the student's own rows name
+     * (a session's class id or class name, a questionnaire's class) on the
+     * owning teacher's class list, newest session first, else the class of
+     * the one team or paper log that lists the student.
+     *
+     * neverJoined: false when a class record lists the student, true when
+     * none does, null when that cannot be told: the teams could not all be
+     * read, there is no class record at all, or a team the student's
+     * sessions name is not among the teams read (deleted, or not the
+     * reader's).
+     * @private
+     */
+    _classCheck(records, key, condition, sessions, waves) {
+        const nameOf = (t, ref, bySpec) => {
+            if (typeof ref !== 'string' || !ref) return null;
+            if (bySpec && t.bySpec.has(ref)) return t.bySpec.get(ref);
+            return t.arms.has(ref) ? ref : null;
+        };
+        let found = null;
+        for (const r of sessions.concat(waves)) {
+            const t = (r && r.teacherUid) ? records.classes.get(r.teacherUid) : null;
+            const name = t ? (nameOf(t, r.classId, true) || nameOf(t, r.className, false)) : null;
+            if (name) { found = { t, name }; break; }
+        }
+        if (!found) {
+            const listed = new Map();
+            for (const j of (records.joined.get(key) || [])) {
+                const t = records.classes.get(j.owner);
+                const name = (t && typeof j.classId === 'string') ? t.bySpec.get(j.classId) : undefined;
+                if (name) listed.set(j.owner + '\n' + name, { t, name });
+            }
+            if (listed.size === 1) found = listed.values().next().value;
+        }
+        const pinned = found ? found.t.arms.get(found.name) : null;
+        const known = this.deriveFactors(condition).medium !== 'UNKNOWN';
+        const arm = (pinned && known) ? (pinned === condition ? 'match' : 'mismatch') : 'unknown';
+
+        let neverJoined = null;
+        if (records.members) {
+            if (records.members.has(key)) neverJoined = false;
+            else if (!sessions.some((s) => s && s.teamId && !records.teamIds.has(s.teamId))) neverJoined = true;
+        }
+        return { arm, neverJoined };
     }
 
     /**
@@ -2269,7 +2422,9 @@ class ResearchAnalyticsExport {
      * every teacher's for an admin, the signed-in teacher's own for anyone
      * else. `lists` are teacherClasses docs; `pins` maps a teacher uid to
      * that teacher's assignments map. A pin doc that cannot be read leaves
-     * that teacher's classes unpinned (not_assigned).
+     * that teacher's classes unpinned (not_assigned). Each read is made once
+     * per export (_memoRead): the classes table and analysis_main's
+     * arm_check both ask.
      * @private
      */
     async _classRecords() {
@@ -2277,10 +2432,12 @@ class ResearchAnalyticsExport {
         const lists = [];
         const pins = new Map();
         if (scope && scope.isAdmin) {
-            const listSnap = await this.db.collection('teacherClasses').get();
+            const listSnap = await this._memoRead(['teacherClasses'],
+                () => this.db.collection('teacherClasses').get());
             lists.push(...window.MarsErasure.keep(listSnap.docs));
             try {
-                const pinSnap = await this.db.collection('teacherConditions').get();
+                const pinSnap = await this._memoRead(['teacherConditions'],
+                    () => this.db.collection('teacherConditions').get());
                 for (const doc of window.MarsErasure.keep(pinSnap.docs)) {
                     pins.set(doc.id, (doc.data() || {}).assignments || {});
                 }
@@ -2291,10 +2448,12 @@ class ResearchAnalyticsExport {
         }
         const uid = scope && scope.uid;
         if (!uid) return { lists, pins };
-        const own = await this.db.collection('teacherClasses').doc(uid).get();
+        const own = await this._memoRead(['teacherClasses', 'doc', uid],
+            () => this.db.collection('teacherClasses').doc(uid).get());
         if (own && own.exists) lists.push(...window.MarsErasure.keep([own]));
         try {
-            const pin = await this.db.collection('teacherConditions').doc(uid).get();
+            const pin = await this._memoRead(['teacherConditions', 'doc', uid],
+                () => this.db.collection('teacherConditions').doc(uid).get());
             if (pin && pin.exists) pins.set(uid, (pin.data() || {}).assignments || {});
         } catch (e) {
             console.warn('classes: the research-arm pins could not be read', e);
@@ -2328,25 +2487,7 @@ class ResearchAnalyticsExport {
     async getTeams(options = {}) {
         if (!this.db) return this.getLocalTeams();
         try {
-            // An admin reads every team; a teacher only their own and legacy
-            // unowned ones (firestore.rules), so a refused whole-collection
-            // read falls back to the owner-scoped one.
-            let docs;
-            try {
-                docs = (await this.db.collection('teams').get()).docs;
-            } catch (e) {
-                if (!(e && e.code === 'permission-denied')) throw e;
-                docs = [];
-                let uid = null;
-                try { uid = (firebase.auth().currentUser || {}).uid || null; } catch (_) { uid = null; }
-                if (uid) {
-                    const seen = new Set();
-                    for (const owner of [uid, 'teacher']) {
-                        const snap = await this.db.collection('teams').where('createdBy', '==', owner).get().catch(() => null);
-                        (snap ? snap.docs : []).forEach((d) => { if (!seen.has(d.id)) { seen.add(d.id); docs.push(d); } });
-                    }
-                }
-            }
+            const { docs } = await this._teamDocs();
             const teams = window.MarsErasure.keep(docs)
                 .map(doc => this._exportableTeam(doc.id, doc.data()));
             return teams.length > 0 ? teams : this.getLocalTeams();
@@ -2354,6 +2495,39 @@ class ResearchAnalyticsExport {
             console.warn('Error fetching teams:', e);
             return this.getLocalTeams();
         }
+    }
+
+    /**
+     * The team documents this reader may list, read once per export
+     * (_memoRead): the teams table and analysis_main's never_joined_class
+     * both ask. An admin reads every team; a teacher only their own and
+     * legacy unowned ones (firestore.rules), so a refused whole-collection
+     * read falls back to the owner-scoped one. `complete` is false when part
+     * of what the reader may see could not be read. Other failures throw.
+     * @returns {Promise<{docs: Array, complete: boolean}>}
+     * @private
+     */
+    async _teamDocs() {
+        try {
+            const snap = await this._memoRead(['teams'], () => this.db.collection('teams').get());
+            return { docs: snap.docs, complete: true };
+        } catch (e) {
+            if (!(e && e.code === 'permission-denied')) throw e;
+        }
+        const docs = [];
+        let uid = null;
+        try { uid = (firebase.auth().currentUser || {}).uid || null; } catch (_) { uid = null; }
+        if (!uid) return { docs, complete: false };
+        let complete = true;
+        const seen = new Set();
+        for (const owner of [uid, 'teacher']) {
+            const snap = await this._memoRead(['teams', [['where', 'createdBy', '==', owner]]],
+                () => this.db.collection('teams').where('createdBy', '==', owner).get()).catch(() => null);
+            if (!snap) { complete = false; continue; }
+            // Callers filter the documents (MarsErasure.keep).
+            for (const d of snap.docs) { if (!seen.has(d.id)) { seen.add(d.id); docs.push(d); } }
+        }
+        return { docs, complete };
     }
 
     getLocalTeams() {
@@ -3539,6 +3713,8 @@ class ResearchAnalyticsExport {
             duplicate_waves_pre: 'Responses filed at T1 (1 = clean; >1 collapsed to earliest)',
             duplicate_waves_post: 'Responses filed at T2 (1 = clean; >1 collapsed to earliest)',
             duplicate_waves_delayed: 'Responses filed at T3 (1 = clean; >1 collapsed to earliest)',
+            arm_check: 'Condition against the arm the teacher pinned on the class: match, mismatch or unknown',
+            never_joined_class: 'Flag: no team or paper progress log lists the student (empty = could not be checked)',
         };
         const LONGITUDINAL = {
             week_number: 'Study week (0 = training, 1-6 = intervention)',
@@ -3650,15 +3826,16 @@ class ResearchAnalyticsExport {
                 if (val === null || val === undefined) return '';
                 // Booleans: uppercase TRUE/FALSE
                 if (typeof val === 'boolean') return val ? 'TRUE' : 'FALSE';
-                if (typeof val === 'string') {
-                    let s = val;
-                    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // CSV formula-injection guard
-                    if (s.includes(',') || s.includes('"') || s.includes('\n')) {
-                        return `"${s.replace(/"/g, '""')}"`;
-                    }
-                    return s;
+                // Numbers as numbers: NaN and Infinity are no measurement.
+                if (typeof val === 'number') return Number.isFinite(val) ? val : '';
+                // Anything else is text, an array or object stored where a
+                // value was expected included, so it gets the guard too.
+                let s = String(val);
+                if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // CSV formula-injection guard
+                if (s.includes(',') || s.includes('"') || s.includes('\n') || s.includes('\r')) {
+                    return `"${s.replace(/"/g, '""')}"`;
                 }
-                return val;
+                return s;
             });
             rows.push(values.join(','));
         });

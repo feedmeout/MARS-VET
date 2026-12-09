@@ -41,13 +41,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const SCRIPT = read('scripts/process-deletion-requests.mjs');
-const FN = read('functions/index.js');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /**
  * Lift `redactTeamMembership` out of the script and run it against a fake
- * Firestore. Brace-matched, not a byte window.
+ * Firestore. Brace-matched, not a byte window. `retireTeamId` is a stand-in
+ * that records the team ids handed to it (the real one is tested below).
  */
 function lift(src, { docs, dryRun = false }) {
     const at = src.indexOf('async function redactTeamMembership(pseudonym) {');
@@ -79,10 +79,12 @@ function lift(src, { docs, dryRun = false }) {
     });
     const db = { collection: () => query(0) };
 
+    const retired = [];
+    const retireTeamId = async (id) => { retired.push(id); return /^T\d{3,}$/.test(id) ? 1 : 0; };
     // eslint-disable-next-line no-new-func
-    const fn = new Function('db', 'dryRun', 'Array', 'Object',
-        `${body}; return redactTeamMembership;`)(db, dryRun, Array, Object);
-    return { fn, updates, docs };
+    const fn = new Function('db', 'dryRun', 'Array', 'Object', 'retireTeamId',
+        `${body}; return redactTeamMembership;`)(db, dryRun, Array, Object, retireTeamId);
+    return { fn, updates, docs, retired };
 }
 
 const team = (over = {}) => ({
@@ -175,6 +177,118 @@ test('--dry-run changes nothing but still counts', async () => {
 });
 
 // ---------------------------------------------------------------------------
+// The captaincy. captainId holds the first joiner's pseudonym, so it kept the
+// erased learner's id after members and roster were cleared. It is handed on
+// by the rule a teacher's removal follows (TeamManager.stripMemberFromTeamCloud).
+// ---------------------------------------------------------------------------
+
+test('a captain who withdrew hands the captaincy to the next member, and the seat reopens', async () => {
+    const { fn, docs } = lift(SCRIPT, { docs: { t1: team({ captainId: 'S001', maxSize: 2, isFull: true, isConfigured: true }) } });
+    const counts = await fn('S001');
+    assert.equal(counts.captainsCleared, 1);
+    assert.equal(docs.t1.captainId, 'S002');
+    assert.equal(docs.t1.isFull, false, 'a full team that lost a member takes a new one again');
+    assert.equal(docs.t1.maxSize, 2, 'the size the captain chose stays');
+    assert.equal(docs.t1.isConfigured, true);
+    assert.ok(!JSON.stringify(docs.t1).includes('S001'), 'no trace of the pseudonym is left');
+});
+
+test('a captain who was the last member leaves the team as new for its next student', async () => {
+    const solo = team({ members: [team().members[0]], roster: ['maria@school.gr'],
+        captainId: 'S001', maxSize: 3, isConfigured: true });
+    const { fn, docs } = lift(SCRIPT, { docs: { t1: solo } });
+    await fn('S001');
+    assert.equal(docs.t1.captainId, null);
+    assert.equal(docs.t1.isConfigured, false);
+    assert.equal(docs.t1.maxSize, null);
+    assert.deepEqual([...docs.t1.members], []);
+});
+
+test('a captaincy left behind without a member entry is still cleared', async () => {
+    // The learner left the member list by another route; captainId alone
+    // still names them.
+    const { fn, docs, updates } = lift(SCRIPT, { docs: { t1: team({ captainId: 'S009' }) } });
+    const counts = await fn('S009');
+    assert.equal(counts.teamsRedacted, 1);
+    assert.equal(counts.membersRemoved, 0);
+    assert.equal(docs.t1.captainId, 'S001');
+    assert.deepEqual(Object.keys(updates[0].u), ['captainId'], 'nothing else is written');
+});
+
+test('a teammate\'s captaincy, and a team the teacher formed, are left alone', async () => {
+    const { fn, docs } = lift(SCRIPT, { docs: {
+        t1: team({ captainId: 'S002' }),
+        t2: team({ captainId: 'teacher', isFull: false }),
+    } });
+    const counts = await fn('S001');
+    assert.equal(counts.captainsCleared, 0);
+    assert.equal(docs.t1.captainId, 'S002');
+    assert.equal(docs.t2.captainId, 'teacher');
+});
+
+test('a freed seat on a T### team retires the id; a legacy id is passed over', async () => {
+    const { fn, retired } = lift(SCRIPT, { docs: { T004: team(), team_a: team(), T005: team({ members: [] }) } });
+    const counts = await fn('S001');
+    assert.deepEqual(retired, ['T004', 'team_a'], 'every team written, and only those');
+    assert.equal(counts.teamIdsRetired, 1, 'team_a is not a T### and is not retired');
+});
+
+/** The real retireTeamId, against a registry of `docs` (id -> data). */
+function liftRetire(docs, { dryRun = false } = {}) {
+    const at = SCRIPT.indexOf('async function retireTeamId(teamId) {');
+    assert.notEqual(at, -1, 'retireTeamId must exist');
+    const body = SCRIPT.slice(at, SCRIPT.indexOf('\n}\n', at) + 2);
+    const writes = [];
+    const reads = [];
+    const db = {
+        collection: (name) => ({
+            doc: (id) => ({
+                get: async () => {
+                    reads.push(`${name}/${id}`);
+                    const d = docs[id];
+                    return { exists: !!d, get: (f) => (d || {})[f] };
+                },
+                update: async (u) => { writes.push(['update', `${name}/${id}`, u]); },
+                set: async (u) => { writes.push(['set', `${name}/${id}`, u]); },
+            }),
+        }),
+    };
+    // eslint-disable-next-line no-new-func
+    const fn = new Function('db', 'dryRun', `${body}; return retireTeamId;`)(db, dryRun);
+    return { fn, writes, reads };
+}
+
+test('retireTeamId marks the registry doc, or registers it first', async () => {
+    const minted = { entityType: 'team', internalId: 'T004', pseudoId: 'T004', assignedAt: '2026-10-01T00:00:00.000Z' };
+    let r = liftRetire({ team_T004: minted });
+    assert.equal(await r.fn('T004'), 1);
+    assert.equal(r.writes.length, 1);
+    assert.equal(r.writes[0][0], 'update', 'the minted doc keeps its assignedAt');
+    assert.equal(r.writes[0][1], 'pseudonymised_ids/team_T004');
+    assert.equal(r.writes[0][2].retired, true);
+    assert.match(r.writes[0][2].retiredAt, /^\d{4}-\d\d-\d\dT/);
+
+    r = liftRetire({});
+    assert.equal(await r.fn('T007'), 1);
+    assert.equal(r.writes[0][0], 'set');
+    assert.deepEqual(Object.keys(r.writes[0][2]).sort(),
+        ['assignedAt', 'entityType', 'internalId', 'pseudoId', 'retired', 'retiredAt']);
+    assert.equal(r.writes[0][2].pseudoId, 'T007');
+
+    r = liftRetire({ team_T004: { ...minted, retired: true, retiredAt: 'x' } });
+    assert.equal(await r.fn('T004'), 0, 'an id already retired is not written again');
+    assert.deepEqual(r.writes, []);
+
+    r = liftRetire({ team_T004: minted }, { dryRun: true });
+    assert.equal(await r.fn('T004'), 1, 'a dry run reports it');
+    assert.deepEqual(r.writes, [], 'and writes nothing');
+
+    r = liftRetire({});
+    assert.equal(await r.fn('team_a'), 0);
+    assert.deepEqual(r.reads, [], 'not a T###: not even read');
+});
+
+// ---------------------------------------------------------------------------
 // It is deliberately outside the mark/purge machinery.
 // ---------------------------------------------------------------------------
 
@@ -182,14 +296,12 @@ test('`teams` is NOT in the cascade — marking it would hide the whole team', a
     // The decisive constraint. `_erasurePending` is a DOCUMENT flag and every
     // reader filters on it, so tagging a shared team removes it from three
     // students who did not withdraw.
-    for (const [label, src] of [['script', SCRIPT], ['function', FN]]) {
-        const at = src.indexOf('const CASCADE = [');
-        const cascade = src.slice(at, src.indexOf('];', at));
-        assert.ok(!/'teams'/.test(cascade), `${label}: teams must not be marked`);
-        const uidAt = src.indexOf('const UID_KEYED = [');
-        assert.ok(!/teams/.test(src.slice(uidAt, src.indexOf(']', uidAt))),
-            `${label}: teams is not uid-keyed either`);
-    }
+    const at = SCRIPT.indexOf('const CASCADE = [');
+    const cascade = SCRIPT.slice(at, SCRIPT.indexOf('];', at));
+    assert.ok(!/'teams'/.test(cascade), 'teams must not be marked');
+    const uidAt = SCRIPT.indexOf('const UID_KEYED = [');
+    assert.ok(!/teams/.test(SCRIPT.slice(uidAt, SCRIPT.indexOf(']', uidAt))),
+        'teams is not uid-keyed either');
 });
 
 test('and it therefore needs no reader filtering — stated, not assumed', async () => {
@@ -204,16 +316,11 @@ test('and it therefore needs no reader filtering — stated, not assumed', async
     assert.match(SCRIPT, /nothing is ever tagged/);
 });
 
-test('both copies of the cascade carry the same redaction', async () => {
-    // The earlier shape: a collection handled in one copy and not the other means the
-    // scheduled Cloud Function and the operator script disagree about what
-    // erasure means.
-    for (const [label, src] of [['script', SCRIPT], ['function', FN]]) {
-        assert.match(src, /async function redactTeamMembership\(pseudonym\)/,
-            `${label} is missing the redaction`);
-        assert.match(code(src), /await redactTeamMembership\(reqDoc\.get\('pseudonym'\)\)/,
-            `${label} defines the redaction but never calls it`);
-    }
+test('the processor defines the redaction and calls it', async () => {
+    assert.match(SCRIPT, /async function redactTeamMembership\(pseudonym\)/,
+        'the script is missing the redaction');
+    assert.match(code(SCRIPT), /await redactTeamMembership\(reqDoc\.get\('pseudonym'\)\)/,
+        'the script defines the redaction but never calls it');
 });
 
 test('it runs at PURGE, after the grace window — not at MARK', async () => {
@@ -225,23 +332,21 @@ test('it runs at PURGE, after the grace window — not at MARK', async () => {
     // appear in the mark path.
     const REDACTORS = ['redactTeamMembership', 'redactPaperProgress',
         'redactRoleRotation', 'redactFinalizedBy', 'scrubDeletedStudentTombstone'];
-    for (const [label, src] of [['script', SCRIPT], ['function', FN]]) {
-        const body = code(src);
-        const purge = body.indexOf('await purgeByRequestId(');
-        assert.ok(purge !== -1, `${label}: the purge step must exist`);
+    const body = code(SCRIPT);
+    const purge = body.indexOf('await purgeByRequestId(');
+    assert.ok(purge !== -1, 'the purge step must exist');
+    for (const r of REDACTORS) {
+        const at = body.indexOf(`await ${r}(`);
+        assert.ok(at !== -1, `${r} must be called`);
+        assert.ok(at < purge && purge - at < 1500,
+            `${r} must sit in the purge path, before purgeByRequestId`);
+    }
+    const markAt = body.indexOf('async function markRequest');
+    if (markAt !== -1) {
+        const markBody = body.slice(markAt, body.indexOf('\n}', markAt));
         for (const r of REDACTORS) {
-            const at = body.indexOf(`await ${r}(`);
-            assert.ok(at !== -1, `${label}: ${r} must be called`);
-            assert.ok(at < purge && purge - at < 1500,
-                `${label}: ${r} must sit in the purge path, before purgeByRequestId`);
-        }
-        const markAt = body.indexOf('async function markRequest');
-        if (markAt !== -1) {
-            const markBody = body.slice(markAt, body.indexOf('\n}', markAt));
-            for (const r of REDACTORS) {
-                assert.ok(!markBody.includes(r),
-                    `${label}: ${r} must never run at MARK — cancel could not undo it`);
-            }
+            assert.ok(!markBody.includes(r),
+                `${r} must never run at MARK — cancel could not undo it`);
         }
     }
 });

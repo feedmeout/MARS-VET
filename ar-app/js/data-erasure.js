@@ -6,15 +6,15 @@
  * we cannot execute the cascade from the client (Firestore rules block
  * unauthenticated `events`/`sessions` deletion by design — the data
  * collection is anonymous-write, auth-read). Instead the client files a
- * `deletionRequests` doc that an admin processor (Cloud Function, when
- * deployed on the Blaze plan, OR the manual `scripts/process-deletion-
- * requests.mjs` admin tool) consumes.
+ * `deletionRequests` doc that the admin processor
+ * (`scripts/process-deletion-requests.mjs`, run daily by a workflow)
+ * consumes.
  *
  * The doc is intentionally minimal: pseudonym + optional auth uid +
  * ISO timestamp. No PII goes through `deletionRequests` — the pseudonym
  * is the same identifier that's already on the rest of the research
- * data. The processor (scripts/process-deletion-requests.mjs, mirrored by
- * functions/index.js) owns the cascade — its CASCADE and UID_KEYED lists
+ * data. The processor (scripts/process-deletion-requests.mjs) owns the
+ * cascade — its CASCADE and UID_KEYED lists
  * name every collection erased by pseudonym or auth uid, and its redactors
  * cover the shared docs (teams, paperProgress, roleRotationHistory,
  * teamShares, pendingSubmissions.finalizedBy) that are scrubbed rather

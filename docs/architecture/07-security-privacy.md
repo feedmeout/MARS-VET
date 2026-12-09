@@ -355,7 +355,7 @@ Firestore enforced the previous rules.
 | lists `teams` among the team-scoped writes | `teams` create is `isTeacher()` only (`match /teams`). Students get the update branch, restricted to six membership fields and to a caller whose token e-mail is on that team's roster. |
 | `docs/APPCHECK.md` (opening paragraph) lists `writingSubmissions` as an ingest collection that must accept anonymous writes | `writingSubmissions` has only `allow read: if isTeacher()` (`match /writingSubmissions/{submissionId}` in `firestore.rules`). No create rule; the collection has no live client. |
 | "Collections that only the teacher console writes are gated to `isTeacher()`: `classSessions`, `interventions`, …" | Additionally: `classSessions` writes are owner-scoped and the owner cannot be reassigned (`match /classSessions/{sessionId}`); `interventions` allows create only (`match /interventions/{interventionId}`); `hints`, `nudges` and `interventions` are **publicly readable**. |
-| "Keep the two processor implementations in sync." | One divergence is deliberate and documented in `scripts/process-deletion-requests.mjs`: on a mark failure the script leaves the request `approved` for retry, while `functions/index.js` flips it to the terminal `failed`. Both act only on a request an admin approved. |
+| "Keep the two processor implementations in sync." | There is one processor, `scripts/process-deletion-requests.mjs`; the repository holds no Cloud Function. On a mark failure it leaves the request `approved` for retry, and it acts only on an approved request. |
 | The erasure section names four `keyField` mappings (`participantId`, `studentId`, `pseudoId`, "`pseudonym` elsewhere") | Additionally: `pendingSubmissions` is keyed by `recorderStudentId`, `help-requests` by `studentId`, and six collections are reached by purge-time **redactors** rather than any key at all (`teams`, `paperProgress`, `roleRotationHistory`, `teamShares`, `pendingSubmissions.finalizedBy`, `deletedStudents`). |
 
 One more gap the rules file names about itself (`help-requests` update and
@@ -662,21 +662,20 @@ earlier rule let any signed-in caller change `status`, which could make the
 processor skip a request forever (`markPending` selects `status == 'pending'`,
 `scripts/process-deletion-requests.mjs`) or strand data tagged but never
 purged (`purgeExpired` selects `status == 'marked'`, in `scripts/process-deletion-requests.mjs`; the rules
-comment names it by the Cloud Function's name, `purgeExpiredErasures`,
-`functions/index.js`).
+comment names it `purgeExpiredErasures`, the name of a Cloud Function the
+repository does not hold).
 
 ### The processor
 
-`scripts/process-deletion-requests.mjs` is the live path. `functions/index.js`
-mirrors it but is **not deployed** — `firebase.json` has no `functions` block,
-and Cloud Functions require Blaze.
+`scripts/process-deletion-requests.mjs` is the only processor: the project is on
+the Spark plan, which runs no Cloud Functions.
 
 Three modes, all idempotent, all needing Google credentials (keyless federation in CI; gcloud's application-default sign-in locally, no key file):
 
 | Mode | Command | Effect |
 |---|---|---|
 | MARK (default) | `node scripts/process-deletion-requests.mjs` | tag matching docs `_erasurePending` / `_erasureRequestId` / `_erasureMarkedAt`, write an `erasureAudit` record, move the request to `status:'marked'` with a `purgeAfter` deadline |
-| PURGE | `… --purge` | hard-delete docs tagged for any request with `status=='marked' && purgeAfter <= now`, run the redactors, then `status:'done'` |
+| PURGE | `… --purge` | hard-delete docs tagged for any request with `status=='marked' && purgeAfter <= now`, run the redactors, then `status:'done'`, dropping the request's pseudonym and account id; `ERASURE_KEEP_PAIR_DAYS` (35) after a purge, drop them from its `erasureAudit` record too |
 | CANCEL | `… --cancel <requestId>` | strip the three tags from every doc marked for that request, `status:'cancelled'` |
 
 `--dry-run` works in all three. `ERASURE_GRACE_DAYS` defaults to 7.
@@ -762,16 +761,18 @@ never marked, never purged, and exported as normal once the request read `done`.
 **Partial failure does not advance.** `markRequest` keeps a
 per-collection catch (so the failing collection is named) but collects
 `failures`, and on any failure writes an `erasureAudit` record with
-`phase:'mark-failed'`, bumps `attempts`, and **leaves the request `pending`** so
-the next run retries. It never reaches `marked`. `functions/index.js` flips to
-the terminal `failed` instead — the one deliberate divergence between the two
-implementations.
+`phase:'mark-failed'`, bumps `attempts`, and **leaves the request `approved`** so
+the next run retries. It never reaches `marked`, nor a terminal `failed`.
 
 **Audit.** One `erasureAudit/{requestId}` document per request. MARK writes it
 with a plain `set()` — per-collection `counts`, `purgeAfter`, `graceDays`
 (in `markRequest`); the later phases merge onto it — `purged` (`purgeCounts`),
 `cancelled` (`cancelCounts`), `mark-failed` (`counts`, `failures`). Rules make it admin-read and `write: if false` — only the Admin SDK,
 which bypasses rules, writes it (`match /erasureAudit/{auditId}` in `firestore.rules`).
+The pseudonym and account id together re-identify the pseudonym, so a finished
+erasure keeps them only as long as the backups need them to re-apply it
+(`unlinkFinishedErasures`; docs/DEPLOY.md, "Monthly backup"); the request id, dates,
+counts, phase and a `namedAccount` yes/no stay.
 
 **Supervision: the hub's Erasure requests section.** The owner is the admin who
 supervises the erasure, and the point is a kept record. The hub's Admin tab
@@ -912,8 +913,7 @@ the only writer of the research archive, which no client writes and only the
 designated admin reads. The PX sandbox tools that
 connect (`px-provision`, `px-reset`, `px-teardown`, `px-sim`) import it too,
 through `px-lib.mjs`, which refuses every project except `ar-vet-px` and the
-emulators. So does
-`functions/index.js`, which is not deployed. Their access control is possession
+emulators. Their access control is possession
 of the service-account keyfile.
 
 **Where enforcement is missing, and what stands in for it.** Anonymous and

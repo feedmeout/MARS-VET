@@ -245,7 +245,8 @@
             request_id: plainId(id),
             pseudonym,
             pseudonym_withheld: !pseudonym && rawPseudonym !== null && rawPseudonym !== undefined && rawPseudonym !== '',
-            named_account: !!(req.authUid || audit.authUid),
+            // A finished erasure keeps only the yes/no, not the account id.
+            named_account: !!(req.authUid || audit.authUid || req.namedAccount === true || audit.namedAccount === true),
             source: plainName(req.source),
             state,
             requested_at: iso(requestedMs),

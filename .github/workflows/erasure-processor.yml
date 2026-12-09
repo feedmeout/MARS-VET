@@ -2,10 +2,8 @@ name: GDPR erasure processor
 
 # Processes filed erasure requests (`deletionRequests` docs) on a schedule.
 #
-# functions/index.js implements the cascade, but firebase.json has no
-# `functions` block, so it is not deployed, and Cloud Functions need the
-# Blaze plan anyway. This workflow is the Spark-compatible counterpart: a
-# daily cron running scripts/process-deletion-requests.mjs. Both passes are
+# A daily cron running scripts/process-deletion-requests.mjs, the only
+# erasure processor (the Spark plan runs no Cloud Functions). Both passes are
 # idempotent, so a missed or repeated run is harmless.
 #
 #   REVIEW + MARK (default)  approve the pending requests that prove the filer
@@ -14,7 +12,10 @@ name: GDPR erasure processor
 #                    record, and move each to status='marked' with a
 #                    `purgeAfter` deadline (7 days, ERASURE_GRACE_DAYS).
 #   PURGE (--purge)  hard-delete the docs tagged for any request whose grace
-#                    window has elapsed, then status='done'.
+#                    window has elapsed, then status='done'. The request
+#                    keeps no pseudonym or account id after that, and
+#                    erasureAudit keeps them 35 days longer, for the backups
+#                    (ERASURE_KEEP_PAIR_DAYS).
 #
 # The grace window exists because even an approved request may be a mistake,
 # so the first pass is reversible (`--cancel <requestId>`, run manually) and
@@ -71,9 +72,8 @@ jobs:
           node-version: '22'
 
       # The script imports firebase-admin directly. scripts/package.json pins
-      # the version (kept to the major in functions/package.json, since the
-      # two implementations are meant to stay in sync) and the lock file
-      # fixes the whole tree.
+      # the version and the lock file fixes the whole tree, so a scheduled run
+      # never picks up a new release unreviewed.
       - name: Install firebase-admin
         working-directory: scripts
         run: npm ci
@@ -99,6 +99,7 @@ jobs:
       # PURGE: irreversible, so it is skippable and runs only after MARK
       # succeeded. It only touches requests whose grace window already elapsed.
       - name: Purge requests past their grace window
+        id: purge
         if: ${{ !inputs.skip_purge }}
         env:
           FIREBASE_PROJECT_ID: ar-vet
@@ -116,8 +117,13 @@ jobs:
           FIREBASE_PROJECT_ID: ar-vet
         run: node scripts/process-deletion-requests.mjs --check-review
 
+      # The backups on the owner's computer still hold what a purge erased,
+      # until the backup script re-applies the erasures (docs/DEPLOY.md,
+      # "Monthly backup"). The purge step reports how many it completed.
       - name: Summary
         if: always()
+        env:
+          PURGED: ${{ steps.purge.outputs.purged }}
         run: |
           {
             echo "### GDPR erasure processor"
@@ -126,6 +132,10 @@ jobs:
             echo "- Purge: ${{ inputs.skip_purge && 'skipped' || 'ran' }}"
             echo "- Grace window: 7 days (ERASURE_GRACE_DAYS)"
             echo ""
+            if [ "${PURGED:-0}" -gt 0 ] 2>/dev/null; then
+              echo "**${PURGED} erasure(s) completed this run.** The backups still hold that data: on the computer that keeps them, run the backup script with \`--apply-erasures\` now (docs/DEPLOY.md, \"Monthly backup\")."
+              echo ""
+            fi
             echo "Requests that prove ownership are approved automatically; the rest wait for an admin in the hub (Admin → Erasure requests)."
             echo ""
             echo "To undo a request caught during its grace window:"

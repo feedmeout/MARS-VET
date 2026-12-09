@@ -1,11 +1,10 @@
 /**
  * Filing an erasure request had zero server-side effect.
  *
- * functions/index.js implements the cascade, but firebase.json has no
- * `functions` block, so it is never deployed — and Cloud Functions need the
- * Blaze plan anyway. Nothing invoked scripts/process-deletion-requests.mjs
- * either: no workflow, no npm script. A learner who withdrew consent got a
- * `deletionRequests` doc stuck at status:'pending' forever.
+ * The project is on the Spark plan, which runs no Cloud Functions, and
+ * nothing invoked scripts/process-deletion-requests.mjs: no workflow, no npm
+ * script. A learner who withdrew consent got a `deletionRequests` doc stuck
+ * at status:'pending' forever.
  *
  * Processing is the last link in the erasure chain. One fix put pendingSubmissions in
  * the cascade, another stopped anyone tampering with the queue, a third made sure the
@@ -116,15 +115,11 @@ test('firebase-admin is installed — the script imports it directly', () => {
     assert.ok(install, 'firebase-admin must be installed');
     assert.equal(install['working-directory'], 'scripts');
     assert.match(install.run, /^npm ci\s*$/);
+    // An EXACT version: an unpinned install runs whatever was published that
+    // morning, with the run's Google credentials in reach.
     const scriptsPkg = JSON.parse(read('scripts/package.json'));
-    // Pinned to the same major the Cloud Function uses — the two
-    // implementations are documented as needing to stay in sync.
-    const fnPkg = JSON.parse(read('functions/package.json'));
-    const major = fnPkg.dependencies['firebase-admin'].replace(/[^\d]*(\d+).*/, '$1');
-    // An EXACT version of that major: an unpinned install runs whatever was
-    // published that morning, with the service-account key in reach.
-    assert.match(scriptsPkg.dependencies['firebase-admin'], new RegExp(`^${major}\\.\\d+\\.\\d+$`),
-        `scripts/package.json must pin an exact firebase-admin ${major}.x.y to match functions/package.json`);
+    assert.match(scriptsPkg.dependencies['firebase-admin'], /^\d+\.\d+\.\d+$/,
+        'scripts/package.json must pin an exact firebase-admin x.y.z');
 });
 
 test('the processor script still supports what the workflow calls', () => {
@@ -137,4 +132,16 @@ test('the processor script still supports what the workflow calls', () => {
         'the cancel escape hatch must survive — it is the grace window\'s undo');
     assert.match(script, /process\.exit\(1\)/,
         'a failed run must exit non-zero so the workflow goes red');
+});
+
+test('a run that completed an erasure asks for the backups to be brought into line', () => {
+    // The backups are kept on the owner's computer and hold erased data until
+    // the backup script re-applies the erasures; no workflow runs it.
+    const purge = stepNamed('purge');
+    assert.equal(purge.id, 'purge', 'the purge step reports how many erasures it completed');
+    const summary = stepNamed('summary');
+    assert.match(String(summary.env && summary.env.PURGED), /steps\.purge\.outputs\.purged/);
+    assert.match(summary.run, /if \[ "\$\{PURGED:-0\}" -gt 0 \][\s\S]*?--apply-erasures[\s\S]*?Monthly backup[\s\S]*?\bfi\b/);
+    const script = read('scripts/process-deletion-requests.mjs');
+    assert.match(script, /appendFileSync\(out, `purged=\$\{n\}\\n`\)/);
 });

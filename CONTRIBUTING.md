@@ -85,8 +85,6 @@ review, mark and purge steps every day on `main`, then checks whether any reques
 waited more than 14 days for review and fails the run if so. It can also be
 run by hand, with a dry-run option. Marked data still exists during the
 window, so exports and dashboards must skip documents marked for erasure.
-`functions/index.js` holds an equivalent Cloud Function that is not deployed.
-If you change the erasure logic, change both and test both.
 
 ## Pull request checklist
 

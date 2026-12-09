@@ -31,8 +31,8 @@ debuggable exactly as it is served, with no bundler or build step in between.
 
 **The backend is Firebase, and the client is not trusted.** Firestore holds
 everything; students sign in anonymously; `firestore.rules` is where
-authorisation actually lives. Cloud Functions exist in `functions/` but are
-**not deployed** — the operational path is the scripts in `scripts/`, notably
+authorisation actually lives. There are no Cloud Functions (the Spark plan
+runs none): the server-side work is the scripts in `scripts/`, notably
 `scripts/process-deletion-requests.mjs` for erasure.
 
 **The scenario catalogue is generated.** `ar-app/scenarios-data.js` is

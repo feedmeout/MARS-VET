@@ -4,8 +4,8 @@
  * Every request used to wait for an admin to approve it in the hub, because
  * the rules cannot prove a filer owns the pseudonym on the request (S### ids
  * are sequential, so a script could file one per id). That put every
- * withdrawal on a person remembering the hub. ownershipOf, in the processor
- * and its Cloud Function twin, approves what the request's own fields prove:
+ * withdrawal on a person remembering the hub. ownershipOf, in the processor,
+ * approves what the request's own fields prove:
  *   - no pseudonym: only the filer's own uid-keyed docs are touched;
  *   - the filer's account holds the claim on that S### (studentIdClaims).
  * Knowing a pseudonym proves nothing (teammates see each other's, provisional
@@ -18,7 +18,7 @@
  * an event naming any participantId with its own userId, so two writes per
  * S### approved erasing the whole cohort. That case now asserts the refusal.
  *
- * Fails against the unmodified tree: every case (6 of 6).
+ * Fails against the unmodified tree: every case.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -32,7 +32,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const SCRIPT = read('scripts/process-deletion-requests.mjs');
-const FUNCTIONS = read('functions/index.js');
 
 function bodyOf(src, sig) {
     const start = src.indexOf(sig);
@@ -70,7 +69,7 @@ function lift(src) {
     return (db) => make(db, /^S\d{3}$/);
 }
 
-const IMPLEMENTATIONS = [['scripts/process-deletion-requests.mjs', lift(SCRIPT)], ['functions/index.js', lift(FUNCTIONS)]];
+const IMPLEMENTATIONS = [['scripts/process-deletion-requests.mjs', lift(SCRIPT)]];
 
 test('a request that names no pseudonym touches only the filer\'s own account', async () => {
     for (const [file, own] of IMPLEMENTATIONS) {
@@ -98,10 +97,8 @@ test('research data written under the pseudonym is NOT a proof: anyone can write
         assert.equal(await own(db)({ pseudonym: 'S007', authUid: 'u2' }), null, file);
         assert.equal(await own(db)({ pseudonym: 'S001-k3f9x2q', authUid: 'u3' }), null, file);
     }
-    for (const src of [SCRIPT, FUNCTIONS]) {
-        assert.doesNotMatch(bodyOf(src, 'async function ownershipOf(data) {'), /participantId/,
-            'ownershipOf must not read research data as a proof');
-    }
+    assert.doesNotMatch(bodyOf(SCRIPT, 'async function ownershipOf(data) {'), /participantId/,
+        'ownershipOf must not read research data as a proof');
 });
 
 test('a classmate filing under someone else\'s pseudonym is NOT approved', async () => {
@@ -127,14 +124,4 @@ test('the processor approves only on a proof, never over a decision made meanwhi
     assert.match(review, /verified: false, reason: 'not-confirmed'/);
     assert.match(review, /\{ lastUpdateTime: reqDoc\.updateTime \}/, 'an admin\'s reject in the hub is never overwritten');
     assert.match(SCRIPT, /else \{ await autoReview\(\); await markApproved\(\); \}/);
-    // The Cloud Function does the same on creation.
-    const fn = FUNCTIONS.slice(FUNCTIONS.indexOf('exports.reviewDeletionRequest'));
-    assert.match(fn.slice(0, 1400), /\.onCreate\(/);
-    assert.match(fn.slice(0, 1400), /\{ lastUpdateTime: snap\.updateTime \}/);
-});
-
-test('the two copies of ownershipOf are the same code', () => {
-    const norm = (s) => s.replace(/\/\/[^\n]*/g, '').replace(/\s+/g, ' ').trim();
-    assert.equal(norm(bodyOf(FUNCTIONS, 'async function ownershipOf(data) {')),
-        norm(bodyOf(SCRIPT, 'async function ownershipOf(data) {')));
 });

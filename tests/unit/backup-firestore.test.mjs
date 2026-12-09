@@ -18,8 +18,7 @@
  *   - finished erasures (erasureAudit phase 'purged') are re-applied to the
  *     backups kept, the way the purge applied them to Firestore, and a
  *     marked (cancellable) one is not;
- *   - the erasure cascade is the same list as process-deletion-requests.mjs
- *     and functions/index.js;
+ *   - the erasure cascade is the same list as process-deletion-requests.mjs;
  *   - the folder may not be inside the repository, a restore writes only to
  *     the emulator as a demo- project, and retention never drops the newest
  *     backup.
@@ -124,7 +123,7 @@ function seed() {
         'users/u1': { role: 'student' },
         'studentIdClaims/u1': { studentId: 'S001' },
         'deletedStudents/u1': { uid: 'u1', name: 'Eleni Example', email: 'eleni@example.org' },
-        'teams/T001': { name: 'Team A', createdBy: 't1',
+        'teams/T001': { name: 'Team A', createdBy: 't1', captainId: 'S001',
             members: [{ id: 'S001', name: 'Eleni Example', email: 'eleni@example.org' }, { id: 'S002', name: 'Nikos Example', email: 'nikos@example.org' }],
             roster: ['eleni@example.org', 'nikos@example.org'] },
         'roleRotationHistory/T001_w1': { roles: { navigator: 'S001', recorder: 'S002' } },
@@ -297,6 +296,9 @@ test('the count check catches an event no server-time query reaches', async () =
 test('finished erasures are re-applied to every backup kept; a cancellable one is not', async () => {
     const db = new FakeDb(seed());
     const out = folder();
+    // Backed up during the grace window, the erasure's records still hold the pair.
+    db.docs.set('deletionRequests/rq1', { pseudonym: 'S001', authUid: 'u1', status: 'marked' });
+    db.docs.set('erasureAudit/rq1', { requestId: 'rq1', pseudonym: 'S001', authUid: 'u1', phase: 'marked' });
     assert.equal((await run(['--project', 'ar-vet', '--out', out], db)).code, 0);
     db.docs.set('erasureAudit/rq1', { requestId: 'rq1', pseudonym: 'S001', authUid: 'u1', phase: 'purged' });
     db.docs.set('erasureAudit/rq2', { requestId: 'rq2', pseudonym: 'S002', authUid: 'u2', phase: 'marked' });
@@ -313,6 +315,11 @@ test('finished erasures are re-applied to every backup kept; a cancellable one i
     assert.equal(docs.get('deletedStudents/u1').email, undefined);
     assert.deepEqual(docs.get('teams/T001').members.map((m) => m.id), ['S002']);
     assert.deepEqual(docs.get('teams/T001').roster, ['nikos@example.org']);
+    assert.equal(docs.get('teams/T001').captainId, null, 'the captaincy goes with the pupil');
+    assert.deepEqual(docs.get('deletionRequests/rq1'), { status: 'marked', namedAccount: true });
+    assert.deepEqual(docs.get('erasureAudit/rq1'), { requestId: 'rq1', phase: 'marked', namedAccount: true },
+        'the erasure\'s records stay, without the pair');
+    assert.ok(!all.includes('"S001"'), 'no trace of the pseudonym is left');
     assert.deepEqual(docs.get('roleRotationHistory/T001_w1').roles, { recorder: 'S002' });
     assert.deepEqual(Object.keys(docs.get('teamShares/T001_hvac_loc0').shares), ['recorder']);
     assert.deepEqual(docs.get('paperProgress/C01').students, ['S002']);
@@ -323,6 +330,27 @@ test('finished erasures are re-applied to every backup kept; a cancellable one i
     const tagged = L.eraseRecord({ p: 'sessions/x', d: { participantId: 'S009', _erasureRequestId: 'rq1' } },
         L.completedErasures([{ requestId: 'rq1', pseudonym: 'S001', phase: 'purged' }]));
     assert.equal(tagged, null);
+});
+
+test('an erasure\'s own records keep what shows it was done, and lose the pair', () => {
+    const done = L.completedErasures([
+        { requestId: 'rq1', pseudonym: 'S001', authUid: 'u1', phase: 'purged' },
+        { requestId: 'rq2', pseudonym: 'S002', authUid: 'u2', phase: 'marked' },
+    ]);
+    const req = L.eraseRecord({ p: 'deletionRequests/rq1', d: { pseudonym: 'S001', authUid: 'u1', status: 'done', source: 'consent-withdrawal' } }, done);
+    assert.deepEqual(req.d, { status: 'done', source: 'consent-withdrawal', namedAccount: true });
+    const audit = L.eraseRecord({ p: 'erasureAudit/rq1', d: { requestId: 'rq1', pseudonym: 'S001', authUid: null, phase: 'purged', purgeCounts: { events: 3 } } }, done);
+    assert.deepEqual(audit.d, { requestId: 'rq1', phase: 'purged', purgeCounts: { events: 3 }, namedAccount: false });
+    const flagged = L.eraseRecord({ p: 'erasureAudit/rq1', d: { requestId: 'rq1', pseudonym: 'S001', namedAccount: true } }, done);
+    assert.equal(flagged.d.namedAccount, true, 'a flag the processor recorded is kept');
+    const bare = { p: 'erasureAudit/rq1', d: { requestId: 'rq1', phase: 'purged', namedAccount: true } };
+    assert.equal(L.eraseRecord(bare, done), bare, 'a record already without the pair is left as it is');
+    const pending = { p: 'deletionRequests/rq2', d: { pseudonym: 'S002', authUid: 'u2', status: 'marked' } };
+    assert.equal(L.eraseRecord(pending, done), pending, 'a cancellable erasure keeps its pair');
+    assert.deepEqual(L.eraseRecord({ p: 'teams/T002', d: { name: 'Team B', captainId: 'S001' } }, done).d,
+        { name: 'Team B', captainId: null });
+    const other = { p: 'teams/T003', d: { captainId: 'S002' } };
+    assert.equal(L.eraseRecord(other, done), other, 'another pupil\'s captaincy is kept');
 });
 
 test('no erased learner is written by a later backup either', async () => {
@@ -346,11 +374,10 @@ test('the erasure cascade is the one the purge uses', () => {
     const pairs = (body) => [...body.matchAll(/collection:\s*'([^']+)',\s*keyField:\s*'([^']+)'/g)].map((x) => `${x[1]}:${x[2]}`);
     const quoted = (body) => [...body.matchAll(/'([^']+)'/g)].map((x) => x[1]);
     const mine = L.CASCADE.map((c) => `${c.collection}:${c.keyField}`);
-    for (const f of ['scripts/process-deletion-requests.mjs', 'functions/index.js']) {
-        const src = read(f);
-        assert.deepEqual(pairs(list(src, 'CASCADE')), mine, `${f} CASCADE`);
-        assert.deepEqual(quoted(list(src, 'UID_KEYED')), L.UID_KEYED, `${f} UID_KEYED`);
-    }
+    const f = 'scripts/process-deletion-requests.mjs';
+    const src = read(f);
+    assert.deepEqual(pairs(list(src, 'CASCADE')), mine, `${f} CASCADE`);
+    assert.deepEqual(quoted(list(src, 'UID_KEYED')), L.UID_KEYED, `${f} UID_KEYED`);
 });
 
 test('a restore writes only to the emulator, as a demo- project, and reads back what it wrote', async () => {

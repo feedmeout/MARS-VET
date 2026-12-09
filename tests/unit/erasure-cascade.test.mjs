@@ -3,22 +3,15 @@
  *
  * The Recorder's submitted report text, plus the `recorderStudentId` that
  * identifies its author, lived on as `status:'final'` docs that no erasure
- * request could ever reach. Adding the collection to the cascade is a
- * one-line fix in each of two files; the reason it needs tests is everything
- * around that line:
+ * request could ever reach. Adding the collection to the cascade of
+ * scripts/process-deletion-requests.mjs is a one-line fix; the reason it
+ * needs tests is everything around that line: `keyField` names the field that
+ * actually CARRIES the pseudonym, and it is NOT uniformly named. Getting it
+ * wrong produces a query that matches nothing — the cascade reports success
+ * and deletes none of it.
  *
- *   1. The cascade is DUPLICATED — functions/index.js (Cloud Function) and
- *      scripts/process-deletion-requests.mjs (manual/CI processor). Neither
- *      can import the other, so the two lists drift silently and a request
- *      processed by one path deletes more than the other.
- *   2. `keyField` names the field that actually CARRIES the pseudonym, and it
- *      is NOT uniformly named. Getting it wrong produces a query that matches
- *      nothing — the cascade reports success and deletes none of it. That has
- *      already happened once here: the comment in functions/index.js records
- *      that events/sessions were silently skipped by exactly such a mismatch.
- *
- * So the suite asserts the two lists agree AND that the key we cascade by is the
- * field the app really writes.
+ * So the suite asserts that the key we cascade by is the field the app really
+ * writes.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -37,10 +30,8 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 // Pull the CASCADE literal out of a source file and evaluate it. Source
-// extraction (rather than import) is deliberate: functions/index.js needs the
-// firebase-functions runtime and the processor script initialises the Admin
-// SDK at load, but the invariant under test is precisely that the two
-// SOURCES stay in step.
+// extraction (rather than import) is deliberate: the processor script
+// initialises the Admin SDK at load.
 function extractCascade(rel) {
     const src = read(rel);
     const start = src.indexOf('const CASCADE = [');
@@ -51,52 +42,37 @@ function extractCascade(rel) {
         if (src[i] === '[') depth++;
         else if (src[i] === ']') { depth--; if (depth === 0) break; }
     }
-    // JSON round-trip so the two files' entries compare by value: objects
-    // built in different vm contexts have different prototypes, which
-    // deepStrictEqual counts as a difference.
+    // JSON round-trip so the entries compare by value: objects built in a
+    // vm context have a different prototype, which deepStrictEqual counts as
+    // a difference.
     return JSON.parse(JSON.stringify(vm.runInNewContext(`(${src.slice(open, i + 1)})`)));
 }
 
-const FUNCTIONS = 'functions/index.js';
 const SCRIPT = 'scripts/process-deletion-requests.mjs';
 
-const fnCascade = extractCascade(FUNCTIONS);
 const scriptCascade = extractCascade(SCRIPT);
 
 test('pendingSubmissions is in the cascade, keyed by recorderStudentId', () => {
-    for (const [label, cascade] of [[FUNCTIONS, fnCascade], [SCRIPT, scriptCascade]]) {
-        const entry = cascade.find((c) => c.collection === 'pendingSubmissions');
-        assert.ok(entry, `${label} must cascade pendingSubmissions`);
-        assert.equal(entry.keyField, 'recorderStudentId',
-            `${label} must key pendingSubmissions by recorderStudentId`);
-    }
-});
-
-test('both cascade copies are identical', () => {
-    // A collection added to one file and not the other means erasure
-    // completeness depends on which processor happened to run.
-    assert.deepEqual(scriptCascade, fnCascade,
-        'functions/index.js and process-deletion-requests.mjs must cascade the same collections');
+    const entry = scriptCascade.find((c) => c.collection === 'pendingSubmissions');
+    assert.ok(entry, `${SCRIPT} must cascade pendingSubmissions`);
+    assert.equal(entry.keyField, 'recorderStudentId',
+        `${SCRIPT} must key pendingSubmissions by recorderStudentId`);
 });
 
 test('the pseudonym mapping is still deleted last', () => {
     // pseudonymised_ids maps the pseudonym to everything else. Deleting it
     // before the collections it identifies would strand them.
-    for (const [label, cascade] of [[FUNCTIONS, fnCascade], [SCRIPT, scriptCascade]]) {
-        assert.equal(cascade[cascade.length - 1].collection, 'pseudonymised_ids',
-            `${label} must keep pseudonymised_ids last in the cascade`);
-    }
+    assert.equal(scriptCascade[scriptCascade.length - 1].collection, 'pseudonymised_ids',
+        `${SCRIPT} must keep pseudonymised_ids last in the cascade`);
 });
 
 test('purge follows the cascade automatically', () => {
-    // TAGGED_COLLECTIONS is what purge/cancel scan. If either file ever
+    // TAGGED_COLLECTIONS is what purge/cancel scan. If the script ever
     // hard-codes that list instead of deriving it, a newly cascaded
     // collection gets TAGGED with _erasurePending and then never purged —
     // strictly worse than today, because the data looks handled.
-    for (const rel of [FUNCTIONS, SCRIPT]) {
-        assert.match(read(rel), /TAGGED_COLLECTIONS\s*=\s*\[\s*\.\.\.CASCADE\.map/,
-            `${rel} must derive TAGGED_COLLECTIONS from CASCADE`);
-    }
+    assert.match(read(SCRIPT), /TAGGED_COLLECTIONS\s*=\s*\[\s*\.\.\.CASCADE\.map/,
+        `${SCRIPT} must derive TAGGED_COLLECTIONS from CASCADE`);
 });
 
 test('the cascade key is the field the app actually writes', () => {
@@ -113,18 +89,16 @@ test('the cascade key is the field the app actually writes', () => {
 });
 
 test('every cascade entry names a non-empty collection and key', () => {
-    for (const [label, cascade] of [[FUNCTIONS, fnCascade], [SCRIPT, scriptCascade]]) {
-        for (const entry of cascade) {
-            assert.ok(entry.collection && typeof entry.collection === 'string',
-                `${label} has a cascade entry with no collection`);
-            assert.ok(entry.keyField && typeof entry.keyField === 'string',
-                `${label} entry ${entry.collection} has no keyField`);
-        }
-        // Duplicate collections would double-scan and double-count.
-        const names = cascade.map((c) => c.collection);
-        assert.equal(new Set(names).size, names.length,
-            `${label} lists a collection twice`);
+    for (const entry of scriptCascade) {
+        assert.ok(entry.collection && typeof entry.collection === 'string',
+            `${SCRIPT} has a cascade entry with no collection`);
+        assert.ok(entry.keyField && typeof entry.keyField === 'string',
+            `${SCRIPT} entry ${entry.collection} has no keyField`);
     }
+    // Duplicate collections would double-scan and double-count.
+    const names = scriptCascade.map((c) => c.collection);
+    assert.equal(new Set(names).size, names.length,
+        `${SCRIPT} lists a collection twice`);
 });
 
 // =====================================================================
@@ -156,13 +130,10 @@ function extractArray(rel, name) {
     return JSON.parse(JSON.stringify(vm.runInNewContext(`(${src.slice(open, i + 1)})`)));
 }
 
-test('students is erased, in both copies, and the two agree', () => {
-    const fn = extractArray(FUNCTIONS, 'UID_KEYED');
+test('students is erased', () => {
     const script = extractArray(SCRIPT, 'UID_KEYED');
-    assert.ok(fn.includes('students'), 'the Cloud Function copy must erase students');
     assert.ok(script.includes('students'), 'the processor script must erase students');
-    assert.ok(fn.includes('users'), 'and users must not have been dropped doing it');
-    assert.deepStrictEqual(fn, script, 'the two uid-keyed lists must stay in step');
+    assert.ok(script.includes('users'), 'and users must not have been dropped doing it');
 });
 
 test('the premise — students docs really do carry name and email', () => {
@@ -186,25 +157,21 @@ test('marking a collection that purge cannot reach is impossible', () => {
     // MARKed and then never purged or cancelled — the earlier failure exactly, an
     // erasure that reports success and leaves the data present. Deriving the
     // list from both sources is what makes that unrepresentable.
-    for (const rel of [FUNCTIONS, SCRIPT]) {
-        assert.match(read(rel),
-            /TAGGED_COLLECTIONS\s*=\s*\[\s*\.\.\.CASCADE\.map\(\(c\) => c\.collection\),\s*\.\.\.UID_KEYED\s*\]/,
-            `${rel} must derive TAGGED_COLLECTIONS from UID_KEYED too`);
-    }
+    assert.match(read(SCRIPT),
+        /TAGGED_COLLECTIONS\s*=\s*\[\s*\.\.\.CASCADE\.map\(\(c\) => c\.collection\),\s*\.\.\.UID_KEYED\s*\]/,
+        `${SCRIPT} must derive TAGGED_COLLECTIONS from UID_KEYED too`);
 });
 
 test('every uid-keyed collection goes through one marker', () => {
     // markUserDoc hard-coded 'users'. A second hard-coded copy for students
     // is how the two lists drift.
-    for (const rel of [FUNCTIONS, SCRIPT]) {
-        const src = read(rel);
-        assert.match(src, /async function markUidDoc\(collection, authUid, requestId\)/,
-            `${rel} must mark uid-keyed docs through one parameterised function`);
-        assert.ok(!/db\.collection\('users'\)\.doc\(authUid\)/.test(src),
-            `${rel} still hard-codes the users doc`);
-        assert.match(src, /for \(const collection of UID_KEYED\)/,
-            `${rel} must loop the list rather than name collections inline`);
-    }
+    const src = read(SCRIPT);
+    assert.match(src, /async function markUidDoc\(collection, authUid, requestId\)/,
+        `${SCRIPT} must mark uid-keyed docs through one parameterised function`);
+    assert.ok(!/db\.collection\('users'\)\.doc\(authUid\)/.test(src),
+        `${SCRIPT} still hard-codes the users doc`);
+    assert.match(src, /for \(const collection of UID_KEYED\)/,
+        `${SCRIPT} must loop the list rather than name collections inline`);
 });
 
 test('the hub stops showing a withdrawn learner\'s name', () => {
@@ -292,7 +259,6 @@ test('a learner reading their OWN doc is deliberately not filtered', () => {
 // ───────────────────────────────────────────────────────────────────────────
 
 const R16_SCRIPT = read('scripts/process-deletion-requests.mjs');
-const R16_FUNCS = read('functions/index.js');
 
 /** Every `async function redactX(` declared in a source. */
 function redactorNames(src) {
@@ -300,24 +266,17 @@ function redactorNames(src) {
         .map((m) => m[1]).sort();
 }
 
-test('BOTH erasure implementations declare the same redactors', () => {
-    // THE CHECK THAT WOULD HAVE CAUGHT THE teamShares MISS. The processor script is what
-    // actually runs (functions/index.js is undeployed by design on Spark), so
-    // a redactor added to one and not the other is invisible until an audit.
+test('the processor declares the teamShares redactor among the others', () => {
     const a = redactorNames(R16_SCRIPT);
-    const b = redactorNames(R16_FUNCS);
-    assert.deepEqual(a, b, 'the two erasure paths must not drift apart');
-    assert.ok(a.includes('redactTeamShares'), 'and teamShares must be among them');
+    assert.ok(a.includes('redactTeamShares'), 'teamShares must be among them');
     assert.ok(a.length >= 5, `expected at least five redactors, saw ${a.join(', ')}`);
 });
 
-test('both call it during the purge and fold its count in', () => {
-    for (const [name, src] of [['processor script', R16_SCRIPT], ['functions', R16_FUNCS]]) {
-        assert.match(src, /await redactTeamShares\(reqDoc\.get\('pseudonym'\)\)/,
-            `${name} must run the redactor`);
-        assert.match(src, /Object\.assign\(counts,[^)]*\bshares\b[^)]*\)/,
-            `${name} must fold teamSharesRedacted into the audit counts`);
-    }
+test('the purge calls it and folds its count in', () => {
+    assert.match(R16_SCRIPT, /await redactTeamShares\(reqDoc\.get\('pseudonym'\)\)/,
+        'the processor script must run the redactor');
+    assert.match(R16_SCRIPT, /Object\.assign\(counts,[^)]*\bshares\b[^)]*\)/,
+        'the processor script must fold teamSharesRedacted into the audit counts');
 });
 
 test('it deletes only the leaver\'s roles, never a teammate\'s', () => {

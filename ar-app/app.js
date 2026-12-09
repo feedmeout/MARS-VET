@@ -214,7 +214,7 @@ const ConsentManager = {
         if (clearData) {
             // File the server-side deletion request FIRST — before the local wipe
             // below — while the participant id still exists in localStorage. The
-            // admin processor (Cloud Function or scripts/process-deletion-requests.mjs)
+            // admin processor (scripts/process-deletion-requests.mjs)
             // cascade-deletes the user's events, sessions, surveys and pseudonym
             // mapping by that id. See ar-app/js/data-erasure.js.
             if (window.DataErasure) {
@@ -786,7 +786,22 @@ async function handleRevokeConsent() {
     // Update UI
     updateConsentManagementUI();
     if (window.app) window.app.refreshGuestLandingState();
-    mvAlert(window.i18nT('app.consentWithdrawn', 'Your consent has been withdrawn. The app will continue to work normally, but no data will be collected.'));
+
+    // "Delete my data" takes Firestore's copy on this device too, cleared as
+    // sign-out clears it. That ends Firestore for the page, so it reloads, in
+    // guest mode, once the message is read. A request that has not reached
+    // the server waits in the erasure queue and is sent after the reload.
+    // "Keep my data" keeps it: writes still waiting to go out are kept data.
+    if (deleteData) {
+        try { await window.MARSVET_clearFirestoreCache(); } catch (e) { /* never blocks the withdrawal */ }
+    }
+    const told = mvAlert(window.i18nT('app.consentWithdrawn', 'Your consent has been withdrawn. The app will continue to work normally, but no data will be collected.'));
+    if (deleteData) {
+        await told;
+        // sessionStorage was cleared with the rest: this tab has been let in.
+        try { sessionStorage.setItem('marsvet-entered', '1'); } catch (e) { /* the gate decides afresh */ }
+        window.location.reload();
+    }
 }
 
 /**

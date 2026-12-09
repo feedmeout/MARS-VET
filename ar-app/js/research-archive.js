@@ -117,7 +117,14 @@
         return docs.slice().sort(byId).map((d) => `${d.id}\t${canonicalJson(d.data)}\n`).join('');
     }
 
-    /** One field in the archive files' format: empty for a missing value, quoted only when it must be. */
+    /**
+     * One field in the archive files' format: empty for a missing value,
+     * quoted only when it must be. No formula guard, unlike the app's other
+     * CSV writers: the table is rebuilt byte for byte and checked against the
+     * SHA-256 of the original study file (verifyTable), which an added
+     * apostrophe would break. The text comes from the study folder the owner
+     * imported, which no client may write, not from a device.
+     */
     function csvField(value) {
         if (value === null || value === undefined) return '';
         const s = String(value);
