@@ -183,7 +183,7 @@ test('no page reads scenario characters besides the readers pinned above', () =>
             if (ent.isDirectory()) { if (ent.name !== 'vendor' && ent.name !== 'node_modules') walk(p); continue; }
             if (!/\.(js|html)$/.test(ent.name) || /^scenarios-(data|hvac|tourism)\.js$/.test(ent.name)) continue;
             const src = readFileSync(p, 'utf8');
-            if (/[\w$)\]]\.characters\b(?![\w'"-])/.test(src)) found.push(relative(repo, p));
+            if (/[\w$)\]]\.characters\b(?![\w'"-])/.test(src)) found.push(relative(repo, p).replace(/\\/g, '/'));
         }
     };
     walk(resolve(repo, 'ar-app'));

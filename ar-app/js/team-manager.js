@@ -262,7 +262,6 @@ const TeamManager = {
         // Sync to Firebase
         this.syncToFirebase(team);
 
-        console.log('[TeamManager] Team created:', team.name, team.code);
         return team;
     },
 
@@ -436,8 +435,8 @@ const TeamManager = {
                     // student out of w1, w2, w3 … as well. Those are retained
                     // research data — the role -> S### record the rotation
                     // analysis runs on, kept until a participant withdraws
-                    // consent (there are Cloud Function and script redaction
-                    // paths written for exactly that). Every ordinary teacher
+                    // consent (the erasure script has a redaction path
+                    // written for exactly that). Every ordinary teacher
                     // correction ran it: the card's member ×, the roster
                     // panel's move/unassign, and account removal. Weeks already
                     // completed were quietly emptied of that student.
@@ -534,12 +533,10 @@ const TeamManager = {
             if (byCode.classId !== specClassId) {
                 byCode.classId = specClassId;
                 dirty = true;
-                console.log('[TeamManager] Healed sandbox team classId →', specClassId);
             }
             if (pin && byCode.condition !== pin) {
                 byCode.condition = pin;
                 dirty = true;
-                console.log('[TeamManager] Healed sandbox team condition →', pin);
             }
             if (dirty) {
                 this.setStoredData(stored);
@@ -558,7 +555,6 @@ const TeamManager = {
                 this.setStoredData(stored);
                 // Field-scoped, same as the sandbox heal above.
                 this.syncHealFieldsToFirebase(existing);
-                console.log('[TeamManager] Healed existing team condition →', pin);
             }
             return existing;
         }
@@ -1119,7 +1115,6 @@ const TeamManager = {
         const localTeam = stored.teams.find(t => t.id === teamId) || null;
         stored.teams = stored.teams.filter(t => t.id !== teamId);
         this.setStoredData(stored);
-        console.log('[TeamManager] Team deleted:', teamId);
         // The cloud delete used to be fire-and-forget: a network blip left
         // the Firestore doc alive — students kept auto-placing onto a team
         // the hub showed gone, and the next cloud refresh resurrected the
@@ -1413,7 +1408,6 @@ const TeamManager = {
             // Use a sanitized copy (Firestore doesn't like undefined values)
             const data = JSON.parse(JSON.stringify(team));
             await db.collection('teams').doc(team.id).set(data, { merge: true });
-            console.log('[TeamManager] Synced to Firebase:', team.id);
             return true;
         } catch (error) {
             console.warn('[TeamManager] Firebase sync failed:', error);
@@ -1547,7 +1541,6 @@ const TeamManager = {
             if (team.condition !== undefined) payload.condition = team.condition;
             if (team.name !== undefined) payload.name = team.name;
             await db.collection('teams').doc(team.id).update(payload);
-            console.log('[TeamManager] Teacher fields synced to Firebase:', team.id);
             return true;
         } catch (error) {
             console.warn('[TeamManager] Teacher field sync failed:', error);
@@ -1573,7 +1566,6 @@ const TeamManager = {
             // update() (not set) — the team doc already exists (a teacher created
             // it); the update never creates a team and never rewrites another field.
             await db.collection('teams').doc(team.id).update(payload);
-            console.log('[TeamManager] Membership synced to Firebase:', team.id);
         } catch (error) {
             console.warn('[TeamManager] Membership sync failed:', error);
         }
@@ -1634,7 +1626,6 @@ const TeamManager = {
                     console.warn('[TeamManager] could not free the id of deleted team', teamId, regErr);
                 }
             }
-            console.log('[TeamManager] Deleted from Firebase:', teamId);
             return true;
         } catch (error) {
             console.warn('[TeamManager] Firebase delete failed:', error);
@@ -1661,7 +1652,6 @@ const TeamManager = {
             if (snapshot.empty) return null;
 
             const team = snapshot.docs[0].data();
-            console.log('[TeamManager] Fetched team from Firebase:', team.name);
 
             // Cache locally
             const stored = this.getStoredData();
@@ -1774,7 +1764,6 @@ const TeamManager = {
                 if (maxNum > 0) window.PseudonymisedIds.bumpTeamCounterTo(maxNum + 1);
             }
 
-            console.log(`[TeamManager] Refreshed ${cloudTeams.length} teams for ${classId} from Firebase`);
             return { ok: true, teams: cloudTeams };
         } catch (error) {
             console.warn('[TeamManager] Cloud team refresh failed:', error);
@@ -1921,7 +1910,6 @@ const TeamManager = {
             this.setStoredData(stored);
             // Counts what was merged, not the snapshot: the owner filter above
             // skips a colleague's teams and they must not be reported as loaded.
-            console.log(`[TeamManager] Loaded ${merged} of ${snapshot.docs.length} teams from Firebase`);
         } catch (error) {
             console.warn('[TeamManager] Firebase load failed:', error);
         }
@@ -1932,7 +1920,6 @@ const TeamManager = {
      */
     clearAllTeams() {
         localStorage.removeItem(this.STORAGE_KEY);
-        console.log('[TeamManager] All teams cleared');
     }
 };
 

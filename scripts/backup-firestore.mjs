@@ -8,8 +8,8 @@
  * and never goes to GitHub. docs/DEPLOY.md, "Monthly backup", says when to
  * run it and where to keep it.
  *
- * USAGE, from the repository root with firebase-admin installed there
- * (npm install --no-save firebase-admin@13.10.0) and signed in once through
+ * USAGE, from the repository root with firebase-admin installed (npm ci in
+ * scripts/) and signed in once through
  * gcloud (docs/DEPLOY.md, "Admin scripts without a key file"):
  *
  *   Back up, or carry on with the backup the last run did not finish:
@@ -116,7 +116,7 @@ async function connect(project, cred) {
         appMod = await import('firebase-admin/app');
         fsMod = await import('firebase-admin/firestore');
     } catch (e) {
-        throw new UsageError('firebase-admin is not installed. From the repository root:\n  npm install --no-save firebase-admin@13.10.0');
+        throw new UsageError('firebase-admin is not installed. From the repository root:\n  cd scripts && npm ci');
     }
     const options = { projectId: project };
     if (cred) options.credential = cred.kind === 'key' ? appMod.cert(cred.serviceAccount) : appMod.applicationDefault();

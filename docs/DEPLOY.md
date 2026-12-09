@@ -153,7 +153,7 @@ PIN), `diagnosticQuizzes`, `customScenarios`, `settings`, `sessionControl`,
 their sign-ins and re-activate with the PIN:
 
 ```bash
-npm i firebase-admin
+(cd scripts && npm ci)   # once; installs firebase-admin
 gcloud auth application-default login --impersonate-service-account=firebase-adminsdk-fbsvc@<id>.iam.gserviceaccount.com   # once; no key file (see below)
 node scripts/wipe-firestore.mjs --project=<id> --dry-run          # shows what would go
 node scripts/wipe-firestore.mjs --project=<id> --confirm=wipe-it  # actually delete
@@ -249,7 +249,7 @@ afterwards.
 Nothing else backs the database up: the Spark plan cannot run managed
 exports, so a wipe or a loss is permanent without this. Once a month, on your
 own computer, signed in as above and with firebase-admin installed
-(`npm install --no-save firebase-admin@13.10.0` from the repository root):
+(`cd scripts && npm ci` from the repository root):
 
 ```bash
 node scripts/backup-firestore.mjs --project ar-vet --out "<backup folder>" --prune
@@ -278,9 +278,21 @@ node scripts/backup-firestore.mjs --project ar-vet --out "<backup folder>" --pru
   shrink only through erasures.
 - **Erasures.** Every run re-applies each finished erasure (`erasureAudit`,
   phase `purged`) to every backup kept, the way the purge applied it to
-  Firestore, so a restore never brings a withdrawn learner back. After an
-  erasure completes, run `--apply-erasures` (a few reads) rather than wait a
-  month.
+  Firestore, so a restore never brings a withdrawn learner back. Between
+  runs the backups still hold what a purge erased, so after each completed
+  erasure (the erasure workflow's run summary says when one completed), run
+  this on the computer that keeps them, the same day or the next (a few
+  reads):
+
+  ```bash
+  node scripts/backup-firestore.mjs --project ar-vet --out "<backup folder>" --apply-erasures
+  ```
+
+  The backups find an erased learner's documents by the pseudonym and account
+  id on the erasure's record. `erasureAudit` keeps those for 35 days after the
+  purge (`ERASURE_KEEP_PAIR_DAYS`) and then drops them, so a backup not
+  brought into line within those 35 days keeps the learner's data until it is
+  pruned.
 - **Test a restore** once after the first backup and then every few months.
   It writes only to the Firestore emulator, as a `demo-` project:
 

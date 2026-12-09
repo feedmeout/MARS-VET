@@ -2,8 +2,8 @@
 
 MARS-VET runs against one Firestore database (project `ar-vet`, `ar-app/firebase-config.js`
 `firebaseConfig`). Apart from the [research archive](#researcharchive), there are no subcollections,
-and there are no `collectionGroup()` queries anywhere in `ar-app/`, `scripts/` or
-`functions/`: every platform collection is top-level, and cross-document
+and there are no `collectionGroup()` queries anywhere in `ar-app/` or `scripts/`:
+every platform collection is top-level, and cross-document
 structure is carried by deterministic composite doc ids (`{teamId}__{scenarioId}__loc{N}`,
 `{uid}__{classId}`, …) plus ownership stamps (`teacherUid`, `ownerUid`, `createdBy`).
 
@@ -20,7 +20,7 @@ in `scripts/wipe-firestore.mjs`.
 | Student app | Anonymous sign-in (guest / session-join paths) or email/Google credential (`ar-app/student-login.html`) | `ar-app/index.html` + `ar-app/app.js`, `ar-app/scene-viewer.html`, `ar-app/student-progress.html`, `ar-app/research-questionnaire.html`, `ar-app/paper-survey.html` |
 | Teacher console | Email/password or Google, and `teachers/{uid}.activated == true` | `ar-app/hub.html`, `ar-app/teacher-dashboard/dashboard.js` + `attention-queue.js`, `ar-app/analytics/teacher-dashboard.html` |
 | Admin | The designated-admin account (the address in `isDesignatedAdmin()` in `firestore.rules`, with `email_verified == true`), or any teacher doc with `isAdmin: true` | hub Admin tab, LA dashboard Clear Data (the device's copy only) |
-| Admin SDK (bypasses rules) | Service account | `scripts/*.mjs` — the live operational path — and `functions/index.js`, which is **not deployed** (Spark plan; header of `functions/index.js`) |
+| Admin SDK (bypasses rules) | Service account | `scripts/*.mjs` (the Spark plan runs no Cloud Functions) |
 
 `request.auth != null` is deliberately **not** a privilege boundary: every student is
 signed in, most anonymously. The rules file repeats the point throughout.
@@ -55,9 +55,9 @@ a server read of `researchArchive`, which only `isDesignatedAdmin()` may read).
 
 ## Erasure as a cross-cutting concern
 
-The GDPR processor is `scripts/process-deletion-requests.mjs`; `functions/index.js`
-mirrors it exactly and is not deployed. Erasure is soft-delete plus a grace window
-(`GRACE_DAYS`, env `ERASURE_GRACE_DAYS`, default 7 — `functions/index.js` `GRACE_DAYS`).
+The GDPR processor is `scripts/process-deletion-requests.mjs`, run daily by
+`.github/workflows/erasure-processor.yml`. Erasure is soft-delete plus a grace window
+(`GRACE_DAYS`, env `ERASURE_GRACE_DAYS`, default 7).
 
 Phase 1 tags matching docs `_erasurePending: true`, `_erasureRequestId: <deletionRequests
 doc id>`, `_erasureMarkedAt: <serverTimestamp>`. Phase 2 hard-deletes them after the
@@ -66,7 +66,7 @@ window. Readers filter tagged docs through `ar-app/analytics/erasure-filter.js`
 `student-progress.html`, `hub.html`, `teacher-dashboard/index.html` and
 `analytics/teacher-dashboard.html`.
 
-The cascade (`functions/index.js` `CASCADE`) keys on the field that actually carries the
+The cascade (`CASCADE` in the processor) keys on the field that actually carries the
 learner's pseudonym:
 
 | Key field | Collections |
@@ -84,6 +84,31 @@ never tagged: `redactTeamMembership` (`teams`), `redactPaperProgress` (`paperPro
 `redactRoleRotation` (`roleRotationHistory`), `redactTeamShares` (`teamShares`),
 `redactFinalizedBy` (`pendingSubmissions.finalizedBy`), plus
 `scrubDeletedStudentTombstone` for the name/email on a `deletedStudents` doc.
+`redactTeamMembership` also hands a team's `captainId` on, by the rule a teacher's
+removal of the student follows, and retires the team's `T###` in `pseudonymised_ids`.
+
+After the purge the erasure's own records stop linking the pseudonym to the account.
+The request drops `pseudonym` and `authUid` as it is marked `done`; `erasureAudit` keeps
+them `KEEP_PAIR_DAYS` (env `ERASURE_KEEP_PAIR_DAYS`, default 35) after `purgedAt`,
+because the backups re-apply a finished erasure by them, and the daily purge run then
+drops them too (`unlinkFinishedErasures`). Both records keep the request id, the dates,
+the counts, the phase or status and `namedAccount`, which shows the erasure was done.
+
+The backups (`scripts/backup-firestore.mjs`, kept on the owner's computer) keep erased
+data until the erasures are re-applied to them: every backup run does that, and
+`--apply-erasures` does only that, to be run after each completed erasure (the erasure
+workflow's run summary says when; docs/DEPLOY.md, "Monthly backup"). In a backup the
+erased learner's `captainId` becomes `null` and the erasure records lose the pair.
+
+On the device, "Delete my data" removes the app's local storage and Firestore's offline
+cache (`MARSVET_clearFirestoreCache`, as sign-out does), then reloads the page.
+
+**Outside per-pupil erasure, by decision**: the team-written text in `teamDrafts` and
+`teamDecisions`, and the research archive (`researchArchive`). The team text is the
+team's joint work, keyed by team, scenario and role, with no pupil's pseudonym on it,
+so one pupil's erasure leaves it to the teammates who wrote it with them; the team id it
+is keyed by is retired, never re-used. The archive holds the records of a finished study
+keyed by study codes, not platform users.
 
 ## App Check
 
@@ -110,33 +135,26 @@ else would). Three are load-bearing elsewhere:
 |---|---|---|
 | `classSessions` | `teacherId` ASC, `state` ASC, `startTime` DESC | the hub's prior-active sweep |
 | `deletionRequests` | `status` ASC, `purgeAfter` ASC | the purge query `where('status','==','marked').where('purgeAfter','<=',now)` |
-| `teachers` | `verified` ASC, `requestedAt` DESC | `FirebaseService.getPendingTeachers()` (`ar-app/analytics/firebase-service.js`) |
+| `teachers` | `verified` ASC, `requestedAt` DESC | none: the query that used it has been removed |
 
-The `teachers` index is dead in practice: the only writer of `verified`/`requestedAt` is
-`createTeacherRequest` (`firebase-service.js`) and the only reader is
-`getPendingTeachers`, and neither has a caller anywhere in the tree. The live activation
-fields are `activated` / `activationRequested*`.
+The `teachers` index is dead in practice: nothing writes or reads `verified`/`requestedAt`
+any more. The live activation fields are `activated` / `activationRequested*`.
 
 ## Identity
 
 ### users
 
 - **Path**: `users/{userId}` — doc id = Auth uid.
-- **Writers**: `createUserProfile` (`ar-app/analytics/firebase-service.js`,
-  `set(..., {merge:true})`) and `updateRoleHistory`. `createUserProfile` is
-  called only from `FirebaseService.createUser`, which itself has no caller,
-  so the chain is dead. Empty in practice, as the rules comment states.
-- **Readers**: `getUserProfile` — no callers.
+- **Writers**: none. The profile writers in `ar-app/analytics/firebase-service.js`
+  had no caller and have been removed. Empty in practice, as the rules comment states.
+- **Readers**: none.
 - **Erasure**: `UID_KEYED` — tagged/purged by uid if a doc ever exists.
 - **Rules**: `get` for `isTeacher()` or the owner; **no `list`** (deliberately dropped);
   `write` owner-only.
 
 | Field | Type | Written by |
 |---|---|---|
-| *(caller data)* | map | whatever `createUserProfile(userId, data)` spreads |
-| `currentRole`, `currentTeam` | string | `updateRoleHistory` |
-| `roleHistory` | array of `{role, team, timestamp}` (arrayUnion) | `updateRoleHistory` |
-| `updatedAt` | server timestamp | both |
+| *(none written)* | | |
 
 ### teachers
 
@@ -333,8 +351,8 @@ The teacher-side live lesson: class code, scenario, shared clock, lock state.
   endedReason:'superseded'})`; lock `update({state:'locked', lockedAt})`; unlock
   `update({state:'active', lockedAt: FieldValue.delete()})`; end `update({state:'ended',
   endTime})`; a class-deleted end adds `endedReason:'class-deleted'`; class rename
-  updates `className`. A revision-marker path guarded by `REVISION_PUBLISH_ENABLED =
-  false` deletes `revision_*` docs instead. `dashboard.js` writes the same shapes;
+  updates `className`. The revision-marker path
+  only deletes `revision_*` docs. `dashboard.js` writes the same shapes;
   `teacher-dashboard/attention-queue.js` updates lock state too.
 - **Readers**: students — `ar-app/js/session-join.js` `join()` queries
   `where('classCode','==', 'MARS-XXXX')` (retired typed-code path, no caller
@@ -591,12 +609,16 @@ The transactional 30 s team-undo window.
   `syncMembershipToFirebase` updates only `{members, captainId, maxSize, isConfigured,
   isFull, updatedAt}`, matching the rules' allowlist exactly; `app.js` `_syncMemberRole`
   mirrors a claimed role into `members[].role`. *Erasure processor* — redacts a leaver
-  from `members[]` and `roster[]` in place.
+  from `members[]` and `roster[]` in place, reopens the seat (`isFull`), and hands
+  `captainId` to the next member (`null`, with `maxSize` and `isConfigured` reset, when
+  none is left), as `TeamManager.stripMemberFromTeamCloud` does.
 - **Readers**: student roster auto-placement `where('roster','array-contains', <their
   lowercase email>)` (`ar-app/app.js` `_armRosterWatch()`); a team-condition watch via
   `doc(teamId).onSnapshot`; a captain-race watch; hub team hydration plus the global
   `T###` mint census (a whole-collection `.get()` — which is why reads stay broad);
-  leaderboard `where('classId','==',classId)`; dashboard team panels; the research export.
+  leaderboard `where('classId','==',classId)`; dashboard team panels; the research export
+  (the teams table, and `analysis_main`'s `never_joined_class`, which looks the rows'
+  students up in `members[].id` and `captainId` and exports no member list).
 - **Rules**: `read` teacher **or** a caller whose non-null `request.auth.token.email` is
   in `resource.data.roster`. That single clause both authorises the auto-placement query
   and blocks roster scraping; it is incompatible with anonymous code-join, which was
@@ -814,7 +836,9 @@ The transactional 30 s team-undo window.
 - **Research exports**: the classes table (`analytics/research-analytics-export.js`
   `getClasses` → `_classRecords`) reads the class lists, every teacher's for an admin and
   the teacher's own for anyone else, and takes each entry's `specId` (as `class_id`) and
-  owner (as the TCH# and SCH#), never its name. No per-class setting reaches an export
+  owner (as the TCH# and SCH#), never its name. `analysis_main`'s `arm_check` reads the
+  same lists, in the same read, to find a student's class by `specId` or name; the name
+  is matched, never exported. No per-class setting reaches an export
   column: the CEFR level reaches the exports through the sessions
   (`cefrLevelPerSession` → `cefr_level`), and the other settings not at all.
 
@@ -850,8 +874,9 @@ The transactional 30 s team-undo window.
   record is kept and given back. Students never read it — their arm reaches them
   via `teams/{id}.condition`. The research export's classes table reads the
   `assignments` map for each class's `condition` (every teacher's doc for an admin,
-  the teacher's own otherwise) and nothing else; `assignedBy` and `updatedBy` never
-  reach a column.
+  the teacher's own otherwise) and nothing else, and `analysis_main`'s `arm_check`
+  compares each student's `condition` with the same pin; `assignedBy` and `updatedBy`
+  never reach a column.
 - **Rules**: `read` and `write` both owner-teacher or admin. Teacher-only read is
   deliberate: the pins are the allocation schedule and carry the teacher's email.
 
@@ -1289,11 +1314,10 @@ The GDPR right-to-erasure queue.
   (`status` → `approved` | `rejected`, stamping `reviewedBy` and `reviewedAt`). Nothing
   can prove a filer owns the pseudonym and S### ids are sequential, so nothing is erased
   without that approval.
-- **Consumers** (Admin SDK, bypassing rules): `scripts/process-deletion-requests.mjs` and
-  the undeployed `functions/index.js` (an `onUpdate` to `approved`) flip `status`
-  `approved → marked` (adding `markedAt`, `purgeAfter`, `processedBy`), then after the
-  grace window to `done` (adding `processedAt`); a failed mark stays `approved` for the
-  next run in the script, `failed` plus `errorMessage` in the function. The mark query is
+- **Consumer** (Admin SDK, bypassing rules): `scripts/process-deletion-requests.mjs`
+  flips `status` `approved → marked` (adding `markedAt`, `purgeAfter`, `processedBy`),
+  then after the grace window to `done` (adding `processedAt` and `namedAccount`, and
+  deleting `pseudonym` and `authUid`); a failed mark stays `approved` for the next run. The mark query is
   `where('status','==','approved')`; the purge query is
   `where('status','==','marked').where('purgeAfter','<=',now)`; `--check-review` fails the
   scheduled run when a `pending` request is older than 14 days.
@@ -1309,8 +1333,8 @@ The GDPR right-to-erasure queue.
   the date each becomes final (`purgeAfter`, or an estimate once approved), Cancel as the
   processor's `--cancel <requestId>` command, and **Download the erasure record**
   (`erasure_record_<date>.csv` / `.json`, plus `erasure_record_seams_<date>.json` from
-  `analytics/export-seams.js`). The record carries the pseudonym, the request id and
-  whether an account was named — never the `authUid`.
+  `analytics/export-seams.js`). The record carries the pseudonym while a record still
+  holds one, the request id and whether an account was named — never the `authUid`.
 
 ### erasureAudit
 
@@ -1318,8 +1342,12 @@ The GDPR right-to-erasure queue.
 - **Writer**: the erasure processor only. Mark phase: `{requestId, pseudonym, authUid,
   phase:'marked', counts: {<collection>: n}, markedAt, purgeAfter, graceDays,
   processedBy}`. Purge phase merges `{phase:'purged', purgeCounts (including the
-  redaction counters `teamsRedacted`, `paperProgressRedacted`, `roleRotationRedacted`,
-  `finalizedByRedacted`, `teamSharesRedacted`, `tombstonesScrubbed`), purgedAt}`.
+  redaction counters `teamsRedacted`, `captainsCleared`, `teamIdsRetired`,
+  `paperProgressRedacted`, `roleRotationRedacted`, `finalizedByRedacted`,
+  `teamSharesRedacted`, `tombstonesScrubbed`), purgedAt}`. `KEEP_PAIR_DAYS` after
+  `purgedAt` (default 35) the purge run deletes `pseudonym` and `authUid` and adds
+  `{namedAccount, pairRemovedAt}` (`unlinkFinishedErasures`); until then the backups
+  re-apply the erasure by them.
 - **Rules**: `read` admin-only; `write: if false` — clients never write, and the Admin SDK
   bypasses rules. The `erasureAudit` record is what makes a mistaken erasure
   recoverable during the grace window.
@@ -1447,7 +1475,7 @@ Both default-deny and exist only in the wipe script's lists:
 
 | Script | Touches |
 |---|---|
-| `scripts/process-deletion-requests.mjs` | The erasure processor and the live path (`functions/index.js` mirrors it but is not deployed): marks the cascade, writes `erasureAudit`, redacts teams / paperProgress / roleRotationHistory / teamShares / finalizedBy / tombstones, purges, and progresses `deletionRequests.status`. `--cancel <id>` undoes a mark within the grace window |
+| `scripts/process-deletion-requests.mjs` | The erasure processor: marks the cascade, writes `erasureAudit`, redacts teams / paperProgress / roleRotationHistory / teamShares / finalizedBy / tombstones, purges, progresses `deletionRequests.status`, and later drops the pseudonym and account id from finished erasures' records. `--cancel <id>` undoes a mark within the grace window |
 | `scripts/wipe-firestore.mjs` | Deletes every doc in `WIPE_COLLECTIONS`; preserves `secureSettings`, `diagnosticQuizzes`, `customScenarios`, `settings`, `sessionControl`, `subjects`, `assets`, `researchArchive` and `researchStages` (`PRESERVED_BY_DEFAULT`). `--preset=demo` clears session/progress/team state while keeping identities, config, compliance records and the research archive. Never deletes the archive: an `--only=` naming `researchArchive` or `researchStages`, or a path inside one, is refused |
 | `scripts/wipe-firebase.mjs` | The scorched-earth wipe — can clear every collection including the preserved ones, and every Auth user. Keeps `researchArchive` and `researchStages` (and refuses `--collections` naming either or a path inside one) unless `--include-archive` is passed, and then deletes them recursively |
 | `scripts/import-research-archive.mjs` | Writes `researchArchive/{study}` from a study folder outside the repository, then reads it back; dry run by default, `--confirm=archive-<study>` to write |

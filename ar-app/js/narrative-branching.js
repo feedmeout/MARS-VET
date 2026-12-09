@@ -66,7 +66,6 @@ class NarrativeBranchingSystem {
             }
         }
 
-        console.log('Narrative Branching initialized for:', scenarioId);
     }
 
     /**

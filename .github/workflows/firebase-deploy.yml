@@ -12,8 +12,8 @@ name: Deploy main to staging + auto-promote to live
 #
 # The workflow reaches production with no manual approval step, but it is
 # gated on the automated test suite (see the trigger below). The manual
-# `Promote staging to live` workflow remains available for re-promoting an
-# older staging build without pushing.
+# `Promote staging to live` workflow remains available to promote staging
+# without pushing; it refuses unless staging holds the current tip of main.
 
 on:
   # Test gate: `needs:` cannot span workflows, so the dependency on `Tests`
@@ -56,6 +56,13 @@ permissions:
   # works only from main, by the Google Cloud provider's condition.
   id-token: write
 
+# One deploy or promotion at a time, shared with the promote workflow. Runs
+# queue; a running one is never cancelled, as that could stop a release
+# half-way.
+concurrency:
+  group: firebase-hosting-release
+  cancel-in-progress: false
+
 jobs:
   deploy:
     # An automatic run deploys only when the Tests run that triggered it
@@ -76,7 +83,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # On a workflow_run event, checkout defaults to the default branch
           # head, not the commit that was tested. The ref is pinned to the
@@ -119,7 +126,7 @@ jobs:
           fi
 
       - name: Set up Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
 

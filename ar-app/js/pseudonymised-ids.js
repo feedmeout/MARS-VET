@@ -437,7 +437,6 @@ const PseudonymisedIds = {
         // Sync to Firebase
         this._syncToFirebase('student', internalId, pseudoId);
 
-        console.log(`[PseudonymisedIds] Assigned student ${pseudoId} for internal ID ${internalId.substring(0, 15)}...`);
         return pseudoId;
     },
 
@@ -519,7 +518,6 @@ const PseudonymisedIds = {
         // the provisional recorded as internalId) when it succeeds.
         this._scheduleStudentIdUpgrade(classroomId);
 
-        console.log(`[PseudonymisedIds] Minted provisional student ID ${pseudoId} (central reservation pending)`);
         return pseudoId;
     },
 
@@ -737,8 +735,6 @@ const PseudonymisedIds = {
             try {
                 const reserved = await db.runTransaction(
                     (tx) => this._reserveOnce(tx, meta, coll, seed, internalId, claimRef));
-                console.log(`[PseudonymisedIds] Centrally reserved student ID ${reserved}` +
-                    (attempt ? ` (attempt ${attempt + 1})` : ''));
                 return reserved;
             } catch (e) {
                 lastError = e;
@@ -1250,7 +1246,6 @@ const PseudonymisedIds = {
         // Sync to Firebase
         this._syncToFirebase('team', internalTeamId, pseudoId);
 
-        console.log(`[PseudonymisedIds] Assigned team ${pseudoId} for internal ID ${internalTeamId.substring(0, 15)}...`);
         return pseudoId;
     },
 
@@ -1285,7 +1280,6 @@ const PseudonymisedIds = {
 
         this._syncToFirebase('team', pseudoId, pseudoId);
 
-        console.log(`[PseudonymisedIds] Minted fresh team ID ${pseudoId}`);
         return pseudoId;
     },
 
@@ -1367,8 +1361,6 @@ const PseudonymisedIds = {
         const mappings = this._getStoredMappings();
         if (n === mappings.nextTeamNum) return;
         if (n < mappings.nextTeamNum) {
-            console.log('[PseudonymisedIds] Reclaimed team ids ' + n + '–' +
-                (mappings.nextTeamNum - 1) + ' (no longer in use)');
         }
         mappings.nextTeamNum = n;
         this._saveMappings(mappings);
@@ -1550,7 +1542,6 @@ const PseudonymisedIds = {
         this._saveMappings(mappings);
         this._syncToFirebase('classroom', pseudoId, pseudoId);
 
-        console.log(`[PseudonymisedIds] Minted fresh classroom ID ${pseudoId}`);
         return pseudoId;
     },
 
@@ -2242,7 +2233,6 @@ const PseudonymisedIds = {
                     classrooms: Object.keys(mappings.classrooms || {}).length
                 }
             }, { merge: true });
-            console.log('[PseudonymisedIds] Full mapping table persisted to Firestore');
             return true;
         } catch (e) {
             console.warn('[PseudonymisedIds] Full mapping persistence failed:', e);

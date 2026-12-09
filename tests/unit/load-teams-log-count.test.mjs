@@ -77,16 +77,14 @@ const cloud = [
     { id: 'T004', code: 'MARS-DDDD', classId: 'C01', isActive: true, createdBy: 'teacher' },
 ];
 
-test('case 1: the log reports the merged count, and only own and legacy teams arrive', async () => {
+test('case 1: only own and legacy teams arrive', async () => {
     // The colleague's team is no longer fetched at all (the query names the
     // owner), and a doc with no owner field cannot be queried by it.
     const { TM, store, logs } = loadTeamManager({ cloudDocs: cloud });
     await TM.loadTeamsFromFirebase('C01');
     const merged = JSON.parse(store.get('marsvet_teams')).teams.map((t) => t.id).sort();
     assert.deepEqual(merged, ['T001', 'T004']);
-    const line = logs.find((l) => /Loaded/.test(l));
-    assert.ok(line, 'the load still logs');
-    assert.match(line, /Loaded 2 of 2 teams/);
+    assert.equal(logs.find((l) => /Loaded/.test(l)), undefined, 'the load logs nothing');
 });
 
 test('case 2: signed out there is nothing a teacher may read, so nothing loads', async () => {

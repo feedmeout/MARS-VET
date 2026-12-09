@@ -47,9 +47,7 @@
  * list, so two pieces of private evidence no longer run together; the
  * shared brief strips every heading; role-marker.js loads before the model;
  * without it the clue is shown untouched rather than thrown over. Case 2,
- * the tree sweep, is unchanged (on Windows it still lists role-marker.js
- * itself, because relative() gives backslashes: a known Windows-only
- * failure, in the baseline of 3 Dec 2026).
+ * the tree sweep, is unchanged.
  *
  * Checked by mutation (3 Dec 2026, scratch copy): forRole stripping every
  * marker by default fails case 1; the team brief asking for the leading
@@ -140,7 +138,7 @@ test('no inline copy of the marker pattern is left ANYWHERE in the app', () => {
             const full = join(dir, name);
             if (statSync(full).isDirectory()) { walk(full); continue; }
             if (!/\.(js|html)$/.test(name)) continue;
-            const rel = relative(repo, full);
+            const rel = relative(repo, full).replace(/\\/g, '/');
             if (rel.endsWith('js/role-marker.js')) continue;      // the one home
             const src = code(readFileSync(full, 'utf8'));
             if (/\(NAVIGATOR\|NARRATOR\|RECORDER\|CRITIC\)/.test(src)

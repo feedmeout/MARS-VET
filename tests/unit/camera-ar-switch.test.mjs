@@ -284,9 +284,9 @@ test('camera=(self) on scene-viewer.html and the 3D test page only, camera=() ev
     // The other directives are the same on the scene viewer as everywhere.
     assert.equal(headersFor('/scene-viewer.html')['Permissions-Policy'].replace('camera=(self)', 'camera=()'),
         headersFor('/index.html')['Permissions-Policy']);
-    // Both blocks that set camera=() still do.
+    // The one block that sets camera=() for every path still does.
     const blocks = FB.hosting.headers.filter((b) => b.headers.some((h) => h.key === 'Permissions-Policy' && /camera=\(\)/.test(h.value)));
-    assert.deepEqual(blocks.map((b) => b.source), ['**/*.html', '/']);
+    assert.deepEqual(blocks.map((b) => b.source), ['**']);
 });
 
 // ── 7. the student's choice (owner's request of 7 December 2026) ─────────

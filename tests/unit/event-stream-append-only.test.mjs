@@ -72,7 +72,7 @@ function clientFiles() {
             if (statSync(p).isDirectory()) {
                 if (name !== 'vendor' && name !== 'node_modules') walk(p);
             } else if (/\.(js|html)$/.test(name) && !/^scenarios-/.test(name)) {
-                out.push(relative(repo, p));
+                out.push(relative(repo, p).replace(/\\/g, '/'));
             }
         }
     };
@@ -164,11 +164,10 @@ test('Clear Data clears the dashboard\'s copy on the device and calls nothing in
 });
 
 test('the right to erasure still removes a withdrawn learner\'s events, through the Admin SDK', () => {
-    for (const f of ['functions/index.js', 'scripts/process-deletion-requests.mjs']) {
-        const src = read(f);
-        assert.match(src, /firebase-admin/, f + ' runs on the Admin SDK');
-        assert.match(src, /\{ collection: 'events',\s+keyField: 'participantId' \}/, f + ' erases events');
-    }
+    const f = 'scripts/process-deletion-requests.mjs';
+    const src = read(f);
+    assert.match(src, /firebase-admin/, f + ' runs on the Admin SDK');
+    assert.match(src, /\{ collection: 'events',\s+keyField: 'participantId' \}/, f + ' erases events');
 });
 
 test('hints_used counts requests: every hint_usage call is a student\'s act', () => {

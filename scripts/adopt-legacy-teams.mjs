@@ -16,8 +16,8 @@
  * to that teacher. A team with none, or with more than one, is left as it
  * is and listed, so the owner can decide by hand in the hub.
  *
- * USAGE, from the repository root with firebase-admin installed there
- * (npm install --no-save firebase-admin@13.10.0), signed in through gcloud
+ * USAGE, from the repository root with firebase-admin installed (npm ci in
+ * scripts/), signed in through gcloud
  * (docs/DEPLOY.md, "Admin scripts without a key file"):
  *
  *   Dry run (the default): reads, prints the plan, writes nothing.

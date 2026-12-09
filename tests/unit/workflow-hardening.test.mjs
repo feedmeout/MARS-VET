@@ -40,7 +40,7 @@ const FILES = readdirSync(dir).filter((f) => f.endsWith('.yml'));
 const raw = (f) => readFileSync(resolve(dir, f), 'utf8');
 const wf = (f) => yaml.load(raw(f));
 const runs = (f) => Object.values(wf(f).jobs).flatMap((j) => (j.steps || []).map((s) => String(s.run || '')));
-const KEYED = ['firebase-deploy.yml', 'firebase-rules.yml', 'firebase-promote.yml', 'firebase-preview.yml', 'erasure-processor.yml'];
+const KEYED = ['firebase-deploy.yml', 'firebase-rules.yml', 'firebase-promote.yml', 'firebase-preview.yml', 'erasure-processor.yml', 'admin-claim.yml'];
 
 test('a workflow_run deploy acts only on a push or manual Tests run of this repository on main', () => {
     for (const f of ['firebase-deploy.yml', 'firebase-rules.yml']) {
@@ -72,6 +72,7 @@ test('a dispatch that gets Google credentials runs from main only', () => {
     assert.equal(wf('firebase-promote.yml').jobs.promote.if, "github.ref == 'refs/heads/main'");
     assert.equal(wf('erasure-processor.yml').jobs.process.if, "github.ref == 'refs/heads/main'");
     assert.equal(wf('firebase-preview.yml').jobs.build_and_preview.if, "github.ref == 'refs/heads/main'");
+    assert.equal(wf('admin-claim.yml').jobs.claim.if, "github.ref == 'refs/heads/main'");
 });
 
 test('every workflow declares least-privilege permissions', () => {
@@ -157,5 +158,52 @@ test('Google credentials: keyless only, proved before use, owner-only, and no ke
         assert.deepEqual(Object.keys(auth[0].env).sort(), ['WIF_PROVIDER', 'WIF_SERVICE_ACCOUNT'], `${f}: extra env on the auth step`);
         const perms = [wf(f).permissions, ...Object.values(wf(f).jobs).map((j) => j.permissions)].filter(Boolean);
         assert.ok(perms.some((p) => p['id-token'] === 'write'), `${f}: no id-token: write`);
+    }
+});
+
+test('every action is pinned to a full commit SHA, with its tag as a comment', () => {
+    for (const f of FILES) {
+        for (const line of raw(f).split('\n')) {
+            if (!/^\s*(-\s+)?uses:/.test(line)) continue;
+            assert.match(line, /uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+/, `${f}: ${line.trim()}`);
+        }
+    }
+});
+
+test('hosting releases queue behind one another and are never cancelled', () => {
+    for (const f of ['firebase-deploy.yml', 'firebase-promote.yml']) {
+        const c = wf(f).concurrency;
+        assert.equal(c.group, 'firebase-hosting-release', `${f}: shared group`);
+        assert.equal(c['cancel-in-progress'], false, `${f}: a running release must not be cancelled`);
+    }
+});
+
+test('the promotion refuses unless staging holds the current main commit', () => {
+    const steps = wf('firebase-promote.yml').jobs.promote.steps;
+    const check = steps.findIndex((s) => s.name === 'Require staging to be the current main commit');
+    const clone = steps.findIndex((s) => /hosting:clone/.test(String(s.run || '')));
+    assert.ok(check > 0 && check < clone, 'the check must come before the clone');
+    assert.match(steps[check].run, /git fetch --no-tags --depth=1 origin main/);
+    assert.match(steps[check].run, /version\.json/);
+    assert.match(steps[check].run, /exit 1/);
+});
+
+test('the Node major is recorded once and the workflows use it', () => {
+    const major = readFileSync(resolve(repo, '.nvmrc'), 'utf8').trim();
+    assert.match(major, /^\d+$/);
+    for (const f of FILES) {
+        for (const m of raw(f).matchAll(/node-version: '(\d+)'/g)) assert.equal(m[1], major, f);
+    }
+});
+
+test('the operator scripts install firebase-admin from their own pinned lock file', () => {
+    const pkg = JSON.parse(readFileSync(resolve(repo, 'scripts/package.json'), 'utf8'));
+    assert.match(pkg.dependencies['firebase-admin'], /^\d+\.\d+\.\d+$/);
+    const lock = JSON.parse(readFileSync(resolve(repo, 'scripts/package-lock.json'), 'utf8'));
+    assert.equal(lock.packages['node_modules/firebase-admin'].version, pkg.dependencies['firebase-admin']);
+    const tests = JSON.parse(readFileSync(resolve(repo, 'tests/package.json'), 'utf8'));
+    assert.equal(tests.devDependencies['firebase-tools'], '15.35.0', 'the rules are tested with the deploying CLI');
+    for (const f of FILES) {
+        assert.doesNotMatch(raw(f), /npm install[^\n]*firebase-admin/, `${f}: use npm ci in scripts/`);
     }
 });

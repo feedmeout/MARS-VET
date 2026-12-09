@@ -123,8 +123,7 @@ test('C1: the gate it uses covers exactly the passive telemetry', () => {
     // sessions and events: telemetry too, gated so that nothing is marked as
     // uploaded (and later pruned) while nothing could be uploaded.
     assert.deepEqual(guarded.sort(),
-        ['createUserProfile', 'saveEvent', 'saveEventsBatch', 'saveSession',
-         'syncLocalStorageToFirebase', 'updateRoleHistory'],
+        ['saveEvent', 'saveEventsBatch', 'saveSession', 'syncLocalStorageToFirebase'],
         'the DNT gate must cover exactly these — a functional write here would cost a student their work');
 });
 

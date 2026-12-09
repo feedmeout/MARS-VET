@@ -248,7 +248,6 @@ class LearningAnalytics {
             const minted = window.PseudonymisedIds.mintStudentId();
             if (minted) {
                 localStorage.setItem(this.PARTICIPANT_ID_KEY, minted);
-                console.log('Minted spec-format participant ID:', minted);
                 return minted;
             }
         }
@@ -310,7 +309,6 @@ class LearningAnalytics {
             const mappings = window.PseudonymisedIds._getStoredMappings();
             mappings.students[stored] = minted;
             window.PseudonymisedIds._saveMappings(mappings);
-            console.log('Migrated legacy participant ID', stored, '→', minted);
         }
 
         localStorage.setItem(this.PARTICIPANT_ID_KEY, minted);
@@ -355,14 +353,6 @@ class LearningAnalytics {
             console.warn('[LA] Central participant-ID reservation failed:', e);
         }
         return this.ensurePseudonymisedId();
-    }
-
-    /**
-     * Get the current participant ID
-     * @returns {string} The participant ID
-     */
-    getParticipantId() {
-        return this.participantId;
     }
 
     /**
@@ -460,7 +450,6 @@ class LearningAnalytics {
         if (window.ConsentManager
             ? window.ConsentManager.isGuestMode()
             : !!(window.MARSVET_isGuestMode && window.MARSVET_isGuestMode())) {
-            console.log('LA: Guest mode — session NOT started (no data collection)');
             this.isActive = false;
             return null;
         }
@@ -551,8 +540,8 @@ class LearningAnalytics {
             // RESEARCH CRITICAL: the repeated-measures factor.
             //
             // Resolved here, not left for a tracker nobody calls.
-            // trackWeekNumber and trackScaffoldingLevelForSession have ZERO
-            // callers outside la-module.js (grep across ar-app), so the
+            // trackScaffoldingLevelForSession has ZERO callers outside
+            // la-module.js (grep across ar-app), so the
             // weekNumber field was null on every session document ever
             // written and the two events they emit have never been logged.
             // (trackCEFRLevelForSession and trackScaffoldingIntensityDelivered
@@ -608,8 +597,6 @@ class LearningAnalytics {
             this.syncInterval = setInterval(() => this.syncToServer(), 30000);
         }
 
-        console.log('Learning Analytics session ' + (resumed ? 'resumed' : 'started') + ':',
-            this.sessionId);
 
         // A resume is NOT a start. Logging session_start again would put three
         // starts on one session and make the page transitions look like three
@@ -1146,18 +1133,6 @@ class LearningAnalytics {
     }
 
     /**
-     * Track audio/TTS usage
-     */
-    trackAudioEvent(action, contentType, duration = null) {
-        if (!this.isActive) return;
-        this.logEvent('audio_event', {
-            action, // 'play', 'pause', 'complete'
-            contentType, // 'scenario', 'vocabulary', 'instruction'
-            duration
-        });
-    }
-
-    /**
      * Track scaffolding level selection
      */
     trackScaffoldingSelection(level, locationIndex) {
@@ -1263,21 +1238,6 @@ class LearningAnalytics {
         } catch (e) {
             return null;
         }
-    }
-
-    trackWeekNumber(weekNumber) {
-        if (!this.isActive) return;
-
-        // Store in session data
-        if (this.sessionData) {
-            this.sessionData.weekNumber = weekNumber;
-        }
-
-        this.logEvent('week_number_assigned', {
-            weekNumber, // 1-6
-            assignedAt: new Date().toISOString(),
-            researchRelevant: true
-        });
     }
 
     /**
@@ -1729,24 +1689,6 @@ class LearningAnalytics {
         };
     }
 
-    /**
-     * Track professional vocabulary usage in writing (called during writing progress)
-     * Provides real-time vocabulary metrics for research
-     */
-    trackProfessionalVocabulary(locationIndex, text) {
-        if (!this.isActive) return null;
-
-        const metrics = this.analyzeVocabulary(text);
-
-        this.logEvent('professional_vocabulary', {
-            locationIndex,
-            ...metrics,
-            timestamp: new Date().toISOString()
-        });
-
-        return metrics;
-    }
-
     // ==========================================
     // CASES FRAMEWORK RESEARCH EVENTS
     // ==========================================
@@ -1785,44 +1727,6 @@ class LearningAnalytics {
             action, // 'typing', 'suggesting', 'approving', 'correcting'
             ...details,
             researchQuestion: 'RQ2'
-        });
-    }
-
-    /**
-     * Track information integration validation (RQ2: Integration Quality)
-     */
-    trackIntegrationValidation(locationIndex, score, missingElements, feedback) {
-        this.trackCASESEvent('integration_validation', {
-            locationIndex,
-            score,
-            missingElements,
-            feedbackCount: feedback.length,
-            researchQuestion: 'RQ2'
-        });
-    }
-
-    /**
-     * Track spatial movement between AR locations (RQ3: Spatial Engagement)
-     */
-    trackSpatialMovement(fromIndex, toIndex, method, markerUsed = false) {
-        this.trackCASESEvent('spatial_movement', {
-            fromIndex,
-            toIndex,
-            method, // 'sequential', 'marker_scan', 'qr_code', 'jump'
-            markerUsed,
-            researchQuestion: 'RQ3'
-        });
-    }
-
-    /**
-     * Track narrative branching decisions
-     */
-    trackNarrativeBranch(decisionId, selectedOption, consequence, discussionTime) {
-        this.trackCASESEvent('narrative_branch', {
-            decisionId,
-            selectedOption,
-            consequence,
-            discussionTimeSeconds: discussionTime
         });
     }
 
@@ -1878,53 +1782,6 @@ class LearningAnalytics {
     }
 
     /**
-     * RESEARCH ENHANCEMENT: Track individual vote during decision discussion
-     */
-    trackDecisionVote(decisionId, role, optionId, isVoteChange = false) {
-        if (!this.isActive) return;
-
-        this.logEvent('decision_vote', {
-            decisionId,
-            role,
-            optionId,
-            isVoteChange,
-            timestamp: new Date().toISOString(),
-            researchRelevant: true
-        });
-    }
-
-    /**
-     * RESEARCH ENHANCEMENT: Track consensus event (when consensus is reached)
-     */
-    trackConsensusReached(decisionId, consensusData) {
-        if (!this.isActive) return;
-
-        this.logEvent('consensus_reached', {
-            decisionId,
-            winningOption: consensusData.winningOption,
-            isUnanimous: consensusData.isUnanimous,
-            isMajority: consensusData.isMajority,
-            timeToConsensusSeconds: consensusData.timeToConsensusSeconds,
-            totalVotes: consensusData.totalVotes,
-            voteCounts: consensusData.voteCounts,
-            researchRelevant: true
-        });
-    }
-
-    /**
-     * Track role-differentiated AR content view
-     */
-    trackRoleDifferentiatedView(role, locationIndex, contentType, arLayerViewed) {
-        this.trackCASESEvent('role_ar_view', {
-            role,
-            locationIndex,
-            contentType,
-            arLayerViewed,
-            researchQuestion: 'RQ1'
-        });
-    }
-
-    /**
      * Track navigation patterns
      */
     trackNavigation(from, to, action) {
@@ -1933,212 +1790,6 @@ class LearningAnalytics {
             from,
             to,
             action // 'next', 'previous', 'jump', 'qr_scan'
-        });
-    }
-
-    // ==========================================
-    // CEFR DRAMA MANAGER EVENTS
-    // ==========================================
-
-    /**
-     * Pseudonymise a student email/ID for analytics events.
-     *
-     * Every caller below passes a teacher-typed EMAIL ADDRESS, and the method
-     * used to `return translate(identifier)` (or, with no module, the
-     * identifier itself). translate() handed back anything it could not map,
-     * so an email address could be persisted to Firestore in a field named
-     * `studentId`. That is worse than a CSV column: it is written server-side
-     * under a name that reads as already-pseudonymised, and the erasure
-     * cascade queries by S###, so it would never be found again.
-     *
-     * A value that cannot be resolved to a pseudonym is now folded to the same
-     * opaque local key the kiosk pages use, which keeps rows for one student
-     * joinable without carrying their address. If even that is unavailable the
-     * event goes out with no student id rather than with an email.
-     *
-     * @param {string} identifier - Email or student ID
-     * @returns {string|null} A pseudonym, an opaque key, or null
-     */
-    _pseudonymiseStudentId(identifier) {
-        if (!identifier) return identifier;
-        if (window.PseudonymisedIds) {
-            const translated = window.PseudonymisedIds.translate(identifier);
-            if (translated) return translated;
-            if (typeof window.PseudonymisedIds.opaqueLocalKey === 'function') {
-                return window.PseudonymisedIds.opaqueLocalKey(identifier) || null;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Track when a teacher sets a student's CEFR level
-     */
-    trackCEFRLevelSet(studentEmail, cefrLevel, setBy, teacherId = null) {
-        if (!this.isActive) return;
-        this.logEvent('cefr_level_set', {
-            studentId: this._pseudonymiseStudentId(studentEmail),
-            cefrLevel,
-            setBy, // 'teacher' or 'diagnostic'
-            teacherId
-        });
-    }
-
-    /**
-     * Track when a diagnostic quiz is completed
-     */
-    trackCEFRDiagnosticCompleted(studentEmail, quizId, score, suggestedLevel, totalQuestions, correctAnswers, timeSpent) {
-        if (!this.isActive) return;
-        this.logEvent('cefr_diagnostic_completed', {
-            studentId: this._pseudonymiseStudentId(studentEmail),
-            quizId,
-            score,
-            suggestedLevel,
-            totalQuestions,
-            correctAnswers,
-            timeSpentSeconds: timeSpent
-        });
-    }
-
-    /**
-     * Track when the system generates a level adjustment suggestion
-     */
-    trackCEFRSuggestionGenerated(studentEmail, currentLevel, suggestedLevel, reason, evidence, confidence) {
-        if (!this.isActive) return;
-        this.logEvent('cefr_suggestion_generated', {
-            studentId: this._pseudonymiseStudentId(studentEmail),
-            currentLevel,
-            suggestedLevel,
-            reason, // 'scaffolding_usage', 'hint_frequency', 'time_on_task', 'task_completion', 'low_challenge'
-            evidence,
-            confidence
-        });
-    }
-
-    /**
-     * Track when a teacher accepts a level adjustment suggestion
-     */
-    trackCEFRSuggestionAccepted(studentEmail, suggestionId, newLevel, teacherId = null) {
-        if (!this.isActive) return;
-        this.logEvent('cefr_suggestion_accepted', {
-            studentId: this._pseudonymiseStudentId(studentEmail),
-            suggestionId,
-            newLevel,
-            teacherId
-        });
-    }
-
-    /**
-     * Track when a teacher dismisses a level adjustment suggestion
-     */
-    trackCEFRSuggestionDismissed(studentEmail, suggestionId, reason = null, teacherId = null) {
-        if (!this.isActive) return;
-        this.logEvent('cefr_suggestion_dismissed', {
-            studentId: this._pseudonymiseStudentId(studentEmail),
-            suggestionId,
-            dismissReason: reason,
-            teacherId
-        });
-    }
-
-    /**
-     * Track content adaptation applied to a task/location
-     */
-    trackCEFRContentAdapted(locationIndex, cefrLevel, adaptations = {}) {
-        if (!this.isActive) return;
-        this.logEvent('cefr_content_adapted', {
-            locationIndex,
-            cefrLevel,
-            adaptations: {
-                scaffoldingMode: adaptations.scaffoldingMode,
-                vocabularyLevel: adaptations.vocabularyLevel,
-                readingTimeMultiplier: adaptations.readingTimeMultiplier,
-                decisionPointsReduction: adaptations.decisionPointsReduction,
-                ...adaptations
-            }
-        });
-    }
-
-    /**
-     * Track when adaptive CEFR mode is toggled on/off
-     */
-    trackCEFRModeToggled(enabled, teacherId = null) {
-        if (!this.isActive) return;
-        this.logEvent('cefr_mode_toggled', {
-            enabled,
-            teacherId
-        });
-    }
-
-    /**
-     * Track when autonomous CEFR adjustment mode is toggled
-     * Autonomous mode auto-applies level changes without teacher approval
-     */
-    trackCEFRAutonomousModeToggled(enabled, confidenceThreshold = 0.6, teacherId = null) {
-        if (!this.isActive) return;
-        this.logEvent('cefr_autonomous_mode_toggled', {
-            enabled,
-            confidenceThreshold,
-            teacherId
-        });
-    }
-
-    /**
-     * Track when autonomous mode automatically applies a level adjustment
-     */
-    trackCEFRAutoAdjustmentApplied(email, previousLevel, newLevel, confidence, reason, evidence) {
-        if (!this.isActive) return;
-        this.logEvent('cefr_auto_adjustment_applied', {
-            studentId: this._pseudonymiseStudentId(email),
-            previousLevel,
-            newLevel,
-            confidence,
-            reason,
-            evidence,
-            appliedBy: 'autonomous_system'
-        });
-    }
-
-    /**
-     * Track session-wide CEFR override
-     */
-    trackCEFRSessionOverride(level, teacherId = null) {
-        if (!this.isActive) return;
-        this.logEvent('cefr_session_override', {
-            level,
-            teacherId
-        });
-    }
-
-    /**
-     * Track scaffolding interaction for CEFR engagement tracking
-     */
-    trackCEFRScaffoldingUsage(locationIndex, scaffoldingMode, expanded, interactionType) {
-        if (!this.isActive) return;
-        this.logEvent('cefr_scaffolding_usage', {
-            locationIndex,
-            scaffoldingMode, // 'full', 'collapsed', 'minimal'
-            expanded, // boolean - did student expand collapsed scaffolding?
-            interactionType // 'viewed', 'expanded', 'collapsed', 'hint_requested'
-        });
-    }
-
-    /**
-     * Track engagement metrics for CEFR adjustment analysis
-     */
-    trackCEFREngagementMetrics(sessionId, scenarioId, metrics = {}) {
-        if (!this.isActive) return;
-        this.logEvent('cefr_engagement_metrics', {
-            sessionId,
-            scenarioId,
-            scaffoldingLevel: metrics.scaffoldingLevel,
-            scaffoldingUsed: metrics.scaffoldingUsed,
-            hintsRequested: metrics.hintsRequested,
-            timeOnTask: metrics.timeOnTask,
-            expectedTime: metrics.expectedTime,
-            taskCompleted: metrics.taskCompleted,
-            vocabularyLookups: metrics.vocabularyLookups,
-            contentReReads: metrics.contentReReads
         });
     }
 
@@ -2276,7 +1927,6 @@ class LearningAnalytics {
         // captures it. The consent students gave covers the research record,
         // not a console transcript. Everything a reader needs to follow the
         // stream is still here; the content of the record is in the record.
-        console.log('LA Event:', eventType);
     }
 
     generateEventId() {
@@ -2309,16 +1959,6 @@ class LearningAnalytics {
             : NaN;
         if (isFinite(prev) && ms <= prev && prev - ms < 1000) ms = prev + 1;
         return new Date(ms).toISOString();
-    }
-
-    hashString(str) {
-        let hash = 0;
-        for (let i = 0; i < str.length; i++) {
-            const char = str.charCodeAt(i);
-            hash = ((hash << 5) - hash) + char;
-            hash = hash & hash;
-        }
-        return 'hash_' + Math.abs(hash).toString(16);
     }
 
     // ==========================================
@@ -2464,7 +2104,6 @@ class LearningAnalytics {
         }
 
         this.isActive = false;
-        console.log('Learning Analytics session ended:', this.sessionId);
     }
 
     getSessionDuration() {
@@ -2485,33 +2124,15 @@ class LearningAnalytics {
         };
     }
 
-    exportAllSessions() {
-        const sessions = safeParseStored('la_sessions', []);
-        const allData = sessions.map(sessionId => {
-            const data = localStorage.getItem(`la_session_${sessionId}`);
-            return data ? JSON.parse(data) : null;
-        }).filter(Boolean);
-
-        return {
-            sessions: allData,
-            exportedAt: new Date().toISOString(),
-            totalSessions: allData.length
-        };
-    }
-
     async syncToServer() {
         if (!this.syncEndpoint) return;
 
         try {
-            const response = await fetch(this.syncEndpoint, {
+            await fetch(this.syncEndpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(this.exportSessionData())
             });
-
-            if (response.ok) {
-                console.log('LA data synced to server');
-            }
         } catch (error) {
             console.error('LA sync error:', error);
         }
@@ -2619,8 +2240,8 @@ class LearningAnalytics {
         );
         if (decisionEvents.length > 0) {
             // `consensus_reached` carries no `consensusReached` field:
-            // the event type IS the claim (trackConsensusReached above fires
-            // only when consensus was reached). Requiring the field inverted
+            // the event type IS the claim (a consensus_reached event is only
+            // logged when consensus was reached). Requiring the field inverted
             // the one event whose whole meaning is "they agreed". Kept in step
             // with the identical predicate in leaderboard-system.js, which
             // mirrors getConsensusReached by design.
@@ -3064,28 +2685,6 @@ class LearningAnalytics {
         };
     }
 
-    static getClassSummary() {
-        const sessions = safeParseStored('la_sessions', []);
-        const summaries = [];
-
-        sessions.forEach(sessionId => {
-            const data = localStorage.getItem(`la_session_${sessionId}`);
-            if (data) {
-                const parsed = JSON.parse(data);
-                summaries.push({
-                    sessionId,
-                    teamName: parsed.session.teamName,
-                    role: parsed.session.role,
-                    scenario: parsed.session.scenarioId,
-                    eventCount: parsed.events.length,
-                    startTime: parsed.session.startTime,
-                    endTime: parsed.session.endTime
-                });
-            }
-        });
-
-        return summaries;
-    }
 }
 
 // Create global instance

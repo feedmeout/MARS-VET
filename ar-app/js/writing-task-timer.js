@@ -50,7 +50,6 @@ const WritingTaskTimer = {
      * Initialize the writing task timer
      */
     init() {
-        console.log('Writing Task Timer initialized');
     },
 
     /**
@@ -131,7 +130,6 @@ const WritingTaskTimer = {
             });
         }
 
-        console.log(`Writing timer started: ${this.timeLimit / 60000} minutes`);
     },
 
     /**

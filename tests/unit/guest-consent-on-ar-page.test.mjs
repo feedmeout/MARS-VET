@@ -48,7 +48,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { resolve, dirname, join } from 'node:path';
+import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
@@ -190,7 +190,7 @@ const PAGES = [];
         if (name === 'node_modules' || name.startsWith('.')) continue;
         const full = join(dir, name);
         if (statSync(full).isDirectory()) { walk(full); continue; }
-        if (name.endsWith('.html')) PAGES.push([full.replace(resolve(repo, 'ar-app') + '/', ''),
+        if (name.endsWith('.html')) PAGES.push([relative(resolve(repo, 'ar-app'), full).replace(/\\/g, '/'),
                                                 readFileSync(full, 'utf8')]);
     }
 })(resolve(repo, 'ar-app'));

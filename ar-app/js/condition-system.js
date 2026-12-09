@@ -41,7 +41,6 @@ const ConditionSystem = {
         if (stored) {
             this.currentCondition = stored.condition;
             this.isInitialized = true;
-            console.log('Condition System initialized:', this.currentCondition);
             return;
         }
 
@@ -56,7 +55,6 @@ const ConditionSystem = {
         // no student code reads it.
 
         this.isInitialized = true;
-        console.log('Condition System ready. Current condition:', this.currentCondition || 'not set');
     },
 
     /**
@@ -105,7 +103,6 @@ const ConditionSystem = {
             this.syncConditionToFirebase(conditionData);
         }
 
-        console.log('Condition set:', condition);
 
         // Dispatch event for UI updates
         window.dispatchEvent(new CustomEvent('condition-changed', {
@@ -135,14 +132,6 @@ const ConditionSystem = {
      */
     isSymmetric() {
         return this.currentCondition === this.CONDITIONS.AR_SYMMETRIC;
-    },
-
-    // Legacy aliases for backwards compatibility
-    isTreatment() {
-        return this.isAsymmetric();
-    },
-    isControl() {
-        return this.isSymmetric();
     },
 
     /**
@@ -193,245 +182,15 @@ const ConditionSystem = {
         }
     },
 
-    /**
-     * Clear condition (for new session/team)
-     */
-    clearCondition() {
-        this.currentCondition = null;
-        localStorage.removeItem(this.STORAGE_KEY);
-        console.log('Condition cleared');
-    },
-
     // ==========================================
     // CONTENT DELIVERY LOGIC
     // ==========================================
-
-    /**
-     * Get station content based on condition and role
-     * THE CORE RESEARCH MECHANISM
-     *
-     * @param {object} location - The location/station data from scenario
-     * @param {string} userRole - Current user's role
-     * @returns {object} Content appropriate for condition
-     */
-    getStationContent(location, userRole) {
-        const condition = this.getCondition();
-
-        // Default to AR_ASYMMETRIC if condition not set (preserve current behavior)
-        if (!condition) {
-            console.warn('Condition not set - defaulting to AR_ASYMMETRIC behavior');
-            return this.getAsymmetricContent(location, userRole);
-        }
-
-        if (condition === this.CONDITIONS.AR_ASYMMETRIC) {
-            return this.getAsymmetricContent(location, userRole);
-        }
-
-        if (condition === this.CONDITIONS.AR_SYMMETRIC) {
-            return this.getSymmetricContent(location, userRole);
-        }
-
-        // Fallback
-        return this.getAsymmetricContent(location, userRole);
-    },
-
-    /**
-     * AR_ASYMMETRIC CONDITION: Role-differentiated content (information asymmetry)
-     * Each role sees DIFFERENT content at the same station.
-     * Supports combined roles for smaller teams (e.g. recorder+critic in 3-person team).
-     */
-    getAsymmetricContent(location, userRole) {
-        const content = location.content || {};
-
-        // Get all roles the student holds (supports combined roles for smaller teams)
-        const effectiveRoles = (window.TeamComposition && userRole)
-            ? window.TeamComposition.getCombinedRoles(userRole)
-            : [userRole];
-
-        // Check both content-level and location-level (Templates 5-6 use location-level)
-        const exclusiveInfoSource = content.roleExclusiveInfo || location.roleExclusiveInfo || {};
-        const instructionsSource = content.roleInstructions || location.roleSpecificInstructions || {};
-
-        // Get role-exclusive information for ALL held roles
-        const roleExclusiveInfoMap = {};
-        effectiveRoles.forEach(role => {
-            if (exclusiveInfoSource[role]) {
-                roleExclusiveInfoMap[role] = exclusiveInfoSource[role];
-            }
-        });
-
-        // Get role-specific instructions for ALL held roles
-        const roleInstructionsMap = {};
-        effectiveRoles.forEach(role => {
-            if (instructionsSource[role]) {
-                roleInstructionsMap[role] = instructionsSource[role];
-            }
-        });
-
-        // Shared content (everyone sees)
-        const sharedContent = {
-            introduction: content.introduction,
-            scenario: content.scenario,
-            vocabulary: content.vocabulary,
-            arObjects: content.arObjects
-        };
-
-        return {
-            contentType: 'role-specific',
-            condition: 'AR_ASYMMETRIC',
-            role: userRole,
-            effectiveRoles: effectiveRoles,
-            shared: sharedContent,
-            exclusive: {
-                info: Object.keys(roleExclusiveInfoMap).length > 0 ? roleExclusiveInfoMap : null,
-                instructions: Object.keys(roleInstructionsMap).length > 0 ? roleInstructionsMap : null
-            },
-            requiresSharing: true,
-            sharingPrompt: 'Share the information with your team!'
-        };
-    },
-
-    // Legacy alias
-    getTreatmentContent(location, userRole) {
-        return this.getAsymmetricContent(location, userRole);
-    },
-
-    /**
-     * AR_SYMMETRIC CONDITION: Identical content (no asymmetry)
-     * ALL roles see THE SAME content at the same station
-     */
-    getSymmetricContent(location, userRole) {
-        const content = location.content || {};
-
-        // Combine ALL role-exclusive information into shared content
-        // Check both content-level and location-level (Templates 5-6 use location-level)
-        const allRoleInfo = content.roleExclusiveInfo || location.roleExclusiveInfo || {};
-        const combinedInfo = this.combineRoleInfo(allRoleInfo);
-
-        // Combine all role instructions
-        const allInstructions = content.roleInstructions || location.roleSpecificInstructions || {};
-        const combinedInstructions = this.combineRoleInstructions(allInstructions);
-
-        // Full content (everyone sees everything)
-        const fullContent = {
-            introduction: content.introduction,
-            scenario: content.scenario,
-            vocabulary: content.vocabulary,
-            arObjects: content.arObjects,
-            // In AR_SYMMETRIC condition, all information is shared
-            allInformation: combinedInfo,
-            allInstructions: combinedInstructions
-        };
-
-        return {
-            contentType: 'shared',
-            condition: 'AR_SYMMETRIC',
-            role: userRole, // Still track role for research
-            shared: fullContent,
-            exclusive: null, // No exclusive content in AR_SYMMETRIC condition
-            requiresSharing: false,
-            sharingPrompt: null
-        };
-    },
-
-    // Legacy alias
-    getControlContent(location, userRole) {
-        return this.getSymmetricContent(location, userRole);
-    },
-
-    /**
-     * Combine role-specific information for AR_SYMMETRIC condition
-     * Creates a single view with all information visible
-     */
-    combineRoleInfo(roleInfo) {
-        if (!roleInfo || Object.keys(roleInfo).length === 0) {
-            return null;
-        }
-
-        const combined = [];
-        const roleLabels = {
-            navigator: 'Navigation Info',
-            narrator: 'Context Info',
-            recorder: 'Documentation Info',
-            critic: 'Quality Info'
-        };
-
-        Object.entries(roleInfo).forEach(([role, info]) => {
-            if (info) {
-                // Clean up the info text (remove role-specific prefixes).
-                // Symmetric, so every heading goes — see js/role-marker.js.
-                let cleanInfo = typeof info === 'string' ? info : (info.en || info);
-                cleanInfo = (typeof MARSVET_RoleMarker !== 'undefined')
-                    ? MARSVET_RoleMarker.stripAll(cleanInfo)
-                    : cleanInfo;
-
-                combined.push({
-                    label: roleLabels[role] || role,
-                    content: cleanInfo
-                });
-            }
-        });
-
-        return combined;
-    },
-
-    /**
-     * Combine role instructions for AR_SYMMETRIC condition
-     */
-    combineRoleInstructions(roleInstructions) {
-        if (!roleInstructions || Object.keys(roleInstructions).length === 0) {
-            return null;
-        }
-
-        const combined = [];
-        Object.entries(roleInstructions).forEach(([role, instruction]) => {
-            if (instruction) {
-                combined.push({
-                    role: role,
-                    instruction: typeof instruction === 'string' ? instruction : (instruction.en || instruction)
-                });
-            }
-        });
-
-        return combined;
-    },
-
-    /**
-     * Check if role-exclusive content should be shown
-     * In AR_ASYMMETRIC: only own role's exclusive content
-     * In AR_SYMMETRIC: all content combined (no exclusive sections)
-     */
-    shouldShowExclusiveContent(role) {
-        // In AR_SYMMETRIC condition, there is no exclusive content
-        if (this.isSymmetric()) {
-            return false;
-        }
-
-        // In AR_ASYMMETRIC condition, show exclusive content for current role
-        return this.isAsymmetric();
-    },
 
     /**
      * Check if timeline assembly panel should be shown.
      * Only shown in AR_ASYMMETRIC condition where sharing is required.
      */
     shouldShowTimelineAssembly() {
-        return this.isAsymmetric();
-    },
-
-    /**
-     * Check if ghost layers (shared perspective overlays) should be shown.
-     * Only shown in AR_ASYMMETRIC condition where perspectives are shared.
-     */
-    shouldShowGhostLayers() {
-        return this.isAsymmetric();
-    },
-
-    /**
-     * Get the "Share with team" button visibility
-     * Only shown in AR_ASYMMETRIC condition
-     */
-    shouldShowSharingButton() {
         return this.isAsymmetric();
     },
 
@@ -484,7 +243,6 @@ const ConditionSystem = {
                 timestamp: window.firebase.firestore.FieldValue.serverTimestamp()
             });
 
-            console.log('Condition synced to Firebase');
         } catch (error) {
             console.error('Error syncing condition to Firebase:', error);
         }
@@ -530,24 +288,6 @@ const ConditionSystem = {
         } catch (e) { /* unreadable catalogue — not practice */ }
         return false;
     },
-
-    /**
-     * Get condition data for research export
-     */
-    getResearchData() {
-        const stored = this.getStoredCondition();
-
-        return {
-            condition: this.currentCondition,
-            conditionData: stored,
-            isAsymmetric: this.isAsymmetric(),
-            isSymmetric: this.isSymmetric(),
-            // Legacy aliases
-            isTreatment: this.isAsymmetric(),
-            isControl: this.isSymmetric(),
-            isSet: this.currentCondition !== null
-        };
-    }
 };
 
 // Initialize on load

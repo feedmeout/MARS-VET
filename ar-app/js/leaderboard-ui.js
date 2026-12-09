@@ -790,11 +790,9 @@ const LeaderboardUI = {
 
     // NOT WIRED: log-only stubs with no caller (no onclick in any page).
     viewTeam(teamId) {
-        console.log('[LeaderboardUI] View team:', teamId);
     },
 
     markAddressed(alertId) {
-        console.log('[LeaderboardUI] Mark addressed:', alertId);
     },
 
     // ========================================

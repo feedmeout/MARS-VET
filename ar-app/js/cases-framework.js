@@ -138,7 +138,6 @@ class MARSVETFramework {
         });
 
         this.initialized = true;
-        console.log('MARS-VET Framework initialized for scenario:', scenarioId);
 
         this.logResearchEvent('cases_session_start', {
             scenarioId,

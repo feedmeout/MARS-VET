@@ -63,7 +63,7 @@ test('premise — trackContentInteraction has no caller but togglePanel', () => 
         const src = strip(readFileSync(p, 'utf8'))
             .replace(/trackContentInteraction\(contentType, action, details = \{\}\) \{/g, '');
         return /trackContentInteraction\(/.test(src);
-    }).map((p) => p.slice(p.indexOf('ar-app')));
+    }).map((p) => p.slice(p.indexOf('ar-app')).replace(/\\/g, '/'));
     assert.deepEqual(callers, ['ar-app/app.js'], 'only app.js togglePanel calls it');
 });
 

@@ -1,12 +1,8 @@
 # Collaboration and realtime
 
-There is no server-side realtime code in the operational path. `functions/index.js`
-exports three Cloud Functions (`processDeletionRequest`,
-`reviewDeletionRequest`, `purgeExpiredErasures`) — all erasure, neither touching the
-collaboration collections at runtime — and `firebase.json` carries no `functions`
-block, so nothing in `functions/` deploys from the repo. Every realtime behaviour
-below is client ↔ Firestore: `onSnapshot` listeners, client transactions, and
-deterministic document ids.
+There is no server-side realtime code: the project runs no Cloud Functions.
+Every realtime behaviour below is client ↔ Firestore: `onSnapshot` listeners,
+client transactions, and deterministic document ids.
 
 Surfaces that matter here:
 
@@ -259,9 +255,8 @@ is present in `firestore.indexes.json` — and arms the adopted clock via
 `_armAdoptedSessionClock`.
 
 The revision marker (`classSessions/revision_<classId>`, `state:'revision'`) is
-**deliberately not published**: `const REVISION_PUBLISH_ENABLED = false` in
-`mcSyncRevisionForClass` (`hub.html`), and the else-branch actively deletes
-any stray marker. The student revision branch below therefore never fires in
+**deliberately not published**: `mcSyncRevisionForClass` (`hub.html`) only
+deletes any stray marker. The student revision branch below therefore never fires in
 deployment.
 
 `ar-app/teacher-dashboard/dashboard.js` mirrors the document watch
@@ -303,7 +298,7 @@ re-evaluated on every snapshot:
 4. **Newest doc still `active` but past its clock** → the waiting
    room in its `'ended-stale'` copy. Checked before the revision branches.
 5. **`state:'revision'`** → untimed free browsing. Never reached in deployment
-   (see `REVISION_PUBLISH_ENABLED` above).
+   (the hub publishes no marker, see above).
 6. **`_courseComplete()`** → `_enterRevisionMode()`:
    untimed, read-only (submit refusals, draft broadcast suppressed), banner,
    model answers. Branch 6 is the operative revision entry.
@@ -1181,16 +1176,15 @@ it, and the DEMO bar on the teacher's pages restarts the demo.
 
 ## Erasure reach into the collaboration collections
 
-`scripts/process-deletion-requests.mjs` is the live operational path; the
-undeployed `functions/index.js` mirrors it.
+`scripts/process-deletion-requests.mjs` is the erasure processor.
 
 | Collection | Treatment |
 |---|---|
 | `pendingSubmissions` | In the tagged `CASCADE` by `keyField: 'recorderStudentId'`; `finalizedBy` gets its own redactor |
-| `teams` | Never marked, redacted at purge — `redactTeamMembership(pseudonym)` removes the leaver's `members[]` entries and the `roster` emails those entries carry |
+| `teams` | Never marked, redacted at purge — `redactTeamMembership(pseudonym)` removes the leaver's `members[]` entries and the `roster` emails those entries carry, hands a `captainId` the leaver held to the next member as `stripMemberFromTeamCloud` does, and retires the `T###` |
 | `roleRotationHistory` | Own redactor (`redactRoleRotation`), because the pseudonym is a nested map value |
 | `teamShares` | Own redactor (`redactTeamShares`) deleting only the leaver's own `shares.<role>` keys; the document belongs to the team, so a teammate's share at the same station is untouched |
-| `teamDrafts`, `teamDecisions` | **No redactor and not in the cascade.** They are cleared only wholesale by `scripts/wipe-firestore.mjs` |
+| `teamDrafts`, `teamDecisions` | **No redactor and not in the cascade, by decision**: the team's joint text, keyed by team and role, carrying no pupil's pseudonym (docs/DATA_MODEL.md, "Erasure as a cross-cutting concern"). They are cleared only wholesale by `scripts/wipe-firestore.mjs` |
 | `classSessions` | Not referenced by the deletion script |
 
 ---

@@ -367,10 +367,8 @@ only wipe-firebase.mjs --include-archive deletes it.
         console.error(
 `firebase-admin is not installed in the current Node module search path.
 
-  npm install -g firebase-admin
-  # or run from a folder that has firebase-admin in node_modules:
-  cd functions && npm install
-  node ../scripts/wipe-firestore.mjs --project=<id> --dry-run
+  cd scripts && npm ci
+  node scripts/wipe-firestore.mjs --project=<id> --dry-run
 `);
         process.exit(2);
     }

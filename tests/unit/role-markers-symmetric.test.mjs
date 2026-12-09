@@ -227,11 +227,10 @@ test('the app delegates both of its copies', () => {
     assert.ok(checked >= 200, 'the walk checked ' + checked + ' pieces');
 });
 
-test('condition-system delegates too', () => {
+test('condition-system holds no copy of the marker pattern', () => {
     const CS = read('ar-app/js/condition-system.js');
     assert.ok(!/\(NAVIGATOR\|NARRATOR\|RECORDER\|CRITIC\)/.test(CS),
         'the fourth copy is gone as well');
-    assert.match(CS, /MARSVET_RoleMarker/);
 });
 
 test('every page that needs it loads it, before its consumers', () => {

@@ -134,7 +134,7 @@ test('case 6: and the claim is true — nothing outside the module calls the fam
     // The header is a statement about the repo; keep it checkable. A caller
     // wired later must update the header (and fix the gaps the header lists)
     // rather than silently promote library code to a shipping export.
-    const roots = ['ar-app', 'scripts', 'functions', 'tests/e2e'];
+    const roots = ['ar-app', 'scripts', 'tests/e2e'];
     const self = new Set([
         'ar-app/analytics/data-export.js',
         'ar-app/analytics/research-analytics-export.js',

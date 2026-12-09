@@ -111,7 +111,7 @@ test('the predicate is written in exactly one place', () => {
             if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
             const rel = join(dir, entry.name);
             if (entry.isDirectory()) walk(rel);
-            else if (/\.(js|mjs|html)$/.test(entry.name)) files.push(rel);
+            else if (/\.(js|mjs|html)$/.test(entry.name)) files.push(rel.replace(/\\/g, '/'));
         }
     };
     walk('ar-app');
