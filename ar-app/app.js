@@ -8817,9 +8817,10 @@ class MARSVETApp {
      */
     // The version of the station texts the current scenario carries
     // (seam PRESCENE-TEXT-V2 in analytics/export-seams.js): the built-in
-    // scenarios say `textVersion: 2` since their texts were cut to the limits
-    // of 9 Dec 2026. null for a scenario without the field (a teacher's own,
-    // or a copy saved before the cut), so the row then carries no `text`.
+    // scenarios say `textVersion: 2` since their texts were cut on 9 Dec 2026
+    // to the limits of the reading cut's review of 7 Dec. null for a scenario
+    // without the field (a teacher's own, or a copy saved before the cut), so
+    // the row then carries no `text`.
     _textVersion() {
         const v = this.currentScenario && this.currentScenario.textVersion;
         return Number.isInteger(v) ? v : null;
@@ -9730,8 +9731,8 @@ class MARSVETApp {
                         // fourth, the same day (justified text, one thing at a
                         // time under the AR scene). Each keeps the cuts before.
                         // `text` (seam PRESCENE-TEXT-V2): 2 where the station's
-                        // texts are the built-in ones cut to the limits of
-                        // 9 Dec 2026; absent for a scenario without the marker.
+                        // texts are the built-in ones as cut on 9 Dec 2026;
+                        // absent for a scenario without the marker.
                         { brief: 'v3', reading: 'cut4', text: this._textVersion() }
                     );
                 }
