@@ -10092,7 +10092,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "observationPrompt": {
                     "en": "Mark the review on the laptop. Note the score, the date and the four complaints it makes.",
-                    "el": "Σημειώστε την κριτική στον φορητό υπολογιστή. Καταγράψτε τη βαθμολογία, την ημερομηνία και τα τέσσερα παράπονα που αναφέρει."
+                    "el": "Σημειώστε την κριτική στον φορητό υπολογιστή. Καταγράψτε τον βαθμό, την ημερομηνία και τα τέσσερα παράπονα που αναφέρει."
                   },
                   "position": {
                     "x": 0,
@@ -10210,11 +10210,11 @@ window.SCENARIOS_DATA["tourism"] = {
                   "id": "folio_dinner_charge",
                   "label": {
                     "en": "Guest folio: €46.00 dinner on 13 May",
-                    "el": "Λογαριασμός πελάτη: δείπνο €46,00 στις 13 Μαΐου"
+                    "el": "Λογαριασμός επισκέπτριας: δείπνο €46,00 στις 13 Μαΐου"
                   },
                   "observationPrompt": {
                     "en": "Mark the guest folio and the restaurant docket clipped to it. Compare the room number on each.",
-                    "el": "Σημειώστε τον λογαριασμό του πελάτη και το δελτίο του εστιατορίου που είναι πιασμένο πάνω του με συνδετήρα. Συγκρίνετε τον αριθμό δωματίου σε καθένα."
+                    "el": "Σημειώστε τον λογαριασμό της επισκέπτριας και το δελτίο του εστιατορίου που είναι πιασμένο πάνω του με συνδετήρα. Συγκρίνετε τον αριθμό δωματίου σε καθένα."
                   },
                   "position": {
                     "x": 0.6,
@@ -10243,7 +10243,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   "cefr": "A2",
                   "definition": {
                     "en": "A guest's public comment and score about a hotel stay, written on a website.",
-                    "el": "Δημόσιο σχόλιο και βαθμολογία ενός επισκέπτη για τη διαμονή του σε ξενοδοχείο, γραμμένα σε ιστότοπο."
+                    "el": "Δημόσιο σχόλιο και βαθμός ενός επισκέπτη για τη διαμονή του σε ξενοδοχείο, γραμμένα σε ιστότοπο."
                   },
                   "example": "Guest Relations reads every online review within a day.",
                   "pronunciation": "/ˌɒn.laɪn rɪˈvjuː/"
@@ -10370,7 +10370,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "keyDetail": {
                     "en": "No other Sea View room was free; nobody offered a drink.",
-                    "el": "Δεν υπήρχε άλλο ελεύθερο Sea View ούτε της πρόσφεραν ποτό."
+                    "el": "Δεν υπήρχε άλλο ελεύθερο δωμάτιο Sea View ούτε της πρόσφεραν ποτό."
                   },
                   "emotionalTone": "methodical_focused",
                   "arVisuals": {
@@ -10399,7 +10399,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "keyDetail": {
                     "en": "Six rooms that day had no inspection, so more guests were affected.",
-                    "el": "Έξι δωμάτια εκείνη τη μέρα δεν επιθεωρήθηκαν, άρα επηρεάστηκαν κι άλλοι πελάτες."
+                    "el": "Έξι δωμάτια εκείνη τη μέρα δεν επιθεωρήθηκαν, άρα επηρεάστηκαν κι άλλοι επισκέπτες."
                   },
                   "emotionalTone": "methodical_concerned",
                   "arVisuals": {
@@ -10457,7 +10457,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "keyDetail": {
                     "en": "Room 350's guest had checked out, so we refund her.",
-                    "el": "Ο πελάτης του 350 είχε ήδη αναχωρήσει· της επιστρέφουμε τα χρήματα."
+                    "el": "Ο επισκέπτης του 350 είχε αναχωρήσει, οπότε της επιστρέφουμε τα χρήματα."
                   },
                   "emotionalTone": "analytical_critical",
                   "arVisuals": {
@@ -10493,7 +10493,7 @@ window.SCENARIOS_DATA["tourism"] = {
                       "unit": "/10",
                       "hint": {
                         "en": "The score is on the review itself, out of 10.",
-                        "el": "Η βαθμολογία είναι πάνω στην κριτική, με άριστα το 10."
+                        "el": "Ο βαθμός είναι πάνω στην κριτική, με άριστα το 10."
                       }
                     },
                     {
@@ -10715,7 +10715,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "content": {
               "introduction": {
                 "en": "On 17 May the team meets the General Manager, Mr Andreas Kostakis. Ms Brennan waited until 15:50 for her room. The team must put things right and stop the same failures. The public reply is due within 72 hours, by 19 May.",
-                "el": "Στις 17 Μαΐου η ομάδα συναντά τον Γενικό Διευθυντή, κ. Ανδρέα Κωστάκη. Η κα Brennan περίμενε ως τις 15:50 για το δωμάτιό της. Η ομάδα πρέπει να επανορθώσει και να σταματήσει τις ίδιες αστοχίες. Η δημόσια απάντηση πρέπει να αναρτηθεί μέσα σε 72 ώρες, έως τις 19 Μαΐου."
+                "el": "Στις 17 Μαΐου η ομάδα συναντά τον Γενικό Διευθυντή, κ. Ανδρέα Κωστάκη. Η κα Brennan περίμενε ως τις 15:50 για το δωμάτιό της. Η ομάδα πρέπει να επανορθώσει και να αποτρέψει την επανάληψη των αστοχιών. Η δημόσια απάντηση πρέπει να αναρτηθεί μέσα σε 72 ώρες, έως τις 19 Μαΐου."
               },
               "scenario": {
                 "en": "General Manager's office: the team plans the recovery.",
@@ -11000,7 +11000,7 @@ window.SCENARIOS_DATA["tourism"] = {
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows the breakfast attendant left at 09:10 for the Argolida Walkers.\nIt does not show the complaints.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι ο υπάλληλος πρωινού πήγε στους Argolida Walkers στις 09:10.\nΔεν δείχνει τα παράπονα."
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι ο υπάλληλος του πρωινού πήγε στους Argolida Walkers στις 09:10.\nΔεν δείχνει τα παράπονα."
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows desk complaints at 20:40 and on 15 May.\nIt does not show the offer.",
@@ -11077,7 +11077,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   },
                   "scene": {
                     "en": "My record shows the breakfast attendant left at 09:10 for the Argolida Walkers.",
-                    "el": "Το αρχείο μου δείχνει ότι ο υπάλληλος πρωινού πήγε στους Argolida Walkers στις 09:10."
+                    "el": "Το αρχείο μου δείχνει ότι ο υπάλληλος του πρωινού πήγε στους Argolida Walkers στις 09:10."
                   },
                   "keyDetail": {
                     "en": "Their coffee break was booked two weeks ahead; nobody planned staff.",
@@ -11156,7 +11156,7 @@ window.SCENARIOS_DATA["tourism"] = {
                       },
                       "hint": {
                         "en": "Name the guest and the score she gave.",
-                        "el": "Γράψτε το όνομα της επισκέπτριας και τη βαθμολογία που έδωσε."
+                        "el": "Γράψτε το όνομα της επισκέπτριας και τον βαθμό που έδωσε."
                       }
                     },
                     {
