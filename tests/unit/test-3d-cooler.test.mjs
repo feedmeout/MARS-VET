@@ -13,7 +13,7 @@
  *      station's tracker target exists;
  *   4. the camera's picture shows behind the models, and each pose goes on
  *      the screen with the camera frame it was computed from, the phone
- *      upright or sideways, with the tilt calmed;
+ *      upright or sideways, the tracker using a phone camera's focal length;
  *   5. the station's markers, readings and animations sit on the 3D scene;
  *   6. the models carry their CC BY 4.0 credit, on the page and beside them.
  *
@@ -24,7 +24,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -71,6 +71,10 @@ test('every piece has its model inside the card, and the tracker target exists',
         assert.ok(existsSync(glb), `${id}.glb exists`);
         assert.equal(readFileSync(glb).subarray(0, 4).toString('latin1'), 'glTF', `${id}.glb is a binary glTF`);
     }
+    // The shelves and the evaporator stand half as far out of the card as at first (9 Dec 2026).
+    const depths = [...PAGE.matchAll(/\{ id: '([a-z]+)',\s*box: \[[^\]]+\],\s*depth: ([\d.]+)/g)].map((m) => [m[1], Number(m[2])]);
+    assert.equal(depths.length, 5);
+    for (const [id, d] of depths) assert.ok(d > 0 && d <= 0.45, `${id} stands out ${d} of its depth`);
     for (const rel of [/art: '([^']+)'/.exec(PAGE)[1], /mind: '([^']+)'/.exec(PAGE)[1]]) {
         assert.ok(existsSync(resolve(app, rel)), `${rel} exists`);
     }
@@ -99,6 +103,10 @@ test('the camera view shows each pose with the frame it came from, the poses raw
     assert.match(CODE, /ctrl\.inputLoader\.context\.canvas/, 'the frame is the tracker\'s own input frame');
     assert.match(CODE, /setAnimationLoop\(\(now\) => \{\s*steady\(\);\s*anim\.step\(now\);\s*renderer\.render/,
         'pose and frame go on the screen together, before the models are drawn');
+    // Each pose goes on the screen as the tracker found it: the smoothed pose
+    // tried on 9 Dec 2026 lagged whenever the phone moved, and the models swam.
+    assert.match(CODE, /const showPose = \(d\) => \{\s*applyPose\(d\);\s*if \(TRACK && d\.worldMatrix\) track\(anchor\.group, mindar\.camera, shelfTop\);\s*\};/);
+    assert.doesNotMatch(CODE, /projectionMatrix\.premultiply/, 'nothing warps the projection');
     // In the pinned MindAR build each camera frame is drawn onto the input
     // canvas before its pose is reported, and the next one only after.
     const ctrl = read('ar-app/vendor/mindar/1.2.5/controller-mGt1s8dJ.js');
@@ -118,75 +126,51 @@ test('a pose repeated from an earlier frame is not shown with the new frame', ()
     assert.match(ctrl, /const a = this\._glModelViewMatrix\(i\.currentModelViewTransform, r\);/);
 });
 
-// The tilt (9 Dec 2026, "the boxes are shaking"): the models are drawn with a
-// smoothed tilt, and the drawing is warped so that the card's outline lands
-// where the raw pose puts it. The shelves and the evaporator stand half as far
-// out of the card as before.
-test('the tilt is calmed, the card\'s outline kept where the tracker puts it, and no piece stands far out', () => {
-    assert.match(CODE, /qs\.slerp\(q, /, 'the tilt is smoothed');
-    assert.match(CODE, /const g = homography\(project\(smooth\), project\(group\.matrix\)\);/, 'the smoothed outline is mapped onto the raw one');
-    assert.match(CODE, /ps\.lerp\(pos, b\);/, 'the distance is smoothed as well (the models moved in and out)');
-    assert.match(CODE, /const TURN_PER_SECOND = 60, DISTANCE_PER_SECOND = 1;/, 'a flip of the tilt can pull the pose only so fast');
-    assert.match(CODE, /camera\.projectionMatrix\.premultiply\(warp\);/, 'the warp is applied after the projection');
-    // The warp changes each point's w; with z halved no depth leaves the
-    // range (parts of the models were cut off along a slanting line, 9 Dec 2026).
-    assert.match(CODE, /warp\.set\(g\[0\], g\[1\], 0, g\[2\], g\[3\], g\[4\], 0, g\[5\], 0, 0, 0\.5, 0, g\[6\], g\[7\], 0, 1\);/);
-    const depths = [...PAGE.matchAll(/\{ id: '([a-z]+)',\s*box: \[[^\]]+\],\s*depth: ([\d.]+)/g)].map((m) => [m[1], Number(m[2])]);
-    assert.equal(depths.length, 5);
-    for (const [id, d] of depths) assert.ok(d > 0 && d <= 0.45, `${id} stands out ${d} of its depth`);
+// The camera's lens (9 Dec 2026, "moving in and out", "coming to me"). MindAR
+// takes every camera to see 45 degrees from the top of its picture to the
+// bottom; a phone's main camera sees about 70 degrees across the long side.
+// The page gives the tracker a phone camera's focal length before the card is
+// added (the tracker and its worker take the lens then), and sizes the camera
+// view again once MindAR has started.
+test('the tracker gets a phone camera\'s focal length before it is given the card', () => {
+    const ctrl = read('ar-app/vendor/mindar/1.2.5/controller-mGt1s8dJ.js');
+    assert.match(ctrl, /h = 45 \* Math\.PI \/ 180, p = this\.inputHeight \/ 2 \/ Math\.tan\(h \/ 2\);/, 'the pinned MindAR takes 45 degrees');
+    const from = ctrl.indexOf('  addImageTargetsFromBuffer(t) {'), add = ctrl.slice(from, ctrl.indexOf('  dispose() {', from));
+    assert.match(add, /this\.tracker = new Q5\(i, o, this\.projectionTransform,/, 'the tracker takes the lens when the card is added');
+    assert.match(add, /type: "setup",[\s\S]*projectionTransform: this\.projectionTransform,/, 'and so does its worker');
+    assert.match(ctrl, /\bQQ as C\b/, 'the controller is exported as C');
+    const three = read('ar-app/vendor/mindar/1.2.5/mindar-image-three.prod.js');
+    assert.match(three, /\bC as Fd \} from "\.\/controller-mGt1s8dJ\.js";/, 'MindARThree builds that controller');
+    assert.match(three, /await this\.controller\.addImageTargets\(this\.imageTargetSrc\)/);
+    assert.match(CODE, /setLens\(\(await import\('\.\/vendor\/mindar\/1\.2\.5\/controller-mGt1s8dJ\.js'\)\)\.C\);\s*const mindar = new MindARThree\(/, 'the lens is set before MindAR starts');
+    assert.match(CODE, /await mindar\.start\(\);\s*mindar\.resize\(\);/, 'and the camera view sized again after');
 
-    // The homography itself, run on points.
-    const start = CODE.indexOf('function homography(src, dst) {');
-    const end = CODE.indexOf('\n        }\n', start);
-    const homography = new Function(CODE.slice(start, end + 10) + '\nreturn homography;')();
-    const src = [[-0.6, 0.4], [0.7, 0.35], [0.65, -0.45], [-0.55, -0.4]];
-    const close = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 1e-9);
-    assert.ok(close(homography(src, src), [1, 0, 0, 0, 1, 0, 0, 0]), 'four points onto themselves give no warp');
-    const H = [1.05, 0.02, 0.01, -0.03, 0.97, -0.02, 0.04, -0.03];
-    const apply = ([x, y]) => { const w = H[6] * x + H[7] * y + 1; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
-    assert.ok(close(homography(src, src.map(apply)), H), 'a known warp is found again');
-    assert.equal(homography([[0, 0], [0, 0], [0, 0], [0, 0]], src), null, 'degenerate points give no warp');
-});
-
-// The calmed pose, run on poses with the pinned three.js: the jumps of the
-// tilt are smoothed, a two-frame flip barely shows, a real turn is followed,
-// and the card's outline still lands exactly where the tracker saw it.
-test('the calmed pose smooths the jumps, barely shows a flip, follows a turn and keeps the outline', async () => {
-    const THREE = await import(pathToFileURL(resolve(app, 'vendor/three/0.160.1/three.module.min.js')).href);
-    const fn = (name) => { const i = CODE.indexOf(`function ${name}(`); return CODE.slice(i, CODE.indexOf('\n        }\n', i) + 10); };
-    const poseCalmer = new Function('THREE', 'CARD', 'RAW_TILT', fn('homography') + fn('poseCalmer') + '\nreturn poseCalmer;')(THREE, { w: 1200, h: 800 }, false);
-    const camera = new THREE.PerspectiveCamera(50, 0.5, 10, 100000);
-    camera.updateProjectionMatrix();
-    const calm = poseCalmer(camera);
-    const group = new THREE.Group();
-    let seed = 7;
-    const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
-    const truth = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.2, -0.15, 0.05));
-    const place = new THREE.Vector3(30, -20, -1600), size = new THREE.Vector3(1200, 1200, 1200);
-    const raw = (q, wobble = 0) => new THREE.Matrix4().compose(place.clone().multiplyScalar(1 + wobble), q, size);
-    const turned = (deg, x, y) => truth.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x * deg * Math.PI / 180, y * deg * Math.PI / 180, 0)));
-    const off = (m) => { const q = new THREE.Quaternion(); m.decompose(new THREE.Vector3(), q, new THREE.Vector3()); return q.angleTo(truth) * 180 / Math.PI; };
-    const plain = new THREE.PerspectiveCamera(50, 0.5, 10, 100000);   // the projection never warped
-    plain.updateProjectionMatrix();
-    const corners = (P, m) => [[-0.5, 1 / 3], [0.5, 1 / 3], [0.5, -1 / 3], [-0.5, -1 / 3]].map(([x, y]) => new THREE.Vector3(x, y, 0).applyMatrix4(new THREE.Matrix4().multiplyMatrices(P, m)));
-    let t = 0, rawOff = 0, calmOff = 0;
-    for (let i = 0; i < 80; i++) {                          // jumps of about two degrees, at 20 poses a second
-        const m = raw(turned(4, rand(), rand()), 0.02 * rand());
-        group.matrix.copy(m);
-        calm.apply(group, (t += 0.05));
-        const want = corners(plain.projectionMatrix, m), got = corners(camera.projectionMatrix, group.matrix);
-        if (i === 79) want.forEach((p, k) => { assert.ok(Math.abs(p.x - got[k].x) < 1e-6 && Math.abs(p.y - got[k].y) < 1e-6, 'the outline lands where the tracker saw it'); });
-        if (i >= 20) { rawOff += off(m); calmOff += off(group.matrix); }
+    // The lens, set on a stand-in for MindAR's controller.
+    const at = CODE.indexOf('function setLens(Controller) {');
+    const FOCAL = Number(/const FOCAL = ([\d.]+);/.exec(CODE)[1]);
+    const setLens = new Function('FOCAL', CODE.slice(at, CODE.indexOf('\n        }\n', at) + 10) + '\nreturn setLens;')(FOCAL);
+    class Stand {
+        constructor(w, h) {
+            const p = h / 2 / Math.tan(Math.PI / 8);
+            this.inputWidth = w; this.inputHeight = h;
+            this.projectionTransform = [[p, 0, w / 2], [0, p, h / 2], [0, 0, 1]];
+        }
+        _glProjectionMatrix(o) { return [o.projectionTransform[0][0], o.projectionTransform[1][1], o.width, o.height, o.near, o.far]; }
+        addImageTargetsFromBuffer(buffer) { return { buffer, f: this.projectionTransform[0][0] }; }
     }
-    assert.ok(calmOff < 0.5 * rawOff, `the jumps are smoothed (${(calmOff / 60).toFixed(2)} against ${(rawOff / 60).toFixed(2)} degrees)`);
-    for (let i = 0; i < 2; i++) { group.matrix.copy(raw(turned(20, 1, 0))); calm.apply(group, (t += 0.05)); }
-    assert.ok(off(group.matrix) < 7, `a two-frame flip of 20 degrees moves the models ${off(group.matrix).toFixed(1)} degrees`);
-    for (let i = 0; i < 20; i++) { group.matrix.copy(raw(turned(30, 0, 1))); calm.apply(group, (t += 0.05)); }
-    const left = group.matrix.clone();
-    group.matrix.copy(raw(turned(30, 0, 1)));
-    const q = new THREE.Quaternion(); left.decompose(new THREE.Vector3(), q, new THREE.Vector3());
-    const qWant = new THREE.Quaternion(); group.matrix.decompose(new THREE.Vector3(), qWant, new THREE.Vector3());
-    assert.ok(q.angleTo(qWant) * 180 / Math.PI < 3, 'a real turn of 30 degrees is followed within a second');
+    setLens(Stand);
+    const once = Stand.prototype.addImageTargetsFromBuffer;
+    setLens(Stand);
+    assert.equal(Stand.prototype.addImageTargetsFromBuffer, once, 'the lens is set only once');
+    const f = 0.72 * 640;
+    const upright = new Stand(480, 640);
+    assert.deepEqual(upright.addImageTargetsFromBuffer('card'), { buffer: 'card', f }, 'the tracker gets the lens with the card');
+    assert.deepEqual(upright.projectionMatrix, [f, f, 480, 640, 10, 100000], 'and the camera view with it');
+    const sideways = new Stand(640, 480);
+    sideways.addImageTargetsFromBuffer('card');
+    assert.equal(sideways.projectionTransform[1][1], f, 'the same lens with the phone sideways');
+    const across = 2 * Math.atan(320 / f) * 180 / Math.PI;
+    assert.ok(across > 65 && across < 75, `${across.toFixed(1)} degrees across the long side`);
 });
 
 // The station's clue layer on the 3D scene: its three markers and readings,

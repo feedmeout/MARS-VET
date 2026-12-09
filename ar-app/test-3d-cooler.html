@@ -169,10 +169,9 @@
         const GLINTS = { on: 'evaporator', points: [[296, 212, 7], [348, 228, 6], [392, 204, 8], [478, 226, 6]] };
 
         const PARAMS = new URLSearchParams(location.search);
-        // For checking the steadying on a computer: ?tilt=raw draws the raw
-        // pose, and ?debug=1 keeps where a corner of the card and the top of
-        // the shelves land on the screen for each pose shown (window.__test3dTrack).
-        const RAW_TILT = PARAMS.get('tilt') === 'raw';
+        // For checking the steadying on a computer: ?debug=1 keeps where a
+        // corner of the card and the top of the shelves land on the screen for
+        // each pose shown (window.__test3dTrack).
         const TRACK = PARAMS.get('debug') === '1' ? (window.__test3dTrack = []) : null;
 
         const $ = (id) => document.getElementById(id);
@@ -258,9 +257,6 @@
             }
             group.userData.frontZ = frontZ;
             group.userData.anim = addClues(group, frontZ, picture);
-            // The calmed pose warps the picture after projection, so the
-            // camera's usual view volume no longer says what is on the screen.
-            group.traverse((o) => { o.frustumCulled = false; });
             return group;
         }
 
@@ -447,99 +443,37 @@
         // reports the pose before it draws the next one; a copy of that frame
         // and the pose go on the screen together, at its next frame. Until a
         // pose comes, and once the card is lost, the live video shows.
-        // The plane homography taking four points to four others (its last
-        // entry 1), as eight numbers, or null when the points are degenerate.
-        function homography(src, dst) {
-            const A = [], b = [];
-            for (let i = 0; i < 4; i++) {
-                const [x, y] = src[i], [u, v] = dst[i];
-                A.push([x, y, 1, 0, 0, 0, -x * u, -y * u]); b.push(u);
-                A.push([0, 0, 0, x, y, 1, -x * v, -y * v]); b.push(v);
-            }
-            for (let c = 0; c < 8; c++) {
-                let p = c;
-                for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
-                if (Math.abs(A[p][c]) < 1e-12) return null;
-                [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
-                for (let r = 0; r < 8; r++) {
-                    if (r === c || !A[r][c]) continue;
-                    const f = A[r][c] / A[c][c];
-                    for (let j = c; j < 8; j++) A[r][j] -= f * A[c][j];
-                    b[r] -= f * b[c];
-                }
-            }
-            return b.map((x, i) => x / A[i][i]);
-        }
-
-        // The pose, calmed. The tracker finds the card's outline on the screen
-        // well, but the card's tilt and distance jump a little from frame to
-        // frame, and now and then flip to a wrong tilt for a frame or two, and
-        // a model standing out of the card swings, and moves in and out, with
-        // every jump (Thanos, 9 Dec 2026: "the boxes are shaking", then
-        // "moving back and forth, in and out, with a tremble"). So the models
-        // are drawn from a smoothed pose, and the drawing is warped so that the
-        // card's outline lands exactly where the tracker sees it: each base
-        // stays on its printed piece, and the tops stop swinging. Small
-        // differences (the jumps) are smoothed hard and larger ones (the phone
-        // moving) less, and the smoothed pose turns by at most 60 degrees and
-        // moves by at most its own distance a second, so a short flip barely
-        // shows.
-        function poseCalmer(camera) {
-            const hh = CARD.h / CARD.w / 2;
-            const corners = [[-0.5, hh], [0.5, hh], [0.5, -hh], [-0.5, -hh]].map(([x, y]) => new THREE.Vector3(x, y, 0));
-            const pos = new THREE.Vector3(), scl = new THREE.Vector3(), q = new THREE.Quaternion();
-            const ps = new THREE.Vector3(), qs = new THREE.Quaternion();
-            const PM = new THREE.Matrix4(), smooth = new THREE.Matrix4(), warp = new THREE.Matrix4(), v = new THREE.Vector3();
-            const TURN_PER_SECOND = 60, DISTANCE_PER_SECOND = 1;
-            const clamp = THREE.MathUtils.clamp;
-            let last = null;           // the time of the last pose, null until the card is found
-            const project = (m) => {
-                PM.multiplyMatrices(camera.projectionMatrix, m);
-                return corners.map((c) => { v.copy(c).applyMatrix4(PM); return [v.x, v.y]; });
+        // The camera's lens. MindAR takes every camera to see 45 degrees from
+        // the top of its picture to the bottom, a zoomed-in view. A phone's
+        // main camera sees about 70 degrees across the long side of its
+        // picture (24 to 26 mm equivalent), so MindAR's focal length is 1.7
+        // times too long with the phone upright, and 1.3 times sideways. With
+        // the wrong lens no pose can match the card's perspective. Filmed by
+        // a simulated phone camera, the card's outline came out up to 12
+        // pixels off and its tilt up to 4 degrees off, and the models leaned
+        // the wrong way and swam as the phone moved (Thanos's iPhone, 9 Dec
+        // 2026, "moving in and out", "coming to me"). So the tracker gets the
+        // focal length of a phone's main camera, 0.72 of the picture's long
+        // side, before it is given the card. In the same simulation the
+        // outline then lands within about a pixel and the tilt mostly within a
+        // degree. The smoothed pose tried before (also 9 Dec 2026) made the
+        // models lag and swim whenever the phone moved, so the poses go on
+        // the screen as the tracker finds them.
+        const FOCAL = 0.72;
+        function setLens(Controller) {
+            const addTargets = Controller.prototype.addImageTargetsFromBuffer;
+            if (addTargets.withLens) return;
+            const withLens = function (buffer) {
+                const f = FOCAL * Math.max(this.inputWidth, this.inputHeight);
+                this.projectionTransform[0][0] = this.projectionTransform[1][1] = f;
+                this.projectionMatrix = this._glProjectionMatrix({
+                    projectionTransform: this.projectionTransform,
+                    width: this.inputWidth, height: this.inputHeight, near: 10, far: 100000,
+                });
+                return addTargets.call(this, buffer);
             };
-            const plain = () => {          // the projection as MindARThree set it
-                camera.updateProjectionMatrix();
-                camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-            };
-            return {
-                reset() { last = null; plain(); },
-                apply(group, t) {
-                    plain();
-                    if (RAW_TILT) return;
-                    group.matrix.decompose(pos, q, scl);
-                    if (last === null) {
-                        qs.copy(q); ps.copy(pos);
-                    } else {
-                        const dt = clamp(t - last, 0.001, 0.5);
-                        // The turn: within 3 degrees a seventh of the way, up to
-                        // six tenths for 30 degrees and more, never faster than
-                        // TURN_PER_SECOND.
-                        const deg = THREE.MathUtils.radToDeg(qs.angleTo(q));
-                        let a = clamp(0.15 + 0.45 * (deg - 3) / 27, 0.15, 0.6);
-                        if (a * deg > TURN_PER_SECOND * dt) a = TURN_PER_SECOND * dt / deg;
-                        qs.slerp(q, a);
-                        // The place: the same, against the distance to the card.
-                        const far = ps.length() || 1, gap = pos.distanceTo(ps);
-                        let b = clamp(0.15 + 0.45 * (gap / far - 0.01) / 0.09, 0.15, 0.6);
-                        if (b * gap > DISTANCE_PER_SECOND * far * dt) b = DISTANCE_PER_SECOND * far * dt / gap;
-                        ps.lerp(pos, b);
-                    }
-                    last = t;
-                    smooth.compose(ps, qs, scl);
-                    const g = homography(project(smooth), project(group.matrix));
-                    if (!g || g.some((x) => !Number.isFinite(x))) return;
-                    group.matrix.copy(smooth);
-                    // The warp changes each point's w, so its depth (z / w)
-                    // moves as well; the models sit near the far end of the
-                    // depth range, and a few per cent pushed parts of them
-                    // past it, cut off along a slanting line (Thanos's phone,
-                    // 9 Dec 2026). Halving z keeps every depth well inside the
-                    // range, in the same order.
-                    warp.set(g[0], g[1], 0, g[2], g[3], g[4], 0, g[5], 0, 0, 0.5, 0, g[6], g[7], 0, 1);
-                    camera.projectionMatrix.premultiply(warp);
-                    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-                },
-            };
+            withLens.withLens = true;
+            Controller.prototype.addImageTargetsFromBuffer = withLens;
         }
 
         // Where a corner of the card and the top of the shelves land on the
@@ -554,16 +488,13 @@
         function steadyFrames(mindar, anchor) {
             const ctrl = mindar.controller, video = mindar.video;
             const applyPose = ctrl.onUpdate;     // MindARThree's own: it moves the anchor
-            const calm = poseCalmer(mindar.camera);
             const frontZ = anchor.group.children[0].userData.frontZ || {};
             const shelf = PIECES.find((p) => p.id === 'shelving').box;
             const shelfTop = [shelf[0] / CARD.w - 0.5, (CARD.h / 2 - shelf[1]) / CARD.w, frontZ.shelving || 0];
-            // A pose goes on the screen: the anchor moves, then the pose is calmed.
+            // A pose goes on the screen: the anchor moves to it.
             const showPose = (d) => {
                 applyPose(d);
-                if (!d.worldMatrix) { calm.reset(); return; }
-                calm.apply(anchor.group, performance.now() / 1000);
-                if (TRACK) track(anchor.group, mindar.camera, shelfTop);
+                if (TRACK && d.worldMatrix) track(anchor.group, mindar.camera, shelfTop);
             };
             const frame = document.createElement('canvas');
             frame.className = 'cam-frame';
@@ -655,6 +586,7 @@
                 const { MindARThree } = await import('mindar-image-three');
                 const pieces = await buildPieces(await cardPicture());
                 showStage();
+                setLens((await import('./vendor/mindar/1.2.5/controller-mGt1s8dJ.js')).C);
                 const mindar = new MindARThree({
                     container: $('stage'),
                     imageTargetSrc: CARD.mind,
@@ -670,6 +602,7 @@
                 anchor.onTargetLost = () => say('Point the camera at the walk-in cooler card.');
                 say('Starting the camera…');
                 await mindar.start();
+                mindar.resize();             // the camera view again, now with the lens set
                 const steady = steadyFrames(mindar, anchor);
                 say('Point the camera at the walk-in cooler card.');
                 renderer.setAnimationLoop((now) => {
