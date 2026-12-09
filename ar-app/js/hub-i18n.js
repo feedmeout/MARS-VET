@@ -1556,7 +1556,7 @@
         'hub.admin.approve':       { en: 'Approve',                                                              el: 'Έγκριση' },
         // A pending request: the name is whatever the requester typed; the
         // e-mail is their verified sign-in address (firestore.rules).
-        'hub.admin.nameAsTyped':   { en: 'name as typed by the requester',                                       el: 'όνομα όπως το έγραψε ο ίδιος ο αιτών' },
+        'hub.admin.nameAsTyped':   { en: 'name as typed by the requester',                                       el: 'όνομα όπως δηλώθηκε στην αίτηση' },
         'hub.admin.signInEmail':   { en: 'Verified sign-in e-mail:',                                             el: 'Επιβεβαιωμένο e-mail σύνδεσης:' },
         'hub.admin.approveConfirm':{ en: 'Approve the teacher? They will be able to sign in to the hub.',     el: 'Έγκριση του εκπαιδευτικού; Θα μπορεί να συνδεθεί στον χώρο εκπαιδευτικού.' },
         'hub.admin.approved':      { en: 'Teacher approved.',                                                    el: 'Ο εκπαιδευτικός εγκρίθηκε.' },
