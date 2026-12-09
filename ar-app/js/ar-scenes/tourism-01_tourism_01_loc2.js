@@ -136,7 +136,7 @@
                     options: [
                         { word: { en: 'earmarked', el: 'κρατημένο' }, ok: true },
                         { word: { en: 'vacant', el: 'ελεύθερο' }, ok: false, why: { en: 'vacant means empty and free to let — but 507 is held for a tour group.', el: 'το «ελεύθερο» σημαίνει άδειο και διαθέσιμο για πώληση — όμως το 507 είναι δεσμευμένο για ένα γκρουπ.' } },
-                        { word: { en: 'released', el: 'αποδεσμευμένο' }, ok: false, why: { en: 'released means freed from a block and back on sale — but 507’s block still stands.', el: 'το «αποδεσμευμένο» σημαίνει ότι η δέσμευση άρθηκε — όμως η δέσμευση του γκρουπ στο 507 ισχύει ακόμη.' } }
+                        { word: { en: 'released', el: 'αποδεσμευμένο' }, ok: false, why: { en: 'released means freed from a block and back on sale — but 507’s block still stands.', el: 'το «αποδεσμευμένο» σημαίνει ότι η δέσμευση άρθηκε και το δωμάτιο πουλιέται ξανά — όμως το 507 μένει δεσμευμένο.' } }
                     ]
                 }
             },
@@ -176,7 +176,7 @@
                 mark: { w: 115, h: 44 }, ringOff: { x: 0, y: 84 },
                 reading: { en: '504/505 free', el: '504/505 ελεύθερα' },
                 observed: { en: 'free, garden-side', el: 'ελεύθερα, προς κήπο' },
-                expected: { en: 'sea view for the VIP', el: 'θέα θάλασσα για VIP' },
+                expected: { en: 'sea view for the VIP', el: 'θέα στη θάλασσα για VIP' },
                 judge: {
                     q: { en: 'Rooms 504/505 for the VIP?', el: 'Δωμ. 504/505 για τον VIP;' },
                     opts: [
@@ -220,7 +220,7 @@
                     options: [
                         { word: { en: 'forfeits', el: 'θυσιάζει' }, ok: true },
                         { word: { en: 'preserves', el: 'διατηρεί' }, ok: false, why: { en: 'preserves means keeps as it is — but a floor-4 room loses the requested sea view.', el: 'το «διατηρεί» σημαίνει κρατά κάτι όπως είναι — όμως στον 4ο όροφο χάνεται η θέα που ζητήθηκε.' } },
-                        { word: { en: 'guarantees', el: 'εγγυάται' }, ok: false, why: { en: 'guarantees means promises for certain — but on floor 4 the full sea view is lost.', el: 'το «εγγυάται» σημαίνει υπόσχεται με βεβαιότητα — όμως στον 4ο όροφο η πλήρης θέα θάλασσας χάνεται.' } }
+                        { word: { en: 'guarantees', el: 'εγγυάται' }, ok: false, why: { en: 'guarantees means promises for certain — but on floor 4 the full sea view is lost.', el: 'το «εγγυάται» σημαίνει υπόσχεται με βεβαιότητα — όμως στον 4ο όροφο χάνεται η πλήρης θέα στη θάλασσα.' } }
                     ]
                 }
             },

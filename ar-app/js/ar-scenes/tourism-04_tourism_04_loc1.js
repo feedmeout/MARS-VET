@@ -127,7 +127,7 @@
                     options: [
                         { word: { en: 'configured', el: 'ρυθμισμένο' }, ok: true },
                         { word: { en: 'switched', el: 'αλλαγμένο' }, ok: false, why: { en: 'switched means changed over to something new — but the system has not changed yet.', el: 'το «αλλαγμένο» σημαίνει ότι πέρασε σε κάτι νέο — όμως το σύστημα δεν έχει αλλάξει ακόμη.' } },
-                        { word: { en: 'updated', el: 'ενημερωμένο' }, ok: false, why: { en: 'updated means brought up to date — but the system is still on the summer session.', el: 'το «ενημερωμένο» σημαίνει ότι έγινε επικαιροποίηση — όμως το σύστημα είναι ακόμη στη θερινή περίοδο.' } }
+                        { word: { en: 'updated', el: 'ενημερωμένο' }, ok: false, why: { en: 'updated means brought up to date — but the system is still on the summer session.', el: 'το «ενημερωμένο» σημαίνει ότι έγινε επικαιροποίηση — όμως το σύστημα είναι ακόμη σε θερινή λειτουργία.' } }
                     ]
                 }
             },
@@ -175,7 +175,7 @@
                 note: {
                     term: { en: 'requires', el: 'απαιτεί' },
                     gloss: { en: 'needs, must have', el: 'χρειάζεται, πρέπει να έχει' },
-                    pre: { en: 'The 15 Nov corporate retreat (30) still ', el: 'Το εταιρικό ταξίδι 15 Νοε (30) ακόμη ' },
+                    pre: { en: 'The 15 Nov corporate retreat (30) still ', el: 'Το εταιρικό ταξίδι της 15ης Νοε (30) ακόμη ' },
                     post: { en: ' meeting rooms and AV setup.', el: ' αίθουσες συσκέψεων και εξοπλισμό AV.' },
                     hint: { en: 'It still needs rooms and AV — the retreat ___ them.', el: 'Χρειάζεται ακόμη αίθουσες και AV — το ταξίδι τα ___.' },
                     options: [
