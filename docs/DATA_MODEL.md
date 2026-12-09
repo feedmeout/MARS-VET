@@ -2,8 +2,8 @@
 
 MARS-VET runs against one Firestore database (project `ar-vet`, `ar-app/firebase-config.js`
 `firebaseConfig`). Apart from the [research archive](#researcharchive), there are no subcollections,
-and there are no `collectionGroup()` queries anywhere in `ar-app/`, `scripts/` or
-`functions/`: every platform collection is top-level, and cross-document
+and there are no `collectionGroup()` queries anywhere in `ar-app/` or `scripts/`:
+every platform collection is top-level, and cross-document
 structure is carried by deterministic composite doc ids (`{teamId}__{scenarioId}__loc{N}`,
 `{uid}__{classId}`, …) plus ownership stamps (`teacherUid`, `ownerUid`, `createdBy`).
 
@@ -20,7 +20,7 @@ in `scripts/wipe-firestore.mjs`.
 | Student app | Anonymous sign-in (guest / session-join paths) or email/Google credential (`ar-app/student-login.html`) | `ar-app/index.html` + `ar-app/app.js`, `ar-app/scene-viewer.html`, `ar-app/student-progress.html`, `ar-app/research-questionnaire.html`, `ar-app/paper-survey.html` |
 | Teacher console | Email/password or Google, and `teachers/{uid}.activated == true` | `ar-app/hub.html`, `ar-app/teacher-dashboard/dashboard.js` + `attention-queue.js`, `ar-app/analytics/teacher-dashboard.html` |
 | Admin | The designated-admin account (the address in `isDesignatedAdmin()` in `firestore.rules`, with `email_verified == true`), or any teacher doc with `isAdmin: true` | hub Admin tab, LA dashboard Clear Data (the device's copy only) |
-| Admin SDK (bypasses rules) | Service account | `scripts/*.mjs` — the live operational path — and `functions/index.js`, which is **not deployed** (Spark plan; header of `functions/index.js`) |
+| Admin SDK (bypasses rules) | Service account | `scripts/*.mjs` (the Spark plan runs no Cloud Functions) |
 
 `request.auth != null` is deliberately **not** a privilege boundary: every student is
 signed in, most anonymously. The rules file repeats the point throughout.
@@ -54,9 +54,9 @@ a server read of `researchArchive`, which only `isDesignatedAdmin()` may read).
 
 ## Erasure as a cross-cutting concern
 
-The GDPR processor is `scripts/process-deletion-requests.mjs`; `functions/index.js`
-mirrors it exactly and is not deployed. Erasure is soft-delete plus a grace window
-(`GRACE_DAYS`, env `ERASURE_GRACE_DAYS`, default 7 — `functions/index.js` `GRACE_DAYS`).
+The GDPR processor is `scripts/process-deletion-requests.mjs`, run daily by
+`.github/workflows/erasure-processor.yml`. Erasure is soft-delete plus a grace window
+(`GRACE_DAYS`, env `ERASURE_GRACE_DAYS`, default 7).
 
 Phase 1 tags matching docs `_erasurePending: true`, `_erasureRequestId: <deletionRequests
 doc id>`, `_erasureMarkedAt: <serverTimestamp>`. Phase 2 hard-deletes them after the
@@ -65,7 +65,7 @@ window. Readers filter tagged docs through `ar-app/analytics/erasure-filter.js`
 `student-progress.html`, `hub.html`, `teacher-dashboard/index.html` and
 `analytics/teacher-dashboard.html`.
 
-The cascade (`functions/index.js` `CASCADE`) keys on the field that actually carries the
+The cascade (`CASCADE` in the processor) keys on the field that actually carries the
 learner's pseudonym:
 
 | Key field | Collections |
@@ -1278,11 +1278,10 @@ The GDPR right-to-erasure queue.
   (`status` → `approved` | `rejected`, stamping `reviewedBy` and `reviewedAt`). Nothing
   can prove a filer owns the pseudonym and S### ids are sequential, so nothing is erased
   without that approval.
-- **Consumers** (Admin SDK, bypassing rules): `scripts/process-deletion-requests.mjs` and
-  the undeployed `functions/index.js` (an `onUpdate` to `approved`) flip `status`
-  `approved → marked` (adding `markedAt`, `purgeAfter`, `processedBy`), then after the
-  grace window to `done` (adding `processedAt`); a failed mark stays `approved` for the
-  next run in the script, `failed` plus `errorMessage` in the function. The mark query is
+- **Consumer** (Admin SDK, bypassing rules): `scripts/process-deletion-requests.mjs`
+  flips `status` `approved → marked` (adding `markedAt`, `purgeAfter`, `processedBy`),
+  then after the grace window to `done` (adding `processedAt`); a failed mark stays
+  `approved` for the next run. The mark query is
   `where('status','==','approved')`; the purge query is
   `where('status','==','marked').where('purgeAfter','<=',now)`; `--check-review` fails the
   scheduled run when a `pending` request is older than 14 days.
@@ -1436,7 +1435,7 @@ Both default-deny and exist only in the wipe script's lists:
 
 | Script | Touches |
 |---|---|
-| `scripts/process-deletion-requests.mjs` | The erasure processor and the live path (`functions/index.js` mirrors it but is not deployed): marks the cascade, writes `erasureAudit`, redacts teams / paperProgress / roleRotationHistory / teamShares / finalizedBy / tombstones, purges, and progresses `deletionRequests.status`. `--cancel <id>` undoes a mark within the grace window |
+| `scripts/process-deletion-requests.mjs` | The erasure processor: marks the cascade, writes `erasureAudit`, redacts teams / paperProgress / roleRotationHistory / teamShares / finalizedBy / tombstones, purges, and progresses `deletionRequests.status`. `--cancel <id>` undoes a mark within the grace window |
 | `scripts/wipe-firestore.mjs` | Deletes every doc in `WIPE_COLLECTIONS`; preserves `secureSettings`, `diagnosticQuizzes`, `customScenarios`, `settings`, `sessionControl`, `subjects`, `assets`, `researchArchive` and `researchStages` (`PRESERVED_BY_DEFAULT`). `--preset=demo` clears session/progress/team state while keeping identities, config, compliance records and the research archive. Never deletes the archive: an `--only=` naming `researchArchive` or `researchStages`, or a path inside one, is refused |
 | `scripts/wipe-firebase.mjs` | The scorched-earth wipe — can clear every collection including the preserved ones, and every Auth user. Keeps `researchArchive` and `researchStages` (and refuses `--collections` naming either or a path inside one) unless `--include-archive` is passed, and then deletes them recursively |
 | `scripts/import-research-archive.mjs` | Writes `researchArchive/{study}` from a study folder outside the repository, then reads it back; dry run by default, `--confirm=archive-<study>` to write |

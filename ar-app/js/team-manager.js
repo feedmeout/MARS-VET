@@ -428,8 +428,8 @@ const TeamManager = {
                     // student out of w1, w2, w3 … as well. Those are retained
                     // research data — the role -> S### record the rotation
                     // analysis runs on, kept until a participant withdraws
-                    // consent (there are Cloud Function and script redaction
-                    // paths written for exactly that). Every ordinary teacher
+                    // consent (the erasure script has a redaction path
+                    // written for exactly that). Every ordinary teacher
                     // correction ran it: the card's member ×, the roster
                     // panel's move/unassign, and account removal. Weeks already
                     // completed were quietly emptied of that student.

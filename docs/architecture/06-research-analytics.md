@@ -468,8 +468,8 @@ process compliance is *not* measured. See OPERATIONS.md.
 The `events` collection is an append-only stream for every client: the rules
 allow `create` and `read` and nothing else, admins included, so the stream can
 be audited and replayed. The one path that removes events is the right to
-erasure, run by the deletion processor on the Admin SDK (`functions/index.js`,
-`scripts/process-deletion-requests.mjs`). The LA dashboard's Clear Data clears
+erasure, run by the deletion processor on the Admin SDK
+(`scripts/process-deletion-requests.mjs`). The LA dashboard's Clear Data clears
 the dashboard's copy on the device only: the sample data and the copies of
 sessions the database holds (`la_synced_sessions`); a session the device has not
 sent yet stays, since its events exist nowhere else.
@@ -1518,9 +1518,8 @@ data exists.
 
 ## Known unknowns
 
-The questions the research subsystem leaves open — which Cloud Functions, if any,
-are deployed out-of-band; whether the live project holds any legacy `classes`
-documents; whether anything populates the `students` fields `getStudents()`
+The questions the research subsystem leaves open — whether the live project
+holds any legacy `classes` documents; whether anything populates the `students` fields `getStudents()`
 reads; whether the S-FLCAS and WTC item sets are complete instruments or short
 forms; and the `story_completeness` denominator — are collected under
 *Research and analytics* in [known-unknowns.md](known-unknowns.md).

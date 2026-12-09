@@ -2,10 +2,8 @@ name: GDPR erasure processor
 
 # Processes filed erasure requests (`deletionRequests` docs) on a schedule.
 #
-# functions/index.js implements the cascade, but firebase.json has no
-# `functions` block, so it is not deployed, and Cloud Functions need the
-# Blaze plan anyway. This workflow is the Spark-compatible counterpart: a
-# daily cron running scripts/process-deletion-requests.mjs. Both passes are
+# A daily cron running scripts/process-deletion-requests.mjs, the only
+# erasure processor (the Spark plan runs no Cloud Functions). Both passes are
 # idempotent, so a missed or repeated run is harmless.
 #
 #   REVIEW + MARK (default)  approve the pending requests that prove the filer
@@ -71,9 +69,8 @@ jobs:
           node-version: '22'
 
       # The script imports firebase-admin directly and there is no root
-      # package.json, so install it standalone. Version pinned to match
-      # functions/package.json, since the two implementations are meant to
-      # stay in sync.
+      # package.json, so install it standalone, at an exact version so a
+      # scheduled run never picks up a new release unreviewed.
       - name: Install firebase-admin
         run: npm install --no-save firebase-admin@13.10.0
 

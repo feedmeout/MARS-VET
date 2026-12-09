@@ -41,7 +41,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const SCRIPT = read('scripts/process-deletion-requests.mjs');
-const FN = read('functions/index.js');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
@@ -182,14 +181,12 @@ test('`teams` is NOT in the cascade — marking it would hide the whole team', a
     // The decisive constraint. `_erasurePending` is a DOCUMENT flag and every
     // reader filters on it, so tagging a shared team removes it from three
     // students who did not withdraw.
-    for (const [label, src] of [['script', SCRIPT], ['function', FN]]) {
-        const at = src.indexOf('const CASCADE = [');
-        const cascade = src.slice(at, src.indexOf('];', at));
-        assert.ok(!/'teams'/.test(cascade), `${label}: teams must not be marked`);
-        const uidAt = src.indexOf('const UID_KEYED = [');
-        assert.ok(!/teams/.test(src.slice(uidAt, src.indexOf(']', uidAt))),
-            `${label}: teams is not uid-keyed either`);
-    }
+    const at = SCRIPT.indexOf('const CASCADE = [');
+    const cascade = SCRIPT.slice(at, SCRIPT.indexOf('];', at));
+    assert.ok(!/'teams'/.test(cascade), 'teams must not be marked');
+    const uidAt = SCRIPT.indexOf('const UID_KEYED = [');
+    assert.ok(!/teams/.test(SCRIPT.slice(uidAt, SCRIPT.indexOf(']', uidAt))),
+        'teams is not uid-keyed either');
 });
 
 test('and it therefore needs no reader filtering — stated, not assumed', async () => {
@@ -204,16 +201,11 @@ test('and it therefore needs no reader filtering — stated, not assumed', async
     assert.match(SCRIPT, /nothing is ever tagged/);
 });
 
-test('both copies of the cascade carry the same redaction', async () => {
-    // The earlier shape: a collection handled in one copy and not the other means the
-    // scheduled Cloud Function and the operator script disagree about what
-    // erasure means.
-    for (const [label, src] of [['script', SCRIPT], ['function', FN]]) {
-        assert.match(src, /async function redactTeamMembership\(pseudonym\)/,
-            `${label} is missing the redaction`);
-        assert.match(code(src), /await redactTeamMembership\(reqDoc\.get\('pseudonym'\)\)/,
-            `${label} defines the redaction but never calls it`);
-    }
+test('the processor defines the redaction and calls it', async () => {
+    assert.match(SCRIPT, /async function redactTeamMembership\(pseudonym\)/,
+        'the script is missing the redaction');
+    assert.match(code(SCRIPT), /await redactTeamMembership\(reqDoc\.get\('pseudonym'\)\)/,
+        'the script defines the redaction but never calls it');
 });
 
 test('it runs at PURGE, after the grace window — not at MARK', async () => {
@@ -225,23 +217,21 @@ test('it runs at PURGE, after the grace window — not at MARK', async () => {
     // appear in the mark path.
     const REDACTORS = ['redactTeamMembership', 'redactPaperProgress',
         'redactRoleRotation', 'redactFinalizedBy', 'scrubDeletedStudentTombstone'];
-    for (const [label, src] of [['script', SCRIPT], ['function', FN]]) {
-        const body = code(src);
-        const purge = body.indexOf('await purgeByRequestId(');
-        assert.ok(purge !== -1, `${label}: the purge step must exist`);
+    const body = code(SCRIPT);
+    const purge = body.indexOf('await purgeByRequestId(');
+    assert.ok(purge !== -1, 'the purge step must exist');
+    for (const r of REDACTORS) {
+        const at = body.indexOf(`await ${r}(`);
+        assert.ok(at !== -1, `${r} must be called`);
+        assert.ok(at < purge && purge - at < 1500,
+            `${r} must sit in the purge path, before purgeByRequestId`);
+    }
+    const markAt = body.indexOf('async function markRequest');
+    if (markAt !== -1) {
+        const markBody = body.slice(markAt, body.indexOf('\n}', markAt));
         for (const r of REDACTORS) {
-            const at = body.indexOf(`await ${r}(`);
-            assert.ok(at !== -1, `${label}: ${r} must be called`);
-            assert.ok(at < purge && purge - at < 1500,
-                `${label}: ${r} must sit in the purge path, before purgeByRequestId`);
-        }
-        const markAt = body.indexOf('async function markRequest');
-        if (markAt !== -1) {
-            const markBody = body.slice(markAt, body.indexOf('\n}', markAt));
-            for (const r of REDACTORS) {
-                assert.ok(!markBody.includes(r),
-                    `${label}: ${r} must never run at MARK — cancel could not undo it`);
-            }
+            assert.ok(!markBody.includes(r),
+                `${r} must never run at MARK — cancel could not undo it`);
         }
     }
 });

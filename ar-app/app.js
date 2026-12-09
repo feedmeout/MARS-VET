@@ -214,7 +214,7 @@ const ConsentManager = {
         if (clearData) {
             // File the server-side deletion request FIRST — before the local wipe
             // below — while the participant id still exists in localStorage. The
-            // admin processor (Cloud Function or scripts/process-deletion-requests.mjs)
+            // admin processor (scripts/process-deletion-requests.mjs)
             // cascade-deletes the user's events, sessions, surveys and pseudonym
             // mapping by that id. See ar-app/js/data-erasure.js.
             if (window.DataErasure) {

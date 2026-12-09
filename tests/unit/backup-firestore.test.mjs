@@ -18,8 +18,7 @@
  *   - finished erasures (erasureAudit phase 'purged') are re-applied to the
  *     backups kept, the way the purge applied them to Firestore, and a
  *     marked (cancellable) one is not;
- *   - the erasure cascade is the same list as process-deletion-requests.mjs
- *     and functions/index.js;
+ *   - the erasure cascade is the same list as process-deletion-requests.mjs;
  *   - the folder may not be inside the repository, a restore writes only to
  *     the emulator as a demo- project, and retention never drops the newest
  *     backup.
@@ -346,11 +345,10 @@ test('the erasure cascade is the one the purge uses', () => {
     const pairs = (body) => [...body.matchAll(/collection:\s*'([^']+)',\s*keyField:\s*'([^']+)'/g)].map((x) => `${x[1]}:${x[2]}`);
     const quoted = (body) => [...body.matchAll(/'([^']+)'/g)].map((x) => x[1]);
     const mine = L.CASCADE.map((c) => `${c.collection}:${c.keyField}`);
-    for (const f of ['scripts/process-deletion-requests.mjs', 'functions/index.js']) {
-        const src = read(f);
-        assert.deepEqual(pairs(list(src, 'CASCADE')), mine, `${f} CASCADE`);
-        assert.deepEqual(quoted(list(src, 'UID_KEYED')), L.UID_KEYED, `${f} UID_KEYED`);
-    }
+    const f = 'scripts/process-deletion-requests.mjs';
+    const src = read(f);
+    assert.deepEqual(pairs(list(src, 'CASCADE')), mine, `${f} CASCADE`);
+    assert.deepEqual(quoted(list(src, 'UID_KEYED')), L.UID_KEYED, `${f} UID_KEYED`);
 });
 
 test('a restore writes only to the emulator, as a demo- project, and reads back what it wrote', async () => {

@@ -78,7 +78,7 @@ export const SKIP_COLLECTIONS = ['secureSettings'];
 export const SUBCOLLECTION_PARENTS = ['researchArchive'];
 
 // ---- erasure cascade: KEEP IN SYNC with scripts/process-deletion-requests.mjs
-// and functions/index.js (tests/unit/backup-firestore.test.mjs compares them).
+// (tests/unit/backup-firestore.test.mjs compares them).
 export const CASCADE = [
     { collection: 'events',                 keyField: 'participantId' },
     { collection: 'sessions',               keyField: 'participantId' },

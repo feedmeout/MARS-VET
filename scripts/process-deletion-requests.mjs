@@ -43,16 +43,14 @@
  * ERASURE_GRACE_DAYS) stays well within the GDPR "without undue delay /
  * within one month" requirement while leaving time to catch abuse.
  *
- * The script is the manual / cron-runnable counterpart to the Cloud Function in
- * functions/index.js — KEEP THE TWO IN SYNC. Use the script on the Spark plan
- * (Cloud Functions require Blaze).
+ * This script is the only erasure processor: the project is on the Spark
+ * plan, which runs no Cloud Functions. .github/workflows/erasure-processor.yml
+ * runs it daily.
  *
- * One deliberate DIVERGENCE, which the "in sync" line above used to
- * paper over. On a mark failure functions/index.js flips the whole request to
- * status:'failed'; the script leaves it 'approved' so the next run retries it.
- * 'failed' is terminal and needs a human to notice, and the common case here
- * is a transient Firestore error. Neither may advance to 'marked' on a partial
- * failure — that was the actual bug, and it was only in the script.
+ * On a mark failure the script leaves the request 'approved' so the next run
+ * retries it, rather than a terminal 'failed' that needs a person to notice:
+ * the common case is a transient Firestore error. A request never advances to
+ * 'marked' on a partial failure.
  *
  * Authentication: no key file. In CI, scripts/ci-google-auth.sh signs in
  * keylessly (Workload Identity Federation). Locally, the Admin SDK uses gcloud
@@ -122,7 +120,6 @@ const auth = getAuth();
 // The pseudonym sits in map VALUES, unreachable by any
 // where(keyField, '==', value), so it is redacted at purge time instead —
 // see redactRoleRotation, alongside the teams treatment.
-// Keep CASCADE in sync with functions/index.js.
 const CASCADE = [
     { collection: 'events',                 keyField: 'participantId' },
     { collection: 'sessions',               keyField: 'participantId' },
@@ -132,8 +129,7 @@ const CASCADE = [
     { collection: 'diagnosticResults',      keyField: 'pseudonym' },
     { collection: 'writingSubmissions',     keyField: 'pseudonym' },
     // pendingSubmissions holds the Recorder's submitted text keyed by
-    // `recorderStudentId` — the same spec-format pseudonym (see the note in
-    // functions/index.js). It previously survived erasure permanently.
+    // `recorderStudentId`, the same spec-format pseudonym.
     { collection: 'pendingSubmissions',     keyField: 'recorderStudentId' },
     // `help-requests` carries `studentId` — the same spec-format
     // pseudonym as pendingSubmissions.recorderStudentId — AND `note`, the
@@ -156,8 +152,7 @@ const CASCADE = [
 // document that could re-identify every pseudonym in the study.
 //
 // Keyed by the same authUid `users` already uses, so it needs no new field and
-// no backfill — only being named. Keep UID_KEYED in sync with
-// functions/index.js.
+// no backfill — only being named.
 // studentIdClaims/{uid} links the account to the S### it reserved
 // (firestore.rules: one reservation per account), so it goes with them.
 const UID_KEYED = ['users', 'students', 'studentIdClaims'];
@@ -275,11 +270,9 @@ async function markRequest(reqDoc) {
 
     if (failures.length) {
         // Left as 'approved', deliberately, so the next run picks it up —
-        // markApproved selects exactly that. functions/index.js flips the whole
-        // request to 'failed' on any error; the two headers claim to be in
-        // sync and were not. Retrying is the better of the two: 'failed' is
-        // terminal and needs a human to notice, and a transient Firestore
-        // error is the common case here.
+        // markApproved selects exactly that. 'failed' would be terminal and
+        // need a person to notice, and a transient Firestore error is the
+        // common case here.
         console.error(`  MARK INCOMPLETE for ${requestId} — leaving it approved for retry:`,
             failures.join('; '));
         if (!dryRun) {
@@ -692,7 +685,6 @@ async function cancelRequest(requestId) {
 // signed-in session, anonymous included, may write an event or a session
 // naming any participantId with its own userId. That used to count as a
 // proof, so two writes per S### approved the erasure of the whole cohort.
-// KEEP IN SYNC with ownershipOf in functions/index.js.
 const FINAL_ID = /^S\d{3}$/;
 
 async function ownershipOf(data) {

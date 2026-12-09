@@ -48,7 +48,6 @@ const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
 const PROCESSOR = read('scripts/process-deletion-requests.mjs');
-const FUNCTIONS = read('functions/index.js');
 const INDEX = read('ar-app/index.html');
 
 /** The CASCADE literal from a source file, as { collection: keyField }. */
@@ -75,25 +74,6 @@ test('help-requests is in the erasure cascade', () => {
     const proc = cascadeOf(PROCESSOR, 'processor');
     assert.equal(proc['help-requests'], 'studentId',
         'help-requests is missing from the processor cascade, or keyed wrong');
-});
-
-test('and in the Cloud Function copy, which is a SEPARATE list', () => {
-    // The cascade is duplicated and neither file can import the other, so the
-    // two drift silently and a request processed by one path erases more than
-    // the other. That has already happened in the repo.
-    const fn = cascadeOf(FUNCTIONS, 'functions');
-    assert.equal(fn['help-requests'], 'studentId',
-        'help-requests is missing from the Cloud Function cascade');
-});
-
-test('the two cascades still agree, entry for entry', () => {
-    const proc = cascadeOf(PROCESSOR, 'processor');
-    const fn = cascadeOf(FUNCTIONS, 'functions');
-    assert.deepEqual(Object.keys(proc).sort(), Object.keys(fn).sort(),
-        'the two cascades cover different collections');
-    for (const c of Object.keys(proc)) {
-        assert.equal(proc[c], fn[c], `${c}: the two cascades key it differently`);
-    }
 });
 
 test('the keyField is the field the app actually writes', () => {

@@ -53,7 +53,7 @@ test('the method is gone from the module', () => {
 test('and nothing anywhere in the app calls it', () => {
     // The row said "no callers". Verified rather than trusted, and pinned so a
     // caller cannot appear before the method does.
-    const roots = ['ar-app', 'scripts', 'functions'];
+    const roots = ['ar-app', 'scripts'];
     const hits = [];
     const walk = (dir) => {
         let entries;

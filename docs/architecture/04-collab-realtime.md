@@ -1,12 +1,8 @@
 # Collaboration and realtime
 
-There is no server-side realtime code in the operational path. `functions/index.js`
-exports three Cloud Functions (`processDeletionRequest`,
-`reviewDeletionRequest`, `purgeExpiredErasures`) — all erasure, neither touching the
-collaboration collections at runtime — and `firebase.json` carries no `functions`
-block, so nothing in `functions/` deploys from the repo. Every realtime behaviour
-below is client ↔ Firestore: `onSnapshot` listeners, client transactions, and
-deterministic document ids.
+There is no server-side realtime code: the project runs no Cloud Functions.
+Every realtime behaviour below is client ↔ Firestore: `onSnapshot` listeners,
+client transactions, and deterministic document ids.
 
 Surfaces that matter here:
 
@@ -1180,8 +1176,7 @@ it, and the DEMO bar on the teacher's pages restarts the demo.
 
 ## Erasure reach into the collaboration collections
 
-`scripts/process-deletion-requests.mjs` is the live operational path; the
-undeployed `functions/index.js` mirrors it.
+`scripts/process-deletion-requests.mjs` is the erasure processor.
 
 | Collection | Treatment |
 |---|---|

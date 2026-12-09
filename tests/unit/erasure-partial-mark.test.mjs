@@ -36,7 +36,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const SCRIPT = read('scripts/process-deletion-requests.mjs');
-const FN = read('functions/index.js');
 
 // Code only — the fix quotes the old unconditional advance in its comments.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
@@ -205,12 +204,8 @@ test('purge really does need the tag — why a partial mark loses data', () => {
     assert.match(code(SCRIPT), /where\('_erasureRequestId', '==', requestId\)/);
 });
 
-test('the divergence from the Cloud Function is stated, not implied', () => {
-    // The headers claimed the two were "in sync" on failure handling and they
-    // were not. functions/index.js flips the whole request to 'failed'.
-    assert.match(FN, /status: 'failed',/);
-    assert.match(SCRIPT, /[Oo]ne deliberate DIVERGENCE/);
-    assert.match(SCRIPT, /leaves it 'approved' so the next run retries it/);
-    // And the part that must NOT diverge.
-    assert.match(SCRIPT, /Neither may advance to 'marked' on a partial\s*\n\s*\*\s*failure/);
+test('the header states how a failed mark is handled', () => {
+    const header = SCRIPT.slice(0, SCRIPT.indexOf('*/')).replace(/\n\s*\*\s?/g, ' ').replace(/\s+/g, ' ');
+    assert.match(header, /leaves the request 'approved' so the next run retries it/);
+    assert.match(header, /never advances to 'marked' on a partial failure/);
 });

@@ -5,13 +5,13 @@
  * The client module's header listed six things the processor "fans out
  * deletes across", including "events with sessionId or pseudonym matching"
  * and "sessions/<sessionId>". The processor
- * (scripts/process-deletion-requests.mjs, mirrored by functions/index.js)
- * matches events and sessions by participantId only — grep finds no
+ * (scripts/process-deletion-requests.mjs) matches events and sessions by
+ * participantId only — grep finds no
  * sessionId anywhere in it — and additionally erases students,
  * diagnosticResults, writingSubmissions, pendingSubmissions and
  * help-requests, and REDACTS teams, paperProgress, roleRotationHistory,
- * teamShares and pendingSubmissions.finalizedBy. The two code lists agree
- * with each other; the client's prose agreed with neither.
+ * teamShares and pendingSubmissions.finalizedBy. The client's prose did not
+ * agree with the code.
  *
  * Fixed by replacing the list with a pointer to the processor's CASCADE /
  * UID_KEYED lists and redactors, naming the redacted collections so a reader
@@ -45,7 +45,6 @@ test('case 1: the header does not describe a sessionId match the processor never
 
 test('case 2: the header points at the single source of truth', () => {
     assert.match(HEADER, /scripts\/process-deletion-requests\.mjs/);
-    assert.match(HEADER, /functions\/index\.js/);
     assert.match(HEADER, /CASCADE/);
     assert.match(HEADER, /UID_KEYED/);
 });
