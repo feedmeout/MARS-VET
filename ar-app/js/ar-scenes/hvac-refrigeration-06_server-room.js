@@ -107,25 +107,25 @@
                 anim: 'airflow', anchor: { x: 600, y: 232 }, status: 'beacon', order: 1,
                 mark: { r: 96, dir: 'up', text: { en: 'AIRFLOW BLOCKED', el: 'ΡΟΗ ΦΡΑΓΜΕΝΗ' } }, ringOff: { x: 150, y: 10 },
                 reading: { en: 'AIRFLOW blocked', el: 'ΡΟΗ φραγμένη' },
-                observed: { en: 'tray crosses cold aisle', el: 'σχάρα κόβει τον διάδρομο' },
+                observed: { en: 'tray crosses cold aisle', el: 'καλωδιοσκάλα κόβει τον διάδρομο' },
                 expected: { en: 'clear supply path', el: 'ελεύθερη διαδρομή αέρα' },
                 judge: {
                     q: { en: 'Cold-aisle airflow path?', el: 'Διαδρομή ροής ψυχρού διαδρόμου;' },
                     opts: [
                         { label: { en: 'Obstructed', el: 'Φραγμένη' }, ok: true },
-                        { label: { en: 'Clear', el: 'Ελεύθερη' }, ok: false, why: { en: '“Clear” would mean nothing crosses the cold-aisle supply path — but the cable tray crosses it.', el: 'το «Ελεύθερη» θα σήμαινε ότι τίποτα δεν κόβει τη ροή ψυχρού αέρα — όμως η σχάρα την κόβει.' } }
+                        { label: { en: 'Clear', el: 'Ελεύθερη' }, ok: false, why: { en: '“Clear” would mean nothing crosses the cold-aisle supply path — but the cable tray crosses it.', el: 'το «Ελεύθερη» θα σήμαινε ότι τίποτα δεν κόβει τη ροή ψυχρού αέρα — όμως η καλωδιοσκάλα την κόβει.' } }
                     ]
                 },
                 note: {
                     term: { en: 'impedes', el: 'παρεμποδίζει' },
                     gloss: { en: 'gets in the way of and slows', el: 'μπαίνει εμπόδιο και επιβραδύνει' },
-                    pre: { en: 'The overhead cable tray ', el: 'Η εναέρια σχάρα καλωδίων ' },
+                    pre: { en: 'The overhead cable tray ', el: 'Η εναέρια καλωδιοσκάλα ' },
                     post: { en: ' the cold-aisle supply airflow.', el: ' τη ροή ψυχρού αέρα του διαδρόμου.' },
-                    hint: { en: 'It gets in the way of the airflow and slows it — the tray ___ it.', el: 'Μπαίνει εμπόδιο στη ροή και την επιβραδύνει — η σχάρα την ___.' },
+                    hint: { en: 'It gets in the way of the airflow and slows it — the tray ___ it.', el: 'Μπαίνει εμπόδιο στη ροή και την επιβραδύνει — η καλωδιοσκάλα την ___.' },
                     options: [
                         { word: { en: 'impedes', el: 'παρεμποδίζει' }, ok: true },
-                        { word: { en: 'aids', el: 'βοηθά' }, ok: false, why: { en: 'to aid the airflow is to help it along — but the tray breaks it up.', el: 'το «βοηθά» σημαίνει διευκολύνει τη ροή — όμως η σχάρα τη διασπά.' } },
-                        { word: { en: 'channels', el: 'διοχετεύει' }, ok: false, why: { en: 'to channel air is to guide it along a path — but the tray disrupts it.', el: 'το «διοχετεύει» σημαίνει οδηγεί τον αέρα σε μια διαδρομή — όμως η σχάρα διαταράσσει τη ροή.' } }
+                        { word: { en: 'aids', el: 'βοηθά' }, ok: false, why: { en: 'to aid the airflow is to help it along — but the tray breaks it up.', el: 'το «βοηθά» σημαίνει διευκολύνει τη ροή — όμως η καλωδιοσκάλα τη διασπά.' } },
+                        { word: { en: 'channels', el: 'διοχετεύει' }, ok: false, why: { en: 'to channel air is to guide it along a path — but the tray disrupts it.', el: 'το «διοχετεύει» σημαίνει οδηγεί τον αέρα σε μια διαδρομή — όμως η καλωδιοσκάλα διαταράσσει τη ροή.' } }
                     ]
                 }
             },
@@ -191,9 +191,9 @@
                 observed: { en: 'ceiling rated for the raise', el: 'οροφή αντέχει την ανύψωση' },
                 expected: { en: 'load within rating', el: 'φορτίο εντός αντοχής' },
                 judge: {
-                    q: { en: 'Can the tray be raised?', el: 'Μπορεί να ανυψωθεί η σχάρα;' },
+                    q: { en: 'Can the tray be raised?', el: 'Μπορεί να ανυψωθεί η καλωδιοσκάλα;' },
                     opts: [
-                        { label: { en: 'Not rated', el: 'Χωρίς αντοχή' }, ok: false, why: { en: '“Not rated” would mean the ceiling cannot carry the raised tray — but it can.', el: 'το «Χωρίς αντοχή» θα σήμαινε ότι η οροφή δεν σηκώνει την ανυψωμένη σχάρα — όμως τη σηκώνει.' } },
+                        { label: { en: 'Not rated', el: 'Χωρίς αντοχή' }, ok: false, why: { en: '“Not rated” would mean the ceiling cannot carry the raised tray — but it can.', el: 'το «Χωρίς αντοχή» θα σήμαινε ότι η οροφή δεν σηκώνει την ανυψωμένη καλωδιοσκάλα — όμως τη σηκώνει.' } },
                         { label: { en: 'Rated OK', el: 'Επαρκής αντοχή' }, ok: true }
                     ]
                 },
@@ -201,7 +201,7 @@
                     term: { en: 'confirms', el: 'επιβεβαιώνει' },
                     gloss: { en: 'states firmly that something is true', el: 'δηλώνει με βεβαιότητα ότι ισχύει' },
                     pre: { en: 'The structural load certificate ', el: 'Το πιστοποιητικό φορτίου ' },
-                    post: { en: ' the ceiling can carry the tray raised to 3.0 m.', el: ' ότι η οροφή αντέχει τη σχάρα ανυψωμένη στα 3.0 m.' },
+                    post: { en: ' the ceiling can carry the tray raised to 3.0 m.', el: ' ότι η οροφή αντέχει την καλωδιοσκάλα ανυψωμένη στα 3.0 m.' },
                     hint: { en: 'It states firmly that the ceiling can take it — the certificate ___ it.', el: 'Δηλώνει με βεβαιότητα ότι η οροφή αντέχει — το πιστοποιητικό το ___.' },
                     options: [
                         { word: { en: 'confirms', el: 'επιβεβαιώνει' }, ok: true },

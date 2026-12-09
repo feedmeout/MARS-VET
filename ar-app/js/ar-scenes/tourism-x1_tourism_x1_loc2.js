@@ -193,19 +193,19 @@
                     q: { en: 'Voucher ready to send?', el: 'Έτοιμο για αποστολή;' },
                     opts: [
                         { label: { en: 'No · needs GM sign-off', el: 'Όχι · θέλει υπογραφή ΓΔ' }, ok: true },
-                        { label: { en: 'Yes · send it today', el: 'Ναι · στείλτε το σήμερα' }, ok: false, why: { en: '“Yes · send it today” would mean it is approved — but the approval line is empty.', el: 'το «Ναι · στείλτε το σήμερα» θα σήμαινε έγκριση — όμως η γραμμή έγκρισης είναι κενή.' } }
+                        { label: { en: 'Yes · send it today', el: 'Ναι · να σταλεί σήμερα' }, ok: false, why: { en: '“Yes · send it today” would mean it is approved — but the approval line is empty.', el: 'το «Ναι · να σταλεί σήμερα» θα σήμαινε έγκριση — όμως η γραμμή έγκρισης είναι κενή.' } }
                     ]
                 },
                 note: {
                     term: { en: 'valid', el: 'ισχύει' },
                     gloss: { en: 'able to be used officially', el: 'μπορεί να χρησιμοποιηθεί επίσημα' },
                     pre: { en: 'The free night is ', el: 'Η δωρεάν διανυκτέρευση ' },
-                    post: { en: ' for 12 months from the day the voucher is sent.', el: ' για 12 μήνες από την ημέρα που θα σταλεί το κουπόνι.' },
+                    post: { en: ' for 12 months from the day the voucher is sent.', el: ' για 12 μήνες από την ημέρα που θα σταλεί η δωροεπιταγή.' },
                     hint: { en: 'Able to be used officially — the free night is ___ for 12 months.', el: 'Μπορεί να χρησιμοποιηθεί επίσημα — η δωρεάν διανυκτέρευση ___ για 12 μήνες.' },
                     options: [
                         { word: { en: 'valid', el: 'ισχύει' }, ok: true },
-                        { word: { en: 'expired', el: 'έληξε' }, ok: false, why: { en: 'expired means no longer usable — but the voucher has not even been sent.', el: 'το «έληξε» σημαίνει δεν μπορεί πια να χρησιμοποιηθεί — όμως το κουπόνι δεν έχει καν σταλεί.' } },
-                        { word: { en: 'refundable', el: 'επιστρέφεται' }, ok: false, why: { en: 'refundable means paid back as money — but the voucher is a free night, not cash.', el: 'το «επιστρέφεται» σημαίνει δίνεται πίσω σε χρήματα — όμως το κουπόνι είναι δωρεάν διανυκτέρευση, όχι μετρητά.' } }
+                        { word: { en: 'expired', el: 'έληξε' }, ok: false, why: { en: 'expired means no longer usable — but the voucher has not even been sent.', el: 'το «έληξε» σημαίνει δεν μπορεί πια να χρησιμοποιηθεί — όμως η δωροεπιταγή δεν έχει καν σταλεί.' } },
+                        { word: { en: 'refundable', el: 'επιστρέφεται' }, ok: false, why: { en: 'refundable means paid back as money — but the voucher is a free night, not cash.', el: 'το «επιστρέφεται» σημαίνει δίνεται πίσω σε χρήματα — όμως η δωροεπιταγή είναι δωρεάν διανυκτέρευση, όχι μετρητά.' } }
                     ]
                 }
             },

@@ -599,13 +599,13 @@
                     ],
                     roles: {
                         navigator: L("The valve's behaviour matches a case on your phone. Share what you know, and decide with the team who else should hear it.",
-                                     "Η συμπεριφορά της βαλβίδας ταιριάζει με μια περίπτωση στο κινητό σου. Πες τι ξέρεις και αποφασίστε μαζί ποιος άλλος πρέπει να το ακούσει."),
+                                     "Η συμπεριφορά της βαλβίδας ταιριάζει με ένα περιστατικό στο κινητό σου. Πες τι ξέρεις και αποφάσισε με την ομάδα ποιος άλλος πρέπει να το ακούσει."),
                         narrator: L("You know a condition in the insurance policy that tonight's repair may break. Tell the team before anyone signs.",
                                     "Ξέρεις έναν όρο του ασφαλιστηρίου που η αποψινή επισκευή ίσως παραβιάζει. Πες το στην ομάδα πριν υπογράψει κανείς."),
                         recorder: L("Your timeline shows why the correct valve was not ordered in time. Read it to the team, with the times.",
                                     "Το χρονολόγιό σου δείχνει γιατί η σωστή βαλβίδα δεν παραγγέλθηκε εγκαίρως. Διάβασέ το στην ομάδα, με τις ώρες."),
                         critic: L("You know what makes tonight a managed incident, not a violation. Share it; the team's answer to the inspector depends on it.",
-                                  "Ξέρεις τι κάνει τη σημερινή βραδιά διαχειρισμένο περιστατικό και όχι παράβαση. Πες το· από αυτό κρέμεται η απάντηση της ομάδας στην επιθεωρήτρια.")
+                                  "Ξέρεις τι κάνει το αποψινό διαχειρισμένο περιστατικό και όχι παράβαση. Πες το· από αυτό κρέμεται η απάντηση της ομάδας στην επιθεωρήτρια.")
                     },
                     team: L("Everyone sees the repair as it unfolds. Agree who watches the readings and who speaks for the team.",
                             "Όλοι βλέπετε την επισκευή όπως εξελίσσεται. Συμφωνήστε ποιος παρακολουθεί τις μετρήσεις και ποιος μιλά για την ομάδα.")
@@ -659,7 +659,7 @@
                         navigator: L("You hold the signed HVAC approval. Share what it shows, calmly; facts settle more than arguments.",
                                      "Έχεις την υπογεγραμμένη έγκριση του HVAC. Πες τι δείχνει, ήρεμα· τα γεγονότα πείθουν περισσότερο από τα επιχειρήματα."),
                         narrator: L("You know how the cable tray got approved and which meeting never happened. Tell the team; it explains the clash.",
-                                    "Ξέρεις πώς εγκρίθηκε η σχάρα καλωδίων και ποια σύσκεψη δεν έγινε ποτέ. Πες το στην ομάδα· εξηγεί τη σύγκρουση."),
+                                    "Ξέρεις πώς εγκρίθηκε η καλωδιοσκάλα και ποια σύσκεψη δεν έγινε ποτέ. Πες το στην ομάδα· εξηγεί τη σύγκρουση."),
                         recorder: L("You hold the deadline and the penalty figures. Share them early; they set how fast we must agree.",
                                     "Έχεις την προθεσμία και τα ποσά των ποινικών ρητρών. Πες τα νωρίς· καθορίζουν πόσο γρήγορα πρέπει να συμφωνήσουμε."),
                         critic: L("You have seen a clash like ours on earlier projects. Tell the team which approach finished on time.",
@@ -684,7 +684,7 @@
                         navigator: L("Your duct modelling gives an option, its airflow and its cost. Share all three so the team can compare.",
                                      "Η μοντελοποίηση των αεραγωγών σου δίνει μια επιλογή, τη ροή αέρα της και το κόστος της. Πες και τα τρία για να συγκρίνει η ομάδα."),
                         narrator: L("You know how much cabling can move under the floor, and at what cost. Tell the team; it changes the overhead problem.",
-                                    "Ξέρεις πόση καλωδίωση μπορεί να περάσει κάτω από το πάτωμα και με τι κόστος. Πες το στην ομάδα· αλλάζει το πρόβλημα στην οροφή."),
+                                    "Ξέρεις πόση καλωδίωση μπορεί να περάσει κάτω από το δάπεδο και με τι κόστος. Πες το στην ομάδα· αλλάζει το πρόβλημα στην οροφή."),
                         recorder: L("You have the cost of both changes and of an HVAC redesign alone. Share both figures before the vote.",
                                     "Έχεις το κόστος των δύο αλλαγών και ενός ανασχεδιασμού HVAC μόνου του. Πες και τα δύο ποσά πριν από την ψηφοφορία."),
                         critic: L("You checked the combined solution against the efficiency target. Tell the team whether it meets the contract, and by how much.",
@@ -765,7 +765,7 @@
                     ],
                     roles: {
                         navigator: L("You know what was remade after the re-test passed. Tell the team, and what it means for the vacuum.",
-                                     "Ξέρεις τι ξαναφτιάχτηκε μετά την επαναληπτική δοκιμή. Πες το στην ομάδα, και τι σημαίνει για το κενό."),
+                                     "Ξέρεις τι ξαναφτιάχτηκε αφού πέρασε η επαναληπτική δοκιμή. Πες το στην ομάδα, και τι σημαίνει για το κενό."),
                         narrator: L("You took a call about a visit later in the week. Tell the team who is coming, and what they will ask to see.",
                                     "Δέχτηκες ένα τηλεφώνημα για μια επίσκεψη αργότερα μέσα στην εβδομάδα. Πες στην ομάδα ποιος έρχεται και τι θα ζητήσει να δει."),
                         recorder: L("Your record gives the total charge for the run. Tell the team how much goes in, and how a blend is charged.",

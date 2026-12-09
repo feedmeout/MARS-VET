@@ -132,7 +132,7 @@
                 note: {
                     term: { en: 'weeping', el: 'χάνει' },
                     gloss: { en: 'letting gas or liquid out very slowly, a little at a time', el: 'αφήνει αέριο ή υγρό να φεύγει πολύ αργά, λίγο λίγο' },
-                    pre: { en: 'Spray bubbles at the liquid-valve flare nut show the joint is ', el: 'Οι φυσαλίδες στο ρακόρ της βάνας υγρού δείχνουν ότι η σύνδεση ' },
+                    pre: { en: 'Spray bubbles at the liquid-valve flare nut show the joint is ', el: 'Οι φυσαλίδες του σπρέι στο ρακόρ της βάνας υγρού δείχνουν ότι η σύνδεση ' },
                     post: { en: ' under nitrogen pressure.', el: ' υπό πίεση αζώτου.' },
                     hint: { en: 'A slow escape of gas at a joint — the joint is ___.', el: 'Αργή διαφυγή αερίου από μια σύνδεση — η σύνδεση ___.' },
                     options: [
@@ -154,7 +154,7 @@
                     q: { en: 'Charging set-up for the R-448A blend?', el: 'Διάταξη πλήρωσης για το μείγμα R-448A;' },
                     opts: [
                         { label: { en: 'Wrong phase — vapour', el: 'Λάθος φάση — αέριο' }, ok: true },
-                        { label: { en: 'Correct — liquid', el: 'Σωστή — υγρό' }, ok: false, why: { en: '“Correct” would mean liquid leaves the cylinder — but with the valve on top, vapour does.', el: 'το «Σωστή» θα σήμαινε υγρό από τη φιάλη — όμως με τη βάνα πάνω βγαίνει αέριο.' } }
+                        { label: { en: 'Correct — liquid', el: 'Σωστή — υγρό' }, ok: false, why: { en: '“Correct” would mean liquid leaves the cylinder — but with the valve on top, vapour does.', el: 'το «Σωστή» θα σήμαινε ότι βγαίνει υγρό από τη φιάλη — όμως με τη βάνα πάνω βγαίνει αέριο.' } }
                     ]
                 },
                 note: {
