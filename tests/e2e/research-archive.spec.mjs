@@ -35,9 +35,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const FAKE_FIREBASE = readFileSync(resolve(here, 'fixtures', 'fake-firebase.js'), 'utf8');
 const lib = await import(pathToFileURL(resolve(here, '..', '..', 'scripts', 'research-archive-lib.mjs')).href);
-// The owner's account in the fake. The hub no longer knows the designated
-// admin's address: it asks the rules (MARSVET_isDesignatedAdmin), and the
-// fake answers from the user's designatedAdmin flag.
+// The owner's account in the fake. The hub knows no designated admin's
+// address: it asks the rules (MARSVET_isDesignatedAdmin), which check the
+// `admin` custom claim, and the fake answers from the user's designatedAdmin
+// flag, which stands for that claim.
 const OWNER_EMAIL = 'owner@example.org';
 const UID = 'fake-teacher-uid';
 
@@ -104,8 +105,8 @@ function seedStore({ designated = true, tamper = false, archive = true, selfFlag
 
 async function openHub(context, page, options = {}) {
     const designated = options.designated !== false;
-    // The fixture's signed-in user, as the owner (the rules would say
-    // isDesignatedAdmin()) or as an admin the owner promoted.
+    // The fixture's signed-in user, as the owner (holding the claim, so the
+    // rules would say isDesignatedAdmin()) or as an admin the owner promoted.
     const user = designated
         ? `email: '${OWNER_EMAIL}', emailVerified: true, designatedAdmin: true }`
         : "email: 'promoted@example.org', emailVerified: true }";

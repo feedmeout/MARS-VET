@@ -143,24 +143,14 @@ service cloud.firestore {
         get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.isAdmin == true;
     }
 
-    // The single designated admin account. Admin is bootstrapped from the
-    // verified auth-token email (Google or email/password sign-in), never
-    // from a field the client sets itself; see the /teachers rule.
+    // The designated admin: an account holding the `admin` custom claim.
+    // Only the Admin SDK can set one (scripts/set-admin-claim.mjs, run by the
+    // "Admin claim" workflow), so no client can give itself the claim, and
+    // nothing a client writes counts; see the /teachers rule. Admin moves to
+    // another account without a rules deploy, and the rules name no address.
     function isDesignatedAdmin() {
       return request.auth != null &&
-        request.auth.token.email == 'achristop.info@gmail.com' &&
-        // The email claim alone is not proof. Email/password sign-up is
-        // open, so anyone can register the admin address and get a token with
-        // email_verified:false. Without this check that token could create
-        // /teachers/{uid} with isAdmin:true through the create branch of the
-        // teachers rule, and isExistingAdmin() would then stay true from the
-        // stored doc.
-        //
-        // Google tokens always carry email_verified:true, which is how the
-        // designated admin signs in. A sign_in_provider == 'google.com' check
-        // would harden this further but would break if the owner changes
-        // provider, so only email_verified is required.
-        request.auth.token.email_verified == true;
+        request.auth.token.get('admin', false) == true;
     }
 
     // A string field capped at `max`, tolerating the null our own clients
@@ -515,7 +505,7 @@ service cloud.firestore {
     //
     // A teacher may create / update their own profile but may not grant
     // themselves admin: the post-write doc's `isAdmin` may only be true if the
-    // caller is the designated admin (by verified token e-mail) or an
+    // caller is the designated admin (the `admin` custom claim) or an
     // existing admin; otherwise it must be absent or false. Otherwise any
     // registered teacher could write `{ isAdmin: true }` to their own doc and
     // unlock admin-only operations (research-data deletion, secureSettings).

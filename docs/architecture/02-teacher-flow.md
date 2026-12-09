@@ -136,9 +136,11 @@ shows whether a PIN is set.
 
 ### Admin model
 
-- **Designated admin**: one e-mail address, in `isDesignatedAdmin()` in
-  `firestore.rules` only (with `email_verified == true`). The pages carry no
-  copy: `ar-app/hub.html` and `ar-app/teacher-login.html` ask the rules through
+- **Designated admin**: the account holding the `admin` custom claim, which
+  `isDesignatedAdmin()` in `firestore.rules` checks. Only the Admin SDK sets
+  it: `scripts/set-admin-claim.mjs --uid <uid>` (`--remove` to take it away),
+  run by the "Admin claim" workflow, which needs the account's uid. No
+  address appears anywhere, the rules included, and the pages carry none: `ar-app/hub.html` and `ar-app/teacher-login.html` ask the rules through
   `window.MARSVET_isDesignatedAdmin` (`ar-app/firebase-config.js`), and the
   dashboard reads the `isAdmin` flag the hub stamps.
 - **Promoted admins**: `teachers/{uid}.isAdmin === true`, set via Admin tab →
@@ -1342,8 +1344,9 @@ Line numbers are `ar-app/hub.html` unless another file is named.
 ## Notes for the operator
 
 - **Bootstrap order**: set the PIN (script or Console) → sign in at
-  `/teacher-login.html` as the designated admin, whose email must be **verified**
-  → enter the PIN, or skip it if you are the admin and no PIN exists yet → hub →
+  `/teacher-login.html` as the designated admin, whose account holds the
+  `admin` claim (the "Admin claim" workflow sets it, by uid; sign out and in
+  again for a fresh token) → enter the PIN, or skip it if you are the admin and no PIN exists yet → hub →
   Admin tab → set or rotate the PIN and approve colleague requests as the badge
   surfaces them.
 - **Deploy `firestore.indexes.json`.** The hub, dashboard and grading depend on

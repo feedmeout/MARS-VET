@@ -1,5 +1,6 @@
 /**
- * The designated-admin check trusted an unverified email claim.
+ * The designated-admin check trusted an unverified email claim, and now
+ * trusts no e-mail at all: it is the `admin` custom claim.
  *
  * firestore.rules had:
  *
@@ -15,7 +16,10 @@
  * created /teachers/{attackerUid} with isAdmin:true, after which
  * isExistingAdmin() was true permanently from the persisted doc.
  *
- * The rules half is covered in firestore-rules/rules.test.mjs. The tests below
+ * email_verified fixed that hole. The rules now check the `admin` custom
+ * claim instead, which only the Admin SDK sets (scripts/set-admin-claim.mjs),
+ * so no e-mail, verified or not, makes an admin. The rules half is covered in
+ * firestore-rules/rules.test.mjs and admin-claim.test.mjs. The tests below
  * cover the three CLIENT sites that act on the answer, which the rules
  * cannot protect:
  *
@@ -41,21 +45,20 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
-test('the rule requires a verified email', () => {
+test('the rule is the admin claim, and no e-mail', () => {
     const rules = read('firestore.rules');
-    const fn = rules.slice(rules.indexOf('function isDesignatedAdmin()'),
-                           rules.indexOf('function isValidPendingSubmission()'));
-    assert.match(fn, /request\.auth\.token\.email_verified == true/,
-        'isDesignatedAdmin() must require email_verified');
-    assert.match(fn, /request\.auth\.token\.email ==/,
-        'it must still match the admin address');
+    const at = rules.indexOf('function isDesignatedAdmin()');
+    const fn = rules.slice(at, rules.indexOf('\n    }\n', at));
+    assert.match(fn, /request\.auth\.token\.get\('admin', false\) == true/,
+        'isDesignatedAdmin() must check the admin custom claim');
+    assert.doesNotMatch(fn, /token\.email/, 'no address, verified or not, decides');
 });
 
-test('the hub does not hand the admin UI to an unverified token', () => {
+test('the hub does not hand the admin UI to a token without the claim', () => {
     // hub.html also RE-STAMPS isAdmin:true onto the teachers doc a few lines
     // below the check, which is what made the impersonation permanent. The
     // designated arm now comes from the rules (MARSVET_isDesignatedAdmin, which
-    // refuses an unverified token before it asks).
+    // answers a token without the claim before it asks).
     const src = read('ar-app/hub.html');
     assert.match(src, /window\.MARSVET_isDesignatedAdmin\(db, user\)/,
         'the hub must ask the rules who the designated admin is');
@@ -64,8 +67,8 @@ test('the hub does not hand the admin UI to an unverified token', () => {
     assert.match(src, /\|\|\s*doc\.data\(\)\.isAdmin === true/,
         'an already-promoted admin must still read as admin');
     const helper = read('ar-app/firebase-config.js');
-    assert.match(helper, /user\.emailVerified !== true\) return false/,
-        'the helper must refuse an unverified token');
+    assert.match(helper, /token\.claims\.admin !== true\) return false/,
+        'the helper must refuse a token without the claim');
 });
 
 test('the PIN bypass is decided by the rules, and only for a verified token', () => {
@@ -105,15 +108,16 @@ test('no page compares the signed-in e-mail to an admin address', () => {
     }
 });
 
-test('students are sent a verification link now; the admin gate still keys on email_verified', () => {
+test('students and teachers are sent a verification link now; the admin gate keys on no e-mail', () => {
     // student-login.html sends e-mail/password students a verification link,
     // because team-roster access needs a proved address (firestore.rules
-    // verifiedPerson). A verified claim still means the holder controls the
-    // inbox, whoever sent the link, so the admin gate is unchanged: the
-    // address alone never decides.
+    // verifiedPerson), and teacher-login.html sends one to a new teacher
+    // (isVerifiedAccount). A verified address proves only the inbox, so the
+    // admin gate does not look at it: only the claim decides.
     assert.match(read('ar-app/student-login.html'), /\.sendEmailVerification\(/);
+    assert.match(read('ar-app/teacher-login.html'), /\.sendEmailVerification\(/);
     const rules = read('firestore.rules');
-    const fn = rules.slice(rules.indexOf('function isDesignatedAdmin()'),
-                           rules.indexOf('function isValidPendingSubmission()'));
-    assert.match(fn, /request\.auth\.token\.email_verified == true/);
+    const at = rules.indexOf('function isDesignatedAdmin()');
+    const fn = rules.slice(at, rules.indexOf('\n    }\n', at));
+    assert.doesNotMatch(fn, /email/);
 });

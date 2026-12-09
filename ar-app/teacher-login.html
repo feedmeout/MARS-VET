@@ -494,11 +494,12 @@
         let currentUser = null;
 
         // The single designated admin is whoever isDesignatedAdmin() in
-        // firestore.rules says it is (the verified auth-token e-mail). Only that
-        // account can self-activate; every other teacher's activation is
-        // granted by an admin from the hub's Admin tab. The page asks the rules
+        // firestore.rules says it is (the `admin` custom claim on the sign-in
+        // token, which only the Admin SDK sets). Only that account can
+        // self-activate; every other teacher's activation is granted by an
+        // admin from the hub's Admin tab. The page asks the rules
         // (MARSVET_isDesignatedAdmin in firebase-config.js) instead of carrying
-        // the address, and the answer only decides which client path to take.
+        // an address, and the answer only decides which client path to take.
 
         // Page-local bilingual strings for the teacher login's own alert/status
         // messages. The shared catalogue (login-i18n.js) holds the strings
@@ -1282,21 +1283,14 @@
             // secureSettings/teacherActivation). Otherwise nobody can ever
             // activate: the admin can't get in without a PIN, and the PIN can
             // only be set by an admin. The rules authorise the admin's own
-            // activation by verified email, so the PIN gate is skipped for
-            // them; every other teacher still needs a valid PIN.
-            // emailVerified is required here too. The predicate
-            // SKIPS THE PIN GATE, and the comment above already assumes the
-            // email is verified ("by verified email") — nothing verified it.
-            // Email/Password sign-up is enabled and no code path ever sends a
-            // verification mail, so registering the admin address was enough to
-            // walk past the PIN. The rules deny the resulting activation write
-            // now, but the client should not offer the bypass in the first
-            // place.
-            //
-            // The rules answer it now (see MARSVET_isDesignatedAdmin), and an
-            // unverified token always reads as not-designated. A failed probe
-            // (offline) takes the ordinary path: the admin can retry, and
-            // nobody else is offered the bypass.
+            // activation by the `admin` custom claim, so the PIN gate is
+            // skipped for them; every other teacher still needs a valid PIN.
+            // The predicate SKIPS THE PIN GATE, so it comes from the rules
+            // (see MARSVET_isDesignatedAdmin), never from an address or a
+            // field the account writes: a token without the claim always
+            // reads as not-designated. A failed probe (offline) takes the
+            // ordinary path: the admin can retry, and nobody else is offered
+            // the bypass.
             let isDesignatedAdmin = false;
             try {
                 isDesignatedAdmin = !!(currentUser && window.MARSVET_isDesignatedAdmin &&

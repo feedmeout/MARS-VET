@@ -485,7 +485,7 @@ test('the section shows for the designated admin only, on the test the rules use
     // an address of its own.
     assert.match(HUB, /window\.currentTeacher\.isDesignatedAdmin = isDesignated;/);
     assert.match(HUB, /isDesignated = \(await designatedProbe\) === true;/);
-    assert.match(RULES, /request\.auth\.token\.email == '[^']+' &&[\s\S]{0,1200}request\.auth\.token\.email_verified == true;/);
+    assert.match(RULES, /function isDesignatedAdmin\(\) \{\s*return request\.auth != null &&\s*request\.auth\.token\.get\('admin', false\) == true;\s*\}/);
     assert.match(SRC, /teacher\.isDesignatedAdmin !== true\) \{ card\.hidden = true; return; \}/);
     // Never copied from the teacher's own doc, which they may write: the
     // object built from it is reset before anything can read the flag.

@@ -933,12 +933,13 @@
                         // while the server would have allowed the full view.
                         //
                         // The designated admin is whoever the RULES say it is
-                        // (the verified token e-mail). The page asks them
-                        // rather than carrying the address, which used to be
-                        // published here: MARSVET_isDesignatedAdmin in
-                        // firebase-config.js. An unverified token reads as
-                        // not-designated, so an impersonator never gets the
-                        // admin UI or the isAdmin stamp below. A probe that
+                        // (the `admin` custom claim, which only the Admin SDK
+                        // sets). The page asks them rather than carrying an
+                        // address, which used to be published here:
+                        // MARSVET_isDesignatedAdmin in firebase-config.js. A
+                        // token without the claim reads as not-designated, so
+                        // an impersonator never gets the admin UI or the
+                        // isAdmin stamp below. A probe that
                         // fails for another reason (offline) counts as
                         // not-designated for this load only; the persisted
                         // isAdmin flag still applies.

@@ -20,9 +20,9 @@
  * provisioned again with a new password, which ends its sign-ins: that is
  * how a lost file is recovered.
  *
- * Every address is a slot address on example.org; the designated admin
- * address is refused, and so is a project whose Auth already holds that
- * account (it would see every slot's data).
+ * Every address is a slot address on example.org, and a project whose Auth
+ * holds an account with the admin claim (the designated admin, who would see
+ * every slot's data) is refused.
  *
  * Usage, from the repo root:
  *   # once per project, before anything else (writes pxSandbox/marker):
@@ -41,7 +41,7 @@ import {
     MARKER_COLLECTION, MARKER_DOC, UsageError,
     guardOrExit, connect, printBanner, parseArgs, parseAccount, runMain,
     resolveCredentialsPath, readAccountsCsv, writeAccountsCsv, generatePassword,
-    assertSandboxEmail, refuseDesignatedAdminAccount,
+    assertSandboxEmail, refuseAdminClaimAccounts,
 } from './px-lib.mjs';
 import { slot, teacherDoc, teacherConditionsDoc, studentDocs, MAX_SLOT } from './px-fixtures.mjs';
 import { seedAccount, simControlRef } from './px-sim.mjs';
@@ -226,7 +226,7 @@ async function main() {
     console.log('');
 
     const ctx = await connect(target, { requireMarker: !opts['init-sandbox'] });
-    await refuseDesignatedAdminAccount(ctx);
+    await refuseAdminClaimAccounts(ctx);
     if (opts['init-sandbox']) await initSandbox(ctx, dryRun);
 
     const rows = readAccountsCsv(csvPath);

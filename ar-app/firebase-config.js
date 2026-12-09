@@ -682,16 +682,20 @@ window.MARSVET_ensureStorageSDK = function () {
 // The pages used to carry the admin's e-mail address as a literal and compare
 // it to user.email. That published the address on every teacher page, and it
 // was a second copy of a decision the rules already make: isDesignatedAdmin()
-// in firestore.rules checks the verified token e-mail. So ask the rules.
-// researchArchive is readable by isDesignatedAdmin() alone, and a server read
-// of a document nobody writes answers "is it you?" without fetching anything.
+// in firestore.rules checks the `admin` custom claim on the sign-in token. So
+// ask the rules. researchArchive is readable by isDesignatedAdmin() alone, and
+// a server read of a document nobody writes answers "is it you?" without
+// fetching anything. A token without the claim is answered here, with no
+// read: the rules see the same token.
 //
 // Resolves true or false. A denied read is false. Any other failure (offline,
 // no Firestore) rejects, so the caller can keep what it knew rather than
 // demote the admin on a network blip. One read per call; call it only where
 // the answer changes what the page does.
 window.MARSVET_isDesignatedAdmin = async function MARSVET_isDesignatedAdmin(db, user) {
-    if (!db || !user || user.isAnonymous || user.emailVerified !== true) return false;
+    if (!db || !user || user.isAnonymous) return false;
+    const token = await user.getIdTokenResult();
+    if (!token || !token.claims || token.claims.admin !== true) return false;
     try {
         await db.collection('researchArchive').doc('_designated-admin-probe').get({ source: 'server' });
         return true;

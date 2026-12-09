@@ -229,36 +229,35 @@ export async function requireSandboxMarker(ctx) {
     return data;
 }
 
-/**
- * The address firestore.rules grants admin to by name (isDesignatedAdmin),
- * read from the rules so there is one copy. An account with it would read
- * every sandbox slot's data, so it must never exist in the sandbox.
- */
-export function designatedAdminEmail(rulesSource = readFileSync(join(REPO_ROOT, 'firestore.rules'), 'utf8')) {
-    const m = /request\.auth\.token\.email == '([^']+)'/.exec(rulesSource);
-    return m ? m[1].toLowerCase() : null;
-}
-
-/** Every address the scripts write is a sandbox address, never the admin's. */
-export function assertSandboxEmail(email, admin = designatedAdminEmail()) {
+/** Every address the scripts write is a sandbox address. */
+export function assertSandboxEmail(email) {
     const e = String(email || '').toLowerCase();
-    if (admin && e === admin) throw new UsageError(`refusing: ${email} is the designated admin address`);
     if (!e.endsWith('@' + PX_EMAIL_DOMAIN)) throw new UsageError(`refusing: ${email} is not an @${PX_EMAIL_DOMAIN} address`);
     return email;
 }
 
-/** Refuse a project whose Auth already holds the designated admin account. */
-export async function refuseDesignatedAdminAccount(ctx) {
-    const admin = designatedAdminEmail();
-    if (!admin) return;
-    try {
-        await ctx.auth.getUserByEmail(admin);
-    } catch (e) {
-        if (e.code === 'auth/user-not-found') return;
-        throw e;
+/**
+ * Refuse a project whose Authentication holds an account with the `admin`
+ * custom claim, which isDesignatedAdmin() in firestore.rules grants admin
+ * to: that account would see every sandbox slot. Pages through every user;
+ * names no account, so the output holds no address or uid.
+ */
+export async function refuseAdminClaimAccounts(ctx) {
+    let pageToken;
+    let found = 0;
+    do {
+        const page = await ctx.auth.listUsers(1000, pageToken);
+        for (const user of page.users || []) {
+            if (user && user.customClaims && user.customClaims.admin === true) found += 1;
+        }
+        pageToken = page.pageToken;
+    } while (pageToken);
+    if (found) {
+        throw new UsageError(`refusing: ${found} account${found === 1 ? '' : 's'} in this project hold${found === 1 ? 's' : ''} ` +
+            'the admin claim and would see every sandbox slot. Remove the claim ' +
+            '(scripts/set-admin-claim.mjs --uid <uid> --remove) or delete the account from the sandbox ' +
+            '(Authentication > Users), and re-run.');
     }
-    throw new UsageError('refusing: the designated admin account exists in this project, and it would see every ' +
-        'sandbox slot. Delete it from the sandbox (Authentication > Users) and re-run.');
 }
 
 // ─── Arguments ──────────────────────────────────────────────────────────────

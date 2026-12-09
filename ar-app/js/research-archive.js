@@ -30,9 +30,10 @@
  * Read-only towards the research: nothing here writes the archive (the rules
  * refuse every client write, an admin's included), and nothing here reads the
  * platform's own research collections. Visible to the designated admin only,
- * as the owner asked: firestore.rules lets isDesignatedAdmin() alone read the
- * archive and the layout, and hub.html sets currentTeacher.isDesignatedAdmin
- * from the same test, so an admin the owner promotes never sees the section.
+ * as the owner asked: firestore.rules lets isDesignatedAdmin() (the `admin`
+ * custom claim) alone read the archive and the layout, and hub.html sets
+ * currentTeacher.isDesignatedAdmin from the same test, so an admin the owner
+ * promotes never sees the section.
  *
  * The pure helpers at the top are exported for
  * tests/unit/research-archive-view.test.mjs, and the e2e spec

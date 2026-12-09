@@ -349,10 +349,11 @@
 
     // The real firebase-config.js asks the RULES whether the user is the
     // designated admin (MARSVET_isDesignatedAdmin reads researchArchive, which
-    // only isDesignatedAdmin() may). The fake has no rules, so a spec says
-    // what they would answer by putting `designatedAdmin: true` on the user.
+    // only isDesignatedAdmin(), the `admin` custom claim, may). The fake has
+    // no rules and no claims, so a spec says what they would answer by
+    // putting `designatedAdmin: true` (the claim) on the user.
     window.MARSVET_isDesignatedAdmin = function (db, user) {
-        return Promise.resolve(!!(user && user.emailVerified === true && user.designatedAdmin === true));
+        return Promise.resolve(!!(user && !user.isAnonymous && user.designatedAdmin === true));
     };
 
     window.IS_FIREBASE_CONFIGURED = true;

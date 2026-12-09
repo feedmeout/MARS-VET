@@ -19,7 +19,7 @@ in `scripts/wipe-firestore.mjs`.
 |---|---|---|
 | Student app | Anonymous sign-in (guest / session-join paths) or email/Google credential (`ar-app/student-login.html`) | `ar-app/index.html` + `ar-app/app.js`, `ar-app/scene-viewer.html`, `ar-app/student-progress.html`, `ar-app/research-questionnaire.html`, `ar-app/paper-survey.html` |
 | Teacher console | Email/password or Google, and `teachers/{uid}.activated == true` | `ar-app/hub.html`, `ar-app/teacher-dashboard/dashboard.js` + `attention-queue.js`, `ar-app/analytics/teacher-dashboard.html` |
-| Admin | The designated-admin account (the address in `isDesignatedAdmin()` in `firestore.rules`, with `email_verified == true`), or any teacher doc with `isAdmin: true` | hub Admin tab, LA dashboard Clear Data (the device's copy only) |
+| Admin | The designated-admin account (the one holding the `admin` custom claim that `isDesignatedAdmin()` in `firestore.rules` checks, set with `scripts/set-admin-claim.mjs`), or any teacher doc with `isAdmin: true` | hub Admin tab, LA dashboard Clear Data (the device's copy only) |
 | Admin SDK (bypasses rules) | Service account | `scripts/*.mjs` (the Spark plan runs no Cloud Functions) |
 
 `request.auth != null` is deliberately **not** a privilege boundary: every student is
@@ -37,7 +37,7 @@ Shared helpers at the top of `firestore.rules`:
 | `isNonAnonymousAccount()` | 101 | `sign_in_provider != 'anonymous'` |
 | `isVerifiedAccount()` | 132 | a non-anonymous account whose token carries an e-mail with `email_verified == true` |
 | `isExistingAdmin()` | 106 | persisted `teachers/{uid}.isAdmin == true` |
-| `isDesignatedAdmin()` | 116 | token email is the admin address **and** `email_verified == true` |
+| `isDesignatedAdmin()` | 116 | the token carries the `admin` custom claim (`true`), which only the Admin SDK sets |
 | `strUnder(data, field, max)` | 159 | null-tolerant string cap — `data.get(f,'').size()` errors on a present-but-null field and denies the whole write |
 | `ownerUidOk(data)` | 170 | the survey owner stamp: `teacherUid` absent, or a string of 1–128 characters |
 | `ownsResponseOrAdmin()` | 182 | survey read: the activated teacher named in `teacherUid`, or an admin; unstamped is admin-only |
@@ -49,9 +49,10 @@ Per-collection validators are defined further down the same file:
 `isValidQuestionnaire()`, `isOpaqueToken(v)`,
 `pseudonymMapValueIsOpaque()`.
 
-The admin address appears nowhere client-side: the hub and the teacher login
-ask the rules (`window.MARSVET_isDesignatedAdmin` in `ar-app/firebase-config.js`,
-a server read of `researchArchive`, which only `isDesignatedAdmin()` may read).
+No admin address appears anywhere, the rules included: the hub and the teacher
+login ask the rules (`window.MARSVET_isDesignatedAdmin` in
+`ar-app/firebase-config.js`, a server read of `researchArchive`, which only
+`isDesignatedAdmin()` may read, made only for a token carrying the claim).
 
 ## Erasure as a cross-cutting concern
 
@@ -916,8 +917,7 @@ The transactional 30 s team-undo window.
   teacher clause compares the field directly, so a teacher's list must carry
   `where('teacherUid','==',uid)` and an unfiltered one is denied. The roster clause
   guards on `teamId` being present and the team `exists()` first, so older decisions
-  without `teamId` are not student-readable. The roster path has no `email_verified`
-  requirement, unlike `isDesignatedAdmin()`. `create` teacher with `teacherUid == uid`;
+  without `teamId` are not student-readable. `create` teacher with `teacherUid == uid`;
   `update`/`delete` teacher on their own doc or one with no `teacherUid`. Decisions
   written before the stamp existed carry none and were not backfilled: they are
   readable by an admin only. The exposed `gradedBy` is deliberately the students' own

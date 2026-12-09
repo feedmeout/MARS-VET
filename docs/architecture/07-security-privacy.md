@@ -120,21 +120,26 @@ count guesses; the hub refuses anything shorter.
 
 ### The designated admin
 
-One address, in one place: `isDesignatedAdmin()` in `firestore.rules`, which
-requires `email_verified == true` alongside it. The rules comment says why: an
-unverified token carrying the admin address would otherwise have created
-`teachers/{attacker}` with `isAdmin:true`, after which `isExistingAdmin()` is
-true permanently from the persisted doc. A `sign_in_provider == 'google.com'`
-check was considered and deliberately not added.
+`isDesignatedAdmin()` in `firestore.rules` checks the `admin` custom claim on
+the sign-in token (`request.auth.token.get('admin', false) == true`). Only the
+Admin SDK sets a custom claim: `scripts/set-admin-claim.mjs`, run by the
+"Admin claim" workflow with the account's uid. No e-mail, verified or not, an
+anonymous session or a field the account writes counts, and admin moves to
+another account without a rules deploy. The rule used to compare the token's
+e-mail with a literal address, at first without `email_verified`, so a
+registered copy of the address created `teachers/{attacker}` with
+`isAdmin:true`, after which `isExistingAdmin()` stayed true from the persisted
+doc (`tests/firestore-rules/admin-claim.test.mjs` pins the claim).
 
-The served pages carry no copy of the address. Three pages used to, and the
-address was readable by anyone who opened them. `ar-app/hub.html` and
-`ar-app/teacher-login.html` now ask the rules through
-`window.MARSVET_isDesignatedAdmin` (`ar-app/firebase-config.js`): a server read
-of `researchArchive`, which only `isDesignatedAdmin()` may read, after
-refusing an unverified token without asking. The LA dashboard reads the
-`isAdmin` flag the hub stamps. `tests/unit/admin-email-in-sync.test.mjs` fails
-if any file under `ar-app/` contains the address again.
+The repository holds no admin address. Three served pages used to, readable by
+anyone who opened them. `ar-app/hub.html` and `ar-app/teacher-login.html` ask
+the rules through `window.MARSVET_isDesignatedAdmin`
+(`ar-app/firebase-config.js`): a server read of `researchArchive`, which only
+`isDesignatedAdmin()` may read, made only when the token carries the claim.
+The LA dashboard reads the `isAdmin` flag the hub stamps.
+`tests/unit/admin-email-in-sync.test.mjs` fails if the rules compare a token
+e-mail with an address again. The PX sandbox tools refuse a sandbox whose
+Authentication holds an account with the claim (`px-lib.mjs`).
 
 `isExistingAdmin()` (`firestore.rules`) is the runtime admin predicate:
 an authenticated caller whose own `/teachers` doc carries `isAdmin == true`.
@@ -181,7 +186,7 @@ the device has not sent stays) and deletes nothing in the database
 |---|---|---|
 | `isTeacher()` | 24 | authed **and** `/teachers/{uid}` exists **and** `activated == true \|\| isAdmin == true` |
 | `isExistingAdmin()` | 106 | authed and `/teachers/{uid}.isAdmin == true` |
-| `isDesignatedAdmin()` | 116 | token email == the admin address **and** `email_verified == true` |
+| `isDesignatedAdmin()` | 116 | the token's `admin` custom claim is `true` (set by the Admin SDK only) |
 | `isNonAnonymousAccount()` | 101 | `sign_in_provider != 'anonymous'` — weaker than `isTeacher()` on purpose, for the pre-approval PIN read |
 | `isVerifiedAccount()` | 132 | `isNonAnonymousAccount()` **and** a token e-mail with `email_verified == true`: teacher profiles and new access requests |
 | `teamOwnedByCaller()` | 41 | `createdBy` equal to the caller's uid; a legacy team (`createdBy` missing / null / `'teacher'`) only for the admin or a teacher whose `teacherClasses/{uid}` list (first 30) holds its `classId` |
@@ -906,13 +911,13 @@ could not. The console is trusted to *scope its own queries* — rules are not
 filters, so a non-admin query missing `where('teacherUid','==',uid)` is denied
 outright rather than silently widened.
 
-**3 — Admin.** `isExistingAdmin()`, bootstrapped only from a verified auth-token
-email, never from a self-asserted Firestore field. Destructive operations
+**3 — Admin.** `isExistingAdmin()`, bootstrapped only from the `admin` custom
+claim on the auth token, never from a self-asserted Firestore field. Destructive operations
 (`sessions` deletes, `secureSettings`, reading `deletionRequests` and
 `erasureAudit`) require it. One thing needs more than any admin: the research
 archive and its stage layout (`researchArchive`, `researchStages`) answer to
-`isDesignatedAdmin()` alone, the owner's own verified account, so an admin the
-owner promotes cannot read them; and no client writes the archive at all.
+`isDesignatedAdmin()` alone, the owner's account with the claim, so an admin
+the owner promotes cannot read them; and no client writes the archive at all.
 
 **Outside all three — the Admin SDK.** Seven scripts that can reach the
 research project import `firebase-admin` and so **bypass rules entirely**:

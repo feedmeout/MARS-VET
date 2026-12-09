@@ -86,15 +86,12 @@ function anonymous(uid = 'anon-student') {
     }).firestore();
 }
 // Authenticated client carrying an email claim in its auth token, as a
-// Google / email-password sign-in would. Used to exercise the
-// designated-admin bootstrap (rules check request.auth.token.email).
+// Google / email-password sign-in would.
 //
 // email_verified defaults to TRUE because that is what a real Google-federated
-// token carries, and Google sign-in is how the designated admin authenticates.
-// The helper previously omitted the claim entirely, which under-modelled the
-// token: every designated-admin test was passing against a token no real
-// sign-in produces. See authedUnverifiedEmail below for the case that matters
-// to the designated-admin verification checks.
+// token carries. The helper previously omitted the claim entirely, which
+// under-modelled the token. See authedUnverifiedEmail below for an address
+// the provider never proved.
 function authedEmail(uid, email, { emailVerified = true } = {}) {
     return testEnv.authenticatedContext(uid, { email, email_verified: emailVerified }).firestore();
 }
@@ -105,13 +102,14 @@ function authedEmail(uid, email, { emailVerified = true } = {}) {
 function authedUnverifiedEmail(uid, email) {
     return authedEmail(uid, email, { emailVerified: false });
 }
-// The designated admin's address is written once, in firestore.rules
-// (isDesignatedAdmin); the tests read it from there instead of repeating it.
-const ADMIN_EMAIL = (() => {
-    const m = readFileSync(RULES_PATH, 'utf8').match(/request\.auth\.token\.email == '([^']+)'/);
-    assert.ok(m, 'isDesignatedAdmin() must compare request.auth.token.email with a literal address');
-    return m[1];
-})();
+// The designated admin is the account holding the `admin` custom claim
+// (isDesignatedAdmin), which only the Admin SDK sets. Its e-mail is any
+// address: the tests below give accounts without the claim the same one, to
+// show that the address decides nothing.
+const ADMIN_EMAIL = 'owner@example.org';
+function designatedAdmin(uid) {
+    return testEnv.authenticatedContext(uid, { email: ADMIN_EMAIL, email_verified: true, admin: true }).firestore();
+}
 
 // Seed a teacher doc (rules-disabled) so isTeacher()/isExistingAdmin() resolve.
 // Defaults to an ACTIVATED teacher — the realistic state for a teacher who can
@@ -1979,7 +1977,7 @@ test('events isolation: the event log stays immutable — updates denied for eve
 test('events: append-only — no client deletes an event, the admins included', async () => {
     await seedIsolationFixtures();
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
-        // The designated admin, signed in with the admin address, isAdmin set.
+        // The designated admin, signed in with the admin claim, isAdmin set.
         await setDoc(doc(ctx.firestore(), 'teachers/designated-admin'), { activated: true, isAdmin: true });
     });
     await assertFails(deleteDoc(doc(unauth(), 'events/evt-a')));
@@ -1989,8 +1987,8 @@ test('events: append-only — no client deletes an event, the admins included', 
     // An admin teacher (isAdmin), on a stamped and on an unstamped event.
     await assertFails(deleteDoc(doc(authed('admin-uid'), 'events/evt-a')));
     await assertFails(deleteDoc(doc(authed('admin-uid'), 'events/evt-legacy')));
-    // The designated admin email.
-    await assertFails(deleteDoc(doc(authedEmail('designated-admin', ADMIN_EMAIL), 'events/evt-b')));
+    // The designated admin (the claim).
+    await assertFails(deleteDoc(doc(designatedAdmin('designated-admin'), 'events/evt-b')));
     // A batch is no way round it.
     const db = authed('admin-uid');
     const batch = writeBatch(db);
@@ -2134,46 +2132,53 @@ test('sessions: a batch delete by the admin is denied as a whole', async () => {
 });
 
 // =====================================================================
-// isDesignatedAdmin() trusted an unverified email claim.
+// isDesignatedAdmin() once trusted an e-mail address.
 //
-// The rule was `request.auth.token.email == '<admin address>'` with no
-// email_verified and no provider check. Email/Password sign-up is enabled and
-// nothing in the project ever calls sendEmailVerification, so anyone could
-// register the admin address and get a token carrying it. That token created
-// /teachers/{attackerUid} with isAdmin:true through the create branch — after
-// which isExistingAdmin() was true PERMANENTLY from the persisted doc. The
-// impersonation only had to succeed once.
+// The rule was `request.auth.token.email == '<admin address>'`, at first with
+// no email_verified and no provider check. Email/Password sign-up is enabled,
+// so anyone could register the admin address and get a token carrying it.
+// That token created /teachers/{attackerUid} with isAdmin:true through the
+// create branch — after which isExistingAdmin() was true PERMANENTLY from the
+// persisted doc. The impersonation only had to succeed once.
 //
-// The real admin signs in with Google, whose tokens always carry
-// email_verified:true, so the strict check costs the designated admin nothing.
+// Now the rule checks the `admin` custom claim, which only the Admin SDK sets
+// (scripts/set-admin-claim.mjs). An account without it gains nothing,
+// whatever address it carries, verified or not.
 // =====================================================================
 
-test('an UNVERIFIED admin-email token cannot bootstrap itself as admin', async () => {
+test('an UNVERIFIED token with the admin\'s address cannot bootstrap itself as admin', async () => {
     // The whole attack in one assertion.
     await assertFails(setDoc(doc(authedUnverifiedEmail('imposter', ADMIN_EMAIL), 'teachers/imposter'),
-        { isAdmin: true, activated: true }));
-});
-
-test('an unverified admin-email token cannot self-activate', async () => {
-    // The PIN gate is skipped for the designated admin, so activation is the
-    // other half of the bypass.
-    await assertFails(setDoc(doc(authedUnverifiedEmail('imposter2', ADMIN_EMAIL), 'teachers/imposter2'),
-        { activated: true }));
-});
-
-test('an unverified admin-email token cannot write the PIN hash', async () => {
-    await assertFails(setDoc(doc(authedUnverifiedEmail('imposter3', ADMIN_EMAIL), 'secureSettings/teacherActivation'),
-        { pinHash: 'attacker-chosen' }));
-});
-
-test('the VERIFIED designated admin still bootstraps normally', async () => {
-    // The lockout risk the fix has to avoid. Google tokens carry
-    // email_verified:true, so the designated admin is unaffected.
-    await assertSucceeds(setDoc(doc(authedEmail('real-admin', ADMIN_EMAIL), 'teachers/real-admin'),
+        { email: ADMIN_EMAIL, isAdmin: true, activated: true }));
+    // A verified one without the claim gains nothing either: the address
+    // decides nothing now.
+    await assertFails(setDoc(doc(authedEmail('imposter-v', ADMIN_EMAIL), 'teachers/imposter-v'),
         { email: ADMIN_EMAIL, isAdmin: true, activated: true }));
 });
 
-test('an already-promoted admin is unaffected by the email claim', async () => {
+test('a token with the admin\'s address but no claim cannot self-activate', async () => {
+    // The PIN gate is skipped for the designated admin, so activation is the
+    // other half of the bypass.
+    await assertFails(setDoc(doc(authedUnverifiedEmail('imposter2', ADMIN_EMAIL), 'teachers/imposter2'),
+        { email: ADMIN_EMAIL, activated: true }));
+    await assertFails(setDoc(doc(authedEmail('imposter2v', ADMIN_EMAIL), 'teachers/imposter2v'),
+        { email: ADMIN_EMAIL, activated: true }));
+});
+
+test('a token with the admin\'s address but no claim cannot write the PIN hash', async () => {
+    await assertFails(setDoc(doc(authedUnverifiedEmail('imposter3', ADMIN_EMAIL), 'secureSettings/teacherActivation'),
+        { pinHash: 'attacker-chosen' }));
+    await assertFails(setDoc(doc(authedEmail('imposter3v', ADMIN_EMAIL), 'secureSettings/teacherActivation'),
+        { pinHash: 'attacker-chosen' }));
+});
+
+test('the designated admin (the claim) still bootstraps normally', async () => {
+    // The lockout risk the change has to avoid.
+    await assertSucceeds(setDoc(doc(designatedAdmin('real-admin'), 'teachers/real-admin'),
+        { email: ADMIN_EMAIL, isAdmin: true, activated: true }));
+});
+
+test('an already-promoted admin is unaffected by the claim', async () => {
     // isExistingAdmin() reads the persisted doc and never looks at the token
     // email, so tightening the bootstrap cannot strand an existing admin —
     // which is why the fix is safe to ship without console access.
@@ -2187,9 +2192,9 @@ test('an already-promoted admin is unaffected by the email claim', async () => {
 });
 
 test('a verified NON-admin email gains nothing', async () => {
-    // Verification is necessary, not sufficient — the address still has to match.
+    // Verification is not the claim.
     await assertFails(setDoc(doc(authedEmail('other', 'someone@school.gr'), 'teachers/other'),
-        { isAdmin: true, activated: true }));
+        { email: 'someone@school.gr', isAdmin: true, activated: true }));
 });
 
 // =====================================================================
@@ -2282,9 +2287,9 @@ test('an active admin can still revoke someone', async () => {
 });
 
 test('the designated admin can still bootstrap', async () => {
-    // isDesignatedAdmin() is email-based, so the console can never be locked
-    // out by revoking every admin.
-    await assertSucceeds(setDoc(doc(authedEmail('designated-25', ADMIN_EMAIL), 'teachers/designated-25'),
+    // isDesignatedAdmin() is the token's claim, not a doc field, so the
+    // console can never be locked out by revoking every admin.
+    await assertSucceeds(setDoc(doc(designatedAdmin('designated-25'), 'teachers/designated-25'),
         { email: ADMIN_EMAIL, isAdmin: true, activated: true }));
 });
 
@@ -3081,14 +3086,16 @@ test('teachers: a teacher CANNOT write another teacher\'s doc', async () => {
         { name: 'NotMine' }));
 });
 
-test('teachers: the designated admin email CAN bootstrap its own admin flag', async () => {
-    await assertSucceeds(setDoc(doc(authedEmail('admin-uid', ADMIN_EMAIL), 'teachers/admin-uid'),
+test('teachers: the designated admin (the claim) CAN bootstrap its own admin flag', async () => {
+    await assertSucceeds(setDoc(doc(designatedAdmin('admin-uid'), 'teachers/admin-uid'),
         { name: 'Admin', email: ADMIN_EMAIL, isAdmin: true }, { merge: true }));
 });
 
-test('teachers: a NON-designated email CANNOT self-grant admin even with token email', async () => {
+test('teachers: an account without the claim CANNOT self-grant admin, whatever its token e-mail', async () => {
     await assertFails(setDoc(doc(authedEmail('imposter', 'imposter@evil.com'), 'teachers/imposter'),
-        { isAdmin: true }));
+        { email: 'imposter@evil.com', isAdmin: true }));
+    await assertFails(setDoc(doc(authedEmail('imposter-2', ADMIN_EMAIL), 'teachers/imposter-2'),
+        { email: ADMIN_EMAIL, isAdmin: true }));
 });
 
 test('teachers: an existing admin CAN promote another teacher', async () => {
@@ -5026,7 +5033,7 @@ test('teacher-trust: a non-admin CAN record an activation REQUEST (activated sta
 });
 
 test('teacher-trust: the DESIGNATED ADMIN can self-activate (bootstrap)', async () => {
-    await assertSucceeds(setDoc(doc(authedEmail('boss-uid', ADMIN_EMAIL), 'teachers/boss-uid'),
+    await assertSucceeds(setDoc(doc(designatedAdmin('boss-uid'), 'teachers/boss-uid'),
         { name: 'Boss', email: ADMIN_EMAIL, activated: true }, { merge: true }));
 });
 

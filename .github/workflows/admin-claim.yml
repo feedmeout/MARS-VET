@@ -4,12 +4,10 @@ name: Admin claim
 # firestore.rules checks, through scripts/set-admin-claim.mjs. Run it by hand
 # from main: Actions > Admin claim > Run workflow.
 #
-#   uid empty      grant the claim to the account whose address the rules
-#                  still name (the one-off move from the address to the
-#                  claim; refused once the rules name none)
-#   uid given      grant the claim to that account, or remove it with
-#                  "remove" ticked (Firebase console > Authentication > Users
-#                  shows each account's uid)
+#   uid            required: the account to grant the claim to, or to remove
+#                  it from with "remove" ticked (Firebase console >
+#                  Authentication > Users shows each account's uid). The
+#                  rules name no address, so there is no default account.
 #
 # A uid typed here shows in the run's log, as every step's environment does.
 # A uid is not a secret, but it is all this workflow ever prints about an
@@ -24,9 +22,9 @@ on:
   workflow_dispatch:
     inputs:
       uid:
-        description: 'Account uid (empty: the account the rules still name by address)'
+        description: 'Account uid (Firebase console > Authentication > Users)'
         type: string
-        default: ''
+        required: true
       remove:
         description: 'Remove the claim instead of granting it'
         type: boolean
@@ -63,6 +61,7 @@ jobs:
           CLAIM_UID: ${{ inputs.uid }}
           CLAIM_REMOVE: ${{ inputs.remove }}
         run: |
-          if [ -n "$CLAIM_UID" ]; then set -- --uid "$CLAIM_UID"; else set -- --from-rules; fi
+          if [ -z "$CLAIM_UID" ]; then echo "refusing: give the account's uid"; exit 2; fi
+          set -- --uid "$CLAIM_UID"
           if [ "$CLAIM_REMOVE" = "true" ]; then set -- "$@" --remove; fi
           node scripts/set-admin-claim.mjs "$@"
