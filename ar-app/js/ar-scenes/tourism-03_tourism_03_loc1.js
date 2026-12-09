@@ -154,7 +154,7 @@
                 observed: { en: 'safe open and empty', el: 'χρημ. ανοιχτό κι άδειο' },
                 expected: { en: 'safe in use for valuables', el: 'χρημ. σε χρήση για τιμαλφή' },
                 judge: {
-                    q: { en: 'In-room safe during the clean?', el: 'Χρηματοκιβώτιο κατά την καθαριότητα;' },
+                    q: { en: 'In-room safe during the clean?', el: 'Χρηματοκιβώτιο κατά τον καθαρισμό;' },
                     opts: [
                         { label: { en: 'Open and empty', el: 'Ανοιχτό κι άδειο' }, ok: true },
                         { label: { en: 'Locked, in use', el: 'Κλειδωμένο, σε χρήση' }, ok: false, why: { en: '“Locked, in use” would mean it held valuables — but it stood open and empty.', el: 'το «Κλειδωμένο, σε χρήση» θα σήμαινε ότι φύλαγε τιμαλφή — όμως ήταν ανοιχτό και άδειο.' } }
@@ -163,7 +163,7 @@
                 note: {
                     term: { en: 'unused', el: 'αχρησιμοποίητο' },
                     gloss: { en: 'not in use at the time', el: 'που δεν χρησιμοποιείται εκείνη τη στιγμή' },
-                    pre: { en: 'During the 10:00–10:45 clean, the card records the in-room safe as ', el: 'Στην καθαριότητα των 10:00–10:45, η κάρτα καταγράφει το χρηματοκιβώτιο του δωματίου ως ' },
+                    pre: { en: 'During the 10:00–10:45 clean, the card records the in-room safe as ', el: 'Στον καθαρισμό των 10:00–10:45, η κάρτα καταγράφει το χρηματοκιβώτιο του δωματίου ως ' },
                     post: { en: ': open and empty.', el: ': ανοιχτό, χωρίς τίποτα μέσα.' },
                     hint: { en: 'Not in use at the time — the safe was ___.', el: 'Δεν χρησιμοποιούνταν εκείνη την ώρα — το χρηματοκιβώτιο ήταν ___.' },
                     options: [
@@ -191,8 +191,8 @@
                     term: { en: 'scheduled', el: 'προγραμματισμένο' },
                     gloss: { en: 'planned for a set time', el: 'σχεδιασμένο για συγκεκριμένη ώρα' },
                     pre: { en: 'The 07:00 check shows Room 318 was ', el: 'Ο έλεγχος των 07:00 δείχνει ότι το Δωμάτιο 318 ήταν ' },
-                    post: { en: ' for its daily clean later that morning.', el: ' για την καθημερινή καθαριότητα αργότερα.' },
-                    hint: { en: 'Planned for a set time — the room was ___ for cleaning.', el: 'Σχεδιασμένο για συγκεκριμένη ώρα — το δωμάτιο ήταν ___ για καθαριότητα.' },
+                    post: { en: ' for its daily clean later that morning.', el: ' για καθημερινό καθαρισμό αργότερα το πρωί.' },
+                    hint: { en: 'Planned for a set time — the room was ___ for cleaning.', el: 'Σχεδιασμένο για συγκεκριμένη ώρα — το δωμάτιο ήταν ___ για καθαρισμό.' },
                     options: [
                         { word: { en: 'scheduled', el: 'προγραμματισμένο' }, ok: true },
                         { word: { en: 'closed', el: 'κλειστό' }, ok: false, why: { en: 'closed means not open for use — but the room was occupied, with service requested.', el: 'το «κλειστό» σημαίνει ότι δεν είναι διαθέσιμο για χρήση — όμως το δωμάτιο ήταν κατειλημμένο, με αίτημα καθαρισμού.' } },

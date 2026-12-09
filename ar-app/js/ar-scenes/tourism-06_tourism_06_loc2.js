@@ -4,9 +4,9 @@
  * Self-registers into window.AR_SCENES. See docs/AR_SCENE_PLAYBOOK.md.
  *
  * Scenario: "The Aegean Flavours Festival — Multi-Stakeholder Coordination", second location. The
- * festival conflicts come to a head at the board table. Celebrity chef Armand Dupont demands 3-hour
+ * festival conflicts come to a head at the board table. Celebrity chef Laurent Dupont demands 3-hour
  * EXCLUSIVE use of the rooftop bar (18:00–21:00) for his own French-TV film crew — a demand that
- * cascades: it closes the rooftop bar (≈€4,200 lost, 40+ guests displaced), collides with the primary
+ * cascades: it closes the rooftop bar (≈€4,200 lost, 40+ guests displaced), collides with a partner
  * sponsor's contractual clause (OLIO HELLAS, €15,000, logo required in ALL filmed segments), forces a
  * pool-terrace double-booking (cooking demos vs. kids' workshop) whose only fix depends on freeing the
  * rooftop, and pushes the gala past the ballroom's 180-person fire-marshal limit (235 planned). Each
@@ -141,7 +141,7 @@
                 },
                 note: {
                     term: { en: 'demands', el: 'απαιτεί' },
-                    gloss: { en: 'insists on, requires firmly', el: 'απαιτεί, αξιώνει σταθερά' },
+                    gloss: { en: 'insists on, requires firmly', el: 'ζητά επίμονα, αξιώνει' },
                     pre: { en: 'Chef Dupont ', el: 'Ο σεφ Dupont ' },
                     post: { en: ' three hours of exclusive rooftop use.', el: ' τρεις ώρες αποκλειστικής χρήσης της ταράτσας.' },
                     hint: { en: 'He insists firmly on it — the chef ___ exclusive use.', el: 'Το αξιώνει σταθερά — ο σεφ ___ αποκλειστική χρήση.' },
@@ -169,7 +169,7 @@
                 note: {
                     term: { en: 'costs', el: 'κοστίζει' },
                     gloss: { en: 'loses, requires giving up (an amount)', el: 'στοιχίζει, χάνει (ένα ποσό)' },
-                    pre: { en: 'Closing the rooftop bar ', el: 'Το κλείσιμο του rooftop bar ' },
+                    pre: { en: 'Closing the rooftop bar ', el: 'Το κλείσιμο του μπαρ της ταράτσας ' },
                     post: { en: ' about €4,200 and displaces 40+ guests.', el: ' περίπου €4.200 και εκτοπίζει 40+ επισκέπτες.' },
                     hint: { en: 'It loses about €4,200 — the closure ___ that much.', el: 'Χάνει περίπου €4.200 — το κλείσιμο ___ τόσα.' },
                     options: [
@@ -211,10 +211,10 @@
                 anim: 'mark', anchor: { x: 813, y: 665 }, status: 'beacon', order: 4,
                 mark: { w: 137, h: 98, rotate: -2 }, ringOff: { x: 160, y: -40 },
                 reading: { en: 'OVERLAP 90m', el: 'ΕΠΙΚΑΛ. 90λ' },
-                observed: { en: 'demos vs kids, 90-min clash', el: 'demos vs παιδικό, 90λ' },
+                observed: { en: 'demos vs kids, 90-min clash', el: 'επιδείξεις έναντι παιδικού, 90λ' },
                 expected: { en: 'no overlap', el: 'καμία επικάλυψη' },
                 judge: {
-                    q: { en: 'Pool-terrace schedule?', el: 'Πρόγραμμα terrace πισίνας;' },
+                    q: { en: 'Pool-terrace schedule?', el: 'Πρόγραμμα βεράντας πισίνας;' },
                     opts: [
                         { label: { en: '90-min overlap', el: 'Επικάλυψη 90λ' }, ok: true },
                         { label: { en: 'No clash', el: 'Χωρίς σύγκρουση' }, ok: false, why: { en: '“No clash” would mean separate times — but the demos and kids workshop share 90 minutes.', el: 'το «Χωρίς σύγκρουση» θα σήμαινε άλλες ώρες — όμως οι επιδείξεις και το παιδικό εργαστήρι επικαλύπτονται 90 λεπτά.' } }
@@ -223,7 +223,7 @@
                 note: {
                     term: { en: 'coincide', el: 'συμπίπτουν' },
                     gloss: { en: 'happen at the same time', el: 'γίνονται ταυτόχρονα' },
-                    pre: { en: 'On the pool terrace, the cooking demos and the kids workshop ', el: 'Στην πισίνα, τα demos μαγειρικής και το παιδικό εργαστήρι ' },
+                    pre: { en: 'On the pool terrace, the cooking demos and the kids workshop ', el: 'Στη βεράντα της πισίνας, οι επιδείξεις μαγειρικής και το παιδικό εργαστήρι ' },
                     post: { en: ' for 90 minutes.', el: ' για 90 λεπτά.' },
                     hint: { en: 'They happen at the same time for 90 min — the two ___.', el: 'Γίνονται ταυτόχρονα για 90 λεπτά — τα δύο ___.' },
                     options: [

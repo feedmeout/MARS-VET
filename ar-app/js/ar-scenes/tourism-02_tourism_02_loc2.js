@@ -123,7 +123,7 @@
                     q: { en: 'Contract vs delivery?', el: 'Συμβόλαιο ως προς παράδοση;' },
                     opts: [
                         { label: { en: '6 breaches', el: '6 παραβιάσεις' }, ok: true },
-                        { label: { en: 'Fully met', el: 'Πλήρως τηρημένο' }, ok: false, why: { en: '“Fully met” would mean every term delivered — but the sheet lists six that were not.', el: 'το «Πλήρως τηρημένο» θα σήμαινε ότι τηρήθηκαν όλοι οι όροι — όμως έξι δεν τηρήθηκαν.' } }
+                        { label: { en: 'Fully met', el: 'Πλήρως τηρημένο' }, ok: false, why: { en: '“Fully met” would mean every term delivered — but the sheet lists six that were not.', el: 'το «Πλήρως τηρημένο» θα σήμαινε τήρηση όλων των όρων — όμως ο πίνακας δείχνει έξι που δεν τηρήθηκαν.' } }
                     ]
                 },
                 note: {
@@ -135,7 +135,7 @@
                     options: [
                         { word: { en: 'identifies', el: 'εντοπίζει' }, ok: true },
                         { word: { en: 'conceals', el: 'αποκρύπτει' }, ok: false, why: { en: 'conceals means hides — but the sheet sets out the six missed terms plainly.', el: 'το «αποκρύπτει» σημαίνει κρύβει — όμως ο πίνακας παρουσιάζει καθαρά τους έξι όρους που δεν τηρήθηκαν.' } },
-                        { word: { en: 'fulfils', el: 'εκπληρώνει' }, ok: false, why: { en: 'fulfils means carries out a promise — but a comparison sheet only shows the gaps.', el: 'το «εκπληρώνει» σημαίνει κάνει πράξη μια υπόσχεση — όμως ένας πίνακας σύγκρισης απλώς δείχνει τα κενά.' } }
+                        { word: { en: 'fulfils', el: 'εκπληρώνει' }, ok: false, why: { en: 'fulfils means carries out a promise — but a comparison sheet only shows the gaps.', el: 'το «εκπληρώνει» σημαίνει κάνει πράξη μια υπόσχεση — όμως ένας πίνακας σύγκρισης δείχνει απλώς τα κενά.' } }
                     ]
                 }
             },
@@ -212,7 +212,7 @@
                     q: { en: 'Wi-Fi provided?', el: 'Wi-Fi που δόθηκε;' },
                     opts: [
                         { label: { en: 'Guest, not contracted', el: 'Επισκεπτών, εκτός συμβ.' }, ok: true },
-                        { label: { en: 'Dedicated as contracted', el: 'Αποκλ. βάσει συμβ.' }, ok: false, why: { en: '“Dedicated as contracted” would mean the client’s network — but delegates got 5 Mbps guest Wi-Fi.', el: 'το «Αποκλ. βάσει συμβ.» θα σήμαινε δίκτυο του πελάτη — όμως οι σύνεδροι πήραν Wi-Fi επισκεπτών 5 Mbps.' } }
+                        { label: { en: 'Dedicated as contracted', el: 'Αποκλ. βάσει συμβ.' }, ok: false, why: { en: '“Dedicated as contracted” would mean the client’s network — but delegates got 5 Mbps guest Wi-Fi.', el: 'το «Αποκλ. βάσει συμβ.» θα σήμαινε δίκτυο του πελάτη — όμως οι συμμετέχοντες πήραν Wi-Fi επισκεπτών 5 Mbps.' } }
                     ]
                 },
                 note: {
@@ -224,7 +224,7 @@
                     options: [
                         { word: { en: 'replaced', el: 'αντικατέστησε' }, ok: true },
                         { word: { en: 'matched', el: 'ταίριαξε' }, ok: false, why: { en: 'matched means was the same — but the guest Wi-Fi is a public 5 Mbps network.', el: 'το «ταίριαξε» σημαίνει ήταν ίδιο — όμως το Wi-Fi επισκεπτών είναι δημόσιο δίκτυο 5 Mbps.' } },
-                        { word: { en: 'boosted', el: 'ενίσχυσε' }, ok: false, why: { en: 'boosted means made stronger — but delegates got the guest Wi-Fi at only 5 Mbps.', el: 'το «ενίσχυσε» σημαίνει έκανε πιο δυνατό — όμως οι σύνεδροι πήραν το Wi-Fi επισκεπτών, μόλις 5 Mbps.' } }
+                        { word: { en: 'boosted', el: 'ενίσχυσε' }, ok: false, why: { en: 'boosted means made stronger — but delegates got the guest Wi-Fi at only 5 Mbps.', el: 'το «ενίσχυσε» σημαίνει έκανε πιο δυνατό — όμως οι συμμετέχοντες πήραν το Wi-Fi επισκεπτών, μόλις 5 Mbps.' } }
                     ]
                 }
             },

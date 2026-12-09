@@ -167,7 +167,7 @@ const MUST_ACCEPT = [
     ['tourism-01', 0, 13, 'extension 501'],
     ['tourism-01', 0, 13, 'the night manager'],
     ['tourism-01', 1, 2, '507 blocked for a tour group'],
-    ['tourism-01', 1, 7, 'Junior Suite 502'],
+    ['tourism-01', 1, 7, 'Junior Suite 601'],
     ['tourism-01', 1, 7, '504 with a sea-view compensation'],
     ['tourism-01', 1, 11, 'all-inclusive drink package, €45 a day'],
     ['tourism-03', 0, 14, 'call records'],

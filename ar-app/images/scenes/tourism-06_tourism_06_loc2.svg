@@ -99,8 +99,8 @@
     <rect width="280" height="220" fill="#fff6e0" stroke="#4a3a10" stroke-width="2"/>
     <!-- Letterhead -->
     <rect width="280" height="36" fill="#1a1d20"/>
-    <text x="140" y="16" font-family="Georgia,serif" font-size="11" fill="#ffd040" text-anchor="middle" font-weight="bold">CHEF ARMAND DUPONT</text>
-    <text x="140" y="28" font-family="sans-serif" font-size="9" fill="#fefefe" text-anchor="middle">Paris · Michelin ★★★ · via ICAN</text>
+    <text x="140" y="16" font-family="Georgia,serif" font-size="11" fill="#ffd040" text-anchor="middle" font-weight="bold">CHEF LAURENT DUPONT</text>
+    <text x="140" y="28" font-family="sans-serif" font-size="9" fill="#fefefe" text-anchor="middle">Lyon · Michelin ★★ · via ICAN</text>
     <g font-family="sans-serif" font-size="9" fill="#2a2d30">
       <text x="14" y="54">To: Events Team, Aegean Seasons Hotel</text>
       <text x="14" y="66">Re: rooftop welcome reception / filming</text>
@@ -118,7 +118,7 @@
     <g font-family="Georgia,serif" font-size="9" fill="#1a1d20">
       <text x="14" y="174">No other festival activity or</text>
       <text x="14" y="186">hotel guest access during shoot.</text>
-      <text x="14" y="204">Sincerely, A. Dupont</text>
+      <text x="14" y="204">Sincerely, L. Dupont</text>
     </g>
     <!-- Red stamp -->
     <g transform="translate(170,164) rotate(-8)">
@@ -141,7 +141,7 @@
     <g font-family="sans-serif" font-size="9" fill="#2a2d30">
       <text x="84" y="52" font-weight="bold">Sponsor: OLIO HELLAS</text>
       <text x="84" y="66">Contribution: € 15,000</text>
-      <text x="84" y="80">Tier: Primary · exclusive</text>
+      <text x="84" y="80">Tier: Partner · exclusive</text>
     </g>
     <!-- Clause text -->
     <g transform="translate(10,108)">
@@ -268,7 +268,7 @@
       <text x="118" y="83">- shorten shoot 3h → 90m?</text>
       <text x="118" y="97">- move kids to ballroom pre-gala</text>
       <text x="118" y="111">- guarantee OLIO logo in shots</text>
-      <text x="118" y="125">- cap gala → 175 w/ buffer</text>
+      <text x="118" y="125">- 8 active chefs, not 12</text>
       <text x="118" y="139">- hybrid rooftop + covered bar</text>
     </g>
   </g>

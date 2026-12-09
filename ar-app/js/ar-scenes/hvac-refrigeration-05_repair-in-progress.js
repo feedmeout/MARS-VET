@@ -141,7 +141,7 @@
                     hint: { en: '+12 is well past the 4 °C limit — the temperature has ___ it.', el: 'Οι +12 είναι πολύ πάνω από τους 4 °C — η θερμοκρασία το ___.' },
                     options: [
                         { word: { en: 'overshot', el: 'ξεπεράσει' }, ok: true },
-                        { word: { en: 'met', el: 'πιάσει' }, ok: false, why: { en: 'to meet a limit is to reach it exactly — but +12 °C is far beyond.', el: 'το «πιάσει» σημαίνει φτάνει ακριβώς το όριο — όμως οι +12 °C είναι πολύ πάνω από το όριο.' } },
+                        { word: { en: 'met', el: 'πιάσει' }, ok: false, why: { en: 'to meet a limit is to reach it exactly — but +12 °C is far beyond.', el: 'το «πιάσει» σημαίνει φτάνει ακριβώς στο όριο — όμως οι +12 °C είναι πολύ πιο πάνω.' } },
                         { word: { en: 'held', el: 'κρατήσει' }, ok: false, why: { en: 'to hold is to keep steady in range — but the reading climbed past the limit.', el: 'το «κρατήσει» σημαίνει μένει σταθερή εντός ορίων — όμως η ένδειξη ανέβηκε πολύ πάνω από το όριο.' } }
                     ]
                 }
@@ -213,7 +213,7 @@
                     q: { en: 'Catering contract status?', el: 'Κατάσταση συμβολαίου;' },
                     opts: [
                         { label: { en: 'Open · €8k Sunday', el: 'Ανοιχτό · €8k Κυρ.' }, ok: true },
-                        { label: { en: 'Fulfilled', el: 'Εκπληρωμένο' }, ok: false, why: { en: '“Fulfilled” would mean the order is delivered — but the €8,000 order is due Sunday.', el: 'το «Εκπληρωμένο» θα σήμαινε ότι η παραγγελία παραδόθηκε — όμως η παραγγελία των €8.000 είναι για την Κυριακή.' } }
+                        { label: { en: 'Fulfilled', el: 'Εκπληρωμένο' }, ok: false, why: { en: '“Fulfilled” would mean the order is delivered — but the €8,000 order is due Sunday.', el: 'το «Εκπληρωμένο» θα σήμαινε ότι η παράδοση έγινε — όμως η παραγγελία των €8.000 είναι για την Κυριακή.' } }
                     ]
                 },
                 note: {

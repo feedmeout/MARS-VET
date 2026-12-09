@@ -151,7 +151,7 @@
                 note: {
                     term: { en: 'scorched', el: 'καψαλισμένες' },
                     gloss: { en: 'surface-burnt and blackened by heat', el: 'καμένες επιφανειακά και μαυρισμένες από τη θερμότητα' },
-                    pre: { en: "The K2 contactor's contacts are badly ", el: 'Οι επαφές του ρελέ K2 είναι σοβαρά ' },
+                    pre: { en: "The K2 contactor's contacts are badly ", el: 'Οι επαφές του ρελέ ισχύος K2 είναι σοβαρά ' },
                     post: { en: ' and blackened.', el: ' και μαυρισμένες.' },
                     hint: { en: 'Burnt and blackened by heat — the contacts are ___.', el: 'Καμένες και μαυρισμένες από τη θερμότητα — οι επαφές είναι ___.' },
                     options: [
@@ -172,7 +172,7 @@
                     q: { en: 'Compressor oil level?', el: 'Στάθμη λαδιού συμπιεστή;' },
                     opts: [
                         { label: { en: 'Low', el: 'Χαμηλή' }, ok: true },
-                        { label: { en: 'Normal', el: 'Κανονική' }, ok: false, why: { en: '“Normal” would mean oil up to the sight-glass mark — but the level sits below it.', el: 'το «Κανονική» θα σήμαινε λάδι ως τη γραμμή του δείκτη — όμως η στάθμη είναι από κάτω.' } }
+                        { label: { en: 'Normal', el: 'Κανονική' }, ok: false, why: { en: '“Normal” would mean oil up to the sight-glass mark — but the level sits below it.', el: 'το «Κανονική» θα σήμαινε λάδι ως τη γραμμή του δείκτη — όμως η στάθμη είναι πιο χαμηλά.' } }
                     ]
                 },
                 note: {
@@ -199,7 +199,7 @@
                     q: { en: 'Maintenance log?', el: 'Αρχείο συντήρησης;' },
                     opts: [
                         { label: { en: 'Overdue', el: 'Εκπρόθεσμο' }, ok: true },
-                        { label: { en: 'Current', el: 'Ενημερωμένο' }, ok: false, why: { en: '“Current” would mean maintenance on schedule — but the last service was 14 months ago.', el: 'το «Ενημερωμένο» θα σήμαινε συντήρηση στην ώρα της — όμως το τελευταίο σέρβις έγινε πριν 14 μήνες.' } }
+                        { label: { en: 'Current', el: 'Ενημερωμένο' }, ok: false, why: { en: '“Current” would mean maintenance on schedule — but the last service was 14 months ago.', el: 'το «Ενημερωμένο» θα σήμαινε συντήρηση στην ώρα της — όμως το τελευταίο σέρβις έγινε πριν από 14 μήνες.' } }
                     ]
                 },
                 note: {
@@ -210,7 +210,7 @@
                     hint: { en: 'Left undone and not attended to — maintenance has been ___.', el: 'Έμεινε αναξιοποίητη, χωρίς φροντίδα — η συντήρηση έχει ___.' },
                     options: [
                         { word: { en: 'neglected', el: 'παραμεληθεί' }, ok: true },
-                        { word: { en: 'performed', el: 'εκτελεστεί' }, ok: false, why: { en: 'performed means carried out as scheduled — but maintenance was last done 14 months ago.', el: 'το «εκτελεστεί» σημαίνει έγινε όπως προγραμματίστηκε — όμως η συντήρηση έγινε τελευταία πριν 14 μήνες.' } },
+                        { word: { en: 'performed', el: 'εκτελεστεί' }, ok: false, why: { en: 'performed means carried out as scheduled — but maintenance was last done 14 months ago.', el: 'το «εκτελεστεί» σημαίνει έγινε όπως προγραμματίστηκε — όμως η τελευταία συντήρηση έγινε πριν από 14 μήνες.' } },
                         { word: { en: 'logged', el: 'καταγραφεί' }, ok: false, why: { en: 'logged means recorded in the book — but the work itself was left undone.', el: 'το «καταγραφεί» σημαίνει σημειώθηκε στο αρχείο — όμως η ίδια η δουλειά δεν έγινε.' } }
                     ]
                 }

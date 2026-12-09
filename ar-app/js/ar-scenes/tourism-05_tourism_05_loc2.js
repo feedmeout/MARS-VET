@@ -7,7 +7,7 @@
  * moved to the planning office: three relocation options are on the desk when new complications land.
  * The partner hotel (Poseidon Palace) can now take only 2 rooms, not 3; the alternative villa sits
  * 30 minutes up in the hills with limited transport; and one arriving guest (Mr. Katsaros) needs
- * step-free access, which rules him out of both the partner hotel (no lift) and the villa. The team
+ * step-free access: as offered, neither the partner hotel (no lift) nor the villa (no transport) suits him. The team
  * holds a partner-capacity sheet, a city map with the villa pin, an accessibility note, a three-option
  * cost table and a laptop showing the live online-review trend. Each role brings a different lens and
  * must combine views before deciding. Collaborative jigsaw (same shape as the built tourism scenes),
@@ -161,7 +161,7 @@
                     gloss: { en: 'includes as a necessary part', el: 'περιλαμβάνει ως αναγκαίο μέρος' },
                     pre: { en: 'The alternative villa ', el: 'Η εναλλακτική βίλα ' },
                     post: { en: ' a 30-minute drive up into the hills, away from the beach.', el: ' διαδρομή 30 λεπτών ψηλά στους λόφους, μακριά από την παραλία.' },
-                    hint: { en: 'It entails a 30-minute drive — the villa ___ one.', el: 'Συνεπάγεται διαδρομή 30 λεπτών — η βίλα ___ μία.' },
+                    hint: { en: 'It entails a 30-minute drive — the villa ___ one.', el: 'Απαιτεί διαδρομή 30 λεπτών — η βίλα ___ μία.' },
                     options: [
                         { word: { en: 'involves', el: 'συνεπάγεται' }, ok: true },
                         { word: { en: 'avoids', el: 'αποφεύγει' }, ok: false, why: { en: 'avoids means keeps away from — but reaching the villa takes the 30-minute drive.', el: 'το «αποφεύγει» σημαίνει μένει μακριά από κάτι — όμως για τη βίλα χρειάζεται διαδρομή 30 λεπτών.' } },
@@ -169,30 +169,30 @@
                     ]
                 }
             },
-            // Guest accessibility note (recorder, critic) — step-free access rules out both alternatives.
+            // Guest accessibility note (recorder, critic) — as offered, neither alternative suits him.
             tour05_mobility_note: {
                 anim: 'mark', anchor: { x: 967, y: 424 }, status: 'beacon', order: 3,
                 mark: { w: 111, h: 89, rotate: -6 }, ringOff: { x: 150, y: 0 },
                 reading: { en: '♿ step-free', el: '♿ χωρίς σκάλες' },
-                observed: { en: 'no step-free access', el: 'χωρίς πρόσβαση ΑμΕΑ' },
+                observed: { en: 'neither fits as offered', el: 'καμία δεν του ταιριάζει ως έχει' },
                 expected: { en: 'accessible option', el: 'προσβάσιμη επιλογή' },
                 judge: {
-                    q: { en: 'Step-free access at the alternatives?', el: 'Πρόσβαση ΑμΕΑ στις εναλλακτικές;' },
+                    q: { en: 'Can he use either alternative as offered?', el: 'Του ταιριάζει κάποια εναλλακτική ως έχει;' },
                     opts: [
-                        { label: { en: 'Not available', el: 'Δεν υπάρχει' }, ok: true },
-                        { label: { en: 'Available', el: 'Υπάρχει' }, ok: false, why: { en: '“Available” would mean an alternative with step-free access — but neither has it.', el: 'το «Υπάρχει» θα σήμαινε εναλλακτική με πρόσβαση χωρίς σκαλιά — όμως καμία δεν έχει.' } }
+                        { label: { en: 'Neither, as offered', el: 'Καμία, ως έχει' }, ok: true },
+                        { label: { en: 'Either one', el: 'Οποιαδήποτε' }, ok: false, why: { en: '“Either one” would mean both suit him — but one lacks a lift, the other transport.', el: 'το «Οποιαδήποτε» θα σήμαινε ότι του κάνουν και οι δύο — όμως λείπει ασανσέρ ή μεταφορά.' } }
                     ]
                 },
                 note: {
                     term: { en: 'excluding', el: 'αποκλείοντας' },
-                    gloss: { en: 'leaving out, barring', el: 'αφήνοντας έξω, αποκλείοντας' },
-                    pre: { en: 'Neither alternative offers step-free access, ', el: 'Καμία εναλλακτική δεν έχει πρόσβαση χωρίς σκαλιά, ' },
-                    post: { en: ' a guest who relies on it.', el: ' έναν πελάτη που τη χρειάζεται.' },
+                    gloss: { en: 'leaving out, barring', el: 'αφήνοντας απέξω, εμποδίζοντας' },
+                    pre: { en: 'As offered, neither alternative works, ', el: 'Όπως προσφέρονται, καμία εναλλακτική δεν λειτουργεί, ' },
+                    post: { en: ' a guest who needs step-free access.', el: ' έναν πελάτη που χρειάζεται πρόσβαση χωρίς σκαλιά.' },
                     hint: { en: 'Leaving out a guest who needs it — neither option, ___ him.', el: 'Αφήνοντας έξω έναν πελάτη που τη χρειάζεται — καμία επιλογή, ___ τον.' },
                     options: [
                         { word: { en: 'excluding', el: 'αποκλείοντας' }, ok: true },
-                        { word: { en: 'accommodating', el: 'φιλοξενώντας' }, ok: false, why: { en: 'accommodating means making room for someone’s needs — but neither option is step-free.', el: 'το «φιλοξενώντας» σημαίνει καλύπτοντας τις ανάγκες κάποιου — όμως καμία επιλογή δεν έχει πρόσβαση χωρίς σκαλιά.' } },
-                        { word: { en: 'admitting', el: 'δεχόμενη' }, ok: false, why: { en: 'admitting means letting someone in — but steps at both alternatives keep the guest out.', el: 'το «δεχόμενη» σημαίνει αφήνοντας κάποιον να μπει — όμως τα σκαλιά και στις δύο τον κρατούν έξω.' } }
+                        { word: { en: 'accommodating', el: 'φιλοξενώντας' }, ok: false, why: { en: 'accommodating means making room for someone’s needs — but neither option works for him as offered.', el: 'το «φιλοξενώντας» σημαίνει καλύπτοντας τις ανάγκες κάποιου — όμως καμία επιλογή δεν του ταιριάζει ως έχει.' } },
+                        { word: { en: 'admitting', el: 'δεχόμενη' }, ok: false, why: { en: 'admitting means letting someone in — but no lift and no transport keep him out.', el: 'το «δεχόμενη» σημαίνει αφήνοντας κάποιον να μπει — όμως η έλλειψη ασανσέρ και μεταφοράς τον κρατά έξω.' } }
                     ]
                 }
             },
@@ -207,15 +207,15 @@
                     q: { en: 'Cost options?', el: 'Επιλογές κόστους;' },
                     opts: [
                         { label: { en: 'None covers all 3', el: 'Καμία δεν καλύπτει 3' }, ok: true },
-                        { label: { en: 'One covers all', el: 'Μία τα καλύπτει όλα' }, ok: false, why: { en: '“One covers all” would mean one option for all rooms — but none does.', el: 'το «Μία τα καλύπτει όλα» θα σήμαινε μία λύση για όλα — όμως καμία δεν αρκεί.' } }
+                        { label: { en: 'One covers all', el: 'Μία τα καλύπτει όλα' }, ok: false, why: { en: '“One covers all” would mean one option for all rooms — but none does.', el: 'το «Μία τα καλύπτει όλα» θα σήμαινε μία επιλογή για όλα τα δωμάτια — όμως καμία δεν αρκεί.' } }
                     ]
                 },
                 note: {
                     term: { en: 'addresses', el: 'αντιμετωπίζει' },
-                    gloss: { en: 'deals with, takes care of', el: 'αντιμετωπίζει, καλύπτει' },
+                    gloss: { en: 'deals with, takes care of', el: 'χειρίζεται, καλύπτει' },
                     pre: { en: 'On the cost table, no single option ', el: 'Στον πίνακα κόστους, καμία μεμονωμένη επιλογή δεν ' },
                     post: { en: ' all three rooms at once.', el: ' και τα τρία δωμάτια μαζί.' },
-                    hint: { en: 'No one option deals with all three rooms — none ___ them.', el: 'Καμία επιλογή δεν αντιμετωπίζει και τα τρία — καμία δεν τα ___.' },
+                    hint: { en: 'No one option deals with all three rooms — none ___ them.', el: 'Καμία επιλογή δεν χειρίζεται και τα τρία δωμάτια — καμία δεν τα ___.' },
                     options: [
                         { word: { en: 'addresses', el: 'αντιμετωπίζει' }, ok: true },
                         { word: { en: 'doubles', el: 'διπλασιάζει' }, ok: false, why: { en: 'doubles means makes twice as many — but no option deals with all three rooms.', el: 'το «διπλασιάζει» σημαίνει κάνει κάτι διπλάσιο — όμως καμία επιλογή δεν λύνει και τα τρία δωμάτια.' } },
@@ -227,13 +227,13 @@
             tour05_online_review_risk: {
                 anim: 'mark', anchor: { x: 310, y: 640 }, status: 'info', order: 5,
                 mark: { w: 154, h: 104 }, ringOff: { x: 185, y: -30 },
-                reading: { en: '4.7 → 4.5', el: '4.7 → 4.5' },
-                observed: { en: 'sliding toward 4.5', el: 'κατεβαίνει προς 4.5' },
+                reading: { en: '4.7 → 4.5', el: '4,7 → 4,5' },
+                observed: { en: 'sliding toward 4.5', el: 'κατεβαίνει προς 4,5' },
                 expected: { en: 'safely above threshold', el: 'άνετα πάνω από το όριο' },
                 judge: {
                     q: { en: 'Online rating trend?', el: 'Τάση αξιολογήσεων;' },
                     opts: [
-                        { label: { en: 'Near the 4.5 threshold', el: 'Κοντά στο όριο 4.5' }, ok: true },
+                        { label: { en: 'Near the 4.5 threshold', el: 'Κοντά στο όριο 4,5' }, ok: true },
                         { label: { en: 'Comfortably above', el: 'Άνετα από πάνω' }, ok: false, why: { en: '“Comfortably above” would mean well above 4.5 — but it is falling from 4.7.', el: 'το «Άνετα από πάνω» θα σήμαινε πολύ πάνω από 4,5 — όμως πέφτει από 4,7.' } }
                     ]
                 },
@@ -241,7 +241,7 @@
                     term: { en: 'slipping', el: 'ολισθαίνει' },
                     gloss: { en: 'gradually falling', el: 'πέφτει σταδιακά' },
                     pre: { en: 'The online rating is ', el: 'Η βαθμολογία online ' },
-                    post: { en: ' from 4.7 toward the 4.5 booking threshold.', el: ' από το 4.7 προς το όριο κρατήσεων 4.5.' },
+                    post: { en: ' from 4.7 toward the 4.5 booking threshold.', el: ' από το 4,7 προς το όριο κρατήσεων 4,5.' },
                     hint: { en: 'Gradually falling toward the threshold — the rating is ___.', el: 'Πέφτει σταδιακά προς το όριο — η βαθμολογία ___.' },
                     options: [
                         { word: { en: 'slipping', el: 'ολισθαίνει' }, ok: true },

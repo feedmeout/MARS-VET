@@ -764,7 +764,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "content": {
               "introduction": {
                 "en": "Your team is calibrated — now it must be licensed. Clerk Stavroula slides the application form across the counter. 'Complete forms are approved,' she says. 'Incomplete forms are... remembered.' Each role holds one piece of information the form requires.",
-                "el": "Η ομάδα σου βαθμονομήθηκε — τώρα πρέπει να πάρει άδεια. Η Υπάλληλος Σταυρούλα σπρώχνει την αίτηση στο γκισέ. «Οι πλήρεις αιτήσεις εγκρίνονται», λέει. «Οι ελλιπείς... μένουν αξέχαστες.» Κάθε ρόλος κρατά μία πληροφορία που χρειάζεται η αίτηση."
+                "el": "Η ομάδα σου βαθμονομήθηκε — τώρα πρέπει να πάρει άδεια. Η Υπάλληλος Σταυρούλα σπρώχνει την αίτηση στο γκισέ. «Οι πλήρεις αιτήσεις εγκρίνονται», λέει. «Οι ελλιπείς... δεν ξεχνιούνται.» Κάθε ρόλος κρατά μία πληροφορία που χρειάζεται η αίτηση."
               },
               "scenario": {
                 "en": "Licensing Counter: your team fills in the licence form.",
@@ -1005,7 +1005,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows Clerk Stavroula rejects empty fields, missing roles and a wrong motto.\nIt does not show the exact motto.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ότι η Σταυρούλα απορρίπτει κενά πεδία, ρόλους που λείπουν, λάθος σύνθημα.\nΔεν δείχνει το ακριβές σύνθημα."
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει: η Σταυρούλα απορρίπτει κενά πεδία, ρόλους που λείπουν και λάθος σύνθημα.\nΔεν δείχνει το ακριβές σύνθημα."
                 }
               },
               "narrativePerspectives": {
@@ -1109,11 +1109,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "witness": {
                     "en": "You, allowed one look at the stamp.",
-                    "el": "Εσύ, με άδεια για μία ματιά στη σφραγίδα."
+                    "el": "Εσύ, που σου επιτρέπεται μία ματιά στη σφραγίδα."
                   },
                   "scene": {
                     "en": "My record shows Clerk Stavroula rejects empty fields, missing roles and a wrong motto.",
-                    "el": "Το αρχείο μου δείχνει ότι η Σταυρούλα απορρίπτει κενά πεδία, ρόλους που λείπουν, λάθος σύνθημα."
+                    "el": "Το αρχείο μου δείχνει: η Σταυρούλα απορρίπτει κενά πεδία, ρόλους που λείπουν και λάθος σύνθημα."
                   },
                   "keyDetail": {
                     "en": "No empty field, every role in, motto exact.",
@@ -1362,7 +1362,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
         },
         "description": {
           "en": "Carry out a routine maintenance check on a commercial refrigeration unit at Athena's Kitchen. Inspect the walk-in cooler and the condenser unit, then write professional service notes.",
-          "el": "Κάνε τακτικό έλεγχο συντήρησης σε μονάδα εμπορικής ψύξης στο Athena's Kitchen. Επιθεώρησε τον θάλαμο ψύξης και τη μονάδα συμπυκνωτή και γράψε επαγγελματικές σημειώσεις σέρβις."
+          "el": "Κάνε τακτικό έλεγχο συντήρησης σε μονάδα εμπορικής ψύξης στο Athena's Kitchen. Επιθεώρησε τον θάλαμο ψύξης και τη μονάδα συμπυκνωτή. Μετά γράψε επαγγελματικές σημειώσεις σέρβις."
         },
         "narrativeFlow": "linear",
         "targetLevel": "B1-B2",
@@ -1444,12 +1444,12 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Περιορισμοί προϋπολογισμού από την ιδιοκτήτρια. Πίεση να κρατήσει τον θάλαμο σε λειτουργία κατά το μεσημεριανό σερβίρισμα."
             },
             "keyInfo": {
-              "en": "Provides context about recent temperature issues, when problems started, and operational constraints (lunch service 12-3 PM cannot be interrupted).",
-              "el": "Παρέχει πληροφορίες για πρόσφατα προβλήματα θερμοκρασίας, πότε ξεκίνησαν και λειτουργικούς περιορισμούς (το μεσημεριανό σερβίρισμα, 12-3 μ.μ., δεν μπορεί να διακοπεί)."
+              "en": "Provides context about recent temperature issues, when problems started, and operational constraints (lunch service cannot be interrupted).",
+              "el": "Δίνει πληροφορίες για τα πρόσφατα προβλήματα θερμοκρασίας, για το πότε ξεκίνησαν και για τους περιορισμούς στη λειτουργία (το μεσημεριανό σερβίρισμα δεν μπορεί να διακοπεί)."
             },
             "line": {
-              "en": "The temperature has been rising lately. Lunch service, 12 to 3, cannot stop.",
-              "el": "Η θερμοκρασία ανεβαίνει τελευταία. Το μεσημεριανό σερβίρισμα, 12 με 3, δεν μπορεί να σταματήσει."
+              "en": "The temperature has been rising lately. Lunch service cannot stop.",
+              "el": "Η θερμοκρασία ανεβαίνει τελευταία. Το μεσημεριανό σερβίρισμα δεν μπορεί να σταματήσει."
             },
             "avatar": "manager_male"
           },
@@ -1656,7 +1656,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "content": {
               "introduction": {
                 "en": "Welcome to Athena's Kitchen. You are here for a routine check of the walk-in cooler. Manager Nikos Stavros says it works harder than usual. It also runs slightly warm. Senior technician Maria Papadopoulos leads the check.",
-                "el": "Καλώς ήρθες στο Athena's Kitchen. Είσαι εδώ για τον τακτικό έλεγχο του θαλάμου ψύξης. Ο διευθυντής Νίκος Σταύρου λέει ότι ο θάλαμος δουλεύει πιο σκληρά από το συνηθισμένο. Είναι επίσης λίγο πιο ζεστός. Τον έλεγχο οδηγεί η ανώτερη τεχνικός Μαρία Παπαδοπούλου."
+                "el": "Καλώς ήρθες στο Athena's Kitchen. Είσαι εδώ για τον τακτικό έλεγχο του θαλάμου ψύξης. Ο διευθυντής Νίκος Σταύρου λέει ότι ο θάλαμος δουλεύει περισσότερο από το συνηθισμένο. Είναι επίσης λίγο πιο ζεστός. Υπεύθυνη του ελέγχου είναι η ανώτερη τεχνικός Μαρία Παπαδοπούλου."
               },
               "scenario": {
                 "en": "At Athena's Kitchen, the walk-in cooler is running warm.",
@@ -1898,7 +1898,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: My record shows an 8-minute defrost last night, not 25.\nIt does not show what lets moisture in.",
-              "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει νυχτερινή απόψυξη 8 λεπτών, όχι 25.\nΔεν δείχνει από πού μπαίνει η υγρασία."
+              "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει ότι η χθεσινή απόψυξη κράτησε 8 λεπτά, όχι 25.\nΔεν δείχνει από πού μπαίνει η υγρασία."
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows the door propped open 10 to 15 minutes daily.\nIt does not show the door seal.",
@@ -1910,7 +1910,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows compressor runtime up 40%, nearly nonstop for 14 days.\nIt does not show the cause.",
-              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τον συμπιεστή να δουλεύει 40% περισσότερο, σχεδόν ασταμάτητα 14 μέρες.\nΔεν δείχνει την αιτία."
+              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τον συμπιεστή να δουλεύει 40% περισσότερο, 14 μέρες σχεδόν ασταμάτητα.\nΔεν δείχνει την αιτία."
                 }
               },
               "narrativePerspectives": {
@@ -1925,7 +1925,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows an 8-minute defrost last night, not 25.",
-                    "el": "Το αρχείο μου δείχνει νυχτερινή απόψυξη 8 λεπτών, όχι 25."
+                    "el": "Το αρχείο μου δείχνει ότι η χθεσινή απόψυξη κράτησε 8 λεπτά, όχι 25."
                   },
                   "keyDetail": {
                     "en": "Without a full defrost, ice builds up every night.",
@@ -1964,7 +1964,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "keyDetail": {
                     "en": "I prop it open with a crate for deliveries.",
-                    "el": "Τη στηρίζω ανοιχτή με ένα κιβώτιο στις παραδόσεις."
+                    "el": "Την κρατάω ανοιχτή με ένα κιβώτιο στις παραδόσεις."
                   },
                   "emotionalTone": "concerned_urgent",
                   "arVisuals": {
@@ -2000,7 +2000,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "keyDetail": {
                     "en": "Eight months ago, we flagged early gasket wear.",
-                    "el": "Πριν οκτώ μήνες σημειώσαμε πρώιμη φθορά στο λάστιχο."
+                    "el": "Πριν από οκτώ μήνες σημειώσαμε πρώιμη φθορά στο λάστιχο."
                   },
                   "emotionalTone": "methodical_focused",
                   "arVisuals": {
@@ -2031,7 +2031,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows compressor runtime up 40%, nearly nonstop for 14 days.",
-                    "el": "Το αρχείο μου δείχνει τον συμπιεστή να δουλεύει 40% περισσότερο, σχεδόν ασταμάτητα 14 μέρες."
+                    "el": "Το αρχείο μου δείχνει τον συμπιεστή να δουλεύει 40% περισσότερο, 14 μέρες σχεδόν ασταμάτητα."
                   },
                   "keyDetail": {
                     "en": "The fault built up over two billing cycles.",
@@ -2130,11 +2130,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "content": {
               "introduction": {
                 "en": "Next, you check the outdoor condenser unit. It releases the heat taken out of the cooler. Dirty coils make the compressor work harder. The unit is only 3 years old. Then you write to the manager, Nikos Stavros, and advise the owner, Elena Dimitriou.",
-                "el": "Μετά ελέγχεις την εξωτερική μονάδα συμπυκνωτή. Αυτή αποβάλλει τη θερμότητα που βγαίνει από τον θάλαμο. Τα βρώμικα πηνία κάνουν τον συμπιεστή να δουλεύει πιο σκληρά. Η μονάδα είναι μόνο 3 ετών. Ύστερα γράφεις στον διευθυντή, τον Νίκο Σταύρου, και συμβουλεύεις την ιδιοκτήτρια, την Έλενα Δημητρίου."
+                "el": "Μετά ελέγχεις την εξωτερική μονάδα συμπυκνωτή. Αυτή αποβάλλει τη θερμότητα που βγαίνει από τον θάλαμο. Τα βρώμικα πηνία καταπονούν τον συμπιεστή. Η μονάδα είναι μόνο 3 ετών. Ύστερα γράφεις στον διευθυντή, τον Νίκο Σταύρου, και συμβουλεύεις την ιδιοκτήτρια, την Έλενα Δημητρίου."
               },
               "scenario": {
                 "en": "Outside, the condenser may add to the problem.",
-                "el": "Έξω, η μονάδα συμπυκνωτή ίσως επιβαρύνει το πρόβλημα."
+                "el": "Έξω, ο συμπυκνωτής ίσως επιβαρύνει το πρόβλημα."
               },
               "arContent": [
                 {
@@ -2181,8 +2181,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "el": "Ιστορικό Συντήρησης"
                   },
                   "content": {
-                    "en": "Unit age: 3 years\nLast service: 8 months ago\nRecommended interval: 3-4 months",
-                    "el": "Ηλικία μονάδας: 3 έτη\nΤελευταία συντήρηση: 8 μήνες πριν\nΣυνιστώμενο διάστημα: 3-4 μήνες"
+                    "en": "Unit age: 3 years\nLast service: 8 months ago\nRecommended interval: 3 months",
+                    "el": "Ηλικία μονάδας: 3 έτη\nΤελευταία συντήρηση: πριν από 8 μήνες\nΣυνιστώμενο διάστημα: 3 μήνες"
                   },
                   "position": {
                     "x": 0.5,
@@ -2243,7 +2243,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "id": "blocked_air_intake",
                   "label": {
                     "en": "Leaves and dirt blocking bottom air intake",
-                    "el": "Φύλλα και βρωμιά μπλοκάρουν την κάτω είσοδο αέρα"
+                    "el": "Φύλλα και βρωμιά μπλοκάρουν την κάτω εισαγωγή αέρα"
                   },
                   "observationPrompt": {
                     "en": "Inspect the bottom of the unit. Mark any debris obstructing airflow.",
@@ -2256,7 +2256,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "roleVisibility": ["recorder", "critic"],
                   "expectedDiagnosis": {
                     "en": "Airflow obstruction at the intake compounds the heat-rejection problem caused by dirty coils.",
-                    "el": "Η παρεμπόδιση της ροής αέρα στην είσοδο επιδεινώνει το πρόβλημα απόρριψης θερμότητας που προκαλούν τα βρώμικα πηνία."
+                    "el": "Η παρεμπόδιση της ροής αέρα στην εισαγωγή επιδεινώνει το πρόβλημα απόρριψης θερμότητας που προκαλούν τα βρώμικα πηνία."
                   },
                   "reportFieldKey": "airflow_obstruction",
                   "required": true,
@@ -2301,8 +2301,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "visualStyle": "info",
                   "roleVisibility": ["critic"],
                   "expectedDiagnosis": {
-                    "en": "Recommended service interval is 3-4 months; the unit is more than twice overdue.",
-                    "el": "Το συνιστώμενο διάστημα συντήρησης είναι 3-4 μήνες· η μονάδα έχει μείνει χωρίς συντήρηση για πάνω από το διπλάσιο αυτού του διαστήματος."
+                    "en": "Recommended service interval is 3 months; the unit is more than twice overdue.",
+                    "el": "Το συνιστώμενο διάστημα συντήρησης είναι 3 μήνες· η μονάδα έχει μείνει χωρίς συντήρηση για πάνω από το διπλάσιο αυτού του διαστήματος."
                   },
                   "reportFieldKey": "maintenance_history",
                   "required": false,
@@ -2354,7 +2354,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "roleInstructions": {
                 "navigator": {
                   "en": "Lead the inspection.",
-                  "el": "Οδήγησε την επιθεώρηση."
+                  "el": "Συντόνισε την επιθεώρηση."
                 },
                 "narrator": {
                   "en": "Explain why high pressure matters.",
@@ -2366,13 +2366,13 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 },
                 "critic": {
                   "en": "Check for jargon.",
-                  "el": "Πρόσεξε την ορολογία."
+                  "el": "Έλεγξε για δυσνόητους όρους."
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: My record shows mulch, laid 14 days ago, blocking 30% of the intake.\nIt does not show service dates.",
-              "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει φλοιό 14 ημερών που φράζει το 30% της εισόδου αέρα.\nΔεν δείχνει ημερομηνίες σέρβις."
+              "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει φλοιό στρωμένο πριν 14 μέρες. Φράζει το 30% της εισαγωγής αέρα.\nΔεν δείχνει ημερομηνίες σέρβις."
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows lunch service, 12:00 to 3:00 PM, cannot stop.\nIt does not show what makes the noise.",
@@ -2399,7 +2399,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows mulch, laid 14 days ago, blocking 30% of the intake.",
-                    "el": "Το αρχείο μου δείχνει φλοιό 14 ημερών που φράζει το 30% της εισόδου αέρα."
+                    "el": "Το αρχείο μου δείχνει φλοιό στρωμένο πριν 14 μέρες. Φράζει το 30% της εισαγωγής αέρα."
                   },
                   "keyDetail": {
                     "en": "No one checked the clearance first.",
@@ -2474,7 +2474,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "keyDetail": {
                     "en": "Skipped service may void the compressor warranty.",
-                    "el": "Έτσι ίσως χαθεί η εγγύηση του συμπιεστή."
+                    "el": "Χωρίς σέρβις, ίσως χαθεί η εγγύηση του συμπιεστή."
                   },
                   "emotionalTone": "methodical_precise",
                   "arVisuals": {
@@ -2544,7 +2544,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "template": "EXPLANATION FOR CUSTOMER\n\nDear Mr. Stavros,\n\nDuring my inspection of your outdoor cooling unit, I found:\n\nCONDITION OF CONDENSER:\n• The cooling coils are _______________\n• Debris blocking airflow: _______________\n• System pressure: ___ bar (normal: 16-18 bar)\n\nWHY THIS MATTERS:\nWhen the outdoor coils are dirty, the system cannot _______________.\nThis causes the compressor to _______________, which:\n- Increases your electricity costs\n- _______________\n- _______________\n\nCONNECTION TO INDOOR PROBLEM:\nThe dirty outdoor unit is connected to your indoor temperature problem because:\n_______________________________________________\n_______________________________________________\n\nWHAT I RECOMMEND:\n1. Clean the condenser coils today: _______________\n2. Remove debris from the unit base: _______________\n3. Schedule regular maintenance every ___ months\n\nBENEFITS OF REGULAR CLEANING:\n- Lower electricity bills (estimated ___% savings)\n- Longer equipment life\n- Consistent food storage temperatures\n- Reduced risk of expensive compressor failure\n\nDo you have any questions about these findings?\n\nBest regards,\n_______________\nCoolTech Services",
                   "answers": [
                     {"accept":{"en":["dirty","dusty","covered in dust","covered with dust","covered in dirt","clogged","full of dust","fouled"],"el":["βρωμικ","βρομικ","σκον","φραγμεν","λερωμεν"]},"hint":{"en":"Look again at the condition of the condenser coils in the scene.","el":"Κοιτάξτε ξανά την κατάσταση των πηνίων του συμπυκνωτή στη σκηνή."}},
-                    {"accept":{"en":["leaves","dirt","debris","mulch","yes","blocked","obstruct","restricted"],"el":["φυλλα","βρωμια","υπολειμμα","ναι","φλοιος","φραγμεν","εμποδ","περιορισμεν"]},"hint":{"en":"Inspect the bottom air intake of the unit — what is blocking it?","el":"Επιθεωρήστε την κάτω είσοδο αέρα της μονάδας — τι την εμποδίζει;"}},
+                    {"accept":{"en":["leaves","dirt","debris","mulch","yes","blocked","obstruct","restricted"],"el":["φυλλα","βρωμια","υπολειμμα","ναι","φλοιος","φραγμεν","εμποδ","περιορισμεν"]},"hint":{"en":"Inspect the bottom air intake of the unit — what is blocking it?","el":"Επιθεωρήστε την κάτω εισαγωγή αέρα της μονάδας — τι την εμποδίζει;"}},
                     {"num":{"value":22,"tol":1},"unit":"bar","hint":{"en":"Read the high-pressure gauge in the scene again and compare it with the normal range.","el":"Διαβάστε ξανά το μανόμετρο υψηλής πίεσης στη σκηνή και συγκρίνετε την ένδειξη με το κανονικό εύρος."}},
                     {"accept":{"en":["reject heat","release heat","release the heat","get rid of heat","expel heat","remove heat","release enough heat","cool"],"el":["αποβαλ","απορριψ","απορριπτ","θερμοτητα","κρυωσ"]},"hint":{"en":"What job do the outdoor coils do with the heat from inside the cooler?","el":"Τι κάνουν τα εξωτερικά πηνία με τη θερμότητα από το εσωτερικό του θαλάμου;"}},
                     {"accept":{"en":["work harder","overwork","work too hard","strain","labor","labour","run constantly","work much harder"],"el":["πιο σκληρα","σκληροτερα","υπερλειτουργ","καταπον","υπερκοπωσ","συνεχεια","με κοπο","κοπιαζ"]},"hint":{"en":"What happens to the compressor when the pressure stays too high?","el":"Τι παθαίνει ο συμπιεστής όταν η πίεση παραμένει πολύ υψηλή;"}},
@@ -2784,7 +2784,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
         },
         "description": {
           "en": "Metro Supermarket's walk-in freezer failed overnight, spoiling €15,000 of stock. Work backward to find why, then write an insurance report in the past tense.",
-          "el": "Ο θάλαμος κατάψυξης του Metro Supermarket χάλασε τη νύχτα, με ζημιά €15.000 σε αποθέματα. Δούλεψε αντίστροφα για να βρεις γιατί και γράψε αναφορά για την ασφαλιστική σε αόριστο."
+          "el": "Ο θάλαμος κατάψυξης του Metro Supermarket χάλασε τη νύχτα, με ζημιά €15.000 σε αποθέματα. Δούλεψε αντίστροφα για να βρεις γιατί. Μετά γράψε αναφορά για την ασφαλιστική σε αόριστο."
         },
         "narrativeFlow": "reverse-forensic",
         "targetLevel": "B1-B2",
@@ -2920,7 +2920,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "type": "witness",
             "description": {
               "en": "Was on duty overnight. He reported that the alarm panel showed a 'Freezer High Temp' warning at 2:47 AM but did not know what to do. He tried calling the emergency number but got no answer.",
-              "el": "Ήταν σε βάρδια κατά τη διάρκεια της νύχτας. Ανέφερε ότι ο πίνακας συναγερμού έδειξε προειδοποίηση 'Υψηλή Θερμοκρασία Ψύκτη' στις 2:47 π.μ. αλλά δεν ήξερε τι να κάνει. Προσπάθησε να καλέσει τον αριθμό έκτακτης ανάγκης αλλά δεν απάντησε κανείς."
+              "el": "Ήταν σε βάρδια κατά τη διάρκεια της νύχτας. Ανέφερε ότι ο πίνακας συναγερμού έδειξε προειδοποίηση 'Υψηλή Θερμοκρασία Θαλάμου' στις 2:47 π.μ. αλλά δεν ήξερε τι να κάνει. Προσπάθησε να καλέσει τον αριθμό έκτακτης ανάγκης αλλά δεν απάντησε κανείς."
             },
             "personality": {
               "en": "Nervous and defensive, worried about being blamed. Provides information hesitantly and needs reassurance that he is not in trouble.",
@@ -3085,7 +3085,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "content": {
                     "en": "9:45 PM: -17°C logged\n10:00 PM: Store closed\n2:47 AM: High temp alarm\n6:00 AM: Failure discovered\n9:00 AM: You arrive",
-                    "el": "9:45 μμ: -17°C καταγράφηκε\n10:00 μμ: Κατάστημα έκλεισε\n2:47 πμ: Συναγερμός υψηλής θερμ.\n6:00 πμ: Ανακαλύφθηκε αστοχία\n9:00 πμ: Φτάνετε"
+                    "el": "9:45 μ.μ.: -17°C καταγράφηκε\n10:00 μ.μ.: Κατάστημα έκλεισε\n2:47 π.μ.: Συναγερμός υψηλής θερμ.\n6:00 π.μ.: Ανακαλύφθηκε αστοχία\n9:00 π.μ.: Φτάνετε"
                   },
                   "position": {
                     "x": 0.5,
@@ -3100,11 +3100,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "id": "freezer_temp_critical",
                   "label": {
                     "en": "Current freezer temperature +8°C",
-                    "el": "Τρέχουσα θερμοκρασία ψύκτη +8°C"
+                    "el": "Τρέχουσα θερμοκρασία θαλάμου +8°C"
                   },
                   "observationPrompt": {
                     "en": "Find the digital thermometer and mark it. Record the reading and how far it has drifted from setpoint.",
-                    "el": "Εντοπίστε το ψηφιακό θερμόμετρο και σημειώστε το. Καταγράψτε την ένδειξη και πόσο έχει αποκλίνει από τη θερμοκρασία ρύθμισης."
+                    "el": "Εντοπίστε το ψηφιακό θερμόμετρο και σημειώστε το. Καταγράψτε την ένδειξη και πόσο έχει αποκλίνει από τον στόχο."
                   },
                   "position": { "x": 0.3, "y": 0.4, "z": 0.4 },
                   "sceneX": 66,
@@ -3113,7 +3113,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
                     "en": "Freezer is at +8°C; target is -18°C — a 26°C deviation confirming complete loss of refrigeration for several hours.",
-                    "el": "Ο ψύκτης είναι στους +8°C· ο στόχος είναι -18°C — απόκλιση 26°C που επιβεβαιώνει πλήρη απώλεια ψύξης για αρκετές ώρες."
+                    "el": "Ο θάλαμος είναι στους +8°C· ο στόχος είναι -18°C — απόκλιση 26°C που επιβεβαιώνει πλήρη απώλεια ψύξης για αρκετές ώρες."
                   },
                   "reportFieldKey": "current_temperature",
                   "required": true,
@@ -3169,7 +3169,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "id": "floor_water_evidence",
                   "label": {
                     "en": "Standing water on the freezer floor",
-                    "el": "Νερό συσσωρευμένο στο πάτωμα του ψύκτη"
+                    "el": "Νερό συσσωρευμένο στο πάτωμα του θαλάμου"
                   },
                   "observationPrompt": {
                     "en": "Mark the puddle near the door. Estimate roughly how much water has accumulated.",
@@ -3205,7 +3205,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "roleVisibility": ["navigator", "critic"],
                   "expectedDiagnosis": {
                     "en": "Alarm fired at 02:47 but setpoint was still normal at 21:45. The thermal-mass delay means the real failure began earlier in the evening.",
-                    "el": "Ο συναγερμός ενεργοποιήθηκε στις 02:47 αλλά το setpoint ήταν ακόμη κανονικό στις 21:45. Η καθυστέρηση λόγω θερμικής μάζας σημαίνει ότι η πραγματική βλάβη ξεκίνησε νωρίτερα το βράδυ."
+                    "el": "Ο συναγερμός ενεργοποιήθηκε στις 02:47 αλλά στις 21:45 η θερμοκρασία ήταν ακόμη στον στόχο. Η καθυστέρηση λόγω θερμικής μάζας σημαίνει ότι η πραγματική βλάβη ξεκίνησε νωρίτερα το βράδυ."
                   },
                   "reportFieldKey": "alarm_gap_analysis",
                   "required": false,
@@ -3257,7 +3257,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "roleInstructions": {
                 "navigator": {
                   "en": "Guide the team to a hypothesis.",
-                  "el": "Καθοδήγησε την επιλογή υπόθεσης."
+                  "el": "Οδήγησε την ομάδα σε μια υπόθεση."
                 },
                 "narrator": {
                   "en": "",
@@ -3275,11 +3275,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: My record shows an 18 A compressor spike at 11:47 PM.\nIt does not show who answered the alarm.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει αιχμή ρεύματος 18 A στον συμπιεστή στις 11:47 μ.μ.\nΔεν δείχνει ποιος απάντησε στον συναγερμό."
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει αιχμή ρεύματος 18 A στον συμπιεστή στις 11:47 μ.μ.\nΔεν δείχνει ποιος ανταποκρίθηκε στον συναγερμό."
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows the guard called at 2:47 AM; I called back at 5:50.\nIt does not show the temperature.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει κλήση του φύλακα στις 2:47 π.μ.· τον πήρα πίσω στις 5:50.\nΔεν δείχνει τη θερμοκρασία."
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει κλήση του φύλακα στις 2:47 π.μ.· του τηλεφώνησα στις 5:50.\nΔεν δείχνει τη θερμοκρασία."
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows the air warming from 23:00, above freezing by 04:00.\nIt does not show what failed.",
@@ -3287,7 +3287,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows the policy terms: 6-month servicing, 30-minute alarm response.\nIt does not show when staff responded.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τους όρους: σέρβις ανά 6 μήνες, απόκριση συναγερμού σε 30 λεπτά.\nΔεν δείχνει πότε απάντησε το προσωπικό."
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τους όρους: σέρβις ανά 6 μήνες, απόκριση συναγερμού σε 30 λεπτά.\nΔεν δείχνει πότε ανταποκρίθηκε το προσωπικό."
                 }
               },
               "narrativePerspectives": {
@@ -3337,7 +3337,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows the guard called at 2:47 AM; I called back at 5:50.",
-                    "el": "Το αρχείο μου δείχνει κλήση του φύλακα στις 2:47 π.μ.· τον πήρα πίσω στις 5:50."
+                    "el": "Το αρχείο μου δείχνει κλήση του φύλακα στις 2:47 π.μ.· του τηλεφώνησα στις 5:50."
                   },
                   "keyDetail": {
                     "en": "I found the freezer door slightly open.",
@@ -3449,11 +3449,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     null,
                     null,
                     null,
-                    {"num":{"value":8,"tol":1},"unit":"°C","hint":{"en":"Check the current-conditions panel — what temperature is the freezer at now?","el":"Ελέγξτε τον πίνακα τρεχουσών συνθηκών — σε ποια θερμοκρασία βρίσκεται τώρα ο ψύκτης;"}},
-                    {"accept":{"en":["wet","water","flooded","standing water","covered in water","meltwater","pooled"],"el":["νερ","βρεγμεν","πλημμυρισ","λιωμεν"]},"hint":{"en":"What did you observe on the freezer floor?","el":"Τι παρατηρήσατε στο πάτωμα του ψύκτη;"}},
+                    {"num":{"value":8,"tol":1},"unit":"°C","hint":{"en":"Check the current-conditions panel — what temperature is the freezer at now?","el":"Ελέγξτε τον πίνακα τρεχουσών συνθηκών — σε ποια θερμοκρασία βρίσκεται τώρα ο θάλαμος;"}},
+                    {"accept":{"en":["wet","water","flooded","standing water","covered in water","meltwater","pooled"],"el":["νερ","βρεγμεν","πλημμυρισ","λιωμεν"]},"hint":{"en":"What did you observe on the freezer floor?","el":"Τι παρατηρήσατε στο πάτωμα του θαλάμου;"}},
                     {"accept":{"en":["thawed","spoiled","ruined","defrosted","melted","damaged","bulging","15,000","15.000","15000","soften"],"el":["ξεπαγωμ","χαλασμ","λιωμ","κατεστραμμ","φουσκωμ","15.000","15,000","15000","μαλακ"]},"hint":{"en":"Describe the state of the stored food — the damage panel summarises it.","el":"Περιγράψτε την κατάσταση των αποθηκευμένων τροφίμων — ο πίνακας ζημιών τη συνοψίζει."}},
                     {"accept":{"en":["dry","no frost","frost-free","without frost","not frosted","no ice","bare"],"el":["στεγν","ξηρ","χωρις παγο","γυμν"]},"hint":{"en":"Look at the evaporator coils — is there any frost on them?","el":"Κοιτάξτε τα πηνία εξατμιστή — υπάρχει πάγος πάνω τους;"}},
-                    {"accept":{"en":["rattling","grinding","strange noise","noise","loud"],"el":["θορυβ","τριξιμ","κροταλισμ","δυνατ"]},"hint":{"en":"What did the guard hear near the freezer at about 11 PM? Ask the teammate who has the witness statement.","el":"Τι άκουσε ο φύλακας κοντά στον ψύκτη γύρω στις 11 μ.μ.; Ρωτήστε το μέλος της ομάδας με την κατάθεση του μάρτυρα."}},
+                    {"accept":{"en":["rattling","grinding","strange noise","noise","loud"],"el":["θορυβ","τριξιμ","κροταλισμ","δυνατ"]},"hint":{"en":"What did the guard hear near the freezer around midnight? Ask the teammate who has the witness statement.","el":"Τι άκουσε ο φύλακας κοντά στον θάλαμο γύρω στα μεσάνυχτα; Ρωτήστε το μέλος της ομάδας με την κατάθεση του μάρτυρα."}},
                     {"accept":{"en":["2:47","02:47","2.47"],"el":["2:47","02:47","2.47"]},"hint":{"en":"At what exact time did the high-temperature alarm go off?","el":"Ποια ακριβώς ώρα χτύπησε ο συναγερμός υψηλής θερμοκρασίας;"}},
                     {"accept":{"en":["alarm","called the manager","called","voicemail","phone"],"el":["συναγερμ","καλεσε","τηλεφων","ειδοποιησε"]},"hint":{"en":"What did the guard do when the alarm sounded?","el":"Τι έκανε ο φύλακας όταν χτύπησε ο συναγερμός;"}},
                     {"accept":{"en":["-17","17","normal","last normal"],"el":["-17","17","κανονικ","φυσιολογικ"]},"hint":{"en":"The timeline placard shows what was logged at 9:45 PM.","el":"Η πινακίδα χρονολογίου δείχνει τι καταγράφηκε στις 9:45 μ.μ."}},
@@ -3466,7 +3466,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     null,
                     {"accept":{"en":["stopped","failed","no refrigerant","not running","quit","shut down"],"el":["σταματησ","χαλασ","επαψε","δεν λειτουργουσε","δεν κυκλοφορουσε"]},"hint":{"en":"Dry coils prove something about the refrigerant flow — what had the compressor done?","el":"Τα στεγνά πηνία αποδεικνύουν κάτι για τη ροή του ψυκτικού — τι είχε κάνει ο συμπιεστής;"}},
                     {"accept":{"en":["thaw","refreeze","refroze","refrozen","melted","partial"],"el":["ξεπαγωσ","ξαναπαγωσ","λιωσ","ελιωσ","μερικ"]},"hint":{"en":"What does bulging packaging tell you about what happened to the ice cream before it was found?","el":"Τι δείχνει η φουσκωμένη συσκευασία για το τι έπαθε το παγωτό πριν βρεθεί;"}},
-                    {"accept":{"en":["compressor","machinery room","machine room"],"el":["συμπιεστ","μηχανοστασ"]},"hint":{"en":"Where does senior technician Dimitris suggest looking for the cause?","el":"Πού προτείνει ο ανώτερος τεχνικός Δημήτρης να αναζητήσετε την αιτία;"}}
+                    {"accept":{"en":["compressor","machinery room","machine room"],"el":["συμπιεστ","μηχανοστασ"]},"hint":{"en":"Where does senior engineer Dimitris suggest looking for the cause?","el":"Πού προτείνει ο ανώτερος μηχανικός Δημήτρης να αναζητήσετε την αιτία;"}}
                   ],
                   "hints": [
                     {"en": "Use past tense: 'we observed', 'the guard reported', 'evidence showed'", "el": "Χρησιμοποιήστε αόριστο: «παρατηρήσαμε», «ο φύλακας ανέφερε», «τα στοιχεία έδειξαν»"},
@@ -3484,11 +3484,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "keyDiscovery": {
               "en": "The dry evaporator coils and the 5-hour delay between normal temperature and alarm indicate that the compressor stopped working hours before the alarm triggered - the freezer's thermal mass maintained cold temperatures temporarily.",
-              "el": "Τα ξηρά πηνία εξατμιστή και η καθυστέρηση 5 ωρών μεταξύ κανονικής θερμοκρασίας και συναγερμού υποδεικνύουν ότι ο συμπιεστής σταμάτησε να λειτουργεί ώρες πριν ενεργοποιηθεί ο συναγερμός - η θερμική μάζα του ψύκτη διατήρησε χαμηλές θερμοκρασίες προσωρινά."
+              "el": "Τα ξηρά πηνία εξατμιστή και η καθυστέρηση 5 ωρών μεταξύ κανονικής θερμοκρασίας και συναγερμού υποδεικνύουν ότι ο συμπιεστής σταμάτησε να λειτουργεί ώρες πριν ενεργοποιηθεί ο συναγερμός - η θερμική μάζα του θαλάμου διατήρησε χαμηλές θερμοκρασίες προσωρινά."
             },
             "transitionHook": {
               "en": "The evidence here tells us what happened, but not why. Senior technician Dimitris suggests examining the compressor room to find the root cause: 'The freezer shows the result. The machinery room will show the cause.'",
-              "el": "Τα στοιχεία εδώ μας λένε τι συνέβη, αλλά όχι γιατί. Ο ανώτερος τεχνικός Δημήτρης προτείνει να εξετάσουμε το μηχανοστάσιο για να βρούμε τη βασική αιτία: 'Ο ψύκτης δείχνει το αποτέλεσμα. Το μηχανοστάσιο θα δείξει την αιτία.'"
+              "el": "Τα στοιχεία εδώ μας λένε τι συνέβη, αλλά όχι γιατί. Ο ανώτερος τεχνικός Δημήτρης προτείνει να εξετάσουμε το μηχανοστάσιο για να βρούμε τη βασική αιτία: 'Ο θάλαμος δείχνει το αποτέλεσμα. Το μηχανοστάσιο θα δείξει την αιτία.'"
             },
             "timelineOrder": [
               "navigator",
@@ -3514,7 +3514,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "content": {
               "introduction": {
                 "en": "Dimitris, the senior engineer, leads you to the machinery room. He says: 'The freezer tells us the result; the machinery room tells us the cause. Look for what does not belong: burn marks, oil stains, unusual sounds, error codes.'",
-                "el": "Ο Δημήτρης, ο ανώτερος μηχανικός, σε οδηγεί στο μηχανοστάσιο. Λέει: 'Ο θάλαμος μάς λέει το αποτέλεσμα· το μηχανοστάσιο μάς λέει την αιτία. Ψάξε ό,τι δεν ταιριάζει: σημάδια καψίματος, λεκέδες λαδιού, ασυνήθιστους ήχους, κωδικούς σφάλματος.'"
+                "el": "Ο Δημήτρης, ο ανώτερος μηχανικός, σε οδηγεί στο μηχανοστάσιο. Λέει: «Ο θάλαμος μάς λέει το αποτέλεσμα· το μηχανοστάσιο μάς λέει την αιτία. Ψάξε ό,τι δεν ταιριάζει: σημάδια καψίματος, λεκέδες λαδιού, ασυνήθιστους ήχους, κωδικούς σφάλματος.»"
               },
               "scenario": {
                 "en": "In the machinery room, you look for the cause.",
@@ -3530,7 +3530,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "content": {
                     "en": "Error: E07\n'Overload Protection Tripped'\nTime logged: 00:23 AM\nCompressor status: STOPPED",
-                    "el": "Σφάλμα: E07\n'Ενεργοποιήθηκε Προστασία Υπερφόρτωσης'\nΏρα καταγραφής: 00:23 πμ\nΚατάσταση συμπιεστή: ΣΤΑΜΑΤΗΜΕΝΟΣ"
+                    "el": "Σφάλμα: E07\n'Ενεργοποιήθηκε Προστασία Υπερφόρτωσης'\nΏρα καταγραφής: 00:23 π.μ.\nΚατάσταση συμπιεστή: ΣΤΑΜΑΤΗΜΕΝΟΣ"
                   },
                   "position": {
                     "x": 0.3,
@@ -3544,11 +3544,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "id": "contactor_damage",
                   "title": {
                     "en": "Contactor Condition",
-                    "el": "Κατάσταση Διακόπτη"
+                    "el": "Κατάσταση Ρελέ Ισχύος"
                   },
                   "content": {
                     "en": "Status: BURNT\nContacts: Melted/pitted\nCause: Overcurrent\nReplacement needed: Yes",
-                    "el": "Κατάσταση: ΚΑΜΕΝΟΣ\nΕπαφές: Λιωμένες/φαγωμένες\nΑιτία: Υπερένταση\nΑπαιτείται αντικατάσταση: Ναι"
+                    "el": "Κατάσταση: ΚΑΜΕΝΟ\nΕπαφές: Λιωμένες/φαγωμένες\nΑιτία: Υπερένταση\nΑπαιτείται αντικατάσταση: Ναι"
                   },
                   "position": {
                     "x": -0.3,
@@ -3604,11 +3604,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "id": "burnt_contactor",
                   "label": {
                     "en": "Electrical contactor with melted contacts",
-                    "el": "Ηλεκτρικός διακόπτης με λιωμένες επαφές"
+                    "el": "Ρελέ ισχύος με λιωμένες επαφές"
                   },
                   "observationPrompt": {
                     "en": "Open the control panel. Mark the burnt contactor and note the damage pattern.",
-                    "el": "Ανοίξτε τον πίνακα ελέγχου. Σημειώστε τον καμένο διακόπτη και τη ζημιά."
+                    "el": "Ανοίξτε τον πίνακα ελέγχου. Σημειώστε το καμένο ρελέ ισχύος και τη ζημιά."
                   },
                   "position": { "x": -0.3, "y": 0.4, "z": 0.5 },
                   "sceneX": 74,
@@ -3617,7 +3617,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "roleVisibility": ["navigator", "critic"],
                   "expectedDiagnosis": {
                     "en": "The melted contactor confirms prolonged overcurrent — the compressor was drawing excessive amperage long before the final trip.",
-                    "el": "Ο λιωμένος διακόπτης επιβεβαιώνει παρατεταμένη υπερένταση — ο συμπιεστής τραβούσε υπερβολικό ρεύμα πολύ πριν την τελική διακοπή."
+                    "el": "Το λιωμένο ρελέ ισχύος επιβεβαιώνει παρατεταμένη υπερένταση — ο συμπιεστής τραβούσε υπερβολικό ρεύμα πολύ πριν την τελική διακοπή."
                   },
                   "reportFieldKey": "contactor_damage",
                   "required": true,
@@ -3764,7 +3764,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows service 14 months ago; oil order WO-4471 never approved.\nIt does not show what it costs.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει σέρβις πριν 14 μήνες· η εντολή λαδιού WO-4471 δεν εγκρίθηκε.\nΔεν δείχνει τι κοστίζει."
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει σέρβις πριν 14 μήνες· η εντολή αλλαγής λαδιού WO-4471 δεν εγκρίθηκε.\nΔεν δείχνει τι κοστίζει."
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows up to 60% less payout without 6-month servicing.\nIt does not show service dates.",
@@ -3854,7 +3854,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows service 14 months ago; oil order WO-4471 never approved.",
-                    "el": "Το αρχείο μου δείχνει σέρβις πριν 14 μήνες· η εντολή λαδιού WO-4471 δεν εγκρίθηκε."
+                    "el": "Το αρχείο μου δείχνει σέρβις πριν 14 μήνες· η εντολή αλλαγής λαδιού WO-4471 δεν εγκρίθηκε."
                   },
                   "keyDetail": {
                     "en": "Oil was last checked 8 months ago.",
@@ -3931,7 +3931,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     {"accept":{"en":["stopped","not running","off","silent","shut down","0 a","0a"],"el":["σταματημεν","εκτος λειτουργιας","σταματησ","σβηστ"]},"hint":{"en":"Check the compressor's running state in the machinery-room scene.","el":"Ελέγξτε την κατάσταση λειτουργίας του συμπιεστή στη σκηνή του μηχανοστασίου."}},
                     {"accept":{"en":["hot","warm","high","elevated"],"el":["ζεστ","καυτ","υψηλ","θερμ"]},"hint":{"en":"A stopped unit should be cool — what did the team notice about the compressor housing?","el":"Μια σταματημένη μονάδα θα έπρεπε να είναι κρύα — τι παρατήρησε η ομάδα για το σώμα του συμπιεστή;"}},
                     {"accept":{"en":["low","critically low","insufficient","below","deplet"],"el":["χαμηλ","λιγο","ανεπαρκ","εξαντλ","κατω απο"]},"hint":{"en":"Read the oil sight glass again.","el":"Διαβάστε ξανά τον δείκτη στάθμης λαδιού."}},
-                    {"accept":{"en":["burnt","burned","melted","pitted","damaged","burn","charred","scorch","blacken"],"el":["καμεν","λιωμεν","κατεστραμμ","απανθρακωμ","καψαλισμ","μαυρισμ"]},"hint":{"en":"Look at the electrical contactor — what state are its contacts in?","el":"Κοιτάξτε τον ηλεκτρικό διακόπτη (contactor) — σε τι κατάσταση είναι οι επαφές του;"}},
+                    {"accept":{"en":["burnt","burned","melted","pitted","damaged","burn","charred","scorch","blacken"],"el":["καμεν","λιωμεν","κατεστραμμ","απανθρακωμ","καψαλισμ","μαυρισμ"]},"hint":{"en":"Look at the electrical contactor — what state are its contacts in?","el":"Κοιτάξτε το ρελέ ισχύος (contactor) — σε τι κατάσταση είναι οι επαφές του;"}},
                     {"accept":{"en":["overload","overcurrent"],"el":["υπερφορτωσ","υπερφορτισ","υπερενταση"]},"hint":{"en":"The control panel names error E07 — what protection tripped?","el":"Ο πίνακας ελέγχου ονομάζει το σφάλμα E07 — ποια προστασία ενεργοποιήθηκε;"}},
                     {"accept":{"en":["00:23","0:23","12:23"],"el":["00:23","0:23","12:23"]},"hint":{"en":"What time does the control panel show for the E07 error?","el":"Ποια ώρα δείχνει ο πίνακας ελέγχου για το σφάλμα E07;"}},
                     {"accept":{"en":["before the alarm","hours before","before","stopped","failed","earlier"],"el":["πριν","νωριτερα","σταματησ","χαλασ"]},"hint":{"en":"Compare the E07 time with the 02:47 temperature alarm — what does the gap tell you?","el":"Συγκρίνετε την ώρα του E07 με τον συναγερμό θερμοκρασίας στις 02:47 — τι δείχνει η διαφορά;"}},
@@ -3945,7 +3945,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     null,
                     null,
                     {"accept":{"en":["stopped","tripped","shut down","failed"],"el":["σταματησ","επεσε","χαλασ","διεκοψε"]},"hint":{"en":"What did the compressor do at 00:23 when E07 was logged?","el":"Τι έκανε ο συμπιεστής στις 00:23 όταν καταγράφηκε το E07;"}},
-                    {"accept":{"en":["thermal mass","frozen inventory","frozen products","frozen goods","ice"],"el":["θερμικη μαζα","θερμικης μαζας","κατεψυγμεν"]},"hint":{"en":"What kept the freezer cold for two hours after the compressor stopped?","el":"Τι κράτησε τον ψύκτη κρύο για δύο ώρες αφού σταμάτησε ο συμπιεστής;"}},
+                    {"accept":{"en":["thermal mass","frozen inventory","frozen products","frozen goods","ice"],"el":["θερμικη μαζα","θερμικης μαζας","κατεψυγμεν"]},"hint":{"en":"What kept the freezer cold for two hours after the compressor stopped?","el":"Τι κράτησε τον θάλαμο κρύο για δύο ώρες αφού σταμάτησε ο συμπιεστής;"}},
                     null,
                     {"accept":{"en":["oil","lubrication","overheat","maintenance","neglect"],"el":["λαδι","λιπανσ","υπερθερμ","συντηρησ","αμελεια"]},"hint":{"en":"Combine the oil level, the heat, and the service history into one root cause.","el":"Συνδυάστε τη στάθμη λαδιού, τη θερμότητα και το ιστορικό σέρβις σε μία βασική αιτία."}},
                     null
@@ -3966,7 +3966,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "keyDiscovery": {
               "en": "The control panel error code E07 was logged at 00:23 AM - over two hours before the temperature alarm. Combined with the burnt contactor, low oil level, and overdue maintenance, this proves the compressor failed due to overheating from insufficient lubrication.",
-              "el": "Ο κωδικός σφάλματος πίνακα ελέγχου E07 καταγράφηκε στις 00:23 π.μ. - πάνω από δύο ώρες πριν τον συναγερμό θερμοκρασίας. Σε συνδυασμό με τον καμένο διακόπτη, το χαμηλό επίπεδο λαδιού και την καθυστερημένη συντήρηση, αυτό αποδεικνύει ότι ο συμπιεστής χάλασε λόγω υπερθέρμανσης από ανεπαρκή λίπανση."
+              "el": "Ο κωδικός σφάλματος πίνακα ελέγχου E07 καταγράφηκε στις 00:23 π.μ. - πάνω από δύο ώρες πριν τον συναγερμό θερμοκρασίας. Σε συνδυασμό με το καμένο ρελέ ισχύος, το χαμηλό επίπεδο λαδιού και την καθυστερημένη συντήρηση, αυτό αποδεικνύει ότι ο συμπιεστής χάλασε λόγω υπερθέρμανσης από ανεπαρκή λίπανση."
             },
             "transitionHook": {
               "en": "You now have a complete picture of what happened and why. Insurance adjuster Kostas is waiting in the manager's office for your investigation report. He needs to know: What failed? When? Why? And most importantly - could it have been prevented?",
@@ -4046,7 +4046,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "location": "freezer_interior",
             "description": {
               "en": "Based on the initial evidence at the damage scene, your team must form a hypothesis about the root cause of the freezer failure before proceeding to investigate the machinery room.",
-              "el": "Με βάση τα αρχικά στοιχεία στον χώρο της ζημιάς, η ομάδα σας πρέπει να διαμορφώσει μια υπόθεση για τη βασική αιτία της αστοχίας του ψύκτη πριν προχωρήσει στη διερεύνηση του μηχανοστασίου."
+              "el": "Με βάση τα αρχικά στοιχεία στον χώρο της ζημιάς, η ομάδα σας πρέπει να διαμορφώσει μια υπόθεση για τη βασική αιτία της αστοχίας του θαλάμου πριν προχωρήσει στη διερεύνηση του μηχανοστασίου."
             },
             "prompt": {
               "en": "What is the most likely cause of the complete temperature failure? Discuss the evidence and select your team's hypothesis.",
@@ -4081,7 +4081,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "id": "opt_door_seal",
                 "text": {
                   "en": "Door seal failure: warm air may have leaked in through a damaged door seal.",
-                  "el": "Αστοχία στεγανοποίησης πόρτας: ζεστός αέρας μπορεί να μπήκε από φθαρμένη στεγανοποίηση."
+                  "el": "Αστοχία στεγανοποίησης πόρτας: ζεστός αέρας μπορεί να μπήκε από χαλασμένη στεγανοποίηση."
                 },
                 "consequence": {
                   "en": "Evidence contradicts this: the door seal appears intact and closes properly. Also, a door seal issue would not cause dry evaporator coils. This hypothesis will need revision.",
@@ -4130,7 +4130,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "id": "opt_fully_preventable",
                 "text": {
                   "en": "Fully preventable: maintenance neglect was the main cause. The store owner bears primary responsibility.",
-                  "el": "Πλήρως αποτρέψιμη: κύρια αιτία ήταν η αμέλεια συντήρησης. Την κύρια ευθύνη φέρει ο ιδιοκτήτης."
+                  "el": "Πλήρως αποτρέψιμη: κύρια αιτία ήταν η αμέλεια συντήρησης. Την κύρια ευθύνη έχει ο ιδιοκτήτης του καταστήματος."
                 },
                 "consequence": {
                   "en": "This accurate but incomplete assessment may result in claim denial. Consider all contributing factors for a balanced report.",
@@ -4142,7 +4142,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "id": "opt_shared_responsibility",
                 "text": {
                   "en": "Preventable, shared responsibility: neglect caused it. A failed emergency response and untrained guard worsened it.",
-                  "el": "Αποτρέψιμη, κοινή ευθύνη: αιτία η αμέλεια. Η αποτυχημένη απόκριση και ο ανεκπαίδευτος φύλακας επιδείνωσαν τη ζημιά."
+                  "el": "Αποτρέψιμη, κοινή ευθύνη: την προκάλεσε η αμέλεια. Η αποτυχημένη απόκριση και ο ανεκπαίδευτος φύλακας επιδείνωσαν τη ζημιά."
                 },
                 "consequence": {
                   "en": "This balanced, evidence-based assessment acknowledges all factors and provides the insurance company with complete information to process the claim fairly.",
@@ -4154,7 +4154,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "id": "opt_not_preventable",
                 "text": {
                   "en": "Not reasonably preventable: equipment failures happen. The alarm worked and the store did its best.",
-                  "el": "Όχι εύλογα αποτρέψιμη: οι αστοχίες συμβαίνουν. Ο συναγερμός λειτούργησε και το κατάστημα έκανε ό,τι μπορούσε."
+                  "el": "Πρακτικά μη αποτρέψιμη: οι αστοχίες εξοπλισμού συμβαίνουν. Ο συναγερμός λειτούργησε και το κατάστημα έκανε ό,τι μπορούσε."
                 },
                 "consequence": {
                   "en": "This assessment ignores the clear evidence of maintenance neglect and the ignored technician warning. It lacks objectivity and may damage your credibility as investigators.",
@@ -4265,7 +4265,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "type": "client",
             "description": {
               "en": "A working professional who paid €1,800 for a new split AC installation. She feels the system has never cooled her apartment properly despite multiple calls to the company. She is lost trust in CoolTech and wants either a full refund or a proper solution.",
-              "el": "Μια εργαζόμενη επαγγελματίας που πλήρωσε €1.800 για νέα εγκατάσταση split AC. Αισθάνεται ότι το σύστημα δεν έχει ψύξει ποτέ σωστά το διαμέρισμά της παρά τις πολλές κλήσεις στην εταιρεία. Έχει χάσει την εμπιστοσύνη της στη CoolTech και θέλει είτε πλήρη επιστροφή χρημάτων είτε μια σωστή λύση."
+              "el": "Μια εργαζόμενη επαγγελματίας που πλήρωσε 1.800 € για νέα εγκατάσταση split AC. Αισθάνεται ότι το σύστημα δεν έχει ψύξει ποτέ σωστά το διαμέρισμά της παρά τις πολλές κλήσεις στην εταιρεία. Έχει χάσει την εμπιστοσύνη της στη CoolTech και θέλει είτε πλήρη επιστροφή χρημάτων είτε μια σωστή λύση."
             },
             "personality": {
               "en": "Emotional, practical, feels unheard. Communicates her frustration openly. Values comfort and expects value for money spent.",
@@ -4446,7 +4446,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "content": {
               "introduction": {
                 "en": "Andreas Vlachos, the installation technician, gives his side. He has his work records, installation photos and measurements. He says he warned Sofia about very hot days.",
-                "el": "Ο Ανδρέας Βλάχος, ο τεχνικός εγκατάστασης, λέει τη δική του πλευρά. Έχει τα αρχεία εργασίας του, φωτογραφίες της εγκατάστασης και μετρήσεις. Λέει ότι προειδοποίησε τη Σοφία για τις πολύ ζεστές μέρες."
+                "el": "Ο Ανδρέας Βλάχος, ο τεχνικός εγκατάστασης, δίνει τη δική του εκδοχή. Έχει τα αρχεία εργασίας του, φωτογραφίες της εγκατάστασης και μετρήσεις. Λέει ότι προειδοποίησε τη Σοφία για τις πολύ ζεστές μέρες."
               },
               "scenario": {
                 "en": "At Sofia's 45 m² apartment, Andreas answers her complaint.",
@@ -4828,7 +4828,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "keyDetail": {
                     "en": "The mandatory written warning on limits is missing.",
-                    "el": "Λείπει η υποχρεωτική γραπτή ενημέρωση για τα όρια."
+                    "el": "Λείπει η υποχρεωτική γραπτή προειδοποίηση για τους περιορισμούς."
                   },
                   "emotionalTone": "stern_investigative",
                   "arVisuals": {
@@ -4928,7 +4928,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "content": {
               "introduction": {
                 "en": "Sofia Michailidou, the customer, gives her side. She paid €1,800 for a system that, she says, never worked properly.",
-                "el": "Η Σοφία Μιχαηλίδου, η πελάτισσα, λέει τη δική της πλευρά. Πλήρωσε 1.800 € για ένα σύστημα που, όπως λέει, δεν λειτούργησε ποτέ σωστά."
+                "el": "Η Σοφία Μιχαηλίδου, η πελάτισσα, δίνει τη δική της εκδοχή. Πλήρωσε 1.800 € για ένα σύστημα που, όπως λέει, δεν λειτούργησε ποτέ σωστά."
               },
               "scenario": {
                 "en": "Sofia paid €1,800 to cool her whole apartment.",
@@ -4943,8 +4943,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "el": "Προσδοκίες Πελάτη"
                   },
                   "content": {
-                    "en": "Expected: Cool apartment on hot days\nPaid: €1,800\nTold by salesperson: 'Perfect'\nExperience: Still hot inside\nCalls made: 5 total",
-                    "el": "Αναμενόμενο: Δροσερό διαμέρισμα τις ζεστές μέρες\nΠληρώθηκε: €1.800\nΤι είπε ο πωλητής: 'Τέλειο'\nΕμπειρία: Ακόμα ζέστη μέσα\nΚλήσεις: 5 συνολικά"
+                    "en": "Expected: Cool apartment on hot days\nPaid: €1,800\nTold by salesperson: 'Perfect'\nExperience: Still hot inside\nCalls in July: 5",
+                    "el": "Αναμενόμενο: Δροσερό διαμέρισμα τις ζεστές μέρες\nΠληρώθηκε: 1.800 €\nΤι είπε ο πωλητής: «Τέλειο»\nΕμπειρία: Ακόμα ζέστη μέσα\nΚλήσεις τον Ιούλιο: 5"
                   },
                   "position": {
                     "x": 0.3,
@@ -5076,8 +5076,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator"],
                   "expectedDiagnosis": {
-                    "en": "Five calls over 6 weeks. Each time told 'system working correctly.' No technician ever investigated the salesperson's promise or apartment conditions holistically.",
-                    "el": "Πέντε κλήσεις σε 6 εβδομάδες. Κάθε φορά δόθηκε η απάντηση 'το σύστημα λειτουργεί σωστά.' Κανένας τεχνικός δεν διερεύνησε ποτέ συνολικά την υπόσχεση του πωλητή ή τις συνθήκες του διαμερίσματος."
+                    "en": "Five calls in July, none of them answered. No technician ever investigated the salesperson's promise or apartment conditions holistically.",
+                    "el": "Πέντε κλήσεις τον Ιούλιο, καμία δεν απαντήθηκε. Κανένας τεχνικός δεν διερεύνησε ποτέ συνολικά την υπόσχεση του πωλητή ή τις συνθήκες του διαμερίσματος."
                   },
                   "reportFieldKey": "service_response_pattern",
                   "required": true,
@@ -5201,7 +5201,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "keyDetail": {
                     "en": "She saved money, with no signed record.",
-                    "el": "Γλίτωσε χρήματα, χωρίς υπογεγραμμένο έγγραφο."
+                    "el": "Γλίτωσε χρήματα, χωρίς να υπογράψει τίποτα γι' αυτό."
                   },
                   "emotionalTone": "anxious_defensive",
                   "arVisuals": {
@@ -5275,7 +5275,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "keyDetail": {
                     "en": "Undercharged at installation, or a slow leak.",
-                    "el": "Ελλιπής πλήρωση στην εγκατάσταση ή αργή διαρροή."
+                    "el": "Ελλιπής αρχική πλήρωση ή αργή διαρροή."
                   },
                   "emotionalTone": "precise_objective",
                   "arVisuals": {
@@ -5690,7 +5690,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "type": "outgoing-team",
             "description": {
               "en": "Team A's experienced lead who has been working on the VRF installation since 6 AM. He needs to document everything clearly so the night team can continue without calling him for questions.",
-              "el": "Ο έμπειρος επικεφαλής της Ομάδας Α που εργάζεται στην εγκατάσταση VRF από τις 6 πμ. Πρέπει να τεκμηριώσει τα πάντα ξεκάθαρα ώστε η νυχτερινή ομάδα να συνεχίσει χωρίς να τον καλεί για ερωτήσεις."
+              "el": "Ο έμπειρος επικεφαλής της Ομάδας Α που εργάζεται στην εγκατάσταση VRF από τις 6 π.μ. Πρέπει να τεκμηριώσει τα πάντα ξεκάθαρα ώστε η νυχτερινή ομάδα να συνεχίσει χωρίς να τον καλεί για ερωτήσεις."
             },
             "personality": {
               "en": "Methodical and thorough; prefers structured communication with clear categories and checklists",
@@ -5706,11 +5706,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "keyInfo": {
               "en": "Reveals the overall project status (60% complete), the breaker delivery time (8 PM), and the tight bend warning for ODU-3 line 3",
-              "el": "Αποκαλύπτει τη συνολική κατάσταση του έργου (60% ολοκληρωμένο), τον χρόνο παράδοσης του διακόπτη (8 μμ) και την προειδοποίηση για τη στενή καμπύλη στη γραμμή 3 της ODU-3"
+              "el": "Αποκαλύπτει τη συνολική κατάσταση του έργου (60% ολοκληρωμένο), τον χρόνο παράδοσης του διακόπτη (8 μ.μ.) και την προειδοποίηση για την κλειστή καμπή στη γραμμή 3 της ODU-3"
             },
             "line": {
               "en": "60% done, breaker at 8 PM. Mind the tight bend on ODU-3, line 3.",
-              "el": "Έγινε το 60%, ο διακόπτης έρχεται στις 20:00. Προσοχή στη στενή καμπύλη, ODU-3 γραμμή 3."
+              "el": "Έγινε το 60%, ο διακόπτης έρχεται στις 20:00. Προσοχή στην κλειστή καμπή, ODU-3 γραμμή 3."
             },
             "avatar": "technician_male_senior"
           },
@@ -5758,7 +5758,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "type": "incoming-team",
             "description": {
               "en": "Team B's lead who will take over at 6 PM. He needs clear information about what is completed, what is in progress, and what problems to watch for.",
-              "el": "Ο επικεφαλής της Ομάδας Β που θα αναλάβει στις 6 μμ. Χρειάζεται σαφείς πληροφορίες για το τι έχει ολοκληρωθεί, τι είναι σε εξέλιξη και ποια προβλήματα να προσέξει."
+              "el": "Ο επικεφαλής της Ομάδας Β που θα αναλάβει στις 6 μ.μ. Χρειάζεται σαφείς πληροφορίες για το τι έχει ολοκληρωθεί, τι είναι σε εξέλιξη και ποια προβλήματα να προσέξει."
             },
             "personality": {
               "en": "Asks probing questions; wants to understand the 'why' behind each status and decision",
@@ -5939,7 +5939,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "content": {
                     "en": "Floors 4-6\nInstall: COMPLETE\nElectrical: WAITING\n(Breaker at 8PM)\nPiping: Connected\nAction: Wait for breaker",
-                    "el": "Όροφοι 4-6\nΕγκατάσταση: ΟΛΟΚΛΗΡΩΜΕΝΗ\nΗλεκτρικά: ΑΝΑΜΟΝΗ\n(Διακόπτης 8μμ)\nΣωληνώσεις: Συνδεδεμένες\nΕνέργεια: Αναμονή διακόπτη"
+                    "el": "Όροφοι 4-6\nΕγκατάσταση: ΟΛΟΚΛΗΡΩΜΕΝΗ\nΗλεκτρικά: ΑΝΑΜΟΝΗ\n(Διακόπτης 8 μ.μ.)\nΣωληνώσεις: Συνδεδεμένες\nΕνέργεια: Αναμονή διακόπτη"
                   },
                   "position": {
                     "x": -0.2,
@@ -6008,7 +6008,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "roleVisibility": ["navigator", "narrator"],
                   "expectedDiagnosis": {
                     "en": "63A breaker arriving around 8 PM. Night shift cannot pressure-test ODU-2 until electrical work is complete.",
-                    "el": "Ο αυτόματος 63A φτάνει περίπου στις 8 μμ. Η νυχτερινή βάρδια δεν μπορεί να κάνει δοκιμή πίεσης στην ODU-2 μέχρι να ολοκληρωθούν τα ηλεκτρολογικά."
+                    "el": "Ο αυτόματος 63A φτάνει περίπου στις 8 μ.μ. Η νυχτερινή βάρδια δεν μπορεί να κάνει δοκιμή πίεσης στην ODU-2 μέχρι να ολοκληρωθούν τα ηλεκτρολογικά."
                   },
                   "reportFieldKey": "odu2_blocker_handover",
                   "required": true,
@@ -6018,7 +6018,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "id": "hvac04_odu3_bend_hazard",
                   "label": {
                     "en": "ODU-3 tight bend hazard on line 3",
-                    "el": "ODU-3 κίνδυνος στενής καμπής στη γραμμή 3"
+                    "el": "ODU-3 κίνδυνος κλειστής καμπής στη γραμμή 3"
                   },
                   "observationPrompt": {
                     "en": "Flag this safety concern in the handover note for the next shift to find before they continue piping.",
@@ -6124,7 +6124,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: My record shows an unguarded edge by ODU-1; harness anchors C3, C4.\nIt does not show where the pipes run.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει άκρη χωρίς προστατευτικό στην ODU-1· σημεία αγκύρωσης C3, C4.\nΔεν δείχνει πού πάνε οι σωλήνες."
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει άκρη χωρίς προστατευτικό δίπλα στην ODU-1· σημεία αγκύρωσης C3, C4.\nΔεν δείχνει πού πάνε οι σωλήνες."
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows ODU-2's temporary breaker tripping every 45 minutes.\nIt does not show if Giorgos logged it.",
@@ -6136,7 +6136,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows a 35 mm bend radius on ODU-3; minimum 50 mm.\nIt does not show spare pipe.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ακτίνα καμπύλης 35 mm στην ODU-3· ελάχιστο 50 mm.\nΔεν δείχνει πόσος σωλήνας περισσεύει."
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ακτίνα κάμψης 35 mm στην ODU-3· ελάχιστο 50 mm.\nΔεν δείχνει πόσος σωλήνας περισσεύει."
                 }
               },
               "narrativePerspectives": {
@@ -6151,11 +6151,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows an unguarded edge by ODU-1; harness anchors C3, C4.",
-                    "el": "Το αρχείο μου δείχνει άκρη χωρίς προστατευτικό στην ODU-1· σημεία αγκύρωσης C3, C4."
+                    "el": "Το αρχείο μου δείχνει άκρη χωρίς προστατευτικό δίπλα στην ODU-1· σημεία αγκύρωσης C3, C4."
                   },
                   "keyDetail": {
                     "en": "My tape on ODU-3 marks a suspected leak.",
-                    "el": "Η ταινία μου στην ODU-3 σημαδεύει πιθανή διαρροή."
+                    "el": "Η ταινία μου στην ODU-3 δείχνει πιθανή διαρροή."
                   },
                   "emotionalTone": "concerned_professional",
                   "arVisuals": {
@@ -6255,7 +6255,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows a 35 mm bend radius on ODU-3; minimum 50 mm.",
-                    "el": "Το αρχείο μου δείχνει ακτίνα καμπύλης 35 mm στην ODU-3· ελάχιστο 50 mm."
+                    "el": "Το αρχείο μου δείχνει ακτίνα κάμψης 35 mm στην ODU-3· ελάχιστο 50 mm."
                   },
                   "keyDetail": {
                     "en": "ODU-1's pipes say Branch A but go to Branch C.",
@@ -6306,7 +6306,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     {"accept":{"en":["comm","communication"],"el":["επικοινων"]},"hint":{"en":"The ODU-2 panel shows which wiring is still in progress.","el":"Ο πίνακας ODU-2 δείχνει ποια καλωδίωση είναι ακόμη σε εξέλιξη."}},
                     {"accept":{"en":["piping","pipe","lines 3","line 3","lines","2/4"],"el":["σωλην","γραμμ","2/4"]},"hint":{"en":"ODU-3 is 2/4 done on which task?","el":"Η ODU-3 είναι στα 2/4 σε ποια εργασία;"}},
                     {"accept":{"en":["wiring","comm","communication"],"el":["καλωδι","επικοινων"]},"hint":{"en":"Which ODU-3 task has not started at all?","el":"Ποια εργασία της ODU-3 δεν έχει ξεκινήσει καθόλου;"}},
-                    {"accept":{"en":["bend","kink","line 3","radius","spring bender"],"el":["καμπ","τσακισ","γραμμη 3","ακτινα","κουρμπαδορ"]},"hint":{"en":"Line 3 of ODU-3 carries a specific hazard — check the warning hotspot.","el":"Η γραμμή 3 της ODU-3 έχει έναν συγκεκριμένο κίνδυνο — δείτε το σημείο προειδοποίησης."}},
+                    {"accept":{"en":["bend","kink","line 3","radius","spring bender"],"el":["καμπ","καμψ","τσακισ","γραμμη 3","ακτινα","κουρμπαδορ"]},"hint":{"en":"Line 3 of ODU-3 carries a specific hazard — check the warning hotspot.","el":"Η γραμμή 3 της ODU-3 έχει έναν συγκεκριμένο κίνδυνο — δείτε το σημείο προειδοποίησης."}},
                     {"accept":{"en":["40","75","full","cylinder"],"el":["40","75","γεματ","φιαλ"]},"hint":{"en":"How much nitrogen remains? Check the materials hotspot and the inventory notes.","el":"Πόσο άζωτο απομένει; Δείτε το σημείο υλικών και τις σημειώσεις αποθέματος."}},
                     null,
                     {"num":{"value":18,"tol":0},"unit":"m","hint":{"en":"The inventory lists the remaining metres of 3/8-inch copper pipe.","el":"Το απόθεμα αναφέρει τα μέτρα σωλήνα χαλκού 3/8\" που απομένουν."}},
@@ -6320,7 +6320,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "hints": [
                     {"en": "Use clear status indicators: COMPLETE, IN PROGRESS, BLOCKED, NOT STARTED", "el": "Χρησιμοποιήστε σαφείς ενδείξεις κατάστασης: ΟΛΟΚΛΗΡΩΜΕΝΟ, ΣΕ ΕΞΕΛΙΞΗ, ΜΠΛΟΚΑΡΙΣΜΕΝΟ, ΔΕΝ ΞΕΚΙΝΗΣΕ"},
                     {"en": "Include the breaker delivery time (8 PM)", "el": "Συμπεριλάβετε την ώρα παράδοσης του διακόπτη (8 μ.μ.)"},
-                    {"en": "Warn about the tight bend on ODU-3 line 3", "el": "Προειδοποιήστε για τη στενή καμπύλη στη γραμμή 3 της ODU-3"},
+                    {"en": "Warn about the tight bend on ODU-3 line 3", "el": "Προειδοποιήστε για την κλειστή καμπή στη γραμμή 3 της ODU-3"},
                     {"en": "Note that 3/8\" unions are running low", "el": "Σημειώστε ότι τα ρακόρ 3/8\" τελειώνουν"}
                   ]
                 },
@@ -6334,7 +6334,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "keyDiscovery": {
               "en": "Three outdoor units in different states of completion require different actions - one ready for pressure test, one blocked by missing breaker, and one needing continued piping work with a critical warning about a tight bend",
-              "el": "Τρεις εξωτερικές μονάδες σε διαφορετικές καταστάσεις ολοκλήρωσης απαιτούν διαφορετικές ενέργειες - μία έτοιμη για δοκιμή πίεσης, μία μπλοκαρισμένη λόγω έλλειψης διακόπτη και μία που χρειάζεται συνέχεια σωληνώσεων με κρίσιμη προειδοποίηση για στενή καμπύλη"
+              "el": "Τρεις εξωτερικές μονάδες σε διαφορετικές καταστάσεις ολοκλήρωσης απαιτούν διαφορετικές ενέργειες - μία έτοιμη για δοκιμή πίεσης, μία μπλοκαρισμένη λόγω έλλειψης διακόπτη και μία που χρειάζεται συνέχεια σωληνώσεων με κρίσιμη προειδοποίηση για κλειστή καμπή"
             },
             "transitionHook": {
               "en": "With the outdoor unit status documented, Katerina needs to report on the 18 indoor units she installed across floors 1-4. Her room-by-room details will be critical for the incoming technician.",
@@ -6358,7 +6358,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "content": {
               "introduction": {
                 "en": "Katerina worked on indoor units on floors 1-4 today. Her report must show which rooms are done and which have problems. Room 105's temporary drip tray will overflow in 8-10 hours.",
-                "el": "Η Κατερίνα δούλεψε σήμερα σε εσωτερικές μονάδες στους ορόφους 1-4. Η αναφορά της πρέπει να δείχνει ποια δωμάτια είναι έτοιμα και ποια έχουν προβλήματα. Ο προσωρινός δίσκος στο Δωμάτιο 105 θα ξεχειλίσει σε 8-10 ώρες."
+                "el": "Η Κατερίνα δούλεψε σήμερα σε εσωτερικές μονάδες στους ορόφους 1-4. Η αναφορά της πρέπει να δείχνει ποια δωμάτια είναι έτοιμα και ποια έχουν προβλήματα. Ο προσωρινός δίσκος συμπυκνωμάτων στο Δωμάτιο 105 θα ξεχειλίσει σε 8-10 ώρες."
               },
               "scenario": {
                 "en": "Handover on the hotel floors.",
@@ -6438,7 +6438,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
                     "en": "Temporary drip tray in Room 105 will overflow in 8-10 hours. Night shift must empty tray or re-route drain.",
-                    "el": "Ο προσωρινός δίσκος συλλογής στο δωμάτιο 105 θα υπερχειλίσει σε 8-10 ώρες. Η νυχτερινή βάρδια πρέπει να τον αδειάσει ή να αλλάξει διαδρομή αποστράγγισης."
+                    "el": "Ο προσωρινός δίσκος συμπυκνωμάτων στο δωμάτιο 105 θα υπερχειλίσει σε 8-10 ώρες. Η νυχτερινή βάρδια πρέπει να τον αδειάσει ή να αλλάξει διαδρομή αποστράγγισης."
                   },
                   "reportFieldKey": "room105_drain_handover",
                   "required": true,
@@ -6461,7 +6461,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "roleVisibility": ["navigator", "narrator"],
                   "expectedDiagnosis": {
                     "en": "Room 207 needs 1/4-inch flare fittings from the warehouse (opens 7 AM). Night shift cannot complete piping without them.",
-                    "el": "Το δωμάτιο 207 χρειάζεται ρακόρ flare 1/4\" από την αποθήκη (ανοίγει 7 πμ). Η νυχτερινή βάρδια δεν μπορεί να ολοκληρώσει τις σωληνώσεις χωρίς αυτά."
+                    "el": "Το δωμάτιο 207 χρειάζεται ρακόρ flare 1/4\" από την αποθήκη (ανοίγει 7 π.μ.). Η νυχτερινή βάρδια δεν μπορεί να ολοκληρώσει τις σωληνώσεις χωρίς αυτά."
                   },
                   "reportFieldKey": "room207_parts_handover",
                   "required": true,
@@ -6577,7 +6577,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: My record shows keycards at reception until 11 PM; Room 208 is occupied.\nIt does not show problem rooms.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει κάρτες στη ρεσεψιόν ως τις 11 μ.μ.· το 208 είναι πιασμένο.\nΔεν δείχνει τα προβληματικά δωμάτια."
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει κάρτες-κλειδιά στη ρεσεψιόν ως τις 11 μ.μ.· το 208 είναι κατειλημμένο.\nΔεν δείχνει τα προβληματικά δωμάτια."
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows Room 105's uphill drain; its tray will overflow.\nIt does not show what Giorgos agreed.",
@@ -6589,7 +6589,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows rooms 201 to 204 chained, not star-wired.\nIt does not show the power cable size.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει αλυσίδα στα δωμάτια 201 έως 204, όχι αστέρα.\nΔεν δείχνει τη διατομή των καλωδίων ρεύματος."
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τα δωμάτια 201 έως 204 σε αλυσίδα, όχι σε αστέρα.\nΔεν δείχνει τη διατομή των καλωδίων ρεύματος."
                 }
               },
               "narrativePerspectives": {
@@ -6604,11 +6604,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows keycards at reception until 11 PM; Room 208 is occupied.",
-              "el": "Το αρχείο μου δείχνει κάρτες στη ρεσεψιόν ως τις 11 μ.μ.· το 208 είναι πιασμένο."
+              "el": "Το αρχείο μου δείχνει κάρτες-κλειδιά στη ρεσεψιόν ως τις 11 μ.μ.· το 208 είναι κατειλημμένο."
                   },
                   "keyDetail": {
                     "en": "I agreed, not on paper: third floor first.",
-                    "el": "Συμφώνησα, όχι γραπτώς: πρώτα ο τρίτος όροφος."
+                    "el": "Συμφώνησα μόνο προφορικά: πρώτα ο τρίτος όροφος."
                   },
                   "emotionalTone": "pragmatic_rushed",
                   "arVisuals": {
@@ -6677,7 +6677,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "keyDetail": {
                     "en": "The thin cable is a fire risk.",
-                    "el": "Το λεπτό καλώδιο είναι κίνδυνος φωτιάς."
+                    "el": "Το λεπτό καλώδιο είναι κίνδυνος πυρκαγιάς."
                   },
                   "emotionalTone": "methodical_concerned",
                   "arVisuals": {
@@ -6708,7 +6708,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows rooms 201 to 204 chained, not star-wired.",
-              "el": "Το αρχείο μου δείχνει αλυσίδα στα δωμάτια 201 έως 204, όχι αστέρα."
+              "el": "Το αρχείο μου δείχνει τα δωμάτια 201 έως 204 σε αλυσίδα, όχι σε αστέρα."
                   },
                   "keyDetail": {
                     "en": "At full load, the chain loses communication.",
@@ -6868,7 +6868,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "situation": {
               "en": "The night shift has limited time and three outdoor units in different states. ODU-1 is ready for pressure testing, ODU-2 is waiting for a breaker arriving at 8 PM, and ODU-3 needs continued piping work. How should the team prioritize their work?",
-              "el": "Η νυχτερινή βάρδια έχει περιορισμένο χρόνο και τρεις εξωτερικές μονάδες σε διαφορετικές καταστάσεις. Η ODU-1 είναι έτοιμη για δοκιμή πίεσης, η ODU-2 περιμένει διακόπτη που φτάνει στις 8 μμ και η ODU-3 χρειάζεται συνέχεια σωληνώσεων. Πώς πρέπει η ομάδα να ιεραρχήσει τη δουλειά της;"
+              "el": "Η νυχτερινή βάρδια έχει περιορισμένο χρόνο και τρεις εξωτερικές μονάδες σε διαφορετικές καταστάσεις. Η ODU-1 είναι έτοιμη για δοκιμή πίεσης, η ODU-2 περιμένει διακόπτη που φτάνει στις 8 μ.μ. και η ODU-3 χρειάζεται συνέχεια σωληνώσεων. Πώς πρέπει η ομάδα να ιεραρχήσει τη δουλειά της;"
             },
             "options": [
               {
@@ -6887,7 +6887,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "id": "continue_odu3",
                 "text": {
                   "en": "Continue ODU-3 piping: more progress puts us ahead for tomorrow.",
-                  "el": "Συνέχισε τις σωληνώσεις της ODU-3: περισσότερη πρόοδος σημαίνει καλύτερη θέση για αύριο."
+                  "el": "Συνέχισε τις σωληνώσεις της ODU-3: με περισσότερη πρόοδο, αύριο θα βρεθούμε πιο μπροστά."
                 },
                 "consequence": {
                   "en": "Reasonable but risky - completing tasks in progress before validating finished work could lead to rework if issues are found later",
@@ -6943,7 +6943,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "situation": {
               "en": "The outgoing team has several safety-critical pieces of information: electrical breakers are OFF and must not be energized without testing, there is a tight bend on ODU-3 line 3 requiring a spring bender, and hotel guests require quiet hours after 10 PM. How should these safety points be communicated?",
-              "el": "Η εξερχόμενη ομάδα έχει πολλές κρίσιμες για την ασφάλεια πληροφορίες: οι ηλεκτρικοί διακόπτες είναι OFF και δεν πρέπει να ενεργοποιηθούν χωρίς δοκιμή, υπάρχει στενή καμπύλη στη γραμμή 3 της ODU-3 που απαιτεί κουρμπαδόρο ελατηρίου, και οι πελάτες του ξενοδοχείου απαιτούν ώρες κοινής ησυχίας μετά τις 10 μμ. Πώς πρέπει να κοινοποιηθούν αυτά τα σημεία ασφαλείας;"
+              "el": "Η εξερχόμενη ομάδα έχει πολλές κρίσιμες για την ασφάλεια πληροφορίες: οι ηλεκτρικοί διακόπτες είναι OFF και δεν πρέπει να ενεργοποιηθούν χωρίς δοκιμή, υπάρχει κλειστή καμπή στη γραμμή 3 της ODU-3 που απαιτεί κουρμπαδόρο ελατηρίου, και οι πελάτες του ξενοδοχείου απαιτούν ώρες κοινής ησυχίας μετά τις 10 μ.μ. Πώς πρέπει να κοινοποιηθούν αυτά τα σημεία ασφαλείας;"
             },
             "options": [
               {
@@ -6962,7 +6962,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "id": "inline_mentions",
                 "text": {
                   "en": "Put safety notes inside each matching section of the status report.",
-                  "el": "Βάλε σημειώσεις ασφαλείας μέσα σε κάθε σχετική ενότητα της αναφοράς."
+                  "el": "Βάλε σημειώσεις ασφαλείας μέσα σε κάθε σχετική ενότητα της αναφοράς κατάστασης."
                 },
                 "consequence": {
                   "en": "Acceptable but risky - safety information may be overlooked when mixed with general status updates",
@@ -6996,11 +6996,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "feedbackByOptionId": {
               "dedicated_safety_section": {
                 "en": "Outgoing lead Giorgos signs off on the handover sheet. 'Perfect — a boxed safety section that Stavros reads aloud and initials, plus written record if anyone asks tomorrow. Breaker status, bend hazard, quiet hours — all impossible to miss. That is how handovers avoid injuries.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος υπογράφει το φύλλο παράδοσης. 'Τέλεια — μια πλαισιωμένη ενότητα ασφαλείας που ο Σταύρος διαβάζει φωναχτά και μονογράφει, συν γραπτό αρχείο αν το ζητήσει κανείς αύριο. Κατάσταση διακόπτη, κίνδυνος κάμψης, ώρες ησυχίας — όλα αδύνατο να παραβλεφθούν. Έτσι αποφεύγονται τραυματισμοί στις παραδόσεις.'"
+                "el": "Ο επικεφαλής βάρδιας Γιώργος υπογράφει το φύλλο παράδοσης. 'Τέλεια — μια πλαισιωμένη ενότητα ασφαλείας που ο Σταύρος διαβάζει φωναχτά και μονογράφει, συν γραπτό αρχείο αν το ζητήσει κανείς αύριο. Κατάσταση διακόπτη, κίνδυνος στην καμπή, ώρες ησυχίας — όλα αδύνατο να παραβλεφθούν. Έτσι αποφεύγονται τραυματισμοί στις παραδόσεις.'"
               },
               "inline_mentions": {
                 "en": "Outgoing lead Giorgos hesitates. 'Scattering the warnings through the normal status lines means the incoming tech is reading about materials and stumbling onto a de-energised breaker in the same paragraph. One missed bullet at 3 AM and somebody closes a live circuit. Pull safety out and put it first.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος διστάζει. 'Το να σκορπάς τις προειδοποιήσεις μέσα στις κανονικές γραμμές κατάστασης σημαίνει ότι ο εισερχόμενος τεχνικός διαβάζει για υλικά και σκοντάφτει σε απενεργοποιημένο διακόπτη στην ίδια παράγραφο. Ένα bullet που θα χαθεί στις 3 πμ και κάποιος κλείνει ζωντανό κύκλωμα. Βγάλε τα θέματα ασφάλειας σε δική τους ενότητα και βάλ' τα πρώτα.'"
+                "el": "Ο επικεφαλής βάρδιας Γιώργος διστάζει. 'Το να σκορπάς τις προειδοποιήσεις μέσα στις κανονικές γραμμές κατάστασης σημαίνει ότι ο εισερχόμενος τεχνικός διαβάζει για υλικά και σκοντάφτει σε απενεργοποιημένο διακόπτη στην ίδια παράγραφο. Ένα bullet που θα χαθεί στις 3 π.μ. και κάποιος κλείνει ζωντανό κύκλωμα. Βγάλε τα θέματα ασφάλειας σε δική τους ενότητα και βάλ' τα πρώτα.'"
               },
               "verbal_only": {
                 "en": "Outgoing lead Giorgos stops the pen mid-air. 'No — not for breaker status. If there is no signature, there is no handover. Six months from now an insurance investigator is going to ask who was told what, and 'I said it at the meeting' is not an answer. Write it down or we do not sign off.'",
@@ -7023,7 +7023,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
         },
         "description": {
           "en": "Make critical decisions in an emergency HVAC repair at a restaurant. Each choice ripples forward, affecting the equipment, customer relations, costs and outcomes.",
-          "el": "Πάρε κρίσιμες αποφάσεις σε μια επείγουσα επισκευή HVAC σε εστιατόριο. Κάθε επιλογή σου φέρνει κυματισμούς: στον εξοπλισμό, στους πελάτες, στο κόστος, στα αποτελέσματα."
+          "el": "Πάρε κρίσιμες αποφάσεις σε μια επείγουσα επισκευή HVAC σε εστιατόριο. Κάθε επιλογή σου απλώνεται σαν κύμα: στον εξοπλισμό, στους πελάτες, στο κόστος, στα αποτελέσματα."
         },
         "characters": [
           {
@@ -7119,12 +7119,12 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Οι περιορισμένοι πόροι του Σαββατοκύριακου και οι πολλές ταυτόχρονες έκτακτες ανάγκες δυσκολεύουν την παροχή ιδανικής υποστήριξης."
             },
             "keyInfo": {
-              "en": "Confirms parts availability (or lack thereof) and reveals that the correct valve can only arrive Monday morning. Can suggest other technicians who might have spare parts.",
-              "el": "Επιβεβαιώνει τη διαθεσιμότητα ανταλλακτικών (ή την έλλειψή της) και αποκαλύπτει ότι η σωστή βαλβίδα μπορεί να φτάσει μόνο Δευτέρα πρωί. Μπορεί να προτείνει άλλους τεχνικούς που μπορεί να έχουν ανταλλακτικά."
+              "en": "Confirms parts availability and reveals that, with a normal order, the correct valve arrives on Monday morning. Can suggest other technicians who might have spare parts.",
+              "el": "Επιβεβαιώνει τη διαθεσιμότητα ανταλλακτικών και αποκαλύπτει ότι με κανονική παραγγελία η σωστή βαλβίδα φτάνει Δευτέρα πρωί. Μπορεί να προτείνει άλλους τεχνικούς που ίσως έχουν ανταλλακτικά."
             },
             "line": {
-              "en": "The correct valve can only arrive on Monday morning. I can ask other technicians.",
-              "el": "Η σωστή βαλβίδα μπορεί να έρθει μόνο Δευτέρα πρωί. Μπορώ να ρωτήσω άλλους τεχνικούς."
+              "en": "A normal order brings the correct valve on Monday morning. I can ask other technicians.",
+              "el": "Με κανονική παραγγελία, η σωστή βαλβίδα έρχεται Δευτέρα πρωί. Μπορώ να ρωτήσω άλλους τεχνικούς."
             },
             "avatar": "dispatcher-male"
           },
@@ -7153,12 +7153,12 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Πρέπει να ισορροπήσει την ενσυναίσθηση για την επιχείρηση με τους αυστηρούς κανονισμούς ασφάλειας τροφίμων που υπάρχουν για την προστασία της δημόσιας υγείας."
             },
             "keyInfo": {
-              "en": "Explains the temperature thresholds (product above 5C for more than 2 hours must be discarded) and reveals that documentation of the repair timeline could help justify temporary exceptions.",
-              "el": "Εξηγεί τα όρια θερμοκρασίας (προϊόν πάνω από 5C για περισσότερο από 2 ώρες πρέπει να απορριφθεί) και αποκαλύπτει ότι η τεκμηρίωση του χρονολογίου της επισκευής θα μπορούσε να βοηθήσει στην αιτιολόγηση προσωρινών εξαιρέσεων."
+              "en": "Explains the disposal limit for seafood and reveals that documentation of the repair timeline could help justify temporary exceptions.",
+              "el": "Εξηγεί το όριο απόρριψης για τα θαλασσινά και αποκαλύπτει ότι η τεκμηρίωση του χρονολογίου της επισκευής θα μπορούσε να βοηθήσει στην αιτιολόγηση προσωρινών εξαιρέσεων."
             },
             "line": {
-              "en": "Food above 5°C for over two hours must go. Record your repair times.",
-              "el": "Τρόφιμα πάνω από 5°C για πάνω από δύο ώρες απορρίπτονται. Καταγράψτε τους χρόνους της επισκευής."
+              "en": "Above the disposal limit, seafood is thrown away. Record your repair times.",
+              "el": "Πάνω από το όριο απόρριψης, τα θαλασσινά πετιούνται. Καταγράψτε τους χρόνους της επισκευής."
             },
             "avatar": "inspector-female"
           }
@@ -7253,7 +7253,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "content": {
               "introduction": {
                 "en": "Chrysa, the owner, has a full house and €3000 of seafood inside. The compressor runs, but the expansion valve has failed. Your van holds a similar valve, not an exact match. A capillary bypass risks liquid slugging. The correct part could come on Monday morning.",
-              "el": "Η Χρύσα, η ιδιοκτήτρια, έχει γεμάτο μαγαζί και θαλασσινά 3.000 € μέσα. Ο συμπιεστής δουλεύει, αλλά η εκτονωτική βαλβίδα χάλασε. Στο βαν σου έχεις παρόμοια βαλβίδα, όχι ακριβώς ίδια. Μια παράκαμψη με τριχοειδή σωλήνα έχει κίνδυνο υγρού πλήγματος. Το σωστό ανταλλακτικό μπορεί να έρθει Δευτέρα πρωί."
+              "el": "Η Χρύσα, η ιδιοκτήτρια, έχει γεμάτο μαγαζί και θαλασσινά αξίας 3.000 € στον θάλαμο. Ο συμπιεστής δουλεύει, αλλά η εκτονωτική βαλβίδα χάλασε. Στο βαν σου έχεις παρόμοια βαλβίδα, όχι ακριβώς ίδια. Μια παράκαμψη με τριχοειδή σωλήνα κρύβει κίνδυνο υγρού πλήγματος. Το σωστό ανταλλακτικό μπορεί να έρθει Δευτέρα πρωί."
               },
               "scenario": {
                 "en": "Saturday night: Taverna Thalassa's walk-in cooler has failed.",
@@ -7313,7 +7313,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "observationPrompt": {
                     "en": "Record the gauge reading and compare to the normal range.",
-                    "el": "Καταγράψτε την ένδειξη του μανομέτρου και συγκρίνετε με το κανονικό εύρος."
+                    "el": "Καταγράψτε την ένδειξη του μανομέτρου και συγκρίνετέ τη με το κανονικό εύρος."
                   },
                   "position": { "x": -0.3, "y": 0.3, "z": 0.5 },
                   "sceneX": 19,
@@ -7344,8 +7344,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "visualStyle": "alert",
                   "roleVisibility": ["narrator", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Already above the +2 °C safe limit for seafood. At the current rise rate the cooler reaches +7 °C (mandatory disposal threshold) within about 2.5 hours.",
-                    "el": "Ήδη πάνω από το ασφαλές όριο +2 °C για θαλασσινά. Με τον τρέχοντα ρυθμό ανόδου φτάνει +7 °C (κατώφλι υποχρεωτικής απόρριψης) σε περίπου 2,5 ώρες."
+                    "en": "Already above the 0–4 °C target for seafood. At the current rise rate the cooler reaches +7 °C (mandatory disposal threshold) within about 2.5 hours.",
+                    "el": "Ήδη πάνω από τον στόχο των 0–4 °C για τα θαλασσινά. Με τον τρέχοντα ρυθμό ανόδου, ο θάλαμος φτάνει τους +7 °C (όριο υποχρεωτικής απόρριψης) σε περίπου 2,5 ώρες."
                   },
                   "reportFieldKey": "cooler_temp_status",
                   "required": true,
@@ -7371,7 +7371,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             ],
                   "expectedDiagnosis": {
                     "en": "TES-5 rated at 4 kW versus the 6 kW the system needs — 33 % undersized. Will cause compressor hunting and risk bearing damage within days.",
-                    "el": "TES-5 στα 4 kW έναντι 6 kW που χρειάζεται το σύστημα — 33 % μικρότερη. Θα προκαλέσει hunting συμπιεστή και κίνδυνο φθοράς των ρουλεμάν μέσα σε λίγες μέρες."
+                    "el": "TES-5 στα 4 kW έναντι 6 kW που χρειάζεται το σύστημα — 33 % μικρότερη. Θα προκαλέσει ταλάντωση στον συμπιεστή και κίνδυνο φθοράς των ρουλεμάν μέσα σε λίγες μέρες."
                   },
                   "reportFieldKey": "substitute_valve_assessment",
                   "required": true,
@@ -7385,7 +7385,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "observationPrompt": {
                     "en": "Identify what this evidence suggests about the valve's history.",
-                    "el": "Αναγνωρίστε τι υποδηλώνουν αυτά τα στοιχεία για το ιστορικό της βαλβίδας."
+                    "el": "Βρείτε τι δείχνουν αυτά τα στοιχεία για το ιστορικό της βαλβίδας."
                   },
                   "position": { "x": -0.4, "y": 0.7, "z": 0.4 },
                   "sceneX": 88,
@@ -7407,7 +7407,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: My record shows a hotel case: 48 hours, then €4200 damage.\nIt does not show what is in stock.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει περιστατικό σε ξενοδοχείο: 48 ώρες, μετά ζημιά 4.200 €.\nΔεν δείχνει τι υπάρχει σε απόθεμα."
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει περιστατικό σε ξενοδοχείο: 48 ώρες, μετά ζημιά 4.200 €.\nΔεν δείχνει τι είναι διαθέσιμο."
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows an €8000 wedding on Sunday, using the seafood.\nIt does not show a smaller valve's risk.",
@@ -7419,7 +7419,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows a failed cooler reaches +7°C in about 2.5 hours.\nIt does not show what the owner risks.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ότι χαλασμένος θάλαμος φτάνει τους +7°C σε περίπου 2,5 ώρες.\nΔεν δείχνει τι διακινδυνεύει η ιδιοκτήτρια."
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ότι ένας χαλασμένος θάλαμος φτάνει τους +7°C σε περίπου 2,5 ώρες.\nΔεν δείχνει τι διακινδυνεύει η ιδιοκτήτρια."
                 }
               },
               "narrativePerspectives": {
@@ -7438,7 +7438,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "keyDetail": {
                     "en": "A smaller valve caused hunting, then bearing damage.",
-                    "el": "Μια μικρότερη βαλβίδα προκάλεσε ταλάντωση, μετά ζημιά στα ρουλεμάν."
+                    "el": "Μια μικρότερη βαλβίδα προκάλεσε ταλάντωση και μετά ζημιά στα ρουλεμάν."
                   },
                   "emotionalTone": "focused_experienced",
                   "arVisuals": {
@@ -7537,11 +7537,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows a failed cooler reaches +7°C in about 2.5 hours.",
-              "el": "Το αρχείο μου δείχνει ότι χαλασμένος θάλαμος φτάνει τους +7°C σε περίπου 2,5 ώρες."
+              "el": "Το αρχείο μου δείχνει ότι ένας χαλασμένος θάλαμος φτάνει τους +7°C σε περίπου 2,5 ώρες."
                   },
                   "keyDetail": {
                     "en": "Above +7°C, all seafood is thrown away.",
-              "el": "Πάνω από +7°C, όλα τα θαλασσινά πετιούνται."
+              "el": "Πάνω από τους +7°C, όλα τα θαλασσινά πετιούνται."
                   },
                   "emotionalTone": "professional_stern",
                   "arVisuals": {
@@ -7622,15 +7622,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "roleSpecificInstructions": {
               "navigator": {"en": "", "el": ""},
               "narrator": {"en": "", "el": ""},
-              "recorder": {"en": "List each option's risks.", "el": "Κατάγραψε κινδύνους ανά επιλογή."},
+              "recorder": {"en": "List each option's risks.", "el": "Κατάγραψε τους κινδύνους κάθε επιλογής."},
               "critic": {"en": "", "el": ""}
             },
             "writingTask": {
               "genre": "Decision Justification Email",
-              "prompt": {"en": "Write an email to your supervisor explaining which option you chose and why. Include your risk assessment and what you'll do if the decision doesn't work out as planned.", "el": "Γράψτε email στον προϊστάμενό σας εξηγώντας ποια επιλογή διαλέξατε και γιατί. Συμπεριλάβετε την εκτίμηση κινδύνου και τι θα κάνετε αν η απόφαση δεν εξελιχθεί όπως σχεδιάστηκε."},
+              "prompt": {"en": "Write an email to your supervisor explaining which option you chose and why. Include your risk assessment and what you'll do if the decision doesn't work out as planned.", "el": "Γράψτε email στον προϊστάμενό σας και εξηγήστε ποια επιλογή διαλέξατε και γιατί. Να περιέχει την εκτίμηση κινδύνου και τι θα κάνετε αν η απόφαση δεν εξελιχθεί όπως τη σχεδιάσατε."},
               "scaffoldingLevel": "low",
               "lowScaffolding": {
-                "instruction": {"en": "Write a professional email (150-200 words) justifying your decision. Address the technical reasoning, risk factors, and contingency plan.", "el": "Γράψτε επαγγελματικό email (150-200 λέξεις) που να τεκμηριώνει την απόφασή σας. Καλύψτε το τεχνικό σκεπτικό, τους παράγοντες κινδύνου και το εναλλακτικό σχέδιο."},
+                "instruction": {"en": "Write a professional email (150-200 words) justifying your decision. Address the technical reasoning, risk factors, and contingency plan.", "el": "Γράψτε επαγγελματικό email (150-200 λέξεις) που να αιτιολογεί την απόφασή σας. Καλύψτε το τεχνικό σκεπτικό, τους παράγοντες κινδύνου και το σχέδιο έκτακτης ανάγκης."},
                 "promptQuestions": [
                   {"en": "What option did you choose and why?", "el": "Ποια επιλογή διαλέξατε και γιατί;"},
                   {"en": "What could go wrong and how will you handle it?", "el": "Τι μπορεί να πάει στραβά και πώς θα το αντιμετωπίσετε;"},
@@ -7666,7 +7666,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "content": {
               "introduction": {
                 "en": "You have chosen your repair strategy. Halfway through, the health inspector arrives for her Saturday night check. She sees the temperature readings and the open cooler, and asks hard questions. Your answers decide whether the taverna stays open tonight.",
-                "el": "Έχεις διαλέξει στρατηγική επισκευής. Στη μέση της δουλειάς, η επιθεωρήτρια υγείας φτάνει για τον έλεγχο του Σαββάτου. Βλέπει τις ενδείξεις θερμοκρασίας και τον ανοιχτό θάλαμο, και κάνει δύσκολες ερωτήσεις. Οι απαντήσεις σου κρίνουν αν η ταβέρνα θα μείνει ανοιχτή απόψε."
+                "el": "Έχεις διαλέξει στρατηγική επισκευής. Στη μέση της δουλειάς, η υγειονομική επιθεωρήτρια φτάνει για τον βραδινό έλεγχο του Σαββάτου. Βλέπει τις ενδείξεις θερμοκρασίας και τον ανοιχτό θάλαμο, και κάνει δύσκολες ερωτήσεις. Οι απαντήσεις σου κρίνουν αν η ταβέρνα θα μείνει ανοιχτή απόψε."
               },
               "scenario": {
                 "en": "The health inspector arrives mid-repair.",
@@ -7701,7 +7701,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "observationPrompt": {
                     "en": "Note what the inspector already knows before she speaks.",
-                    "el": "Σημειώστε τι γνωρίζει ήδη η επιθεωρήτρια πριν μιλήσει."
+                    "el": "Σημειώστε τι ξέρει ήδη η επιθεωρήτρια πριν μιλήσει."
                   },
                   "position": { "x": 0.0, "y": 0.6, "z": 0.3 },
                   "sceneX": 30,
@@ -7724,7 +7724,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "observationPrompt": {
                     "en": "Determine what this means for the seafood inventory.",
-                    "el": "Καθορίστε τι σημαίνει αυτό για το απόθεμα θαλασσινών."
+                    "el": "Κρίνετε τι σημαίνει αυτό για το απόθεμα των θαλασσινών."
                   },
                   "position": { "x": -0.3, "y": 0.4, "z": 0.5 },
                   "sceneX": 74,
@@ -7733,7 +7733,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "roleVisibility": ["navigator", "narrator"],
                   "expectedDiagnosis": {
                     "en": "Far above the +7 °C disposal threshold. All product must be discarded regardless of repair outcome — the cold-chain break is already irreversible.",
-                    "el": "Πολύ πάνω από το κατώφλι απόρριψης +7 °C. Όλα τα προϊόντα πρέπει να απορριφθούν ανεξάρτητα από το αποτέλεσμα της επισκευής — η ρήξη ψυκτικής αλυσίδας είναι ήδη μη αναστρέψιμη."
+                    "el": "Πολύ πάνω από το όριο απόρριψης των +7 °C. Όλα τα προϊόντα πρέπει να απορριφθούν ανεξάρτητα από το αποτέλεσμα της επισκευής — η ρήξη της ψυκτικής αλυσίδας είναι ήδη μη αναστρέψιμη."
                   },
                   "reportFieldKey": "product_temp_consequence",
                   "required": true,
@@ -7747,7 +7747,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "observationPrompt": {
                     "en": "Consider what you document here and its downstream effects.",
-                    "el": "Σκεφτείτε τι θα τεκμηριώσετε εδώ και τις μελλοντικές επιπτώσεις."
+                    "el": "Σκεφτείτε τι θα καταγράψετε εδώ και ποιες συνέπειες θα έχει αργότερα."
                   },
                   "position": { "x": 0.4, "y": 0.3, "z": 0.4 },
                   "sceneX": 50,
@@ -7770,7 +7770,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "observationPrompt": {
                     "en": "Assess whether continued operation risks further equipment damage.",
-                    "el": "Αξιολογήστε αν η συνέχιση της λειτουργίας εγκυμονεί κίνδυνο για επιπλέον ζημιά στον εξοπλισμό."
+                    "el": "Αξιολογήστε αν η συνέχιση της λειτουργίας φέρνει κίνδυνο για επιπλέον ζημιά στον εξοπλισμό."
                   },
                   "position": { "x": 0.3, "y": 0.5, "z": 0.6 },
                   "sceneX": 84,
@@ -7816,11 +7816,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows a €50 wrench fix on the valve, 6 months ago.\nIt does not show if Sunday's seafood is safe.",
-              "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει επισκευή βαλβίδας με κλειδί, 50 €, πριν 6 μήνες.\nΔεν δείχνει αν σώζονται τα θαλασσινά της Κυριακής."
+              "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει επισκευή βαλβίδας με κλειδί, 50 €, πριν από 6 μήνες.\nΔεν δείχνει αν τα θαλασσινά της Κυριακής είναι ασφαλή."
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows the courier deadline at 8:15; my supervisor answered at 8:45.\nIt does not show what the insurance covers.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει προθεσμία ταχυμεταφοράς τις 8:15· ο προϊστάμενος απάντησε στις 8:45.\nΔεν δείχνει τι καλύπτει η ασφάλεια."
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει προθεσμία ταχυμεταφοράς στις 8:15· ο προϊστάμενος απάντησε στις 8:45.\nΔεν δείχνει τι καλύπτει η ασφάλεια."
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows a +7°C disposal limit; false reports cost €5000.\nIt does not show when the correct valve arrives.",
@@ -7843,7 +7843,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "keyDetail": {
                     "en": "The substitute hunts like the hotel case on my phone.",
-                    "el": "Το υποκατάστατο ταλαντώνεται όπως η περίπτωση του ξενοδοχείου στο κινητό μου."
+                    "el": "Το υποκατάστατο ταλαντώνεται, όπως στο περιστατικό του ξενοδοχείου στο κινητό μου."
                   },
                   "emotionalTone": "tense_focused",
                   "arVisuals": {
@@ -7875,7 +7875,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows a €50 wrench fix on the valve, 6 months ago.",
-                    "el": "Το αρχείο μου δείχνει επισκευή βαλβίδας με κλειδί, 50 €, πριν 6 μήνες."
+                    "el": "Το αρχείο μου δείχνει επισκευή βαλβίδας με κλειδί, 50 €, πριν από 6 μήνες."
                   },
                   "keyDetail": {
                     "en": "My insurance covers only manufacturer-approved parts.",
@@ -7911,11 +7911,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows the courier deadline at 8:15; my supervisor answered at 8:45.",
-                    "el": "Το αρχείο μου δείχνει προθεσμία ταχυμεταφοράς τις 8:15· ο προϊστάμενος απάντησε στις 8:45."
+                    "el": "Το αρχείο μου δείχνει προθεσμία ταχυμεταφοράς στις 8:15· ο προϊστάμενος απάντησε στις 8:45."
                   },
                   "keyDetail": {
                     "en": "Couriers need my supervisor's approval.",
-                    "el": "Η ταχυμεταφορά θέλει έγκριση του προϊσταμένου."
+                    "el": "Για ταχυμεταφορά χρειάζεται έγκριση του προϊσταμένου."
                   },
                   "emotionalTone": "methodical_concerned",
                   "arVisuals": {
@@ -8037,7 +8037,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "writingTask": {
               "genre": "Incident Report Entry",
-              "prompt": {"en": "Document this checkpoint in an incident report. Include: current status, decisions made so far, rationale, and anticipated next steps. This entry may be reviewed by your company and possibly regulators.", "el": "Καταγράψτε αυτό το σημείο ελέγχου σε αναφορά συμβάντος. Συμπεριλάβετε: τρέχουσα κατάσταση, αποφάσεις μέχρι στιγμής, αιτιολόγηση και αναμενόμενα επόμενα βήματα. Η καταχώριση μπορεί να ελεγχθεί από την εταιρεία σας και ίσως από τις αρχές."},
+              "prompt": {"en": "Document this checkpoint in an incident report. Include: current status, decisions made so far, rationale, and anticipated next steps. This entry may be reviewed by your company and possibly regulators.", "el": "Καταγράψτε αυτό το σημείο ελέγχου σε αναφορά συμβάντος. Να περιέχει: τρέχουσα κατάσταση, αποφάσεις ως τώρα, αιτιολόγηση και αναμενόμενα επόμενα βήματα. Η καταχώριση μπορεί να ελεγχθεί από την εταιρεία σας και ίσως από τις αρχές."},
               "scaffoldingLevel": "low",
               "lowScaffolding": {
                 "instruction": {"en": "Write a factual, professional incident report entry (150-200 words). Document what has happened, why decisions were made, and what comes next. Use precise, objective language.", "el": "Γράψτε τεκμηριωμένη, επαγγελματική καταχώριση αναφοράς συμβάντος (150-200 λέξεις). Καταγράψτε τι έχει συμβεί, γιατί πάρθηκαν οι αποφάσεις και τι ακολουθεί. Χρησιμοποιήστε ακριβή, αντικειμενική γλώσσα."},
@@ -8120,7 +8120,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "description": {
               "en": "Choose between immediate repair with available parts, waiting for correct parts, or attempting a risky temporary bypass.",
-              "el": "Επιλέξτε μεταξύ άμεσης επισκευής με διαθέσιμα ανταλλακτικά, αναμονής για τα σωστά ανταλλακτικά ή απόπειρας επικίνδυνης προσωρινής παράκαμψης."
+              "el": "Διαλέξτε ανάμεσα σε άμεση επισκευή με τα διαθέσιμα ανταλλακτικά, αναμονή για τα σωστά ανταλλακτικά ή μια επικίνδυνη προσωρινή παράκαμψη."
             },
             "location": "walk-in-cooler",
             "options": [
@@ -8168,15 +8168,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "feedbackByOptionId": {
               "option-a": {
                 "en": "Dispatcher Thanasis mulls it over the radio. 'Undersized valve tonight means you are fighting hunting cycles all weekend and crossing your fingers on product temperature. If it holds, you look like a hero; if it does not, we are on the hook for spoilage and a callback. I can live with it — document the interim spec clearly.'",
-                "el": "Ο συντονιστής Θανάσης το σκέφτεται στον ασύρματο. 'Μικρότερη βαλβίδα απόψε σημαίνει ότι θα παλεύεις με ταλαντώσεις όλο το Σαββατοκύριακο και θα σταυρώνεις τα δάχτυλα για τη θερμοκρασία του προϊόντος. Αν κρατήσει, φαίνεσαι ήρωας· αν όχι, φορτωνόμαστε την αλλοίωση και μια επανεπίσκεψη. Μπορώ να το δεχτώ — τεκμηρίωσε καθαρά την προσωρινή προδιαγραφή.'"
+                "el": "Ο συντονιστής Θανάσης το σκέφτεται στον ασύρματο. «Μικρότερη βαλβίδα απόψε σημαίνει ότι θα παλεύεις με ταλαντώσεις όλο το Σαββατοκύριακο και θα σταυρώνεις τα δάχτυλα για τη θερμοκρασία του προϊόντος. Αν κρατήσει, φαίνεσαι ήρωας· αν όχι, φορτωνόμαστε την αλλοίωση και μια επανεπίσκεψη. Μπορώ να το δεχτώ — τεκμηρίωσε καθαρά την προσωρινή προδιαγραφή.»"
               },
               "option-b": {
                 "en": "Dispatcher Thanasis exhales. 'Three grand of food and a closed weekend is brutal, but it is a repair that will actually last and a conversation with Chrysa we can defend to the inspector. Get her on the line now — she needs to hear the reasoning from us before the insurer calls her.'",
-                "el": "Ο συντονιστής Θανάσης αναστενάζει. 'Τρία χιλιάρικα σε προϊόντα και κλειστό Σαββατοκύριακο είναι σκληρό, αλλά είναι επισκευή που θα αντέξει πραγματικά και μια συζήτηση με τη Χρύσα που μπορούμε να υπερασπιστούμε μπροστά στην επιθεωρήτρια. Πάρ' την τώρα — πρέπει να ακούσει τη λογική από εμάς πριν τηλεφωνήσει η ασφαλιστική.'"
+                "el": "Ο συντονιστής Θανάσης αναστενάζει. «Τρία χιλιάρικα σε προϊόντα και κλειστό Σαββατοκύριακο είναι σκληρό, αλλά είναι επισκευή που θα αντέξει πραγματικά και μια συζήτηση με τη Χρύσα που μπορούμε να υπερασπιστούμε μπροστά στην επιθεωρήτρια. Πάρ' την τώρα — πρέπει να ακούσει τη λογική από εμάς πριν τηλεφωνήσει η ασφαλιστική.»"
               },
               "option-c": {
                 "en": "Dispatcher Thanasis goes quiet. 'Michalis — a capillary bypass on a TEV system is how compressors die. One liquid slug and we are buying Chrysa a new unit on top of the spoilage. I will not sign off on that call. Pick again.'",
-                "el": "Ο συντονιστής Θανάσης σωπαίνει. 'Μιχάλη — με παράκαμψη μέσω τριχοειδούς σωλήνα σε σύστημα με TEV πεθαίνουν οι συμπιεστές. Ένα υγρό πλήγμα και αγοράζουμε στη Χρύσα καινούργια μονάδα πάνω από την αλλοίωση. Δεν το υπογράφω. Διάλεξε ξανά.'"
+                "el": "Ο συντονιστής Θανάσης σωπαίνει. «Μιχάλη — με παράκαμψη μέσω τριχοειδούς σωλήνα σε σύστημα με TEV πεθαίνουν οι συμπιεστές. Ένα υγρό πλήγμα και αγοράζουμε στη Χρύσα καινούργια μονάδα πάνω από την αλλοίωση. Δεν το υπογράφω. Διάλεξε ξανά.»"
               }
             }
           },
@@ -8184,11 +8184,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "id": "dp-2-inspector-handling",
             "title": {
               "en": "Health Inspector Interaction",
-              "el": "Αλληλεπίδραση με Επιθεωρήτρια Υγείας"
+              "el": "Συζήτηση με την Υγειονομική Επιθεωρήτρια"
             },
             "description": {
               "en": "The health inspector arrives mid-repair. How you communicate affects compliance outcomes and professional relationships.",
-              "el": "Η επιθεωρήτρια υγείας φτάνει κατά τη διάρκεια της επισκευής. Ο τρόπος επικοινωνίας σας επηρεάζει τα αποτελέσματα συμμόρφωσης και τις επαγγελματικές σχέσεις."
+              "el": "Η υγειονομική επιθεωρήτρια φτάνει στη μέση της επισκευής. Ο τρόπος που επικοινωνείτε επηρεάζει την έκβαση του ελέγχου και τις επαγγελματικές σχέσεις."
             },
             "location": "repair-in-progress",
             "options": [
@@ -8220,7 +8220,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "id": "option-defer",
                 "label": {
                   "en": "Let owner handle inspector, focus on repair",
-                  "el": "Αφήστε την ιδιοκτήτρια να χειριστεί την επιθεωρήτρια, εστιάστε στην επισκευή"
+                  "el": "Άφησε την ιδιοκτήτρια να χειριστεί την επιθεωρήτρια, εστίασε στην επισκευή"
                 },
                 "consequences": {
                   "en": "Removes you from compliance discussion but may appear unprofessional or create conflicts.",
@@ -8235,16 +8235,16 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "feedbackByOptionId": {
               "option-transparent": {
-                "en": "Inspector Vasia lowers her clipboard slightly. 'I appreciate the straight answer. The repair's non-standard and I will note it, but an honest timeline on the replacement valve and a temperature log during the interim period lets me write this up as a managed deviation instead of a violation.'",
-                "el": "Η επιθεωρήτρια Βάσια χαμηλώνει ελαφρώς το κλιπμπορντ. 'Εκτιμώ την ευθεία απάντηση. Η επισκευή είναι μη τυπική και θα το καταγράψω, αλλά ειλικρινές χρονοδιάγραμμα για την αντικατάσταση της βαλβίδας και ημερολόγιο θερμοκρασίας για το ενδιάμεσο διάστημα μου επιτρέπει να το γράψω ως ελεγχόμενη απόκλιση αντί για παράβαση.'"
+                "en": "Inspector Vasia lowers her clipboard slightly. 'I appreciate the straight answer. The repair's non-standard and I will note it, but an honest timeline on the replacement valve and a temperature log during the interim period lets me write this up as a managed incident instead of a violation.'",
+                "el": "Η επιθεωρήτρια Βάσια κατεβάζει λίγο το πινακάκι της. «Εκτιμώ την ευθεία απάντηση. Η επισκευή δεν είναι η τυπική και θα το σημειώσω. Όμως με ένα ειλικρινές χρονοδιάγραμμα για τη νέα βαλβίδα και ένα ημερολόγιο θερμοκρασίας ως τότε, μπορώ να το γράψω ως διαχειρισμένο περιστατικό και όχι ως παράβαση.»"
               },
               "option-confident": {
                 "en": "Inspector Vasia narrows her eyes. 'Everything is fine is not an inspection answer. When I ask what is installed and you give me reassurance instead of a part number, you sound like someone hiding a callback. Give me the spec sheet — calm confidence without facts gets marked as evasive in my report.'",
-                "el": "Η επιθεωρήτρια Βάσια στενεύει τα μάτια. 'Το 'όλα είναι καλά' δεν είναι απάντηση σε έλεγχο. Όταν ρωτάω τι έχει εγκατασταθεί και μου δίνεις καθησυχασμό αντί για κωδικό ανταλλακτικού, ακούγεσαι σαν κάποιος που κρύβει μια επισκευή που θα χρειαστεί να ξαναγίνει. Δώσε μου το φύλλο προδιαγραφών — ήρεμη αυτοπεποίθηση χωρίς στοιχεία καταγράφεται ως υπεκφυγή στην αναφορά μου.'"
+                "el": "Η επιθεωρήτρια Βάσια στενεύει τα μάτια. «Το “όλα είναι καλά” δεν είναι απάντηση σε έλεγχο. Όταν ρωτάω τι έχει εγκατασταθεί και μου δίνεις καθησυχασμό αντί για κωδικό ανταλλακτικού, ακούγεσαι σαν κάποιος που κρύβει μια επισκευή που θα χρειαστεί να ξαναγίνει. Δώσε μου το φύλλο προδιαγραφών — ήρεμη αυτοπεποίθηση χωρίς στοιχεία καταγράφεται ως υπεκφυγή στην αναφορά μου.»"
               },
               "option-defer": {
                 "en": "Inspector Vasia's pen pauses. 'Chrysa can answer commercial questions, but the technical explanation has to come from the technician on scene. If you will not stand by your own work in front of me, I have to assume you cannot defend it — and that goes in the file.'",
-                "el": "Η επιθεωρήτρια Βάσια σταματάει το στυλό. 'Η Χρύσα μπορεί να απαντήσει σε εμπορικά, αλλά η τεχνική εξήγηση πρέπει να έρθει από τον τεχνικό στον χώρο. Αν δεν στέκεσαι πίσω από τη δουλειά σου μπροστά μου, πρέπει να υποθέσω ότι δεν μπορείς να την υπερασπιστείς — και αυτό μπαίνει στον φάκελο.'"
+                "el": "Η επιθεωρήτρια Βάσια σταματάει το στυλό. «Η Χρύσα μπορεί να απαντήσει σε εμπορικά, αλλά η τεχνική εξήγηση πρέπει να έρθει από τον τεχνικό στον χώρο. Αν δεν στέκεσαι πίσω από τη δουλειά σου μπροστά μου, πρέπει να υποθέσω ότι δεν μπορείς να την υπερασπιστείς — και αυτό μπαίνει στον φάκελο.»"
               }
             }
           },
@@ -8256,7 +8256,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "description": {
               "en": "Based on how events unfolded, how do you frame the experience in your debrief and lessons learned?",
-              "el": "Με βάση το πώς εξελίχθηκαν τα γεγονότα, πώς πλαισιώνετε την εμπειρία στον απολογισμό και τα διδάγματά σας;"
+              "el": "Με βάση το πώς εξελίχθηκαν τα γεγονότα, πώς παρουσιάζετε την εμπειρία στον απολογισμό και στα διδάγματά σας;"
             },
             "location": "repair-in-progress",
             "options": [
@@ -8264,7 +8264,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "id": "option-accountable",
                 "label": {
                   "en": "Take full accountability, focus on improvement",
-                  "el": "Αναλάβετε πλήρη ευθύνη, εστιάστε στη βελτίωση"
+                  "el": "Ανάλαβε πλήρη ευθύνη, εστίασε στη βελτίωση"
                 },
                 "consequences": {
                   "en": "Demonstrates professionalism and growth mindset. May influence future protocol changes.",
@@ -8276,7 +8276,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "id": "option-contextual",
                 "label": {
                   "en": "Emphasize constraints and difficult circumstances",
-                  "el": "Τονίστε τους περιορισμούς και τις δύσκολες συνθήκες"
+                  "el": "Τόνισε τους περιορισμούς και τις δύσκολες συνθήκες"
                 },
                 "consequences": {
                   "en": "Provides context but may appear to make excuses. Balance is key.",
@@ -8288,7 +8288,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "id": "option-systemic",
                 "label": {
                   "en": "Focus on systemic issues (parts availability, protocols)",
-                  "el": "Εστιάστε σε συστημικά ζητήματα (διαθεσιμότητα ανταλλακτικών, πρωτόκολλα)"
+                  "el": "Εστίασε σε συστημικά ζητήματα (διαθεσιμότητα ανταλλακτικών, πρωτόκολλα)"
                 },
                 "consequences": {
                   "en": "May drive organizational improvements but risks deflecting personal responsibility.",
@@ -8304,15 +8304,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "feedbackByOptionId": {
               "option-accountable": {
                 "en": "Dispatcher Thanasis nods slowly. 'That is the debrief that earns you promotion material. Owning the judgement calls — both the ones that worked and the one that did not — is what separates a senior technician from a time-served one. I will carry your recommendations up the chain.'",
-                "el": "Ο συντονιστής Θανάσης γνέφει αργά. 'Με τέτοιον απολογισμό κερδίζεις πόντους για προαγωγή. Το να αναλαμβάνεις την ευθύνη για τις αποφάσεις σου — και αυτές που δούλεψαν και αυτή που όχι — είναι που ξεχωρίζει τον έμπειρο τεχνικό από αυτόν που απλώς έχει χρόνια υπηρεσίας. Θα ανεβάσω τις προτάσεις σου στην ιεραρχία.'"
+                "el": "Ο συντονιστής Θανάσης γνέφει αργά. «Με τέτοιον απολογισμό κερδίζεις πόντους για προαγωγή. Το να αναλαμβάνεις την ευθύνη για τις αποφάσεις σου — και αυτές που δούλεψαν και αυτή που όχι — είναι που ξεχωρίζει τον έμπειρο τεχνικό από αυτόν που απλώς έχει χρόνια υπηρεσίας. Θα ανεβάσω τις προτάσεις σου στην ιεραρχία.»"
               },
               "option-contextual": {
                 "en": "Dispatcher Thanasis tilts his head. 'The constraints were real — Saturday night, food at risk, no correct valve in the van — and management needs to hear that. But lead with the decision you made and own it; let the context explain, not excuse. Otherwise the debrief reads like a complaint.'",
-                "el": "Ο συντονιστής Θανάσης γέρνει το κεφάλι. 'Οι περιορισμοί ήταν πραγματικοί — Σάββατο νύχτα, τρόφιμα σε κίνδυνο, καμία σωστή βαλβίδα στο βαν — και η διοίκηση πρέπει να το ακούσει. Αλλά ξεκίνα με την απόφαση που πήρες και ανάλαβε την ευθύνη της· άσε το πλαίσιο να εξηγεί, όχι να δικαιολογεί. Αλλιώς ο απολογισμός μοιάζει με παράπονο.'"
+                "el": "Ο συντονιστής Θανάσης γέρνει το κεφάλι. «Οι περιορισμοί ήταν πραγματικοί — Σάββατο νύχτα, τρόφιμα σε κίνδυνο, καμία σωστή βαλβίδα στο βαν — και η διοίκηση πρέπει να το ακούσει. Αλλά ξεκίνα με την απόφαση που πήρες και ανάλαβε την ευθύνη της· άσε το πλαίσιο να εξηγεί, όχι να δικαιολογεί. Αλλιώς ο απολογισμός μοιάζει με παράπονο.»"
               },
               "option-systemic": {
                 "en": "Dispatcher Thanasis frowns. 'Stock-keeping and after-hours protocols are real issues, I will grant that. But a debrief that skips straight to 'the company should have had the part' without owning your in-the-moment call reads as deflection. Systemic fixes land better after personal accountability, not instead of it.'",
-                "el": "Ο συντονιστής Θανάσης συνοφρυώνεται. 'Η διαχείριση αποθέματος και τα πρωτόκολλα εκτός ωραρίου είναι πραγματικά ζητήματα, το δέχομαι. Αλλά ένας απολογισμός που μεταπηδά κατευθείαν στο 'η εταιρεία έπρεπε να είχε το ανταλλακτικό' χωρίς να αναλαμβάνεις τη δική σου επιτόπια κρίση ακούγεται σαν αποφυγή. Οι συστημικές διορθώσεις περνούν καλύτερα μετά από προσωπική ευθύνη, όχι αντ' αυτής.'"
+                "el": "Ο συντονιστής Θανάσης συνοφρυώνεται. «Η διαχείριση αποθέματος και τα πρωτόκολλα εκτός ωραρίου είναι πραγματικά ζητήματα, το δέχομαι. Αλλά ένας απολογισμός που μεταπηδά κατευθείαν στο “η εταιρεία έπρεπε να είχε το ανταλλακτικό” χωρίς να αναλαμβάνεις τη δική σου επιτόπια κρίση ακούγεται σαν αποφυγή. Οι συστημικές διορθώσεις περνούν καλύτερα μετά από προσωπική ευθύνη, όχι αντ' αυτής.»"
               }
             }
           }
@@ -8415,12 +8415,12 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Οι απαιτήσεις ροής αέρα HVAC περιορίζουν τις πιο αποδοτικές διαδρομές καλωδίων, αναγκάζοντας ακριβή αναδρομολόγηση που επηρεάζει τον προϋπολογισμό και το χρονοδιάγραμμα."
             },
             "keyInfo": {
-              "en": "A secondary cable tray route exists through the ceiling plenum that adds only 12m instead of 45m, but requires coordination with fire suppression systems.",
-              "el": "Υπάρχει μια δευτερεύουσα διαδρομή καλωδιοσκάλας μέσα από το κενό της ψευδοροφής που προσθέτει μόνο 12m αντί για 45m, αλλά απαιτεί συντονισμό με τα συστήματα πυρόσβεσης."
+              "en": "A secondary cable tray route exists through the ceiling plenum that adds only 12m of cable, but requires coordination with fire suppression systems.",
+              "el": "Υπάρχει μια δευτερεύουσα διαδρομή καλωδιοσκάλας μέσα από το κενό της ψευδοροφής που προσθέτει μόνο 12m καλωδίου, αλλά απαιτεί συντονισμό με τα συστήματα πυρόσβεσης."
             },
             "line": {
-              "en": "A ceiling route adds 12 m of cable, not 45 m, but needs fire-system coordination.",
-              "el": "Από την ψευδοροφή προστίθενται 12m καλωδίου, όχι 45m, αλλά χρειάζεται συντονισμός με την πυρόσβεση."
+              "en": "A ceiling route adds only 12 m of cable, but needs fire-system coordination.",
+              "el": "Από την ψευδοροφή προστίθενται μόνο 12 m καλωδίου, αλλά χρειάζεται συντονισμός με την πυρόσβεση."
             },
             "avatar": "engineer-electrical-female"
           },
@@ -8587,7 +8587,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "content": {
               "introduction": {
                 "en": "DataVault's new 500 kW data center is three weeks from commissioning. The HVAC team's CRAC units need clear airflow. But the electrical team's cable tray crosses the cold aisle. Both teams followed approved plans, and neither will move.",
-                "el": "Το κέντρο δεδομένων 500 kW της DataVault απέχει τρεις εβδομάδες από τη θέση σε λειτουργία. Οι μονάδες CRAC της ομάδας HVAC χρειάζονται ελεύθερη ροή αέρα. Όμως η καλωδιοσκάλα των ηλεκτρολόγων διασχίζει τον ψυχρό διάδρομο. Και οι δύο ομάδες ακολούθησαν εγκεκριμένα σχέδια, και καμία δεν υποχωρεί."
+                "el": "Το κέντρο δεδομένων 500 kW της DataVault απέχει τρεις εβδομάδες από τη θέση σε λειτουργία. Οι μονάδες CRAC της ομάδας HVAC χρειάζονται ελεύθερη ροή αέρα. Όμως η καλωδιοσκάλα των ηλεκτρολόγων διασχίζει τον ψυχρό διάδρομο. Και οι δύο ομάδες ακολούθησαν εγκεκριμένα σχέδια· καμία δεν υποχωρεί."
               },
               "scenario": {
                 "en": "In the server room, two teams clash over a cable tray.",
@@ -8622,7 +8622,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "observationPrompt": {
                     "en": "Note the spatial conflict and its implications.",
-                    "el": "Σημειώστε τη χωρική σύγκρουση και τις επιπτώσεις."
+                    "el": "Σημειώστε τη χωρική σύγκρουση και τις επιπτώσεις της."
                   },
                   "position": { "x": 0.0, "y": 0.5, "z": 0.3 },
                   "sceneX": 50,
@@ -8654,7 +8654,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "roleVisibility": ["navigator"],
                   "expectedDiagnosis": {
                     "en": "23% airflow disruption causes 38°C hot spots in rows 6-7, exceeding the 35°C server thermal limit. Without resolution, 12 servers face thermal shutdown — the obstruction is operationally critical.",
-                    "el": "23% διαταραχή ροής προκαλεί θερμά σημεία 38°C σε σειρές 6-7, υπερβαίνοντας το θερμικό όριο 35°C. Χωρίς επίλυση, 12 διακομιστές κινδυνεύουν με διακοπή λειτουργίας λόγω υπερθέρμανσης — το εμπόδιο είναι κρίσιμο για τη λειτουργία."
+                    "el": "Διατάραξη ροής αέρα 23% προκαλεί θερμά σημεία 38°C στις σειρές 6-7, υπερβαίνοντας το θερμικό όριο των 35°C. Χωρίς επίλυση, 12 διακομιστές κινδυνεύουν με διακοπή λειτουργίας λόγω υπερθέρμανσης — το εμπόδιο είναι κρίσιμο για τη λειτουργία."
                   },
                   "reportFieldKey": "thermal_risk_severity",
                   "required": true,
@@ -8691,7 +8691,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "observationPrompt": {
                     "en": "Check what this allows structurally.",
-                    "el": "Ελέγξτε τι επιτρέπει δομικά."
+                    "el": "Ελέγξτε τι επιτρέπει αυτό δομικά."
                   },
                   "position": { "x": 0.4, "y": 0.6, "z": 0.3 },
                   "sceneX": 78,
@@ -8700,7 +8700,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "roleVisibility": ["recorder"],
                   "expectedDiagnosis": {
                     "en": "Ceiling rated for 500 kg/m²; current tray load is 5.3 kg/m². Raising the tray to 3.0m is structurally feasible with new brackets — a 2-day engineering approval unlocks a solution neither team considered.",
-                    "el": "Η οροφή αντέχει 500 kg/m²· το τρέχον φορτίο της σχάρας είναι 5,3 kg/m². Η ανύψωση της σχάρας στα 3,0m είναι δομικά εφικτή με νέους βραχίονες — μια μελέτη και έγκριση 2 ημερών ανοίγει μια λύση που καμία ομάδα δεν είχε σκεφτεί."
+                    "el": "Η οροφή αντέχει 500 kg/m²· το τρέχον φορτίο της καλωδιοσκάλας είναι 5,3 kg/m². Η ανύψωση της καλωδιοσκάλας στα 3,0m είναι δομικά εφικτή με νέους βραχίονες — μια μελέτη και έγκριση 2 ημερών ανοίγει μια λύση που καμία ομάδα δεν είχε σκεφτεί."
                   },
                   "reportFieldKey": "structural_feasibility",
                   "required": true,
@@ -8714,7 +8714,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "observationPrompt": {
                     "en": "Calculate the cost of leaving this unresolved.",
-                    "el": "Υπολογίστε το κόστος μη επίλυσης."
+                    "el": "Υπολογίστε τι κοστίζει αν αυτό μείνει άλυτο."
                   },
                   "position": { "x": -0.4, "y": 0.2, "z": 0.4 },
                   "sceneX": 20,
@@ -8741,7 +8741,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows €5,000 per late day; we have 48 hours to agree.\nIt does not show the PUE penalty.",
-              "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ποινή 5.000 € τη μέρα· έχουμε 48 ώρες για συμφωνία.\nΔεν δείχνει την ποινή PUE."
+              "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ποινή 5.000 € ανά μέρα καθυστέρησης· έχουμε 48 ώρες για συμφωνία.\nΔεν δείχνει την ποινή PUE."
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows PUE 1.47 with the tray: a €168,000 yearly penalty.\nIt does not show rack temperatures.",
@@ -8831,7 +8831,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows €5,000 per late day; we have 48 hours to agree.",
-                    "el": "Το αρχείο μου δείχνει ποινή 5.000 € τη μέρα· έχουμε 48 ώρες για συμφωνία."
+                    "el": "Το αρχείο μου δείχνει ποινή 5.000 € ανά μέρα καθυστέρησης· έχουμε 48 ώρες για συμφωνία."
                   },
                   "keyDetail": {
                     "en": "The commissioning deadline cannot move.",
@@ -8870,7 +8870,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "keyDetail": {
                     "en": "Earlier projects met deadlines only through two-way compromise.",
-                    "el": "Παλιότερα έργα πρόλαβαν την προθεσμία μόνο με αμοιβαίο συμβιβασμό."
+                    "el": "Παλιότερα έργα τήρησαν τις προθεσμίες μόνο με αμοιβαίο συμβιβασμό."
                   },
                   "emotionalTone": "analytical_experienced",
                   "arVisuals": {
@@ -8951,15 +8951,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "roleSpecificInstructions": {
               "navigator": {"en": "Hear both sides first.", "el": "Άκου πρώτα τις δύο πλευρές."},
               "narrator": {"en": "", "el": ""},
-              "recorder": {"en": "Note every figure.", "el": "Σημείωσε κάθε νούμερο."},
+              "recorder": {"en": "Note every figure.", "el": "Σημείωσε κάθε αριθμό."},
               "critic": {"en": "Test every claim.", "el": "Έλεγξε κάθε ισχυρισμό."}
             },
             "writingTask": {
               "genre": "Technical Coordination Email",
-              "prompt": {"en": "Write an email to both team leads summarizing the conflict and proposing a path forward. Be diplomatic but clear about what needs to happen.", "el": "Γράψτε email στους επικεφαλής και των δύο ομάδων που να συνοψίζει τη σύγκρουση και να προτείνει πορεία επίλυσης. Να είστε διπλωματικοί αλλά σαφείς για το τι πρέπει να γίνει."},
+              "prompt": {"en": "Write an email to both team leads summarizing the conflict and proposing a path forward. Be diplomatic but clear about what needs to happen.", "el": "Γράψτε email στους επικεφαλής των δύο ομάδων που να συνοψίζει τη σύγκρουση και να προτείνει πορεία επίλυσης. Κρατήστε διπλωματικό τόνο, αλλά πείτε καθαρά τι πρέπει να γίνει."},
               "scaffoldingLevel": "low",
               "lowScaffolding": {
-                "instruction": {"en": "Write a professional coordination email (200-250 words) that acknowledges both teams' concerns, summarizes the technical conflict, and proposes next steps. Maintain neutrality while driving toward resolution.", "el": "Γράψτε επαγγελματικό email συντονισμού (200-250 λέξεις) που αναγνωρίζει τις ανησυχίες και των δύο ομάδων, συνοψίζει την τεχνική σύγκρουση και προτείνει επόμενα βήματα. Μείνετε ουδέτεροι, οδηγώντας ταυτόχρονα προς τη λύση."},
+                "instruction": {"en": "Write a professional coordination email (200-250 words) that acknowledges both teams' concerns, summarizes the technical conflict, and proposes next steps. Maintain neutrality while driving toward resolution.", "el": "Γράψτε επαγγελματικό email συντονισμού (200-250 λέξεις) που να αναγνωρίζει τις ανησυχίες και των δύο ομάδων, να συνοψίζει την τεχνική σύγκρουση και να προτείνει επόμενα βήματα. Κρατήστε ουδέτερη στάση και οδηγήστε ταυτόχρονα προς τη λύση."},
                 "promptQuestions": [
                   {"en": "What are the key concerns from each team?", "el": "Ποιες είναι οι βασικές ανησυχίες κάθε ομάδας;"},
                   {"en": "What options have been identified?", "el": "Ποιες επιλογές έχουν εντοπιστεί;"},
@@ -8996,7 +8996,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "content": {
               "introduction": {
                 "en": "The precision cooling needs chilled water from the roof chiller. The most direct pipe route crosses the main electrical room. The electrical team cites IEC 60364; the HVAC team cites the delay of other routes.",
-                "el": "Η ψύξη ακριβείας χρειάζεται ψυχρό νερό από τον ψύκτη στην οροφή. Η πιο άμεση διαδρομή του σωλήνα περνά από την κύρια ηλεκτρική αίθουσα. Οι ηλεκτρολόγοι επικαλούνται το IEC 60364· η ομάδα HVAC, την καθυστέρηση των άλλων διαδρομών."
+                "el": "Η ψύξη ακριβείας χρειάζεται ψυχρό νερό από τον ψύκτη της ταράτσας. Η πιο άμεση διαδρομή του σωλήνα περνά από την κύρια ηλεκτρική αίθουσα. Οι ηλεκτρολόγοι επικαλούνται το IEC 60364· η ομάδα HVAC, την καθυστέρηση των άλλων διαδρομών."
               },
               "scenario": {
                 "en": "In the electrical room, both teams bring revised plans.",
@@ -9072,7 +9072,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "observationPrompt": {
                     "en": "Evaluate which duct option works best.",
-                    "el": "Αξιολογήστε ποια επιλογή αγωγών λειτουργεί καλύτερα."
+                    "el": "Αξιολογήστε ποια επιλογή αεραγωγών λειτουργεί καλύτερα."
                   },
                   "position": { "x": 0.3, "y": 0.5, "z": 0.5 },
                   "sceneX": 85,
@@ -9081,7 +9081,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "roleVisibility": ["navigator"],
                   "expectedDiagnosis": {
                     "en": "Option A (raise ducts 300mm) achieves 85% airflow at €3,000 and 1 day — the best performance-to-cost ratio. The engineering data favours a specific, bounded HVAC concession.",
-                    "el": "Η Επιλογή Α (ανύψωση αγωγών 300mm) επιτυγχάνει 85% ροής αέρα με 3.000€ και 1 μέρα — η καλύτερη αναλογία απόδοσης προς κόστος. Τα τεχνικά δεδομένα ευνοούν μια συγκεκριμένη, οριοθετημένη υποχώρηση στο HVAC."
+                    "el": "Η Επιλογή Α (ανύψωση αεραγωγών 300mm) επιτυγχάνει 85% ροής αέρα με 3.000€ και 1 μέρα — η καλύτερη αναλογία απόδοσης προς κόστος. Τα τεχνικά δεδομένα ευνοούν μια συγκεκριμένη, οριοθετημένη υποχώρηση στο HVAC."
                   },
                   "reportFieldKey": "duct_option_analysis",
                   "required": true,
@@ -9103,12 +9103,12 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "visualStyle": "warning",
                   "roleVisibility": ["narrator"],
                   "expectedDiagnosis": {
-                    "en": "€10,000 contingency cap with client preference under €8,000. Client accepts PUE ≤ 1.42 if on time — the budget constraint shapes which technical solutions are actually permissible.",
-                    "el": "Εφεδρικό κονδύλι 10.000€ με προτίμηση πελάτη κάτω από 8.000€. Ο πελάτης δέχεται PUE ≤ 1,42 αν τηρηθεί το χρονοδιάγραμμα — ο περιορισμός του προϋπολογισμού καθορίζει ποιες τεχνικές λύσεις είναι πραγματικά επιτρεπτές."
+                    "en": "€10,000 budget cap with client preference under €8,000. Client accepts PUE ≤ 1.42 if on time — the budget constraint shapes which technical solutions are actually permissible.",
+                    "el": "Όριο προϋπολογισμού 10.000€ με προτίμηση πελάτη κάτω από 8.000€. Ο πελάτης δέχεται PUE ≤ 1,42 αν τηρηθεί το χρονοδιάγραμμα — ο περιορισμός του προϋπολογισμού καθορίζει ποιες τεχνικές λύσεις είναι πραγματικά επιτρεπτές."
                   },
                   "reportFieldKey": "budget_constraint",
                   "required": true,
-                  "vocabularyLink": "contingency fund"
+                  "vocabularyLink": "budget cap"
                 },
                 {
                   "id": "hvac06_parallel_schedule",
@@ -9149,8 +9149,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   "visualStyle": "alert",
                   "roleVisibility": ["critic"],
                   "expectedDiagnosis": {
-                    "en": "Hybrid solution yields PUE ~1.41 at €7,500 total — under the €8,000 client preference, within contingency, and meeting the relaxed 1.42 target. The only solution satisfying technical, financial, and contractual constraints simultaneously.",
-                    "el": "Η υβριδική λύση δίνει PUE ~1,41 με συνολικό κόστος 7.500€ — κάτω από τα 8.000€ της προτίμησης του πελάτη, εντός του εφεδρικού κονδυλίου και πληρώντας τον χαλαρό στόχο 1,42. Η μόνη λύση που ικανοποιεί ταυτόχρονα τους τεχνικούς, οικονομικούς και συμβατικούς περιορισμούς."
+                    "en": "Hybrid solution yields PUE ~1.41 at €7,500 total — under the €8,000 client preference, within the €10,000 cap, and meeting the relaxed 1.42 target. The only solution satisfying technical, financial, and contractual constraints simultaneously.",
+                    "el": "Η υβριδική λύση δίνει PUE ~1,41 με συνολικό κόστος 7.500€ — κάτω από τα 8.000€ που προτιμά ο πελάτης, εντός του ορίου των 10.000€ και μέσα στον χαλαρωμένο στόχο του 1,42. Η μόνη λύση που ικανοποιεί ταυτόχρονα τους τεχνικούς, οικονομικούς και συμβατικούς περιορισμούς."
                   },
                   "reportFieldKey": "integrated_solution_viability",
                   "required": true,
@@ -9160,7 +9160,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "roleExclusiveInfo": {
                 "navigator": {
                   "en": "NAVIGATOR ONLY: My record shows Option A, raising the ducts: 85% airflow, €3,000.\nIt does not show the electrical plan.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει: Επιλογή Α, ανύψωση αεραγωγών, 85% ροή, 3.000 €.\nΔεν δείχνει το σχέδιο των ηλεκτρολόγων."
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει: Επιλογή Α, ανύψωση αεραγωγών, 85% ροή αέρα, 3.000 €.\nΔεν δείχνει το σχέδιο των ηλεκτρολόγων."
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows €4,500 moves 60% of the cables under the floor.\nIt does not show the total cost.",
@@ -9168,11 +9168,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows both changes cost €7,500; an HVAC redesign alone costs €15,000.\nIt does not show the PUE.",
-              "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει: οι δύο αλλαγές κοστίζουν 7.500 €, ένας ανασχεδιασμός HVAC μόνος του 15.000 €.\nΔεν δείχνει το PUE."
+              "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει: οι δύο αλλαγές κοστίζουν 7.500 €· ένας ανασχεδιασμός HVAC μόνος του, 15.000 €.\nΔεν δείχνει το PUE."
                 },
                 "critic": {
                   "en": "CRITIC ONLY: My record shows PUE 1.41 against a 1.42 target.\nIt does not show the airflow.",
-              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει PUE 1,41, με στόχο 1,42.\nΔεν δείχνει τη ροή αέρα."
+              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει PUE 1.41, με στόχο 1.42.\nΔεν δείχνει τη ροή αέρα."
                 }
               },
               "narrativePerspectives": {
@@ -9187,7 +9187,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows Option A, raising the ducts: 85% airflow, €3,000.",
-                    "el": "Το αρχείο μου δείχνει: Επιλογή Α, ανύψωση αεραγωγών, 85% ροή, 3.000 €."
+                    "el": "Το αρχείο μου δείχνει: Επιλογή Α, ανύψωση αεραγωγών, 85% ροή αέρα, 3.000 €."
                   },
                   "keyDetail": {
                     "en": "The raised ducts clear the cable tray.",
@@ -9226,7 +9226,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "keyDetail": {
                     "en": "Only the high-voltage feeds stay overhead.",
-                    "el": "Μόνο οι τροφοδοσίες υψηλής τάσης μένουν ψηλά."
+                    "el": "Μόνο οι τροφοδοσίες υψηλής τάσης μένουν εναέριες."
                   },
                   "emotionalTone": "confident_constructive",
                   "arVisuals": {
@@ -9259,11 +9259,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows both changes cost €7,500; an HVAC redesign alone costs €15,000.",
-                    "el": "Το αρχείο μου δείχνει: οι δύο αλλαγές κοστίζουν 7.500 €, ένας ανασχεδιασμός HVAC μόνος του 15.000 €."
+                    "el": "Το αρχείο μου δείχνει: οι δύο αλλαγές κοστίζουν 7.500 €· ένας ανασχεδιασμός HVAC μόνος του, 15.000 €."
                   },
                   "keyDetail": {
                     "en": "No schedule risk remains.",
-                    "el": "Δεν μένει κίνδυνος για το πρόγραμμα."
+                    "el": "Το πρόγραμμα δεν κινδυνεύει πια."
                   },
                   "emotionalTone": "efficient_optimistic",
                   "arVisuals": {
@@ -9297,7 +9297,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "scene": {
                     "en": "My record shows PUE 1.41 against a 1.42 target.",
-                    "el": "Το αρχείο μου δείχνει PUE 1,41, με στόχο 1,42."
+                    "el": "Το αρχείο μου δείχνει PUE 1.41, με στόχο 1.42."
                   },
                   "keyDetail": {
                     "en": "The combined solution meets the target narrowly.",
@@ -9384,15 +9384,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "roleSpecificInstructions": {
               "navigator": {"en": "", "el": ""},
               "narrator": {"en": "Present the combined solution.", "el": "Παρουσίασε τη συνδυασμένη λύση."},
-              "recorder": {"en": "Record every action item.", "el": "Κατάγραψε κάθε εκκρεμότητα."},
+              "recorder": {"en": "Record every action item.", "el": "Κατάγραψε κάθε ενέργεια που ανατίθεται."},
               "critic": {"en": "Check safety before sign-off.", "el": "Έλεγξε την ασφάλεια πριν υπογράψεις."}
             },
             "writingTask": {
               "genre": "Joint Technical Recommendation and Meeting Summary",
-              "prompt": {"en": "Write a joint recommendation and meeting summary documenting the integrated solutions developed by both teams, the Technical Director's approval, and the action items assigned. This serves as both the technical recommendation and official coordination meeting record.", "el": "Γράψτε κοινή εισήγηση και σύνοψη σύσκεψης που να τεκμηριώνει τις ενιαίες λύσεις των δύο ομάδων, την έγκριση της Τεχνικής Διευθύντριας και τις ενέργειες που ανατέθηκαν. Αποτελεί ταυτόχρονα την τεχνική εισήγηση και το επίσημο πρακτικό της σύσκεψης συντονισμού."},
+              "prompt": {"en": "Write a joint recommendation and meeting summary documenting the integrated solutions developed by both teams, the Technical Director's approval, and the action items assigned. This serves as both the technical recommendation and official coordination meeting record.", "el": "Γράψτε κοινή εισήγηση και σύνοψη σύσκεψης που να τεκμηριώνει τις ενιαίες λύσεις των δύο ομάδων, την έγκριση της τεχνικής διευθύντριας και τις ενέργειες που ανατέθηκαν. Θα είναι ταυτόχρονα η τεχνική εισήγηση και το επίσημο πρακτικό της σύσκεψης συντονισμού."},
               "scaffoldingLevel": "low",
               "lowScaffolding": {
-                "instruction": {"en": "Create a professional technical recommendation and meeting summary (300-350 words) that presents the combined solution, demonstrates team alignment, documents the approval decision, and lists action items with owners and deadlines. Use clear, action-oriented language throughout.", "el": "Συντάξτε επαγγελματική τεχνική εισήγηση και σύνοψη σύσκεψης (300-350 λέξεις) που παρουσιάζει τη συνδυασμένη λύση, δείχνει τη συμφωνία των ομάδων, τεκμηριώνει την έγκριση και απαριθμεί ενέργειες με υπευθύνους και προθεσμίες. Χρησιμοποιήστε σαφή, πρακτική γλώσσα."},
+                "instruction": {"en": "Create a professional technical recommendation and meeting summary (300-350 words) that presents the combined solution, demonstrates team alignment, documents the approval decision, and lists action items with owners and deadlines. Use clear, action-oriented language throughout.", "el": "Συντάξτε επαγγελματική τεχνική εισήγηση και σύνοψη σύσκεψης (300-350 λέξεις) που να παρουσιάζει τη συνδυασμένη λύση, να δείχνει τη συμφωνία των ομάδων, να τεκμηριώνει την έγκριση και να απαριθμεί ενέργειες με υπευθύνους και προθεσμίες. Χρησιμοποιήστε σαφή, πρακτική γλώσσα."},
                 "promptQuestions": [
                   {"en": "What are the key trade-offs between options and why was this solution chosen?", "el": "Ποιοι είναι οι βασικοί συμβιβασμοί μεταξύ των επιλογών και γιατί επιλέχθηκε αυτή η λύση;"},
                   {"en": "Why did both teams agree on this recommendation?", "el": "Γιατί συμφώνησαν και οι δύο ομάδες σε αυτή την εισήγηση;"},
@@ -9474,7 +9474,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "description": {
               "en": "Determine how to resolve the conflict between cable tray routing and CRAC unit airflow in the server room.",
-              "el": "Καθορίστε πώς θα επιλυθεί η σύγκρουση μεταξύ της δρομολόγησης καλωδιοσκάλας και της ροής αέρα της μονάδας CRAC στην αίθουσα διακομιστών."
+              "el": "Καθορίστε πώς θα λυθεί η σύγκρουση ανάμεσα στη δρομολόγηση της καλωδιοσκάλας και στη ροή αέρα της μονάδας CRAC στην αίθουσα διακομιστών."
             },
             "location": "server-room",
             "options": [
@@ -9493,7 +9493,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "id": "ceiling-plenum-route",
                 "text": {
                   "en": "Route the cables through the ceiling plenum, with fire suppression coordination.",
-                  "el": "Όδευση των καλωδίων μέσα από την ψευδοροφή, με συντονισμό της πυρόσβεσης."
+                  "el": "Όδευση των καλωδίων μέσα από την ψευδοροφή, σε συντονισμό με την πυρόσβεση."
                 },
                 "consequences": {
                   "en": "Adds only 12m cable run, requires fire suppression team coordination, additional approval needed",
@@ -9521,15 +9521,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "feedbackByOptionId": {
               "raise-cable-tray": {
                 "en": "Project manager Christos sketches it on the plan. 'Lifting the tray above 2.6m is the cleanest answer from an airflow standpoint — the CFD shows the cold aisle recovers fully. Maria's team just needs to re-verify ceiling clearances for the new height. I would sign off on this in the coordination meeting.'",
-                "el": "Ο υπεύθυνος έργου Χρήστος το σχεδιάζει πάνω στην κάτοψη. 'Η ανύψωση της καλωδιοσκάλας πάνω από 2,6m είναι η πιο καθαρή απάντηση από άποψη ροής αέρα — το CFD δείχνει ότι ο ψυχρός διάδρομος ανακάμπτει πλήρως. Η ομάδα της Μαρίας απλώς πρέπει να ξαναελέγξει το ελεύθερο ύψος ως την οροφή για τη νέα θέση. Θα το υπέγραφα στη συνάντηση συντονισμού.'"
+                "el": "Ο υπεύθυνος έργου Χρήστος το σχεδιάζει πάνω στην κάτοψη. «Η ανύψωση της καλωδιοσκάλας πάνω από 2,6m είναι η πιο καθαρή απάντηση από άποψη ροής αέρα — το CFD δείχνει ότι ο ψυχρός διάδρομος ανακάμπτει πλήρως. Η ομάδα της Μαρίας απλώς πρέπει να ξαναελέγξει το ελεύθερο ύψος ως την οροφή για τη νέα θέση. Θα το υπέγραφα στη συνάντηση συντονισμού.»"
               },
               "ceiling-plenum-route": {
                 "en": "Project manager Christos frowns at the schedule. 'Twelve extra metres is nothing, but the fire suppression team needs a design review and we do not have a slot for that this week. Good solution, wrong moment — we would burn our contingency on waiting for approvals. Pitch it if we can afford the float.'",
-                "el": "Ο υπεύθυνος έργου Χρήστος κοιτάζει συνοφρυωμένος το χρονοδιάγραμμα. 'Δώδεκα επιπλέον μέτρα είναι τίποτα, αλλά η ομάδα πυρόσβεσης χρειάζεται επανεξέταση σχεδιασμού και δεν έχουμε κενό για αυτό αυτή την εβδομάδα. Καλή λύση, λάθος στιγμή — θα κάψουμε το αποθεματικό περιμένοντας εγκρίσεις. Πρότεινέ το αν μας επιτρέπει το περιθώριο.'"
+                "el": "Ο υπεύθυνος έργου Χρήστος κοιτάζει συνοφρυωμένος το χρονοδιάγραμμα. «Δώδεκα επιπλέον μέτρα είναι τίποτα, αλλά η ομάδα πυρόσβεσης χρειάζεται επανεξέταση σχεδιασμού και δεν έχουμε κενό για αυτό αυτή την εβδομάδα. Καλή λύση, λάθος στιγμή — θα κάψουμε το αποθεματικό περιμένοντας εγκρίσεις. Πρότεινέ το αν μας επιτρέπει το περιθώριο.»"
               },
               "split-cable-routes": {
                 "en": "Project manager Christos weighs it up. 'Splitting the runs compromises both systems a little — the CRAC loses a couple of percent on cooling efficiency and Maria's crew manages two routes instead of one. It works, but it is the answer you pick when neither of the clean options is feasible, not on day one.'",
-                "el": "Ο υπεύθυνος έργου Χρήστος το ζυγίζει. 'Ο διαχωρισμός των διαδρομών επιβαρύνει λίγο και τα δύο συστήματα — η CRAC χάνει δύο-τρία τοις εκατό στην απόδοση ψύξης και το συνεργείο της Μαρίας διαχειρίζεται δύο διαδρομές αντί για μία. Λειτουργεί, αλλά είναι η απάντηση που διαλέγεις όταν καμία καθαρή επιλογή δεν είναι εφικτή, όχι την πρώτη μέρα.'"
+                "el": "Ο υπεύθυνος έργου Χρήστος το ζυγίζει. «Ο διαχωρισμός των διαδρομών επιβαρύνει λίγο και τα δύο συστήματα — η CRAC χάνει δύο-τρία τοις εκατό στην απόδοση ψύξης και το συνεργείο της Μαρίας διαχειρίζεται δύο διαδρομές αντί για μία. Λειτουργεί, αλλά είναι η απάντηση που διαλέγεις όταν καμία καθαρή επιλογή δεν είναι εφικτή, όχι την πρώτη μέρα.»"
               }
             }
           },
@@ -9541,7 +9541,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "description": {
               "en": "Choose the approach for routing chilled water pipes relative to the main electrical room.",
-              "el": "Επιλέξτε την προσέγγιση για τη δρομολόγηση σωλήνων ψυχρού νερού σε σχέση με την κύρια ηλεκτρική αίθουσα."
+              "el": "Επιλέξτε την προσέγγιση για τη δρομολόγηση των σωλήνων ψυχρού νερού σε σχέση με την κύρια ηλεκτρική αίθουσα."
             },
             "location": "electrical-room",
             "options": [
@@ -9588,15 +9588,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "feedbackByOptionId": {
               "full-reroute": {
                 "en": "Client technical director Ioanna raises an eyebrow. 'Thirty-six thousand euros and four days of schedule to eliminate a risk that a protected transit already manages to code? That is an insurance premium, not an engineering decision. I would ask the board to justify it — and I do not see the justification yet.'",
-                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα σηκώνει το φρύδι. 'Τριάντα έξι χιλιάδες ευρώ και τέσσερις μέρες στο πρόγραμμα για να εξαλείψεις έναν κίνδυνο που η προστατευμένη διέλευση ήδη διαχειρίζεται σύμφωνα με τον κανονισμό; Αυτό είναι ασφάλιστρο, όχι μηχανική απόφαση. Θα ζητούσα από το διοικητικό συμβούλιο να το αιτιολογήσει — και δεν βλέπω αιτιολόγηση ακόμα.'"
+                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα σηκώνει το φρύδι. «Τριάντα έξι χιλιάδες ευρώ και τέσσερις μέρες στο πρόγραμμα για να εξαλείψεις έναν κίνδυνο που η προστατευμένη διέλευση ήδη διαχειρίζεται σύμφωνα με τον κανονισμό; Αυτό είναι ασφάλιστρο, όχι μηχανική απόφαση. Θα ζητούσα από το διοικητικό συμβούλιο να το αιτιολογήσει — και δεν βλέπω αιτιολόγηση ακόμα.»"
               },
               "protected-transit": {
                 "en": "Client technical director Ioanna nods. 'Protected transit is the mature answer — we get code compliance, the inspector gets a defensible scope, and the ongoing monitoring commitment is something my facilities team can absorb. Six thousand and a day is a good trade. Put the monitoring plan in writing and I will approve.'",
-                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα γνέφει. 'Η προστατευμένη διέλευση είναι η ώριμη απάντηση — έχουμε συμμόρφωση με τον κανονισμό, ο επιθεωρητής έχει ένα σαφές, τεκμηριωμένο πλαίσιο, και η δέσμευση συνεχούς παρακολούθησης είναι κάτι που η ομάδα εγκαταστάσεών μου μπορεί να απορροφήσει. Έξι χιλιάδες και μία μέρα είναι καλή ανταλλαγή. Βάλε το σχέδιο παρακολούθησης γραπτώς και εγκρίνω.'"
+                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα γνέφει. «Η προστατευμένη διέλευση είναι η ώριμη απάντηση — έχουμε συμμόρφωση με τον κανονισμό, ο επιθεωρητής έχει ένα σαφές, τεκμηριωμένο πλαίσιο, και η δέσμευση συνεχούς παρακολούθησης είναι κάτι που η ομάδα εγκαταστάσεών μου μπορεί να απορροφήσει. Έξι χιλιάδες και μία μέρα είναι καλή ανταλλαγή. Βάλε το σχέδιο παρακολούθησης γραπτώς και εγκρίνω.»"
               },
               "hybrid-approach": {
                 "en": "Client technical director Ioanna considers the number. 'Eighteen thousand to split the difference means we are paying for half a reroute and still committing to monitoring on the protected section. You are buying the cost of both solutions and the benefits of neither in full. Pick a lane.'",
-                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα σκέφτεται τον αριθμό. 'Δεκαοκτώ χιλιάδες για να μοιράσουμε τη διαφορά σημαίνει ότι πληρώνουμε για μισή αναδρομολόγηση και ταυτόχρονα δεσμευόμαστε σε παρακολούθηση στο προστατευμένο τμήμα. Αγοράζεις το κόστος και των δύο λύσεων και τα οφέλη καμιάς πλήρως. Επίλεξε κατεύθυνση.'"
+                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα σκέφτεται τον αριθμό. «Δεκαοκτώ χιλιάδες για να μοιράσουμε τη διαφορά σημαίνει ότι πληρώνουμε για μισή αναδρομολόγηση και ταυτόχρονα δεσμευόμαστε σε παρακολούθηση στο προστατευμένο τμήμα. Αγοράζεις το κόστος και των δύο λύσεων και τα οφέλη καμιάς πλήρως. Επίλεξε κατεύθυνση.»"
               }
             }
           },
@@ -9608,7 +9608,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "description": {
               "en": "Decide whether to request access to the 25,000 EUR contingency fund and how to justify its use to management.",
-              "el": "Αποφασίστε αν θα ζητηθεί πρόσβαση στο αποθεματικό ταμείο 25.000 EUR και πώς θα αιτιολογηθεί η χρήση του στη διοίκηση."
+              "el": "Αποφασίστε αν θα ζητηθεί πρόσβαση στο αποθεματικό ταμείο των 25.000 EUR και πώς θα αιτιολογηθεί η χρήση του στη διοίκηση."
             },
             "location": "electrical-room",
             "options": [
@@ -9654,15 +9654,15 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "feedbackByOptionId": {
               "request-full-fund": {
                 "en": "Project manager Christos sighs. 'Asking for the full twenty-five when we have scoped maybe twelve of real need will burn our credibility with finance. Next time we need contingency, they will halve whatever we ask for. Scope the actual number and justify that.'",
-                "el": "Ο υπεύθυνος έργου Χρήστος αναστενάζει. 'Το να ζητήσουμε ολόκληρες τις είκοσι πέντε όταν έχουμε πραγματική ανάγκη ίσως για δώδεκα θα κάψει την αξιοπιστία μας με το οικονομικό. Την επόμενη φορά που θα χρειαστούμε αποθεματικό, θα κόψουν στο μισό ό,τι ζητήσουμε. Προσδιόρισε τον πραγματικό αριθμό και αιτιολόγησέ τον.'"
+                "el": "Ο υπεύθυνος έργου Χρήστος αναστενάζει. «Το να ζητήσουμε ολόκληρες τις είκοσι πέντε όταν έχουμε πραγματική ανάγκη ίσως για δώδεκα θα κάψει την αξιοπιστία μας με το οικονομικό. Την επόμενη φορά που θα χρειαστούμε αποθεματικό, θα κόψουν στο μισό ό,τι ζητήσουμε. Προσδιόρισε τον πραγματικό αριθμό και αιτιολόγησέ τον.»"
               },
               "request-partial-fund": {
                 "en": "Project manager Christos leans back, satisfied. 'Fifteen thousand for integration and protection costs, ten thousand held for what we cannot yet see — that reads as disciplined engineering. Finance will approve it fast because it shows we have done the arithmetic, not just grabbed the whole envelope.'",
-                "el": "Ο υπεύθυνος έργου Χρήστος γέρνει πίσω, ικανοποιημένος. 'Δεκαπέντε χιλιάδες για κόστη ολοκλήρωσης και προστασίας, δέκα χιλιάδες κρατημένες για όσα δεν βλέπουμε ακόμα — αυτό διαβάζεται ως πειθαρχημένη μηχανική. Το οικονομικό θα το εγκρίνει γρήγορα γιατί δείχνει ότι έχουμε κάνει την αριθμητική, όχι ότι αρπάξαμε όλο το ποσό.'"
+                "el": "Ο υπεύθυνος έργου Χρήστος γέρνει πίσω, ικανοποιημένος. «Δεκαπέντε χιλιάδες για κόστη ολοκλήρωσης και προστασίας, δέκα χιλιάδες κρατημένες για όσα δεν βλέπουμε ακόμα — αυτό διαβάζεται ως πειθαρχημένη μηχανική. Το οικονομικό θα το εγκρίνει γρήγορα γιατί δείχνει ότι έχουμε κάνει την αριθμητική, όχι ότι αρπάξαμε όλο το ποσό.»"
               },
               "no-fund-request": {
                 "en": "Project manager Christos grimaces. 'Absorbing these costs inside existing budgets means Alexis and Maria start cutting corners somewhere else in the scope to balance it. Management loves the headline, but the quality compromises show up in commissioning. Do not martyr the project to look good in the monthly report.'",
-                "el": "Ο υπεύθυνος έργου Χρήστος μορφάζει. 'Το να απορροφήσουμε αυτά τα κόστη στους υπάρχοντες προϋπολογισμούς σημαίνει ότι ο Αλέξης και η Μαρία θα αρχίσουν να κόβουν αλλού στο πεδίο για να τα ισοσκελίσουν. Η διοίκηση θα χαρεί με την εντύπωση, αλλά οι συμβιβασμοί στην ποιότητα φαίνονται στη θέση σε λειτουργία. Μη θυσιάσεις το έργο για να φανείς καλός στη μηνιαία αναφορά.'"
+                "el": "Ο υπεύθυνος έργου Χρήστος μορφάζει. «Το να απορροφήσουμε αυτά τα κόστη στους υπάρχοντες προϋπολογισμούς σημαίνει ότι ο Αλέξης και η Μαρία θα αρχίσουν να κόβουν αλλού στο πεδίο για να τα ισοσκελίσουν. Η διοίκηση θα χαρεί με την εντύπωση, αλλά οι συμβιβασμοί στην ποιότητα φαίνονται στη θέση σε λειτουργία. Μη θυσιάσεις το έργο για να φανείς καλός στη μηνιαία αναφορά.»"
               }
             }
           }
@@ -9752,12 +9752,12 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Μια στενή προθεσμία από τον πελάτη και ένα συνεργείο που θέλει να τελειώσει σήμερα."
             },
             "keyInfo": {
-              "en": "Explains test pressures, hold times and vacuum limits, and why a failed test is repaired and repeated, never topped up.",
-              "el": "Εξηγεί πιέσεις δοκιμής, χρόνους διατήρησης και όρια κενού, και γιατί μια αποτυχημένη δοκιμή επισκευάζεται και επαναλαμβάνεται, ποτέ δεν συμπληρώνεται με άζωτο."
+              "en": "Explains test pressures, hold times and vacuum limits, and signs only tests he has seen.",
+              "el": "Εξηγεί πιέσεις δοκιμής, χρόνους διατήρησης και όρια κενού, και υπογράφει μόνο δοκιμές που έχει δει."
             },
             "line": {
-              "en": "A failed pressure test is repaired and repeated, never topped up.",
-              "el": "Μια αποτυχημένη δοκιμή πίεσης επισκευάζεται και επαναλαμβάνεται, ποτέ δεν συμπληρώνεται."
+              "en": "I check test pressures, hold times and vacuum limits. I sign only what I see.",
+              "el": "Ελέγχω πιέσεις δοκιμής, χρόνους διατήρησης και όρια κενού. Υπογράφω μόνο ό,τι βλέπω."
             },
             "avatar": "engineer-hvac-male"
           },
@@ -9995,11 +9995,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "content": {
               "introduction": {
                 "en": "Welcome to the Galini Foods depot in Larissa. CoolTech Services is installing cold room CR-2 for dairy. Yesterday the crew brazed the pipework. At 08:00, Kostas Raptis filled the run with nitrogen for the pressure test. Check the test and the run first.",
-                "el": "Καλώς ήρθες στην αποθήκη της Galini Foods στη Λάρισα. Η CoolTech Services εγκαθιστά τον ψυκτικό θάλαμο CR-2 για γαλακτοκομικά. Χθες το συνεργείο έκανε τις συγκολλήσεις. Στις 08:00 ο Κώστας Ράπτης γέμισε το δίκτυο με άζωτο για τη δοκιμή πίεσης. Έλεγξε πρώτα τη δοκιμή και το δίκτυο."
+                "el": "Καλώς ήρθες στην αποθήκη της Galini Foods στη Λάρισα. Η CoolTech Services εγκαθιστά τον ψυκτικό θάλαμο CR-2 για γαλακτοκομικά. Χθες το συνεργείο συγκόλλησε τις σωληνώσεις. Στις 08:00 ο Κώστας Ράπτης γέμισε το δίκτυο με άζωτο για τη δοκιμή πίεσης. Έλεγξε πρώτα τη δοκιμή και το δίκτυο."
               },
               "scenario": {
                 "en": "The nitrogen test has run for an hour.",
-                "el": "Η δοκιμή αζώτου κλείνει μία ώρα."
+                "el": "Η δοκιμή αζώτου συμπλήρωσε μία ώρα."
               },
               "arContent": [
                 {
@@ -10010,8 +10010,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "el": "Δοκιμή Πίεσης TR-114"
                   },
                   "content": {
-                    "en": "Gas: oxygen-free nitrogen\nSet at 08:00: 30 bar\nNow (09:00): 27.5 bar\nStatus: CHECK",
-                    "el": "Αέριο: άζωτο χωρίς οξυγόνο\nΡύθμιση στις 08:00: 30 bar\nΤώρα (09:00): 27,5 bar\nΚατάσταση: ΑΠΑΙΤΕΙΤΑΙ ΕΛΕΓΧΟΣ"
+                    "en": "Gas: oxygen-free nitrogen\nTest started: 08:00\nNow (09:00): 27.5 bar\nStatus: CHECK",
+                    "el": "Αέριο: άζωτο χωρίς οξυγόνο\nΈναρξη δοκιμής: 08:00\nΤώρα (09:00): 27,5 bar\nΚατάσταση: ΑΠΑΙΤΕΙΤΑΙ ΕΛΕΓΧΟΣ"
                   },
                   "position": {
                     "x": 0.2,
@@ -10028,8 +10028,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "el": "Δίκτυο Σωληνώσεων (Σχέδιο M-03)"
                   },
                   "content": {
-                    "en": "Length: 18 m\nLiquid line: 9.5 mm\nSuction line: 22 mm\nPipe clips: every 1.5 m",
-                    "el": "Μήκος: 18 m\nΓραμμή υγρού: 9,5 mm\nΓραμμή αναρρόφησης: 22 mm\nΣτηρίγματα: ανά 1,5 m"
+                    "en": "Liquid line: 9.5 mm\nSuction line: 22 mm\nPipe clips: spacing shown on the drawing",
+                    "el": "Γραμμή υγρού: 9,5 mm\nΓραμμή αναρρόφησης: 22 mm\nΣτηρίγματα: η απόσταση φαίνεται στο σχέδιο"
                   },
                   "position": {
                     "x": 0.5,
@@ -10128,7 +10128,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "observationPrompt": {
                     "en": "Inspect the joints near the ceiling drop. Mark the joint whose colour differs from the others.",
-                    "el": "Επιθεωρήστε τις συγκολλήσεις κοντά στην κάθοδο από την οροφή. Σημειώστε τη σύνδεση που έχει διαφορετικό χρώμα από τις άλλες."
+                    "el": "Επιθεωρήστε τις συγκολλήσεις κοντά στην κάθοδο από την οροφή. Σημειώστε εκείνη που έχει διαφορετικό χρώμα από τις άλλες."
                   },
                   "position": {
                     "x": -1,
@@ -10325,7 +10325,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "keyDetail": {
                     "en": "The steady corridor temperature rules out cooling: any fall is a leak.",
-                    "el": "Η σταθερή θερμοκρασία του διαδρόμου αποκλείει την ψύξη: κάθε πτώση είναι διαρροή."
+                    "el": "Η σταθερή θερμοκρασία του διαδρόμου αποκλείει την ψύξη του αζώτου: κάθε πτώση είναι διαρροή."
                   },
                   "emotionalTone": "calm_professional",
                   "arVisuals": {
@@ -10360,7 +10360,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "keyDetail": {
                     "en": "If the room is late, 2,400 litres of dairy will spoil.",
-                    "el": "Αν ο θάλαμος αργήσει, θα χαλάσουν 2.400 λίτρα γαλακτοκομικά."
+                    "el": "Αν ο θάλαμος αργήσει, θα χαλάσουν 2.400 λίτρα γαλακτοκομικών."
                   },
                   "emotionalTone": "concerned_urgent",
                   "arVisuals": {
@@ -10700,8 +10700,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "el": "Δοκιμή Κενού"
                   },
                   "content": {
-                    "en": "Pump isolated: 12:50\nReading then: 280 microns\nReading at 13:00: 920 microns\nLimit: 500 microns",
-                    "el": "Απομόνωση αντλίας: 12:50\nΈνδειξη τότε: 280 microns\nΈνδειξη στις 13:00: 920 microns\nΌριο: 500 microns"
+                    "en": "Pump isolated: 12:50\nReading then: 280 microns\nReading at 13:00: 920 microns\nLimit: shown on sheet CP-7",
+                    "el": "Απομόνωση αντλίας: 12:50\nΈνδειξη τότε: 280 microns\nΈνδειξη στις 13:00: 920 microns\nΌριο: φαίνεται στο φύλλο CP-7"
                   },
                   "position": {
                     "x": 0.3,
@@ -10736,8 +10736,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "el": "Προθεσμίες"
                   },
                   "content": {
-                    "en": "First delivery: Thursday 06:00\nQuality audit: Friday 10:00",
-                    "el": "Πρώτη παράδοση: Πέμπτη 06:00\nΈλεγχος ποιότητας: Παρασκευή 10:00"
+                    "en": "First delivery: shown on the depot schedule\nQuality audit: Friday 10:00",
+                    "el": "Πρώτη παράδοση: φαίνεται στο πρόγραμμα της αποθήκης\nΈλεγχος ποιότητας: Παρασκευή 10:00"
                   },
                   "position": {
                     "x": 0.5,
@@ -10998,7 +10998,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 },
                 "narrator": {
                   "en": "NARRATOR ONLY: My record shows the delivery: Thursday, 06:00.\nIt does not show if charging can start.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει την παράδοση: Πέμπτη, 06:00.\nΔεν δείχνει αν ξεκινά η πλήρωση."
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει την παράδοση: Πέμπτη, 06:00.\nΔεν δείχνει αν επιτρέπεται η πλήρωση."
                 },
                 "recorder": {
                   "en": "RECORDER ONLY: My record shows 4.2 kg of refrigerant for 18 m.\nIt does not show what the auditor needs.",
@@ -11025,7 +11025,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "keyDetail": {
                     "en": "After the re-test, the liquid-line flare was remade.",
-                    "el": "Μετά την επαναληπτική δοκιμή, ξαναφτιάχτηκε το φλάντζωμα υγρού."
+                    "el": "Μετά την επαναληπτική δοκιμή, ξαναφτιάχτηκε το φλάντζωμα της γραμμής υγρού."
                   },
                   "emotionalTone": "calm_professional",
                   "arVisuals": {

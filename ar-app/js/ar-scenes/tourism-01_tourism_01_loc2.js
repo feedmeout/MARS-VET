@@ -47,7 +47,7 @@
 
         // Lively clues (js/ar-lively.js; owner's go-ahead of 28 November 2026
         // for every station, seam LIVELY-ALL): the board's rooms light up as
-        // the clues count them (501-503 taken, 504 and 505 free), dashes run
+        // the clues count them (501 and 503 taken, 504 and 505 free), dashes run
         // round blocked 507, a marker runs over the trade-off note, and the
         // VIP's three requests light up on the sticky note.
         lively: {
@@ -136,35 +136,35 @@
                     options: [
                         { word: { en: 'earmarked', el: 'κρατημένο' }, ok: true },
                         { word: { en: 'vacant', el: 'ελεύθερο' }, ok: false, why: { en: 'vacant means empty and free to let — but 507 is held for a tour group.', el: 'το «ελεύθερο» σημαίνει άδειο και διαθέσιμο για πώληση — όμως το 507 είναι δεσμευμένο για ένα γκρουπ.' } },
-                        { word: { en: 'released', el: 'αποδεσμευμένο' }, ok: false, why: { en: 'released means freed from a block and back on sale — but 507’s block still stands.', el: 'το «αποδεσμευμένο» σημαίνει ότι η δέσμευση άρθηκε — όμως η δέσμευση του γκρουπ στο 507 ισχύει ακόμη.' } }
+                        { word: { en: 'released', el: 'αποδεσμευμένο' }, ok: false, why: { en: 'released means freed from a block and back on sale — but 507’s block still stands.', el: 'το «αποδεσμευμένο» σημαίνει ότι η δέσμευση άρθηκε και το δωμάτιο πουλιέται ξανά — όμως το 507 μένει δεσμευμένο.' } }
                     ]
                 }
             },
-            // Floor-5 sea-view rooms 501–503 (navigator, recorder) — all occupied/blocked.
+            // Floor-5 sea-view rooms 501 and 503 (navigator, recorder) — both taken.
             // The mark means all THREE cells (140..480), not just room 502.
             sea_view_availability: {
                 anim: 'mark', anchor: { x: 310, y: 280 }, status: 'info', order: 2,
                 mark: { w: 174, h: 44 }, ringOff: { x: -62, y: 84 },
-                reading: { en: '501–503 taken', el: '501–503 πιασμένα' },
-                observed: { en: 'all occupied', el: 'όλα κατειλημμένα' },
+                reading: { en: '501, 503 taken', el: '501, 503 πιασμένα' },
+                observed: { en: 'both taken', el: 'και τα δύο πιασμένα' },
                 expected: { en: 'a free sea-view room', el: 'ελεύθερο δωμ. με θέα' },
                 judge: {
                     q: { en: 'Other sea-view rooms?', el: 'Άλλα δωμάτια με θέα;' },
                     opts: [
                         { label: { en: 'None free', el: 'Κανένα ελεύθερο' }, ok: true },
-                        { label: { en: 'Some available', el: 'Κάποια διαθέσιμα' }, ok: false, why: { en: '“Some available” would mean at least one free sea-view room — but 501–503 are all occupied.', el: 'το «Κάποια διαθέσιμα» θα σήμαινε τουλάχιστον ένα ελεύθερο δωμάτιο με θέα — όμως τα 501–503 είναι όλα κατειλημμένα.' } }
+                        { label: { en: 'Some available', el: 'Κάποια διαθέσιμα' }, ok: false, why: { en: '“Some available” would mean a free sea-view room — but 501 and 503 are both taken.', el: 'το «Κάποια διαθέσιμα» θα σήμαινε ένα ελεύθερο δωμάτιο με θέα — όμως τα 501 και 503 είναι πιασμένα.' } }
                     ]
                 },
                 note: {
                     term: { en: 'booked', el: 'κλεισμένα' },
                     gloss: { en: 'reserved and taken by guests', el: 'κρατημένα και πιασμένα από πελάτες' },
-                    pre: { en: 'The other sea-view rooms, 501–503, are all ', el: 'Τα άλλα δωμάτια με θέα, 501–503, είναι όλα ' },
+                    pre: { en: 'The other sea-view rooms, 501 and 503, are both ', el: 'Τα άλλα δωμάτια με θέα, 501 και 503, είναι και τα δύο ' },
                     post: { en: ', with none free.', el: ', κανένα ελεύθερο.' },
-                    hint: { en: 'All reserved and taken by guests — 501–503 are ___.', el: 'Όλα κρατημένα και πιασμένα — τα 501–503 είναι ___.' },
+                    hint: { en: 'Both reserved and taken — 501 and 503 are ___.', el: 'Και τα δύο κρατημένα και πιασμένα — τα 501 και 503 είναι ___.' },
                     options: [
                         { word: { en: 'booked', el: 'κλεισμένα' }, ok: true },
-                        { word: { en: 'vacant', el: 'άδεια' }, ok: false, why: { en: 'vacant means empty and free to let — but 501–503 all have guests in them.', el: 'το «άδεια» σημαίνει χωρίς πελάτες και ελεύθερα για πώληση — όμως τα 501–503 έχουν όλα πελάτες.' } },
-                        { word: { en: 'available', el: 'διαθέσιμα' }, ok: false, why: { en: 'available means free to offer a guest — but every one of 501–503 is already taken.', el: 'το «διαθέσιμα» σημαίνει ελεύθερα για να δοθούν σε πελάτη — όμως όλα τα 501–503 είναι ήδη πιασμένα.' } }
+                        { word: { en: 'vacant', el: 'άδεια' }, ok: false, why: { en: 'vacant means empty and free to let — but 501 and 503 are both taken.', el: 'το «άδεια» σημαίνει χωρίς πελάτες και ελεύθερα για πώληση — όμως τα 501 και 503 είναι πιασμένα.' } },
+                        { word: { en: 'available', el: 'διαθέσιμα' }, ok: false, why: { en: 'available means free to offer a guest — but 501 and 503 are both already taken.', el: 'το «διαθέσιμα» σημαίνει ελεύθερα για να δοθούν σε πελάτη — όμως τα 501 και 503 είναι ήδη πιασμένα.' } }
                     ]
                 }
             },
@@ -176,7 +176,7 @@
                 mark: { w: 115, h: 44 }, ringOff: { x: 0, y: 84 },
                 reading: { en: '504/505 free', el: '504/505 ελεύθερα' },
                 observed: { en: 'free, garden-side', el: 'ελεύθερα, προς κήπο' },
-                expected: { en: 'sea view for the VIP', el: 'θέα θάλασσα για VIP' },
+                expected: { en: 'sea view for the VIP', el: 'θέα στη θάλασσα για VIP' },
                 judge: {
                     q: { en: 'Rooms 504/505 for the VIP?', el: 'Δωμ. 504/505 για τον VIP;' },
                     opts: [
@@ -202,13 +202,13 @@
                 anim: 'mark', anchor: { x: 600, y: 624 }, status: 'info', order: 4,
                 mark: { w: 164, h: 32 }, ringOff: { x: 0, y: -66 },
                 reading: { en: 'FLOOR 4 trade-off', el: 'ΟΡΟΦΟΣ 4 αντιστάθμ.' },
-                observed: { en: 'floor 4 loses the sea view', el: 'ο 4ος χάνει τη θέα' },
+                observed: { en: 'floor 4 loses the full view', el: 'ο 4ος χάνει την πλήρη θέα' },
                 expected: { en: 'sea view as requested', el: 'θέα όπως ζητήθηκε' },
                 judge: {
                     q: { en: 'Floor 4 option?', el: 'Επιλογή 4ου ορόφου;' },
                     opts: [
-                        { label: { en: 'Loses the sea view', el: 'Χάνει τη θέα' }, ok: true },
-                        { label: { en: 'Keeps sea view', el: 'Διατηρεί τη θέα' }, ok: false, why: { en: '“Keeps sea view” would mean floor 4 faces the sea — but the view is lost.', el: 'το «Διατηρεί τη θέα» θα σήμαινε ότι ο 4ος όροφος βλέπει θάλασσα — όμως η θέα χάνεται.' } }
+                        { label: { en: 'Loses the full view', el: 'Χάνει την πλήρη θέα' }, ok: true },
+                        { label: { en: 'Keeps sea view', el: 'Διατηρεί τη θέα' }, ok: false, why: { en: '“Keeps sea view” would mean a full view — but floor 4 has a partial one.', el: 'το «Διατηρεί τη θέα» θα σήμαινε πλήρη θέα — όμως ο 4ος όροφος έχει μόνο μερική.' } }
                     ]
                 },
                 note: {
@@ -220,7 +220,7 @@
                     options: [
                         { word: { en: 'forfeits', el: 'θυσιάζει' }, ok: true },
                         { word: { en: 'preserves', el: 'διατηρεί' }, ok: false, why: { en: 'preserves means keeps as it is — but a floor-4 room loses the requested sea view.', el: 'το «διατηρεί» σημαίνει κρατά κάτι όπως είναι — όμως στον 4ο όροφο χάνεται η θέα που ζητήθηκε.' } },
-                        { word: { en: 'guarantees', el: 'εγγυάται' }, ok: false, why: { en: 'guarantees means promises for certain — but on floor 4 the sea view is lost.', el: 'το «εγγυάται» σημαίνει υπόσχεται με βεβαιότητα — όμως στον 4ο όροφο η θέα θάλασσας χάνεται.' } }
+                        { word: { en: 'guarantees', el: 'εγγυάται' }, ok: false, why: { en: 'guarantees means promises for certain — but on floor 4 the full sea view is lost.', el: 'το «εγγυάται» σημαίνει υπόσχεται με βεβαιότητα — όμως στον 4ο όροφο χάνεται η πλήρης θέα στη θάλασσα.' } }
                     ]
                 }
             },

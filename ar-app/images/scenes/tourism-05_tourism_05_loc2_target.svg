@@ -46,32 +46,32 @@
     <!-- Option A: Partner hotel -->
     <g font-family="sans-serif" font-size="9">
       <text x="10" y="64" fill="#2a2d30">A · Partner Hotel</text>
-      <text x="120" y="64" fill="#1a6018" font-weight="bold">€ 1,800</text>
+      <text x="120" y="64" fill="#1a6018" font-weight="bold">€ 2,100</text>
       <text x="180" y="64" fill="#c88020" font-weight="bold">med</text>
       <text x="240" y="64" fill="#c03020" font-weight="bold">2 / 3</text>
     </g>
     <line x1="8" y1="70" x2="272" y2="70" stroke="#eee"/>
     <!-- Option B: Villa -->
     <g font-family="sans-serif" font-size="9">
-      <text x="10" y="86" fill="#2a2d30">B · Hilltop Villa</text>
-      <text x="120" y="86" fill="#c88020" font-weight="bold">€ 2,400</text>
+      <text x="10" y="86" fill="#2a2d30">B · Suite upgrades</text>
+      <text x="120" y="86" fill="#c88020" font-weight="bold">€ 3,400</text>
       <text x="180" y="86" fill="#c03020" font-weight="bold">high</text>
       <text x="240" y="86" fill="#c88020" font-weight="bold">1 / 3</text>
     </g>
     <line x1="8" y1="92" x2="272" y2="92" stroke="#eee"/>
     <!-- Option C: Upgrade + refund -->
     <g font-family="sans-serif" font-size="9">
-      <text x="10" y="108" fill="#2a2d30">C · Compensate in-house</text>
-      <text x="120" y="108" fill="#c03020" font-weight="bold">€ 3,200</text>
+      <text x="10" y="108" fill="#2a2d30">C · Refund + villa</text>
+      <text x="120" y="108" fill="#c03020" font-weight="bold">€ 4,600</text>
       <text x="180" y="108" fill="#1a6018" font-weight="bold">low</text>
-      <text x="240" y="108" fill="#c88020" font-weight="bold">0 / 3*</text>
+      <text x="240" y="108" fill="#c88020" font-weight="bold">1 / 3</text>
     </g>
     <line x1="8" y1="114" x2="272" y2="114" stroke="#888"/>
     <!-- Hybrid note -->
     <g transform="translate(8,122)">
       <rect width="264" height="38" fill="#fff6d0" stroke="#a88020" stroke-width="1"/>
-      <text x="132" y="16" font-family="sans-serif" font-size="9" fill="#6a5010" text-anchor="middle" font-weight="bold">HYBRID: A (2 rm) + B (1 rm) = full coverage</text>
-      <text x="132" y="31" font-family="sans-serif" font-size="9" fill="#5a4410" text-anchor="middle">€ 4,200 combined · no single option = 3/3 today</text>
+      <text x="132" y="16" font-family="sans-serif" font-size="9" fill="#6a5010" text-anchor="middle" font-weight="bold">HYBRID: combine options = full coverage</text>
+      <text x="132" y="31" font-family="sans-serif" font-size="9" fill="#5a4410" text-anchor="middle">cost varies by mix · no single option = 3/3 today</text>
     </g>
   </g>
 
@@ -92,7 +92,7 @@
     </g>
     <!-- Reason -->
     <g transform="translate(160,40)">
-      <text x="0" y="10" font-family="sans-serif" font-size="9" fill="#2a1818" font-weight="bold">REASON — 10:42 call</text>
+      <text x="0" y="10" font-family="sans-serif" font-size="9" fill="#2a1818" font-weight="bold">REASON — 19:42 call</text>
       <text x="0" y="25" font-family="sans-serif" font-size="9" fill="#2a1818">peak-season demand</text>
       <text x="0" y="38" font-family="sans-serif" font-size="9" fill="#2a1818">on their own rooms —</text>
       <text x="0" y="51" font-family="sans-serif" font-size="9" fill="#2a1818">cut 3 → 2 today.</text>
@@ -101,11 +101,11 @@
     <!-- Room details -->
     <g font-family="sans-serif" font-size="9" fill="#2a2d30">
       <text x="12" y="130" font-weight="bold">CONFIRMED 2 ROOMS:</text>
-      <text x="12" y="146">• 1 × Deluxe sea view (✓ honeymoon)</text>
+      <text x="12" y="146">• 1 × Deluxe sea view (double bed)</text>
       <text x="12" y="160">• 1 × Standard twin</text>
       <text x="12" y="176" fill="#c03020" font-weight="bold">NOT ACCESSIBLE (no elevator)</text>
     </g>
-    <!-- (yellow "RE-NEGOTIATE? · call Elena · by 18:00" act-now sticky removed — the overlay now draws that urgency as live AR) -->
+    <!-- (yellow "RE-NEGOTIATE? · call Poseidon · tonight" act-now sticky removed — the overlay now draws that urgency as live AR) -->
   </g>
 
   <!-- CITY MAP WITH VILLA PIN (middle-left, target 360,304) -->
@@ -128,7 +128,7 @@
     <g transform="translate(100,140)">
       <path d="M0 -14 C-8 -14 -8 -4 0 8 C8 -4 8 -14 0 -14 Z" fill="#1a6018" stroke="#0a3010" stroke-width="1"/>
       <circle cx="0" cy="-8" r="3" fill="#fff"/>
-      <text x="14" y="4" font-family="sans-serif" font-size="9" fill="#155014" font-weight="bold">Aegean Seasons</text>
+      <text x="14" y="4" font-family="sans-serif" font-size="9" fill="#155014" font-weight="bold">Meltemi Beach</text>
     </g>
     <!-- Villa pin (up in hills) -->
     <g transform="translate(220,40)">
@@ -155,13 +155,13 @@
     <rect width="200" height="22" fill="#8a5a00"/>
     <text x="100" y="16" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">GUEST ACCESSIBILITY NOTE</text>
     <g font-family="sans-serif" font-size="9" fill="#2a1810">
-      <text x="10" y="40" font-weight="bold">Mr. KATSAROS — rm 407</text>
-      <text x="10" y="54">arriving TUE 15:00</text>
-      <text x="10" y="68" fill="#c03020">• wheelchair user</text>
+      <text x="10" y="40" font-weight="bold">Mr. KATSAROS — rm 312</text>
+      <text x="10" y="54">arriving tomorrow 15:00</text>
+      <text x="10" y="68" fill="#c03020">• walking stick</text>
       <text x="10" y="82" fill="#c03020">• step-free access required</text>
       <text x="10" y="96" fill="#c03020">• main-lift room only</text>
       <line x1="8" y1="102" x2="192" y2="102" stroke="#8a5a00"/>
-      <text x="10" y="118" font-weight="bold">EXCLUDES:</text>
+      <text x="10" y="118" font-weight="bold">EXCLUDES (as offered):</text>
       <text x="10" y="132">✗ Poseidon Palace (no lift)</text>
       <text x="10" y="144">✗ Villa Ilias (hill, no transport)</text>
     </g>
@@ -187,10 +187,10 @@
       <circle cx="36" cy="16" r="3"/>
     </g>
     <rect x="46" y="10" width="200" height="12" fill="#1a1d20"/>
-    <text x="52" y="20" font-family="Courier New,monospace" font-size="9" fill="#b8d4e8">tripadvisor.com/h/aegean-seasons</text>
+    <text x="52" y="20" font-family="Courier New,monospace" font-size="9" fill="#b8d4e8">tripadvisor.com/h/meltemi-beach</text>
     <!-- Rating header -->
     <rect x="6" y="30" width="248" height="36" fill="#1a2d1a"/>
-    <text x="16" y="50" font-family="sans-serif" font-size="10" fill="#a0d8a0" font-weight="bold">AEGEAN SEASONS</text>
+    <text x="16" y="50" font-family="sans-serif" font-size="10" fill="#a0d8a0" font-weight="bold">MELTEMI BEACH</text>
     <g font-family="Courier New,monospace" font-size="24" fill="#ffd040">
       <text x="184" y="56" text-anchor="middle" font-weight="bold">4.7</text>
     </g>
@@ -242,10 +242,10 @@
       <line x1="8" y1="126" x2="192" y2="126"/>
     </g>
     <g font-family="sans-serif" font-size="9" fill="#1a1d20">
-      <text x="10" y="26">Hon → Poseidon (2 rm ok)</text>
-      <text x="10" y="40">Baxter → in-house upgrd</text>
-      <text x="10" y="54">Katsaros CANNOT move</text>
-      <text x="10" y="68" fill="#c03020">→ staff room swap?</text>
+      <text x="10" y="26">Poseidon: 2 rm only</text>
+      <text x="10" y="40">Suites: in-house upgrd?</text>
+      <text x="10" y="54">Katsaros: no stairs</text>
+      <text x="10" y="68" fill="#c03020">→ who goes where?</text>
       <text x="10" y="82">full refund + voucher</text>
     </g>
   </g>

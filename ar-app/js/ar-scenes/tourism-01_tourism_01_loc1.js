@@ -198,7 +198,7 @@
                 note: {
                     term: { en: 'pending', el: 'εκκρεμεί' },
                     gloss: { en: 'still to be done, awaiting action', el: 'εκκρεμεί, αναμένει ενέργεια' },
-                    pre: { en: "The guest's identity verification is still ", el: 'Η επαλήθευση ταυτότητας του επισκέπτη ' },
+                    pre: { en: "The guest's identity verification is still ", el: 'Η επαλήθευση ταυτότητας του πελάτη ' },
                     post: { en: ', required before a key is issued.', el: ', απαιτείται πριν δοθεί κλειδί.' },
                     hint: { en: 'Still to be done before issuing a key — verification is ___.', el: 'Πρέπει να γίνει πριν δοθεί κλειδί — η επαλήθευση ___.' },
                     options: [
@@ -216,7 +216,7 @@
                 observed: { en: '0 keys encoded', el: '0 κάρτες' },
                 expected: { en: '1 key for arrival', el: '1 κάρτα για άφιξη' },
                 judge: {
-                    q: { en: 'Key card ready for the guest?', el: 'Έτοιμη κάρτα για τον επισκέπτη;' },
+                    q: { en: 'Key card ready for the guest?', el: 'Έτοιμη κάρτα για τον πελάτη;' },
                     opts: [
                         { label: { en: 'No key encoded', el: 'Καμία κάρτα' }, ok: true },
                         { label: { en: 'Key ready', el: 'Έτοιμη κάρτα' }, ok: false, why: { en: '“Key ready” would mean an encoded card — but the dispenser shows 0 keys encoded.', el: 'το «Έτοιμη κάρτα» θα σήμαινε κάρτα κωδικοποιημένη για τον πελάτη — όμως ο διανομέας δείχνει 0 κάρτες.' } }
@@ -226,7 +226,7 @@
                     term: { en: 'issued', el: 'εκδοθεί' },
                     gloss: { en: 'given out or produced for use', el: 'δοθεί ή παραχθεί για χρήση' },
                     pre: { en: 'The dispenser is online, but no key card has been ', el: 'Ο διανομέας είναι ενεργός, αλλά καμία κάρτα δεν έχει ' },
-                    post: { en: ' for the guest yet.', el: ' για τον επισκέπτη ακόμη.' },
+                    post: { en: ' for the guest yet.', el: ' για τον πελάτη ακόμη.' },
                     hint: { en: 'No card has been produced for use yet — none has been ___.', el: 'Καμία κάρτα δεν έχει παραχθεί ακόμη — καμία δεν έχει ___.' },
                     options: [
                         { word: { en: 'issued', el: 'εκδοθεί' }, ok: true },

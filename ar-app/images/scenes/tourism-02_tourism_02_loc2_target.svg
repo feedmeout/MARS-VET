@@ -69,7 +69,7 @@
       <text x="280" y="132" fill="#555" font-weight="bold">5 Mbps guest</text>
       <text x="10" y="146">7 HVAC 22 °C</text>
       <text x="170" y="146">setpoint</text>
-      <text x="280" y="146" fill="#555" font-weight="bold">26 °C</text>
+      <text x="280" y="146" fill="#555" font-weight="bold">28 °C</text>
       <text x="10" y="160">8 Projector backup</text>
       <text x="170" y="160">on-site</text>
       <text x="280" y="160" fill="#555" font-weight="bold">unavailable</text>

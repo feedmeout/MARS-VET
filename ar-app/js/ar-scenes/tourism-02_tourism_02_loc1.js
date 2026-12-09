@@ -132,7 +132,7 @@
                     options: [
                         { word: { en: 'covers', el: 'καλύπτει' }, ok: true },
                         { word: { en: 'excludes', el: 'εξαιρεί' }, ok: false, why: { en: 'excludes means leaves out — but the €18,500 contract includes the full premium package.', el: 'το «εξαιρεί» σημαίνει αφήνει έξω — όμως το συμβόλαιο των €18.500 περιλαμβάνει όλο το πακέτο premium.' } },
-                        { word: { en: 'refunds', el: 'επιστρέφει' }, ok: false, why: { en: 'refunds means pays money back — but the contract sets what the client gets for €18,500.', el: 'το «επιστρέφει» σημαίνει δίνει πίσω χρήματα — όμως το συμβόλαιο ορίζει τι παίρνει ο πελάτης για €18.500.' } }
+                        { word: { en: 'refunds', el: 'επιστρέφει' }, ok: false, why: { en: 'refunds means pays money back — but the contract sets what the client gets for €18,500.', el: 'το «επιστρέφει» σημαίνει δίνει πίσω χρήματα — όμως το συμβόλαιο ορίζει τι παίρνει ο πελάτης για τα €18.500.' } }
                     ]
                 }
             },
@@ -142,26 +142,26 @@
             av_technician_downgrade: {
                 anim: 'mark', anchor: { x: 263, y: 282 }, status: 'danger', order: 2,
                 mark: { w: 108, h: 26, rotate: -5 }, ringOff: { x: 0, y: 115 },
-                reading: { en: 'AV: on-call', el: 'AV: σε αναμονή' },
-                observed: { en: 'on-call days 2–3', el: 'σε κλήση ημ. 2–3' },
+                reading: { en: 'AV: on-call', el: 'AV: σε ετοιμότητα' },
+                observed: { en: 'on-call days 2–3', el: 'σε ετοιμότητα ημ. 2–3' },
                 expected: { en: 'dedicated per contract', el: 'αποκλ. βάσει συμβ.' },
                 judge: {
                     q: { en: 'AV technician cover?', el: 'Κάλυψη τεχνικού AV;' },
                     opts: [
-                        { label: { en: 'Downgraded to on-call', el: 'Υποβαθμ. σε αναμονή' }, ok: true },
-                        { label: { en: 'Full-time on site', el: 'Πλήρως επιτόπου' }, ok: false, why: { en: '“Full-time on site” would mean dedicated cover — but days 2-3 had on-call cover only.', el: 'το «Πλήρως επιτόπου» θα σήμαινε αποκλειστική κάλυψη — όμως τις ημέρες 2-3 ο τεχνικός ήταν μόνο σε αναμονή.' } }
+                        { label: { en: 'Downgraded to on-call', el: 'Υποβαθμ. σε ετοιμότητα' }, ok: true },
+                        { label: { en: 'Full-time on site', el: 'Πλήρως επιτόπου' }, ok: false, why: { en: '“Full-time on site” would mean dedicated cover — but days 2-3 had on-call cover only.', el: 'το «Πλήρως επιτόπου» θα σήμαινε αποκλειστική κάλυψη — όμως τις ημέρες 2-3 ο τεχνικός ήταν μόνο σε ετοιμότητα.' } }
                     ]
                 },
                 note: {
                     term: { en: 'relegated', el: 'υποβιβάστηκε' },
                     gloss: { en: 'moved down to a lower level', el: 'μεταφέρθηκε σε κατώτερο επίπεδο' },
                     pre: { en: 'The AV technician was ', el: 'Ο τεχνικός AV ' },
-                    post: { en: ' from dedicated cover to on-call only.', el: ' από αποκλειστική κάλυψη σε απλή αναμονή.' },
+                    post: { en: ' from dedicated cover to on-call only.', el: ' από αποκλειστική κάλυψη σε απλή ετοιμότητα.' },
                     hint: { en: 'Moved down to a lower level of cover — the technician was ___.', el: 'Μεταφέρθηκε σε κατώτερο επίπεδο κάλυψης — ο τεχνικός ___.' },
                     options: [
                         { word: { en: 'relegated', el: 'υποβιβάστηκε' }, ok: true },
-                        { word: { en: 'promoted', el: 'προήχθη' }, ok: false, why: { en: 'promoted means moved up a level — but the technician went from dedicated to on-call only.', el: 'το «προήχθη» σημαίνει ανέβηκε επίπεδο — όμως ο τεχνικός πέρασε από αποκλειστική κάλυψη σε απλή αναμονή.' } },
-                        { word: { en: 'retained', el: 'διατηρήθηκε' }, ok: false, why: { en: 'retained means kept as before — but the dedicated cover became on-call only.', el: 'το «διατηρήθηκε» σημαίνει κρατήθηκε όπως πριν — όμως η αποκλειστική κάλυψη δεν κρατήθηκε, έγινε απλή αναμονή.' } }
+                        { word: { en: 'promoted', el: 'προήχθη' }, ok: false, why: { en: 'promoted means moved up a level — but the technician went from dedicated to on-call only.', el: 'το «προήχθη» σημαίνει ανέβηκε επίπεδο — όμως ο τεχνικός πέρασε από αποκλειστική κάλυψη σε απλή ετοιμότητα.' } },
+                        { word: { en: 'retained', el: 'διατηρήθηκε' }, ok: false, why: { en: 'retained means kept as before — but the dedicated cover became on-call only.', el: 'το «διατηρήθηκε» σημαίνει κρατήθηκε όπως πριν — όμως η αποκλειστική κάλυψη δεν κρατήθηκε, έγινε απλή ετοιμότητα.' } }
                     ]
                 }
             },
@@ -230,7 +230,7 @@
                     q: { en: 'Day-1 satisfaction score?', el: 'Βαθμός ικανοπ. ημ. 1;' },
                     opts: [
                         { label: { en: 'Very low · 2.1/10', el: 'Πολύ χαμηλός · 2.1/10' }, ok: true },
-                        { label: { en: 'Acceptable', el: 'Αποδεκτός' }, ok: false, why: { en: '“Acceptable” would mean a satisfied score — but day 1 scored only 2.1 out of 10.', el: 'το «Αποδεκτός» θα σήμαινε ικανοποιητική βαθμολογία — όμως η ημέρα 1 πήρε μόλις 2,1 στα 10.' } }
+                        { label: { en: 'Acceptable', el: 'Αποδεκτός' }, ok: false, why: { en: '“Acceptable” would mean a satisfied score — but day 1 scored only 2.1 out of 10.', el: 'το «Αποδεκτός» θα σήμαινε ικανοποιητική βαθμολογία — όμως η ημέρα 1 πήρε μόλις 2.1 στα 10.' } }
                     ]
                 },
                 note: {

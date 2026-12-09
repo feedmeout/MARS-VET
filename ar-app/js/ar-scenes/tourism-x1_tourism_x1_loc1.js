@@ -164,24 +164,24 @@
                 anim: 'mark', anchor: { x: 229, y: 562 }, status: 'danger', order: 3,
                 mark: { w: 132, h: 11, rotate: 3, text: { en: 'NOT INSPECTED', el: 'ΧΩΡΙΣ ΕΠΙΘΕΩΡΗΣΗ' }, dx: 223, dy: 43 }, ringOff: { x: 213, y: -2 },
                 reading: { en: '305 · no signature', el: '305 · χωρίς υπογραφή' },
-                observed: { en: 'inspection box blank', el: 'κενό κουτί επιθεώρησης' },
+                observed: { en: 'inspection box blank', el: 'κενό πεδίο επιθεώρησης' },
                 expected: { en: 'signed before release', el: 'υπογραφή πριν την παράδοση' },
                 judge: {
                     q: { en: 'Room 305 inspected?', el: 'Επιθεωρήθηκε το 305;' },
                     opts: [
-                        { label: { en: 'No · box left blank', el: 'Όχι · κενό κουτί' }, ok: true },
-                        { label: { en: 'Yes · signed off', el: 'Ναι · υπογράφηκε' }, ok: false, why: { en: '“Yes · signed off” would mean a supervisor check — but Room 305\'s box is empty.', el: 'το «Ναι · υπογράφηκε» θα σήμαινε έλεγχο από την προϊσταμένη — όμως το κουτί του 305 είναι άδειο.' } }
+                        { label: { en: 'No · box left blank', el: 'Όχι · κενό πεδίο' }, ok: true },
+                        { label: { en: 'Yes · signed off', el: 'Ναι · υπογράφηκε' }, ok: false, why: { en: '“Yes · signed off” would mean a supervisor check — but Room 305\'s box is empty.', el: 'το «Ναι · υπογράφηκε» θα σήμαινε έλεγχο από την επόπτρια — όμως το πεδίο του 305 είναι κενό.' } }
                     ]
                 },
                 note: {
                     term: { en: 'skipped', el: 'παραλείφθηκε' },
                     gloss: { en: 'left out and not done', el: 'αφέθηκε χωρίς να γίνει' },
-                    pre: { en: 'The supervisor\'s inspection of Room 305 was ', el: 'Η επιθεώρηση του δωματίου 305 από την προϊσταμένη ' },
-                    post: { en: ' when two attendants were off sick.', el: ' ενώ δύο καμαριέρες ήταν άρρωστες.' },
+                    pre: { en: 'The supervisor\'s inspection of Room 305 was ', el: 'Η επιθεώρηση του δωματίου 305 από την επόπτρια ' },
+                    post: { en: ' when two attendants were off sick.', el: ' όταν δύο καμαριέρες ήταν άρρωστες.' },
                     hint: { en: 'Left out and not done — the inspection was ___.', el: 'Αφέθηκε χωρίς να γίνει — η επιθεώρηση ___.' },
                     options: [
                         { word: { en: 'skipped', el: 'παραλείφθηκε' }, ok: true },
-                        { word: { en: 'completed', el: 'ολοκληρώθηκε' }, ok: false, why: { en: 'completed means finished in full — but Room 305\'s box has no signature or time.', el: 'το «ολοκληρώθηκε» σημαίνει έγινε ολόκληρη — όμως το κουτί του 305 δεν έχει ούτε υπογραφή ούτε ώρα.' } },
+                        { word: { en: 'completed', el: 'ολοκληρώθηκε' }, ok: false, why: { en: 'completed means finished in full — but Room 305\'s box has no signature or time.', el: 'το «ολοκληρώθηκε» σημαίνει έγινε ολόκληρη — όμως το πεδίο του 305 δεν έχει ούτε υπογραφή ούτε ώρα.' } },
                         { word: { en: 'repeated', el: 'επαναλήφθηκε' }, ok: false, why: { en: 'repeated means done a second time — but Room 305 was not inspected even once.', el: 'το «επαναλήφθηκε» σημαίνει έγινε δεύτερη φορά — όμως το 305 δεν επιθεωρήθηκε ούτε μία φορά.' } }
                     ]
                 }
@@ -209,7 +209,7 @@
                     options: [
                         { word: { en: 'restocked', el: 'ανεφοδιάστηκε' }, ok: true },
                         { word: { en: 'reserved', el: 'κρατήθηκε' }, ok: false, why: { en: 'reserved means kept for one guest or group — but the log tracks refills.', el: 'το «κρατήθηκε» σημαίνει φυλάχτηκε για έναν επισκέπτη ή μια ομάδα — όμως το αρχείο καταγράφει αναπληρώσεις.' } },
-                        { word: { en: 'cleared', el: 'μαζεύτηκε' }, ok: false, why: { en: 'cleared means taken away after service — but the dishes stayed out, nearly empty, until 10:30.', el: 'το «μαζεύτηκε» σημαίνει αποσύρθηκε μετά το σερβίρισμα — όμως τα σκεύη έμειναν σχεδόν άδεια ως τις 10:30.' } }
+                        { word: { en: 'cleared', el: 'μαζεύτηκε' }, ok: false, why: { en: 'cleared means taken away after service — but the dishes stayed out, nearly empty, until 10:30.', el: 'το «μαζεύτηκε» σημαίνει αποσύρθηκε μετά το σερβίρισμα — όμως τα σκεύη έμειναν έξω, σχεδόν άδεια, ως τις 10:30.' } }
                     ]
                 }
             },
