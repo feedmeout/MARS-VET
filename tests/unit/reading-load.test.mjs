@@ -222,7 +222,7 @@ test('4. the role card prints a scene the piece already holds once, and a scene 
     }, location);
     const count = (html, needle) => html.split(needle).length - 1;
     const html = card(loc);
-    assert.equal(count(html, 'unobstructed sea view'), 1, 'the scene the piece repeats is printed once');
+    assert.equal(count(html, 'full sea view, check-in after 23:00'), 1, 'the scene the piece repeats is printed once');
     // A scene that says something the piece does not is still printed.
     const own = JSON.parse(JSON.stringify(loc));
     const np = (own.content || own).narrativePerspectives.navigator;
@@ -291,7 +291,9 @@ test('6. the Decide cue is one line, the suggestions are badges, and nothing off
 // ── 7. the research record ──────────────────────────────────────────────────
 
 test('7. station rows carry the reading marker (cut4 since the fourth round), and a character line opened is logged', () => {
-    assert.equal((APP.match(/\{ brief: 'v3', reading: 'cut4' \}/g) || []).length, 2, 'both delivery sites');
+    // Since the texts were cut (seam PRESCENE-TEXT-V2) both sites also pass
+    // the scenario's text version.
+    assert.equal((APP.match(/\{ brief: 'v3', reading: 'cut4', text: this\._textVersion\(\) \}/g) || []).length, 2, 'both delivery sites');
     assert.match(LA, /\.\.\.\(page\.reading \? \{ reading: String\(page\.reading\) \} : \{\}\)/, 'the tracker passes it on');
     // The tracker keeps it: run trackStationContentDelivery.
     const logged = [];

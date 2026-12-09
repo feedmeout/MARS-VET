@@ -91,7 +91,9 @@ test('the HVAC story content is untouched', () => {
     // scenarios-*.js mentions "40 minutes" too — an air conditioner cooling a
     // room. Nothing to do with the session clock, and rewriting authored
     // scenario prose to satisfy a copy scan would be the real bug.
+    // (The 9 Dec 2026 cut shortened the station text that told it; the fact
+    // stays in hvac-03's installation record.)
     const hvac = read('ar-app/scenarios-hvac.js');
-    assert.match(hvac, /32°C to 24°C in about 40 minutes/);
-    assert.match(hvac, /32°C σε 24°C σε περίπου 40 λεπτά/);
+    assert.match(hvac, /32°C to 24°C in 40 minutes/);
+    assert.match(hvac, /32°C σε 24°C σε 40 λεπτά/);
 });

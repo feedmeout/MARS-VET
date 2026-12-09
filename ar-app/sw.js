@@ -63,7 +63,7 @@ const CACHE_FILES = [
     // truth lives at /scenarios-data.js but the deployed pages load
     // the three split files below instead. /scenarios-data.js is no longer
     // referenced from any HTML — keep it out of the cache list to save
-    // ~2.4 MB of duplicate offline storage.
+    // ~1.7 MB of duplicate offline storage.
     '/scenarios-shared.js',
     '/scenarios-hvac.js',
     '/scenarios-tourism.js',

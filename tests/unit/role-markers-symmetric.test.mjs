@@ -5,7 +5,9 @@
  * ("NAVIGATOR ONLY:", "ΜΟΝΟ ΠΛΟΗΓΟΣ:"). Counted over the shipped catalogue:
  * 272 of them across 224 strings — 136 at the head, and 136 INTERIOR, because
  * several locations concatenate two role blocks and a second heading appears
- * mid-text after a blank line.
+ * mid-text after a blank line. (Since the 9 Dec 2026 cut every piece is one
+ * block: 224 headings, all at the head. A teacher's own scenario may still
+ * join blocks, so the rule below is kept and tested on such a string.)
  *
  * In the SYMMETRIC arm every card carries the UNION of all four roles'
  * evidence — that union IS the manipulation. The AR symmetric panel strips
@@ -98,15 +100,16 @@ function authoredStrings() {
 const STRINGS = authoredStrings();
 const countMarkers = (s) => (String(s).match(DETECT) || []).length;
 
-test('the corpus really carries interior headings, not just leading ones', () => {
-    // The premise. If authoring ever stops concatenating blocks, stripAll and
-    // stripLeading converge and the whole distinction can be retired.
+test('every authored piece opens with a heading, and since the cut none carries an interior one', () => {
+    // Since the 9 Dec 2026 cut a piece is one block, so the catalogue no
+    // longer carries an interior heading (before it, 48 strings did). The
+    // distinction stays for a teacher's own scenario, which may still join
+    // blocks; the next case keeps the rule tested on such a string.
     assert.ok(STRINGS.length >= 200, `expected the full corpus, got ${STRINGS.length}`);
     const total = STRINGS.reduce((n, s) => n + countMarkers(s.raw), 0);
     const leading = STRINGS.filter((s) => countMarkers(s.raw) > 0).length;
-    assert.equal(total, 272);
     assert.equal(leading, 224, 'every authored string opens with one');
-    assert.equal(total - leading, 48 * 1 + 0, 'and 48 carry a second, interior one');
+    assert.equal(total - leading, 0, 'and none carries a second, interior one');
 });
 
 test('stripAll leaves no heading anywhere in the catalogue', () => {
@@ -116,8 +119,14 @@ test('stripAll leaves no heading anywhere in the catalogue', () => {
 });
 
 test('stripLeading takes the first and leaves the rest — the asymmetric rule', () => {
-    const withInterior = STRINGS.filter((s) => countMarkers(s.raw) > 1);
-    assert.ok(withInterior.length > 0, 'the case has to exist for the rule to matter');
+    // The catalogue has no interior heading since the 9 Dec cut, so the case
+    // is a joined block as a teacher's own scenario may write one.
+    const joined = [
+        { id: 'joined en', raw: 'NAVIGATOR ONLY: My record shows the door open.\nCRITIC ONLY: It does not show who left it.' },
+        { id: 'joined el', raw: 'ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει την πόρτα ανοιχτή.\nΜΟΝΟ ΚΡΙΤΙΚΟΣ: Δεν δείχνει ποιος την άφησε.' },
+    ];
+    const withInterior = STRINGS.concat(joined).filter((s) => countMarkers(s.raw) > 1);
+    assert.ok(withInterior.length >= 2, 'the case has to exist for the rule to matter');
     for (const s of withInterior) {
         assert.equal(countMarkers(RM.stripLeading(s.raw)), countMarkers(s.raw) - 1,
             `${s.id}: exactly one heading removed`);

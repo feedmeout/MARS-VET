@@ -33,6 +33,11 @@
  *
  * Fails against the unmodified tree: cases 1, 3 and 4 (3 of 4).
  *
+ * The three briefs are quoted as they stood before the station texts were
+ * cut to the owner's limits (9 Dec 2026, seam PRESCENE-TEXT-V2): since then
+ * a built-in job is one short sentence, but a teacher's own brief may still
+ * be a list or end a sentence with a number, so the cases keep them.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -41,7 +46,6 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -81,24 +85,24 @@ const self = {
 };
 const render = (text) => format.call(self, text);
 
-/** The canonical catalogue, run the way the pages run it. */
-function scenarios() {
-    const ctx = { window: {}, console: { log() {}, warn() {}, error() {} } };
-    vm.createContext(ctx);
-    vm.runInContext(read('ar-app/scenarios-data.js') + '\n;this.__D = SCENARIOS_DATA;', ctx);
-    return ctx.__D;
-}
-const HVAC = scenarios()['hvac-refrigeration'].scenarios;
-const roleText = (week, loc, role) => HVAC[week].locations[loc].content.roleInstructions[role].en;
+/** The briefs as they stood before the cut of 9 Dec 2026 (English). */
+const BRIEFS = {
+    // hvac-refrigeration-04, location 2, narrator
+    'hvac-04 #2 narrator': 'Explain the room-by-room status to the team. Share details about the temporary fix for 105 '
+        + 'and the missing fittings for 207. Help team understand the current state.',
+    // hvac-refrigeration-01, location 2, navigator
+    'hvac-01 #2 navigator': 'Guide the team through the condenser inspection: 1) Visual inspection of coils, 2) Check for '
+        + 'obstructions, 3) Check the compressor\'s condition, 4) Record pressure readings. Confirm all findings are noted.',
+    // week0-ministry-01, location 1, navigator
+    'week0 #1 navigator': '1. Open the AR view and find all marked spots\n2. Watch the clock — 20 minutes per station',
+};
 
 const stepNumbers = (html) =>
     [...html.matchAll(/min-width: 20px;">(\d+)<\/span>/g)].map((m) => m[1]);
 
 test('case 1: the hvac-04 narrator brief keeps "207." as prose', () => {
-    const text = roleText(4, 1, 'narrator');
-    // The premise, read from the data rather than quoted, so the test follows
-    // the brief if it is ever re-authored.
-    assert.ok(text.includes('for 207. Help'), 'the brief no longer ends a sentence with the room number');
+    const text = BRIEFS['hvac-04 #2 narrator'];
+    assert.ok(text.includes('for 207. Help'), 'the premise: a sentence ends with the room number');
 
     const html = render(text);
     assert.doesNotMatch(html, /<div>2<\/div>/, 'the room number was torn into a "2" block');
@@ -109,8 +113,8 @@ test('case 1: the hvac-04 narrator brief keeps "207." as prose', () => {
 });
 
 test('case 2: an INLINE list ("…inspection: 1) …, 2) …") still renders 01-04', () => {
-    const text = roleText(1, 1, 'navigator');
-    assert.match(text, /: 1\) /, 'premise: the built-in brief is an inline list');
+    const text = BRIEFS['hvac-01 #2 navigator'];
+    assert.match(text, /: 1\) /, 'premise: the brief is an inline list');
     const html = render(text);
     assert.deepEqual(stepNumbers(html), ['01', '02', '03', '04']);
     assert.ok(html.includes('<div>Guide the team through the condenser inspection:</div>'),
@@ -119,9 +123,9 @@ test('case 2: an INLINE list ("…inspection: 1) …, 2) …") still renders 01-
 });
 
 test('case 3: a newline-separated list still renders one row per step', () => {
-    const text = roleText(0, 0, 'navigator');
-    assert.match(text, /^1\. [^\n]+\n2\. /, 'premise: the built-in brief is "1. …\\n2. …"');
-    // One row per line, the count read from the data: the brief had a third
+    const text = BRIEFS['week0 #1 navigator'];
+    assert.match(text, /^1\. [^\n]+\n2\. /, 'premise: the brief is "1. …\\n2. …"');
+    // One row per line, the count read from the brief: it had a third
     // step, "Talk your role's info through with the team", until it went as a
     // repeat of the card's "Tell your team" (8 Dec 2026). A three-step list
     // keeps the case's original shape.

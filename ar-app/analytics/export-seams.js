@@ -890,6 +890,50 @@
         notFolded: 'No correction is applied: the station page is a design change, not an error. Split ' +
             'or control station-page measures (vocabulary taps, time to share, time to the scene) on ' +
             'data.brief; the content of what is shared and decided is unchanged.'
+        }, {
+        id: 'PRESCENE-TEXT-V2',
+        metric: 'what a student reads at a station (the station line, the role card and the shared brief ' +
+            'before the scene, Station Info and the finding card in the AR view, the decision options) and ' +
+            'what is measured on it: reading and station durations, the time to share (cases_info_sharing, ' +
+            'rashomon_sharing), the facts a team can share, and the content and grading of the report',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'From 9 December 2026 (the owner\'s limits in the handover notes of 8 December) the station ' +
+            'texts of the fifteen built-in scenarios were rewritten, in English and Greek. A role\'s piece is ' +
+            'told in two speaking frames, "My record shows" and "It does not show" (Greek "Το αρχείο μου ' +
+            'δείχνει" and "Δεν δείχνει"), the second naming a gap another role fills; it holds at most two ' +
+            'numbers, and no sentence runs past 15 words. Before the scene a student meets at most 90 words ' +
+            '(the station line and the card), and the shared brief of the symmetric arm holds at most 150. ' +
+            'At most stations the scene line is the piece\'s own first line, printed once; the key detail is ' +
+            'one short sentence; a job is one short sentence or none (the two extension scenarios keep one ' +
+            'for every role). The key information block before the scene went. Station Info is at most 45 ' +
+            'words, the description 30, a decision option 15, and the finding card\'s explanations 15 (17 ' +
+            'in Greek). A piece now runs to 19 words on average and a role\'s page with the station line ' +
+            'to 43, in both languages; before, 124 and 339 in English (131 and 366 in Greek). Names, the ' +
+            'characters and their lines, the AR scenes and their readings, the hotspots, the decision ' +
+            'prompts, consequences and feedback, the vocabulary, and the writing task and its answers did ' +
+            'not change; a few guide lines were reworded where a card no longer held what they asked for. ' +
+            'A piece now carries one or two facts, so many facts of the old texts are gone: what a team can ' +
+            'share and a report can hold is smaller, and the grading terms each role holds changed.',
+        fixCommittedUtc: '2026-12-09',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms the change reaches a device when it loads the bundle deployed after ' +
+            'the merge; every station_content_delivered row of a built-in scenario then carries text 2. A ' +
+            'teacher\'s own copy of a scenario saved in the hub before the change keeps the old texts and ' +
+            'logs no text field; a copy saved after it carries the marker even where the teacher edited ' +
+            'its texts. In the paper arms the boundary is when the teacher printed the kit, and paper ' +
+            'leaves no timestamp (as for R14-PAPER-SYM-KIT).',
+        detection: 'station_content_delivered.data.text === 2 in the AR arms (app.js _textVersion, from ' +
+            'the scenario\'s textVersion). Not detectable from the data in the paper arms: it must come ' +
+            'from the teacher\'s printing record.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the texts are a design change, not an error. Split or ' +
+            'control station measures (reading and station durations, time to share) and report content ' +
+            'and grading on data.text, and in the paper arms on the printing record; do not pool reports ' +
+            'across the boundary without it, since what each role holds changed.'
     }],
     };
     }

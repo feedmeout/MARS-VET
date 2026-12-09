@@ -104,7 +104,8 @@ test('every station, role and language renders: one role, a seat of two, a guest
 
 test('the card: no tabs, headings h2 then h3, the clue a real list, no share button in it', () => {
     const { M, V, scenarios } = realm();
-    const loc = scenarios.find((s) => s.id === 'hvac-refrigeration-05').locations[0];
+    // hvac-01's condenser station: every role there still has a job since the 9 Dec cut.
+    const loc = scenarios.find((s) => s.id === 'hvac-refrigeration-01').locations[1];
     const one = V.html.card({ lang: 'en', models: [M.forRole(loc, 'navigator', 'en')] });
     assert.doesNotMatch(one, /role="tab/);
     assert.doesNotMatch(one, /bv3-share|share-info-btn|markInfoShared/);

@@ -83,7 +83,7 @@ whole install. Three consequences visible in the list:
 - **`/scenarios-data.js` is deliberately excluded.** It is the canonical source
   but no deployed page loads it; the split outputs `/scenarios-shared.js`,
   `/scenarios-hvac.js`, `/scenarios-tourism.js` are cached instead, saving
-  ~2.4 MB of duplicate offline storage.
+  ~1.7 MB of duplicate offline storage.
 - **Pages the student can navigate to must be listed** or the navigation
   fallback serves `offline.html` in their place. `/research-questionnaire.html`
   and `/paper-survey.html` + `/components/paper-micro-survey.js` were each added

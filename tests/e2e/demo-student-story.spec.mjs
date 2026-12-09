@@ -104,10 +104,10 @@ test('the team block and the writing page give the visitor one line from each te
     await expect(narratorBtn).toHaveAttribute('aria-expanded', 'true');
     await expect(narrator).toBeVisible();
     await expect(narrator.locator('.bv3-said')).toHaveCount(1);
-    await expect(narrator.locator('.bv3-said-line')).toHaveText('09:05 — The machine beeped politely three times. Nobody listened. It beeped less politely.');
+    await expect(narrator.locator('.bv3-said-line')).toHaveText('My record shows the Bureau-Tron beeping politely. It does not show why.');
     // One at a time: the Critic's opens, the Narrator's closes.
     await block.locator('.bv3-tile-btn[aria-controls="bv3-piece-critic"]').click();
-    await expect(block.locator('#bv3-piece-critic .bv3-said-line')).toContainText('09:15 — Inspector Pixel filed Form 4-4');
+    await expect(block.locator('#bv3-piece-critic .bv3-said-line')).toContainText('My record shows Form 4-4 filed at 09:15.');
     await expect(narrator).toBeHidden();
     await expect(block).not.toContainText('Your torn piece');
     // The visitor's own piece is on their card: their tile opens nothing.
@@ -130,7 +130,7 @@ test('the team block and the writing page give the visitor one line from each te
     await expect(said).toHaveCount(3, { timeout: 12_000 });
     await expect(tells.locator('li.wd-tell.is-speaking')).toHaveCount(0);
     await expect(said.nth(0)).toContainText('Narrator');
-    await expect(said.nth(0).locator('q.wd-tell-line')).toHaveText('09:05 — The machine beeped politely three times. Nobody listened. It beeped less politely.');
+    await expect(said.nth(0).locator('q.wd-tell-line')).toHaveText('My record shows the Bureau-Tron beeping politely. It does not show why.');
     await expect(said.nth(2)).toContainText('Critic');
     for (const line of await tells.locator('q.wd-tell-line').allTextContents()) {
         expect(line.split(/\s+/).length, line).toBeLessThanOrEqual(30);

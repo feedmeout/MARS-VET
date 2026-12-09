@@ -1170,7 +1170,7 @@ the engine. Its Scene Builder preview goes through
 
 ### Files and the build step
 
-`ar-app/scenarios-data.js` (~2.4 MB) is the **canonical, hand-maintained source
+`ar-app/scenarios-data.js` (~1.7 MB) is the **canonical, hand-maintained source
 of truth** and is **not loaded by any deployed page** (its own header says so;
 no `<script src>` anywhere references it). `scripts/build-scenarios.mjs` splits
 it into three generated files:
@@ -1178,8 +1178,8 @@ it into three generated files:
 | Output | Size on disk | Content |
 |---|---|---|
 | `ar-app/scenarios-shared.js` | ~8 KB | Header comments, the CEFR content model's `CEFR_VARIANTS_TEMPLATE` and helpers (`getCEFRVariantsForScenario()`, `getCEFRVariant()`, `getCEFRWordBankTerms()`), and `window.SCENARIOS_DATA = window.SCENARIOS_DATA \|\| {}` |
-| `ar-app/scenarios-hvac.js` | ~1.1 MB | `window.SCENARIOS_DATA["hvac-refrigeration"] = { name, scenarios[] }` |
-| `ar-app/scenarios-tourism.js` | ~1.3 MB | `window.SCENARIOS_DATA["tourism"] = { name, scenarios[] }` |
+| `ar-app/scenarios-hvac.js` | ~0.8 MB | `window.SCENARIOS_DATA["hvac-refrigeration"] = { name, scenarios[] }` |
+| `ar-app/scenarios-tourism.js` | ~0.9 MB | `window.SCENARIOS_DATA["tourism"] = { name, scenarios[] }` |
 
 The split is **line-marker based, not a parse**. `findSplitPoints()` looks for
 lines that literally start with `const SCENARIOS_DATA = {`, `  "hvac-refrigeration":`,
@@ -1274,7 +1274,7 @@ SCENARIOS_DATA
 | `markerId` | 24 | not read (see "What AR means here") |
 | `timelineOrder` | 22 | `rashomon-narrative.js` `_getTimelineOrder()` — an array of role names |
 | `characterId` | 6 | `scene-viewer` `resolveDialogueCharacter(loc)` |
-| `keyInformation` | 6 | `app.js` |
+| `keyInformation` | 0 in built-ins (6 before the 9 Dec 2026 cut) | `app.js` draws its panel only where a location has one, as a teacher's own may |
 | `marker` | 4 | not read |
 | `vocabulary` | 4 | moved to `content.vocabulary` by `js/scenario-normalize.js` (Template 5–6 HVAC; Greek in `greekTranslation`) |
 | `roleSpecificInstructions` | 4 | `app.js`, `js/scenario-normalize.js`, `js/condition-system.js`, `js/brief-model.js` |

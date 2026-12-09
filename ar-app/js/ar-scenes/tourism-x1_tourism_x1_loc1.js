@@ -116,7 +116,7 @@
                     q: { en: 'Tone of the review?', el: 'Τόνος της κριτικής;' },
                     opts: [
                         { label: { en: 'Negative · four complaints', el: 'Αρνητικός · τέσσερα παράπονα' }, ok: true },
-                        { label: { en: 'Positive · a thank-you', el: 'Θετικός · ένα ευχαριστώ' }, ok: false, why: { en: '“Positive · a thank-you” would mean a happy guest writing to thank the hotel — but the review scores the stay 4 out of 10 and lists four complaints.', el: 'το «Θετικός · ένα ευχαριστώ» θα σήμαινε μια ικανοποιημένη επισκέπτρια που γράφει για να ευχαριστήσει — όμως η κριτική βάζει στη διαμονή 4 στα 10 και αναφέρει τέσσερα παράπονα.' } }
+                        { label: { en: 'Positive · a thank-you', el: 'Θετικός · ένα ευχαριστώ' }, ok: false, why: { en: '“Positive · a thank-you” would mean a happy guest — but the review lists four complaints.', el: 'το «Θετικός · ένα ευχαριστώ» θα σήμαινε ικανοποιημένη επισκέπτρια — όμως η κριτική αναφέρει τέσσερα παράπονα.' } }
                     ]
                 },
                 note: {
@@ -127,8 +127,8 @@
                     hint: { en: 'She gave her stay a score — she ___ it 4 out of 10.', el: 'Έδωσε βαθμό στη διαμονή της — τη ___ με 4 στα 10.' },
                     options: [
                         { word: { en: 'rated', el: 'βαθμολόγησε' }, ok: true },
-                        { word: { en: 'praised', el: 'επαίνεσε' }, ok: false, why: { en: 'praised means spoke very well of — but a score of 4 out of 10 with four complaints is not praise.', el: 'το «επαίνεσε» σημαίνει μίλησε πολύ θετικά — όμως ένα 4 στα 10 με τέσσερα παράπονα δεν είναι έπαινος.' } },
-                        { word: { en: 'booked', el: 'έκλεισε' }, ok: false, why: { en: 'booked means reserved in advance — but the score on the screen is for a stay she has already finished.', el: 'το «έκλεισε» σημαίνει έκανε κράτηση από πριν — όμως η βαθμολογία στην οθόνη αφορά μια διαμονή που έχει ήδη τελειώσει.' } }
+                        { word: { en: 'praised', el: 'επαίνεσε' }, ok: false, why: { en: 'praised means spoke very well of — but she gave only 4 out of 10.', el: 'το «επαίνεσε» σημαίνει μίλησε πολύ θετικά — όμως έδωσε μόλις 4 στα 10.' } },
+                        { word: { en: 'booked', el: 'έκλεισε' }, ok: false, why: { en: 'booked means reserved in advance — but the score is for a finished stay.', el: 'το «έκλεισε» σημαίνει έκανε κράτηση από πριν — όμως ο βαθμός αφορά μια διαμονή που τελείωσε.' } }
                     ]
                 }
             },
@@ -143,7 +143,7 @@
                     q: { en: 'Room ready at check-in time?', el: 'Δωμάτιο έτοιμο στην ώρα check-in;' },
                     opts: [
                         { label: { en: 'No · 50 min late', el: 'Όχι · 50 λεπτά αργότερα' }, ok: true },
-                        { label: { en: 'Yes · ready at 15:00', el: 'Ναι · έτοιμο στις 15:00' }, ok: false, why: { en: '“Yes · ready at 15:00” would mean the room was waiting at check-in time — but the record shows it was handed over at 15:50.', el: 'το «Ναι · έτοιμο στις 15:00» θα σήμαινε ότι το δωμάτιο περίμενε έτοιμο την ώρα του check-in — όμως η εγγραφή δείχνει ότι παραδόθηκε στις 15:50.' } }
+                        { label: { en: 'Yes · ready at 15:00', el: 'Ναι · έτοιμο στις 15:00' }, ok: false, why: { en: '“Yes · ready at 15:00” would mean no wait — but the record shows handover at 15:50.', el: 'το «Ναι · έτοιμο στις 15:00» θα σήμαινε καμία αναμονή — όμως η εγγραφή δείχνει παράδοση στις 15:50.' } }
                     ]
                 },
                 note: {
@@ -154,8 +154,8 @@
                     hint: { en: 'Made later than planned — Room 305 was ___ by 50 minutes.', el: 'Έγινε αργότερα από το προγραμματισμένο — το δωμάτιο 305 ___ 50 λεπτά.' },
                     options: [
                         { word: { en: 'delayed', el: 'καθυστέρησε' }, ok: true },
-                        { word: { en: 'upgraded', el: 'αναβαθμίστηκε' }, ok: false, why: { en: 'upgraded means moved to a better room type — but the record shows the same Room 305, only handed over 50 minutes after 15:00.', el: 'το «αναβαθμίστηκε» σημαίνει μεταφέρθηκε σε καλύτερη κατηγορία δωματίου — όμως η εγγραφή δείχνει το ίδιο δωμάτιο 305, που απλώς παραδόθηκε 50 λεπτά μετά τις 15:00.' } },
-                        { word: { en: 'cancelled', el: 'ακυρώθηκε' }, ok: false, why: { en: 'cancelled means called off — but the guest did get Room 305; the record shows it handed over at 15:50.', el: 'το «ακυρώθηκε» σημαίνει δεν έγινε τελικά — όμως η επισκέπτρια πήρε το δωμάτιο 305· η εγγραφή δείχνει ότι παραδόθηκε στις 15:50.' } }
+                        { word: { en: 'upgraded', el: 'αναβαθμίστηκε' }, ok: false, why: { en: 'upgraded means given a better room type — but she got the type she booked.', el: 'το «αναβαθμίστηκε» σημαίνει μεταφέρθηκε σε καλύτερη κατηγορία — όμως πήρε την κατηγορία που είχε κλείσει.' } },
+                        { word: { en: 'cancelled', el: 'ακυρώθηκε' }, ok: false, why: { en: 'cancelled means called off — but the guest did get Room 305, at 15:50.', el: 'το «ακυρώθηκε» σημαίνει δεν έγινε τελικά — όμως η επισκέπτρια πήρε το δωμάτιο 305 στις 15:50.' } }
                     ]
                 }
             },
@@ -170,19 +170,19 @@
                     q: { en: 'Room 305 inspected?', el: 'Επιθεωρήθηκε το 305;' },
                     opts: [
                         { label: { en: 'No · box left blank', el: 'Όχι · κενό κουτί' }, ok: true },
-                        { label: { en: 'Yes · signed off', el: 'Ναι · υπογράφηκε' }, ok: false, why: { en: '“Yes · signed off” would mean the supervisor checked the room and signed for it — but the box for Room 305 is empty.', el: 'το «Ναι · υπογράφηκε» θα σήμαινε ότι η προϊσταμένη έλεγξε το δωμάτιο και υπέγραψε — όμως το κουτί του 305 είναι άδειο.' } }
+                        { label: { en: 'Yes · signed off', el: 'Ναι · υπογράφηκε' }, ok: false, why: { en: '“Yes · signed off” would mean a supervisor check — but Room 305\'s box is empty.', el: 'το «Ναι · υπογράφηκε» θα σήμαινε έλεγχο από την προϊσταμένη — όμως το κουτί του 305 είναι άδειο.' } }
                     ]
                 },
                 note: {
                     term: { en: 'skipped', el: 'παραλείφθηκε' },
                     gloss: { en: 'left out and not done', el: 'αφέθηκε χωρίς να γίνει' },
                     pre: { en: 'The supervisor\'s inspection of Room 305 was ', el: 'Η επιθεώρηση του δωματίου 305 από την προϊσταμένη ' },
-                    post: { en: ' on a day with two attendants off sick.', el: ' σε μια μέρα με δύο καμαριέρες σε άδεια ασθενείας.' },
+                    post: { en: ' when two attendants were off sick.', el: ' ενώ δύο καμαριέρες ήταν άρρωστες.' },
                     hint: { en: 'Left out and not done — the inspection was ___.', el: 'Αφέθηκε χωρίς να γίνει — η επιθεώρηση ___.' },
                     options: [
                         { word: { en: 'skipped', el: 'παραλείφθηκε' }, ok: true },
-                        { word: { en: 'completed', el: 'ολοκληρώθηκε' }, ok: false, why: { en: 'completed means finished in full — but the box for Room 305 has no signature and no time.', el: 'το «ολοκληρώθηκε» σημαίνει έγινε ολόκληρη — όμως το κουτί του 305 δεν έχει ούτε υπογραφή ούτε ώρα.' } },
-                        { word: { en: 'repeated', el: 'επαναλήφθηκε' }, ok: false, why: { en: 'repeated means done a second time — but the sheet shows no inspection of Room 305 at all, not even once.', el: 'το «επαναλήφθηκε» σημαίνει έγινε δεύτερη φορά — όμως το φύλλο δεν δείχνει καμία επιθεώρηση του 305, ούτε μία φορά.' } }
+                        { word: { en: 'completed', el: 'ολοκληρώθηκε' }, ok: false, why: { en: 'completed means finished in full — but Room 305\'s box has no signature or time.', el: 'το «ολοκληρώθηκε» σημαίνει έγινε ολόκληρη — όμως το κουτί του 305 δεν έχει ούτε υπογραφή ούτε ώρα.' } },
+                        { word: { en: 'repeated', el: 'επαναλήφθηκε' }, ok: false, why: { en: 'repeated means done a second time — but Room 305 was not inspected even once.', el: 'το «επαναλήφθηκε» σημαίνει έγινε δεύτερη φορά — όμως το 305 δεν επιθεωρήθηκε ούτε μία φορά.' } }
                     ]
                 }
             },
@@ -197,7 +197,7 @@
                     q: { en: 'Buffet refills after 09:05?', el: 'Αναπληρώσεις μετά τις 09:05;' },
                     opts: [
                         { label: { en: 'None logged', el: 'Καμία καταγραφή' }, ok: true },
-                        { label: { en: 'Every 25 minutes', el: 'Κάθε 25 λεπτά' }, ok: false, why: { en: '“Every 25 minutes” would mean the refills went on until closing — but the log stops at 09:05, with 85 minutes of breakfast still to run.', el: 'το «Κάθε 25 λεπτά» θα σήμαινε ότι οι αναπληρώσεις συνεχίστηκαν μέχρι το κλείσιμο — όμως το αρχείο σταματά στις 09:05, με 85 λεπτά πρωινού ακόμη.' } }
+                        { label: { en: 'Every 25 minutes', el: 'Κάθε 25 λεπτά' }, ok: false, why: { en: '“Every 25 minutes” would mean refills until closing — but the log stops at 09:05.', el: 'το «Κάθε 25 λεπτά» θα σήμαινε αναπληρώσεις ως το κλείσιμο — όμως το αρχείο σταματά στις 09:05.' } }
                     ]
                 },
                 note: {
@@ -208,8 +208,8 @@
                     hint: { en: 'Given new supplies of food — after 09:05 the buffet was not ___.', el: 'Πήρε νέα αποθέματα φαγητού — μετά τις 09:05 ο μπουφές δεν ___.' },
                     options: [
                         { word: { en: 'restocked', el: 'ανεφοδιάστηκε' }, ok: true },
-                        { word: { en: 'reserved', el: 'κρατήθηκε' }, ok: false, why: { en: 'reserved means kept for one guest or group — but the log is about refilling the dishes for every guest at breakfast.', el: 'το «κρατήθηκε» σημαίνει φυλάχτηκε για έναν επισκέπτη ή μια ομάδα — όμως το αρχείο αφορά το γέμισμα των σκευών για όλους τους επισκέπτες του πρωινού.' } },
-                        { word: { en: 'cleared', el: 'μαζεύτηκε' }, ok: false, why: { en: 'cleared means taken away at the end of service — but the dishes stayed out, nearly empty, until 10:30.', el: 'το «μαζεύτηκε» σημαίνει αποσύρθηκε στο τέλος του σερβιρίσματος — όμως τα σκεύη έμειναν έξω, σχεδόν άδεια, μέχρι τις 10:30.' } }
+                        { word: { en: 'reserved', el: 'κρατήθηκε' }, ok: false, why: { en: 'reserved means kept for one guest or group — but the log tracks refills.', el: 'το «κρατήθηκε» σημαίνει φυλάχτηκε για έναν επισκέπτη ή μια ομάδα — όμως το αρχείο καταγράφει αναπληρώσεις.' } },
+                        { word: { en: 'cleared', el: 'μαζεύτηκε' }, ok: false, why: { en: 'cleared means taken away after service — but the dishes stayed out, nearly empty, until 10:30.', el: 'το «μαζεύτηκε» σημαίνει αποσύρθηκε μετά το σερβίρισμα — όμως τα σκεύη έμειναν σχεδόν άδεια ως τις 10:30.' } }
                     ]
                 }
             },
@@ -224,7 +224,7 @@
                     q: { en: 'Whose dinner is the €46?', el: 'Ποιανού δείπνο είναι τα €46;' },
                     opts: [
                         { label: { en: 'Room 350 · not hers', el: 'Δωμάτιο 350 · όχι δικό της' }, ok: true },
-                        { label: { en: 'Room 305 · hers', el: 'Δωμάτιο 305 · δικό της' }, ok: false, why: { en: '“Room 305 · hers” would mean the guest signed for the dinner herself — but docket #4471 is signed for Room 350.', el: 'το «Δωμάτιο 305 · δικό της» θα σήμαινε ότι η επισκέπτρια υπέγραψε η ίδια για το δείπνο — όμως το δελτίο #4471 είναι υπογεγραμμένο για το δωμάτιο 350.' } }
+                        { label: { en: 'Room 305 · hers', el: 'Δωμάτιο 305 · δικό της' }, ok: false, why: { en: '“Room 305 · hers” would mean she signed for it — but the docket says Room 350.', el: 'το «Δωμάτιο 305 · δικό της» θα σήμαινε ότι το υπέγραψε εκείνη — όμως το δελτίο γράφει 350.' } }
                     ]
                 },
                 note: {
@@ -235,8 +235,8 @@
                     hint: { en: 'Swapped in position — the digits were ___: 350 became 305.', el: 'Άλλαξαν θέση μεταξύ τους — τα ψηφία ___: το 350 έγινε 305.' },
                     options: [
                         { word: { en: 'transposed', el: 'αντιμετατέθηκαν' }, ok: true },
-                        { word: { en: 'rounded', el: 'στρογγυλοποιήθηκαν' }, ok: false, why: { en: 'rounded means changed to a nearby, simpler number — but the amount stayed €46.00; the room number on the docket is what changed.', el: 'το «στρογγυλοποιήθηκαν» σημαίνει άλλαξαν σε έναν κοντινό, απλούστερο αριθμό — όμως το ποσό έμεινε €46,00· αυτό που άλλαξε είναι ο αριθμός δωματίου του δελτίου.' } },
-                        { word: { en: 'verified', el: 'επαληθεύτηκαν' }, ok: false, why: { en: 'verified means checked and found correct — but 350 on the docket and 305 on the folio do not match.', el: 'το «επαληθεύτηκαν» σημαίνει ελέγχθηκαν και βρέθηκαν σωστά — όμως το 350 στο δελτίο και το 305 στον λογαριασμό δεν ταιριάζουν.' } }
+                        { word: { en: 'rounded', el: 'στρογγυλοποιήθηκαν' }, ok: false, why: { en: 'rounded means changed to a simpler number — but the €46.00 amount did not change.', el: 'το «στρογγυλοποιήθηκαν» σημαίνει άλλαξαν σε απλούστερο αριθμό — όμως το ποσό των €46,00 δεν άλλαξε.' } },
+                        { word: { en: 'verified', el: 'επαληθεύτηκαν' }, ok: false, why: { en: 'verified means checked and found correct — but the docket says 350, the folio 305.', el: 'το «επαληθεύτηκαν» σημαίνει ελέγχθηκαν και βρέθηκαν σωστά — όμως το δελτίο γράφει 350 και ο λογαριασμός 305.' } }
                     ]
                 }
             }

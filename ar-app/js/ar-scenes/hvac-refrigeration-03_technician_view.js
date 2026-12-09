@@ -92,7 +92,7 @@
                 judge: {
                     q: { en: 'Commissioning records?', el: 'Αρχεία παράδοσης;' },
                     opts: [
-                        { label: { en: 'Incomplete', el: 'Ελλιπή' }, ok: false, why: { en: '“Incomplete” would mean blank boxes or a missing signature — but every box on the records is filled in and signed.', el: 'το «Ελλιπή» θα σήμαινε κενά κουτάκια ή υπογραφή που λείπει — όμως όλα τα κουτάκια στα αρχεία είναι συμπληρωμένα και υπογεγραμμένα.' } },
+                        { label: { en: 'Incomplete', el: 'Ελλιπή' }, ok: false, why: { en: '“Incomplete” would mean blank boxes or no signature — but every box is filled and signed.', el: 'το «Ελλιπή» θα σήμαινε κενά κουτάκια ή υπογραφή που λείπει — όμως όλα είναι συμπληρωμένα και υπογεγραμμένα.' } },
                         { label: { en: 'Signed off', el: 'Υπογεγραμμένα' }, ok: true }
                     ]
                 },
@@ -104,8 +104,8 @@
                     hint: { en: 'Signed papers officially confirm something in writing — they ___ it.', el: 'Υπογεγραμμένα έγγραφα επιβεβαιώνουν επίσημα και γραπτά — το ___.' },
                     options: [
                         { word: { en: 'certify', el: 'πιστοποιούν' }, ok: true },
-                        { word: { en: 'dispute', el: 'αμφισβητούν' }, ok: false, why: { en: 'to dispute is to argue against something — but signed records confirm the install, they do not contest it.', el: 'το «αμφισβητούν» σημαίνει αντιτίθενται σε κάτι — όμως τα υπογεγραμμένα αρχεία επιβεβαιώνουν την εγκατάσταση, δεν την αμφισβητούν.' } },
-                        { word: { en: 'omit', el: 'παραλείπουν' }, ok: false, why: { en: 'to omit is to leave something out — but the records are signed and state the install as complete, they do not skip it.', el: 'το «παραλείπουν» σημαίνει αφήνουν κάτι έξω — όμως τα αρχεία είναι υπογεγραμμένα και δηλώνουν ολοκληρωμένη εγκατάσταση, δεν την παραλείπουν.' } }
+                        { word: { en: 'dispute', el: 'αμφισβητούν' }, ok: false, why: { en: 'to dispute is to argue against something — but signed records confirm the install.', el: 'το «αμφισβητούν» σημαίνει αντιτίθενται σε κάτι — όμως τα υπογεγραμμένα αρχεία επιβεβαιώνουν την εγκατάσταση, δεν την αμφισβητούν.' } },
+                        { word: { en: 'omit', el: 'παραλείπουν' }, ok: false, why: { en: 'to omit is to leave something out — but the records state the install as complete.', el: 'το «παραλείπουν» σημαίνει αφήνουν κάτι έξω — όμως τα αρχεία δηλώνουν ολοκληρωμένη εγκατάσταση.' } }
                     ]
                 }
             },
@@ -123,7 +123,7 @@
                     q: { en: 'Clearance to the wall?', el: 'Απόσταση από τον τοίχο;' },
                     opts: [
                         { label: { en: 'Below spec', el: 'Κάτω από προδιαγραφή' }, ok: true },
-                        { label: { en: 'Within spec', el: 'Εντός προδιαγραφής' }, ok: false, why: { en: '“Within spec” would mean at least 60 cm from the wall — but the unit sits only 20 cm away.', el: 'το «Εντός προδιαγραφής» θα σήμαινε τουλάχιστον 60 cm από τον τοίχο — όμως η μονάδα απέχει μόνο 20 cm.' } }
+                        { label: { en: 'Within spec', el: 'Εντός προδιαγραφής' }, ok: false, why: { en: '“Within spec” would mean at least 60 cm — but the unit is 20 cm away.', el: 'το «Εντός προδιαγραφής» θα σήμαινε τουλάχιστον 60 cm — όμως η μονάδα απέχει μόνο 20 cm.' } }
                     ]
                 },
                 note: {
@@ -134,8 +134,8 @@
                     hint: { en: '20 cm is well under the 60 cm minimum — the clearance ___ it.', el: 'Τα 20 cm είναι πολύ κάτω από τα 60 cm — η απόσταση ___ το όριο.' },
                     options: [
                         { word: { en: 'breaches', el: 'παραβιάζει' }, ok: true },
-                        { word: { en: 'satisfies', el: 'ικανοποιεί' }, ok: false, why: { en: 'to satisfy a spec is to meet it — but 20 cm falls well short of the 60 cm minimum, it does not meet it.', el: 'το «ικανοποιεί» μια προδιαγραφή σημαίνει την τηρεί — όμως τα 20 cm υπολείπονται κατά πολύ από τα 60 cm, δεν την τηρούν.' } },
-                        { word: { en: 'doubles', el: 'διπλασιάζει' }, ok: false, why: { en: 'to double is to make twice as large — but 20 cm is a third of the 60 cm minimum, not twice it.', el: 'το «διπλασιάζει» σημαίνει κάνει κάτι διπλάσιο — όμως τα 20 cm είναι το ένα τρίτο των 60 cm, όχι το διπλάσιο.' } }
+                        { word: { en: 'satisfies', el: 'ικανοποιεί' }, ok: false, why: { en: 'to satisfy is to meet a spec — but 20 cm falls short of 60 cm.', el: 'το «ικανοποιεί» σημαίνει τηρεί μια προδιαγραφή — όμως τα 20 cm είναι πολύ κάτω από τα 60 cm.' } },
+                        { word: { en: 'doubles', el: 'διπλασιάζει' }, ok: false, why: { en: 'to double is to make twice as big — but 20 is a third of 60.', el: 'το «διπλασιάζει» σημαίνει κάνει κάτι διπλάσιο — όμως τα 20 cm είναι το ένα τρίτο των 60.' } }
                     ]
                 }
             },
@@ -151,7 +151,7 @@
                     q: { en: 'Exhaust air temperature?', el: 'Θερμοκρασία αέρα εξαγωγής;' },
                     opts: [
                         { label: { en: 'Running hot', el: 'Υψηλή' }, ok: true },
-                        { label: { en: 'Normal', el: 'Κανονική' }, ok: false, why: { en: '“Normal” would mean exhaust air at a cooler, everyday temperature — but the thermal scan shows 52 °C.', el: 'το «Κανονική» θα σήμαινε αέρα εξαγωγής σε χαμηλότερη, συνηθισμένη θερμοκρασία — όμως η θερμική σάρωση δείχνει 52 °C.' } }
+                        { label: { en: 'Normal', el: 'Κανονική' }, ok: false, why: { en: '“Normal” would mean cooler exhaust air — but the thermal scan shows 52 °C.', el: 'το «Κανονική» θα σήμαινε αέρα εξαγωγής σε χαμηλότερη, συνηθισμένη θερμοκρασία — όμως η θερμική σάρωση δείχνει 52 °C.' } }
                     ]
                 },
                 note: {
@@ -162,8 +162,8 @@
                     hint: { en: 'The scan shows a hot reading that was not obvious — it ___ 52 °C.', el: 'Η σάρωση δείχνει μια ζεστή ένδειξη που δεν φαινόταν — ___ τους 52 °C.' },
                     options: [
                         { word: { en: 'reveals', el: 'αποκαλύπτει' }, ok: true },
-                        { word: { en: 'conceals', el: 'κρύβει' }, ok: false, why: { en: 'to conceal is to hide something — but the scan shows the 52 °C reading, it does not hide it.', el: 'το «κρύβει» σημαίνει αποκρύπτει κάτι — όμως η σάρωση δείχνει την ένδειξη των 52 °C, δεν την κρύβει.' } },
-                        { word: { en: 'lowers', el: 'μειώνει' }, ok: false, why: { en: 'to lower is to bring a value down — but the scan only measures the 52 °C, it does not change it.', el: 'το «μειώνει» σημαίνει ρίχνει μια τιμή — όμως η σάρωση απλώς μετρά τους 52 °C, δεν τους αλλάζει.' } }
+                        { word: { en: 'conceals', el: 'κρύβει' }, ok: false, why: { en: 'to conceal is to hide something — but the scan shows the 52 °C reading.', el: 'το «κρύβει» σημαίνει αποκρύπτει κάτι — όμως η σάρωση δείχνει την ένδειξη των 52 °C, δεν την κρύβει.' } },
+                        { word: { en: 'lowers', el: 'μειώνει' }, ok: false, why: { en: 'to lower is to bring a value down — but the scan just measures 52 °C.', el: 'το «μειώνει» σημαίνει ρίχνει μια τιμή — όμως η σάρωση απλώς μετρά τους 52 °C, δεν τους αλλάζει.' } }
                     ]
                 }
             },
@@ -178,7 +178,7 @@
                     q: { en: 'Limitation fields on the checklist?', el: 'Πεδία περιορισμών στη λίστα;' },
                     opts: [
                         { label: { en: 'Blank', el: 'Κενά' }, ok: true },
-                        { label: { en: 'Completed', el: 'Συμπληρωμένα' }, ok: false, why: { en: '“Completed” would mean an entry in each limitation field — but the fields on the checklist are empty.', el: 'το «Συμπληρωμένα» θα σήμαινε καταχώριση σε κάθε πεδίο περιορισμών — όμως τα πεδία στη λίστα είναι κενά.' } }
+                        { label: { en: 'Completed', el: 'Συμπληρωμένα' }, ok: false, why: { en: '“Completed” would mean an entry in each field — but the checklist\'s fields are empty.', el: 'το «Συμπληρωμένα» θα σήμαινε καταχώριση σε κάθε πεδίο περιορισμών — όμως τα πεδία στη λίστα είναι κενά.' } }
                     ]
                 },
                 note: {
@@ -190,7 +190,7 @@
                     options: [
                         { word: { en: 'omitted', el: 'παραλείφθηκαν' }, ok: true },
                         { word: { en: 'completed', el: 'συμπληρώθηκαν' }, ok: false, why: { en: 'completed means filled in fully — but the fields were left blank, with no entries.', el: 'το «συμπληρώθηκαν» σημαίνει γέμισαν πλήρως — όμως αυτά τα πεδία έμειναν κενά, χωρίς καμία καταχώριση.' } },
-                        { word: { en: 'initialled', el: 'μονογραφήθηκαν' }, ok: false, why: { en: 'initialled means marked with initials to confirm an entry — but the fields carry no entries at all.', el: 'το «μονογραφήθηκαν» σημαίνει σημειώθηκαν με μονογραφή για επιβεβαίωση καταχώρισης — όμως αυτά τα πεδία δεν έχουν καμία καταχώριση.' } }
+                        { word: { en: 'initialled', el: 'μονογραφήθηκαν' }, ok: false, why: { en: 'initialled means marked with initials to confirm an entry — but the fields have no entries.', el: 'το «μονογραφήθηκαν» σημαίνει σημειώθηκαν με μονογραφή για επιβεβαίωση καταχώρισης — όμως αυτά τα πεδία δεν έχουν καμία καταχώριση.' } }
                     ]
                 }
             },
@@ -205,7 +205,7 @@
                     q: { en: "Customer's claims vs the file?", el: 'Ισχυρισμοί πελάτη ως προς το αρχείο;' },
                     opts: [
                         { label: { en: 'Not in the record', el: 'Εκτός αρχείου' }, ok: true },
-                        { label: { en: 'On file', el: 'Στο αρχείο' }, ok: false, why: { en: '“On file” would mean the claims appear in the written record — but they exist only as spoken statements on the recording.', el: 'το «Στο αρχείο» θα σήμαινε ότι οι ισχυρισμοί υπάρχουν στον γραπτό φάκελο — όμως υπάρχουν μόνο ως προφορικές δηλώσεις στην ηχογράφηση.' } }
+                        { label: { en: 'On file', el: 'Στο αρχείο' }, ok: false, why: { en: '“On file” would mean claims in the written record — but they are only spoken.', el: 'το «Στο αρχείο» θα σήμαινε ισχυρισμούς στον γραπτό φάκελο — όμως υπάρχουν μόνο στην ηχογράφηση.' } }
                     ]
                 },
                 note: {
@@ -216,8 +216,8 @@
                     hint: { en: 'Spoken but never written into any record — the claims are ___.', el: 'Ειπώθηκαν αλλά δεν γράφτηκαν πουθενά — οι ισχυρισμοί είναι ___.' },
                     options: [
                         { word: { en: 'undocumented', el: 'μη καταγεγραμμένοι' }, ok: true },
-                        { word: { en: 'recorded', el: 'καταγεγραμμένοι' }, ok: false, why: { en: 'recorded means written down in a record — but the verbal claims appear nowhere in the written file.', el: 'το «καταγεγραμμένοι» σημαίνει γραμμένοι σε αρχείο — όμως αυτοί οι προφορικοί ισχυρισμοί δεν εμφανίζονται πουθενά στο γραπτό αρχείο.' } },
-                        { word: { en: 'filed', el: 'αρχειοθετημένοι' }, ok: false, why: { en: 'filed means placed and stored in the records — but the claims are not in the file at all.', el: 'το «αρχειοθετημένοι» σημαίνει τοποθετημένοι και φυλαγμένοι στα αρχεία — όμως αυτοί οι ισχυρισμοί δεν βρίσκονται καθόλου στο αρχείο.' } }
+                        { word: { en: 'recorded', el: 'καταγεγραμμένοι' }, ok: false, why: { en: 'recorded means written down in a record — but the claims appear nowhere in the file.', el: 'το «καταγεγραμμένοι» σημαίνει γραμμένοι σε αρχείο — όμως αυτοί οι προφορικοί ισχυρισμοί δεν εμφανίζονται πουθενά στο γραπτό αρχείο.' } },
+                        { word: { en: 'filed', el: 'αρχειοθετημένοι' }, ok: false, why: { en: 'filed means stored in the records — but the claims are not in the file.', el: 'το «αρχειοθετημένοι» σημαίνει φυλαγμένοι στα αρχεία — όμως οι ισχυρισμοί δεν βρίσκονται στον φάκελο.' } }
                     ]
                 }
             }

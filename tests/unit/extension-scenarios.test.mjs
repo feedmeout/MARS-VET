@@ -349,8 +349,11 @@ test('every station\'s role-exclusive detail yields grading requirements for all
     for (const { sc } of EXT) {
         for (const loc of sc.locations) {
             const req = app.extractRequiredInfoElements(loc);
+            // A role's piece holds at most two numbers since the 9 Dec cut, so
+            // two distinct terms is the floor; any one of them, written in the
+            // report, counts the role's detail as integrated.
             for (const r of ROLES) {
-                assert.ok(req[r] && req[r][0].terms.length >= 3, `${sc.id}/${loc.id} ${r}: distinctive terms`);
+                assert.ok(req[r] && req[r][0].terms.length >= 2, `${sc.id}/${loc.id} ${r}: distinctive terms`);
             }
         }
     }

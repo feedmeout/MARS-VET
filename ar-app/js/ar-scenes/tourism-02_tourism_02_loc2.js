@@ -123,7 +123,7 @@
                     q: { en: 'Contract vs delivery?', el: 'Συμβόλαιο ως προς παράδοση;' },
                     opts: [
                         { label: { en: '6 breaches', el: '6 παραβιάσεις' }, ok: true },
-                        { label: { en: 'Fully met', el: 'Πλήρως τηρημένο' }, ok: false, why: { en: '“Fully met” would mean every contract term was delivered — but the comparison sheet lists six terms that were not.', el: 'το «Πλήρως τηρημένο» θα σήμαινε ότι τηρήθηκε κάθε όρος του συμβολαίου — όμως ο πίνακας σύγκρισης δείχνει έξι όρους που δεν τηρήθηκαν.' } }
+                        { label: { en: 'Fully met', el: 'Πλήρως τηρημένο' }, ok: false, why: { en: '“Fully met” would mean every term delivered — but the sheet lists six that were not.', el: 'το «Πλήρως τηρημένο» θα σήμαινε ότι τηρήθηκαν όλοι οι όροι — όμως έξι δεν τηρήθηκαν.' } }
                     ]
                 },
                 note: {
@@ -134,8 +134,8 @@
                     hint: { en: 'It points out six unmet terms clearly — the sheet ___ them.', el: 'Επισημαίνει με σαφήνεια έξι όρους που δεν τηρήθηκαν — ο πίνακας τους ___.' },
                     options: [
                         { word: { en: 'identifies', el: 'εντοπίζει' }, ok: true },
-                        { word: { en: 'conceals', el: 'αποκρύπτει' }, ok: false, why: { en: 'conceals means hides from view — but the sheet sets the six missed terms out plainly for everyone to see.', el: 'το «αποκρύπτει» σημαίνει κρύβει — όμως ο πίνακας παρουσιάζει καθαρά τους έξι όρους που δεν τηρήθηκαν.' } },
-                        { word: { en: 'fulfils', el: 'εκπληρώνει' }, ok: false, why: { en: 'fulfils means carries out what was promised — but a comparison sheet only shows the gaps; the six terms were not delivered.', el: 'το «εκπληρώνει» σημαίνει κάνει πράξη αυτό που υποσχέθηκε — όμως ένας πίνακας σύγκρισης απλώς δείχνει τα κενά· οι έξι όροι δεν τηρήθηκαν.' } }
+                        { word: { en: 'conceals', el: 'αποκρύπτει' }, ok: false, why: { en: 'conceals means hides — but the sheet sets out the six missed terms plainly.', el: 'το «αποκρύπτει» σημαίνει κρύβει — όμως ο πίνακας παρουσιάζει καθαρά τους έξι όρους που δεν τηρήθηκαν.' } },
+                        { word: { en: 'fulfils', el: 'εκπληρώνει' }, ok: false, why: { en: 'fulfils means carries out a promise — but a comparison sheet only shows the gaps.', el: 'το «εκπληρώνει» σημαίνει κάνει πράξη μια υπόσχεση — όμως ένας πίνακας σύγκρισης απλώς δείχνει τα κενά.' } }
                     ]
                 }
             },
@@ -150,7 +150,7 @@
                     q: { en: 'Day-1 escalation record?', el: 'Αρχείο κλιμάκωσης ημ.1;' },
                     opts: [
                         { label: { en: 'Documented', el: 'Τεκμηριωμένο' }, ok: true },
-                        { label: { en: 'Missing', el: 'Απουσιάζει' }, ok: false, why: { en: '“Missing” would mean no written account of the escalations — but Elena’s timeline sets them out from 07:00 to 09:20.', el: 'το «Απουσιάζει» θα σήμαινε ότι δεν υπάρχει γραπτή περιγραφή των κλιμακώσεων — όμως το χρονολόγιο της Έλενας τις παρουσιάζει από τις 07:00 ως τις 09:20.' } }
+                        { label: { en: 'Missing', el: 'Απουσιάζει' }, ok: false, why: { en: '“Missing” would mean no written account — but Elena’s timeline covers 07:00 to 09:20.', el: 'το «Απουσιάζει» θα σήμαινε καμία γραπτή περιγραφή — όμως το χρονολόγιο της Έλενας καλύπτει το διάστημα 07:00-09:20.' } }
                     ]
                 },
                 note: {
@@ -162,7 +162,7 @@
                     options: [
                         { word: { en: 'chronicles', el: 'καταγράφει' }, ok: true },
                         { word: { en: 'omits', el: 'παραλείπει' }, ok: false, why: { en: 'omits means leaves out — but the timeline includes every escalation from 07:00 to 09:20.', el: 'το «παραλείπει» σημαίνει αφήνει έξω — όμως το χρονολόγιο περιλαμβάνει κάθε κλιμάκωση από τις 07:00 ως τις 09:20.' } },
-                        { word: { en: 'predicts', el: 'προβλέπει' }, ok: false, why: { en: 'predicts means says what will happen later — but the timeline sets out what has already happened, in order.', el: 'το «προβλέπει» σημαίνει λέει τι θα γίνει αργότερα — όμως το χρονολόγιο παρουσιάζει με τη σειρά όσα έχουν ήδη γίνει.' } }
+                        { word: { en: 'predicts', el: 'προβλέπει' }, ok: false, why: { en: 'predicts means says what will happen — but the timeline sets out what already happened.', el: 'το «προβλέπει» σημαίνει λέει τι θα γίνει — όμως το χρονολόγιο δείχνει όσα έχουν ήδη γίνει.' } }
                     ]
                 }
             },
@@ -182,7 +182,7 @@
                     q: { en: 'Athena breakout room?', el: 'Αίθουσα Athena;' },
                     opts: [
                         { label: { en: 'Not provided', el: 'Δεν δόθηκε' }, ok: true },
-                        { label: { en: 'Provided', el: 'Δόθηκε' }, ok: false, why: { en: '“Provided” would mean the client had the Athena room as booked — but it was never set up.', el: 'το «Δόθηκε» θα σήμαινε ότι ο πελάτης είχε την αίθουσα Athena όπως την έκλεισε — όμως δεν ετοιμάστηκε ποτέ.' } }
+                        { label: { en: 'Provided', el: 'Δόθηκε' }, ok: false, why: { en: '“Provided” would mean the client had the Athena room — but it was never set up.', el: 'το «Δόθηκε» θα σήμαινε ότι ο πελάτης είχε την αίθουσα Athena — όμως δεν ετοιμάστηκε ποτέ.' } }
                     ]
                 },
                 note: {
@@ -193,8 +193,8 @@
                     hint: { en: 'Left out and not provided — the room was ___.', el: 'Έμεινε έξω, δεν δόθηκε — η αίθουσα ___.' },
                     options: [
                         { word: { en: 'omitted', el: 'παραλείφθηκε' }, ok: true },
-                        { word: { en: 'included', el: 'συμπεριλήφθηκε' }, ok: false, why: { en: 'included means made part of the setup — but the Athena room was missing from it altogether.', el: 'το «συμπεριλήφθηκε» σημαίνει μπήκε στη διαρρύθμιση — όμως η αίθουσα Athena έλειπε εντελώς από αυτήν.' } },
-                        { word: { en: 'upgraded', el: 'αναβαθμίστηκε' }, ok: false, why: { en: 'upgraded means improved to a better level — but the Athena room was not provided at all.', el: 'το «αναβαθμίστηκε» σημαίνει βελτιώθηκε σε καλύτερο επίπεδο — όμως η αίθουσα Athena δεν δόθηκε καθόλου.' } }
+                        { word: { en: 'included', el: 'συμπεριλήφθηκε' }, ok: false, why: { en: 'included means made part of the setup — but the Athena room was missing.', el: 'το «συμπεριλήφθηκε» σημαίνει μπήκε στη διαρρύθμιση — όμως η αίθουσα Athena έλειπε εντελώς από αυτήν.' } },
+                        { word: { en: 'upgraded', el: 'αναβαθμίστηκε' }, ok: false, why: { en: 'upgraded means improved — but the Athena room was not provided at all.', el: 'το «αναβαθμίστηκε» σημαίνει βελτιώθηκε σε καλύτερο επίπεδο — όμως η αίθουσα Athena δεν δόθηκε καθόλου.' } }
                     ]
                 }
             },
@@ -212,7 +212,7 @@
                     q: { en: 'Wi-Fi provided?', el: 'Wi-Fi που δόθηκε;' },
                     opts: [
                         { label: { en: 'Guest, not contracted', el: 'Επισκεπτών, εκτός συμβ.' }, ok: true },
-                        { label: { en: 'Dedicated as contracted', el: 'Αποκλ. βάσει συμβ.' }, ok: false, why: { en: '“Dedicated as contracted” would mean the client’s own network — but delegates were given the public guest Wi-Fi at 5 Mbps.', el: 'το «Αποκλ. βάσει συμβ.» θα σήμαινε αποκλειστικό δίκτυο για τον πελάτη, όπως ορίζει το συμβόλαιο — όμως στους συνέδρους δόθηκε το δημόσιο Wi-Fi επισκεπτών με 5 Mbps.' } }
+                        { label: { en: 'Dedicated as contracted', el: 'Αποκλ. βάσει συμβ.' }, ok: false, why: { en: '“Dedicated as contracted” would mean the client’s network — but delegates got 5 Mbps guest Wi-Fi.', el: 'το «Αποκλ. βάσει συμβ.» θα σήμαινε δίκτυο του πελάτη — όμως οι σύνεδροι πήραν Wi-Fi επισκεπτών 5 Mbps.' } }
                     ]
                 },
                 note: {
@@ -223,8 +223,8 @@
                     hint: { en: 'It took the place of the booked network — the guest Wi-Fi ___ it.', el: 'Πήρε τη θέση του δικτύου που κρατήθηκε — το Wi-Fi επισκεπτών το ___.' },
                     options: [
                         { word: { en: 'replaced', el: 'αντικατέστησε' }, ok: true },
-                        { word: { en: 'matched', el: 'ταίριαξε' }, ok: false, why: { en: 'matched means was the same as — but the guest Wi-Fi is a public 5 Mbps network, not the dedicated one booked.', el: 'το «ταίριαξε» σημαίνει ήταν ίδιο με — όμως το Wi-Fi επισκεπτών είναι δημόσιο δίκτυο 5 Mbps, όχι το αποκλειστικό που κλείστηκε.' } },
-                        { word: { en: 'boosted', el: 'ενίσχυσε' }, ok: false, why: { en: 'boosted means made stronger — but the guest Wi-Fi was handed out in place of the booked network, at only 5 Mbps.', el: 'το «ενίσχυσε» σημαίνει έκανε πιο δυνατό — όμως το Wi-Fi επισκεπτών δόθηκε στη θέση του δικτύου που κλείστηκε, με μόλις 5 Mbps.' } }
+                        { word: { en: 'matched', el: 'ταίριαξε' }, ok: false, why: { en: 'matched means was the same — but the guest Wi-Fi is a public 5 Mbps network.', el: 'το «ταίριαξε» σημαίνει ήταν ίδιο — όμως το Wi-Fi επισκεπτών είναι δημόσιο δίκτυο 5 Mbps.' } },
+                        { word: { en: 'boosted', el: 'ενίσχυσε' }, ok: false, why: { en: 'boosted means made stronger — but delegates got the guest Wi-Fi at only 5 Mbps.', el: 'το «ενίσχυσε» σημαίνει έκανε πιο δυνατό — όμως οι σύνεδροι πήραν το Wi-Fi επισκεπτών, μόλις 5 Mbps.' } }
                     ]
                 }
             },
@@ -241,7 +241,7 @@
                     q: { en: 'Staffing level vs plan?', el: 'Προσωπικό ως προς το πλάνο;' },
                     opts: [
                         { label: { en: 'Cut 30%', el: 'Περικοπή 30%' }, ok: true },
-                        { label: { en: 'As planned', el: 'Όπως προβλεπόταν' }, ok: false, why: { en: '“As planned” would mean staff numbers matched the event plan — but the internal memo shows 30% fewer staff.', el: 'το «Όπως προβλεπόταν» θα σήμαινε προσωπικό όσο ορίζει το πλάνο — όμως το εσωτερικό σημείωμα δείχνει 30% λιγότερο προσωπικό.' } }
+                        { label: { en: 'As planned', el: 'Όπως προβλεπόταν' }, ok: false, why: { en: '“As planned” would mean staff matched the event plan — but the memo shows 30% fewer.', el: 'το «Όπως προβλεπόταν» θα σήμαινε προσωπικό κατά το πλάνο — όμως το σημείωμα δείχνει 30% λιγότερο.' } }
                     ]
                 },
                 note: {

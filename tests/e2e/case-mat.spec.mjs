@@ -98,9 +98,9 @@ test('case mat: desk/quads/report sheets, role-gated meaning only on slips, word
         await expect(slips1.locator('.cm-slips-grid')).toHaveCount(1);
         const navSlip = slips1.locator('.cm-slip', { hasText: 'NAVIGATOR' }).first();
         await expect(navSlip).toContainText('Wedding party');
-        await expect(navSlip).toContainText('wedding party of 45');
+        await expect(navSlip).toContainText('18 October wedding');
         const critSlip = slips1.locator('.cm-slip', { hasText: 'CRITIC' }).first();
-        await expect(critSlip).toContainText('8,400');
+        await expect(critSlip).toContainText('4,700');
         // A4 slips carry the role's task-steps (the dropped quads sheet's
         // content), so every role that has instructions gets a task block.
         // Season Handover's stations have none since 8 Dec 2026: their four

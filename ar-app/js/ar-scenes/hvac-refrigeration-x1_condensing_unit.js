@@ -99,7 +99,7 @@
                     q: { en: 'Vacuum ten minutes after isolation?', el: 'Κενό δέκα λεπτά μετά την απομόνωση;' },
                     opts: [
                         { label: { en: 'Not holding', el: 'Δεν κρατά' }, ok: true },
-                        { label: { en: 'Holding', el: 'Κρατά' }, ok: false, why: { en: '“Holding” would mean the reading stays under the 500-micron limit — but it has passed 900 and keeps rising.', el: 'το «Κρατά» θα σήμαινε ότι η ένδειξη μένει κάτω από το όριο των 500 microns — όμως έχει ξεπεράσει τα 900 και συνεχίζει να ανεβαίνει.' } }
+                        { label: { en: 'Holding', el: 'Κρατά' }, ok: false, why: { en: '“Holding” would mean staying under 500 microns — but it passed 900 and keeps rising.', el: 'το «Κρατά» θα σήμαινε ένδειξη κάτω από 500 microns — όμως ξεπέρασε τα 900 και ανεβαίνει ακόμη.' } }
                     ]
                 },
                 note: {
@@ -110,8 +110,8 @@
                     hint: { en: '280, then 920 ten minutes later — the reading ___.', el: '280, και 920 δέκα λεπτά αργότερα — η ένδειξη ___.' },
                     options: [
                         { word: { en: 'crept up', el: 'ανέβηκε σιγά σιγά' }, ok: true },
-                        { word: { en: 'levelled off', el: 'σταθεροποιήθηκε' }, ok: false, why: { en: 'to level off is to stop changing and stay flat — but the reading was still moving at the ten-minute mark.', el: 'το «σταθεροποιήθηκε» σημαίνει σταμάτησε να αλλάζει και έμεινε επίπεδη — όμως στο δεκάλεπτο η ένδειξη ακόμη κινούνταν.' } },
-                        { word: { en: 'dipped', el: 'βούτηξε' }, ok: false, why: { en: 'to dip is to go down for a short time — but the reading went the other way, from 280 to 920 microns.', el: 'το «βούτηξε» σημαίνει έπεσε απότομα για λίγο — όμως η ένδειξη πήγε προς την αντίθετη κατεύθυνση, από 280 σε 920 microns.' } }
+                        { word: { en: 'levelled off', el: 'σταθεροποιήθηκε' }, ok: false, why: { en: 'to level off is to stop changing — but the reading was still climbing.', el: 'το «σταθεροποιήθηκε» σημαίνει σταμάτησε να αλλάζει — όμως η ένδειξη ανέβαινε ακόμη.' } },
+                        { word: { en: 'dipped', el: 'βούτηξε' }, ok: false, why: { en: 'to dip is to go down briefly — but the reading rose to 920 microns.', el: 'το «βούτηξε» σημαίνει έπεσε απότομα για λίγο — όμως η ένδειξη έφτασε τα 920 microns.' } }
                     ]
                 }
             },
@@ -126,19 +126,19 @@
                     q: { en: 'Liquid-valve flare joint under the spray?', el: 'Φλαντζωτή σύνδεση της βάνας υγρού με το σπρέι;' },
                     opts: [
                         { label: { en: 'Leaking', el: 'Διαρρέει' }, ok: true },
-                        { label: { en: 'Tight', el: 'Στεγανή' }, ok: false, why: { en: '“Tight” would mean the spray stays a flat, clear film on the nut — but small bubbles keep forming there.', el: 'το «Στεγανή» θα σήμαινε ότι το σπρέι μένει επίπεδη, διάφανη μεμβράνη πάνω στο ρακόρ — όμως εκεί συνεχίζουν να σχηματίζονται μικρές φυσαλίδες.' } }
+                        { label: { en: 'Tight', el: 'Στεγανή' }, ok: false, why: { en: '“Tight” would mean a flat, clear film on the nut — but bubbles keep forming.', el: 'το «Στεγανή» θα σήμαινε διάφανη μεμβράνη σπρέι στο ρακόρ — όμως συνεχίζουν να βγαίνουν φυσαλίδες.' } }
                     ]
                 },
                 note: {
                     term: { en: 'weeping', el: 'χάνει' },
                     gloss: { en: 'letting gas or liquid out very slowly, a little at a time', el: 'αφήνει αέριο ή υγρό να φεύγει πολύ αργά, λίγο λίγο' },
-                    pre: { en: 'Spray bubbles at the liquid-valve flare nut show that the joint is ', el: 'Οι φυσαλίδες του σπρέι στο ρακόρ της βάνας υγρού δείχνουν ότι η σύνδεση ' },
-                    post: { en: ' now that the system holds nitrogen again.', el: ' τώρα που το σύστημα έχει ξανά άζωτο.' },
+                    pre: { en: 'Spray bubbles at the liquid-valve flare nut show the joint is ', el: 'Οι φυσαλίδες στο ρακόρ της βάνας υγρού δείχνουν ότι η σύνδεση ' },
+                    post: { en: ' under nitrogen pressure.', el: ' υπό πίεση αζώτου.' },
                     hint: { en: 'A slow escape of gas at a joint — the joint is ___.', el: 'Αργή διαφυγή αερίου από μια σύνδεση — η σύνδεση ___.' },
                     options: [
                         { word: { en: 'weeping', el: 'χάνει' }, ok: true },
-                        { word: { en: 'seizing', el: 'έχει μαγκώσει' }, ok: false, why: { en: 'to seize is to stick fast so that it cannot turn — but the nut turns freely; the sign is the bubbles in the spray.', el: 'το «έχει μαγκώσει» σημαίνει κόλλησε και δεν γυρίζει — όμως το ρακόρ γυρίζει ελεύθερα· η ένδειξη είναι οι φυσαλίδες στο σπρέι.' } },
-                        { word: { en: 'freezing', el: 'παγώνει' }, ok: false, why: { en: 'to freeze is to turn to ice from the cold — but the system has not run yet, so nothing in it is cold.', el: 'το «παγώνει» σημαίνει γίνεται πάγος από το κρύο — όμως το σύστημα δεν έχει λειτουργήσει ακόμη, άρα τίποτα μέσα του δεν είναι κρύο.' } }
+                        { word: { en: 'seizing', el: 'έχει μαγκώσει' }, ok: false, why: { en: 'to seize is to stick fast and not turn — but the nut turns freely.', el: 'το «έχει μαγκώσει» σημαίνει κόλλησε και δεν γυρίζει — όμως το ρακόρ γυρίζει ελεύθερα.' } },
+                        { word: { en: 'freezing', el: 'παγώνει' }, ok: false, why: { en: 'to freeze is to turn to ice — but the system has not run yet.', el: 'το «παγώνει» σημαίνει γίνεται πάγος από το κρύο — όμως το σύστημα δεν έχει λειτουργήσει ακόμη.' } }
                     ]
                 }
             },
@@ -154,19 +154,19 @@
                     q: { en: 'Charging set-up for the R-448A blend?', el: 'Διάταξη πλήρωσης για το μείγμα R-448A;' },
                     opts: [
                         { label: { en: 'Wrong phase — vapour', el: 'Λάθος φάση — αέριο' }, ok: true },
-                        { label: { en: 'Correct — liquid', el: 'Σωστή — υγρό' }, ok: false, why: { en: '“Correct” would mean the blend leaves the cylinder as liquid — but the single-valve cylinder stands on its base, valve on top, so only vapour comes out.', el: 'το «Σωστή» θα σήμαινε ότι το μείγμα φεύγει από τη φιάλη ως υγρό — όμως η φιάλη με μία βάνα στέκεται στη βάση της, με τη βάνα από πάνω, οπότε βγαίνει μόνο αέριο.' } }
+                        { label: { en: 'Correct — liquid', el: 'Σωστή — υγρό' }, ok: false, why: { en: '“Correct” would mean liquid leaves the cylinder — but with the valve on top, vapour does.', el: 'το «Σωστή» θα σήμαινε υγρό από τη φιάλη — όμως με τη βάνα πάνω βγαίνει αέριο.' } }
                     ]
                 },
                 note: {
                     term: { en: 'upright', el: 'όρθια' },
                     gloss: { en: 'standing on its base, top pointing up', el: 'πάνω στη βάση της, με την κορυφή προς τα πάνω' },
                     pre: { en: 'The single-valve R-448A cylinder stands ', el: 'Η φιάλη R-448A με μία βάνα στέκεται ' },
-                    post: { en: ' on the scale, so the charge leaves it as vapour.', el: ' πάνω στη ζυγαριά, οπότε το ψυκτικό βγαίνει ως αέριο.' },
+                    post: { en: ' on the scale, so only vapour comes out.', el: ' πάνω στη ζυγαριά, οπότε το ψυκτικό βγαίνει ως αέριο.' },
                     hint: { en: 'Base down, valve up — the cylinder stands ___.', el: 'Βάση κάτω, βάνα πάνω — η φιάλη στέκεται ___.' },
                     options: [
                         { word: { en: 'upright', el: 'όρθια' }, ok: true },
-                        { word: { en: 'inverted', el: 'ανάποδα' }, ok: false, why: { en: 'inverted means turned upside down, valve at the bottom — but the cylinder rests on its base with the valve on top.', el: 'το «ανάποδα» σημαίνει γυρισμένη με τη βάνα προς τα κάτω — όμως η φιάλη πατά στη βάση της, με τη βάνα από πάνω.' } },
-                        { word: { en: 'horizontal', el: 'οριζόντια' }, ok: false, why: { en: 'horizontal means lying flat on its side — but the cylinder stands tall on the scale platform.', el: 'το «οριζόντια» σημαίνει ξαπλωμένη στο πλάι — όμως η φιάλη στέκεται ψηλή πάνω στην πλατφόρμα της ζυγαριάς.' } }
+                        { word: { en: 'inverted', el: 'ανάποδα' }, ok: false, why: { en: 'inverted means upside down, valve at the bottom — but the valve is on top.', el: 'το «ανάποδα» σημαίνει με τη βάνα προς τα κάτω — όμως η βάνα είναι από πάνω.' } },
+                        { word: { en: 'horizontal', el: 'οριζόντια' }, ok: false, why: { en: 'horizontal means lying on its side — but the cylinder stands on the scale.', el: 'το «οριζόντια» σημαίνει ξαπλωμένη στο πλάι — όμως η φιάλη στέκεται πάνω στη ζυγαριά.' } }
                     ]
                 }
             },
@@ -181,7 +181,7 @@
                     q: { en: 'How is the condensing unit fixed to the plinth?', el: 'Πώς στερεώνεται η μονάδα συμπύκνωσης στη βάση;' },
                     opts: [
                         { label: { en: 'Rigidly — no mounts', el: 'Άκαμπτα — χωρίς αντικραδασμικά' }, ok: true },
-                        { label: { en: 'On anti-vibration mounts', el: 'Σε αντικραδασμικά' }, ok: false, why: { en: '“On anti-vibration mounts” would mean rubber blocks between each foot and the concrete — but the steel feet sit bolted straight onto the plinth.', el: 'το «Σε αντικραδασμικά» θα σήμαινε λαστιχένια τακάκια ανάμεσα σε κάθε πόδι και το τσιμέντο — όμως τα ατσάλινα πόδια είναι βιδωμένα κατευθείαν στη βάση.' } }
+                        { label: { en: 'On anti-vibration mounts', el: 'Σε αντικραδασμικά' }, ok: false, why: { en: '“On anti-vibration mounts” would mean rubber under each foot — but steel sits on concrete.', el: 'το «Σε αντικραδασμικά» θα σήμαινε λάστιχο κάτω από κάθε πόδι — όμως τα πόδια είναι βιδωμένα στο τσιμέντο.' } }
                     ]
                 },
                 note: {
@@ -192,8 +192,8 @@
                     hint: { en: 'Soft rubber between steel and concrete would soak up the shaking — the unit has no ___.', el: 'Μαλακό λάστιχο ανάμεσα σε ατσάλι και τσιμέντο θα απορροφούσε τους κραδασμούς — η μονάδα δεν έχει ___.' },
                     options: [
                         { word: { en: 'pads', el: 'πέλματα' }, ok: true },
-                        { word: { en: 'filters', el: 'φίλτρα' }, ok: false, why: { en: 'a filter cleans air or refrigerant as it passes through — but the missing parts belong under the unit’s feet, where the shaking reaches the concrete.', el: 'τα «φίλτρα» καθαρίζουν τον αέρα ή το ψυκτικό καθώς περνούν — όμως αυτό που λείπει μπαίνει κάτω από τα πόδια της μονάδας, εκεί όπου οι κραδασμοί φτάνουν στο τσιμέντο.' } },
-                        { word: { en: 'fins', el: 'πτερύγια' }, ok: false, why: { en: 'fins are the thin metal plates on a coil that pass heat to the air — but the missing parts belong between the feet and the concrete.', el: 'τα «πτερύγια» είναι τα λεπτά μεταλλικά φύλλα ενός στοιχείου που δίνουν θερμότητα στον αέρα — όμως αυτό που λείπει μπαίνει ανάμεσα στα πόδια και στο τσιμέντο.' } }
+                        { word: { en: 'filters', el: 'φίλτρα' }, ok: false, why: { en: 'a filter cleans air or refrigerant — but the missing parts belong under the feet.', el: 'τα «φίλτρα» καθαρίζουν τον αέρα ή το ψυκτικό — όμως αυτό που λείπει μπαίνει κάτω από τα πόδια.' } },
+                        { word: { en: 'fins', el: 'πτερύγια' }, ok: false, why: { en: 'fins are thin plates on a coil — but the missing parts belong under the feet.', el: 'τα «πτερύγια» είναι λεπτά φύλλα ενός στοιχείου — όμως αυτό που λείπει μπαίνει κάτω από τα πόδια.' } }
                     ]
                 }
             },
@@ -208,7 +208,7 @@
                     q: { en: 'Status of the commissioning sheet?', el: 'Κατάσταση του φύλλου θέσης σε λειτουργία;' },
                     opts: [
                         { label: { en: 'Incomplete', el: 'Ελλιπές' }, ok: true },
-                        { label: { en: 'Complete', el: 'Πλήρες' }, ok: false, why: { en: '“Complete” would mean every reading recorded and the engineer’s box filled — but the superheat, subcooling and signature boxes are empty.', el: 'το «Πλήρες» θα σήμαινε ότι κάθε μέτρηση έχει καταγραφεί και το πεδίο του μηχανικού είναι συμπληρωμένο — όμως τα πεδία υπερθέρμανσης, υπόψυξης και υπογραφής είναι κενά.' } }
+                        { label: { en: 'Complete', el: 'Πλήρες' }, ok: false, why: { en: '“Complete” would mean every box filled — but superheat, subcooling and signature are empty.', el: 'το «Πλήρες» θα σήμαινε ότι κάθε πεδίο είναι συμπληρωμένο — όμως υπερθέρμανση, υπόψυξη και υπογραφή λείπουν.' } }
                     ]
                 },
                 note: {
@@ -219,8 +219,8 @@
                     hint: { en: 'No engineer’s signature in the last box — the sheet has not been ___.', el: 'Δεν υπάρχει υπογραφή μηχανικού στο τελευταίο πεδίο — το φύλλο δεν έχει ___.' },
                     options: [
                         { word: { en: 'signed off', el: 'εγκριθεί' }, ok: true },
-                        { word: { en: 'switched off', el: 'απενεργοποιηθεί' }, ok: false, why: { en: 'to switch off is to cut the power to a machine — but the sheet is paperwork waiting for the engineer’s approval.', el: 'το «απενεργοποιηθεί» σημαίνει κόβεται το ρεύμα σε ένα μηχάνημα — όμως το φύλλο είναι έγγραφο που περιμένει την υπογραφή του μηχανικού.' } },
-                        { word: { en: 'written off', el: 'διαγραφεί' }, ok: false, why: { en: 'to write off is to treat something as lost or worthless — but the sheet is simply unfinished and still waits for the engineer’s approval.', el: 'το «διαγραφεί» σημαίνει σβήνεται ή θεωρείται άκυρο — όμως το φύλλο απλώς δεν έχει ολοκληρωθεί και περιμένει ακόμη την υπογραφή του μηχανικού.' } }
+                        { word: { en: 'switched off', el: 'απενεργοποιηθεί' }, ok: false, why: { en: 'to switch off is to cut a machine’s power — but the sheet is paperwork.', el: 'το «απενεργοποιηθεί» σημαίνει κόβεται το ρεύμα σε ένα μηχάνημα — όμως το φύλλο είναι έγγραφο.' } },
+                        { word: { en: 'written off', el: 'διαγραφεί' }, ok: false, why: { en: 'to write off is to treat as worthless — but the sheet is just unfinished.', el: 'το «διαγραφεί» σημαίνει σβήνεται ή θεωρείται άκυρο — όμως το φύλλο απλώς δεν έχει ολοκληρωθεί.' } }
                     ]
                 }
             }

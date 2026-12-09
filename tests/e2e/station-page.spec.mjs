@@ -104,7 +104,7 @@ test('the shared brief on a phone: nothing folded, every piece and job in view, 
     await expect(brief).toContainText('The torn piece of the calibration report reads:');
     await expect(brief).not.toContainText('Your torn piece');
     await expect(brief).not.toContainText('Share this with your team');
-    await expect(brief).toContainText('09:05 — The machine beeped politely three times.');
+    await expect(brief).toContainText('My record shows the Bureau-Tron beeping politely.');
     // Everyone holds everything: nothing to mark shared, no team block.
     await expect(page.locator('.bv3-share')).toHaveCount(0);
     await expect(page.locator('#rashomon-timeline-panel')).toBeHidden();

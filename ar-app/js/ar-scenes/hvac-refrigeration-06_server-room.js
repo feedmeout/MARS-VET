@@ -113,7 +113,7 @@
                     q: { en: 'Cold-aisle airflow path?', el: 'Διαδρομή ροής ψυχρού διαδρόμου;' },
                     opts: [
                         { label: { en: 'Obstructed', el: 'Φραγμένη' }, ok: true },
-                        { label: { en: 'Clear', el: 'Ελεύθερη' }, ok: false, why: { en: '“Clear” would mean nothing crosses the cold-aisle supply path — but the cable tray runs right across it.', el: 'το «Ελεύθερη» θα σήμαινε ότι τίποτα δεν κόβει τη διαδρομή του ψυχρού αέρα — όμως η σχάρα καλωδίων κόβει τον ψυχρό διάδρομο.' } }
+                        { label: { en: 'Clear', el: 'Ελεύθερη' }, ok: false, why: { en: '“Clear” would mean nothing crosses the cold-aisle supply path — but the cable tray crosses it.', el: 'το «Ελεύθερη» θα σήμαινε ότι τίποτα δεν κόβει τη ροή ψυχρού αέρα — όμως η σχάρα την κόβει.' } }
                     ]
                 },
                 note: {
@@ -124,8 +124,8 @@
                     hint: { en: 'It gets in the way of the airflow and slows it — the tray ___ it.', el: 'Μπαίνει εμπόδιο στη ροή και την επιβραδύνει — η σχάρα την ___.' },
                     options: [
                         { word: { en: 'impedes', el: 'παρεμποδίζει' }, ok: true },
-                        { word: { en: 'aids', el: 'βοηθά' }, ok: false, why: { en: 'to aid the airflow is to help it along — but the tray sits in its way and breaks it up, it does not help it.', el: 'το «βοηθά» σημαίνει διευκολύνει τη ροή — όμως η σχάρα μπαίνει εμπόδιο και τη διασπά, δεν τη διευκολύνει.' } },
-                        { word: { en: 'channels', el: 'διοχετεύει' }, ok: false, why: { en: 'to channel air is to guide it cleanly along a path — but the tray disrupts the supply, it does not guide it.', el: 'το «διοχετεύει» σημαίνει οδηγεί τον αέρα καθαρά κατά μήκος μιας διαδρομής — όμως η σχάρα διαταράσσει τη ροή, δεν την οδηγεί.' } }
+                        { word: { en: 'aids', el: 'βοηθά' }, ok: false, why: { en: 'to aid the airflow is to help it along — but the tray breaks it up.', el: 'το «βοηθά» σημαίνει διευκολύνει τη ροή — όμως η σχάρα τη διασπά.' } },
+                        { word: { en: 'channels', el: 'διοχετεύει' }, ok: false, why: { en: 'to channel air is to guide it along a path — but the tray disrupts it.', el: 'το «διοχετεύει» σημαίνει οδηγεί τον αέρα σε μια διαδρομή — όμως η σχάρα διαταράσσει τη ροή.' } }
                     ]
                 }
             },
@@ -140,7 +140,7 @@
                     q: { en: 'Rack inlet temperature?', el: 'Θερμοκρασία εισόδου rack;' },
                     opts: [
                         { label: { en: 'Over limit', el: 'Πάνω από το όριο' }, ok: true },
-                        { label: { en: 'Within limit', el: 'Εντός ορίου' }, ok: false, why: { en: '“Within limit” would mean rack inlets at 35 °C or below — but the CFD map shows 38 °C.', el: 'το «Εντός ορίου» θα σήμαινε είσοδο rack στους 35 °C ή χαμηλότερα — όμως ο χάρτης CFD δείχνει 38 °C.' } }
+                        { label: { en: 'Within limit', el: 'Εντός ορίου' }, ok: false, why: { en: '“Within limit” would mean inlets at 35°C or below — but the CFD map shows 38°C.', el: 'το «Εντός ορίου» θα σήμαινε θερμοκρασία εισόδου έως 35°C — όμως ο χάρτης CFD δείχνει 38°C.' } }
                     ]
                 },
                 note: {
@@ -151,8 +151,8 @@
                     hint: { en: '38 is above the 35 limit — the inlet temperature ___ it.', el: 'Οι 38 είναι πάνω από το όριο των 35 — η είσοδος το ___.' },
                     options: [
                         { word: { en: 'surpasses', el: 'ξεπερνά' }, ok: true },
-                        { word: { en: 'meets', el: 'πιάνει' }, ok: false, why: { en: 'to meet a limit is to reach it exactly — but 38 °C is above the 35 °C limit, not on it.', el: 'το «πιάνει» σημαίνει φτάνει ακριβώς το όριο — όμως οι 38 °C είναι πάνω από το όριο των 35 °C, όχι πάνω σε αυτό.' } },
-                        { word: { en: 'respects', el: 'τηρεί' }, ok: false, why: { en: 'to respect a limit is to stay within it — but the inlet reads 38 °C, over the 35 °C limit, not within it.', el: 'το «τηρεί» σημαίνει μένει εντός του ορίου — όμως η είσοδος δείχνει 38 °C, πάνω από τους 35 °C, όχι εντός.' } }
+                        { word: { en: 'meets', el: 'πιάνει' }, ok: false, why: { en: 'to meet a limit is to reach it exactly — but 38°C is above 35°C.', el: 'το «πιάνει» σημαίνει φτάνει ακριβώς το όριο — όμως οι 38°C είναι πάνω από τους 35°C.' } },
+                        { word: { en: 'respects', el: 'τηρεί' }, ok: false, why: { en: 'to respect a limit is to stay within it — but the inlet reads 38°C.', el: 'το «τηρεί» σημαίνει μένει εντός του ορίου — όμως η είσοδος δείχνει 38°C.' } }
                     ]
                 }
             },
@@ -166,7 +166,7 @@
                 judge: {
                     q: { en: 'Reroute cost estimate?', el: 'Εκτίμηση κόστους αναδρομολόγησης;' },
                     opts: [
-                        { label: { en: 'Not provided', el: 'Δεν δόθηκε' }, ok: false, why: { en: '“Not provided” would mean no figure for the reroute — but the cost sheet gives €21,600.', el: 'το «Δεν δόθηκε» θα σήμαινε ότι δεν υπάρχει ποσό για την αναδρομολόγηση — όμως το φύλλο κόστους αναφέρει €21.600.' } },
+                        { label: { en: 'Not provided', el: 'Δεν δόθηκε' }, ok: false, why: { en: '“Not provided” would mean no figure for the reroute — but the cost sheet gives €21,600.', el: 'το «Δεν δόθηκε» θα σήμαινε ότι λείπει το ποσό — όμως το φύλλο κόστους δίνει €21.600.' } },
                         { label: { en: 'On file', el: 'Στο αρχείο' }, ok: true }
                     ]
                 },
@@ -178,8 +178,8 @@
                     hint: { en: 'It gives the calculated cost of the reroute — the sheet ___ it.', el: 'Δίνει το υπολογισμένο κόστος της αναδρομολόγησης — το φύλλο το ___.' },
                     options: [
                         { word: { en: 'estimates', el: 'εκτιμά' }, ok: true },
-                        { word: { en: 'omits', el: 'παραλείπει' }, ok: false, why: { en: 'to omit is to leave the figure out — but the sheet states the €21,600 reroute cost, it does not leave it out.', el: 'το «παραλείπει» σημαίνει αφήνει έξω το ποσό — όμως το φύλλο δίνει το κόστος αναδρομολόγησης €21.600, δεν το παραλείπει.' } },
-                        { word: { en: 'halves', el: 'υποδιπλασιάζει' }, ok: false, why: { en: 'to halve is to cut the figure in two — but the sheet simply states the €21,600 cost, it does not reduce it.', el: 'το «υποδιπλασιάζει» σημαίνει κόβει το ποσό στο μισό — όμως το φύλλο απλώς δίνει το κόστος €21.600, δεν το μειώνει.' } }
+                        { word: { en: 'omits', el: 'παραλείπει' }, ok: false, why: { en: 'to omit is to leave the figure out — but the sheet gives €21,600.', el: 'το «παραλείπει» σημαίνει αφήνει έξω το ποσό — όμως το φύλλο δίνει €21.600.' } },
+                        { word: { en: 'halves', el: 'υποδιπλασιάζει' }, ok: false, why: { en: 'to halve is to cut in two — but the sheet gives the full €21,600.', el: 'το «υποδιπλασιάζει» σημαίνει κόβει το ποσό στο μισό — όμως το φύλλο δίνει όλα τα €21.600.' } }
                     ]
                 }
             },
@@ -193,7 +193,7 @@
                 judge: {
                     q: { en: 'Can the tray be raised?', el: 'Μπορεί να ανυψωθεί η σχάρα;' },
                     opts: [
-                        { label: { en: 'Not rated', el: 'Χωρίς αντοχή' }, ok: false, why: { en: '“Not rated” would mean the ceiling cannot take the raised tray — but the load certificate rates it for the raise to 3.0 m.', el: 'το «Χωρίς αντοχή» θα σήμαινε ότι η οροφή δεν σηκώνει την ανυψωμένη σχάρα — όμως το πιστοποιητικό φορτίου δίνει αντοχή για ανύψωση στα 3.0 m.' } },
+                        { label: { en: 'Not rated', el: 'Χωρίς αντοχή' }, ok: false, why: { en: '“Not rated” would mean the ceiling cannot carry the raised tray — but it can.', el: 'το «Χωρίς αντοχή» θα σήμαινε ότι η οροφή δεν σηκώνει την ανυψωμένη σχάρα — όμως τη σηκώνει.' } },
                         { label: { en: 'Rated OK', el: 'Επαρκής αντοχή' }, ok: true }
                     ]
                 },
@@ -205,8 +205,8 @@
                     hint: { en: 'It states firmly that the ceiling can take it — the certificate ___ it.', el: 'Δηλώνει με βεβαιότητα ότι η οροφή αντέχει — το πιστοποιητικό το ___.' },
                     options: [
                         { word: { en: 'confirms', el: 'επιβεβαιώνει' }, ok: true },
-                        { word: { en: 'denies', el: 'αρνείται' }, ok: false, why: { en: 'to deny is to state firmly that it cannot — but the certificate states the ceiling can carry the raised tray, not that it cannot.', el: 'το «αρνείται» σημαίνει δηλώνει με βεβαιότητα ότι δεν αντέχει — όμως το πιστοποιητικό δηλώνει ότι η οροφή αντέχει την ανυψωμένη σχάρα, όχι ότι δεν αντέχει.' } },
-                        { word: { en: 'doubts', el: 'αμφιβάλλει' }, ok: false, why: { en: 'to doubt is to be unsure it holds — but the certificate states the load firmly, it does not express uncertainty.', el: 'το «αμφιβάλλει» σημαίνει δεν είναι σίγουρο ότι αντέχει — όμως το πιστοποιητικό δηλώνει το φορτίο με βεβαιότητα, δεν εκφράζει αμφιβολία.' } }
+                        { word: { en: 'denies', el: 'αρνείται' }, ok: false, why: { en: 'to deny is to say firmly that it cannot — but the certificate says it can.', el: 'το «αρνείται» σημαίνει δηλώνει ότι δεν αντέχει — όμως το πιστοποιητικό δηλώνει ότι η οροφή αντέχει.' } },
+                        { word: { en: 'doubts', el: 'αμφιβάλλει' }, ok: false, why: { en: 'to doubt is to be unsure it holds — but the certificate states the load firmly.', el: 'το «αμφιβάλλει» σημαίνει δεν είναι σίγουρο ότι αντέχει — όμως το πιστοποιητικό δηλώνει το φορτίο με βεβαιότητα.' } }
                     ]
                 }
             },
@@ -221,7 +221,7 @@
                     q: { en: 'Cost of inaction (PUE penalty)?', el: 'Κόστος αδράνειας (ποινή PUE);' },
                     opts: [
                         { label: { en: 'Significant · €168k/yr', el: 'Σημαντικό · €168k/έτ.' }, ok: true },
-                        { label: { en: 'Negligible', el: 'Αμελητέο' }, ok: false, why: { en: '“Negligible” would mean a cost too small to matter — but the clause charges €168,000 a year while the problem stays unresolved.', el: 'το «Αμελητέο» θα σήμαινε κόστος τόσο μικρό που δεν μετρά — όμως η ρήτρα χρεώνει €168.000 τον χρόνο όσο το πρόβλημα μένει άλυτο.' } }
+                        { label: { en: 'Negligible', el: 'Αμελητέο' }, ok: false, why: { en: '“Negligible” would mean a cost too small to matter — but the clause charges €168,000 yearly.', el: 'το «Αμελητέο» θα σήμαινε κόστος τόσο μικρό που δεν μετρά — όμως η ρήτρα χρεώνει €168.000 τον χρόνο.' } }
                     ]
                 },
                 note: {
@@ -232,8 +232,8 @@
                     hint: { en: 'It officially applies the yearly charge — the clause ___ it.', el: 'Επιβάλλει επίσημα την ετήσια χρέωση — η ρήτρα την ___.' },
                     options: [
                         { word: { en: 'imposes', el: 'επιβάλλει' }, ok: true },
-                        { word: { en: 'waives', el: 'παραιτείται' }, ok: false, why: { en: 'to waive a charge is to drop it so none is owed — but the clause applies the €168k/yr charge, it does not drop it.', el: 'το «παραιτείται» σημαίνει αίρει τη χρέωση ώστε να μην οφείλεται — όμως η ρήτρα εφαρμόζει τη χρέωση €168k/έτος, δεν την αίρει.' } },
-                        { word: { en: 'refunds', el: 'επιστρέφει' }, ok: false, why: { en: 'to refund is to pay money back — but the clause levies the €168k/yr charge, it does not return money.', el: 'το «επιστρέφει» σημαίνει δίνει πίσω χρήματα — όμως η ρήτρα χρεώνει τα €168k/έτος, δεν επιστρέφει χρήματα.' } }
+                        { word: { en: 'waives', el: 'παραιτείται' }, ok: false, why: { en: 'to waive a charge is to drop it — but the clause applies a €168k/yr charge.', el: 'το «παραιτείται» σημαίνει αίρει τη χρέωση — όμως η ρήτρα εφαρμόζει χρέωση €168k/έτος.' } },
+                        { word: { en: 'refunds', el: 'επιστρέφει' }, ok: false, why: { en: 'to refund is to pay money back — but the clause charges €168k/yr.', el: 'το «επιστρέφει» σημαίνει δίνει πίσω χρήματα — όμως η ρήτρα χρεώνει €168k/έτος.' } }
                     ]
                 }
             }

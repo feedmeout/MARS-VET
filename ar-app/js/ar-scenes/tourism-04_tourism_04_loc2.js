@@ -117,7 +117,7 @@
                     q: { en: 'Rooms needing extra work?', el: 'Δωμάτια με επιπλέον εργασία;' },
                     opts: [
                         { label: { en: '18 flagged', el: '18 με σήμανση' }, ok: true },
-                        { label: { en: 'All ready', el: 'Όλα έτοιμα' }, ok: false, why: { en: '“All ready” would mean no room needs extra work — but the report flags 18 of the 120 rooms.', el: 'το «Όλα έτοιμα» θα σήμαινε ότι κανένα δωμάτιο δεν θέλει επιπλέον εργασία — όμως η αναφορά σημειώνει 18 από τα 120 δωμάτια.' } }
+                        { label: { en: 'All ready', el: 'Όλα έτοιμα' }, ok: false, why: { en: '“All ready” would mean no room needs work — but the report flags 18 of 120.', el: 'το «Όλα έτοιμα» θα σήμαινε καμία εκκρεμότητα — όμως η αναφορά σημειώνει 18 από τα 120 δωμάτια.' } }
                     ]
                 },
                 note: {
@@ -128,8 +128,8 @@
                     hint: { en: 'It picks out 18 rooms specifically — the report ___ them.', el: 'Ξεχωρίζει συγκεκριμένα 18 δωμάτια — η αναφορά τα ___.' },
                     options: [
                         { word: { en: 'singles out', el: 'ξεχωρίζει' }, ok: true },
-                        { word: { en: 'clears', el: 'εκκαθαρίζει' }, ok: false, why: { en: 'clears means passes as ready, with nothing to do — but the 18 rooms still need extra work.', el: 'το «εκκαθαρίζει» σημαίνει περνά κάτι ως έτοιμο, χωρίς εκκρεμότητες — όμως τα 18 δωμάτια θέλουν ακόμη επιπλέον εργασία.' } },
-                        { word: { en: 'approves', el: 'εγκρίνει' }, ok: false, why: { en: 'approves means accepts as fine — but the report marks the 18 rooms precisely because they are not ready.', el: 'το «εγκρίνει» σημαίνει αποδέχεται κάτι ως εντάξει — όμως η αναφορά σημειώνει τα 18 δωμάτια ακριβώς επειδή δεν είναι έτοιμα.' } }
+                        { word: { en: 'clears', el: 'εκκαθαρίζει' }, ok: false, why: { en: 'clears means passes as ready — but the 18 rooms still need extra work.', el: 'το «εκκαθαρίζει» σημαίνει περνά κάτι ως έτοιμο — όμως τα 18 δωμάτια θέλουν ακόμη δουλειά.' } },
+                        { word: { en: 'approves', el: 'εγκρίνει' }, ok: false, why: { en: 'approves means accepts as fine — but the 18 rooms are not ready.', el: 'το «εγκρίνει» σημαίνει αποδέχεται κάτι ως εντάξει — όμως τα 18 δωμάτια δεν είναι έτοιμα.' } }
                     ]
                 }
             },
@@ -144,7 +144,7 @@
                     q: { en: 'Winter menu sign-off?', el: 'Έγκριση χειμ. μενού;' },
                     opts: [
                         { label: { en: 'Pending approval', el: 'Εκκρεμεί έγκριση' }, ok: true },
-                        { label: { en: 'Approved', el: 'Εγκεκριμένο' }, ok: false, why: { en: '“Approved” would mean management has signed off the menu — but it is still a draft waiting for sign-off before 15 Oct.', el: 'το «Εγκεκριμένο» θα σήμαινε ότι η διοίκηση έχει υπογράψει το μενού — όμως είναι ακόμη πρόχειρο και περιμένει υπογραφή πριν τις 15 Οκτ.' } }
+                        { label: { en: 'Approved', el: 'Εγκεκριμένο' }, ok: false, why: { en: '“Approved” would mean management signed off the menu — but it is still a draft.', el: 'το «Εγκεκριμένο» θα σήμαινε ότι η διοίκηση υπέγραψε το μενού — όμως είναι ακόμη πρόχειρο.' } }
                     ]
                 },
                 note: {
@@ -155,8 +155,8 @@
                     hint: { en: 'Officially accept and sign off — management has yet to ___ it.', el: 'Να εγκρίνει επίσημα και να υπογράψει — η διοίκηση δεν έχει ___ το μενού.' },
                     options: [
                         { word: { en: 'approve', el: 'εγκρίνει' }, ok: true },
-                        { word: { en: 'reject', el: 'απορρίψει' }, ok: false, why: { en: 'to reject is to turn down — but the menu is waiting for sign-off, not for a refusal.', el: 'το «απορρίψει» σημαίνει λέει όχι — όμως το μενού περιμένει υπογραφή, όχι άρνηση.' } },
-                        { word: { en: 'print', el: 'εκτυπώσει' }, ok: false, why: { en: 'to print is to put on paper — but the step that is missing is management’s official sign-off.', el: 'το «εκτυπώσει» σημαίνει βγάζει σε χαρτί — όμως το βήμα που λείπει είναι η επίσημη υπογραφή της διοίκησης.' } }
+                        { word: { en: 'reject', el: 'απορρίψει' }, ok: false, why: { en: 'to reject is to turn down — but the menu awaits sign-off, not a refusal.', el: 'το «απορρίψει» σημαίνει λέει όχι — όμως το μενού περιμένει υπογραφή, όχι άρνηση.' } },
+                        { word: { en: 'print', el: 'εκτυπώσει' }, ok: false, why: { en: 'to print is to put on paper — but the missing step is management’s sign-off.', el: 'το «εκτυπώσει» σημαίνει βγάζει σε χαρτί — όμως το βήμα που λείπει είναι η επίσημη υπογραφή της διοίκησης.' } }
                     ]
                 }
             },
@@ -171,7 +171,7 @@
                     q: { en: 'Pool winterization?', el: 'Χειμ. προετοιμ. πισίνας;' },
                     opts: [
                         { label: { en: 'Not done · due 25 Oct', el: 'Εκκρεμεί · ως 25 Οκτ' }, ok: true },
-                        { label: { en: 'Completed', el: 'Ολοκληρώθηκε' }, ok: false, why: { en: '“Completed” would mean the pool is already winterized — but the job is not done, with a deadline of 25 October.', el: 'το «Ολοκληρώθηκε» θα σήμαινε ότι η πισίνα έχει ήδη προετοιμαστεί για τον χειμώνα — όμως η εργασία δεν έχει γίνει, με προθεσμία 25 Οκτωβρίου.' } }
+                        { label: { en: 'Completed', el: 'Ολοκληρώθηκε' }, ok: false, why: { en: '“Completed” would mean winterization is done — but it is not; the deadline is 25 October.', el: 'το «Ολοκληρώθηκε» θα σήμαινε ότι η προετοιμασία έγινε — όμως δεν έγινε· η προθεσμία είναι 25 Οκτωβρίου.' } }
                     ]
                 },
                 note: {
@@ -182,8 +182,8 @@
                     hint: { en: 'Not yet finished, with a deadline approaching — it remains ___.', el: 'Δεν έχει ολοκληρωθεί, με προθεσμία που πλησιάζει — παραμένει ___.' },
                     options: [
                         { word: { en: 'incomplete', el: 'ανολοκλήρωτη' }, ok: true },
-                        { word: { en: 'finished', el: 'ολοκληρωμένη' }, ok: false, why: { en: 'finished means done — but the pool still has to be winterized, with 25 October as the deadline.', el: 'το «ολοκληρωμένη» σημαίνει ότι έχει γίνει — όμως η πισίνα πρέπει ακόμη να προετοιμαστεί για τον χειμώνα, με προθεσμία 25 Οκτωβρίου.' } },
-                        { word: { en: 'scheduled', el: 'προγραμματισμένη' }, ok: false, why: { en: 'scheduled means planned for a set date — but the finding is that the work has not been done yet, and the deadline is close.', el: 'το «προγραμματισμένη» σημαίνει ότι έχει οριστεί ημερομηνία — όμως το εύρημα είναι ότι η εργασία δεν έχει γίνει ακόμη, και η προθεσμία πλησιάζει.' } }
+                        { word: { en: 'finished', el: 'ολοκληρωμένη' }, ok: false, why: { en: 'finished means done — but the pool still needs winterizing, by 25 October.', el: 'το «ολοκληρωμένη» σημαίνει ότι έγινε — όμως η πισίνα θέλει ακόμη προετοιμασία, έως 25 Οκτωβρίου.' } },
+                        { word: { en: 'scheduled', el: 'προγραμματισμένη' }, ok: false, why: { en: 'scheduled means set for a date — but the work is not done yet.', el: 'το «προγραμματισμένη» σημαίνει ότι έχει οριστεί ημερομηνία — όμως η εργασία δεν έχει γίνει ακόμη.' } }
                     ]
                 }
             },
@@ -198,7 +198,7 @@
                     q: { en: 'Supplier contracts?', el: 'Συμβόλαια προμηθευτών;' },
                     opts: [
                         { label: { en: '3 renewals pending', el: '3 ανανεώσεις εκκρεμούν' }, ok: true },
-                        { label: { en: 'All renewed', el: 'Όλα ανανεωμένα' }, ok: false, why: { en: '“All renewed” would mean every supplier contract is agreed for the new season — but three renewals are still pending.', el: 'το «Όλα ανανεωμένα» θα σήμαινε ότι κάθε συμβόλαιο προμηθευτή έχει συμφωνηθεί για τη νέα περίοδο — όμως τρεις ανανεώσεις εκκρεμούν ακόμη.' } }
+                        { label: { en: 'All renewed', el: 'Όλα ανανεωμένα' }, ok: false, why: { en: '“All renewed” would mean every contract is agreed — but three renewals are still pending.', el: 'το «Όλα ανανεωμένα» θα σήμαινε ότι κάθε συμβόλαιο συμφωνήθηκε — όμως τρεις ανανεώσεις εκκρεμούν ακόμη.' } }
                     ]
                 },
                 note: {
@@ -209,8 +209,8 @@
                     hint: { en: 'Up for renewal but not yet signed — the contracts remain ___.', el: 'Προς ανανέωση αλλά χωρίς υπογραφή ακόμη — τα συμβόλαια παραμένουν ___.' },
                     options: [
                         { word: { en: 'unsigned', el: 'ανυπόγραφα' }, ok: true },
-                        { word: { en: 'renewed', el: 'ανανεωμένα' }, ok: false, why: { en: 'renewed means extended for a new term — but the three contracts are still waiting for renewal.', el: 'το «ανανεωμένα» σημαίνει ότι παρατάθηκαν για νέα περίοδο — όμως τα τρία συμβόλαια περιμένουν ακόμη ανανέωση.' } },
-                        { word: { en: 'cancelled', el: 'ακυρωμένα' }, ok: false, why: { en: 'cancelled means ended for good — but the three contracts are up for renewal, not ended; they just have not been agreed yet.', el: 'το «ακυρωμένα» σημαίνει ότι έληξαν οριστικά — όμως τα τρία συμβόλαια είναι προς ανανέωση, όχι ακυρωμένα· απλώς δεν έχουν συμφωνηθεί ακόμη.' } }
+                        { word: { en: 'renewed', el: 'ανανεωμένα' }, ok: false, why: { en: 'renewed means extended for a new term — but the three still await renewal.', el: 'το «ανανεωμένα» σημαίνει ότι παρατάθηκαν για νέα περίοδο — όμως τα τρία συμβόλαια περιμένουν ακόμη ανανέωση.' } },
+                        { word: { en: 'cancelled', el: 'ακυρωμένα' }, ok: false, why: { en: 'cancelled means ended for good — but the three contracts are up for renewal, not ended.', el: 'το «ακυρωμένα» σημαίνει ότι έληξαν οριστικά — όμως τα τρία συμβόλαια είναι προς ανανέωση, όχι ακυρωμένα.' } }
                     ]
                 }
             }

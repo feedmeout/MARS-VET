@@ -143,10 +143,15 @@ for (const lang of ['en', 'el']) {
             assert.equal((text(html).match(MARKER) || []).length, 0, `${id}: a role marker is left on the shared brief`);
             assert.doesNotMatch(html, /class="pf-|Τόνος|>Tone\b|AR overlay/, `${id}: the tone line or the overlay chips are drawn (D2)`);
         }
-        assert.ok(checked + carried > 1000, 'the walk checked ' + checked + ' fields and lines, ' + carried + ' scenes and witness lines held by the piece');
-        // 56 of the English cards (49 Greek) repeat the scene inside the
-        // piece, and 30 (21 Greek) a witness line the piece or scene holds.
-        assert.ok(carried > 40 && carried < 140, 'scenes and witness lines printed once: ' + carried);
+        // The pieces are short since the 9 Dec 2026 cut (before it the walk
+        // passed 1,000), so 700 is the floor that says the whole catalogue
+        // was read.
+        assert.ok(checked + carried > 700, 'the walk checked ' + checked + ' fields and lines, ' + carried + ' scenes and witness lines held by the piece');
+        // Since the cut every role's scene is the first line of its piece
+        // (120 cards in each language), and the four cards of Week 0's first
+        // station hold their witness line there too. Before it: 56 English
+        // (49 Greek) scenes and 30 (21 Greek) witness lines.
+        assert.ok(carried >= 120 && carried < 140, 'scenes and witness lines printed once: ' + carried);
     });
 }
 

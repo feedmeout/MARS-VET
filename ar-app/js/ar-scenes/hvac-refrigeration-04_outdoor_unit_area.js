@@ -103,7 +103,7 @@
                 judge: {
                     q: { en: 'ODU-1 install status?', el: 'Κατάσταση ODU-1;' },
                     opts: [
-                        { label: { en: 'Incomplete', el: 'Ημιτελής' }, ok: false, why: { en: '“Incomplete” would mean work still to do on ODU-1 — but its install is finished and it is ready for the pressure test.', el: 'το «Ημιτελής» θα σήμαινε ότι μένει δουλειά στην ODU-1 — όμως η εγκατάστασή της έχει τελειώσει και είναι έτοιμη για δοκιμή πίεσης.' } },
+                        { label: { en: 'Incomplete', el: 'Ημιτελής' }, ok: false, why: { en: '“Incomplete” would mean work left on ODU-1 — but it is ready for the pressure test.', el: 'το «Ημιτελής» θα σήμαινε δουλειά που μένει στην ODU-1 — όμως είναι έτοιμη για δοκιμή πίεσης.' } },
                         { label: { en: 'Ready', el: 'Έτοιμη' }, ok: true }
                     ]
                 },
@@ -115,8 +115,8 @@
                     hint: { en: 'Which word means installed and signed off?', el: 'Ποια λέξη σημαίνει εγκατεστημένο κι εγκεκριμένο;' },
                     options: [
                         { word: { en: 'commissioned', el: 'σε λειτουργία' }, ok: true },
-                        { word: { en: 'decommissioned', el: 'εκτός λειτουργίας' }, ok: false, why: { en: 'decommissioned means taken out of service for good — but ODU-1 is freshly installed and ready for the pressure test.', el: 'το «εκτός λειτουργίας» σημαίνει αποσυρμένη οριστικά από τη χρήση — όμως η ODU-1 μόλις εγκαταστάθηκε και είναι έτοιμη για δοκιμή πίεσης.' } },
-                        { word: { en: 'condemned', el: 'ακατάλληλη' }, ok: false, why: { en: 'condemned means judged unfit for use — but ODU-1 is complete and ready for the pressure test.', el: 'το «ακατάλληλη» σημαίνει κριμένη ως μη κατάλληλη για χρήση — όμως η ODU-1 είναι ολοκληρωμένη και έτοιμη για δοκιμή πίεσης.' } }
+                        { word: { en: 'decommissioned', el: 'εκτός λειτουργίας' }, ok: false, why: { en: 'decommissioned means taken out of service for good — but ODU-1 is newly installed.', el: 'το «εκτός λειτουργίας» σημαίνει αποσυρμένη οριστικά — όμως η ODU-1 μόλις εγκαταστάθηκε.' } },
+                        { word: { en: 'condemned', el: 'ακατάλληλη' }, ok: false, why: { en: 'condemned means judged unfit for use — but ODU-1 is ready for the pressure test.', el: 'το «ακατάλληλη» σημαίνει κρίθηκε άχρηστη — όμως η ODU-1 είναι έτοιμη για δοκιμή πίεσης.' } }
                     ]
                 }
             },
@@ -134,7 +134,7 @@
                     q: { en: 'ODU-2 power feed?', el: 'Τροφοδοσία ODU-2;' },
                     opts: [
                         { label: { en: 'Breaker missing', el: 'Λείπει ο διακόπτης' }, ok: true },
-                        { label: { en: 'Energised', el: 'Υπό τάση' }, ok: false, why: { en: '“Energised” would mean power is reaching ODU-2 — but its 63 A breaker slot in the panel is still empty.', el: 'το «Υπό τάση» θα σήμαινε ότι φτάνει ρεύμα στην ODU-2 — όμως η θέση του διακόπτη 63 A στον πίνακα είναι ακόμη άδεια.' } }
+                        { label: { en: 'Energised', el: 'Υπό τάση' }, ok: false, why: { en: '“Energised” would mean power reaches ODU-2 — but its 63 A breaker slot is empty.', el: 'το «Υπό τάση» θα σήμαινε ρεύμα στην ODU-2 — όμως η θέση του διακόπτη 63 A είναι άδεια.' } }
                     ]
                 },
                 note: {
@@ -145,8 +145,8 @@
                     hint: { en: 'Which word means disconnected from power?', el: 'Ποια λέξη σημαίνει αποσυνδεδεμένη από την τάση;' },
                     options: [
                         { word: { en: 'isolated', el: 'απομονωμένη' }, ok: true },
-                        { word: { en: 'energised', el: 'υπό τάση' }, ok: false, why: { en: 'energised means live and supplied with power — but ODU-2 has no breaker fitted, so no power reaches it.', el: 'το «υπό τάση» σημαίνει ζωντανή και τροφοδοτούμενη με ρεύμα — όμως η ODU-2 δεν έχει διακόπτη, άρα δεν φτάνει ρεύμα σε αυτήν.' } },
-                        { word: { en: 'commissioned', el: 'σε λειτουργία' }, ok: false, why: { en: 'commissioned means installed, tested and cleared to run — but ODU-2 is still waiting for its 63 A breaker.', el: 'το «σε λειτουργία» σημαίνει εγκατεστημένη, ελεγμένη και έτοιμη να λειτουργήσει — όμως η ODU-2 περιμένει ακόμη τον διακόπτη 63 A.' } }
+                        { word: { en: 'energised', el: 'υπό τάση' }, ok: false, why: { en: 'energised means live and supplied with power — but ODU-2 has no breaker fitted.', el: 'το «υπό τάση» σημαίνει τροφοδοτείται με ρεύμα — όμως η ODU-2 δεν έχει διακόπτη.' } },
+                        { word: { en: 'commissioned', el: 'σε λειτουργία' }, ok: false, why: { en: 'commissioned means cleared to run — but ODU-2 still waits for its 63 A breaker.', el: 'το «σε λειτουργία» σημαίνει έτοιμη να λειτουργήσει — όμως η ODU-2 περιμένει ακόμη τον διακόπτη 63 A.' } }
                     ]
                 }
             },
@@ -162,19 +162,19 @@
                     q: { en: 'Line 3 pipe bend?', el: 'Κάμπη σωλήνα γραμμής 3;' },
                     opts: [
                         { label: { en: 'Too tight', el: 'Πολύ κλειστή' }, ok: true },
-                        { label: { en: 'Acceptable', el: 'Αποδεκτή' }, ok: false, why: { en: '“Acceptable” would mean a smooth, wide bend radius — but the pipe on line 3 is kinked into a tight bend.', el: 'το «Αποδεκτή» θα σήμαινε ομαλή, ανοιχτή ακτίνα καμπής — όμως ο σωλήνας στη γραμμή 3 έχει τσακίσει σε κλειστή κάμπη.' } }
+                        { label: { en: 'Acceptable', el: 'Αποδεκτή' }, ok: false, why: { en: '“Acceptable” would mean a wide, smooth bend — but the line 3 pipe is kinked.', el: 'το «Αποδεκτή» θα σήμαινε ομαλή, ανοιχτή καμπύλη — όμως ο σωλήνας της γραμμής 3 έχει τσακίσει.' } }
                     ]
                 },
                 note: {
                     term: { en: 'restricts', el: 'περιορίζει' },
                     gloss: { en: 'narrows the path and cuts refrigerant flow', el: 'στενεύει τη διαδρομή και κόβει τη ροή' },
-                    pre: { en: 'The tight bend on line 3 ', el: 'Η κλειστή κάμπη στη γραμμή 3 ' },
+                    pre: { en: 'The tight bend on line 3 ', el: 'Η κλειστή καμπή στη γραμμή 3 ' },
                     post: { en: ' the refrigerant flow.', el: ' τη ροή του ψυκτικού.' },
-                    hint: { en: 'A tight bend does what to the flow?', el: 'Τι κάνει μια κλειστή κάμπη στη ροή;' },
+                    hint: { en: 'A tight bend does what to the flow?', el: 'Τι κάνει μια κλειστή καμπή στη ροή;' },
                     options: [
                         { word: { en: 'restricts', el: 'περιορίζει' }, ok: true },
-                        { word: { en: 'eases', el: 'διευκολύνει' }, ok: false, why: { en: 'to ease flow is to let it pass more freely — but a tight bend narrows the pipe and holds the flow back.', el: 'το «διευκολύνει» τη ροή σημαίνει την αφήνει να περνά πιο ελεύθερα — όμως μια κλειστή κάμπη στενεύει τον σωλήνα και εμποδίζει τη ροή.' } },
-                        { word: { en: 'balances', el: 'εξισορροπεί' }, ok: false, why: { en: 'to balance is to share flow evenly between paths — but a tight bend simply chokes flow on the line.', el: 'το «εξισορροπεί» σημαίνει μοιράζει τη ροή ομοιόμορφα μεταξύ διαδρομών — όμως μια κλειστή κάμπη απλώς στραγγαλίζει τη ροή σε αυτή τη γραμμή.' } }
+                        { word: { en: 'eases', el: 'διευκολύνει' }, ok: false, why: { en: 'to ease is to let flow pass freely — but a tight bend holds it back.', el: 'το «διευκολύνει» σημαίνει αφήνει τη ροή να περνά ελεύθερα — όμως η στενή καμπύλη την εμποδίζει.' } },
+                        { word: { en: 'balances', el: 'εξισορροπεί' }, ok: false, why: { en: 'to balance is to share flow evenly — but a tight bend simply chokes the flow.', el: 'το «εξισορροπεί» σημαίνει μοιράζει τη ροή ομοιόμορφα — όμως η στενή καμπύλη απλώς τη στραγγαλίζει.' } }
                     ]
                 }
             },
@@ -189,7 +189,7 @@
                     q: { en: '3/8" pipe stock?', el: 'Απόθεμα σωλήνα 3/8";' },
                     opts: [
                         { label: { en: 'Running low', el: 'Χαμηλό' }, ok: true },
-                        { label: { en: 'Sufficient', el: 'Επαρκές' }, ok: false, why: { en: '“Sufficient” would mean enough 3/8" pipe to finish the job — but the 3/8" pipe stock is running low.', el: 'το «Επαρκές» θα σήμαινε αρκετό σωλήνα 3/8" για να τελειώσει η εργασία — όμως το απόθεμα σωλήνα 3/8" είναι χαμηλό.' } }
+                        { label: { en: 'Sufficient', el: 'Επαρκές' }, ok: false, why: { en: '“Sufficient” would mean enough 3/8" pipe to finish — but the stock is running low.', el: 'το «Επαρκές» θα σήμαινε αρκετό σωλήνα 3/8" για τη δουλειά — όμως το απόθεμα είναι χαμηλό.' } }
                     ]
                 },
                 note: {
@@ -200,8 +200,8 @@
                     hint: { en: 'Low stock must be ___ (restocked).', el: 'Το χαμηλό απόθεμα πρέπει να ___ (ανεφοδιαστεί).' },
                     options: [
                         { word: { en: 'replenished', el: 'αναπληρωθεί' }, ok: true },
-                        { word: { en: 'returned', el: 'επιστραφεί' }, ok: false, why: { en: 'to return stock is to send it back to the supplier — but the low 3/8" stock needs topping up, not sending back.', el: 'το «επιστραφεί» σημαίνει στέλνεται πίσω στον προμηθευτή — όμως το χαμηλό απόθεμα 3/8" χρειάζεται ανεφοδιασμό, όχι επιστροφή.' } },
-                        { word: { en: 'inspected', el: 'ελεγχθεί' }, ok: false, why: { en: 'to inspect is to check the condition of something — but the issue is the quantity is low, so the stock needs topping up.', el: 'το «ελεγχθεί» σημαίνει εξετάζεται η κατάσταση κάποιου πράγματος — όμως το πρόβλημα είναι η χαμηλή ποσότητα, άρα το απόθεμα χρειάζεται ανεφοδιασμό.' } }
+                        { word: { en: 'returned', el: 'επιστραφεί' }, ok: false, why: { en: 'to return is to send back — but the low 3/8" stock needs topping up.', el: 'το «επιστραφεί» σημαίνει στέλνεται πίσω — όμως το χαμηλό απόθεμα 3/8" χρειάζεται ανεφοδιασμό.' } },
+                        { word: { en: 'inspected', el: 'ελεγχθεί' }, ok: false, why: { en: 'to inspect is to check something\'s condition — but the stock is simply too low.', el: 'το «ελεγχθεί» σημαίνει εξετάζεται η κατάσταση — όμως το πρόβλημα είναι η χαμηλή ποσότητα.' } }
                     ]
                 }
             }
