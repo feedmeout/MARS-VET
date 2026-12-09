@@ -315,7 +315,7 @@
                     hints: [
                         H('hotspot:freezer_temp_critical',
                           "Note the reading and the setpoint. How far has it drifted, and how long would that take?",
-                          "Σημειώστε την ένδειξη και την επιθυμητή τιμή. Πόσο έχει αποκλίνει και πόσο χρόνο θα χρειαζόταν η απόκλιση;"),
+                          "Σημειώστε την ένδειξη και τον στόχο. Πόσο έχει αποκλίνει και πόσο χρόνο θα χρειαζόταν η απόκλιση;"),
                         H('hotspot:dry_evaporator_coils',
                           "No frost at all on a freezer coil. What does that tell you about the refrigerant flow?",
                           "Καθόλου πάγος σε πηνίο θαλάμου κατάψυξης. Τι σας λέει για τη ροή του ψυκτικού;"),

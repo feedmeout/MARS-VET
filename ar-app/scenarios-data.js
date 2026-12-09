@@ -3293,7 +3293,7 @@ const SCENARIOS_DATA = {
                   },
                   "content": {
                     "en": "9:45 PM: -17°C logged\n10:00 PM: Store closed\n2:47 AM: High temp alarm\n6:00 AM: Failure discovered\n9:00 AM: You arrive",
-                    "el": "9:45 μμ: -17°C καταγράφηκε\n10:00 μμ: Κατάστημα έκλεισε\n2:47 πμ: Συναγερμός υψηλής θερμ.\n6:00 πμ: Ανακαλύφθηκε αστοχία\n9:00 πμ: Φτάνετε"
+                    "el": "9:45 μ.μ.: -17°C καταγράφηκε\n10:00 μ.μ.: Κατάστημα έκλεισε\n2:47 π.μ.: Συναγερμός υψηλής θερμ.\n6:00 π.μ.: Ανακαλύφθηκε αστοχία\n9:00 π.μ.: Φτάνετε"
                   },
                   "position": {
                     "x": 0.5,
@@ -3312,7 +3312,7 @@ const SCENARIOS_DATA = {
                   },
                   "observationPrompt": {
                     "en": "Find the digital thermometer and mark it. Record the reading and how far it has drifted from setpoint.",
-                    "el": "Εντοπίστε το ψηφιακό θερμόμετρο και σημειώστε το. Καταγράψτε την ένδειξη και πόσο έχει αποκλίνει από τη θερμοκρασία ρύθμισης."
+                    "el": "Εντοπίστε το ψηφιακό θερμόμετρο και σημειώστε το. Καταγράψτε την ένδειξη και πόσο έχει αποκλίνει από τον στόχο."
                   },
                   "position": { "x": 0.3, "y": 0.4, "z": 0.4 },
                   "sceneX": 66,
@@ -3413,7 +3413,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["navigator", "critic"],
                   "expectedDiagnosis": {
                     "en": "Alarm fired at 02:47 but setpoint was still normal at 21:45. The thermal-mass delay means the real failure began earlier in the evening.",
-                    "el": "Ο συναγερμός ενεργοποιήθηκε στις 02:47 αλλά το setpoint ήταν ακόμη κανονικό στις 21:45. Η καθυστέρηση λόγω θερμικής μάζας σημαίνει ότι η πραγματική βλάβη ξεκίνησε νωρίτερα το βράδυ."
+                    "el": "Ο συναγερμός ενεργοποιήθηκε στις 02:47 αλλά στις 21:45 η θερμοκρασία ήταν ακόμη στον στόχο. Η καθυστέρηση λόγω θερμικής μάζας σημαίνει ότι η πραγματική βλάβη ξεκίνησε νωρίτερα το βράδυ."
                   },
                   "reportFieldKey": "alarm_gap_analysis",
                   "required": false,
@@ -3738,7 +3738,7 @@ const SCENARIOS_DATA = {
                   },
                   "content": {
                     "en": "Error: E07\n'Overload Protection Tripped'\nTime logged: 00:23 AM\nCompressor status: STOPPED",
-                    "el": "Σφάλμα: E07\n'Ενεργοποιήθηκε Προστασία Υπερφόρτωσης'\nΏρα καταγραφής: 00:23 πμ\nΚατάσταση συμπιεστή: ΣΤΑΜΑΤΗΜΕΝΟΣ"
+                    "el": "Σφάλμα: E07\n'Ενεργοποιήθηκε Προστασία Υπερφόρτωσης'\nΏρα καταγραφής: 00:23 π.μ.\nΚατάσταση συμπιεστή: ΣΤΑΜΑΤΗΜΕΝΟΣ"
                   },
                   "position": {
                     "x": 0.3,
@@ -5898,7 +5898,7 @@ const SCENARIOS_DATA = {
             "type": "outgoing-team",
             "description": {
               "en": "Team A's experienced lead who has been working on the VRF installation since 6 AM. He needs to document everything clearly so the night team can continue without calling him for questions.",
-              "el": "Ο έμπειρος επικεφαλής της Ομάδας Α που εργάζεται στην εγκατάσταση VRF από τις 6 πμ. Πρέπει να τεκμηριώσει τα πάντα ξεκάθαρα ώστε η νυχτερινή ομάδα να συνεχίσει χωρίς να τον καλεί για ερωτήσεις."
+              "el": "Ο έμπειρος επικεφαλής της Ομάδας Α που εργάζεται στην εγκατάσταση VRF από τις 6 π.μ. Πρέπει να τεκμηριώσει τα πάντα ξεκάθαρα ώστε η νυχτερινή ομάδα να συνεχίσει χωρίς να τον καλεί για ερωτήσεις."
             },
             "personality": {
               "en": "Methodical and thorough; prefers structured communication with clear categories and checklists",
@@ -5914,7 +5914,7 @@ const SCENARIOS_DATA = {
             },
             "keyInfo": {
               "en": "Reveals the overall project status (60% complete), the breaker delivery time (8 PM), and the tight bend warning for ODU-3 line 3",
-              "el": "Αποκαλύπτει τη συνολική κατάσταση του έργου (60% ολοκληρωμένο), τον χρόνο παράδοσης του διακόπτη (8 μμ) και την προειδοποίηση για την κλειστή καμπή στη γραμμή 3 της ODU-3"
+              "el": "Αποκαλύπτει τη συνολική κατάσταση του έργου (60% ολοκληρωμένο), τον χρόνο παράδοσης του διακόπτη (8 μ.μ.) και την προειδοποίηση για την κλειστή καμπή στη γραμμή 3 της ODU-3"
             },
             "line": {
               "en": "60% done, breaker at 8 PM. Mind the tight bend on ODU-3, line 3.",
@@ -5966,7 +5966,7 @@ const SCENARIOS_DATA = {
             "type": "incoming-team",
             "description": {
               "en": "Team B's lead who will take over at 6 PM. He needs clear information about what is completed, what is in progress, and what problems to watch for.",
-              "el": "Ο επικεφαλής της Ομάδας Β που θα αναλάβει στις 6 μμ. Χρειάζεται σαφείς πληροφορίες για το τι έχει ολοκληρωθεί, τι είναι σε εξέλιξη και ποια προβλήματα να προσέξει."
+              "el": "Ο επικεφαλής της Ομάδας Β που θα αναλάβει στις 6 μ.μ. Χρειάζεται σαφείς πληροφορίες για το τι έχει ολοκληρωθεί, τι είναι σε εξέλιξη και ποια προβλήματα να προσέξει."
             },
             "personality": {
               "en": "Asks probing questions; wants to understand the 'why' behind each status and decision",
@@ -6147,7 +6147,7 @@ const SCENARIOS_DATA = {
                   },
                   "content": {
                     "en": "Floors 4-6\nInstall: COMPLETE\nElectrical: WAITING\n(Breaker at 8PM)\nPiping: Connected\nAction: Wait for breaker",
-                    "el": "Όροφοι 4-6\nΕγκατάσταση: ΟΛΟΚΛΗΡΩΜΕΝΗ\nΗλεκτρικά: ΑΝΑΜΟΝΗ\n(Διακόπτης 8μμ)\nΣωληνώσεις: Συνδεδεμένες\nΕνέργεια: Αναμονή διακόπτη"
+                    "el": "Όροφοι 4-6\nΕγκατάσταση: ΟΛΟΚΛΗΡΩΜΕΝΗ\nΗλεκτρικά: ΑΝΑΜΟΝΗ\n(Διακόπτης 8 μ.μ.)\nΣωληνώσεις: Συνδεδεμένες\nΕνέργεια: Αναμονή διακόπτη"
                   },
                   "position": {
                     "x": -0.2,
@@ -6216,7 +6216,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["navigator", "narrator"],
                   "expectedDiagnosis": {
                     "en": "63A breaker arriving around 8 PM. Night shift cannot pressure-test ODU-2 until electrical work is complete.",
-                    "el": "Ο αυτόματος 63A φτάνει περίπου στις 8 μμ. Η νυχτερινή βάρδια δεν μπορεί να κάνει δοκιμή πίεσης στην ODU-2 μέχρι να ολοκληρωθούν τα ηλεκτρολογικά."
+                    "el": "Ο αυτόματος 63A φτάνει περίπου στις 8 μ.μ. Η νυχτερινή βάρδια δεν μπορεί να κάνει δοκιμή πίεσης στην ODU-2 μέχρι να ολοκληρωθούν τα ηλεκτρολογικά."
                   },
                   "reportFieldKey": "odu2_blocker_handover",
                   "required": true,
@@ -6669,7 +6669,7 @@ const SCENARIOS_DATA = {
                   "roleVisibility": ["navigator", "narrator"],
                   "expectedDiagnosis": {
                     "en": "Room 207 needs 1/4-inch flare fittings from the warehouse (opens 7 AM). Night shift cannot complete piping without them.",
-                    "el": "Το δωμάτιο 207 χρειάζεται ρακόρ flare 1/4\" από την αποθήκη (ανοίγει 7 πμ). Η νυχτερινή βάρδια δεν μπορεί να ολοκληρώσει τις σωληνώσεις χωρίς αυτά."
+                    "el": "Το δωμάτιο 207 χρειάζεται ρακόρ flare 1/4\" από την αποθήκη (ανοίγει 7 π.μ.). Η νυχτερινή βάρδια δεν μπορεί να ολοκληρώσει τις σωληνώσεις χωρίς αυτά."
                   },
                   "reportFieldKey": "room207_parts_handover",
                   "required": true,
@@ -7076,7 +7076,7 @@ const SCENARIOS_DATA = {
             },
             "situation": {
               "en": "The night shift has limited time and three outdoor units in different states. ODU-1 is ready for pressure testing, ODU-2 is waiting for a breaker arriving at 8 PM, and ODU-3 needs continued piping work. How should the team prioritize their work?",
-              "el": "Η νυχτερινή βάρδια έχει περιορισμένο χρόνο και τρεις εξωτερικές μονάδες σε διαφορετικές καταστάσεις. Η ODU-1 είναι έτοιμη για δοκιμή πίεσης, η ODU-2 περιμένει διακόπτη που φτάνει στις 8 μμ και η ODU-3 χρειάζεται συνέχεια σωληνώσεων. Πώς πρέπει η ομάδα να ιεραρχήσει τη δουλειά της;"
+              "el": "Η νυχτερινή βάρδια έχει περιορισμένο χρόνο και τρεις εξωτερικές μονάδες σε διαφορετικές καταστάσεις. Η ODU-1 είναι έτοιμη για δοκιμή πίεσης, η ODU-2 περιμένει διακόπτη που φτάνει στις 8 μ.μ. και η ODU-3 χρειάζεται συνέχεια σωληνώσεων. Πώς πρέπει η ομάδα να ιεραρχήσει τη δουλειά της;"
             },
             "options": [
               {
@@ -7151,7 +7151,7 @@ const SCENARIOS_DATA = {
             },
             "situation": {
               "en": "The outgoing team has several safety-critical pieces of information: electrical breakers are OFF and must not be energized without testing, there is a tight bend on ODU-3 line 3 requiring a spring bender, and hotel guests require quiet hours after 10 PM. How should these safety points be communicated?",
-              "el": "Η εξερχόμενη ομάδα έχει πολλές κρίσιμες για την ασφάλεια πληροφορίες: οι ηλεκτρικοί διακόπτες είναι OFF και δεν πρέπει να ενεργοποιηθούν χωρίς δοκιμή, υπάρχει κλειστή καμπή στη γραμμή 3 της ODU-3 που απαιτεί κουρμπαδόρο ελατηρίου, και οι πελάτες του ξενοδοχείου απαιτούν ώρες κοινής ησυχίας μετά τις 10 μμ. Πώς πρέπει να κοινοποιηθούν αυτά τα σημεία ασφαλείας;"
+              "el": "Η εξερχόμενη ομάδα έχει πολλές κρίσιμες για την ασφάλεια πληροφορίες: οι ηλεκτρικοί διακόπτες είναι OFF και δεν πρέπει να ενεργοποιηθούν χωρίς δοκιμή, υπάρχει κλειστή καμπή στη γραμμή 3 της ODU-3 που απαιτεί κουρμπαδόρο ελατηρίου, και οι πελάτες του ξενοδοχείου απαιτούν ώρες κοινής ησυχίας μετά τις 10 μ.μ. Πώς πρέπει να κοινοποιηθούν αυτά τα σημεία ασφαλείας;"
             },
             "options": [
               {
@@ -7208,7 +7208,7 @@ const SCENARIOS_DATA = {
               },
               "inline_mentions": {
                 "en": "Outgoing lead Giorgos hesitates. 'Scattering the warnings through the normal status lines means the incoming tech is reading about materials and stumbling onto a de-energised breaker in the same paragraph. One missed bullet at 3 AM and somebody closes a live circuit. Pull safety out and put it first.'",
-                "el": "Ο επικεφαλής βάρδιας Γιώργος διστάζει. 'Το να σκορπάς τις προειδοποιήσεις μέσα στις κανονικές γραμμές κατάστασης σημαίνει ότι ο εισερχόμενος τεχνικός διαβάζει για υλικά και σκοντάφτει σε απενεργοποιημένο διακόπτη στην ίδια παράγραφο. Ένα bullet που θα χαθεί στις 3 πμ και κάποιος κλείνει ζωντανό κύκλωμα. Βγάλε τα θέματα ασφάλειας σε δική τους ενότητα και βάλ' τα πρώτα.'"
+                "el": "Ο επικεφαλής βάρδιας Γιώργος διστάζει. 'Το να σκορπάς τις προειδοποιήσεις μέσα στις κανονικές γραμμές κατάστασης σημαίνει ότι ο εισερχόμενος τεχνικός διαβάζει για υλικά και σκοντάφτει σε απενεργοποιημένο διακόπτη στην ίδια παράγραφο. Ένα bullet που θα χαθεί στις 3 π.μ. και κάποιος κλείνει ζωντανό κύκλωμα. Βγάλε τα θέματα ασφάλειας σε δική τους ενότητα και βάλ' τα πρώτα.'"
               },
               "verbal_only": {
                 "en": "Outgoing lead Giorgos stops the pen mid-air. 'No — not for breaker status. If there is no signature, there is no handover. Six months from now an insurance investigator is going to ask who was told what, and 'I said it at the meeting' is not an answer. Write it down or we do not sign off.'",
