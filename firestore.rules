@@ -945,10 +945,10 @@ service cloud.firestore {
     // admin's included, can change or remove an event once written (which
     // also makes the stamp tamper-proof). The LA Dashboard's Clear Data
     // button only clears the dashboard's copy on the device. The one path
-    // that removes events is the right to erasure, run by the deletion
-    // processor with the Admin SDK (functions/index.js,
-    // scripts/process-deletion-requests.mjs), which rules do not govern. The
-    // grading overlay is its own collection (see gradingDecisions below).
+    // that removes events is the right to erasure, run by the scheduled
+    // erasure job (scripts/process-deletion-requests.mjs) with the Admin SDK,
+    // which rules do not govern. The grading overlay is its own collection
+    // (see gradingDecisions below).
     // Create needs a signed-in caller and an event-shaped document, so a
     // stranger cannot post events of any shape and size stamped with a
     // teacher's uid into that teacher's research export and dashboard. The
@@ -2531,10 +2531,10 @@ service cloud.firestore {
     // ==========================================
 
     // When a learner withdraws consent and asks for their data to be
-    // deleted, the client files a request here. The admin processor
-    // (Cloud Function or scripts/process-deletion-requests.mjs) consumes
-    // the requests and cascades the actual deletes across events / sessions /
-    // surveys / pseudonymised_ids. The request itself is intentionally
+    // deleted, the client files a request here. The scheduled erasure job
+    // (scripts/process-deletion-requests.mjs) consumes the requests and
+    // cascades the actual deletes across events / sessions / surveys /
+    // pseudonymised_ids. The request itself is intentionally
     // narrow: pseudonym + optional authUid + ISO timestamp + status.
     // No PII flows through the collection.
     //
@@ -2554,8 +2554,9 @@ service cloud.firestore {
     // authUid, so a readable queue is a re-identification table for the whole
     // cohort, and `read` covers `list`, so any signed-in student could
     // enumerate it. No student client needs it: js/data-erasure.js only ever
-    // calls .add(), and every consumer (the Cloud Function, the processor
-    // script, the wipe script) uses the Admin SDK, which bypasses the rules.
+    // calls .add(), and every consumer (the erasure job
+    // scripts/process-deletion-requests.mjs, the wipe script) uses the Admin
+    // SDK, which bypasses the rules.
     // The one client reader is the hub's Erasure requests section
     // (js/erasure-requests.js), which reads as an admin and writes nothing.
     match /deletionRequests/{requestId} {
@@ -2586,8 +2587,9 @@ service cloud.firestore {
       // Every other client update stays denied. Flipping a request to `done`
       // before the processor runs would make it skip the request forever; flipping
       // a `marked` request would strand its data tagged _erasurePending but
-      // never purged. The processor itself is the Admin SDK (Cloud Function
-      // and scripts/process-deletion-requests.mjs), which bypasses the rules.
+      // never purged. The processor itself, the scheduled erasure job
+      // (scripts/process-deletion-requests.mjs), runs on the Admin SDK, which
+      // bypasses the rules.
       allow update: if isExistingAdmin() &&
         resource.data.get('status', '') == 'pending' &&
         request.resource.data.get('status', '') in ['approved', 'rejected'] &&
