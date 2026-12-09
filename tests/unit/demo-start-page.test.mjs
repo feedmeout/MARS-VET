@@ -81,7 +81,7 @@ test('the choice reaches the student demo, never a real key', () => {
         'outside it the real key is left alone');
 });
 
-test('the role-divided note (decision 28) and the consent text (decision 21)', () => {
+test('the role-divided note and the consent text', () => {
     const T = table();
     assert.match(T.en.fine2, /role-divided version used in the study: each student sees only their own part/);
     assert.match(DEMO, /<button type="button" class="linklike" id="consent-open" data-t="consentLink">What students agree to<\/button>/);

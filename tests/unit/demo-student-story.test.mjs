@@ -334,7 +334,7 @@ test('the writing page says, above the form, one line from each teammate who tol
     assert.equal(shared.doc.getElementById('writing-demo-shared'), null);
 });
 
-test('in Greek mode the lines stay in English, as the report is written (Thanos, 3 Dec 2026)', () => {
+test('in Greek mode the lines stay in English, as the report is written', () => {
     const s2 = writingRealm({ role: 'critic', loc: 1, lang: 'el' });
     s2.share('navigator', 'narrator');
     s2.app._renderDemoTeamShared();

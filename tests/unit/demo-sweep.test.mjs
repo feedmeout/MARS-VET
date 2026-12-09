@@ -104,7 +104,7 @@ function scenarioName() {
         {});
 }
 
-test('a scenario is named "Week N · Title" (training "Training", decision 15; library "Sector · Title"), the id only when unknown', () => {
+test('a scenario is named "Week N · Title" (training "Training"; library "Sector · Title"), the id only when unknown', () => {
     const name = scenarioName();
     assert.equal(name('tourism-04'), 'Week 4 · The Season Handover: Summer to Winter Transition');
     assert.equal(name('week0-ministry'), 'Training · The Ministry of Augmentation');

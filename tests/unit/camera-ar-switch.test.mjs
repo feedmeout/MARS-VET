@@ -88,7 +88,7 @@ function load({ host = 'ar-vet.web.app', optIn = undefined, storageOptIn = false
 }
 
 // ── 1. the switch ──────────────────────────────────────────────────────────
-test('the switch ships on: the live host, with no opt-in (owner decision of 27 November 2026, for the pilots)', () => {
+test('the switch ships on: the live host, with no opt-in (for the pilots)', () => {
     assert.match(CONFIG, /^ {4}var CAMERA_AR_ENABLED = true;$/m, 'CAMERA_AR_ENABLED is committed as true');
     const cfg = load({ config: CONFIG }).win.CameraARConfig;
     assert.equal(cfg.SWITCH, true);

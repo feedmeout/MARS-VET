@@ -399,7 +399,7 @@ test('bilingual: the step label and the judgement follow the language', () => {
     assert.match(w.$('fd-build').querySelector('.fd-gloss').textContent, /^Διάλεξε τη λέξη που σημαίνει: /);
 });
 
-test('Greek mode: the English task stays English, the instructions and buttons are Greek (Thanos, 3 Dec 2026)', () => {
+test('Greek mode: the English task stays English, the instructions and buttons are Greek', () => {
     const w = world({ lang: 'el' });
     w.open();
     w.opt(w.callIdx(true)).click();
