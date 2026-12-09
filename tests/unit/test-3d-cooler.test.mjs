@@ -11,9 +11,12 @@
  *      Firebase, no analytics, no storage);
  *   3. every piece it shows has its model, inside the card's outline, and the
  *      station's tracker target exists;
- *   4. the camera's picture shows behind the models, and each pose goes on
- *      the screen with the camera frame it was computed from, the phone
- *      upright or sideways, the tracker using a phone camera's focal length;
+ *   4. the camera's picture shows behind the models, and the camera view
+ *      works as the stations' does: once found, the card is pinned in one
+ *      place on the screen, its camera image laid there from the very frame
+ *      the tracker read, and the models stand on it, turned by the phone's
+ *      tilt and never by the tracker's pose; the phone upright or sideways,
+ *      the tracker using a phone camera's focal length;
  *   5. the station's markers, readings and animations sit on the 3D scene;
  *   6. the models carry their CC BY 4.0 credit, on the page and beside them.
  *
@@ -24,7 +27,8 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import vm from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -92,27 +96,108 @@ test('the camera picture shows behind the models: #stage is a stacking context o
         'MindAR still puts the video at z-index -2');
 });
 
-// The steadying (9 Dec 2026). On Thanos's phone the models trailed the phone
-// and then jumped back onto the card: each pose came after the live video had
-// moved on, and MindAR's default smoothing held slow movements back. The page
-// now takes the poses raw and shows each one with the camera frame it was
-// computed from, as the station page does (js/camera-mode.js).
-test('the camera view shows each pose with the frame it came from, the poses raw', () => {
+// The camera frames (9 Dec 2026). On Thanos's phone the models trailed the
+// phone and then jumped back onto the card: each pose came after the live
+// video had moved on, and MindAR's default smoothing held slow movements back.
+// The page takes the poses raw and lays the card from the very camera frame
+// each pose was computed from, as the station page does (js/camera-mode.js).
+test('the card is laid from the frame its pose came from, the poses raw', () => {
     assert.match(CODE, /filterMinCF:\s*1,\s*filterBeta:\s*1000/, 'the poses are raw');
     assert.match(CODE, /ctrl\.onUpdate = \(d\) =>/, 'the page takes the tracker\'s updates');
     assert.match(CODE, /ctrl\.inputLoader\.context\.canvas/, 'the frame is the tracker\'s own input frame');
-    assert.match(CODE, /setAnimationLoop\(\(now\) => \{\s*steady\(\);\s*anim\.step\(now\);\s*renderer\.render/,
+    assert.match(CODE, /setAnimationLoop\(\(now\) => \{\s*const view = steady\(now\);\s*anim\.step\(now\);\s*renderer\.render\(scene, view\);/,
         'pose and frame go on the screen together, before the models are drawn');
-    // Each pose goes on the screen as the tracker found it: the smoothed pose
-    // tried on 9 Dec 2026 lagged whenever the phone moved, and the models swam.
-    assert.match(CODE, /const showPose = \(d\) => \{\s*applyPose\(d\);\s*if \(TRACK && d\.worldMatrix\) track\(anchor\.group, mindar\.camera, shelfTop\);\s*\};/);
-    assert.doesNotMatch(CODE, /projectionMatrix\.premultiply/, 'nothing warps the projection');
     // In the pinned MindAR build each camera frame is drawn onto the input
     // canvas before its pose is reported, and the next one only after.
     const ctrl = read('ar-app/vendor/mindar/1.2.5/controller-mGt1s8dJ.js');
     const loop = ctrl.slice(ctrl.indexOf('processVideo(t) {'), ctrl.indexOf('stopProcessVideo() {'));
     assert.equal(loop.split('this.inputLoader.loadInput(t)').length - 1, 1, 'one frame drawn per pass');
     assert.ok(loop.indexOf('this.inputLoader.loadInput(t)') < loop.indexOf('type: "updateMatrix"'), 'the frame is drawn before its pose is reported');
+});
+
+// The steady view (9 Dec 2026, "still pulsing the 3D content"). Drawn from
+// the tracker's pose, the models shook and pulsed on Thanos's iPhone however
+// the pose was steadied; the stations hold still on it. So the page works as
+// they do: the card is pinned in one place on the screen (js/camera-mode.js,
+// PIN_FILL), the models stand on it, seen through the card as through a
+// window from an eye that the phone's motion sensors move, with the 3D room's
+// own tilt (js/ar-depth.js), and nothing of the models follows the tracker.
+test('the card is pinned as at the stations, and the models stand on it, turned by the tilt', async () => {
+    const num = (src, name) => Number(new RegExp(`\\b${name} = ([\\d.]+)`).exec(src)[1]);
+    assert.equal(num(CODE, 'PIN_FILL'), num(read('ar-app/js/camera-mode.js'), 'PIN_FILL'), 'the card fills the screen as at the stations');
+    const depth = read('ar-app/js/ar-depth.js');
+    for (const name of ['EYE_D', 'TILT_GAIN', 'TILT_MAX', 'EYE_MAX', 'RECENTRE_S', 'SMOOTH_S', 'TRACK_DEAD', 'TRACK_S', 'JUMP', 'CAL_SEEN', 'CAL_N', 'CAL_CLEAR']) {
+        assert.equal(num(CODE, name), num(depth, name), `${name} as the 3D room has it`);
+    }
+    assert.match(CODE, /REST = \{ x: -300, y: -210 \}/);
+    assert.match(depth, /var REST = \{ x: -300, y: -210 \};/);
+    // The models stand in the scene, not on the tracker's anchor, and the
+    // screen turns opaque once the card is pinned (the live video under it
+    // keeps playing for the tracker).
+    assert.match(CODE, /pieces\.visible = false;\s*scene\.add\(pieces\);/);
+    assert.doesNotMatch(CODE, /anchor\.group\.add\(/);
+    assert.match(CODE, /mindar\.renderer\.setClearColor\(0x0b1018, 1\);/);
+    // An iPhone asks for motion access only from a tap: the Start button's, first.
+    assert.match(CODE, /\$\('start'\)\.addEventListener\('click', \(\) => startCamera\(askMotion\(\)\)\);/);
+    assert.match(CODE, /asker\.requestPermission\(\)\.then\(\(s\) => s === 'granted'/);
+
+    const fn = (name) => { const i = CODE.indexOf(`function ${name}(`); return CODE.slice(i, CODE.indexOf('\n        }\n', i) + 10); };
+    const consts = ['const PIN_FILL', 'const HH', 'const EYE_D', 'const TILT_GAIN', 'const RECENTRE_S', 'const JUMP', 'const CAL_SEEN', 'const clamp']
+        .map((c) => { const i = CODE.indexOf(c); return CODE.slice(i, CODE.indexOf('\n', i)); }).join('\n');
+    const names = ['pinQuad', 'orientMatrix', 'turnBetween', 'screenTurn', 'poseAngles', 'eyeFor', 'calibrate', 'viewGoal', 'createTilt', 'windowView', 'cameraCard'];
+    const THREE = await import(pathToFileURL(resolve(app, 'vendor/three/0.160.1/three.module.min.js')).href);
+    const page = new Function('THREE', 'CARD', consts + '\n' + names.map(fn).join('\n') + `\nreturn { ${names.join(', ')} };`)(THREE, { w: 1200, h: 800 });
+
+    // The tilt is the 3D room's own: the same readings give the same view.
+    const c = { console: { log() {}, warn() {} } };
+    c.window = c;
+    vm.createContext(c);
+    vm.runInContext(depth, c);
+    const station = c.ARDepth._logic.createTilt();
+    const mine = page.createTilt();
+    let seed = 11;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+    const pose = (ax, ay) => [1, 0, 0, 0, 0, 1, 0, 0, -Math.sin(ay), Math.sin(ax), Math.cos(ax) * Math.cos(ay), 0, 0, 0, -1500, 1];
+    for (let i = 0, t = 1000; i < 300; i++, t += 16) {
+        const reading = [40 + 5 * Math.sin(i / 20) + rand(), 60 + 8 * Math.sin(i / 33) + rand(), 3 * Math.sin(i / 27) + rand(), i < 150 ? 0 : 90, t];
+        station.orient(...reading); mine.orient(...reading);
+        if (i % 3 === 0) { const m = pose(0.1 * Math.sin(i / 40), 0.08 * Math.cos(i / 30)); station.pose(m, t); mine.pose(m, t); }
+        const a = station.step(t, false), b = mine.step(t);
+        assert.ok(Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9, `the same view at reading ${i}`);
+    }
+
+    // Through the window: the card's plane lands exactly on its pinned place
+    // wherever the eye is, and a model's top moves against it as the eye moves.
+    const [sw, sh] = [390, 786];
+    const pin = page.pinQuad(sw, sh);
+    assert.ok(Math.abs((pin[1][0] - pin[0][0]) - 0.94 * sw) < 1e-9 && Math.abs((pin[1][0] - pin[0][0]) / (pin[2][1] - pin[1][1]) - 1.5) < 1e-9, 'the card fills 94 % of the width, upright');
+    const view = new THREE.PerspectiveCamera();
+    const onScreen = (x, y, z) => { const p = new THREE.Vector3(x, y, z).project(view); return [(p.x + 1) / 2 * sw, (1 - p.y) / 2 * sh]; };
+    const tops = [];
+    for (const eye of [{ x: -300, y: -210 }, { x: 400, y: 150 }, { x: -650, y: 500 }, { x: 0, y: 0 }]) {
+        page.windowView(view, pin, sw, sh, eye);
+        [[-0.5, 1 / 3], [0.5, 1 / 3], [0.5, -1 / 3], [-0.5, -1 / 3]].forEach(([x, y], k) => {
+            const [u, v] = onScreen(x, y, 0);
+            assert.ok(Math.abs(u - pin[k][0]) < 1e-6 && Math.abs(v - pin[k][1]) < 1e-6, `corner ${k} on its pinned place for the eye at ${eye.x}, ${eye.y}`);
+        });
+        tops.push(onScreen(0, 0, 0.15));
+    }
+    assert.ok(tops[0][0] > tops[3][0] && tops[0][1] > tops[3][1], 'seen from above and the left, a top stands down and to the right of its foot');
+    assert.ok(tops[1][0] < tops[3][0], 'seen from the right, to the left');
+
+    // The camera image's grid has lines on the card's edges, so the shade stops there.
+    const card = page.cameraCard({ width: 4, height: 4 });
+    const P = card.geometry.attributes.position, C = card.geometry.attributes.color;
+    const shade = Number(/PIN_SHADE = ([\d.]+)/.exec(CODE)[1]);
+    let inside = 0, round = 0;
+    for (let k = 0; k < P.count; k++) {
+        const x = P.getX(k), y = P.getY(k), on = Math.abs(x) <= 0.5 + 1e-6 && Math.abs(y) <= 1 / 3 + 1e-6;
+        assert.ok(Math.abs(C.getX(k) - (on ? 1 : shade)) < 1e-6, `shade at ${x}, ${y}`);
+        if (on) inside++; else round++;
+    }
+    assert.ok(inside > 100 && round > 100);
+    for (const edge of [-0.5, 0.5]) assert.ok([...Array(P.count).keys()].some((k) => Math.abs(P.getX(k) - edge) < 1e-6), `a line at x = ${edge}`);
+    for (const edge of [-1 / 3, 1 / 3]) assert.ok([...Array(P.count).keys()].some((k) => Math.abs(P.getY(k) - edge) < 1e-6), `a line at y = ${edge}`);
 });
 
 // When the tracker misses a frame but keeps the card, MindAR repeats the last
