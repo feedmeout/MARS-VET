@@ -160,7 +160,9 @@ test('every authored alternative still grades itself correct', () => {
     // scenes' own wordings to the keys (answer-keys-accept-scene-facts.test.mjs);
     // 2787 once tourism-04's deadline keys took the critic's 3 October date.
     // 2788 when the hvac-04 bend key also took «κάμψη», the radius's Greek word.
-    assert.equal(checked, 2788, 'the corpus walk found a different number of alternatives');
+    // 2795 after the Greek review of tourism-05 and tourism-06 added its new
+    // Greek wordings to the keys.
+    assert.equal(checked, 2795, 'the corpus walk found a different number of alternatives');
     assert.deepEqual(broken, [], 'these authored answers stopped being accepted');
 });
 
