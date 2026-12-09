@@ -1,0 +1,67 @@
+name: Admin claim
+
+# Grants or removes the `admin` custom claim that isDesignatedAdmin() in
+# firestore.rules checks, through scripts/set-admin-claim.mjs. Run it by hand
+# from main: Actions > Admin claim > Run workflow.
+#
+#   uid empty      grant the claim to the account whose address the rules
+#                  still name (the one-off move from the address to the
+#                  claim; refused once the rules name none)
+#   uid given      grant the claim to that account, or remove it with
+#                  "remove" ticked (Firebase console > Authentication > Users
+#                  shows each account's uid)
+#
+# A uid typed here shows in the run's log, as every step's environment does.
+# A uid is not a secret, but it is all this workflow ever prints about an
+# account: never an address.
+#
+# Credentials: keyless, through scripts/ci-google-auth.sh, as in the deploy
+# and erasure workflows (Workload Identity Federation, accepted from this
+# repository's main branch only; no key is stored). The service account holds
+# Firebase Authentication Admin, which can set custom claims.
+
+on:
+  workflow_dispatch:
+    inputs:
+      uid:
+        description: 'Account uid (empty: the account the rules still name by address)'
+        type: string
+        default: ''
+      remove:
+        description: 'Remove the claim instead of granting it'
+        type: boolean
+        default: false
+
+concurrency:
+  group: admin-claim
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  claim:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install firebase-admin
+        run: npm install --no-save firebase-admin@13.10.0
+      - name: Authenticate to Google Cloud
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          WIF_SERVICE_ACCOUNT: ${{ vars.GCP_WIF_SERVICE_ACCOUNT }}
+        run: bash scripts/ci-google-auth.sh
+      - name: Grant or remove the claim
+        env:
+          FIREBASE_PROJECT_ID: ar-vet
+          CLAIM_UID: ${{ inputs.uid }}
+          CLAIM_REMOVE: ${{ inputs.remove }}
+        run: |
+          if [ -n "$CLAIM_UID" ]; then set -- --uid "$CLAIM_UID"; else set -- --from-rules; fi
+          if [ "$CLAIM_REMOVE" = "true" ]; then set -- "$@" --remove; fi
+          node scripts/set-admin-claim.mjs "$@"
