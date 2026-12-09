@@ -7327,12 +7327,12 @@ const SCENARIOS_DATA = {
               "el": "Οι περιορισμένοι πόροι του Σαββατοκύριακου και οι πολλές ταυτόχρονες έκτακτες ανάγκες δυσκολεύουν την παροχή ιδανικής υποστήριξης."
             },
             "keyInfo": {
-              "en": "Confirms parts availability (or lack thereof) and reveals that the correct valve can only arrive Monday morning. Can suggest other technicians who might have spare parts.",
-              "el": "Επιβεβαιώνει τη διαθεσιμότητα ανταλλακτικών (ή την έλλειψή της) και αποκαλύπτει ότι η σωστή βαλβίδα μπορεί να φτάσει μόνο Δευτέρα πρωί. Μπορεί να προτείνει άλλους τεχνικούς που μπορεί να έχουν ανταλλακτικά."
+              "en": "Confirms parts availability and reveals that, with a normal order, the correct valve arrives on Monday morning. Can suggest other technicians who might have spare parts.",
+              "el": "Επιβεβαιώνει τη διαθεσιμότητα ανταλλακτικών και αποκαλύπτει ότι με κανονική παραγγελία η σωστή βαλβίδα φτάνει Δευτέρα πρωί. Μπορεί να προτείνει άλλους τεχνικούς που μπορεί να έχουν ανταλλακτικά."
             },
             "line": {
-              "en": "The correct valve can only arrive on Monday morning. I can ask other technicians.",
-              "el": "Η σωστή βαλβίδα μπορεί να έρθει μόνο Δευτέρα πρωί. Μπορώ να ρωτήσω άλλους τεχνικούς."
+              "en": "A normal order brings the correct valve on Monday morning. I can ask other technicians.",
+              "el": "Με κανονική παραγγελία, η σωστή βαλβίδα έρχεται Δευτέρα πρωί. Μπορώ να ρωτήσω άλλους τεχνικούς."
             },
             "avatar": "dispatcher-male"
           },
@@ -7361,12 +7361,12 @@ const SCENARIOS_DATA = {
               "el": "Πρέπει να ισορροπήσει την ενσυναίσθηση για την επιχείρηση με τους αυστηρούς κανονισμούς ασφάλειας τροφίμων που υπάρχουν για την προστασία της δημόσιας υγείας."
             },
             "keyInfo": {
-              "en": "Explains the temperature thresholds (product above 5C for more than 2 hours must be discarded) and reveals that documentation of the repair timeline could help justify temporary exceptions.",
-              "el": "Εξηγεί τα όρια θερμοκρασίας (προϊόν πάνω από 5C για περισσότερο από 2 ώρες πρέπει να απορριφθεί) και αποκαλύπτει ότι η τεκμηρίωση του χρονολογίου της επισκευής θα μπορούσε να βοηθήσει στην αιτιολόγηση προσωρινών εξαιρέσεων."
+              "en": "Explains the disposal limit for seafood and reveals that documentation of the repair timeline could help justify temporary exceptions.",
+              "el": "Εξηγεί το όριο απόρριψης για τα θαλασσινά και αποκαλύπτει ότι η τεκμηρίωση του χρονολογίου της επισκευής θα μπορούσε να βοηθήσει στην αιτιολόγηση προσωρινών εξαιρέσεων."
             },
             "line": {
-              "en": "Food above 5°C for over two hours must go. Record your repair times.",
-              "el": "Τρόφιμα πάνω από 5°C για πάνω από δύο ώρες απορρίπτονται. Καταγράψτε τους χρόνους της επισκευής."
+              "en": "Above the disposal limit, seafood is thrown away. Record your repair times.",
+              "el": "Πάνω από το όριο απόρριψης, τα θαλασσινά πετιούνται. Καταγράψτε τους χρόνους της επισκευής."
             },
             "avatar": "inspector-female"
           }
@@ -7552,8 +7552,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["narrator", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Already above the +2 °C safe limit for seafood. At the current rise rate the cooler reaches +7 °C (mandatory disposal threshold) within about 2.5 hours.",
-                    "el": "Ήδη πάνω από το ασφαλές όριο +2 °C για θαλασσινά. Με τον τρέχοντα ρυθμό ανόδου φτάνει +7 °C (κατώφλι υποχρεωτικής απόρριψης) σε περίπου 2,5 ώρες."
+                    "en": "Already above the 0–4 °C target for seafood. At the current rise rate the cooler reaches +7 °C (mandatory disposal threshold) within about 2.5 hours.",
+                    "el": "Ήδη πάνω από τον στόχο 0–4 °C για θαλασσινά. Με τον τρέχοντα ρυθμό ανόδου φτάνει +7 °C (κατώφλι υποχρεωτικής απόρριψης) σε περίπου 2,5 ώρες."
                   },
                   "reportFieldKey": "cooler_temp_status",
                   "required": true,
@@ -8443,8 +8443,8 @@ const SCENARIOS_DATA = {
             },
             "feedbackByOptionId": {
               "option-transparent": {
-                "en": "Inspector Vasia lowers her clipboard slightly. 'I appreciate the straight answer. The repair's non-standard and I will note it, but an honest timeline on the replacement valve and a temperature log during the interim period lets me write this up as a managed deviation instead of a violation.'",
-                "el": "Η επιθεωρήτρια Βάσια χαμηλώνει ελαφρώς το κλιπμπορντ. 'Εκτιμώ την ευθεία απάντηση. Η επισκευή είναι μη τυπική και θα το καταγράψω, αλλά ειλικρινές χρονοδιάγραμμα για την αντικατάσταση της βαλβίδας και ημερολόγιο θερμοκρασίας για το ενδιάμεσο διάστημα μου επιτρέπει να το γράψω ως ελεγχόμενη απόκλιση αντί για παράβαση.'"
+                "en": "Inspector Vasia lowers her clipboard slightly. 'I appreciate the straight answer. The repair's non-standard and I will note it, but an honest timeline on the replacement valve and a temperature log during the interim period lets me write this up as a managed incident instead of a violation.'",
+                "el": "Η επιθεωρήτρια Βάσια χαμηλώνει ελαφρώς το κλιπμπορντ. 'Εκτιμώ την ευθεία απάντηση. Η επισκευή είναι μη τυπική και θα το καταγράψω, αλλά ειλικρινές χρονοδιάγραμμα για την αντικατάσταση της βαλβίδας και ημερολόγιο θερμοκρασίας για το ενδιάμεσο διάστημα μου επιτρέπει να το γράψω ως διαχειρισμένο περιστατικό αντί για παράβαση.'"
               },
               "option-confident": {
                 "en": "Inspector Vasia narrows her eyes. 'Everything is fine is not an inspection answer. When I ask what is installed and you give me reassurance instead of a part number, you sound like someone hiding a callback. Give me the spec sheet — calm confidence without facts gets marked as evasive in my report.'",
@@ -8623,12 +8623,12 @@ const SCENARIOS_DATA = {
               "el": "Οι απαιτήσεις ροής αέρα HVAC περιορίζουν τις πιο αποδοτικές διαδρομές καλωδίων, αναγκάζοντας ακριβή αναδρομολόγηση που επηρεάζει τον προϋπολογισμό και το χρονοδιάγραμμα."
             },
             "keyInfo": {
-              "en": "A secondary cable tray route exists through the ceiling plenum that adds only 12m instead of 45m, but requires coordination with fire suppression systems.",
-              "el": "Υπάρχει μια δευτερεύουσα διαδρομή καλωδιοσκάλας μέσα από το κενό της ψευδοροφής που προσθέτει μόνο 12m αντί για 45m, αλλά απαιτεί συντονισμό με τα συστήματα πυρόσβεσης."
+              "en": "A secondary cable tray route exists through the ceiling plenum that adds only 12m of cable, but requires coordination with fire suppression systems.",
+              "el": "Υπάρχει μια δευτερεύουσα διαδρομή καλωδιοσκάλας μέσα από το κενό της ψευδοροφής που προσθέτει μόνο 12m καλωδίου, αλλά απαιτεί συντονισμό με τα συστήματα πυρόσβεσης."
             },
             "line": {
-              "en": "A ceiling route adds 12 m of cable, not 45 m, but needs fire-system coordination.",
-              "el": "Από την ψευδοροφή προστίθενται 12m καλωδίου, όχι 45m, αλλά χρειάζεται συντονισμός με την πυρόσβεση."
+              "en": "A ceiling route adds only 12 m of cable, but needs fire-system coordination.",
+              "el": "Από την ψευδοροφή προστίθενται μόνο 12m καλωδίου, αλλά χρειάζεται συντονισμός με την πυρόσβεση."
             },
             "avatar": "engineer-electrical-female"
           },
@@ -9311,12 +9311,12 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["narrator"],
                   "expectedDiagnosis": {
-                    "en": "€10,000 contingency cap with client preference under €8,000. Client accepts PUE ≤ 1.42 if on time — the budget constraint shapes which technical solutions are actually permissible.",
-                    "el": "Εφεδρικό κονδύλι 10.000€ με προτίμηση πελάτη κάτω από 8.000€. Ο πελάτης δέχεται PUE ≤ 1,42 αν τηρηθεί το χρονοδιάγραμμα — ο περιορισμός του προϋπολογισμού καθορίζει ποιες τεχνικές λύσεις είναι πραγματικά επιτρεπτές."
+                    "en": "€10,000 budget cap with client preference under €8,000. Client accepts PUE ≤ 1.42 if on time — the budget constraint shapes which technical solutions are actually permissible.",
+                    "el": "Όριο προϋπολογισμού 10.000€ με προτίμηση πελάτη κάτω από 8.000€. Ο πελάτης δέχεται PUE ≤ 1,42 αν τηρηθεί το χρονοδιάγραμμα — ο περιορισμός του προϋπολογισμού καθορίζει ποιες τεχνικές λύσεις είναι πραγματικά επιτρεπτές."
                   },
                   "reportFieldKey": "budget_constraint",
                   "required": true,
-                  "vocabularyLink": "contingency fund"
+                  "vocabularyLink": "budget cap"
                 },
                 {
                   "id": "hvac06_parallel_schedule",
@@ -9357,8 +9357,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "alert",
                   "roleVisibility": ["critic"],
                   "expectedDiagnosis": {
-                    "en": "Hybrid solution yields PUE ~1.41 at €7,500 total — under the €8,000 client preference, within contingency, and meeting the relaxed 1.42 target. The only solution satisfying technical, financial, and contractual constraints simultaneously.",
-                    "el": "Η υβριδική λύση δίνει PUE ~1,41 με συνολικό κόστος 7.500€ — κάτω από τα 8.000€ της προτίμησης του πελάτη, εντός του εφεδρικού κονδυλίου και πληρώντας τον χαλαρό στόχο 1,42. Η μόνη λύση που ικανοποιεί ταυτόχρονα τους τεχνικούς, οικονομικούς και συμβατικούς περιορισμούς."
+                    "en": "Hybrid solution yields PUE ~1.41 at €7,500 total — under the €8,000 client preference, within the €10,000 cap, and meeting the relaxed 1.42 target. The only solution satisfying technical, financial, and contractual constraints simultaneously.",
+                    "el": "Η υβριδική λύση δίνει PUE ~1,41 με συνολικό κόστος 7.500€ — κάτω από τα 8.000€ της προτίμησης του πελάτη, εντός του ορίου των 10.000€ και πληρώντας τον χαλαρό στόχο 1,42. Η μόνη λύση που ικανοποιεί ταυτόχρονα τους τεχνικούς, οικονομικούς και συμβατικούς περιορισμούς."
                   },
                   "reportFieldKey": "integrated_solution_viability",
                   "required": true,
@@ -21804,7 +21804,7 @@ const SCENARIOS_DATA = {
             "content": {
               "introduction": {
                 "en": "Ms Laura Brennan gave the Selini Harbour Hotel 4 out of 10 online. Her review names four problems: the wait, the bathroom, breakfast and her bill. Check-in time is 15:00. Before anyone replies in public, the team checks each complaint against the records.",
-                "el": "Η κα Laura Brennan έδωσε στο Selini Harbour Hotel 4 στα 10 στο διαδίκτυο. Η κριτική της αναφέρει τέσσερα προβλήματα: την αναμονή, το μπάνιο, το πρωινό και τον λογαριασμό. Η παραλαβή δωματίων γίνεται από τις 15:00. Πριν απαντήσει κανείς δημόσια, η ομάδα ελέγχει κάθε παράπονο με τα αρχεία."
+                "el": "Η κα Laura Brennan έδωσε στο Selini Harbour Hotel 4 στα 10 στο διαδίκτυο. Η κριτική της αναφέρει τέσσερα προβλήματα: την αναμονή, το μπάνιο, το πρωινό και τον λογαριασμό. Το check-in γίνεται από τις 15:00. Πριν απαντήσει κανείς δημόσια, η ομάδα ελέγχει κάθε παράπονο με τα αρχεία."
               },
               "scenario": {
                 "en": "Guest Relations desk: a 4/10 review needs a reply.",
@@ -23292,7 +23292,7 @@ const SCENARIOS_DATA = {
                 "id": "opt_point_early",
                 "text": {
                   "en": "Point out politely that she arrived almost an hour before check-in time.",
-                  "el": "Ευγενική επισήμανση ότι έφτασε σχεδόν μία ώρα πριν από την ώρα παραλαβής."
+                  "el": "Ευγενική επισήμανση ότι έφτασε σχεδόν μία ώρα πριν από την ώρα check-in."
                 },
                 "consequence": {
                   "en": "Correct on the facts, but it reads as an excuse to every future guest",

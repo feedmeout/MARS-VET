@@ -66,7 +66,7 @@
                 { x: 740, y: 472, rx: 8, color: '#7dff8a', min: 0.12, max: 0.55, period: 3.4, phase: 3.5 }
             ],
             visuals: {
-                // The email's Contingency and Client pref lines (the laptop at 280, 540).
+                // The email's Budget cap and Client pref lines (the laptop at 280, 540).
                 hvac06_budget_cap_email: {
                     kind: 'highlight', base: 'hide', items: [{ x: 412, y: 602.5, w: 232, h: 12 }, { x: 412, y: 618.5, w: 232, h: 12 }]
                 },
